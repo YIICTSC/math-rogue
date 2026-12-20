@@ -25,6 +25,11 @@ on:
       - 'scripts/build-go-home-specimen-lab.sh'
       - 'vendor/frank-van-de-ven-go-home/**'
       - 'public/arcade/go-home-specimen-lab/**'
+      - 'scripts/test-star-peg-solitaire-*.mjs'
+      - 'scripts/build-star-peg-solitaire.sh'
+      - 'scripts/generate-star-peg-upstream-oracle.mjs'
+      - 'vendor/frank-van-de-ven-peg-solitaire/**'
+      - 'public/arcade/star-peg-solitaire/**'
       - 'scripts/test-tiles-mosaic-*.mjs'
       - 'scripts/tiles-mosaic-build.sh'
       - 'scripts/fixtures/tiles-mosaic-pilot-tape.mjs'
@@ -71,6 +76,7 @@ jobs:
       - run: node scripts/test-after-school-rush.mjs
       - run: node scripts/test-after-school-rush-rotation.mjs
       - run: node scripts/test-rush-native-deck.mjs
+      - run: node scripts/test-star-peg-solitaire-wasm.mjs
       - run: node scripts/test-rush-gate-rally.mjs
       - run: node scripts/test-rush-signal-lens.mjs
       - run: node scripts/test-rush-cloud-release.mjs

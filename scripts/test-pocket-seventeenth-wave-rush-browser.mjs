@@ -50,6 +50,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'lab/pocket-star-peg-solitaire',shell:'.star-peg-solitaire',type:'peg',attr:'data-peg-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-peg-control',title:'[data-peg-phase="0"]',titleName:'Peg Solitaire',author:'Frank van de Ven'},
   {id:'lab/pocket-tiles-mosaic',shell:'.tiles-mosaic-pilot',type:'mosaic',attr:'data-mosaic-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-mosaic-button',title:'[data-mosaic-scene="cover"]',titleName:'Tiles',author:'Frank van de Ven'},
   {id:'lab/pocket-go-home-specimen-lab',shell:'.go-home-specimen-lab',type:'specimen',attr:'data-goh-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-goh-control',title:'[data-goh-phase="0"]',titleName:'Go Home',author:'Frank van de Ven'},
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
@@ -58,7 +59,7 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen','mosaic'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic','peg'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  const only=process.env.POCKET_NATURAL_ONLY;
@@ -167,6 +168,27 @@ try {
    await reach(async()=>await v('phase')===2,'native completed mosaic');
    assert.equal(await v('score'),route.score);
    assert.equal(await v('lines'),route.lines);
+  }
+  const pegKey='learning-rogue:star-peg-solitaire:v1';
+  async function pegCursor(goal){
+   const start=await v('cursor'),cells=(await attr('board')).split(',').map(Number);
+   const queue=[[start,[]]],seen=new Set([start]);
+   while(queue.length){
+    const [i,path]=queue.shift();
+    if(i===goal){
+     for(const [input,next] of path){await tap(input);await reach(async()=>await v('cursor')===next,'real peg cursor '+next);}
+     return;
+    }
+    for(const [x,y,mask] of [[i%7-1,i/7|0,1],[i%7+1,i/7|0,2],[i%7,(i/7|0)-1,4],[i%7,(i/7|0)+1,8]]){
+     const q=x+y*7;
+     if(x>=0&&x<7&&y>=0&&y<7&&cells[q]!==2&&!seen.has(q)){seen.add(q);queue.push([q,[...path,[mask,q]]]);}
+    }
+   }
+   assert.fail('peg target is reachable');
+  }
+  async function pegJump(from,to,moves){
+   await pegCursor(from);await tap(16);await reach(async()=>await v('selected')===from,'original A selects peg');
+   await pegCursor(to);await tap(16);await reach(async()=>await v('moves')===moves,'original A jumps');
   }
   const specimenKey='learning-rogue:go-home-specimen-lab:v1';
   const incherKey='learning-rogue:incher-greenhouse:v1';
@@ -300,6 +322,24 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='peg'){
+   await reach(async()=>await v('phase')===2,'actual short star board');
+   const board=await attr('board');
+   assert.equal(await saved(),null,'booting the cabinet does not count');
+   await tap(16);await tap(32);
+   assert.equal(await saved(),null,'empty A and B do not count');
+   if(!unqualified){
+    await pegCursor(17);await tap(16);await reach(async()=>await v('selected')===17,'first peg selected');
+    assert.equal(await saved(),null,'selection and navigation do not qualify');
+    await pegCursor(16);await tap(16);
+    assert.equal(await v('moves'),0);assert.equal(await attr('board'),board);assert.equal(await saved(),null);
+    await pegCursor(31);await tap(16);await reach(async()=>await v('moves')===1,'first genuine orthogonal jump');
+    await reach(async()=>!!(await saved()),'actual successful jump qualifies');
+    await tap(32);await reach(async()=>await v('moves')===0&&await v('cursor')===17,'authentic undo restores the first peg');
+    assert.equal(await attr('board'),board);assert.deepEqual(await saved(),{best:0});
+    if(wins){await pegJump(17,31,1);await pegJump(38,24,2);await reach(async()=>await v('phase')===3&&await v('pegs')===1,'last peg in the center');}
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),pegKey),null,'Rush never writes the full Star Lanterns playhead');
   }else if(mode.type==='specimen'){
    await reach(async()=>await v('phase')===1,'actual specimen trial board');
    const board=await attr('board');
@@ -447,6 +487,11 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='peg'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','a timed-out board must not be mislabelled as a bad jump');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=28_500&&dt<=30_500,'the native 29-second window must be playable: '+dt);
+  }
   if(mode.type==='specimen'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','Specimen Lab has no fake native loss');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -493,6 +538,18 @@ try {
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
    }
+  }else if(mode.type==='peg'){
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),pegKey),null);
+   await tap(16);await reach(async()=>await v('phase')===1,'read the original A instructions');
+   await tap(32);await reach(async()=>await v('phase')===2&&await v('stage')===0,'full first original layout');
+   assert.equal(await v('pegs'),4,'full board is distinct from the three-peg trial');
+   await pegJump(26,24,1);await pegJump(17,31,2);
+   await tap(32);await reach(async()=>await v('moves')===1&&await v('cursor')===17,'undo from full board depth two');
+   await pegJump(17,31,2);await pegJump(38,24,3);
+   await reach(async()=>await v('phase')===3&&await v('pegs')===1,'full board one peg remains in center');
+   assert((await saved()).best>0,'full board score is separate from trial eligibility');
+   await reach(async()=>await v('phase')===2&&await v('stage')===1,'full second board automatically opens');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),pegKey),'1');
   }else if(mode.type==='specimen'){
    const trialVersion=await p.evaluate(k=>localStorage.getItem(k),specimenKey);assert.equal(trialVersion,null);
    await tap(16);await reach(async()=>await v('phase')===1,'full first Specimen Lab board');
