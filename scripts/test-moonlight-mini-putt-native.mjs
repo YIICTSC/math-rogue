@@ -57,10 +57,7 @@ call(0,0,0);tick(keys.A);tick(keys.A);call(2);tick();
 assert.equal(n(10),0,'blur does not launch');
 tick(keys.A);for(let c=0;c<18;c++)tick(keys.A);
 assert.notEqual(n(7),3,'meter changes while holding');tick();assert.equal(n(10),1);
-call(0,3,0); // from east side to north-east boundary toward water square on far west.
-for(let i=0;i<16;i++){
- call(0,3,0);shot(i,5);if(n(14))break;
-}
+call(0,1,0);shot(1,5); // authored pond, ground contact with the real shot.
 assert.equal(n(14),1,'authored water reachable with a real stroke');
 assert.equal(n(10),2,'water costs one stroke');
 assert.equal(n(3),n(17)*128);assert.equal(n(4),n(18)*128);

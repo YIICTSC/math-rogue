@@ -32,9 +32,38 @@ jobs:
           sh scripts/build-moonlight-mini-putt.sh /tmp/putt-again.wasm
           cmp /tmp/putt.wasm /tmp/putt-again.wasm
           sha256sum /tmp/putt.wasm
-          if test -f public/arcade/moonlight-mini-putt/core.wasm; then
-            cmp /tmp/putt.wasm public/arcade/moonlight-mini-putt/core.wasm
-          else
-            echo "PUTT_BOOTSTRAP=$(base64 -w0 /tmp/putt.wasm)"
-          fi
+          cmp /tmp/putt.wasm public/arcade/moonlight-mini-putt/core.wasm
           node scripts/test-moonlight-mini-putt-native.mjs /tmp/putt-native /tmp/putt.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/moonlight-mini-putt/
+            scripts/test-moonlight-mini-putt-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact TypeScript and install Chromium
+        run: |
+          npm install --prefix /tmp/moonlight-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/moonlight-fixture/node_modules node_modules
+          /tmp/moonlight-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/moonlight-mini-putt/MoonlightMiniPutt.tsx
+          /tmp/moonlight-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play actual putts in six cabinet configurations
+        env:
+          PUTT_PROOF: /tmp/moonlight-proof
+        run: node scripts/test-moonlight-mini-putt-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moonlight-mini-putt-cabinet-proof
+          path: /tmp/moonlight-proof
+          if-no-files-found: ignore
