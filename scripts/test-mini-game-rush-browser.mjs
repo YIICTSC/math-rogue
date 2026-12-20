@@ -32,9 +32,9 @@ const expected=[
  'lab/pocket-german-whist-lantern-library',
  'lab/pocket-mystic-balloon-canopy-lab',
  'lab/pocket-rift-glowlane',
- 'lab/pocket-catacomb-archive',
  'yard/pocket-poop-panic-puddle-park',
  'lab/pocket-farkle-classroom-dice',
+ 'lab/pocket-catacomb-archive',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
