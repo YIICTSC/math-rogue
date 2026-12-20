@@ -87,24 +87,29 @@ try {
      const r=button.getBoundingClientRect(),c=body.getBoundingClientRect(),l=body.querySelector('.arduboy-display').getBoundingClientRect();
      const inside=(rect,other)=>rect.top>=other.top-.5&&rect.bottom<=other.bottom+.5&&rect.left>=other.left-.5&&rect.right<=other.right+.5;
      const keys=[...body.querySelectorAll('.arduboy-ab button, .arduboy-dpad button')].filter(el=>el.getClientRects().length);
-     const rectKey=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};
-     return {back:[r.x,r.y,r.width,r.height], top:c.top, body:[c.x,c.y,c.width,c.height], lcd:[l.x,l.y,l.width,l.height], keyCount:keys.length,
-       keys:keys.map(el=>({rect:rectKey(el),inside:inside(el.getBoundingClientRect(),c)})),
-       unblocked:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+     const hit=(el,rect)=>el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+     const lcdNode=body.querySelector('.arduboy-display');
+     const keysInView=keys.map(el=>{const k=el.getBoundingClientRect();return {rect:[k.x,k.y,k.width,k.height],inside:inside(k,c),hit:hit(el,k)};});
+     return {back:[r.x,r.y,r.width,r.height],top:c.top,body:[c.x,c.y,c.width,c.height],lcd:[l.x,l.y,l.width,l.height],
+       lcdInside:inside(l,c),lcdHit:hit(lcdNode,l),actions:keys.filter(el=>el.closest('.arduboy-ab')).length,keys:keysInView,unblocked:hit(button,r)};
     },{back,player});
     if(!origin)origin=geo.back.slice(0,2);
     assert.deepEqual(geo.back.slice(0,2),origin,label+' same upper-left location');
     assert(geo.back[2]>=44&&geo.back[3]>=44&&geo.unblocked,label+' back target is at least 44px and hit-testable');
     assert(geo.top>=geo.back[1]+geo.back[3],label+' nav and playfield never overlap');
-    assert(geo.lcd[2]>60&&geo.lcd[3]>28,label+' cabinet stays legible: '+JSON.stringify(geo.lcd));
-    assert(geo.keyCount>=5,label+' original full cabinet controls remain');
-    const inView=geo.keys.filter(k=>k.inside);
-    assert(inView.length>=5,label+' physical controls fit without scrolling: '+JSON.stringify(geo));
+    if(screenshots&&(!geo.lcdInside||!geo.lcdHit||geo.keys.some(k=>!k.inside||!k.hit))) {
+     await page.screenshot({path:join(screenshots,'geometry-failure-'+id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
+    }
+    assert(geo.lcd[2]>60&&geo.lcd[3]>28&&geo.lcdInside&&geo.lcdHit,label+' visible, legible and unobstructed LCD: '+JSON.stringify(geo));
+    // Hollow only has left/right on its D-pad; do not count hidden placeholders.
+    assert(geo.actions>=2&&geo.keys.length>=4,label+' both A/B and effective direction buttons remain');
+    assert(geo.keys.every(k=>k.inside&&k.hit),label+' physical controls fit and hit-test without scrolling: '+JSON.stringify(geo));
     if(id==='roof/hopper-spire-pilot'){
      const spire=g.locator('[data-spire-ready=true]');
      await spire.waitFor();
      await tap(spire.locator('[data-spire-key=A]'));
      await g.locator('[data-spire-phase="1"]').waitFor();
+     await page.waitForTimeout(90); // Release crosses an actual native sample before re-pressing.
      await tap(spire.locator('[data-spire-key=A]'));
      await g.locator('[data-spire-phase="4"]').waitFor();
      assert.deepEqual((await nav.boundingBox()),{x:geo.back[0],y:geo.back[1],width:geo.back[2],height:geo.back[3]},label+' playing and paused never move Back');
@@ -116,6 +121,13 @@ try {
     assert.equal(await page.locator(player).count(),0,label+' always returns to the library');
     await page.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,id);
    }
+   const genre=page.locator('[data-pocket-genre="action"]');
+   await tap(genre);
+   assert.equal(await genre.getAttribute('aria-pressed'),'true');
+   assert(await page.locator(cardButton).count()<ids.length);
+   await tap(page.locator(cardButton).first());
+   await tap(page.locator(back));
+   assert.equal(await genre.getAttribute('aria-pressed'),'true','return keeps the selected genre');
    assert.deepEqual(await page.evaluate(([waveKey,spireKey])=>[localStorage.getItem(waveKey),localStorage.getItem(spireKey)],[waveKey,spireKey]),markers);
    await tap(page.getByRole('button',{name:/タイトルへ/}));
    await tap(page.getByRole('button',{name:/^ミックスラッシュ/}));
