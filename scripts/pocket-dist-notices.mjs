@@ -6,6 +6,9 @@ export const pocketDistributions = [
   { core: 'arcade/poop-panic-puddle-park/core.wasm', required: true, notices: [
     'arcade/poop-panic-puddle-park/COPYING.txt', 'arcade/poop-panic-puddle-park/SOURCE.txt', 'arcade/poop-panic-puddle-park/BUILD.txt',
   ] },
+  { core: 'arcade/hashi-star-waterway/core.wasm', required: true, notices: [
+    'arcade/hashi-star-waterway/COPYING.txt', 'arcade/hashi-star-waterway/SOURCE.txt', 'arcade/hashi-star-waterway/BUILD.txt',
+  ] },
   { core: 'arcade/catacomb-archive/core.wasm', required: true, notices: [
     'arcade/catacomb-archive/COPYING.txt', 'arcade/catacomb-archive/SOURCE.txt', 'arcade/catacomb-archive/BUILD.txt',
   ] },
