@@ -30,3 +30,4 @@ jobs:
           sh scripts/build-fast-aurora-circuit.sh /tmp/fast.wasm
           sha256sum /tmp/fast.wasm
           printf 'FAST_WASM_BASE64=';base64 -w0 /tmp/fast.wasm;echo
+          node scripts/test-fast-aurora-circuit-wasm.mjs /tmp/fast.wasm
