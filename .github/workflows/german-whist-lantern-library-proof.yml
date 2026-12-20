@@ -22,6 +22,7 @@ jobs:
             public/arcade/german-whist-lantern-library/
             scripts/build-german-whist-lantern-library.sh
             scripts/test-german-whist-lantern-library-native.mjs
+            scripts/pocket-dist-notices.mjs
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -31,6 +32,7 @@ jobs:
           sh scripts/build-german-whist-lantern-library.sh /tmp/whist.wasm
           cmp /tmp/whist.wasm public/arcade/german-whist-lantern-library/core.wasm
           sha256sum /tmp/whist.wasm
+          node --input-type=module -e "import {pocketDistributions} from './scripts/pocket-dist-notices.mjs'; const g=pocketDistributions.find(item=>item.core==='arcade/german-whist-lantern-library/core.wasm'); if(!g?.required||g.notices.length!==3)process.exit(1)"
           mkdir /tmp/upstream
           pin='https://raw.githubusercontent.com/Press-Play-On-Tape/GermanWhist/b4651f281c1523ab5e8950f602e9c1e264599412'
           curl -fsS --retry 2 "$pin/LICENSE" -o /tmp/upstream/LICENSE
