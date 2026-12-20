@@ -118,6 +118,7 @@ function audioObserver(){
    const now=this.context.currentTime;
    emit('start',this,{loop:!!this.loop,frequency:this.frequency?.value??null,bufferSeconds:this.buffer?.duration??null,
     state:this.context.state,routedGain:finalGain(this),paths:gainPaths(this,now),sourceWhen:s.when,
+    silentPrimer:this.buffer?.length===1&&this.buffer.numberOfChannels>0&&Array.from({length:this.buffer.numberOfChannels},(_,ch)=>this.buffer.getChannelData(ch)[0]).every(v=>v===0),
     stack:new Error().stack?.split('\n').slice(2,6).map(x=>x.trim())});
    return r;
   });
@@ -374,6 +375,7 @@ function mainStarts(events,ctxMax){
 function emittingShared(events,ctxMax){
  return mainStarts(events,ctxMax).filter(e=>{
   if(e.kind==='media-play')return e.output;
+  if(e.silentPrimer)return false; // verify the literal zero sample, never infer silence from a name or duration
   const epsilon=.00001;
   return e.state==='running'&&e.paths.some(path=>path.every(g=>g.at>epsilon||g.planned.some(x=>x[1]>epsilon)));
  });
