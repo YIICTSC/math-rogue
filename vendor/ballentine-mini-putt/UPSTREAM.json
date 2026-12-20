@@ -1,0 +1,21 @@
+{
+  "author": "David (Bennett) Ballentine",
+  "license": "MIT",
+  "repository": "https://github.com/BennettB123/Arduboy-2DMiniGolf",
+  "revision": "2c0a731f29ec775e307a09d599e5a194199c7d03",
+  "licenseBlob": "ab89b0029b18f025f611b3fda87c0979792f09dc",
+  "scope": [
+    {
+      "path": "src/Ball.h",
+      "blob": "353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde",
+      "lines": [
+        "49–69",
+        "71–99"
+      ],
+      "rules": [
+        "charge and directed launch",
+        "displacement then friction and stop"
+      ]
+    }
+  ]
+}

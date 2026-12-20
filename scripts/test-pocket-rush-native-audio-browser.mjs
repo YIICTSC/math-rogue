@@ -9,6 +9,7 @@ import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
+import {moonlightPuttDriver} from './fixtures/moonlight-mini-putt-rush-driver.mjs';
 import {snowlineDriver} from './fixtures/snowline-cart-rush-driver.mjs';
 import {bookRelayDriver} from './fixtures/library-book-relay-driver.mjs';
 import {klonRushDriver} from './fixtures/pocket-klondike-rush-driver.mjs';
@@ -32,7 +33,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart','lab/pocket-library-book-relay'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -373,6 +374,20 @@ try{
  const bookSilent=(await native()).length;await book.finish();await book.want('done',3);
  assert((await native()).slice(bookSilent).every(([at,out])=>at===0&&out===0),'moving and delivering another book keeps muted local output at zero');
  await back();await nothingLeaves('Library Relay audio closes with shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.46);});
+ await p.locator('[data-asr-library-entry="gym/pocket-moonlight-mini-putt"]').click();
+ const green=p.locator('.moonlight-mini-putt');
+ const putt=moonlightPuttDriver({host:green,hold:holdSnow,advance:tick,reach});
+ await putt.want('scene','title');await green.focus();await putt.press(16);await putt.want('scene','select');
+ await putt.press(16);await putt.want('scene','green');
+ await putt.putt(0,3,{before:async()=>{before=(await native()).length;}});await putt.want('phase',1);
+ await emitted(before,.46,'an actual putt and sunk cup emit only local Moonlight notes');
+ assert.equal((await state()).bgm,0,'Rush music stays absent from the putting green');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute closes the Moonlight output');
+ const silentPutt=(await native()).length;
+ await putt.press(16);await putt.want('hole',1);await putt.putt(14,3);await putt.want('phase',1);
+ assert((await native()).slice(silentPutt).every(([at,out])=>at===0&&out===0),'a true sunk cup while muted is silent');
+ await back();await nothingLeaves('Moonlight audio closes on shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

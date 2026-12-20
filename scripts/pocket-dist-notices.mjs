@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/moonlight-mini-putt/core.wasm', required: true, notices: [
+    'arcade/moonlight-mini-putt/COPYING.txt', 'arcade/moonlight-mini-putt/SOURCE.txt', 'arcade/moonlight-mini-putt/BUILD.txt',
+  ] },
   { core: 'arcade/farkle-classroom-dice/core.wasm', required: true, notices: [
     'arcade/farkle-classroom-dice/COPYING.txt', 'arcade/farkle-classroom-dice/SOURCE.txt', 'arcade/farkle-classroom-dice/BUILD.txt',
   ] },

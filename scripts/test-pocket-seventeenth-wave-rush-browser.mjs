@@ -28,6 +28,7 @@ import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {letterpressDriver,letterpressSave} from './fixtures/letterpress-paths-rush-driver.mjs';
 import {arcLabDriver,arcLabSave} from './fixtures/clockwork-arc-lab-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
+import {moonlightPuttDriver,moonlightPuttSave} from './fixtures/moonlight-mini-putt-rush-driver.mjs';
 import {snowlineDriver,snowlineSave} from './fixtures/snowline-cart-rush-driver.mjs';
 import {bookRelayDriver,libraryBookSave} from './fixtures/library-book-relay-driver.mjs';
 import {klonRushDriver} from './fixtures/pocket-klondike-rush-driver.mjs';
@@ -132,6 +133,7 @@ try {
   {id:'yard/pocket-shadow-breeze-mail',shell:'.shadow-breeze-mail',type:'breeze',attr:'data-breeze-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-breeze-control',title:'[data-breeze-scene="cover"]',titleName:'Shadow Runner',author:'TEAM a.r.g.'},
   {id:'yard/pocket-rain-garden-relay',shell:'.rain-garden-relay',type:'rain',attr:'data-rain-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-rain-control',title:'[data-rain-scene="cover"]',titleName:'Rain Garden Relay',author:'Press Play On Tape'},
   {id:'lab/pocket-satellite-relay',shell:'.satellite-relay',type:'relay',attr:'data-relay-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-relay-control',title:'[data-relay-scene="cover"]',titleName:'Satellite Relay Workshop',author:'Freezing Snail'},
+  {id:'gym/pocket-moonlight-mini-putt',shell:'.moonlight-mini-putt',type:'putt',attr:'data-putt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-putt-control',title:'[data-putt-scene="title"]',titleName:'2D Minigolf',author:'David (Bennett) Ballentine'},
   {id:'yard/pocket-snowline-repair-cart',shell:'.snowline-repair-cart',type:'snowline',attr:'data-snow-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-snow-control',title:'[data-snow-scene="cover"]',titleName:'MicroTank',author:'Thomas Hartmann'},
   {id:'lab/pocket-library-book-relay',shell:'.library-book-relay',type:'book-relay',attr:'data-ll-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ll-control',title:'[data-ll-scene="cover"]',titleName:'Forest Trader',author:'Brian Smith'},
   {id:'lab/pocket-klondike-workshop',shell:'.klondike-workshop',type:'klondike',attr:'data-kc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-kc-control',title:'[data-kc-phase="0"]',titleName:'Solitaire',author:'Andy O’Neill'},
@@ -143,7 +145,7 @@ try {
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -306,6 +308,11 @@ try {
   [844,390,true,false,bookMode,false,false,false],[414,896,true,false,bookMode,false,true,false],
   [320,568,true,false,bookMode,true,false,false],[390,844,true,false,bookMode,true,false,true],
   [844,390,true,false,bookMode,true,true,false],[1280,800,false,false,bookMode,true,true,true]);
+ const puttMode=modes.find(mode=>mode.type==='putt');
+ pairs.push([1280,800,false,true,puttMode,false],[568,320,true,true,puttMode,false],
+  [844,390,true,false,puttMode,false,false,false],[414,896,true,false,puttMode,false,true,false],
+  [320,568,true,false,puttMode,true,false,false],[390,844,true,false,puttMode,true,false,true],
+  [844,390,true,false,puttMode,true,true,false],[1280,800,false,false,puttMode,true,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -406,7 +413,7 @@ try {
   const tap=async(mask,time=45)=>{const release=await hold(mask);await p.clock.runFor(time);await release();await p.clock.runFor(38);};
   const proof=async suffix=>{
    if(!process.env.QA_OUTPUT)return;
-   const variation=mode.type==='book-relay'?'-'+(unqualified?(activeTimeout?(browseOnly?'steps':'wrong-desk'):(browseOnly?'pickup-only':'idle')):wins?'both-deliveries':activeTimeout?'one-and-second-desk':'one') : mode.type==='snowline'?'-'+(unqualified?(activeTimeout?(browseOnly?'slipped':'wrong-part'):(browseOnly?'pickup-only':'idle')):wins?'both-repairs':activeTimeout?'one-at-bench':'one') : mode.type==='arc'?'-'+(unqualified?(activeTimeout?(browseOnly?'cut-under':'dry-brake'):(browseOnly?'walk-only':'idle')):wins?'two-samples':activeTimeout?'one-then-walk':'one') : mode.type==='letterpress'?'-'+(unqualified?(activeTimeout?(browseOnly?'real-slips':'loaded-vault-refused'):(browseOnly?'closed-intake':'idle')):wins?'two-prints':activeTimeout?'printed-then-slipped':'printed-then-time') : mode.type==='rain'?'-'+(unqualified?(activeTimeout?(browseOnly?'closed':'dry'):browseOnly?'catch-only':'idle'):wins?'two-beds':activeTimeout?'one-and-closed':'one') : mode.type==='relay'?'-'+(unqualified?(activeTimeout?(browseOnly?'mismatch':'dry'):browseOnly?'aligned':'idle'):wins?'linked':activeTimeout?'one-mismatch':'one') : mode.type==='breeze'?'-'+(unqualified?(activeTimeout?'early':browseOnly?'wrong':'idle'):wins?(activeTimeout?'recovery':'clean'):(activeTimeout?'duck-only':'jump-only')):'';
+   const variation=mode.type==='putt'?'-'+(unqualified?(activeTimeout?(browseOnly?'stroke-limit':'missed'):(browseOnly?'retee-only':'idle')):wins?'both-cups':activeTimeout?'one-then-miss':'one') : mode.type==='book-relay'?'-'+(unqualified?(activeTimeout?(browseOnly?'steps':'wrong-desk'):(browseOnly?'pickup-only':'idle')):wins?'both-deliveries':activeTimeout?'one-and-second-desk':'one') : mode.type==='snowline'?'-'+(unqualified?(activeTimeout?(browseOnly?'slipped':'wrong-part'):(browseOnly?'pickup-only':'idle')):wins?'both-repairs':activeTimeout?'one-at-bench':'one') : mode.type==='arc'?'-'+(unqualified?(activeTimeout?(browseOnly?'cut-under':'dry-brake'):(browseOnly?'walk-only':'idle')):wins?'two-samples':activeTimeout?'one-then-walk':'one') : mode.type==='letterpress'?'-'+(unqualified?(activeTimeout?(browseOnly?'real-slips':'loaded-vault-refused'):(browseOnly?'closed-intake':'idle')):wins?'two-prints':activeTimeout?'printed-then-slipped':'printed-then-time') : mode.type==='rain'?'-'+(unqualified?(activeTimeout?(browseOnly?'closed':'dry'):browseOnly?'catch-only':'idle'):wins?'two-beds':activeTimeout?'one-and-closed':'one') : mode.type==='relay'?'-'+(unqualified?(activeTimeout?(browseOnly?'mismatch':'dry'):browseOnly?'aligned':'idle'):wins?'linked':activeTimeout?'one-mismatch':'one') : mode.type==='breeze'?'-'+(unqualified?(activeTimeout?'early':browseOnly?'wrong':'idle'):wins?(activeTimeout?'recovery':'clean'):(activeTimeout?'duck-only':'jump-only')):'';
    const path=join(output,mode.type+'-'+suffix+'-'+width+'x'+height+variation+'.png');
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
@@ -477,6 +484,8 @@ try {
   const post=letterpressDriver({page:p,host,hold,reach});
   const postRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),letterpressSave);
   const rook=rookRushDriver({page:p,host,tap,reach});
+  const putt=moonlightPuttDriver({host,hold,reach,advance:ms=>p.clock.runFor(ms)});
+  const puttRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),moonlightPuttSave);
   const snow=snowlineDriver({host,hold,reach,advance:ms=>p.clock.runFor(ms)});
   const snowRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),snowlineSave);
   const book=bookRelayDriver({host,tap,reach,advance:ms=>p.clock.runFor(ms)});
@@ -1082,6 +1091,32 @@ try {
     else if(activeTimeout){await book.secondDesk();await book.want('done',1);await proof('at-correct-desk-without-A');}
    }
    assert.equal(await bookRecord(),null,'short book delivery never writes the independent full record');
+  }else if(mode.type==='putt'){
+   await putt.want('scene','green');await putt.want('phase',0);await putt.want('trial',1);await putt.want('limit',840);
+   await host.focus();
+   assert.deepEqual(await host.locator('[data-putt-control="16"],[data-putt-control="32"]').allTextContents(),['A','B']);
+   assert.equal(await saved(),null);
+   if(unqualified){
+    if(activeTimeout&&browseOnly){
+     for(let q=0;q<7;q++)await putt.retee();
+     await putt.want('phase',2);await putt.want('strokes',7);await proof('real-stroke-limit');
+    }else if(activeTimeout){
+     await putt.putt(4,3);await putt.want('strokes',1);await proof('actual-missed-cup');
+    }else if(browseOnly){
+     await putt.retee();await putt.want('strokes',1);await proof('real-retee-only');
+    }
+    await putt.want('cups',0);assert.equal(await saved(),null);
+   }else{
+    await putt.putt(0,3);await putt.want('cups',1);
+    await reach(async()=>!!(await saved()),'a real slow ball in the first cup discovers Mini-Putt');
+    await putt.want('hole',1);await proof('actual-first-cup');
+    if(wins){await putt.putt(14,3);await putt.want('cups',2);await putt.want('phase',1);}
+    else if(activeTimeout){
+     await putt.putt(0,3);await putt.want('cups',1);await putt.want('strokes',2);
+     await proof('second-hole-missed');
+    }
+   }
+   assert.equal(await puttRecord(),null,'a trial cannot write or change the full Mini-Putt save');
   }else if(mode.type==='snowline'){
    await snow.want('scene','yard');await snow.want('phase',0);await host.focus();
    assert.deepEqual(await host.locator('[data-snow-control="16"],[data-snow-control="32"]').allTextContents(),['A','B']);
@@ -1979,6 +2014,18 @@ try {
    await reach(async()=>status.includes((await host.locator('figcaption').innerText()).trim()),'embedded result reports the outcome without unavailable buttons');
    assert.equal(await bookRecord(),null);
   }
+  if(mode.type==='putt'){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   const spent=unqualified&&activeTimeout&&browseOnly;
+   if(wins){assert.equal(outcome,'clear');await putt.want('phase',1);await putt.want('cups',2);assert(dt<22_000);}
+   else if(spent){assert.equal(outcome,'mistake');await putt.want('phase',2);await putt.want('strokes',7);assert(dt<12_000);}
+   else{assert.equal(outcome,'time');await putt.want('phase',3);await putt.want('tick',840);
+    await putt.want('cups',unqualified?0:1);assert(dt>=28_500&&dt<=30_000,'29-second Rush deadline: '+dt);}
+   const clean=wins?['2つのカップに入りました！','2つの カップに はいったよ！']:
+    spent?['このホールの打数を使い切りました。','この ホールの だすうを つかいきったよ。']:['時間切れです。','じかんぎれ。'];
+   await reach(async()=>clean.includes((await host.locator('figcaption').innerText()).trim()),'Mini-Putt shows the real short outcome without nonfunctional A/B advice');
+   assert.equal(await puttRecord(),null);
+  }
   if(mode.type==='snowline'){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    const slips=unqualified&&activeTimeout&&browseOnly;
@@ -2464,6 +2511,28 @@ try {
     await book.press(16);await book.want('scene','select');await book.press(2);await book.want('stage',1);
     await book.press(16);await book.want('scene','aisles');await book.want('capacity',1);assert.notEqual(await book.attr('tiles'),firstRoom);
     assert.deepEqual(await bookRecord(),{best,unlocked:2});await proof('independent-full-book-room-two');
+   }
+  }else if(mode.type==='putt'){
+   assert.equal(await puttRecord(),null);
+   for(const f of ['SOURCE.txt','COPYING.txt','BUILD.txt'])assert.equal(await host.locator('a[href$="'+f+'"]').count(),1);
+   const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
+   await putt.want('scene','title');await host.focus();await putt.press(16);await putt.want('scene','select');
+   await putt.press(16);await putt.want('scene','green');await putt.want('trial',0);await putt.want('limit',0);await putt.want('hole',0);
+   await putt.want('tee-y',28); // differs from the dedicated short practice green
+   if(wins||activeTimeout){
+    await putt.putt(0,3);await putt.want('phase',1);await putt.want('cups',1);await putt.want('strokes',1);
+    const expected={unlocked:2,best:[1,0,0,0,0,0,0,0]};
+    assert.deepEqual(await puttRecord(),expected);
+    await reach(async()=>['カップイン！ Aで次へ、Bでホール選択。','カップイン！ Aで つぎへ、Bで ホールを えらぶ。'].includes((await host.locator('figcaption').innerText()).trim()),'working full A/B prompts retained');
+    const points=await putt.n('score');assert(points>0);
+    await reach(async()=>(await saved())?.best===points,'real full score recorded');
+    await act(back);await card.waitFor();await reach(()=>card.evaluate(el=>el===document.activeElement),'shared Return refocuses Mini-Putt card');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+    await putt.want('scene','title');await putt.want('unlocked',2);await host.focus();
+    await putt.press(16);await putt.want('scene','select');await putt.press(2);await putt.want('stage',1);
+    await putt.press(16);await putt.want('scene','green');await putt.want('hole',1);
+    await putt.want('cup-x',58);assert.deepEqual(await puttRecord(),expected);
+    await proof('independent-full-hole-two');
    }
   }else if(mode.type==='snowline'){
    assert.equal(await snowRecord(),null);

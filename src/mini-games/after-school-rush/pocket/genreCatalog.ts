@@ -74,6 +74,7 @@ export const POCKET_ORIGINS={
  // The historical source is the specifically pinned CC0 1.02, not the unresolved 1051 build.
  'yard/pocket-clockwork-arc-lab':{genre:'action',title:'Devil Pendulum World 1.02',author:'dima-78'},
  'lab/pocket-klondike-workshop':{genre:'puzzle',title:'Solitaire',author:'Andy O’Neill / akkera102 (Arduboy)'},
+ 'gym/pocket-moonlight-mini-putt':{genre:'sports',title:'2D Minigolf',author:'David (Bennett) Ballentine'},
  'yard/pocket-snowline-repair-cart':{genre:'explore',title:'MicroTank',author:'Thomas Hartmann'},
  'lab/pocket-library-book-relay':{genre:'puzzle',title:'Forest Trader',author:'Brian Smith'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;

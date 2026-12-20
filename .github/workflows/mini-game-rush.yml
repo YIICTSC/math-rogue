@@ -130,6 +130,11 @@ on:
       - 'scripts/fixtures/letterpress-paths-rush-driver.mjs'
       - 'vendor/ppot-turtle-bridge/**'
       - 'public/arcade/letterpress-paths/**'
+      - 'scripts/test-moonlight-mini-putt-*.mjs'
+      - 'scripts/build-moonlight-mini-putt.sh'
+      - 'scripts/fixtures/moonlight-mini-putt-rush-driver.mjs'
+      - 'vendor/ballentine-mini-putt/**'
+      - 'public/arcade/moonlight-mini-putt/**'
       - 'scripts/test-snowline-repair-cart-*.mjs'
       - 'scripts/build-snowline-repair-cart.sh'
       - 'scripts/fixtures/snowline-cart-rush-driver.mjs'
@@ -387,6 +392,8 @@ jobs:
             public/arcade/rain-garden-relay
             vendor/ppot-turtle-bridge
             public/arcade/letterpress-paths
+            vendor/ballentine-mini-putt
+            public/arcade/moonlight-mini-putt
             vendor/hartmann-microtank-scope
             public/arcade/snowline-repair-cart
             vendor/brian-smith-forest-trader-scope
@@ -864,6 +871,22 @@ jobs:
           cmp /tmp/library.wasm /tmp/library-again.wasm
           cmp /tmp/library.wasm public/arcade/library-book-relay/core.wasm
           node scripts/test-library-book-relay-native.mjs /tmp/library-native /tmp/library.wasm /tmp/library-license /tmp/library-author
+
+      - name: Verify scoped author license and build exact ball engine
+        run: |
+          up='https://raw.githubusercontent.com/BennettB123/Arduboy-2DMiniGolf/2c0a731f29ec775e307a09d599e5a194199c7d03'
+          curl -fsS --retry 2 "$up/LICENSE" -o /tmp/putt-up-license
+          curl -fsS --retry 2 "$up/src/Ball.h" -o /tmp/putt-up-ball
+          test "$(git hash-object /tmp/putt-up-license)" = ab89b0029b18f025f611b3fda87c0979792f09dc
+          test "$(git hash-object /tmp/putt-up-ball)" = 353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde
+          cmp /tmp/putt-up-license public/arcade/moonlight-mini-putt/COPYING.txt
+          MINIPUTT_NATIVE=1 sh scripts/build-moonlight-mini-putt.sh /tmp/putt-native
+          sh scripts/build-moonlight-mini-putt.sh /tmp/putt.wasm
+          sh scripts/build-moonlight-mini-putt.sh /tmp/putt-again.wasm
+          cmp /tmp/putt.wasm /tmp/putt-again.wasm
+          sha256sum /tmp/putt.wasm
+          cmp /tmp/putt.wasm public/arcade/moonlight-mini-putt/core.wasm
+          node scripts/test-moonlight-mini-putt-native.mjs /tmp/putt-native /tmp/putt.wasm
 
   verify:
     name: verify
