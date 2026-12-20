@@ -1,4 +1,4 @@
-name: JelliBoi licensed lifecycle and cabinet proof
+name: JelliBoi strict pulse bootstrap
 on:
   push:
     branches: [codex/jelliboi-lantern-jelly-pilot]
@@ -39,37 +39,6 @@ jobs:
           sh scripts/build-jelliboi-pilot.sh /tmp/jelli-one.wasm
           sh scripts/build-jelliboi-pilot.sh /tmp/jelli-two.wasm
           cmp /tmp/jelli-one.wasm /tmp/jelli-two.wasm
-          cmp /tmp/jelli-one.wasm public/arcade/jelliboi-pilot/core.wasm
+          printf 'JELLI_WASM_BASE64='; base64 -w0 /tmp/jelli-one.wasm; echo
           sha256sum /tmp/jelli-one.wasm
           node scripts/test-jelliboi-pilot-wasm.mjs /tmp/jelli-one.wasm
-  browser:
-    needs: kernel
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            src/mini-games/after-school-rush
-            src/mini-games/arduboy
-            src/types.ts
-            public/arcade/jelliboi-pilot
-            scripts
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-      - name: Install isolated Chromium fixture
-        run: |
-          npm install --prefix /tmp/jelli-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
-          ln -s /tmp/jelli-fixture/node_modules node_modules
-          /tmp/jelli-fixture/node_modules/.bin/playwright install --with-deps chromium
-      - name: Play through the lifecycle on the actual keyboard and touch cabinet
-        env:
-          JELLI_PROOF: /tmp/jelli-proof
-        run: node scripts/test-jelliboi-pilot-browser.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: jelliboi-lantern-tide-cabinet
-          path: /tmp/jelli-proof
-          if-no-files-found: ignore

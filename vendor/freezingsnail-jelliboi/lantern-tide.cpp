@@ -52,20 +52,22 @@ void moveStrob(int input,int edge){
   if(input&U)dir=0;else if(input&L)dir=1;else if(input&D)dir=2;else if(input&R)dir=3;
  }
  if(jelli_author::sinkingFrame(age)&&age>28)x+=route().current;
+ const int driftX=bounds(x,0,120),driftY=y;
  if((edge&B)&&age>30){
-  ++pulses;qualified=1;burst=9;jelli_author::strobImpulse(dir,vx,vy);
+  ++pulses;burst=9;jelli_author::strobImpulse(dir,vx,vy);
  }
  x+=vx;y+=vy;jelli_author::slowStrob(vx,vy);
- if(burst)--burst;
  y=bounds(y,8,54);
+ if(burst){if(bounds(x,0,120)!=driftX||y!=driftY)qualified=1;--burst;}
  countGrowth();if(jelli_author::grown(growth))formTo(Medusa);
 }
 void moveMedusa(int input,int edge){
  if(!burst){
   if(input&L){dir=1;if(vx>0)vx=-1;}else if(input&R){dir=3;if(vx<0)vx=1;}
  }
+ const int driftX=x,driftY=bounds(y+(age%9==0),11,44);
  if((edge&B)&&!burst){
-  qualified=1;++pulses;burst=9;
+  ++pulses;burst=9;
   jelli_author::medusaImpulse(dir==1?0:1,vx,vy);
  }
  if(!burst&&(input&A))jelli_author::descend(vy);
@@ -74,8 +76,8 @@ void moveMedusa(int input,int edge){
  y+=vy;
  if(vx>1)--vx;else if(vx< -1)++vx;
  if(vy<0)++vy;else if(!(input&A)&&vy>0)--vy;
- if(burst)--burst;
  x=bounds(x,1,120);y=bounds(y,11,44);
+ if(burst){if(x!=driftX||y!=driftY)qualified=1;--burst;}
  for(int i=0;i<3;i++){
   auto& obj=wild[i];if(!obj.active)continue;
   const int wave=(age/45+i)%4;

@@ -40,6 +40,13 @@ c.jb_reset(1,1,0);assert.equal(r(1),2);assert.equal(r(14),0);tick(12,2);assert.e
 const short=capture();assert(short<22*60);assert.equal(r(4),1,'the Rush trial never changes full unlocks');
 c.jb_reset(1,1,0);tick(22*60);assert.equal(r(0),6);assert.equal(r(14),0);
 c.jb_reset(1,1,1);tick(22*60);assert.equal(r(0),2);assert.equal(r(14),0);
+c.jb_reset(2,0,0);tap(16);tap(2);tap(16);
+tick(140,1);assert.equal(r(5),0);grow(2);
+tick(32,1);const bounded=r(5);tick(1,1|32);
+assert.equal(r(16),1,'the input reached the active mature bud');
+assert.equal(r(5),bounded,'pulse into an outside wall produces no movement');
+assert.equal(r(14),0,'a blocked pulse is not a discovery');
+tick(9);tick(1,2|32);assert.equal(r(14),1,'an actual pulse away from that wall is a discovery');
 for(const body of [false,true]){
  c.jb_reset(1,1,1);grow(3);
  const span=body?12:15,period=body?2:3;
