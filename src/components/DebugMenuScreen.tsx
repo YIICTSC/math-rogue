@@ -48,6 +48,7 @@ interface DebugMenuScreenProps {
     onStartMagicEventSimulation: () => void;
     onStartEventSimulation: (theme: VisualThemeId) => void;
     onStartUiPreview: (screen: GameScreen, miniGameOutcome?: MiniGameDebugPreview) => void;
+    onOpenMiniGameRush?: () => void;
     onStartProblemUiPreview: (mode: GameMode, modePool?: string[]) => void;
     onStartIllustratedProblemPreview: (mode: string, problem: GeneralProblem) => void;
     onStartEventUiPreview: (theme: VisualThemeId, title: string) => void;
@@ -317,6 +318,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     onStartMagicEventSimulation,
     onStartEventSimulation,
     onStartUiPreview,
+    onOpenMiniGameRush,
     onStartProblemUiPreview,
     onStartIllustratedProblemPreview,
     onStartEventUiPreview,
@@ -341,6 +343,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     const focusedUiPreviewItemRef = useRef<HTMLDivElement | null>(null);
     const focusedSupporterNpcEventRef = useRef<HTMLDivElement | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [cardPage, setCardPage] = useState(0);
     const [debugLanguageMode, setDebugLanguageMode] = useState<LanguageMode>(initialLanguageMode);
     const [transSubTab, setTransSubTab] = useState<'STORY' | 'FLAVOR' | 'CARD' | 'EVENT' | 'ENEMY' | 'MISSING'>('STORY');
     const [copied, setCopied] = useState(false);
@@ -727,6 +730,13 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
         c.description.includes(searchTerm) ||
         c.type.includes(searchTerm)
     ), [allCards, searchTerm]);
+
+    // The default tab used to mount the entire catalogue before any debug
+    // controls could respond. Keep searching all cards but render one page.
+    const cardPageSize = 36;
+    const cardPageCount = Math.max(1, Math.ceil(filteredCards.length / cardPageSize));
+    const visibleCardPage = Math.min(cardPage, cardPageCount - 1);
+    const visibleCards = filteredCards.slice(visibleCardPage * cardPageSize, (visibleCardPage + 1) * cardPageSize);
 
     const handleAddCard = useCallback((template: any) => {
         const baseCard: ICard = { ...template, id: `debug-${Date.now()}-${Math.random()}` };
@@ -1164,6 +1174,13 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                 </div>
             </div>
 
+            {onOpenMiniGameRush && (
+                <button type="button" data-debug-rush-launch onClick={onOpenMiniGameRush}
+                    className="mx-2 my-1 shrink-0 rounded border border-cyan-300 bg-cyan-950 px-3 py-2 text-sm font-bold text-cyan-100 md:self-start">
+                    {initialLanguageMode === 'ENGLISH' ? 'Play Mini-game Rush' : initialLanguageMode === 'HIRAGANA' ? 'ミニゲームラッシュで あそぶ' : 'ミニゲームラッシュで遊ぶ'}
+                </button>
+            )}
+
             <div className="flex flex-col md:flex-row flex-grow overflow-hidden">
                 <div className={`w-full ${showLoadoutPanel ? 'h-[60%] md:h-full md:w-3/4 md:border-r' : 'h-full md:w-full'} border-b md:border-b-0 border-gray-700 flex flex-col bg-gray-800/50 min-h-0`}>
                     <div className="flex bg-gray-800 border-b border-gray-700 overflow-x-auto shrink-0">
@@ -1201,7 +1218,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                                         placeholder="検索..."
                                         className="w-full bg-black border border-gray-600 rounded pl-9 p-1.5 text-sm text-white focus:border-blue-500 outline-none"
                                         value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        onChange={(e) => { setSearchTerm(e.target.value); setCardPage(0); }}
                                     />
                                 </div>
                                 <button
@@ -3333,13 +3350,22 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
 
                         {(activeTab === 'CARDS' || activeTab === 'SYNTHESIS') && (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                                {filteredCards.map((c, idx) => (
-                                    <div key={idx} className="cursor-pointer hover:scale-105 transition-transform flex justify-center" onClick={() => handleAddCard(c)}>
+                                {visibleCards.map((c, idx) => (
+                                    <div key={visibleCardPage * cardPageSize + idx} data-debug-card className="cursor-pointer hover:scale-105 transition-transform flex justify-center" onClick={() => handleAddCard(c)}>
                                         <div className="scale-90 origin-top pointer-events-none -mb-4">
                                             <Card card={{ ...c, id: 'temp' }} onClick={() => { }} disabled={false} languageMode={initialLanguageMode} />
                                         </div>
                                     </div>
                                 ))}
+                                {cardPageCount > 1 && (
+                                    <nav className="col-span-full flex items-center justify-center gap-3" aria-label={initialLanguageMode === 'ENGLISH' ? 'Card pages' : 'カードのページ'}>
+                                        <button type="button" className="rounded border px-4 py-2 disabled:opacity-40" disabled={visibleCardPage === 0}
+                                            onClick={() => setCardPage(visibleCardPage - 1)}>{initialLanguageMode === 'ENGLISH' ? 'Previous' : 'まえへ'}</button>
+                                        <span>{visibleCardPage + 1} / {cardPageCount}</span>
+                                        <button type="button" className="rounded border px-4 py-2 disabled:opacity-40" disabled={visibleCardPage + 1 === cardPageCount}
+                                            onClick={() => setCardPage(visibleCardPage + 1)}>{initialLanguageMode === 'ENGLISH' ? 'Next' : 'つぎへ'}</button>
+                                    </nav>
+                                )}
                             </div>
                         )}
 

@@ -23,6 +23,53 @@ try{
  }
  if(screenshots)await mkdir(screenshots,{recursive:true});
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
+ // Exercise the real first-visit screen with NO seeded account, learning, or progress.
+ const fresh=await browser.newContext({viewport:{width:390,height:844},locale:'ja-JP',hasTouch:true,isMobile:true,serviceWorkers:'block'});
+ await fresh.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
+ const first=await fresh.newPage();
+ first.setDefaultTimeout(30000);
+ const entry=first.locator('[data-debug-rush-first-launch]');
+ const dismissNotice=async page=>{
+  const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+  if(await notice.isVisible())await notice.getByRole('button',{name:'わかった！'}).tap();
+ };
+ await first.goto(root,{waitUntil:'domcontentloaded'});
+ await first.locator('[data-first-adventure-title]').waitFor({timeout:90000});
+ assert.equal(await entry.count(),0,'first-run public title has no Rush debug button');
+ await first.goto(root+'?adminDebug=1',{waitUntil:'domcontentloaded'});
+ await entry.waitFor({timeout:90000});
+ await dismissNotice(first);
+ await entry.tap();
+ const chooseFirst=async page=>{
+  const picker=page.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
+  await picker.waitFor();
+  const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
+  if(await math.isVisible())await math.tap();
+  await picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first().tap();
+  await picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first().tap();
+ };
+ let finishLoading;
+ const canLoad=new Promise(resolve=>{finishLoading=resolve;});
+ let intercepted=false;
+ const target=/\/AfterSchoolRush-[\w-]+\.js(?:\?.*)?$/i;
+ await first.route(target,async route=>{intercepted=true;await canLoad;await route.continue();});
+ try{
+  await chooseFirst(first);
+  const loadState=first.locator('[data-rush-loading]');
+  await loadState.waitFor();
+  for(let i=0;i<30&&!intercepted;i++)await sleepers(100);
+  assert.equal(intercepted,true,'production Rush module is actually delayed by the fixture');
+  assert.match(await loadState.getByRole('status').innerText(),/ミニゲームラッシュ/);
+  await loadState.getByRole('button',{name:'ミニゲームに戻る',exact:true}).tap();
+  await first.locator('.mini-launch-grid').waitFor();
+ }finally{finishLoading();}
+ await first.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]').tap();
+ await chooseFirst(first);
+ await button(first,'お題図鑑').waitFor();
+ if(screenshots)await first.screenshot({path:join(screenshots,'debug-rush-first-visit-390.png')});
+ await fresh.close();
+ console.log('PASS unseeded first visit, mobile tap, loading/back/reentry and Rush title');
+
  for(const [w,h] of [[1280,800],[390,844],[844,390]]){
   const ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ja-JP',hasTouch:w<961,serviceWorkers:'block'});
   await ctx.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
@@ -72,7 +119,17 @@ try{
   if(screenshots)await p.screenshot({path:join(screenshots,'normal-rush-absent-'+w+'.png')});
 
   await go('?adminDebug=1');await open();assert.equal(await tile.count(),1,'only official debug enables its one tile');
-  await tile.click();
+  if(w===1280){
+   await button(p,'タイトルへ戻る').click();
+   await button(p,'デバッグメニュー').click();
+   const shortcut=p.locator('[data-debug-rush-launch]');
+   await shortcut.waitFor();
+   const cards=await p.locator('[data-debug-card]').count();
+   assert(cards>0&&cards<=36,'debug controls are reachable without mounting the whole catalogue');
+   await shortcut.click();
+  }else{
+   await tile.tap();
+  }
   const picker=p.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
   await picker.waitFor();
   const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();

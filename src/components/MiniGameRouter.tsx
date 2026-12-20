@@ -20,7 +20,16 @@ const KotobaLife = deferredScreen(() => import('../mini-games/kotoba-life/Kotoba
 const PokerGameScreen = deferredScreen(() => import('./PokerGameScreen'));
 const TraditionalGames = deferredScreen(() => import('../mini-games/traditional-games/TraditionalGames'));
 const CardClub = deferredScreen(() => import('../mini-games/card-club/CardClub'));
-const AfterSchoolRush = deferredScreen(() => import('../mini-games/after-school-rush/AfterSchoolRush'));
+const AfterSchoolRush = deferredScreen(() => import('../mini-games/after-school-rush/AfterSchoolRush'), {
+    pending: ({ languageMode, onBack }) => (
+        <section className="h-full grid place-content-center gap-4 bg-slate-950 p-6 text-center text-slate-100" data-rush-loading>
+            <p role="status">{languageMode === 'ENGLISH' ? 'Loading Mini-game Rush…' : languageMode === 'HIRAGANA' ? 'ミニゲームラッシュを よみこんでいます…' : 'ミニゲームラッシュを読み込んでいます…'}</p>
+            <button type="button" className="rounded border border-slate-500 px-6 py-3" onClick={onBack}>
+                {languageMode === 'ENGLISH' ? 'Back to mini-games' : languageMode === 'HIRAGANA' ? 'ミニゲームに もどる' : 'ミニゲームに戻る'}
+            </button>
+        </section>
+    ),
+});
 const PixelRpg = deferredScreen(() => import('../mini-games/pixel-rpg/PixelRpg'));
 const SchoolyardSurvivorScreen = deferredScreen(() => import('./SchoolyardSurvivorScreen'));
 const LanternWar = deferredScreen(() => import('../mini-games/lantern-war/LanternWar'));

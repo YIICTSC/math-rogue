@@ -56,7 +56,7 @@ class ScreenBoundary extends Component<{
 }
 
 /** Load a selected screen without suspending or discarding the parent game. */
-export function deferredScreen<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>, options: { startup?: boolean } = {}): React.FC<P> {
+export function deferredScreen<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>, options: { startup?: boolean; pending?: (props: P) => React.ReactNode } = {}): React.FC<P> {
   // Cache the component outside the mounted wrapper. Even an already-cached
   // import() returns a promise, so recreating React.lazy on each visit made
   // every screen change suspend again for at least one render.
@@ -81,8 +81,8 @@ export function deferredScreen<P extends object>(load: () => Promise<{ default: 
     const Screen = useMemo(() => loaded || (attempt === 0 ? sharedScreen : React.lazy(loadAndCache)), [attempt]);
     const languageMode = (props as { languageMode?: LanguageMode }).languageMode;
     return <ScreenBoundary key={attempt} startup={options.startup} languageMode={languageMode} retry={() => setAttempt(value => value + 1)}>
-      {/* index.html owns the only loading screen, shown once during startup. */}
-      <Suspense fallback={null}><Screen {...props} /></Suspense>
+      {/* index.html owns startup loading; an on-demand screen may offer a local way back. */}
+      <Suspense fallback={options.pending?.(props) ?? null}><Screen {...props} /></Suspense>
     </ScreenBoundary>;
   };
 }

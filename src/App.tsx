@@ -20220,6 +20220,18 @@ const App: React.FC = () => {
                                     {isLoading ? trans("じゅんびちゅう...", languageMode) : trans("冒険を始める", languageMode)}
                                 </button>
 
+                                {showFirstAdventureTitle && isDebugModeActive && (
+                                    <button
+                                        type="button"
+                                        data-debug-rush-first-launch
+                                        disabled={isAssignmentChallengeOnlyLocked}
+                                        onClick={() => handleMiniGameSelect(GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH)}
+                                        className="w-full rounded border border-red-400 bg-red-950 px-3 py-2 text-sm font-bold text-red-100"
+                                    >
+                                        {languageMode === 'ENGLISH' ? 'Debug: Mini-game Rush' : 'デバッグ：ミニゲームラッシュ'}
+                                    </button>
+                                )}
+
                                 {!showFirstAdventureTitle && <>
                                 <div className={`grid w-full ${OFFLINE_DISTRIBUTABLE ? 'grid-cols-1 gap-2' : 'start-menu-mode-grid grid-cols-3 gap-2'}`}>
                                     <button
@@ -21103,6 +21115,7 @@ const App: React.FC = () => {
                                 setGameState(prev => ({ ...prev, screen: GameScreen.EVENT_SIMULATION }));
                             }}
                             onStartUiPreview={handleStartUiPreview}
+                            onOpenMiniGameRush={isDebugModeActive ? () => handleMiniGameSelect(GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH) : undefined}
                             onStartProblemUiPreview={handleStartProblemUiPreview}
                             onStartIllustratedProblemPreview={handleStartIllustratedProblemPreview}
                             onStartEventUiPreview={handleStartEventUiPreview}
