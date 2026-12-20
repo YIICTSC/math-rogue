@@ -9,6 +9,7 @@ on:
       - 'scripts/*poop-panic-puddle-park*'
       - 'scripts/pocket-dist-notices.mjs'
       - 'scripts/fixtures/puddle-park-rush-driver.mjs'
+      - 'scripts/test-pocket-rush-native-audio-browser.mjs'
       - '.github/workflows/poop-panic-puddle-park-proof.yml'
 permissions:
   contents: read
