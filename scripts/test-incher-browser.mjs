@@ -110,7 +110,7 @@ try{
    const saved=await persist();await p.reload();await ready();await input(5);await eq('unlocked',saved.unlocked);
    await input(2);await eq('selected',1);await input(5);await eq('floor',1);assert.deepEqual(await persist(),saved);
    const notes=await p.evaluate(()=>window.notes);assert.equal(notes,0,'audio is opt-in');
-   await ui.locator('header button').click();await p.waitForFunction(()=>window.notes>0);await ui.locator('header button').click();
+   await ui.locator('header button').click();await p.waitForFunction(()=>window.notes>0,null,{polling:10,timeout:4500});await ui.locator('header button').click();
   }else{
    const idle=await attr('tiles');await tick(150);await eq('turns',0);assert.equal(await attr('tiles'),idle);
    assert.deepEqual(await p.evaluate(()=>window.stats),{entered:0,played:[],score:[]});await shot('trial-start');
