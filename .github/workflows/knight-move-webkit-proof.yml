@@ -1,0 +1,37 @@
+name: Knight Move WebKit browser proof
+on:
+  push:
+    branches: [codex/knight-move-webkit-proof]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/knight-move-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated browser runner
+        run: |
+          npm install --prefix /tmp/knight-wk-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/knight-wk-fixture/node_modules node_modules
+          /tmp/knight-wk-fixture/node_modules/.bin/playwright install --with-deps webkit
+      - run: node scripts/test-knight-move-webkit.mjs public/arcade/knight-move-pilot/core.wasm
+        env:
+          KNIGHT_PROOF: /tmp/knight-webkit-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: knight-move-webkit-proof
+          path: /tmp/knight-webkit-proof
+          if-no-files-found: ignore
