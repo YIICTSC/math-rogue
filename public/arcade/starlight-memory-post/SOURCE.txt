@@ -1,0 +1,10 @@
+Starlight Memory Post / 星あかりの目印便
+An original Learning Rogue game inspired by the licensed Arduboy release TnTank.
+Catalog reference: Puzzle/tntank.hex, TnTank, Vincentius Madya © 2018 (MIT).
+Pinned source: https://github.com/madya121/TNTANK/tree/3a9bcdbd53c67adbb0bb00e55919442a0bc3807e
+LICENSE Git blob 0e56f89de23da3472f81209e9ec6cd8ccba97300 (verbatim COPY in COPYING.txt).
+Source file: TNTANK/Scenes/Game.cpp, Git blob 306a003c766b5b77e5ae24f8830027361b2776f9.
+Reference lines 53–68 (preview phase opens into hidden traversal) and 219–228 (new directional press), abstracted.
+Author's Arduboy native explanation: https://medium.com/grim-pros/tntank-how-i-create-a-game-using-arduengine-ed9361cc6528
+The actual boards, rail sequencing, trail display, mail delivery, hints, scoring, saves, glyphs, art and audio are newly made.
+No upstream layouts, generation, event handlers, source expressions, ROM, assets, sounds, branding or ArduEngine library are bundled.
