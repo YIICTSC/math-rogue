@@ -1,0 +1,25 @@
+name: JelliBoi native pilot bootstrap
+on:
+  push:
+    branches: [codex/jelliboi-lantern-jelly-pilot]
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/freezingsnail-jelliboi
+            public/arcade/jelliboi-pilot
+            scripts
+      - name: Compile scoped lifecycle engine
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/freezingsnail-jelliboi/lantern-tide.cpp
+          sh scripts/build-jelliboi-pilot.sh /tmp/jelliboi.wasm
+          sha256sum /tmp/jelliboi.wasm
+          printf 'JELLI_WASM_BASE64='
+          base64 -w0 /tmp/jelliboi.wasm
+          echo

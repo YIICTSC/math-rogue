@@ -1,0 +1,6 @@
+Core was built with LLVM/Clang 18.1.3 (Ubuntu 24.04).
+From the source tree:
+  sh scripts/build-jelliboi-pilot.sh /tmp/jelliboi.wasm
+  cmp /tmp/jelliboi.wasm public/arcade/jelliboi-pilot/core.wasm
+  node scripts/test-jelliboi-pilot-wasm.mjs /tmp/jelliboi.wasm
+The browser module requires no imports.
