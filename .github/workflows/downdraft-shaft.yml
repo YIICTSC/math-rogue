@@ -1,0 +1,77 @@
+name: DownDraft Shaft proof
+on:
+  push:
+    branches: [codex/downdraft-shaft-pilot, codex/mini-game-rush-native-thirty-eight-downdraft]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/tonym128-downdraft
+            public/arcade/downdraft-shaft
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact primary source and build
+        run: |
+          src='https://raw.githubusercontent.com/tonym128/downdraft/28350d90882ca39010a282af6f230135458250d9'
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/dd-license
+          cmp /tmp/dd-license public/arcade/downdraft-shaft/COPYING.txt
+          cmp /tmp/dd-license vendor/tonym128-downdraft/COPYING.txt
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/tonym128-downdraft/downdraft-shaft.cpp
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh /tmp/dd-one.wasm
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh /tmp/dd-two.wasm
+          cmp /tmp/dd-one.wasm /tmp/dd-two.wasm
+          if [ -f public/arcade/downdraft-shaft/core.wasm ]; then cmp /tmp/dd-one.wasm public/arcade/downdraft-shaft/core.wasm; fi
+          sha256sum /tmp/dd-one.wasm
+      - name: Verify pinned movement and independently authored sectors
+        run: |
+          src='https://raw.githubusercontent.com/tonym128/downdraft/28350d90882ca39010a282af6f230135458250d9'
+          curl -fSsL --retry 3 "$src/downdraft.ino" > /tmp/dd-upstream.ino
+          node scripts/generate-downdraft-oracle.mjs /tmp/dd-upstream.ino /tmp/dd-oracle.cpp
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror /tmp/dd-oracle.cpp -o /tmp/dd-oracle
+          node scripts/test-downdraft-shaft-wasm.mjs /tmp/dd-one.wasm /tmp/dd-oracle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downdraft-shaft-kernel
+          path: /tmp/dd-one.wasm
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/downdraft-shaft
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: downdraft-shaft-kernel
+          path: /tmp/down-kernel
+      - name: Install repo-managed React / Chromium fixture tooling
+        run: |
+          npm install --prefix /tmp/down-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/down-fixture/node_modules node_modules
+          /tmp/down-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify keyboard, touch and accessible cabinet
+        env:
+          DOWN_PROOF: /tmp/down-proof
+          POCKET_DOWN_WASM: /tmp/down-kernel/dd-one.wasm
+        run: node scripts/test-downdraft-shaft-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: downdraft-shaft-cabinet
+          path: /tmp/down-proof
+          if-no-files-found: ignore

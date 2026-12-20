@@ -14,6 +14,7 @@ import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
+import {newShaftDriver,shaftSave,shaftSettings} from './fixtures/downdraft-shaft-rush-driver.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
 import {winJump,loseJump} from './fixtures/jump-boy-2-tape.mjs';
@@ -81,11 +82,12 @@ try {
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-jelliboi-lantern-tide',shell:'.jelliboi-pilot',type:'jelliboi',attr:'data-jl-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jl-control',title:'[data-jl-phase="0"]',titleName:'JelliBoi',author:'FreezingSnail'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
+  {id:'yard/pocket-downdraft-shaft',shell:'.downdraft-shaft',type:'downdraft',attr:'data-down-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-down-control',title:'[data-down-phase="0"]',titleName:'DownDraft',author:'Tony Mamacos'},
   {id:'lab/pocket-pixelportal-tidal-arches',shell:'.pixelportal-pilot',type:'pixelportal',attr:'data-pa-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pa-control',title:'[data-pa-phase="0"]',titleName:'PixelPortal',author:'jaguile6'},
   {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>mode.type!=='downdraft').map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -111,6 +113,10 @@ try {
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='pixelportal'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='pixelportal'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='pixelportal'),false,true]);
+ const downMode=modes.find(mode=>mode.type==='downdraft');
+ for(const [w,h,touch,win] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])pairs.push([w,h,touch,win,downMode,false]);
+ pairs.push([320,568,true,false,downMode,true]);
+ pairs.push([390,844,true,false,downMode,true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -121,6 +127,9 @@ try {
   if(mode.type==='buck'&&activeTimeout)await p.addInitScript(([key,pacing])=>{
    try{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(pacing));}catch{}
   },[clockworkSave,clockworkPacing]);
+  if(mode.type==='downdraft'&&browseOnly)await p.addInitScript(([key,prefs])=>{
+    try{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(prefs));}catch{}
+  },[shaftSave,shaftSettings]);
   const act=locator=>touch?locator.tap():locator.click();
   const card=p.locator('[data-asr-library-entry="'+mode.id+'"]');
   const library=async()=>{await act(p.getByRole('button',{name:'お題図鑑',exact:true}));};
@@ -212,6 +221,7 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const shaft=mode.type==='downdraft'?newShaftDriver({p,host,cdp,touch,mode,reach}):null;
   const portalSave='learning-rogue:pixelportal-tidal-arches:v1';
   const portalMemory=()=>p.evaluate(key=>localStorage.getItem(key),portalSave);
   const archExpect=(k,val)=>reach(async()=>await attr(k)===String(val),'Tidal Arches '+k+'='+val,320);
@@ -524,6 +534,21 @@ try {
      assert.deepEqual(await saved(),{best:0});
     }
     assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null,'a short session never writes a full stage or score');
+  }else if(mode.type==='downdraft'){
+   await shaft.expect('phase',1);await host.focus();
+   assert.equal(await shaft.v('goal'),2);assert.equal(await shaft.v('lives'),2);
+   assert.equal(await shaft.v('pace'),browseOnly?1:0);
+   assert.equal(await shaft.v('qualified'),0);assert.equal(await saved(),null);
+   assert.deepEqual(await shaft.record(),browseOnly?shaftSettings:null);
+   if(unqualified){
+    if(browseOnly)await shaft.tryWithoutSmashing();
+    assert.equal(await shaft.v('breaks'),0);assert.equal(await shaft.v('qualified'),0);assert.equal(await saved(),null);
+   }else{
+    await shaft.short(wins);
+    await reach(async()=>!!(await saved()),'real broken ledge unlock');
+    assert.deepEqual(await saved(),{best:0});
+   }
+   assert.deepEqual(await shaft.record(),browseOnly?shaftSettings:null,'Rush does not modify previous full scores, speed, or progress');
   }else if(mode.type==='pixelportal'){
    await archExpect('phase',2);await host.focus();assert.equal(await saved(),null);
    pixelTrialFeature=await v('feature');
@@ -862,6 +887,12 @@ try {
    if(activeTimeout){assert(dt>=25_500&&dt<=27_000,'full 26 second trial at relaxed pace: '+dt);assert.equal(await buck.value('hits'),7);}
    else{assert(dt<6500,'three native mistakes happen before the host deadline: '+dt);assert.equal(await buck.value('strikes'),3);}
   }
+  if(mode.type==='downdraft'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
+   assert.equal(outcome,'mistake','falling off without any lives is a real native loss, not timeout');
+   assert(dt<7000,'native descent resolves before the 28-second host window');
+   assert.equal(await shaft.v('lives'),0);assert.equal(await shaft.v('qualified'),unqualified?0:1);
+  }
   if(mode.type==='pixelportal'&&!wins){
    const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
    if(unqualified||activeTimeout){
@@ -944,7 +975,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1008,6 +1039,24 @@ try {
     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
     await reach(async()=>await buck.value('phase')===0&&await buck.value('stage')===1,'full shift saved after reopening');
     assert.equal((await buck.record()).best[0],score);
+   }
+  }else if(mode.type==='downdraft'){
+   assert.equal(await shaft.record(),null);
+   await host.focus();
+   await shaft.launch();
+   await shaft.expect('stage',0);await shaft.expect('lives',3);
+   if(wins){
+    await shaft.fullFirst();
+    const score=await shaft.v('score'),record=await shaft.record();
+    assert.equal(record.progress,1);assert.equal(record.best[0],score);
+    assert.deepEqual(await saved(),{best:score},'only finishing the full shaft stores score in the encyclopedia');
+    await shaft.launch();await shaft.expect('stage',1);await shaft.expect('lives',3);
+    await proof('full-second-shaft-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+    await shaft.expect('phase',0);await shaft.expect('progress',1);
+    assert.equal((await shaft.record()).best[0],score);
+    await host.focus();await shaft.tap(2);await shaft.expect('stage',1);
+    await shaft.launch();await shaft.expect('stage',1);await shaft.expect('phase',1);
    }
   }else if(mode.type==='pixelportal'){
    assert.equal(await portalMemory(),null);

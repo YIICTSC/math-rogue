@@ -75,6 +75,9 @@ export const pocketDistributions = [
   { core: 'arcade/buck-clockwork/core.wasm', required: true, notices: [
     'arcade/buck-clockwork/COPYING.txt', 'arcade/buck-clockwork/SOURCE.txt', 'arcade/buck-clockwork/BUILD.txt',
   ] },
+  { core: 'arcade/downdraft-shaft/core.wasm', required: true, notices: [
+    'arcade/downdraft-shaft/COPYING.txt', 'arcade/downdraft-shaft/SOURCE.txt', 'arcade/downdraft-shaft/BUILD.txt',
+  ] },
   { core: 'arcade/pixelportal-pilot/core.wasm', required: true, notices: [
     'arcade/pixelportal-pilot/COPYING.txt', 'arcade/pixelportal-pilot/SOURCE.txt', 'arcade/pixelportal-pilot/BUILD.txt',
   ] },

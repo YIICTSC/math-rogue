@@ -44,7 +44,8 @@ export const ARDUDEMON_STARVAULT_KEY='lab/pocket-ardudemon-starvault' as const;
 export const JELLIBOI_LANTERN_TIDE_KEY='yard/pocket-jelliboi-lantern-tide' as const;
 export const BUCK_CLOCKWORK_KEY='yard/pocket-buck-clockwork' as const;
 export const PIXELPORTAL_TIDAL_ARCHES_KEY='lab/pocket-pixelportal-tidal-arches' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY] as const;
+export const DOWNDRAFT_SHAFT_KEY='yard/pocket-downdraft-shaft' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -193,6 +194,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 潮かえし研究室','Learning Rogue Tidal Arches Lab','がくロ しおかえし けんきゅうしつ'),
   cue:loc('左右で移動、Aでジャンプ。門で上下の勢いを反転させ、光を拾って出口へ！','Move left/right and jump with A. Reverse vertical momentum at the arch, get the light and reach the exit!','さゆうで いどう、Aで ジャンプ。もんで いきおいを はんてんさせ、ひかりを とり、でぐちへ！'),
   genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:DOWNDRAFT_SHAFT_KEY,chapter:8,game:{id:'pocket-downdraft-shaft',
+  title:loc('学ロ たて穴レスキュー','Learning Rogue Lantern Shaft','がくロ たてあなレスキュー'),
+  cue:loc('左右で移動、Aでジャンプ、B長押しで急降下。点線の足場を2つ割り、矢印の出口へ！','Steer, tap A to hop, or hold B to plunge. Smash two dotted ledges and land at the marked exit!','ひだり・みぎで いどう、Aで ジャンプ。Bを おしたまま てんせんを 2つ こわして、やじるしへ！'),
+  genre:'motion',icon:'gem',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

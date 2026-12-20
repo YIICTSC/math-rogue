@@ -44,6 +44,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-ardudemon-starvault':{genre:'explore',title:'ArduDemon',author:'Sublinear'},
  'yard/pocket-jelliboi-lantern-tide':{genre:'explore',title:'JelliBoi',author:'FreezingSnail'},
  'yard/pocket-buck-clockwork':{genre:'action',title:'Buck Off',author:'jaychugstein'},
+ 'yard/pocket-downdraft-shaft':{genre:'action',title:'DownDraft',author:'Tony Mamacos'},
  'lab/pocket-pixelportal-tidal-arches':{genre:'puzzle',title:'PixelPortal',author:'jaguile6'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
