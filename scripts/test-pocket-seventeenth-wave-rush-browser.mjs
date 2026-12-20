@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {steerTide} from './fixtures/jelliboi-route.mjs';
 import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
@@ -77,6 +78,7 @@ try {
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
   {id:'lab/pocket-ardudemon-starvault',shell:'.ardudemon-starvault',type:'starvault',attr:'data-starvault-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-starvault-control',title:'[data-starvault-scene="cover"]',titleName:'ArduDemon',author:'Sublinear'},
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
+  {id:'yard/pocket-jelliboi-lantern-tide',shell:'.jelliboi-pilot',type:'jelliboi',attr:'data-jl-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jl-control',title:'[data-jl-phase="0"]',titleName:'JelliBoi',author:'FreezingSnail'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
@@ -98,6 +100,8 @@ try {
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='starvault'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='starvault'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='starvault'),false,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='jelliboi'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='jelliboi'),true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -196,6 +200,20 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const jellySave='learning-rogue:jelliboi-lantern-tide:v1';
+  const jellyMemory=()=>p.evaluate(key=>localStorage.getItem(key),jellySave);
+  const jellyExpect=(key,value)=>reach(async()=>await attr(key)===String(value),'Lantern Tide '+key+'='+value,480);
+  const jellyDive=async()=>{const before=await v('y');await tap(16,64);assert(await v('y')>before,'held A produces a real dive');};
+  async function swimTide(){
+   await jellyExpect('form',3);
+   for(let n=0;n<350&&await v('phase')===2;n++){
+    const light=(await attr('lights')).split(';').map(s=>s.split(',').map(Number)).map(([x,y,active])=>({x,y,active})).find(it=>it.active);
+    const mask=steerTide(await v('x'),await v('y'),await v('burst'),light,await v('goal'));
+    if(mask)await tap(mask);else await p.clock.runFor(84);
+   }
+   await jellyExpect('phase',4);
+   assert.equal(await v('pearls'),await v('target'));assert(await v('x')>=await v('goal'),'a visible real lantern gate was reached');
+  }
   const star=starvaultDriver({page:p,host,hold,reach});
   const starvaultKey='learning-rogue:ardudemon-starvault:v1';
   const starvaultRecord=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),starvaultKey);
@@ -446,6 +464,25 @@ try {
     assert.deepEqual(await saved(),{best:0});
    }
    assert.equal(await starvaultRecord(),null,'short dungeon never writes full vault saves');
+  }else if(mode.type==='jelliboi'){
+   await jellyExpect('phase',2);await jellyExpect('form',2);assert.equal(await v('target'),1);
+   await host.focus();assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     const x=await v('x');await tap(2,112);
+     assert(await v('x')>x,'the real current still moves a bud without a pulse');
+     await jellyExpect('form',3);await jellyDive();
+    }
+    await jellyExpect('form',3);
+    assert.equal(await attr('qualified'),null);assert.equal(await saved(),null,'ordinary motion, dive and passive growth never discover the game');
+   }else{
+    const x=await v('x');await tap(2|32);
+    await jellyExpect('pulses',1);await jellyExpect('qualified',true);
+    assert(await v('x')>x,'the first real burst moved beyond passive motion');
+    await reach(async()=>!!(await saved()),'a genuinely effective B pulse awards discovery');
+    if(wins)await swimTide();
+   }
+   assert.equal(await jellyMemory(),null,'Rush never writes full course memory');
   }else if(mode.type==='octet'){
    await oct.expect('phase',2,'actual native 22-second trial');
    octetTrialTiles=await attr('tiles');
@@ -739,6 +776,11 @@ try {
     assert(dt<8_000,'all three damage events happen before the host timer');assert.equal(await v('hp'),0);
    }
   }
+  if(mode.type==='jelliboi'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=21_500&&dt<=23_000,'full 22 seconds before actual Rush timeout: '+dt);
+  }
   if(mode.type==='octet'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished Octet Night uses the genuine Rush deadline');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -808,7 +850,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -854,6 +896,22 @@ try {
     await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','full second vault unlock is persistent');
     await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full selection after reload');
     await tap(2);await tap(16);await reach(async()=>await attr('scene')==='arena'&&await attr('stage')==='1'&&await attr('phase')==='0','saved second vault reopens');
+   }
+  }else if(mode.type==='jelliboi'){
+   assert.equal(await jellyMemory(),null,'short keeps the full current records untouched');
+   await host.focus();await tap(16);await jellyExpect('phase',1);
+   await tap(16);await jellyExpect('phase',2);await jellyExpect('course',0);await jellyExpect('form',0);
+   if(wins){
+    await jellyExpect('form',1);await jellyExpect('form',2);
+    await reach(async()=>await v('age')>=36,'actual young bud develops the ability to pulse');
+    await tap(2|32);await jellyExpect('qualified',true);await jellyExpect('form',3);await jellyDive();
+    await swimTide();assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
+    await tap(16);await jellyExpect('course',1);await jellyExpect('form',0);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await jellyExpect('phase',0);
+     await host.focus();await tap(16);await jellyExpect('phase',1);await jellyExpect('unlocked',2);
+     await tap(2);await jellyExpect('selected',1);await tap(16);await jellyExpect('course',1);
+    }
    }
   }else if(mode.type==='octet'){
    assert.equal(await octetMemory(),null,'no inherited short-trial seed or garden state');

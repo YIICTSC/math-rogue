@@ -46,6 +46,11 @@ on:
       - 'scripts/fixtures/ardudemon-rush-browser-driver.mjs'
       - 'vendor/sublinear-ardudemon/**'
       - 'public/arcade/ardudemon-starvault/**'
+      - 'scripts/test-jelliboi-pilot-*.mjs'
+      - 'scripts/build-jelliboi-pilot.sh'
+      - 'scripts/fixtures/jelliboi-route.mjs'
+      - 'vendor/freezingsnail-jelliboi/**'
+      - 'public/arcade/jelliboi-pilot/**'
       - 'scripts/test-octet-night-pilot-*.mjs'
       - 'scripts/build-octet-night-pilot.sh'
       - 'scripts/fixtures/octet-night-rush-browser-driver.mjs'
@@ -119,6 +124,7 @@ jobs:
       - run: node scripts/test-tackle-box-pilot-wasm.mjs
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
+      - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
       - name: Verify the reproducible ArduDemon kernel
         run: |
           sh scripts/ardudemon-starvault-build.sh "${RUNNER_TEMP}/ardudemon-starvault.wasm"
@@ -163,7 +169,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
   octet-kernel:
-    name: Octet Night exact WASM (Ubuntu 24.04)
+    name: Octet Night and JelliBoi exact WASM (Ubuntu 24.04)
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
@@ -175,6 +181,8 @@ jobs:
           sparse-checkout: |
             vendor/fran-alvarez-octet-night
             public/arcade/octet-night-pilot
+            vendor/freezingsnail-jelliboi
+            public/arcade/jelliboi-pilot
             scripts
       - uses: actions/setup-node@v6
         with:
@@ -185,6 +193,11 @@ jobs:
           sh scripts/build-octet-night-pilot.sh "${RUNNER_TEMP}/octet-night.wasm"
           cmp "${RUNNER_TEMP}/octet-night.wasm" public/arcade/octet-night-pilot/core.wasm
           node scripts/test-octet-night-pilot-wasm.mjs "${RUNNER_TEMP}/octet-night.wasm"
+      - name: Match exact JelliBoi bytes and lifecycle/contact oracle
+        run: |
+          sh scripts/build-jelliboi-pilot.sh "${RUNNER_TEMP}/jelliboi.wasm"
+          cmp "${RUNNER_TEMP}/jelliboi.wasm" public/arcade/jelliboi-pilot/core.wasm
+          node scripts/test-jelliboi-pilot-wasm.mjs "${RUNNER_TEMP}/jelliboi.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:
@@ -193,7 +206,7 @@ jobs:
     needs: [regressions, natural, octet-kernel]
     runs-on: ubuntu-latest
     steps:
-      - name: Require baseline regressions, every natural browser shard and exact Octet Night WASM
+      - name: Require baseline regressions, every natural browser shard and both exact native WASM builds
         env:
           REGRESSIONS_RESULT: ${{ needs.regressions.result }}
           NATURAL_RESULT: ${{ needs.natural.result }}

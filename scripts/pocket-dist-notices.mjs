@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/jelliboi-pilot/core.wasm', required: true, notices: [
+    'arcade/jelliboi-pilot/COPYING.txt', 'arcade/jelliboi-pilot/SOURCE.txt', 'arcade/jelliboi-pilot/BUILD.txt',
+  ] },
   { core: 'arcade/ardudemon-starvault/core.wasm', required: true, notices: [
     'arcade/ardudemon-starvault/COPYING.txt', 'arcade/ardudemon-starvault/SOURCE.txt', 'arcade/ardudemon-starvault/BUILD.txt',
   ] },

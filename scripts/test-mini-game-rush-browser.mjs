@@ -23,7 +23,7 @@ const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
  'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
- 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',tackle,'lab/pocket-undertow-beacon',lakeshore,octet,'lab/pocket-ardudemon-starvault',
+ 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',tackle,'lab/pocket-undertow-beacon',lakeshore,octet,'lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -103,7 +103,7 @@ try{
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',7],['puzzle',15],['explore',4],['race',1],['sports',2],['care',5]]){
+  for(const [genre,size] of [['action',7],['puzzle',15],['explore',5],['race',1],['sports',2],['care',5]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);

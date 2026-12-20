@@ -41,7 +41,8 @@ export const UNDERTOW_BEACON_KEY='lab/pocket-undertow-beacon' as const;
 export const LAGUNITA_LAKESHORE_KEY='yard/pocket-lagunita-lakeshore' as const;
 export const OCTET_NIGHT_KEY='yard/pocket-octet-night' as const;
 export const ARDUDEMON_STARVAULT_KEY='lab/pocket-ardudemon-starvault' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY] as const;
+export const JELLIBOI_LANTERN_TIDE_KEY='yard/pocket-jelliboi-lantern-tide' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -178,6 +179,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ・星環迷宮','Learning Rogue Starvault Watch','がくロ・ほしの めいきゅう'),
   cue:loc('十字キーで移動。Aで見張りを倒して星を拾い、光る出口へ！ Bでダッシュ。','D-pad to move, A to defeat the keeper. Pick up the star and enter the glowing gate! B dashes.','じゅうじキーで いどう。Aで みはりを たおし、ほしを ひろって ひかる でぐちへ！ Bで ダッシュ。'),
   genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:JELLIBOI_LANTERN_TIDE_KEY,chapter:8,game:{id:'pocket-jelliboi-lantern-tide',
+  title:loc('学ロ 光クラゲの潮路','Learning Rogue Lantern Tide','がくロ ひかりクラゲの しおじ'),
+  cue:loc('十字で向きを決め、Bで泳ぐ。クラゲになったらAで潜り、真珠を取って右の門へ！','Face a direction and pulse with B. Once a jelly, hold A to dive, get a pearl and reach the right gate!','じゅうじで むきを きめ、Bで およぐ。クラゲなら Aで もぐる。しんじゅを とり、みぎの もんへ！'),
+  genre:'motion',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

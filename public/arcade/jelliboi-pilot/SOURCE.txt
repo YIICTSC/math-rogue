@@ -1,0 +1,12 @@
+JelliBoi: Learning Rogue Lantern Tide
+Original author: FreezingSnail — MIT, copyright 2018.
+Pinned source: https://github.com/FreezingSnail/JelliBoi/tree/a13223c8b15746a0c0ec15e2da25de5dea3687c6
+
+Rule snippets only:
+larva.cpp L31–63, polyp.cpp L47–59, strobilates.cpp L32–95,
+medusa.cpp L51–93, gameEngine.cpp L170–207.
+The compiled subset is vendor/freezingsnail-jelliboi/lifecycle-rules.h.
+See COPYING.txt. Source/notice links do not incorporate any title asset.
+The new expedition course layouts, presentation, creatures, tokens, gate,
+LCD fonts are Learning Rogue originals. No data from
+the original ROM, sprites, maps, sound or libraries is shipped.
