@@ -101,7 +101,7 @@ try{
    await reach(()=>host.locator('[data-wind-control="16"]').isEnabled(),'fully loaded flight',460);
    await d.want('scene','cover');await host.focus();await d.press(16);await d.want('scene','select');
    if(level>1){await d.press(2);await d.want('stage',level-1);}
-   await d.press(16,215,60);await d.want('scene','air');await d.want('phase',0);await d.want('stage',level-1);
+   await d.press(16,435,90);await d.want('scene','air');await d.want('phase',0);await d.want('stage',level-1);
    await d.want('angle',0);await d.want('turns',0);await d.want('boosts',0);
   }
   await reach(()=>host.locator('[data-wind-control="16"]').isEnabled(),'native flight ready',460);
@@ -133,7 +133,7 @@ try{
    await d.ring();await d.want('phase',1);
    await cap('ついたよ。Aで つぎへ、Bで こうろを えらぶ。','Landed! A continues, B picks a route.','着きました。Aで次へ、Bで航路を選ぶ。');
    best=await d.n('score');assert.deepEqual(await save(),{unlocked:2,best});
-   await host.focus();await d.press(16,200,65);await d.want('scene','air');await d.want('stage',1);await d.want('phase',0);await d.want('turns',0);await shot('windward-full-next-route');
+   await host.focus();await d.press(16,435,90);await d.want('scene','air');await d.want('stage',1);await d.want('phase',0);await d.want('turns',0);await shot('windward-full-next-route');
    await page.reload({waitUntil:'domcontentloaded'});await d.want('unlocked',2);await begin(2);await d.want('passed',0);
    assert.deepEqual(await save(),{unlocked:2,best});
   }else{

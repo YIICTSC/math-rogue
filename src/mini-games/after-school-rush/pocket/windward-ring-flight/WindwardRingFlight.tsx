@@ -134,12 +134,13 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
   input.current.pointers.set(e.pointerId,bit);input.current.pulse|=bit;e.currentTarget.setPointerCapture(e.pointerId);
  };
  const up=(e:PointerEvent<HTMLButtonElement>,cancel=false)=>{
+  touched.current=performance.now();
   const inp=input.current,bit=inp.pointers.get(e.pointerId);inp.pointers.delete(e.pointerId);
   if(cancel&&bit&&!Array.from(inp.keys.values()).concat(Array.from(inp.pointers.values())).includes(bit))inp.pulse&=~bit;
  };
  const button=(bit:number,name:string)=><button key={bit} type="button" className={bit===MENU?'arduboy-case-reset':'arduboy-control'} data-wind-control={bit} aria-label={name} disabled={waiting||error||paused}
   onPointerDown={e=>down(e,bit)} onPointerUp={e=>up(e)} onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
-  onClick={e=>{if(!e.detail&&!paused&&loaded.current&&performance.now()-touched.current>350){wake();input.current.pulse|=bit;}}}>{bit>=A?name:null}</button>;
+  onClick={e=>{if(!e.detail&&!(e.nativeEvent instanceof PointerEvent&&e.nativeEvent.pointerType)&&!paused&&loaded.current&&performance.now()-touched.current>350){wake();input.current.pulse|=bit;}}}>{bit>=A?name:null}</button>;
  const caption=error?copy.loadError:waiting?copy.waiting:view.scene==='cover'?copy.cover:view.scene==='select'?copy.select:view.scene==='finish'?copy.finish:
   view.paused?copy.pause:view.phase===1?(trial?copy.shortClear:copy.clear):view.phase===2?(trial?copy.shortLoss:copy.fullLoss):
   view.phase===3?copy.shortTime:copy.fly;
