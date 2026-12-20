@@ -76,7 +76,7 @@ try{
   await page.locator('#lang').click({force:true});await page.waitForFunction(v=>document.querySelector('canvas').toDataURL()!==v,color);
   assert.equal(await attr('board'),startBoard);
   if(!trial){
-   assert((await unit.locator('footer a').first().getAttribute('href')).endsWith('/math-rogue/arcade/floor-fall-pilot/LICENSE.txt'));
+   for(const name of ['LICENSE.txt','SOURCE.txt','BUILD.txt'])assert.equal(await unit.locator('footer a[href$="/math-rogue/arcade/floor-fall-pilot/'+name+'"]').count(),1,'local clickable '+name);
    assert.deepEqual(await (await ctx.request.get(address+'arcade/floor-fall-pilot/LICENSE.txt')).body(),license);
    assert.deepEqual(await (await ctx.request.get(address+'arcade/floor-fall-pilot/SOURCE.txt')).body(),source);
    await control(16).click();await wait('phase',1);
