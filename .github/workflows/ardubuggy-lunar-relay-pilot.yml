@@ -22,9 +22,10 @@ jobs:
           curl -fSsL --retry 3 "$src/controls.h" > /tmp/ardubuggy-controls
           cmp /tmp/ardubuggy-license public/arcade/ardubuggy-lunar-relay/COPYING.txt
           cmp /tmp/ardubuggy-license vendor/nononano-ardubuggy/COPYING.txt
-          sed -n '6,25p' /tmp/ardubuggy-controls | grep -F 'everyXFrames(4)'
-          sed -n '6,25p' /tmp/ardubuggy-controls | grep -F 'justPressed(B_BUTTON)'
+          sed -n '6,30p' /tmp/ardubuggy-controls | grep -F 'everyXFrames(4)'
+          sed -n '6,30p' /tmp/ardubuggy-controls | grep -F 'justPressed(B_BUTTON)'
           g++ -std=c++17 -Werror -Wall -Wextra -fsyntax-only vendor/nononano-ardubuggy/lunar-relay.cpp
           sh scripts/build-ardubuggy-lunar-relay.sh /tmp/ardubuggy.wasm
           sha256sum /tmp/ardubuggy.wasm
           printf 'ARDUBUGGY_WASM_BASE64=';base64 -w0 /tmp/ardubuggy.wasm;echo
+          node scripts/test-ardubuggy-lunar-relay-wasm.mjs /tmp/ardubuggy.wasm

@@ -1,4 +1,4 @@
-// NonoNano's Unlicense controls.h L6–25, at 65ddafa84865a4130848f73b81a35b55be1d9683.
+// NonoNano's Unlicense controls.h L6–30, at 65ddafa84865a4130848f73b81a35b55be1d9683.
 // This narrow adaptation is only the throttle, coast, brake and rising edge.
 #pragma once
 namespace ardu_buggy_author {

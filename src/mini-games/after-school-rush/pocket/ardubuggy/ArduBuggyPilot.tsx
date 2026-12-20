@@ -24,7 +24,7 @@ const T={
  original:['原作','Based on','げんさく'],lcd:['月面で測定機器を調べる探査車','Rover surveying lunar instruments','つきで きかいを しらべる くるま'],
 } as const;
 const BASE='arcade/ardubuggy-lunar-relay/';
-const SOURCE='https://github.com/NonoNano/ArduBuggy/blob/65ddafa84865a4130848f73b81a35b55be1d9683/controls.h#L6-L25';
+const SOURCE='https://github.com/NonoNano/ArduBuggy/blob/65ddafa84865a4130848f73b81a35b55be1d9683/controls.h#L6-L30';
 const SAVE='learning-rogue:ardubuggy-lunar-relay:v1';
 const KEY:Readonly<Record<string,number>>={ArrowLeft:1,ArrowRight:2,a:1,d:2,z:16,x:32,Enter:16,Escape:64};
 const url=(file:string)=>new URL(BASE+file,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
