@@ -38,6 +38,7 @@ export const POCKET_ORIGINS={
  'yard/pocket-dazzle-glasswind':{genre:'action',title:'Dazzle Dash',author:'Peter Brown'},
  'roof/pocket-jump-boy-2':{genre:'action',title:'Jump Boy 2',author:'t-iwasaki'},
  'yard/pocket-tackle-box':{genre:'care',title:'Tackle Box',author:'Matt Greer'},
+ 'lab/pocket-undertow-beacon':{genre:'puzzle',title:'Undertow',author:'bitb4nger'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

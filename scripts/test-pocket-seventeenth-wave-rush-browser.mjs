@@ -19,6 +19,9 @@ const jumpIdle=(()=>{
  if(jumpRules.jb_get(26)||jumpRules.jb_get(7))throw Error('Idle Jump Boy must not move or collect at standstill');
  return {phase:jumpRules.jb_get(0),time:jumpRules.jb_get(1)};
 })();
+import {winBeacon,loseBeacon} from './fixtures/undertow-beacon-tape.mjs';
+const {instance:{exports:undertowRules}}=await WebAssembly.instantiate(await readFile('public/arcade/undertow-beacon/core.wasm'));
+const undertowShort=winBeacon(undertowRules,0,true),undertowFull=winBeacon(undertowRules,0,false),undertowDusk=loseBeacon(undertowRules);
 const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
 const output=process.env.QA_OUTPUT??'tmp/pocket-four-new-proof';
 
@@ -59,6 +62,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'lab/pocket-undertow-beacon',shell:'.undertow-beacon-pilot',type:'undertow',attr:'data-undertow-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-undertow-button',title:'[data-undertow-scene="cover"]',titleName:'Undertow',author:'bitb4nger'},
   {id:'yard/pocket-tackle-box',shell:'.tackle-box-pilot',type:'tackle',attr:'data-tk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-tk-control',title:'[data-tk-phase="0"]',titleName:'Tackle Box',author:'Matt Greer'},
   {id:'roof/pocket-jump-boy-2',shell:'.jump-boy-2-pilot',type:'jumpboy',attr:'data-jb2-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jb2-button',title:'[data-jb2-scene="cover"]',titleName:'Jump Boy 2',author:'t-iwasaki'},
   {id:'yard/pocket-dazzle-glasswind',shell:'.dazzle-glasswind',type:'dazzle',attr:'data-daz-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-daz-control',title:'[data-daz-phase="0"]',titleName:'Dazzle Dash',author:'Peter Brown'},
@@ -71,13 +75,15 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='jumpboy'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='tackle'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='undertow'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='undertow'),false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -160,7 +166,7 @@ try {
    }
    const points=[];
    for(const n of buttons){
-    const nativeControl=['incher','mosaic'].includes(mode.type)?({1:1,2:2,4:3,8:4,16:5,32:6})[n]:n;
+    const nativeControl=['incher','mosaic','undertow'].includes(mode.type)?({1:1,2:2,4:3,8:4,16:5,32:6})[n]:n;
     const target=host.locator('['+mode.control+'="'+nativeControl+'"]'),box=await target.boundingBox();
     assert(box&&box.width>=44&&box.height>=44,n+' true touch dimensions');
     assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));}),'real controls must be reachable');
@@ -176,6 +182,16 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const undertowSave='learning-rogue:undertow-beacon:v1';
+  const undertowInput={1:1,2:2,3:4,4:8,5:16,6:32};
+  const undertowState=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),undertowSave);
+  async function runUndertow(tape){
+   for(const command of tape){
+    if(command){await tap(undertowInput[command]);continue;}
+    await reach(async()=>await attr('phase')==='4','real opponent turn has begun');
+    await reach(async()=>['0','6'].includes(await attr('phase')),'animated opponent turn resolved');
+   }
+  }
   const tackleSave='learning-rogue:tackle-box-moonwake:v1';
   async function castTackle(){
    await reach(async()=>await attr('phase')==='1','a loaded Moonwake dock');
@@ -389,6 +405,32 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='undertow'){
+   await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0','loaded tactical trial board');
+   await host.focus();assert.equal(await v('limit'),3);assert.equal(await saved(),null);
+   if(unqualified){
+    const units=await attr('units');
+    if(browseOnly){
+     await runUndertow([5,2]);await reach(async()=>await attr('phase')==='1'&&await attr('x')==='2','real highlighted terrain without committing a move');
+     const costs=(await attr('cost')).split(',').map(Number);
+     assert.equal(costs[3*9+2],1);assert.equal(costs[3*9+4],127,'enemy-occupied bridge is unreachable');
+     assert.equal(costs[2*9+4],127,'water cannot be crossed');
+     await runUndertow([6,6]);await reach(async()=>await attr('phase')==='0'&&await attr('x')==='1','cancel reach preview and refocus the ally');
+    }
+    assert.equal(await v('turn'),1);assert.equal(await v('played'),0);assert.equal(await attr('units'),units);
+    assert.equal(await saved(),null);
+   }else if(wins){
+    await runUndertow(undertowShort.tape);
+    await reach(async()=>await attr('phase')==='5'&&await attr('mask')==='1','lighting the beacon ends the real trial');
+    assert.equal(await v('turn'),undertowShort.turn);assert.equal(await v('steps'),undertowShort.moves);assert.equal(await v('score'),undertowShort.score);
+   }else if(activeTimeout){
+    await runUndertow([5,2,5,5]);await reach(async()=>await attr('phase')==='0'&&await attr('played')==='1','actual ally move and committed action');
+    assert.equal(await v('turn'),1);assert.equal(await v('steps'),1);assert.equal(await v('acted'),1);
+   }else{
+    await runUndertow(undertowDusk);
+    assert.equal(await v('phase'),6);assert.equal(await v('turn'),3);assert.equal(await v('played'),1);
+   }
+   assert.equal(await undertowState(),null,'Rush never writes full canal unlocks');
   }else if(mode.type==='tackle'){
    await reach(async()=>await attr('phase')==='1','short trial starts at the native fishing dock');
    assert.equal(await saved(),null);
@@ -609,6 +651,15 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='undertow'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=31_500&&dt<=33_000,'Undertow preserves the full 32-second host window: '+dt);
+   }else{
+    assert.equal(outcome,'mistake','three actual enemy turns end the trial rather than a wall clock');
+    assert(dt<10_000,'native dusk occurs long before the host timer');
+   }
+  }
   if(mode.type==='tackle'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(unqualified&&!browseOnly){
@@ -688,6 +739,28 @@ try {
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
+  }else if(mode.type==='undertow'){
+   await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full canal selection');
+   await tap(16);await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0'&&await attr('limit')==='13','new first full canal board');
+   assert.equal(await undertowState(),null);
+   if(wins){
+    // A real provisional move can be undone without leaving the changed unit position in the board.
+    const units=await attr('units');await runUndertow([5,2,5]);
+    await reach(async()=>await attr('phase')==='2','full canal action menu');
+    assert.notEqual(await attr('units'),units);await runUndertow([6,6]);
+    assert.equal(await attr('phase'),'0');assert.equal(await attr('units'),units);
+    await runUndertow(undertowFull.tape);
+    await reach(async()=>await attr('phase')==='5'&&await attr('unlocked')==='2','full first canal solved and second unlocked');
+    assert.deepEqual(await undertowState(),{unlocked:2,best:undertowFull.score});
+    assert.deepEqual(await saved(),{best:undertowFull.score});
+    await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0','second independent full canal');
+    await proof('full-second-canal-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+    await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','second canal still unlocked on reload');
+    await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','persisted canal selection');
+    await tap(2);assert.equal(await v('stage'),1);
+    await tap(16);await reach(async()=>await attr('scene')==='board'&&await attr('stage')==='1'&&await attr('phase')==='0','saved second canyon opens');
    }
   }else if(mode.type==='tackle'){
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),tackleSave),null,'the independent full fishing journal has no trial captures');

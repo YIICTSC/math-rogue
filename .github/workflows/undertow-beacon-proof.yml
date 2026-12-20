@@ -1,0 +1,69 @@
+name: Undertow Beacon licensed native and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-undertow-beacon, codex/mini-game-rush-native-thirty-one-undertow]
+    paths:
+      - 'vendor/bitb4nger-undertow/**'
+      - 'public/arcade/undertow-beacon/**'
+      - 'src/mini-games/after-school-rush/pocket/undertow-beacon/**'
+      - 'scripts/undertow-beacon-build.sh'
+      - 'scripts/test-undertow-beacon-*.mjs'
+      - 'scripts/fixtures/undertow-beacon-tape.mjs'
+      - '.github/workflows/undertow-beacon-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/bitb4nger-undertow/
+            public/arcade/undertow-beacon/
+            scripts/undertow-beacon-build.sh
+            scripts/test-undertow-beacon-native.mjs
+            scripts/fixtures/undertow-beacon-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild exact signed-off game rules
+        run: |
+          UNDERTOW_BEACON_NATIVE=1 sh scripts/undertow-beacon-build.sh /tmp/undertow-beacon-native
+          sh scripts/undertow-beacon-build.sh /tmp/undertow-beacon.wasm
+          sha256sum /tmp/undertow-beacon.wasm
+          cmp /tmp/undertow-beacon.wasm public/arcade/undertow-beacon/core.wasm
+          mkdir -p /tmp/undertow-beacon-upstream
+          src='https://raw.githubusercontent.com/bitb4nger/undertow/0d7cba50fbfafa39ca37c44376c567e28589750b'
+          for part in Undertow.ino LICENSE; do curl -fsS --retry 2 "$src/$part" -o "/tmp/undertow-beacon-upstream/$part"; done
+          node scripts/test-undertow-beacon-native.mjs /tmp/undertow-beacon-native /tmp/undertow-beacon.wasm /tmp/undertow-beacon-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/undertow-beacon/
+            scripts/test-undertow-beacon-browser.mjs
+            scripts/fixtures/undertow-beacon-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/undertow-beacon-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/undertow-beacon-fixture/node_modules node_modules
+          /tmp/undertow-beacon-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Navigate actual canal terrain with keyboard and mobile touch
+        env:
+          UNDERTOW_BEACON_PROOF: /tmp/undertow-beacon-proof
+        run: node scripts/test-undertow-beacon-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: undertow-beacon-cabinet-proof
+          path: /tmp/undertow-beacon-proof
+          if-no-files-found: ignore

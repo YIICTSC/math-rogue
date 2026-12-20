@@ -40,6 +40,11 @@ on:
       - 'scripts/fixtures/jump-boy-2-tape.mjs'
       - 'vendor/t-iwasaki-jump-boy-2/**'
       - 'public/arcade/jump-boy-2/**'
+      - 'scripts/test-undertow-beacon-*.mjs'
+      - 'scripts/undertow-beacon-build.sh'
+      - 'scripts/fixtures/undertow-beacon-tape.mjs'
+      - 'vendor/bitb4nger-undertow/**'
+      - 'public/arcade/undertow-beacon/**'
       - 'scripts/test-tackle-box-pilot-*.mjs'
       - 'scripts/build-tackle-box-pilot.sh'
       - 'vendor/matt-greer-tackle-box/**'
@@ -95,6 +100,10 @@ jobs:
       - run: node scripts/test-rush-natural-shards.mjs
       - run: node scripts/test-star-peg-solitaire-wasm.mjs
       - run: node scripts/test-tackle-box-pilot-wasm.mjs
+      - name: Verify the reproducible Undertow kernel
+        run: |
+          sh scripts/undertow-beacon-build.sh "${RUNNER_TEMP}/undertow-beacon.wasm"
+          cmp "${RUNNER_TEMP}/undertow-beacon.wasm" public/arcade/undertow-beacon/core.wasm
       - run: node scripts/test-rush-gate-rally.mjs
       - run: node scripts/test-rush-signal-lens.mjs
       - run: node scripts/test-rush-cloud-release.mjs

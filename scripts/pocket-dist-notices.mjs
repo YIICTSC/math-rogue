@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/undertow-beacon/core.wasm', required: true, notices: [
+    'arcade/undertow-beacon/COPYING.txt', 'arcade/undertow-beacon/SOURCE.txt', 'arcade/undertow-beacon/BUILD.txt',
+  ] },
   { core: 'arcade/tackle-box-pilot/core.wasm', required: true, notices: [
     'arcade/tackle-box-pilot/COPYING.txt', 'arcade/tackle-box-pilot/SOURCE.txt', 'arcade/tackle-box-pilot/BUILD.txt',
   ] },

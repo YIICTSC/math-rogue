@@ -1,0 +1,42 @@
+// Original lantern bell cues and a quiet canal theme.
+export class BeaconAudio{
+ private ctx:AudioContext|undefined; private volume:GainNode|undefined;
+ private timer:ReturnType<typeof setInterval>|undefined; private step=0;
+ enabled=false;
+ private note(i:number,d:number,v:number,type:OscillatorType='sine',wait=0){
+  const c=this.ctx,g=this.volume;if(!c||!g||c.state!=='running')return;
+  const at=c.currentTime+wait,o=c.createOscillator(),a=c.createGain();
+  o.type=type;o.frequency.value=440*2**((i-69)/12);
+  a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(v,at+.014);a.gain.exponentialRampToValueAtTime(.0001,at+d);
+  o.connect(a);a.connect(g);o.start(at);o.stop(at+d+.02);
+ }
+ async set(enabled:boolean){
+  this.enabled=enabled;
+  if(!enabled){this.suspend();return false;}
+  try{
+   this.ctx??=new AudioContext();
+   if(!this.volume){this.volume=this.ctx.createGain();this.volume.gain.value=.18;this.volume.connect(this.ctx.destination);}
+   await this.resume();return this.ctx.state==='running';
+  }catch{this.enabled=false;return false;}
+ }
+ async resume(){
+  if(!this.enabled||!this.ctx)return;
+  await this.ctx.resume().catch(()=>{});
+  if(!this.enabled||this.ctx.state!=='running'||this.timer)return;
+  const tune=[59,66,71,73,71,64,66,62,67,71,69,66,64,61,62,66];
+  const low=[38,41,34,43];this.step=0;
+  this.timer=setInterval(()=>{
+   const i=this.step++%tune.length;
+   this.note(tune[i],.58,.09,'sine');if(i%4===0)this.note(low[i/4],.78,.075,'triangle');
+  },445);
+ }
+ suspend(){if(this.timer){clearInterval(this.timer);this.timer=undefined;}void this.ctx?.suspend().catch(()=>{});}
+ effect(what:number){
+  if(!this.enabled)return;
+  if(what===1||what===3)this.note(71,.09,.13,'triangle');
+  else if(what===2){this.note(76,.23,.28,'sine');this.note(83,.35,.25,'triangle',.12);}
+  else if(what===4)this.note(49,.14,.23,'square');
+  else if(what===4||what===8)[66,71,75,78].forEach((n,i)=>this.note(n,.46,.23,'sine',i*.085));
+ }
+ dispose(){this.enabled=false;this.suspend();void this.ctx?.close().catch(()=>{});}
+}

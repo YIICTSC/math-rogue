@@ -1,0 +1,5 @@
+Undertow by bitb4nger, Copyright (c) 2026 bitb4nger, MIT.
+Pinned author source: https://github.com/bitb4nger/undertow/blob/0d7cba50fbfafa39ca37c44376c567e28589750b/Undertow.ino
+Exact MIT notice including its separate exception: https://github.com/bitb4nger/undertow/blob/0d7cba50fbfafa39ca37c44376c567e28589750b/LICENSE
+Included only Undertow.ino:218–242 (bounded terrain-cost relaxation, hostile occupiers stop traversal).
+The canal expedition, floor maps, terrain costs, names and story, unit actions, art, kana LCD, music and sound are newly authored. No original maps, campaign, sprites, sound, ROM, FX saves, Adafruit simulator font, or Arduboy/hardware code is included.
