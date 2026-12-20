@@ -182,6 +182,8 @@ export function MoonlightMiniPutt(props:Props){
   input.current.pointers.set(e.pointerId,m);input.current.pulse|=m;
  }
  function lift(e:PointerEvent<HTMLButtonElement>,cancel=false){
+  // Record the end as well as the start; a long touch can synthesize a zero-detail click.
+  ptrTime.current=performance.now();
   const i=input.current,bit=i.pointers.get(e.pointerId);i.pointers.delete(e.pointerId);
   if(cancel&&bit!==undefined&&![...i.keys.values(),...i.pointers.values()].includes(bit)){
    i.pulse&=~bit;if(bit===A)i.cancel=true;
@@ -190,7 +192,7 @@ export function MoonlightMiniPutt(props:Props){
  const ctrl=(m:number,name:string)=><button type="button" key={m} aria-label={name} className={m===MENU?'arduboy-case-reset':'arduboy-control'}
   disabled={loading||error||paused} data-putt-control={m}
   onPointerDown={e=>press(e,m)} onPointerUp={e=>lift(e)} onPointerCancel={e=>lift(e,true)} onLostPointerCapture={e=>lift(e,true)}
-  onClick={e=>{if(!e.detail&&ready.current&&!paused&&performance.now()-ptrTime.current>350){wake();input.current.pulse|=m;}}}>{m>=A?name:null}</button>;
+  onClick={e=>{if(!e.detail&&!(e.nativeEvent instanceof PointerEvent&&e.nativeEvent.pointerType)&&ready.current&&!paused&&performance.now()-ptrTime.current>350){wake();input.current.pulse|=m;}}}>{m>=A?name:null}</button>;
  const cap=error?T.error:loading?T.load:view.scene==='title'?T.cover:view.scene==='select'?T.select:view.scene==='complete'?T.complete:
   view.pause?T.paused:view.phase===1?(trial?T.trialClear:view.index===HOLES-1?T.last:T.clear):
   view.phase===2?T.trialStrokes:view.phase===3?T.trialTime:view.gap?T.gap:view.rolling?T.roll:T.aim;
