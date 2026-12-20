@@ -1,0 +1,75 @@
+name: German Whist Lantern Library trick and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-german-whist-lantern-library, codex/mini-game-rush-audio-visual-47-whist]
+    paths:
+      - 'vendor/ppot-german-whist/**'
+      - 'public/arcade/german-whist-lantern-library/**'
+      - 'src/mini-games/after-school-rush/pocket/german-whist-lantern-library/**'
+      - 'scripts/*german-whist-lantern-library*'
+      - '.github/workflows/german-whist-lantern-library-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-german-whist/
+            public/arcade/german-whist-lantern-library/
+            scripts/build-german-whist-lantern-library.sh
+            scripts/test-german-whist-lantern-library-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match core bytes and test exact pinned follow-suit/trick rules
+        run: |
+          WHIST_NATIVE=1 sh scripts/build-german-whist-lantern-library.sh /tmp/whist-native
+          sh scripts/build-german-whist-lantern-library.sh /tmp/whist.wasm
+          cmp /tmp/whist.wasm public/arcade/german-whist-lantern-library/core.wasm
+          sha256sum /tmp/whist.wasm
+          mkdir /tmp/upstream
+          pin='https://raw.githubusercontent.com/Press-Play-On-Tape/GermanWhist/b4651f281c1523ab5e8950f602e9c1e264599412'
+          curl -fsS --retry 2 "$pin/LICENSE" -o /tmp/upstream/LICENSE
+          curl -fsS --retry 2 "$pin/Whist/src/states/PlayGameState_Utils.cpp" -o /tmp/upstream/PlayGameState_Utils.cpp
+          [ "$(git hash-object /tmp/upstream/LICENSE)" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4 ]
+          [ "$(git hash-object /tmp/upstream/PlayGameState_Utils.cpp)" = f8f31bc086334503d09d71764b3b4134a56e408f ]
+          node scripts/test-german-whist-lantern-library-native.mjs /tmp/whist-native /tmp/whist.wasm /tmp/upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/german-whist-lantern-library/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/german-whist-lantern-library/
+            scripts/test-german-whist-lantern-library-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Setup isolated dependencies and typecheck before browser install
+        run: |
+          npm install --prefix /tmp/whist-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/whist-deps/node_modules node_modules
+          /tmp/whist-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/german-whist-lantern-library/GermanWhistLanternLibrary.tsx
+      - run: /tmp/whist-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play actual keyboard and touch cabinets
+        env:
+          WHIST_BROWSER_PROOF: /tmp/whist-proof
+        run: node scripts/test-german-whist-lantern-library-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: german-whist-lantern-library-cabinet-proof
+          path: /tmp/whist-proof
+          if-no-files-found: ignore

@@ -52,6 +52,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-microtd-garden-lab':{genre:'puzzle',title:'MicroTD',author:'Miloslav Číž (drummyfish)'},
  'lab/pocket-fantasy-rampage':{genre:'puzzle',title:'Fantasy Rampage',author:'TEAM a.r.g.'},
  'yard/pocket-sirene-tide-lantern':{genre:'action',title:'Sirène',author:'TEAM a.r.g.'},
+ 'lab/pocket-german-whist-lantern-library':{genre:'puzzle',title:'German Whist',author:'Press Play On Tape'},
  'lab/pocket-escaper-droid-mirror-archive':{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'},
  'yard/pocket-fast-aurora-circuit':{genre:'race',title:'Fast',author:'Byron Holldorf'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;

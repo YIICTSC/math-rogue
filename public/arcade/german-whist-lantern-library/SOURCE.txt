@@ -1,0 +1,7 @@
+German Whist — Learning Rogue: Lantern Library Tables
+Original Arduboy game: Press Play On Tape (Filmote code; Vampirics original graphics). No endorsement.
+Only the trick winner and required lead-suit decisions from the original code were adapted. These decisions correspond to PlayGameState::whoWonTheTrick and PlayGameState::isValidPlay.
+https://github.com/Press-Play-On-Tape/GermanWhist/blob/b4651f281c1523ab5e8950f602e9c1e264599412/Whist/src/states/PlayGameState_Utils.cpp#L76-L126
+Pinned upstream BSD-3-Clause license:
+https://github.com/Press-Play-On-Tape/GermanWhist/blob/b4651f281c1523ab5e8950f602e9c1e264599412/LICENSE
+This edition does not embed the original game, code outside that logic, README text, ROM, AI, cards, UI, fonts, audio, graphics, or original deals. The game is a no-stakes two-player card challenge; scores are puzzle results only.

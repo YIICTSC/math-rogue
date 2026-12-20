@@ -1,0 +1,5 @@
+This directory serves the open rule core and local attribution.
+Source in Learning Rogue: vendor/ppot-german-whist/{library-whist.cpp,trick-rules.h,UPSTREAM.json,COPYING.txt}
+This edition's direct source is built with: sh scripts/build-german-whist-lantern-library.sh
+The dedicated CI rebuilds core.wasm and compares its bytes, exercises the narrow rule slice exhaustively and plays the original new deals through the keyboard/touch cabinet.
+Original source: https://github.com/Press-Play-On-Tape/GermanWhist/tree/b4651f281c1523ab5e8950f602e9c1e264599412

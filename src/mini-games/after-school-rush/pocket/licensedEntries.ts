@@ -53,7 +53,9 @@ export const FANTASY_RAMPAGE_FOUR_LIGHTS_KEY='lab/pocket-fantasy-rampage' as con
 export const SIRENE_TIDE_LANTERN_KEY='yard/pocket-sirene-tide-lantern' as const;
 export const ESCAPER_DROID_MIRROR_ARCHIVE_KEY='lab/pocket-escaper-droid-mirror-archive' as const;
 export const FAST_AURORA_CIRCUIT_KEY='yard/pocket-fast-aurora-circuit' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY] as const;
+export const GERMAN_WHIST_LANTERN_LIBRARY_KEY='lab/pocket-german-whist-lantern-library' as const;
+
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY,GERMAN_WHIST_LANTERN_LIBRARY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -238,6 +240,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ・潮灯の海','Learning Rogue Tide Lantern','がくロ・しおびの うみ'),
   cue:loc('灯の高さでBを線の数だけためて、はなす。2つの灯を開け、鐘まで泳ごう！','Line up with each lamp. Hold B to match its bar count, then release. Open both and swim to the bell!','ひの たかさで Bを せんの かずまで ためて はなす。ふたつ とも ひらき、かねまで およごう！'),
   genre:'motion',icon:'wind',seconds:18,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:GERMAN_WHIST_LANTERN_LIBRARY_KEY,chapter:8,game:{id:'pocket-german-whist-lantern-library',
+  title:loc('学ロ・灯りの書庫','Learning Rogue: Lantern Library','がくロ・あかりの しょこ'),
+  cue:loc('左右で札を選び、Aで出す・進む。札を2回集めたら、得点戦で3回中2回取ろう！','Choose a card with Left/Right. A plays or advances. Draft twice, then win two of three scored tricks!','ひだり・みぎで ふだを えらぶ。Aで だす・すすむ。2かい あつめて、てんとりで 3かいのうち 2かい とろう！'),
+  genre:'logic',icon:'books',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

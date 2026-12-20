@@ -77,6 +77,10 @@ on:
       - 'scripts/fixtures/escaper-droid-archive-route.mjs'
       - 'vendor/team-arg-escaper-droid/**'
       - 'public/arcade/escaper-droid-mirror-archive/**'
+      - 'scripts/test-german-whist-lantern-library-*.mjs'
+      - 'scripts/build-german-whist-lantern-library.sh'
+      - 'vendor/ppot-german-whist/**'
+      - 'public/arcade/german-whist-lantern-library/**'
       - 'scripts/test-sirene-tide-lantern-*.mjs'
       - 'scripts/sirene-tide-lantern-build.sh'
       - 'scripts/fixtures/sirene-tide-rush-browser-driver.mjs'
@@ -264,6 +268,8 @@ jobs:
             public/arcade/microtd-garden-lab
             vendor/team-arg-escaper-droid
             public/arcade/escaper-droid-mirror-archive
+            vendor/ppot-german-whist
+            public/arcade/german-whist-lantern-library
             vendor/team-arg-sirene
             public/arcade/sirene-tide-lantern
             vendor/byron-holldorf-fast
@@ -407,6 +413,19 @@ jobs:
           CLANGXX=clang++-18 sh scripts/sirene-tide-lantern-build.sh "$RUNNER_TEMP/sirene.wasm"
           cmp "$RUNNER_TEMP/sirene.wasm" public/arcade/sirene-tide-lantern/core.wasm
           node scripts/test-sirene-tide-lantern-native.mjs "$RUNNER_TEMP/sirene-native" "$RUNNER_TEMP/sirene.wasm" "$RUNNER_TEMP/sirene-source"
+
+      - name: Prove German Whist authored cards, pinned rule boundaries and exact compiled bytes
+        run: |
+          mkdir "$RUNNER_TEMP/whist-source"
+          src='https://raw.githubusercontent.com/Press-Play-On-Tape/GermanWhist/b4651f281c1523ab5e8950f602e9c1e264599412'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/whist-source/LICENSE"
+          curl -fSsL --retry 3 "$src/Whist/src/states/PlayGameState_Utils.cpp" > "$RUNNER_TEMP/whist-source/PlayGameState_Utils.cpp"
+          test "$(git hash-object "$RUNNER_TEMP/whist-source/LICENSE")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/whist-source/PlayGameState_Utils.cpp")" = f8f31bc086334503d09d71764b3b4134a56e408f
+          WHIST_NATIVE=1 sh scripts/build-german-whist-lantern-library.sh "$RUNNER_TEMP/whist-native"
+          CLANGXX=clang++-18 sh scripts/build-german-whist-lantern-library.sh "$RUNNER_TEMP/whist.wasm"
+          cmp "$RUNNER_TEMP/whist.wasm" public/arcade/german-whist-lantern-library/core.wasm
+          node scripts/test-german-whist-lantern-library-native.mjs "$RUNNER_TEMP/whist-native" "$RUNNER_TEMP/whist.wasm" "$RUNNER_TEMP/whist-source"
 
   verify:
     name: verify
