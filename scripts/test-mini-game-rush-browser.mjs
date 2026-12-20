@@ -295,7 +295,7 @@ try{
   if(w>h){const r=await lcd.boundingBox();assert(r&&Math.abs(w/2-(r.x+r.width/2))<=1.5,'centered native LCD');}
   if(output)await host.screenshot({path:join(output,'pocket-full-'+w+'.png')});
   await noLegacy();
-  await act(p.getByRole('button',{name:/^(戻る|もどる)$/}));await card.waitFor();
+  await act(p.locator('[data-asr-library-back]'));await card.waitFor();
   assert.deepEqual(await oldBytes(),oldValues);
   assert.deepEqual(errors,[]);
   await cdp?.detach();await p.close();

@@ -162,7 +162,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     data-hollow-score={liveScore} data-hollow-cycle={cycle}
     onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
-    {!embedded&&<header><button type="button" onClick={onBack}>{l(COPY.back)}</button><h1>{title}</h1>
+    {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{l(COPY.back)}</button>}<h1>{title}</h1>
       {!cabinet&&menu}</header>}
     <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:physicalActions,menu:embedded?null:menu,native:true,compact:embedded}):frame}
       {summary}</figure>

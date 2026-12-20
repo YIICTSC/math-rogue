@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+
+const root='http://127.0.0.1:4488/';
+const screenshots=process.env.QA_OUTPUT;
+const waveKey='learning-rogue:licensed-pocket-wave:v1';
+const spireKey='learning-rogue:hopper-spire:v1';
+const player='[data-asr-full-player]';
+const back='[data-asr-library-back]';
+const cardButton='[data-asr-library-entry]';
+const oldBack=/^(?:←\s*)?(?:戻る|もどる|Back|図鑑へ|図鑑に戻る|ずかんへ|Return to the game library)$/i;
+const server=spawn(process.execPath,['./node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4488','--strictPort'],{stdio:['ignore','inherit','inherit']});
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let browser;
+function view(w,h) { return {width:w,height:h}; }
+async function openLibrary(page, tap) {
+ await page.goto(root+'?adminDebug=1',{waitUntil:'domcontentloaded'});
+ const titleButton=page.getByRole('button',{name:'ミニゲーム',exact:true});
+ await titleButton.waitFor({timeout:90000});
+ const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+ if(await notice.isVisible()) await tap(notice.getByRole('button',{name:'わかった！'}));
+ await tap(titleButton);
+ await tap(page.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]'));
+ const picker=page.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
+ await picker.waitFor();
+ const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
+ if(await math.isVisible()) await tap(math);
+ await tap(picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first());
+ await tap(picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first());
+ await tap(page.getByRole('button',{name:'お題図鑑',exact:true}));
+ await page.locator(cardButton).first().waitFor();
+}
+try {
+ if(screenshots)await mkdir(screenshots,{recursive:true});
+ for(let i=0;i<160;i++){
+  if((await fetch(root).catch(()=>null))?.ok)break;
+  assert.equal(server.exitCode,null,'Vite production preview unexpectedly exited');
+  if(i===159)throw Error('Production preview was not reachable');
+  await sleep(250);
+ }
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
+ for(const [w,h,touch] of [[1280,800,false],[320,568,true],[568,320,true],[844,390,true]]){
+  const context=await browser.newContext({viewport:view(w,h),locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block'});
+  try{
+   await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
+   await context.addInitScript(()=>{
+    localStorage.setItem('pixel_spire_clear_count_v1','7');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+    localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
+    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+   });
+   const page=await context.newPage();
+   page.setDefaultTimeout(20000);
+   const tap=loc=>touch?loc.tap():loc.click();
+   await openLibrary(page,tap);
+   const list=page.locator(cardButton);
+   const ids=await list.evaluateAll(entries=>entries.map(el=>el.dataset.asrLibraryEntry));
+   assert(ids.length>=40,'all native cabinet families must be represented');
+   assert.equal(new Set(ids).size,ids.length);
+   assert.equal(await list.filter({hasText:'ラッシュで出会うと解放'}).count(),ids.length,'test only creates isolated earned progress');
+   const markers=await page.evaluate(({ids,waveKey,spireKey})=>{
+    const wave=JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(id=>id!=='roof/hopper-spire-pilot').map(id=>[id,{best:7}]))});
+    const spire=JSON.stringify({v:1,encountered:true,best:7});
+    localStorage.setItem(waveKey,wave);localStorage.setItem(spireKey,spire);
+    return [wave,spire];
+   },{ids,waveKey,spireKey});
+   await openLibrary(page,tap);
+   let origin;
+   for(const id of ids){
+    const label=id+' '+w+'×'+h;
+    const entry=page.locator('[data-asr-library-entry="'+id+'"]');
+    assert.equal(await entry.isDisabled(),false,label+' fixture seeds genuine earned full title');
+    await tap(entry);
+    const nav=page.locator(back);
+    await nav.waitFor();
+    const g=page.locator(player);
+    assert.equal(await g.getByRole('button',{name:'図鑑にもどる',exact:true}).count(),1,label+' one labeled return');
+    assert.equal(await g.getByRole('button',{name:oldBack}).count(),0,label+' no leftover local Back');
+    const lcd=g.locator('.arduboy-display').first();
+    await lcd.waitFor();
+    const geo=await page.evaluate(({back,player})=>{
+     const frame=document.querySelector(player),button=frame.querySelector(back),body=frame.querySelector('.asr-library-player-body');
+     const r=button.getBoundingClientRect(),c=body.getBoundingClientRect(),l=body.querySelector('.arduboy-display').getBoundingClientRect();
+     const inside=(rect,other)=>rect.top>=other.top-.5&&rect.bottom<=other.bottom+.5&&rect.left>=other.left-.5&&rect.right<=other.right+.5;
+     const keys=[...body.querySelectorAll('.arduboy-ab button, .arduboy-dpad button')].filter(el=>el.getClientRects().length);
+     const rectKey=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};
+     return {back:[r.x,r.y,r.width,r.height], top:c.top, body:[c.x,c.y,c.width,c.height], lcd:[l.x,l.y,l.width,l.height], keyCount:keys.length,
+       keys:keys.map(el=>({rect:rectKey(el),inside:inside(el.getBoundingClientRect(),c)})),
+       unblocked:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+    },{back,player});
+    if(!origin)origin=geo.back.slice(0,2);
+    assert.deepEqual(geo.back.slice(0,2),origin,label+' same upper-left location');
+    assert(geo.back[2]>=44&&geo.back[3]>=44&&geo.unblocked,label+' back target is at least 44px and hit-testable');
+    assert(geo.top>=geo.back[1]+geo.back[3],label+' nav and playfield never overlap');
+    assert(geo.lcd[2]>60&&geo.lcd[3]>28,label+' cabinet stays legible: '+JSON.stringify(geo.lcd));
+    assert(geo.keyCount>=5,label+' original full cabinet controls remain');
+    const inView=geo.keys.filter(k=>k.inside);
+    assert(inView.length>=5,label+' physical controls fit without scrolling: '+JSON.stringify(geo));
+    if(id==='roof/hopper-spire-pilot'){
+     const spire=g.locator('[data-spire-ready=true]');
+     await spire.waitFor();
+     await tap(spire.locator('[data-spire-key=A]'));
+     await g.locator('[data-spire-phase="1"]').waitFor();
+     await tap(spire.locator('[data-spire-key=A]'));
+     await g.locator('[data-spire-phase="4"]').waitFor();
+     assert.deepEqual((await nav.boundingBox()),{x:geo.back[0],y:geo.back[1],width:geo.back[2],height:geo.back[3]},label+' playing and paused never move Back');
+    }
+    if(screenshots&&['roof/hopper-spire-pilot','lab/pocket-hollow-seeker','gym/pocket-breakout-v','yard/pocket-trolly-fish-lantern-current'].includes(id)) await page.screenshot({path:join(screenshots,id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
+    if(touch) await tap(nav);
+    else { await nav.focus(); await page.keyboard.press(ids.indexOf(id)%2===0?'Enter':'Space'); }
+    await entry.waitFor();
+    assert.equal(await page.locator(player).count(),0,label+' always returns to the library');
+    await page.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,id);
+   }
+   assert.deepEqual(await page.evaluate(([waveKey,spireKey])=>[localStorage.getItem(waveKey),localStorage.getItem(spireKey)],[waveKey,spireKey]),markers);
+   await tap(page.getByRole('button',{name:/タイトルへ/}));
+   await tap(page.getByRole('button',{name:/^ミックスラッシュ/}));
+   await page.locator('.asr-native-cabinet[data-asr-phase=ready]').waitFor();
+   assert.equal(await page.locator(back).count(),0,'the shared Back does not appear in short rounds');
+   console.log('PASS native full library navigation',w,h,ids.length,'all titles; real return/focus on each');
+  }finally{await context.close();}
+ }
+}finally{
+ await browser?.close();
+ server.kill('SIGTERM');
+}
