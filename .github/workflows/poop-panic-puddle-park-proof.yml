@@ -1,0 +1,24 @@
+name: Poop Panic Puddle Park licensed care proof
+on:
+  push:
+    branches: [codex/pocket-poop-panic-puddle-park]
+    paths: ['vendor/inajob-poop-panic/**','scripts/build-poop-panic-puddle-park.sh','.github/workflows/poop-panic-puddle-park-proof.yml','public/arcade/poop-panic-puddle-park/**']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/inajob-poop-panic/
+            public/arcade/poop-panic-puddle-park/
+            scripts/build-poop-panic-puddle-park.sh
+      - run: |
+          CLANGXX=clang++-18 sh scripts/build-poop-panic-puddle-park.sh /tmp/puddle-park.wasm
+          sha256sum /tmp/puddle-park.wasm
+          echo 'PUDDLE_WASM_BEGIN'
+          base64 -w0 /tmp/puddle-park.wasm
+          echo
+          echo 'PUDDLE_WASM_END'
