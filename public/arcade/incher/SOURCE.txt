@@ -1,0 +1,5 @@
+Incher, code by Dial (DLeinHellios), Copyright (c) 2021 DLeinHellios, MIT.
+Fixed author source: https://github.com/DLeinHellios/arduboy-incher/blob/0d68b608f77efdd0b8afa5b8d2893d5838b72b32/game.h
+Exact MIT terms: https://github.com/DLeinHellios/arduboy-incher/blob/0d68b608f77efdd0b8afa5b8d2893d5838b72b32/LICENSE
+Copied only game.h:464–480,483–504,507–535,712–723 (adjacent patrol attacks, legal adjacent movement, up to five random movement attempts, key/exit order).
+All new greenhouse expeditions, characters, glyphs, pixel artwork, sound, scripts and usability adaptations authored for Learning Rogue. No original ROM, ZN art, bitmaps, font, level or spawn data, game sound, or machine-specific code is included.

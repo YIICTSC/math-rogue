@@ -1,0 +1,36 @@
+name: Incher licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-incher-greenhouse]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/dial-incher/
+            public/arcade/incher/
+            scripts/incher-build.sh
+            scripts/test-incher-native.mjs
+            scripts/fixtures/incher-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild exact signed-off game rules
+        run: |
+          INCHER_NATIVE=1 sh scripts/incher-build.sh /tmp/incher-native
+          sh scripts/incher-build.sh /tmp/incher.wasm
+          sha256sum /tmp/incher.wasm
+          if [ -f public/arcade/incher/core.wasm ]; then
+            cmp /tmp/incher.wasm public/arcade/incher/core.wasm
+            mkdir -p /tmp/incher-upstream
+            src='https://raw.githubusercontent.com/DLeinHellios/arduboy-incher/0d68b608f77efdd0b8afa5b8d2893d5838b72b32'
+            for part in game.h LICENSE; do curl -fsS --retry 2 "$src/$part" -o "/tmp/incher-upstream/$part"; done
+            node scripts/test-incher-native.mjs /tmp/incher-native /tmp/incher.wasm /tmp/incher-upstream
+          else
+            base64 -w 0 /tmp/incher.wasm
+            echo
+          fi

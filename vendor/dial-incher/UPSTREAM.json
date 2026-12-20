@@ -1,0 +1,37 @@
+{
+  "title": "Incher",
+  "author": "Dial (DLeinHellios)",
+  "license": "MIT",
+  "ref": "0d68b608f77efdd0b8afa5b8d2893d5838b72b32",
+  "source": "https://github.com/DLeinHellios/arduboy-incher",
+  "gameBlob": "5a8960d46e68b669a08a80fafa6d4c7bf0d6e9cc",
+  "licenseBlob": "a99d5828623483af71291f8169c71b3e5f4f0ec5",
+  "slices": {
+    "adjacent-attack.inc": [
+      464,
+      480
+    ],
+    "valid-enemy-step.inc": [
+      483,
+      504
+    ],
+    "enemy-roam.inc": [
+      507,
+      535
+    ],
+    "gate.inc": [
+      712,
+      723
+    ]
+  },
+  "excluded": [
+    "ZN art and screenshots",
+    "bitmaps.h",
+    "tilemaps.h",
+    "upstream layout and placement data",
+    "ROM",
+    "fonts",
+    "Arduboy2",
+    "upstream audio and machine code"
+  ]
+}
