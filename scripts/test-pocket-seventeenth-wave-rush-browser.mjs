@@ -1168,23 +1168,23 @@ try {
      for(let n=1;n<=(browseOnly?4:2);n++){await memoryPost.press(1);await memoryPost.want('misses',n);}
      await memoryPost.want('mode',browseOnly?5:1);await proof(browseOnly?'genuine-miss-limit':'two-wrong-turns');
     }else if(browseOnly){
-     await post.walk(post.first.slice(0,3));await post.want('cursor',3);await post.want('deliveries',0);
-     await post.press(32);await post.want('replays',1);await post.want('cursor',0);await proof('real-partial-and-hint-no-delivery');
+     await memoryPost.walk(memoryPost.first.slice(0,3));await memoryPost.want('cursor',3);await memoryPost.want('deliveries',0);
+     await memoryPost.press(32);await memoryPost.want('replays',1);await memoryPost.want('cursor',0);await proof('real-partial-and-hint-no-delivery');
     }
     assert.equal(await saved(),null,'recall, hint, or misses do not unlock');
    }else{
-    await post.walk(post.first.slice(0,-1));await post.want('cursor',8);await post.want('deliveries',0);
+    await memoryPost.walk(memoryPost.first.slice(0,-1));await memoryPost.want('cursor',8);await memoryPost.want('deliveries',0);
     assert.equal(await saved(),null,'no discovery after stepping to the tile short of the mailbox');
-    await post.walk(post.first.slice(-1),8);await post.want('deliveries',1);await post.want('mode',2);
+    await memoryPost.walk(memoryPost.first.slice(-1),8);await memoryPost.want('deliveries',1);await memoryPost.want('mode',2);
     await reach(async()=>!!(await saved()),'genuine first letter delivery discovers TnTank');await proof('actual-first-letter-delivered');
-    if(wins||activeTimeout){await post.want('stage',1);await post.ready();}
-    if(wins){await post.walk(post.second);await post.want('deliveries',2);await post.want('mode',3);}
+    if(wins||activeTimeout){await memoryPost.want('stage',1);await memoryPost.ready();}
+    if(wins){await memoryPost.walk(memoryPost.second);await memoryPost.want('deliveries',2);await memoryPost.want('mode',3);}
     else if(activeTimeout){
-     await post.walk(post.second.slice(0,4));await post.want('cursor',4);
-     await post.press(32);await post.want('replays',1);await post.want('deliveries',1);await proof('partial-second-and-real-hint');
+     await memoryPost.walk(memoryPost.second.slice(0,4));await memoryPost.want('cursor',4);
+     await memoryPost.press(32);await memoryPost.want('replays',1);await memoryPost.want('deliveries',1);await proof('partial-second-and-real-hint');
     }
    }
-   assert.equal(await postRecord(),null,'the short trial cannot write the full-route save');
+   assert.equal(await memoryPostRecord(),null,'the short trial cannot write the full-route save');
   }else if(mode.type==='phase-rail'){
    await phaseRail.want('scene','rails');await phaseRail.want('phase',0);await host.focus();
    await phaseRail.want('trial',1);await phaseRail.want('limit',720);
