@@ -1,0 +1,2 @@
+Build the portable kernel from the Learning Rogue sources: sh scripts/build-knight-move-pilot.sh public/arcade/knight-move-pilot/core.wasm.
+Requires Clang + LLD with wasm32. Redistribute the unabridged MIT COPYING notice with the game.

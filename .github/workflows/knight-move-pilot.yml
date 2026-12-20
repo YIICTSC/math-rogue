@@ -1,0 +1,65 @@
+name: Knight Move licensed native candidate
+on:
+  push:
+    branches: [codex/knight-move-licensed-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/obono-knightmove
+            public/arcade/knight-move-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify native movement, durability and deterministic WASM
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror vendor/obono-knightmove/adapter.cpp vendor/obono-knightmove/smoke.cpp -o /tmp/knight-move-native
+          /tmp/knight-move-native
+          sh scripts/build-knight-move-pilot.sh /tmp/knight-move.wasm
+          sh scripts/build-knight-move-pilot.sh /tmp/knight-move-copy.wasm
+          cmp /tmp/knight-move.wasm /tmp/knight-move-copy.wasm
+          sha256sum /tmp/knight-move.wasm
+          if test -f public/arcade/knight-move-pilot/core.wasm; then cmp /tmp/knight-move.wasm public/arcade/knight-move-pilot/core.wasm; fi
+      - name: Verify all 10 WASM guided jump routes
+        run: node scripts/test-knight-move-wasm.mjs /tmp/knight-move.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: knight-move-kernel
+          path: /tmp/knight-move.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/knight-move-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Set up case integration proof
+        run: |
+          npm install --prefix /tmp/logix-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/logix-fixture/node_modules node_modules
+          /tmp/logix-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play with keyboard and real browser touch events, validate release URLs
+        env:
+          KNIGHT_PROOF: /tmp/knight-move-proof
+        run: node scripts/test-knight-move-browser-pilot.mjs public/arcade/knight-move-pilot/core.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: knight-move-cabinet-proof
+          path: /tmp/knight-move-proof
+          if-no-files-found: ignore

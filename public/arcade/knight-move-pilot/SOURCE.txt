@@ -1,0 +1,5 @@
+Knight Move: Learning Rogue Stepping-Stone Dojo / ナイトムーブ 学ロとび石道場
+Movement and landing rules under MIT, © 2016-2026 OBONO. This independent edition is not endorsed by OBONO.
+Pinned source: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/knightmove/game.cpp
+Full license: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/LICENSE
+No original boards, imagery, title graphics, music, fonts, machine library, ROM or emulator included.

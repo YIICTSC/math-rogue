@@ -8,6 +8,7 @@ on:
       - codex/mini-game-rush-native-only
       - codex/mini-game-rush-native-thirteen
       - codex/mini-game-rush-native-seventeen
+      - codex/mini-game-rush-native-eighteen-knight
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave

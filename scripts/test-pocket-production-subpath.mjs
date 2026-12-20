@@ -17,6 +17,7 @@ let server, browser;
 const prefix = '/math-rogue/';
 const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
 const cases = [
+  ['knight','arcade/knight-move-pilot/core.wasm','[data-knight-phase="0"]',['arcade/knight-move-pilot/COPYING.txt']],
   ['montana','arcade/montana/core.wasm','[data-mt-mode="title"]',['licenses/frank-van-de-ven-montana-MIT.txt','arcade/montana/SOURCE.txt']],
   ['pocketchi','arcade/pocketchi-pilot/core.wasm','[data-pocketchi-phase="0"]',['arcade/pocketchi-pilot/COPYING.txt','arcade/pocketchi-pilot/SOURCE.txt']],
   ['skiing','arcade/ardu-skiing/core.wasm','[data-sk-mode="title"]',['licenses/frank-van-de-ven-ardu-skiing-MIT.txt','arcade/ardu-skiing/SOURCE.txt']],
@@ -64,11 +65,12 @@ try {
     "import ResearchRallyPilot from './src/mini-games/after-school-rush/pocket/ardu-racer/ResearchRallyPilot';",
     "import MontanaStudyPilot from './src/mini-games/after-school-rush/pocket/montana/MontanaStudyPilot';",
     "import ArduSkiingPilot from './src/mini-games/after-school-rush/pocket/ardu-skiing/ArduSkiingPilot';",
+    "import {KnightMovePilot} from './src/mini-games/after-school-rush/pocket/knight-move/KnightMovePilot';",
     "import LogixPilot from './src/mini-games/after-school-rush/pocket/logix/LogixPilot';",
     "import PocketchiPilot from './src/mini-games/after-school-rush/pocket/pocketchi/PocketchiPilot';",
     "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
     "const play=new URLSearchParams(location.search).get('play');",
-    "createRoot(document.getElementById('root')!).render(play==='montana'?<MontanaStudyPilot/>:play==='pocketchi'?<PocketchiPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='skiing'?<ArduSkiingPilot/>:play==='logix'?<LogixPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
+    "createRoot(document.getElementById('root')!).render(play==='knight'?<KnightMovePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='montana'?<MontanaStudyPilot/>:play==='pocketchi'?<PocketchiPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='skiing'?<ArduSkiingPilot/>:play==='logix'?<LogixPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
   ].join('\n'));
   await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
 
