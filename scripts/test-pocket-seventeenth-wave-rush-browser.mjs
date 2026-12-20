@@ -664,6 +664,9 @@ try {
     assert.equal(await attr('runes'),'10');
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),jumpSave),{unlocked:2,best:route.score,cleared:false});
     assert.deepEqual(await saved(),{best:route.score});
+    // The last solved frame can still contain a held shot; acknowledge the physical
+    // release on two 30 Hz frames before treating A as a separate menu press.
+    await p.clock.runFor(80);
     await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0','the actual second Moon-Spring course unlock');
    }
   }else if(mode.type==='dazzle'){
