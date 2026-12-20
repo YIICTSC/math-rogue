@@ -20,7 +20,7 @@ const T={
  trialFell:['足場から落ちました。','You fell.','あしばから おちた。'],
  ending:['地下水路の12の課題をすべてクリア！ Aで課題一覧。','All 12 cistern challenges complete! A returns to the list.','ちかすいろの 12の かだいを クリア！ Aで いちらん。'],
  up:['上','Up','うえ'],left:['左','Left','ひだり'],down:['下','Down','した'],right:['右','Right','みぎ'],
- back:['戻る','Back','もどる'],source:['出典','Source','しゅってん'],
+ back:['戻る','Back','もどる'],source:['出典','Source','しゅってん'],build:['ビルド情報','Build','ビルド'],
  controls:['ゲーム操作','Game controls','ゲームそうさ'],original:['原作','Based on','げんさく'],
  lcd:['灯りを切り替えて進む地下水路','Cistern with toggle lamps and crumbling floor','あかりを きりかえて すすむ ちかすいろ'],
 } as const;
@@ -156,7 +156,7 @@ export function FloorFallPilot({languageMode='JAPANESE',palette='original',embed
     lcd={<canvas width={128} height={64} ref={canvas} aria-label={tr(T.lcd)}/>}/>
    <figcaption aria-live="polite">{tr(hint)}{error&&!embedded&&<button type="button" onClick={()=>retry(i=>i+1)}>{tr(T.retry)}</button>}</figcaption>
   </figure>
-  {!embedded&&<footer>{tr(T.original)} Floor Fall © Pharap · <a href={url('LICENSE.txt')} target="_blank" rel="noopener noreferrer">Apache-2.0</a> · <a href={SOURCE} target="_blank" rel="noopener noreferrer">{tr(T.source)}</a></footer>}
+  {!embedded&&<footer>{tr(T.original)} Floor Fall © <a href={SOURCE} target="_blank" rel="noopener noreferrer">Pharap</a> · <a href={url('LICENSE.txt')} target="_blank" rel="noopener noreferrer">Apache-2.0</a> · <a href={url('SOURCE.txt')} target="_blank" rel="noopener noreferrer">{tr(T.source)}</a> · <a href={url('BUILD.txt')} target="_blank" rel="noopener noreferrer">{tr(T.build)}</a></footer>}
  </section>;
 }
 export default FloorFallPilot;
