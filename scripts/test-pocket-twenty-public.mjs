@@ -193,14 +193,26 @@ async function playGame(browser,base,tag,g,i){
   }
   assert.notEqual(await attr('board'),initial,'only held A plus the arrow changed the board');
   assert.equal(await attr('moves'),'1');
-  await shot('playing');
+  await state('phase',3).waitFor();
+  assert.equal(await attr('outcome'),'1');
+  assert.equal(await attr('unlocked'),'2');
+  await shot('cleared');
   const title=await host.getAttribute('aria-label');
   const hrefs=await host.locator('footer a[href]').evaluateAll(els=>els.map(a=>a.href));
   assert([new URL('arcade/ring-puzzle-pilot/COPYING.txt',base).href,new URL('arcade/ring-puzzle-pilot/COPYING.txt',pages).href].some(x=>hrefs.includes(x)));
   assert(hrefs.includes('https://github.com/SSNikolaevich/ring_puzzle_game/blob/5db7f50ecc477899727ba7250e387002420db007/ring_puzzle_game/Game.cpp'));
   await interact(host.getByRole('button',{name:/^(戻る|もどる)$/}));
   await card.waitFor();
-  assert.equal(await p.evaluate(k=>localStorage.getItem(k),saved),fixture);
+  const expected=JSON.parse(fixture);
+  expected.entries[g.id].best=994;
+  const actual=await p.evaluate(([s,progress])=>[JSON.parse(localStorage.getItem(s)||'{}'),localStorage.getItem(progress)],[saved,'learning-rogue:ring-puzzle:v1']);
+  assert.deepEqual(actual,[expected,'2'],'real one-move clear updates the best and unlocks Stage 2');
+  await openShelf(qa,base);
+  await interact(card);
+  await state('phase',0).waitFor();
+  assert.equal(await attr('unlocked'),'2','stage unlock persists after returning through the app doorway');
+  await interact(host.getByRole('button',{name:/^(戻る|もどる)$/}));
+  await card.waitFor();
   assert.deepEqual(errors,[]);
   console.log('LIVE FULL GAME OPEN, INPUT, NOTICE, RETURN',tag,g.kind,JSON.stringify({title,touch}));
  }finally{await ctx.close();}
