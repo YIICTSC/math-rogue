@@ -24,12 +24,7 @@ jobs:
           INCHER_NATIVE=1 sh scripts/incher-build.sh /tmp/incher-native
           sh scripts/incher-build.sh /tmp/incher.wasm
           sha256sum /tmp/incher.wasm
-          if [ -f public/arcade/incher/core.wasm ]; then
-            cmp /tmp/incher.wasm public/arcade/incher/core.wasm
-          else
-            base64 -w 0 /tmp/incher.wasm
-            echo
-          fi
+          cmp /tmp/incher.wasm public/arcade/incher/core.wasm
           mkdir -p /tmp/incher-upstream
           src='https://raw.githubusercontent.com/DLeinHellios/arduboy-incher/0d68b608f77efdd0b8afa5b8d2893d5838b72b32'
           for part in game.h LICENSE; do curl -fsS --retry 2 "$src/$part" -o "/tmp/incher-upstream/$part"; done
@@ -44,8 +39,6 @@ jobs:
             src/mini-games/arduboy
             src/types.ts
             public/arcade/incher/
-            vendor/dial-incher/
-            scripts/incher-build.sh
             scripts/test-incher-browser.mjs
             scripts/fixtures/incher-pilot-tape.mjs
       - uses: actions/setup-node@v6
@@ -59,9 +52,7 @@ jobs:
       - name: Walk the actual greenhouse routes on keyboard and mobile touch
         env:
           INCHER_PROOF: /tmp/incher-proof
-        run: |
-          test -f public/arcade/incher/core.wasm || sh scripts/incher-build.sh
-          node scripts/test-incher-browser.mjs
+        run: node scripts/test-incher-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

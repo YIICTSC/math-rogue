@@ -91,7 +91,7 @@ try{
    assert.match(await p.request.get(links[1]).then(r=>r.text()),/No original ROM, ZN art/);
    await eq('scene','cover');await shot('cover');
    const jp=await pixels();await p.locator('#lang').click();await tick(1);assert.notDeepEqual(await pixels(),jp);
-   await p.locator('#ink').click();await tick(1);assert((await pixels()).some((v,i,a)=>i%4===0&&v!==a[i+1]));
+   const original=await pixels();await p.locator('#ink').click();await tick(1);assert.notDeepEqual(await pixels(),original);assert((await pixels()).some((v,i,a)=>i%4===0&&v!==a[i+1]));
    await p.locator('#lang').click();await ui.focus();await input(5);await eq('scene','select');await input(5);await eq('scene','board');
    await input(7);await eq('paused',1);await input(2,32);await eq('turns',0);await shot('paused');
    await input(7);await eq('paused',0);await shot('closed-gate');

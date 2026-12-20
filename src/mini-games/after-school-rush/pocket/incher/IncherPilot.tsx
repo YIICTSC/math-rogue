@@ -16,6 +16,7 @@ const C={
  walk:['歩くたび見回りも動く。鍵を拾って出口へ。','Every step moves the patrols. Find the key and reach the gate.','あるくたび みまわりも うごく。かぎを ひろって でぐちへ。'],
  haveKey:['鍵を拾った！ 出口の柵が開いている。','Key found! The gate is open.','かぎを ひろった！ でぐちが あいた。'],
  pause:['一時停止。メニューまたは Esc で再開。','Paused. Menu or Esc resumes.','いちじていし。メニューか Escで さいかい。'],
+ shortClear:['脱出成功！','Escaped!','だっしゅつ せいこう！'],shortLost:['今回は脱出できなかった。','The worm did not escape.','こんかいは だっしゅつ できなかった。'],
  clear:['脱出成功！ Aで次へ、Bで区画選択。','Escaped! A continues; B selects a floor.','だっしゅつ せいこう！ Aで つぎ、Bで くかくを えらぶ。'],
  final:['温室の出口に到着！ Aでエンディング、Bで区画選択。','You reached the greenhouse exit! A shows the ending; B selects a floor.','おんしつの でぐちに ついた！ Aで エンディング、Bで くかくを えらぶ。'],
  lost:['ミミズを守れなかった。Bで再挑戦、Aで区画選択。','The worms could not escape. B retries; A selects a floor.','ミミズを まもれなかった。Bで さいちょうせん、Aで くかくを えらぶ。'],
@@ -186,7 +187,7 @@ export function IncherPilot({languageMode='JAPANESE',palette='original',embedded
   directions:[button(U,t(C.up)),button(L,t(C.left)),button(D,t(C.down)),button(R,t(C.right))],
   actions:[button(A,'A'),button(B,'B')],menu:!embedded&&view.scene==='board'&&view.phase<phases.Clear?button(P,t(C.menu)):undefined,native:true,compact:embedded};
  const caption=failed?C.error:loading?C.load:view.scene==='cover'?C.cover:view.scene==='select'?C.select:view.scene==='ending'?C.end:
-  view.paused?C.pause:view.phase===phases.Clear?(view.selected===INCHER_FLOORS-1?C.final:C.clear):view.phase===phases.Lost?C.lost:
+  view.paused?C.pause:view.phase===phases.Clear?(trial?C.shortClear:view.selected===INCHER_FLOORS-1?C.final:C.clear):view.phase===phases.Lost?(trial?C.shortLost:C.lost):
   view.key?C.haveKey:trial?C.trial:C.walk;
  return <section className="incher-pilot arduboy-device" tabIndex={0} ref={body} lang={languageMode==='ENGLISH'?'en':'ja'}
   data-incher-trial={trial||undefined} aria-label={t(C.title)} onKeyDown={keyboard}
