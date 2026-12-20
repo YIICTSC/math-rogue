@@ -250,7 +250,7 @@ try {
   const microSave='learning-rogue:microtd-garden-lab:v1';
   const microRecord=()=>p.evaluate(key=>localStorage.getItem(key),microSave);
   const microPress=async sequence=>{for(const bit of sequence)await tap(bit);};
-  const microPhase=(phase,why)=>reach(async()=>await v('phase')===phase,why,450);
+  const microPhase=(phase,why)=>reach(async()=>await attr('phase')===String(phase),why,450);
   const lunarSave='learning-rogue:ardubuggy-lunar-relay:v1';
   const lunarMemory=()=>p.evaluate(key=>localStorage.getItem(key),lunarSave);
   const lunarExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Lunar Relay '+k+'='+want);
