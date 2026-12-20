@@ -1,0 +1,7 @@
+# ひらめきチャイム / Spark Chime School
+
+Independent prototype, separate branch only. Purely local/no sign-in; no stakes or external questions. Six original topics (addition, subtraction, grouping, clocks, geometry and number patterns), 8 questions per topic, plus a distinct three-question class trial. Solo plays a synthetic practice robot, or two people share the cabinet. Each player has separate answering keys: P1 buzzes Left and answers Up/Left/Down; P2 buzzes B and answers A/Right/B. An exact simultaneous press does not favor a side. Timed windows use fresh presses; no timeout deductions or flashing cues, and wider timing is optional in full play. Solo course bests persist; local matches and short rounds never alter them.
+
+The narrow MIT attribution to poevoid is pinned in the vendor metadata. The first eligible buzzer owns the answer and a correct submitted choice adds one point. All numbers, topics, school prompts, pixel art, menus, sounds and layouts are new; no third-party branding, source game title, character, show trivia, question bank or assets appear in the creative presentation. A valid committed player response, not merely buzzing, qualifies a later Rush trial. The kernel is reproducible and runs without downloads other than the packaged WASM.
+
+The exact native/WASM package is 2,586 bytes, no imports, SHA256 `b95f70da3d5e33bcf821dc8b8b5804a8daa8d405effc3aba903b7f8b2c1c8775`. The state oracle checks 15,564 native/WASM states, including all authored scoring seats, untouched timeouts, equal-time inputs, and held input.
