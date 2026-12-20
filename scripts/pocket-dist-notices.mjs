@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/go-home-specimen-lab/core.wasm', required: true, notices: [
+    'arcade/go-home-specimen-lab/COPYING.txt', 'arcade/go-home-specimen-lab/SOURCE.txt', 'arcade/go-home-specimen-lab/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

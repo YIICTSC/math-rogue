@@ -47,13 +47,14 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'lab/pocket-go-home-specimen-lab',shell:'.go-home-specimen-lab',type:'specimen',attr:'data-goh-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-goh-control',title:'[data-goh-phase="0"]',titleName:'Go Home',author:'Frank van de Ven'},
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  const only=process.env.POCKET_NATURAL_ONLY;
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout] of pairs.filter(it=>!only||it[4].type===only)){
@@ -152,6 +153,7 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const specimenKey='learning-rogue:go-home-specimen-lab:v1';
   const incherKey='learning-rogue:incher-greenhouse:v1';
   async function walkIncher(tape,speed){
    for(const [i,m] of tape.entries()){
@@ -265,6 +267,23 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='specimen'){
+   await reach(async()=>await v('phase')===1,'actual specimen trial board');
+   const board=await attr('board');
+   assert.equal(await saved(),null,'entry alone is not a legal slide');
+   if(!unqualified){
+    await tap(16);await tap(32);assert.equal(await attr('board'),board);assert.equal(await saved(),null,'idle undo and reset do not qualify');
+    await tap(1);await reach(async()=>await v('moves')===1,'actual first shared slide');
+    await reach(async()=>!!(await saved()),'legal slide qualifies the edition');
+    const left=await attr('board');await tap(1);assert.equal(await attr('board'),left,'a wall blocks the repeated direction');
+    await tap(16);await reach(async()=>await v('moves')===0,'A restores the grid');assert.equal(await attr('board'),board);
+    await tap(16);assert.equal(await attr('board'),board,'A never rewinds farther or redoes');
+    if(wins){
+     for(const [i,dir] of [1,4,2,8].entries()){await tap(dir);await reach(async()=>await v('moves')===i+1,'specimen trial movement '+i);}
+     await reach(async()=>await v('phase')===2&&await v('docks')===3,'genuine full docking on short board');
+    }
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),specimenKey),null,'the Rush trial never writes full lab progress');
   }else if(mode.type==='incher'){
    await reach(async()=>await attr('scene')==='board'&&await v('phase')===0,'actual greenhouse short board');
    assert.equal(await saved(),null,'merely loading the greenhouse does not count');
@@ -385,6 +404,11 @@ try {
    assert.equal(await verdict.getAttribute('data-outcome'),'mistake','Stellar must report its native 14-second rescue loss before the host time limit');
    assert.equal(await v('phase'),3);assert((await v('ticks'))<=840);
   }
+  if(mode.type==='specimen'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','Specimen Lab has no fake native loss');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=23_500&&dt<=25_000,'Specimen Lab uses the full 24-second trial clock: '+dt);
+  }
   if(mode.type==='packer'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','an unfinished Packer loses only to the Rush time limit');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -412,6 +436,14 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='specimen'){
+   const trialVersion=await p.evaluate(k=>localStorage.getItem(k),specimenKey);assert.equal(trialVersion,null);
+   await tap(16);await reach(async()=>await v('phase')===1,'full first Specimen Lab board');
+   for(const [i,dir] of [1,8,2,4].entries()){await tap(dir);await reach(async()=>await v('moves')===i+1,'full specimen movement '+i);}
+   await reach(async()=>await v('phase')===2&&await v('docks')===3,'true full board clear');
+   assert((await saved()).best>0,'full score is independent of a trial');
+   await reach(async()=>await v('phase')===1&&await v('stage')===1,'second full board automatically opens');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),specimenKey),'1');
   }else if(mode.type==='incher'){
    await tap(16);await reach(async()=>await attr('scene')==='select','full greenhouse floor selection');
    await tap(16);await reach(async()=>await attr('scene')==='board'&&await v('phase')===0,'full first greenhouse board');
