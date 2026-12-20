@@ -137,6 +137,7 @@ const nativeRules = {
   'pocket-montana': {id:'montana-card-native-gaps',inputs:'Aで開始・移動決定、十字キーで札を選ぶ',decision:'同じマークの一つ前か左端の2を探す',clear:'2・3・4を正しい場所に戻す',miss:'時間切れ',course:'初面共有、全6独自山＋フリープレイ',art:'独自カード文庫のLCD'},
   'pocket-pocketchi': {id:'pocketchi-native-duel-window',inputs:'Bで対戦、A/Bで動く針を止める',decision:'光るひし形に針を合わせる',clear:'実対戦で1勝',miss:'時間切れ',course:'同じ初戦と全7章の育成版',art:'独自ポケットチLCD'},
   'pocket-ardu-skiing': {id:'ardu-skiing-native-gate-clearance',inputs:'Aで開始、左右の長押しで滑走',decision:'旗門の合間へ位置を合わせる',clear:'実旗門3つ中2つ以上を通過',miss:'通過不足または時間切れ',course:'初コース3旗門と全6独自コース',art:'雪原と旗門の独自LCD'},
+  'pocket-incher': {id:'dial-incher-one-step-portal',inputs:'十字キーを押すたび一歩',decision:'トゲと斜めにも迫る見回りをよけ、鍵から出口への経路を考える',clear:'鍵を取った後に開いた出口に入る',miss:'トゲ・見回りに接触、または26秒の制限超過',course:'1匹の短い区画、完全版は各3匹の全9区画＋エンドレス',art:'原作の絵や盤面は不使用、温室地形・内部かなLCD・新曲'},
   'pocket-stellar-impact': {id:'athene-allen-stellar-time-stop',inputs:'十字キーで移動、Bでパルス、Aで時間停止',decision:'敵や世界が止まる間に自機とパルスを動かして星を救出',clear:'二つの中継星を救出し、時間停止を一度以上使う',miss:'自機の耐久切れ・14秒の救出期限',course:'短い二星救出とオリジナル全4航路',art:'原作素材不使用、宇宙シルエット・内部かなLCD・オリジナル音楽'},
   'pocket-floor-fall': {id:'pharap-floor-fall-switch-tiles',inputs:'十字キーを押すたび一歩移動',decision:'離れると耐久が減る床と、踏むたび反転するスイッチを読む',clear:'灯りをすべて点灯',miss:'崩れた床・時間切れ',course:'Rushは3歩で解ける試遊、全12面の新規盤',art:'灯りの地下水路 128×64 LCD、新規かな・効果音'},
   'pocket-santa-packer': {id:'erwin-ried-pack-shapes',inputs:'左右で荷物を選びAで持つ、十字キーで移動、Aで置く',decision:'回転できない形を見比べて、重ならず全マスが埋まるように並べる',clear:'新規そりの9マスをすべて埋める',miss:'ラッシュの時間切れ',course:'試遊1面と全12面の新規配置',art:'学ロ星の配達便の新規LCD、オリジナル音楽'},

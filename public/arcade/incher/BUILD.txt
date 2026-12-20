@@ -1,0 +1,4 @@
+From the Learning Rogue source tree, run: sh scripts/incher-build.sh
+Requires LLVM clang++ and wasm-ld with wasm32 target; no Arduino SDK, WASI, emulation or assets needed.
+For native CLI verification: INCHER_NATIVE=1 sh scripts/incher-build.sh /tmp/incher-native
+Source files: vendor/dial-incher/. MIT license: COPYING.txt. Attribution and exclusions: SOURCE.txt.

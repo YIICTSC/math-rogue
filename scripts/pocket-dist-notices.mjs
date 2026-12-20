@@ -66,6 +66,9 @@ export const pocketDistributions = [
   { core: 'arcade/floor-fall-pilot/core.wasm', required: true, notices: [
     'arcade/floor-fall-pilot/LICENSE.txt', 'arcade/floor-fall-pilot/SOURCE.txt', 'arcade/floor-fall-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/incher/core.wasm', required: true, notices: [
+    'arcade/incher/COPYING.txt', 'arcade/incher/SOURCE.txt', 'arcade/incher/BUILD.txt',
+  ] },
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },

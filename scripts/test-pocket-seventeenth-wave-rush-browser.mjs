@@ -4,6 +4,9 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {victoryTape} from './fixtures/stellar-pilot-tape.mjs';
+import {winningTape} from './fixtures/incher-pilot-tape.mjs';
+const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
+const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
 const output=process.env.QA_OUTPUT??'tmp/pocket-four-new-proof';
 
@@ -44,13 +47,16 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
- for(const [width,height,touch,wins,mode,unqualified] of pairs){
+ for(const type of ['packer','stellar','incher'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
+ const only=process.env.POCKET_NATURAL_ONLY;
+ for(const [width,height,touch,wins,mode,unqualified,activeTimeout] of pairs.filter(it=>!only||it[4].type===only)){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
@@ -130,7 +136,8 @@ try {
    }
    const points=[];
    for(const n of buttons){
-    const target=host.locator('['+mode.control+'="'+n+'"]'),box=await target.boundingBox();
+    const nativeControl=mode.type==='incher'?({1:1,2:2,4:3,8:4,16:5,32:6})[n]:n;
+    const target=host.locator('['+mode.control+'="'+nativeControl+'"]'),box=await target.boundingBox();
     assert(box&&box.width>=44&&box.height>=44,n+' true touch dimensions');
     assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));}),'real controls must be reachable');
     points.push({x:box.x+box.width/2,y:box.y+box.height/2,id:n});
@@ -145,6 +152,17 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const incherKey='learning-rogue:incher-greenhouse:v1';
+  async function walkIncher(tape,speed){
+   for(const [i,m] of tape.entries()){
+    const input=({1:1,2:2,3:4,4:8})[m];
+    await tap(input,m===tape[0]&&i===0?160:45);
+    await reach(async()=>await v('turns')===i+1&&[0,3].includes(await v('phase')),'real greenhouse walk or exit '+(i+1));
+    if(i<tape.length-1&&speed)await p.clock.runFor(speed);
+   }
+   await reach(async()=>await v('phase')===3&&await v('key')===1,'real key and opened gate');
+   return v('score');
+  }
   const stellarKey='learning-rogue:stellar-rescue:v1';
   async function stellarTicks(n){
    const target=(await v('ticks'))+n;
@@ -247,6 +265,22 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='incher'){
+   await reach(async()=>await attr('scene')==='board'&&await v('phase')===0,'actual greenhouse short board');
+   assert.equal(await saved(),null,'merely loading the greenhouse does not count');
+   assert.equal(await v('lives'),1);
+   if(!unqualified){
+    if(wins)await walkIncher(incherShort,300);
+    else if(activeTimeout){await tap(4);await reach(async()=>await v('turns')===1&&await v('phase')===0,'real partial progress before host timeout');}
+    else{await tap(2);await reach(async()=>await v('phase')===4,'real thorn collision');assert.equal(await v('lives'),0);}
+    assert.deepEqual(await saved(),{best:0},'one genuine movement, success, or collision qualifies the cabinet');
+   }else{
+    await tap(16);
+    await p.clock.runFor(200);
+    assert.equal(await v('turns'),0,'an action button that does not move the worm must not qualify');
+    assert.equal(await saved(),null);
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),incherKey),null,'the Rush trial never writes full greenhouse progress');
   }else if(mode.type==='stellar'){
    await reach(async()=>await attr('page')==='flight'&&await v('phase')===0,'actual Stellar rescue LCD');
    assert.equal(await saved(),null,'an untouched Stellar flight is not discovery');
@@ -341,6 +375,12 @@ try {
   if(!wins)await reach(()=>verdict.isVisible(),'ordinary time-limit failure',2600);
   await verdict.waitFor();
   if(mode.type==='floor'&&!wins)assert.equal(await verdict.getAttribute('data-outcome'),'mistake','a native fall is not an artificial timeout');
+  if(mode.type==='incher'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=25_500&&dt<=27_000,'user gets the full 26-second window: '+dt);
+   }else{assert.equal(outcome,'mistake','touching a thorn is a native short loss');assert(dt<3000);}
+  }
   if(mode.type==='stellar'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'mistake','Stellar must report its native 14-second rescue loss before the host time limit');
    assert.equal(await v('phase'),3);assert((await v('ticks'))<=840);
@@ -372,6 +412,17 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='incher'){
+   await tap(16);await reach(async()=>await attr('scene')==='select','full greenhouse floor selection');
+   await tap(16);await reach(async()=>await attr('scene')==='board'&&await v('phase')===0,'full first greenhouse board');
+   assert.equal(await v('lives'),3,'full cabinet uses the independently running three-worm edition');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),incherKey),null);
+   if(wins){
+    const score=await walkIncher(incherFull,0);
+    const greenhouse=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),incherKey);
+    assert.deepEqual(greenhouse,{unlocked:2,best:score});assert.deepEqual(await saved(),{best:score});
+    await tap(16);await reach(async()=>await v('floor')===1&&await v('phase')===0,'full second independently authored greenhouse floor unlocked');
+   }
   }else if(mode.type==='stellar'){
    await tap(16);await reach(async()=>await attr('page')==='dock','full Stellar dock and four sector selection');
    await tap(16);await reach(async()=>await attr('page')==='flight'&&await v('phase')===0,'full first Stellar flight');
