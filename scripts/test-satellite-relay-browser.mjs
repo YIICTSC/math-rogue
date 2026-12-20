@@ -138,7 +138,7 @@ try{
   assert.equal(await persist(),null);
   if(loss===2){
    await holdForNative(2,4);await tap(32);await tap(16);await wanted('miss',1);await wanted('changes',1);
-   await wanted('phase',2);await wanted('tick',750);assert.equal(await exact('done'),0);
+   await at(750);await wanted('phase',2);await wanted('tick',750);assert.equal(await exact('done'),0);
    assert.deepEqual(await p.evaluate(()=>window.gameStats),{defined:true,plays:0,results:[false],scores:[]});
    await shot('relay-no-qualifier');
   }else{
@@ -154,7 +154,7 @@ try{
     if(i===0){assert.equal(await p.evaluate(()=>window.gameStats.plays),1);await shot('relay-first-order-linked');}
    }
    if(loss===1){
-    await wanted('phase',2);await wanted('tick',750);assert.equal(await exact('done'),1);
+    await at(750);await wanted('phase',2);await wanted('tick',750);assert.equal(await exact('done'),1);
     assert.deepEqual(await p.evaluate(()=>window.gameStats.results),[false]);
     assert.equal(await p.evaluate(()=>window.gameStats.plays),1);await shot('relay-qualified-timeout');
    }else{
