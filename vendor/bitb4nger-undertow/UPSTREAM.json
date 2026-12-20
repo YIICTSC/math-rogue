@@ -1,0 +1,20 @@
+{
+  "title": "Undertow",
+  "author": "bitb4nger",
+  "license": "MIT",
+  "ref": "0d7cba50fbfafa39ca37c44376c567e28589750b",
+  "original": "https://github.com/bitb4nger/undertow",
+  "gameBlob": "a07917b7c7ace4e0a9763bef367b978f77c4f510",
+  "licenseBlob": "9d3331ac5f60ceb7155043ede5da27cd9099bd22",
+  "slices": {
+    "bounded-reach.inc": [
+      218,
+      242
+    ]
+  },
+  "excluded": [
+    "all original campaigns and terrain cost tables",
+    "all chapter maps, story names, narrative and art",
+    "all music, sounds, ROM, FX, saves, the Adafruit simulator font and other hardware data"
+  ]
+}

@@ -1,0 +1,28 @@
+name: Undertow Beacon licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-undertow-beacon]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/bitb4nger-undertow/
+            public/arcade/undertow-beacon/
+            scripts/undertow-beacon-build.sh
+            scripts/test-undertow-beacon-native.mjs
+            scripts/fixtures/undertow-beacon-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild exact signed-off game rules
+        run: |
+          UNDERTOW_BEACON_NATIVE=1 sh scripts/undertow-beacon-build.sh /tmp/undertow-beacon-native
+          sh scripts/undertow-beacon-build.sh /tmp/undertow-beacon.wasm
+          sha256sum /tmp/undertow-beacon.wasm
+          base64 -w 0 /tmp/undertow-beacon.wasm
+          echo
