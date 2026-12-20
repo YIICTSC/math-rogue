@@ -25,7 +25,8 @@ const strings={
   ending:['4つのコートをすべてクリア！ AかBでコート選択へ。','All four courts cleared! A or B returns to court selection.','4つの コートを ぜんぶ クリア！ Aか Bで コートを えらぶ。'],
   display:['左右の四隅にゴールがあるホッケーリンク','Hockey rink with four corner goals','よすみに ゴールが ある ホッケーリンク'],
   copyright:['原作','Based on','げんさく'],
-  source:['出典','Source','しゅってん'],
+  source:['出典','Source notice','しゅってん'],
+  upstream:['原作コード','Original source','げんさく コード'],
   back:['戻る','Back','もどる'],
   left:['左','Left','ひだり'],right:['右','Right','みぎ'],up:['上','Up','うえ'],down:['下','Down','した'],
 } as const;
@@ -211,7 +212,8 @@ export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='orig
     {failed&&<button type="button" onClick={()=>setAttempt(i=>i+1)}>{words(strings.retry)}</button>}
     {!embedded&&<footer>{words(strings.copyright)}{' '}Reverse Mermaid Hockey © TEAM a.r.g. ·{' '}
       <a href={asset('COPYING.txt')} target="_blank" rel="noopener noreferrer">MIT</a>{' · '}
-      <a href={original} target="_blank" rel="noopener noreferrer">{words(strings.source)}</a>
+      <a href={original} target="_blank" rel="noopener noreferrer">{words(strings.upstream)}</a>{' · '}
+      <a href={asset('SOURCE.txt')} target="_blank" rel="noopener noreferrer">{words(strings.source)}</a>
     </footer>}
   </section>;
 }

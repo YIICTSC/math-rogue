@@ -90,6 +90,9 @@ try {
    const copying=await ui.getByRole('link',{name:'MIT',exact:true}).getAttribute('href');
    assert.equal(copying,new URL(assets+'COPYING.txt',uri).href);assert.match(await page.request.get(copying).then(r=>r.text()),/2016/);
    assert.match(await ui.locator('footer a').nth(1).getAttribute('href'),/300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44/);
+   const source=await ui.locator('footer a').nth(2).getAttribute('href');
+   assert.equal(source,new URL(assets+'SOURCE.txt',uri).href);
+   assert.match(await page.request.get(source).then(r=>r.text()),/300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44/);
    await equals('page','cover');await shot('cover');await input(32);await equals('page','courts');
    await input(2);await equals('court',0);await input(16);await equals('page','match');
    const ja=await pixels();
