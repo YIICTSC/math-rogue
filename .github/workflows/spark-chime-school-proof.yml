@@ -1,0 +1,103 @@
+name: Spark Chime School scoped play proof
+on:
+  push:
+    branches: [main, codex/pocket-spark-chime-school, codex/mini-game-rush-audio-visual-56-spark-chime]
+    paths:
+      - 'vendor/poevoid-spark-chime/**'
+      - 'public/arcade/spark-chime-school/**'
+      - 'src/mini-games/after-school-rush/pocket/spark-chime-school/**'
+      - 'scripts/*spark-chime-school*'
+      - '.github/workflows/spark-chime-school-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/poevoid-spark-chime/
+            public/arcade/spark-chime-school/
+            scripts/build-spark-chime-school.sh
+            scripts/test-spark-chime-school-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify MIT and only the author-pinned timed buzzer/score
+        run: |
+          source='https://raw.githubusercontent.com/poevoid/arduboyTrivia/f54ecfed9b355c044ced6f7aa4d1e356b9657e49'
+          curl -fsS --retry 2 "$source/LICENSE" -o /tmp/spark-license
+          curl -fsS --retry 2 "$source/func.h" -o /tmp/spark-author.h
+          test "$(git hash-object /tmp/spark-license)" = 747ac934fc6546ad5aa39007918db45efa047bd1
+          test "$(git hash-object /tmp/spark-author.h)" = ea528eca35d72db036243acac553217a6e93fa45
+          sh scripts/build-spark-chime-school.sh /tmp/spark-rules.wasm
+          sh scripts/build-spark-chime-school.sh /tmp/spark-repeat.wasm
+          cmp /tmp/spark-rules.wasm /tmp/spark-repeat.wasm
+          cmp /tmp/spark-rules.wasm public/arcade/spark-chime-school/core.wasm
+          sha256sum /tmp/spark-rules.wasm
+          git hash-object /tmp/spark-rules.wasm
+          SPARK_NATIVE=1 sh scripts/build-spark-chime-school.sh /tmp/spark-native
+          node scripts/test-spark-chime-school-native.mjs /tmp/spark-native /tmp/spark-rules.wasm /tmp/spark-author.h /tmp/spark-license
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spark-chime-compiled-core
+          path: /tmp/spark-rules.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/spark-chime-school/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/spark-chime-school/
+            scripts/test-spark-chime-school-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict TypeScript check
+        run: |
+          npm install --prefix /tmp/spark-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/spark-deps/node_modules node_modules
+          /tmp/spark-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/spark-chime-school/SparkChimeSchool.tsx
+      - run: /tmp/spark-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real mobile and desktop solos, two-player tie/arbitration, short win and miss
+        env:
+          SPARK_SCREEN: /tmp/spark-proof
+        run: node scripts/test-spark-chime-school-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spark-chime-cabinet-proof
+          path: /tmp/spark-proof
+          if-no-files-found: ignore
+  natural-host:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-56-spark-chime'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: spark
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: All 8 actual Spark buzzer paths in the real Rush host
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs

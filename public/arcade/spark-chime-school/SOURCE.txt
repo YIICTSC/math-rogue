@@ -1,0 +1,6 @@
+Learning Rogue — Spark Chime School
+First-buzzer and correct-answer point rules only, by poevoid (2021), project identified bibliographically as arduboyTrivia.
+Author source at fixed revision: https://github.com/poevoid/arduboyTrivia/blob/f54ecfed9b355c044ced6f7aa4d1e356b9657e49/func.h#L115-L122
+Author's exact MIT terms: https://github.com/poevoid/arduboyTrivia/blob/f54ecfed9b355c044ced6f7aa4d1e356b9657e49/LICENSE
+Only the abstract buzzer-claim and correct-answer scoring behavior was adapted. No name, branding, television-show references, questions, answers, art, fonts, sound, firmware or ROM from the original game is included.
+See COPYING.txt for the unmodified copyright and complete license.

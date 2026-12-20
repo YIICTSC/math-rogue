@@ -115,6 +115,11 @@ on:
       - 'scripts/fixtures/starlamp-beat-rush-driver.mjs'
       - 'vendor/shiyouganai-starlamp-beat/**'
       - 'public/arcade/starlamp-beat-lab/**'
+      - 'scripts/test-spark-chime-school-*.mjs'
+      - 'scripts/build-spark-chime-school.sh'
+      - 'scripts/fixtures/spark-chime-rush-driver.mjs'
+      - 'vendor/poevoid-spark-chime/**'
+      - 'public/arcade/spark-chime-school/**'
       - 'scripts/test-catacomb-archive-*.mjs'
       - 'scripts/catacomb-archive-build.sh'
       - 'scripts/fixtures/catacomb-archive-route.mjs'
@@ -330,6 +335,8 @@ jobs:
             public/arcade/shadow-breeze-mail
             vendor/shiyouganai-starlamp-beat
             public/arcade/starlamp-beat-lab
+            vendor/poevoid-spark-chime
+            public/arcade/spark-chime-school
             vendor/james-howard-catacombs
             public/arcade/catacomb-archive
             vendor/ppot-german-whist
@@ -609,6 +616,22 @@ jobs:
           curl -fsS --retry 2 "$url/license.txt" -o /tmp/shadow-breeze-mail-upstream/license.txt
           test "$(git hash-object /tmp/shadow-breeze-mail-upstream/license.txt)" = 552626b3f708381770aa99ec85a47f118791cdbc
           node scripts/test-shadow-breeze-mail-native.mjs /tmp/shadow-breeze-mail-native /tmp/shadow-breeze-mail.wasm /tmp/shadow-breeze-mail-upstream
+
+      - name: Verify Spark Chime scoped MIT buzzer and exact packaged native rules
+        run: |
+          source='https://raw.githubusercontent.com/poevoid/arduboyTrivia/f54ecfed9b355c044ced6f7aa4d1e356b9657e49'
+          curl -fsS --retry 2 "$source/LICENSE" -o /tmp/spark-license
+          curl -fsS --retry 2 "$source/func.h" -o /tmp/spark-author.h
+          test "$(git hash-object /tmp/spark-license)" = 747ac934fc6546ad5aa39007918db45efa047bd1
+          test "$(git hash-object /tmp/spark-author.h)" = ea528eca35d72db036243acac553217a6e93fa45
+          sh scripts/build-spark-chime-school.sh /tmp/spark-rules.wasm
+          sh scripts/build-spark-chime-school.sh /tmp/spark-repeat.wasm
+          cmp /tmp/spark-rules.wasm /tmp/spark-repeat.wasm
+          cmp /tmp/spark-rules.wasm public/arcade/spark-chime-school/core.wasm
+          sha256sum /tmp/spark-rules.wasm
+          git hash-object /tmp/spark-rules.wasm
+          SPARK_NATIVE=1 sh scripts/build-spark-chime-school.sh /tmp/spark-native
+          node scripts/test-spark-chime-school-native.mjs /tmp/spark-native /tmp/spark-rules.wasm /tmp/spark-author.h /tmp/spark-license
 
   verify:
     name: verify

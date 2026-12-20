@@ -1,0 +1,6 @@
+Spark Chime School / reproducible browser rules
+Build from the Learning Rogue source tree with LLVM/clang USR 18 on Ubuntu 24.04:
+  CLANGXX=clang++-18 sh scripts/build-spark-chime-school.sh /tmp/core.wasm
+Build a local comparison driver:
+  SPARK_NATIVE=1 sh scripts/build-spark-chime-school.sh /tmp/spark-native
+Only small numeric rules are compiled into a no-import WASM module; all browser display and instructional content are authored in Learning Rogue.

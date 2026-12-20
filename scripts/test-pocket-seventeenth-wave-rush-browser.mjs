@@ -21,6 +21,7 @@ import {glowlaneDriver} from './fixtures/rift-rush-browser-driver.mjs';
 import {observeWaterway,solveWaterway} from './fixtures/hashi-star-waterway-route.mjs';
 import {breezeRushDriver,breezeSave} from './fixtures/shadow-breeze-mail-rush-driver.mjs';
 import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
+import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {catacombDriver} from './fixtures/catacomb-rush-browser-driver.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
@@ -120,10 +121,11 @@ try {
   {id:'lab/pocket-hashi-star-waterway',shell:'.hashi-star-waterway',type:'hashi',attr:'data-hs-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hs-control',title:'[data-hs-phase="0"]',titleName:'Hashi',author:'Sebastian Nowozin'},
   {id:'lab/pocket-starlamp-beat-lab',shell:'.starlamp-beat-lab',type:'starlamp',attr:'data-beat-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-beat-control',title:'[data-beat-scene="cover"]',titleName:'Starlamp Beat',author:'shiyouganai'},
   {id:'yard/pocket-shadow-breeze-mail',shell:'.shadow-breeze-mail',type:'breeze',attr:'data-breeze-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-breeze-control',title:'[data-breeze-scene="cover"]',titleName:'Shadow Runner',author:'TEAM a.r.g.'},
+  {id:'lab/pocket-spark-chime-school',shell:'.spark-chime-school',type:'spark',attr:'data-spark-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-spark-control',title:'[data-spark-scene="cover"]',titleName:'Spark Chime',author:'poevoid'},
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -236,6 +238,11 @@ try {
   [844,390,true,false,breezeMode,false,false,false],[390,844,true,false,breezeMode,false,true,false],
   [320,568,true,false,breezeMode,true,false,false],[390,844,true,false,breezeMode,true,true,false],
   [414,896,true,false,breezeMode,true,false,true]);
+ const sparkMode=modes.find(mode=>mode.type==='spark');
+ pairs.push([1280,800,false,true,sparkMode,false],[568,320,true,true,sparkMode,false],
+  [844,390,true,false,sparkMode,false,false,false],[414,896,true,false,sparkMode,false,true,false],
+  [320,568,true,false,sparkMode,true,false,false],[390,844,true,false,sparkMode,true,true,false],
+  [844,390,true,false,sparkMode,true,false,true],[1280,800,false,false,sparkMode,true,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -396,6 +403,7 @@ try {
   const breeze=breezeRushDriver({host,hold,reach});
   const breezeRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),breezeSave);
   const beat=beatCabinet({page:p,host,tap,reach});
+  const spark=sparkRushDriver({page:p,host,tap,reach});
   const hsState=()=>observeWaterway(host);
   const hsPlay=until=>solveWaterway({observe:hsState,press:hsPress,until});
   const fossil=catacombDriver({host,hold,reach});
@@ -903,6 +911,30 @@ try {
     if(activeTimeout){await park.pulse(32,72);await park.want('help',1);}
    }
    assert.equal(await parkRecord(),null,'short park cannot advance separate full-route save');
+  }else if(mode.type==='spark'){
+   await spark.want('ready',true);await spark.want('scene','play');await host.focus();
+   assert.equal(await spark.num('mode'),1);assert.equal(await spark.num('length'),3);
+   assert.equal(await spark.num('wide'),0, 'Rush always gives the same solo trial');
+   assert.equal(await saved(),null);
+   if(wins){
+    for(let i=0;i<3;i++){await spark.nextQuestion(i);await spark.answer(1,(i*2+1)%3);}
+   }else if(!unqualified){
+    await spark.answer(1,activeTimeout?1:0);
+   }else if(activeTimeout&&!browseOnly){
+    const release=await hold(1);await spark.want('phase',1);
+    await p.clock.runFor(270);assert.equal(await spark.num('owner'),-1,'an early held buzzer does not claim a new question');
+    await release();
+   }else if(browseOnly){
+    await spark.claim(1);
+    if(activeTimeout){await spark.pulse(1|4);assert.equal(await spark.num('submits'),0,'ambiguous simultaneous answers are refused');}
+    assert.equal(await saved(),null,'a valid buzz without a submitted answer is not discovery');
+   }
+   await spark.want('phase',wins?5:6);
+   assert.equal(await spark.num('submits'),wins?3:unqualified?0:1);
+   assert.equal(await spark.num('p1'),wins?3:!unqualified&&activeTimeout?1:0);
+   assert.equal(await spark.num('qualified'),unqualified?0:1);
+   assert.equal(await spark.record(),null,'the solo trial never writes the full records');
+   if(!unqualified){await reach(async()=>!!await saved(),'actual completed seat answer qualifies');assert.deepEqual(await saved(),{best:0});}
   }else if(mode.type==='breeze'){
    await breeze.want('scene','gallery');await breeze.want('phase',0);
    const controls=host.locator('[data-breeze-control="16"],[data-breeze-control="32"]');
@@ -1608,6 +1640,11 @@ try {
    assert(dt>=5000&&dt<10_000,'native loss must occur inside the coherent 10-second host watchdog: '+dt);
    assert.equal(await park.get('qualified'),unqualified?0:1);
   }
+  if(mode.type==='spark'){
+   assert.equal(await verdict.getAttribute('data-outcome'),wins?'clear':'mistake');
+   const tm=await p.evaluate(()=>performance.now())-playAt;
+   assert(tm>=4300&&tm<20_000,'all three real buzzer rounds finish inside the load watchdog: '+tm);
+  }
   if(mode.type==='breeze'){
    assert.equal(await breeze.num('tick'),450);assert.equal(await breeze.num('phase'),wins?1:3);
    assert.equal(await breeze.num('dodges'),wins?(activeTimeout?3:5):unqualified?0:activeTimeout?2:1);
@@ -1794,7 +1831,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='breeze'?(activeTimeout?'real early jump and crouch':browseOnly?'real mismatched poses at obstacles':'untouched running')+' and a real refill stayed locked':mode.type==='starlamp'?(activeTimeout&&browseOnly?'held early through the correct window':activeTimeout?'released the actual lane too early':browseOnly?'wrong lane within the actual window':'untouched rhythm')+' finished without discovery':mode.type==='hashi'?(activeTimeout?'actual partial bridge then undo':browseOnly?'actual empty removal after cursor selection':'untouched canals')+' timed out and left Waterway locked':mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='spark'?(activeTimeout&&browseOnly?'real claim with an ambiguous two-answer chord':activeTimeout?'held before the ring':browseOnly?'real claim without an answer':'untouched quiz')+' finished without discovery':mode.type==='breeze'?(activeTimeout?'real early jump and crouch':browseOnly?'real mismatched poses at obstacles':'untouched running')+' and a real refill stayed locked':mode.type==='starlamp'?(activeTimeout&&browseOnly?'held early through the correct window':activeTimeout?'released the actual lane too early':browseOnly?'wrong lane within the actual window':'untouched rhythm')+' finished without discovery':mode.type==='hashi'?(activeTimeout?'actual partial bridge then undo':browseOnly?'actual empty removal after cursor selection':'untouched canals')+' timed out and left Waterway locked':mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1931,6 +1968,27 @@ try {
     await act(back);await card.waitFor();
     await reach(()=>card.evaluate(el=>el===document.activeElement),'genuine full return focuses this park card');
     await act(card);await park.want('scene','cover');await park.want('unlocked',2);
+   }
+  }else if(mode.type==='spark'){
+   assert.equal(await spark.record(),null);
+   for(const path of ['SOURCE.txt','COPYING.txt','BUILD.txt'])assert.equal(await host.locator('a[href$="'+path+'"]').count(),1);
+   const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
+   await spark.want('ready',true);await host.focus();await spark.pulse(16);await spark.want('scene','select');
+   if(wins&&touch){await spark.pulse(4);await spark.want('local',1);}
+   await spark.pulse(16);await spark.want('scene','play');await spark.want('mode',wins&&touch?2:0);
+   await spark.want('length',8);
+   if(wins&&touch){
+    await spark.want('phase',1);
+    await spark.pulse(1|32);await spark.want('event',4);assert.equal(await spark.num('owner'),-1);
+    await spark.answer(2,0);assert.equal(await spark.num('p2'),1);assert.equal(await spark.num('p1'),0);
+    assert.equal(await spark.record(),null,'local game never uses solo records');
+   }else if(wins){
+    for(let i=0;i<8;i++){await spark.nextQuestion(i);await spark.answer(1,i*2%3);}
+    await spark.want('phase',5);assert.equal(await spark.num('p1'),8);
+    await reach(async()=>((await saved())?.best??0)===800,'a full solo performance is the only saved library score');
+    assert.deepEqual(await spark.record(),[8,0,0,0,0,0]);
+    await act(back);await card.waitFor();await reach(()=>card.evaluate(e=>e===document.activeElement),'common full Return focuses the originating quiz card');
+    await act(card);await spark.want('scene','cover');assert.deepEqual(await spark.record(),[8,0,0,0,0,0]);
    }
   }else if(mode.type==='breeze'){
    assert.equal(await breezeRecord(),null);

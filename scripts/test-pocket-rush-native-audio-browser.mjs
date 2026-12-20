@@ -6,6 +6,7 @@ import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mj
 import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
 import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
+import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -26,7 +27,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -280,6 +281,20 @@ try{
  assert.equal(await rhythm.number('hit'),3);
  assert((await native()).slice(beforeSilent).every(([at,now])=>at===0&&now===0),'no audible output when both global buses are off');
  await back();await nothingLeaves('Starlamp owns and closes both private paths on the shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await openFull('spark-chime-school');
+ const quiz=p.locator('.spark-chime-school'),spark=sparkRushDriver({page:p,host:quiz,tap:playStar,reach});
+ await spark.want('ready',true);await spark.want('scene','cover');await quiz.focus();
+ await spark.pulse(16);await spark.want('scene','select');await spark.pulse(16);await spark.want('scene','play');
+ await spark.claim(1);before=(await native()).length;
+ await spark.pulse(4);await spark.want('p1',1);
+ await emitted(before,.43,'a real correct Spark Chime answer reaches only the scoped effects output');
+ assert.equal((await state()).bgm,0,'no shell music behind the solo buzzer game');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Spark Chime effects mute immediately at the global output');
+ const noSpark=(await native()).length;
+ await spark.nextQuestion(1);await spark.answer(1,2);await spark.want('p1',2);
+ assert((await native()).slice(noSpark).every(([at,out])=>at===0&&out===0),'a muted correct answer must remain silent');
+ await back();await nothingLeaves('Spark Chime cannot leak its buzzer on the shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

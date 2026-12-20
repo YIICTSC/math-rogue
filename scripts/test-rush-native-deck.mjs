@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,55);
+assert.equal(registered.length,56);
+const spark=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-spark-chime-school');
+assert(spark);assert.equal(spark.game.seconds,20);assert.equal(spark.game.id,'pocket-spark-chime-school');
+assert.deepEqual(E.POCKET_ORIGINS[spark.key],{genre:'puzzle',title:'Spark Chime',author:'poevoid'});
 const breeze=E.pocketList('action').find(entry=>entry.key==='yard/pocket-shadow-breeze-mail');
 assert(breeze);assert.equal(breeze.game.seconds,16);assert.equal(breeze.game.id,'pocket-shadow-breeze-mail');
 assert.deepEqual(E.POCKET_ORIGINS[breeze.key],{genre:'action',title:'Shadow Runner',author:'TEAM a.r.g.'});
@@ -99,7 +102,7 @@ assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,22);
+assert.equal(E.pocketList('puzzle').length,23);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
@@ -145,7 +148,7 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
  }
 }
 // Seed-band fairness does not depend on the current roster length.
-for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,64,80,128,525]){
+for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,64,80,128,525]){
  for(const band of [0,1,23,145,951,40957]){
   for(const cycle of [0,1,5]){
    const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));
