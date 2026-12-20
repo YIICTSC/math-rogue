@@ -49,7 +49,8 @@ static constexpr Draw plans[]={
 static int phase,level,shortMode,round,rounds,goal,cursor,used,lastWin,myWins,oppWins,effect,note,revealTick,
  picks,lastSlot,ownShown,oppShown,fieldShown,ownAdjusted,oppAdjusted,roundWinner,tieWas,lastBefore,ties,tiesWon,points;
 static bool info;
-static Draw plan;
+// Immutable rule tables do not need a runtime struct copy or a libc memcpy import.
+static const Draw *plan;
 static constexpr int SCALE=15;
 static int min(int a,int b){return a<b?a:b;}
 static int max(int a,int b){return a>b?a:b;}
@@ -65,7 +66,7 @@ static void move(int d){
 }
 static void selectCard(){
  if(!open(cursor)||round>=rounds)return;
- const int own=plan.own[cursor],opp=plan.rival[round],field=plan.fields[round];
+ const int own=plan->own[cursor],opp=plan->rival[round],field=plan->fields[round];
  const Score j=compare(cards[own],cards[opp],field,lastWin,GAME_MODE_ADVANCED);
  lastBefore=lastWin;ownShown=own;oppShown=opp;fieldShown=field;
  ownAdjusted=j.p;oppAdjusted=j.c;roundWinner=j.winner;tieWas=j.tied;
@@ -83,8 +84,8 @@ static void advance(){
  }
 }
 EX(fr_begin)(int room,int tiny){
- shortMode=!!tiny;level=shortMode?0:max(0,min(FULL-1,room));plan=plans[shortMode?0:level+1];
- phase=Choose;round=0;rounds=plan.n;goal=plan.goal;lastWin=plan.last;cursor=0;
+ shortMode=!!tiny;level=shortMode?0:max(0,min(FULL-1,room));plan=&plans[shortMode?0:level+1];
+ phase=Choose;round=0;rounds=plan->n;goal=plan->goal;lastWin=plan->last;cursor=0;
  used=myWins=oppWins=effect=note=revealTick=picks=ownAdjusted=oppAdjusted=roundWinner=tieWas=ties=tiesWon=points=0;
  lastSlot=ownShown=oppShown=fieldShown=-1;lastBefore=lastWin;info=false;
  return phase;
@@ -113,7 +114,7 @@ EX(fr_get)(int i){
 }
 EX(fr_hand)(int i,int k){
  if(i<0||i>=rounds)return -1;
- switch(k){case 0:return plan.own[i];case 1:return plan.rival[i];case 2:return plan.fields[i];}
+ switch(k){case 0:return plan->own[i];case 1:return plan->rival[i];case 2:return plan->fields[i];}
  return -1;
 }
 EX(fr_card)(int i,int k){
@@ -124,7 +125,7 @@ EX(fr_card)(int i,int k){
 }
 EX(fr_preview)(int slot,int i){
  if(!open(slot)||round>=rounds)return -1;
- const Score r=compare(cards[plan.own[slot]],cards[plan.rival[round]],plan.fields[round],lastWin,GAME_MODE_ADVANCED);
+ const Score r=compare(cards[plan->own[slot]],cards[plan->rival[round]],plan->fields[round],lastWin,GAME_MODE_ADVANCED);
  switch(i){case 0:return r.p;case 1:return r.c;case 2:return r.winner;case 3:return r.tied;}
  return -1;
 }
