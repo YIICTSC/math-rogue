@@ -1,0 +1,35 @@
+// Independent bell-and-pluck motif for the academy vault.
+export class StarSound {
+ private c?:AudioContext;private out?:GainNode;private timer?:ReturnType<typeof setInterval>;enabled=false;
+ private tone(note:number,volume:number,sec:number,shape:OscillatorType,offset=0){
+  const c=this.c,out=this.out;if(!c||!out||c.state!=='running')return;
+  const o=c.createOscillator(),g=c.createGain(),at=c.currentTime+offset;
+  o.type=shape;o.frequency.value=440*2**((note-69)/12);
+  g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(volume,at+.016);g.gain.exponentialRampToValueAtTime(.0001,at+sec);
+  o.connect(g);g.connect(out);o.start(at);o.stop(at+sec+.02);
+ }
+ async set(enabled:boolean){
+  this.enabled=enabled;
+  if(!enabled){this.pause();return false;}
+  try{this.c??=new AudioContext();
+   if(!this.out){this.out=this.c.createGain();this.out.gain.value=.14;this.out.connect(this.c.destination);}
+   await this.resume();return this.c.state==='running';
+  }catch{this.enabled=false;return false;}
+ }
+ async resume(){
+  if(!this.enabled||!this.c)return;await this.c.resume().catch(()=>{});
+  if(!this.enabled||this.timer||this.c.state!=='running')return;
+  const melody=[57,64,69,72,71,64,67,62,60,67,72,74,76,67,64,59],bass=[33,38,36,40];let i=0;
+  this.timer=setInterval(()=>{const n=i++%16;this.tone(melody[n],.14,.51,'triangle');if(n%4===0)this.tone(bass[n>>2],.08,.66,'sine');},425);
+ }
+ pause(){if(this.timer)clearInterval(this.timer);this.timer=undefined;void this.c?.suspend().catch(()=>{});}
+ effect(k:number){
+  if(k===1)this.tone(59,.11,.11,'triangle');
+  else if(k===2)[71,78,83].forEach((n,i)=>this.tone(n,.22,.28,'sine',i*.055));
+  else if(k===3)this.tone(45,.22,.18,'square');
+  else if(k===4)this.tone(42,.22,.27,'triangle');
+  else if(k===5)[69,72,76,81].forEach((n,i)=>this.tone(n,.19,.38,'triangle',i*.08));
+  else if(k===6)this.tone(36,.17,.50,'sine');else if(k===7)this.tone(81,.16,.12,'sine');
+ }
+ dispose(){this.enabled=false;this.pause();void this.c?.close().catch(()=>{});}
+}

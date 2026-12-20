@@ -40,6 +40,12 @@ on:
       - 'scripts/fixtures/jump-boy-2-tape.mjs'
       - 'vendor/t-iwasaki-jump-boy-2/**'
       - 'public/arcade/jump-boy-2/**'
+      - 'scripts/test-ardudemon-starvault-*.mjs'
+      - 'scripts/ardudemon-starvault-build.sh'
+      - 'scripts/fixtures/ardudemon-starvault-tape.mjs'
+      - 'scripts/fixtures/ardudemon-rush-browser-driver.mjs'
+      - 'vendor/sublinear-ardudemon/**'
+      - 'public/arcade/ardudemon-starvault/**'
       - 'scripts/test-octet-night-pilot-*.mjs'
       - 'scripts/build-octet-night-pilot.sh'
       - 'scripts/fixtures/octet-night-rush-browser-driver.mjs'
@@ -113,6 +119,10 @@ jobs:
       - run: node scripts/test-tackle-box-pilot-wasm.mjs
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
+      - name: Verify the reproducible ArduDemon kernel
+        run: |
+          sh scripts/ardudemon-starvault-build.sh "${RUNNER_TEMP}/ardudemon-starvault.wasm"
+          cmp "${RUNNER_TEMP}/ardudemon-starvault.wasm" public/arcade/ardudemon-starvault/core.wasm
       - name: Verify the reproducible Undertow kernel
         run: |
           sh scripts/undertow-beacon-build.sh "${RUNNER_TEMP}/undertow-beacon.wasm"

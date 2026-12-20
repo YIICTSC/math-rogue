@@ -1,0 +1,17 @@
+{
+  "title": "ArduDemon",
+  "author": "Sublinear",
+  "repository": "https://github.com/sub1inear/ArduDemon",
+  "commit": "18f34655d8038e0dafc6ceaaf671db4aa545adbd",
+  "rulesPath": "src/dungeon.cpp",
+  "rulesBlob": "4a91021cf1853514f5ef39c158ee1411a0cc24b0",
+  "licensePath": "LICENSE.txt",
+  "licenseBlob": "d9ded25aee5ad2cef1bb5425ccf72e899ca457cb",
+  "license": "BSD-3-Clause",
+  "slice": {
+    "file": "corridor-endpoints.inc",
+    "start": 65,
+    "end": 95
+  },
+  "scope": "The original rectangular room corridor endpoint function only. No original map content, sprites, story, ROM, fonts, music, infrastructure or save."
+}

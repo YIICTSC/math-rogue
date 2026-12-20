@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
@@ -74,6 +75,7 @@ try {
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
+  {id:'lab/pocket-ardudemon-starvault',shell:'.ardudemon-starvault',type:'starvault',attr:'data-starvault-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-starvault-control',title:'[data-starvault-scene="cover"]',titleName:'ArduDemon',author:'Sublinear'},
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
  ];
@@ -93,6 +95,9 @@ try {
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='lagunita'),true,true]);
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='octet'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='octet'),true,false,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='starvault'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='starvault'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='starvault'),false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -191,6 +196,10 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const star=starvaultDriver({page:p,host,hold,reach});
+  const starvaultKey='learning-rogue:ardudemon-starvault:v1';
+  const starvaultRecord=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),starvaultKey);
+  let starTrialMap=null;
   const oct=octetDriver({host,reach,tap}),octetSave='learning-rogue:octet-night-evening-wind:v1';
   const octetMemory=()=>p.evaluate(key=>localStorage.getItem(key),octetSave);
   let octetTrialTiles;
@@ -420,6 +429,23 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='starvault'){
+   await reach(async()=>await attr('scene')==='arena'&&await attr('phase')==='0','real short Starvault loaded');
+   await host.focus();starTrialMap=await attr('tiles');
+   assert.equal(await v('rooms'),3);assert.equal(await v('joins-h'),1);assert.equal(await v('joins-l'),1);
+   assert.equal(await v('played'),0);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){await tap(16);await reach(async()=>await v('slashes')>0,'real empty swing');}
+    else await star.ticks(20);
+    assert.equal(await v('played'),0);assert.equal(await v('hits'),0);assert.equal(await v('steps'),0);assert.equal(await saved(),null);
+   }else if(activeTimeout){
+    await tap(32);await reach(async()=>await v('steps')===2,'real B dash in the first room');
+    assert.equal(await v('played'),1);assert.equal(await v('runes'),0);assert.deepEqual(await saved(),{best:0});
+   }else{
+    await star.solve(wins);
+    assert.deepEqual(await saved(),{best:0});
+   }
+   assert.equal(await starvaultRecord(),null,'short dungeon never writes full vault saves');
   }else if(mode.type==='octet'){
    await oct.expect('phase',2,'actual native 22-second trial');
    octetTrialTiles=await attr('tiles');
@@ -704,6 +730,15 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='starvault'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=21_500&&dt<=23_000,'the complete 22-second Starvault window remains playable: '+dt);
+   }else{
+    assert.equal(outcome,'mistake','keeper damage is a real native loss rather than a timeout');
+    assert(dt<8_000,'all three damage events happen before the host timer');assert.equal(await v('hp'),0);
+   }
+  }
   if(mode.type==='octet'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished Octet Night uses the genuine Rush deadline');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -803,6 +838,22 @@ try {
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
+  }else if(mode.type==='starvault'){
+   assert.equal(await starvaultRecord(),null,'the short academy session did not write any full vault progression');
+   await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full vaulted menu');
+   await tap(16);await reach(async()=>await attr('scene')==='arena'&&await attr('phase')==='0'&&await attr('rooms')==='6','six-room full dungeon loaded');
+   assert.notEqual(await attr('tiles'),starTrialMap);
+   assert.equal(await v('need'),3);assert.equal(await v('hp'),5);
+   if(wins){
+    await star.solve(true);const score=await v('score');assert.deepEqual(await saved(),{best:score});
+    assert.deepEqual(await starvaultRecord(),{best:score,unlocked:2});
+    await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0','second full vault opened');
+    await proof('full-second-vault-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+    await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','full second vault unlock is persistent');
+    await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full selection after reload');
+    await tap(2);await tap(16);await reach(async()=>await attr('scene')==='arena'&&await attr('stage')==='1'&&await attr('phase')==='0','saved second vault reopens');
    }
   }else if(mode.type==='octet'){
    assert.equal(await octetMemory(),null,'no inherited short-trial seed or garden state');

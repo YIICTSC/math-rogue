@@ -1,0 +1,5 @@
+ArduDemon Starvault canonical WebAssembly:
+From this source checkout: sh scripts/ardudemon-starvault-build.sh /tmp/starvault.wasm
+Compare to public/arcade/ardudemon-starvault/core.wasm.
+The linked COPY notice reproduces the pinned repository's complete LICENSE.txt.
+The exact licensed rules slice is vendor/sublinear-ardudemon/corridor-endpoints.inc.

@@ -1,0 +1,10 @@
+ArduDemon: Starvault Watch / Learning Rogue adaptation
+Original work name and rules attribution only: ArduDemon, Copyright (c) 2024 Sublinear.
+This adaptation redistributes the BSD-3-Clause corridor endpoint function only.
+Pinned original author repository: https://github.com/sub1inear/ArduDemon/tree/18f34655d8038e0dafc6ceaaf671db4aa545adbd
+Original retained rules: src/dungeon.cpp lines 65 through 95.
+https://github.com/sub1inear/ArduDemon/blob/18f34655d8038e0dafc6ceaaf671db4aa545adbd/src/dungeon.cpp#L65-L95
+Rules source blob: 4a91021cf1853514f5ef39c158ee1411a0cc24b0
+The new Starvault characters, levels, combat, pictures, wiring, sound and interface are independent.
+No Arduboy2 drawing, Font3x5, FlashStringHelper, original maps, sprites, music, executable, save or ROM included.
+Nothing here implies endorsement by the creators of the original.
