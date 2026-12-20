@@ -1,6 +1,6 @@
 import {readPocketPalette,savePocketPalette} from './pocket/appearance';
 import { LicensedPocketGame } from './pocket/LicensedPocketGame';
-import {isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
+import {KLONDIKE_WORKSHOP_KEY,isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
 import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
@@ -365,7 +365,8 @@ function AfterSchoolRushScene({
           <h2>{gameText(languageMode, game.cue)}</h2>
           {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
-              seed={1} onPlayable={()=>encounterPocket(pocketActive)}
+              seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:1} hostTimedOut={stage.tag==='feedback'&&stage.outcome==='time'}
+              onPlayable={()=>encounterPocket(pocketActive)}
               onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
               languageMode={languageMode}/> : null}
         </section>

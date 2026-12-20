@@ -3,7 +3,9 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,62);
+assert.equal(registered.length,63);
+const klondike=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-klondike-workshop');
+assert(klondike);assert.equal(klondike.game.id,'pocket-klondike-workshop');assert.equal(klondike.game.seconds,30);
 const arc=E.pocketList('action').find(entry=>entry.key==='yard/pocket-clockwork-arc-lab');
 assert(arc);assert.equal(arc.game.id,'pocket-clockwork-arc-lab');assert.equal(arc.game.seconds,23);
 assert.deepEqual(E.POCKET_ORIGINS[arc.key],{genre:'action',title:'Devil Pendulum World 1.02',author:'dima-78'});
@@ -120,7 +122,7 @@ assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,26);
+assert.equal(E.pocketList('puzzle').length,27);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
@@ -166,7 +168,7 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
  }
 }
 // Seed-band fairness does not depend on the current roster length.
-for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,80,128,525]){
+for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,80,128,525]){
  for(const band of [0,1,23,145,951,40957]){
   for(const cycle of [0,1,5]){
    const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));

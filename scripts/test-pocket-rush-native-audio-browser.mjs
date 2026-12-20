@@ -9,6 +9,7 @@ import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
+import {klonRushDriver} from './fixtures/pocket-klondike-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -29,7 +30,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -324,6 +325,19 @@ try{
  await rook.action('b4','b7','solve');await rook.want('phase',4);
  assert((await native()).slice(rookSilent).every(([at,out])=>at===0&&out===0),'a real muted rook check remains silent');
  await back();await nothingLeaves('Little Rook native audio closes with shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.51);});
+ await openFull('klondike-workshop');
+ const deck=p.locator('.klondike-workshop'),klon=klonRushDriver({page:p,host:deck,tap:playStar,reach});
+ await klon.want('phase',0);await deck.focus();await klon.pulse(16);await klon.want('phase',1);
+ await klon.pulse(16);await klon.want('phase',2);
+ const stack=klon.dealScript();
+ await klon.step(stack[0],async()=>{before=(await native()).length;});await klon.want('moves',1);
+ await emitted(before,.51,'genuine Solitaire card placement goes through the local Rush SFX bus');
+ assert.equal((await state()).bgm,0,'no shell music plays behind the silent Solitaire deck');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Solitaire respects the global mute');
+ const klonSilent=(await native()).length;await klon.step(stack[1]);await klon.want('moves',2);
+ assert((await native()).slice(klonSilent).every(([at,out])=>at===0&&out===0),'muted Solitaire still accepts legal placements silently');
+ await back();await nothingLeaves('Solitaire native audio closes with shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
