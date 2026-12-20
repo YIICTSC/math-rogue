@@ -1,0 +1,38 @@
+{
+  "title": "Jump Boy 2",
+  "author": "t-iwasaki / Takaiwa",
+  "license": "MIT",
+  "ref": "09a10fc5ff864f2827bbca163d7317295c18ac50",
+  "root": "https://github.com/t-iwasaki/arduboy-JumpBoy2",
+  "licenseBlob": "48fc72b1ba66c00690ad5c53a6f59c8c9460e00a",
+  "excerpts": {
+    "spring-landing.inc": [
+      "Spring.ino",
+      "af00f04ab10c067aa50b49bd80348d0e482928e4",
+      79,
+      105
+    ],
+    "stage-targets.inc": [
+      "JumpBoy2.ino",
+      "9d414e5e103e87a22d4202dc9ffa5e0c2dd730ad",
+      93,
+      94
+    ],
+    "stage-collect.inc": [
+      "Coins.ino",
+      "fc76402a5ed101e6bd2f5c0b34edec168579ebb0",
+      117,
+      124
+    ]
+  },
+  "excluded": [
+    "first Jump Boy release",
+    "pSprings arrays",
+    "all original level/placement data",
+    "all ROM",
+    "Bitmaps.h",
+    "Sound.h",
+    "all music, sprites and fonts",
+    "hardware libraries and original enemy/shot movement code"
+  ]
+}
