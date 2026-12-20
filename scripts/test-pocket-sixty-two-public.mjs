@@ -522,7 +522,7 @@ async function proveShortOutcomes(browser,base,tag){
     await interact(p.getByRole('button',{name:/タイトルへ$/}));
     await p.clock.install({time:new Date()});await p.clock.pauseAt((await p.evaluate(()=>Date.now()))+450);q.mockTime=true;
     const sec=await chooseShort(q,'action',g.id);
-    const host=sec.locator(g.shell),wantPhase=x=>pulseUntil(p,async()=>await sec.getAttribute('data-asr-phase')===x,'production '+g.kind+' '+x,460);
+    const host=sec.locator(g.shell),wantPhase=x=>pulseUntil(p,async()=>await sec.count()===1&&await sec.getAttribute('data-asr-phase')===x,'production '+g.kind+' '+scenario+' '+x,460);
     await wantPhase('play');await host.waitFor();
     if(!touch)await host.focus();
     const hold=bits=>beginInput(q,host,g.control,bits),reach=(test,label,max=480)=>pulseUntil(p,test,label,max);
@@ -557,12 +557,24 @@ async function proveShortOutcomes(browser,base,tag){
      expected=win?/^(活字を2つ印刷しました！|かつじを 2つ すったよ！)$/:scenario==='slips'?/^(足場でつまずき、手袋がなくなりました。|あしばで つまずいて、てぶくろが なくなった。)$/:/^(時間切れです。|じかんぎれ。)$/;
     }
     if(scenario==='timeout'){
-     for(let i=0;i<40&&await sec.getAttribute('data-asr-phase')==='play';i++)await p.clock.runFor(950);
-     if(arc){await arc.want('phase',3);await arc.want('got',0);}
-     else{await post.want('phase',3);await post.want('letters',0);}
+     // The verdict briefly shares the field before the next cabinet is dealt. Do
+     // not jump past it with a fixed 950ms final fake-time advance.
+     const meter=sec.locator('meter');
+     for(let i=0;i<40;i++){
+      if(!await meter.count())break;
+      const remaining=await meter.evaluate(e=>e.value);
+      assert(Number.isFinite(remaining)&&remaining>=0,'real shared countdown meter');
+      if(remaining<=2000)break;
+      await p.clock.runFor(Math.min(1000,remaining-1850));
+     }
     }
     await wantPhase('feedback');
-    assert.equal(await sec.locator('[data-outcome]').first().getAttribute('data-outcome'),scenario==='slips'?'mistake':win?'clear':'time');
+    if(scenario==='timeout'){
+     if(arc){await arc.want('phase',3);await arc.want('tick',660);await arc.want('got',0);}
+     else{await post.want('phase',3);await post.want('tick',840);await post.want('letters',0);}
+    }
+    const verdict=p.locator('.asr-verdict[data-outcome]');
+    assert.equal(await verdict.getAttribute('data-outcome'),scenario==='slips'?'mistake':win?'clear':'time');
     const caption=host.locator('figcaption');
     await reach(async()=>expected.test((await caption.innerText()).trim()),'truthful short '+g.kind+' outcome caption',16);
     const wording=(await caption.innerText()).trim();
@@ -644,8 +656,8 @@ async function playCurrent(browser,base,tag,touch){
     await shot('real-a-letter-printed');await post.back(()=>shot('empty-return-b-vault-in-flight'));
     const vaults=await post.n('vaults');assert(vaults>0);
     await post.pickup();await post.travel();await post.print();await post.want('phase',1);await post.want('letters',2);
-    await post.want('falls',0);await post.want('gloves',3);score=await post.n('score');
-    assert(score>=640);assert.deepEqual(await record(),{unlocked:2,best:score});
+    await post.want('falls',0);await post.want('maxlife',4);await post.want('gloves',4);score=await post.n('score');
+    assert.equal(score,2*(200+40*4),'two real prints with all four full-route gloves');assert.deepEqual(await record(),{unlocked:2,best:score});
     const caption=(await host.locator('figcaption').innerText()).trim();assert(/Aで次へ、Bで選び直す/.test(caption),caption);
     await shot('two-printed-and-saved');
     await post.press(16);await post.want('phase',0);await post.want('level',2);await post.want('cross',36);
