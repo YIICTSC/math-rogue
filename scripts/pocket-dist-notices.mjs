@@ -15,6 +15,9 @@ export const pocketDistributions = [
   { core: 'arcade/satellite-relay/core.wasm', required: true, notices: [
     'arcade/satellite-relay/COPYING.txt', 'arcade/satellite-relay/SOURCE.txt', 'arcade/satellite-relay/BUILD.txt',
   ] },
+  { core: 'arcade/clockwork-arc-lab/core.wasm', required: true, notices: [
+    'arcade/clockwork-arc-lab/COPYING.txt', 'arcade/clockwork-arc-lab/SOURCE.txt', 'arcade/clockwork-arc-lab/BUILD.txt',
+  ] },
   { core: 'arcade/letterpress-paths/core.wasm', required: true, notices: [
     'arcade/letterpress-paths/COPYING.txt', 'arcade/letterpress-paths/SOURCE.txt', 'arcade/letterpress-paths/BUILD.txt',
   ] },

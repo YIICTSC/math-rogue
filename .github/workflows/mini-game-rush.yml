@@ -130,6 +130,11 @@ on:
       - 'scripts/fixtures/letterpress-paths-rush-driver.mjs'
       - 'vendor/ppot-turtle-bridge/**'
       - 'public/arcade/letterpress-paths/**'
+      - 'scripts/test-clockwork-arc-lab-*.mjs'
+      - 'scripts/build-clockwork-arc-lab.sh'
+      - 'scripts/fixtures/clockwork-arc-lab-rush-driver.mjs'
+      - 'vendor/dima78-clockwork-arc/**'
+      - 'public/arcade/clockwork-arc-lab/**'
       - 'scripts/test-little-rook-studio-*.mjs'
       - 'scripts/build-little-rook-studio.sh'
       - 'scripts/fixtures/little-rook-rush-driver.mjs'
@@ -366,6 +371,8 @@ jobs:
             public/arcade/rain-garden-relay
             vendor/ppot-turtle-bridge
             public/arcade/letterpress-paths
+            vendor/dima78-clockwork-arc
+            public/arcade/clockwork-arc-lab
             vendor/olikraus-little-rook
             public/arcade/little-rook-studio
             vendor/freezing-snail-satellite-relay
@@ -758,6 +765,27 @@ jobs:
           sha256sum /tmp/paths.wasm
           node scripts/test-letterpress-paths-native.mjs /tmp/paths-native /tmp/paths.wasm /tmp/paths-upstream
           cmp /tmp/paths.wasm public/arcade/letterpress-paths/core.wasm
+
+
+      - name: Check CC0 named author, exact 1.02 scope and reproducible compiled state
+        run: |
+          upstream='https://raw.githubusercontent.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/141a47344c4a7b680205a714c70bc30b195f7271'
+          curl -fsS --retry 2 "$upstream/LICENSE.md" > /tmp/arc-pinned-license
+          curl -fsS --retry 2 "$upstream/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino" > /tmp/arc-pinned-102
+          test "$(git hash-object /tmp/arc-pinned-license)" = a4715202b3cbe87ad1a48c76e888631a0d89dec0
+          test "$(git hash-object /tmp/arc-pinned-102)" = c51095da7e56d8cdc52890348b516e57a9370213
+          sed -n '1,4p' /tmp/arc-pinned-102 | grep -F 'Created by @dima-78'
+          sed -n '689,700p' /tmp/arc-pinned-102 | grep -F 'HAOS version 1.02'
+          cmp /tmp/arc-pinned-license public/arcade/clockwork-arc-lab/COPYING.txt
+          cmp /tmp/arc-pinned-license vendor/dima78-clockwork-arc/COPYING.txt
+          sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-lab.wasm
+          sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-repeat.wasm
+          cmp /tmp/clockwork-arc-lab.wasm /tmp/clockwork-arc-repeat.wasm
+          ARC_NATIVE=1 sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-native
+          node scripts/test-clockwork-arc-lab-native.mjs /tmp/clockwork-arc-native /tmp/clockwork-arc-lab.wasm
+          sha256sum /tmp/clockwork-arc-lab.wasm
+          git hash-object /tmp/clockwork-arc-lab.wasm
+          cmp /tmp/clockwork-arc-lab.wasm public/arcade/clockwork-arc-lab/core.wasm
 
   verify:
     name: verify

@@ -71,6 +71,8 @@ export const POCKET_ORIGINS={
  'yard/pocket-rain-garden-relay':{genre:'care',title:'Rain Garden Relay',author:'Press Play On Tape'},
  'lab/pocket-little-rook-studio':{genre:'puzzle',title:'Little Rook Chess',author:'Oliver Kraus'},
  'yard/pocket-letterpress-paths':{genre:'action',title:'Turtle Bridge',author:'Press Play On Tape'},
+ // The historical source is the specifically pinned CC0 1.02, not the unresolved 1051 build.
+ 'yard/pocket-clockwork-arc-lab':{genre:'action',title:'Devil Pendulum World 1.02',author:'dima-78'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);
