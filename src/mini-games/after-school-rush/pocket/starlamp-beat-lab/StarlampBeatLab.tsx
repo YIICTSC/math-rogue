@@ -217,7 +217,7 @@ export function StarlampBeatLab({languageMode='JAPANESE',palette='pocket',embedd
     <button type="button" data-beat-effects aria-pressed={settings.effects} onClick={()=>update({effects:!settings.effects})}>{tr(text.effects)}</button>
     <label>{tr(text.volume)}<input type="range" min={0} max={100} value={Math.round(settings.volume*100)}
       data-beat-volume onChange={e=>update({volume:Number(e.currentTarget.value)/100})} aria-label={tr(text.volume)}/></label>
-    {(scene!=='stage'||phase!==0)&&<button type="button" data-beat-wide aria-pressed={settings.wide} onClick={()=>update({wide:!settings.wide})}>{tr(settings.wide?text.wide:text.normal)}</button>}
+    {(scene!=='stage'||phase!==0)&&<button type="button" data-beat-wide-toggle aria-pressed={settings.wide} onClick={()=>update({wide:!settings.wide})}>{tr(settings.wide?text.wide:text.normal)}</button>}
    </div>
   </header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>{scene==='select'&&<strong>{tr(tracks[course])} · </strong>}{tr(copy)}</figcaption></figure>

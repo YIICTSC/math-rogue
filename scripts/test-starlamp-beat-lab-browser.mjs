@@ -150,7 +150,7 @@ try{
      await until(async()=>await a('scene')==='stage','start authored chord track');
      const chords=await all();assert(chords>4);assert.equal(await n('phase'),1);
     }else{
-     await p.locator('[data-beat-wide]').click();assert.equal(await p.locator('[data-beat-wide]').getAttribute('aria-pressed'),'true');
+     await p.locator('[data-beat-wide-toggle]').click();assert.equal(await p.locator('[data-beat-wide-toggle]').getAttribute('aria-pressed'),'true');
      await p.locator('[data-beat-music]').click();await p.locator('[data-beat-effects]').click();
      assert.equal(await p.locator('[data-beat-music]').getAttribute('aria-pressed'),'false');assert.equal(await p.locator('[data-beat-effects]').getAttribute('aria-pressed'),'false');
      await p.locator('[data-beat-volume]').fill('45');await host.focus();await tap(16);
