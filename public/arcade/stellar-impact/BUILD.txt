@@ -1,0 +1,2 @@
+From the root, reproduce the shipped core with clang++ and wasm-ld:
+sh scripts/stellar-impact-build.sh

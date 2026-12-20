@@ -1,0 +1,31 @@
+name: Stellar Impact licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-stellar-impact]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/athene-allen-stellar-impact/
+            public/arcade/stellar-impact/
+            scripts/stellar-impact-build.sh
+            scripts/test-stellar-impact-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild and verify authored sectors and pinned control snippets
+        run: |
+          mkdir -p /tmp/stellar-upstream
+          src='https://raw.githubusercontent.com/gnargle/Stellar_Impact/e56419cbbcf8e22e4633936d2acd0ddaf1bd87d6'
+          curl -fsS --retry 2 "$src/player.h" -o /tmp/stellar-upstream/player.h
+          curl -fsS --retry 2 "$src/License.txt" -o /tmp/stellar-upstream/License.txt
+          STELLAR_NATIVE=1 sh scripts/stellar-impact-build.sh /tmp/stellar-native
+          sh scripts/stellar-impact-build.sh /tmp/stellar.wasm
+          node scripts/test-stellar-impact-native.mjs /tmp/stellar-native /tmp/stellar.wasm /tmp/stellar-upstream
+          sha256sum /tmp/stellar.wasm
+          if test -f public/arcade/stellar-impact/core.wasm; then cmp /tmp/stellar.wasm public/arcade/stellar-impact/core.wasm; else echo "STELLAR_WASM=$(base64 -w0 /tmp/stellar.wasm)"; fi

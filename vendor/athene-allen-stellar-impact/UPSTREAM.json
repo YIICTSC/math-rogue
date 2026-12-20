@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/gnargle/Stellar_Impact",
+  "revision": "e56419cbbcf8e22e4633936d2acd0ddaf1bd87d6",
+  "source": "player.h",
+  "sourceBlob": "631193eada5ae9d805ab733c2aeccf2d0d02da6f",
+  "excerpts": {
+    "movement.inc": [
+      9,
+      12
+    ],
+    "shot-register.inc": [
+      16,
+      20
+    ],
+    "shot-timer.inc": [
+      23,
+      25
+    ],
+    "stasis-start.inc": [
+      30,
+      36
+    ],
+    "stasis-timer.inc": [
+      38,
+      43
+    ]
+  },
+  "license": "MIT © 2018 Athene Allen",
+  "licenseBlob": "cd5d45d14572a6d97ff74b580384ddb860a91f2b",
+  "excluded": "All original art, music, LED, stages, wave and boss code; no ROM; placed enemy AI, hitboxes and host architecture independently authored."
+}
