@@ -233,11 +233,11 @@ async function playGame(browser,base,tag,g,i){
    await tapMask(16);await phase(1);await tapMask(16);await phase(2);
    assert.equal(await n('course'),0);await expect('form',0);await shot('larva-on-entry');
    await expect('form',1);await shot('polyp');
-   await expect('form',2);await reach(async()=>await n('age')>32,'bud finished growing');
+   await reach(async()=>await n('form')===2,'normal 465-tick polyp becomes a bud',365,28);await reach(async()=>await n('age')>32,'bud finished growing');
    assert.equal(await attr('qualified'),null);assert.equal(await n('pulses'),0);
    await tapMask(2|32);await expect('pulses',1);assert(await attr('qualified'));
    await shot('real-pulse');
-   await expect('form',3);const y=await n('y');
+   await reach(async()=>await n('form')===3,'normal 465-tick bud becomes a medusa',365,28);const y=await n('y');
    await tapMask(16,64);assert(await n('y')>y,'hold A actively dives');
    for(let j=0;j<430&&await n('phase')===2;j++){
     const lights=(await attr('lights')).split(';').map(s=>s.split(',').map(Number)).map(([x,y,active])=>({x,y,active}));
@@ -275,7 +275,7 @@ async function playGame(browser,base,tag,g,i){
    assert.equal(await n('strikes'),0,'fresh streak recovers the missed held cue');
    score=await n('score');
    const record=await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue:buck-clockwork:v1')));
-   assert.equal(record.rate,2);assert.equal(record.progress,1);assert.equal(record.best[0],score);
+   assert.equal(record.rate,2);assert.equal(record.progress,1);assert.equal(record.best[2],score,'relaxed pace has its own course high score');assert.equal(record.best[0],0,'normal pace record remains separate');
    await shot('first-shift-cleared');await tapMask(16);await phase(1);assert.equal(await n('stage'),1);assert.equal(await n('goal'),12);
    console.log('LIVE BUCK FRESH CUE, PRE-HELD KEY IGNORED, RELAXED WINDOW AND FIRST SHIFT',tag,JSON.stringify({touch,preHoldHits:0,firstWindow:3050,reaction,window,correct:target,score}));
   }
@@ -311,7 +311,7 @@ try{
   catch(error){failures.push(tag+'/entrance: '+error);console.log('LIVE HOST UI FAILURE',tag,String(error));continue;}
   for(let i=0;i<modes.length;i++){
    try{await playGame(browser,base,tag,modes[i],i);}
-   catch(error){failures.push(tag+'/'+modes[i].kind+': '+error);console.log('LIVE GAME FAILURE',tag,modes[i].kind,String(error));}
+   catch(error){failures.push(tag+'/'+modes[i].kind+': '+error);console.log('LIVE GAME FAILURE',tag,modes[i].kind,error.stack??String(error));}
   }
  }
  assert.deepEqual(failures,[],'both actual hosts and both new full editions');
