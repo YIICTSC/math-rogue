@@ -1,0 +1,32 @@
+{
+  "title": "Oil Panic",
+  "titleUse": "Historical source identification only, never the playable title/art or an endorsement",
+  "publisher": "Press Play On Tape",
+  "platform": "Arduboy",
+  "publisherPage": "https://www.bloggingadeadhorse.com/ppot/arduboy_oilpanic.php",
+  "repository": "https://github.com/Press-Play-On-Tape/OilPanic",
+  "revision": "fd9bf233d9d49cae80e84e27fb151f186b181d8b",
+  "license": {
+    "id": "BSD-3-Clause",
+    "path": "LICENSE",
+    "blob": "2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b",
+    "raw": "https://raw.githubusercontent.com/Press-Play-On-Tape/OilPanic/fd9bf233d9d49cae80e84e27fb151f186b181d8b/LICENSE",
+    "holder": "Simon Holmes",
+    "year": 2020
+  },
+  "scope": [
+    {
+      "path": "OilPanic/src/entities/Player.h",
+      "blob": "ada715df3851b1d3041477eb19073017220dbe00",
+      "lines": "60–69",
+      "rule": "Bounded carried resource increase with success predicate only."
+    },
+    {
+      "path": "OilPanic/OilPanic_PlayGame.ino",
+      "blob": "dd832864d24469998da069af0ede5700e4599585",
+      "lines": "259–281,392–415",
+      "rule": "Location/time contact, then location/receiver-gated capacity handoff and positive scoring only."
+    }
+  ],
+  "exclusions": "No original source artwork, names, characters, timing constants, level data, coordinates, renderer, fonts, splash, sounds, ROMs, firmware or Nintendo material."
+}

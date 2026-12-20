@@ -1,0 +1,32 @@
+name: Rain Garden Relay scoped native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-rain-garden-relay]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build reproducible licensed scope
+        run: |
+          p=public/arcade/rain-garden-relay
+          upstream=https://raw.githubusercontent.com/Press-Play-On-Tape/OilPanic/fd9bf233d9d49cae80e84e27fb151f186b181d8b
+          curl --fail --silent --show-error "$upstream/LICENSE" > /tmp/pinned-copying
+          cmp "$p/COPYING.txt" /tmp/pinned-copying
+          cmp "$p/COPYING.txt" vendor/ppot-rain-garden/COPYING.txt
+          for rule in OilPanic/src/entities/Player.h OilPanic/OilPanic_PlayGame.ino; do
+            curl --fail --silent --show-error "$upstream/$rule" > /tmp/pinned-rule
+            git hash-object /tmp/pinned-rule
+          done | tee /tmp/rain-source-blobs
+          grep -qx ada715df3851b1d3041477eb19073017220dbe00 /tmp/rain-source-blobs
+          grep -qx dd832864d24469998da069af0ede5700e4599585 /tmp/rain-source-blobs
+          CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-relay.wasm
+          RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-native
+          sha256sum /tmp/rain-garden-relay.wasm
+          git hash-object /tmp/rain-garden-relay.wasm
+          if test -f "$p/core.wasm"; then cmp /tmp/rain-garden-relay.wasm "$p/core.wasm"; else base64 -w0 /tmp/rain-garden-relay.wasm; echo; fi

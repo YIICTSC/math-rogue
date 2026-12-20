@@ -1,0 +1,20 @@
+雨粒温室便 / Rain Garden Relay — original Learning Rogue game
+
+Third-party implementation credit (abstract rules only):
+  Press Play On Tape, historical Arduboy implementation recorded as Oil Panic.
+  BSD 3-Clause, Copyright (c) 2020, Simon Holmes.
+  Arduboy publisher listing: https://www.bloggingadeadhorse.com/ppot/arduboy_oilpanic.php
+  Repository, exact revision: https://github.com/Press-Play-On-Tape/OilPanic/tree/fd9bf233d9d49cae80e84e27fb151f186b181d8b
+  License: https://github.com/Press-Play-On-Tape/OilPanic/blob/fd9bf233d9d49cae80e84e27fb151f186b181d8b/LICENSE
+  Carry capacity: https://github.com/Press-Play-On-Tape/OilPanic/blob/fd9bf233d9d49cae80e84e27fb151f186b181d8b/OilPanic/src/entities/Player.h#L60-L69
+  Recipient-gated transfer: https://github.com/Press-Play-On-Tape/OilPanic/blob/fd9bf233d9d49cae80e84e27fb151f186b181d8b/OilPanic/OilPanic_PlayGame.ino#L259-L281
+  Time/location contact: https://github.com/Press-Play-On-Tape/OilPanic/blob/fd9bf233d9d49cae80e84e27fb151f186b181d8b/OilPanic/OilPanic_PlayGame.ino#L392-L415
+  See COPYING.txt for the complete notice.
+
+Only the abstract bounded capacity, contact and recipient check are in scope.
+All greenhouse branding, garden plans, controls in this new setting, targets,
+timing, sprites, kana glyph compositions, tutorial and tones are original
+for Learning Rogue. No original assets/levels/constants, or trademarks are
+used in the playable title. Historical project identification does not
+claim endorsement or rights to any third-party games, brands or artwork.
+No original ROM, firmware, media, Arduboy library, or other dependency is loaded.
