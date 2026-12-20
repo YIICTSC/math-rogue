@@ -1,0 +1,12 @@
+.incher-pilot{box-sizing:border-box;width:min(100%,920px);min-width:0;margin:auto;display:grid;gap:5px;justify-items:center;justify-content:stretch;padding:6px;border:2px solid #7c9d80;border-radius:11px;background:#203129;color:#fcf1d3;text-align:center;outline:none}
+.incher-pilot header{display:flex;gap:8px;width:100%;align-items:center;justify-content:center}
+.incher-pilot header button{min-height:44px;padding:5px 9px;border:1px solid #8caac3;border-radius:8px;background:#315642;color:#fbf6df;flex-shrink:0}
+.incher-pilot header button[aria-pressed=true]{background:#ecd891;color:#17223d}
+.incher-pilot h1{font-size:clamp(14px,3.2vw,21px);line-height:1.12;margin:0}
+.incher-pilot small{display:block;color:#badee3;font-size:.74em;margin-top:3px}
+.incher-pilot figure{display:grid;justify-items:center;gap:5px;width:100%;min-width:0;margin:0}
+.incher-pilot canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#14271c;image-rendering:pixelated}
+.incher-pilot figcaption,.incher-pilot footer{margin:0;font-size:clamp(11px,2.5vw,13px);line-height:1.2;color:#e6f0ed}
+.incher-pilot a{color:#fff2bb}
+.incher-pilot :focus-visible{outline:2px solid #fff199;outline-offset:2px}
+@media(orientation:landscape) and (max-height:400px){.incher-pilot,.incher-pilot figure{gap:3px}}

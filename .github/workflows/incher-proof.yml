@@ -34,3 +34,33 @@ jobs:
             base64 -w 0 /tmp/incher.wasm
             echo
           fi
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/incher/
+            scripts/test-incher-browser.mjs
+            scripts/fixtures/incher-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/incher-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/incher-fixture/node_modules node_modules
+          /tmp/incher-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Walk the actual greenhouse routes on keyboard and mobile touch
+        env:
+          INCHER_PROOF: /tmp/incher-proof
+        run: node scripts/test-incher-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: incher-cabinet-proof
+          path: /tmp/incher-proof
+          if-no-files-found: ignore
