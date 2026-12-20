@@ -1,0 +1,66 @@
+name: Rift Glowlane licensed movement-only and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-rift-glowlane]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/sublinear-rift/
+            public/arcade/rift-glowlane/
+            scripts/rift-glowlane-build.sh
+            scripts/test-rift-glowlane-native.mjs
+            scripts/fixtures/rift-glowlane-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          RIFT_NATIVE=1 sh scripts/rift-glowlane-build.sh /tmp/rift-glow-native
+          sh scripts/rift-glowlane-build.sh /tmp/rift-glow.wasm
+          sha256sum /tmp/rift-glow.wasm
+          if [ -f public/arcade/rift-glowlane/core.wasm ]; then cmp /tmp/rift-glow.wasm public/arcade/rift-glowlane/core.wasm; else base64 -w 0 /tmp/rift-glow.wasm; printf '\n'; fi
+          mkdir /tmp/rift-glow-upstream
+          url='https://raw.githubusercontent.com/sub1inear/rift/82d6266b38866da355d32c83ffefa629e3f1855f'
+          curl -fsS --retry 2 "$url/src/player.cpp" -o /tmp/rift-glow-upstream/player.cpp
+          curl -fsS --retry 2 "$url/LICENSE" -o /tmp/rift-glow-upstream/LICENSE
+          node scripts/test-rift-glowlane-native.mjs /tmp/rift-glow-native /tmp/rift-glow.wasm /tmp/rift-glow-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/sublinear-rift/
+            public/arcade/rift-glowlane/
+            scripts/rift-glowlane-build.sh
+            scripts/test-rift-glowlane-browser.mjs
+            scripts/fixtures/rift-glowlane-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/rift-glow-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/rift-glow-fixture/node_modules node_modules
+          /tmp/rift-glow-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          RIFT_PROOF: /tmp/rift-glow-proof
+        run: |
+          if [ ! -f public/arcade/rift-glowlane/core.wasm ]; then sh scripts/rift-glowlane-build.sh; fi
+          node scripts/test-rift-glowlane-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rift-glowlane-cabinet-proof
+          path: /tmp/rift-glow-proof
+          if-no-files-found: ignore

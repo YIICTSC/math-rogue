@@ -1,0 +1,6 @@
+Rift / 学ロ・光脈迷宮
+Original Rift: sub1inear, MIT © 2024 sub1inear (COPYING.txt).
+Catalog identity: Action/Rift_FX.hex, not bundled.
+Original pinned source: https://github.com/sub1inear/rift/tree/82d6266b38866da355d32c83ffefa629e3f1855f
+Narrow rule reference: src/player.cpp:47–73 and 83–90, original author context.
+Only the interaction distinction (B held strafes; otherwise turn) and decay are adapted. No original route, visual, music, font, lore, ROM/FX, multiplayer, network, hardware, combat, or fixed-point library content is reused. New independent simple glow-relay exploration maps, software ray projection, font glyph shapes, music and controls for Learning Rogue.
