@@ -10,8 +10,10 @@ const output=process.env.QA_OUTPUT;
 if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
+import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box',lakeshore='yard/pocket-lagunita-lakeshore',octet='yard/pocket-octet-night';
+const puddle='yard/pocket-poop-panic-puddle-park';
 const saved='learning-rogue:licensed-pocket-wave:v1';
 const oldValues={
  'learning-rogue:after-school-rush:best:v1':'12345',
@@ -30,6 +32,7 @@ const expected=[
  'lab/pocket-german-whist-lantern-library',
  'lab/pocket-mystic-balloon-canopy-lab',
  'lab/pocket-rift-glowlane',
+ 'yard/pocket-poop-panic-puddle-park',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -109,7 +112,7 @@ try{
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',11],['puzzle',20],['explore',8],['race',3],['sports',2],['care',5]]){
+  for(const [genre,size] of [['action',11],['puzzle',20],['explore',8],['race',3],['sports',2],['care',6]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
@@ -188,7 +191,7 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // The care shelf now deals all five independently authored native titles.
+  // The care shelf now deals all six independently authored native titles.
   // Choose the seed to open with Toyokumono, without mutating actual gameplay state.
   // Eight rounds are cleared by real input, never by synthetic game results.
   if(w===1280){
@@ -220,6 +223,17 @@ try{
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real care reel catch');
      assert.equal(await value('meter'),'126');
      assert.deepEqual((await memory())[tackle],{best:0});
+    }else if(id===puddle){
+     const cleanup=p.locator('.poop-panic-puddle-park');
+     const craft=puddleParkDriver({host:cleanup,reach,tick:ms=>p.clock.runFor(ms),hold:async mask=>{
+      const mapping={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown'};
+      const keys=Object.keys(mapping).filter(x=>Number(x)&mask).map(x=>mapping[x]);
+      for(const key of keys)await p.keyboard.down(key);
+      return async()=>{for(const key of keys.toReversed())await p.keyboard.up(key);};
+     }});
+     await craft.want('ready',true);await cleanup.focus();await craft.win();
+     await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real Puddle Park cleanup');
+     assert.deepEqual((await memory())[puddle],{best:0});
     }else if(id===octet){
      const garden=p.locator('.octet-night-pilot'),d=octetDriver({host:garden,reach,tap:async mask=>{
       const key=({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[mask];
@@ -243,7 +257,7 @@ try{
     assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
     assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
    }
-   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore,octet]),'eight real rounds exercise all five care titles');
+   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore,octet,puddle]),'eight real rounds exercise all six care titles');
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
    const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');
@@ -289,7 +303,7 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore,octet]:[cloud];
+  const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore,octet,puddle]:[cloud];
   const unlockedIds=await p.locator('[data-asr-library-entry]:not(:disabled)').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-asr-library-entry')));
   assert.deepEqual(unlockedIds.toSorted(),expectedUnlocked.toSorted(),'exact newly encountered games remain visible after reload');
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-expectedUnlocked.length);

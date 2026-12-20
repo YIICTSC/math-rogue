@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,49);
+assert.equal(registered.length,50);
+const park=E.pocketList('care').find(entry=>entry.key==='yard/pocket-poop-panic-puddle-park');
+assert(park);assert.equal(park.game.seconds,10);assert.equal(park.game.id,'pocket-poop-panic-puddle-park');
+assert.deepEqual(E.POCKET_ORIGINS[park.key],{genre:'care',title:'Poop Panic',author:'inajob'});
 const rift=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-rift-glowlane');
 assert(rift);assert.equal(rift.game.seconds,22);assert.equal(rift.game.id,'pocket-rift-glowlane');
 assert.deepEqual(E.POCKET_ORIGINS[rift.key],{genre:'explore',title:'Rift',author:'sub1inear'});
@@ -104,7 +107,7 @@ assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-resear
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
 assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey']);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf alternates');
-assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night']);
+assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key]);
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');
@@ -127,7 +130,7 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
  }
 }
 // Seed-band fairness does not depend on the current roster length.
-for(const size of [41,42,43,44,45,46,47,48,49,64,80,128,525]){
+for(const size of [41,42,43,44,45,46,47,48,49,50,64,80,128,525]){
  for(const band of [0,1,23,145,951,40957]){
   for(const cycle of [0,1,5]){
    const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));

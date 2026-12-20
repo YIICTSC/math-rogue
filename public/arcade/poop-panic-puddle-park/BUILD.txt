@@ -1,0 +1,3 @@
+Run sh scripts/build-poop-panic-puddle-park.sh to rebuild this native pocket preview.
+Source: vendor/inajob-poop-panic/{puddle-park.cpp,proximity-rules.h,COPYING.txt,UPSTREAM.json}.
+The browser loads only core.wasm (freestanding, no imports). The dedicated CI runs native/WASM parity and real keyboard/touch tests.

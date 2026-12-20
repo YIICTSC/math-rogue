@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/poop-panic-puddle-park/core.wasm', required: true, notices: [
+    'arcade/poop-panic-puddle-park/COPYING.txt', 'arcade/poop-panic-puddle-park/SOURCE.txt', 'arcade/poop-panic-puddle-park/BUILD.txt',
+  ] },
   { core: 'arcade/rift-glowlane/core.wasm', required: true, notices: [
     'arcade/rift-glowlane/COPYING.txt', 'arcade/rift-glowlane/SOURCE.txt', 'arcade/rift-glowlane/BUILD.txt',
   ] },

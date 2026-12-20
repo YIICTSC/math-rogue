@@ -1,0 +1,16 @@
+{
+  "title": "Poop Panic",
+  "author": "inajob",
+  "commit": "c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84",
+  "repo": "https://github.com/inajob/poop-panic",
+  "license": {
+    "file": "LICENSE",
+    "blob": "56740df33a8654ba0807ac87b39d1b5b117df75c"
+  },
+  "rules": {
+    "file": "poop-panic/poop-panic.ino",
+    "blob": "1018a2127afc679efd234eeb8551f1a7e74fecc1",
+    "lines": "393–399, 443–450 only",
+    "reuse": "automatic 8px axis-distance pickup and counting pending visible items only; threshold values, clocks, paths, movement code, source slots, text, media and tables are new or omitted"
+  }
+}

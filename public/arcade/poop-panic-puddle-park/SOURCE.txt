@@ -1,0 +1,6 @@
+Poop Panic — Learning Rogue: Puddle Park Crew
+Original Arduboy game by inajob (2018, MIT).
+Pinned source: https://github.com/inajob/poop-panic/blob/c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84/poop-panic/poop-panic.ino#L393-L450
+Only cleanPoops (automatic axis-distance pickup at 393–399) and pending visible items (443–450) informed the adapted narrow rule.
+New Learning Rogue content: a school animal park, harmless paper, feathers and straw, original illustration/movement/timing, new pick-up schedules, full routes and audio. No original media, ROM, sound, animal plots/tables, third-party hardware, spawn logic or source slots are distributed.
+Exact permission notice: https://github.com/inajob/poop-panic/blob/c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84/LICENSE

@@ -55,6 +55,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-german-whist-lantern-library':{genre:'puzzle',title:'German Whist',author:'Press Play On Tape'},
  'lab/pocket-escaper-droid-mirror-archive':{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'},
  'lab/pocket-rift-glowlane':{genre:'explore',title:'Rift',author:'sub1inear'},
+ 'yard/pocket-poop-panic-puddle-park':{genre:'care',title:'Poop Panic',author:'inajob'},
  'lab/pocket-mystic-balloon-canopy-lab':{genre:'explore',title:'Mystic Balloon',author:'TEAM a.r.g.'},
  'yard/pocket-fast-aurora-circuit':{genre:'race',title:'Fast',author:'Byron Holldorf'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;

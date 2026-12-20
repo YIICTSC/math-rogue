@@ -84,6 +84,11 @@ on:
       - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
       - 'vendor/team-arg-mystic-balloon/**'
       - 'public/arcade/mystic-balloon-canopy-lab/**'
+      - 'scripts/test-poop-panic-puddle-park-*.mjs'
+      - 'scripts/build-poop-panic-puddle-park.sh'
+      - 'scripts/fixtures/puddle-park-rush-driver.mjs'
+      - 'vendor/inajob-poop-panic/**'
+      - 'public/arcade/poop-panic-puddle-park/**'
       - 'scripts/test-rift-glowlane-*.mjs'
       - 'scripts/rift-glowlane-build.sh'
       - 'scripts/fixtures/rift-glowlane-route.mjs'
@@ -284,6 +289,8 @@ jobs:
             public/arcade/escaper-droid-mirror-archive
             vendor/team-arg-mystic-balloon
             public/arcade/mystic-balloon-canopy-lab
+            vendor/inajob-poop-panic
+            public/arcade/poop-panic-puddle-park
             vendor/sublinear-rift
             public/arcade/rift-glowlane
             vendor/ppot-german-whist
@@ -473,6 +480,18 @@ jobs:
           CLANGXX=clang++-18 sh scripts/rift-glowlane-build.sh "$RUNNER_TEMP/rift.wasm"
           cmp "$RUNNER_TEMP/rift.wasm" public/arcade/rift-glowlane/core.wasm
           node scripts/test-rift-glowlane-native.mjs "$RUNNER_TEMP/rift-native" "$RUNNER_TEMP/rift.wasm" "$RUNNER_TEMP/rift-source"
+
+      - name: Prove exact Poop Panic proximity slice, authored care schedules and kernel bytes
+        run: |
+          src='https://raw.githubusercontent.com/inajob/poop-panic/c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/puddle-LICENSE"
+          curl -fSsL --retry 3 "$src/poop-panic/poop-panic.ino" > "$RUNNER_TEMP/puddle.ino"
+          test "$(git hash-object "$RUNNER_TEMP/puddle-LICENSE")" = 56740df33a8654ba0807ac87b39d1b5b117df75c
+          test "$(git hash-object "$RUNNER_TEMP/puddle.ino")" = 1018a2127afc679efd234eeb8551f1a7e74fecc1
+          PUDDLE_NATIVE=1 sh scripts/build-poop-panic-puddle-park.sh "$RUNNER_TEMP/puddle-native"
+          CLANGXX=clang++-18 sh scripts/build-poop-panic-puddle-park.sh "$RUNNER_TEMP/puddle.wasm"
+          cmp "$RUNNER_TEMP/puddle.wasm" public/arcade/poop-panic-puddle-park/core.wasm
+          node scripts/test-poop-panic-puddle-park-native.mjs "$RUNNER_TEMP/puddle-native" "$RUNNER_TEMP/puddle.wasm" "$RUNNER_TEMP/puddle.ino" "$RUNNER_TEMP/puddle-LICENSE"
 
   verify:
     name: verify
