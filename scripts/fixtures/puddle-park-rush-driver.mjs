@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // engine/storage writes and no injected coordinates or scenery.
 export function puddleParkDriver({host,reach,hold,tick}){
  const attr=k=>host.getAttribute('data-park-'+k);
- const want=(k,val)=>reach(async()=>await attr(k)===String(val),'Puddle Park '+k+'='+val);
+ const want=(k,val)=>reach(async()=>await host.count()>0&&await attr(k)===String(val),'Puddle Park '+k+'='+val);
  const get=async k=>Number(await attr(k));
  const observe=()=>host.evaluate(el=>{
   const a=el.dataset;
