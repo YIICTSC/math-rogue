@@ -1,0 +1,11 @@
+Mystic Balloon: Learning Rogue Canopy Lab
+Scoped source copyright (c) 2016 TEAM a.r.g.; MIT, see COPYING.txt.
+Pinned upstream https://github.com/T-arg/ID-34-Mystic-Balloon/tree/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96
+Only the released gravity/fall-cap core adapted from MYBL_AB/player.h lines 145–161:
+https://github.com/T-arg/ID-34-Mystic-Balloon/blob/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96/MYBL_AB/player.h#L145-L161
+The local independent helper uses the source's signed vertical convention, descent clamp,
+startup offset decreasing by 2 and balloon-dependent fall limit. The canopy, festival
+beads, gates, all scenery, rules surrounding the cap, movement/input/renewal and cues
+are new Learning Rogue work. No upstream maps, art, sprites, sounds, fonts, ROM,
+FX/binary data, story, third-party libraries or device-specific dependencies are included.
+The tested source is vendor/team-arg-mystic-balloon/canopy.cpp and fall-cap.h.

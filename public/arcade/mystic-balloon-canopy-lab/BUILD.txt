@@ -1,0 +1,7 @@
+Canopy Lab deterministic WASM proof
+Ubuntu 24.04, clang++-18, dependency-free C++17 kernel, wasm32, no runtime imports.
+From the Learning Rogue repository root:
+  CLANGXX=clang++-18 sh scripts/build-mystic-balloon-canopy-lab.sh /tmp/canopy.wasm
+  cmp /tmp/canopy.wasm public/arcade/mystic-balloon-canopy-lab/core.wasm
+  node scripts/test-mystic-balloon-canopy-wasm.mjs /tmp/canopy.wasm
+License/source terms are included with this binary.
