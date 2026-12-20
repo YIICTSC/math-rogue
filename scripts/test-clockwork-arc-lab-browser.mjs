@@ -147,6 +147,8 @@ try{
    await tap(2);await want('selection',0);
    await tap(16);await want('scene','course');
   }
+  const caption=()=>host.locator('figcaption').innerText();
+  const shortTimeText=()=>until(async()=>await caption()==='じかんぎれ。','short timeout never advertises full-edition buttons');
   await want('phase',0);assert.equal(await info('limit'),trial?660:1470);
   assert.equal(await info('trial'),+trial);
   if(!touch){
@@ -168,19 +170,22 @@ try{
   if(kind==='idle'||kind==='walk-only'||kind==='dry-jump'){
    if(kind==='walk-only'){await walk(await info('gx'));await want('jumps',0);await shot('under-sample');}
    if(kind==='dry-jump'){await jump();await tap(32);await want('braces',1);await ground();await shot('dry-brake');}
-   await at(660);await want('phase',3);await want('got',0);
+   await at(660);await want('phase',3);await want('got',0);await shortTimeText();
    assert.equal((await lab()).qualified,0);assert.deepEqual((await lab()).verdicts,[false]);
   }else if(kind==='one-then-time'){
    await sample(1);assert.equal((await lab()).qualified,1);await shot('one-real-sample');
-   await at(660);await want('phase',3);await want('got',1);assert.deepEqual((await lab()).verdicts,[false]);
+   await at(660);await want('phase',3);await want('got',1);await shortTimeText();assert.deepEqual((await lab()).verdicts,[false]);
   }else{
    await sample(1);assert.equal((await lab()).qualified,1);await shot('true-airborne-claim');
    if(!touch)await until(async()=> (await lab()).notes.includes(784),'the scoped actual pickup note',80);
    for(let i=2;i<=(trial?2:3);i++)await sample(i);
    await want('phase',1);const points=await info('score');assert(points>=20);
    assert.equal((await lab()).qualified,1);assert.deepEqual((await lab()).scores,[points]);await shot('clear');
-   if(trial)assert.deepEqual((await lab()).verdicts,[true]);
-   else{
+   if(trial){
+    await until(async()=>await caption()==='かけらを 2つ あつめた！','short clear does not promise another lab or select actions');
+    assert.deepEqual((await lab()).verdicts,[true]);
+   }else{
+    await until(async()=>/Aで つぎ、Bで/.test(await caption()),'full result still announces usable next and selection inputs');
     assert.deepEqual(await read(),{unlocked:2,best:points});
     await page.reload({waitUntil:'domcontentloaded'});await want('scene','cover');await want('unlocked',2);
     await host.focus();await tap(16);await want('scene','select');

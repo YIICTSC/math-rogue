@@ -16,6 +16,9 @@ const copy={
  clear:['全部集まりました。Aで次の実験、Bで実験を選ぶ。','All samples recovered. A goes to the next experiment; B selects.','ぜんぶ あつまった。Aで つぎ、Bで じっけんを えらぶ。'],
  timeout:['時間切れ。Aで選択、Bでもう一度。','Time is up. A selects; B tries again.','じかんぎれ。Aで えらぶ、Bで もういちど。'],
  contact:['元気がなくなりました。Aで選択、Bでもう一度。','No hearts left. A selects; B tries again.','げんきが なくなった。Aで えらぶ、Bで もういちど。'],
+ shortClear:['かけらを2つ集めました！','Both samples recovered!','かけらを 2つ あつめた！'],
+ shortTimeout:['時間切れ。','Time is up.','じかんぎれ。'],
+ shortContact:['元気がなくなりました。','No hearts left.','げんきが なくなった。'],
  end:['すべての実験をクリアしました。Aで一覧に戻る。','All experiments completed. Press A to select.','ぜんぶの じっけんを クリア。Aで いちらんへ。'],
  pause:['一時停止。メニューで再開。','Paused; Menu resumes.','やすみちゅう。メニューで さいかい。'],
  loading:['理科室を準備中…','Opening the lab…','りかしつの じゅんびちゅう…'],
@@ -182,7 +185,8 @@ export function ClockworkArcLab({languageMode='JAPANESE',palette='original',embe
   try{localStorage.setItem(SOUND,next?'1':'0');}catch{/* session preference still applies */}
  };
  const msg=error?copy.error:waiting?copy.loading:view.scene==='cover'?copy.cover:view.scene==='select'?copy.select:view.scene==='end'?copy.end:
-  view.pause?copy.pause:view.phase===1?copy.clear:view.phase===2?copy.contact:view.phase===3?copy.timeout:copy.play;
+  view.pause?copy.pause:view.phase===1?(trial?copy.shortClear:copy.clear):view.phase===2?(trial?copy.shortContact:copy.contact):
+  view.phase===3?(trial?copy.shortTimeout:copy.timeout):copy.play;
  const slots:ArcLabSlots={lcd:<canvas ref={canvas} width={128} height={64} aria-label={t(copy.screen)}/>,
   directions:[button(U,t(copy.up)),button(L,t(copy.left)),button(D,t(copy.down)),button(R,t(copy.right))],
   actions:[button(A,'A'),button(B,'B')],menu:!embedded&&view.scene==='course'&&!view.phase?button(MENU,t(copy.menu)):undefined,native:true,compact:embedded};

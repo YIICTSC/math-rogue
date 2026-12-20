@@ -1864,6 +1864,9 @@ try {
     assert.equal(actual,'time');await arc.want('phase',3);await arc.want('tick',660);
     await arc.want('got',unqualified?0:1);assert(dt>=22_500&&dt<=24_000,'22 native seconds and the 23-second host watchdog: '+dt);
    }
+   const caption=host.locator('figcaption');
+   const resultText=wins?/^(かけらを2つ集めました！|かけらを 2つ あつめた！)$/:/^(時間切れ。|じかんぎれ。)$/;
+   await reach(async()=>resultText.test((await caption.innerText()).trim()),'Rush result only states the outcome, without full-cabinet commands',12);
    assert.equal(await arcRecord(),null);
   }
   if(mode.type==='letterpress'){
