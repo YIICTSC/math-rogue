@@ -122,10 +122,10 @@ try{
    assert.deepEqual(await host.locator('[data-putt-control="16"],[data-putt-control="32"]').allTextContents(),['A','B']);
    for(const n of [1,2,4,8,16,32]){const b=await button(n).boundingBox();assert(b&&b.width>=44&&b.height>=44);}
   }
-  await screen();await host.focus();
+  await screen();await want('scene',full?'title':'green');await host.focus();
   if(full){
    await shot('putt-title');
-   const px=()=>lcd.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,22,15).data).join(','));
+   const px=()=>lcd.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data).join(','));
    const before=await px();await page.locator('#ink').click();await advance(68);assert.notEqual(await px(),before);
    await page.locator('#ink').click();await advance(68);assert.equal(await px(),before);
    for(const f of ['SOURCE.txt','COPYING.txt','BUILD.txt']){
