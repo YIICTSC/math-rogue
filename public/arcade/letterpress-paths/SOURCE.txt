@@ -1,0 +1,12 @@
+Letterpress Paths / 活字のこみち — scoped source notice
+For provenance only: Press Play On Tape / Simon Holmes, TurtleBridge.
+Original copyright (c) 2019, Press Play On Tape. BSD-3. See COPYING.txt.
+https://github.com/Press-Play-On-Tape/TurtleBridge/tree/0c31d9c453a9b7247b57cc487552f116a1a3eaee
+Excerpt scope: TurtleBridge/src/entities/Player.cpp L399-L415 (unsafe-footing
+branch); TurtleBridge/src/states/PlayGameState.cpp L203-L207, L228-L229,
+L239-L241 (held parcel, score, release and reload Boolean rules) only.
+No original ROM, other code, data tables, drawings, arrangement, stage,
+names, hardware library, audio, font or third-party IP is contained.
+Here superimposed felt shelves, crossover lifts, moving trays, original
+deliver/return rules, score, terminal, controls, time, pixel art and sound
+are written specifically for Letterpress Paths. See BUILD.txt.
