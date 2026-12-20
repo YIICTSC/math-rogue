@@ -1,4 +1,4 @@
-name: PixelPortal native blueprint bootstrap
+name: PixelPortal licensed paired-momentum and cabinet proof
 on:
   push:
     branches: [codex/pixelportal-tidal-arches-pilot]
@@ -15,11 +15,56 @@ jobs:
             vendor/jaguile6-pixelportal
             public/arcade/pixelportal-pilot
             scripts
-      - name: Compile the scoped momentum engine
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify the exact author license and bounded gate rule
         run: |
+          src="https://raw.githubusercontent.com/jaguile6/PixelPortal/cbfbbafadf4bbff4ce4df22f0d5ce3fb5b5aef93"
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/pixel-author-license
+          cmp /tmp/pixel-author-license public/arcade/pixelportal-pilot/COPYING.txt
+          cmp /tmp/pixel-author-license vendor/jaguile6-pixelportal/COPYING.txt
+          curl -fSsL --retry 3 "$src/Player.cpp" >/tmp/pixel-author-motion
+          sed -n '6,20p;130,144p' /tmp/pixel-author-motion >/tmp/pixel-author-bounded
+          grep -F 'portalCoolDown-1, 0, 10' /tmp/pixel-author-bounded
+          grep -F 'this->vx = 1.1*this->vx' /tmp/pixel-author-bounded
+          grep -F 'this->vy = 1*this->oldvy' /tmp/pixel-author-bounded
+          grep -F 'this->vy = -1*this->oldvy' /tmp/pixel-author-bounded
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/jaguile6-pixelportal/tidal-arches.cpp
-          sh scripts/build-pixelportal-pilot.sh /tmp/pixelportal.wasm
-          sha256sum /tmp/pixelportal.wasm
-          printf 'PIXEL_WASM_BASE64='
-          base64 -w0 /tmp/pixelportal.wasm
-          echo
+          sh scripts/build-pixelportal-pilot.sh /tmp/pixel-first.wasm
+          sh scripts/build-pixelportal-pilot.sh /tmp/pixel-second.wasm
+          cmp /tmp/pixel-first.wasm /tmp/pixel-second.wasm
+          cmp /tmp/pixel-first.wasm public/arcade/pixelportal-pilot/core.wasm
+          sha256sum /tmp/pixel-first.wasm
+          node scripts/test-pixelportal-pilot-wasm.mjs /tmp/pixel-first.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/pixelportal-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/pixel-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/pixel-fixture/node_modules node_modules
+          /tmp/pixel-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Traverse both momentum gates on the actual keyboard and touch cabinet
+        env:
+          PIXEL_PROOF: /tmp/pixel-proof
+        run: node scripts/test-pixelportal-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixelportal-tidal-arches-cabinet
+          path: /tmp/pixel-proof
+          if-no-files-found: ignore
