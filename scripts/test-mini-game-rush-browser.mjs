@@ -244,7 +244,7 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),w===1280?17:18);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-(w===1280?2:1));
   await act(card);await host.waitFor();
   assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
