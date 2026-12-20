@@ -1,0 +1,38 @@
+name: Letterpress Paths narrow BSD-3 and native cabinet proof
+on:
+  push:
+    branches: [codex/pocket-letterpress-paths-workshop]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-turtle-bridge/
+            public/arcade/letterpress-paths/
+            scripts/build-letterpress-paths.sh
+            scripts/test-letterpress-paths-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify license and exact authored rules at the source pin
+        run: |
+          src='https://raw.githubusercontent.com/Press-Play-On-Tape/TurtleBridge/0c31d9c453a9b7247b57cc487552f116a1a3eaee'
+          mkdir /tmp/paths-upstream
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/paths-upstream/LICENSE
+          curl -fsS --retry 2 "$src/TurtleBridge/src/entities/Player.cpp" -o /tmp/paths-upstream/Player.cpp
+          curl -fsS --retry 2 "$src/TurtleBridge/src/states/PlayGameState.cpp" -o /tmp/paths-upstream/PlayGameState.cpp
+          test "$(git hash-object /tmp/paths-upstream/LICENSE)" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object /tmp/paths-upstream/Player.cpp)" = 26df2668cdb1a9afd05d0f4cf0a667538b18e78b
+          test "$(git hash-object /tmp/paths-upstream/PlayGameState.cpp)" = c8434c87df09d0668e18085f0d06a0d77ceeacd3
+          LETTERPRESS_NATIVE=1 sh scripts/build-letterpress-paths.sh /tmp/paths-native
+          sh scripts/build-letterpress-paths.sh /tmp/paths.wasm
+          sh scripts/build-letterpress-paths.sh /tmp/paths-repeat.wasm
+          cmp /tmp/paths.wasm /tmp/paths-repeat.wasm
+          sha256sum /tmp/paths.wasm
+          node scripts/test-letterpress-paths-native.mjs /tmp/paths-native /tmp/paths.wasm /tmp/paths-upstream
+          base64 -w0 /tmp/paths.wasm
+          echo
