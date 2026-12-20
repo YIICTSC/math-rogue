@@ -10,7 +10,7 @@ const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8
 const LABELS=[['読書塔へ','Enter the spire','どくしょとうへ'],['踏み板を追え','Follow the panels','ふみいたを おえ'],
  ['灯りに到着','Reached the light','あかりに とうちゃく'],['落下しました','You fell','らっかしました'],['一時停止','Paused','いちじていし']] as const;
 const TITLE=['放課後の読書塔','After-school Reading Spire','ほうかごの どくしょとう'] as const;
-export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,palette='original',languageMode='JAPANESE',onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;palette?:PocketPalette;languageMode?:LanguageMode;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
+export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,palette='original',languageMode='JAPANESE',onPlayable,onTrialEnd,onScore,onNativePause}:{onBack?:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;palette?:PocketPalette;languageMode?:LanguageMode;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
  const t=(ja:string,en:string,hira:string)=>gameText(languageMode,[ja,en,hira]);
  const title=gameText(languageMode,TITLE);
  const canvas=useRef<HTMLCanvasElement>(null);
@@ -91,7 +91,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
   {!embedded&&<h1>{title}</h1>}
   <PocketDeviceFrame native compact={embedded} controlsLabel={t('ゲーム操作','Game controls','ゲームそうさ')}
    lcd={<canvas ref={canvas} width={128} height={64} aria-label={t("主人公と、奥から近づく踏み板","Player and approaching platforms","しゅじんこうと、おくから ちかづく ふみいた")}/>}
-   menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label={t("戻る","Back","もどる")} title={t("図鑑に戻る","Return to the game library","ずかんに もどる")} onClick={onBack}>MENU</button>}
+   menu={!embedded&&onBack&&<button type="button" className="arduboy-case-reset" aria-label={t("戻る","Back","もどる")} title={t("図鑑に戻る","Return to the game library","ずかんに もどる")} onClick={onBack}>MENU</button>}
    directions={([['上','Up','うえ',4],['左','Left','ひだり',1],['下','Down','した',8],['右','Right','みぎ',2]] as const).map(([ja,en,hira,mask])=><button type="button" aria-label={t(ja,en,hira)} className="arduboy-control" data-dir={mask} key={mask}
     disabled={!ready||paused} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
     onLostPointerCapture={e=>down.current.delete('p'+e.pointerId)}

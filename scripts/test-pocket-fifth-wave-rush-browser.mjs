@@ -188,7 +188,7 @@ try {
    await tap(4);await reach(async()=>await attr('mode')==='drive','full native rally');
   }
   await proof('full-kana');
-  await act(p.getByRole('button',{name:/^(戻る|もどる)$/}));await card.waitFor();assert.equal(await card.isDisabled(),false);
+  await act(p.locator('[data-asr-library-back]'));await card.waitFor();assert.equal(await card.isDisabled(),false);
   assert.deepEqual(errors,[]);
   await cdp?.detach();await p.close();
   console.log('PASS',mode.type,width,height,wins?'natural Rush win, reload, persistent discovery, full native path':'natural Rush miss, reload, persistent discovery, full native path');
