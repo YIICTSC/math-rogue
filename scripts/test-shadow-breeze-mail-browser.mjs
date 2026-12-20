@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {targets} from './fixtures/shadow-breeze-mail-route.mjs';
+import {targets} from './fixtures/shadow-breeze-mail-plan.mjs';
 const out=process.env.BREEZE_PROOF??null;
 const scratch=await mkdtemp(join(tmpdir(),'workshop-browser-'));
 const base='/math-rogue/',bundle=join(scratch,'workshop.mjs'),assets='public/arcade/shadow-breeze-mail/',store='learning-rogue:shadow-breeze-mail:v1';
@@ -87,10 +87,12 @@ try{
     if(skip.has(index))continue;
     await waitTick(at-1);assert.equal(await attr('phase'),'0');
     await step(key);assert.equal(await v('pose'),kind===1?1:2);
+    await waitTick(m[index][3]-4);
+    assert(kind===1?(await v('lift'))>=8:(await v('pose'))===2,'clearly visible jump/duck at the live obstacle');
+    await shot(kind===1?'breeze-jump-gate-'+index:'breeze-crouch-gate-'+index);
     await waitTick(m[index][3]+13);
     const seen=(await attr('marks')).split(';')[index].split(':').map(Number);
     assert.equal(seen[4],0,'gate contact must be avoided');assert.equal(seen[5],1,'gate actually sampled the correct pose');
-    await shot(kind===1?'breeze-jump-gate-'+index:'breeze-crouch-gate-'+index);
    }
    await waitTick(await v('limit'));
   }
