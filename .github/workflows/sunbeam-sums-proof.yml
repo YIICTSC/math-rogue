@@ -48,3 +48,42 @@ jobs:
         with:
           path: /tmp/sunbeam-sums.wasm
           name: sunbeam-sums-compiled
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/sunbeam-sums/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/sunbeam-sums/
+            scripts/test-sunbeam-sums-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict TypeScript and Chromium setup
+        run: |
+          npm install --prefix /tmp/sun-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/sun-deps/node_modules node_modules
+          /tmp/sun-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/sunbeam-sums/SunbeamSums.tsx
+          /tmp/sun-deps/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Real input, scoped audio and persisted arithmetic rooms at six viewport sizes
+        env:
+          SUN_PROOF: /tmp/sunbeam-sums-browser
+        run: node scripts/test-sunbeam-sums-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sunbeam-sums-browser
+          path: /tmp/sunbeam-sums-browser
+          if-no-files-found: ignore
