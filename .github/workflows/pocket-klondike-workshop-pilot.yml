@@ -1,0 +1,88 @@
+name: Solitaire Klondike Workshop licensed pilot
+on:
+  push:
+    branches: [codex/pocket-klondike-bootstrap, codex/pocket-klondike-workshop-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            vendor/andy-oneill-solitaire
+            public/arcade/pocket-klondike-workshop
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Cross-check original author MIT and native Arduboy rule provenance
+        run: |
+          author='https://raw.githubusercontent.com/aoneill01/gamebuino-solitaire/80f3f76c3c301f64e3d1fd976c1d6542a1100421'
+          port='https://raw.githubusercontent.com/akkera102/08_gamebuino/a15b00a75273a519d0567775705999e74799b395'
+          curl -fSsL --retry 3 "$author/LICENSE" > /tmp/klon-license
+          curl -fSsL --retry 3 "$author/src/solitaire/solitaire.ino" > /tmp/klon-author.ino
+          curl -fSsL --retry 3 "$port/src/solitaire/solitaire.ino" > /tmp/klon-arduboy.ino
+          test "$(git hash-object /tmp/klon-license)" = 6666d6760c1b938254975739f4baf428d7859483
+          test "$(git hash-object /tmp/klon-author.ino)" = 5bf31c92b2e92b55d638e5ebf24f192bc7188427
+          test "$(git hash-object /tmp/klon-arduboy.ino)" = acf890bded78e2a1289fd9aab3c43c3c890d1c62
+          cmp /tmp/klon-license vendor/andy-oneill-solitaire/COPYING.txt
+          cmp /tmp/klon-license public/arcade/pocket-klondike-workshop/COPYING.txt
+          for span in '340,352' '445,462' '476,493'; do
+            lo=$(echo "$span" | cut -d, -f1); hi=$(echo "$span" | cut -d, -f2)
+            sed -n "$lo,${hi}p" /tmp/klon-author.ino > /tmp/klon-rule-a
+            sed -n "$((lo+3)),$((hi+3))p" /tmp/klon-arduboy.ino > /tmp/klon-rule-b
+            cmp /tmp/klon-rule-a /tmp/klon-rule-b
+          done
+      - name: Rebuild exact freestanding WASM, and exercise native parity
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 scripts/test-pocket-klondike-native.cpp -o /tmp/klon-native
+          CLANGXX=clang++-18 sh scripts/build-pocket-klondike-workshop.sh /tmp/klon.wasm
+          CLANGXX=clang++-18 sh scripts/build-pocket-klondike-workshop.sh /tmp/klon-again.wasm
+          cmp /tmp/klon.wasm /tmp/klon-again.wasm
+          git hash-object /tmp/klon.wasm
+          node scripts/test-pocket-klondike-wasm.mjs /tmp/klon.wasm /tmp/klon-native
+      - name: Export isolated bootstrap binary
+        if: github.ref == 'refs/heads/codex/pocket-klondike-bootstrap'
+        run: |
+          printf 'KLON_WASM_BASE64='
+          base64 -w0 /tmp/klon.wasm
+          printf '\n'
+      - name: Verify the exact public allowlist and package
+        if: github.ref != 'refs/heads/codex/pocket-klondike-bootstrap'
+        run: |
+          test "$(find public/arcade/pocket-klondike-workshop -type f -printf '%f\n' | sort | paste -sd ' ' -)" = "BUILD.txt COPYING.txt SOURCE.txt core.wasm"
+          cmp /tmp/klon.wasm public/arcade/pocket-klondike-workshop/core.wasm
+  browser:
+    if: github.ref != 'refs/heads/codex/pocket-klondike-bootstrap'
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/pocket-klondike-workshop
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/klon-pilot --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/klon-pilot/node_modules node_modules
+          /tmp/klon-pilot/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the full deal and short mode with keyboard and real touch
+        env:
+          KLON_PROOF: /tmp/klon-proof
+        run: node scripts/test-pocket-klondike-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-klondike-workshop
+          path: /tmp/klon-proof
+          if-no-files-found: ignore

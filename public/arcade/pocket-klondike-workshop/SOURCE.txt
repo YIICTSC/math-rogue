@@ -1,0 +1,16 @@
+Solitaire | Learning Rogue Card Workshop
+
+Original/source author: Andy O'Neill (c) 2017, MIT.
+Arduboy adaptation: akkera102.
+This Learning Rogue edition: new drawings, input, mechanics integration, deals, interface, and sound.
+
+https://github.com/aoneill01/gamebuino-solitaire/tree/80f3f76c3c301f64e3d1fd976c1d6542a1100421
+LICENSE (MIT) Git blob: 6666d6760c1b938254975739f4baf428d7859483 (reproduced in COPYING.txt).
+Rule references:
+https://github.com/aoneill01/gamebuino-solitaire/blob/80f3f76c3c301f64e3d1fd976c1d6542a1100421/src/solitaire/solitaire.ino
+Original source Git blob: 5bf31c92b2e92b55d638e5ebf24f192bc7188427.
+Rule-only scope: lines 340–352, 445–462, 476–493 (single same-suit ascending foundation move and opposite-color descending tableau move including empty King).
+These exact three line ranges are also present in the akkera102 native Arduboy port at lines 343–355, 448–465, 479–496:
+https://github.com/akkera102/08_gamebuino/blob/a15b00a75273a519d0567775705999e74799b395/src/solitaire/solitaire.ino
+Native reference source Git blob: acf890bded78e2a1289fd9aab3c43c3c890d1c62.
+Only the exact unchanged MIT original game rules were used. No converter implementation or LGPL libraries, media, images, fonts, stock/deal data, layout, audio assets, hardware code, ROMs, HEX, FX or saves are distributed. This is not a claim of binary identity with the Cart Builder registry entry.

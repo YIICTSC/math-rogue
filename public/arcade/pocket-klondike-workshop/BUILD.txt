@@ -1,0 +1,7 @@
+Original portable kernel source: vendor/andy-oneill-solitaire/workshop.cpp
+MIT notice: vendor/andy-oneill-solitaire/COPYING.txt (also here).
+Reproduce core.wasm from the repository root with Clang/LLD 18:
+  CLANGXX=clang++-18 sh scripts/build-pocket-klondike-workshop.sh public/arcade/pocket-klondike-workshop/core.wasm
+  g++ -std=c++17 -Wall -Wextra -Werror -O2 scripts/test-pocket-klondike-native.cpp -o /tmp/klon-native
+  node scripts/test-pocket-klondike-wasm.mjs public/arcade/pocket-klondike-workshop/core.wasm /tmp/klon-native
+WASM has no imports or device libraries. All graphic/audio/UI and new deal witnesses are original.
