@@ -25,7 +25,6 @@ constexpr Spell spells[]={{4,2,17,470},{3,1,19,500},{6,2,15,770}};
 Sigil grid[N]; Ink ink[MAX_INK]; Point route[MAX_PATH];
 int lanes[N],goalX,goalY,pathCount,phase,stage,unlocked,trial,pace,menu,x,y,money,lives,wave,waves,score,plants,tagged,launch,qualified,elapsed,acc,spawn,spawned,want,seq,event,buttons,repeat,spent;
 
-int abs(int n){return n<0?-n:n;}
 int clip(int n,int a,int b){return n<a?a:n>b?b:n;}
 int cycle(int n,int m){return (n+m)%m;}
 int sign(int n){return (n>0)-(n<0);}
