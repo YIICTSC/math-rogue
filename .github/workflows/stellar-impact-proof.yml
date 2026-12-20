@@ -15,6 +15,7 @@ jobs:
             public/arcade/stellar-impact/
             scripts/stellar-impact-build.sh
             scripts/test-stellar-impact-native.mjs
+            scripts/fixtures/stellar-pilot-tape.mjs
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -27,5 +28,35 @@ jobs:
           STELLAR_NATIVE=1 sh scripts/stellar-impact-build.sh /tmp/stellar-native
           sh scripts/stellar-impact-build.sh /tmp/stellar.wasm
           sha256sum /tmp/stellar.wasm
-          if test -f public/arcade/stellar-impact/core.wasm; then cmp /tmp/stellar.wasm public/arcade/stellar-impact/core.wasm; else echo "STELLAR_WASM=$(base64 -w0 /tmp/stellar.wasm)"; fi
+          cmp /tmp/stellar.wasm public/arcade/stellar-impact/core.wasm
           node scripts/test-stellar-impact-native.mjs /tmp/stellar-native /tmp/stellar.wasm /tmp/stellar-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/stellar-impact/
+            scripts/test-stellar-impact-browser.mjs
+            scripts/fixtures/stellar-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/stellar-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/stellar-fixture/node_modules node_modules
+          /tmp/stellar-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Fly actual native routes on keyboard and mobile touch
+        env:
+          STELLAR_PROOF: /tmp/stellar-proof
+        run: node scripts/test-stellar-impact-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stellar-cabinet-proof
+          path: /tmp/stellar-proof
+          if-no-files-found: ignore

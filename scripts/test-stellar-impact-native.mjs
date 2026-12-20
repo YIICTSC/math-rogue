@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {playerMask} from './fixtures/stellar-pilot-tape.mjs';
 const [native,wasm,upstream]=process.argv.slice(2),dir='vendor/athene-allen-stellar-impact/';
 const wm=new WebAssembly.Module(readFileSync(wasm));assert.deepEqual(WebAssembly.Module.imports(wm),[]);
 const c=new WebAssembly.Instance(wm).exports,r=c.st_get;
@@ -36,17 +37,7 @@ turn(0);assert.equal(r(10),0);assert.equal(r(4),world+1);assert.notDeepEqual(coo
 run('s',0,1);turn(0,840);assert.equal(r(2),3);assert(r(12)<2,'one relay may touch the idle ship, not enough to clear');assert.equal(r(13),0);assert.equal(r(14),0,'idling does not clear the short route');
 function pilot(trial,s){
  run('s',s,trial?1:0);
- for(let i=0;i<1450&&r(2)===0;i++){
-  const x=r(5),y=r(6);
-  const mobs=Array.from({length:12},(_,j)=>({kind:c.st_mob(j,0),x:c.st_mob(j,1),y:c.st_mob(j,2)})).filter(m=>m.kind>=0&&m.x>x+10);
-  const t=mobs.find(a=>a.kind===3)??mobs.find(a=>a.kind===0)??mobs[0];
-  let mask=B;
-  const wantX=trial?54:35;
-  if(x<wantX)mask|=R;
-  if(t){if(y+1<t.y)mask|=D;else if(y+1>t.y)mask|=U;}
-  if(trial?(i===28):(t?.kind===3&&r(8)>0&&!r(10)&&i%6===0))mask|=A;
-  turn(mask);
- }
+ for(let i=0;i<1500&&r(2)===0;i++)turn(playerMask(c,trial,i));
  const result={sector:s,ticks:r(3),world:r(4),state:r(2),relays:r(12),frozenHits:r(15),hull:r(7),shots:r(13),score:r(19)};
  console.log(JSON.stringify(result));
  assert.equal(result.state,2,'the real controls reach a clear');
