@@ -1,0 +1,62 @@
+name: Jump Boy 2 licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-jump-boy-2-moon-spring, codex/mini-game-rush-native-twenty-nine-jump-boy-2]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/t-iwasaki-jump-boy-2/
+            public/arcade/jump-boy-2/
+            scripts/jump-boy-2-build.sh
+            scripts/test-jump-boy-2-native.mjs
+            scripts/fixtures/jump-boy-2-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild exact signed-off game rules
+        run: |
+          JUMP_BOY_2_NATIVE=1 sh scripts/jump-boy-2-build.sh /tmp/jump-boy-2-native
+          sh scripts/jump-boy-2-build.sh /tmp/jump-boy-2.wasm
+          sha256sum /tmp/jump-boy-2.wasm
+          cmp /tmp/jump-boy-2.wasm public/arcade/jump-boy-2/core.wasm
+          mkdir -p /tmp/jump-boy-2-upstream
+          src='https://raw.githubusercontent.com/t-iwasaki/arduboy-JumpBoy2/09a10fc5ff864f2827bbca163d7317295c18ac50'
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/jump-boy-2-upstream/LICENSE
+          for part in Spring.ino Coins.ino JumpBoy2.ino; do curl -fsS --retry 2 "$src/JumpBoy2/$part" -o "/tmp/jump-boy-2-upstream/$part"; done
+          node scripts/test-jump-boy-2-native.mjs /tmp/jump-boy-2-native /tmp/jump-boy-2.wasm /tmp/jump-boy-2-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/jump-boy-2/
+            scripts/test-jump-boy-2-browser.mjs
+            scripts/fixtures/jump-boy-2-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/jump-boy-2-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/jump-boy-2-fixture/node_modules node_modules
+          /tmp/jump-boy-2-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Collect the actual moon key and prove a native fall on keyboard and mobile touch
+        env:
+          JUMP_BOY_2_PROOF: /tmp/jump-boy-2-proof
+        run: node scripts/test-jump-boy-2-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jump-boy-2-cabinet-proof
+          path: /tmp/jump-boy-2-proof
+          if-no-files-found: ignore

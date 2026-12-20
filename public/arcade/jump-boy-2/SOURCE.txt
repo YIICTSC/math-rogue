@@ -1,0 +1,5 @@
+Jump Boy 2 by t-iwasaki (Takaiwa). MIT Copyright 2020 t-iwasaki.
+Original source header: Game Copyright (C) 2016 takaiwa@gmail.com.
+Pinned author tree: https://github.com/t-iwasaki/arduboy-JumpBoy2/tree/09a10fc5ff864f2827bbca163d7317295c18ac50
+Exactly included: Spring.ino:79–105 (scroll and landing the spring loses one segment), JumpBoy2.ino:93–94 (collection targets), Coins.ino:117–124 (enemy and key milestone decisions). COPYING.txt contains the exact MIT text.
+All Moon-Spring Hall stages, positions and assets are new. No original floor patterns, maps, song, sound effect, graphics, ROM, font, player AI, or Arduboy SDK copied.

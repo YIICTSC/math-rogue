@@ -11,6 +11,14 @@ import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
+import {winJump,loseJump} from './fixtures/jump-boy-2-tape.mjs';
+const {instance:{exports:jumpRules}}=await WebAssembly.instantiate(await readFile('public/arcade/jump-boy-2/core.wasm'));
+const jumpIdle=(()=>{
+ jumpRules.jb_begin(0,1,0);
+ for(let i=0;i<480&&jumpRules.jb_get(0)<2;i++)jumpRules.jb_tick(0);
+ if(jumpRules.jb_get(26)||jumpRules.jb_get(7))throw Error('Idle Jump Boy must not move or collect at standstill');
+ return {phase:jumpRules.jb_get(0),time:jumpRules.jb_get(1)};
+})();
 const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
 const output=process.env.QA_OUTPUT??'tmp/pocket-four-new-proof';
 
@@ -51,6 +59,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'roof/pocket-jump-boy-2',shell:'.jump-boy-2-pilot',type:'jumpboy',attr:'data-jb2-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jb2-button',title:'[data-jb2-scene="cover"]',titleName:'Jump Boy 2',author:'t-iwasaki'},
   {id:'yard/pocket-dazzle-glasswind',shell:'.dazzle-glasswind',type:'dazzle',attr:'data-daz-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-daz-control',title:'[data-daz-phase="0"]',titleName:'Dazzle Dash',author:'Peter Brown'},
   {id:'lab/pocket-star-peg-solitaire',shell:'.star-peg-solitaire',type:'peg',attr:'data-peg-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-peg-control',title:'[data-peg-phase="0"]',titleName:'Peg Solitaire',author:'Frank van de Ven'},
   {id:'lab/pocket-tiles-mosaic',shell:'.tiles-mosaic-pilot',type:'mosaic',attr:'data-mosaic-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-mosaic-button',title:'[data-mosaic-scene="cover"]',titleName:'Tiles',author:'Frank van de Ven'},
@@ -61,11 +70,12 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='jumpboy'),true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -164,6 +174,24 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const jumpSave='learning-rogue:jump-boy-2-moon-spring:v1';
+  async function jumpTicks(n){
+   const target=(await v('ticks'))+n;
+   for(let i=0;i<(n+9)*42;i++){
+    const left=target-(await v('ticks'));if(!left)return;
+    assert(left>0,'30 Hz spring clock overshot');
+    if(await v('phase')>=2)throw Error('Spring finished before planned tick '+target);
+    await p.clock.runFor(left>5?Math.floor((left-3)*1000/30):1);
+   }
+   throw Error('Spring renderer never processed '+target);
+  }
+  async function playJump(route){
+   for(let i=0;i<route.masks.length;){
+    let j=i+1;while(j<route.masks.length&&route.masks[j]===route.masks[i])j++;
+    const release=route.masks[i]?await hold(route.masks[i]):undefined;
+    await jumpTicks(j-i);await release?.();i=j;
+   }
+  }
   const dazzleSave='learning-rogue:dazzle-glasswind:v1',dazzleRecords='learning-rogue:dazzle-glasswind-records:v1';
   const dazzleMemory=()=>p.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),[dazzleSave,dazzleRecords]);
   async function runDazzle(end){
@@ -348,6 +376,23 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='jumpboy'){
+   await reach(async()=>await attr('scene')==='jump'&&await attr('phase')==='0','loaded active Moon-Spring Hall');
+   await host.focus();assert.equal(await saved(),null,'automatic bounce is not discovery');
+   if(unqualified){
+    if(browseOnly){
+     const release=await hold(4);await jumpTicks(20);await release();
+     assert.equal(await attr('played'),'0','vertical direction does not count as movement');
+    }
+    assert.equal(await saved(),null);
+   }else{
+    const idle=await v('ticks'),route=wins?winJump(jumpRules,0,true,idle):loseJump(jumpRules,true,idle);
+    await playJump(route);
+    await reach(async()=>await attr('phase')===(wins?'2':'3'),wins?'actual moon key collection':'actual missing-spring fall');
+    if(wins){assert.equal(await v('runes'),3);assert.equal(await v('score'),route.score);assert(await v('bounces')>0);assert(await v('shots')>0);}
+    assert.deepEqual(await saved(),{best:0},'real steering and shooting qualify');
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),jumpSave),null,'short Moon-Spring does not write full course progress');
   }else if(mode.type==='dazzle'){
    await reach(async()=>await v('phase')===2,'Dazzle short original circuit is live');
    await host.focus();assert.equal(await saved(),null,'Dazzle does not qualify at READY');
@@ -535,6 +580,17 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='jumpboy'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(!unqualified){
+    assert.equal(outcome,'mistake');assert(dt<12_000,'real active floor gap falls before host timeout');
+   }else if(jumpIdle.phase===3&&jumpIdle.time<476){
+    assert.equal(outcome,'mistake','the untouched native floor collapse is not an artificial timeout');
+    assert.equal(await v('ticks'),jumpIdle.time);
+   }else{
+    assert.equal(outcome,'time');assert(dt>=15_750&&dt<=17_000,'unqualified attempt retains the real 16-second deadline: '+dt);
+   }
+  }
   if(mode.type==='dazzle'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(unqualified||activeTimeout){
@@ -593,6 +649,22 @@ try {
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
+  }else if(mode.type==='jumpboy'){
+   await reach(async()=>await attr('scene')==='cover','fully loaded full Jump Boy title');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),jumpSave),null);
+   await host.focus();
+   await tap(16);await reach(async()=>await attr('scene')==='select','full Moon-Spring course selection');
+   await tap(16);await reach(async()=>await attr('scene')==='jump'&&await attr('phase')==='0','full first Moon-Spring course');
+   assert.equal(await attr('lives'),'3','full circuit has authentic three-life retry path');
+   if(wins){
+    const route=winJump(jumpRules,0,false,await v('ticks'));
+    await playJump(route);
+    await reach(async()=>await attr('phase')==='2','full Moon-Spring actual key won');
+    assert.equal(await attr('runes'),'10');
+    assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),jumpSave),{unlocked:2,best:route.score,cleared:false});
+    assert.deepEqual(await saved(),{best:route.score});
+    await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0','the actual second Moon-Spring course unlock');
    }
   }else if(mode.type==='dazzle'){
    assert.deepEqual(await dazzleMemory(),[null,null]);
