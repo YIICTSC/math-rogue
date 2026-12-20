@@ -56,6 +56,8 @@ export const POCKET_ORIGINS={
  'lab/pocket-escaper-droid-mirror-archive':{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'},
  'lab/pocket-catacomb-archive':{genre:'explore',title:'Catacombs of the Damned',author:'James Howard'},
  'lab/pocket-hashi-star-waterway':{genre:'puzzle',title:'Hashi',author:'Sebastian Nowozin'},
+ // Creative title only; the scoped rule-source attribution is linked in the cabinet.
+ 'lab/pocket-starlamp-beat-lab':{genre:'action',title:'Starlamp Beat',author:'shiyouganai'},
  'lab/pocket-rift-glowlane':{genre:'explore',title:'Rift',author:'sub1inear'},
  'lab/pocket-farkle-classroom-dice':{genre:'puzzle',title:'Farkle',author:'Press Play On Tape'},
  'yard/pocket-poop-panic-puddle-park':{genre:'care',title:'Poop Panic',author:'inajob'},

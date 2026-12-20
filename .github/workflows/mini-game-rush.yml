@@ -105,6 +105,11 @@ on:
       - 'scripts/fixtures/hashi-star-waterway-route.mjs'
       - 'vendor/sebastian-nowozin-hashi/**'
       - 'public/arcade/hashi-star-waterway/**'
+      - 'scripts/test-starlamp-beat-lab-*.mjs'
+      - 'scripts/build-starlamp-beat-lab.sh'
+      - 'scripts/fixtures/starlamp-beat-rush-driver.mjs'
+      - 'vendor/shiyouganai-starlamp-beat/**'
+      - 'public/arcade/starlamp-beat-lab/**'
       - 'scripts/test-catacomb-archive-*.mjs'
       - 'scripts/catacomb-archive-build.sh'
       - 'scripts/fixtures/catacomb-archive-route.mjs'
@@ -316,6 +321,8 @@ jobs:
             public/arcade/rift-glowlane
             vendor/sebastian-nowozin-hashi
             public/arcade/hashi-star-waterway
+            vendor/shiyouganai-starlamp-beat
+            public/arcade/starlamp-beat-lab
             vendor/james-howard-catacombs
             public/arcade/catacomb-archive
             vendor/ppot-german-whist
@@ -569,6 +576,19 @@ jobs:
           git hash-object $RUNNER_TEMP/hashi.wasm
           cmp $RUNNER_TEMP/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
           node scripts/test-hashi-star-waterway-wasm.mjs $RUNNER_TEMP/hashi.wasm
+
+      - name: Verify Starlamp Beat scoped BSD terms, authored rhythm and exact native bytes
+        run: |
+          sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp.wasm
+          STAR_BEAT_NATIVE=1 sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp-native
+          cmp /tmp/starlamp.wasm public/arcade/starlamp-beat-lab/core.wasm
+          sha256sum /tmp/starlamp.wasm
+          origin='https://raw.githubusercontent.com/shiyouganai/BiriBiriBeat/b52d2380bdf38205008f1c579a6ecce7a3754017'
+          curl -fsS --retry 2 "$origin/LICENSE.txt" -o /tmp/starlamp-licenses.txt
+          curl -fsS --retry 2 "$origin/src/rhythm_manager.cpp" -o /tmp/starlamp-upstream.cpp
+          [ "$(git hash-object /tmp/starlamp-licenses.txt)" = 9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf ]
+          [ "$(git hash-object /tmp/starlamp-upstream.cpp)" = ccb30b6dbb6003091c7401a9ba5407d5df22ad03 ]
+          node scripts/test-starlamp-beat-lab-native.mjs /tmp/starlamp-native /tmp/starlamp.wasm /tmp/starlamp-upstream.cpp /tmp/starlamp-licenses.txt
 
   verify:
     name: verify

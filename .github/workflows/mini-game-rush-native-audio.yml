@@ -13,6 +13,7 @@ on:
       - 'scripts/fixtures/puddle-park-rush-driver.mjs'
       - 'scripts/fixtures/farkle-rush-driver.mjs'
       - 'scripts/fixtures/hashi-star-waterway-route.mjs'
+      - 'scripts/fixtures/starlamp-beat-rush-driver.mjs'
       - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
       - '.github/workflows/mini-game-rush-native-audio.yml'
   workflow_dispatch:

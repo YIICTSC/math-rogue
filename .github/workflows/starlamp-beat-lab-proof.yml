@@ -1,0 +1,74 @@
+name: Starlamp Beat Lab rhythm proof
+on:
+  push:
+    branches: [main, codex/pocket-starlamp-beat-lab, codex/mini-game-rush-audio-visual-54-starlamp-beat]
+    paths:
+      - 'vendor/shiyouganai-starlamp-beat/**'
+      - 'public/arcade/starlamp-beat-lab/**'
+      - 'src/mini-games/after-school-rush/pocket/starlamp-beat-lab/**'
+      - 'scripts/*starlamp-beat-lab*'
+      - '.github/workflows/starlamp-beat-lab-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/shiyouganai-starlamp-beat/
+            public/arcade/starlamp-beat-lab/
+            scripts/build-starlamp-beat-lab.sh
+            scripts/test-starlamp-beat-lab-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify author exception text, bounded score-and-hit logic and byte parity
+        run: |
+          sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp.wasm
+          STAR_BEAT_NATIVE=1 sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp-native
+          cmp /tmp/starlamp.wasm public/arcade/starlamp-beat-lab/core.wasm
+          sha256sum /tmp/starlamp.wasm
+          origin='https://raw.githubusercontent.com/shiyouganai/BiriBiriBeat/b52d2380bdf38205008f1c579a6ecce7a3754017'
+          curl -fsS --retry 2 "$origin/LICENSE.txt" -o /tmp/starlamp-licenses.txt
+          curl -fsS --retry 2 "$origin/src/rhythm_manager.cpp" -o /tmp/starlamp-upstream.cpp
+          [ "$(git hash-object /tmp/starlamp-licenses.txt)" = 9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf ]
+          [ "$(git hash-object /tmp/starlamp-upstream.cpp)" = ccb30b6dbb6003091c7401a9ba5407d5df22ad03 ]
+          node scripts/test-starlamp-beat-lab-native.mjs /tmp/starlamp-native /tmp/starlamp.wasm /tmp/starlamp-upstream.cpp /tmp/starlamp-licenses.txt
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/starlamp-beat-lab/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/starlamp-beat-lab/
+            scripts/test-starlamp-beat-lab-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict isolated TypeScript check before browser installation
+        run: |
+          npm install --prefix /tmp/starlamp-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/starlamp-deps/node_modules node_modules
+          /tmp/starlamp-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/starlamp-beat-lab/StarlampBeatLab.tsx
+      - run: /tmp/starlamp-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real desktop and phone rhythm input, chords, pause, mute, volume and save
+        env:
+          STARLAMP_SCREEN: /tmp/starlamp-proof
+        run: node scripts/test-starlamp-beat-lab-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starlamp-beat-cabinet-proof
+          path: /tmp/starlamp-proof
+          if-no-files-found: ignore

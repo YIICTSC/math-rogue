@@ -1,0 +1,7 @@
+In the Learning Rogue source checkout at this build revision:
+  CLANGXX=clang++-18 sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp.wasm
+  STAR_BEAT_NATIVE=1 sh scripts/build-starlamp-beat-lab.sh /tmp/starlamp-native
+  cmp /tmp/starlamp.wasm public/arcade/starlamp-beat-lab/core.wasm
+Compiler is the Ubuntu 24.04 clang++-18 with freestanding WASM32, no imports.
+SHA-256 200635d83f8d25244f3e2f6e37d536d725049a6e3e1cb0535dbed71a2d438b00
+New source files/vendor license: vendor/shiyouganai-starlamp-beat/{rhythm.cpp,judge.cpp,COPYING.txt,UPSTREAM.json}.

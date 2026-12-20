@@ -5,6 +5,7 @@ import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-gard
 import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
 import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
+import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -25,7 +26,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -256,6 +257,29 @@ try{
  before=(await native()).length;await pulseHashi('x');await needHashi('marks',0);await needHashi('filled',0);
  assert.equal((await native()).length,before,'a real bridge removal still works without scheduling sound when muted');
  await back();await nothingLeaves('Hashi audio closes with shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setBgmVolume(.55);window.rushAudio.app.setSfxVolume(.46);});
+ await openFull('starlamp-beat-lab');
+ const star=p.locator('.starlamp-beat-lab');
+ const starKeys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x',64:'Escape'};
+ const playStar=async(mask,time)=>{const ks=Object.keys(starKeys).map(Number).filter(k=>mask&k).map(k=>starKeys[k]);for(const k of ks)await p.keyboard.down(k);await tick(time);for(const k of ks.reverse())await p.keyboard.up(k);await tick(41);};
+ const rhythm=beatCabinet({page:p,host:star,tap:playStar,reach});
+ await rhythm.expect('ready',true);await rhythm.expect('scene','cover');await star.focus();
+ await playStar(16,64);await rhythm.expect('scene','select');before=(await native()).length;
+ await playStar(16,64);await rhythm.expect('scene','stage');await rhythm.one();
+ await emitted(before,.55,'independent original Starlamp beat enters only the owned global BGM bus');
+ await emitted(before,.46,'a real on-beat hit enters only the owned global effects bus');
+ assert.equal((await state()).bgm,0);assert.equal((await state()).mutedHtml,true);
+ await playStar(64,64);await rhythm.expect('pause',1);const frozenTick=await rhythm.number('tick');
+ await tick(420);assert.equal(await rhythm.number('tick'),frozenTick,'native pause freezes the phase of the rhythm');
+ await playStar(64,64);await rhythm.expect('pause',0);
+ await sound(()=>window.rushAudio.app.setBgmMode('STUDY'));before=(await native()).length;
+ assert((await native()).filter(([at])=>Math.abs(at-.55)<.01).every(([,out])=>out===0),'inherited BGM settings apply immediately to Starlamp');
+ await rhythm.one();await emitted(before,.46,'a valid new hit still has an effect with global BGM off');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('turning off both global buses silences a live beat');
+ const beforeSilent=(await native()).length;await rhythm.one();
+ assert.equal(await rhythm.number('hit'),3);
+ assert((await native()).slice(beforeSilent).every(([at,now])=>at===0&&now===0),'no audible output when both global buses are off');
+ await back();await nothingLeaves('Starlamp owns and closes both private paths on the shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
