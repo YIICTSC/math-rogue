@@ -26,7 +26,7 @@ const server=createServer((req,res)=>{
  const uri=new URL(req.url,'http://fixture').pathname;
  if(uri===base){
   res.setHeader('content-type','text/html; charset=utf-8');
-  return res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#121b27;font:14px sans-serif}.fixture{opacity:.01;position:absolute;left:1px;top:1px;z-index:8}</style><link rel="stylesheet" href="'+base+'main.css"><div id="root"></div><script defer src="'+base+'main.js"></script></html>');
+  return res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#121b27;font:14px sans-serif}.fixture{opacity:.01;pointer-events:none;position:absolute;left:1px;top:1px;z-index:8}</style><link rel="stylesheet" href="'+base+'main.css"><div id="root"></div><script defer src="'+base+'main.js"></script></html>');
  }
  const content=assets.get(uri);
  if(!content){res.writeHead(404);return res.end();}
@@ -87,6 +87,7 @@ try{
   await phase(3);await phase(4);
   assert.equal(await attr('meter'),64);
   await photo('bite');
+  if(width===568){const img=await surface.evaluate(c=>c.toDataURL());console.log('TACKLE_LCD '+img);}
   if(!win){
    await phase(6);
    assert.deepEqual(await p.evaluate(()=>window.check.wins),[false]);
@@ -94,9 +95,9 @@ try{
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),storage),null);
   }else{
    if(!trial&&width===1280){
-    await p.locator('#pause').click({force:true});
+    await p.locator('#pause').dispatchEvent('click');
     const before=await attr('meter');await p.waitForTimeout(650);assert.equal(await attr('meter'),before);
-    await p.locator('#pause').click({force:true});await root.focus();
+    await p.locator('#pause').dispatchEvent('click');await root.focus();
    }
    for(let i=0;i<25&&await attr('phase')===4;i++)await tap(16);
    await phase(5);assert.equal(await attr('meter'),126);
@@ -110,7 +111,7 @@ try{
     assert.equal(s.unlocked,2);assert.equal(s.mask,1);assert(s.records[0]>0);
     await tap(32);await phase(7);await photo('journal');
     const kana=await surface.evaluate(x=>x.toDataURL());
-    await p.locator('#lang').click({force:true});await p.locator('#palette').click({force:true});
+    await p.locator('#lang').dispatchEvent('click');await p.locator('#palette').dispatchEvent('click');
     await p.waitForFunction(k=>document.querySelector('canvas').toDataURL()!==k,kana);
     await photo('english-pocket');
     for(const f of ['COPYING.txt','SOURCE.txt','BUILD.txt']){
