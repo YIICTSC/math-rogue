@@ -1,0 +1,36 @@
+name: Pocket nineteen public proof
+on:
+  push:
+    branches: [codex/qa-rush-nineteen-live]
+    paths: ['.github/workflows/pocket-nineteen-public-proof.yml', 'scripts/test-pocket-nineteen-public.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/test-pocket-nineteen-public.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/pocket-nineteen-qa playwright --no-audit --no-fund && ln -s /tmp/pocket-nineteen-qa/node_modules node_modules
+      - run: /tmp/pocket-nineteen-qa/node_modules/.bin/playwright install chromium
+      - name: Confirm the exact main Pages run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh run view 50567415162 --repo YIICTSC/math-rogue --json headSha --jq .headSha)" = "97e28a9ba32580ece9ca5f42d3d4d75a2bc3c615"
+          test "$(gh run view 50567415162 --repo YIICTSC/math-rogue --json headBranch --jq .headBranch)" = main
+          gh run watch 50567415162 --repo YIICTSC/math-rogue --exit-status
+      - run: node scripts/test-pocket-nineteen-public.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-nineteen-public-proof
+          path: /tmp/pocket-nineteen-live/*.png
