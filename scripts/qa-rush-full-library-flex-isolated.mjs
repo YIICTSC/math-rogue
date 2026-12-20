@@ -122,6 +122,35 @@ try {
       assert(await key.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),label+' each stacked control is reachable by scrolling');
      }
     }
+    // Test real game-local switches separately from the fixed library Return.
+    const local=p=>g.locator('.asr-library-player-body').locator(p);
+    for(const button of await local('header button:visible:enabled').all()){
+     await button.scrollIntoViewIfNeeded();
+     const position=await button.evaluate(el=>{
+      const r=el.getBoundingClientRect(),t=el.closest('[data-asr-full-player]').querySelector('header').getBoundingClientRect();
+      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return {label:el.textContent, y:r.y,navBottom:t.bottom,hit:el.contains(hit),hitter:hit?.className};
+     });
+     assert(position.hit,label+' local title action is pointer reachable: '+JSON.stringify(position));
+    }
+    for(const audio of await g.getByRole('button',{name:/^(音楽|魚の効果音|音あり|音なし)$/}).all()){
+     const selector=audio;const original=await selector.getAttribute('aria-pressed');
+     assert(original==='true'||original==='false',label+' sound toggle reports its current state');
+     await tap(selector);
+     const next=original==='true'?'false':'true';
+     await page.waitForFunction(value=>[...document.querySelectorAll('[data-asr-full-player] button[aria-pressed]')].some(el=>el.getAttribute('aria-pressed')===value&&/^(音楽|魚の効果音|音あり|音なし)$/.test(el.textContent.trim())),next);
+     await tap(selector);
+     await page.waitForFunction(value=>[...document.querySelectorAll('[data-asr-full-player] button[aria-pressed]')].some(el=>el.getAttribute('aria-pressed')===value&&/^(音楽|魚の効果音|音あり|音なし)$/.test(el.textContent.trim())),original);
+    }
+    const fb=g.locator('[data-fb-mute]');
+    if(await fb.count()){
+     const mute=await fb.getAttribute('data-fb-mute');
+     const left=g.getByRole('button',{name:/サウンド切替/});
+     await tap(left);
+     await page.waitForFunction(value=>document.querySelector('[data-fb-mute]')?.getAttribute('data-fb-mute')!==value,mute);
+     await tap(left);
+     await page.waitForFunction(value=>document.querySelector('[data-fb-mute]')?.getAttribute('data-fb-mute')===value,mute);
+    }
     if(id==='roof/hopper-spire-pilot'){
      const spire=g.locator('[data-spire-ready=true]');
      await spire.waitFor();
