@@ -9,6 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-rain-garden/
+            public/arcade/rain-garden-relay/
+            scripts/build-rain-garden-relay.sh
+            scripts/test-rain-garden-relay-native.mjs
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -26,7 +32,14 @@ jobs:
           grep -qx ada715df3851b1d3041477eb19073017220dbe00 /tmp/rain-source-blobs
           grep -qx dd832864d24469998da069af0ede5700e4599585 /tmp/rain-source-blobs
           CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-relay.wasm
+          CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-repeat.wasm
+          cmp /tmp/rain-garden-relay.wasm /tmp/rain-garden-repeat.wasm
           RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-native
           sha256sum /tmp/rain-garden-relay.wasm
           git hash-object /tmp/rain-garden-relay.wasm
+          node scripts/test-rain-garden-relay-native.mjs /tmp/rain-garden-native /tmp/rain-garden-relay.wasm
           if test -f "$p/core.wasm"; then cmp /tmp/rain-garden-relay.wasm "$p/core.wasm"; else base64 -w0 /tmp/rain-garden-relay.wasm; echo; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rain-garden-compiled-core
+          path: /tmp/rain-garden-relay.wasm
