@@ -36,6 +36,35 @@ jobs:
           cmp /tmp/tackle-first.wasm /tmp/tackle-second.wasm
           node scripts/test-tackle-box-pilot-wasm.mjs /tmp/tackle-first.wasm
           sha256sum /tmp/tackle-first.wasm
-          printf 'TACKLE_WASM_BASE64='
-          base64 -w 0 /tmp/tackle-first.wasm
-          printf '\n'
+          cmp /tmp/tackle-first.wasm public/arcade/tackle-box-pilot/core.wasm
+
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/tackle-box-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and the isolated fixture tools
+        run: |
+          npm install --prefix /tmp/tackle-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/tackle-fixture/node_modules node_modules
+          /tmp/tackle-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the actual stand-alone native cabinet
+        env:
+          TACKLE_PROOF: /tmp/tackle-proof
+        run: node scripts/test-tackle-box-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tackle-box-moonwake-cabinet
+          path: /tmp/tackle-proof
+          if-no-files-found: ignore
