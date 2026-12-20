@@ -28,5 +28,39 @@ jobs:
           grep -F 'doorsClosedActive' /tmp/escaper-rule
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-escaper-droid/mirror-archive.cpp
           sh scripts/build-escaper-droid-mirror-archive.sh /tmp/escaper.wasm
+          sh scripts/build-escaper-droid-mirror-archive.sh /tmp/escaper-repeat.wasm
+          cmp /tmp/escaper.wasm /tmp/escaper-repeat.wasm
+          cmp /tmp/escaper.wasm public/arcade/escaper-droid-mirror-archive/core.wasm
           sha256sum /tmp/escaper.wasm
-          printf 'ESCAPER_WASM_BASE64=';base64 -w0 /tmp/escaper.wasm;echo
+          node scripts/test-escaper-droid-archive-wasm.mjs /tmp/escaper.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/escaper-droid-mirror-archive
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/escaper-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/escaper-fixture/node_modules node_modules
+          /tmp/escaper-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Explore the actual archive and test both key types with keyboard and touch
+        env:
+          ARCHIVE_PROOF: /tmp/archive-proof
+        run: node scripts/test-escaper-droid-archive-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: escaper-droid-mirror-archive-cabinet
+          path: /tmp/archive-proof
+          if-no-files-found: ignore
