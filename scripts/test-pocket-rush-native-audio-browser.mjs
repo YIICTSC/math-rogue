@@ -7,6 +7,7 @@ import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-ro
 import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
+import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -27,7 +28,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -295,6 +296,19 @@ try{
  await spark.nextQuestion(1);await spark.answer(1,2);await spark.want('p1',2);
  assert((await native()).slice(noSpark).every(([at,out])=>at===0&&out===0),'a muted correct answer must remain silent');
  await back();await nothingLeaves('Spark Chime cannot leak its buzzer on the shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.48);});
+ await openFull('bangi-star-seeds');
+ const seeds=p.locator('.bangi-star-seeds'),bangi=bangiRushDriver({page:p,host:seeds,tap:playStar,reach});
+ await bangi.want('phase',0);await seeds.focus();await bangi.pulse(16);await bangi.want('phase',1);
+ await bangi.pulse(16);await bangi.want('phase',2);
+ await bangi.one(true,{inFlight:async()=>{before=(await native()).length;}});
+ await bangi.want('lit',1);await emitted(before,.48,'a genuine Bangi matched pair reaches only the scoped SFX output');
+ assert.equal((await state()).bgm,0,'standalone seed stems cannot play behind a Rush cabinet');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Bangi obeys the global SFX mute without losing pad control');
+ const bangiSilent=(await native()).length;
+ await bangi.one(true);await bangi.want('lit',3);await bangi.want('phase',4);
+ assert((await native()).slice(bangiSilent).every(([at,out])=>at===0&&out===0),'a real muted Bangi match remains silent');
+ await back();await nothingLeaves('Bangi native audio cannot leak on the shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

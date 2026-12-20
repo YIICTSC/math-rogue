@@ -1,0 +1,118 @@
+name: Bangi Star Seeds licensed pilot proof
+on:
+  push:
+    branches: [codex/bangi-star-seeds-bootstrap, codex/bangi-star-seeds-pilot, codex/mini-game-rush-audio-visual-57-bangi]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            vendor/ignacio-vina-bangi
+            public/arcade/bangi-star-seeds
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact creator Apache-2.0 and split-scope lines
+        run: |
+          src='https://raw.githubusercontent.com/igvina/Bangi/ec0008588836d8796c5850c7e41f515b781caab6'
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/bangi-upstream-license
+          curl -fSsL --retry 3 "$src/Bangi/Bangi.ino" > /tmp/bangi-upstream-sketch
+          curl -fSsL --retry 3 "$src/Bangi/game.h" > /tmp/bangi-upstream-game
+          test "$(git hash-object /tmp/bangi-upstream-license)" = 8dada3edaf50dbc082c9a125058f25def75e625a
+          test "$(git hash-object /tmp/bangi-upstream-sketch)" = d8066c675105a919d8deca09185b041589f40d71
+          test "$(git hash-object /tmp/bangi-upstream-game)" = 13c045744cfd3be2e26efe6b0a64df265935a090
+          grep -F 'Copyright (C) 2016 Ignacio Vina' /tmp/bangi-upstream-sketch
+          sed -n '612,635p' /tmp/bangi-upstream-game | grep -F 'ballsSpeedX[newBall] = - ballsSpeedX[i]'
+          cmp /tmp/bangi-upstream-license vendor/ignacio-vina-bangi/COPYING.txt
+          cmp /tmp/bangi-upstream-license public/arcade/bangi-star-seeds/COPYING.txt
+          test "$(find public/arcade/bangi-star-seeds -type f -printf '%f\n' | sort | paste -sd ' ' -)" = "BUILD.txt COPYING.txt SOURCE.txt core.wasm" || test "${GITHUB_REF##*/}" = bangi-star-seeds-bootstrap
+      - name: Rebuild independent native WASM twice
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/ignacio-vina-bangi/star-seeds.cpp
+          CLANGXX=clang++-18 sh scripts/build-bangi-star-seeds.sh /tmp/bangi-seeds.wasm
+          CLANGXX=clang++-18 sh scripts/build-bangi-star-seeds.sh /tmp/bangi-repeat.wasm
+          cmp /tmp/bangi-seeds.wasm /tmp/bangi-repeat.wasm
+          git hash-object /tmp/bangi-seeds.wasm
+          sha256sum /tmp/bangi-seeds.wasm
+      - name: Export bootstrap binary
+        if: github.ref == 'refs/heads/codex/bangi-star-seeds-bootstrap'
+        run: |
+          printf 'BANGI_WASM_BASE64='
+          base64 -w0 /tmp/bangi-seeds.wasm
+          printf '\n'
+      - name: Check release bytes, trial, all eight authored boards
+        if: github.ref != 'refs/heads/codex/bangi-star-seeds-bootstrap'
+        run: |
+          cmp /tmp/bangi-seeds.wasm public/arcade/bangi-star-seeds/core.wasm
+          node scripts/test-bangi-star-seeds-wasm.mjs /tmp/bangi-seeds.wasm
+  browser:
+    if: github.ref != 'refs/heads/codex/bangi-star-seeds-bootstrap'
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/bangi-star-seeds
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/bangi-pilot --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/bangi-pilot/node_modules node_modules
+          /tmp/bangi-pilot/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play actual keyboard and physical touch events at five sizes
+        env:
+          BANGI_PROOF: /tmp/bangi-proof
+        run: node scripts/test-bangi-star-seeds-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bangi-star-seeds-cabinet
+          path: /tmp/bangi-proof
+          if-no-files-found: ignore
+
+  natural-bangi:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-57-bangi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/licenses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play eight real Bangi routes in Rush
+        env:
+          POCKET_NATURAL_ONLY: bangi
+          QA_OUTPUT: /tmp/bangi-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bangi-natural-rush-cabinet
+          path: /tmp/bangi-rush-proof/*.png
+          if-no-files-found: ignore

@@ -120,6 +120,11 @@ on:
       - 'scripts/fixtures/spark-chime-rush-driver.mjs'
       - 'vendor/poevoid-spark-chime/**'
       - 'public/arcade/spark-chime-school/**'
+      - 'scripts/test-bangi-star-seeds-*.mjs'
+      - 'scripts/build-bangi-star-seeds.sh'
+      - 'scripts/fixtures/bangi-star-seeds-rush-driver.mjs'
+      - 'vendor/ignacio-vina-bangi/**'
+      - 'public/arcade/bangi-star-seeds/**'
       - 'scripts/test-catacomb-archive-*.mjs'
       - 'scripts/catacomb-archive-build.sh'
       - 'scripts/fixtures/catacomb-archive-route.mjs'
@@ -337,6 +342,8 @@ jobs:
             public/arcade/starlamp-beat-lab
             vendor/poevoid-spark-chime
             public/arcade/spark-chime-school
+            vendor/ignacio-vina-bangi
+            public/arcade/bangi-star-seeds
             vendor/james-howard-catacombs
             public/arcade/catacomb-archive
             vendor/ppot-german-whist
@@ -632,6 +639,26 @@ jobs:
           git hash-object /tmp/spark-rules.wasm
           SPARK_NATIVE=1 sh scripts/build-spark-chime-school.sh /tmp/spark-native
           node scripts/test-spark-chime-school-native.mjs /tmp/spark-native /tmp/spark-rules.wasm /tmp/spark-author.h /tmp/spark-license
+
+      - name: Verify Bangi author Apache-2.0 scope and exact packaged native rules
+        run: |
+          source='https://raw.githubusercontent.com/igvina/Bangi/ec0008588836d8796c5850c7e41f515b781caab6'
+          curl -fsS --retry 3 "$source/LICENSE" -o /tmp/bangi-upstream-license
+          curl -fsS --retry 3 "$source/Bangi/Bangi.ino" -o /tmp/bangi-upstream-sketch
+          curl -fsS --retry 3 "$source/Bangi/game.h" -o /tmp/bangi-upstream-game
+          test "$(git hash-object /tmp/bangi-upstream-license)" = 8dada3edaf50dbc082c9a125058f25def75e625a
+          test "$(git hash-object /tmp/bangi-upstream-sketch)" = d8066c675105a919d8deca09185b041589f40d71
+          test "$(git hash-object /tmp/bangi-upstream-game)" = 13c045744cfd3be2e26efe6b0a64df265935a090
+          grep -F 'Copyright (C) 2016 Ignacio Vina' /tmp/bangi-upstream-sketch
+          sed -n '612,635p' /tmp/bangi-upstream-game | grep -F 'ballsSpeedX[newBall] = - ballsSpeedX[i]'
+          cmp /tmp/bangi-upstream-license public/arcade/bangi-star-seeds/COPYING.txt
+          cmp /tmp/bangi-upstream-license vendor/ignacio-vina-bangi/COPYING.txt
+          CLANGXX=clang++-18 sh scripts/build-bangi-star-seeds.sh /tmp/bangi-official.wasm
+          CLANGXX=clang++-18 sh scripts/build-bangi-star-seeds.sh /tmp/bangi-repeat.wasm
+          cmp /tmp/bangi-official.wasm /tmp/bangi-repeat.wasm
+          cmp /tmp/bangi-official.wasm public/arcade/bangi-star-seeds/core.wasm
+          git hash-object /tmp/bangi-official.wasm
+          node scripts/test-bangi-star-seeds-wasm.mjs /tmp/bangi-official.wasm
 
   verify:
     name: verify
