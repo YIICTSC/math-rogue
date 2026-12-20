@@ -1,0 +1,53 @@
+name: Focused native Rush result captions
+on:
+  push:
+    branches: [codex/qa-rush-short-result-copy-60]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/services/webAudioSession.ts
+            src/rpg/customHero.ts
+            src/types.ts
+            src/vite-env.d.ts
+            scripts/test-rush-short-result-copy.mjs
+            scripts/test-rain-garden-relay-browser.mjs
+            scripts/test-tackle-box-pilot-browser.mjs
+            scripts/test-logix-browser-pilot.mjs
+            scripts/test-octet-night-pilot-browser.mjs
+            public/arcade/rain-garden-relay
+            public/arcade/tackle-box-pilot
+            public/arcade/logix-pilot
+            public/arcade/octet-night-pilot
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Localized status and terminal LCD source assertions
+        run: node scripts/test-rush-short-result-copy.mjs
+      - name: Install exact focused fixture and Chromium tools
+        id: install
+        run: |
+          npm install --prefix /tmp/rush-result-tools --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/rush-result-tools/node_modules node_modules
+          /tmp/rush-result-tools/node_modules/.bin/playwright install --with-deps chromium
+      - name: Rain Garden real success, one-bed loss and working full hints
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/test-rain-garden-relay-browser.mjs
+      - name: Tackle Box real caught and escape captions, plus working full catch log
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/test-tackle-box-pilot-browser.mjs
+      - name: Logix terminal LCD pixels, trial verdict and full menu return
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/test-logix-browser-pilot.mjs public/arcade/logix-pilot/core.wasm
+      - name: Octet Night terminal LCD pixels and full continuation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node scripts/test-octet-night-pilot-browser.mjs
