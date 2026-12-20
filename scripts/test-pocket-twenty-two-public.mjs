@@ -147,7 +147,9 @@ async function playGame(browser,base,tag,g,i){
   const host=p.locator(g.shell),lcd=host.locator('.arduboy-display');
   const attr=k=>host.getAttribute(g.attr+k);
   const state=(key,value)=>p.locator(g.shell+'['+g.attr+key+'="'+value+'"]');
-  const wait=(key,value)=>state(key,value).waitFor();
+  const wait=async(key,value)=>{try{await state(key,value).waitFor();}catch(error){
+   throw Error(g.kind+' '+key+' wanted '+value+' got '+await attr(key)+' '+JSON.stringify(await host.evaluate(el=>Object.fromEntries(Array.from(el.attributes).filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value])))),{cause:error});
+  }};
   const control=n=>host.locator('['+g.control+'="'+n+'"]');
   const shot=name=>lcd.screenshot({path:output+'/'+tag+'-'+g.kind+'-'+name+'.png'});
   const keyMap={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'};
@@ -160,6 +162,9 @@ async function playGame(browser,base,tag,g,i){
    }else{
     await host.focus();
     await p.keyboard.press(keyMap[n],{delay:85});
+    // Native button edges are sampled once per animation tick. Give actual
+    // keyup a few frames before sending another keydown for the same control.
+    await delay(70);
    }
   };
   assert.equal(await p.locator('[data-licensed-embedded],[data-floor-embedded],[data-packer-trial]').count(),0,'full edition');
