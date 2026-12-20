@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "All Your Ardu (catalog ID only; author README CreatureGathererFX)",
+  "catalogId": "Action/AllYourArdu.hex",
+  "author": "Freezing Snail",
+  "url": "https://github.com/FreezingSnail/AllYourArdu",
+  "commit": "a319c779f01b9c8dd4e95d70e3eb47a4fa92e890",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2023 Freezing Snail",
+  "scope": [
+    [
+      "src/player/lilship.cpp",
+      "50–68",
+      "ab6d0cfa0816206cc45d20c5cf49ccdd54124378"
+    ],
+    [
+      "src/player/ship.cpp",
+      "202–205",
+      "8b9dbe822e3d99025af4cdf1d0495191babf9a78"
+    ]
+  ],
+  "excluded": [
+    "All non-numeric behavior; all upstream positions/formations, dependencies, game art, names, references, script, mechanics unrelated to this scope, sprites, dialogue, enemies, levels, audio, build chain, binaries and ROMs."
+  ]
+}

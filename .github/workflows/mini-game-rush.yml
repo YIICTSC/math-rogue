@@ -120,6 +120,11 @@ on:
       - 'scripts/fixtures/spark-chime-rush-driver.mjs'
       - 'vendor/poevoid-spark-chime/**'
       - 'public/arcade/spark-chime-school/**'
+      - 'scripts/test-satellite-relay-*.mjs'
+      - 'scripts/build-satellite-relay.sh'
+      - 'scripts/fixtures/satellite-relay-*.mjs'
+      - 'vendor/freezing-snail-satellite-relay/**'
+      - 'public/arcade/satellite-relay/**'
       - 'scripts/test-bangi-star-seeds-*.mjs'
       - 'scripts/build-bangi-star-seeds.sh'
       - 'scripts/fixtures/bangi-star-seeds-rush-driver.mjs'
@@ -342,6 +347,8 @@ jobs:
             public/arcade/starlamp-beat-lab
             vendor/poevoid-spark-chime
             public/arcade/spark-chime-school
+            vendor/freezing-snail-satellite-relay
+            public/arcade/satellite-relay
             vendor/ignacio-vina-bangi
             public/arcade/bangi-star-seeds
             vendor/james-howard-catacombs
@@ -659,6 +666,24 @@ jobs:
           cmp /tmp/bangi-official.wasm public/arcade/bangi-star-seeds/core.wasm
           git hash-object /tmp/bangi-official.wasm
           node scripts/test-bangi-star-seeds-wasm.mjs /tmp/bangi-official.wasm
+
+      - name: Verify Satellite Relay exact scoped MIT author bytes and independent native kernel
+        run: |
+          src='https://raw.githubusercontent.com/FreezingSnail/AllYourArdu/a319c779f01b9c8dd4e95d70e3eb47a4fa92e890'
+          mkdir /tmp/relay-upstream
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/relay-upstream/LICENSE
+          curl -fsS --retry 2 "$src/src/player/lilship.cpp" -o /tmp/relay-upstream/lilship.cpp
+          curl -fsS --retry 2 "$src/src/player/ship.cpp" -o /tmp/relay-upstream/ship.cpp
+          test "$(git hash-object /tmp/relay-upstream/LICENSE)" = 31dd0d8d8025f21943fd2d3805b0de86ac8f7a0a
+          test "$(git hash-object /tmp/relay-upstream/lilship.cpp)" = ab6d0cfa0816206cc45d20c5cf49ccdd54124378
+          test "$(git hash-object /tmp/relay-upstream/ship.cpp)" = 8b9dbe822e3d99025af4cdf1d0495191babf9a78
+          RELAY_NATIVE=1 sh scripts/build-satellite-relay.sh /tmp/relay-native
+          sh scripts/build-satellite-relay.sh /tmp/relay.wasm
+          sh scripts/build-satellite-relay.sh /tmp/relay-again.wasm
+          cmp /tmp/relay.wasm /tmp/relay-again.wasm
+          sha256sum /tmp/relay.wasm
+          node scripts/test-satellite-relay-native.mjs /tmp/relay-native /tmp/relay.wasm /tmp/relay-upstream
+          cmp /tmp/relay.wasm public/arcade/satellite-relay/core.wasm
 
   verify:
     name: verify

@@ -19,6 +19,7 @@ import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {tideDriver} from './fixtures/sirene-tide-rush-browser-driver.mjs';
 import {glowlaneDriver} from './fixtures/rift-rush-browser-driver.mjs';
 import {observeWaterway,solveWaterway} from './fixtures/hashi-star-waterway-route.mjs';
+import {relayRushDriver,relaySave} from './fixtures/satellite-relay-rush-driver.mjs';
 import {breezeRushDriver,breezeSave} from './fixtures/shadow-breeze-mail-rush-driver.mjs';
 import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
@@ -122,12 +123,13 @@ try {
   {id:'lab/pocket-hashi-star-waterway',shell:'.hashi-star-waterway',type:'hashi',attr:'data-hs-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hs-control',title:'[data-hs-phase="0"]',titleName:'Hashi',author:'Sebastian Nowozin'},
   {id:'lab/pocket-starlamp-beat-lab',shell:'.starlamp-beat-lab',type:'starlamp',attr:'data-beat-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-beat-control',title:'[data-beat-scene="cover"]',titleName:'Starlamp Beat',author:'shiyouganai'},
   {id:'yard/pocket-shadow-breeze-mail',shell:'.shadow-breeze-mail',type:'breeze',attr:'data-breeze-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-breeze-control',title:'[data-breeze-scene="cover"]',titleName:'Shadow Runner',author:'TEAM a.r.g.'},
+  {id:'lab/pocket-satellite-relay',shell:'.satellite-relay',type:'relay',attr:'data-relay-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-relay-control',title:'[data-relay-scene="cover"]',titleName:'Satellite Relay Workshop',author:'Freezing Snail'},
   {id:'lab/pocket-bangi-star-seeds',shell:'.bangi-star-seeds',type:'bangi',attr:'data-bg-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-bg-control',title:'[data-bg-phase="0"]',titleName:'Bangi',author:'Ignacio Vina'},
   {id:'lab/pocket-spark-chime-school',shell:'.spark-chime-school',type:'spark',attr:'data-spark-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-spark-control',title:'[data-spark-scene="cover"]',titleName:'Spark Chime',author:'poevoid'},
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -250,6 +252,11 @@ try {
   [844,390,true,false,bangiMode,false,false,false],[414,896,true,false,bangiMode,false,true,false],
   [320,568,true,false,bangiMode,true,false,false],[390,844,true,false,bangiMode,true,false,true],
   [844,390,true,false,bangiMode,true,true,false],[1280,800,false,false,bangiMode,true,true,true]);
+ const relayMode=modes.find(mode=>mode.type==='relay');
+ pairs.push([1280,800,false,true,relayMode,false],[568,320,true,true,relayMode,false],
+  [844,390,true,false,relayMode,false,false,false],[390,844,true,false,relayMode,false,true,false],
+  [320,568,true,false,relayMode,true,false,false],[390,844,true,false,relayMode,true,true,false],
+  [414,896,true,false,relayMode,true,false,true],[1280,800,false,false,relayMode,true,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -350,7 +357,7 @@ try {
   const tap=async(mask,time=45)=>{const release=await hold(mask);await p.clock.runFor(time);await release();await p.clock.runFor(38);};
   const proof=async suffix=>{
    if(!process.env.QA_OUTPUT)return;
-   const variation=mode.type==='breeze'?'-'+(unqualified?(activeTimeout?'early':browseOnly?'wrong':'idle'):wins?(activeTimeout?'recovery':'clean'):(activeTimeout?'duck-only':'jump-only')):'';
+   const variation=mode.type==='relay'?'-'+(unqualified?(activeTimeout?(browseOnly?'mismatch':'dry'):browseOnly?'aligned':'idle'):wins?'linked':activeTimeout?'one-mismatch':'one') : mode.type==='breeze'?'-'+(unqualified?(activeTimeout?'early':browseOnly?'wrong':'idle'):wins?(activeTimeout?'recovery':'clean'):(activeTimeout?'duck-only':'jump-only')):'';
    const path=join(output,mode.type+'-'+suffix+'-'+width+'x'+height+variation+'.png');
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
@@ -407,6 +414,8 @@ try {
   const hashiSaved=()=>p.evaluate(k=>localStorage.getItem(k),hashiKey);
   const hsExpect=(k,n)=>reach(async()=>await attr(k)===String(n),'Waterway '+k+'='+n);
   const hsPress=bit=>tap(bit,54);
+  const relay=relayRushDriver({host,hold,reach});
+  const relayRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),relaySave);
   const breeze=breezeRushDriver({host,hold,reach});
   const breezeRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),breezeSave);
   const beat=beatCabinet({page:p,host,tap,reach});
@@ -920,6 +929,32 @@ try {
     if(activeTimeout){await park.pulse(32,72);await park.want('help',1);}
    }
    assert.equal(await parkRecord(),null,'short park cannot advance separate full-route save');
+  }else if(mode.type==='relay'){
+   await relay.want('scene','gallery');await relay.want('phase',0);await host.focus();
+   assert.deepEqual(await host.locator('[data-relay-control="16"],[data-relay-control="32"]').allTextContents(),['A','B']);
+   await relay.want('trial',1);await relay.want('limit',750);await relay.want('goal',2);
+   assert.equal(await saved(),null);
+   assert.deepEqual((await relay.observe()).nodes,[[42,24,1],[94,14,2]]);
+   if(unqualified){
+    if(activeTimeout&&browseOnly){
+     await relay.approach();await relay.want('form',0);await relay.want('stable',0);
+     await relay.press(16);await relay.want('miss',1);
+    }else if(activeTimeout){
+     await relay.press(2,4);await relay.want('x',24);await relay.press(32,1);await relay.want('form',1);
+     await relay.press(16);await relay.want('miss',1);
+    }else if(browseOnly){
+     await relay.align();await relay.want('stable',7);await proof('real-alignment-only');
+     await relay.at((await relay.number('tick'))+20);await relay.want('stable',7);
+    }
+    await relay.want('done',0);assert.equal(await saved(),null);
+   }else{
+    await relay.align();await relay.want('stable',7);assert.equal(await saved(),null,'alignment is not a confirmed link');
+    await proof('real-dock');await relay.lock();await relay.want('done',1);
+    await reach(async()=>!!(await saved()),'real first completed relay grants discovery');
+    if(wins){await relay.align();await relay.lock();await relay.want('phase',1);await relay.want('done',2);}
+    else if(activeTimeout){await relay.approach();await relay.want('form',1);await relay.want('stable',0);await relay.press(16);await relay.want('miss',1);}
+   }
+   assert.equal(await relayRecord(),null,'the short path never writes full course progress');
   }else if(mode.type==='bangi'){
    await bangi.want('phase',2);await bangi.want('trial',1);await host.focus();
    bangiTrialLanes=await bangi.read();assert.equal(bangiTrialLanes.length,2);
@@ -1682,6 +1717,13 @@ try {
    assert(dt>=5000&&dt<10_000,'native loss must occur inside the coherent 10-second host watchdog: '+dt);
    assert.equal(await park.get('qualified'),unqualified?0:1);
   }
+  if(mode.type==='relay'){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(wins){assert.equal(outcome,'clear');await relay.want('phase',1);await relay.want('done',2);assert(dt<10_000,'real quick prototype 2-relay finish: '+dt);}
+   else{assert.equal(outcome,'time');await relay.want('phase',2);await relay.want('tick',750);
+    await relay.want('done',unqualified?0:1);assert(dt>=25_500&&dt<=27_000,'a full 26-second host window: '+dt);}
+   if(unqualified&&(activeTimeout||browseOnly))assert(await relay.number('tick')===750);
+  }
   if(mode.type==='bangi'){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(wins){assert.equal(outcome,'clear');assert(dt<6000,'both genuine trial matches finish before their shared deadline: '+dt);}
@@ -1883,7 +1925,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='bangi'?(activeTimeout?(browseOnly?'four true mismatches exhausted the bench':'seeds arrived out of sync'):(browseOnly?'moved and swapped without splitting':'untouched seeds'))+' stayed locked':mode.type==='spark'?(activeTimeout&&browseOnly?'real claim with an ambiguous two-answer chord':activeTimeout?'held before the ring':browseOnly?'real claim without an answer':'untouched quiz')+' finished without discovery':mode.type==='breeze'?(activeTimeout?'real early jump and crouch':browseOnly?'real mismatched poses at obstacles':'untouched running')+' and a real refill stayed locked':mode.type==='starlamp'?(activeTimeout&&browseOnly?'held early through the correct window':activeTimeout?'released the actual lane too early':browseOnly?'wrong lane within the actual window':'untouched rhythm')+' finished without discovery':mode.type==='hashi'?(activeTimeout?'actual partial bridge then undo':browseOnly?'actual empty removal after cursor selection':'untouched canals')+' timed out and left Waterway locked':mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='relay'?(activeTimeout?(browseOnly?'actual docking under a wrong formation':'real motion, form switch and dry A'):(browseOnly?'both docks genuinely stable without A':'untouched corridor'))+' expired and stayed locked':mode.type==='bangi'?(activeTimeout?(browseOnly?'four true mismatches exhausted the bench':'seeds arrived out of sync'):(browseOnly?'moved and swapped without splitting':'untouched seeds'))+' stayed locked':mode.type==='spark'?(activeTimeout&&browseOnly?'real claim with an ambiguous two-answer chord':activeTimeout?'held before the ring':browseOnly?'real claim without an answer':'untouched quiz')+' finished without discovery':mode.type==='breeze'?(activeTimeout?'real early jump and crouch':browseOnly?'real mismatched poses at obstacles':'untouched running')+' and a real refill stayed locked':mode.type==='starlamp'?(activeTimeout&&browseOnly?'held early through the correct window':activeTimeout?'released the actual lane too early':browseOnly?'wrong lane within the actual window':'untouched rhythm')+' finished without discovery':mode.type==='hashi'?(activeTimeout?'actual partial bridge then undo':browseOnly?'actual empty removal after cursor selection':'untouched canals')+' timed out and left Waterway locked':mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -2020,6 +2062,27 @@ try {
     await act(back);await card.waitFor();
     await reach(()=>card.evaluate(el=>el===document.activeElement),'genuine full return focuses this park card');
     await act(card);await park.want('scene','cover');await park.want('unlocked',2);
+   }
+  }else if(mode.type==='relay'){
+   assert.equal(await relayRecord(),null);
+   for(const path of ['SOURCE.txt','COPYING.txt','BUILD.txt'])assert.equal(await host.locator('a[href$="'+path+'"]').count(),1);
+   const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
+   await host.focus();await tap(16,70);await relay.want('scene','select');
+   await tap(16,70);await relay.want('scene','gallery');await relay.want('phase',0);
+   await relay.want('limit',0);await relay.want('trial',0);await relay.want('goal',3);
+   assert.deepEqual((await relay.observe()).nodes,[[42,24,1],[78,12,2],[104,34,0]]);
+   if(wins){
+    for(let i=0;i<3;i++){await relay.align();if(i===0)await proof('full-actual-aligned');await relay.lock();}
+    await relay.want('phase',1);const best=await relay.number('score');assert(best>0);
+    assert.deepEqual(await relayRecord(),{best,unlocked:2});
+    await reach(async()=>(await saved())?.best===best,'full satellite links save the real score');
+    await act(back);await card.waitFor();await reach(()=>card.evaluate(el=>el===document.activeElement),'shared Return focuses this satellite card');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+    assert.deepEqual(await relayRecord(),{best,unlocked:2});
+    await act(card);await relay.want('scene','cover');await relay.want('unlocked',2);
+    await host.focus();await tap(16,70);await relay.want('scene','select');await tap(2,70);await relay.want('stage',1);
+    await tap(16,70);await relay.want('scene','gallery');await relay.want('phase',0);await relay.want('level',2);
+    assert.deepEqual((await relay.observe()).nodes,[[30,12,0],[62,34,2],[100,18,1]]);
    }
   }else if(mode.type==='bangi'){
    assert.equal(await bangi.record(),null);

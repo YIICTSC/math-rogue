@@ -1,0 +1,99 @@
+name: Satellite Relay Workshop native and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-satellite-relay-workshop, codex/mini-game-rush-audio-visual-58-satellite-relay]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/freezing-snail-satellite-relay/
+            public/arcade/satellite-relay/
+            scripts/build-satellite-relay.sh
+            scripts/test-satellite-relay-native.mjs
+            scripts/fixtures/satellite-relay-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned exact source and independent deterministic core
+        run: |
+          src='https://raw.githubusercontent.com/FreezingSnail/AllYourArdu/a319c779f01b9c8dd4e95d70e3eb47a4fa92e890'
+          mkdir /tmp/relay-upstream
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/relay-upstream/LICENSE
+          curl -fsS --retry 2 "$src/src/player/lilship.cpp" -o /tmp/relay-upstream/lilship.cpp
+          curl -fsS --retry 2 "$src/src/player/ship.cpp" -o /tmp/relay-upstream/ship.cpp
+          test "$(git hash-object /tmp/relay-upstream/LICENSE)" = 31dd0d8d8025f21943fd2d3805b0de86ac8f7a0a
+          test "$(git hash-object /tmp/relay-upstream/lilship.cpp)" = ab6d0cfa0816206cc45d20c5cf49ccdd54124378
+          test "$(git hash-object /tmp/relay-upstream/ship.cpp)" = 8b9dbe822e3d99025af4cdf1d0495191babf9a78
+          RELAY_NATIVE=1 sh scripts/build-satellite-relay.sh /tmp/relay-native
+          sh scripts/build-satellite-relay.sh /tmp/relay.wasm
+          sh scripts/build-satellite-relay.sh /tmp/relay-again.wasm
+          cmp /tmp/relay.wasm /tmp/relay-again.wasm
+          sha256sum /tmp/relay.wasm
+          node scripts/test-satellite-relay-native.mjs /tmp/relay-native /tmp/relay.wasm /tmp/relay-upstream
+          cmp /tmp/relay.wasm public/arcade/satellite-relay/core.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/freezing-snail-satellite-relay/
+            public/arcade/satellite-relay/
+            scripts/build-satellite-relay.sh
+            scripts/test-satellite-relay-browser.mjs
+            scripts/fixtures/satellite-relay-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Load exact browser fixture tooling
+        run: |
+          npm install --prefix /tmp/relay-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 
+          ln -s /tmp/relay-fixture/node_modules node_modules
+          /tmp/relay-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run five true keyboard and touchscreen cabinet/play proofs
+        env:
+          RELAY_PROOF: /tmp/satellite-relay-proof
+        run: node scripts/test-satellite-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-relay-cabinet-proof
+          path: /tmp/satellite-relay-proof
+          if-no-files-found: ignore
+  natural-host:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-58-satellite-relay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Actual native alignment, link, discovery, timeout and saved full
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          POCKET_NATURAL_ONLY: relay
+          QA_OUTPUT: /tmp/satellite-relay-natural
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-relay-natural
+          path: /tmp/satellite-relay-natural
+          if-no-files-found: ignore

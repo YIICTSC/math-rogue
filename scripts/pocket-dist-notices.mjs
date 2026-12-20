@@ -9,6 +9,9 @@ export const pocketDistributions = [
   { core: 'arcade/shadow-breeze-mail/core.wasm', required: true, notices: [
     'arcade/shadow-breeze-mail/COPYING.txt', 'arcade/shadow-breeze-mail/SOURCE.txt', 'arcade/shadow-breeze-mail/BUILD.txt',
   ] },
+  { core: 'arcade/satellite-relay/core.wasm', required: true, notices: [
+    'arcade/satellite-relay/COPYING.txt', 'arcade/satellite-relay/SOURCE.txt', 'arcade/satellite-relay/BUILD.txt',
+  ] },
   { core: 'arcade/bangi-star-seeds/core.wasm', required: true, notices: [
     'arcade/bangi-star-seeds/COPYING.txt', 'arcade/bangi-star-seeds/SOURCE.txt', 'arcade/bangi-star-seeds/BUILD.txt',
   ] },

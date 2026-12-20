@@ -1,0 +1,12 @@
+Satellite Relay Workshop / 星つなぎの整備便 — scoped source notice
+Upstream: Freezing Snail, AllYourArdu (author README: CreatureGathererFX)
+MIT. Copyright (c) 2023 Freezing Snail. See COPYING.txt.
+Pinned: https://github.com/FreezingSnail/AllYourArdu/tree/a319c779f01b9c8dd4e95d70e3eb47a4fa92e890
+Only: src/player/lilship.cpp L50-L68 (gradual numeric offset change),
+src/player/ship.cpp L202-L205 (increment and wrap mode before switch).
+This title uses entirely independent offset charts, relay-scanning puzzle,
+fictional missions, code outside the two named operations, layout, in-game
+texts, pixel graphics, music and sounds. No original ROM, stage, sprites,
+effects, terminology, dialogue, publisher name/reference or external library.
+Adapted rules at vendor/freezing-snail-satellite-relay/relay.cpp.
+Original creative name is Satellite Relay Workshop / 星つなぎの整備便.
