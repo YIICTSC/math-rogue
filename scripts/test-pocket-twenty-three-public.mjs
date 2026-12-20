@@ -24,9 +24,18 @@ const headers={'cache-control':'no-cache'};
 const shaBlob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 async function fetchPath(base,path){
  const u=new URL(path,base);
- const r=await fetch(u,{headers,signal:AbortSignal.timeout(25000)});
- const bytes=Buffer.from(await r.arrayBuffer());
- return {path,url:r.url,status:r.status,type:r.headers.get('content-type')||'',sha:shaBlob(bytes),length:bytes.length};
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const r=await fetch(u,{headers,signal:AbortSignal.timeout(25000)});
+   if((r.status<500&&r.status!==429)||attempt===3){
+    const bytes=Buffer.from(await r.arrayBuffer());
+    return {path,url:r.url,status:r.status,type:r.headers.get('content-type')||'',sha:shaBlob(bytes),length:bytes.length};
+   }
+   await r.body?.cancel();
+   console.log('LIVE ASSET EDGE RETRY',r.status,path,attempt);
+  }catch(error){if(attempt===3)throw error;}
+  await delay(650*(attempt+1));
+ }
 }
 async function assetGate(base,tag){
  // Allow the public cache to catch up independent of the deployment status.
@@ -161,7 +170,7 @@ async function playGame(browser,base,tag,g,i){
      const b=await control(n).boundingBox();
      assert(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.y>=0&&b.x+b.width<=568&&b.y+b.height<=320,'visible touch button '+n);
      assert(await control(n).evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
-     coords.push({id:n,x:b.x+b.width/2,y:b.y+b.height/2});
+     coords.push({id:coords.length+1,x:b.x+b.width/2,y:b.y+b.height/2});
     }
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:coords});
     await delay(ms);
