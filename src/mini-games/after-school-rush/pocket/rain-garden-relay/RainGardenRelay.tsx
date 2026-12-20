@@ -1,7 +1,6 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
-import {gameText} from '../../copy';
 import {loadRain,readRain,RAIN_FIELDS,RAIN_STAGES,type RainCore,type RainPalette} from './rainCore';
 import {paintRain,type RainScene} from './rainVisual';
 import {RainGardenSound} from './rainSound';
@@ -154,7 +153,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
   return()=>{abort.abort();cancelAnimationFrame(raf);reset();live.current=false;
    window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};
  },[coreUrl,retry,trial]);
- const t=(x:Parameters<typeof gameText>[1])=>gameText(languageMode,x);
+ const t=(x:readonly [string,string,string])=>x[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const onkey=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   const key=e.key.length===1?e.key.toLowerCase():e.key,n=keys[key];
   if(!n||e.metaKey||e.ctrlKey||e.altKey||((e.key==='Enter'||e.key===' ')&&e.target instanceof HTMLButtonElement)||embedded&&n===MENU)return;

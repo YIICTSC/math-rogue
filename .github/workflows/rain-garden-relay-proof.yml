@@ -59,7 +59,6 @@ jobs:
             src/mini-games/after-school-rush/pocket/rain-garden-relay/
             src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
             src/mini-games/after-school-rush/pocket/nativeAudio.ts
-            src/mini-games/after-school-rush/copy.ts
             src/mini-games/arduboy/PocketDeviceFrame.tsx
             src/mini-games/arduboy/arduboyDevice.css
             src/services/webAudioSession.ts

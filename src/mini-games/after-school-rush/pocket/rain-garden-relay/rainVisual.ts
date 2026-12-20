@@ -80,8 +80,8 @@ export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainF
  row(line,89,12,33);
  row(leaves,89,12,Math.max(0,Math.floor(33*(f.limit-f.tick)/f.limit)));
  for(let s=0;s<2;s++){
-  const bx=lane(s*5), side=s===0?'west':'east', gate=f['gate-'+side];
-  const wet=f[side],need=f['need-'+side],ready=gate>0&&wet<need;
+  const bx=lane(s*5),gate=s===0?f['gate-west']:f['gate-east'];
+  const wet=s===0?f.west:f.east,need=s===0?f['need-west']:f['need-east'],ready=gate>0&&wet<need;
   border(ready?light:line,bx-10,32,20,21);plant(bx,49,wet>=need);
   if(ready){row(light,bx-4,27,9);row(light,bx-3,28,7);row(light,bx-1,29,3);}
   else{row(line,bx-4,26,9);row(line,bx-4,29,9);block(line,bx,27,1,2);}
@@ -99,7 +99,7 @@ export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainF
  block(paper,x-2,50,5,3);block(paper,x-2,53,1);block(paper,x+2,53,1);
  border(f.water?water:paper,x+4,48,5,5);block(f.water?water:paper,x+8,47,2);
  if(!f.phase&&!pause){
-  if(p===0||p===5){const side=p===0?'west':'east',wait=f['gate-'+side]<=0;txt('A',34,56,light);word(wait?'wait':'ready',43,56,wait?paper:light);}
+  if(p===0||p===5){const wait=(p===0?f['gate-west']:f['gate-east'])<=0;txt('A',34,56,light);word(wait?'wait':'ready',43,56,wait?paper:light);}
   else if(f.water===f.cap)word('full',49,56,light);
   else txt(String(f.score).padStart(3,'0'),53,56,water);
  }
