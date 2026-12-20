@@ -11,6 +11,11 @@ const spireKey='learning-rogue:hopper-spire:v1';
 const player='[data-asr-full-player]';
 const back='[data-asr-library-back]';
 const cardButton='[data-asr-library-entry]';
+const delayedCabinets=[
+ ['yard/pocket-pocketchi','pocketchi-pilot'],
+ ['lab/pocket-fantasy-rampage','fantasy-rampage-four-lights'],
+ ['lab/pocket-escaper-droid-mirror-archive','escaper-droid-mirror-archive'],
+];
 const oldBack=/^(?:←\s*)?(?:戻る|もどる|Back|図鑑へ|図鑑に戻る|ずかんへ|Return to the game library)$/i;
 const server=spawn(process.execPath,['./node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4488','--strictPort'],{stdio:['ignore','inherit','inherit']});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -62,6 +67,7 @@ try {
    const ids=await list.evaluateAll(entries=>entries.map(el=>el.dataset.asrLibraryEntry));
    assert(ids.length>=42,'all native cabinet families must be represented');
    assert.equal(new Set(ids).size,ids.length);
+   for(const [id] of delayedCabinets)assert(ids.includes(id),id+' participates in the full navigation shelf');
    assert.equal(await list.filter({hasText:'ラッシュで出会うと解放'}).count(),ids.length,'test only creates isolated earned progress');
    const markers=await page.evaluate(({ids,waveKey,spireKey})=>{
     const wave=JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(id=>id!=='roof/hopper-spire-pilot').map(id=>[id,{best:7}]))});
@@ -148,34 +154,35 @@ try {
       await page.waitForFunction(()=>matchMedia('(orientation: portrait)').matches);
      }
     }
-    if(screenshots&&['roof/hopper-spire-pilot','lab/pocket-hollow-seeker','gym/pocket-breakout-v','yard/pocket-trolly-fish-lantern-current'].includes(id)) await page.screenshot({path:join(screenshots,id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
+    if(screenshots&&['roof/hopper-spire-pilot','lab/pocket-hollow-seeker','gym/pocket-breakout-v','yard/pocket-trolly-fish-lantern-current',...delayedCabinets.slice(1).map(([id])=>id)].includes(id)) await page.screenshot({path:join(screenshots,id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
     if(touch) await tap(nav);
     else { await nav.focus(); await page.keyboard.press(ids.indexOf(id)%2===0?'Enter':'Space'); }
     await entry.waitFor();
     assert.equal(await page.locator(player).count(),0,label+' always returns to the library');
     await page.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,id);
    }
-   if(!touch) {
-    const pocketchi=page.locator('[data-asr-library-entry="yard/pocket-pocketchi"]');
+   if(!touch)for(const [id,asset] of delayedCabinets){
+    const delayedCard=page.locator('[data-asr-library-entry="'+id+'"]');
     let unpauseCore;
     const holdCore=new Promise(resolve=>{unpauseCore=resolve;});
-    const delayed='**/arcade/pocketchi-pilot/core.wasm';
+    const kernel='/arcade/'+asset+'/core.wasm',delayed='**'+kernel;
     await page.route(delayed,async route=>{await holdCore;await route.continue();});
     let requested=false;
-    const rememberCore=request=>{if(request.url().includes('/arcade/pocketchi-pilot/core.wasm'))requested=true;};
+    const rememberCore=request=>{if(request.url().includes(kernel))requested=true;};
     page.on('request',rememberCore);
-    await pocketchi.click();
+    await delayedCard.click();
     const nav=page.locator(back);
     try {
      await nav.focus();
      for(let i=0;!requested&&i<100;i++)await sleep(20);
-     assert(requested,'Pocketchi WASM can be held until the Return is focused');
+     assert(requested,id+' WASM can be held until the Return is focused');
      assert.equal(await page.locator(player).locator('.arduboy-ab button:not(:disabled)').count(),0,'cabinet is still loading');
      unpauseCore();
      await page.locator(player).locator('.arduboy-ab button:not(:disabled)').first().waitFor();
      assert.equal(await nav.evaluate(el=>el===document.activeElement),true,'asynchronous cabinet readiness does not steal keyboard focus');
      await page.keyboard.press('Space');
-     await pocketchi.waitFor();
+     await delayedCard.waitFor();
+     await page.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,id);
     }finally{
      unpauseCore();
      page.off('request',rememberCore);

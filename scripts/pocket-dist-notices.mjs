@@ -87,6 +87,12 @@ export const pocketDistributions = [
   { core: 'arcade/jelliboi-pilot/core.wasm', required: true, notices: [
     'arcade/jelliboi-pilot/COPYING.txt', 'arcade/jelliboi-pilot/SOURCE.txt', 'arcade/jelliboi-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/escaper-droid-mirror-archive/core.wasm', required: true, notices: [
+    'arcade/escaper-droid-mirror-archive/COPYING.txt', 'arcade/escaper-droid-mirror-archive/SOURCE.txt', 'arcade/escaper-droid-mirror-archive/BUILD.txt',
+  ] },
+  { core: 'arcade/fantasy-rampage-four-lights/core.wasm', required: true, notices: [
+    'arcade/fantasy-rampage-four-lights/COPYING.txt', 'arcade/fantasy-rampage-four-lights/SOURCE.txt', 'arcade/fantasy-rampage-four-lights/BUILD.txt',
+  ] },
   { core: 'arcade/microtd-garden-lab/core.wasm', required: true, notices: [
     'arcade/microtd-garden-lab/COPYING.txt', 'arcade/microtd-garden-lab/SOURCE.txt', 'arcade/microtd-garden-lab/BUILD.txt',
   ] },

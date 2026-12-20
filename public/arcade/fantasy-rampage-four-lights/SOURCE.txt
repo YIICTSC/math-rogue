@@ -1,0 +1,7 @@
+Fantasy Rampage / Learning Rogue: Four Lights Relay
+Fantasy Rampage ©2016 TEAM a.r.g., credited Trodoss and JO3RI (2017).
+The pinned original repository's exact numeric score and tie block only is reproduced under MIT:
+https://github.com/T-arg/ID-48-Fantasy-Rampage/blob/8eed78d6aa21d588a02bb122aadbd40275563e49/FRMP_AB/game.h#L392-L437
+Original file blob a57ac1c58af0a0669c2cf0860d745f0ecb19a60e.
+The adjoining audio triggers and all other original source sections, cards, graphics, fonts, songs, saves, maps, dialogues, executables, and platform libraries are excluded.
+New deck numbers, student rune workbench, full campaign, rules around scoring, art, glyphs, and audio are independent. Nothing implies endorsement by original authors.

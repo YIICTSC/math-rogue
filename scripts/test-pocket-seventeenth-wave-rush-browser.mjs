@@ -10,6 +10,8 @@ const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRule
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
 import {buckRushDriver,clockworkSave,clockworkPacing} from './fixtures/buck-clockwork-rush-driver.mjs';
 import {steerTide} from './fixtures/jelliboi-route.mjs';
+import {fourLightsDriver} from './fixtures/fantasy-rampage-rush-browser-driver.mjs';
+import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
 import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
@@ -45,7 +47,10 @@ try {
  import {pocketRound} from './src/mini-games/after-school-rush/pocket/genreCatalog';
  import './src/styles.css';
  const first='yard/pocket-cloudgarden';
- Object.assign(window,{__w3Find:(id:string)=>Array.from({length:8192},(_,seed)=>seed).find(seed=>pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)});
+ Object.assign(window,{__w3Find:(id:string)=>{
+  // Search real rotations. With 44 stratified openings Cloud → Incher first occurs at 8548.
+  for(let seed=0;seed<65_536;seed++)if(pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)return seed;
+ }});
  createRoot(document.getElementById('root')).render(<Rush onBack={()=>{document.body.dataset.back='yes';}}/>);`,{flag:'wx'});
  wroteFixture=true;
  vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',cacheDir:join(output,'vite-cache'),
@@ -93,9 +98,11 @@ try {
   {id:'yard/pocket-ardubuggy-lunar-relay',shell:'.ardubuggy-lunar-relay',type:'lunar',attr:'data-ab-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-ab-control',title:'[data-ab-phase="0"]',titleName:'ArduBuggy',author:'NonoNano'},
   {id:'lab/pocket-banana-rocker',shell:'.banana-rocker-balance',type:'banana',attr:'data-balance-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-balance-control',title:'[data-balance-scene="cover"]',titleName:'Banana Rocker',author:'Tommy (rockTronica)'},
   {id:'lab/pocket-microtd-garden-lab',shell:'.microtd-garden-lab',type:'microtd',attr:'data-micro-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-micro-control',title:'.microtd-garden-lab[data-micro-phase="0"]',titleName:'MicroTD',author:'Miloslav Číž (drummyfish)'},
+  {id:'lab/pocket-escaper-droid-mirror-archive',shell:'.escaper-droid-mirror-archive',type:'escaper',attr:'data-ed-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ed-control',title:'[data-ed-phase="0"]',titleName:'Escaper Droid',author:'TEAM a.r.g.'},
+  {id:'lab/pocket-fantasy-rampage',shell:'.fantasy-rampage-four-lights',type:'fourlights',attr:'data-four-lights-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-four-lights-control',title:'[data-four-lights-scene="cover"]',titleName:'Fantasy Rampage',author:'TEAM a.r.g.'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -143,6 +150,16 @@ try {
  pairs.push([1280,800,false,true,microMode,false],[568,320,true,true,microMode,false],
   [844,390,true,false,microMode,false,true],[320,568,true,false,microMode,true],
   [390,844,true,false,microMode,true,false,true],[414,896,true,false,microMode,true,true]);
+ const fourlightsMode=modes.find(mode=>mode.type==='fourlights');
+ pairs.push([1280,800,false,true,fourlightsMode,false],[568,320,true,true,fourlightsMode,false],[844,390,true,false,fourlightsMode,false]);
+ pairs.push([320,568,true,false,fourlightsMode,true]);
+ pairs.push([390,844,true,false,fourlightsMode,true,false,true]);
+ pairs.push([390,844,true,false,fourlightsMode,false,true]);
+ const archiveMode=modes.find(mode=>mode.type==='escaper');
+ pairs.push([1280,800,false,true,archiveMode,false],[568,320,true,true,archiveMode,false],
+  [844,390,true,false,archiveMode,false,true],[320,568,true,false,archiveMode,true],
+  [390,844,true,false,archiveMode,true,false,true],[414,896,true,false,archiveMode,true,true],
+  [390,844,true,false,archiveMode,false,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -247,6 +264,26 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const archiveSave='learning-rogue:escaper-droid-mirror-archive:v1';
+  const archiveMemory=()=>p.evaluate(key=>localStorage.getItem(key),archiveSave);
+  const archiveExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Mirror Archive '+k+'='+want);
+  async function archiveWalk(target='exit'){
+   const ss=await host.evaluate(e=>{const d=e.dataset;return {grid:d.edGrid.split('/'),x:+d.edX,y:+d.edY,ordinary:+d.edOrdinary,
+    exitKey:+d.edExitKey,ordinaryOpened:+d.edOrdinaryOpened,exitOpened:+d.edExitOpened};});
+   for(const n of archiveRoute(ss.grid,ss,target))await tap(n,36);
+  }
+  async function archiveWrongDoor(){
+   for(const n of [2,2,8,8,2])await tap(n,36);
+   await archiveExpect('blocked',1);await archiveExpect('feedback',-1);
+   await archiveWalk('diamond');await archiveExpect('ordinary',0);await archiveExpect('exit-key',1);
+   if(await v('x')===6)await tap(1,36);await tap(1,36);
+   await archiveExpect('feedback',-1);await archiveExpect('blocked',2);await archiveExpect('exit-key',1);
+   assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+  }
+  const lights=fourLightsDriver({page:p,host,tap,reach});
+  const lightsKey='learning-rogue:fantasy-rampage-four-lights:v1';
+  const lightsRecord=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),lightsKey);
+  let lightsTrialHand=null;
   const microSave='learning-rogue:microtd-garden-lab:v1';
   const microRecord=()=>p.evaluate(key=>localStorage.getItem(key),microSave);
   const microPress=async sequence=>{for(const bit of sequence)await tap(bit);};
@@ -592,6 +629,58 @@ try {
     }
    }
    assert.equal(await lunarMemory(),null,'short relay never stores a full course');
+  }else if(mode.type==='escaper'){
+   await archiveExpect('phase',2);await archiveExpect('width',11);await host.focus();
+   assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await archiveWalk('round');await archiveExpect('ordinary',1);
+     assert.equal(await saved(),null);await tap(16);await archiveExpect('inspection',1);
+     const before=await v('frame');await tap(32);await archiveExpect('restarts',1);
+     assert((await v('frame'))>before,'reset does not buy another trial window');
+     await archiveExpect('ordinary',0);
+    }else if(activeTimeout)await archiveWrongDoor();
+    await archiveExpect('ordinary-opened',0);await archiveExpect('exit-opened',0);
+    assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+   }else{
+    if(width===568){await archiveWrongDoor();await tap(32);await archiveExpect('restarts',1);}
+    await archiveWalk('round');await archiveExpect('ordinary',1);assert.equal(await saved(),null);
+    await archiveWalk('door');await archiveExpect('ordinary-opened',1);await archiveExpect('ordinary',0);await archiveExpect('qualified',true);
+    await reach(async()=>!!(await saved()),'correct matched door awards the first real discovery');
+    assert.deepEqual(await saved(),{best:0});
+    if(wins){
+     await archiveWalk();await archiveExpect('phase',4);await archiveExpect('exit-opened',1);await archiveExpect('exit-key',0);
+    }else if(browseOnly){
+     const before=await v('frame');await tap(32);await archiveExpect('restarts',1);await archiveExpect('ordinary-opened',0);
+     assert((await v('frame'))>before);await archiveExpect('qualified',true);
+     assert.deepEqual(await saved(),{best:0},'real door discovery persists through restart');
+    }
+   }
+   assert.equal(await archiveMemory(),null,'short archive never stores full rooms');
+  }else if(mode.type==='fourlights'){
+   await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0','loaded playable short card table');
+   await host.focus();lightsTrialHand=await attr('hand');
+   assert.equal(await v('rounds'),4);assert.equal(await v('goal'),3);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await tap(2);await lights.expect('cursor',1);
+     await tap(32);await lights.expect('info',1);
+     await tap(1);await tap(4);await lights.expect('info',0);
+    }
+    assert.equal(await v('picks'),0);assert.equal(await v('round'),0);assert.equal(await v('used'),0);assert.equal(await saved(),null);
+   }else if(activeTimeout){
+    await lights.step(2,true);
+    assert.equal(await v('picks'),1);assert.equal(await v('used'),4);
+    await reach(async()=>!!await saved(),'the first legal submitted card discovers the game');
+    assert.deepEqual(await saved(),{best:0});
+   }else{
+    const proved=await lights.play(wins);
+    assert.equal(await v('picks'),4);assert.equal(await v('used'),15);
+    if(wins){assert.equal(proved.max,3);assert.equal(await v('ties-won'),1);assert.equal(await v('wins'),3);}
+    else{assert.equal(proved.min,1);assert.equal(await v('wins'),1);}
+    await reach(async()=>!!await saved(),'genuine card submissions discover the game');
+   }
+   assert.equal(await lightsRecord(),null,'short cards do not unlock full stages');
   }else if(mode.type==='banana'){
    await reach(async()=>await attr('scene')==='work'&&await attr('phase')==='0','the real short balance bench');
    await host.focus();assert.equal(await v('goal'),24);assert.equal(await v('arc-goal'),8);assert.equal(await v('period'),22);assert.equal(await saved(),null);
@@ -1055,6 +1144,23 @@ try {
    else if(browseOnly){assert.equal(await v('samples'),0);assert.equal(await v('bridged'),1);}
    else assert.equal(await v('samples'),1);
   }
+  if(mode.type==='escaper'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished rooms belong to the real host deadline');
+   assert(dt>=21_500&&dt<=23_000,'archive preserves the whole 22-second trial: '+dt);
+   assert.equal(await attr('qualified'),unqualified?null:'true');
+   if(unqualified&&activeTimeout){assert.equal(await v('exit-key'),1);assert.equal(await v('blocked'),2);}
+   if(!unqualified&&browseOnly){assert.equal(await v('ordinary-opened'),0);assert.equal(await v('restarts'),1);}
+  }
+  if(mode.type==='fourlights'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=21_500&&dt<=23_000,'the complete 22-second window is available for card decisions: '+dt);
+   }else{
+    assert.equal(outcome,'mistake','submitting the last losing card is a native defeat rather than timeout');
+    assert(dt<9_000,'the losing four-card deck resolves well before the host clock');assert.equal(await v('phase'),3);
+   }
+  }
   if(mode.type==='banana'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(unqualified||activeTimeout){
@@ -1186,7 +1292,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1233,6 +1339,36 @@ try {
      await tap(2);await lunarExpect('selected',1);await tap(16);await lunarExpect('stage',1);
      assert.equal((await saved()).best,best);
     }
+   }
+  }else if(mode.type==='escaper'){
+   assert.equal(await archiveMemory(),null,'trial never sets the full workshop shelf');
+   await host.focus();await tap(16);await archiveExpect('phase',1);
+   await tap(16);await archiveExpect('phase',2);await archiveExpect('stage',0);await archiveExpect('width',13);
+   if(wins){
+    await archiveWalk();await archiveExpect('phase',4);await archiveExpect('ordinary-opened',1);await archiveExpect('exit-opened',1);
+    assert.equal(await archiveMemory(),'2');await reach(async()=>(await saved()).best>0,'real full-room clear records a score');
+    const best=(await saved()).best;
+    await tap(16);await archiveExpect('stage',1);await archiveExpect('phase',2);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await archiveExpect('phase',0);
+     await host.focus();await tap(16);await archiveExpect('phase',1);await archiveExpect('unlocked',2);
+     await tap(2);await archiveExpect('selected',1);await tap(16);await archiveExpect('stage',1);
+     assert.equal((await saved()).best,best);
+    }
+   }
+  }else if(mode.type==='fourlights'){
+   assert.equal(await lightsRecord(),null,'short play never unlocks a full board');
+   await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full rune workshop list');
+   await tap(16);await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0'&&await attr('rounds')==='5','actual five-round full workshop');
+   assert.notEqual(await attr('hand'),lightsTrialHand,'first full workshop is distinct from short table');
+   if(wins){
+    await lights.play(true);const best=await v('score');assert(best>=300);assert.deepEqual(await saved(),{best});assert.deepEqual(await lightsRecord(),{best,unlocked:2});
+    await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0','second independent full workshop unlocked');
+    await proof('full-second-rune-workshop-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+    await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','unlocked second workshop persisted');
+    await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','workshop list after reload');
+    await tap(2);await tap(16);await reach(async()=>await attr('scene')==='board'&&await attr('stage')==='1'&&await attr('phase')==='0','persisted second full board reopens');
    }
   }else if(mode.type==='banana'){
    assert.equal(await bananaRecord(),null,'short balance has not written full progress');

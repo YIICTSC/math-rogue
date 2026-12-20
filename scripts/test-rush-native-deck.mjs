@@ -3,7 +3,13 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,42);
+assert.equal(registered.length,44);
+const mirror=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-escaper-droid-mirror-archive');
+assert(mirror);assert.equal(mirror.game.seconds,22);assert.equal(mirror.game.id,'pocket-escaper-droid-mirror-archive');
+assert.deepEqual(E.POCKET_ORIGINS[mirror.key],{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'});
+const lights=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-fantasy-rampage');
+assert(lights);assert.equal(lights.game.seconds,22);assert.equal(lights.game.id,'pocket-fantasy-rampage');
+assert.deepEqual(E.POCKET_ORIGINS[lights.key],{genre:'puzzle',title:'Fantasy Rampage',author:'TEAM a.r.g.'});
 const micro=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-microtd-garden-lab');
 assert(micro);assert.equal(micro.game.seconds,26);assert.equal(micro.game.id,'pocket-microtd-garden-lab');
 assert.deepEqual(E.POCKET_ORIGINS[micro.key],{genre:'puzzle',title:'MicroTD',author:'Miloslav Číž (drummyfish)'});
@@ -55,11 +61,13 @@ assert.deepEqual(E.POCKET_ORIGINS[starPeg.key],{genre:'puzzle',title:'Peg Solita
 const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mosaic');
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
-assert.equal(E.pocketList('explore').length,5);
+assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,
+]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,18);
+assert.equal(E.pocketList('puzzle').length,19);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');

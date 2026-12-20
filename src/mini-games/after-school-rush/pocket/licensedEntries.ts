@@ -49,7 +49,9 @@ export const TROLLY_FISH_CURRENT_KEY='yard/pocket-trolly-fish-lantern-current' a
 export const BANANA_ROCKER_BALANCE_KEY='lab/pocket-banana-rocker' as const;
 export const ARDUBUGGY_LUNAR_RELAY_KEY='yard/pocket-ardubuggy-lunar-relay' as const;
 export const MICROTD_GARDEN_LAB_KEY='lab/pocket-microtd-garden-lab' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY] as const;
+export const FANTASY_RAMPAGE_FOUR_LIGHTS_KEY='lab/pocket-fantasy-rampage' as const;
+export const ESCAPER_DROID_MIRROR_ARCHIVE_KEY='lab/pocket-escaper-droid-mirror-archive' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -218,6 +220,14 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 星の庭園','Learning Rogue Garden Lab','がくロ ほしの にわ'),
   cue:loc('空き地でAを2回押して札を置こう。A→左→Aで波をはじめ、2回守ろう！','Press A twice on grass to place a sigil. A → Left → A releases a wave. Protect the garden twice!','あきちで Aを2かい おして ふだを おく。A→ひだり→Aで なみを はじめ、2かい まもろう！'),
   genre:'logic',icon:'gem',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,chapter:5,game:{id:'pocket-fantasy-rampage',
+  title:loc('学ロ・四精のリレー','Learning Rogue Four Lights Relay','がくロ・しせいの リレー'),
+  cue:loc('左右で札、Aで提出。場と同じ印は+1、同点は前に取った側。4回中3回取ろう！','Left/Right selects a card. A submits. Same field rune gets +1; ties go to the previous winner. Win 3 of 4!','ひだり・みぎで えらび Aで だす。おなじ しるしは +1。どうてんは まえに とった がわ。4かいのうち 3かい とろう！'),
+  genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:ESCAPER_DROID_MIRROR_ARCHIVE_KEY,chapter:8,game:{id:'pocket-escaper-droid-mirror-archive',
+  title:loc('学ロ 鏡の書庫','Learning Rogue Mirror Archive','がくロ かがみの しょこ'),
+  cue:loc('丸い鍵はふつうの扉、ひし形の鍵は出口の扉。両方開けて脱出しよう！','Round keys open ordinary doors; diamond keys open exit doors. Open both to escape!','まるい かぎは ふつうの とびら。ひしの かぎは でぐちの とびら。ふたつとも あけて すすもう！'),
+  genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
+import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',
@@ -20,8 +21,9 @@ try{
  const p=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
-   // Existing Packer opt-in and MicroTD's real discovery together exercise two different native mixer families.
-   localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries:{'lab/pocket-santa-packer':{best:0}}}));
+   // Three previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive'].map(k=>[k,{best:0}]));
+   localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
      if(target instanceof AudioNode){let prior=links.get(this);if(!prior)links.set(this,prior=new Set());prior.add(target);}
@@ -123,6 +125,49 @@ try{
  assert(Math.abs((await state()).bgm-.55)<.01,'owning Rush silence cannot mute a separate higher-priority BGM scene');
  await sound(()=>window.rushAudio.sibling(false));
  assert.equal((await state()).bgm,0,'releasing higher scene retains cabinet exclusivity');
+ const back=()=>p.locator('[data-asr-library-back]').click();
+ const openFull=id=>p.locator('[data-asr-library-entry="lab/pocket-'+id+'"]').click();
+ const emitted=async(from,level,why)=>reach(async()=>(await native()).slice(from).some(([at,out,ctx])=>Math.abs(at-level)<.01&&Math.abs(out-level)<.01&&ctx==='running'),why);
+ const nothingLeaves=async(why)=>assert((await native()).every(([,out,ctx])=>out===0||ctx==='closed'),why);
+ await back();
+ await sound(()=>{window.rushAudio.app.setBgmMode('STUDY');window.rushAudio.app.setSfxVolume(.36);});
+ await openFull('escaper-droid-mirror-archive');
+ const archive=p.locator('.escaper-droid-mirror-archive');
+ const ed=(attr,v)=>reach(async()=>await archive.getAttribute('data-ed-'+attr)===String(v),'actual archive '+attr+' '+v);
+ await ed('phase',0);await archive.focus();await play([16]);await ed('phase',1);await play([16]);await ed('phase',2);
+ const archiveState=()=>archive.evaluate(e=>{const d=e.dataset;return {grid:d.edGrid.split('/'),x:+d.edX,y:+d.edY,ordinary:+d.edOrdinary,
+  exitKey:+d.edExitKey,ordinaryOpened:+d.edOrdinaryOpened,exitOpened:+d.edExitOpened};});
+ let before=(await native()).length;
+ const keyPath=await archiveState();await play(archiveRoute(keyPath.grid,keyPath,'round'));await ed('ordinary',1);
+ await emitted(before,.36,'real Escaper key routes through configured Rush-only effects with BGM off');
+ assert.equal((await state()).bgm,0);
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('live Escaper effect obeys immediate global mute');
+ before=(await native()).length;
+ const lockPath=await archiveState();await play(archiveRoute(lockPath.grid,lockPath,'door'));await ed('ordinary-opened',1);
+ assert.equal((await native()).length,before,'muted real matched door does not schedule any notes');
+ await back();await nothingLeaves('Escaper closes on shared return');
+
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.39);});
+ await openFull('fantasy-rampage');
+ const four=p.locator('.fantasy-rampage-four-lights');
+ const fr=(attr,v)=>reach(async()=>await four.getAttribute('data-four-lights-'+attr)===String(v),'actual Four Lights '+attr+' '+v);
+ await fr('scene','cover');
+ const ownMusic=four.getByRole('button',{name:'Music',exact:true});assert.equal(await ownMusic.getAttribute('aria-pressed'),'false');
+ assert.equal((await state()).bgm,0);
+ await four.focus();await play([16]);await fr('scene','select');await play([16]);await fr('scene','board');
+ before=(await native()).length;await play([16]);await fr('picks',1);
+ await emitted(before,.39,'a real committed Four Lights card sounds even without opting into music');
+ assert((await native()).slice(before).every(([at])=>Math.abs(at-.39)<.01),'no melody has started without opting in');
+ before=(await native()).length;await ownMusic.click();
+ await reach(async()=>await ownMusic.getAttribute('aria-pressed')==='true','optional Four Lights music becomes active');
+ await emitted(before,.55,'the original new melody uses only the owned music bus');
+ await sound(()=>window.rushAudio.app.setBgmMode('STUDY'));
+ assert((await native()).filter(([at])=>Math.abs(at-.55)<.01).every(([,out])=>out===0),'BGM off zeros only the Four Lights melody');
+ await fr('phase',0);before=(await native()).length;
+ await four.focus();await play([16]);await fr('picks',2);
+ await emitted(before,.39,'BGM off leaves Four Lights card SE audible');
+ await back();await nothingLeaves('both Four Lights channels close on shared return');
+ await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
  // native feedback but end before the next shell prelude.

@@ -38,6 +38,9 @@ on:
       - codex/mini-game-rush-native-forty-two-microtd
       - codex/mini-game-rush-full-library-flex-42
       - codex/mini-game-rush-audio-visual-42
+      - codex/mini-game-rush-native-forty-three-fantasy-rampage
+      - codex/mini-game-rush-native-forty-four-escaper-droid
+      - codex/mini-game-rush-audio-visual-44-native-pair
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave
@@ -146,7 +149,7 @@ jobs:
           QA_OUTPUT: rush-full-library-nav
 
       - name: Upload full library navigation screenshots
-        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42') && always()
+        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-44-native-pair') && always()
         uses: actions/upload-artifact@v4
         with:
           name: rush-full-library-nav

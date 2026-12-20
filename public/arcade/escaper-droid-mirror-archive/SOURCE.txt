@@ -1,0 +1,10 @@
+Escaper Droid by TEAM a.r.g. ©2016. Author tree:
+https://github.com/T-arg/ID-20-Escaper-Droid/tree/babb96942e33f384edcd2b66a17ee1f5b6b62e66
+Exact author MIT notice: https://github.com/T-arg/ID-20-Escaper-Droid/blob/babb96942e33f384edcd2b66a17ee1f5b6b62e66/LICENSE
+
+The only author rule adapted is ordinary-vs-exit door key consumption from:
+https://github.com/T-arg/ID-20-Escaper-Droid/blob/babb96942e33f384edcd2b66a17ee1f5b6b62e66/ESCD_AB/collision.h#L37-L57
+Ordinary doors consume ordinary stock; an exit door needs the separate exit key.
+All authored maze grids, keys, robot, artwork, story, audio, and input code
+in this Learning Rogue cabinet are new. No upstream levels, language data,
+identities beyond attribution, firmware, or hardware libraries are included.
