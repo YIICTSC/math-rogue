@@ -1,0 +1,6 @@
+Letterpress Paths native build
+YIICTSC/math-rogue / Ubuntu 24.04 compiler and LLVM 18.
+  LETTERPRESS_NATIVE=1 sh scripts/build-letterpress-paths.sh /tmp/post-native
+  CLANGXX=clang++-18 sh scripts/build-letterpress-paths.sh /tmp/post.wasm
+Source notices and exact permitted rules: SOURCE.txt and COPYING.txt.
+No imported WASM functions, external library or hardware dependency.
