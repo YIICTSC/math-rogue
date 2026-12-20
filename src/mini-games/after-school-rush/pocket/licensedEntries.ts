@@ -47,7 +47,8 @@ export const PIXELPORTAL_TIDAL_ARCHES_KEY='lab/pocket-pixelportal-tidal-arches' 
 export const DOWNDRAFT_SHAFT_KEY='yard/pocket-downdraft-shaft' as const;
 export const TROLLY_FISH_CURRENT_KEY='yard/pocket-trolly-fish-lantern-current' as const;
 export const BANANA_ROCKER_BALANCE_KEY='lab/pocket-banana-rocker' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY] as const;
+export const ARDUBUGGY_LUNAR_RELAY_KEY='yard/pocket-ardubuggy-lunar-relay' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -208,6 +209,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ・バランス工房','Learning Rogue Balance Workshop','がくロ・バランス こうぼう'),
   cue:loc('揺れの矢印と同じ側を押そう。左右かA・Bで傾け、上下でブレーキ！','Lean with the swing using Left/Right or A/B; Up/Down brakes.','やじるしと おなじ ほうへ。ひだり・みぎか A・B。うえ・したで ブレーキ！'),
   genre:'logic',icon:'wind',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:ARDUBUGGY_LUNAR_RELAY_KEY,chapter:8,game:{id:'pocket-ardubuggy-lunar-relay',
+  title:loc('学ロ 月の探査リレー','Learning Rogue Lunar Relay','がくロ つきの たんさリレー'),
+  cue:loc('Bで溝を飛び越えて、Aで目印を3つ測定しよう。右で加速、左で減速！','Hop trenches with B and scan three markers with A. Right accelerates, Left brakes!','Bで みぞを とび、Aで めじるしを 3つ しらべよう。みぎで はやく、ひだりで おそく！'),
+  genre:'motion',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

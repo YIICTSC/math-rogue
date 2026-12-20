@@ -87,6 +87,9 @@ export const pocketDistributions = [
   { core: 'arcade/jelliboi-pilot/core.wasm', required: true, notices: [
     'arcade/jelliboi-pilot/COPYING.txt', 'arcade/jelliboi-pilot/SOURCE.txt', 'arcade/jelliboi-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/ardubuggy-lunar-relay/core.wasm', required: true, notices: [
+    'arcade/ardubuggy-lunar-relay/COPYING.txt', 'arcade/ardubuggy-lunar-relay/SOURCE.txt', 'arcade/ardubuggy-lunar-relay/BUILD.txt',
+  ] },
   { core: 'arcade/banana-rocker-balance/core.wasm', required: true, notices: [
     'arcade/banana-rocker-balance/COPYING.txt', 'arcade/banana-rocker-balance/SOURCE.txt', 'arcade/banana-rocker-balance/BUILD.txt',
   ] },

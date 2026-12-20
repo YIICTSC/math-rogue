@@ -58,6 +58,11 @@ on:
       - 'scripts/fixtures/buck-clockwork-rush-driver.mjs'
       - 'vendor/jaychugstein-buck-off/**'
       - 'public/arcade/buck-clockwork/**'
+      - 'scripts/test-ardubuggy-lunar-relay-*.mjs'
+      - 'scripts/build-ardubuggy-lunar-relay.sh'
+      - 'scripts/fixtures/ardubuggy-lunar-relay-route.mjs'
+      - 'vendor/nononano-ardubuggy/**'
+      - 'public/arcade/ardubuggy-lunar-relay/**'
       - 'scripts/test-trolly-fish-pilot-*.mjs'
       - 'scripts/build-trolly-fish-pilot.sh'
       - 'scripts/fixtures/trolly-fish-route.mjs'
@@ -152,6 +157,7 @@ jobs:
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
+      - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
       - run: node scripts/test-pixelportal-pilot-wasm.mjs public/arcade/pixelportal-pilot/core.wasm
@@ -203,7 +209,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
   octet-kernel:
-    name: Octet Night, JelliBoi, Buck Off, PixelPortal, DownDraft and Trolly Fish exact WASM (Ubuntu 24.04)
+    name: Octet Night, JelliBoi, Buck Off, PixelPortal, DownDraft, Trolly Fish and ArduBuggy exact WASM (Ubuntu 24.04)
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
@@ -219,6 +225,8 @@ jobs:
             public/arcade/jelliboi-pilot
             vendor/jaychugstein-buck-off
             public/arcade/buck-clockwork
+            vendor/nononano-ardubuggy
+            public/arcade/ardubuggy-lunar-relay
             vendor/team-arg-trolly-fish
             public/arcade/trolly-fish-pilot
             vendor/tonym128-downdraft
@@ -284,6 +292,21 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-trolly-fish-pilot.sh "$RUNNER_TEMP/trolly-fish.wasm"
           cmp "$RUNNER_TEMP/trolly-fish.wasm" public/arcade/trolly-fish-pilot/core.wasm
           node scripts/test-trolly-fish-pilot-wasm.mjs "$RUNNER_TEMP/trolly-fish.wasm"
+      - name: Match exact ArduBuggy bytes and the scoped road controls
+        run: |
+          src='https://raw.githubusercontent.com/NonoNano/ArduBuggy/65ddafa84865a4130848f73b81a35b55be1d9683'
+          curl -fSsL --retry 3 "$src/LICENSE.txt" > "$RUNNER_TEMP/ardubuggy-license"
+          cmp "$RUNNER_TEMP/ardubuggy-license" vendor/nononano-ardubuggy/COPYING.txt
+          cmp "$RUNNER_TEMP/ardubuggy-license" public/arcade/ardubuggy-lunar-relay/COPYING.txt
+          curl -fSsL --retry 3 "$src/controls.h" > "$RUNNER_TEMP/ardubuggy-controls"
+          sed -n '6,30p' "$RUNNER_TEMP/ardubuggy-controls" > "$RUNNER_TEMP/ardubuggy-bounded"
+          grep -F 'everyXFrames(4)' "$RUNNER_TEMP/ardubuggy-bounded"
+          grep -F 'everyXFrames(15)' "$RUNNER_TEMP/ardubuggy-bounded"
+          grep -F 'everyXFrames(5)' "$RUNNER_TEMP/ardubuggy-bounded"
+          grep -F 'justPressed(B_BUTTON)' "$RUNNER_TEMP/ardubuggy-bounded"
+          CLANGXX=clang++-18 sh scripts/build-ardubuggy-lunar-relay.sh "$RUNNER_TEMP/ardubuggy.wasm"
+          cmp "$RUNNER_TEMP/ardubuggy.wasm" public/arcade/ardubuggy-lunar-relay/core.wasm
+          node scripts/test-ardubuggy-lunar-relay-wasm.mjs "$RUNNER_TEMP/ardubuggy.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:

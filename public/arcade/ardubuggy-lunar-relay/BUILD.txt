@@ -1,0 +1,6 @@
+Build the checked-in standalone WASM on Ubuntu 24.04 with LLVM 18:
+CLANGXX=clang++-18 sh scripts/build-ardubuggy-lunar-relay.sh public/arcade/ardubuggy-lunar-relay/core.wasm
+
+Inputs: vendor/nononano-ardubuggy/drive-rules.h and lunar-relay.cpp.
+No link to Arduino, Arduboy hardware, game media, precompiled upstream code,
+Moon Patrol, or any external runtime imports.

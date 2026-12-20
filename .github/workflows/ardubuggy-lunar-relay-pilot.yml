@@ -1,0 +1,64 @@
+name: ArduBuggy licensed Lunar Relay proof
+on:
+  push:
+    branches: [codex/ardubuggy-lunar-relay-pilot, codex/mini-game-rush-native-forty-one-ardubuggy]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/nononano-ardubuggy
+            public/arcade/ardubuggy-lunar-relay
+            scripts
+      - name: Build scoped lunar relay from source
+        run: |
+          src="https://raw.githubusercontent.com/NonoNano/ArduBuggy/65ddafa84865a4130848f73b81a35b55be1d9683"
+          curl -fSsL --retry 3 "$src/LICENSE.txt" > /tmp/ardubuggy-license
+          curl -fSsL --retry 3 "$src/controls.h" > /tmp/ardubuggy-controls
+          cmp /tmp/ardubuggy-license public/arcade/ardubuggy-lunar-relay/COPYING.txt
+          cmp /tmp/ardubuggy-license vendor/nononano-ardubuggy/COPYING.txt
+          sed -n '6,30p' /tmp/ardubuggy-controls | grep -F 'everyXFrames(4)'
+          sed -n '6,30p' /tmp/ardubuggy-controls | grep -F 'justPressed(B_BUTTON)'
+          g++ -std=c++17 -Werror -Wall -Wextra -fsyntax-only vendor/nononano-ardubuggy/lunar-relay.cpp
+          sh scripts/build-ardubuggy-lunar-relay.sh /tmp/ardubuggy.wasm
+          sh scripts/build-ardubuggy-lunar-relay.sh /tmp/ardubuggy-repeat.wasm
+          cmp /tmp/ardubuggy.wasm /tmp/ardubuggy-repeat.wasm
+          cmp /tmp/ardubuggy.wasm public/arcade/ardubuggy-lunar-relay/core.wasm
+          sha256sum /tmp/ardubuggy.wasm
+          node scripts/test-ardubuggy-lunar-relay-wasm.mjs /tmp/ardubuggy.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/ardubuggy-lunar-relay
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/ardubuggy-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/ardubuggy-fixture/node_modules node_modules
+          /tmp/ardubuggy-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Measure real lunar sensors in the desktop and touch cabinet
+        env:
+          LUNAR_PROOF: /tmp/lunar-proof
+        run: node scripts/test-ardubuggy-lunar-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ardubuggy-lunar-relay-cabinet
+          path: /tmp/lunar-proof
+          if-no-files-found: ignore
