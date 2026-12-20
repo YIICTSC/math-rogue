@@ -1,0 +1,9 @@
+Hashi Arduboy ©2022 Sebastian Nowozin. MIT. See COPYING.txt.
+Original title: Hashi. Source pin: 7b871d3c943987da7b250dbf6fbcff255d4bfc6e
+https://gitlab.com/nowozin/hashiarduboy/-/raw/7b871d3c943987da7b250dbf6fbcff255d4bfc6e/LICENSE
+https://gitlab.com/nowozin/hashiarduboy/-/raw/7b871d3c943987da7b250dbf6fbcff255d4bfc6e/hashiArduboy/hashi.cpp (1-based 68–141: degree equality and reachability by propagating through live edges)
+https://gitlab.com/nowozin/hashiarduboy/-/raw/7b871d3c943987da7b250dbf6fbcff255d4bfc6e/hashiArduboy/bridgeenum.cpp (1-based 143–170: open-interval orthogonal crossing test)
+Adaptation: starred-waterway geometry, input, 12 new full boards and one distinct short board,
+kana/ASCII pixel art, effects, sounds, progression and original solutions created for Learning Rogue.
+No existing puzzle, encoder/decoder, fonts, game media, artwork, soundtrack, platform code or ROM.
+The upstream README credits the original 144 boards to Vegard Hanssen; none shipped here.

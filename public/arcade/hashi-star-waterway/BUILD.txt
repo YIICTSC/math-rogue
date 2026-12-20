@@ -1,0 +1,7 @@
+Native Hashi Star Waterway game kernel (no dependencies or WASM imports)
+Exact sources: https://github.com/YIICTSC/math-rogue/tree/main/vendor/sebastian-nowozin-hashi
+From the repository root with Linux x86_64 Clang 18:
+  CLANGXX=clang++-18 sh scripts/build-hashi-star-waterway.sh /tmp/hashi.wasm
+  cmp /tmp/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
+  node scripts/test-hashi-star-waterway-wasm.mjs /tmp/hashi.wasm
+The native kernel is built from new boards and rules bounded by SOURCE.txt; original game data is not needed.
