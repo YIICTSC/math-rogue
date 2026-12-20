@@ -8,17 +8,21 @@ const out=process.env.ROOK_PROOF,base='/math-rogue/',arcade='arcade/little-rook-
 const entry=[
 " import {useState} from 'react';",
 " import {createRoot} from 'react-dom/client';",
+" import {PocketNativeAudio, PocketNativeAudioContext} from './src/mini-games/after-school-rush/pocket/nativeAudio';",
 " import {LittleRookStudioPilot} from './src/mini-games/after-school-rush/pocket/little-rook-studio/LittleRookStudioPilot';",
 " import {rookKanaComplete} from './src/mini-games/after-school-rush/pocket/little-rook-studio/rookVisual';",
 " const parm=new URLSearchParams(location.search), trial=parm.get('mode')==='trial';",
-" const proof={kana:rookKanaComplete(),passed:[],scores:[],earned:0,tones:0};",
-" Object.assign(window,{rookProof:proof});",
+" const proof={kana:rookKanaComplete(),passed:[],scores:[],earned:0,tones:0,audio:[]};",
+" const levels={bgm:.91,sfx:.55},scope=new PocketNativeAudio(()=>levels); scope.setAudible(true,false);",
+" const buses=new Set(); const dest=scope.destination.bind(scope);",
+" scope.destination=(ctx,channel)=>{const out=dest(ctx,channel);buses.add(out);proof.audio.push([channel,out.gain.value]);return out;};",
+" Object.assign(window,{rookProof:proof,rookMute:()=>{levels.sfx=0;scope.refresh();return [...buses].map(g=>g.gain.value);}});",
 " function App(){",
 "  const [en,setEnglish]=useState(false),[p,setColor]=useState(false);",
-"  return <><button id='english' style={{position:'fixed',bottom:0,left:0,zIndex:10}} onClick={()=>setEnglish(x=>!x)}>EN</button>",
+"  return <PocketNativeAudioContext.Provider value={scope}><button id='english' style={{position:'fixed',bottom:0,left:0,zIndex:10}} onClick={()=>setEnglish(x=>!x)}>EN</button>",
 "  <button id='color' style={{position:'fixed',bottom:0,right:0,zIndex:10}} onClick={()=>setColor(x=>!x)}>COLOR</button>",
 "  <LittleRookStudioPilot embedded={trial} languageMode={en?'ENGLISH':'HIRAGANA'} palette={p?'pocket':'original'} getSfxLevel={()=>.55}",
-"   onPlayable={()=>{proof.earned++;}} onTrialEnd={trial?(s)=>proof.passed.push(s):undefined} onScore={n=>proof.scores.push(n)} coreUrl={parm.has('missing')?'/absent.wasm':undefined} /> </>;",
+"   onPlayable={()=>{proof.earned++;}} onTrialEnd={trial?(s)=>proof.passed.push(s):undefined} onScore={n=>proof.scores.push(n)} coreUrl={parm.has('missing')?'/absent.wasm':undefined} /> </PocketNativeAudioContext.Provider>;",
 " }",
 " createRoot(document.getElementById('root')).render(<App/>);",
 ].join('\n');
@@ -141,9 +145,21 @@ try{
    await p.reload();await want('phase',0);await want('open',2);await root.focus();
    await press(16);await want('phase',1);await press(2);await want('choice',1);await press(16);await want('stage',1);await want('phase',2);
    assert.notEqual(await a('cells'),initial);
-   await action('b4','b7');await want('phase',4);assert.equal(await db(),'3');await pic('full-continued');
+   if(w===1280){
+    await move(sq('b4'));await press(16);await want('selected',sq('b4'));await press(32);await want('selected',-1);
+    await wait(450);
+    const audible=(await proof()).audio;assert(audible.some(([ch,v])=>ch==='sfx'&&Math.abs(v-.55)<.001));
+    assert(audible.every(([ch])=>ch==='sfx'),'this owned cabinet must not touch the BGM bus');
+    assert((await p.evaluate(()=>window.rookMute())).every(v=>v===0),'muting the real local output refreshes the live gain immediately');
+    const from=audible.length;await action('b4','b7');await want('phase',4);
+    const muted=(await proof()).audio.slice(from);assert(muted.length>0&&muted.every(([ch,v])=>ch==='sfx'&&v===0),'muting the scoped bus must silence a true solved move without blocking it');
+   }else {await action('b4','b7');await want('phase',4);}
+   assert.equal(await db(),'3');await pic('full-continued');
   }
-  await wait(140);assert((await proof()).tones>0,'actual game emits scoped oscillators');
+  await wait(140);
+  const audio=(await proof()).audio;
+  assert((await proof()).tones>0&&audio.length>0&&audio.every(([ch])=>ch==='sfx'),'actual game emits only on its scoped effects path');
+  if(w!==1280)assert(audio.some(([,v])=>Math.abs(v-.55)<.001),'the real scoped SFX gain must open at the configured global level');
   assert.deepEqual(errors,[]);reports.push({width:w,height:h,contact:touch?'CDP touch':'keyboard',lc:[128,64],
    minH:Math.min(...points.keys.map(x=>Math.min(x.w,x.h))), open:await db(),mode:short?'trial':'full',proof:await proof()});
   await context.close();
