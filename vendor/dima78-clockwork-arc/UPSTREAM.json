@@ -1,0 +1,24 @@
+{
+  "upstream": "Devil Pendulum World (author's 1.02 source)",
+  "author": "dima-78",
+  "platform": "Arduboy",
+  "year": 2025,
+  "repository": "https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01",
+  "revision": "141a47344c4a7b680205a714c70bc30b195f7271",
+  "license": {
+    "spdx": "CC0-1.0",
+    "path": "LICENSE.md",
+    "gitBlob": "a4715202b3cbe87ad1a48c76e888631a0d89dec0"
+  },
+  "code": {
+    "path": "Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino",
+    "gitBlob": "c51095da7e56d8cdc52890348b516e57a9370213",
+    "author": "L1–L3",
+    "runtimeVersion": "L689–L700 is 1.02; the old header still says 1.01",
+    "scope": [
+      "L210–L228: compact, one live double-pendulum angular recurrence.",
+      "L436–L439 and L464–L468: position-dependent collectible and count-gated stage progression only."
+    ]
+  },
+  "excluded": "Not the unresolved 1051 catalog build. All coordinates, authored samples/courses, internal constants/tuning, assets, animation code, fonts, EEPROM, hardware and reproduced audio or music excluded."
+}
