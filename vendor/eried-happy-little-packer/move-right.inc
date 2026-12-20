@@ -1,0 +1,1 @@
+    currentPiecePositionX += currentPiecePositionX < currentLevelWidth - currentPieceWidth;

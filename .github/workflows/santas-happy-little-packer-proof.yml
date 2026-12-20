@@ -1,0 +1,31 @@
+name: Santa's Happy Little Packer license and puzzle proof
+on:
+  push:
+    branches: [codex/pocket-santas-happy-little-packer]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/eried-happy-little-packer/
+            public/arcade/santas-happy-little-packer/
+            scripts/santa-packer-build.sh
+            scripts/test-santa-packer-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build independently, replay all twelve boards and compare author excerpts
+        run: |
+          mkdir -p /tmp/packer-origin/xmasgame
+          src='https://raw.githubusercontent.com/eried/ArduboyXmasGame/93b6456f3973de4c858821bd74cd020375c757a5'
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/packer-origin/LICENSE
+          curl -fsS --retry 2 "$src/xmasgame/game.ino" -o /tmp/packer-origin/xmasgame/game.ino
+          PACKER_NATIVE=1 sh scripts/santa-packer-build.sh /tmp/packer-native
+          sh scripts/santa-packer-build.sh /tmp/packer.wasm
+          node scripts/test-santa-packer-native.mjs /tmp/packer-native /tmp/packer.wasm /tmp/packer-origin
+          sha256sum /tmp/packer.wasm
+          if test -f public/arcade/santas-happy-little-packer/core.wasm; then cmp /tmp/packer.wasm public/arcade/santas-happy-little-packer/core.wasm; else echo "PACKER_WASM=$(base64 -w0 /tmp/packer.wasm)"; fi

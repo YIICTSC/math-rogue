@@ -1,0 +1,2 @@
+Use clang++ with wasm-ld to reproduce the WASM from the repository root:
+sh scripts/santa-packer-build.sh
