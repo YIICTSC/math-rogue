@@ -1,7 +1,7 @@
 name: JelliBoi strict pulse bootstrap
 on:
   push:
-    branches: [codex/jelliboi-lantern-jelly-pilot]
+    branches: [codex/jelliboi-effective-pulse-build]
 permissions:
   contents: read
 jobs:
