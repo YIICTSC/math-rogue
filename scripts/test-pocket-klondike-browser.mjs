@@ -149,7 +149,8 @@ try{
     await page.evaluate(()=>window.klonScope.setAudible(true));await place(b,b+1);await check('revealed',2);
     await select(b);await press(32);await select(b+1);await press(32);await select(a+1);await press(32);await press(32);await select(b+1);await press(32);
     await check('phase',4);await check('home',52);assert.deepEqual((await proof()).events,[true]);assert.equal((await proof()).played,1);
-    assert((await proof()).scopeGains.includes(.41),'valid audible moves route to the local Rush level');assert.equal(await data(),null);
+    const gains=(await proof()).scopeGains;
+    assert(gains.some(value=>Math.abs(value-.41)<1e-6),'valid audible moves route to the actual local Rush level: '+JSON.stringify(gains));assert.equal(await data(),null);
     await pic('trial-real-win');
    }
   }
