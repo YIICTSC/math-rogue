@@ -77,6 +77,11 @@ on:
       - 'scripts/fixtures/escaper-droid-archive-route.mjs'
       - 'vendor/team-arg-escaper-droid/**'
       - 'public/arcade/escaper-droid-mirror-archive/**'
+      - 'scripts/test-sirene-tide-lantern-*.mjs'
+      - 'scripts/sirene-tide-lantern-build.sh'
+      - 'scripts/fixtures/sirene-tide-rush-browser-driver.mjs'
+      - 'vendor/team-arg-sirene/**'
+      - 'public/arcade/sirene-tide-lantern/**'
       - 'scripts/test-fast-aurora-circuit-*.mjs'
       - 'scripts/build-fast-aurora-circuit.sh'
       - 'scripts/fixtures/fast-aurora-circuit-route.mjs'
@@ -259,6 +264,8 @@ jobs:
             public/arcade/microtd-garden-lab
             vendor/team-arg-escaper-droid
             public/arcade/escaper-droid-mirror-archive
+            vendor/team-arg-sirene
+            public/arcade/sirene-tide-lantern
             vendor/byron-holldorf-fast
             public/arcade/fast-aurora-circuit
             vendor/nononano-ardubuggy
@@ -386,6 +393,20 @@ jobs:
           POCKET_WASM_CXX=clang++-18 sh scripts/build-microtd-garden-lab.sh "$RUNNER_TEMP/garden.wasm"
           cmp "$RUNNER_TEMP/garden.wasm" public/arcade/microtd-garden-lab/core.wasm
           node scripts/test-microtd-garden-lab-wasm.mjs "$RUNNER_TEMP/garden.wasm" "$RUNNER_TEMP/micro-native" "$RUNNER_TEMP/micro-creator.ino"
+
+      - name: Match exact Sirène bytes, pinned 60Hz author charge, and independent dive oracle
+        run: |
+          mkdir "$RUNNER_TEMP/sirene-source"
+          src='https://raw.githubusercontent.com/T-arg/ID-42-Sirene/d4c1d25a07a07ddf5d92d7951251004afdc4e993'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/sirene-source/LICENSE"
+          curl -fSsL --retry 3 "$src/SRN_AB/inputs.h" > "$RUNNER_TEMP/sirene-source/inputs.h"
+          curl -fSsL --retry 3 "$src/SRN_AB/SRN_AB.ino" > "$RUNNER_TEMP/sirene-source/SRN_AB.ino"
+          test "$(git hash-object "$RUNNER_TEMP/sirene-source/inputs.h")" = 919d991a1c2ac462ae48a94a6fe6446806589212
+          test "$(git hash-object "$RUNNER_TEMP/sirene-source/SRN_AB.ino")" = 06e2fe387bffd3ef13707884b6d46ef47e3d5538
+          SIRENE_NATIVE=1 sh scripts/sirene-tide-lantern-build.sh "$RUNNER_TEMP/sirene-native"
+          CLANGXX=clang++-18 sh scripts/sirene-tide-lantern-build.sh "$RUNNER_TEMP/sirene.wasm"
+          cmp "$RUNNER_TEMP/sirene.wasm" public/arcade/sirene-tide-lantern/core.wasm
+          node scripts/test-sirene-tide-lantern-native.mjs "$RUNNER_TEMP/sirene-native" "$RUNNER_TEMP/sirene.wasm" "$RUNNER_TEMP/sirene-source"
 
   verify:
     name: verify

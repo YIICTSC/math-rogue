@@ -50,9 +50,10 @@ export const BANANA_ROCKER_BALANCE_KEY='lab/pocket-banana-rocker' as const;
 export const ARDUBUGGY_LUNAR_RELAY_KEY='yard/pocket-ardubuggy-lunar-relay' as const;
 export const MICROTD_GARDEN_LAB_KEY='lab/pocket-microtd-garden-lab' as const;
 export const FANTASY_RAMPAGE_FOUR_LIGHTS_KEY='lab/pocket-fantasy-rampage' as const;
+export const SIRENE_TIDE_LANTERN_KEY='yard/pocket-sirene-tide-lantern' as const;
 export const ESCAPER_DROID_MIRROR_ARCHIVE_KEY='lab/pocket-escaper-droid-mirror-archive' as const;
 export const FAST_AURORA_CIRCUIT_KEY='yard/pocket-fast-aurora-circuit' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY] as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -233,6 +234,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ オーロラリング','Learning Rogue Aurora Circuit','がくロ オーロラ リング'),
   cue:loc('左右で操舵して3つのゲートとチャージ帯を通ろう。Aで減速、チャージ後にBで加速！','Steer with Left/Right through three gates and charge once. A brakes; B spends a charge to boost.','ひだり・みぎで 3つの ゲートと チャージの わを くぐる。Aで ゆっくり、ためたら Bで かそく！'),
   genre:'motion',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:SIRENE_TIDE_LANTERN_KEY,chapter:8,game:{id:'pocket-sirene-tide-lantern',
+  title:loc('学ロ・潮灯の海','Learning Rogue Tide Lantern','がくロ・しおびの うみ'),
+  cue:loc('灯の高さでBを線の数だけためて、はなす。2つの灯を開け、鐘まで泳ごう！','Line up with each lamp. Hold B to match its bar count, then release. Open both and swim to the bell!','ひの たかさで Bを せんの かずまで ためて はなす。ふたつ とも ひらき、かねまで およごう！'),
+  genre:'motion',icon:'wind',seconds:18,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

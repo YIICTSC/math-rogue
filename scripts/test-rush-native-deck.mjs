@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,45);const aurora=E.pocketList('race').find(entry=>entry.key==='yard/pocket-fast-aurora-circuit');
+assert.equal(registered.length,46);
+const sirene=E.pocketList('action').find(entry=>entry.key==='yard/pocket-sirene-tide-lantern');
+assert(sirene);assert.equal(sirene.game.seconds,18);assert.equal(sirene.game.id,'pocket-sirene-tide-lantern');
+assert.deepEqual(E.POCKET_ORIGINS[sirene.key],{genre:'action',title:'Sirène',author:'TEAM a.r.g.'});const aurora=E.pocketList('race').find(entry=>entry.key==='yard/pocket-fast-aurora-circuit');
 assert(aurora);assert.equal(aurora.game.seconds,22);assert.equal(aurora.game.id,'pocket-fast-aurora-circuit');
 assert.deepEqual(E.POCKET_ORIGINS[aurora.key],{genre:'race',title:'Fast',author:'Byron Holldorf'});
 const mirror=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-escaper-droid-mirror-archive');
@@ -77,7 +80,7 @@ assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,
+ 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,
 ]);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);

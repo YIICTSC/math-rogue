@@ -1,0 +1,4 @@
+Learning Rogue / Sirène Tide Lantern
+The source tree has vendor/team-arg-sirene/tide.cpp, charge-input.inc, native.cpp, UPSTREAM.json and the byte-identical original LICENSE.
+Run 'sh scripts/sirene-tide-lantern-build.sh' with the workflow's Clang toolchain to rebuild core.wasm, and 'SIRENE_NATIVE=1 sh scripts/sirene-tide-lantern-build.sh /tmp/tide-native' for native.
+The WASM has no external imports; see SOURCE.txt and COPYING.txt.
