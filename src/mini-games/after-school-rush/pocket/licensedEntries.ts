@@ -38,7 +38,8 @@ export const DAZZLE_GLASSWIND_KEY='yard/pocket-dazzle-glasswind' as const;
 export const JUMP_BOY_2_KEY='roof/pocket-jump-boy-2' as const;
 export const TACKLE_BOX_KEY='yard/pocket-tackle-box' as const;
 export const UNDERTOW_BEACON_KEY='lab/pocket-undertow-beacon' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY] as const;
+export const LAGUNITA_LAKESHORE_KEY='yard/pocket-lagunita-lakeshore' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -163,6 +164,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ・水路灯の見回り隊','Learning Rogue Canal Beacon Watch','がくロ・すいろとうの みまわりたい'),
   cue:loc('味方にA。光るマスへAで移動し、3ターン以内に灯台で火をつけよう！','A selects an ally and moves to a highlighted tile. Light the beacon within 3 turns!','みかたに A。ひかる マスへ Aで うごき、3ターンで とうだいに ひを つけよう！'),
   genre:'logic',icon:'gem',seconds:32,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:LAGUNITA_LAKESHORE_KEY,chapter:7,game:{id:'pocket-lagunita-lakeshore',
+  title:loc('学ロ 湖畔のまち','Learning Rogue Lakeshore','がくロ みずうみの まち'),
+  cue:loc('左右で土地、上下で建物を選び、Aで建てる。6人と図書室で完成！ Bは町のようす。','Left/Right pick a plot and Up/Down a building. A builds. Grow to six and finish the reading hall! B shows the town.','ひだり・みぎで ばしょ、うえ・したで たてもの。Aで たてて 6にんと としょしつ。Bで まちの ようす。'),
+  genre:'logic',icon:'books',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

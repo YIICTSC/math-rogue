@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
@@ -72,6 +73,7 @@ try {
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
+  {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
@@ -84,6 +86,9 @@ try {
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='tackle'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='undertow'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='undertow'),false,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='lagunita'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='lagunita'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='lagunita'),true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -192,6 +197,9 @@ try {
     await reach(async()=>['0','6'].includes(await attr('phase')),'animated opponent turn resolved');
    }
   }
+  const lakeshoreSave='learning-rogue:lagunita-lakeshore:v1',lakeshoreRecords='learning-rogue:lagunita-lakeshore-records:v1';
+  const lakeshoreMemory=()=>p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),[lakeshoreSave,lakeshoreRecords]);
+  const lake=lakeshoreDriver({page:p,host,tap,reach});
   const tackleSave='learning-rogue:tackle-box-moonwake:v1';
   async function castTackle(){
    await reach(async()=>await attr('phase')==='1','a loaded Moonwake dock');
@@ -405,6 +413,28 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='lagunita'){
+   await reach(async()=>await lake.attr('phase')==='2','actual 26-second Lakeshore trial');
+   await host.focus();assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await tap(32);await reach(async()=>await lake.n('panel')===2,'B opens authentic report without playing');
+     await tap(32);await reach(async()=>await lake.n('panel')===3,'original B cycles to the second report page');
+     await lake.dismiss();
+    }else if(activeTimeout){
+     const x0=await lake.n('x');
+     await tap(2);await reach(async()=>await lake.n('x')!==x0,'panning over actual town plots');
+     await tap(4);await reach(async()=>await lake.n('chosen')===7,'real initial building selection changes');
+    }
+    assert.equal(await lake.n('ready'),0);
+    assert.equal(await saved(),null,'idle, B report and panning alone do not count');
+   }else if(wins){
+    await lake.build(1);await reach(async()=>!!(await saved()),'a real paid construction qualifies');
+    await lake.solve({first:true});assert.deepEqual(await saved(),{best:0});
+   }else{
+    await lake.build(1);await reach(async()=>!!(await saved()),'paid placement qualifies even if the Rush deadline expires');
+   }
+   assert.deepEqual(await lakeshoreMemory(),[null,null],'Rush never writes either full Lakeshore record');
   }else if(mode.type==='undertow'){
    await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0','loaded tactical trial board');
    await host.focus();assert.equal(await v('limit'),3);assert.equal(await saved(),null);
@@ -651,6 +681,11 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='lagunita'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished Lakeshore is host time, never an invented failure');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=25_500&&dt<=27_000,'Lakeshore has an actual 26-second Rush window: '+dt);
+  }
   if(mode.type==='undertow'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(unqualified||activeTimeout){
@@ -710,7 +745,8 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   console.log('PASS',mode.type,'untouched short timeout never qualifies before or after reload',width,height);continue;
+   const idleProof=mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
   assert.deepEqual(await p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').entries??{}),save),[cloud,mode.id]);
@@ -740,6 +776,20 @@ try {
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
    }
+  }else if(mode.type==='lagunita'){
+   assert.deepEqual(await lakeshoreMemory(),[null,null]);
+   await host.focus();await tap(16);
+   await reach(async()=>await lake.attr('phase')==='2'&&await lake.n('stage')===0,'first full Lakeshore district');
+   assert.equal(await lake.n('goal'),8,'first full district differs from the six-resident Rush goal');
+   await lake.solve();
+   const [written,record]=await lakeshoreMemory();
+   assert.equal(written,'1');assert(JSON.parse(record)['0']>0,'first full district retains its genuine time');
+   assert((await saved()).best>0,'only full play sets encyclopedia best');
+   await reach(async()=>await lake.attr('phase')==='2'&&await lake.n('stage')===1,'actual second full district');
+   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+   await reach(async()=>await lake.attr('phase')==='0','actual loaded Lakeshore full cover after reload');
+   await host.focus();await tap(16);
+   await reach(async()=>await lake.attr('phase')==='2'&&await lake.n('stage')===1,'resume of district two after full reload');
   }else if(mode.type==='undertow'){
    await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full canal selection');
    await tap(16);await reach(async()=>await attr('scene')==='board'&&await attr('phase')==='0'&&await attr('limit')==='13','new first full canal board');

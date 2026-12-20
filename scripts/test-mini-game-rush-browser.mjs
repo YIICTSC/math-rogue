@@ -9,7 +9,8 @@ const cache=await mkdtemp(join(tmpdir(),'native-pocket-rush-'));
 const output=process.env.QA_OUTPUT;
 if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
-const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box';
+import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
+const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box',lakeshore='yard/pocket-lagunita-lakeshore';
 const saved='learning-rogue:licensed-pocket-wave:v1';
 const oldValues={
  'learning-rogue:after-school-rush:best:v1':'12345',
@@ -21,7 +22,7 @@ const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
  'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
- 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',tackle,'lab/pocket-undertow-beacon',
+ 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',tackle,'lab/pocket-undertow-beacon',lakeshore,
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -101,7 +102,7 @@ try{
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',7],['puzzle',15],['explore',3],['race',1],['sports',2],['care',3]]){
+  for(const [genre,size] of [['action',7],['puzzle',15],['explore',3],['race',1],['sports',2],['care',4]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
@@ -180,7 +181,7 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // The care shelf now deals all three independently authored native titles.
+  // The care shelf now deals all four independently authored native titles.
   // Choose the seed to open with Toyokumono, without mutating actual gameplay state.
   // Eight rounds are cleared by real input, never by synthetic game results.
   if(w===1280){
@@ -200,7 +201,7 @@ try{
     const id=await cabinet.getAttribute('data-asr-entry');played.add(id);
     if(id===cloud)await plant(i);
     else if(id===pet)await duel(i);
-    else {
+    else if(id===tackle){
      assert.equal(id,tackle);
      const fish=p.locator('.tackle-box-pilot');
      const value=async key=>await fish.getAttribute('data-tk-'+key);
@@ -212,11 +213,21 @@ try{
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real care reel catch');
      assert.equal(await value('meter'),'126');
      assert.deepEqual((await memory())[tackle],{best:0});
+    }else{
+     assert.equal(id,lakeshore);
+     const town=p.locator('.lagunita-lakeshore'),d=lakeshoreDriver({page:p,host:town,reach,tap:async mask=>{
+      const key=({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[mask];
+      assert(key);await p.keyboard.down(key);await p.clock.runFor(58);await p.keyboard.up(key);await p.clock.runFor(46);
+     }});
+     await reach(async()=>await town.isVisible()&&await d.attr('phase')==='2','real Lakeshore town in the Care shelf');
+     await town.focus();await d.solve();
+     await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real Care construction and population target');
+     assert.deepEqual((await memory())[lakeshore],{best:0});
     }
     assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
     assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
    }
-   assert.deepEqual(played,new Set([cloud,pet,tackle]),'eight real rounds exercise all three care titles');
+   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore]),'eight real rounds exercise all four care titles');
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
    const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');

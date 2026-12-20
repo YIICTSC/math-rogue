@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,31);
+assert.equal(registered.length,32);
+const lakeshore=E.pocketList('care').find(entry=>entry.key==='yard/pocket-lagunita-lakeshore');
+assert(lakeshore);assert.equal(lakeshore.game.seconds,26);assert.equal(lakeshore.game.id,'pocket-lagunita-lakeshore');
+assert.deepEqual(E.POCKET_ORIGINS[lakeshore.key],{genre:'care',title:'Lagunita',author:'Renato Grottesi / Guus Sliepen'});
 const undertow=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-undertow-beacon');
 assert(undertow);assert.equal(undertow.game.seconds,32);
 assert.deepEqual(E.POCKET_ORIGINS[undertow.key],{genre:'puzzle',title:'Undertow',author:'bitb4nger'});
@@ -46,7 +49,7 @@ assert(E.pocketList('race').some(entry=>entry.key==='yard/pocket-research-rally'
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
 assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey']);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf alternates');
-assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box']);
+assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore']);
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');
@@ -82,7 +85,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 31 first-round distributions (including the previous thirty)',Object.fromEntries(first));
+console.log('PASS 32 first-round distributions (including the previous thirty-one)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -107,4 +110,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all thirty-one registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all thirty-two registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
