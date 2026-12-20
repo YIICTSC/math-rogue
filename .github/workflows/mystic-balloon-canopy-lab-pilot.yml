@@ -32,11 +32,7 @@ jobs:
           sh scripts/build-mystic-balloon-canopy-lab.sh /tmp/canopy.wasm
           sh scripts/build-mystic-balloon-canopy-lab.sh /tmp/canopy-repeat.wasm
           cmp /tmp/canopy.wasm /tmp/canopy-repeat.wasm
-          if test -f public/arcade/mystic-balloon-canopy-lab/core.wasm; then
-            cmp /tmp/canopy.wasm public/arcade/mystic-balloon-canopy-lab/core.wasm
-          else
-            printf 'CANOPY_WASM=%s\n' "$(base64 -w0 /tmp/canopy.wasm)"
-          fi
+          cmp /tmp/canopy.wasm public/arcade/mystic-balloon-canopy-lab/core.wasm
           sha256sum /tmp/canopy.wasm
           node scripts/test-mystic-balloon-canopy-wasm.mjs /tmp/canopy.wasm
   browser:
@@ -65,9 +61,6 @@ jobs:
         env:
           CANOPY_PROOF: /tmp/canopy-proof
         run: |
-          if ! test -f public/arcade/mystic-balloon-canopy-lab/core.wasm; then
-            sh scripts/build-mystic-balloon-canopy-lab.sh public/arcade/mystic-balloon-canopy-lab/core.wasm
-          fi
           node scripts/test-mystic-balloon-canopy-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
