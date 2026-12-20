@@ -1,0 +1,29 @@
+name: Rush hotfix live touch audit
+
+on:
+  push:
+    branches:
+      - codex/qa-rush-hotfix-public-touch
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/test-rush-hotfix-live-touch.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated browser test dependency
+        run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.61.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify released hotfix on touch viewports
+        run: node scripts/test-rush-hotfix-live-touch.mjs
