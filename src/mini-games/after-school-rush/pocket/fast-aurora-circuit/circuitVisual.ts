@@ -92,7 +92,7 @@ export function renderCircuit(c:C,s:CircuitScreen,p:CircuitPalette,kana:boolean)
   line(a,b,n%6?wall:rail);
  }
  for(let a=9;a<256;a+=32){line(point(a,4),point(a,36),dust);}
- const near=s.rings.filter(g=>!g.status&&g.at>=s.distance&&g.at-s.distance<570).toReversed();
+ const near=s.rings.filter(g=>!g.status&&g.at>=s.distance&&g.at-s.distance<570).reverse();
  near.forEach((g,i)=>{
   const z=g.at-s.distance,r=4+((570-z)*(570-z)/9700|0);
   loop(g,r,i===near.length-1);
