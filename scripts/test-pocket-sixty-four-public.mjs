@@ -727,7 +727,7 @@ async function playCurrent(browser,base,tag,touch){
    const before=await audioBefore(p),globalMax=before.contextCount;
    const full=await launch(g,card,true),{ui,host}=full;
    const geo=await geometry(p);checkGeometry(geo);
-   const boxes=[...geo.back,...geo.shell,...geo.aperture];
+   const boxes=[...geo.back,geo.shell[0],geo.shell[2],geo.shell[3],...geo.aperture]; // Compare shell size and horizontal centering; each shell independently fits its own heading.
    if(canonical)assert(boxes.every((n,i)=>Math.abs(n-canonical[i])<=1),JSON.stringify({boxes,canonical}));
    else canonical=boxes;
    const init=await audioQuiet(p);
