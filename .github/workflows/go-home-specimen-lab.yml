@@ -1,0 +1,30 @@
+name: Go Home licensed native candidate
+on:
+  push:
+    branches: [codex/go-home-specimen-lab-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/frank-van-de-ven-go-home
+            public/arcade/go-home-specimen-lab
+            scripts
+      - name: Compile reproducible rules
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/frank-van-de-ven-go-home/go-home.cpp
+          sh scripts/build-go-home-specimen-lab.sh /tmp/goh-a.wasm
+          sh scripts/build-go-home-specimen-lab.sh /tmp/goh-b.wasm
+          cmp /tmp/goh-a.wasm /tmp/goh-b.wasm
+          sha256sum /tmp/goh-a.wasm
+          if test -s public/arcade/go-home-specimen-lab/core.wasm; then
+            cmp /tmp/goh-a.wasm public/arcade/go-home-specimen-lab/core.wasm
+          else
+            echo WASM_BOOTSTRAP
+            base64 -w0 /tmp/goh-a.wasm
+            echo
+          fi
