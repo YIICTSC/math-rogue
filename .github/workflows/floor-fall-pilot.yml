@@ -1,0 +1,30 @@
+name: FloorFall licensed native candidate
+on:
+  push:
+    branches: [codex/floor-fall-licensed-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/pharap-floor-fall
+            public/arcade/floor-fall-pilot
+            scripts
+      - name: Compile reproducible rules
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/pharap-floor-fall/floor.cpp
+          sh scripts/build-floor-fall-pilot.sh /tmp/floor-a.wasm
+          sh scripts/build-floor-fall-pilot.sh /tmp/floor-b.wasm
+          cmp /tmp/floor-a.wasm /tmp/floor-b.wasm
+          sha256sum /tmp/floor-a.wasm
+          if test -s public/arcade/floor-fall-pilot/core.wasm; then
+            cmp /tmp/floor-a.wasm public/arcade/floor-fall-pilot/core.wasm
+          else
+            echo WASM_BOOTSTRAP
+            base64 -w0 /tmp/floor-a.wasm
+            echo
+          fi
