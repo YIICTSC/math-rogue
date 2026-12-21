@@ -141,6 +141,12 @@ on:
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
       - 'scripts/fixtures/word-window-archive-rush-driver.mjs'
+      - 'scripts/fixtures/lantern-bracket-rush-driver.mjs'
+      - 'scripts/test-lantern-bracket-lab-*.mjs'
+      - 'scripts/build-lantern-bracket-lab.sh'
+      - 'scripts/fixtures/lantern-bracket-lab.mjs'
+      - 'public/arcade/lantern-bracket-lab/**'
+      - 'vendor/obono-lantern-bracket/**'
       - 'scripts/fixtures/word-window-riddles.mjs'
       - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
       - 'scripts/fixtures/cloud-notebook-maps.mjs'
@@ -430,7 +436,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 452 real input cases in four 113-case suites; allow slower browser runners enough margin.
+        # Run all 460 real input cases in four 115-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -497,6 +503,9 @@ jobs:
             vendor/thysell-shadow-scope
             public/arcade/komorebi-shadow-press
             scripts/fixtures/komorebi-shadow-layouts.mjs
+            vendor/obono-lantern-bracket
+            public/arcade/lantern-bracket-lab
+            scripts/fixtures/lantern-bracket-lab.mjs
             vendor/serisman-word-window
             public/arcade/word-window-archive
             scripts/fixtures/word-window-riddles.mjs
@@ -1283,6 +1292,22 @@ jobs:
           cmp /tmp/word-window.wasm public/arcade/word-window-archive/core.wasm
           WORD_NATIVE=1 sh scripts/build-word-window-archive.sh /tmp/word-window-oracle
           node scripts/test-word-window-archive-native.mjs /tmp/word-window.wasm /tmp/word-window-oracle
+
+      - name: Verify scoped OBONO bracket rules and exact packaged native engine
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/bracket-MIT"
+          curl -fsSL --retry 2 "$src/reversi/info.json" -o "$RUNNER_TEMP/bracket-author"
+          curl -fsSL --retry 2 "$src/reversi/game.cpp" -o "$RUNNER_TEMP/bracket-rule"
+          test "$(git hash-object "$RUNNER_TEMP/bracket-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/bracket-author")" = a8a07be48061055ccf3a01974d1684d128c25c85
+          test "$(git hash-object "$RUNNER_TEMP/bracket-rule")" = b4f384b986b713245a074974e5dff4e4f517e886
+          cmp "$RUNNER_TEMP/bracket-MIT" public/arcade/lantern-bracket-lab/COPYING.txt
+          sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/bracket.wasm"
+          cmp "$RUNNER_TEMP/bracket.wasm" public/arcade/lantern-bracket-lab/core.wasm
+          LANTERN_NATIVE=1 sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/bracket-native"
+          node scripts/test-lantern-bracket-lab-native.mjs "$RUNNER_TEMP/bracket-native" "$RUNNER_TEMP/bracket.wasm"
 
   verify:
     name: verify

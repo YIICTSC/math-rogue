@@ -1,0 +1,117 @@
+name: Lantern Bracket Lab scoped MIT playtest
+on:
+  push:
+    branches: [main, 'codex/pocket-lantern-bracket-lab', 'codex/mini-game-rush-audio-visual-84-lantern-bracket-lab']
+    paths:
+      - '.github/workflows/lantern-bracket-lab-proof.yml'
+      - 'public/arcade/lantern-bracket-lab/**'
+      - 'vendor/obono-lantern-bracket/**'
+      - 'src/mini-games/after-school-rush/pocket/lantern-bracket-lab/**'
+      - 'scripts/*lantern-bracket-lab*'
+      - 'scripts/fixtures/lantern-bracket-lab.mjs'
+      - 'scripts/fixtures/lantern-bracket-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-lantern-bracket-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/lantern-bracket-lab
+            vendor/obono-lantern-bracket
+            scripts/build-lantern-bracket-lab.sh
+            scripts/test-lantern-bracket-lab-native.mjs
+            scripts/fixtures/lantern-bracket-lab.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check pinned author and notice, rebuild, and run independent oracles
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/reversi/info.json" -o "$RUNNER_TEMP/info"
+          curl -fsSL --retry 2 "$source/reversi/game.cpp" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/info")" = a8a07be48061055ccf3a01974d1684d128c25c85
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = b4f384b986b713245a074974e5dff4e4f517e886
+          cmp "$RUNNER_TEMP/license" public/arcade/lantern-bracket-lab/COPYING.txt
+          sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/lantern.wasm"
+          sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/lantern.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          LANTERN_NATIVE=1 sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/lantern-native"
+          node scripts/test-lantern-bracket-lab-native.mjs "$RUNNER_TEMP/lantern-native" "$RUNNER_TEMP/lantern.wasm"
+          if [ -f public/arcade/lantern-bracket-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lantern.wasm" public/arcade/lantern-bracket-lab/core.wasm
+          else
+            printf 'BRACKET_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/lantern.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/lantern.wasm"
+          git hash-object "$RUNNER_TEMP/lantern.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone cabinet typecheck
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/lantern-bracket-lab/LanternBracketLab.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play short and complete routes across seven desktop and phone viewports
+        run: |
+          sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/lantern-screen.wasm"
+          if [ -f public/arcade/lantern-bracket-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lantern-screen.wasm" public/arcade/lantern-bracket-lab/core.wasm
+          else
+            export LANTERN_TEMP_WASM="$RUNNER_TEMP/lantern-screen.wasm"
+          fi
+          node scripts/test-lantern-bracket-lab-browser.mjs
+        env:
+          LANTERN_PROOF: lantern-bracket-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-bracket-lcd-playtest
+          path: lantern-bracket-proof
+          if-no-files-found: ignore
+  host:
+    if: ${{ github.ref != 'refs/heads/codex/pocket-lantern-bracket-lab' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: glassbracket
+      QA_OUTPUT: lantern-bracket-rush-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-bracket-real-rush-play
+          path: lantern-bracket-rush-proof
+          if-no-files-found: ignore

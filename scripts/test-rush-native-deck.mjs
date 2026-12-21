@@ -3,7 +3,22 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,83);
+assert.equal(registered.length,84);
+assert.equal(new Set(registered).size,registered.length,'no duplicate native cabinet entries');
+const waveStoreDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+try{
+ const mem=new Map();
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(k,v)=>mem.set(k,v),getItem:k=>mem.get(k)??null}});
+ const wave=Object.fromEntries(registered.filter(key=>key!=='roof/hopper-spire-pilot').map((key,i)=>[key,{best:i}]));
+ E.saveWavePocket(wave);
+ assert.deepEqual(E.readWavePocket(),wave,'each native-wave archive discovery and score survives the common persistence allowlist');
+}finally{
+ if(waveStoreDescriptor)Object.defineProperty(globalThis,'localStorage',waveStoreDescriptor);
+ else delete globalThis.localStorage;
+}
+const bracket=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-lantern-bracket-lab');
+assert(bracket);assert.equal(bracket.game.id,'pocket-lantern-bracket-lab');assert.equal(bracket.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[bracket.key],{genre:'puzzle',title:'Reversi',author:'OBONO'});
 const wordWindow=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-word-window-archive');
 assert(wordWindow);assert.equal(wordWindow.game.id,'pocket-word-window-archive');assert.equal(wordWindow.game.seconds,25);
 assert.deepEqual(E.POCKET_ORIGINS[wordWindow.key],{genre:'puzzle',title:'Hangman',author:'serisman'});
@@ -205,7 +220,7 @@ assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,acorn.key,
+ 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,acorn.key,bracket.key,
 ]);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);

@@ -1,0 +1,5 @@
+Lantern Bracket Lab built from independent source vendor/obono-lantern-bracket/core.cpp.
+From repository root: sh scripts/build-lantern-bracket-lab.sh public/arcade/lantern-bracket-lab/core.wasm
+Native: LANTERN_NATIVE=1 sh scripts/build-lantern-bracket-lab.sh /tmp/lantern-core
+Oracle: node scripts/test-lantern-bracket-lab-native.mjs /tmp/lantern-core public/arcade/lantern-bracket-lab/core.wasm
+Runtime: freestanding clang++/wasm-ld, no imports and no engine dependency or user data requests.
