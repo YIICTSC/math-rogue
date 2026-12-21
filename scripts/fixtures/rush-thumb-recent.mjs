@@ -123,12 +123,12 @@ export const recentThumbRecipes=[
   "shell": ".shadow-breeze-mail",
   "ready": {
    "attr": "data-breeze-scene",
-   "equals": "route"
+   "equals": "gallery"
   },
   "phase": {
    "attr": "data-breeze-scene",
    "values": [
-    "route"
+    "gallery"
    ]
   }
  },
@@ -1067,7 +1067,24 @@ export const recentThumbRecipes=[
     "ms": 230,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".quiet-moon-landing",
+  "ready": {
+   "attr": "data-moon-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-moon-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-moon-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "gym/pocket-kitten-balloon-relay",
@@ -1087,7 +1104,24 @@ export const recentThumbRecipes=[
     "ms": 240,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".kitten-balloon-relay",
+  "ready": {
+   "attr": "data-kitten-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-kitten-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-kitten-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-star-number-grid",
@@ -1107,7 +1141,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".star-number-grid",
+  "ready": {
+   "attr": "data-star-grid-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-star-grid-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-star-grid-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-forkline-rally",
@@ -1127,7 +1178,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".forkline-rally",
+  "ready": {
+   "attr": "data-forkline-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-forkline-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-forkline-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-prism-imprint-hall",
@@ -1147,7 +1215,24 @@ export const recentThumbRecipes=[
     "ms": 250,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".prism-imprint-hall",
+  "ready": {
+   "attr": "data-prism-hall-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-prism-hall-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-prism-hall-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-dusk-aviary-guide",
@@ -1167,7 +1252,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".dusk-aviary-guide",
+  "ready": {
+   "attr": "data-aviary-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-aviary-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-aviary-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-sunset-tesserae-box",
@@ -1187,7 +1289,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".sunset-tesserae-box",
+  "ready": {
+   "attr": "data-sunset-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-sunset-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-sunset-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-livewire-lantern",
@@ -1207,7 +1326,24 @@ export const recentThumbRecipes=[
     "ms": 230,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".livewire-lantern",
+  "ready": {
+   "attr": "data-livewire-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-livewire-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-livewire-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-ebbtide-lock-survey",
@@ -1234,7 +1370,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".ebbtide-lock-survey",
+  "ready": {
+   "attr": "data-ebbtide-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-ebbtide-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-ebbtide-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "gym/pocket-split-footwork",
@@ -1254,7 +1407,24 @@ export const recentThumbRecipes=[
     "ms": 220,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".split-footwork",
+  "ready": {
+   "attr": "data-footwork-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-footwork-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-footwork-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-automaton-postcard-slide",
@@ -1274,7 +1444,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".automaton-postcard-slide",
+  "ready": {
+   "attr": "data-postcard-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-postcard-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-postcard-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-mist-canopy-lab",
@@ -1287,7 +1474,24 @@ export const recentThumbRecipes=[
     "ms": 720,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".mist-canopy-lab",
+  "ready": {
+   "attr": "data-mist-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-mist-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-mist-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-fold-atlas-circuit",
@@ -1307,7 +1511,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".fold-atlas-circuit",
+  "ready": {
+   "attr": "data-fold-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-fold-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-fold-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-sunpatch-nap-nook",
@@ -1327,7 +1548,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".sunpatch-nap-nook",
+  "ready": {
+   "attr": "data-nook-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-nook-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-nook-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-market-trio-conveyor",
@@ -1347,7 +1585,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".market-trio-conveyor",
+  "ready": {
+   "attr": "data-trio-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-trio-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-trio-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-warp-shuttle-sprint",
@@ -1367,7 +1622,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".warp-shuttle-sprint",
+  "ready": {
+   "attr": "data-warp-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-warp-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-warp-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-mosslight-breath-survey",
@@ -1387,7 +1659,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".mosslight-breath-survey",
+  "ready": {
+   "attr": "data-moss-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-moss-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-moss-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-sunbeam-crossing-guide",
@@ -1407,7 +1696,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".sunbeam-crossing-guide",
+  "ready": {
+   "attr": "data-guide-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-guide-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-guide-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-kana-trail-tickets",
@@ -1427,7 +1733,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".kana-trail-tickets",
+  "ready": {
+   "attr": "data-trail-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-trail-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-trail-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-windowlight-photo-run",
@@ -1452,7 +1775,24 @@ export const recentThumbRecipes=[
     "ms": 170,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".windowlight-photo-run",
+  "ready": {
+   "attr": "data-photo-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-photo-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-photo-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-ridge-rope-partners",
@@ -1472,7 +1812,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".ridge-rope-partners",
+  "ready": {
+   "attr": "data-rope-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-rope-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-rope-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "gym/pocket-arcane-panel-bowl",
@@ -1492,7 +1849,24 @@ export const recentThumbRecipes=[
     "ms": 250,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".arcane-panel-bowl",
+  "ready": {
+   "attr": "data-bowl-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-bowl-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-bowl-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-arrow-lift-courier",
@@ -1512,7 +1886,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".arrow-lift-courier",
+  "ready": {
+   "attr": "data-lift-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-lift-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-lift-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-polaris-coil-ferry",
@@ -1525,7 +1916,24 @@ export const recentThumbRecipes=[
     "ms": 410,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".polaris-coil-ferry",
+  "ready": {
+   "attr": "data-coil-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-coil-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-coil-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-moonshade-clearance-hall",
@@ -1545,7 +1953,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".moonshade-clearance-hall",
+  "ready": {
+   "attr": "data-hall-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-hall-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-hall-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-starhouse-lift-keeper",
@@ -1565,7 +1990,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".starhouse-lift-keeper",
+  "ready": {
+   "attr": "data-lift-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-lift-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-lift-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-glaze-stamp-guild",
@@ -1585,7 +2027,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".glaze-stamp-guild",
+  "ready": {
+   "attr": "data-glaze-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-glaze-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-glaze-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-echo-dial-receiver",
@@ -1606,7 +2065,24 @@ export const recentThumbRecipes=[
     "ms": 150,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".echo-dial-receiver",
+  "ready": {
+   "attr": "data-echo-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-echo-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-echo-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-saltwind-barter-ports",
@@ -1626,7 +2102,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".saltwind-barter-ports",
+  "ready": {
+   "attr": "data-salt-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-salt-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-salt-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-specimen-scale-bench",
@@ -1646,7 +2139,24 @@ export const recentThumbRecipes=[
     "ms": 60,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".specimen-scale-bench",
+  "ready": {
+   "attr": "data-scale-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-scale-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-scale-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "lab/pocket-sunbeam-marble-works",
@@ -1664,7 +2174,24 @@ export const recentThumbRecipes=[
     "ms": 185,
     "after": 40
    }
-  ]
+  ],
+  "shell": ".sunbeam-marble-works",
+  "ready": {
+   "attr": "data-marble-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-marble-scene",
+   "values": [
+    "room"
+   ]
+  },
+  "witness": {
+   "attr": "data-marble-phase",
+   "values": [
+    "0"
+   ]
+  }
  },
  {
   "id": "yard/pocket-chalk-drift-relay",
@@ -1674,29 +2201,47 @@ export const recentThumbRecipes=[
     "keys": [
      "z"
     ],
-    "ms": 840,
-    "after": 40
-   },
-   {
-    "keys": [],
-    "ms": 460,
-    "after": 40
+    "ms": 860,
+    "after": 34
    },
    {
     "keys": [
      "ArrowDown"
     ],
-    "ms": 200,
-    "after": 40
+    "ms": 450,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "9"
+    },
+    "after": 0
    },
    {
     "keys": [
-     "x",
-     "ArrowUp"
+     "ArrowUp",
+     "x"
     ],
-    "ms": 180,
-    "after": 40
+    "ms": 450,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "1"
+    },
+    "after": 0
    }
-  ]
+  ],
+  "shell": ".chalk-drift-relay",
+  "ready": {
+   "attr": "data-chalk-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-chalk-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-chalk-trail",
+   "min": 4
+  }
  }
 ];
