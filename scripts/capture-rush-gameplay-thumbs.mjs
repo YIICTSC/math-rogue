@@ -97,8 +97,9 @@ try{
     for(const key of keys)await p.keyboard.down(key);
     try {
       if(s.until){
-       for(let active=0;active<s.ms&&await host.getAttribute(s.until.attr)!==s.until.equals;active+=8)await advance(8);
-       assert.equal(await host.getAttribute(s.until.attr),s.until.equals,'input tape exact live witness '+s.until.attr);
+       const check=()=>s.until.selector?mount.locator(s.until.selector).first().isVisible():host.getAttribute(s.until.attr).then(value=>value===s.until.equals);
+       for(let active=0;active<s.ms&&!await check();active+=8)await advance(8);
+       assert(await check(),'input tape exact live witness '+(s.until.selector??(s.until.attr+'='+await host.getAttribute(s.until.attr))));
       } else await advance(s.ms);
     }finally{for(const key of [...keys].reverse())await p.keyboard.up(key);}
     if((s.after??36)>0)await advance(s.after??36);

@@ -29,6 +29,7 @@ import './mix-rush.css';
 import './pocket/pocketOnly.css';
 import './rushMobileLayout.css';
 import { RushTitle } from './RushTitle';
+import { RushGameplayThumb } from './pocket/RushGameplayThumb';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
 // These cabinets do not expose a separate effect switch in their original menus.
@@ -306,7 +307,7 @@ function AfterSchoolRushScene({
               if(!isLicensedPocketKey(entry.key))return null;
               const id=entry.key,meta=POCKET_ORIGINS[id],progress=progressFor(id);
               return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)openLibraryCabinet(id);}} disabled={!progress}>
-                <Sprite name={entry.game.icon}/>
+                <RushGameplayThumb id={id}/>
                 <span className="asr-pocket-shelf-copy">
                   <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>
                   <small className="asr-pocket-byline">{l('原作','Original','げんさく')}：{meta.author}</small>
@@ -354,7 +355,7 @@ function AfterSchoolRushScene({
           data-asr-outcome={stage.outcome} data-asr-entry={pocketActive} data-asr-round={stage.run.number}
           data-asr-genre={origin?.genre} data-asr-finale={isFinale||undefined} aria-label={origin?.title} inert={paused}>
           <div className="asr-cabinet-top">
-            <span><Sprite name={game.icon}/>{origin?.title}<small>{gameText(languageMode,game.title)}</small></span>
+            <span>{origin?.title}<small>{gameText(languageMode,game.title)}</small></span>
             {origin&&<span className="asr-category-chip">{gameText(languageMode,POCKET_GENRES[origin.genre])}</span>}
           </div>
           <div className="asr-phase-label">
@@ -376,6 +377,7 @@ function AfterSchoolRushScene({
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
           <div className="asr-cabinet-content">
+          {pocketActive&&stage.tag==='ready'&&<div className="asr-round-showcase" aria-hidden="true"><RushGameplayThumb id={pocketActive} opening/></div>}
           {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
               seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:1} hostTimedOut={stage.tag==='feedback'&&stage.outcome==='time'}

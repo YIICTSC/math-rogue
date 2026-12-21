@@ -115,6 +115,13 @@ const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(
   return text.top<frame.top+2||text.bottom>frame.bottom-2||text.left<frame.left||text.right>frame.right;
  }).map(node=>[card.getAttribute('data-asr-library-entry'),node.textContent]);
 }));
+// Keep production delivery lazy; decode only the actually visible cards for evidence screenshots.
+const decodeFront=async(locator)=>locator.evaluateAll(async images=>{
+ const front=images.filter(img=>{const box=img.getBoundingClientRect();return box.width>0&&box.height>0&&box.right>0&&box.left<innerWidth&&box.bottom>0&&box.top<innerHeight;});
+ for(const img of front)img.loading='eager';
+ await Promise.all(front.map(img=>img.decode()));
+ return front.map(img=>({ratio:img.naturalWidth/img.naturalHeight,width:img.getBoundingClientRect().width,height:img.getBoundingClientRect().height}));
+});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
  optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
@@ -149,6 +156,7 @@ try{
   await p.close();
  }
 
+ const titleDraws=new Set();
  for(const [w,h,touch] of [[1280,800,false],[390,844,true],[844,390,true],[568,320,true]]){
   const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
   const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(process.env.QA_TITLE_ONLY==='1'?60_000:18_000);
@@ -185,13 +193,19 @@ try{
   assert.deepEqual(await strips.evaluateAll(rows=>rows.map(row=>[
    row.dataset.scrollDirection,
    getComputedStyle(row.querySelector('.asr-title-strip-track')).animationDirection,
-  ])),[['left','normal'],['right','reverse']]);
+  ])),[['left','alternate'],['right','alternate-reverse']]);
   const titleThumbnails=strips.locator('img');
-  assert.equal(await titleThumbnails.count(),48);
-  assert(await strips.evaluateAll(rows=>rows.every(row=>
-   row.querySelector('.asr-title-strip-track').scrollWidth*0.75>=row.clientWidth
-  )),'The incoming reel must cover the strip at the loop boundary');
-  await titleThumbnails.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+  assert.equal(await titleThumbnails.count(),32);
+  const drawn=await strips.locator('[data-rush-title-shot]').evaluateAll(rows=>rows.map(r=>r.getAttribute('data-rush-title-shot')));
+  assert.equal(new Set(drawn).size,32,'no title card repeated in the strip composition');
+  assert(drawn.every(id=>expected.includes(id)),'title frames come from the actual licensed roster');
+  titleDraws.add(drawn.join('|'));
+  assert(await strips.evaluateAll(rows=>rows.every(row=>row.querySelector('.asr-title-strip-track').scrollWidth>=row.clientWidth)),
+   'at both alternating ends the panel stays covered');
+  assert(await titleThumbnails.evaluateAll(images=>images.every(img=>img.loading==='lazy'&&img.width>0&&/\/gameplay-thumbs\/[^/]+\.webp$/.test(img.getAttribute('src')))),
+    'title loads only compact active gameplay thumbnails, with lazy decoding');
+  const front=await decodeFront(titleThumbnails);
+  assert(front.length>=4&&front.every(img=>img.ratio===2),'visible reel cards each decode at the actual 2:1 resolution');
   await p.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await p.locator('.asr-title-strip-track').first().evaluate(track=>getComputedStyle(track).animationName),'none');
   await p.emulateMedia({reducedMotion:'no-preference'});
@@ -205,6 +219,7 @@ try{
   if(w===1280)await p.keyboard.press('Escape');
   else await act(dialog.getByRole('button',{name:'閉じる'}));
   await dialog.waitFor({state:'hidden'});
+  assert.deepEqual(await strips.locator('[data-rush-title-shot]').evaluateAll(rows=>rows.map(r=>r.getAttribute('data-rush-title-shot'))),drawn,'no artwork jitter after dialog changes');
   await p.waitForFunction(()=>document.activeElement?.textContent==='Arduboyとは');
   await openStart();
   assert.equal(await p.locator('[data-pocket-stage]').count(),6);
@@ -217,10 +232,27 @@ try{
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
+  const shelfImages=p.locator('[data-asr-library-entry] img.asr-game-thumb');
+  assert.equal(await shelfImages.count(),expected.length);
+  assert(await p.locator('[data-asr-library-entry]').evaluateAll(rows=>rows.every(r=>{
+   const id=r.getAttribute('data-asr-library-entry');
+   const f=r.querySelector('[data-rush-media]'),img=f?.querySelector('img');
+   return f?.getAttribute('data-rush-media')===id&&img.loading==='lazy'&&img.src.endsWith('/'+id.replace('/','--')+'.webp');
+  })),'every encyclopedia card has its own native play frame');
+  const shelfFront=await decodeFront(shelfImages);
+  assert(shelfFront.length>0&&shelfFront.every(img=>img.ratio===2&&img.width>=58),'gallery keeps real LCD aspect and useful touch-size previews');
+  if(output)await p.screenshot({path:join(output,'pocket-gameplay-library-'+w+'.png')});
   if(process.env.QA_TITLE_ONLY==='1'){
    await goTitle();
    await startRushMix(p,act);
    await p.locator('[data-asr-screen=ready]').waitFor();
+   const opening=p.locator('.asr-round-showcase [data-rush-media]');
+   const openingId=await cabinet.getAttribute('data-asr-entry');
+   assert.equal(await opening.getAttribute('data-rush-media'),openingId);
+   await opening.locator('img').evaluate(img=>img.decode());
+   assert((await opening.locator('img').getAttribute('src')).endsWith('/'+openingId.replace('/','--')+'.webp'));
+   assert.deepEqual(await strips.locator('[data-rush-title-shot]').count(),0);
+   if(output)await p.screenshot({path:join(output,'pocket-gameplay-round-'+w+'.png')});
    await p.close();
    console.log('PASS title, Arduboy dialog, Mix launch and library',w,h);
    continue;
@@ -527,6 +559,7 @@ try{
   assert.deepEqual(errors,[]);
   await cdp?.detach();await p.close();
  }
+ assert(titleDraws.size>1,'independent visits draw different randomized title artwork');
 }finally{
  await browser.close();await vite.close();await rm(cache,{force:true,recursive:true});
 }

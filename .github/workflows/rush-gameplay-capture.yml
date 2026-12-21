@@ -1,11 +1,12 @@
 name: Rush curated gameplay screenshot capture
 on:
-  push:
-    branches: ['codex/rush-gameplay-thumbnails-117']
-    paths:
-      - '.github/workflows/rush-gameplay-capture.yml'
-      - 'scripts/capture-rush-gameplay-thumbs.mjs'
-      - 'scripts/fixtures/rush-thumb-*.mjs'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Optional comma-separated active cabinet IDs (one full batch per manually triggered run)'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -17,7 +18,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: ${{ fromJSON(inputs.only != '' && '[1]' || '[1, 2, 3, 4, 5, 6]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 17
     steps:
@@ -34,7 +35,8 @@ jobs:
       - name: Capture original adapted playfields with deterministic input
         run: node scripts/capture-rush-gameplay-thumbs.mjs
         env:
-          RUSH_CAPTURE_SHARD: "${{ matrix.shard }}/6"
+          RUSH_CAPTURE_SHARD: "${{ matrix.shard }}/${{ inputs.only != '' && '1' || '6' }}"
+          RUSH_CAPTURE_ONLY: "${{ inputs.only }}"
           RUSH_CAPTURE_OUTPUT: tmp/rush-gameplay-thumbs
           RUSH_CAPTURE_INLINE: '1'
           RUSH_CAPTURE_CONTINUE: '1'

@@ -1440,21 +1440,14 @@ export const recentThumbRecipes=[
  },
  {
   "id": "lab/pocket-automaton-postcard-slide",
-  "evidence": "Pick up a postcard piece in its live puzzle frame",
+  "evidence": "A genuine tile slides into the blank space and changes the postcard relief",
   "input": [
    {
     "keys": [
-     "ArrowRight"
+     "ArrowDown"
     ],
-    "ms": 60,
-    "after": 40
-   },
-   {
-    "keys": [
-     "z"
-    ],
-    "ms": 60,
-    "after": 40
+    "ms": 75,
+    "after": 60
    }
   ],
   "shell": ".automaton-postcard-slide",
@@ -1469,10 +1462,8 @@ export const recentThumbRecipes=[
    ]
   },
   "witness": {
-   "attr": "data-postcard-phase",
-   "values": [
-    "0"
-   ]
+   "attr": "data-postcard-moves",
+   "min": 1
   }
  },
  {
@@ -1544,21 +1535,14 @@ export const recentThumbRecipes=[
  },
  {
   "id": "yard/pocket-sunpatch-nap-nook",
-  "evidence": "Move the caretaker and tend a patch in the live garden",
+  "evidence": "Listen on the real cushion to reveal the creature’s active care request",
   "input": [
    {
     "keys": [
-     "ArrowRight"
+     "x"
     ],
-    "ms": 60,
-    "after": 40
-   },
-   {
-    "keys": [
-     "z"
-    ],
-    "ms": 60,
-    "after": 40
+    "ms": 65,
+    "after": 45
    }
   ],
   "shell": ".sunpatch-nap-nook",
@@ -1573,9 +1557,9 @@ export const recentThumbRecipes=[
    ]
   },
   "witness": {
-   "attr": "data-nook-phase",
+   "attr": "data-nook-need",
    "values": [
-    "0"
+    "1"
    ]
   }
  },
@@ -2207,7 +2191,7 @@ export const recentThumbRecipes=[
  },
  {
   "id": "yard/pocket-chalk-drift-relay",
-  "evidence": "Kart develops visible lateral motion approaching an authentic drift flag",
+  "evidence": "A real sideways chalk trail hangs just before the checkpoint",
   "input": [
    {
     "keys": [
@@ -2215,6 +2199,15 @@ export const recentThumbRecipes=[
     ],
     "ms": 860,
     "after": 34
+   },
+   {
+    "keys": [],
+    "ms": 2200,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "17"
+    },
+    "after": 0
    },
    {
     "keys": [

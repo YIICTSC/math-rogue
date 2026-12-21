@@ -1,0 +1,10 @@
+.asr-game-thumb-frame{
+  display:block; width:100%; max-width:124px; aspect-ratio:2/1;
+  overflow:hidden; box-shadow:0 0 0 1px #779296; background:#10242c; border-radius:5px;
+}
+.asr-pocket-shelf-list .asr-game-thumb-frame{flex:0 0 auto;inline-size:clamp(58px,17vw,98px);}
+.asr-game-thumb{
+  display:block; width:100%; height:100%; object-fit:contain; image-rendering:pixelated;
+}
+.asr-round-showcase{display:grid;place-items:center;width:100%;height:100%;padding-inline:8px;min-width:0;}
+.asr-round-showcase .asr-game-thumb-frame{max-width:min(270px,95%);max-height:100%;}
