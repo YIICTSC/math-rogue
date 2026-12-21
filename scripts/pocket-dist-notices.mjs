@@ -30,6 +30,9 @@ export const pocketDistributions = [
   { core: 'arcade/frostglass-twin-dock/core.wasm', required: true, notices: [
     'arcade/frostglass-twin-dock/COPYING.txt', 'arcade/frostglass-twin-dock/SOURCE.txt', 'arcade/frostglass-twin-dock/BUILD.txt',
   ] },
+  { core: 'arcade/komorebi-shadow-press/core.wasm', required: true, notices: [
+    'arcade/komorebi-shadow-press/COPYING.txt', 'arcade/komorebi-shadow-press/SOURCE.txt', 'arcade/komorebi-shadow-press/BUILD.txt',
+  ] },
   { core: 'arcade/ribbon-duet/core.wasm', required: true, notices: [
     'arcade/ribbon-duet/COPYING.txt', 'arcade/ribbon-duet/SOURCE.txt', 'arcade/ribbon-duet/BUILD.txt',
   ] },

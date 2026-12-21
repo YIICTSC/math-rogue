@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,80);
+assert.equal(registered.length,81);
+const shadowPress=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-komorebi-shadow-press');
+assert(shadowPress);assert.equal(shadowPress.game.id,'pocket-komorebi-shadow-press');assert.equal(shadowPress.game.seconds,26);
+assert.deepEqual(E.POCKET_ORIGINS[shadowPress.key],{genre:'puzzle',title:'ArduLO',author:'Jon Thysell'});
 const ribbon=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-ribbon-duet');
 assert(ribbon);assert.equal(ribbon.game.id,'pocket-ribbon-duet');assert.equal(ribbon.game.seconds,9);
 assert.deepEqual(E.POCKET_ORIGINS[ribbon.key],{genre:'sports',title:'StickFighter',author:'Tony Mamacos'});
@@ -187,6 +190,7 @@ assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
  'lab/pocket-tailwind-handoff-lab',
  'lab/pocket-frostglass-twin-dock',
  'lab/pocket-orbit-ledger',
+ shadowPress.key,
 ]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);

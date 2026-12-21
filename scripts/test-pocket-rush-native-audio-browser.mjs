@@ -17,6 +17,8 @@ import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
 import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver.mjs';
+import {shadowDriver} from './fixtures/komorebi-shadow-press-rush-driver.mjs';
+import {shadowLayouts} from './fixtures/komorebi-shadow-layouts.mjs';
 import {duetDriver} from './fixtures/ribbon-duet-rush-driver.mjs';
 import {acornDriver} from './fixtures/acorn-loop-catcher-rush-driver.mjs';
 import {ledgerDriver} from './fixtures/orbit-ledger-rush-driver.mjs';
@@ -48,7 +50,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -644,6 +646,22 @@ try{
  assert((await native()).slice(duetLocal).every(([at,out])=>at===0&&out===0),'true final Ribbon sync respects local mute');
  await back();await nothingLeaves('Ribbon closes its owned graph on shared Return');
  console.log('PASS Ribbon Duet real choreography and clear with owned sound, both mutes, and Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="lab/pocket-komorebi-shadow-press"]').click();
+ const shadowHost=p.locator('.komorebi-shadow-press'),shadow=shadowDriver({host:shadowHost,hold:holdSnow,advance:tick,reach});
+ const shadowMoves=shadowLayouts[0].route;
+ await shadow.want('scene','title');await shadowHost.focus();await shadow.press(16);await shadow.want('scene','select');await shadow.press(16);await shadow.want('scene','field');
+ await shadow.place(shadowMoves[0],async()=>{before=(await native()).length;});await emitted(before,.43,'a real Shadow Press print has an exclusive scoped paper effect');
+ assert.equal((await state()).bgm,0,'no shared Rush BGM behind Shadow Press');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences Shadow Press');
+ const spMuted=(await native()).length;await shadow.place(shadowMoves[1]);assert((await native()).slice(spMuted).every(([at,out])=>at===0&&out===0),'real diagonal impression honors master mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));const shadowToggle=shadowHost.getByRole('button',{name:'Game sound',exact:true});
+ await shadowToggle.click();assert.equal(await shadowToggle.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'Shadow Press local mute closes its graph');
+ const spLocal=(await native()).length;await shadowHost.focus();await shadow.place(shadowMoves[2]);await shadow.want('phase',1);
+ assert((await native()).slice(spLocal).every(([at,out])=>at===0&&out===0),'actual perfect print honors cabinet mute');
+ await back();await nothingLeaves('Shadow Press closes its graph on shared Return');
+ console.log('PASS Shadow Press real printing with owned sound, both mutes and Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

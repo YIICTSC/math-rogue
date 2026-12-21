@@ -90,6 +90,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-frostglass-twin-dock':{genre:'puzzle',title:'Dark Star',author:'Mr.Blinky'},
  'roof/pocket-observatory-lens-match':{genre:'action',title:'Arduboy extension prototype',author:'NoobGeek-Ilia'},
  'yard/pocket-lantern-circuit-courier':{genre:'explore',title:'Star Honor',author:'Wenceslao Villanueva Jr'},
+ 'lab/pocket-komorebi-shadow-press':{genre:'puzzle',title:'ArduLO',author:'Jon Thysell'},
  'gym/pocket-ribbon-duet':{genre:'sports',title:'StickFighter',author:'Tony Mamacos'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];

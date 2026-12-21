@@ -140,8 +140,14 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/komorebi-shadow-press-rush-driver.mjs'
+      - 'scripts/fixtures/komorebi-shadow-layouts.mjs'
       - 'scripts/fixtures/ribbon-duet-rush-driver.mjs'
       - 'scripts/fixtures/ribbon-duet-courts.mjs'
+      - 'scripts/test-komorebi-shadow-press-*.mjs'
+      - 'scripts/build-komorebi-shadow-press.sh'
+      - 'vendor/thysell-shadow-scope/**'
+      - 'public/arcade/komorebi-shadow-press/**'
       - 'scripts/test-ribbon-duet-*.mjs'
       - 'scripts/build-ribbon-duet.sh'
       - 'vendor/mamacos-ribbon-duet/**'
@@ -412,7 +418,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 428 real input cases in four 107-case suites; allow slower browser runners enough margin.
+        # Run all 436 real input cases in four 109-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -476,6 +482,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/thysell-shadow-scope
+            public/arcade/komorebi-shadow-press
+            scripts/fixtures/komorebi-shadow-layouts.mjs
             vendor/mamacos-ribbon-duet
             public/arcade/ribbon-duet
             scripts/fixtures/ribbon-duet-courts.mjs
@@ -1209,6 +1218,23 @@ jobs:
           cmp "$RUNNER_TEMP/duet.wasm" public/arcade/ribbon-duet/core.wasm
           DUET_NATIVE=1 sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet-native"
           node scripts/test-ribbon-duet-native.mjs "$RUNNER_TEMP/duet-native" "$RUNNER_TEMP/duet.wasm"
+      - name: Check exact Jon Thysell MIT scope and independent Shadow Press
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/jonthysell/ArduLO/34d3b87a235dcedb682dcad9b9f95ed575650963
+          curl -fsSL --retry 2 "$url/LICENSE.md" -o /tmp/shadow-license
+          curl -fsSL --retry 2 "$url/src/ArduLO/GameEngine.cpp" -o /tmp/shadow-upstream
+          test "$(git hash-object /tmp/shadow-license)" = 31f13dec44047743ff03f8448ad971c0717c5d52
+          test "$(git hash-object /tmp/shadow-upstream)" = 8d1d8376effa46d2495ebffb983e5a68fe75f5ea
+          cmp /tmp/shadow-license vendor/thysell-shadow-scope/COPYING.txt
+          cmp /tmp/shadow-license public/arcade/komorebi-shadow-press/COPYING.txt
+          sed -n '43,49p;59,64p' /tmp/shadow-upstream
+          sh scripts/build-komorebi-shadow-press.sh /tmp/shadow.wasm
+          sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-repeat.wasm
+          cmp /tmp/shadow.wasm /tmp/shadow-repeat.wasm
+          cmp /tmp/shadow.wasm public/arcade/komorebi-shadow-press/core.wasm
+          SHADOW_NATIVE=1 sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-oracle
+          node scripts/test-komorebi-shadow-press-native.mjs /tmp/shadow.wasm /tmp/shadow-oracle
 
   verify:
     name: verify
