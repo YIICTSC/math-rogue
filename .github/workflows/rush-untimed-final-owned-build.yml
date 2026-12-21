@@ -1,0 +1,95 @@
+name: Final Rush Jikkuri WASM proof
+on:
+  push:
+    branches: [qa/rush117-final-untimed-build]
+permissions:
+  contents: read
+jobs:
+  owned:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    env:
+      CLANGXX: clang++-18
+      POCKET_WASM_CXX: clang++-18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/
+            public/arcade/
+            scripts/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.18.0
+      - name: Rebuild twice with Clang 18
+        run: |
+          "$CLANGXX" --version
+          mkdir -p /tmp/rush-jikkuri /tmp/rush-jikkuri-repeat
+          sh scripts/rift-glowlane-build.sh /tmp/rush-jikkuri/rift-glowlane.wasm
+          sh scripts/rift-glowlane-build.sh /tmp/rush-jikkuri-repeat/rift-glowlane.wasm
+          cmp /tmp/rush-jikkuri/rift-glowlane.wasm /tmp/rush-jikkuri-repeat/rift-glowlane.wasm
+          sh scripts/sirene-tide-lantern-build.sh /tmp/rush-jikkuri/sirene-tide-lantern.wasm
+          sh scripts/sirene-tide-lantern-build.sh /tmp/rush-jikkuri-repeat/sirene-tide-lantern.wasm
+          cmp /tmp/rush-jikkuri/sirene-tide-lantern.wasm /tmp/rush-jikkuri-repeat/sirene-tide-lantern.wasm
+          sh scripts/build-microtd-garden-lab.sh /tmp/rush-jikkuri/microtd-garden-lab.wasm
+          sh scripts/build-microtd-garden-lab.sh /tmp/rush-jikkuri-repeat/microtd-garden-lab.wasm
+          cmp /tmp/rush-jikkuri/microtd-garden-lab.wasm /tmp/rush-jikkuri-repeat/microtd-garden-lab.wasm
+          sh scripts/build-downdraft-shaft.sh /tmp/rush-jikkuri/downdraft-shaft.wasm
+          sh scripts/build-downdraft-shaft.sh /tmp/rush-jikkuri-repeat/downdraft-shaft.wasm
+          cmp /tmp/rush-jikkuri/downdraft-shaft.wasm /tmp/rush-jikkuri-repeat/downdraft-shaft.wasm
+          sh scripts/build-lagunita-lakeshore.sh /tmp/rush-jikkuri/lagunita-lakeshore.wasm
+          sh scripts/build-lagunita-lakeshore.sh /tmp/rush-jikkuri-repeat/lagunita-lakeshore.wasm
+          cmp /tmp/rush-jikkuri/lagunita-lakeshore.wasm /tmp/rush-jikkuri-repeat/lagunita-lakeshore.wasm
+          sh scripts/build-tackle-box-pilot.sh /tmp/rush-jikkuri/tackle-box-pilot.wasm
+          sh scripts/build-tackle-box-pilot.sh /tmp/rush-jikkuri-repeat/tackle-box-pilot.wasm
+          cmp /tmp/rush-jikkuri/tackle-box-pilot.wasm /tmp/rush-jikkuri-repeat/tackle-box-pilot.wasm
+          sh scripts/build-dazzle-glasswind.sh /tmp/rush-jikkuri/dazzle-glasswind.wasm
+          sh scripts/build-dazzle-glasswind.sh /tmp/rush-jikkuri-repeat/dazzle-glasswind.wasm
+          cmp /tmp/rush-jikkuri/dazzle-glasswind.wasm /tmp/rush-jikkuri-repeat/dazzle-glasswind.wasm
+          sh scripts/build-star-peg-solitaire.sh /tmp/rush-jikkuri/star-peg-solitaire.wasm
+          sh scripts/build-star-peg-solitaire.sh /tmp/rush-jikkuri-repeat/star-peg-solitaire.wasm
+          cmp /tmp/rush-jikkuri/star-peg-solitaire.wasm /tmp/rush-jikkuri-repeat/star-peg-solitaire.wasm
+          sha256sum /tmp/rush-jikkuri/*.wasm
+      - name: Verify old and optional mode paths
+        run: node scripts/test-rush-untimed-final-owned-native.mjs /tmp/rush-jikkuri
+      - name: Verified asset rift-glowlane
+        run: |
+          echo 'rift-glowlane base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/rift-glowlane.wasm
+          echo 'rift-glowlane base64 ends'
+      - name: Verified asset sirene-tide-lantern
+        run: |
+          echo 'sirene-tide-lantern base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/sirene-tide-lantern.wasm
+          echo 'sirene-tide-lantern base64 ends'
+      - name: Verified asset microtd-garden-lab
+        run: |
+          echo 'microtd-garden-lab base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/microtd-garden-lab.wasm
+          echo 'microtd-garden-lab base64 ends'
+      - name: Verified asset downdraft-shaft
+        run: |
+          echo 'downdraft-shaft base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/downdraft-shaft.wasm
+          echo 'downdraft-shaft base64 ends'
+      - name: Verified asset lagunita-lakeshore
+        run: |
+          echo 'lagunita-lakeshore base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/lagunita-lakeshore.wasm
+          echo 'lagunita-lakeshore base64 ends'
+      - name: Verified asset tackle-box-pilot
+        run: |
+          echo 'tackle-box-pilot base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/tackle-box-pilot.wasm
+          echo 'tackle-box-pilot base64 ends'
+      - name: Verified asset dazzle-glasswind
+        run: |
+          echo 'dazzle-glasswind base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/dazzle-glasswind.wasm
+          echo 'dazzle-glasswind base64 ends'
+      - name: Verified asset star-peg-solitaire
+        run: |
+          echo 'star-peg-solitaire base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/star-peg-solitaire.wasm
+          echo 'star-peg-solitaire base64 ends'

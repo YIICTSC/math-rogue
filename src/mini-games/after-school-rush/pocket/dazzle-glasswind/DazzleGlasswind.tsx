@@ -44,10 +44,10 @@ function gamepad(){
 }
 
 type Props={
- languageMode?:LanguageMode;palette?:DazPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+ languageMode?:LanguageMode;palette?:DazPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
-export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,
+export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<DazCore|null>(null);
@@ -115,7 +115,7 @@ export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embe
     const s=readDazzle(c,records[c.daz_read(1)]??0);
     if(key!==k){key=k;setScreen(s);}
     const brush=canvas.current?.getContext('2d');
-    if(brush){look=view;renderDazzle(brush,c,s,opts.palette,opts.languageMode!=='ENGLISH');}
+    if(brush){look=view;renderDazzle(brush,c,s,opts.palette,opts.languageMode!=='ENGLISH',trial&&untimedTrial);}
    }
    raf=requestAnimationFrame(t=>frame(c,t));
   }
@@ -126,7 +126,7 @@ export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embe
     const times:Record<string,unknown>=JSON.parse(localStorage.getItem(RECORD)??'{}');
     for(let i=0;i<9;i++){const v=times?.[String(i)];if(typeof v==='number'&&Number.isInteger(v)&&v>0&&v<9000)records[i]=v;}
    }catch{}
-   core.current=c;c.daz_reset(progress,trial?1:0);
+   core.current=c;c.daz_reset(progress,trial?(untimedTrial?2:1):0);
    if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
@@ -134,7 +134,7 @@ export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embe
    stop.abort();cancelAnimationFrame(raf);clearInput();core.current=null;
    window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);
   };
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,trial,untimedTrial]);
  const tr=(s:Parameters<typeof gameText>[1])=>gameText(languageMode,s);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.altKey||e.ctrlKey||e.metaKey||(e.key==='Enter'&&e.target instanceof HTMLButtonElement))return;

@@ -35,8 +35,9 @@ void cast(){
 }
 }
 extern "C" {
+static bool untimedTrial;
 void tackle_reset(int unlocked,int collection,int trial,unsigned int entropy){
- isTrial=trial!=0; phase=isTrial?Dock:Title; water=0; available=isTrial?1:clamp(unlocked,1,Waters);
+ isTrial=trial!=0;untimedTrial=trial==2; phase=isTrial?Dock:Title; water=0; available=isTrial?1:clamp(unlocked,1,Waters);
  caughtMask=isTrial?0:collection&32767; depth=1;lane=0;fish=-1;pull=length=0;
  reelLevel=level=castFrame=biteAt=reelFrame=elapsed=lastInput=serial=journal=active=edgeA=0;
  seed=entropy; castCount=0;
@@ -46,7 +47,7 @@ void tackle_release(){
 }
 void tackle_tick(int input){
  input&=63; const int edge=input&~lastInput;lastInput=input;
- if(isTrial && phase!=Caught && phase!=Escaped && phase!=Timeout && ++elapsed>=Limit){phase=Timeout;return;}
+ if(isTrial && phase!=Caught && phase!=Escaped && phase!=Timeout && ++elapsed>=Limit && !untimedTrial){phase=Timeout;return;}
  switch(phase){
   case Title: if(edge&(A|B))phase=Dock; break;
   case Dock:

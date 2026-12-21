@@ -44,7 +44,7 @@ const labels={1:S.left,2:S.right,4:S.up,8:S.down,16:S.a,32:S.b} as const;
 const tones:Readonly<Record<number,readonly number[]>>={1:[480,620],2:[523,784],3:[349,440,523],5:[231,194],6:[494,659],7:[523,659,784],8:[260,196],9:[233]};
 const path=(name:string)=>new URL(PATH+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 type Props={
- languageMode?:LanguageMode;palette?:MicroPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+ languageMode?:LanguageMode;palette?:MicroPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
 function padMask(){
@@ -55,7 +55,7 @@ function padMask(){
  }}catch{}
  return 0;
 }
-export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const view=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
@@ -141,7 +141,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
    if(next!==lastView){
     lastView=next;
     const row=microState(c),context=lcd.current?.getContext('2d');
-    if(context)drawMicro(context,row,c,a.palette,a.languageMode!=='ENGLISH',!!reduced?.matches,a.paused);
+    if(context)drawMicro(context,row,c,a.palette,a.languageMode!=='ENGLISH',!!reduced?.matches,a.paused,trial&&untimedTrial);
     setData(row);
     if(!trial&&row.phase===MicroPhase.Cover)setRecord(best[row.stage*2+row.pace]);
    }
@@ -150,7 +150,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   void loadMicro(coreUrl??path('core.wasm'),stop.signal).then(c=>{
    if(stop.signal.aborted)return;
-   engine.current=c;c.mt_reset(progress,pace,trial?1:0);
+   engine.current=c;c.mt_reset(progress,pace,trial?(untimedTrial?2:1):0);
    io.current={
     input(v){if(ended.current||live.current.paused||document.hidden)return;
      time(c,performance.now());localMask=v;c.mt_input(v|gamepad);settle(c);
@@ -164,7 +164,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
    window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);
    held.current.clear();const a=audio.current;audio.current=null;if(a)void a.close().catch(()=>{});
   };
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,trial,untimedTrial]);
  const tr=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.target instanceof HTMLSelectElement||e.altKey||e.ctrlKey||e.metaKey||

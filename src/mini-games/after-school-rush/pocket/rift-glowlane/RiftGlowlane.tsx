@@ -41,7 +41,7 @@ const asset=(name:string)=>new URL('arcade/rift-glowlane/'+name,new URL(import.m
 const original='https://github.com/sub1inear/rift/blob/82d6266b38866da355d32c83ffefa629e3f1855f/src/player.cpp#L47-L73';
 export type GlowSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
 type Props={languageMode?:LanguageMode;palette?:GlowInk;coreUrl?:string;embedded?:boolean;paused?:boolean;renderDevice?:(s:GlowSlots)=>ReactNode;
- hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
 type View={scene:GlowScene;stage:number;phase:number;pause:boolean;};
 const INIT:View={scene:'cover',stage:0,phase:0,pause:false};
 function gamepad(){
@@ -52,7 +52,7 @@ function gamepad(){
    (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?MENU:0);
  } catch{return 0;}
 }
-export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const mode=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});mode.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
  const input=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,cancel:false});
@@ -70,7 +70,7 @@ export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl
   function clear(){flush(false);core?.rv_cancel();ms0=bank=prev=0;releasePad=true;}
   function visible(){clear();if(document.hidden)audio.current?.pause();else if(!pause&&!mode.current.paused)void audio.current?.resume();}
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',visible);
-  const start=(w:GlowCore)=>{scene='gallery';pause=false;event=0;w.rv_begin(stage,Number(trial));flush(false);};
+  const start=(w:GlowCore)=>{scene='gallery';pause=false;event=0;w.rv_begin(stage,trial&&untimedTrial?2:Number(trial));flush(false);};
   function loop(w:GlowCore,ms:number){
    if(abort.signal.aborted)return;
    const m=mode.current,clock=Math.floor(ms/90),d=input.current;
@@ -139,7 +139,7 @@ export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;clear();window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',visible);};
- },[audioScope,coreUrl,retry,trial]);
+ },[audioScope,coreUrl,retry,trial,untimedTrial]);
 
  const t=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const press=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
