@@ -24,7 +24,7 @@ export function photoDriver({host,hold,reach,advance}){
   if(await n('plane')!==(correctPlane?p:1-p))await press(32);
   await position('y',y);
  }
- async function snap(r,i){await prepare(r,i);await seek(4);await press(16);await want('progress',i+1);await want('last',4);}
+ async function snap(r,i){await prepare(r,i);await position('x',64);await seek(4);await press(16);await want('progress',i+1);await want('last',4);}
  async function wrongFocus(r,i){
   const before=await n('stock');await prepare(r,i,false);await seek(2);await press(16);await want('last',2);await want('stock',before-1);await want('progress',i);
  }

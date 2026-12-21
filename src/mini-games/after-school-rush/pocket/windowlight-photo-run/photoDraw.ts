@@ -23,8 +23,21 @@ export function drawPhoto(c:CanvasRenderingContext2D,scene:Scene,m:PhotoFrame|un
  function landscape(t:number){
   box(0,11,128,44,sky);box(0,33,128,21,land);
   const moon=105-Math.floor(t/14)%26;box(moon,15,9,5,accent);box(moon+2,13,5,9,accent);
-  for(let i=-1;i<8;i++){const x=5+i*20-Math.floor(t/8)%20;for(let j=0;j<4;j++)box(x+j*2,31-j*2,24-j*6,2,mid);}
-  for(let i=-1;i<10;i++){const x=5+i*14-Math.floor(t/2)%14;box(x,48,9,2,sky);box(x+4,44,3,4,sky);box(x+6,42,4,2,sky);}
+  const route=(m?.stage??stage)%8;
+  for(let i=-1;i<8;i++){
+   const x=5+i*20-Math.floor(t/8)%20,b=(i%3+3)%3;
+   if(route===1){box(x,23+b*2,12,10-b*2,mid);box(x+3,20+b*2,7,4,mid);box(x+6,25+b*2,2,3,sky);}
+   else if(route===2){box(x,31,13,1,mid);box(x+3,34,14,1,sky);box(x+9,38,9,1,accent);}
+   else if(route===6||route===7){box(x,13+b*6,2,1,accent);box(x+1,12+b*6,1,3,accent);box(x,31-b,12,2,mid);}
+   else for(let j=0;j<5;j++)box(x+j*(route===3?1:2),32-j-(route===5?j:0),Math.max(3,25-j*(route===4?4:5)),2,mid);
+  }
+  for(let i=-1;i<10;i++){
+   const x=5+i*14-Math.floor(t/2)%14,b=(i%3+3)%3;
+   if(route===2){box(x,44+b,8,1,sky);box(x+3,47+b,8,1,mid);}
+   else if(route===5){box(x+2,44+b,7,1,sky);box(x+5,41+b,1,7,sky);}
+   else if(route===1||route===4){box(x,48,9,2,sky);box(x+3,43-b,3,5+b,sky);box(x+1,44-b,7,1,sky);}
+   else {box(x,48,9,2,sky);box(x+4,44,3,4,sky);box(x+6,42,4,2,sky);}
+  }
   for(let i=-1;i<9;i++){const x=6+i*17-t%17;box(x,52,9,1,bg);}
   box(0,10,128,1,mid);box(0,54,128,2,mid);box(0,11,2,43,bg);box(126,11,2,43,bg);
  }
