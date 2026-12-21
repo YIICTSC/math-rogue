@@ -1,0 +1,4 @@
+Original independent C++ cabinet kernel; no Arduboy device binary or code included.
+Reproduce on Ubuntu 24.04: sh scripts/build-prism-imprint-hall.sh public/arcade/prism-imprint-hall/core.wasm
+Native verification: PRISM_HALL_NATIVE=1 sh scripts/build-prism-imprint-hall.sh /tmp/prism-native
+node scripts/test-prism-imprint-hall-native.mjs /tmp/prism-native public/arcade/prism-imprint-hall/core.wasm

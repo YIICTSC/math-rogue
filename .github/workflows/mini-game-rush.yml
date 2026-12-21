@@ -147,6 +147,31 @@ on:
       - 'scripts/build-starlit-parcel-deck.sh'
       - 'scripts/fixtures/starlit-parcel-deck.mjs'
       - 'scripts/fixtures/rush-89-batch.mjs'
+      - 'scripts/fixtures/rush-93-batch.mjs'
+      - 'scripts/fixtures/prism-imprint-hall.mjs'
+      - 'scripts/fixtures/prism-imprint-rush-driver.mjs'
+      - 'scripts/fixtures/dusk-aviary-guide.mjs'
+      - 'scripts/fixtures/dusk-aviary-rush-driver.mjs'
+      - 'scripts/fixtures/sunset-tesserae-box-rush-driver.mjs'
+      - 'scripts/fixtures/sunset-tesserae-box.mjs'
+      - 'scripts/fixtures/livewire-lantern.mjs'
+      - 'scripts/fixtures/livewire-rush-driver.mjs'
+      - 'scripts/test-prism-imprint-hall-*.mjs'
+      - 'scripts/build-prism-imprint-hall.sh'
+      - 'vendor/obono-prism-imprint/**'
+      - 'public/arcade/prism-imprint-hall/**'
+      - 'scripts/test-dusk-aviary-guide-*.mjs'
+      - 'scripts/build-dusk-aviary-guide.sh'
+      - 'vendor/ppot-dusk-aviary/**'
+      - 'public/arcade/dusk-aviary-guide/**'
+      - 'scripts/test-sunset-tesserae-box-*.mjs'
+      - 'scripts/build-sunset-tesserae-box.sh'
+      - 'vendor/obono-sunset-tesserae/**'
+      - 'public/arcade/sunset-tesserae-box/**'
+      - 'scripts/test-livewire-lantern-*.mjs'
+      - 'scripts/build-livewire-lantern.sh'
+      - 'vendor/raccoon-livewire-lantern/**'
+      - 'public/arcade/livewire-lantern/**'
       - 'scripts/test-quiet-moon-landing-*.mjs'
       - 'scripts/build-quiet-moon-landing.sh'
       - 'vendor/williams-quiet-moon/**'
@@ -465,8 +490,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 500 real input cases in four 125-case suites; allow slower browser runners enough margin.
-        shard: ['1/4', '2/4', '3/4', '4/4']
+        # 532 actual browser cases split across five shards (107/107/106/106/106) without losing coverage.
+        shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       POCKET_NATURAL_SHARD: ${{ matrix.shard }}
@@ -551,6 +576,26 @@ jobs:
             scripts/test-star-number-grid-native.mjs
             scripts/fixtures/star-number-grid.mjs
             vendor/pmwasson-forkline
+            vendor/obono-prism-imprint
+            public/arcade/prism-imprint-hall
+            scripts/build-prism-imprint-hall.sh
+            scripts/test-prism-imprint-hall-native.mjs
+            scripts/fixtures/prism-imprint-hall.mjs
+            vendor/ppot-dusk-aviary
+            public/arcade/dusk-aviary-guide
+            scripts/build-dusk-aviary-guide.sh
+            scripts/test-dusk-aviary-guide-native.mjs
+            scripts/fixtures/dusk-aviary-guide.mjs
+            vendor/obono-sunset-tesserae
+            public/arcade/sunset-tesserae-box
+            scripts/build-sunset-tesserae-box.sh
+            scripts/test-sunset-tesserae-box-native.mjs
+            scripts/fixtures/sunset-tesserae-box.mjs
+            vendor/raccoon-livewire-lantern
+            public/arcade/livewire-lantern
+            scripts/build-livewire-lantern.sh
+            scripts/test-livewire-lantern-native.mjs
+            scripts/fixtures/livewire-lantern.mjs
             public/arcade/forkline-rally
             scripts/build-forkline-rally.sh
             scripts/test-forkline-rally-native.mjs
@@ -1438,6 +1483,70 @@ jobs:
           cmp "$RUNNER_TEMP/fork-MIT" public/arcade/forkline-rally/COPYING.txt
           FORK_NATIVE=1 sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork-native"
           node scripts/test-forkline-rally-native.mjs "$RUNNER_TEMP/fork-native" "$RUNNER_TEMP/fork.wasm"
+
+      - name: Verify scoped Prism Imprint Hall license and byte-identical engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-imprint-hall/core.wasm
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/prism-MIT"
+          curl -fsSL --retry 2 "$src/lasers/info.json" -o "$RUNNER_TEMP/prism-author"
+          curl -fsSL --retry 2 "$src/lasers/game.cpp" -o "$RUNNER_TEMP/prism-scope"
+          test "$(git hash-object "$RUNNER_TEMP/prism-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/prism-author")" = 9f8fc79b82f36ce6a32d3c70567a896861152242
+          test "$(git hash-object "$RUNNER_TEMP/prism-scope")" = 3e77ee79a38e36226faca490cc304c98ea086ca4
+          cmp "$RUNNER_TEMP/prism-MIT" public/arcade/prism-imprint-hall/COPYING.txt
+          PRISM_HALL_NATIVE=1 sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-imprint-hall-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+
+      - name: Verify scoped Dusk Aviary Guide license and byte-identical engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary.wasm"
+          cmp "$RUNNER_TEMP/aviary.wasm" public/arcade/dusk-aviary-guide/core.wasm
+          source=https://raw.githubusercontent.com/Press-Play-On-Tape/Lion/022ba38165c4d117ba54f8cd3f8da453e8e0e79e
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/aviary-BSD"
+          curl -fsSL --retry 2 "$source/Lion.ino" -o "$RUNNER_TEMP/aviary-info"
+          curl -fsSL --retry 2 "$source/Lion_PlayGame.ino" -o "$RUNNER_TEMP/aviary-orig"
+          test "$(git hash-object "$RUNNER_TEMP/aviary-BSD")" = 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b
+          test "$(git hash-object "$RUNNER_TEMP/aviary-info")" = c92e2065587e40b2d08261e93c29f4e50c3ee331
+          test "$(git hash-object "$RUNNER_TEMP/aviary-orig")" = fbec436dbfc45f97b2879da8b1fbb730f49b939e
+          cmp "$RUNNER_TEMP/aviary-BSD" public/arcade/dusk-aviary-guide/COPYING.txt
+          AVIARY_NATIVE=1 sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary-native"
+          node scripts/test-dusk-aviary-guide-native.mjs "$RUNNER_TEMP/aviary-native" "$RUNNER_TEMP/aviary.wasm"
+
+      - name: Verify scoped Sunset Tesserae Box license and byte-identical engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-sunset-tesserae-box.sh "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/sunset-tesserae-box/core.wasm
+          source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/samegame/info.json" -o "$RUNNER_TEMP/info"
+          curl -fsSL --retry 2 "$source/samegame/game.cpp" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/info")" = 29dfed580435ee7d0b716498fd34fb59c4293f76
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = a6f8ddf4a04e381fdbd13c651150df7e4aebf1f0
+          cmp "$RUNNER_TEMP/license" public/arcade/sunset-tesserae-box/COPYING.txt
+          SUNSET_NATIVE=1 sh scripts/build-sunset-tesserae-box.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-sunset-tesserae-box-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+
+      - name: Verify scoped Livewire Lantern license and byte-identical engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire.wasm"
+          cmp "$RUNNER_TEMP/wire.wasm" public/arcade/livewire-lantern/core.wasm
+          source=https://raw.githubusercontent.com/graziel666/Cooties-Attack/ddab578a2923efba7322ee8081e9d5a7d25dbcac
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/wire-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/wire-README"
+          curl -fsSL --retry 2 "$source/cooties/game.h" -o "$RUNNER_TEMP/wire-orig"
+          test "$(git hash-object "$RUNNER_TEMP/wire-MIT")" = a6dd90aefc8eb8fff930a421940caee165dbb9f5
+          test "$(git hash-object "$RUNNER_TEMP/wire-README")" = 2d269841649ad927a5e1a6b475d9063f22afb05c
+          test "$(git hash-object "$RUNNER_TEMP/wire-orig")" = 311d417a8def31bdafbd23a152935d2ed4419def
+          cmp "$RUNNER_TEMP/wire-MIT" public/arcade/livewire-lantern/COPYING.txt
+          WIRE_NATIVE=1 sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire-native"
+          node scripts/test-livewire-lantern-native.mjs "$RUNNER_TEMP/wire-native" "$RUNNER_TEMP/wire.wasm"
 
   verify:
     name: verify

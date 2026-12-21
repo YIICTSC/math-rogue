@@ -1,0 +1,7 @@
+Livewire Lantern / 放課後 ひかりのまがり角
+Independent Learning Rogue nonviolent arcade cabinet. Concept reference: Cooties Attack (Shooter/cooties.hex) by The Programming Raccoon (graziel666).
+Author Arduboy README blob 2d269841649ad927a5e1a6b475d9063f22afb05c; exact tree https://github.com/graziel666/Cooties-Attack/tree/ddab578a2923efba7322ee8081e9d5a7d25dbcac
+Only concept: updating an already active moving object's direction from the player's next direction input, not locking it at activation. Author cooties/game.h blob 311d417a8def31bdafbd23a152935d2ed4419def, lines 185–215.
+https://github.com/graziel666/Cooties-Attack/blob/ddab578a2923efba7322ee8081e9d5a7d25dbcac/cooties/game.h#L185-L215
+Unaltered MIT ©2021 The Programming Raccoon (license blob a6dd90aefc8eb8fff930a421940caee165dbb9f5) in COPYING.txt. No author endorsement or ROM equivalence.
+No source statements, original executable, game controls, weapons/combat, creatures, sprites, maps, Font3x5 or other fonts, sound, tables, EEPROM or images reused. Discrete theater-room traversal, turn timing, light pads, sounds, records and art are new.

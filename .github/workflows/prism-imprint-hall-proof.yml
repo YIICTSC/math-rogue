@@ -1,0 +1,89 @@
+name: Prism Imprint Hall scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-prism-imprint-hall']
+    paths:
+      - '.github/workflows/prism-imprint-hall-proof.yml'
+      - 'vendor/obono-prism-imprint/**'
+      - 'public/arcade/prism-imprint-hall/**'
+      - 'src/mini-games/after-school-rush/pocket/prism-imprint-hall/**'
+      - 'scripts/*prism-imprint-hall*'
+      - 'scripts/fixtures/prism-imprint-hall.mjs'
+      - 'scripts/fixtures/prism-imprint-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: prism-imprint-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/obono-prism-imprint
+            public/arcade/prism-imprint-hall
+            scripts/build-prism-imprint-hall.sh
+            scripts/test-prism-imprint-hall-native.mjs
+            scripts/fixtures/prism-imprint-hall.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent ray-matching kernel
+        run: |
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/prism-MIT"
+          curl -fsSL --retry 2 "$src/lasers/info.json" -o "$RUNNER_TEMP/prism-author"
+          curl -fsSL --retry 2 "$src/lasers/game.cpp" -o "$RUNNER_TEMP/prism-scope"
+          test "$(git hash-object "$RUNNER_TEMP/prism-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/prism-author")" = 9f8fc79b82f36ce6a32d3c70567a896861152242
+          test "$(git hash-object "$RUNNER_TEMP/prism-scope")" = 3e77ee79a38e36226faca490cc304c98ea086ca4
+          cmp "$RUNNER_TEMP/prism-MIT" public/arcade/prism-imprint-hall/COPYING.txt
+          sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism.wasm"
+          sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" "$RUNNER_TEMP/repeat.wasm"
+          PRISM_HALL_NATIVE=1 sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-imprint-hall-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+          if [ -f public/arcade/prism-imprint-hall/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-imprint-hall/core.wasm
+          else
+            printf 'PRISM_HALL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/prism.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/prism.wasm"
+          git hash-object "$RUNNER_TEMP/prism.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated imprint cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/prism-imprint-hall/PrismImprintHall.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Cross and record the new halls with keyboard and touch
+        run: |
+          sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism-screen.wasm"
+          if [ -f public/arcade/prism-imprint-hall/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism-screen.wasm" public/arcade/prism-imprint-hall/core.wasm
+          else
+            export PRISM_HALL_TEMP_WASM="$RUNNER_TEMP/prism-screen.wasm"
+          fi
+          node scripts/test-prism-imprint-hall-browser.mjs
+        env:
+          PRISM_HALL_PROOF: prism-imprint-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prism-imprint-real-cabinets
+          path: prism-imprint-proof
+          if-no-files-found: ignore

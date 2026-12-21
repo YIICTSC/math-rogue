@@ -39,6 +39,18 @@ export const pocketDistributions = [
   { core: 'arcade/star-number-grid/core.wasm', required: true, notices: [
     'arcade/star-number-grid/COPYING.txt', 'arcade/star-number-grid/SOURCE.txt', 'arcade/star-number-grid/BUILD.txt',
   ] },
+  { core: 'arcade/prism-imprint-hall/core.wasm', required: true, notices: [
+    'arcade/prism-imprint-hall/COPYING.txt', 'arcade/prism-imprint-hall/SOURCE.txt', 'arcade/prism-imprint-hall/BUILD.txt',
+  ] },
+  { core: 'arcade/dusk-aviary-guide/core.wasm', required: true, notices: [
+    'arcade/dusk-aviary-guide/COPYING.txt', 'arcade/dusk-aviary-guide/SOURCE.txt', 'arcade/dusk-aviary-guide/BUILD.txt',
+  ] },
+  { core: 'arcade/sunset-tesserae-box/core.wasm', required: true, notices: [
+    'arcade/sunset-tesserae-box/COPYING.txt', 'arcade/sunset-tesserae-box/SOURCE.txt', 'arcade/sunset-tesserae-box/BUILD.txt',
+  ] },
+  { core: 'arcade/livewire-lantern/core.wasm', required: true, notices: [
+    'arcade/livewire-lantern/COPYING.txt', 'arcade/livewire-lantern/SOURCE.txt', 'arcade/livewire-lantern/BUILD.txt',
+  ] },
   { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
     'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
   ] },

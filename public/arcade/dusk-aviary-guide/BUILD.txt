@@ -1,0 +1,4 @@
+sh scripts/build-dusk-aviary-guide.sh /tmp/aviary.wasm
+AVIARY_NATIVE=1 sh scripts/build-dusk-aviary-guide.sh /tmp/aviary
+node scripts/test-dusk-aviary-guide-native.mjs /tmp/aviary /tmp/aviary.wasm
+CI Ubuntu 24.04 clang/lld; freestanding WASM with no imports, no ROM or author assets required.

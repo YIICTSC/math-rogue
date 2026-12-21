@@ -1,0 +1,90 @@
+name: Dusk Aviary Guide scoped BSD cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-dusk-aviary-guide']
+    paths:
+      - '.github/workflows/dusk-aviary-guide-proof.yml'
+      - 'scripts/*dusk-aviary-guide*'
+      - 'scripts/fixtures/dusk-aviary-guide.mjs'
+      - 'scripts/fixtures/dusk-aviary-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/dusk-aviary-guide/**'
+      - 'vendor/ppot-dusk-aviary/**'
+      - 'public/arcade/dusk-aviary-guide/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-dusk-aviary-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/ppot-dusk-aviary
+            public/arcade/dusk-aviary-guide
+            scripts/build-dusk-aviary-guide.sh
+            scripts/test-dusk-aviary-guide-native.mjs
+            scripts/fixtures/dusk-aviary-guide.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream BSD author evidence and exercise all authored paired arrivals
+        run: |
+          source=https://raw.githubusercontent.com/Press-Play-On-Tape/Lion/022ba38165c4d117ba54f8cd3f8da453e8e0e79e
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/aviary-BSD"
+          curl -fsSL --retry 2 "$source/Lion.ino" -o "$RUNNER_TEMP/aviary-info"
+          curl -fsSL --retry 2 "$source/Lion_PlayGame.ino" -o "$RUNNER_TEMP/aviary-orig"
+          test "$(git hash-object "$RUNNER_TEMP/aviary-BSD")" = 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b
+          test "$(git hash-object "$RUNNER_TEMP/aviary-info")" = c92e2065587e40b2d08261e93c29f4e50c3ee331
+          test "$(git hash-object "$RUNNER_TEMP/aviary-orig")" = fbec436dbfc45f97b2879da8b1fbb730f49b939e
+          cmp "$RUNNER_TEMP/aviary-BSD" public/arcade/dusk-aviary-guide/COPYING.txt
+          sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary.wasm"
+          sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/aviary.wasm" "$RUNNER_TEMP/repeat.wasm"
+          AVIARY_NATIVE=1 sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary-native"
+          node scripts/test-dusk-aviary-guide-native.mjs "$RUNNER_TEMP/aviary-native" "$RUNNER_TEMP/aviary.wasm"
+          if [ -f public/arcade/dusk-aviary-guide/core.wasm ]; then
+            cmp "$RUNNER_TEMP/aviary.wasm" public/arcade/dusk-aviary-guide/core.wasm
+          else
+            printf 'AVIARY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/aviary.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/aviary.wasm"
+          git hash-object "$RUNNER_TEMP/aviary.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/dusk-aviary-guide/DuskAviaryGuide.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary-screen.wasm"
+          if [ -f public/arcade/dusk-aviary-guide/core.wasm ]; then
+            cmp "$RUNNER_TEMP/aviary-screen.wasm" public/arcade/dusk-aviary-guide/core.wasm
+          else
+            export AVIARY_TEMP_WASM="$RUNNER_TEMP/aviary-screen.wasm"
+          fi
+          node scripts/test-dusk-aviary-guide-browser.mjs
+        env:
+          AVIARY_PROOF: dusk-aviary-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dusk-aviary-real-cabinets
+          path: dusk-aviary-proof
+          if-no-files-found: ignore

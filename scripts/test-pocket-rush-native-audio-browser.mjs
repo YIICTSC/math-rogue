@@ -20,6 +20,7 @@ import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver
 import {parcelDriver} from './fixtures/starlit-parcel-rush-driver.mjs';
 import {rooms as parcelCourses} from './fixtures/starlit-parcel-deck.mjs';
 import {batch89Modes,enterBatch89Full} from './fixtures/rush-89-batch.mjs';
+import {batch93Modes} from './fixtures/rush-93-batch.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -57,7 +58,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck','yard/pocket-quiet-moon-landing','gym/pocket-kitten-balloon-relay','lab/pocket-star-number-grid','yard/pocket-forkline-rally'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck','yard/pocket-quiet-moon-landing','gym/pocket-kitten-balloon-relay','lab/pocket-star-number-grid','yard/pocket-forkline-rally','yard/pocket-prism-imprint-hall','yard/pocket-dusk-aviary-guide','lab/pocket-sunset-tesserae-box','yard/pocket-livewire-lantern'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -739,7 +740,7 @@ try{
  assert((await native()).slice(shipLocal).every(([at,out])=>at===0&&out===0),'true third route respects cabinet mute');
  await back();await nothingLeaves('parcel audio closes at shared Return');
  console.log('PASS Starlit Parcel Deck real two-scan deliveries, exclusive sound, master and local mute, Return');
- for(const mode of batch89Modes){
+ for(const mode of [...batch89Modes,...batch93Modes]){
   await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
   await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
   const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach});
