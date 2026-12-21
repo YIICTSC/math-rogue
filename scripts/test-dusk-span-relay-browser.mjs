@@ -122,7 +122,9 @@ try{
    assert.equal(await val('length'),0);assert.equal(await val('span'),0);
    await cross('under');assert.equal(await val('outcome'),-1);assert.deepEqual((await state()).outcomes,[false]);assert.equal((await state()).found,0);
   }else{
-   assert.ok(await val('remaining')>0);
+   assert.equal(await val('remaining'),0);
+   await page.clock.runFor(11_500);await wait('phase',0);
+   assert.deepEqual((await state()).outcomes,[]);
    await page.locator('#host').click();await wait('phase',7);
    assert.deepEqual((await state()).outcomes,[]);assert.equal((await state()).found,0);
   }

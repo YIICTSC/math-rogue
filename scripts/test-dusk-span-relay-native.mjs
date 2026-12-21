@@ -44,6 +44,8 @@ for(const mode of ['short','last','over','very-long']){
  else{assert.equal(f[2],6);assert.equal(f[1],0);assert.equal(f[13],0);}
 }
 start(0,1);repeat(0,599);assert.equal(f[3],1);tick();assert.equal(f[2],7);assert.equal(f[12],0);
+start(0,2);repeat(0,900);assert.equal(f[3],0);assert.equal(f[2],0);assert.equal(f[18],1);
+aim(center());assert.equal(f[1],1);aim(center());assert.equal(f[2],5);
 start(5);repeat(32,350);assert.equal(f[2],1);assert.equal(f[8],84);assert.equal(f[1],0);
 start(0);repeat(32,40);assert.equal(f[2],1);sample(2,0);assert.equal(f[2],0);tick();assert.equal(f[13],0);
 start(-2);assert.equal(f[0],0);start(999);assert.equal(f[0],7);
