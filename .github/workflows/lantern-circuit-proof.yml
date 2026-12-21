@@ -11,6 +11,7 @@ on:
       - 'scripts/fixtures/lantern-circuit-routes.mjs'
       - 'scripts/fixtures/lantern-circuit-rush-driver.mjs'
       - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'scripts/test-rush-native-deck.mjs'
       - 'src/mini-games/after-school-rush/pocket/LicensedPocketGame.tsx'
       - 'src/mini-games/after-school-rush/pocket/licensedEntries.ts'
       - 'src/mini-games/after-school-rush/pocket/genreCatalog.ts'

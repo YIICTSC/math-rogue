@@ -511,6 +511,7 @@ try{
  const lLocal=(await native()).length;await lhost.focus();await lantern.run(lanternFull.slice(6));
  assert((await native()).slice(lLocal).every(([at,out])=>at===0&&out===0),'third actual transmission is silent with cabinet mute');
  await back();await nothingLeaves('lighthouse audio closes on shared Return');
+ console.log('PASS Lantern Circuit actual deliveries with owned sound, master and cabinet mute, and shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
