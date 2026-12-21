@@ -1,0 +1,5 @@
+Frostglass Twin Dock / こおりの標本ドック
+New two-sample museum docking puzzle. Concept credit to Mr.Blinky for the Arduboy controls in DarkStar, pin 29e6273b90d54659b731ceae06b54e0c1dae33d5:
+https://github.com/MrBlinky/DarkStar/blob/29e6273b90d54659b731ceae06b54e0c1dae33d5/darkstar/game.h
+Scoped input ideas only: L10–15 stop at obstacle, L49–55 alternate the controlled shape, L99–103 select with B, L122–125 continue a straight slide. Git blob 39ce631cfb66b065701a62806e7b8ac4e944f022.
+Upstream CC0 license Git blob 354f1e04f1247b3ddcbfc83b7519594d0f1ba261 is copied unaltered to COPYING.txt. The cited control code is not copied. The credited HpDUSS/Joe Wingbermuehle Dstar maps, prior physics values/collecting, animation, face art, fonts, tiles, sounds and firmware/ROM/HEX are all excluded. Braking patches, two-shape simultaneous docking, all boards, parsing, LCD, synthesis and progress are new.

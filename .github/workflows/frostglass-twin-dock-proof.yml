@@ -1,0 +1,89 @@
+name: Frostglass Twin Dock scoped CC0 cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-frostglass-twin-dock']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/frostglass-twin-dock/**'
+      - 'public/arcade/frostglass-twin-dock/**'
+      - 'vendor/mrblinky-frostglass/**'
+      - 'scripts/build-frostglass-twin-dock.sh'
+      - 'scripts/test-frostglass-twin-dock-*.mjs'
+      - 'scripts/fixtures/frostglass-boards.mjs'
+      - '.github/workflows/frostglass-twin-dock-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-frostglass-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/mrblinky-frostglass
+            public/arcade/frostglass-twin-dock
+            scripts/build-frostglass-twin-dock.sh
+            scripts/test-frostglass-twin-dock-native.mjs
+            scripts/fixtures/frostglass-boards.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact CC0 scope and build twice
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/MrBlinky/DarkStar/29e6273b90d54659b731ceae06b54e0c1dae33d5
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/frost-license
+          curl -fsSL --retry 2 "$url/darkstar/game.h" -o /tmp/frost-upstream
+          test "$(git hash-object /tmp/frost-license)" = 354f1e04f1247b3ddcbfc83b7519594d0f1ba261
+          test "$(git hash-object /tmp/frost-upstream)" = 39ce631cfb66b065701a62806e7b8ac4e944f022
+          cmp /tmp/frost-license vendor/mrblinky-frostglass/COPYING.txt
+          cmp /tmp/frost-license public/arcade/frostglass-twin-dock/COPYING.txt
+          sed -n '10,15p;49,55p;99,103p;122,125p' /tmp/frost-upstream
+          sh scripts/build-frostglass-twin-dock.sh /tmp/frost.wasm
+          sh scripts/build-frostglass-twin-dock.sh /tmp/frost-repeat.wasm
+          cmp /tmp/frost.wasm /tmp/frost-repeat.wasm
+          if [ -f public/arcade/frostglass-twin-dock/core.wasm ]; then
+            cmp /tmp/frost.wasm public/arcade/frostglass-twin-dock/core.wasm
+          fi
+          FROST_NATIVE=1 sh scripts/build-frostglass-twin-dock.sh /tmp/frost-oracle
+          node scripts/test-frostglass-twin-dock-native.mjs /tmp/frost.wasm /tmp/frost-oracle
+          printf 'FROST_WASM_BASE64='
+          base64 -w0 /tmp/frost.wasm
+          printf '\n'
+          sha256sum /tmp/frost.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Use the verified engine and exercise six genuine cabinet viewports
+        run: |
+          sh scripts/build-frostglass-twin-dock.sh /tmp/frost-screen.wasm
+          if [ -f public/arcade/frostglass-twin-dock/core.wasm ]; then
+            cmp /tmp/frost-screen.wasm public/arcade/frostglass-twin-dock/core.wasm
+          else
+            cp /tmp/frost-screen.wasm public/arcade/frostglass-twin-dock/core.wasm
+          fi
+          node scripts/test-frostglass-twin-dock-browser.mjs
+        env:
+          FROST_PROOF: frost-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frostglass-twin-dock-six-cabinets
+          path: frost-proof
+          if-no-files-found: ignore
