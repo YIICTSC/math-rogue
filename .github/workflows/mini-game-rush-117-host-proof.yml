@@ -1,7 +1,7 @@
 name: Rush four cabinet host proof (114–117)
 on:
   push:
-    branches: [codex/mini-game-rush-audio-visual-117-four-cabinet-batch]
+    branches: [codex/pocket-117-fixture-preflight]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +34,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify independent shelf order and legitimate trial rotations before browser cases
+        if: matrix.game == 'saltwind'
+        run: node scripts/test-rush-native-deck.mjs
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
       - uses: actions/upload-artifact@v7
         if: always()
