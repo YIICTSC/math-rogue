@@ -46,7 +46,7 @@ jobs:
           sh scripts/build-komorebi-shadow-press.sh /tmp/shadow.wasm
           sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-repeat.wasm
           cmp /tmp/shadow.wasm /tmp/shadow-repeat.wasm
-          if [ -f public/arcade/komorebi-shadow-press/core.wasm ]; then cmp /tmp/shadow.wasm public/arcade/komorebi-shadow-press/core.wasm; fi
+          cmp /tmp/shadow.wasm public/arcade/komorebi-shadow-press/core.wasm
           SHADOW_NATIVE=1 sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-oracle
           node scripts/test-komorebi-shadow-press-native.mjs /tmp/shadow.wasm /tmp/shadow-oracle
           printf 'SHADOW_WASM_BASE64='
@@ -71,7 +71,7 @@ jobs:
       - name: Use the verified engine and exercise six genuine cabinet viewports
         run: |
           sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-screen.wasm
-          if [ -f public/arcade/komorebi-shadow-press/core.wasm ]; then cmp /tmp/shadow-screen.wasm public/arcade/komorebi-shadow-press/core.wasm; else cp /tmp/shadow-screen.wasm public/arcade/komorebi-shadow-press/core.wasm; fi
+          cmp /tmp/shadow-screen.wasm public/arcade/komorebi-shadow-press/core.wasm
           node scripts/test-komorebi-shadow-press-browser.mjs
         env:
           SHADOW_PROOF: shadow-press-proof
