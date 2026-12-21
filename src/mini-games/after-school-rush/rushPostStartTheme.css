@@ -1,0 +1,312 @@
+/* The post-title UI is an extension of the Codex title's night workbench.
+   Ink/plum, bright vermilion strips and aqua instrument light are sampled
+   visually from the portrait + landscape art and their authored title CSS.
+   Keep gameplay pixels, button geometry, safe-area math and saves elsewhere. */
+:is(.asr-root, .asr-library-player) {
+  --rush-ink: #170c19;
+  --rush-night: #100e19;
+  --rush-panel: #241623;
+  --rush-raised: #34202c;
+  --rush-line: #c46d76;
+  --rush-line-soft: #755064;
+  --rush-red: #e83c4b;
+  --rush-coral: #ff9b92;
+  --rush-paper: #fff3ef;
+  --rush-muted: #dfc6cd;
+  --rush-aqua: #89e7eb;
+  --rush-amber: #ffe29d;
+  --rush-shadow: #540d25;
+  --rush-lcd-black: #121825;
+  --rush-score-font: "Rush Pixel", ui-monospace, monospace;
+  --rush-night-surface:
+    radial-gradient(circle, #ff526925 .75px, transparent .9px) left top / 6px 6px,
+    linear-gradient(138deg, #c8193800 9%, #c819382a 9% 10%, #c8193800 10% 13%, #c819381a 13% 14%, #c8193800 14%),
+    linear-gradient(135deg, #2a131e, #100e19 72%);
+  --rush-card-surface:
+    linear-gradient(131deg, #7c253118 9%, #b82a4236 9% 12%, #7c253100 12% 16%, #7c253121 16% 17%, #7c253100 17%),
+    linear-gradient(140deg, #2d1a28, #1b1421 68%);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)),
+.asr-library-player[data-asr-full-player] {
+  color: var(--rush-paper);
+  background: var(--rush-night-surface);
+}
+/* Explicitly exclude .asr-rush-home and its launcher-only controls. */
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) .asr-top {
+  color: var(--rush-paper);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) .asr-top :is(.asr-best b,.asr-hud > span:first-child small) {
+  color: var(--rush-amber);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) .asr-top .asr-lives { color: var(--rush-coral); }
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) .asr-top .asr-lives [data-lost="true"] { color: #a18a97; }
+
+/* Secondary keys use the title's backed plum and shallow offset plate. */
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-top .asr-quiet,.asr-pocket-palette,.asr-native-genres button,.asr-secondary),
+.asr-library-player[data-asr-full-player] .asr-library-player-nav button {
+  border-color: var(--rush-line);
+  border-radius: 3px;
+  color: var(--rush-paper);
+  background: var(--rush-panel);
+  box-shadow: inset 0 -2px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-pocket-palette,.asr-native-genres button)[aria-pressed="true"] {
+  color: var(--rush-aqua);
+  border-color: var(--rush-aqua);
+  background: #26313b;
+  box-shadow: inset 0 -3px 0 #70c9cb;
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-top .asr-quiet,.asr-pocket-palette,.asr-native-genres button,.asr-secondary):is(:hover,:focus-visible),
+.asr-library-player[data-asr-full-player] .asr-library-player-nav button:is(:hover,:focus-visible) {
+  background: #ffdfc8;
+  color: var(--rush-ink);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-primary,.asr-setup-actions [data-asr-start-mode]) {
+  border-color: var(--rush-coral);
+  border-radius: 3px;
+  color: var(--rush-ink);
+  background: var(--rush-red);
+  box-shadow: inset 0 -3px #9f1631, 2px 2px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-primary,.asr-setup-actions [data-asr-start-mode]):is(:hover,:focus-visible) {
+  color: var(--rush-ink);
+  background: #ffdfc8;
+}
+
+/* Common "cartridge boxes": recessed plum plates and cassette-label lines. */
+.asr-root[data-asr-screen] :is(.asr-pocket-title,.asr-pocket-shelf,.asr-native-cabinet,.asr-results),
+.asr-root[data-asr-screen] .asr-pause > section {
+  background: var(--rush-card-surface);
+  border-color: var(--rush-line);
+  border-radius: 5px;
+  color: var(--rush-paper);
+  box-shadow: 0 4px 0 var(--rush-shadow), inset 0 1px 0 #ffd5c62c;
+}
+.asr-root[data-asr-screen] :is(.asr-pocket-title,.asr-pocket-shelf,.asr-results) {
+  box-shadow: inset 3px 0 var(--rush-red), 0 4px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen] :is(.asr-pocket-title h1,.asr-pocket-shelf h2,.asr-results h1,.asr-pause h2) {
+  color: var(--rush-paper);
+  font-family: var(--rush-score-font);
+  letter-spacing: .015em;
+}
+.asr-root[data-asr-screen] :is(.asr-pocket-title h2,.asr-setup-intro small,.asr-title-copy small,.asr-results dt,.asr-pause small) {
+  color: var(--rush-muted);
+}
+.asr-root[data-asr-screen] :is(.asr-pocket-title p,.asr-setup-intro p,.asr-pause p) { color: var(--rush-paper); }
+.asr-root[data-asr-screen] .asr-setup-mode-card {
+  color: var(--rush-paper);
+  border-color: var(--rush-line-soft);
+  border-radius: 4px;
+  background: var(--rush-panel);
+  box-shadow: inset 0 -3px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen] :is(.asr-setup-mode-card small,.asr-setup-mode-card p) { color: var(--rush-muted); }
+.asr-root[data-asr-screen] .asr-setup-mode-card:is([aria-pressed="true"],[aria-checked="true"],:has(:checked)) {
+  color: var(--rush-aqua);
+  border-color: var(--rush-aqua);
+  background: #26313b;
+  box-shadow: inset 3px 0 0 #70c9cb;
+}
+
+/* Library stays independently scrollable; locked status stays text, not color only. */
+.asr-root[data-asr-screen] .asr-pocket-shelf-head h2 { color: var(--rush-amber); }
+.asr-root[data-asr-screen] .asr-pocket-shelf-list { scrollbar-color: var(--rush-line-soft) var(--rush-night); }
+.asr-root[data-asr-screen] .asr-pocket-shelf-list button {
+  color: var(--rush-paper);
+  background: var(--rush-panel);
+  border-color: var(--rush-line);
+  border-radius: 3px;
+  box-shadow: inset 3px 0 var(--rush-red);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-list button:not(:disabled):is(:hover,:focus-visible) {
+  border-color: var(--rush-aqua);
+  background: var(--rush-raised);
+  box-shadow: inset 3px 0 var(--rush-aqua);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-list button:disabled {
+  color: var(--rush-muted);
+  background: #251d28;
+  border-color: var(--rush-line-soft);
+  box-shadow: inset 3px 0 var(--rush-line-soft);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-copy small {
+  color: var(--rush-muted);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-copy [data-pocket-status] {
+  color: var(--rush-aqua);
+  font-weight: 800;
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-list button:disabled [data-pocket-status] {
+  color: var(--rush-muted);
+}
+.asr-root[data-asr-screen] :is(.asr-pocket-shelf-list,.asr-round-showcase) .asr-game-thumb-frame {
+  min-inline-size: 0;
+  display: block;
+  border: 1px solid var(--rush-line-soft);
+  background: var(--rush-lcd-black);
+  box-shadow: 2px 2px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-list :is(.asr-game-thumb-frame,.asr-game-thumb) {
+  flex: 0 0 auto;
+  inline-size: clamp(58px, 17vw, 98px);
+  aspect-ratio: 2 / 1;
+}
+.asr-root[data-asr-screen] .asr-game-thumb-frame .asr-game-thumb {
+  inline-size: 100%;
+}
+.asr-root[data-asr-screen] :is(img.asr-game-thumb,picture.asr-game-thumb > img,.asr-game-thumb-frame > img) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: var(--rush-lcd-black);
+}
+.asr-root[data-asr-screen] .asr-pocket-shelf-list > button > img.asr-game-thumb {
+  inline-size: clamp(58px, 17vw, 98px);
+  block-size: auto;
+}
+/* A ready-state thumbnail is an illustration, never the actual playable LCD.
+   Bound decoration without writing to the gameplay grid, cues or clock. */
+.asr-root[data-asr-screen] .asr-round-showcase {
+  background: #100d17;
+  color: var(--rush-paper);
+  border-color: var(--rush-line);
+}
+.asr-root[data-asr-screen] .asr-round-showcase :is(.asr-game-thumb,.asr-game-thumb-frame) {
+  inline-size: min(100%, 292px);
+  aspect-ratio: 2 / 1;
+}
+
+/* Play HUD: use the teal instrument light for information and vermilion for urgency.
+   No geometry edits below: same width/height/aspect ratio/input from rushMobileLayout. */
+.asr-root[data-asr-screen] .asr-native-cabinet > .asr-cabinet-top,
+.asr-root[data-asr-screen] .asr-native-cabinet > h2 { color: var(--rush-paper); }
+.asr-root[data-asr-screen] .asr-native-cabinet > .asr-cabinet-top small { color: var(--rush-muted); }
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-category-chip {
+  color: var(--rush-aqua);
+  background: var(--rush-panel);
+  border-color: var(--rush-line-soft);
+}
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-block-progress {
+  color: var(--rush-muted);
+  background: #1d1520;
+  border-color: var(--rush-line-soft);
+}
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-block-progress i[data-done="true"] { color: var(--rush-aqua); }
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-block-progress i[data-current="true"] { color: var(--rush-amber); }
+.asr-root[data-asr-screen] .asr-native-cabinet > .asr-time[data-asr-clock] {
+  background: #1c1520;
+  color: var(--rush-paper);
+  box-shadow: inset 0 0 0 1px var(--rush-line-soft);
+}
+.asr-root[data-asr-screen] .asr-native-cabinet > .asr-time[data-urgent="true"] {
+  background: #592437;
+  color: #ffd1cc;
+  box-shadow: inset 0 0 0 1px var(--rush-line);
+}
+.asr-root[data-asr-screen] .asr-time meter::-webkit-meter-bar { background: #4d3649; }
+.asr-root[data-asr-screen] .asr-time meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #62afb6, var(--rush-aqua)); }
+.asr-root[data-asr-screen] .asr-time meter::-moz-meter-bar { background: var(--rush-aqua); }
+.asr-root[data-asr-screen] .asr-time[data-urgent="true"] meter::-webkit-meter-optimum-value { background: var(--rush-coral); }
+.asr-root[data-asr-screen] .asr-time[data-urgent="true"] meter::-moz-meter-bar { background: var(--rush-coral); }
+.asr-root[data-asr-screen] .asr-native-cabinet[data-asr-finale="true"] { border-color: var(--rush-amber); }
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-verdict {
+  background: #25131cbb;
+  color: var(--rush-coral);
+  text-shadow: 3px 4px 0 var(--rush-ink);
+}
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-verdict[data-outcome="clear"] {
+  background: #14242bbd;
+  color: var(--rush-aqua);
+}
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-verdict h2 { text-shadow: 3px 4px 0 var(--rush-ink), -1px -1px 0 var(--rush-ink); }
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-verdict b {
+  background: var(--rush-panel);
+  color: var(--rush-amber);
+  border-color: var(--rush-line);
+  border-radius: 3px;
+}
+.asr-root[data-asr-screen] .asr-native-cabinet .asr-life-recovered { background: var(--rush-panel); color: var(--rush-coral); }
+.asr-root[data-asr-screen] .asr-pause { background: #0d0a13de; }
+.asr-root[data-asr-screen] .asr-results dl div {
+  border-radius: 3px;
+  background: var(--rush-raised);
+  box-shadow: inset 0 -2px var(--rush-shadow);
+}
+.asr-root[data-asr-screen] .asr-results-summary > strong,
+.asr-root[data-asr-screen] .asr-results dd {
+  color: var(--rush-amber);
+  font-family: var(--rush-score-font);
+}
+.asr-root[data-asr-screen] .asr-results .asr-quiz-score { color: var(--rush-aqua); }
+
+/* Title's frosted gray case and physical red A/B, confined to Rush;
+   do not set native dimensions, button transforms, or any LCD pixels. */
+:is(.asr-root[data-asr-screen],.asr-library-player[data-asr-full-player]) .arduboy-device .arduboy-console {
+  --case-ink: #251923;
+  --case-face: #d4c5c7;
+  --case-teal: #74676f;
+  --case-amber: #b82035;
+}
+:is(.asr-root[data-asr-screen],.asr-library-player[data-asr-full-player]) .arduboy-device .arduboy-console .arduboy-display {
+  box-shadow: 0 0 0 1px #ecd4d0, 0 0 0 2px #5e747a, inset 0 0 2px #000;
+}
+.asr-library-player[data-asr-full-player] {
+  --library-player-bg: var(--rush-night);
+  --library-player-line: var(--rush-line);
+  --library-player-ink: var(--rush-paper);
+}
+.asr-library-player[data-asr-full-player] .asr-library-player-nav { background: var(--rush-panel); }
+.asr-library-player[data-asr-full-player] .asr-library-player-body :is(header,footer,figcaption) { color: var(--rush-paper); }
+.asr-library-player[data-asr-full-player] .asr-library-player-body a:is([href$="COPYING.txt"],[href$="SOURCE.txt"],[href$="NOTICE.txt"],[href$="BUILD.txt"]) {
+  color: var(--rush-aqua);
+  text-decoration: underline;
+}
+
+/* Rush only: keep the existing subject feedback states, lessons and hit areas. */
+.asr-root[data-asr-screen] > .asr-quiz > [data-gamepad-question-screen] {
+  background: var(--rush-night-surface);
+  color: var(--rush-paper);
+}
+.asr-root[data-asr-screen] > .asr-quiz :is(.basic-challenge-question,.general-challenge-question) {
+  background: var(--rush-panel);
+  color: var(--rush-paper);
+  border-color: var(--rush-line);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--rush-shadow);
+}
+.asr-root[data-asr-screen] > .asr-quiz :is(.unit-board-open-button,.reward-hint-banner) {
+  border-color: var(--rush-line);
+  color: var(--rush-amber);
+  background: var(--rush-panel);
+}
+.asr-root[data-asr-screen] > .asr-quiz .unit-board-dialog { border-color: var(--rush-line); }
+.asr-root[data-asr-screen] > .asr-quiz button[data-gamepad-zone="challenge-options"]:not(:disabled),
+.asr-root[data-asr-screen] > .asr-quiz :is(.basic-challenge-options,.basic-challenge-input) button[type="submit"]:not(:disabled) {
+  color: var(--rush-paper);
+  background: var(--rush-raised);
+  border-color: var(--rush-line);
+}
+.asr-root[data-asr-screen] > .asr-quiz button[data-gamepad-zone="challenge-options"]:not(:disabled):is(:hover,:focus-visible),
+.asr-root[data-asr-screen] > .asr-quiz :is(.basic-challenge-options,.basic-challenge-input) button[type="submit"]:not(:disabled):is(:hover,:focus-visible) {
+  color: var(--rush-ink);
+  background: #ffdfc8;
+}
+
+/* Keep focus cues visible independently of hue and never change active geometry. */
+.asr-root[data-asr-screen]:not(:has(.asr-rush-home)) :is(.asr-top button,.asr-pocket-title button,.asr-pocket-shelf button,.asr-pause button,.asr-results button,.asr-quiz button):focus-visible,
+.asr-library-player[data-asr-full-player] .asr-library-player-nav button:focus-visible {
+  outline: 2px dashed var(--rush-aqua);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .asr-root[data-asr-screen]:not(:has(.asr-rush-home)) button:focus-visible,
+  .asr-library-player[data-asr-full-player] .asr-library-player-nav button:focus-visible { outline-color: Highlight; }
+  :is(.asr-root[data-asr-screen],.asr-library-player[data-asr-full-player]) .arduboy-device .arduboy-console .arduboy-display { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asr-root[data-asr-screen] .asr-native-cabinet .asr-verdict { animation: none; }
+}
