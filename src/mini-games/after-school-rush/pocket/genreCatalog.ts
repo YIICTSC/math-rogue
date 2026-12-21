@@ -83,6 +83,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-sunbeam-sums':{genre:'puzzle',title:'Calculate',author:'Frank van de Ven'},
  'yard/pocket-dawn-gear-courier':{genre:'race',title:'Road Trip',author:'Press Play On Tape'},
  'lab/pocket-prism-seal-bench':{genre:'puzzle',title:'Psi Colo',author:'OBONO'},
+ 'yard/pocket-lantern-circuit-courier':{genre:'explore',title:'Star Honor',author:'Wenceslao Villanueva Jr'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

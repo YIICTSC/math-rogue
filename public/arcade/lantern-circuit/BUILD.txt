@@ -1,0 +1,4 @@
+sh scripts/build-lantern-circuit.sh /tmp/lantern.wasm
+LANTERN_NATIVE=1 sh scripts/build-lantern-circuit.sh /tmp/lantern-oracle
+node scripts/test-lantern-circuit-native.mjs /tmp/lantern.wasm /tmp/lantern-oracle
+The first command builds the redistributable, import-free WebAssembly engine using Clang 18 (Ubuntu 24.04).

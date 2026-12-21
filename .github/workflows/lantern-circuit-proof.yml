@@ -1,0 +1,121 @@
+name: Lantern Circuit Courier scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-lantern-circuit-courier', 'codex/mini-game-rush-audio-visual-73-lantern-circuit-codex']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/lantern-circuit/**'
+      - 'public/arcade/lantern-circuit/**'
+      - 'vendor/wvillanueva-lantern/**'
+      - 'scripts/build-lantern-circuit.sh'
+      - 'scripts/test-lantern-circuit-*.mjs'
+      - 'scripts/fixtures/lantern-circuit-routes.mjs'
+      - 'scripts/fixtures/lantern-circuit-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/LicensedPocketGame.tsx'
+      - 'src/mini-games/after-school-rush/pocket/licensedEntries.ts'
+      - 'src/mini-games/after-school-rush/pocket/genreCatalog.ts'
+      - '.github/workflows/lantern-circuit-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-lantern-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/wvillanueva-lantern
+            public/arcade/lantern-circuit
+            scripts/build-lantern-circuit.sh
+            scripts/test-lantern-circuit-native.mjs
+            scripts/fixtures/lantern-circuit-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact MIT scope and build twice
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/wvillanueva/StarHonor/0d1dfbe6cf6c30c1acda67cf7e405dc0d93845d5
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/lantern-license
+          curl -fsSL --retry 2 "$url/StarHonor.ino" -o /tmp/lantern-upstream
+          test "$(git hash-object /tmp/lantern-license)" = 23632a60431d8bc16466922dfb2accf943997401
+          test "$(git hash-object /tmp/lantern-upstream)" = 23f93a476f4ddda22cfc236acd3c89fe9ab3910d
+          cmp /tmp/lantern-license vendor/wvillanueva-lantern/COPYING.txt
+          cmp /tmp/lantern-license public/arcade/lantern-circuit/COPYING.txt
+          sed -n '103p;275p;809,816p' /tmp/lantern-upstream
+          sh scripts/build-lantern-circuit.sh /tmp/lantern.wasm
+          sh scripts/build-lantern-circuit.sh /tmp/lantern-repeat.wasm
+          cmp /tmp/lantern.wasm /tmp/lantern-repeat.wasm
+          if [ -f public/arcade/lantern-circuit/core.wasm ]; then
+            cmp /tmp/lantern.wasm public/arcade/lantern-circuit/core.wasm
+          fi
+          LANTERN_NATIVE=1 sh scripts/build-lantern-circuit.sh /tmp/lantern-oracle
+          node scripts/test-lantern-circuit-native.mjs /tmp/lantern.wasm /tmp/lantern-oracle
+          printf 'LANTERN_WASM_BASE64='
+          base64 -w0 /tmp/lantern.wasm
+          printf '\n'
+          sha256sum /tmp/lantern.wasm
+  host:
+    if: ${{ github.ref != 'refs/heads/codex/pocket-lantern-circuit-courier' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: lantern
+      QA_OUTPUT: lantern-host-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: real-rush-lantern-host
+          path: lantern-host-proof
+          if-no-files-found: ignore
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Use the verified engine and exercise six genuine cabinet viewports
+        run: |
+          sh scripts/build-lantern-circuit.sh /tmp/lantern-screen.wasm
+          if [ -f public/arcade/lantern-circuit/core.wasm ]; then
+            cmp /tmp/lantern-screen.wasm public/arcade/lantern-circuit/core.wasm
+          else
+            cp /tmp/lantern-screen.wasm public/arcade/lantern-circuit/core.wasm
+          fi
+          node scripts/test-lantern-circuit-browser.mjs
+        env:
+          LANTERN_PROOF: lantern-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-circuit-six-cabinets
+          path: lantern-proof
+          if-no-files-found: ignore

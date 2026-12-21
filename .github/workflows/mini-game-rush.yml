@@ -141,6 +141,12 @@ on:
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
       - 'scripts/fixtures/prism-seal-bench-rush-driver.mjs'
+      - 'scripts/fixtures/lantern-circuit-rush-driver.mjs'
+      - 'scripts/fixtures/lantern-circuit-routes.mjs'
+      - 'scripts/test-lantern-circuit-*.mjs'
+      - 'scripts/build-lantern-circuit.sh'
+      - 'vendor/wvillanueva-lantern/**'
+      - 'public/arcade/lantern-circuit/**'
       - 'scripts/fixtures/prism-seal-bench-boards.mjs'
       - 'scripts/test-prism-seal-bench-*.mjs'
       - 'scripts/build-prism-seal-bench.sh'
@@ -365,7 +371,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 364 real input cases in four 91-case suites under the unchanged 25-minute budget.
+        # Run all 372 real input cases in four 93-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -432,6 +438,9 @@ jobs:
             vendor/obono-prism-seal-bench
             public/arcade/prism-seal-bench
             scripts/fixtures/prism-seal-bench-boards.mjs
+            vendor/wvillanueva-lantern
+            public/arcade/lantern-circuit
+            scripts/fixtures/lantern-circuit-routes.mjs
             vendor/ppot-road-trip-scope
             public/arcade/overnight-gear-courier
             vendor/madya-memory-post
@@ -1029,6 +1038,19 @@ jobs:
           cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-seal-bench/core.wasm
           PRISM_NATIVE=1 sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-native"
           node scripts/test-prism-seal-bench-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+
+      - name: Verify scoped Star Honor and reproduce the packaged Lighthouse kernel
+        run: |
+          url=https://raw.githubusercontent.com/wvillanueva/StarHonor/0d1dfbe6cf6c30c1acda67cf7e405dc0d93845d5
+          curl -fsSL --retry 3 "$url/LICENSE" -o "$RUNNER_TEMP/lantern-license"
+          curl -fsSL --retry 3 "$url/StarHonor.ino" -o "$RUNNER_TEMP/lantern-upstream"
+          test "$(git hash-object "$RUNNER_TEMP/lantern-license")" = 23632a60431d8bc16466922dfb2accf943997401
+          test "$(git hash-object "$RUNNER_TEMP/lantern-upstream")" = 23f93a476f4ddda22cfc236acd3c89fe9ab3910d
+          cmp "$RUNNER_TEMP/lantern-license" public/arcade/lantern-circuit/COPYING.txt
+          sh scripts/build-lantern-circuit.sh "$RUNNER_TEMP/lantern.wasm"
+          cmp "$RUNNER_TEMP/lantern.wasm" public/arcade/lantern-circuit/core.wasm
+          LANTERN_NATIVE=1 sh scripts/build-lantern-circuit.sh "$RUNNER_TEMP/lantern-oracle"
+          node scripts/test-lantern-circuit-native.mjs "$RUNNER_TEMP/lantern.wasm" "$RUNNER_TEMP/lantern-oracle"
 
   verify:
     name: verify
