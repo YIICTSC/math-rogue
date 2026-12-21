@@ -1,0 +1,5 @@
+Cloudbank Sketch Expedition local reproducible build
+Ubuntu 24.04 clang++-18 for WebAssembly; native C++17 test program. No WASM imports.
+sh scripts/build-cloud-notebook.sh public/arcade/cloud-notebook/core.wasm
+CLOUD_NOTE_NATIVE=1 sh scripts/build-cloud-notebook.sh /tmp/cloud-note-native
+node scripts/test-cloud-notebook-native.mjs /tmp/cloud-note-native public/arcade/cloud-notebook/core.wasm
