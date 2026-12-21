@@ -1,0 +1,6 @@
+Motodrome Drifter (author repo Arduboy-Super-Sprint) — gary909 — MIT ©2026
+First-party author project: https://github.com/gary909/Arduboy-Super-Sprint
+Reviewed exact revision: 81e1cc582006130bd770c5daa019ec10b67ced13
+Unaltered license: https://github.com/gary909/Arduboy-Super-Sprint/blob/81e1cc582006130bd770c5daa019ec10b67ced13/LICENSE
+Author README and release name: https://github.com/gary909/Arduboy-Super-Sprint/blob/81e1cc582006130bd770c5daa019ec10b67ced13/README.md
+Only the independent-heading versus retained momentum concept at https://github.com/gary909/Arduboy-Super-Sprint/blob/81e1cc582006130bd770c5daa019ec10b67ced13/ArduboySprint.ino#L913-L929 informed this original simulation. No upstream expression, code statements, physics constants, course geometry, laps, branding, artwork, audio, AVR dependencies or ROM are used. No Super Sprint code, design or assets were inspected or used. Chalk Drift Relay has a real continuous sideways chalk trace and ordered authored checkpoint objectives. No endorsement or original ROM equivalence asserted.
