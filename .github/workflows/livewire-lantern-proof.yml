@@ -1,0 +1,88 @@
+name: Livewire Lantern scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-livewire-lantern']
+    paths:
+      - '.github/workflows/livewire-lantern-proof.yml'
+      - 'scripts/*livewire-lantern*'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/livewire-lantern/**'
+      - 'vendor/raccoon-livewire-lantern/**'
+      - 'public/arcade/livewire-lantern/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-livewire-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/raccoon-livewire-lantern
+            public/arcade/livewire-lantern
+            scripts/build-livewire-lantern.sh
+            scripts/test-livewire-lantern-native.mjs
+            scripts/fixtures/livewire-lantern.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight courses
+        run: |
+          source=https://raw.githubusercontent.com/graziel666/Cooties-Attack/ddab578a2923efba7322ee8081e9d5a7d25dbcac
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/wire-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/wire-README"
+          curl -fsSL --retry 2 "$source/cooties/game.h" -o "$RUNNER_TEMP/wire-orig"
+          test "$(git hash-object "$RUNNER_TEMP/wire-MIT")" = a6dd90aefc8eb8fff930a421940caee165dbb9f5
+          test "$(git hash-object "$RUNNER_TEMP/wire-README")" = 2d269841649ad927a5e1a6b475d9063f22afb05c
+          test "$(git hash-object "$RUNNER_TEMP/wire-orig")" = 311d417a8def31bdafbd23a152935d2ed4419def
+          cmp "$RUNNER_TEMP/wire-MIT" public/arcade/livewire-lantern/COPYING.txt
+          sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire.wasm"
+          sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/wire.wasm" "$RUNNER_TEMP/repeat.wasm"
+          WIRE_NATIVE=1 sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire-native"
+          node scripts/test-livewire-lantern-native.mjs "$RUNNER_TEMP/wire-native" "$RUNNER_TEMP/wire.wasm"
+          if [ -f public/arcade/livewire-lantern/core.wasm ]; then
+            cmp "$RUNNER_TEMP/wire.wasm" public/arcade/livewire-lantern/core.wasm
+          else
+            printf 'WIRE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/wire.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/wire.wasm"
+          git hash-object "$RUNNER_TEMP/wire.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/livewire-lantern/LivewireLantern.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Steer each original stage via real keys and phone-size held touch
+        run: |
+          sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire-screen.wasm"
+          if [ -f public/arcade/livewire-lantern/core.wasm ]; then
+            cmp "$RUNNER_TEMP/wire-screen.wasm" public/arcade/livewire-lantern/core.wasm
+          else
+            export WIRE_TEMP_WASM="$RUNNER_TEMP/wire-screen.wasm"
+          fi
+          node scripts/test-livewire-lantern-browser.mjs
+        env:
+          WIRE_PROOF: livewire-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: livewire-real-cabinets
+          path: livewire-proof
+          if-no-files-found: ignore

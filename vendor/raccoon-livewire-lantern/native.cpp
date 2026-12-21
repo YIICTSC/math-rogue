@@ -1,0 +1,14 @@
+#include <cstdio>
+extern "C" void wire_begin(int,int,int);
+extern "C" int wire_tick(unsigned,unsigned);
+extern "C" int wire_get(int);
+int main(){
+ char command;int a,b,c;
+ while(std::scanf(" %c",&command)==1){
+  int result=0;
+  if(command=='b'&&std::scanf("%d%d%d",&a,&b,&c)==3)wire_begin(a,b,c);
+  else if(command=='t'&&std::scanf("%d%d",&a,&b)==2)result=wire_tick(a,b);
+  else return 1;
+  std::printf("%d",result);for(int i=0;i<31;i++)std::printf(" %d",wire_get(i));std::puts("");
+ }
+}

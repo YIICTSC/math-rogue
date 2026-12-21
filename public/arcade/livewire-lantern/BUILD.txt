@@ -1,0 +1,5 @@
+Original Learning Rogue cabinet, no original cartridge.
+Deterministic core: sh scripts/build-livewire-lantern.sh public/arcade/livewire-lantern/core.wasm
+Native oracle: WIRE_NATIVE=1 sh scripts/build-livewire-lantern.sh /tmp/livewire-native
+Test: node scripts/test-livewire-lantern-native.mjs /tmp/livewire-native public/arcade/livewire-lantern/core.wasm
+Freestanding C++17 with LLVM clang++; UI uses the shared Learning Rogue handheld frame.

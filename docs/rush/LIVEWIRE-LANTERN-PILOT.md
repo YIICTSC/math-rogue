@@ -1,0 +1,4 @@
+# Livewire Lantern
+The player is a stage light controller, not a moving avatar. A sends a light pulse; the D-pad redirects the same pulse while moving. B recalls it. A wall hit or recall resets the unbanked lamp order and uses one attempt. Short lights two lamps; full has eight distinct three-lamp rooms, recorded fastest time and next unlocked room. Marks and numbers have good contrast in monochrome. Short is silent; full uses only local synthesized cues.
+
+Deduplication: checked all 89 source/legacy build rows from scripts/pocket-dist-notices.mjs at 0f3ad5d017ad9782d851fc51b83ab9d88067f71a. Laser Maze stages static mirrors; Satellite Relay steers dual units into stable docks; Lantern Circuit Courier brings a mover to fixed ports; Starlamp Beat plays timed notes. None is live redirection of an already moving single light pulse through wall-grid stations, and the source pin is absent from their provenance.
