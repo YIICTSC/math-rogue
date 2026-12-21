@@ -142,6 +142,12 @@ on:
       - 'scripts/build-overnight-gear-courier.sh'
       - 'scripts/fixtures/word-window-archive-rush-driver.mjs'
       - 'scripts/fixtures/lantern-bracket-rush-driver.mjs'
+      - 'scripts/fixtures/starlit-parcel-rush-driver.mjs'
+      - 'scripts/test-starlit-parcel-deck-*.mjs'
+      - 'scripts/build-starlit-parcel-deck.sh'
+      - 'scripts/fixtures/starlit-parcel-deck.mjs'
+      - 'public/arcade/starlit-parcel-deck/**'
+      - 'vendor/eried-starlit-crossing/**'
       - 'scripts/test-lantern-bracket-lab-*.mjs'
       - 'scripts/build-lantern-bracket-lab.sh'
       - 'scripts/fixtures/lantern-bracket-lab.mjs'
@@ -436,7 +442,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 460 real input cases in four 115-case suites; allow slower browser runners enough margin.
+        # Run all 468 real input cases in four 117-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -503,6 +509,9 @@ jobs:
             vendor/thysell-shadow-scope
             public/arcade/komorebi-shadow-press
             scripts/fixtures/komorebi-shadow-layouts.mjs
+            vendor/eried-starlit-crossing
+            public/arcade/starlit-parcel-deck
+            scripts/fixtures/starlit-parcel-deck.mjs
             vendor/obono-lantern-bracket
             public/arcade/lantern-bracket-lab
             scripts/fixtures/lantern-bracket-lab.mjs
@@ -1308,6 +1317,22 @@ jobs:
           cmp "$RUNNER_TEMP/bracket.wasm" public/arcade/lantern-bracket-lab/core.wasm
           LANTERN_NATIVE=1 sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/bracket-native"
           node scripts/test-lantern-bracket-lab-native.mjs "$RUNNER_TEMP/bracket-native" "$RUNNER_TEMP/bracket.wasm"
+
+      - name: Verify scoped Starlit Parcel BSD provenance and exact native state
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/eried/ArduboyBackToTheJungle/c3af5436e9f565091dd5f0b82f7597fa46a1cabf
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/parcel-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/parcel-author"
+          curl -fsSL --retry 2 "$src/back2jungle/game.ino" -o "$RUNNER_TEMP/parcel-rules"
+          test "$(git hash-object "$RUNNER_TEMP/parcel-license")" = ad36efa3293e688e9d071720384435ba31d7b384
+          test "$(git hash-object "$RUNNER_TEMP/parcel-author")" = 796c98533c4e303255d29d0a1cbbd1516be6ffb3
+          test "$(git hash-object "$RUNNER_TEMP/parcel-rules")" = 5296bc4c4a0d04d56bd8679184effe73c32e1281
+          cmp "$RUNNER_TEMP/parcel-license" public/arcade/starlit-parcel-deck/COPYING.txt
+          sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/starlit.wasm"
+          cmp "$RUNNER_TEMP/starlit.wasm" public/arcade/starlit-parcel-deck/core.wasm
+          PARCEL_NATIVE=1 sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/starlit-native"
+          node scripts/test-starlit-parcel-deck-native.mjs "$RUNNER_TEMP/starlit-native" "$RUNNER_TEMP/starlit.wasm"
 
   verify:
     name: verify

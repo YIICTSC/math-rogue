@@ -69,6 +69,7 @@ const expected=[
  'yard/pocket-cloud-notebook',
  'lab/pocket-word-window-archive',
  'lab/pocket-lantern-bracket-lab',
+ 'yard/pocket-starlit-parcel-deck',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -188,7 +189,7 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',18],['puzzle',38],['explore',13],['race',4],['sports',4],['care',7]];
+  const genreSizes=[['action',19],['puzzle',38],['explore',13],['race',4],['sports',4],['care',7]];
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
@@ -204,6 +205,7 @@ try{
   assert(canonicalShelves.action.includes('yard/pocket-acorn-loop-catcher'),'Acorn Loop belongs to Action');
    assert(canonicalShelves.puzzle.includes('lab/pocket-orbit-ledger'),'Orbit Ledger belongs to Puzzle');
   assert(canonicalShelves.puzzle.includes('lab/pocket-frostglass-twin-dock'),'Frostglass Twin Dock belongs to Puzzle');
+  assert(canonicalShelves.action.includes('yard/pocket-starlit-parcel-deck'),'Starlit Parcel Deck belongs to Action');
   assert(canonicalShelves.puzzle.includes('lab/pocket-lantern-bracket-lab'),'Lantern Bracket Lab belongs to Puzzle');
   assert(canonicalShelves.puzzle.includes('lab/pocket-word-window-archive'),'Word Window Archive belongs to Puzzle');
    assert(canonicalShelves.explore.includes('yard/pocket-cloud-notebook'),'Cloud Notebook belongs to Explore');

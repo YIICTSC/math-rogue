@@ -17,6 +17,8 @@ import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
 import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver.mjs';
+import {parcelDriver} from './fixtures/starlit-parcel-rush-driver.mjs';
+import {rooms as parcelCourses} from './fixtures/starlit-parcel-deck.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -54,7 +56,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -719,6 +721,23 @@ try{
  assert((await native()).slice(bracketLocal).every(([at,out])=>at===0&&out===0),'real third room respects cabinet mute');
  await back();await nothingLeaves('bracket audio closes at shared Return');
  console.log('PASS Lantern Bracket Lab real clear, master mute, game mute and shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="yard/pocket-starlit-parcel-deck"]').click();
+ const starlitHost=p.locator('.starlit-parcel-deck'),ship=parcelDriver({host:starlitHost,hold:holdSnow,advance:tick,reach});
+ await ship.want('scene','title');await starlitHost.focus();await ship.press(16);await ship.want('scene','routes');await ship.press(16);await ship.want('scene','field');
+ before=(await native()).length;await ship.drive(parcelCourses[0]);await ship.want('phase',1);
+ await emitted(before,.43,'shipping and real scans emit only the native cabinet tones');
+ assert.equal((await state()).bgm,0,'shared BGM stopped inside Starlit Parcel Deck');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences two real parcels');
+ const shipMaster=(await native()).length;await ship.press(16);await ship.want('stage',1);await ship.drive(parcelCourses[1]);await ship.want('phase',1);
+ assert((await native()).slice(shipMaster).every(([at,out])=>at===0&&out===0),'true second route respects global mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));const shipToggle=starlitHost.getByRole('button',{name:'Game sound',exact:true});
+ await shipToggle.click();assert.equal(await shipToggle.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'parcel local mute closes its graph');
+ const shipLocal=(await native()).length;await starlitHost.focus();await ship.press(16);await ship.want('stage',2);await ship.drive(parcelCourses[2]);await ship.want('phase',1);
+ assert((await native()).slice(shipLocal).every(([at,out])=>at===0&&out===0),'true third route respects cabinet mute');
+ await back();await nothingLeaves('parcel audio closes at shared Return');
+ console.log('PASS Starlit Parcel Deck real two-scan deliveries, exclusive sound, master and local mute, Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

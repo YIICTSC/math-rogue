@@ -21,6 +21,8 @@ on:
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
       - 'scripts/fixtures/word-window-archive-rush-driver.mjs'
       - 'scripts/fixtures/lantern-bracket-rush-driver.mjs'
+      - 'scripts/fixtures/starlit-parcel-rush-driver.mjs'
+      - 'scripts/fixtures/starlit-parcel-deck.mjs'
       - 'scripts/fixtures/word-window-riddles.mjs'
       - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
       - 'scripts/fixtures/cloud-notebook-maps.mjs'

@@ -1,0 +1,5 @@
+Starlit Parcel Deck. From repository root:
+sh scripts/build-starlit-parcel-deck.sh public/arcade/starlit-parcel-deck/core.wasm
+PARCEL_NATIVE=1 sh scripts/build-starlit-parcel-deck.sh /tmp/starlit-oracle
+node scripts/test-starlit-parcel-deck-native.mjs /tmp/starlit-oracle public/arcade/starlit-parcel-deck/core.wasm
+Independent freestanding C++17/wasm-ld implementation. WebAssembly imports are empty.

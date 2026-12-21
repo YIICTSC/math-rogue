@@ -92,6 +92,7 @@ export const POCKET_ORIGINS={
  'yard/pocket-lantern-circuit-courier':{genre:'explore',title:'Star Honor',author:'Wenceslao Villanueva Jr'},
  'lab/pocket-komorebi-shadow-press':{genre:'puzzle',title:'ArduLO',author:'Jon Thysell'},
  'gym/pocket-ribbon-duet':{genre:'sports',title:'StickFighter',author:'Tony Mamacos'},
+ 'yard/pocket-starlit-parcel-deck':{genre:'action',title:'Back to the Jungle',author:'eried / Innovation Garage'},
  'lab/pocket-lantern-bracket-lab':{genre:'puzzle',title:'Reversi',author:'OBONO'},
  'lab/pocket-word-window-archive':{genre:'puzzle',title:'Hangman',author:'serisman'},
  'yard/pocket-cloud-notebook':{genre:'explore',title:'The Curse of AstaroK',author:'Press Play On Tape'},

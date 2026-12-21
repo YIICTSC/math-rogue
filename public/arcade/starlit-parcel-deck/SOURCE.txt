@@ -1,0 +1,11 @@
+Starlit Parcel Deck / 放課後 星便デッキ
+Independent Learning Rogue traffic-crossing arcade game.
+Catalog reference: Arcade/Backtothejungle.hex: Back to the Jungle by eried / Innovation Garage. Author Arduboy README blob 796c98533c4e303255d29d0a1cbbd1516be6ffb3.
+Pin https://github.com/eried/ArduboyBackToTheJungle/tree/c3af5436e9f565091dd5f0b82f7597fa46a1cabf
+Rules reference, game.ino blob 5296bc4c4a0d04d56bd8679184effe73c32e1281:
+https://github.com/eried/ArduboyBackToTheJungle/blob/c3af5436e9f565091dd5f0b82f7597fa46a1cabf/back2jungle/game.ino#L2-L4
+https://github.com/eried/ArduboyBackToTheJungle/blob/c3af5436e9f565091dd5f0b82f7597fa46a1cabf/back2jungle/game.ino#L52-L70
+https://github.com/eried/ArduboyBackToTheJungle/blob/c3af5436e9f565091dd5f0b82f7597fa46a1cabf/back2jungle/game.ino#L131-L145
+Limited mechanics: cross to the opposite edge through moving obstacles; optional directional burst gears up crossing. No upstream source statements, levels, values, algorithms, animals, presentation, art, fonts, tunes (including third-party Musescore works), brand elements, dialogues, data, dependencies or ROM are used. No original game or third-party derivative is executed.
+New safe bays, sequential physical parcel scans, brake, swept movement and timing, 8 routes, LCD rendering, indicators, Kana text, synthesizer, and save system.
+Exact BSD-3-Clause license (Copyright (c) 2018, Innovation Garage), Git blob ad36efa3293e688e9d071720384435ba31d7b384, provided unaltered as COPYING.txt. No endorsement or ROM comparison asserted.
