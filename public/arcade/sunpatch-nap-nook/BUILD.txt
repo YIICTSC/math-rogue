@@ -1,0 +1,4 @@
+sh scripts/build-sunpatch-nap-nook.sh /tmp/nook.wasm
+NOOK_NATIVE=1 sh scripts/build-sunpatch-nap-nook.sh /tmp/nook
+node scripts/test-sunpatch-nap-nook-native.mjs /tmp/nook /tmp/nook.wasm
+CI Ubuntu 24.04 clang/lld; deterministic freestanding WASM, no upstream code or assets required.

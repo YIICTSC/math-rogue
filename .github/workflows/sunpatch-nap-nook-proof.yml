@@ -1,0 +1,90 @@
+name: Sunpatch Nap Nook scoped BSD cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-sunpatch-nap-nook']
+    paths:
+      - '.github/workflows/sunpatch-nap-nook-proof.yml'
+      - 'scripts/*sunpatch-nap-nook*'
+      - 'scripts/fixtures/sunpatch-nap-nook.mjs'
+      - 'scripts/fixtures/sunpatch-nook-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/sunpatch-nap-nook/**'
+      - 'vendor/north-sunpatch-nook/**'
+      - 'public/arcade/sunpatch-nap-nook/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-sunpatch-nap-nook-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/north-sunpatch-nook
+            public/arcade/sunpatch-nap-nook
+            scripts/build-sunpatch-nap-nook.sh
+            scripts/test-sunpatch-nap-nook-native.mjs
+            scripts/fixtures/sunpatch-nap-nook.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream BSD author evidence and exercise all authored rooms
+        run: |
+          source=https://raw.githubusercontent.com/franalvarez21/TowerOfPain/3b34f9e104e9c7c625409c68279eb7e7020dfa10
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/nook-BSD"
+          curl -fsSL --retry 2 "$source/TowerOfPain/TowerOfPain.ino" -o "$RUNNER_TEMP/nook-info"
+          curl -fsSL --retry 2 "$source/TowerOfPain/src/menus/BattleMenu.h" -o "$RUNNER_TEMP/nook-orig"
+          test "$(git hash-object "$RUNNER_TEMP/nook-BSD")" = 6a38b50ab4552acb5aaefeec9680edf63d074652
+          test "$(git hash-object "$RUNNER_TEMP/nook-info")" = 409c40dd0e56fcbd86ba5201a83d95f9e12ffae4
+          test "$(git hash-object "$RUNNER_TEMP/nook-orig")" = f8d87b933fd53760451d75195bec7042ceb2e499
+          cmp "$RUNNER_TEMP/nook-BSD" public/arcade/sunpatch-nap-nook/COPYING.txt
+          sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/nook.wasm"
+          sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/nook.wasm" "$RUNNER_TEMP/repeat.wasm"
+          NOOK_NATIVE=1 sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/nook-native"
+          node scripts/test-sunpatch-nap-nook-native.mjs "$RUNNER_TEMP/nook-native" "$RUNNER_TEMP/nook.wasm"
+          if [ -f public/arcade/sunpatch-nap-nook/core.wasm ]; then
+            cmp "$RUNNER_TEMP/nook.wasm" public/arcade/sunpatch-nap-nook/core.wasm
+          else
+            printf 'NOOK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/nook.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/nook.wasm"
+          git hash-object "$RUNNER_TEMP/nook.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/sunpatch-nap-nook/SunpatchNapNook.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/nook-screen.wasm"
+          if [ -f public/arcade/sunpatch-nap-nook/core.wasm ]; then
+            cmp "$RUNNER_TEMP/nook-screen.wasm" public/arcade/sunpatch-nap-nook/core.wasm
+          else
+            export NOOK_TEMP_WASM="$RUNNER_TEMP/nook-screen.wasm"
+          fi
+          node scripts/test-sunpatch-nap-nook-browser.mjs
+        env:
+          NOOK_PROOF: sunpatch-nap-nook-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sunpatch-nap-nook-real-cabinets
+          path: sunpatch-nap-nook-proof
+          if-no-files-found: ignore
