@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pocket-sunbeam-crossing-guide-proof-${{ github.ref }}
+  group: pocket-sunbeam-crossing-guide-proof-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   core:

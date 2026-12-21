@@ -7,6 +7,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {guideDriver,guideTrial,guideCourses} from './fixtures/sunbeam-guide-rush-driver.mjs';
+import {safeGuide,shiftGuide} from './fixtures/sunbeam-crossing-guide.mjs';
 const work=await mkdtemp(join(tmpdir(),'guide-proof-')),proof=process.env.GUIDE_PROOF;
 const base='/math-rogue/',out=join(work,'runner.mjs'),folder='public/arcade/sunbeam-crossing-guide/';
 const saveKey='learning-rogue:sunbeam-crossing-guide:v1';
@@ -119,7 +120,19 @@ try{
     await shot('room8');await k.press(16);await want('scene','complete');
    }
   }else if(kind==='short-clear'){
-   await shot('real-short');await k.stage(guideTrial);await want('phase',1);
+   await shot('real-short');
+   await k.mark(0,guideTrial.marks[0]);await k.pick(1);await k.mark(1,guideTrial.marks[1]);await k.pick(0);
+   let windowFound=false;
+   for(let i=0;i<220;i++){
+    const x=await n('x0'),y=await n('x1'),dx=await n('v0'),dy=await n('v1');
+    const forecast=[y];for(let j=1;j<=6;j++)forecast.push(shiftGuide(forecast[j-1],dy));
+    if(safeGuide(x,dx,guideTrial.marks[0])&&forecast.slice(3).every(f=>safeGuide(f,dy,guideTrial.marks[1]))){windowFound=true;break;}
+    await clock(17);
+   }
+   assert(windowFound,'natural dual crossing opportunity');
+   await k.press(16);await k.press(8);await k.press(16);
+   assert((await n('walk0'))>0&&(await n('walk1'))>0,'simultaneous autonomous guests from real touch');
+   await shot('both-crossing');await want('phase',1);
    const d=await data();assert.equal(d.found,1);assert.deepEqual(d.ends,[true]);assert.equal(d.points[0],260);
   }else if(kind==='wrong-mark'){
    const before=await n('mark0');assert.notEqual(before,await n('need0'));await k.press(16);await want('rejected',1);
@@ -137,7 +150,9 @@ try{
    assert((await n('hold'))>0);assert.equal(await n('held'),0);
    await page.locator('#cut').click();await clock(60);await want('cut',1);assert.equal(await n('phase'),3);
   }
-  if(trial){assert.equal((await data()).voices.length,0,'short never emits shared audio');assert.equal(await saved(),null);}
+  if(trial){assert.equal((await data()).voices.length,0,'short never emits shared audio');assert.equal(await saved(),null);
+   if(height>width){const after=await canvas.boundingBox();assert(after&&Math.abs(after.y-lcd.y)<1&&Math.abs(after.x-lcd.x)<1,'caption cannot move the portrait playfield');}
+  }
   assert.deepEqual(errors,[]);await page.close();console.log('Verified sunbeam-guide '+kind+' '+width+'x'+height+' with '+(touch?'real touch':'real keyboard'));
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));await rm(work,{recursive:true,force:true});}
