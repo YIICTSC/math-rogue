@@ -10,6 +10,7 @@ const P='/rush-jikkuri-proof',cache=await mkdtemp(join(tmpdir(),'rush-jikkuri-')
 const save='learning-rogue:licensed-pocket-wave:v1',legacy='learning-rogue:after-school-rush:best:v1';
 const rally='yard/pocket-research-rally',spire='roof/hopper-spire-pilot',marble='lab/pocket-sunbeam-marble-works',glaze='lab/pocket-glaze-stamp-guild',word='lab/pocket-word-window-archive';
 const capture=process.env.QA_OUTPUT;
+const pulls=new WeakMap(),abiQuery='?rush-core=jikkuri-abi-2-v1';
 if(capture)await mkdir(capture,{recursive:true});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
  define:{'import.meta.env.BASE_URL':JSON.stringify('/')},server:{host:'127.0.0.1',port:0},
@@ -41,6 +42,8 @@ try{
    }
    Math.random=()=>wordSeed/4294967296;
   },{ids:options.ids,missing,save,legacy,spire,spireKey,wordSeed:options.wordSeed});
+  pulls.set(p,[]);
+  p.on('request',req=>{const url=new URL(req.url());if(url.pathname.endsWith('/core.wasm'))pulls.get(p).push(url.pathname+url.search);});
   if(!compact)p.on('pageerror',err=>console.error(err.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});await p.clock.pauseAt(new Date('2026-12-01T00:00:02Z'));
   await p.goto(base+P+'?lang='+lang,{waitUntil:'domcontentloaded'});
@@ -82,6 +85,8 @@ try{
   assert(Number.isFinite(remaining)&&remaining>0,'real ordinary Rush deadline is counting down');
   if(remaining>200)await p.clock.runFor(Math.floor(remaining)-200);
   await reach(p,async()=>Boolean(await p.locator('[data-asr-outcome="time"]').count()),'ordinary Rush must show time-up without skipping the brief feedback phase');
+  assert(pulls.get(p).includes('/arcade/word-window-archive/core.wasm'),'ordinary Rush must not use the Jikkuri-only cache URL');
+  assert(!pulls.get(p).some(path=>path.includes(abiQuery)));
   console.log('Ordinary Rush timeout verified on the same real launcher');
   await shots(p,'03-ordinary-rush-timeout');
   await p.close();
@@ -130,6 +135,7 @@ try{
    await p.clock.runFor(1850);await status(p).and(p.locator('[data-asr-screen="play"]')).waitFor();
   }
   assert.equal(await entry(p),word);
+  await reach(p,async()=>pulls.get(p).includes('/arcade/word-window-archive/core.wasm'+abiQuery),'Word Window must request the versioned mode-2 program');
   // Older Word Window uses a 720-frame local trial by default; wait past it.
   await p.clock.runFor(31000);assert.equal(await status(p).getAttribute('data-asr-screen'),'play');
   await p.keyboard.press('Escape');await p.locator('[data-asr-concede]').click();
@@ -176,6 +182,7 @@ try{
  {
   const p=await visit([rally],false);await runMode(p,'jikkuri','race');
   assert.equal(await entry(p),rally);
+  await reach(p,async()=>pulls.get(p).includes('/arcade/ardu-racer/core.wasm'+abiQuery),'Rally must request the versioned mode-2 program');
   const game=p.locator('.ar-pilot');await reach(p,()=>game.getAttribute('data-ar-mode').then(x=>x==='intro'),'real Rally intro');
   await game.getByRole('button',{name:/^A /}).click();
   await p.clock.runFor(4000);await reach(p,()=>game.getAttribute('data-ar-mode').then(x=>x==='drive'),'real Rally course');

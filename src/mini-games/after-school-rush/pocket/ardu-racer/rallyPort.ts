@@ -1,3 +1,4 @@
+import {jikkuriCoreUrl} from '../jikkuriCoreVersion';
 export const RALLY_KEYS={left:1,right:2,a:4,b:8,up:16,down:32} as const;
 export type Track={points:readonly [number,number][];road:number;gate:number;laps:number};
 type Fn=(...args:number[])=>number;
@@ -6,11 +7,11 @@ export type RallyFrame={x:number;y:number;heading:number;speed:number;offRoad:bo
  gate:number;total:number;lap:number;best:number;finished:number};
 export type RallyPort={tracks:readonly Track[];start:(id:number,trial:boolean,untimedTrial?:boolean)=>RallyFrame;update:(bits:number)=>RallyFrame};
 export const rallyAsset=(path:string)=>new URL(path,new URL(import.meta.env.BASE_URL,window.location.href)).href;
-export async function loadRally(bytes?:BufferSource):Promise<RallyPort>{
+export async function loadRally(bytes?:BufferSource,untimedTrial=false):Promise<RallyPort>{
  let src:BufferSource;
  if(bytes!==undefined)src=bytes;
  else{
-  const response=await fetch(rallyAsset('arcade/ardu-racer/core.wasm'));
+  const response=await fetch(jikkuriCoreUrl('ardu-racer',untimedTrial)??rallyAsset('arcade/ardu-racer/core.wasm'));
   if(!response.ok)throw Error('Research Rally vehicle code is not available');
   src=await response.arrayBuffer();
  }

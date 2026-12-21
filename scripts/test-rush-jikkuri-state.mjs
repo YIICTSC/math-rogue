@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/pocket/genreCatalog';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
+const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/pocket/genreCatalog';export * from './src/mini-games/after-school-rush/pocket/jikkuriCoreVersion';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const catalogue=e.pocketList().map(x=>x.key),eligible=e.unseenJikkuriGames(new Set()).map(x=>x.key);
 const marble='lab/pocket-sunbeam-marble-works',glaze='lab/pocket-glaze-stamp-guild',word='lab/pocket-word-window-archive';
 const except=(...ids)=>new Set(catalogue.filter(id=>!ids.includes(id)));
+assert.equal(e.JIKKURI_MODE2_CORE_IDS.length,37);
+assert.equal(new Set(e.JIKKURI_MODE2_CORE_IDS).size,37);
+for(const id of e.JIKKURI_MODE2_CORE_IDS){
+ assert.equal(e.jikkuriCoreUrl(id,false,'/math-rogue/'),undefined,'ordinary/full must preserve their native URL');
+ const parsed=new URL(e.jikkuriCoreUrl(id,true,'/math-rogue/'),'https://test.local');
+ assert.equal(parsed.pathname,'/math-rogue/arcade/'+id+'/core.wasm');
+ assert.equal(parsed.searchParams.get('rush-core'),e.JIKKURI_CORE_REVISION);
+}
 const now=10e3;
 let s=e.startPocketJikkuri(now,except(marble,glaze),'puzzle',55);
 const first=s.round.entry.key,second=s.run.deck[0].key;

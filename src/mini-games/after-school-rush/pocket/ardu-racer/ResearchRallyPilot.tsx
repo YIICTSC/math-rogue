@@ -50,7 +50,7 @@ export default function ResearchRallyPilot({embedded=false,paused=false,language
  }
  useEffect(()=>{
   let live=true;runtime.current=initial();engine.current=null;latest.current=null;show(null);sBest({});sSelect(0);nextMode('loading');clear();
-  loadRally(coreBytes).then(h=>{if(live){engine.current=h;report(h.start(0,embedded,untimedTrial));nextMode('intro');}},()=>{if(live)nextMode('error');});
+  loadRally(coreBytes,embedded&&untimedTrial).then(h=>{if(live){engine.current=h;report(h.start(0,embedded,untimedTrial));nextMode('intro');}},()=>{if(live)nextMode('error');});
   return()=>{live=false;engine.current=null;};
  },[coreBytes,embedded,untimedTrial,retry]);
  useEffect(()=>{if(paused)clear();},[paused]);
