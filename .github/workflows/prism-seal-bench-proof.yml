@@ -27,7 +27,7 @@ jobs:
           curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/obono-mit"
           curl -fsS --retry 3 "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
           test "$(git hash-object "$RUNNER_TEMP/obono-mit")" = 3657729a686db9f9184055fb51b78417672e3849
-          test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b7
+          test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b
           cmp "$RUNNER_TEMP/obono-mit" public/arcade/prism-seal-bench/COPYING.txt
       - name: Reproducible engine and parity
         run: |
