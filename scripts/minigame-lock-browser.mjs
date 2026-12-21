@@ -1,3 +1,4 @@
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -38,6 +39,7 @@ async function openApp(viewport, language, debug = false) {
   const menu = p.getByRole('button',{name:/^(ミニゲーム|Mini-games|みにげーむ)$/i}).first();
   await menu.waitFor({ timeout:75_000 });
   for(let tries=0;tries<8;tries++) {
+    await dismissWebPlayLimitNotice(p);
     for (const label of [/^(あとで|後で|Later)$/, /^(あとで決める|Decide Later)$/, /^(ランキングに参加しない|Do Not Join the Ranking)$/]) {
       const b=p.getByText(label,{exact:true}).filter({visible:true}).first();
       if (await b.isVisible()) await b.click({timeout:1200}).catch(()=>{});
