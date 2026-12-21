@@ -1,7 +1,7 @@
 name: Rush four cabinet host proof (110–113)
 on:
   push:
-    branches: [codex/mini-game-rush-audio-visual-113-four-cabinet-batch]
+    branches: [codex/pocket-113-fixture-preflight]
   workflow_dispatch:
 permissions:
   contents: read
