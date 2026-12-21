@@ -19,9 +19,9 @@
   },
   "gym/pocket-kitten-balloon-relay": {
     "file": "gym--pocket-kitten-balloon-relay.webp",
-    "digest": "4e208cd8441d55e29b4538298631ab2faeffa6f022fec662c00fcad2390e148d",
-    "bytes": 1606,
-    "evidence": "Move the kitten and meet the advancing balloon"
+    "digest": "a78ccf05b4a9b543ecb76f77fd08e633a852cb7303e337922d389c737ecec409",
+    "bytes": 1336,
+    "evidence": "The kitten returns a real low balloon after serving; the ball is already in flight"
   },
   "gym/pocket-moonlight-mini-putt": {
     "file": "gym--pocket-moonlight-mini-putt.webp",
@@ -295,9 +295,9 @@
   },
   "lab/pocket-starlamp-beat-lab": {
     "file": "lab--pocket-starlamp-beat-lab.webp",
-    "digest": "ec144ca25732cb21373319575c7faff409da63e4f6865c3112ada8acf5cd6101",
-    "bytes": 2710,
-    "evidence": "A live numbered beat moves down its scoring lane"
+    "digest": "06c216d299d7aa1dade182e3225a5377ca6864076cb80481c689047aff610db0",
+    "bytes": 2802,
+    "evidence": "A real first rhythm note lands and other cues approach on the active track"
   },
   "lab/pocket-starlight-memory-post": {
     "file": "lab--pocket-starlight-memory-post.webp",
@@ -391,9 +391,9 @@
   },
   "roof/pocket-stellar-impact": {
     "file": "roof--pocket-stellar-impact.webp",
-    "digest": "9b1eab666bb0dc64ff3e9cb1c85f9975c6e4d19d75dbeef0944100da1f8c6a7d",
-    "bytes": 2784,
-    "evidence": "Ship steers while deploying the rescue effect"
+    "digest": "6352670eee4be8c3da65f412bfff3d4a773893d7df7b619546eba78134c40b3a",
+    "bytes": 2338,
+    "evidence": "The ship steers and fires actual rescue pulses without pausing or freezing time"
   },
   "yard/pocket-acorn-loop-catcher": {
     "file": "yard--pocket-acorn-loop-catcher.webp",
@@ -409,9 +409,9 @@
   },
   "yard/pocket-buck-clockwork": {
     "file": "yard--pocket-buck-clockwork.webp",
-    "digest": "01fe632c3aeddc907f49d9d672a6c536ae180940ed1b35f6fac9893b35cecaf0",
-    "bytes": 2516,
-    "evidence": "Respond to a live mechanical input cue"
+    "digest": "95d91a42a1a4d6be688b45df4213ba9fbf9aef20b4fa8fc29452752cb039329a",
+    "bytes": 3068,
+    "evidence": "A correctly matched real clockwork cue and the next live timing window"
   },
   "yard/pocket-chalk-drift-relay": {
     "file": "yard--pocket-chalk-drift-relay.webp",
@@ -433,9 +433,9 @@
   },
   "yard/pocket-cloudgarden": {
     "file": "yard--pocket-cloudgarden.webp",
-    "digest": "35d8bd989f6e37a9e011961f4658182b6a49390e49f14405d13515cc5e832809",
-    "bytes": 1478,
-    "evidence": "A placed cloud opens a midair route"
+    "digest": "305e1dc6992219bf320eb04ad4f4e77572223a9c3b86d2b1687b5ffd83154a7c",
+    "bytes": 1896,
+    "evidence": "Three actual clouds and the flying rain-club student fill the playable garden above falling rain"
   },
   "yard/pocket-dawn-gear-courier": {
     "file": "yard--pocket-dawn-gear-courier.webp",
@@ -481,9 +481,9 @@
   },
   "yard/pocket-fold-atlas-circuit": {
     "file": "yard--pocket-fold-atlas-circuit.webp",
-    "digest": "6b5530b402962f3c0b56d7d77d02ac51064559bf1a16166a2ffb515239116f3d",
-    "bytes": 2568,
-    "evidence": "Move over and perform an actual atlas-fold operation"
+    "digest": "aecb615a39d33e443c342b5b8a056144fbe1183572d4ff03523b5138f3a97232",
+    "bytes": 3044,
+    "evidence": "Cross two physical borders in the actual playfield with the optional chart closed"
   },
   "yard/pocket-forkline-rally": {
     "file": "yard--pocket-forkline-rally.webp",

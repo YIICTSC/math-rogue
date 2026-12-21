@@ -12,6 +12,14 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/fonts
+            public/sprites/after-school-rush
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:

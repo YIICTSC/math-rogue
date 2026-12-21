@@ -93,12 +93,23 @@ export const recentThumbRecipes=[
  },
  {
   "id": "lab/pocket-starlamp-beat-lab",
-  "evidence": "A live numbered beat moves down its scoring lane",
+  "evidence": "A real first rhythm note lands and other cues approach on the active track",
   "input": [
    {
     "keys": [],
-    "ms": 620,
-    "after": 40
+    "ms": 2450,
+    "until": {
+     "attr": "data-beat-tick",
+     "equals": "91"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 46,
+    "after": 75
    }
   ],
   "shell": ".starlamp-beat-lab",
@@ -111,6 +122,10 @@ export const recentThumbRecipes=[
    "values": [
     "stage"
    ]
+  },
+  "witness": {
+   "attr": "data-beat-hit",
+   "min": 1
   }
  },
  {
@@ -1100,21 +1115,18 @@ export const recentThumbRecipes=[
  },
  {
   "id": "gym/pocket-kitten-balloon-relay",
-  "evidence": "Move the kitten and meet the advancing balloon",
+  "evidence": "The kitten returns a real low balloon after serving; the ball is already in flight",
   "input": [
    {
     "keys": [
-     "ArrowRight"
+     "x"
     ],
-    "ms": 60,
-    "after": 40
-   },
-   {
-    "keys": [
-     "z"
-    ],
-    "ms": 240,
-    "after": 40
+    "ms": 2100,
+    "until": {
+     "attr": "data-kitten-returns",
+     "equals": "1"
+    },
+    "after": 20
    }
   ],
   "shell": ".kitten-balloon-relay",
@@ -1129,7 +1141,7 @@ export const recentThumbRecipes=[
    ]
   },
   "witness": {
-   "attr": "data-kitten-phase",
+   "attr": "data-kitten-serve",
    "values": [
     "0"
    ]
@@ -1498,21 +1510,21 @@ export const recentThumbRecipes=[
  },
  {
   "id": "yard/pocket-fold-atlas-circuit",
-  "evidence": "Move over and perform an actual atlas-fold operation",
+  "evidence": "Cross two physical borders in the actual playfield with the optional chart closed",
   "input": [
    {
     "keys": [
      "ArrowRight"
     ],
-    "ms": 60,
-    "after": 40
+    "ms": 54,
+    "after": 65
    },
    {
     "keys": [
-     "x"
+     "ArrowDown"
     ],
-    "ms": 60,
-    "after": 40
+    "ms": 54,
+    "after": 75
    }
   ],
   "shell": ".fold-atlas-circuit",
@@ -1527,10 +1539,8 @@ export const recentThumbRecipes=[
    ]
   },
   "witness": {
-   "attr": "data-fold-phase",
-   "values": [
-    "0"
-   ]
+   "attr": "data-fold-cross",
+   "min": 2
   }
  },
  {
