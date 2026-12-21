@@ -1,0 +1,7 @@
+# こもれび かげえ工房 / Komorebi Shadow Press
+
+Make the painted tiles match the silhouette to the right. Move with the four directions, B chooses an orthogonal cross or a diagonal X stencil, and a fresh A press flips the actual cells under the outline. The stencils are clipped at page edges; nothing wraps. The outline is preview only and doesn't stamp, use a move or discover the short game. Every changed tile is binary and uses engraved shapes as well as color so both palettes work without hue.
+
+The short puzzle is a foliage drawing with a 25-second native window and four impressions. The only successful discover/clear is an actual perfect print, not cursor movement, a brush change, or a near match. There is no single-brush solution in four impressions. Full cabinets offer eight independently drawn templates, an illustrated target, no timer, stage unlocks, and saved best results. Short mode never writes that progress. Audio contains only new little stamp/paper chimes, not shared BGM.
+
+Compared with all actual #80 roster origins, this plays as an inverse-mask visual reproduction activity. Laser Maze and Logix route a beam or join a circuit; Canal expands conditional contiguous color; Frostglass moves objects along edges; Fantasy Rampage toggles nothing on a grid and uses a score table. No old layout, 50-puzzle set, media, ROM, original branding, or code from the source ships. Only the abstract local plus-inversion concept comes from Jon Thysell's precisely cited MIT source (COPYING.txt and SOURCE.txt).

@@ -1,0 +1,6 @@
+Komorebi Shadow Press reproducibility
+  sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-press.wasm
+  cmp /tmp/shadow-press.wasm public/arcade/komorebi-shadow-press/core.wasm
+  SHADOW_NATIVE=1 sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-press-native
+  node scripts/test-komorebi-shadow-press-native.mjs /tmp/shadow-press.wasm /tmp/shadow-press-native
+Independent source and original boards only. No licensed upstream source built or fetched at runtime.

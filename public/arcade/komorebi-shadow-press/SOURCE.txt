@@ -1,0 +1,7 @@
+Komorebi Shadow Press / こもれび かげえ工房
+Origin acknowledgment: ArduLO, Jon Thysell. Pinned author revision 34d3b87a235dcedb682dcad9b9f95ed575650963 (committer/author account jonthysell).
+Author MIT license LICENSE.md exact blob 31f13dec44047743ff03f8448ad971c0717c5d52; untouched in COPYING.txt.
+Only the conceptual bounded orthogonal inversion noted in src/ArduLO/GameEngine.cpp L43–49 and L59–64 was referenced:
+https://github.com/jonthysell/ArduLO/blob/34d3b87a235dcedb682dcad9b9f95ed575650963/src/ArduLO/GameEngine.cpp#L43-L64
+Exact reviewed file blob 8d1d8376effa46d2495ebffb983e5a68fe75f5ea.
+No original code, puzzles, title, state values, fonts, sprites, photographs, sound, ROM/HEX, dependencies, or machine-specific routines ship. New asymmetrical silhouette targets (not an all-off board), distinct diagonal stencil and match mechanics, new stage budgets, drawings and short game-local effects. Not endorsed by the original author.
