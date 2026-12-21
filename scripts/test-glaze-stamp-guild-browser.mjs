@@ -79,7 +79,8 @@ try{
   }
   async function solveRoom(i){
    for(const k of Glaze.full[i].route)await btn(k);
-   await wait('phase',1);await wait('stamps',Glaze.full[i].goals.length);await wait('score',Glaze.full[i].score);
+   try{await wait('phase',1);await wait('stamps',Glaze.full[i].goals.length);await wait('score',Glaze.full[i].score);}
+   catch(e){console.error('Mural',i,'state',await game.evaluate(el=>({...el.dataset})));throw e;}
   }
   async function picture(name){if(proof)await game.screenshot({path:join(proof,kind+'-'+width+'x'+height+'-'+name+'.png')});}
   await wait('scene',short?'field':'title');await tick(100);

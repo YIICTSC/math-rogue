@@ -69,7 +69,10 @@ extern "C" void glaze_begin(int which,int trial,int host){
 extern "C" int glaze_tick(int raw){
  if(!rule||phase)return 0;
  if(ticks>0&&!--ticks){phase=3;emit(8);return 2;}
- const int k=raw&~edgeBlock;edgeBlock=raw;
+ // App inputs are already debounced key/pointer/gamepad presses. Preserve two
+ // separate taps even when their packets are consumed on adjacent frames.
+ const int input=raw&63;const bool pulse=(raw&128)!=0;
+ const int k=pulse?input:input&~edgeBlock;edgeBlock=pulse?0:input;
  if(k&A){guide=!guide;armed=0;emit(7);return 0;}
  if(k&B){
   if(guide){guide=0;emit(7);return 0;}

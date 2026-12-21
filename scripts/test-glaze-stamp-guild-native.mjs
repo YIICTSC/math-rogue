@@ -23,7 +23,8 @@ function rules(raw){
  const s=expected, emit=x=>{s.event=x;s.serial++};
  if(s.phase)return 0;
  if(s.ticks>0&&!--s.ticks){s.phase=3;emit(8);return 2;}
- const k=raw&~s.pressed;s.pressed=raw;
+ const bits=raw&63, pulse=!!(raw&128);
+ const k=pulse?bits:bits&~s.pressed;s.pressed=pulse?0:bits;
  if(k&16){s.guide=1-s.guide;s.armed=0;emit(7);return 0;}
  if(k&32){
   if(s.guide){s.guide=0;emit(7);return 0;}
@@ -93,7 +94,9 @@ const locked=expected.b.join('');seq([32,4]);assert.equal(expected.b.join(''),lo
 seq([32,8]);assert.equal(expected.phase,1);assert.equal(expected.score,189);
 begin(0,1,0);for(let j=0;j<301;j++)step(0);assert.equal(expected.phase,3);
 begin(0,1,1);for(let j=0;j<420;j++)step(0);assert.equal(expected.phase,0);assert.equal(expected.ticks,-1);
-let seed=104112;const inputs=[0,0,0,1,2,4,8,16,32,5,6,9,10,32,32,0];
+begin(0,0,1);step(130);step(130);assert.equal(expected.pos,8,'two adjacent application packets both move');
+begin(0,0,1);step(2);step(2);assert.equal(expected.pos,7,'held native button still moves only once');
+let seed=104112;const inputs=[0,0,0,1,2,4,8,16,32,5,6,9,10,32,32,0,130,130,160,136];
 for(let i=0;i<68;i++){
  begin(i%8,i%5===0?1:0,i%2);
  for(let j=0;j<236;j++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;step(inputs[(seed>>>16)%inputs.length]);}

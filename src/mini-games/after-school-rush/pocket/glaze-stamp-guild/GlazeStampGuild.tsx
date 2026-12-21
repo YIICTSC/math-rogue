@@ -90,7 +90,7 @@ export function GlazeStampGuild({embedded=false,paused=false,palette='original',
     else if(k&A){if(room===ROOMS-1)scene='complete';else{room++;begin();}}return;
    }
    if(phase===3&&!short){if(k&A)begin();else if(k&B)scene='levels';return;}
-   const outcome=e.glaze_tick(k&63);
+   const outcome=e.glaze_tick(k?((k&63)|128):0);
    const tickSerial=e.glaze_get(7);
    if(tickSerial!==serial){serial=tickSerial;sound.current?.play(e.glaze_get(6));}
    if(!outcome)return;
