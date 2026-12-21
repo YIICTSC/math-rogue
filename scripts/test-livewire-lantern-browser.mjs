@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {rooms} from './fixtures/livewire-lantern.mjs';
 import {wireDriver} from './fixtures/livewire-rush-driver.mjs';
-const work=await mkdtemp(join(tmpdir(),'livewire-parcel-proof-')),proof=process.env.WIRE_PROOF;
+const work=await mkdtemp(join(tmpdir(),'livewire-proof-')),proof=process.env.WIRE_PROOF;
 const base='/math-rogue/',out=join(work,'runner.mjs'),folder='public/arcade/livewire-lantern/';
 const saveKey='learning-rogue:livewire-lantern:v1';
 const jsx=[
@@ -116,7 +116,7 @@ try{
     assert.deepEqual((await data()).voices,[],'master mute still wins over cabinet toggle');
     console.log('PASS full touch, persistent local mute and independent master mute');
    }else{
-    assert((await data()).voices.some(v=>v.some(n=>Math.abs(n-.41)<1e-5)),'real road events use the only game-owned bus');
+    assert((await data()).voices.some(v=>v.some(n=>Math.abs(n-.41)<1e-5)),'real light events use the only game-owned bus');
     assert((await data()).voices.every(v=>v.length&&v.every(n=>Math.abs(n-.41)<1e-5)),'no direct audible audio outside scoped gate');
     await page.reload({waitUntil:'domcontentloaded'});await want('scene','title');
     await press(16);await want('scene','routes');await want('stage',1);assert.equal((await saved()).records[0],record);
@@ -128,22 +128,21 @@ try{
   }else if(kind==='short-clear'){
    await shot('short');await finish(8);await want('progress',2);
    const d=await data();assert.deepEqual(d.ends,[true]);assert.equal(d.found,1);assert.deepEqual(d.voices,[]);assert.equal(await saved(),null);await shot('short-clear');
-  }else if(kind==='only-one-leg'){
-   await leg(8);await want('segment',1);await want('road',0);assert.equal((await data()).found,0);
-   await clock(13_000);await want('phase',2);assert.deepEqual((await data()).ends,[false]);await shot('partial-stays-locked');
-  }else if(kind==='slow-roads'){
-   await leg(4);await leg(8);await want('phase',2);
-   assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('rough-roads-timeout');
+  }else if(kind==='only-one-lamp'){
+   await d.drive(8,4);await want('progress',1);await d.press(32);await want('progress',0);await want('attempts',2);
+   await clock(13_000);await want('phase',3);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('partial-recall-stays-locked');
+  }else if(kind==='out-of-order'){
+   await d.wrongOrder();assert.equal((await data()).found,0);
+   await d.press(32);await want('progress',0);
+   await d.press(1|16);await want('attempts',1);await want('phase',0);
+   await d.press(1|16);await want('phase',2);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('order-and-wall-refused');
   }else if(kind==='host-clock'){
-   await clock(12_600);await want('phase',0);assert.deepEqual((await data()).ends,[]);await leg(8);await want('segment',1);
-   await page.locator('#cut').click();await clock(70);await want('phase',2);await want('cut',1);assert.equal((await data()).found,0);await shot('host-cut');
+   await clock(12_600);await want('phase',0);assert.deepEqual((await data()).ends,[]);await d.cell(2,32,true);await want('live',1);
+   await page.locator('#cut').click();await clock(70);await want('phase',3);await want('cut',1);assert.equal((await data()).found,0);await shot('host-cut');
   }else{
-   await press(8);const go=await hold(16);await clock(240);await go();assert((await n('speed'))>0);
-   const brake=await hold(32);await clock(141);await brake();await want('speed',0);
-   const before=await n('distance');
-   await page.locator('#freeze').click();await clock(800);assert.equal(await n('distance'),before);
-   await page.locator('#freeze').click();await clock(100);assert.equal(await n('distance'),before,'no stale held direction on resume');
-   await shot('brake-and-freeze');
+   await d.cell(2,32,true);await page.locator('#freeze').click();const before=await n('cell');await clock(900);assert.equal(await n('cell'),before);
+   await page.locator('#freeze').click();await clock(70);await d.press(32);await want('live',0);await want('cell',31);await want('attempts',2);
+   await shot('recall-and-freeze');
   }
   assert.deepEqual(errors,[]);await page.close();
   console.log('PASS',kind,width,height,Math.round(lcd.width),Math.round(lcd.height));
