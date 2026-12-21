@@ -40,6 +40,7 @@ export function drawEcho(c:CanvasRenderingContext2D,scene:Scene,m:EchoFrame|unde
  box(10,14,1,37,dim);box(118,14,1,37,dim);box(11,32,106,1,bg);
  t((ja?'くる  ':'IN ')+m.goal,13,11,6,source);
  t((ja?'こちら ':'NOW ')+m.freq,13,33,6,m.coherent?pulse:ink);
+ if(m.freq===m.goal)t((ja?'ずれ ':'SHIFT ')+(m.drift>0?'+':'')+m.drift,83,33,6,m.coherent?pulse:ink);
  t(names[i][+!ja],4,0,7,pulse);t(m.taken+'/'+m.total,78,0);t((m.left>=0?m.left/30:m.ticks/30).toFixed(0)+'s',105,0,7,pulse);
  const message=m.waiting?(ja?'うけとった！':'RECEIVED!'):m.freq!==m.goal?(ja?'さゆうで はやさ':'ADJUST RATE'):
   !m.coherent?(ja?'じょうげで ずれ':'ADJUST PHASE'):(ja?'B で じゅしん':'HOLD B: RECEIVE');
