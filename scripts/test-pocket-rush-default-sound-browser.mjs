@@ -20,15 +20,16 @@ const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLev
 await vite.listen();
 const b=await (touch?webkit:chromium).launch(touch?{}:{args:['--no-sandbox','--disable-dev-shm-usage']});
 const url='http://127.0.0.1:'+vite.httpServer.address().port+fixture;
+const PACK='lab/pocket-santa-packer';
 const HOP='roof/hopper-spire-pilot',HOLLOW='lab/pocket-hollow-seeker',BRICK='gym/pocket-breakout-v';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 try{
  const ctx=await b.newContext({viewport:touch?{width:844,height:390}:{width:1280,height:800},hasTouch:touch,isMobile:touch});
- await ctx.addInitScript(({hopper,hollow,brick})=>{
+ await ctx.addInitScript(({hollow,brick,pack})=>{
   if(!localStorage.getItem('rush-sound-test-discovery')){
    localStorage.setItem('rush-sound-test-discovery','1');
    localStorage.setItem('learning-rogue:hopper-spire:v1',JSON.stringify({v:1,encountered:true,best:10}));
-   localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries:{[hollow]:{best:0},[brick]:{best:0}}}));
+   localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries:{[hollow]:{best:0},[brick]:{best:0},[pack]:{best:0}}}));
   }
   const routes=new WeakMap(), seen=[];
   const originalConnect=AudioNode.prototype.connect, originalStart=OscillatorNode.prototype.start;
@@ -50,7 +51,7 @@ try{
    return originalStart.apply(this,args);
   };
   window.defaultSoundNotes=seen;
- },{hopper:HOP,hollow:HOLLOW,brick:BRICK});
+ },{hollow:HOLLOW,brick:BRICK,pack:PACK});
  const p=await ctx.newPage();p.setDefaultTimeout(12000);
  const faults=[];p.on('pageerror',e=>faults.push(e.message));
  const act=loc=>touch?loc.tap():loc.click();
@@ -116,13 +117,24 @@ try{
  await audible(count,.41);await owned();
  if(capture)await p.screenshot({path:capture+'/breakout-audible.png'});
  await back();await shelf();
- await act(p.getByRole('button',{name:'Title',exact:true}));
+ console.log(engine+' full Hopper/Hollow/Breakout and mute persistence verified');
+ count=await noteCount();
+ await act(card(PACK));
+ const packer=p.locator('.starlight-packer');
+ const packA=packer.locator('[data-packer-button="16"]');
+ assert.equal(await packer.getByRole('button',{name:'Music',exact:true}).getAttribute('aria-pressed'),'false','native music keeps its separate opt-in');
+ for(let i=0;i<4;i++){await act(packA);await pause(110);}
+ await audible(count,.41);await owned();
+ assert.equal(await packer.getByRole('button',{name:'Music',exact:true}).getAttribute('aria-pressed'),'false','real pick and placement produce effects without requesting music');
+ await back();await shelf();
+ await act(p.locator('.asr-top [data-gamepad-back]'));
  await p.evaluate(id=>{window.restoreDefaultShortSeed=window.rushAudio.seed(id);},HOP);
  await startRushMix(p);
  await p.evaluate(()=>window.restoreDefaultShortSeed());
  await p.locator('[data-spire-embedded]').waitFor();
  await p.waitForFunction(()=>document.querySelector('[data-spire-embedded]')?.dataset.spireReady==='true');
  const shortCount=await noteCount();
+ console.log(engine+' entered true Hopper short');
  if(touch)await h.locator('[data-dir="1"]').tap();
  else {await p.keyboard.down('ArrowLeft');await pause(35);await p.keyboard.up('ArrowLeft');}
  await audible(shortCount,.41);await owned();

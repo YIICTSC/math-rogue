@@ -89,9 +89,9 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
         if(cue){
           local.current.onCue?.(cue);
           // Synthesized for this port from the existing event bits; no upstream melody data.
-          if(cue&8)effects.notes([215,113,.18,.055]);
-          else if(cue&4)effects.notes([664,883,.082,.052]);
-          else if(cue&2)effects.notes([392,233,.13,.051]);
+          if(cue&2)effects.notes([268,113,.18,.055]); // collision
+          else if(cue&4)effects.notes([392,233,.13,.051]); // squeeze warning
+          else if(cue&8)effects.notes([664,883,.054,.028]); // successful step
           else if(cue&1)effects.notes([370,551,.075,.045]);
         }
         if(goalScore!==undefined){

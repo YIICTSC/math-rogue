@@ -37,6 +37,8 @@ on:
       - codex/mini-game-rush-native-forty-one-ardubuggy
       - codex/mini-game-rush-native-forty-two-microtd
       - codex/mini-game-rush-full-library-flex-42
+      - codex/mini-game-rush-audio-default-on
+      - codex/mini-game-rush-audio-default-on-85-base
       - codex/mini-game-rush-audio-visual-42
       - codex/mini-game-rush-native-forty-three-fantasy-rampage
       - codex/mini-game-rush-native-forty-four-escaper-droid
