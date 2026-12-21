@@ -297,6 +297,12 @@ assert.equal(E.POCKET_GENRE_IDS.length,6);
 assert.deepEqual(Object.fromEntries(E.POCKET_GENRE_IDS.map(g=>[g,E.pocketList(g).length])),{action:23,puzzle:43,explore:18,race:5,sports:6,care:10});
 assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key,forkline.key]);
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
+const baselineFirst='yard/pocket-cloudgarden';
+const uncoveredSecond=new Set(registered.filter(key=>key!==baselineFirst));
+for(let seed=0;seed<131_072&&uncoveredSecond.size;seed++){
+ if(E.pocketRound(seed,1).key===baselineFirst)uncoveredSecond.delete(E.pocketRound(seed,2).key);
+}
+assert.deepEqual([...uncoveredSecond],[],'all natural QA cabinets can follow a real Toyokumono opening within the bounded seed search');
 assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key,kittenballoon.key,footwork.key]);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf cannot repeat a title back to back');
 assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key,duskaviary.key,sunpatch.key,sunbeamguide.key]);

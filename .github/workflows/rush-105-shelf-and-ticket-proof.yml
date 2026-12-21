@@ -68,12 +68,16 @@ jobs:
       - run: node --check scripts/fixtures/farkle-rush-driver.mjs
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
-  ticket:
+  natural:
+    strategy:
+      fail-fast: false
+      matrix:
+        cabinet: [kanatrail, warpshuttle]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
       NODE_OPTIONS: --max-old-space-size=4096
-      POCKET_NATURAL_ONLY: kanatrail
+      POCKET_NATURAL_ONLY: ${{ matrix.cabinet }}
     steps:
       - uses: actions/checkout@v7
         with:
