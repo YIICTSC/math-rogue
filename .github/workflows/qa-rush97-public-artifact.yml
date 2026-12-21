@@ -1,0 +1,112 @@
+name: Public Rush 97 exact release proof
+on:
+  push:
+    branches: ['qa/rush97-batch3-official-proof']
+permissions:
+  contents: read
+  actions: read
+env:
+  QA_PUBLIC_PRODUCT_SHA: "fadf4b9477907732a989b73191fe20e9b42593fe"
+  QA_PUBLIC_PRODUCT_TREE: "ac6e9de1f1567771b29dbb104e85009fb4e4fddc"
+  QA_PROD_PAGES_RUN_ID: "50819693033"
+  QA_PUBLIC_URLS: https://yiictsc.github.io/math-rogue/,https://learning-rogue.yishigeict.chatgpt.site/
+jobs:
+  receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Confirm exact main deployment and extract immutable official hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD~2)" = "$QA_PUBLIC_PRODUCT_SHA"
+          test "$(git rev-parse HEAD~2^{tree})" = "$QA_PUBLIC_PRODUCT_TREE"
+          test "$QA_PROD_PAGES_RUN_ID" -gt 0
+          rapi="repos/$GITHUB_REPOSITORY/actions/runs/$QA_PROD_PAGES_RUN_ID"
+          gh api "$rapi" > "$RUNNER_TEMP/official-run.json"
+          jq -e --arg sha "$QA_PUBLIC_PRODUCT_SHA" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .conclusion=="success" and .path==".github/workflows/deploy-pages.yml"' "$RUNNER_TEMP/official-run.json"
+          gh api "$rapi/jobs" > "$RUNNER_TEMP/official-jobs.json"
+          jq -e '([.jobs[] | select(.name=="build" and .conclusion=="success")]|length)==1 and ([.jobs[] | select(.name=="deploy" and .conclusion=="success")]|length)==1' "$RUNNER_TEMP/official-jobs.json"
+          attempt=$(jq -r '.run_attempt' "$RUNNER_TEMP/official-run.json")
+          mkdir -p "$RUNNER_TEMP/rush97-artifact" "$RUNNER_TEMP/rush97-dist" tmp/rush97-receipt
+          gh run download "$QA_PROD_PAGES_RUN_ID" --name "github-pages-$QA_PROD_PAGES_RUN_ID-$attempt" --dir "$RUNNER_TEMP/rush97-artifact"
+          tar -xf "$RUNNER_TEMP/rush97-artifact/artifact.tar" -C "$RUNNER_TEMP/rush97-dist"
+          QA_OFFICIAL_DIR="$RUNNER_TEMP/rush97-dist" QA_OFFICIAL_MANIFEST="$PWD/tmp/rush97-receipt/approved-artifact-sha256.json" node scripts/probe-rush97-official-pages.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rush97-approved-official-receipt
+          path: tmp/rush97-receipt/approved-artifact-sha256.json
+          if-no-files-found: error
+  public:
+    runs-on: ubuntu-24.04
+    needs: [receipt]
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: chromium, proof: ebbtide-lock-survey}
+          - {browser: chromium, proof: split-footwork}
+          - {browser: chromium, proof: automaton-postcard-slide}
+          - {browser: chromium, proof: mist-canopy-lab}
+          - {browser: chromium, proof: hopper-default}
+          - {browser: webkit, proof: ios-layout}
+    env:
+      QA_OUTPUT: tmp/rush97-official-release-proof
+      QA_BROWSER: ${{ matrix.browser }}
+      QA_MODE: ${{ matrix.proof }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/
+            src/mini-games/after-school-rush/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: rush97-approved-official-receipt
+          path: tmp/rush97-receipt
+      - name: Use only hashes from the verified official artifact
+        run: |
+          export QA_OFFICIAL_MANIFEST="$PWD/tmp/rush97-receipt/approved-artifact-sha256.json"
+          jq -e --arg sha "$QA_PUBLIC_PRODUCT_SHA" '.release==$sha and (.requests|length)==24' "$QA_OFFICIAL_MANIFEST"
+          printf 'QA_OFFICIAL_MANIFEST=%s\nQA_EXPECTED_INDEX_ENTRY=%s\nQA_EXPECTED_RUSH_BUILD=%s\n' "$QA_OFFICIAL_MANIFEST" "$(jq -r .entry "$QA_OFFICIAL_MANIFEST")" "$(jq -r '.lazy|join(",")' "$QA_OFFICIAL_MANIFEST")" >> "$GITHUB_ENV"
+          mkdir -p "$QA_OUTPUT"
+          cp "$QA_OFFICIAL_MANIFEST" "$QA_OUTPUT/approved-artifact-sha256.json"
+      - name: Install scoped browser harness dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rush97-public" playwright@1.61.1 esbuild@0.28.2 --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rush97-public/node_modules" node_modules
+          for attempt in 1 2 3; do
+            "$RUNNER_TEMP/rush97-public/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }} && exit 0
+            sleep $((attempt * 6))
+          done
+          exit 1
+      - name: Exact public new-game short, full save/re-entry, and isolated audio
+        if: matrix.browser == 'chromium' && matrix.proof != 'hopper-default'
+        run: node scripts/test-rush97-live-new-title.mjs
+      - name: Existing Hopper default-SFX and manual-mute regression
+        if: matrix.proof == 'hopper-default'
+        run: node scripts/test-rush97-live-hopper-default.mjs
+      - name: Preserve exact public iPhone safe-area behaviors under current release
+        if: matrix.browser == 'webkit'
+        run: node scripts/test-rush97-public-layout-webkit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush97-official-release-proof-${{ matrix.proof }}
+          path: tmp/rush97-official-release-proof
+          if-no-files-found: warn
