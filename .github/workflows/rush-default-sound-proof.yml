@@ -1,0 +1,45 @@
+name: Rush default sound and legacy cabinets
+on:
+  push:
+    branches: [main, 'codex/mini-game-rush-audio-default-on*', 'qa/rush85-sound-default-proof']
+    paths:
+      - 'src/mini-games/after-school-rush/**'
+      - 'scripts/test-pocket-rush-default-sound-browser.mjs'
+      - '.github/workflows/rush-default-sound-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-default-sound-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.browser == 'chromium'
+        run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/test-pocket-rush-default-sound-browser.mjs ${{ matrix.browser }}
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/rush-default-sound
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush-default-sound-${{ matrix.browser }}
+          path: ${{ runner.temp }}/rush-default-sound

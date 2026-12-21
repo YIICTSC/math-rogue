@@ -6,7 +6,9 @@ import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {gameText} from '../../copy';
 import {starFrame,starRules,STAR_ROOMS,STAR_SEED,type StarInk,type StarRules} from './starCore';
 import {drawStar,type StarScene} from './starVisual';
-import {StarSound} from './starSound';
+import {StarSound,playCabinetEffect} from './starSound';
+import { usePocketEffects } from '../pocketSound';
+import { ARDUDEMON_STARVAULT_KEY } from '../licensedEntries';
 import './starvault.css';
 
 const T={
@@ -63,6 +65,7 @@ export function ArduDemonStarvault({languageMode='JAPANESE',palette='original',c
  const devices=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,last:0});
  const audio=useRef<StarSound|null>(null),live=useRef(false),lastTouch=useRef(-500);
  const [view,setView]=useState<View>(INIT),[load,setLoad]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(ARDUDEMON_STARVAULT_KEY,paused||view.pause);
  const flush=()=>{devices.current.keys.clear();devices.current.pointers.clear();devices.current.pulse=0;};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
  useEffect(()=>{if(embedded||paused||view.pause||!music)audio.current?.pause();else void audio.current?.resume();},[embedded,paused,view.pause,music]);
@@ -94,7 +97,7 @@ export function ArduDemonStarvault({languageMode='JAPANESE',palette='original',c
      else if(!result){
       if((fresh&MENU)&&!trial)gamePause=!gamePause;
       else if(!gamePause)w.ac_tick(now&63);
-      if(event!==w.ac_get(13)){event=w.ac_get(13);audio.current?.effect(w.ac_get(14));}
+      if(event!==w.ac_get(13)){event=w.ac_get(13);playCabinetEffect(w.ac_get(14),effects.notes);}
       if(w.ac_get(12)&&!reported){reported=true;m.onPlayable?.();}
       const state=w.ac_get(0);
       if(state){

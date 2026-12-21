@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {MosaicPhase,MOSAIC_ROOMS,readMosaic,loadMosaic,type MosaicCore,type MosaicInk} from './mosaicCore';
 import {drawMosaic,type MosaicScene} from './mosaicVisual';
-import {MosaicAudio} from './mosaicAudio';
+import {MosaicAudio,playCabinetEffect} from './mosaicAudio';
+import { usePocketEffects } from '../pocketSound';
+import { TILES_MOSAIC_KEY } from '../licensedEntries';
 import './mosaic.css';
 
 const C={
@@ -54,6 +56,7 @@ export function TilesMosaicPilot({languageMode='JAPANESE',palette='original',emb
  const audio=useRef<MosaicAudio|null>(null),active=useRef(false),ended=useRef(false),clearKeys=useRef<()=>void>(()=>{}),lastPointer=useRef({m:0,t:-1000});
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,viewSet]=useState(initial),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,retrySet]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(TILES_MOSAIC_KEY,paused||view.paused);
  const local=useRef(false);local.current=view.paused;
  const push=(m:number)=>{if(active.current&&!ended.current&&!live.current.paused&&queue.current.length<4)queue.current.push(m);};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
@@ -91,7 +94,7 @@ export function TilesMosaicPilot({languageMode='JAPANESE',palette='original',emb
      else if(!isPaused&&before<MosaicPhase.Clear&&input)c.ti_input(input);
      if(!reported&&c.ti_get(11)){reported=true;h.onPlayable?.();}
      const event=c.ti_get(12);
-     if(event!==phaseKey){phaseKey=event;attempt=f;audio.current?.effect(c.ti_get(13));}
+     if(event!==phaseKey){phaseKey=event;attempt=f;playCabinetEffect(c.ti_get(13),effects.notes);}
      const now=c.ti_get(0),score=c.ti_get(7);
      if(now>=MosaicPhase.Clear&&!result){
       result=true;const win=now===MosaicPhase.Clear;

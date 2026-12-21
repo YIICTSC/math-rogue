@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {loadStellar,readStellar,STELLAR_SECTORS,StellarPhase,type StellarCore,type StellarInk} from './stellarCore';
 import {drawStellar} from './stellarVisual';
-import {StarSignalAudio} from './stellarSound';
+import {StarSignalAudio,playCabinetEffect} from './stellarSound';
+import { usePocketEffects } from '../pocketSound';
+import { STELLAR_KEY } from '../licensedEntries';
 import './stellar.css';
 
 const C={
@@ -60,6 +62,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
  const trial=embedded&&!!onTrialEnd, body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null), held=useRef(new Map<string,number>()),pulse=useRef(0);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,setView]=useState(initial),[failed,error]=useState(false),[loading,load]=useState(true),[attempt,retry]=useState(0),[sound,toggleSound]=useState(false);
+ const effects=usePocketEffects(STELLAR_KEY,paused||view.phase===StellarPhase.Paused);
  const localPause=useRef(false);localPause.current=view.phase===StellarPhase.Paused;
  const lastTouch=useRef({mask:0,at:-1000}),active=useRef(false),done=useRef(false),controls=useRef<()=>void>(()=>{}),audio=useRef<StarSignalAudio|null>(null);
  const release=()=>{held.current.clear();pulse.current=0;};
@@ -113,7 +116,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
         reported=true;ref.onPlayable?.();
        }
        const e=c.st_get(16);
-       if(e!==event){event=e;audio.current?.effect(c.st_get(17));}
+       if(e!==event){event=e;playCabinetEffect(c.st_get(17),effects.notes);}
        if(result>=StellarPhase.Clear){
         if(trial){
          done.current=true;if(result===StellarPhase.Clear)ref.onScore?.(c.st_get(19));

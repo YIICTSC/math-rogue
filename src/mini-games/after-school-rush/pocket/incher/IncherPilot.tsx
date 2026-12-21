@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {INCHER_FLOORS,IncherPhase,loadIncher,readIncher,type Core,type IncherInk} from './incherCore';
 import {drawIncher,type IncherScene} from './incherVisual';
-import {GreenhouseAudio} from './incherSound';
+import {GreenhouseAudio,playCabinetEffect} from './incherSound';
+import { usePocketEffects } from '../pocketSound';
+import { INCHER_KEY } from '../licensedEntries';
 import './incher.css';
 
 const C={
@@ -66,6 +68,7 @@ export function IncherPilot({languageMode='JAPANESE',palette='original',embedded
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});
  live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,setView]=useState(initial),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[attempt,retry]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(INCHER_KEY,paused||view.paused);
  const currentPause=useRef(false);currentPause.current=view.paused;
  const push=(m:number)=>{if(active.current&&!ended.current&&!live.current.paused&&queue.current.length<2)queue.current.push(m);};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
@@ -117,7 +120,7 @@ export function IncherPilot({languageMode='JAPANESE',palette='original',embedded
       c.in_tick();phase=c.in_get(0);if(phase===phases.Death||phase===phases.Lost)queued=0;
       if(!reported&&c.in_get(10)>0){reported=true;l.onPlayable?.();}
       const e=c.in_get(12);
-      if(e!==events){events=e;audio.current?.effect(c.in_get(11));}
+      if(e!==events){events=e;playCabinetEffect(c.in_get(11),effects.notes);}
      }
      if(phase>=phases.Clear&&!settled){
       settled=true;

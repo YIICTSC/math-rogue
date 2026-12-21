@@ -1,4 +1,5 @@
-import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
+import { usePocketEffects } from '../pocketSound';
+import { PAWN_KEY } from '../licensedEntries';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -66,30 +67,21 @@ function PawnLcdLabel({language,name}:{language:'ja'|'en';name:PawnLcdKey}){
 
 export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='original',embedded=false,
  paused=false,seed,onPlayable,onTrialEnd,onScore}:PawnPathProps){
- const pocketAudio=usePocketNativeAudio();
+ const effects=usePocketEffects(PAWN_KEY,paused);
+ const sound=effects.enabled;
  const [stage,setStage]=useState<Stage>('loading'),[frame,setFrame]=useState<PawnFrame|null>(null),[mode,setMode]=useState<PawnMode>(embedded?1:0);
- const [selection,setSelection]=useState(0),[sound,setSound]=useState(false),[reload,retry]=useState(0),[touched,setTouched]=useState(0);
+ const [selection,setSelection]=useState(0),[reload,retry]=useState(0),[touched,setTouched]=useState(0);
  const [sessionSeed]=useState(()=>1+Math.floor(Math.random()*2147483645));
  const ref=useRef({stage,frame,mode,selection,sound,paused,embedded,seed,sessionSeed,onPlayable,onTrialEnd,onScore});
  ref.current={stage,frame,mode,selection,sound,paused,embedded,seed,sessionSeed,onPlayable,onTrialEnd,onScore};
  const port=useRef<PawnPort|null>(null), acted=useRef<number[]>([]), hit=useRef<number|null>(null);
- const voices=useRef<AudioContext|null>(null);
  const t=(j:string,e:string)=>language==='ja'?j:e;
  const apply=(f:PawnFrame)=>{ref.current.frame=f;setFrame(f);};
  const phase=(s:Stage)=>{ref.current.stage=s;setStage(s);};
  const choose=(m:PawnMode)=>{ref.current.mode=m;setMode(m);};
  const select=(index:number)=>{ref.current.selection=index;setSelection(index);};
  const clear=()=>{acted.current=[];hit.current=null;setTouched(0);};
- const tone=(cue:number)=>{
-   const a=voices.current;
-   if(!ref.current.sound||!cue||!a||a.state!=='running')return;
-   try{
-    const o=a.createOscillator(),g=a.createGain(),at=a.currentTime;
-    o.type='sine';o.frequency.setValueAtTime(cue&1?176:cue&16?523:392,at);o.frequency.exponentialRampToValueAtTime(cue&1?106:cue&16?725:483,at+.115);
-    g.gain.setValueAtTime(.038,at);g.gain.exponentialRampToValueAtTime(.0002,at+.135);
-    o.connect(g).connect(nativeDestination(pocketAudio, a));o.start(at);o.stop(at+.145);
-   }catch{/* optional */}
- };
+ const tone=(cue:number)=>{ if(cue)effects.notes([cue&1?176:cue&16?523:392,cue&1?106:cue&16?725:483,.135,.038,0,'sine']); };
  function start(){
    const p=port.current,c=ref.current;if(!p)return;
    clear();const f=p.boot(c.embedded?1:c.mode,c.seed??c.sessionSeed);apply(f);phase('active');
@@ -101,8 +93,7 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
    else if(c.stage==='pause'){clear();phase('active');}
  }
  function soundMode(){
-   const next=!ref.current.sound;ref.current.sound=next;setSound(next);
-   if(next&&typeof AudioContext!=='undefined')try{voices.current??=new AudioContext();void voices.current.resume().catch(()=>{});}catch{/* optional */}
+   const next=!effects.current.current;ref.current.sound=next;effects.setEnabled(next);
  }
  function act(key:number){
    const c=ref.current;
@@ -165,7 +156,7 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
    window.addEventListener('keydown',kd);window.addEventListener('blur',clear);
    document.addEventListener('visibilitychange',hide);
    return()=>{window.clearInterval(tick);window.removeEventListener('keydown',kd);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',hide);
-      void voices.current?.close().catch(()=>{});voices.current=null;};
+   };
  },[]);
  const maskOn=(key:number,e:PointerEvent<HTMLButtonElement>)=>{
    if(e.button!==0)return;try{e.currentTarget.setPointerCapture(e.pointerId);}catch{/* presses still work */}

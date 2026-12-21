@@ -1,4 +1,5 @@
 import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
+import type { PocketNote } from '../pocketSound';
 // Independent wooden lab percussion and resolved balance notes.
 export class BalanceSound {
  private c?:AudioContext;private out?:GainNode;private bgmOut?:GainNode;private timer?:ReturnType<typeof setInterval>;enabled=false;
@@ -29,13 +30,19 @@ export class BalanceSound {
   this.timer=setInterval(()=>{const n=i++%16;this.tone(melody[n],.14,.51,'triangle',0,true);if(n%4===0)this.tone(bass[n>>2],.08,.66,'sine',0,true);},365);
  }
  pause(){if(this.timer)clearInterval(this.timer);this.timer=undefined;void this.c?.suspend().catch(()=>{});}
- effect(k:number){
-  if(k===1)this.tone(65,.12,.10,'triangle');
-  else if(k===2)[68,75,80].forEach((n,i)=>this.tone(n,.22,.28,'sine',i*.055));
-  else if(k===3)this.tone(45,.22,.18,'square');
-  else if(k===4)this.tone(42,.22,.27,'triangle');
-  else if(k===5)[60,64,67,72].forEach((n,i)=>this.tone(n,.19,.38,'triangle',i*.08));
-  else if(k===6)this.tone(36,.17,.50,'sine');else if(k===7)this.tone(81,.16,.12,'sine');
- }
  dispose(){this.enabled=false;this.pause();void this.c?.close().catch(()=>{});}
+}
+
+export function playCabinetEffect(k:number,notes:(...steps:PocketNote[])=>void){
+ const note=(pitch:number,volume:number,sec:number,shape:OscillatorType,offset=0)=>{
+  const hz=440*2**((pitch-69)/12);
+  notes([hz,hz,sec,.14*volume,offset,shape]);
+ };
+  if(k===1)note(65,.12,.10,'triangle');
+  else if(k===2)[68,75,80].forEach((n,i)=>note(n,.22,.28,'sine',i*.055));
+  else if(k===3)note(45,.22,.18,'square');
+  else if(k===4)note(42,.22,.27,'triangle');
+  else if(k===5)[60,64,67,72].forEach((n,i)=>note(n,.19,.38,'triangle',i*.08));
+  else if(k===6)note(36,.17,.50,'sine');else if(k===7)note(81,.16,.12,'sine');
+
 }

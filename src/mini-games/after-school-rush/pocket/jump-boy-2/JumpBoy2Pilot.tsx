@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {JUMP_COURSES,loadJump,readJump,type JumpCore,type JumpInk} from './jumpCore';
 import {drawJump,type JumpScene} from './jumpVisual';
-import {JumpAudio} from './jumpSound';
+import {JumpAudio,playCabinetEffect} from './jumpSound';
+import { usePocketEffects } from '../pocketSound';
+import { JUMP_BOY_2_KEY } from '../licensedEntries';
 import './jump.css';
 
 const C={
@@ -59,6 +61,7 @@ export function JumpBoy2Pilot({languageMode='JAPANESE',palette='original',embedd
  const audio=useRef<JumpAudio|null>(null),recent=useRef({m:0,t:-1000}),manualPause=useRef(false);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,setView]=useState(startView),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,retrySet]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(JUMP_BOY_2_KEY,paused||view.pause);
  manualPause.current=view.pause;
  const press=(id:string,m:number)=>{if(ready.current&&!ended.current&&!live.current.paused){held.current.set(id,m);pulse.current|=m;}};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
@@ -93,7 +96,7 @@ export function JumpBoy2Pilot({languageMode='JAPANESE',palette='original',embedd
      if(isPause)continue;
      if(before<2)c.jb_tick(m&~blocked);
      const after=c.jb_get(0),e=c.jb_get(24);
-     if(e!==events){events=e;audio.current?.effect(c.jb_get(25));}
+     if(e!==events){events=e;playCabinetEffect(c.jb_get(25),effects.notes);}
      if(!reported&&c.jb_get(26)){reported=true;r.onPlayable?.();}
      if(after>=2&&!result){
       result=true;

@@ -6,7 +6,9 @@ import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {gameText} from '../../copy';
 import {balanceSnapshot,balanceCore,BALANCE_STAGES,type BalanceInk,type BalanceCore} from './balanceCore';
 import {drawBalance,type BalanceScene} from './balanceVisual';
-import {BalanceSound} from './balanceSound';
+import {BalanceSound,playCabinetEffect} from './balanceSound';
+import { usePocketEffects } from '../pocketSound';
+import { BANANA_ROCKER_BALANCE_KEY } from '../licensedEntries';
 import './balance.css';
 
 const T={
@@ -62,6 +64,7 @@ export function BananaRockerBalance({languageMode='JAPANESE',palette='original',
  const devices=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,last:0});
  const audio=useRef<BalanceSound|null>(null),live=useRef(false),lastTouch=useRef(-500);
  const [view,setView]=useState<View>(INIT),[load,setLoad]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(BANANA_ROCKER_BALANCE_KEY,paused||view.pause);
  const flush=()=>{devices.current.keys.clear();devices.current.pointers.clear();devices.current.pulse=0;};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
  useEffect(()=>{if(embedded||paused||view.pause||!music)audio.current?.pause();else void audio.current?.resume();},[embedded,paused,view.pause,music]);
@@ -93,7 +96,7 @@ export function BananaRockerBalance({languageMode='JAPANESE',palette='original',
      else if(!result){
       if((fresh&MENU)&&!trial)gamePause=!gamePause;
       else if(!gamePause)w.br_tick(now&63);
-      if(event!==w.br_get(13)){event=w.br_get(13);audio.current?.effect(w.br_get(14));}
+      if(event!==w.br_get(13)){event=w.br_get(13);playCabinetEffect(w.br_get(14),effects.notes);}
       // A lean starts the physics; only finishing a scoring swing discovers the full game.
       if(w.br_get(26)>0&&!reported){reported=true;m.onPlayable?.();}
       const state=w.br_get(0);

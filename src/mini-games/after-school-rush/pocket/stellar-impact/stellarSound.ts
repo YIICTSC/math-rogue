@@ -1,4 +1,5 @@
 import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
+import type { PocketNote } from '../pocketSound';
 // Independent two-voice mission signal: original sequences and oscillator timbres.
 export class StarSignalAudio {
  private ctx:AudioContext|null=null;
@@ -42,14 +43,19 @@ export class StarSignalAudio {
   if(this.ctx.state==='running'&&this.task===null){this.next=this.ctx.currentTime+.035;this.pump();this.task=setInterval(()=>this.pump(),100);}
  }
  suspend(){if(this.task!==null){clearInterval(this.task);this.task=null;}void this.ctx?.suspend().catch(()=>{});}
- effect(event:number){
-  const c=this.ctx;if(!this.enabled||!c||c.state!=='running')return;const t=c.currentTime+.006;
-  if(event===1){this.tone(76,t,.068,.015,'sine');}
-  if(event===2){this.tone(69,t,.21,.024);this.tone(81,t+.07,.35,.026);this.tone(88,t+.13,.31,.018);}
-  if(event===3){this.tone(82,t,.1,.025);this.tone(86,t+.056,.18,.019);}
-  if(event===4){this.tone(47,t,.21,.023);}
-  if(event===5){this.tone(67,t,.2,.02);this.tone(74,t+.075,.22,.025);this.tone(83,t+.16,.33,.023);}
-  if(event===7){this.tone(62,t,.17,.022);this.tone(47,t+.1,.24,.02);}
- }
  dispose(){this.enabled=false;this.suspend();void this.ctx?.close().catch(()=>{});this.ctx=null;}
+}
+
+const hz=(pitch:number)=>440*2**((pitch-69)/12);
+export function playCabinetEffect(event:number,notes:(...steps:PocketNote[])=>void){
+ const note=(pitch:number,delay:number,len:number,level:number,wave:OscillatorType='triangle')=>{
+  notes([hz(pitch),hz(pitch),len,level,delay,wave]);
+ };
+  if(event===1){note(76, 0,.068,.015,'sine');}
+  if(event===2){note(69, 0,.21,.024);note(81, .07,.35,.026);note(88, .13,.31,.018);}
+  if(event===3){note(82, 0,.1,.025);note(86, .056,.18,.019);}
+  if(event===4){note(47, 0,.21,.023);}
+  if(event===5){note(67, 0,.2,.02);note(74, .075,.22,.025);note(83, .16,.33,.023);}
+  if(event===7){note(62, 0,.17,.022);note(47, .1,.24,.02);}
+
 }
