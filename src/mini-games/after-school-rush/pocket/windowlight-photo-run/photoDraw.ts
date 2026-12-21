@@ -67,7 +67,7 @@ export function drawPhoto(c:CanvasRenderingContext2D,scene:Scene,m:PhotoFrame|un
  text(labels[m.target][+!ja],14,0,7,accent);
  text((m.plane?(ja?'おく':'FAR'):(ja?'てまえ':'NEAR')),54,0,7,ink);
  text(m.taken+'/'+m.total,84,0);text((m.left>=0?m.left/30:m.ticks/30).toFixed(0)+'s',106,0,7,accent);
- const hint=ok?(ja?'A で とる':'A: SNAP'):m.aim===2?(ja?'Bで ピント':'B: FOCUS'):m.aim===3?(ja?'かげを まとう':'WAIT FOR CLEAR'):(ja?'めじるしを ねらう':'TRACK THE SUBJECT');
+ const hint=ok?(ja?'A で とる':'A: SNAP'):m.aim===2?(ja?'Bで ピント':'B: FOCUS'):m.aim===3?(ja?'てまえが すぎるまで まつ':'WAIT FOR CLEAR'):(ja?'めじるしを ねらう':'TRACK THE SUBJECT');
  text(hint,4,56,7,ok?accent:ink);
  for(let a=0;a<2;a++){box(111+7*a,57,5,5,a<m.stock?accent:sky);box(112+7*a,58,3,3,bg);}
  if(cut||pause||m.phase){

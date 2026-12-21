@@ -1,6 +1,6 @@
 import {nativeDestination,type PocketNativeAudio} from '../nativeAudio';
 import {registerGameAudio,resumeGameAudio} from '../../../../services/webAudioSession';
-const notes:Record<number,number[]>={1:[404],2:[580,821],3:[170,122],4:[265],5:[601,780,1020],6:[257,175]};
+const notes:Record<number,number[]>={1:[371,521],2:[362,233],3:[224,785,1060],5:[660,880,1178,1320],6:[304,193]};
 export class PhotoSound {
  private ctx?:AudioContext;
  private bus?:GainNode;
@@ -28,8 +28,8 @@ export class PhotoSound {
   const c=this.ctx,b=this.bus;if(c?.state!=='running'||!b?.gain.value||document.hidden)return;
   for(const [i,pitch] of (notes[event]??[]).entries()){
    const o=c.createOscillator(),g=c.createGain(),at=c.currentTime+i*.034;this.voices.add(o);
-   o.type='triangle';o.frequency.value=pitch;g.gain.setValueAtTime(.0001,at);
-   g.gain.exponentialRampToValueAtTime(.035,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+.13);
+   o.type=event===3&&!i?'square':'triangle';o.frequency.value=pitch;g.gain.setValueAtTime(.0001,at);
+   g.gain.exponentialRampToValueAtTime(event===3&&!i ? .017 : .037,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+.13);
    o.connect(g).connect(b);o.onended=()=>{this.voices.delete(o);o.disconnect();g.disconnect();};
    o.start(at);o.stop(at+.14);
   }
