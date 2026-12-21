@@ -1,0 +1,33 @@
+name: Rush Knight and Rooftop LCD proof
+on:
+  push:
+    branches: [qa/rush-knight-roof-actual-lcd]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture real playable LCDs
+        run: node scripts/capture-rush-gameplay-thumbs.mjs
+        env:
+          RUSH_CAPTURE_ONLY: "lab/pocket-knight-move,roof/pocket-rooftop-rescue"
+          RUSH_CAPTURE_OUTPUT: tmp/rush-knight-roof-thumbs
+          RUSH_CAPTURE_INLINE: '1'
+          RUSH_CAPTURE_CONTINUE: '1'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-knight-roof-lcd
+          path: tmp/rush-knight-roof-thumbs/
