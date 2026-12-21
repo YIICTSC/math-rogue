@@ -76,9 +76,9 @@ export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainF
  }
  badge(f.stage+1,62,4,light);
  word('time',88,4);
- badge(Math.ceil((f.limit-f.tick)/30),114,4);
+ if(f.limit)badge(Math.ceil((f.limit-f.tick)/30),114,4);
  row(line,89,12,33);
- row(leaves,89,12,Math.max(0,Math.floor(33*(f.limit-f.tick)/f.limit)));
+ if(f.limit)row(leaves,89,12,Math.max(0,Math.floor(33*(f.limit-f.tick)/f.limit)));
  for(let s=0;s<2;s++){
   const bx=lane(s*5),gate=s===0?f['gate-west']:f['gate-east'];
   const wet=s===0?f.west:f.east,need=s===0?f['need-west']:f['need-east'],ready=gate>0&&wet<need;

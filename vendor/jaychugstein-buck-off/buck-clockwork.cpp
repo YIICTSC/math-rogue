@@ -27,6 +27,7 @@ constexpr unsigned phrases[8][12] = {
  {A,B,Right,Up,Left,Down,B,Right,A,Left,Down,Up},
  {Up,A,Right,B,Down,Left,Right,Down,A,Up,B,Left}
 };
+bool untimedTrial;
 unsigned phase, stage, progress, rate, trial, held, prompt, lastPrompt;
 unsigned wait, before, elapsed, clean, promptTime, allowance, visible;
 unsigned score, hits, tries, strikes, streak, qualified, event, serial, lastRt, result, target;
@@ -90,7 +91,7 @@ void resolved(unsigned outcome,unsigned when) {
 extern "C" {
 void buck_reset(int saved,int speed,int shortMode) {
  progress=static_cast<unsigned>(clamp(saved,0,8));
- rate=static_cast<unsigned>(clamp(speed,0,2));trial=shortMode?1U:0U;
+ rate=static_cast<unsigned>(clamp(speed,0,2));trial=shortMode?1U:0U;untimedTrial=shortMode==2;
  stage=progress<8?progress:7;
  serial=held=0;start();
  if(!trial)phase=Title;
@@ -101,13 +102,13 @@ void buck_clock(unsigned delta) {
  if(phase==Wait) {
   const unsigned spent=delta<wait?delta:wait;
   elapsed+=spent;wait-=spent;
-  if(trial&&elapsed>=26000U){phase=Time;signal(Late);return;}
+  if(trial&&!untimedTrial&&elapsed>=26000U){phase=Time;signal(Late);return;}
   if(!wait)selectPrompt();
   return;
  }
  if(!visible)return;
  elapsed+=delta;promptTime=elapsed-before;
- if(trial&&elapsed>=26000U){phase=Time;visible=0;prompt=0;signal(Late);return;}
+ if(trial&&!untimedTrial&&elapsed>=26000U){phase=Time;visible=0;prompt=0;signal(Late);return;}
  if(promptTime>=allowance)resolved(Late,allowance);
 }
 void buck_shown() {

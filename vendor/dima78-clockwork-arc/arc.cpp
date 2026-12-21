@@ -63,9 +63,10 @@ static void stepArc() {
  if(a2>pi)a2-=tau;else if(a2< -pi)a2+=tau;
  locate();
 }
+static bool untimedTrial;
 extern "C" int arc_begin(int idx,int shortRun){
  stage=idx<0?0:(idx>=coursesN?coursesN-1:idx);
- trial=shortRun?1:0;c=trial?&firstStage:&courses[stage];
+ trial=shortRun?1:0;untimedTrial=shortRun==2;c=trial?&firstStage:&courses[stage];
  a1=c->first;a2=c->second;w1=0.12;w2=-0.09;px=14;py=floorY;vy=0;
  tick=phase=prev=air=shield=jumps=braces=brace=got=event=note=hits=score=0;
  hearts=c->hearts;locate();return coursesN;
@@ -94,7 +95,7 @@ extern "C" int arc_tick(int input){
   if(got==c->total){score+=5*hearts;phase=1;sound(5);return phase;}
   sound(4);
  }
- if(tick>=c->time){phase=3;sound(6);}
+ if(!untimedTrial&&tick>=c->time){phase=3;sound(6);}
  return phase;
 }
 static int q(double v){return static_cast<int>(v*256);}
@@ -105,7 +106,7 @@ extern "C" int arc_get(int field){
   case 6:return q(pivot);case 7:return q(kneeX);case 8:return q(kneeY);case 9:return q(tipX);case 10:return q(tipY);
   case 11:return got;case 12:return c->total;case 13:return hearts;case 14:return c->hearts;case 15:return shield;
   case 16:return jumps;case 17:return braces;case 18:return hits;case 19:return event;case 20:return note;
-  case 21:return stage;case 22:return trial;case 23:return c->time;case 24:return score;
+  case 21:return stage;case 22:return trial;case 23:return untimedTrial?0:c->time;case 24:return score;
   case 25:return got<c->total?c->specimens[got][0]:-1;
   case 26:return got<c->total?c->specimens[got][1]:-1;
   default:return 0;

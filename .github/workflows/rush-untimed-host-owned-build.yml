@@ -1,0 +1,86 @@
+name: Rush host-owned Jikkuri WASM proof
+on:
+  push:
+    branches: [qa/rush117-untimed-host-owned-build]
+permissions:
+  contents: read
+jobs:
+  owned:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    env:
+      CLANGXX: clang++-18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/
+            public/arcade/
+            scripts/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.18.0
+      - name: Rebuild twice with Clang 18
+        run: |
+          "$CLANGXX" --version
+          mkdir -p /tmp/rush-jikkuri /tmp/rush-jikkuri-repeat
+          sh scripts/build-buck-clockwork.sh /tmp/rush-jikkuri/buck-clockwork.wasm
+          sh scripts/build-buck-clockwork.sh /tmp/rush-jikkuri-repeat/buck-clockwork.wasm
+          cmp /tmp/rush-jikkuri/buck-clockwork.wasm /tmp/rush-jikkuri-repeat/buck-clockwork.wasm
+          sh scripts/build-farkle-classroom-dice.sh /tmp/rush-jikkuri/farkle-classroom-dice.wasm
+          sh scripts/build-farkle-classroom-dice.sh /tmp/rush-jikkuri-repeat/farkle-classroom-dice.wasm
+          cmp /tmp/rush-jikkuri/farkle-classroom-dice.wasm /tmp/rush-jikkuri-repeat/farkle-classroom-dice.wasm
+          sh scripts/build-rain-garden-relay.sh /tmp/rush-jikkuri/rain-garden-relay.wasm
+          sh scripts/build-rain-garden-relay.sh /tmp/rush-jikkuri-repeat/rain-garden-relay.wasm
+          cmp /tmp/rush-jikkuri/rain-garden-relay.wasm /tmp/rush-jikkuri-repeat/rain-garden-relay.wasm
+          sh scripts/build-clockwork-arc-lab.sh /tmp/rush-jikkuri/clockwork-arc-lab.wasm
+          sh scripts/build-clockwork-arc-lab.sh /tmp/rush-jikkuri-repeat/clockwork-arc-lab.wasm
+          cmp /tmp/rush-jikkuri/clockwork-arc-lab.wasm /tmp/rush-jikkuri-repeat/clockwork-arc-lab.wasm
+          sh scripts/build-letterpress-paths.sh /tmp/rush-jikkuri/letterpress-paths.wasm
+          sh scripts/build-letterpress-paths.sh /tmp/rush-jikkuri-repeat/letterpress-paths.wasm
+          cmp /tmp/rush-jikkuri/letterpress-paths.wasm /tmp/rush-jikkuri-repeat/letterpress-paths.wasm
+          sh scripts/build-satellite-relay.sh /tmp/rush-jikkuri/satellite-relay.wasm
+          sh scripts/build-satellite-relay.sh /tmp/rush-jikkuri-repeat/satellite-relay.wasm
+          cmp /tmp/rush-jikkuri/satellite-relay.wasm /tmp/rush-jikkuri-repeat/satellite-relay.wasm
+          sh scripts/catacomb-archive-build.sh /tmp/rush-jikkuri/catacomb-archive.wasm
+          sh scripts/catacomb-archive-build.sh /tmp/rush-jikkuri-repeat/catacomb-archive.wasm
+          cmp /tmp/rush-jikkuri/catacomb-archive.wasm /tmp/rush-jikkuri-repeat/catacomb-archive.wasm
+          sha256sum /tmp/rush-jikkuri/*.wasm
+      - name: Verify old and optional mode paths
+        run: node scripts/test-rush-untimed-host-owned-native.mjs /tmp/rush-jikkuri
+      - name: Verified asset buck-clockwork
+        run: |
+          echo 'buck-clockwork base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/buck-clockwork.wasm
+          echo 'buck-clockwork base64 ends'
+      - name: Verified asset farkle-classroom-dice
+        run: |
+          echo 'farkle-classroom-dice base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/farkle-classroom-dice.wasm
+          echo 'farkle-classroom-dice base64 ends'
+      - name: Verified asset rain-garden-relay
+        run: |
+          echo 'rain-garden-relay base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/rain-garden-relay.wasm
+          echo 'rain-garden-relay base64 ends'
+      - name: Verified asset clockwork-arc-lab
+        run: |
+          echo 'clockwork-arc-lab base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/clockwork-arc-lab.wasm
+          echo 'clockwork-arc-lab base64 ends'
+      - name: Verified asset letterpress-paths
+        run: |
+          echo 'letterpress-paths base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/letterpress-paths.wasm
+          echo 'letterpress-paths base64 ends'
+      - name: Verified asset satellite-relay
+        run: |
+          echo 'satellite-relay base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/satellite-relay.wasm
+          echo 'satellite-relay base64 ends'
+      - name: Verified asset catacomb-archive
+        run: |
+          echo 'catacomb-archive base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/catacomb-archive.wasm
+          echo 'catacomb-archive base64 ends'

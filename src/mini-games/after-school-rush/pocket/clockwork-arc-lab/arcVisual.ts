@@ -70,7 +70,7 @@ export function drawArc(ctx:CanvasRenderingContext2D,s:ArcScene,state:ArcFrame|u
   const x=24+i*5;box(i<v.hearts?brass:steel,x,2,4,5);if(i<v.hearts)rect(brass,x+1,3,2,3);
  }
  rect(panel,56,2,16,7);text('0'+(stage+1),58,2,mint);
- word('time',89,2,light);text(String(Math.ceil((v.limit-v.tick)/30)).padStart(2,'0'),117,2,brass);
+ if(v.limit){word('time',89,2,light);text(String(Math.ceil((v.limit-v.tick)/30)).padStart(2,'0'),117,2,brass);}
  const px=Math.round(v.x/256),py=Math.round(v.y/256),anchor=v.pivot/256,kx=v['knee-x']/256,ky=v['knee-y']/256,bx=v['tip-x']/256,by=v['tip-y']/256;
  line(brass,anchor,10,kx,ky);line(brass,kx,ky,bx,by);diamond(light,anchor,10,2,true);diamond(brass,kx,ky,2,true);bob(Math.round(bx),Math.round(by));
  for(const [i,[x,y]] of samples.entries()){
