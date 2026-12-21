@@ -5,3 +5,6 @@ Ubuntu 24.04, Clang 18 wasm32, no imports, C++17.
   node scripts/test-tailwind-handoff-lab-native.mjs /tmp/native-tailwind public/arcade/tailwind-handoff-lab/core.wasm
 
 The two repeat builds must match both one another and the released WASM, with an identical full native/WASM state tape.
+
+Exact WASM 3015 bytes. Git blob bc1aa7706e70c8210a10b85393ad0491dd901ca7.
+SHA-256: 26281f78c2cd739cac74a04a8ce3097b3a95b3cb25cef239f1ce757d70b26c80
