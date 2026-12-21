@@ -1,0 +1,12 @@
+Lantern Bracket Lab / 放課後 ひかりのはさみ盤
+Independent Learning Rogue glass-light puzzle; not a reproduction of the original game.
+Catalog reference: Puzzle/reversi.hex, original Arduboy game Reversi by OBONO.
+First-party exact pin https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420/reversi
+Description info.json blob a8a07be48061055ccf3a01974d1684d128c25c85 (original author's Arduboy device/library attribution).
+Rules reference https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/reversi/game.cpp#L660-L695
+Rule file blob b4f384b986b713245a074974e5dff4e4f517e886.
+Exact author MIT license 3657729a686db9f9184055fb51b78417672e3849 (Copyright (c) 2016-2026 OBONO; see COPYING.txt).
+Only the idea of bracketing and changing contiguous opposing pieces along a straight line on a grid is used.
+No source statements, board format, initial board, turn rules, AI, art, glyphs, sprites, tunes, sound data, logo, software ROM, or catalog binaries are copied.
+Marked stained glass, holes, original 7x6 room layouts, lamps-only placement goals, budgets, undo, authored drawing and synth sound are new.
+No claim of ROM equivalence or author endorsement.
