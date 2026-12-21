@@ -63,6 +63,18 @@ export const pocketDistributions = [
   { core: 'arcade/mist-canopy-lab/core.wasm', required: true, notices: [
     'arcade/mist-canopy-lab/COPYING.txt', 'arcade/mist-canopy-lab/SOURCE.txt', 'arcade/mist-canopy-lab/BUILD.txt', 'arcade/mist-canopy-lab/NOTICE.txt',
   ] },
+  { core: 'arcade/fold-atlas-circuit/core.wasm', required: true, notices: [
+    'arcade/fold-atlas-circuit/COPYING.txt', 'arcade/fold-atlas-circuit/SOURCE.txt', 'arcade/fold-atlas-circuit/BUILD.txt',
+  ] },
+  { core: 'arcade/sunpatch-nap-nook/core.wasm', required: true, notices: [
+    'arcade/sunpatch-nap-nook/COPYING.txt', 'arcade/sunpatch-nap-nook/SOURCE.txt', 'arcade/sunpatch-nap-nook/BUILD.txt',
+  ] },
+  { core: 'arcade/market-trio-conveyor/core.wasm', required: true, notices: [
+    'arcade/market-trio-conveyor/COPYING.txt', 'arcade/market-trio-conveyor/SOURCE.txt', 'arcade/market-trio-conveyor/BUILD.txt',
+  ] },
+  { core: 'arcade/warp-shuttle-sprint/core.wasm', required: true, notices: [
+    'arcade/warp-shuttle-sprint/COPYING.txt', 'arcade/warp-shuttle-sprint/SOURCE.txt', 'arcade/warp-shuttle-sprint/BUILD.txt',
+  ] },
   { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
     'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
   ] },

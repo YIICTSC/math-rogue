@@ -116,11 +116,15 @@ export const EBBTIDE_LOCK_SURVEY_KEY='yard/pocket-ebbtide-lock-survey' as const;
 export const SPLIT_FOOTWORK_KEY='gym/pocket-split-footwork' as const;
 export const AUTOMATON_POSTCARD_KEY='lab/pocket-automaton-postcard-slide' as const;
 export const MIST_CANOPY_LAB_KEY='yard/pocket-mist-canopy-lab' as const;
+export const FOLD_ATLAS_CIRCUIT_KEY='yard/pocket-fold-atlas-circuit' as const;
+export const SUNPATCH_NAP_NOOK_KEY='yard/pocket-sunpatch-nap-nook' as const;
+export const MARKET_TRIO_CONVEYOR_KEY='lab/pocket-market-trio-conveyor' as const;
+export const WARP_SHUTTLE_SPRINT_KEY='yard/pocket-warp-shuttle-sprint' as const;
 export const LANTERN_BRACKET_KEY='lab/pocket-lantern-bracket-lab' as const;
 export const WORD_WINDOW_KEY='lab/pocket-word-window-archive' as const;
 export const CLOUD_NOTE_KEY='yard/pocket-cloud-notebook' as const;
 
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY,GERMAN_WHIST_LANTERN_LIBRARY_KEY,MYSTIC_BALLOON_CANOPY_LAB_KEY,RIFT_GLOWLANE_KEY,POOP_PANIC_PUDDLE_PARK_KEY,FARKLE_KEY,CATACOMB_ARCHIVE_KEY,HASHI_STAR_WATERWAY_KEY,STARLAMP_BEAT_KEY,SHADOW_BREEZE_MAIL_KEY,SPARK_CHIME_KEY,BANGI_STAR_SEEDS_KEY,SATELLITE_RELAY_KEY,RAIN_GARDEN_RELAY_KEY,LITTLE_ROOK_STUDIO_KEY,LETTERPRESS_PATHS_KEY,CLOCKWORK_ARC_LAB_KEY,KLONDIKE_WORKSHOP_KEY,SNOWLINE_REPAIR_CART_KEY,LIBRARY_BOOK_RELAY_KEY,MOONLIGHT_MINI_PUTT_KEY,WINDWARD_RING_FLIGHT_KEY,SUNBEAM_SUMS_KEY,PHASE_RAIL_WORKSHOP_KEY,STARLIGHT_MEMORY_POST_KEY,DAWN_GEAR_COURIER_KEY,PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY,CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY,TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY,ORBIT_LEDGER_KEY,ACORN_LOOP_KEY,RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY,QUIET_MOON_LANDING_KEY,KITTEN_BALLOON_RELAY_KEY,STAR_NUMBER_GRID_KEY,FORKLINE_RALLY_KEY,PRISM_IMPRINT_HALL_KEY,DUSK_AVIARY_GUIDE_KEY,TESSERAE_KEY,LIVEWIRE_LANTERN_KEY,EBBTIDE_LOCK_SURVEY_KEY,SPLIT_FOOTWORK_KEY,AUTOMATON_POSTCARD_KEY,MIST_CANOPY_LAB_KEY] as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY,GERMAN_WHIST_LANTERN_LIBRARY_KEY,MYSTIC_BALLOON_CANOPY_LAB_KEY,RIFT_GLOWLANE_KEY,POOP_PANIC_PUDDLE_PARK_KEY,FARKLE_KEY,CATACOMB_ARCHIVE_KEY,HASHI_STAR_WATERWAY_KEY,STARLAMP_BEAT_KEY,SHADOW_BREEZE_MAIL_KEY,SPARK_CHIME_KEY,BANGI_STAR_SEEDS_KEY,SATELLITE_RELAY_KEY,RAIN_GARDEN_RELAY_KEY,LITTLE_ROOK_STUDIO_KEY,LETTERPRESS_PATHS_KEY,CLOCKWORK_ARC_LAB_KEY,KLONDIKE_WORKSHOP_KEY,SNOWLINE_REPAIR_CART_KEY,LIBRARY_BOOK_RELAY_KEY,MOONLIGHT_MINI_PUTT_KEY,WINDWARD_RING_FLIGHT_KEY,SUNBEAM_SUMS_KEY,PHASE_RAIL_WORKSHOP_KEY,STARLIGHT_MEMORY_POST_KEY,DAWN_GEAR_COURIER_KEY,PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY,CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY,TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY,ORBIT_LEDGER_KEY,ACORN_LOOP_KEY,RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY,QUIET_MOON_LANDING_KEY,KITTEN_BALLOON_RELAY_KEY,STAR_NUMBER_GRID_KEY,FORKLINE_RALLY_KEY,PRISM_IMPRINT_HALL_KEY,DUSK_AVIARY_GUIDE_KEY,TESSERAE_KEY,LIVEWIRE_LANTERN_KEY,EBBTIDE_LOCK_SURVEY_KEY,SPLIT_FOOTWORK_KEY,AUTOMATON_POSTCARD_KEY,MIST_CANOPY_LAB_KEY,FOLD_ATLAS_CIRCUIT_KEY,SUNPATCH_NAP_NOOK_KEY,MARKET_TRIO_CONVEYOR_KEY,WARP_SHUTTLE_SPRINT_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -511,6 +515,23 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
  {key:MIST_CANOPY_LAB_KEY,chapter:8,game:{id:'pocket-mist-canopy-lab',
   title:loc('放課後 きりよけ工房','Mist Canopy Lab','ほうかご きりよけこうぼう'),
   cue:loc('観測は覆いを開けてA。霧が来るときはBを押し、覆いを使おう！','Scan both stands with A while exposed. Hold B to shelter from real mist.','おおいを あけて Aで かんそく。きりが きたら Bで まもるよ。'),
+  genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+
+ {key:FOLD_ATLAS_CIRCUIT_KEY,chapter:8,game:{id:'pocket-fold-atlas-circuit',
+  title:loc('つなぎ地図の見回り','Fold Atlas Circuit','つなぎちずの みまわり'),
+  cue:loc('十字で境を一度ずつ渡り、出発点に戻ってA。Bで残りの境を確認。','Use the D-pad to cross each marked border once. Return home and press A. B displays unused border counts.','じゅうじで いちどずつ わたり、もとの ばしょで A。Bで のこりの へんを みる。'),
+  genre:'motion',icon:'target',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:SUNPATCH_NAP_NOOK_KEY,chapter:8,game:{id:'pocket-sunpatch-nap-nook',
+  title:loc('こもれび おひるね相談室','Sunpatch Nap Nook','こもれび おひるね そうだんしつ'),
+  cue:loc('席でBを押してお願いを聞き、合う設備へ行ってA。','Listen to the request at the seat with B, then use A at the matching station.','いすで Bを おして おねがいを きく。あった ばしょで A。'),
+  genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:MARKET_TRIO_CONVEYOR_KEY,chapter:8,game:{id:'pocket-market-trio-conveyor',
+  title:loc('あさ市の三つ組便','Market Trio Conveyor','あさいちの みつぐみびん'),
+  cue:loc('上下で出荷先を選び、Aで箱の順番を回す。左で加速、Bで一度だけ速度を落とせる。','Choose a lane with Up/Down and rotate the crates with A. Left speeds up; B can slow a cart once.','うえ・したで レーン、Aで はこの じゅんを かえる。ひだりで すすみ、Bで いちど おくらせる。'),
+  genre:'logic',icon:'crystal',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:WARP_SHUTTLE_SPRINT_KEY,chapter:8,game:{id:'pocket-warp-shuttle-sprint',
+  title:loc('放課後 はたおり急行','Warp Shuttle Sprint','ほうかご はたおりきゅうこう'),
+  cue:loc('左右でかぎを動かし、Bで幅を合わせ、Aを長押しして通過の瞬間をとらえる。','Move the hooks with left/right, set the width with B, and hold A through the actual arrival.','ひだり・みぎで かぎを うごかし、Bで はばを きめる。とおる ときに Aを おしつづける。'),
   genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 
 ];

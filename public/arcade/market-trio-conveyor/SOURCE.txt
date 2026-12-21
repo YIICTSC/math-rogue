@@ -1,0 +1,5 @@
+Market Trio Conveyor / あさ市の三つ組便
+Narrow control reference: Row Farm (Arduboy), Glitsch3n ©2024, MIT; catalog Puzzle/RowFarm.hex.
+Exact first-party commit https://github.com/Glitsch3n/arduboy-game-collection/tree/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac
+RowFarm/Player.h L29–60: fresh A cycles all three pieces, move up/down to align and left accelerates. Blob 8c41d4134647078bcdc1d256098b399db4b5d1fb. Author README ff1ff435b91fd29cd84d56fa21f02fc9e312ea40; LICENSE a3010921c90c3407da82f951e7d03e496419dd69 copied unaltered in COPYING.
+No Columns or Row Farm art, music, data, code, names beyond attribution, logos, hardware dependencies, or ROMs included; no Pipe Boy source consulted or used. New sorted-dock timing and three-part order verification, layouts, fruit stamps, local audio, Japanese text, scoring and saves are original.

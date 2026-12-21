@@ -12,6 +12,7 @@ if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {aviaryDriver,aviaryKeys,aviaryTrial} from './fixtures/dusk-aviary-rush-driver.mjs';
+import {nookDriver,nookKeys,nookTrial} from './fixtures/sunpatch-nook-rush-driver.mjs';
 import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box',lakeshore='yard/pocket-lagunita-lakeshore',octet='yard/pocket-octet-night';
@@ -19,6 +20,7 @@ import {rainGardenDriver} from './fixtures/rain-garden-rush-driver.mjs';
 const puddle='yard/pocket-poop-panic-puddle-park';
 const rain='yard/pocket-rain-garden-relay';
 const aviary='yard/pocket-dusk-aviary-guide';
+const sunpatch='yard/pocket-sunpatch-nap-nook';
 const saved='learning-rogue:licensed-pocket-wave:v1';
 const oldValues={
  'learning-rogue:after-school-rush:best:v1':'12345',
@@ -84,6 +86,10 @@ const expected=[
  'gym/pocket-split-footwork',
  'lab/pocket-automaton-postcard-slide',
  'yard/pocket-mist-canopy-lab',
+ 'yard/pocket-fold-atlas-circuit',
+ 'yard/pocket-sunpatch-nap-nook',
+ 'lab/pocket-market-trio-conveyor',
+ 'yard/pocket-warp-shuttle-sprint',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -203,7 +209,7 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',21],['puzzle',41],['explore',16],['race',5],['sports',6],['care',8]];
+  const genreSizes=[['action',22],['puzzle',42],['explore',17],['race',5],['sports',6],['care',9]];
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
@@ -237,6 +243,10 @@ try{
   assert(canonicalShelves.sports.includes('gym/pocket-split-footwork'),'After-School Split Footwork belongs to sports');
   assert(canonicalShelves.puzzle.includes('lab/pocket-automaton-postcard-slide'),'Automaton Postcard Slide belongs to puzzle');
   assert(canonicalShelves.action.includes('yard/pocket-mist-canopy-lab'),'Mist Canopy Lab belongs to action');
+  assert(canonicalShelves.explore.includes('yard/pocket-fold-atlas-circuit'),'Fold Atlas Circuit belongs to explore');
+  assert(canonicalShelves.care.includes('yard/pocket-sunpatch-nap-nook'),'Sunpatch Nap Nook belongs to care');
+  assert(canonicalShelves.puzzle.includes('lab/pocket-market-trio-conveyor'),'Market Trio Conveyor belongs to puzzle');
+  assert(canonicalShelves.action.includes('yard/pocket-warp-shuttle-sprint'),'Warp Shuttle Sprint belongs to action');
   for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
@@ -319,14 +329,14 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // The Care shelf deals all eight independently authored native titles.
-  // Choose the seed to open with Toyokumono, without mutating actual gameplay state.
-  // Eight rounds are cleared by real input, never by synthetic game results.
+  // With nine native Care titles, keep the eight-then-study cadence before the ninth.
+  // Choose a seed that leaves Toyokumono ninth, so its unattended behavior is still tested.
+  // The preceding eight different rounds (including Sunpatch) use actual controls.
   if(w===1280){
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});
    await p.evaluate(async id=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
-    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,1,'care').key===id&&pocketRound(n,9,'care').key===id);
+    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,9,'care').key===id);
     if(seed===undefined)throw Error('No native care seed with the intended ninth-round auto-rain check');
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;
@@ -394,6 +404,17 @@ try{
      await host.focus();await d.route(aviaryTrial);
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'actual Care aviary accepted both birds');
      assert.deepEqual((await memory())[aviary],{best:0});
+    }else if(id===sunpatch){
+     const host=p.locator('.sunpatch-nap-nook');
+     const d=nookDriver({host,reach,advance:ms=>p.clock.runFor(ms),hold:async mask=>{
+      const inputs=Object.entries(nookKeys).filter(([bit])=>Number(bit)&mask).map(([,key])=>key);
+      for(const key of inputs)await p.keyboard.down(key);
+      return async()=>{for(const key of inputs.toReversed())await p.keyboard.up(key);};
+     }});
+     await reach(async()=>await host.isVisible()&&await host.getAttribute('data-nook-slot')==='7'&&await host.getAttribute('data-nook-p1')==='4','actual native Care consultation ready');
+     await host.focus();await d.room(nookTrial);
+     await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'actual Care two confirmed adjustments');
+     assert.deepEqual((await memory())[sunpatch],{best:0});
     }else{
      assert.equal(id,lakeshore);
      const town=p.locator('.lagunita-lakeshore'),d=lakeshoreDriver({page:p,host:town,reach,tap:async mask=>{
@@ -408,7 +429,7 @@ try{
     assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
     assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
    }
-   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore,octet,puddle,rain,aviary]),'eight real rounds exercise all eight Care titles');
+   assert.deepEqual(played,new Set([pet,tackle,lakeshore,octet,puddle,rain,aviary,sunpatch]),'eight real rounds cover the eight titles before the scheduled ninth Cloud title');
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
    const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');

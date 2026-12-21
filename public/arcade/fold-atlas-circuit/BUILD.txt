@@ -1,0 +1,6 @@
+Independent Fold Atlas Circuit native/WASM engine, source at vendor/tuxinator-fold-atlas/atlas.cpp.
+From repository root:
+  sh scripts/build-fold-atlas-circuit.sh /tmp/fold.wasm
+  FOLD_ATLAS_NATIVE=1 sh scripts/build-fold-atlas-circuit.sh /tmp/fold-native
+  node scripts/test-fold-atlas-circuit-native.mjs /tmp/fold-native /tmp/fold.wasm
+Ubuntu 24.04 reproducibility and author/license/README blobs are checked in CI. None of the reference game's device implementation or original ROM is shipped; core exports only begin/tick/get and imports nothing.

@@ -149,6 +149,31 @@ on:
       - 'scripts/fixtures/rush-89-batch.mjs'
       - 'scripts/fixtures/rush-93-batch.mjs'
       - 'scripts/fixtures/rush-97-batch.mjs'
+      - 'scripts/fixtures/rush-101-batch.mjs'
+      - 'scripts/build-fold-atlas-circuit.sh'
+      - 'scripts/fixtures/fold-atlas-circuit.mjs'
+      - 'scripts/fixtures/fold-atlas-rush-driver.mjs'
+      - 'scripts/test-fold-atlas-circuit-native.mjs'
+      - 'scripts/build-sunpatch-nap-nook.sh'
+      - 'scripts/fixtures/sunpatch-nap-nook.mjs'
+      - 'scripts/fixtures/sunpatch-nook-rush-driver.mjs'
+      - 'scripts/test-sunpatch-nap-nook-native.mjs'
+      - 'scripts/build-market-trio-conveyor.sh'
+      - 'scripts/fixtures/market-trio-conveyor-rush-driver.mjs'
+      - 'scripts/fixtures/market-trio-conveyor.mjs'
+      - 'scripts/test-market-trio-conveyor-native.mjs'
+      - 'scripts/build-warp-shuttle-sprint.sh'
+      - 'scripts/fixtures/warp-shuttle-rush-driver.mjs'
+      - 'scripts/fixtures/warp-shuttle-sprint.mjs'
+      - 'scripts/test-warp-shuttle-sprint-native.mjs'
+      - 'public/arcade/fold-atlas-circuit/**'
+      - 'public/arcade/sunpatch-nap-nook/**'
+      - 'public/arcade/market-trio-conveyor/**'
+      - 'public/arcade/warp-shuttle-sprint/**'
+      - 'vendor/tuxinator-fold-atlas/**'
+      - 'vendor/north-sunpatch-nook/**'
+      - 'vendor/glitsch-market-trio/**'
+      - 'vendor/dial-warp-sprint/**'
       - 'scripts/build-ebbtide-lock-survey.sh'
       - 'scripts/fixtures/ebbtide-lock-survey.mjs'
       - 'scripts/fixtures/ebbtide-rush-driver.mjs'
@@ -515,7 +540,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 564 actual browser cases split across five shards (113/113/113/113/112) without losing coverage.
+        # 596 actual browser cases split across five shards (120/119/119/119/119) without losing coverage.
         shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -641,6 +666,26 @@ jobs:
             scripts/build-mist-canopy-lab.sh
             scripts/test-mist-canopy-lab-native.mjs
             scripts/fixtures/mist-canopy-lab.mjs
+            vendor/tuxinator-fold-atlas
+            public/arcade/fold-atlas-circuit
+            scripts/build-fold-atlas-circuit.sh
+            scripts/test-fold-atlas-circuit-native.mjs
+            scripts/fixtures/fold-atlas-circuit.mjs
+            vendor/north-sunpatch-nook
+            public/arcade/sunpatch-nap-nook
+            scripts/build-sunpatch-nap-nook.sh
+            scripts/test-sunpatch-nap-nook-native.mjs
+            scripts/fixtures/sunpatch-nap-nook.mjs
+            public/arcade/market-trio-conveyor
+            vendor/glitsch-market-trio
+            scripts/build-market-trio-conveyor.sh
+            scripts/test-market-trio-conveyor-native.mjs
+            scripts/fixtures/market-trio-conveyor.mjs
+            vendor/dial-warp-sprint
+            public/arcade/warp-shuttle-sprint
+            scripts/build-warp-shuttle-sprint.sh
+            scripts/test-warp-shuttle-sprint-native.mjs
+            scripts/fixtures/warp-shuttle-sprint.mjs
             public/arcade/forkline-rally
             scripts/build-forkline-rally.sh
             scripts/test-forkline-rally-native.mjs
@@ -1671,6 +1716,82 @@ jobs:
           cmp "$RUNNER_TEMP/mist.wasm" public/arcade/mist-canopy-lab/core.wasm
           wc -c "$RUNNER_TEMP/mist.wasm"
           git hash-object "$RUNNER_TEMP/mist.wasm"
+      - name: Verify pinned author MIT and independent atlas kernel
+        run: |
+          src=https://raw.githubusercontent.com/tuxinator2009/ShatteredLands/2b67b479b4090e893d6864d7d4c604692fec0033
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/fold-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/fold-author"
+          curl -fsSL --retry 2 "$src/SLEngine/game.h" -o "$RUNNER_TEMP/fold-scope"
+          test "$(git hash-object "$RUNNER_TEMP/fold-MIT")" = 76ddd49017d5628476a950c0a95e95bd8054864a
+          test "$(git hash-object "$RUNNER_TEMP/fold-author")" = 9aa528693aab08f8562a7c393630d1bfac3feab7
+          test "$(git hash-object "$RUNNER_TEMP/fold-scope")" = 51aca8d7bf24fdd60672a5d54c052f881b7dc1c0
+          cmp "$RUNNER_TEMP/fold-MIT" public/arcade/fold-atlas-circuit/COPYING.txt
+          sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/fold.wasm"
+          sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/fold.wasm" "$RUNNER_TEMP/repeat.wasm"
+          FOLD_ATLAS_NATIVE=1 sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/fold-native"
+          node scripts/test-fold-atlas-circuit-native.mjs "$RUNNER_TEMP/fold-native" "$RUNNER_TEMP/fold.wasm"
+          cmp "$RUNNER_TEMP/fold.wasm" public/arcade/fold-atlas-circuit/core.wasm
+          wc -c "$RUNNER_TEMP/fold.wasm"
+          git hash-object "$RUNNER_TEMP/fold.wasm"
+      - name: Match upstream BSD author evidence and exercise all authored rooms
+        run: |
+          source=https://raw.githubusercontent.com/franalvarez21/TowerOfPain/3b34f9e104e9c7c625409c68279eb7e7020dfa10
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/nook-BSD"
+          curl -fsSL --retry 2 "$source/TowerOfPain/TowerOfPain.ino" -o "$RUNNER_TEMP/nook-info"
+          curl -fsSL --retry 2 "$source/TowerOfPain/src/menus/BattleMenu.h" -o "$RUNNER_TEMP/nook-orig"
+          test "$(git hash-object "$RUNNER_TEMP/nook-BSD")" = 6a38b50ab4552acb5aaefeec9680edf63d074652
+          test "$(git hash-object "$RUNNER_TEMP/nook-info")" = 409c40dd0e56fcbd86ba5201a83d95f9e12ffae4
+          test "$(git hash-object "$RUNNER_TEMP/nook-orig")" = f8d87b933fd53760451d75195bec7042ceb2e499
+          cmp "$RUNNER_TEMP/nook-BSD" public/arcade/sunpatch-nap-nook/COPYING.txt
+          sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/nook.wasm"
+          sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/nook.wasm" "$RUNNER_TEMP/repeat.wasm"
+          NOOK_NATIVE=1 sh scripts/build-sunpatch-nap-nook.sh "$RUNNER_TEMP/nook-native"
+          node scripts/test-sunpatch-nap-nook-native.mjs "$RUNNER_TEMP/nook-native" "$RUNNER_TEMP/nook.wasm"
+          cmp "$RUNNER_TEMP/nook.wasm" public/arcade/sunpatch-nap-nook/core.wasm
+          wc -c "$RUNNER_TEMP/nook.wasm"
+          git hash-object "$RUNNER_TEMP/nook.wasm"
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/Glitsch3n/arduboy-game-collection/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
+          curl -fsSL --retry 2 "$source/RowFarm/Player.h" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = a3010921c90c3407da82f951e7d03e496419dd69
+          test "$(git hash-object "$RUNNER_TEMP/readme")" = ff1ff435b91fd29cd84d56fa21f02fc9e312ea40
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = 8c41d4134647078bcdc1d256098b399db4b5d1fb
+          cmp "$RUNNER_TEMP/license" public/arcade/market-trio-conveyor/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          TRIO_NATIVE=1 sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-market-trio-conveyor-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/market-trio-conveyor/core.wasm
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+      - name: Match upstream MIT author evidence and exercise all eight courses
+        run: |
+          source=https://raw.githubusercontent.com/DLeinHellios/arduboy-phos/db52dd0c48a9c058ebb5c55d4e211546845ac5a9
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/warp-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/warp-README"
+          curl -fsSL --retry 2 "$source/game.h" -o "$RUNNER_TEMP/warp-orig"
+          test "$(git hash-object "$RUNNER_TEMP/warp-MIT")" = a99d5828623483af71291f8169c71b3e5f4f0ec5
+          test "$(git hash-object "$RUNNER_TEMP/warp-README")" = 8998cac1529742fdeb64961b80e1f6ffd4ee7c5c
+          test "$(git hash-object "$RUNNER_TEMP/warp-orig")" = 7830d597da11773163dcb019a86e118e32c53e36
+          cmp "$RUNNER_TEMP/warp-MIT" public/arcade/warp-shuttle-sprint/COPYING.txt
+          sh scripts/build-warp-shuttle-sprint.sh "$RUNNER_TEMP/warp.wasm"
+          sh scripts/build-warp-shuttle-sprint.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/warp.wasm" "$RUNNER_TEMP/repeat.wasm"
+          WARP_NATIVE=1 sh scripts/build-warp-shuttle-sprint.sh "$RUNNER_TEMP/warp-native"
+          node scripts/test-warp-shuttle-sprint-native.mjs "$RUNNER_TEMP/warp-native" "$RUNNER_TEMP/warp.wasm"
+          cmp "$RUNNER_TEMP/warp.wasm" public/arcade/warp-shuttle-sprint/core.wasm
+          wc -c "$RUNNER_TEMP/warp.wasm"
+          git hash-object "$RUNNER_TEMP/warp.wasm"
 
   verify:
     name: verify

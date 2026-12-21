@@ -1,0 +1,92 @@
+name: Market Trio Conveyor scoped MIT source and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-market-trio-conveyor']
+    paths:
+      - '.github/workflows/market-trio-conveyor-proof.yml'
+      - 'public/arcade/market-trio-conveyor/**'
+      - 'vendor/glitsch-market-trio/**'
+      - 'src/mini-games/after-school-rush/pocket/market-trio-conveyor/**'
+      - 'scripts/*market-trio-conveyor*'
+      - 'scripts/fixtures/market-trio-conveyor.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-market-trio-conveyor-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/market-trio-conveyor
+            vendor/glitsch-market-trio
+            scripts/build-market-trio-conveyor.sh
+            scripts/test-market-trio-conveyor-native.mjs
+            scripts/fixtures/market-trio-conveyor.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/Glitsch3n/arduboy-game-collection/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
+          curl -fsSL --retry 2 "$source/RowFarm/Player.h" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = a3010921c90c3407da82f951e7d03e496419dd69
+          test "$(git hash-object "$RUNNER_TEMP/readme")" = ff1ff435b91fd29cd84d56fa21f02fc9e312ea40
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = 8c41d4134647078bcdc1d256098b399db4b5d1fb
+          cmp "$RUNNER_TEMP/license" public/arcade/market-trio-conveyor/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          TRIO_NATIVE=1 sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-market-trio-conveyor-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          if [ -f public/arcade/market-trio-conveyor/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid.wasm" public/arcade/market-trio-conveyor/core.wasm
+          else
+            printf 'TRIO_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/grid.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone cabinet typecheck
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/market-trio-conveyor/MarketTrioConveyor.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play the authorized game inputs across seven layouts
+        run: |
+          sh scripts/build-market-trio-conveyor.sh "$RUNNER_TEMP/grid-screen.wasm"
+          if [ -f public/arcade/market-trio-conveyor/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid-screen.wasm" public/arcade/market-trio-conveyor/core.wasm
+          else
+            export TRIO_TEMP_WASM="$RUNNER_TEMP/grid-screen.wasm"
+          fi
+          node scripts/test-market-trio-conveyor-browser.mjs
+        env:
+          TRIO_PROOF: market-trio-conveyor-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: market-trio-conveyor-playtest
+          path: market-trio-conveyor-proof
+          if-no-files-found: ignore

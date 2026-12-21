@@ -1,0 +1,7 @@
+こもれび おひるね相談室 / Sunpatch Nap Nook
+Independent Learning Rogue game; rule inspiration: Tower of Pain by Fran J. Alvarez (Arduboy catalog RPG/TowerOfPain.hex).
+Pinned author commit 3b34f9e104e9c7c625409c68279eb7e7020dfa10; BSD-3-Clause copyright 2021. Exact COPYING.txt blob 6a38b50ab4552acb5aaefeec9680edf63d074652. Author Arduboy entry TowerOfPain/TowerOfPain.ino blob 409c40dd0e56fcbd86ba5201a83d95f9e12ffae4.
+Only abstract reference: a conversation approach can depend on the actor's actual state. TowerOfPain/src/menus/BattleMenu.h blob f8d87b933fd53760451d75195bec7042ceb2e499:
+https://github.com/franalvarez21/TowerOfPain/blob/3b34f9e104e9c7c625409c68279eb7e7020dfa10/TowerOfPain/src/menus/BattleMenu.h#L259-L263
+https://github.com/franalvarez21/TowerOfPain/blob/3b34f9e104e9c7c625409c68279eb7e7020dfa10/TowerOfPain/src/menus/BattleMenu.h#L302-L306
+No source code, narratives, combat, menus, chance tables, boards, art, pixel graphics, effects, audio, executables or ROM reproduced. No affiliation or endorsement. Entirely new nonviolent care activity, listening only at a creature's seat, independent environmental stations, spatial original floorplans, conditions, writing, event sounds, timers, and saves.
