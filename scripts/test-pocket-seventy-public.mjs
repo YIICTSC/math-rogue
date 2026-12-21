@@ -517,7 +517,8 @@ async function exactRoster(q,tag){
   await q.interact(q.p.locator('[data-pocket-genre="'+genre+'"]'));
   assert.deepEqual(await keys(),rows.filter(r=>r[1]===genre).map(r=>r[0]).sort(),genre+' exact routed keys');
  }
- await q.interact(q.p.locator('[data-pocket-genre="mix"]'));
+ await q.interact(q.p.getByRole('navigation',{name:'図鑑のジャンル'}).getByRole('button',{name:'すべて',exact:true}));
+ assert.deepEqual(await keys(),rows.map(r=>r[0]).sort(),'returning to All restores the exact 70 roster');
  console.log('LIVE EXACT 70 ROSTER AND GENRE PARTITION',tag);
 }
 async function playShort(q,base,tag,g,win){
