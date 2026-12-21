@@ -376,7 +376,14 @@ async function beginInput(q,host,selector,mask){
   points.push({id:Math.log2(bit)+1,x:b.x+b.width/2,y:b.y+b.height/2});
  }
  await q.audioSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
- return ()=>q.audioSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ q.proofTouchActive=true;
+ // CDP touchEnd clears the entire contact set, so a chord's nested cleanup
+ // must not send a second end without another start.
+ return async()=>{
+  if(!q.proofTouchActive)return;
+  q.proofTouchActive=false;
+  await q.audioSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ };
 }
 async function cabinetInput(q,host,selector,mask,time=45,rest=35){
  const pulse=async ms=>{if(ms&&q.mockTime)await q.p.clock.runFor(ms);else if(ms)await delay(ms);};
