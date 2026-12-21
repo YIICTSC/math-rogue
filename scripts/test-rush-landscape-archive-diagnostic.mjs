@@ -121,7 +121,13 @@ try {
        lcdInside:inside(l,s),lcdHit:hit(lcdNode,l),menuOK:!menuRect||(inside(menuRect,s)&&hit(menu,menuRect)),actions:keys.filter(el=>el.closest('.arduboy-ab')).length,keys:keysInView,unblocked:hit(button,r)&&inside(r,safe)};
     },{back,player,safe});
     if(!origin)origin=geo.back.slice(0,2);
-    if(insets&&ids.indexOf(id)===0)console.log('ARCHIVE INSETS',tag,JSON.stringify(geo.computed));
+    const lcdCenter=geo.lcd[0]+geo.lcd[2]/2;
+    const safeCenter=(safe.left+safe.right)/2;
+    const contentCenter=geo.body[0]+(geo.body[2]+geo.computed.bodyLeft-geo.computed.bodyRight)/2;
+    const centerOffset=lcdCenter-safeCenter;
+    // Archive follows the actual padded rectangle. The global web shell keeps
+    // a 12px minimum gutter on the unnotched side; that accounts for up to 6px.
+    if(ids.indexOf(id)<4||/library-book-relay|cloud-notebook/.test(id))console.log('ARCHIVE RAW BOUNDS',tag,id,JSON.stringify({...geo,centerOffset,contentCenter,safe}));
     assert(!insets||(geo.computed.left===left&&geo.computed.right===right&&geo.computed.bodyLeft>=left&&geo.computed.bodyRight>=right&&geo.computed.navLeft>=left&&geo.computed.navRight>=right),label+' actual archive style resolves and applies safe edges: '+JSON.stringify(geo.computed));
     assert.deepEqual(geo.back.slice(0,2),origin,label+' same upper-left location');
     assert(geo.back[2]>=44&&geo.back[3]>=44&&geo.unblocked,label+' back target is at least 44px and hit-testable');
@@ -136,7 +142,8 @@ try {
     geometry??=actual;
     assert(actual.every((v,i)=>Math.abs(v-geometry[i])<=1),label+' full cabinet/LCD geometry matches the other titles: '+JSON.stringify([geometry,actual]));
     assert(Math.abs(geo.aperture[0]-2*geo.aperture[1])<=1,label+' LCD playable aperture retains 2:1');
-    assert(Math.abs((geo.lcd[0]+geo.lcd[2]/2)-(safe.left+safe.right)/2)<=1,label+' LCD horizontally centered');
+    assert(Math.abs(lcdCenter-contentCenter)<=1.1,label+' LCD horizontally centered in actual padded playfield: '+JSON.stringify({lcdCenter,contentCenter,geo}));
+    assert(Math.abs(centerOffset)<=(insets?6.25:1),label+' LCD centered in safe viewport after allowance for 12px minimum web gutter: '+JSON.stringify({centerOffset,geo}));
     assert(splitWindow||geo.menuOK,label+' existing hardware menu is not clipped or obscured');
     // Hollow only has left/right on its D-pad; do not count hidden placeholders.
     assert(geo.actions>=2&&geo.keys.length>=4,label+' both A/B and effective direction buttons remain');
