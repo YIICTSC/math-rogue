@@ -7,7 +7,7 @@ const bytes=readFileSync(wasm), mod=new WebAssembly.Module(bytes), port=new WebA
 assert.deepEqual(WebAssembly.Module.imports(mod),[]);
 const tape=[],proof=[];
 const stamp=()=>proof.push(Array.from({length:21},(_,j)=>port.duet_get(j)));
-const begin=(stage,trial)=>{port.duet_begin(stage,trial);tape.push('0 '+stage+' '+trial);stamp();};
+const begin=(stage,trial)=>{port.duet_begin(stage,trial);tape.push('0 '+stage+' '+Number(trial));stamp();};
 const tick=k=>{const p=port.duet_tick(k);tape.push('1 '+k+' 0');stamp();return p;};
 const g=k=>port.duet_get(k);
 const width=(stage,short)=>short?10:stage<3?9:8;
