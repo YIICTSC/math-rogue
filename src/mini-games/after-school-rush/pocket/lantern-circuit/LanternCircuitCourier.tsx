@@ -46,7 +46,7 @@ function padMask(){const p=Array.from(navigator.getGamepads?.()??[]).find(a=>a?.
    |((p.buttons[12]?.pressed||(p.axes[1]??0)<-.5)?U:0)|((p.buttons[13]?.pressed||(p.axes[1]??0)>.5)?D:0)
    |(p.buttons[0]?.pressed?A:0)|(p.buttons[1]?.pressed?B:0)|(p.buttons[9]?.pressed?MENU:0);
 }
-export function LanternCircuitCourier({embedded=false,paused=false,palette='mono',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,
+export function LanternCircuitCourier({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,
  hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const short=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),scope=usePocketNativeAudio();
  const [loud,setLoud]=useState(()=>{try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}});

@@ -6,8 +6,8 @@ const accent=['#eacb89','#93e9ef','#9ee7be','#d8f2ff','#ffb59e','#d3c7ff','#91ea
 const water=['#214454','#244457','#325257','#254462','#524851','#4e4163','#2c5264','#3b515a'];
 const points=[[21,24],[52,19],[89,20],[107,34],[86,47],[54,46],[24,45]] as const;
 export function drawLantern(ctx:CanvasRenderingContext2D,scene:LanternScene,m:LanternFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:LanternPalette,ja:boolean,lite:boolean){
- const back=palette==='mono'?'#161f22':'#192a35',sea=palette==='mono'?'#35474a':water[stage],
-  light=palette==='mono'?'#ecf3e9':accent[stage],soft=palette==='mono'?'#9ab6b1':'#a6c4c9',ink='#101e26';
+ const back=palette==='original'?'#161f22':'#192a35',sea=palette==='original'?'#35474a':water[stage],
+  light=palette==='original'?'#ecf3e9':accent[stage],soft=palette==='original'?'#9ab6b1':'#a6c4c9',ink='#101e26';
  const box=(x:number,y:number,w:number,h:number,c:string)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
  const text=(s:string,x:number,y:number,n:number,c:string,middle=false)=>{
    ctx.font='bold '+n+'px "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';ctx.textBaseline='top';

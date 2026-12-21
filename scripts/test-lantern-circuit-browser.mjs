@@ -25,7 +25,7 @@ const fixture=[
  "const b=useRef(null);",
  "useLayoutEffect(()=>{if(b.current)b.current.focus();},[]);",
  "useLayoutEffect(()=>scope.setAudible(!pause),[pause]);",
- "return <><nav className='fixture-tools'><button id='lang' onClick={()=>L(locale==='HIRAGANA'?'ENGLISH':'HIRAGANA')}>LANG</button><button id='ink' onClick={()=>I(palette==='pocket'?'mono':'pocket')}>INK</button><button id='freeze' onClick={()=>P(!pause)}>FREEZE</button><button id='cut' onClick={()=>{C(true);P(true);}}>HOST CUT</button><button id='se' onClick={()=>{window.lantern.audible=!window.lantern.audible;scope.refresh();}}>SE</button></nav>",
+ "return <><nav className='fixture-tools'><button id='lang' onClick={()=>L(locale==='HIRAGANA'?'ENGLISH':'HIRAGANA')}>LANG</button><button id='ink' onClick={()=>I(palette==='pocket'?'original':'pocket')}>INK</button><button id='freeze' onClick={()=>P(!pause)}>FREEZE</button><button id='cut' onClick={()=>{C(true);P(true);}}>HOST CUT</button><button id='se' onClick={()=>{window.lantern.audible=!window.lantern.audible;scope.refresh();}}>SE</button></nav>",
  "<div data-asr-full-player>{!trial&&<button id='return' data-asr-library-back ref={b}>Library</button>}",
  "<PocketNativeAudioContext.Provider value={scope}><LanternCircuitCourier embedded={trial} paused={pause} languageMode={locale} palette={palette}",
  "hostOwnsDeadline={q.has('host')} hostTimedOut={cut} getSfxLevel={()=>window.lantern.audible ? .43 : 0} onPlayable={()=>window.lantern.found++}",
@@ -102,7 +102,7 @@ try{
    await page.locator('#lang').click();await tick(80);await shot('cover-kana');
    for(const n of ['SOURCE.txt','COPYING.txt','BUILD.txt']){
     const a=host.locator('a[href$="'+n+'"]');assert.equal(await a.count(),1);
-    const r=await page.request.get(await a.getAttribute('href'));assert.equal(r.status(),200);assert.deepEqual(await r.body(),await readFile(folder+n));
+    const r=await page.request.get(new URL(await a.getAttribute('href'),page.url()).href);assert.equal(r.status(),200);assert.deepEqual(await r.body(),await readFile(folder+n));
    }
    await tap(16);await want('scene','select');
    const lift=await hold(16);try{await tick(460);await want('scene','map');await want('node',0);await want('moves',0);}finally{await lift();}

@@ -1,4 +1,4 @@
-export type LanternPalette='mono'|'pocket';
+export type LanternPalette='original'|'pocket';
 export const F=['phase','trial','stage','node','choice','energy','ticks','done','solar','serial','sound','reason','score','goal','sun-mask','moves','seed','gate0','gate1','gate2','to0','to1','to2','cost0','cost1','cost2','beacon','fee','fee0','fee1','fee2'] as const;
 export type LanternFrame=Record<(typeof F)[number],number>;
 export interface LanternCore{
