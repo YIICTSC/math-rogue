@@ -1,0 +1,7 @@
+# ことばの標本窓 / Word Window Archive
+
+Read the meaning clue and uncover the hidden Japanese word. Choose a kana from the 12 movable desk cards with the D-pad, then A guesses it. A correct letter opens all the windows containing that letter; selecting the same card again never consumes more ink tickets, earns another discovery or acts like a fresh guess. A mistaken new card costs one ticket. B reveals a second semantic clue at the cost of one ticket only once, never reveals a letter, and is unavailable when there's just one ticket left. Nothing traces a route, moves pieces or catches objects.
+
+The 24-second short riddle gives four tickets. An actual first letter, multiple repeated matches or a hint are not enough: the full word must be completed to discover. The eight full riddles include repeated kana, one small っ, and voiced kana. Complete full pages to persist the next puzzle and best score; the short challenge never writes that file. In-game clues have kana and English labels, while the play alphabet stays Japanese in both languages; the two palettes use marks and luminance independent of color. Only original, very short native chimes play.
+
+The precise first-party MIT source is named in SOURCE.txt. No original dictionary, images, fonts, sound, title, bleak penalty imagery, code or runtime distribution ships. The 82-cabinet roster had no semantic kana word deduction; the earlier Starlight Memory Post replays a displayed geometric route and does not overlap.
