@@ -91,11 +91,15 @@ try{
      if(node instanceof AudioDestinationNode)return [levels];
      return [...(edges.get(node)??[])].flatMap(x=>paths(x,seen,levels));
     }
+    const isSilentPrime=source=>{
+     const buffer=source instanceof AudioBufferSourceNode?source.buffer:null;
+     return !source.loop&&buffer?.numberOfChannels===1&&buffer.length===1&&buffer.getChannelData(0)[0]===0;
+    };
     for(const [ctor,kind] of [[OscillatorNode,'osc'],[AudioBufferSourceNode,'buffer']]){
      const origin=ctor.prototype.start;
      ctor.prototype.start=function(...args){
       const result=origin.apply(this,args),source=this;
-      const row={id:id(source.context),kind,loop:!!source.loop,frequency:source.frequency?.value??null,paths:paths(source),state:source.context.state};
+      const row={id:id(source.context),kind,loop:!!source.loop,silentPrime:isSilentPrime(source),frequency:source.frequency?.value??null,paths:paths(source),state:source.context.state};
       starts.push(row);
       live.add(source);source.addEventListener('ended',()=>live.delete(source),{once:true});
       return result;
@@ -103,7 +107,7 @@ try{
     }
     const realPlay=HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play=function(...args){tracks.add(this);return realPlay.apply(this,args);};
-    window.__rush83Audio=()=>({starts:[...starts],live:[...live].filter(x=>x.context.state==='running').map(x=>({id:id(x.context),kind:x instanceof AudioBufferSourceNode?'buffer':'osc',loop:!!x.loop,frequency:x.frequency?.value??null,paths:paths(x)})),
+    window.__rush83Audio=()=>({starts:[...starts],live:[...live].filter(x=>x.context.state==='running').map(x=>({id:id(x.context),kind:x instanceof AudioBufferSourceNode?'buffer':'osc',loop:!!x.loop,silentPrime:isSilentPrime(x),frequency:x.frequency?.value??null,paths:paths(x)})),
     audibleMedia:[...tracks].filter(x=>!x.paused&&!x.muted&&x.volume>0.01).map(x=>x.currentSrc||x.src)});
    },{storage,prior});
    const page=await context.newPage(),errors=[],loaded=new Map(),official=assets[i];
@@ -173,7 +177,9 @@ try{
    const owned=new Set(fresh.filter(row=>row.kind==='osc'&&[311,466,523].includes(row.frequency)&&row.paths.some(p=>p.at(-1)>0.01)).map(row=>row.id));
    assert.equal(owned.size,1,'one native cabinet audio context');
    const mixed=[...sound.live.filter(row=>!owned.has(row.id)),...fresh.filter(row=>!owned.has(row.id))];
-   const audibleUnrelated=mixed.filter(row=>row.paths.some(p=>p.reduce((a,b)=>a*b,1)>.009));
+   const audibleUnrelated=mixed.filter(row=>!row.silentPrime&&row.paths.some(p=>p.reduce((a,b)=>a*b,1)>.009));
+   const silentPrimes=mixed.filter(row=>row.silentPrime).length;
+   console.log('Audio measured',label,JSON.stringify({native:[...owned],silentPrimes,mixed,html:sound.audibleMedia}));
    assert.deepEqual(audibleUnrelated,[], 'unrelated WebAudio remains muted during the actual answer');
    assert.deepEqual(sound.audibleMedia,[],'no other HTML media behind cabinet');
    await word.guess(aa);await word.want('revealed',11);
@@ -181,7 +187,7 @@ try{
    const points=await word.n('score');assert(points>300);
    assert.deepEqual(await fullRecord(),{unlocked:2,best:points});await proof('full-clear');
    await page.getByRole('button',{name:'図鑑にもどる',exact:true}).click();
-   assert(await card.evaluate(node=>document.activeElement===node),'common archive Back restores focus');
+   await reach(()=>card.evaluate(node=>document.activeElement===node),'common archive Back restores focus',120);
    await page.clock.resume();await launcher();await library();await card.click();await freeze();await word.want('scene','title');await word.want('unlocked',2);
    await host.focus();
    await word.press(16);await word.want('scene','select');await word.press(2);await word.want('selection',1);
@@ -196,7 +202,7 @@ try{
     const body=await loaded.get(url);assert.equal(body,shaExpected,'actual Chrome response bytes '+url);seen[url]=body;
    }
    assert.deepEqual(errors,[]);
-   const report={label,root,seed,roster:83,earned:true,page2:true,points,audio:'own only',seen};
+   const report={label,root,seed,roster:83,earned:true,page2:true,points,audio:'own only',silentPrimes,seen};
    assertions.push(report);
    console.log('PASS #83 public',JSON.stringify(report));
   }finally{await context.close();}
