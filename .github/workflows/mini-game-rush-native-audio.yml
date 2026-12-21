@@ -21,6 +21,7 @@ on:
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
       - 'scripts/fixtures/word-window-archive-rush-driver.mjs'
       - 'scripts/fixtures/word-window-riddles.mjs'
+      - 'scripts/fixtures/dusk-span-relay-rush-driver.mjs'
       - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
       - 'scripts/fixtures/cloud-notebook-maps.mjs'
       - 'scripts/fixtures/komorebi-shadow-press-rush-driver.mjs'

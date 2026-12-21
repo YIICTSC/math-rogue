@@ -1,0 +1,8 @@
+Dusk Span Relay local reproducible build
+Ubuntu 24.04 clang++-18; C++17 native parity tool. WebAssembly has no imports.
+sh scripts/build-dusk-span-relay.sh public/arcade/dusk-span-relay/core.wasm
+DUSK_SPAN_NATIVE=1 sh scripts/build-dusk-span-relay.sh /tmp/dusk-span-native
+node scripts/test-dusk-span-relay-native.mjs /tmp/dusk-span-native public/arcade/dusk-span-relay/core.wasm
+
+Ubuntu 24.04 clang++-18: 2,449 bytes, Git blob 682cb6435d44d8018f69e792dbe85ad80d4b9a88; SHA-256 75d98e001676ce211b8cae2dce9d487a0914d8bf3cf3a945f245f3c0ee3f8dbd.
+Native/WASM parity: 12,964 transitions including 24 full-game center crossings, inclusive landing edge, over/under, cancel, idle and timeout.

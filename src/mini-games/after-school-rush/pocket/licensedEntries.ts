@@ -103,6 +103,7 @@ export const OBSERVATORY_LENS_MATCH_KEY='roof/pocket-observatory-lens-match' as 
 export const SHADOW_PRESS_KEY='lab/pocket-komorebi-shadow-press' as const;
 export const RIBBON_DUET_KEY='gym/pocket-ribbon-duet' as const;
 
+export const DUSK_SPAN_KEY='yard/pocket-dusk-span-relay' as const;
 export const WORD_WINDOW_KEY='lab/pocket-word-window-archive' as const;
 export const CLOUD_NOTE_KEY='yard/pocket-cloud-notebook' as const;
 
@@ -435,6 +436,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('雲の観測ノート','Cloudbank Sketch Expedition','くもの かんそく ノート'),
   cue:loc('十字で移動。雲をAで写し、基地に戻ってAで2枚を提出。Bで避難すると未提出の絵はなくなるよ。','Move with the D-pad. A sketches; return to base and press A to file two. B retreats and drops an unfiled sketch.','じゅうじで いどう。くもで A、きちに もどって Aで 2まい。Bで ひなんすると てもちの えが なくなるよ。'),
   genre:'logic',icon:'wind',seconds:21,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:DUSK_SPAN_KEY,chapter:8,game:{id:'pocket-dusk-span-relay',
+  title:loc('夕凪のものさし橋','Dusk Span Relay','ゆうなぎの ものさしばし'),
+  cue:loc('B長押しで橋を伸ばし、対岸に届く長さで離して2回渡ろう！','Hold B to grow each span; release to reach the far bank. Cross twice!','Bを おしつづけて はしを のばす。むこうぎしに とどく ながさで はなして 2かい わたろう！'),
+  genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
  {key:WORD_WINDOW_KEY,chapter:8,game:{id:'pocket-word-window-archive',
   title:loc('ことばの標本窓','Word Window Archive','ことばの ひょうほんまど'),
   cue:loc('意味のヒントから言葉を考え、十字キーでひらがな、Aで決定。Bはインク1つで追加ヒント！','Read the clue and choose kana with the pad and A. B spends one ink ticket on a second clue.','いみを よんで、じゅうじと Aで ひらがなを えらぼう。Bは インク1つで つぎの ヒント！'),

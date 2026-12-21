@@ -1,0 +1,116 @@
+name: Dusk Span Relay scoped bridge rules and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-dusk-span-relay', 'codex/mini-game-rush-audio-visual-84-dusk-span-relay']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/noobgeek-dusk-span/
+            public/arcade/dusk-span-relay/
+            scripts/build-dusk-span-relay.sh
+            scripts/test-dusk-span-relay-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match pinned Arduboy program, description and Apache-2.0 terms
+        run: |
+          base=https://raw.githubusercontent.com/NoobGeek-Ilia/BladeRunner/cf6db4e496175cd11237787294fd6523271fa83a
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/upstream-license"
+          curl -fsS --retry 3 "$base/BladeRunner.ino" -o "$RUNNER_TEMP/upstream-program"
+          curl -fsS --retry 3 "$base/README.md" -o "$RUNNER_TEMP/upstream-readme"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object "$RUNNER_TEMP/upstream-program")" = f89576bb58aba26ff8b56721b6a186c87b86ae6e
+          test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = df9830db66d10d26b3b9d785f91dbcc082e61441
+          cmp "$RUNNER_TEMP/upstream-license" public/arcade/dusk-span-relay/COPYING.txt
+      - name: Rebuild and exercise 24 routes, crossover boundaries and short timeout
+        run: |
+          sh scripts/build-dusk-span-relay.sh "$RUNNER_TEMP/span.wasm"
+          sh scripts/build-dusk-span-relay.sh "$RUNNER_TEMP/span2.wasm"
+          DUSK_SPAN_NATIVE=1 sh scripts/build-dusk-span-relay.sh "$RUNNER_TEMP/span-native"
+          cmp "$RUNNER_TEMP/span.wasm" "$RUNNER_TEMP/span2.wasm"
+          node scripts/test-dusk-span-relay-native.mjs "$RUNNER_TEMP/span-native" "$RUNNER_TEMP/span.wasm"
+          wc -c "$RUNNER_TEMP/span.wasm"
+          sha256sum "$RUNNER_TEMP/span.wasm"
+          git hash-object "$RUNNER_TEMP/span.wasm"
+          if [ -f public/arcade/dusk-span-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/span.wasm" public/arcade/dusk-span-relay/core.wasm
+          else
+            echo "DUSK_SPAN_WASM_B64=$(base64 -w0 "$RUNNER_TEMP/span.wasm")"
+          fi
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/dusk-span-relay/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/dusk-span-relay/
+            vendor/noobgeek-dusk-span/
+            scripts/build-dusk-span-relay.sh
+            scripts/test-dusk-span-relay-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dusk-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/dusk-deps/node_modules" node_modules
+          "$RUNNER_TEMP/dusk-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/dusk-span-relay/DuskSpanRelay.tsx
+          "$RUNNER_TEMP/dusk-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/dusk-span-relay/core.wasm; then sh scripts/build-dusk-span-relay.sh; fi
+          DUSK_SPAN_PROOF="$RUNNER_TEMP/dusk-cabinet-proof" node scripts/test-dusk-span-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dusk-span-relay-real-browser
+          path: ${{ runner.temp }}/dusk-cabinet-proof
+          if-no-files-found: error
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-dusk-span-relay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real title, hold-release, earned archive and actual route resume
+        env:
+          POCKET_NATURAL_ONLY: duskspan
+          QA_OUTPUT: dusk-span-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dusk-span-real-rush
+          path: dusk-span-rush-proof
+          if-no-files-found: ignore

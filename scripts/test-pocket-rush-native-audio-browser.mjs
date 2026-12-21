@@ -17,6 +17,7 @@ import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
 import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver.mjs';
+import {spanDriver} from './fixtures/dusk-span-relay-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
 import {skyDriver} from './fixtures/cloud-notebook-rush-driver.mjs';
@@ -698,6 +699,23 @@ try{
  assert((await native()).slice(wwLocal).every(([at,out])=>at===0&&out===0),'actual word-completion chime honors cabinet mute');
  await back();await nothingLeaves('Word Window archive closes its graph on shared Return');
  console.log('PASS Word Window real kana reveals with owned sound, both mutes and Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="yard/pocket-dusk-span-relay"]').click();
+ const duskHost=p.locator('.dusk-span-relay'),dusk=spanDriver({host:duskHost,hold:holdSnow,advance:tick,reach});
+ await dusk.want('scene','title');await duskHost.focus();await dusk.press(16);await dusk.want('scene','routes');await dusk.press(16);await dusk.want('scene','board');
+ await dusk.cross('center',{beforeRelease:async()=>{before=(await native()).length;}});
+ await emitted(before,.43,'held bridge release plays its only cabinet chime');
+ assert.equal((await state()).bgm,0,'no shared BGM in the span cabinet');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences Dusk Span Relay');
+ const duskMuted=(await native()).length;await dusk.cross('center');
+ assert((await native()).slice(duskMuted).every(([at,out])=>at===0&&out===0),'second true crossing is silent under master mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));const duskMute=duskHost.getByRole('button',{name:'Game sounds',exact:true});
+ await duskMute.click();assert.equal(await duskMute.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'local span mute closes its graph');
+ const duskLocal=(await native()).length;await duskHost.focus();await dusk.cross('center',{final:true});
+ assert((await native()).slice(duskLocal).every(([at,out])=>at===0&&out===0),'true route-clear sound respects local mute');
+ await back();await nothingLeaves('Dusk Span Relay closes its graph on shared Return');
+ console.log('PASS Dusk Span Relay actual hold-release, levels, mute, and Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
