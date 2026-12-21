@@ -53,3 +53,32 @@ jobs:
           fi
           wc -c "$RUNNER_TEMP/moon.wasm"
           git hash-object "$RUNNER_TEMP/moon.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated landing cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/quiet-moon-landing/QuietMoonLanding.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Fly and land all original pads with real keyboard and touch
+        run: |
+          sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon-screen.wasm"
+          cmp "$RUNNER_TEMP/moon-screen.wasm" public/arcade/quiet-moon-landing/core.wasm
+          node scripts/test-quiet-moon-landing-browser.mjs
+        env:
+          MOON_PROOF: quiet-moon-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: quiet-moon-real-cabinets
+          path: quiet-moon-proof
+          if-no-files-found: ignore
