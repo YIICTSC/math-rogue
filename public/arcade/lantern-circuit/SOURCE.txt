@@ -1,0 +1,6 @@
+Lantern Circuit Courier is an independently illustrated and authored adaptation.
+Original Arduboy work Star Honor by Wenceslao Villanueva Jr (MIT).
+Exact historical source: https://github.com/wvillanueva/StarHonor/tree/0d1dfbe6cf6c30c1acda67cf7e405dc0d93845d5
+LICENSE Git blob 23632a60431d8bc16466922dfb2accf943997401.
+StarHonor.ino blob 23f93a476f4ddda22cfc236acd3c89fe9ab3910d numeric threshold (L103), debit (L275), and gated progression concept (L809–816).
+No upstream text, graphics, music, maps, binary, story, combat, source runtime or hardware dependencies packaged. All routes use an independent abstract lighthouse network.

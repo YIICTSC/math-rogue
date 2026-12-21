@@ -1,0 +1,7 @@
+# 灯台めぐり便 / Lantern Circuit Courier
+
+A route-planning time-and-charge game for the shared Pocket LCD. Inspect three visible outgoing legs and their cost, circle through one-time solar stations, and deliver charge only while at a marked beacon. Both short deliveries and eight independent full routes use new routes, graphics, localized labels, sound, and progression. True delivery qualifies for short discovery. Moving, refueling, waiting and operating the delivery button at an unmarked spot do not. Full mode stores only its unlocked route and best score.
+
+Source provenance: first-party Arduboy Star Honor by Wenceslao Villanueva Jr / wvillanueva, exact `0d1dfbe6cf6c30c1acda67cf7e405dc0d93845d5`; MIT file `23632a60431d8bc16466922dfb2accf943997401` and StarHonor.ino `23f93a476f4ddda22cfc236acd3c89fe9ab3910d`. Only resource threshold, exact debit, and gated progression concepts (103, 275, 809–816) are referenced. None of the original story, maps, engine, media, combat rules, hardware or cartridge are packaged. The distinct topology, prices, costs, heliograph recharge and beacon placement here are original.
+
+Not a vehicle delivery sim, pilot aiming/action, match-to-align game or memory game. Uses a visible network and budgets light as a route-plan resource. Route paths and all costs are checked against real native and WASM states. The base launcher, title, current registry and main are outside this standalone proof.
