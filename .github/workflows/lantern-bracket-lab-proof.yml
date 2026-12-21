@@ -54,3 +54,35 @@ jobs:
           fi
           wc -c "$RUNNER_TEMP/lantern.wasm"
           git hash-object "$RUNNER_TEMP/lantern.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play short and complete routes across seven desktop and phone viewports
+        run: |
+          sh scripts/build-lantern-bracket-lab.sh "$RUNNER_TEMP/lantern-screen.wasm"
+          if [ -f public/arcade/lantern-bracket-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lantern-screen.wasm" public/arcade/lantern-bracket-lab/core.wasm
+          else
+            export LANTERN_TEMP_WASM="$RUNNER_TEMP/lantern-screen.wasm"
+          fi
+          node scripts/test-lantern-bracket-lab-browser.mjs
+        env:
+          LANTERN_PROOF: lantern-bracket-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-bracket-lcd-playtest
+          path: lantern-bracket-proof
+          if-no-files-found: ignore
