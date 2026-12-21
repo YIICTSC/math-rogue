@@ -49,10 +49,10 @@ export async function playBatch113Short({mode,test,driver:g,advance,host,page,st
   else if(test==='host-clock'){await beforeEnd(10_870);await g.raiseTo(49);await g.want('cargo',0);await g.want('phase',0);}
  }else if(mode.type==='glazeguild'){
   if(test==='preview-only'){await g.press(16);await g.want('guide',1);await g.want('stamps',0);}
-  else if(test==='select-cancel'){await pressAll(g,[32,32]);await g.want('moves',0);await g.want('stamps',0);}
-  else if(test==='wrong-axis-real-run'){await pressAll(g,[1,8,32,8]);await g.want('glints',1);await g.want('stamps',0);await g.want('moves',2);const b=await g.read('board');assert(b&&b[2]===b[7]&&b[7]===b[12]);await proof('real-three-wrong-axis');}
+  else if(test==='select-cancel'){const budget=await g.n('moves'),board=await g.read('board');assert(budget>0);await g.press(32);await g.want('armed',1);await g.press(32);await g.want('armed',0);await g.want('moves',budget);await g.want('stamps',0);assert.equal(await g.read('board'),board);}
+  else if(test==='wrong-axis-real-run'){await pressAll(g,[1,8,32,8]);await g.want('glints',1);await g.want('stamps',0);await g.want('moves',2);const b=await g.read('board');assert(b&&b[2]===b[7]&&b[7]===b[12]&&b[6]===b[7]&&b[7]!==b[8]);await proof('real-three-wrong-axis');}
   else if(test==='one-real-stamp'){await pressAll(g,[32,4]);await g.want('stamps',1);await g.want('locks',448);await g.want('phase',0);}
-  else if(test==='fired-stamp-locked'){await pressAll(g,[32,4,1,8,32,4]);await g.want('stamps',1);await g.want('moves',2);await g.want('event',6);}
+  else if(test==='fired-stamp-locked'){await pressAll(g,[32,4]);await g.want('stamps',1);const fixed=await g.read('board'),budget=await g.n('moves');await pressAll(g,[1,8,32,4]);await g.want('stamps',1);await g.want('moves',budget);await g.want('event',6);assert.equal(await g.read('board'),fixed);}
   else if(test==='host-clock'){await beforeEnd(10_870);await g.want('ticks',-1);await pressAll(g,[32,4]);await g.want('stamps',1);await g.want('phase',0);}
  }else if(mode.type==='echodial'){
   if(test==='tuned-no-receive'){await g.prepare(8,0);await g.want('coherent',1);await g.want('progress',0);}
