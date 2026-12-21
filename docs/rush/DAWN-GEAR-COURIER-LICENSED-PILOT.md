@@ -1,0 +1,11 @@
+# 夜明けのギア便 / Dawn Gear Courier
+
+Native cabinet adaptation: a delivery game, not a lap or high-score race. Select the correct gear and lane before reaching the station, use braking to cap speed and regenerate charge, and deliver two packages in the short route. A valid physical delivery counts once for discovery; gear changes, left/right selection, coasting before the station and a wrong-lane or wrong-gear crossing do not. The full eight new deliveries include early/late shifts, steeper climbs, new lane patterns and switchable manual/assisted gearing. No opponent car, copied course, font, music, images or cartridge is packaged.
+
+First-party Arduboy provenance, verified at Press Play On Tape / RoadTrip `3247b166dba51ef66141c38f0b0f5fa3974f4b2b`: exact BSD-3-Clause license `c1c83152f736d571951ea1cf0419bd913f185c6d`, Car.h `5f710008620d729e23a842ac493144cfe9068f0e`, RoadTrip_Play.ino `9c67f692320992076d877cb3f270ef05315b640d`. Only the manual gear increment/decrement, downshift speed cap and automatic threshold concept are referenced. Energy and lane/gear stations are original features, not assertions about the original game. The notice is shipped with the reproducible binary. Source and distribution provenance are separate.
+
+#70 checked at `06ecf160b79fb565387f31ae6304545da2c9753c`: existing ArduRacer, ArduBuggy and Fast challenge racing or steering; Windward is ring flight, Memory Post is path recall. This project instead prioritizes a working transmission and energy budget at real package handoffs. This title is registered on the Race shelf; the source game's assets and cartridge image are not bundled.
+
+## Host acceptance boundary
+
+Race shelf within the standard public Mini-game Rush launcher. Existing save unlocks, the problem-selection flow, and the common title screen are unchanged. The shared host caps the round at 25 seconds; the initial native route starts with 24 seconds. Actual matching delivery unlocks the full cabinet once. Wrong crossings produce a native mistake, and a stationary route or a single successful delivery followed by a stop produces time expiry. Rush and independent full saves are separate. The common cabinet fits both orientations, provides shared left Return and confines audio to the game's own output. CI appends eight real-entry cases to the unchanged 348 and exercises all 356 in four 89-case shards.

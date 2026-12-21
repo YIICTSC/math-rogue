@@ -1,0 +1,6 @@
+DAWN GEAR COURIER / 夜明けのギア便
+Original Arduboy reference: Road Trip, Press Play On Tape (BSD 3-Clause, 2021).
+Pinned first-party source: https://github.com/Press-Play-On-Tape/RoadTrip/tree/3247b166dba51ef66141c38f0b0f5fa3974f4b2b
+Verified scope: src/entities/Car.h lines 25–54 and 140–185 (5f710008620d729e23a842ac493144cfe9068f0e) show bounded gear changes, downshift clamping and gear-dependent RPM. RoadTrip_Play.ino lines 61–110 (9c67f692320992076d877cb3f270ef05315b640d) shows manual just-pressed shifts and threshold-driven automatic shifts. Only those concepts inform the independently implemented kernel.
+COPYING.txt is the exact author BSD-3-Clause notice (c1c83152f736d571951ea1cf0419bd913f185c6d); no author endorsement is intended.
+All transmissions' numeric tuning, lane routes, energy limits, recipients, control/UI, palettes, sprites, lettering and sound here are independent. No Road Trip code beyond the scoped concepts, original title art/rendering, traffic/assets, character artwork, data/ROM, library boilerplate, EEPROM or tunes are shipped. The author repository verifies the Arduboy work; no unverified catalog binary is claimed to match.

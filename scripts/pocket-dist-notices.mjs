@@ -21,6 +21,9 @@ export const pocketDistributions = [
   { core: 'arcade/library-book-relay/core.wasm', required: true, notices: [
     'arcade/library-book-relay/COPYING.txt', 'arcade/library-book-relay/SOURCE.txt', 'arcade/library-book-relay/BUILD.txt',
   ] },
+  { core: 'arcade/overnight-gear-courier/core.wasm', required: true, notices: [
+    'arcade/overnight-gear-courier/COPYING.txt', 'arcade/overnight-gear-courier/SOURCE.txt', 'arcade/overnight-gear-courier/BUILD.txt',
+  ] },
   { core: 'arcade/starlight-memory-post/core.wasm', required: true, notices: [
     'arcade/starlight-memory-post/COPYING.txt', 'arcade/starlight-memory-post/SOURCE.txt', 'arcade/starlight-memory-post/BUILD.txt',
   ] },
