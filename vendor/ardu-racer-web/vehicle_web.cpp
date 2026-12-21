@@ -33,6 +33,7 @@ struct LapContext {Player player1;};
 static LapContext run;
 static LapContext* gameState=&run;
 static unsigned tFrameMs=30;
+static bool untimedTrial;
 static int controls,phase,stage,trial,nextGate,lap,totalGates,elapsed,bestLap,lapBegin,finishTime,previousBits;
 static bool cross_input_left(){return controls&1;}
 static bool cross_input_right(){return controls&2;}
@@ -96,14 +97,14 @@ static void step(int keys,int dt){
    }
    nextGate=(nextGate+1)%c.n;
  }
- if(elapsed>=120000){finishTime=elapsed;phase=5;}
+ if(!untimedTrial&&elapsed>=120000){finishTime=elapsed;phase=5;}
 }
 #if defined(__wasm__)
  #define API(n) extern "C" __attribute__((export_name(#n))) int n
 #else
  #define API(n) extern "C" int n
 #endif
-API(ar_start)(int id,int single){if(id<0||id>=trackCount)return 0;start(id,single!=0);return 1;}
+API(ar_start)(int id,int single){if(id<0||id>=trackCount)return 0;start(id,single!=0);untimedTrial=single==2;return 1;}
 API(ar_step)(int keys,int dt){step(keys,dt);return phase;}
 API(ar_get)(int n){
  const auto& p=run.player1;

@@ -1,0 +1,62 @@
+name: Legacy Rush Jikkuri WASM reproducibility
+on:
+  push:
+    branches: [qa/rush117-legacy-untimed-build]
+permissions:
+  contents: read
+jobs:
+  legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      CLANGXX: clang++-18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/
+            public/arcade/
+            scripts/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.18.0
+      - name: Rebuild assets twice
+        run: |
+          "$CLANGXX" --version
+          mkdir -p /tmp/rush-jikkuri /tmp/rush-jikkuri-repeat
+          sh scripts/build-pocket-ardu-racer.sh /tmp/rush-jikkuri/ardu-racer.wasm
+          sh scripts/build-pocket-ardu-racer.sh /tmp/rush-jikkuri-repeat/ardu-racer.wasm
+          cmp /tmp/rush-jikkuri/ardu-racer.wasm /tmp/rush-jikkuri-repeat/ardu-racer.wasm
+          sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rush-jikkuri/reverse-mermaid-hockey.wasm
+          sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rush-jikkuri-repeat/reverse-mermaid-hockey.wasm
+          cmp /tmp/rush-jikkuri/reverse-mermaid-hockey.wasm /tmp/rush-jikkuri-repeat/reverse-mermaid-hockey.wasm
+          sh scripts/stellar-impact-build.sh /tmp/rush-jikkuri/stellar-impact.wasm
+          sh scripts/stellar-impact-build.sh /tmp/rush-jikkuri-repeat/stellar-impact.wasm
+          cmp /tmp/rush-jikkuri/stellar-impact.wasm /tmp/rush-jikkuri-repeat/stellar-impact.wasm
+          sh scripts/build-poop-panic-puddle-park.sh /tmp/rush-jikkuri/poop-panic-puddle-park.wasm
+          sh scripts/build-poop-panic-puddle-park.sh /tmp/rush-jikkuri-repeat/poop-panic-puddle-park.wasm
+          cmp /tmp/rush-jikkuri/poop-panic-puddle-park.wasm /tmp/rush-jikkuri-repeat/poop-panic-puddle-park.wasm
+          sha256sum /tmp/rush-jikkuri/*.wasm
+      - name: Verify legacy modes and changed round rules
+        run: node scripts/test-rush-untimed-legacy-native.mjs /tmp/rush-jikkuri
+      - name: Verified asset ardu-racer
+        run: |
+          echo 'ardu-racer base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/ardu-racer.wasm
+          echo 'ardu-racer base64 ends'
+      - name: Verified asset reverse-mermaid-hockey
+        run: |
+          echo 'reverse-mermaid-hockey base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/reverse-mermaid-hockey.wasm
+          echo 'reverse-mermaid-hockey base64 ends'
+      - name: Verified asset stellar-impact
+        run: |
+          echo 'stellar-impact base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/stellar-impact.wasm
+          echo 'stellar-impact base64 ends'
+      - name: Verified asset poop-panic-puddle-park
+        run: |
+          echo 'poop-panic-puddle-park base64 begins'
+          base64 --wrap=160 /tmp/rush-jikkuri/poop-panic-puddle-park.wasm
+          echo 'poop-panic-puddle-park base64 ends'
