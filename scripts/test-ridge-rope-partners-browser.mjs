@@ -77,7 +77,7 @@ try{
   const reach=async(fn,desc)=>{for(let i=0;i<155;i++){if(await fn())return;await clock(16);}throw Error(kind+' never reached '+desc);};
   const d=ridgeRopeDriver({host:g,hold,reach,advance:clock});
   await want('scene',short?'field':'title');
-  const lcd=await canvas.boundingBox();assert(lcd&&lcd.width>=100&&Math.abs(lcd.width/lcd.height-2)<.02,kind+' 2:1 LCD');
+  const lcd=await canvas.boundingBox();assert(lcd&&lcd.width>=100&&Math.abs(lcd.width/lcd.height-2)<.02,kind+' 2:1 LCD '+JSON.stringify(lcd));
   assert(lcd.x>=0&&lcd.x+lcd.width<=width+1&&lcd.y>=0&&lcd.y+lcd.height<=height+1);
   if(width>height)assert(Math.abs(lcd.x+lcd.width/2-width/2)<1.5,kind+' centered');
   for(const k of [1,2,4,8,16,32])await hit(k);
