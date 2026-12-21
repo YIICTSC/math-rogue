@@ -49,7 +49,7 @@ export function drawMoonshade(c:CanvasRenderingContext2D,scene:Scene,m:Moonshade
  const [x,y]=loc(m.pos);watcher(x,y,m.low!==0);
  const msg=m.evt===4?(ja?'ここでは たてない':'Too low to stand'):m.evt===5?(ja?'Bで かがんで くぐる':'B: Duck under the arch'):
  m.evt===6?(m.low?(ja?'たってから Aで しるし':'Stand before stamping'):(ja?'しるしの うえで A':'A: Stamp on a pedestal')):
- m.evt===7?(ja?'しるしを おした！':'Seal recorded!'):(ja?'じゅうじで あるく Bで すがた Aで しるし':'D-pad: Walk  B: Pose  A: Stamp');
+ m.evt===7?(ja?'しるしを おした！':'Seal recorded!'):h.mark.includes(m.pos)&&m.evt===1?(m.low?(ja?'Bで たつ':'B: Stand here'):(ja?'Aで しるし':'A: Stamp here')):(ja?'じゅうじ あるく B かがむ A はん':'D-pad: Walk  B: Pose  A: Stamp');
  txt(msg,4,55,7,m.evt>=4&&m.evt<=6?alert:ink);
  if(pause||cut||m.phase){
   rect(11,24,106,15,bg);rect(11,24,106,1,cool);txt(cut||m.phase===3?(ja?'じかんぎれ':'Time over'):pause?(ja?'いちじていし':'Paused'):m.phase===1?(ja?'つきの しるし クリア！':'Moon seals complete!'):(ja?'あるききった':'Out of footsteps'),15,28,7);

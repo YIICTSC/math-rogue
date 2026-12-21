@@ -124,7 +124,7 @@ try{
    assert.equal((await data()).found,0);await shot('real-stamp-refuses-crouch');
   }else{
    await clock(11_850);assert((await d.n('ticks'))>=348);await d.want('phase',0);await d.want('left',-1);
-   await d.press(32);await d.held(2,430);await d.want('pos',13);await d.want('passes',1);await d.want('phase',0);assert.deepEqual((await data()).ends,[]);
+   await d.press(32);await d.held(2,480);await d.want('pos',13);await d.want('passes',1);await d.want('phase',0);assert.deepEqual((await data()).ends,[]);
    await page.locator('#cut').click();await clock(90);await d.want('phase',3);await d.want('cut',1);assert.equal((await data()).found,0);await shot('real-held-crawl-before-external-cut');
   }
   assert.deepEqual(errors,[]);console.log('PASS',kind,width,height,lcd.width,lcd.height);await page.close();
