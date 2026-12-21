@@ -814,20 +814,42 @@ try {
   const jellyMemory=()=>p.evaluate(key=>localStorage.getItem(key),jellySave);
   const jellyExpect=(key,value)=>reach(async()=>await attr(key)===String(value),'Lantern Tide '+key+'='+value,480);
   const jellyDive=async()=>{const before=await v('y');await tap(16,64);assert(await v('y')>before,'held A produces a real dive');};
-  async function swimTide(retryable=false){
+  const jellyRouteState=()=>host.evaluate(e=>{
+   const d=e.dataset;
+   return {phase:Number(d.jlPhase),age:Number(d.jlAge),x:Number(d.jlX),y:Number(d.jlY),burst:Number(d.jlBurst),
+    pearls:Number(d.jlPearls),target:Number(d.jlTarget),goal:Number(d.jlGoal),lights:d.jlLights??''};
+  });
+  async function swimTide(retryable=false,fullControls=false){
    await jellyExpect('form',3);
-   for(let n=0;n<350&&await v('phase')===2;n++){
-    const light=(await attr('lights')).split(';').map(s=>s.split(',').map(Number)).map(([x,y,active])=>({x,y,active})).find(it=>it.active);
-    const mask=steerTide(await v('x'),await v('y'),await v('burst'),light,await v('goal'));
-    if(mask)await tap(mask);else await p.clock.runFor(84);
+   for(let n=0;n<(fullControls?430:350);n++){
+    const s=await jellyRouteState();
+    if(s.phase!==2)break;
+    const light=s.lights.split(';').filter(Boolean).map(x=>x.split(',').map(Number))
+     .map(([x,y,active])=>({x,y,active})).find(it=>it.active);
+    const mask=steerTide(s.x,s.y,s.burst,light,s.goal);
+    if(!mask){await p.clock.runFor(fullControls?32:84);continue;}
+    // The full steering is feedback-controlled at shorter physical pulses than
+    // the short Rush run. The real queued key/button releases still reach the
+    // same native engine; never assign phase, pearls, course, or save directly.
+    if(!fullControls){await tap(mask);continue;}
+    const drop=await hold(mask);
+    try{await p.clock.runFor(23);}finally{await drop();}
+    await p.clock.runFor(31);
    }
-   if(retryable&&[5,6].includes(await v('phase'))){
-    console.log('Real full Lantern Tide attempt ended before the lantern; retrying via the cabinet button',{
-     phase:await v('phase'),age:await v('age'),x:await v('x'),y:await v('y'),pearls:await v('pearls'),
-    });
+   let result=await jellyRouteState();
+   if(retryable&&result.phase===2){
+    // A missed route may still be swimming at the observation budget. Only a
+    // real terminal miss/deadline lets the visible A retry start a second run.
+    console.log('Lantern Tide route remained in native play after the steering budget',result);
+    await p.clock.runFor(70_400);
+    result=await jellyRouteState();
+   }
+   if(retryable&&[5,6].includes(result.phase)){
+    console.log('Real full Lantern Tide attempt ended before the lantern; retrying via the cabinet button',result);
     return false;
    }
-   await jellyExpect('phase',4);
+   if(fullControls)assert.equal(result.phase,4,'full Lantern Tide actual terminal state '+JSON.stringify(result));
+   else await jellyExpect('phase',4);
    assert.equal(await v('pearls'),await v('target'));assert(await v('x')>=await v('goal'),'a visible real lantern gate was reached');
    return true;
   }
@@ -4159,10 +4181,10 @@ try {
      const beforeDive=await v('y');await tap(16,initialDive);assert(await v('y')>beforeDive,'real dive on full approach');
     };
     await develop(36,64);
-    if(!await swimTide(true)){
+    if(!await swimTide(true,true)){
      assert.equal(await jellyMemory(),null,'an actual failed swim must not unlock another course');
      await tap(16);await jellyExpect('phase',2);await jellyExpect('form',0);
-     await develop(48,84);await swimTide();
+     await develop(48,50);await swimTide(false,true);
     }
     assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
     await tap(16);await jellyExpect('course',1);await jellyExpect('form',0);
