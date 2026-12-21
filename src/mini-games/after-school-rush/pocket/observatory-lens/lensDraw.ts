@@ -48,12 +48,14 @@ export function drawLens(ctx:CanvasRenderingContext2D,scene:LensScene,m:LensFram
  else if((m.reason===1||m.reason===2)&&m.latched){const end=x+m.latched*2;
   ray(end-2,levelY-2,end+2,levelY+2,bright);ray(end+2,levelY-2,end-2,levelY+2,bright);}
  instrument(x-1,levelY);
- if(m.reason===3&&m.wait)star(markX,markY,shade);
+ if(m.reason===3&&m.wait)star(x+m.latched*2,levelY,shade);
+ box(0,53,128,11,bg);
  label((ja?'かんそく ':'SEEN ')+m.done+'/'+m.goal+'   '+Math.ceil(m.ticks/30)+'s   '+(m.gear?(ja?'はやい':'FAST'):(ja?'ゆっくり':'FINE')),4,1,8,bright);
  const cap=hostCut||m.phase===3?(ja?'じかんぎれ':'Time over'):m.phase===2?(ja?'しっぱい 3かい':'Three misses'):
   m.phase===1?(short?(ja?'みつけた！':'Found!'):(ja?'かんそく せいこう':'Observation complete')):
   paused?(ja?'いちじ ていし':'Paused'):m.armed?(ja?'はなすと けってい '+m.reach:'Release to lock '+m.reach):
   m.reason===1?(ja?'ながさが ちがう':'Check the range'):m.reason===2?(ja?'たかさが ちがう':'Check the height'):
+  m.reason===3&&m.wait?(ja?'かんそく できた！':'Observed!'):
   (ja?'A を おして のばす':'Hold A to extend');
  label(cap,4,54,8,bright);
 }

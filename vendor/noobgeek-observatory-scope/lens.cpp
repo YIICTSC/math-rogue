@@ -33,7 +33,7 @@ extern "C" int lens_tick(int held,int edge){
  if(--s.ticks==0){clearHold();s.reason=5;signal(4);return s.phase=3;}
  const bool a=held&16;
  if(edge&32){lens_cancel();s.reason=4;return 0;}
- if(s.gate){if(!a)s.gate=0;return 0;}
+ if(s.gate){if(a)return 0;s.gate=0;}
  if(s.wait){--s.wait;if(a)s.gate=1;return 0;}
  if(!s.armed){
   if((edge&4)&&s.height<4)++s.height;
