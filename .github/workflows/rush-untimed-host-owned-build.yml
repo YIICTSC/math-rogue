@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 7
     env:
       CLANGXX: clang++-18
+      POCKET_WASM_CXX: clang++-18
     steps:
       - uses: actions/checkout@v7
         with:

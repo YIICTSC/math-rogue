@@ -4,6 +4,18 @@ import {join} from 'node:path';
 const [out, baseline='public/arcade']=process.argv.slice(2);
 if(!out)throw new Error('Pass rebuilt flat WASM directory and optional original public/arcade directory');
 const instance=async p=>(await WebAssembly.instantiate(await readFile(p))).instance.exports;
+function route(x,y, goal, pass, stride=1){
+ const queue=[[x,y,[]]], seen=new Set([x+','+y]);
+ for(let k=0;k<queue.length;++k){
+  const [xx,yy,tape]=queue[k];
+  if(goal(xx,yy))return tape;
+  for(const [dx,dy,m] of [[-stride,0,1],[stride,0,2],[0,-stride,4],[0,stride,8]]){
+   const a=xx+dx,b=yy+dy,point=a+','+b;
+   if(!seen.has(point)&&pass(a,b)){seen.add(point);queue.push([a,b,[...tape,m]]);}
+  }
+ }
+ throw new Error('No authored route to the target');
+}
 const tests=[
  ['buck-clockwork','buck',22],
  ['farkle-classroom-dice','dk',23,1080],
@@ -63,9 +75,22 @@ for(const [id,abi,fields,limit] of tests){
    assert.equal(read(27),0);tap(16);assert.equal(read(10),1);assert.equal(read(23),1);
   }else if(abi==='rl'){
    assert.equal(read(21),0);tap(32);assert.equal(read(14),1);assert.equal(read(0),0);
+   const pass=(x,y)=>x>=10&&x<=116&&y>=10&&y<=34&&[0,1].every(j=>Math.abs(x-w.rl_object(j,0))>w.rl_object(j,2)||Math.abs(y-w.rl_object(j,1))>w.rl_object(j,2));
+   for(let k=0;k<read(11)&&read(0)===0;++k){
+    const x=read(15),y=read(16),form=read(17);
+    for(let t=0;t<3&&read(8)!==form;++t)tap(32);
+    for(const key of route(read(2),read(3),(a,b)=>Math.abs(a-x)<=2&&Math.abs(b-y)<=2,pass,2))tick(key);
+    tick(0,30);assert.equal(read(9),7);
+    tap(16);
+   }
+   assert.equal(read(0),1);assert.equal(read(10),read(11));
   }else if(abi==='ca'){
    assert.equal(read(22),0);tap(32);assert.equal(read(17),1);tap(32);
-   tap(2);tap(8);assert.ok(read(4)>0);assert.equal(read(0),0);
+   const pass=(x,y)=>{const c=w.ca_cell(x,y);return c>=0&&(c&1)===0;};
+   const go=(x,y)=>{for(const key of route(read(2),read(3),(a,b)=>a===x&&b===y,pass))tap(key);};
+   for(let j=0;j<read(14);++j){go(w.ca_find(j,0),w.ca_find(j,1));tap(16);}
+   assert.equal(read(6),read(13));
+   go(13,7);assert.equal(read(0),1);assert.ok(read(4)>0);
   }
  }
  console.log(id+': baseline mode 0/1 parity; untimed path controls passed');

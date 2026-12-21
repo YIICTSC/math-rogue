@@ -16,6 +16,7 @@ const text={
  select:['左右で課題を選ぶ。Aで開始、Bで表紙へ。','Left/Right selects a challenge. A starts; B returns to the cover.','ひだり・みぎで かだいを えらぶ。Aで はじめる。Bで ひょうしへ。'],
  play:['十字キーで移動、Aで目を選ぶ。「ふる」か「きろく」もA。Bで得点表。','D-pad moves, A keeps a die or confirms Roll/Note. B opens the score table.','じゅうじキーで うごく。Aで めを えらぶ。「ふる」「きろく」も A。Bで とくてんひょう。'],
  help:['単独の1は100点、5は50点。同じ出目3つは目×100点（1は1000点）。同じ目が増えるたび2倍。1〜6の並びは1500点、ペア3組は750点。「きろく」は100点から。','A single 1 is 100 and a 5 is 50. Three alike score face × 100 (three ones: 1000), doubled for each extra. 1–6: 1500; three pairs: 750. Note needs 100.','1は100てん、5は50てん。おなじ めが 3つで め×100てん（1は1000てん）。ふえるごとに2ばい。1〜6は1500てん、ペア3くみは750てん。きろくは100てんから。'],
+ helpUntimed:['Bで得点表を閉じる。','B closes the score table.','Bで とくてんひょうを とじる。'],
  helpTrial:['Bで得点表を閉じる。時計は止まりません。','B closes the score table. The timer stays active.','Bで とくてんひょうを とじる。とけいは とまらない。'],
  pause:['一時停止中。MENUかEscで再開。','Paused. MENU or Esc resumes.','やすみ。MENUか Escで さいかい。'],
  roll:['サイコロを振っています。','Rolling the dice.','サイコロを ふっている。'],
@@ -200,7 +201,7 @@ export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',em
     <button type="button" aria-pressed={!mute} data-dice-mute onClick={toggle}>{t(mute?text.soundOff:text.soundOn)}</button></header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>
    {!error&&!pending&&scene==='select'&&<strong>{t(courses[level])} · </strong>}{t(page)}
-   {help&&brief&&!untimedTrial&&<> {t(text.helpTrial)}</>}
+   {help&&brief&&<> {t(untimedTrial?text.helpUntimed:text.helpTrial)}</>}
    {scene==='board'&&phase===P.Pick&&held>0&&!help&&<span className="dice-sr" aria-live="polite">
     {preview>0?t(text.selected)+' +'+preview:t(text.invalid)}</span>}
   </figcaption></figure>
