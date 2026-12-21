@@ -15,6 +15,7 @@ const lines=[
 function read():Save{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Number.isInteger(s.phase)&&s.phase>=0&&s.phase<=4)return {...fresh,...s};}catch{} return fresh;}
 export default function StarlitBell(){
 const [save,setSave]=useState(read), [dialog,setDialog]=useState<{parts:string[];index:number;done:()=>void}|null>(null);
+const [inside,setInside]=useState(false), spawn=useRef<{x:number;z:number}|undefined>(undefined);
 const [intro,setIntro]=useState(true);
 const [low,setLow]=useState(false),[fallback,setFallback]=useState(false),[near,setNear]=useState(''),[pos,setPos]=useState({x:7,z:14});
 const [battle,setBattle]=useState<{hp:number; foe:number; turn:number; ward:number; stun:boolean; used:boolean; log:string}|null>(null);
@@ -25,26 +26,28 @@ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}},[sav
 useEffect(()=>{const d=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(!['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e',' '].includes(k)||e.target instanceof HTMLButtonElement&&k===' ')return;e.preventDefault();if((k==='e'||k===' ')&&!e.repeat)act.current();else keys.current.add(k);};const u=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>keys.current.clear();window.addEventListener('keydown',d);window.addEventListener('keyup',u);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',d);window.removeEventListener('keyup',u);window.removeEventListener('blur',blur);};},[]);
 useEffect(()=>{
  if(!host.current)return;
- const stage=makeStage(host.current,low,keys.current,()=>!!(state.current.intro||state.current.dialog||state.current.battle||state.current.save.phase===4),p=>setPos(p));
+ const stage=makeStage(host.current,low,keys.current,()=>!!(state.current.intro||state.current.dialog||state.current.battle||state.current.save.phase===4),p=>setPos(p),inside,spawn.current);
  setFallback(!stage.webgl);
  return stage.dispose;
-},[low]);
+},[low,inside]);
 useEffect(()=>{
  const focus=(x:number,z:number)=>Math.hypot(pos.x-x,pos.z-z)<2.1;
  let n='';
- if(focus(7,9))n=save.phase===3?'ミナと話す':'宿屋';
+ if(inside){if(focus(7,13))n='宿の外へ出る';else if(focus(7,6.9))n='ミナと話す';}
+ else if(focus(7,9))n=save.phase===3?'ミナと話す':'宿屋';
  else if(focus(13,4))n='石灯籠を読む';
  else if(focus(18,0)&&!save.charm)n='星のかけらを拾う';
  else if(focus(24,-7)&&save.phase!==3)n='鐘の祠を調べる';
  setNear(n);
-},[pos,save.charm,save.phase]);
+},[pos,save.charm,save.phase,inside]);
 const say=(parts:string[],done:()=>void=()=>{})=>{keys.current.clear();setDialog({parts,index:0,done});};
 const startFight=()=>{update({phase:2});setBattle({hp:34,foe:46,turn:1,ward:0,stun:false,used:false,log:'鐘守が現れた！'});};
 act.current=()=>{
  if(dialog){if(dialog.index+1<dialog.parts.length)setDialog({...dialog,index:dialog.index+1});else{setDialog(null);dialog.done();}return;}
  if(battle||save.phase===4)return;
- if(near==='宿屋'){if(save.phase===0)say(lines[0],()=>update({phase:1,ally:true}));else say(['ミナ「森へ行くなら、石灯籠のそばを通っていこう」']);}
- if(near==='ミナと話す')say(lines[4],()=>update({phase:4}));
+ if(near==='宿屋'||(!inside&&near==='ミナと話す')){spawn.current={x:7,z:10.15};setInside(true);if(save.phase===0)say(lines[0],()=>update({phase:1,ally:true}));else if(save.phase===3)say(lines[4],()=>update({phase:4}));}
+ else if(near==='ミナと話す')say(['ミナ「森へ行くなら、石灯籠のそばを通っていこう」']);
+ if(near==='宿の外へ出る'){spawn.current={x:7,z:9.7};setInside(false);}
  if(near==='石灯籠を読む')say(lines[1],()=>update({hint:true}));
  if(near==='星のかけらを拾う')say(lines[2],()=>update({charm:true}));
  if(near==='鐘の祠を調べる'){if(save.phase===0)say(['鐘は音を失っている。まず宿屋で事情を聞こう。']);else say(lines[3],startFight);}
@@ -62,11 +65,11 @@ const strike=(kind:'attack'|'ward'|'spark'|'heal')=>{
  b.ward=0;b.turn++;setBattle(b);
 };
 const arrows=[['▲','arrowup','上'],['◀','arrowleft','左'],['▼','arrowdown','下'],['▶','arrowright','右']];
-return <main className="bell-app" data-bell-phase={save.phase} data-bell-x={pos.x.toFixed(2)} data-bell-z={pos.z.toFixed(2)}>
+return <main className="bell-app" data-bell-room={inside?'inn':'field'} data-bell-phase={save.phase} data-bell-x={pos.x.toFixed(2)} data-bell-z={pos.z.toFixed(2)}>
  <div className="bell-view" ref={host} aria-label="星灯りの街と森の探索画面"/>
  <header className="bell-head"><div><small>HD-2D RPG　第一章</small><h1>星灯りの宿と忘れられた鐘</h1></div><a href={location.pathname}>学習ローグへ戻る</a></header>
  <div className="bell-goal"><small>次の目的</small><br/>{notes[save.phase]}{fallback&&<small>　軽量表示</small>}</div>
- <button className="bell-quality" onClick={()=>setLow(v=>!v)}>{low?'標準画質':'軽量画質'}</button>
+ <button className="bell-quality" onClick={()=>{spawn.current=pos;setLow(v=>!v);}}>{low?'標準画質':'軽量画質'}</button>
  <div className="bell-map"><span>宿と街</span><span>森</span><span>祠</span><i style={{left:Math.max(1,Math.min(98,(pos.x-3)/23*100))+'%'}}/></div>
  {!battle&&!dialog&&save.phase!==4&&<><div className="bell-pad">{arrows.map(([sym,k,label])=><button key={k} aria-label={label} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.current.add(k);}} onPointerUp={()=>keys.current.delete(k)} onPointerCancel={()=>keys.current.delete(k)} onLostPointerCapture={()=>keys.current.delete(k)}>{sym}</button>)}</div><button className="bell-action" onClick={()=>act.current()} disabled={!near}>{near||'しらべる'}<small> E</small></button></>}
  {dialog&&<section className="bell-dialog" role="dialog" aria-label="会話"><p>{dialog.parts[dialog.index]}</p><button onClick={()=>act.current()}>{dialog.index+1<dialog.parts.length?'つぎへ':'とじる'}</button></section>}

@@ -2,15 +2,15 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 type Point={x:number;z:number};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
-export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,blocked:()=>boolean,onMove:(p:Point)=>void){
- const xz={x:7,z:14};
+export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,blocked:()=>boolean,onMove:(p:Point)=>void,inside=false,initial?:Point){
+ const xz=initial?{...initial}:{x:7,z:14};
  let frame=0,last=0,walk=0,d=-1,facing=0,reported=0;
- const collision=[{x:7,z:5,w:5,h:4},{x:1.3,z:10,w:3,h:3},{x:11.5,z:12.6,w:3,h:3},{x:24,z:-10,w:5,h:3}];
+ const collision=inside?[{x:3.9,z:8,w:2,h:1.3},{x:10,z:8,w:1.7,h:1.5},{x:7,z:4.8,w:7,h:1.4}]:[{x:7,z:5,w:5,h:4},{x:1.3,z:10,w:3,h:3},{x:11.5,z:12.6,w:3,h:3},{x:24,z:-10,w:5,h:3}];
  function move(dt:number,t:number){
   const mx=+([...keys].some(k=>k==='arrowright'||k==='d'))-(+([...keys].some(k=>k==='arrowleft'||k==='a')));
   const mz=+([...keys].some(k=>k==='arrowdown'||k==='s'))-(+([...keys].some(k=>k==='arrowup'||k==='w')));
   if(!blocked()&&(mx||mz)){const scale=3.65*dt/(mx&&mz?Math.SQRT2:1);const tryAxis=(x:number,z:number)=>!collision.some(c=>Math.abs(x-c.x)<c.w/2+.33&&Math.abs(z-c.z)<c.h/2+.28);
-   const nx=clamp(xz.x+mx*scale,.6,28.3),nz=clamp(xz.z+mz*scale,-12.1,16.5);
+   const nx=clamp(xz.x+mx*scale,inside?2.4:.6,inside?11.6:28.3),nz=clamp(xz.z+mz*scale,inside?4.6:-12.1,inside?13.1:16.5);
    if(tryAxis(nx,xz.z))xz.x=nx;if(tryAxis(xz.x,nz))xz.z=nz;walk+=dt*9;d=mx===0?d:mx;facing=mx?1:mz<0?2:0;
   }else walk=0;
   if(t-reported>38){reported=t;onMove({...xz});}
@@ -23,7 +23,7 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
     if(ctx){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#362335');g.addColorStop(1,'#162645');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const px=(x:number)=>w/2+(x-xz.x)*w/33,pz=(z:number)=>h/2+(z-xz.z)*h/34;
     ctx.fillStyle='#817467';ctx.beginPath();ctx.moveTo(px(7),pz(17));ctx.lineTo(px(7),pz(9));ctx.lineTo(px(13),pz(4));ctx.lineTo(px(18),pz(0));ctx.lineTo(px(24),pz(-7));ctx.lineWidth=16;ctx.strokeStyle='#817467';ctx.stroke();
-    for(const [x,z,label] of [[7,5,'宿屋'],[13,4,'石灯籠'],[18,0,'星のかけら'],[24,-10,'鐘の祠']] as [number,number,string][]){ctx.fillStyle='#ddb46e';ctx.fillRect(px(x)-9,pz(z)-12,18,14);ctx.fillStyle='#fff2ce';ctx.font='12px sans-serif'; ctx.fillText(label,px(x)+13,pz(z));}
+    for(const [x,z,label] of (inside?[[7,5,'宿のカウンター'],[7,13,'宿の出口']]:[[7,5,'宿屋'],[13,4,'石灯籠'],[18,0,'星のかけら'],[24,-10,'鐘の祠']]) as [number,number,string][]){ctx.fillStyle='#ddb46e';ctx.fillRect(px(x)-9,pz(z)-12,18,14);ctx.fillStyle='#fff2ce';ctx.font='12px sans-serif'; ctx.fillText(label,px(x)+13,pz(z));}
     for(let i=0;i<42;i++){const x=(i*7.83)%30,z=(i*4.77)%32-14;if(Math.abs(x-(14-z*.78))<3)continue;ctx.fillStyle=i%2?'#2c5252':'#224044';ctx.fillRect(px(x)-7,pz(z)-14,14,17);}
     ctx.fillStyle='#ffc476';ctx.fillRect(w/2-5,h/2-17,10,7);ctx.fillStyle='#335f77';ctx.fillRect(w/2-6,h/2-10,12,10);}
    frame=requestAnimationFrame(loop);
@@ -41,17 +41,18 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  function box(x:number,y:number,z:number,w:number,h:number,l:number,c:number){const o=new T.Mesh(new T.BoxGeometry(w,h,l),m(c));o.position.set(x,y,z);scene.add(o);return o;}
  function mesh(g:T.BufferGeometry,c:number,x:number,y:number,z:number){const o=new T.Mesh(g,m(c));o.position.set(x,y,z);scene.add(o);return o;}
  let seed=43923;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const ground=box(14,-.29,1,34,.5,34,0x44445b);ground.receiveShadow=true;
- for(let i=0;i<430;i++){const x=rand()*32-2,z=rand()*32-14;box(x,-.025,z,.24+rand()*.72,.038,.3+rand()*.45,[0x4f4354,0x544a59,0x493d4e,0x584d58,0x45465c][i%5]);}
- const path=[[7,16],[7,9.8],[13,4],[18,0],[24,-7]];
- for(let j=0;j<path.length-1;j++){const [ax,az]=path[j],[bx,bz]=path[j+1];const dx=bx-ax,dz=bz-az,n=Math.ceil(Math.hypot(dx,dz)*2);
-  for(let i=0;i<=n;i++){const t=i/n;for(let k=-2;k<=2;k++){const xx=ax+dx*t+k*.35,zz=az+dz*t;box(xx,.005,zz,.42+rand()*.15,.046,.45,[0x72605f,0x897063,0x6c6169,0x92786e][Math.floor(rand()*4)]);}}
- }
  const glows:T.Mesh[]=[];
  function lantern(x:number,z:number,h:number,blue=false,lit=true){
   box(x,h*.41,z,.095,h*.82,.095,0x4a3540);box(x,h*.82,z,.34,.48,.32,0x382b32);
   const o=new T.Mesh(new T.BoxGeometry(.24,.29,.24),new T.MeshStandardMaterial({color:blue?0x9ac7ff:0xffd88b,emissive:blue?0x596dff:0xff990f,emissiveIntensity:2.1}));o.position.set(x,h*.84,z);scene.add(o);glows.push(o);
   if(lit&&!low){const l=new T.PointLight(blue?0x7484ff:0xffab57,13,8,1.6);l.position.copy(o.position);scene.add(l);}
+ }
+ if(!inside){
+ const ground=box(14,-.29,1,34,.5,34,0x44445b);ground.receiveShadow=true;
+ for(let i=0;i<430;i++){const x=rand()*32-2,z=rand()*32-14;box(x,-.025,z,.24+rand()*.72,.038,.3+rand()*.45,[0x4f4354,0x544a59,0x493d4e,0x584d58,0x45465c][i%5]);}
+ const path=[[7,16],[7,9.8],[13,4],[18,0],[24,-7]];
+ for(let j=0;j<path.length-1;j++){const [ax,az]=path[j],[bx,bz]=path[j+1];const dx=bx-ax,dz=bz-az,n=Math.ceil(Math.hypot(dx,dz)*2);
+  for(let i=0;i<=n;i++){const t=i/n;for(let k=-2;k<=2;k++){const xx=ax+dx*t+k*.35,zz=az+dz*t;box(xx,.005,zz,.42+rand()*.15,.046,.45,[0x72605f,0x897063,0x6c6169,0x92786e][Math.floor(rand()*4)]);}}
  }
  function house(x:number,z:number,w:number,dep:number,h:number,inn=false){
   const front=z+dep/2;
@@ -69,6 +70,18 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  box(24,.18,-9,5,.34,4.8,0x716780);box(24,.08,-6.5,3.3,.15,1.2,0x756b86);
  for(const x of [22,26]){box(x,1.6,-9,.47,3.3,.58,0x79718e);box(x,3.3,-9,.73,.26,.76,0x837891);for(let i=0;i<5;i++)box(x,i*.54+.26,-8.7,.49,.032,.04,0x524f6b);}
  box(24,3.54,-9,4.7,.42,.74,0x847a94);mesh(new T.CylinderGeometry(.36,.69,.82,12),0xc38b55,24,2.75,-9);
+ }else{
+ box(7,-.24,8.5,12,.42,10.4,0x684039);
+ for(let i=0;i<25;i++){box(1.1+i*.49,-.014,8.5,.47,.038,10.4,i%2?0x885642:0x75483d);for(let j=0;j<3;j++)box(1.1+i*.49,.013,4.35+j*3.18+(i%4)*.1,.43,.01,.025,0x664038);}
+ for(const x of [1.55,12.45]){box(x,1.43,8.4,.29,3.1,10.2,0x9b674e);box(x,.55,8.4,.35,1.1,10.25,0x654347);for(let j=0;j<5;j++)box(x,1.53,4+j*2,.39,3.3,.15,0x634247);}
+ box(7,1.45,3.4,11,3.0,.36,0xa57550);for(let i=0;i<7;i++)box(2+i*1.65,1.44,3.62,.16,3.03,.18,0x64444a);
+ box(7,.035,9.2,2.5,.04,6.7,0x8d4258);box(7,.06,9.2,2.23,.015,6.35,0x703c55);
+ box(7,.68,5,6.8,1.36,1.13,0x5d3940);box(7,1.38,5,7.1,.14,1.36,0xb07b59);
+ for(let j=0;j<8;j++){box(3.8+j*.89,.71,5.58,.08,1.18,.045,0x977052);box(4+j*.83,1.57,4.76,.11,.25+(j%3)*.04,.11,[0x627161,0xb1785e,0x70917b][j%3]);}
+ for(const x of [3.9,10]){box(x,.91,8,2.0,.15,1.25,0xb38363);for(const d of [-.83,.83])for(const dz of [-.46,.46])box(x+d,.44,8+dz,.12,.88,.12,0x604247);for(const dz of [-1,1]){box(x,.49,8+dz,.66,.08,.54,0x855449);box(x,.24,8+dz,.48,.46,.39,0x714b4b);}box(x,.999,8,.22,.08,.22,0x956554);lantern(x+.64,7.7,1.33,false,false);}
+ for(const x of [2,11.8])lantern(x,4.34,2.48);
+ lantern(7,4.55,2.34);lantern(7,12.7,1.35);
+ }
  // Bake static world props by material, keeping emissive and moving meshes separate.
  for(const mat of materials.values()){const parts=scene.children.filter((o):o is T.Mesh=>o instanceof T.Mesh&&o.material===mat);if(parts.length<2)continue;const posed=parts.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});const combined=mergeGeometries(posed);posed.forEach(g=>g.dispose());if(combined){parts.forEach(o=>{scene.remove(o);o.geometry.dispose();});scene.add(new T.Mesh(combined,mat));}}
  const spark=mesh(new T.OctahedronGeometry(.27),0xf8cf84,18,.54,0);
@@ -89,9 +102,9 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  const obs=new ResizeObserver(resize);obs.observe(host);resize();
  let cx=xz.x,cz=xz.z;
  const loop=(t:number)=>{const dt=Math.min(.045,(t-(last||t))/1000);last=t;move(dt,t);cx=T.MathUtils.damp(cx,xz.x,5,dt);cz=T.MathUtils.damp(cz,xz.z,5,dt);
- camera.position.set(cx+4.9,9.1,cz+11);camera.lookAt(cx,.26,cz-1.2);
+ camera.position.set(cx+(inside?3.0:4.9),inside?9.7:9.1,cz+(inside?8:11));camera.lookAt(cx,.26,cz-1.2);
  hero.position.set(xz.x,.72+Math.abs(Math.sin(walk))*.075,xz.z);hero.scale.x=facing===1&&d<0?-.94:.94;sm.map=faces[facing];shade.position.set(xz.x,.042,xz.z);
- spark.rotation.y=t*.001;spark.position.y=.55+Math.sin(t*.004)*.14;dust.position.y=Math.sin(t*.00067)*.17;
+ spark.visible=!inside;spark.rotation.y=t*.001;spark.position.y=.55+Math.sin(t*.004)*.14;dust.position.y=Math.sin(t*.00067)*.17;
  for(let i=0;i<glows.length;i++)(glows[i].material as T.MeshStandardMaterial).emissiveIntensity=1.8+Math.sin(t*.006+i)*.27;
  renderer.render(scene,camera);frame=requestAnimationFrame(loop);
  };frame=requestAnimationFrame(loop);
