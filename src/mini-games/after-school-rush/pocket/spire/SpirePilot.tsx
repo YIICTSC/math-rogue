@@ -5,6 +5,8 @@ import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import type {PocketPalette} from '../appearance';
 import { gameText } from '../../copy';
 import type { LanguageMode } from '../../../../types';
+import { SPIRE_KEY } from './spireEntry';
+import { usePocketEffects } from '../pocketSound';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
 const LABELS=[['読書塔へ','Enter the spire','どくしょとうへ'],['踏み板を追え','Follow the panels','ふみいたを おえ'],
@@ -17,6 +19,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
  const core=useRef<HopperCore|null>(null);
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
  const [screen,setScreen]=useState(0),[error,setError]=useState(false),[ready,setReady]=useState(false);
+ const effects=usePocketEffects(SPIRE_KEY,paused);
  const end=useRef(false),observed=useRef(false),high=useRef(0);
  const callbacks=useRef({onPlayable,onTrialEnd,onScore,onNativePause,paused,languageMode});callbacks.current={onPlayable,onTrialEnd,onScore,onNativePause,paused,languageMode};
  useEffect(()=>{
@@ -54,7 +57,16 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
    }
    while(carry>=1000/60&&!end.current){
     const keys=Array.from(down.current.values()).reduce((a,b)=>a|b,0)|pad|tap.current;
+    const beforeJump=c.hopper_read(5), beforePhase=c.hopper_read(0);
     tap.current=0;c.hopper_tick(keys);carry-=1000/60;
+    const jump=c.hopper_read(5), state=c.hopper_read(0);
+    // The audited kernel exports spring strength and phase, not upstream audio.
+    // Sound only real floor contact / a loss; menu or direction presses alone are quiet.
+    if(state===3&&beforePhase!==3)effects.notes([281,132,.17,.065]);
+    else if(jump>beforeJump&&(jump===64||jump===96)){
+      if(jump===96)effects.notes([587,783,.105,.05],[880,1174,.13,.045,.09]);
+      else effects.notes([440,720,.09,.06]);
+    }
     if(embedded&&callbacks.current.onNativePause&&c.hopper_read(0)===4&&(keys&48)){
      resumeMask=keys&48;nativePauseSync='await-pause';carry=0;callbacks.current.onNativePause();break;
     }

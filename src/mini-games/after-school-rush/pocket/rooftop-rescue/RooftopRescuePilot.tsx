@@ -1,4 +1,5 @@
-import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
+import { usePocketEffects } from '../pocketSound';
+import { ROOFTOP_KEY } from '../licensedEntries';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -75,31 +76,22 @@ function City({f,palette}:{f:RoofFrame|null;palette:Palette}){
 
 export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palette='original',embedded=false,paused=false,seed,
  onPlayable,onTrialEnd,onScore}:RooftopRescueProps){
- const pocketAudio=usePocketNativeAudio();
+ const effects=usePocketEffects(ROOFTOP_KEY,paused);
+ const audio=effects.enabled;
  const [f,show]=useState<RoofFrame|null>(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
- const [menu,setMenu]=useState(false),[selection,setSelection]=useState(0),[credits,setCredits]=useState(false),[audio,setAudio]=useState(false);
+ const [menu,setMenu]=useState(false),[selection,setSelection]=useState(0),[credits,setCredits]=useState(false);
  const [won,setWon]=useState<boolean|null>(null),[pressed,setPressed]=useState(0),[randomSeed]=useState(()=>1+Math.floor(Math.random()*2147483645));
  const current=useRef({embedded,paused,menu,selection,credits,audio,seed,randomSeed,onPlayable,onTrialEnd,onScore});
  current.current={embedded,paused,menu,selection,credits,audio,seed,randomSeed,onPlayable,onTrialEnd,onScore};
  const port=useRef<RooftopPort|null>(null), frame=useRef<RoofFrame|null>(null), goal=useRef<boolean|null>(null), started=useRef(false);
- const touched=useRef(new Map<number,number>()), keys=useRef(new Map<string,number>()), pulse=useRef(0), voice=useRef<AudioContext|null>(null);
+ const touched=useRef(new Map<number,number>()), keys=useRef(new Map<string,number>()), pulse=useRef(0);
  const setFrame=(x:RoofFrame)=>{frame.current=x;show(x);};
  const clear=()=>{touched.current.clear();keys.current.clear();pulse.current=0;setPressed(0);};
  const select=(i:number)=>{current.current.selection=i;setSelection(i);};
  const drawWord=(label:RoofWord)=><LcdLabel label={label} lang={language}/>;
  const words=(j:string,e:string)=>t(language,j,e);
- const openSound=()=>{
-   if(typeof AudioContext==='undefined')return;
-   try{voice.current??=new AudioContext();void voice.current.resume().catch(()=>{});}catch{/* optional */}
- };
  const tone=(event:number)=>{
-   const v=voice.current;if(!current.current.audio||!v||v.state!=='running'||![2,3,4,8].includes(event))return;
-   try{const o=v.createOscillator(),g=v.createGain(),at=v.currentTime;
-     o.type='triangle';o.frequency.setValueAtTime(event===2?530:268,at);
-     o.frequency.exponentialRampToValueAtTime(event===2?810:210,at+.135);
-     g.gain.setValueAtTime(.044,at);g.gain.exponentialRampToValueAtTime(.0001,at+.16);
-     o.connect(g).connect(nativeDestination(pocketAudio, v));o.start(at);o.stop(at+.17);
-   }catch{/* optional */}
+   if([2,3,4,8].includes(event))effects.notes([event===2?530:268,event===2?810:210,.16,.044]);
  };
  const setOpen=(m:boolean)=>{clear();current.current.menu=m;setMenu(m);};
  const start=()=>{const p=port.current;if(!p)return;clear();started.current=false;setFrame(p.start());};
@@ -111,7 +103,7 @@ export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palet
       if(bit===ROOF.up)select((c.selection+3)%4);
       if(bit===ROOF.down)select((c.selection+1)%4);
       if(bit===ROOF.a){
-        if(c.selection===0){const a=!c.audio;c.audio=a;setAudio(a);if(a)openSound();}
+        if(c.selection===0){const a=!effects.current.current;c.audio=a;effects.setEnabled(a);}
         if(c.selection===1){setOpen(false);if(s.state===ROOF_TITLE)start();else setFrame(p.end());}
         if(c.selection===2){storeBest(0);setOpen(false);setFrame(p.boot(c.seed??c.randomSeed,0));}
         if(c.selection===3){c.credits=true;setCredits(true);}
@@ -171,7 +163,7 @@ export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palet
    window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);
    document.addEventListener('visibilitychange',hide);
    return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);
-    document.removeEventListener('visibilitychange',hide);void voice.current?.close().catch(()=>{});voice.current=null;};
+    document.removeEventListener('visibilitychange',hide);};
  },[]);
  const syncTouch=()=>setPressed([...touched.current.values()].reduce((a,b)=>a|b,0));
  const disabled=(bit:number)=>!f||paused||error||goal.current!==null||(bit===ROOF.b&&embedded)

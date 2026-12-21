@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {loadPacker,readPacker,PACKER_BOARDS,PackerPhase,type PackerCore,type PackerPalette,type PackerScreen} from './packerCore';
 import {drawPacker} from './packerVisual';
-import {WinterCargoMusic} from './packerMusic';
+import {WinterCargoMusic,playCabinetEffect} from './packerMusic';
+import { usePocketEffects } from '../pocketSound';
+import { PACKER_KEY } from '../licensedEntries';
 import './packer.css';
 
 const C={
@@ -68,6 +70,7 @@ export function SantaPackerPilot({languageMode='JAPANESE',palette='original',emb
  const pulse=useRef(0),loaded=useRef(false),done=useRef(false),audio=useRef<WinterCargoMusic|null>(null);
  const lastTouch=useRef({mask:0,at:-1000}), resetKeys=useRef<()=>void>(()=>{});
  const [view,show]=useState(first),[error,setError]=useState(false),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(PACKER_KEY,paused);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});
  live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const release=()=>{held.current.clear();pulse.current=0;};
@@ -113,7 +116,7 @@ export function SantaPackerPilot({languageMode='JAPANESE',palette='original',emb
        c.sp_tick(mask&~blocked);
        const phase=c.sp_get(2), change=c.sp_get(13);
        if(phase===PackerPhase.Place&&!reported){reported=true;live.current.onPlayable?.();}
-       if(event!==change){event=change;audio.current?.effect(c.sp_get(12));}
+       if(event!==change){event=change;playCabinetEffect(c.sp_get(12),effects.notes);}
        if(phase===PackerPhase.Clear){
         if(trial){done.current=true;ref.onScore?.(c.sp_get(10));ref.onTrialEnd?.(true);}
         else{

@@ -6,7 +6,9 @@ import {gameText} from '../../copy';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {BEACON_COURSES,readBeacon,loadBeacon,type BeaconCore,type BeaconInk} from './beaconCore';
 import {drawBeacon,type BeaconScene} from './beaconVisual';
-import {BeaconAudio} from './beaconSound';
+import {BeaconAudio,playCabinetEffect} from './beaconSound';
+import { usePocketEffects } from '../pocketSound';
+import { UNDERTOW_BEACON_KEY } from '../licensedEntries';
 import './beacon.css';
 const Phase={Map:0,Move:1,Act:2,TurnMenu:3,Enemy:4,Clear:5,Lost:6,Status:7} as const;
 
@@ -57,6 +59,7 @@ export function UndertowBeaconPilot({languageMode='JAPANESE',palette='original',
  const audio=useRef<BeaconAudio|null>(null),active=useRef(false),ended=useRef(false),clearKeys=useRef<()=>void>(()=>{}),lastPointer=useRef({m:0,t:-1000});
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,viewSet]=useState(initial),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,retrySet]=useState(0),[music,setMusic]=useState(false);
+ const effects=usePocketEffects(UNDERTOW_BEACON_KEY,paused||view.paused);
  const local=useRef(false);local.current=view.paused;
  const push=(m:number)=>{if(active.current&&!ended.current&&!live.current.paused&&queue.current.length<4)queue.current.push(m);};
  useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[]);
@@ -95,7 +98,7 @@ export function UndertowBeaconPilot({languageMode='JAPANESE',palette='original',
      if(!isPaused){while(bank>=1000/30){c.ut_tick();bank-=1000/30;}}else bank=0;
      if(!reported&&c.ut_get(14)){reported=true;h.onPlayable?.();}
      const event=c.ut_get(17);
-     if(event!==phaseKey){phaseKey=event;attempt=f;audio.current?.effect(c.ut_get(18));}
+     if(event!==phaseKey){phaseKey=event;attempt=f;playCabinetEffect(c.ut_get(18),effects.notes);}
      const now=c.ut_get(0),score=c.ut_get(19);
      if((now===Phase.Clear||now===Phase.Lost)&&!result){
       result=true;const win=now===Phase.Clear;

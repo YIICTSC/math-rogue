@@ -1,4 +1,5 @@
 import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
+import type { PocketNote } from '../pocketSound';
 // Original two-part winter motif. Opt-in for full edition; embedded Rush never starts another BGM.
 export class WinterCargoMusic {
  private ctx:AudioContext|null=null;
@@ -44,12 +45,16 @@ export class WinterCargoMusic {
   if(this.interval!==null){clearInterval(this.interval);this.interval=null;}
   void this.ctx?.suspend().catch(()=>{});
  }
- effect(n:number){
-  const ctx=this.ctx;if(!ctx||!this.enabled||ctx.state!=='running')return;
-  const t=ctx.currentTime+.007;
-  if(n===1)this.note(48,t,.11,.025);
-  else if(n===2){this.note(76,t,.11,.022);this.note(81,t+.057,.15,.02);}
-  else if(n===4){this.note(72,t,.24,.015);this.note(76,t+.05,.34,.02);this.note(84,t+.11,.29,.024);}
- }
  dispose(){this.enabled=false;this.suspend();void this.ctx?.close().catch(()=>{});this.ctx=null;}
+}
+
+const hz=(pitch:number)=>440*2**((pitch-69)/12);
+export function playCabinetEffect(n:number,notes:(...steps:PocketNote[])=>void){
+ const note=(pitch:number,delay:number,len:number,level:number,wave:OscillatorType='triangle')=>{
+  notes([hz(pitch),hz(pitch),len,level,delay,wave]);
+ };
+  if(n===1)note(48, 0,.11,.025);
+  else if(n===2){note(76, 0,.11,.022);note(81, .057,.15,.02);}
+  else if(n===4){note(72, 0,.24,.015);note(76, .05,.34,.02);note(84, .11,.29,.024);}
+
 }

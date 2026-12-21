@@ -21,6 +21,8 @@ export class PocketNativeAudio {
     this.refresh();
   }
 
+  canPlayEffects() { return this.audible && this.level(this.readLevels().sfx) > 0; }
+
   refresh() {
     const levels = this.audible ? this.readLevels() : zero;
     for (const [context, outputs] of this.contexts) {

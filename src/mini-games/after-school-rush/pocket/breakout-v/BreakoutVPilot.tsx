@@ -1,4 +1,5 @@
-import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
+import { usePocketEffects } from '../pocketSound';
+import { BREAKOUT_KEY } from '../licensedEntries';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -90,17 +91,18 @@ function Board({frame,mode}:{frame:BreakoutFrame|null;mode:Orientation}) {
 export default function BreakoutVPilot({
   onBack, coreBytes, language='ja', embedded=false, paused:hostPaused=false, onPlayable, onTrialEnd, onScore,
 }:Props) {
-  const pocketAudio=usePocketNativeAudio();
   const [orientation,setOrientation]=useState<Orientation>('cabinet');
-  const [fast,setFast]=useState(false),[demo,setDemo]=useState(false),[muted,setMuted]=useState(false);
+  const [fast,setFast]=useState(false),[demo,setDemo]=useState(false);
   const [frame,setFrame]=useState<BreakoutFrame|null>(null), [started,setStarted]=useState(false);
   const [menuPaused,setPaused]=useState(false), [error,setError]=useState(false),[loadKey,reload]=useState(0);
   const [trialResult,setTrialResult]=useState<boolean|null>(null);
   const [setup,setSetup]=useState(false),[heldTouch,setHeldTouch]=useState(0);
   const port=useRef<BreakoutPort|null>(null), pending=useRef(0), keys=useRef(new Set<string>());
-  const touches=useRef(new Map<number,Direction>()), audio=useRef<AudioContext|null>(null);
+  const touches=useRef(new Map<number,Direction>());
   const focus=useRef<HTMLElement|null>(null), latest=useRef<BreakoutFrame|null>(null);
   const paused=hostPaused||(!embedded&&menuPaused), boardMode=embedded?'cabinet':orientation;
+  const effects=usePocketEffects(BREAKOUT_KEY,paused);
+  const muted=!effects.enabled;
   const current=useRef({started,paused,orientation:boardMode,fast,demo,muted,embedded,onPlayable,onTrialEnd,onScore});
   current.current={started,paused,orientation:boardMode,fast,demo,muted,embedded,onPlayable,onTrialEnd,onScore};
   const result=useRef<boolean|null>(null);
@@ -109,27 +111,16 @@ export default function BreakoutVPilot({
   const clear=()=>{keys.current.clear();touches.current.clear();pending.current=0;};
   const captureTouches=()=>setHeldTouch(Array.from(touches.current.values()).reduce((value,dir)=>value|1<<DIRECTIONS.indexOf(dir),0));
   const tone=(cues:number)=>{
-    try {
-      const context=audio.current;
-      if (!context||context.state!=='running'||!cues)return;
-      const t=context.currentTime,g=context.createGain(),o=context.createOscillator();
-      const lost=!!(cues&1),pierce=!!(cues&8);
-      o.type='sine';o.frequency.setValueAtTime(lost?198:pierce?735:462,t);
-      o.frequency.exponentialRampToValueAtTime(lost?98:pierce?1090:623,t+.058);
-      g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0005,t+.082);
-      o.connect(g).connect(nativeDestination(pocketAudio, context));o.start(t);o.stop(t+.085);
-    } catch { /* sound is optional */ }
+    if(!cues)return;
+    const lost=!!(cues&1),pierce=!!(cues&8);
+    effects.notes([lost?198:pierce?735:462,lost?98:pierce?1090:623,.082,.055,0,'sine']);
   };
 
   function begin(forceMuted?:boolean){
     if(!port.current||latest.current?.status!==GAME_OVER)return;
     const modifiers=Array.from(touches.current.values());
     const opts:StartFlags={fast:current.current.fast||modifiers.includes('right')||keys.current.has('ArrowRight'),
-      demo:current.current.demo||modifiers.includes('left')||keys.current.has('ArrowLeft'),muted:forceMuted??current.current.muted};
-    if(!opts.muted)try{
-      if(!audio.current&&typeof AudioContext!=='undefined')audio.current=new AudioContext();
-      void audio.current?.resume().catch(()=>{});
-    }catch{ /* browsers without audio can still play */ }
+      demo:current.current.demo||modifiers.includes('left')||keys.current.has('ArrowLeft'),muted:forceMuted??!effects.current.current};
     clear();captureTouches();update(port.current.start(opts));setStarted(true);setPaused(false);
     requestAnimationFrame(()=>focusPocketCabinet(focus.current));
   }
@@ -141,9 +132,8 @@ export default function BreakoutVPilot({
       if(!live)return;
       port.current=p;
       if(!embedded){update(p.snapshot());return;}
-      // The normal original start uses A/B release. Embedded only skips this
-      // menu input, selecting original silent B; no ball/board state is injected.
-      const boot=p.start({muted:true});
+      // Skip the menu without forcing its silent B choice; the board is unchanged.
+      const boot=p.start({muted:!effects.current.current});
       // Original REFILL fills the 50 bricks on its next tick. It is not a
       // collision, and must not be reported to the host as a resolved round.
       const next=boot.status===REFILL?p.tick(0):boot;
@@ -176,6 +166,7 @@ export default function BreakoutVPilot({
           const key=(pressed(false)?BV.up:0)|(pressed(true)?BV.down:0)|pending.current;
           pending.current=0;
           const next=p.tick(key);update(next);
+          if(next.sound)tone(next.cues);
           if(current.current.embedded){
             if(next.score!==nativeScore.current){
               nativeScore.current=next.score;
@@ -189,7 +180,7 @@ export default function BreakoutVPilot({
               clear();captureTouches();setTrialResult(result.current);
               current.current.onTrialEnd?.(result.current);
             }
-          }else tone(next.cues);
+          }
         }
       } else budget=0;
       last=now;req=requestAnimationFrame(frameTick);
@@ -223,7 +214,7 @@ export default function BreakoutVPilot({
     const blur=()=>{clear();captureTouches();};
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
     document.addEventListener('visibilitychange',hide);
-    return()=>{cancelAnimationFrame(req);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);clear();void audio.current?.close().catch(()=>{});};
+    return()=>{cancelAnimationFrame(req);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);clear();};
   },[]);
 
   const hold=(direction:Direction,e:PointerEvent<HTMLButtonElement>)=>{
@@ -302,7 +293,7 @@ export default function BreakoutVPilot({
        <button type="button" className="bv-setting" aria-pressed={fast} onClick={()=>setFast(true)}>{word('2倍','2×')}</button>
      </fieldset>
      <div className="bv-start-row">
-       <button type="button" className="bv-setting" aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?word('音なし','Sound off'):word('音あり','Sound on')}</button>
+       <button type="button" className="bv-setting" aria-pressed={muted} onClick={()=>effects.setEnabled(muted)}>{muted?word('音なし','Sound off'):word('音あり','Sound on')}</button>
        <button type="button" className="bv-setting" aria-pressed={demo} onClick={()=>setDemo(!demo)}>{word('見本プレイ','Demonstration')}</button>
      </div>
     </div> : null}

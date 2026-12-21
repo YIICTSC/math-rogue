@@ -1,4 +1,5 @@
-import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
+import { usePocketEffects } from '../pocketSound';
+import { TACKLE_BOX_KEY } from '../licensedEntries';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
@@ -61,28 +62,19 @@ type Props={
 };
 export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,seed,coreUrl,sfxVolume,hostOwnsDeadline=false,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
- const pocketAudio=usePocketNativeAudio();
+ const effects=usePocketEffects(TACKLE_BOX_KEY,paused,sfxVolume??.65);
+ const sound=effects.enabled;
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<TackleCore|null>(null);
  const held=useRef(new Map<string,number>()),masks=useRef<number[]>([]),ended=useRef(false);
  const pointerClick=useRef<{bit:number;at:number}|undefined>(undefined);
- const audio=useRef<AudioContext|null>(null),volume=useRef(0);
- const [screen,setScreen]=useState<TackleScreen>(),[error,setError]=useState(false),[attempt,retry]=useState(0),[sound,setSound]=useState(false);
+ const [screen,setScreen]=useState<TackleScreen>(),[error,setError]=useState(false),[attempt,retry]=useState(0);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});
  live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const bits=()=>{let n=0;held.current.forEach(bit=>{n|=bit;});return n;};
- function turnOnSound(on:boolean){
-  setSound(on);
-  if(!on){volume.current=0;return;}
-  try{audio.current??=new AudioContext();void audio.current.resume().catch(()=>{});volume.current=Math.max(0,Math.min(1,sfxVolume??.65));}
-  catch{volume.current=0;}
- }
  function ping(phase:P){
-  const a=audio.current,gain=volume.current;if(!a||gain<=0||a.state!=='running')return;
-  const chords=phase===P.Caught?[523,659,784]:phase===P.Reel?[698,932]:phase===P.Escaped?[349,262]:[392];
-  chords.forEach((freq,i)=>{const osc=a.createOscillator(),g=a.createGain(),now=a.currentTime+i*.065;
-   osc.type='triangle';osc.frequency.value=freq;g.gain.setValueAtTime(.055*gain,now);g.gain.exponentialRampToValueAtTime(.001,now+.16);
-   osc.connect(g);g.connect(nativeDestination(pocketAudio, a));osc.start(now);osc.stop(now+.17);});
+  const pitches=phase===P.Caught?[523,659,784]:phase===P.Reel?[698,932]:phase===P.Escaped?[349,262]:[392];
+  effects.notes(...pitches.map((f,i)=>[f,f,.16,.055,i*.065] as const));
  }
  function setBit(id:string,bit:number,down:boolean){
   if(down&&(!core.current||live.current.paused||ended.current))return;
@@ -92,7 +84,6 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
   if(old!==next){if(masks.current.length>=48)masks.current=[old];masks.current.push(next);}
  }
  function clearInput(){held.current.clear();masks.current=[];core.current?.tackle_release();}
- useEffect(()=>()=>{void audio.current?.close().catch(()=>{});audio.current=null;},[]);
  useEffect(()=>{
   const stop=new AbortController();
   let raf=0,last=0,budget=0,key='',look='',ready=false,previousPhase=-1,waitPad=false,wasPaused=false,frameCount=0;
@@ -191,7 +182,7 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
     {' '}<a href={url('SOURCE.txt')} target="_blank" rel="noopener noreferrer">{tr(T.source)}</a> ·
     {' '}<a href={url('BUILD.txt')} target="_blank" rel="noopener noreferrer">{tr(T.build)}</a> ·
     {' '}<a href={SOURCE} target="_blank" rel="noopener noreferrer">C++</a></span>
-   {' '}<button type="button" onClick={()=>turnOnSound(!sound)} aria-pressed={sound}>{tr(T.sound)}</button>
+   {' '}<button type="button" onClick={()=>effects.setEnabled(!sound)} aria-pressed={sound}>{tr(T.sound)}</button>
   </footer>}
  </section>;
 }

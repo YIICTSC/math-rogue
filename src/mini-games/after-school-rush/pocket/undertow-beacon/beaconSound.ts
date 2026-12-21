@@ -1,4 +1,5 @@
 import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
+import type { PocketNote } from '../pocketSound';
 // Original lantern bell cues and a quiet canal theme.
 export class BeaconAudio{
  private ctx:AudioContext|undefined; private volume:GainNode|undefined;private musicVolume:GainNode|undefined;
@@ -37,12 +38,17 @@ export class BeaconAudio{
   },445);
  }
  suspend(){if(this.timer){clearInterval(this.timer);this.timer=undefined;}void this.ctx?.suspend().catch(()=>{});}
- effect(what:number){
-  if(!this.enabled)return;
-  if(what===1||what===3)this.note(71,.09,.13,'triangle');
-  else if(what===2){this.note(76,.23,.28,'sine');this.note(83,.35,.25,'triangle',.12);}
-  else if(what===4)this.note(49,.14,.23,'square');
-  else if(what===4||what===8)[66,71,75,78].forEach((n,i)=>this.note(n,.46,.23,'sine',i*.085));
- }
  dispose(){this.enabled=false;this.suspend();void this.ctx?.close().catch(()=>{});}
+}
+
+const hz=(pitch:number)=>440*2**((pitch-69)/12);
+export function playCabinetEffect(what:number,notes:(...steps:PocketNote[])=>void){
+ const note=(pitch:number,len:number,level:number,wave:OscillatorType='sine',delay=0)=>{
+  notes([hz(pitch),hz(pitch),len,.18*level,delay,wave]);
+ };
+  if(what===1||what===3)note(71,.09,.13,'triangle');
+  else if(what===2){note(76,.23,.28,'sine');note(83,.35,.25,'triangle',.12);}
+  else if(what===4)note(49,.14,.23,'square');
+  else if(what===4||what===8)[66,71,75,78].forEach((n,i)=>note(n,.46,.23,'sine',i*.085));
+
 }

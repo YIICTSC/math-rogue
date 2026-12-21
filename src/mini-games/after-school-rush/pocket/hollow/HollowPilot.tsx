@@ -3,6 +3,8 @@ import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type Reac
 import {HOLLOW_W,HOLLOW_H,HOLLOW_LEFT,HOLLOW_RIGHT,HOLLOW_A,HOLLOW_B,loadHollowCore,hollowSnapshot,type HollowCore} from './hollowCore';
 import {renderHollow,type HollowPalette} from './hollowVisual';
 import type { LanguageMode } from '../../../../types';
+import { HOLLOW_KEY } from '../licensedEntries';
+import { usePocketEffects } from '../pocketSound';
 import { gameText } from '../../copy';
 import './hollow.css';
 
@@ -51,6 +53,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<HollowCore|null>(null);
   const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),trialResult=useRef<boolean|null>(null),seen=useRef(false);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
+  const effects=usePocketEffects(HOLLOW_KEY,paused||pause);
   const [record,setRecord]=useState(0),[passed,setPassed]=useState(false);
   const [liveScore,setLiveScore]=useState(0),[cycle,setCycle]=useState(1);
   const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette,languageMode});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette,languageMode};
@@ -83,7 +86,14 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
         const next=c.hollow_read(0),score=c.hollow_read(1),cue=c.hollow_read(11);
         if(next===1&&!seen.current){seen.current=true;local.current.onPlayable?.();}
         if(lastScore!==score){lastScore=score;setLiveScore(score);local.current.onScore?.(score);}
-        if(cue)local.current.onCue?.(cue);
+        if(cue){
+          local.current.onCue?.(cue);
+          // Synthesized for this port from the existing event bits; no upstream melody data.
+          if(cue&8)effects.notes([215,113,.18,.055]);
+          else if(cue&4)effects.notes([664,883,.082,.052]);
+          else if(cue&2)effects.notes([392,233,.13,.051]);
+          else if(cue&1)effects.notes([370,551,.075,.045]);
+        }
         if(goalScore!==undefined){
           // A high score at a fatal squeeze is still a loss. A Rush audition
           // must survive one real source cycle as well as reaching the score.

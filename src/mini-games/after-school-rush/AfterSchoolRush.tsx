@@ -1,5 +1,6 @@
 import {readPocketPalette,savePocketPalette} from './pocket/appearance';
 import { LicensedPocketGame } from './pocket/LicensedPocketGame';
+import { HOLLOW_KEY, INCHER_KEY, JUMP_BOY_2_KEY, PACKER_KEY, STELLAR_KEY, TILES_MOSAIC_KEY, UNDERTOW_BEACON_KEY } from './pocket/licensedEntries';
 import {KLONDIKE_WORKSHOP_KEY,isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
 import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
@@ -30,6 +31,8 @@ import './rushMobileLayout.css';
 import { RushTitle } from './RushTitle';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
+// These cabinets do not expose a separate effect switch in their original menus.
+const LIBRARY_SOUND_KEYS: ReadonlySet<LicensedPocketKey> = new Set([SPIRE_KEY,HOLLOW_KEY,INCHER_KEY,JUMP_BOY_2_KEY,PACKER_KEY,STELLAR_KEY,TILES_MOSAIC_KEY,UNDERTOW_BEACON_KEY]);
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {
@@ -267,7 +270,7 @@ function AfterSchoolRushScene({
   const archiveRecords=pocketList(genre);
   const progressFor=(id:LicensedPocketKey)=>id===SPIRE_KEY?spireProgress:wavePocket[id];
   if(pocketOpen) return (
-    <PocketLibraryPlayer key={pocketOpen} languageMode={languageMode} onBack={()=>{
+    <PocketLibraryPlayer key={pocketOpen} languageMode={languageMode} soundKey={LIBRARY_SOUND_KEYS.has(pocketOpen)?pocketOpen:undefined} onBack={()=>{
       libraryReturnFocus.current=pocketOpen;
       setPocketOpen(null);
     }}>
