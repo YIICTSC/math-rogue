@@ -142,7 +142,27 @@ try {
    const start=setup.locator('[data-asr-start-mode="rush"]').or(setup.getByRole('button',{name:/^(ミックスラッシュ|Mix Rush)$/})).first();
    assert.equal(await css(setup,'borderTopColor'),color.line);
    await hoverBg(start,color.red,'rgb(255, 223, 200)');await contrast(start,'start');
+   const modeCards=setup.locator('[data-asr-mode-choice]');
+   assert.equal(await modeCards.count(),2,'both modes appear on the real setup');
+   for(const option of await modeCards.all()){
+    await reachable(option,w,h,safe,'setup mode option');
+    const fit=await option.evaluate(el=>{
+     const box=el.getBoundingClientRect(),heading=el.querySelector('b'),description=el.querySelector('span');
+     if(!heading||!description||!heading.textContent.trim()||!description.textContent.trim())return false;
+     const primary=heading.getBoundingClientRect(),detail=description.getBoundingClientRect();
+     const range=document.createRange();range.selectNodeContents(description);
+     const lines=Array.from(range.getClientRects());
+     const inside=r=>r.left>=box.left+.5&&r.right<=box.right-.5&&r.top>=box.top+.5&&r.bottom<=box.bottom-.5;
+     return inside(primary)&&inside(detail)&&primary.bottom+2<=detail.top&&lines.length>=1&&lines.every(inside);
+    });
+    assert(fit,'mode label and description occupy separate, contained rows');
+   }
    await shot('setup');
+   const discovery=setup.locator('[data-asr-mode-choice="jikkuri"]');
+   await act(discovery);
+   assert.equal(await discovery.getAttribute('aria-pressed'),'true');
+   await shot('setup-discovery');
+   await act(setup.locator('[data-asr-mode-choice="rush"]'));
    // Back through the real title then use the navigation fixture (shared with release checks).
    await act(p.getByRole('button',{name:/タイトルへ/}).first());await startRushMix(p,act);
    const game=p.locator(selectors.native);await reach(()=>game.isVisible(),'real round reaches ready');
