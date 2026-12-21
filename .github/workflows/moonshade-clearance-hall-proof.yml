@@ -1,0 +1,89 @@
+name: Moonshade Clearance Hall scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-moonshade-clearance-hall']
+    paths:
+      - '.github/workflows/moonshade-clearance-hall-proof.yml'
+      - 'vendor/dir3kt-moonshade/**'
+      - 'public/arcade/moonshade-clearance-hall/**'
+      - 'src/mini-games/after-school-rush/pocket/moonshade-clearance-hall/**'
+      - 'scripts/*moonshade-clearance-hall*'
+      - 'scripts/fixtures/moonshade-clearance-hall.mjs'
+      - 'scripts/fixtures/moonshade-clearance-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: moonshade-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/dir3kt-moonshade
+            public/arcade/moonshade-clearance-hall
+            scripts/build-moonshade-clearance-hall.sh
+            scripts/test-moonshade-clearance-hall-native.mjs
+            scripts/fixtures/moonshade-clearance-hall.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent posture and clearance kernel
+        run: |
+          src=https://raw.githubusercontent.com/jlauener/CastleBoy/1d758fdd862d6269dc459661779c52d75cc87f98
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/hall-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/hall-author"
+          curl -fsSL --retry 2 "$src/CastleBoy/player.cpp" -o "$RUNNER_TEMP/hall-posture"
+          test "$(git hash-object "$RUNNER_TEMP/hall-MIT")" = 431cea156f18ff7c48f17ea78222d3226a5f4b91
+          test "$(git hash-object "$RUNNER_TEMP/hall-author")" = 3492434595f0f2cf7becfa26b15125b9f3282bb4
+          test "$(git hash-object "$RUNNER_TEMP/hall-posture")" = d0359b4755daed497f4e7fb9987ccb9ab2c76000
+          cmp "$RUNNER_TEMP/hall-MIT" public/arcade/moonshade-clearance-hall/COPYING.txt
+          sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/hall.wasm"
+          sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/hall.wasm" "$RUNNER_TEMP/repeat.wasm"
+          MOONSHADE_NATIVE=1 sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/hall-native"
+          node scripts/test-moonshade-clearance-hall-native.mjs "$RUNNER_TEMP/hall-native" "$RUNNER_TEMP/hall.wasm"
+          if [ -f public/arcade/moonshade-clearance-hall/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hall.wasm" public/arcade/moonshade-clearance-hall/core.wasm
+          else
+            printf 'MOONSHADE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/hall.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/hall.wasm"
+          git hash-object "$RUNNER_TEMP/hall.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/moonshade-clearance-hall/MoonshadeClearanceHall.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Survey real halls with keyboard and touch, refusing invalid posture
+        run: |
+          sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/hall-screen.wasm"
+          if [ -f public/arcade/moonshade-clearance-hall/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hall-screen.wasm" public/arcade/moonshade-clearance-hall/core.wasm
+          else
+            export MOONSHADE_TEMP_WASM="$RUNNER_TEMP/hall-screen.wasm"
+          fi
+          node scripts/test-moonshade-clearance-hall-browser.mjs
+        env:
+          MOONSHADE_PROOF: moonshade-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: moonshade-real-cabinets
+          path: moonshade-proof
+          if-no-files-found: ignore

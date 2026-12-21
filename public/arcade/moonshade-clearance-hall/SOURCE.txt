@@ -1,0 +1,12 @@
+月かげのくぐり回廊 / Moonshade Clearance Hall
+Independent new Learning Rogue game: original authoring and implementation.
+Narrow rule credit: Castle Boy / CastleBoy, ZappedCow & Increment (repository owner jlauener; license copyright (c) 2016 dir3kt), MIT. No endorsement implied.
+Cart Builder identity: Platformer/CastleBoy.hex (catalog metadata only; no ROM or binaries were read or distributed).
+Exact upstream: https://github.com/jlauener/CastleBoy/tree/1d758fdd862d6269dc459661779c52d75cc87f98
+Author/title README at that commit: blob 3492434595f0f2cf7becfa26b15125b9f3282bb4.
+License at that commit: blob 431cea156f18ff7c48f17ea78222d3226a5f4b91. Unmodified text in COPYING.txt.
+Only player ducking under a low clearance until the standing hitbox fits is referenced:
+https://github.com/jlauener/CastleBoy/blob/1d758fdd862d6269dc459661779c52d75cc87f98/CastleBoy/player.cpp#L154-L168
+Pinned player.cpp blob d0359b4755daed497f4e7fb9987ccb9ab2c76000.
+No upstream code, sprites, characters, map or tiles, fonts, sound, ROM, hardware libraries, combat, jump logic, names used in the fiction, or unrelated behavior are included.
+Original nonviolent survey designs require actual crossings through two low arches, recovery to an upright stance outside the occupied arch, and contact with the required physical high-clearance pedestals. Route geometry, input mapping, budgets, display, restore logic and synthesised sounds are new.

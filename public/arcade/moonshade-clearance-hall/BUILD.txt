@@ -1,0 +1,4 @@
+Moonshade Clearance Hall is a source-built original Learning Rogue cabinet, not an emulator or ROM.
+Run sh scripts/build-moonshade-clearance-hall.sh public/arcade/moonshade-clearance-hall/core.wasm from the repository root with clang++/wasm-ld; no toolchain downloads or core imports at runtime. The only core source is vendor/dir3kt-moonshade/hall.cpp.
+For equivalence, MOONSHADE_NATIVE=1 builds the native command-line driver and scripts/test-moonshade-clearance-hall-native.mjs compares every exported field with the independent JS oracle and Wasm. The isolated browser proof plays keyboard and physical touch, normal color and monochrome, kana and English, real full saving, and the local and master audio controls.
+See SOURCE.txt for narrow inspiration and exact upstream revision, COPYING.txt for upstream MIT notice.
