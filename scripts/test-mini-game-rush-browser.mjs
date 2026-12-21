@@ -382,7 +382,7 @@ try{
       for(const key of inputs)await p.keyboard.down(key);
       return async()=>{for(const key of inputs.toReversed())await p.keyboard.up(key);};
      }});
-     await reach(async()=>await host.isVisible()&&await d.n('ld')>0,'real new Care aviary with two approaching birds');
+     await reach(async()=>await host.isVisible()&&Number(await host.getAttribute('data-aviary-ld'))>0,'real new Care aviary with two approaching birds');
      await host.focus();await d.route(aviaryTrial);
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'actual Care aviary accepted both birds');
      assert.deepEqual((await memory())[aviary],{best:0});
