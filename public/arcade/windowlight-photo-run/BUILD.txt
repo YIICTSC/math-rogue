@@ -1,0 +1,5 @@
+Windowlight Photo Run technical build.
+Only the original Learning Rogue core is compiled; upstream source and assets are not part of the product.
+Run sh scripts/build-windowlight-photo-run.sh public/arcade/windowlight-photo-run/core.wasm
+Native proof: PHOTO_NATIVE=1 sh scripts/build-windowlight-photo-run.sh /tmp/windowlight-native; node scripts/test-windowlight-photo-run-native.mjs /tmp/windowlight-native public/arcade/windowlight-photo-run/core.wasm
+No WASM imports and no included upstream ROM.

@@ -90,6 +90,10 @@ const expected=[
  'yard/pocket-sunpatch-nap-nook',
  'lab/pocket-market-trio-conveyor',
  'yard/pocket-warp-shuttle-sprint',
+ "yard/pocket-mosslight-breath-survey",
+ "yard/pocket-sunbeam-crossing-guide",
+ "lab/pocket-kana-trail-tickets",
+ "yard/pocket-windowlight-photo-run",
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -247,6 +251,10 @@ try{
   assert(canonicalShelves.care.includes('yard/pocket-sunpatch-nap-nook'),'Sunpatch Nap Nook belongs to care');
   assert(canonicalShelves.puzzle.includes('lab/pocket-market-trio-conveyor'),'Market Trio Conveyor belongs to puzzle');
   assert(canonicalShelves.action.includes('yard/pocket-warp-shuttle-sprint'),'Warp Shuttle Sprint belongs to action');
+   assert(canonicalShelves.explore.includes("yard/pocket-mosslight-breath-survey"),"Mosslight Breath Survey belongs to explore");
+   assert(canonicalShelves.care.includes("yard/pocket-sunbeam-crossing-guide"),"Sunbeam Crossing Guide belongs to care");
+   assert(canonicalShelves.puzzle.includes("lab/pocket-kana-trail-tickets"),"Kana Trail Tickets belongs to puzzle");
+   assert(canonicalShelves.action.includes("yard/pocket-windowlight-photo-run"),"Windowlight Photo Run belongs to action");
   for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
@@ -329,14 +337,14 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // With nine native Care titles, keep the eight-then-study cadence before the ninth.
-  // Choose a seed that leaves Toyokumono ninth, so its unattended behavior is still tested.
+  // With ten native Care titles, keep eight real original rounds, study, then the ninth.
+  // Choose Toyokumono ninth and the newly added guide tenth so the eight exact prior controls still execute.
   // The preceding eight different rounds (including Sunpatch) use actual controls.
   if(w===1280){
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});
    await p.evaluate(async id=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
-    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,9,'care').key===id);
+    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,9,'care').key===id && pocketRound(n,10,'care').key==='yard/pocket-sunbeam-crossing-guide');
     if(seed===undefined)throw Error('No native care seed with the intended ninth-round auto-rain check');
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;

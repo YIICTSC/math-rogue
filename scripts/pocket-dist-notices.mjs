@@ -75,6 +75,18 @@ export const pocketDistributions = [
   { core: 'arcade/warp-shuttle-sprint/core.wasm', required: true, notices: [
     'arcade/warp-shuttle-sprint/COPYING.txt', 'arcade/warp-shuttle-sprint/SOURCE.txt', 'arcade/warp-shuttle-sprint/BUILD.txt',
   ] },
+  { core: 'arcade/mosslight-breath-survey/core.wasm', required: true, notices: [
+    'arcade/mosslight-breath-survey/COPYING.txt', 'arcade/mosslight-breath-survey/SOURCE.txt', 'arcade/mosslight-breath-survey/BUILD.txt',
+  ] },
+  { core: 'arcade/sunbeam-crossing-guide/core.wasm', required: true, notices: [
+    'arcade/sunbeam-crossing-guide/COPYING.txt', 'arcade/sunbeam-crossing-guide/SOURCE.txt', 'arcade/sunbeam-crossing-guide/BUILD.txt',
+  ] },
+  { core: 'arcade/kana-trail-tickets/core.wasm', required: true, notices: [
+    'arcade/kana-trail-tickets/COPYING.txt', 'arcade/kana-trail-tickets/SOURCE.txt', 'arcade/kana-trail-tickets/BUILD.txt',
+  ] },
+  { core: 'arcade/windowlight-photo-run/core.wasm', required: true, notices: [
+    'arcade/windowlight-photo-run/COPYING.txt', 'arcade/windowlight-photo-run/SOURCE.txt', 'arcade/windowlight-photo-run/BUILD.txt',
+  ] },
   { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
     'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
   ] },

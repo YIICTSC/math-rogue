@@ -1,0 +1,7 @@
+Evade 2 — Modus Create, Inc. — MIT (2018)
+First-party project: https://github.com/ModusCreateOrg/evade2
+Reviewed revision: 16f97ebdd71130f1afa02a58ff48469b1df185ba
+Exact license: https://github.com/ModusCreateOrg/evade2/blob/16f97ebdd71130f1afa02a58ff48469b1df185ba/LICENSE.md
+Readme/author notice: https://github.com/ModusCreateOrg/evade2/blob/16f97ebdd71130f1afa02a58ff48469b1df185ba/README.md
+Narrow design attribution only: https://github.com/ModusCreateOrg/evade2/blob/16f97ebdd71130f1afa02a58ff48469b1df185ba/Evade2/Camera.cpp#L11-L22
+The independently authored Windowlight Photo Run uses only the general concept that independent lateral alignment and a moving depth plane jointly determine a successful operation. The scrolling focal-plane parallax, foreground occlusion, album snapshots, scenery, sound, scoring, code and authored rail routes are original to Learning Rogue. No upstream source, assets, sounds, artwork, camera constants, models, battle mechanics, characters, branding, levels, or ROM were copied or distributed. This notice does not assert licenses for the original bundle's dependencies or artwork.

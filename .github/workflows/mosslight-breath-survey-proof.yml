@@ -1,0 +1,91 @@
+name: Mosslight Breath Survey scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-mosslight-breath-survey']
+    paths:
+      - '.github/workflows/mosslight-breath-survey-proof.yml'
+      - 'vendor/fuopy-mosslight/**'
+      - 'public/arcade/mosslight-breath-survey/**'
+      - 'src/mini-games/after-school-rush/pocket/mosslight-breath-survey/**'
+      - 'scripts/*mosslight-breath-survey*'
+      - 'scripts/fixtures/mosslight-breath-survey.mjs'
+      - 'scripts/fixtures/mosslight-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: mosslight-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/fuopy-mosslight
+            public/arcade/mosslight-breath-survey
+            scripts/build-mosslight-breath-survey.sh
+            scripts/test-mosslight-breath-survey-native.mjs
+            scripts/fixtures/mosslight-breath-survey.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent moss kernel
+        run: |
+          src=https://raw.githubusercontent.com/fuopy/glove/81e9988fea3fc68edc984260b17d6f52beb5d497
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/moss-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/moss-author"
+          curl -fsSL --retry 2 "$src/explorer.cpp" -o "$RUNNER_TEMP/moss-scope"
+          curl -fsSL --retry 2 "$src/treasure.cpp" -o "$RUNNER_TEMP/moss-grant"
+          test "$(git hash-object "$RUNNER_TEMP/moss-MIT")" = 59b5980c610a11e2ba874d40ec6953c0841aa285
+          test "$(git hash-object "$RUNNER_TEMP/moss-author")" = 248317c9a9d0054f0cbb4ae634ddead25951bd2c
+          test "$(git hash-object "$RUNNER_TEMP/moss-scope")" = a98cb3929efcf541fda716cb0e95e3f58869e6aa
+          test "$(git hash-object "$RUNNER_TEMP/moss-grant")" = f3b39b6d5d942d0f7ec221879e034d579481ceca
+          cmp "$RUNNER_TEMP/moss-MIT" public/arcade/mosslight-breath-survey/COPYING.txt
+          sh scripts/build-mosslight-breath-survey.sh "$RUNNER_TEMP/moss.wasm"
+          sh scripts/build-mosslight-breath-survey.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/moss.wasm" "$RUNNER_TEMP/repeat.wasm"
+          MOSSLIGHT_NATIVE=1 sh scripts/build-mosslight-breath-survey.sh "$RUNNER_TEMP/moss-native"
+          node scripts/test-mosslight-breath-survey-native.mjs "$RUNNER_TEMP/moss-native" "$RUNNER_TEMP/moss.wasm"
+          if [ -f public/arcade/mosslight-breath-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/moss.wasm" public/arcade/mosslight-breath-survey/core.wasm
+          else
+            printf 'MOSSLIGHT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/moss.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/moss.wasm"
+          git hash-object "$RUNNER_TEMP/moss.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/mosslight-breath-survey/MosslightBreathSurvey.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Carry deferred air through all survey maps with keyboard and touch
+        run: |
+          sh scripts/build-mosslight-breath-survey.sh "$RUNNER_TEMP/moss-screen.wasm"
+          if [ -f public/arcade/mosslight-breath-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/moss-screen.wasm" public/arcade/mosslight-breath-survey/core.wasm
+          else
+            export MOSSLIGHT_TEMP_WASM="$RUNNER_TEMP/moss-screen.wasm"
+          fi
+          node scripts/test-mosslight-breath-survey-browser.mjs
+        env:
+          MOSSLIGHT_PROOF: mosslight-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mosslight-real-cabinets
+          path: mosslight-proof
+          if-no-files-found: ignore

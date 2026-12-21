@@ -1,0 +1,89 @@
+name: Sunbeam Crossing Guide scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-sunbeam-crossing-guide']
+    paths:
+      - '.github/workflows/sunbeam-crossing-guide-proof.yml'
+      - 'scripts/*sunbeam-crossing-guide*'
+      - 'scripts/fixtures/sunbeam-crossing-guide.mjs'
+      - 'scripts/fixtures/sunbeam-guide-rush-driver.mjs'
+      - 'src/mini-games/after-school-rush/pocket/sunbeam-crossing-guide/**'
+      - 'vendor/sanatan-sunbeam-guide/**'
+      - 'public/arcade/sunbeam-crossing-guide/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-sunbeam-crossing-guide-proof-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/sanatan-sunbeam-guide
+            public/arcade/sunbeam-crossing-guide
+            scripts/build-sunbeam-crossing-guide.sh
+            scripts/test-sunbeam-crossing-guide-native.mjs
+            scripts/fixtures/sunbeam-crossing-guide.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all authored plazas
+        run: |
+          source=https://raw.githubusercontent.com/msanatan/TheSocialDistanceGame/025e8662092a5b553461d9688a053f33d9774d62
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/guide-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/guide-info"
+          curl -fsSL --retry 2 "$source/TheSocialDistanceGame.ino" -o "$RUNNER_TEMP/guide-orig"
+          test "$(git hash-object "$RUNNER_TEMP/guide-MIT")" = 635ca080c00468a577b1b1b440d87b66faba75c0
+          test "$(git hash-object "$RUNNER_TEMP/guide-info")" = 048097ecf5db52925d058dd61594ae85a7340359
+          test "$(git hash-object "$RUNNER_TEMP/guide-orig")" = c7df23d906f97fae403ad334d421260beefae881
+          cmp "$RUNNER_TEMP/guide-MIT" public/arcade/sunbeam-crossing-guide/COPYING.txt
+          sh scripts/build-sunbeam-crossing-guide.sh "$RUNNER_TEMP/guide.wasm"
+          sh scripts/build-sunbeam-crossing-guide.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/guide.wasm" "$RUNNER_TEMP/repeat.wasm"
+          GUIDE_NATIVE=1 sh scripts/build-sunbeam-crossing-guide.sh "$RUNNER_TEMP/guide-native"
+          node scripts/test-sunbeam-crossing-guide-native.mjs "$RUNNER_TEMP/guide-native" "$RUNNER_TEMP/guide.wasm"
+          if [ -f public/arcade/sunbeam-crossing-guide/core.wasm ]; then
+            cmp "$RUNNER_TEMP/guide.wasm" public/arcade/sunbeam-crossing-guide/core.wasm
+          else
+            printf 'GUIDE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/guide.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/guide.wasm"
+          git hash-object "$RUNNER_TEMP/guide.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/sunbeam-crossing-guide/SunbeamCrossingGuide.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-sunbeam-crossing-guide.sh "$RUNNER_TEMP/guide-screen.wasm"
+          if [ -f public/arcade/sunbeam-crossing-guide/core.wasm ]; then
+            cmp "$RUNNER_TEMP/guide-screen.wasm" public/arcade/sunbeam-crossing-guide/core.wasm
+          else
+            export GUIDE_TEMP_WASM="$RUNNER_TEMP/guide-screen.wasm"
+          fi
+          node scripts/test-sunbeam-crossing-guide-browser.mjs
+        env:
+          GUIDE_PROOF: sunbeam-crossing-guide-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sunbeam-crossing-guide-real-cabinets
+          path: sunbeam-crossing-guide-proof
+          if-no-files-found: ignore

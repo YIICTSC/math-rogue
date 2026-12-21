@@ -1,0 +1,5 @@
+Mosslight Breath Survey — independent browser-native mini-game core, not a ROM.
+Build: sh scripts/build-mosslight-breath-survey.sh /tmp/mosslight.wasm
+Uses clang 21.1.8/LLD native sandbox, no WASM imports or dependencies. Native mirror: MOSSLIGHT_NATIVE=1 sh scripts/build-mosslight-breath-survey.sh /tmp/mosslight-native
+Node parity: node scripts/test-mosslight-breath-survey-native.mjs /tmp/mosslight-native /tmp/mosslight.wasm
+Full license, reference and exact scope: COPYING.txt / SOURCE.txt beside this file.

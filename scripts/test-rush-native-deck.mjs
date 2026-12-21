@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,101);
+assert.equal(registered.length,105);
 assert.equal(new Set(registered).size,registered.length,'no duplicate native cabinet entries');
 const waveStoreDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
 try{
@@ -64,6 +64,18 @@ assert.deepEqual(E.POCKET_ORIGINS[markettrio.key],{genre:'puzzle',title:'Row Far
 const warpshuttle=E.pocketList('action').find(entry=>entry.key==='yard/pocket-warp-shuttle-sprint');
 assert(warpshuttle);assert.equal(warpshuttle.game.id,'pocket-warp-shuttle-sprint');assert.equal(warpshuttle.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[warpshuttle.key],{genre:'action',title:'Phos',author:'DLeinHellios (Dial)'});
+const mosslight=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-mosslight-breath-survey');
+assert(mosslight);assert.equal(mosslight.game.id,'pocket-mosslight-breath-survey');assert.equal(mosslight.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[mosslight.key],{genre:'explore',title:"Glove",author:"fuopy"});
+const sunbeamguide=E.pocketList('care').find(entry=>entry.key==='yard/pocket-sunbeam-crossing-guide');
+assert(sunbeamguide);assert.equal(sunbeamguide.game.id,'pocket-sunbeam-crossing-guide');assert.equal(sunbeamguide.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[sunbeamguide.key],{genre:'care',title:"The Social Distance Game",author:"Marcus Sanatan"});
+const kanatrail=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-kana-trail-tickets');
+assert(kanatrail);assert.equal(kanatrail.game.id,'pocket-kana-trail-tickets');assert.equal(kanatrail.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[kanatrail.key],{genre:'puzzle',title:"Bananonsense",author:"OBONO"});
+const windowlightphoto=E.pocketList('action').find(entry=>entry.key==='yard/pocket-windowlight-photo-run');
+assert(windowlightphoto);assert.equal(windowlightphoto.game.id,'pocket-windowlight-photo-run');assert.equal(windowlightphoto.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[windowlightphoto.key],{genre:'action',title:"Evade 2",author:"Modus Create, Inc."});
 const starlit=E.pocketList('action').find(entry=>entry.key==='yard/pocket-starlit-parcel-deck');
 assert(starlit);assert.equal(starlit.game.id,'pocket-starlit-parcel-deck');assert.equal(starlit.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[starlit.key],{genre:'action',title:'Back to the Jungle',author:'eried / Innovation Garage'});
@@ -271,7 +283,7 @@ assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,acorn.key,starlit.key,livewire.key,mistcanopy.key,warpshuttle.key,
+ 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,acorn.key,starlit.key,livewire.key,mistcanopy.key,warpshuttle.key,windowlightphoto.key,
 ]);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);
@@ -282,11 +294,12 @@ assert(packer);assert.equal(packer.game.seconds,22);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
 assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',title:'Ring Puzzle',author:'Skuratovich Sergey'});
 assert.equal(E.POCKET_GENRE_IDS.length,6);
+assert.deepEqual(Object.fromEntries(E.POCKET_GENRE_IDS.map(g=>[g,E.pocketList(g).length])),{action:23,puzzle:43,explore:18,race:5,sports:6,care:10});
 assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key,forkline.key]);
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
 assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key,kittenballoon.key,footwork.key]);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf cannot repeat a title back to back');
-assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key,duskaviary.key,sunpatch.key]);
+assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key,duskaviary.key,sunpatch.key,sunbeamguide.key]);
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');

@@ -1,0 +1,92 @@
+name: Kana Trail Tickets scoped MIT source and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-kana-trail-tickets']
+    paths:
+      - '.github/workflows/kana-trail-tickets-proof.yml'
+      - 'public/arcade/kana-trail-tickets/**'
+      - 'vendor/obono-kana-trail/**'
+      - 'src/mini-games/after-school-rush/pocket/kana-trail-tickets/**'
+      - 'scripts/*kana-trail-tickets*'
+      - 'scripts/fixtures/kana-trail-tickets.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-kana-trail-tickets-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/kana-trail-tickets
+            vendor/obono-kana-trail
+            scripts/build-kana-trail-tickets.sh
+            scripts/test-kana-trail-tickets-native.mjs
+            scripts/fixtures/kana-trail-tickets.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/bananonsense/info.json" -o "$RUNNER_TEMP/info"
+          curl -fsSL --retry 2 "$source/bananonsense/game.cpp" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/info")" = acdbd6e9f251b9870dd90892fda4e97f9ca6ff39
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = 4fc2aa8ba8f2984751ace945f952bda26e2bbb70
+          cmp "$RUNNER_TEMP/license" public/arcade/kana-trail-tickets/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-kana-trail-tickets.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-kana-trail-tickets.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          TRAIL_NATIVE=1 sh scripts/build-kana-trail-tickets.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-kana-trail-tickets-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          if [ -f public/arcade/kana-trail-tickets/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid.wasm" public/arcade/kana-trail-tickets/core.wasm
+          else
+            printf 'TRAIL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/grid.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone cabinet typecheck
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/kana-trail-tickets/KanaTrailTickets.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play the authorized game inputs across seven layouts
+        run: |
+          sh scripts/build-kana-trail-tickets.sh "$RUNNER_TEMP/grid-screen.wasm"
+          if [ -f public/arcade/kana-trail-tickets/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid-screen.wasm" public/arcade/kana-trail-tickets/core.wasm
+          else
+            export TRAIL_TEMP_WASM="$RUNNER_TEMP/grid-screen.wasm"
+          fi
+          node scripts/test-kana-trail-tickets-browser.mjs
+        env:
+          TRAIL_PROOF: kana-trail-tickets-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kana-trail-tickets-playtest
+          path: kana-trail-tickets-proof
+          if-no-files-found: ignore

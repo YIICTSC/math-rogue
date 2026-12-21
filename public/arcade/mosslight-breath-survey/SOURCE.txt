@@ -1,0 +1,7 @@
+Glove (Action/Glove.hex), written by fuopy, MIT Copyright (c) 2016.
+Exact primary commit 81e9988fea3fc68edc984260b17d6f52beb5d497; source manifest does not assert distributed ROM identity or author endorsement.
+Author: https://github.com/fuopy/glove/blob/81e9988fea3fc68edc984260b17d6f52beb5d497/README.md
+License: https://github.com/fuopy/glove/blob/81e9988fea3fc68edc984260b17d6f52beb5d497/LICENSE
+Decision scope: https://github.com/fuopy/glove/blob/81e9988fea3fc68edc984260b17d6f52beb5d497/explorer.cpp#L31-L46
+Queue source concept only: https://github.com/fuopy/glove/blob/81e9988fea3fc68edc984260b17d6f52beb5d497/treasure.cpp#L44-L47
+No upstream code, combat, layouts, tiles, characters, audio, media, title/branding, Arduino dependencies or ROM copied. The adapted idea is a pending reserve released gradually into a capped resource plus periodic depletion; all values, pressure cells, reserve timing while moving, one-use vents, marks, text, routes, pixels, audio and save are original.

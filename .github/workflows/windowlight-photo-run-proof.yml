@@ -1,0 +1,88 @@
+name: Windowlight Photo Run scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-windowlight-photo-run']
+    paths:
+      - '.github/workflows/windowlight-photo-run-proof.yml'
+      - 'scripts/*windowlight-photo-run*'
+      - 'scripts/fixtures/windowlight-photo*'
+      - 'src/mini-games/after-school-rush/pocket/windowlight-photo-run/**'
+      - 'vendor/modus-windowlight-photo/**'
+      - 'public/arcade/windowlight-photo-run/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-photo-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/modus-windowlight-photo
+            public/arcade/windowlight-photo-run
+            scripts/build-windowlight-photo-run.sh
+            scripts/test-windowlight-photo-run-native.mjs
+            scripts/fixtures/windowlight-photo-run.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight rail lines
+        run: |
+          source=https://raw.githubusercontent.com/ModusCreateOrg/evade2/16f97ebdd71130f1afa02a58ff48469b1df185ba
+          curl -fsSL --retry 2 "$source/LICENSE.md" -o "$RUNNER_TEMP/photo-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/photo-README"
+          curl -fsSL --retry 2 "$source/Evade2/Camera.cpp" -o "$RUNNER_TEMP/photo-orig"
+          test "$(git hash-object "$RUNNER_TEMP/photo-MIT")" = 5fa4a2d0673dfceaea24591f1cf6e9a64d76556e
+          test "$(git hash-object "$RUNNER_TEMP/photo-README")" = 111a6b547ef1dc43d446f2fc9c42ab6529812b22
+          test "$(git hash-object "$RUNNER_TEMP/photo-orig")" = 06b8400521cf003e99b1742b704ece92810d5ca5
+          cmp "$RUNNER_TEMP/photo-MIT" public/arcade/windowlight-photo-run/COPYING.txt
+          sh scripts/build-windowlight-photo-run.sh "$RUNNER_TEMP/photo.wasm"
+          sh scripts/build-windowlight-photo-run.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/photo.wasm" "$RUNNER_TEMP/repeat.wasm"
+          PHOTO_NATIVE=1 sh scripts/build-windowlight-photo-run.sh "$RUNNER_TEMP/photo-native"
+          node scripts/test-windowlight-photo-run-native.mjs "$RUNNER_TEMP/photo-native" "$RUNNER_TEMP/photo.wasm"
+          if [ -f public/arcade/windowlight-photo-run/core.wasm ]; then
+            cmp "$RUNNER_TEMP/photo.wasm" public/arcade/windowlight-photo-run/core.wasm
+          else
+            printf 'PHOTO_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/photo.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/photo.wasm"
+          git hash-object "$RUNNER_TEMP/photo.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/windowlight-photo-run/WindowlightPhotoRun.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Photograph all original routes with real keyboard and held touch
+        run: |
+          sh scripts/build-windowlight-photo-run.sh "$RUNNER_TEMP/photo-screen.wasm"
+          if [ -f public/arcade/windowlight-photo-run/core.wasm ]; then
+            cmp "$RUNNER_TEMP/photo-screen.wasm" public/arcade/windowlight-photo-run/core.wasm
+          else
+            export PHOTO_TEMP_WASM="$RUNNER_TEMP/photo-screen.wasm"
+          fi
+          node scripts/test-windowlight-photo-run-browser.mjs
+        env:
+          PHOTO_PROOF: photo-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: photo-real-cabinets
+          path: photo-proof
+          if-no-files-found: ignore

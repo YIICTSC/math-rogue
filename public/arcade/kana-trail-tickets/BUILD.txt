@@ -1,0 +1,5 @@
+Kana Trail Tickets standalone browser engine (not a ROM).
+  sh scripts/build-kana-trail-tickets.sh public/arcade/kana-trail-tickets/core.wasm
+  TRAIL_NATIVE=1 sh scripts/build-kana-trail-tickets.sh /tmp/trail-native
+  node scripts/test-kana-trail-tickets-native.mjs /tmp/trail-native public/arcade/kana-trail-tickets/core.wasm
+Ubuntu 24.04 defaults for clang and lld. Attribution: SOURCE and COPYING.
