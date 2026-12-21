@@ -74,3 +74,28 @@
     --rush-pocket-inline-reserve: 10px;
   }
 }
+
+/* Breakout has a separate title AND a live scoreboard above the LCD.
+   In a short landscape window they share one row, preserving the same
+   full-size cabinet as other titles without clipping its lower edge. */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 520px) {
+  .asr-library-player-body .bv-pilot {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .asr-library-player-body .bv-pilot > :is(.bv-header, .bv-stats) {
+    inline-size: 100%;
+    margin: 0;
+    align-self: center;
+  }
+  .asr-library-player-body .bv-pilot > .bv-header {
+    grid-area: 1 / 1;
+  }
+  .asr-library-player-body .bv-pilot > .bv-stats {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+    gap: 6px 14px;
+  }
+  .asr-library-player-body .bv-pilot > :not(.bv-header, .bv-stats) {
+    grid-column: 1 / -1;
+  }
+}
