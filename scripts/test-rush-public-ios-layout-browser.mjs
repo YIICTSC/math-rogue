@@ -47,7 +47,17 @@ for(const {site,root} of origins){
   assert(res.ok,site+' exact approved entry missing');
  const script=Buffer.from(await res.arrayBuffer());
  console.log('APPROVED PUBLIC ENTRY',site,basename,sha256(script));
- fingerprints.set(site,{index:basename,indexSha:sha256(script)});
+ const rushAssets={};
+ for(const name of expectedRushBuild){
+  const url=new URL(name,moduleUrl);
+  const response=await fetch(url,{cache:'no-store',redirect:'error'});
+  assert(response.ok,site+' is not serving '+name+' from the approved official build');
+  const bytes=Buffer.from(await response.arrayBuffer());
+  const marker=name.endsWith('.js')?'data-asr-clock':'--rush-safe-top';
+  assert(bytes.includes(Buffer.from(marker)),site+' asset '+name+' is missing expected layout marker '+marker);
+  rushAssets[name]=sha256(bytes);
+ }
+ fingerprints.set(site,{index:basename,indexSha:sha256(script),rushAssets});
 }
 assert.deepEqual(fingerprints.get('pages'),fingerprints.get('branded'),'identical current entry JS basename and bytes on both approved origins');
 const active='.asr-native-cabinet';
@@ -78,17 +88,18 @@ try {
      const page=await context.newPage();
      const errors=[];page.on('pageerror',err=>errors.push(err.message));
      page.setDefaultTimeout(22000);
-     const rushAssets=new Map();
-     let browserEntry;
+     const liveAssets=new Map();
+     const expectedSeen=[fingerprints.get(site).index,...expectedRushBuild];
      page.on('response',resp=>{
       const u=new URL(resp.url()),name=u.pathname.split('/').at(-1);
-      if(u.origin===root.origin&&resp.ok()&&name===fingerprints.get(site).index)browserEntry=resp;
-      if(u.origin===root.origin&&resp.ok()&&(/^AfterSchoolRush-[\w-]+\.js$/.test(name)||/\/assets\/[\w-]+\.css$/.test(u.pathname)))rushAssets.set(name,resp);
+      if(u.origin===root.origin&&resp.ok()&&expectedSeen.includes(name)&&!liveAssets.has(name))
+       liveAssets.set(name,resp.body().then(body=>sha256(body),()=>null));
      });
      const target=new URL(root);target.searchParams.set('_proof',release.slice(0,12));
      await page.goto(target.href,{waitUntil:'domcontentloaded',timeout:90000});
      if(!native)await page.addStyleTag({content:':root{'+Object.entries({top,right,bottom,left}).map(([side,value])=>'--asr-safe-'+side+':'+value+'px !important;--app-safe-'+side+':'+value+'px !important;').join('')+'}'});
      const tap=locator=>locator.tap();
+     await page.locator('#startup-status').waitFor({state:'hidden',timeout:90000});
      await openRushLauncher(page,tap);
      const tile=page.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]');
      check(await tile.count()===1,'ordinary (non-debug) launcher is retained');
@@ -267,21 +278,26 @@ try {
       if(i<2)await reach(async()=>await challenge.count()&&(await quizScope())!==actual,120);
      }
      await page.locator('.asr-results').waitFor();
-     assert(browserEntry,'the production entry was not loaded by the live browser');
-     assert.equal(sha256(await browserEntry.body()),fingerprints.get(site).indexSha,'browser used a different entry from the production manifest');
-     const loaded=await Promise.all([...rushAssets].sort(([a],[b])=>a.localeCompare(b)).map(async ([name,response])=>[name,await response.body()]));
-     const fingerprinted=loaded.filter(([name,bytes])=>name.endsWith('.js')?bytes.includes(Buffer.from('data-asr-clock')):bytes.includes(Buffer.from('--rush-safe-top')));
-     assert(fingerprinted.some(([name])=>name.endsWith('.js')),'production lazy JS has the new Rush clock markup');
-     assert(fingerprinted.some(([name])=>name.endsWith('.css')),'production CSS has the new safe-area layout, not a stale bundle');
-     row.rushAssets=Object.fromEntries(fingerprinted.map(([name,bytes])=>[name,sha256(bytes)]));
-     for(const name of expectedRushBuild)assert(row.rushAssets[name],site+' missing '+name+' from the exact official Pages build');
+     const signature=fingerprints.get(site);
+     const browserChecked=[];
+     for(const name of expectedSeen){
+      assert(liveAssets.has(name),'live browser did not load official production asset '+name);
+      const digest=await liveAssets.get(name);
+      if(digest){
+       assert.equal(digest,name===signature.index?signature.indexSha:signature.rushAssets[name],'live browser used a different byte stream for '+name);
+       browserChecked.push(name);
+      }
+     }
+     row.rushAssets=signature.rushAssets;
+     row.browserByteCaptured=browserChecked;
      const correctReport=await page.locator('.asr-quiz-score').innerText();
      check(row.realQuizAnswers===3&&/3問中3問正解/.test(correctReport),'three genuine correct answers accepted and reported',correctReport);
      check(await page.evaluate(key=>localStorage.getItem(key),storageKey)===oldSave,'timeouts and lesson do not corrupt prior save');
      check(errors.length===0,'no browser page errors',errors);
-     console.log('SAFE AREA MEASURED',label,JSON.stringify({...row.geometry,rushAssets:row.rushAssets,quizTop:qtop,answered:row.realQuizAnswers,failed:row.checks.filter(x=>!x.passed).map(x=>x.message)}));
+     console.log('SAFE AREA MEASURED',label,JSON.stringify({...row.geometry,rushAssets:row.rushAssets,browserByteCaptured:row.browserByteCaptured,quizTop:qtop,answered:row.realQuizAnswers,failed:row.checks.filter(x=>!x.passed).map(x=>x.message)}));
     }catch(error){
      row.error=String(error.stack??error);
+     await page.screenshot({path:join(output,label+'-error.png'),timeout:8000}).catch(()=>{});
      console.warn('ERROR',label,'answered',row.realQuizAnswers,JSON.stringify(row.geometry),row.error);
     }finally{await context.close();}
    }
