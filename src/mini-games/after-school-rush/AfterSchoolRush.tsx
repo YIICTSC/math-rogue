@@ -362,7 +362,7 @@ function AfterSchoolRushScene({
             <span aria-hidden="true">{l('残り', 'Time', 'のこり')}</span>
             <meter aria-label={l('残り時間', 'Time remaining', 'のこりじかん')} aria-valuetext={timerText}
               min={0} max={stage.round.duration / stage.round.speed} value={remaining} />
-            <b aria-hidden="true">{timerText}</b>
+            <b aria-hidden="true">{seconds}</b><small aria-hidden="true">{l('秒','s','びょう')}</small>
           </div>}
           {stage.tag === 'feedback' && <div className="asr-verdict" role="status" data-outcome={stage.outcome}>
             <Sprite name={stage.outcome === 'clear' ? 'bell' : 'hourglass'} />
