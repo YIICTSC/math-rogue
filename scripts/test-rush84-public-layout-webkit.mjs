@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { build } from 'esbuild';
@@ -21,6 +21,9 @@ assert.equal(raw.length,2,'exactly two approved production URLs are required; no
 const signedIndexCandidates=(process.env.QA_EXPECTED_INDEX_ENTRY??'').split(',').filter(Boolean);
 assert(signedIndexCandidates.length>0&&signedIndexCandidates.every(asset=>/^index-[\w-]+\.js$/.test(asset)),'require official production Vite index candidates');
 const release=process.env.QA_PUBLIC_PRODUCT_SHA;
+const receipt=JSON.parse(await readFile(process.env.QA_OFFICIAL_MANIFEST,'utf8'));
+assert.equal(receipt.release,release);
+const official=new Map(receipt.requests.map(row=>[row.file,row]));
 const expectedRushBuild=(process.env.QA_EXPECTED_RUSH_BUILD??'').split(',').filter(Boolean);
 assert(expectedRushBuild.length===2&&expectedRushBuild.every(asset=>/^AfterSchoolRush-[\w-]+\.(js|css)$/.test(asset)),'require two official production Rush bundle basenames');
 assert(release&&/^[0-9a-f]{40}$/.test(release),'require promoted commit SHA approved by the parent');
@@ -46,6 +49,7 @@ for(const {site,root} of origins){
  const res=await fetch(moduleUrl,{cache:'no-store',redirect:'error'});
   assert(res.ok,site+' exact approved entry missing');
  const script=Buffer.from(await res.arrayBuffer());
+ assert.equal(sha256(script),official.get('assets/'+basename)?.sha256,'public startup bytes equal the official artifact');
  console.log('APPROVED PUBLIC ENTRY',site,basename,sha256(script));
  const rushAssets={};
  for(const name of expectedRushBuild){
@@ -56,8 +60,19 @@ for(const {site,root} of origins){
   const marker=name.endsWith('.js')?'data-asr-clock':'--rush-safe-top';
   assert(bytes.includes(Buffer.from(marker)),site+' asset '+name+' is missing expected layout marker '+marker);
   rushAssets[name]=sha256(bytes);
+  assert.equal(rushAssets[name],official.get('assets/'+name)?.sha256,'public Rush bytes match the official artifact');
  }
- fingerprints.set(site,{index:basename,indexSha:sha256(script),rushAssets});
+ const bracketAssets={};
+ for(const [file,details] of official){
+  if(!file.startsWith('arcade/'))continue;
+  const response=await fetch(new URL(file,root),{cache:'no-store',redirect:'error'});
+  assert(response.ok,site+' cannot read official artifact '+file);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.length,details.bytes,file+' byte count');
+  assert.equal(sha256(bytes),details.sha256,file+' official exact SHA-256');
+  bracketAssets[file]=details.sha256;
+ }
+ fingerprints.set(site,{index:basename,indexSha:sha256(script),rushAssets,bracketAssets});
 }
 assert.deepEqual(fingerprints.get('pages'),fingerprints.get('branded'),'identical current entry JS basename and bytes on both approved origins');
 const active='.asr-native-cabinet';
