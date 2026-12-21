@@ -90,6 +90,15 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
     event.stopPropagation();
     onClose();
   };
+  const handleClosePointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.closest('[data-asr-quiz]')) {
+      // Keep the Rush board mounted until the originating button receives
+      // its click. Closing on pointerup can click the answer underneath it.
+      event.stopPropagation();
+      return;
+    }
+    handleClose(event);
+  };
   const handlePageChange = (nextIndex: number) => (event: React.MouseEvent<HTMLButtonElement> | React.PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
@@ -117,7 +126,7 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
           data-gamepad-down-zone={hasMultiplePages ? 'unit-board-pages' : 'unit-board-return'}
           type="button"
           onClick={handleClose}
-          onPointerUp={handleClose}
+          onPointerUp={handleClosePointerUp}
           className="unit-board-close absolute right-[6%] top-[5%] z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/35 text-white transition hover:bg-black/55 sm:h-10 sm:w-10"
           aria-label={closeAriaLabel}
         >
@@ -257,7 +266,7 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
             data-gamepad-order={0}
             data-gamepad-up-zone={hasMultiplePages ? 'unit-board-pages' : 'unit-board-close'}
             onClick={handleClose}
-            onPointerUp={handleClose}
+            onPointerUp={handleClosePointerUp}
             className="unit-board-return rounded-md border-b-4 border-emerald-950 bg-emerald-600 px-4 py-1.5 text-xs font-black text-white transition hover:bg-emerald-500 active:translate-y-1 active:border-b-0 sm:px-5 sm:py-2 sm:text-sm"
           >
             {closeLabel}
