@@ -1,3 +1,4 @@
+import { chooseRushProblems, openRushLauncher, startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
@@ -25,21 +26,11 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let browser;
 function view(w,h) { return {width:w,height:h}; }
 async function openLibrary(page, tap) {
- await page.goto(root+'?adminDebug=1',{waitUntil:'domcontentloaded'});
- // Use the official, unseeded first-adventure debug doorway. At 320px
- // the regular app-install banner can cover the returning-user launcher.
- const entry=page.locator('[data-debug-rush-first-launch]');
- await entry.waitFor({timeout:90000});
- const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
- if(await notice.isVisible()) await tap(notice.getByRole('button',{name:'わかった！'}));
- await tap(entry);
- const picker=page.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
- await picker.waitFor();
- const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
- if(await math.isVisible()) await tap(math);
- await tap(picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first());
- await tap(picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first());
- await tap(page.getByRole('button',{name:'お題図鑑',exact:true}));
+ await page.goto(root,{waitUntil:'domcontentloaded'});
+ await openRushLauncher(page,tap);
+ await tap(page.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]'));
+ await chooseRushProblems(page,tap);
+ await tap(page.getByRole('button',{name:'図鑑',exact:true}));
  await page.locator(cardButton).first().waitFor();
 }
 try {
@@ -56,6 +47,7 @@ try {
   try{
    await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
    await context.addInitScript(()=>{
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.removeItem('pixel_spire_clear_count_v1');
     localStorage.removeItem('pixel_spire_total_play_time_v1');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
@@ -201,7 +193,7 @@ try {
    assert.equal(await genre.getAttribute('aria-pressed'),'true','return keeps the selected genre');
    assert.deepEqual(await page.evaluate(([waveKey,spireKey])=>[localStorage.getItem(waveKey),localStorage.getItem(spireKey)],[waveKey,spireKey]),markers);
    await tap(page.getByRole('button',{name:/タイトルへ/}));
-   await tap(page.getByRole('button',{name:/^ミックスラッシュ/}));
+   await startRushMix(page,tap);
    await page.locator('.asr-native-cabinet[data-asr-phase=ready]').waitFor();
    assert.equal(await page.locator(back).count(),0,'the shared Back does not appear in short rounds');
    console.log('PASS native full library navigation',w,h,ids.length,'all titles share responsive cabinet and 2:1 LCD; real return/focus on each',geometry);

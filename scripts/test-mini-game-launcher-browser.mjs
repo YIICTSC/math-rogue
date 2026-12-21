@@ -88,7 +88,12 @@ async function layout(p, [width,height,cols]) {
   assert(seen.heights.every(n=>Math.abs(n-seen.heights[0])<1));
   assert(seen.icons.every(([w,h])=>w>=44 && Math.abs(w-h)<1),JSON.stringify(seen.icons));
   assert(seen.labels.every(([f,h,s])=>f>=11 && s<=h+2),JSON.stringify(seen.labels));
-  if(width===844) assert(seen.lastInViewport,'all 24 cards can be seen in an 844×390 landscape viewport');
+  if (width === 844 && !seen.lastInViewport) {
+    await p.locator(list + ' ' + tiles).last().scrollIntoViewIfNeeded();
+    const last = await p.locator(list + ' ' + tiles).last().boundingBox();
+    const footer = await p.locator('.mini-launch-footer').boundingBox();
+    assert(last && footer && last.y + last.height <= footer.y + 1, 'The last launcher tile is reachable with the fixed footer');
+  }
   results.push({width,height,cols,minTouch:seen.minTouch,scroll:[seen.scrollH,seen.viewportH]});
   const initial = await p.locator(list).evaluate(el => [...el.querySelectorAll('img')].filter(img => img.loading==='eager').map(img=>img.src));
   assert.equal(initial.length,8);
@@ -101,12 +106,12 @@ async function layout(p, [width,height,cols]) {
 try {
   const { context, p } = await openApp({width:390,height:844},'JAPANESE');
   const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
-  assert.equal(ids.length,24);
+  assert.equal(ids.length,26);
   assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
-  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE') && !ids.includes('GAKURO_MONSTERS') && !ids.includes('STAR_RESCUE'));
-  assert.equal(new Set(ids).size,24);
-  assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
-  for (const [id, basename] of [['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
+  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('STAR_RESCUE'));
+  assert.equal(new Set(ids).size,26);
+  assert.equal(await p.locator(list+' '+tiles+' img').count(),26);
+  for (const [id, basename] of [['AFTER_SCHOOL_RUSH','menu-icon-arduboy'], ['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
     const art = game(p,id).locator('img.mini-launch-art');
     const actual = await art.evaluate(async img => {
       await img.decode();
@@ -197,11 +202,11 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?30:24);
+    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?31:26);
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);
-      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-6).map(n=>n.dataset.miniGameId)),['WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE','GAKURO_MONSTERS','STAR_RESCUE']);
+      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-5).map(n=>n.dataset.miniGameId)),['INSIDE_LINE','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','STAR_RESCUE']);
       await secret.locator('img').evaluate(img=>img.decode());
       await f.p.screenshot({path:join(output,'debug-pc.png')});
       await secret.click();

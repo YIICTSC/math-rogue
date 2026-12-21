@@ -43,7 +43,6 @@ const MINI_GAME_SPRITE_ICONS: Record<string, MiniGameSpriteDefinition> = {
   FLIGHT_SCHOOL: { src: 'sprites/flight-school/menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
   KOTOBA_LIFE: { src: 'sprites/kotoba-life/menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
   GAKURO_ISLAND: { src: 'sprites/mini-game-titles/gakuro-island-menu-icon.webp', columns: 1, rows: 1, index: 0, photographic: true },
-  AFTER_SCHOOL_RUSH: { src: 'sprites/after-school-rush/menu-icon-v1.webp', columns: 1, rows: 1, index: 0 },
   STAR_TIDE: { src: 'sprites/star-tide/menu-icon.webp', columns: 1, rows: 1, index: 0 },
   CARD_CLUB: { src: 'sprites/card-club/menu-icon.webp', columns: 1, rows: 1, index: 0 },
   TRADITIONAL: { src: 'sprites/traditional-games/disc-red.webp', columns: 1, rows: 1, index: 0, photographic: true },
@@ -192,7 +191,6 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
   if (debugMode === true) visibleGames.push(...DEBUG_MINI_GAMES.filter(game =>
-    (game.id !== 'AFTER_SCHOOL_RUSH' || DEBUG_FEATURES_ENABLED) &&
     (game.id !== 'STAR_RESCUE' || (DEBUG_FEATURES_ENABLED && DISTRIBUTION_PLATFORM === 'web'))));
   const studio = musicCreatorCopy(languageMode);
 

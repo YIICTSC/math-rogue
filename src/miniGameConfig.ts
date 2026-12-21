@@ -136,7 +136,7 @@ const INSIDE_LINE_DEBUG_GAME: MiniGameConfig = {
   screen: GameScreen.MINI_GAME_INSIDE_LINE, threshold: 0, typeLabel: 'DEBUG · ONLINE',
   typeColor: 'bg-teal-950', glowColor: 'rgba(125,252,192,.45)', icon: MessageCircle, clearAction: () => {},
 };
-export const MINI_GAME_RUSH_DEBUG_GAME: MiniGameConfig = {
+const MINI_GAME_RUSH_GAME: MiniGameConfig = {
     id: 'AFTER_SCHOOL_RUSH',
     name: 'ミニゲームラッシュ',
     titleLines: ['ミニゲームラッシュ'],
@@ -154,7 +154,7 @@ export const MINI_GAME_RUSH_DEBUG_GAME: MiniGameConfig = {
     },
   };
 
-export const DEBUG_MINI_GAMES = [MINI_GAME_RUSH_DEBUG_GAME, INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
@@ -217,6 +217,7 @@ export const MINI_GAMES: MiniGameConfig[] = [
       }
     },
   },
+  MINI_GAME_RUSH_GAME,
   GAKURO_MONSTERS_GAME,
   {
     id: 'GAKURO',

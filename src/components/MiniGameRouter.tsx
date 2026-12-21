@@ -126,10 +126,9 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
 const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, unlockProgress, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
     const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
     const rescue = screen === GameScreen.MINI_GAME_STAR_RESCUE;
-    const rush = screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH;
-    if (isDebugMiniGameScreen(screen) && (debugMode !== true || (rush && !DEBUG_FEATURES_ENABLED) || (rescue && (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web')))) {
+    if (isDebugMiniGameScreen(screen) && (debugMode !== true || (rescue && (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web')))) {
         const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
-        return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable data-rush-unavailable={rush || undefined}>
+        return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable>
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;

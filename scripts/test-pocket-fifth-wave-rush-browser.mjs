@@ -1,3 +1,4 @@
+import { startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
 import {writeFile,rm,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -49,7 +50,7 @@ try {
   await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
   const act=locator=>touch?locator.tap():locator.click();
   const card=p.locator('[data-asr-library-entry="'+mode.id+'"]');
-  const library=async()=>{await act(p.getByRole('button',{name:'お題図鑑',exact:true}));};
+  const library=async()=>{await act(p.getByRole('button',{name:'図鑑',exact:true}));};
   const saved=()=>p.evaluate(([key,id])=>JSON.parse(localStorage.getItem(key)||'{}').entries?.[id]??null,[save,mode.id]);
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:90_000});
   await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor({timeout:90_000});
@@ -62,7 +63,7 @@ try {
     // Restore the real RNG after launch, before providing any player input.
     window.__w3Rng=Math.random;Math.random=()=>found/2**32;return found;
   },mode.id);
-  await act(p.getByRole('button',{name:/ミックスラッシュ/}));
+  await startRushMix(p,act);
   const cabinet=p.locator('.asr-native-cabinet'),firstHost=p.locator('.cloudgarden-pilot');
   const native=()=>p.evaluate(()=>window.__cloudNative);
   const state=async()=>{

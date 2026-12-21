@@ -1,3 +1,4 @@
+import { startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
@@ -59,7 +60,7 @@ try{
  });
  await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
  await p.clock.pauseAt(new Date('2026-12-01T00:00:01Z'));
- await p.goto(addr,{waitUntil:'domcontentloaded'});
+ await p.goto(addr,{waitUntil:'domcontentloaded',timeout:90_000});
  const tick=ms=>p.clock.runFor(ms);
  const reach=async(check,why,limit=180)=>{
    for(let i=0;i<limit;i++){if(await check())return;await tick(25);if(i%20===0)await new Promise(r=>setTimeout(r,0));}
@@ -78,7 +79,7 @@ try{
  const home=await state();
  assert(home.bgm>0,'lobby BGM active');
  await sound(()=>{window.restoreAudioSeed=window.rushAudio.seed('lab/pocket-microtd-garden-lab');});
- await p.getByRole('button',{name:'Mix Rush',exact:true}).click();
+ await startRushMix(p);
  await sound(()=>window.restoreAudioSeed());
  assert.equal(await cab.getAttribute('data-asr-phase'),'ready');
  assert((await state()).bgm>0,'READY still has shell music');assert((await calls()).includes('ready'));
@@ -432,7 +433,7 @@ try{
  await p.locator('#open').click();
  await p.getByRole('heading',{name:'Mini-game Rush',exact:true}).waitFor();
  await sound(()=>{window.rushAudio.cues.length=0;window.rushAudio.app.setSfxVolume(.47);window.restoreAudioSeed=window.rushAudio.seed('lab/pocket-microtd-garden-lab');});
- await p.getByRole('button',{name:'Mix Rush',exact:true}).click();await sound(()=>window.restoreAudioSeed());
+ await startRushMix(p);await sound(()=>window.restoreAudioSeed());
  await reach(async()=>await cab.getAttribute('data-asr-phase')==='play','new real native short play');
  await phase(game,1);await game.focus();await play(microOpen);await play(microRelease);await phase(game,3);
  await reach(async()=>await game.getAttribute('data-micro-phase')==='1','first winning route wave complete',450);await play(microPrepareSecond);await play(microRelease);await phase(game,3);

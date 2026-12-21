@@ -165,8 +165,8 @@ jobs:
           node scripts/verify-pocket-dist-notices.mjs
           node scripts/test-pocket-production-subpath.mjs
 
-      - name: Check the debug-only Rush doorway in the production app
-        run: node scripts/test-rush-debug-only-browser.mjs
+      - name: Check the public Rush launcher in the production app
+        run: node scripts/test-rush-public-launch-browser.mjs
 
       - name: Check shared cabinet and navigation in the Pocket full game library
         run: node scripts/test-rush-full-library-nav-browser.mjs

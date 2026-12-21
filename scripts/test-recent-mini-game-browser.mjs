@@ -144,7 +144,7 @@ try{
     report.views.push({w,h,geom,status:'PASS normal route, save on battle, return, quick re-entry, cancel'});
     await c.close();
   }
-  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-monsters',{recent:'GAKURO_MONSTERS'}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
+  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-star-rescue',{recent:'STAR_RESCUE'}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
     const c=await context(1280,800,fixture);const p=await title(c);
     assert.equal(await recent(p).count(),0,name);
     report.views.push({name,status:'PASS suppressed'});await c.close();

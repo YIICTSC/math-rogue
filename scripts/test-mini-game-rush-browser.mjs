@@ -1,3 +1,4 @@
+import { startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -164,8 +165,7 @@ try{
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   if(process.env.QA_TITLE_ONLY==='1'){
    await goTitle();
-   await openStart();
-   await act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));
+   await startRushMix(p,act);
    await p.locator('[data-asr-screen=ready]').waitFor();
    await p.close();
    console.log('PASS title, Arduboy dialog, Mix launch and library',w,h);
@@ -189,7 +189,7 @@ try{
    Math.random=()=>seed/2**32;
    return seed;
   },cloud);
-  const mix=async()=>{await openStart();await act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));};
+  const mix=()=>startRushMix(p,act);
   const cdp=touch?await p.context().newCDPSession(p):null;
   async function hold(mask){
    const key={1:'ArrowLeft',2:'ArrowRight',32:'x'}[mask];

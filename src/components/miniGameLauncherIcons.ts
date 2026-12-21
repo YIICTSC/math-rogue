@@ -45,7 +45,7 @@ export const MINI_GAME_LAUNCHER_ICONS: Readonly<Partial<Record<MiniGameId, strin
   get GAKURO_ISLAND() { return icon('gakuro-island'); },
   get GAKURO_MONSTERS() { return icon('gakuro-monsters'); },
   get GAKURO() { return icon('gakuro'); },
-  get AFTER_SCHOOL_RUSH() { return assetUrl('sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp'); },
+  get AFTER_SCHOOL_RUSH() { return assetUrl('sprites/after-school-rush/menu-icon-arduboy.webp'); },
   get GO_HOME() { return icon('go-home'); },
   get SURVIVOR() { return icon('survivor'); },
   get POKER() { return icon('poker'); },

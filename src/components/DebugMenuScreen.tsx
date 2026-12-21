@@ -48,7 +48,6 @@ interface DebugMenuScreenProps {
     onStartMagicEventSimulation: () => void;
     onStartEventSimulation: (theme: VisualThemeId) => void;
     onStartUiPreview: (screen: GameScreen, miniGameOutcome?: MiniGameDebugPreview) => void;
-    onOpenMiniGameRush?: () => void;
     onStartProblemUiPreview: (mode: GameMode, modePool?: string[]) => void;
     onStartIllustratedProblemPreview: (mode: string, problem: GeneralProblem) => void;
     onStartEventUiPreview: (theme: VisualThemeId, title: string) => void;
@@ -318,7 +317,6 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     onStartMagicEventSimulation,
     onStartEventSimulation,
     onStartUiPreview,
-    onOpenMiniGameRush,
     onStartProblemUiPreview,
     onStartIllustratedProblemPreview,
     onStartEventUiPreview,
@@ -1175,13 +1173,6 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                     </button>
                 </div>
             </div>
-
-            {onOpenMiniGameRush && (
-                <button type="button" data-debug-rush-launch onClick={onOpenMiniGameRush}
-                    className="mx-2 my-1 shrink-0 rounded border border-cyan-300 bg-cyan-950 px-3 py-2 text-sm font-bold text-cyan-100 md:self-start">
-                    {initialLanguageMode === 'ENGLISH' ? 'Play Mini-game Rush' : initialLanguageMode === 'HIRAGANA' ? 'ミニゲームラッシュで あそぶ' : 'ミニゲームラッシュで遊ぶ'}
-                </button>
-            )}
 
             <div className="flex flex-col md:flex-row flex-grow overflow-hidden">
                 <div className={`w-full ${showLoadoutPanel ? 'h-[60%] md:h-full md:w-3/4 md:border-r' : 'h-full md:w-full'} border-b md:border-b-0 border-gray-700 flex flex-col bg-gray-800/50 min-h-0`}>
