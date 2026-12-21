@@ -1,0 +1,9 @@
+Hello Commander (RPG/HelloCommander.hex), Felipe Manga, MIT License ©2017.
+First-party exact commit f540d0ab1f7c5386459569f92d536bebf7ed6345; the ROM and its equivalence to this tree are not part of the adaptation.
+Author: https://github.com/felipemanga/HelloCommander/blob/f540d0ab1f7c5386459569f92d536bebf7ed6345/README.md
+License: https://github.com/felipemanga/HelloCommander/blob/f540d0ab1f7c5386459569f92d536bebf7ed6345/LICENSE
+Only the abstract of elevation-dependent movement cost and physically confirming the preview before paying it:
+https://github.com/felipemanga/HelloCommander/blob/f540d0ab1f7c5386459569f92d536bebf7ed6345/world.h#L21-L43
+https://github.com/felipemanga/HelloCommander/blob/f540d0ab1f7c5386459569f92d536bebf7ed6345/statePlayerTurn.cpp#L145-L166
+https://github.com/felipemanga/HelloCommander/blob/f540d0ab1f7c5386459569f92d536bebf7ed6345/statePlayerTurn.cpp#L181-L191
+No original code, layouts, generated terrain, characters, conflict/AI, story, art, font, sound, title assets, Arduino dependencies or firmware reused. All two-hiker rope constraints, budgets, eight routes and test path, pixel glyphs, scoring/interface, synthesis and save are original.

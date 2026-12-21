@@ -1,0 +1,91 @@
+name: Ridge Rope Partners scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-ridge-rope-partners']
+    paths:
+      - '.github/workflows/ridge-rope-partners-proof.yml'
+      - 'vendor/felipe-ridge-rope/**'
+      - 'public/arcade/ridge-rope-partners/**'
+      - 'src/mini-games/after-school-rush/pocket/ridge-rope-partners/**'
+      - 'scripts/*ridge-rope-partners*'
+      - 'scripts/fixtures/ridge-rope-partners.mjs'
+      - 'scripts/fixtures/ridge-rope-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: ridge-rope-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/felipe-ridge-rope
+            public/arcade/ridge-rope-partners
+            scripts/build-ridge-rope-partners.sh
+            scripts/test-ridge-rope-partners-native.mjs
+            scripts/fixtures/ridge-rope-partners.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent ridge kernel
+        run: |
+          src=https://raw.githubusercontent.com/felipemanga/HelloCommander/f540d0ab1f7c5386459569f92d536bebf7ed6345
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/rope-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/rope-author"
+          curl -fsSL --retry 2 "$src/world.h" -o "$RUNNER_TEMP/rope-cost"
+          curl -fsSL --retry 2 "$src/statePlayerTurn.cpp" -o "$RUNNER_TEMP/rope-preview"
+          test "$(git hash-object "$RUNNER_TEMP/rope-MIT")" = a626205492c13c2e9048457be42db87f22642d77
+          test "$(git hash-object "$RUNNER_TEMP/rope-author")" = 11e67cba32200260e1c2e4666176e0c4d0d1956b
+          test "$(git hash-object "$RUNNER_TEMP/rope-cost")" = 5259ed687bf5e928ab52cd110c95f53ab96eacd6
+          test "$(git hash-object "$RUNNER_TEMP/rope-preview")" = ecd402a9b603366bc1b3464f1ef057dd45e339fa
+          cmp "$RUNNER_TEMP/rope-MIT" public/arcade/ridge-rope-partners/COPYING.txt
+          sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/rope.wasm"
+          sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/rope.wasm" "$RUNNER_TEMP/repeat.wasm"
+          ROPES_NATIVE=1 sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/rope-native"
+          node scripts/test-ridge-rope-partners-native.mjs "$RUNNER_TEMP/rope-native" "$RUNNER_TEMP/rope.wasm"
+          if [ -f public/arcade/ridge-rope-partners/core.wasm ]; then
+            cmp "$RUNNER_TEMP/rope.wasm" public/arcade/ridge-rope-partners/core.wasm
+          else
+            printf 'ROPES_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/rope.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/rope.wasm"
+          git hash-object "$RUNNER_TEMP/rope.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/ridge-rope-partners/RidgeRopePartners.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Climb both real routes with keyboard and touch, including taut refusal and recovery
+        run: |
+          sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/rope-screen.wasm"
+          if [ -f public/arcade/ridge-rope-partners/core.wasm ]; then
+            cmp "$RUNNER_TEMP/rope-screen.wasm" public/arcade/ridge-rope-partners/core.wasm
+          else
+            export ROPES_TEMP_WASM="$RUNNER_TEMP/rope-screen.wasm"
+          fi
+          node scripts/test-ridge-rope-partners-browser.mjs
+        env:
+          ROPES_PROOF: ridge-rope-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ridge-rope-real-cabinets
+          path: ridge-rope-proof
+          if-no-files-found: ignore

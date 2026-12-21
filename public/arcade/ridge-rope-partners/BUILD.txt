@@ -1,0 +1,5 @@
+Ridge Rope Partners, native gameplay-only browser WASM. No ROM, game code from the reference, or dependencies.
+Reproduce: sh scripts/build-ridge-rope-partners.sh /tmp/rope.wasm
+Independent native: ROPES_NATIVE=1 sh scripts/build-ridge-rope-partners.sh /tmp/rope-native
+Verify: node scripts/test-ridge-rope-partners-native.mjs /tmp/rope-native /tmp/rope.wasm
+Compiler Ubuntu 24.04 clang + LLD, no WASM imports. Copyright and exact credited concepts in COPYING.txt and SOURCE.txt beside this file.
