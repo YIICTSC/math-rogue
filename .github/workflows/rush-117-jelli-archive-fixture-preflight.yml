@@ -1,0 +1,52 @@
+name: Rush exact corrected Jelli and archive fixture proof
+on:
+  push:
+    branches: [codex/rush-117-jelli-archive-fixture-preflight]
+permissions:
+  contents: read
+jobs:
+  proof:
+    name: Corrected fixture (${{ matrix.lane }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [Jelli-real-keyboard-and-touch, Archive-117-cabinets]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise real Jelli full clear, intentional native shelf return and saved record
+        if: matrix.lane == 'Jelli-real-keyboard-and-touch'
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+        env:
+          POCKET_NATURAL_ONLY: jelliboi
+          QA_OUTPUT: correction-screens
+      - name: Build production for full cabinet navigation
+        if: matrix.lane == 'Archive-117-cabinets'
+        run: pnpm run build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Check both fresh unlock semantics and all 117 actual full cabinets
+        if: matrix.lane == 'Archive-117-cabinets'
+        run: node scripts/test-rush-full-library-nav-browser.mjs
+        env:
+          QA_OUTPUT: correction-screens
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-corrected-${{ matrix.lane }}
+          path: correction-screens
+          if-no-files-found: ignore
