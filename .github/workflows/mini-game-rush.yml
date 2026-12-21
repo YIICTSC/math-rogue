@@ -637,12 +637,12 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # 724 actual browser cases split over five shards without losing coverage.
-        shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
+        # The full modulo partition retains 724 real paths (121/121/121/121/120/120).
+        shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       POCKET_NATURAL_SHARD: ${{ matrix.shard }}
