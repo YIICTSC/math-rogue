@@ -73,12 +73,13 @@ export async function playBatch89Short({mode,test,driver:g,advance,hold,host,pag
  const elapsed=async()=>await page.evaluate(()=>performance.now())-playAt;
  const late=async()=>{await advance(Math.max(0,11_100-await elapsed()));await g.want('phase',0);assert.equal((await state()).tag,'play','real cabinet is still interactive before the host cutoff');};
  const holding=async(mask,ms)=>{const release=await hold(mask);try{await advance(ms);}finally{await release();}};
+ const moonContact=async mask=>{const release=await hold(mask);try{await g.want('phase',2);}finally{await release();}};
  if(wins){
   await mode.play(g,8);await reach(async()=>!!await saved(),'the complete actual trial discovers this cabinet');
  }else if(mode.type==='moonlanding'){
   if(test==='tilt')await g.tilted();
-  else if(test==='off-pad'){await holding(1,1900);await g.want('phase',2);await g.want('within',0);await g.want('reason',1);}
-  else if(test==='brake'){await holding(32,1400);await g.want('phase',2);await g.want('within',1);await g.want('reason',2);}
+  else if(test==='off-pad'){await moonContact(1);await g.want('within',0);await g.want('reason',1);}
+  else if(test==='brake'){await moonContact(32);await g.want('within',1);await g.want('reason',2);}
   else if(test==='overspeed'){await g.want('reason',2);await g.want('within',1);}
   else if(test==='side-thrust'){await g.steps(2,6);assert(await g.n('x')>64*12);await g.want('phase',2);}
   else if(test==='hover-clock'){await g.hover();assert.equal((await state()).tag,'play','the 342-frame flight is still live shortly before the host deadline');}
