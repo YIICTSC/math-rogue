@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/tailwind-handoff-lab-rush-driver.mjs'
+      - 'scripts/fixtures/tailwind-handoff-lab-courses.mjs'
+      - 'scripts/test-tailwind-handoff-lab-*.mjs'
+      - 'scripts/build-tailwind-handoff-lab.sh'
+      - 'vendor/targ-tailwind-initiative/**'
+      - 'public/arcade/tailwind-handoff-lab/**'
       - 'scripts/fixtures/canal-colorworks-rush-driver.mjs'
       - 'scripts/fixtures/observatory-lens-rush-driver.mjs'
       - 'scripts/test-observatory-lens-*.mjs'
@@ -378,11 +384,11 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
-        # Run all 388 real input cases in four 97-case suites under the unchanged 25-minute budget.
+        # Run all 396 real input cases in four 99-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -446,6 +452,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/targ-tailwind-initiative
+            public/arcade/tailwind-handoff-lab
+            scripts/fixtures/tailwind-handoff-lab-courses.mjs
             vendor/franz-canal-colorworks
             public/arcade/canal-colorworks
             scripts/fixtures/canal-colorworks-boards.mjs
@@ -1093,6 +1102,19 @@ jobs:
           cmp "$RUNNER_TEMP/lens.wasm" public/arcade/observatory-lens/core.wasm
           LENS_NATIVE=1 sh scripts/build-observatory-lens.sh "$RUNNER_TEMP/lens-native"
           node scripts/test-observatory-lens-native.mjs "$RUNNER_TEMP/lens.wasm" "$RUNNER_TEMP/lens-native"
+
+      - name: Verify scoped Arduventure initiative and reproduce the packaged Tailwind kernel
+        run: |
+          base=https://raw.githubusercontent.com/T-arg/ID-46-Arduventure/f4d97fc19d14f207e6f385145c6a853ff2b6cba2
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/tailwind-mit"
+          curl -fsS --retry 3 "$base/ARDU_AB/battles.h" -o "$RUNNER_TEMP/tailwind-source"
+          test "$(git hash-object "$RUNNER_TEMP/tailwind-mit")" = eb6bd047b4a5e273993f42a3f95faf97d4e20811
+          test "$(git hash-object "$RUNNER_TEMP/tailwind-source")" = dd6425856d1f84e48328d8d7d6548edf8c5f8cc1
+          cmp "$RUNNER_TEMP/tailwind-mit" public/arcade/tailwind-handoff-lab/COPYING.txt
+          sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind.wasm"
+          cmp "$RUNNER_TEMP/tailwind.wasm" public/arcade/tailwind-handoff-lab/core.wasm
+          TAILWIND_NATIVE=1 sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind-native"
+          node scripts/test-tailwind-handoff-lab-native.mjs "$RUNNER_TEMP/tailwind-native" "$RUNNER_TEMP/tailwind.wasm"
 
   verify:
     name: verify

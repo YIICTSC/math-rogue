@@ -1,0 +1,11 @@
+.tailwind-handoff-lab{box-sizing:border-box;display:grid;justify-items:stretch;max-width:100%;min-width:0;width:min(100%,920px);margin-inline:auto;color:#f6ecff;text-align:center;outline-offset:2px}
+.tailwind-handoff-lab>header,.tailwind-handoff-lab>footer{display:flex;justify-content:center;gap:.5rem;align-items:center;flex-wrap:wrap;text-align:center}
+.tailwind-handoff-lab>header{margin-block:.15rem .25rem}
+.tailwind-handoff-lab h1{font-size:clamp(.8rem,3vw,1.25rem);margin:0}
+.tailwind-handoff-lab>header button,.tailwind-handoff-lab-retry{font:inherit;min-height:44px;border:1px solid #d8b5eb;border-radius:.6em;background:#252a2b;color:#f6ecff;padding:.04em .7em}
+.tailwind-handoff-lab figure{display:grid;justify-items:center;inline-size:100%;margin:0;max-inline-size:100%;min-inline-size:0}
+.tailwind-handoff-lab figcaption{text-align:center;line-height:1.28;margin-inline:.5rem;margin-block:.3rem;font-size:clamp(.6875rem,2.15vw,.9rem);overflow-wrap:anywhere;color:#f6ecff}
+.tailwind-handoff-lab>footer{font-size:.76rem;margin:.15rem .5rem .3rem}
+.tailwind-handoff-lab>footer a{color:#b4e6db}
+.tailwind-handoff-lab .tailwind-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tailwind-handoff-lab canvas{display:block;width:100%;aspect-ratio:2 / 1;image-rendering:pixelated}
