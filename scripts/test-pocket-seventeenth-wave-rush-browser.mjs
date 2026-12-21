@@ -1341,7 +1341,7 @@ try {
    }else{
     await duet.act(0,'sync',async()=>{assert.equal(await saved(),null,'a real windup without contact is still undiscovered');await proof('windup-not-discovery');});
     await reach(async()=>!!(await saved()),'first real ribbon sync discovers the Sports cabinet');
-    if(wins){await duet.act(1);await duet.act(2);}
+    if(wins){await duet.act(1);await duet.act(2);await duet.want('phase',1);}
     else if(activeTimeout)await duet.act(1,'wrong');
    }
    assert.equal(await duetRecord(),null,'short Ribbon Duet never writes full progress');
