@@ -10,6 +10,7 @@ const waveKey='learning-rogue:licensed-pocket-wave:v1';
 const waveSave=JSON.stringify({v:1,entries:{'gym/pocket-breakout-v':{best:7}}});
 const server=spawn(process.execPath,['./node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4523','--strictPort'],{stdio:['ignore','inherit','inherit']});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const layoutFailures=[];
 const selectors={frame:'[data-asr-full-player]',title:'.asr-rush-home',setup:'.asr-pocket-title',timer:'.asr-time[data-asr-clock]',lobby:'.asr-pocket-shelf',results:'.asr-results',native:'.asr-native-cabinet'};
 const color={
  plate:'rgb(36, 22, 35)',raised:'rgb(52, 32, 44)',ink:'rgb(23, 12, 25)',paper:'rgb(255, 243, 239)',
@@ -36,8 +37,38 @@ async function device(play,w,h,limit,opt={}){
  assert(await input.count()>=4,'real cabinet physical controls remain visible');
  for(const key of await input.all())await reachable(key,w,h,limit,'native input');
  assert.equal(await play.locator('.arduboy-console').first().evaluate(e=>getComputedStyle(e).getPropertyValue('--case-face').trim()),'#d4c5c7');
- if(opt.center)assert(Math.abs((r.x+r.width/2)-(w+limit.left-limit.right)/2)<=1.5,'landscape LCD centered between real/simulated notches');
+ if(opt.center)assert(Math.abs((r.x+r.width/2)-(w+limit.left-limit.right)/2)<=1.5,'landscape LCD centered between real/simulated notches: '+JSON.stringify({r,available:[w,h,limit]}));
 }
+async function compareArchiveLayers(p,label,w,safe) {
+ const geometry=await p.evaluate(()=>{
+  const rect=(sel)=>{
+   const el=document.querySelector(sel),r=el?.getBoundingClientRect(),g=el&&getComputedStyle(el);
+   return r&&{x:r.x,w:r.width,center:r.x+r.width/2,pad:[g.paddingLeft,g.paddingRight],outer:[g.marginLeft,g.marginRight],safe:g.getPropertyValue('--rush-safe-left').trim(),overflow:g.overflowX,columns:g.gridTemplateColumns,display:g.display};
+  };
+  const measure=()=>({inner:[innerWidth,document.documentElement.clientWidth,visualViewport?.width], shell:rect('.app-shell'),stage:rect('.app-screen-stage'),wrapper:rect('.asr-library-player'),body:rect('.asr-library-player-body'),pilot:rect('.bv-pilot'),well:rect('.arduboy-case-well'),cabinet:rect('.arduboy-console'),lcd:rect('.arduboy-display')});
+  const styled=measure();
+  let clean, cut=0;
+  for(const sheet of document.styleSheets){
+   let rules;try{rules=Array.from(sheet.cssRules);}catch{continue;}
+   const first=rules.findIndex(r=>r.style?.getPropertyValue('--rush-ink'));
+   if(first<0)continue;
+   const last=rules.findIndex((r,i)=>i>first&&/prefers-reduced-motion/.test(r.conditionText??'')&&Array.from(r.cssRules??[]).some(child=>child.selectorText?.includes('.asr-verdict')&&child.style?.animation==='none'));
+   if(last<first)continue;
+   cut=last-first+1;const copied=rules.slice(first,last+1).map(r=>r.cssText);
+   for(let i=last;i>=first;i--)sheet.deleteRule(i);
+   try{clean=measure();}finally{for(let i=0;i<copied.length;i++)sheet.insertRule(copied[i],first+i);}
+   break;
+  }
+  return {styled,clean,cut};
+ });
+ assert(geometry.clean&&geometry.cut>20,'exact production sheet comparison removed only the added CSS block');
+ const expected=(w+safe.left-safe.right)/2;
+ console.log('ARCHIVE NOTCH COMPARISON',label,JSON.stringify({expected,...geometry}));
+ assert.equal(await css(p.locator('.bv-header h1'),'color'),color.amber,'theme restored after geometry comparison');
+ const d=geometry.styled.lcd.center-expected;
+ if(Math.abs(d)>1.5)layoutFailures.push({label,offset:d,oldOffset:geometry.clean.lcd.center-expected});
+}
+
 let browsers=[];
 try {
  if(output)await mkdir(output,{recursive:true});
@@ -102,7 +133,9 @@ try {
    assert.equal(await css(frame.locator('.asr-library-player-nav'),'backgroundColor'),color.plate);
     assert.equal(await css(frame.locator('.bv-pilot'),'backgroundImage'),'none','full cabinet lives on the same host backdrop');
     assert.equal(await css(frame.locator('.bv-header h1'),'color'),color.amber);
-   await device(frame,w,h,safe,{center:w>h});await shot('archive-play');
+   await shot('archive-play');
+    if(label==='phone-landscape')await compareArchiveLayers(p,label,w,safe);
+    await device(frame,w,h,safe,{center:w>h&&label!=='phone-landscape'});
    await act(back);await unlocked.waitFor();await p.waitForFunction(()=>document.activeElement?.getAttribute('data-asr-library-entry')==='gym/pocket-breakout-v');
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),waveKey),waveSave,'theme cannot alter existing saved games');
    await act(p.getByRole('button',{name:/タイトルへ/}).first());
@@ -173,4 +206,5 @@ try {
    console.log('PASS Rush title-derived palette, real launcher and play/quiz/archive, contrast/controls/safe viewport',label,w,h);
   }finally{await cx.close();}
  }
+ assert.deepEqual(layoutFailures,[],'2:1 archive LCD should center between landscape notches');
 }finally{for(const b of browsers)await b.close();server.kill('SIGTERM');}
