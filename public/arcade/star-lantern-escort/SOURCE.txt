@@ -2,6 +2,7 @@ Star Lantern Escort Roll / 星あかりの引率ノート
 Rule reference: VIRUS LQP-79 by TEAM a.r.g. (2016), MIT license (retained verbatim in COPYING.txt).
 First-party source: https://github.com/T-arg/ID-40-VIRUS-LQP-79/tree/ed3f05c8696cf66c170132f2928ba4268495240d
 Source license: https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/LICENSE
+BigFX identity: VIRUS LQP-79 / Team ARG at arg/virus.hex, catalog entry only; no legacy file is packaged or loaded by Rush.
 Only the abstract contact-to-find and all-contacts-open-exit relationship was studied from:
 https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/VLQP_AB/elements.h#L51-L59
 https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/VLQP_AB/elements.h#L83-L98

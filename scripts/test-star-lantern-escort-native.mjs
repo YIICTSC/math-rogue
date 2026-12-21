@@ -38,7 +38,7 @@ drive(down);
 assert.equal(f(2),pos(3,3));assert.equal(f(32),pos(3,2),'the follower physically lags one step instead of teleporting');
 pathTo(pos(7,4));assert.equal(f(6),3);assert.equal(f(7),2);assert.equal(f(0),1,'contact with everyone does not win');
 pathTo(pos(9,1));assert.equal(f(0),1);assert.equal(tile(f(2)),'G');assert(f(14)<2,'first step on mat cannot skip the tail');
-drive(right);gather();assert.equal(f(0),1);assert(f(14)<2);
+drive(right);gather();assert.equal(f(0),1);assert.equal(f(14),1,'the last mascot is still physically outside');
 drive(right);gather(28);assert.equal(f(0),2);assert.equal(f(14),2);assert(f(11)>0);
 const plainWin=f(11);
 b();

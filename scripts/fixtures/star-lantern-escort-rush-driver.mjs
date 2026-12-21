@@ -11,7 +11,7 @@ export function escortDriver({host,hold,advance,reach}){
   try{await seek('leader',end);}finally{await drop();}
   await advance(17);
  }
- async function gather(t=10){const end=await hold(32);try{await advance(t*34);}finally{await end();}await advance(17);}
+ async function gather(t=10){if(await num('phase')!==0)return;const end=await hold(32);try{await advance(t*34);}finally{await end();}await advance(17);}
  async function walk(steps,settle=true){for(const k of steps){await drive(k);if(settle)await gather();}}
  async function first(){await walk([2,2,4]);await seek('seen',1);await seek('cargo',1);}
  async function second(){await walk([8,2,2,2,2,8]);await seek('seen',3);await seek('cargo',2);}
