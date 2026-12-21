@@ -1,0 +1,6 @@
+Echo Dial Receiver technical build.
+Only original Learning Rogue code is compiled; no original Arduboy program, dependencies or assets.
+sh scripts/build-echo-dial-receiver.sh public/arcade/echo-dial-receiver/core.wasm
+ECHO_NATIVE=1 sh scripts/build-echo-dial-receiver.sh /tmp/echo-dial-native
+node scripts/test-echo-dial-receiver-native.mjs /tmp/echo-dial-native public/arcade/echo-dial-receiver/core.wasm
+Import-free WASM, no original ROM.

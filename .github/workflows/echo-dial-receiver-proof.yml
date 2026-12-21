@@ -1,0 +1,93 @@
+name: Echo Dial Receiver scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-echo-dial-receiver']
+    paths:
+      - '.github/workflows/echo-dial-receiver-proof.yml'
+      - 'scripts/*echo-dial-receiver*'
+      - 'scripts/fixtures/echo-dial*'
+      - 'src/mini-games/after-school-rush/pocket/echo-dial-receiver/**'
+      - 'vendor/jez-echo-dial/**'
+      - 'public/arcade/echo-dial-receiver/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-echo-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/jez-echo-dial
+            public/arcade/echo-dial-receiver
+            scripts/build-echo-dial-receiver.sh
+            scripts/test-echo-dial-receiver-native.mjs
+            scripts/fixtures/echo-dial-receiver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight aerials
+        run: |
+          source=https://raw.githubusercontent.com/Jezzamonn/TeenyTank/9e83e83dc979ab372822da10777a128d9e14547c
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/echo-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/echo-README"
+          curl -fsSL --retry 2 "$source/TeenyTank.ino" -o "$RUNNER_TEMP/echo-orig"
+          test "$(git hash-object "$RUNNER_TEMP/echo-MIT")" = dee48dfd59bdabc351f4c14e7c6c56aed8dc3f04
+          test "$(git hash-object "$RUNNER_TEMP/echo-README")" = 82feea7b76463ed7586e661b9ae7979db9e7a8ec
+          test "$(git hash-object "$RUNNER_TEMP/echo-orig")" = 89443dbdd3be8b7787519aecf78665d653441c06
+          cmp "$RUNNER_TEMP/echo-MIT" public/arcade/echo-dial-receiver/COPYING.txt
+          sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/echo.wasm"
+          sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/echo.wasm" "$RUNNER_TEMP/repeat.wasm"
+          ECHO_NATIVE=1 sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/echo-native"
+          node scripts/test-echo-dial-receiver-native.mjs "$RUNNER_TEMP/echo-native" "$RUNNER_TEMP/echo.wasm"
+          if [ -f public/arcade/echo-dial-receiver/core.wasm ]; then
+            cmp "$RUNNER_TEMP/echo.wasm" public/arcade/echo-dial-receiver/core.wasm
+          else
+            printf 'ECHO_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/echo.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/echo.wasm"
+          git hash-object "$RUNNER_TEMP/echo.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/jez-echo-dial
+            public/arcade/echo-dial-receiver
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/echo-dial-receiver/EchoDialReceiver.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Receive all original signals with real keyboard and held touch
+        run: |
+          sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/echo-screen.wasm"
+          if [ -f public/arcade/echo-dial-receiver/core.wasm ]; then
+            cmp "$RUNNER_TEMP/echo-screen.wasm" public/arcade/echo-dial-receiver/core.wasm
+          else
+            export ECHO_TEMP_WASM="$RUNNER_TEMP/echo-screen.wasm"
+          fi
+          node scripts/test-echo-dial-receiver-browser.mjs
+        env:
+          ECHO_PROOF: echo-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: echo-real-cabinets
+          path: echo-proof
+          if-no-files-found: ignore
