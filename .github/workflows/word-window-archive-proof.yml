@@ -46,7 +46,7 @@ jobs:
           sh scripts/build-word-window-archive.sh /tmp/word-window.wasm
           sh scripts/build-word-window-archive.sh /tmp/word-window-repeat.wasm
           cmp /tmp/word-window.wasm /tmp/word-window-repeat.wasm
-          if [ -f public/arcade/word-window-archive/core.wasm ]; then cmp /tmp/word-window.wasm public/arcade/word-window-archive/core.wasm; fi
+          cmp /tmp/word-window.wasm public/arcade/word-window-archive/core.wasm
           WORD_NATIVE=1 sh scripts/build-word-window-archive.sh /tmp/word-window-oracle
           node scripts/test-word-window-archive-native.mjs /tmp/word-window.wasm /tmp/word-window-oracle
           printf 'WORD_WASM_BASE64='
@@ -71,7 +71,7 @@ jobs:
       - name: Use the verified engine and exercise six genuine cabinet viewports
         run: |
           sh scripts/build-word-window-archive.sh /tmp/word-window-screen.wasm
-          if [ -f public/arcade/word-window-archive/core.wasm ]; then cmp /tmp/word-window-screen.wasm public/arcade/word-window-archive/core.wasm; else cp /tmp/word-window-screen.wasm public/arcade/word-window-archive/core.wasm; fi
+          cmp /tmp/word-window-screen.wasm public/arcade/word-window-archive/core.wasm
           node scripts/test-word-window-archive-browser.mjs
         env:
           WORD_PROOF: word-window-proof
