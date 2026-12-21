@@ -49,7 +49,7 @@ void sweep(){
 CP void cp_begin(int level,int brief){
  g.x=63;g.y=39;g.face=1;g.level=clamp(level,0,LEVELS-1);g.brief=brief?1:0;
  const Level& l=beds[g.level];
- g.limit=g.brief?540:l.seconds*60;g.goal=g.brief?7:l.goal;g.limitPending=g.brief?7:l.cap;
+ g.limit=brief==2?0:g.brief?540:l.seconds*60;g.goal=g.brief?7:l.goal;g.limitPending=g.brief?7:l.cap;
  g.total=g.brief?10:l.total;
  g.tick=g.state=g.next=g.steps=g.cleaned=g.peak=g.pending=g.qualify=g.event=g.streak=g.highChain=0;
  g.lastX=g.lastY=g.lastPick=-1;
@@ -65,7 +65,8 @@ CP void cp_tick(int bits){
  while(g.next<g.total&&g.tick>=timeFor(g.next))spawn();
  sweep();
  if(g.pending>=g.limitPending)g.state=CROWD;
- else if(g.tick>=g.limit)g.state=g.cleaned>=g.goal?PASS:TIME;
+ else if(!g.limit&&g.cleaned>=g.goal)g.state=PASS;
+ else if(g.limit&&g.tick>=g.limit)g.state=g.cleaned>=g.goal?PASS:TIME;
 }
 CP int cp_get(int i){
  switch(i){

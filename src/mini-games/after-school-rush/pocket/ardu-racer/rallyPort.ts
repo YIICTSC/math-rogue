@@ -4,7 +4,7 @@ type Fn=(...args:number[])=>number;
 type Kernel={ar_start:Fn;ar_step:Fn;ar_get:Fn;ar_route:Fn};
 export type RallyFrame={x:number;y:number;heading:number;speed:number;offRoad:boolean;ms:number;stage:number;phase:number;
  gate:number;total:number;lap:number;best:number;finished:number};
-export type RallyPort={tracks:readonly Track[];start:(id:number,trial:boolean)=>RallyFrame;update:(bits:number)=>RallyFrame};
+export type RallyPort={tracks:readonly Track[];start:(id:number,trial:boolean,untimedTrial?:boolean)=>RallyFrame;update:(bits:number)=>RallyFrame};
 export const rallyAsset=(path:string)=>new URL(path,new URL(import.meta.env.BASE_URL,window.location.href)).href;
 export async function loadRally(bytes?:BufferSource):Promise<RallyPort>{
  let src:BufferSource;
@@ -25,5 +25,5 @@ export async function loadRally(bytes?:BufferSource):Promise<RallyPort>{
  if(tracks.length!==6||tracks.some(t=>t.points.length<3))throw Error('Unknown Research Rally map format');
  const frame=():RallyFrame=>({x:read(0)/65536,y:read(1)/65536,heading:read(2)/1e6,speed:read(3)/65536,
   offRoad:!!read(4),ms:read(5),stage:read(6),phase:read(7),gate:read(8),total:read(9),lap:read(10),best:read(11),finished:read(12)});
- return {tracks,start(id,trial){k.ar_start(id,Number(trial));return frame();},update(bits){k.ar_step(bits,30);return frame();}};
+ return {tracks,start(id,trial,untimedTrial){k.ar_start(id,trial&&untimedTrial?2:Number(trial));return frame();},update(bits){k.ar_step(bits,30);return frame();}};
 }
