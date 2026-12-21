@@ -257,7 +257,7 @@ const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mo
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,lantern.key,skyBook.key,moonlanding.key,imprinthall.key,ebbtide.key,foldatlas.key,
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,lantern.key,skyBook.key,moonlanding.key,imprinthall.key,ebbtide.key,foldatlas.key,mosslight.key,
 ]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
@@ -274,7 +274,7 @@ assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
  'lab/pocket-tailwind-handoff-lab',
  'lab/pocket-frostglass-twin-dock',
  'lab/pocket-orbit-ledger',
- shadowPress.key,wordWindow.key,bracket.key,starnumber.key,tesserae.key,postcard.key,markettrio.key,
+ shadowPress.key,wordWindow.key,bracket.key,starnumber.key,tesserae.key,postcard.key,markettrio.key, kanatrail.key,
 ]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);

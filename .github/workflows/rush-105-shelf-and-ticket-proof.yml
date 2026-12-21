@@ -1,0 +1,90 @@
+name: Scoped 105 native shelf and rendered ticket proof
+on:
+  push:
+    branches: [codex/rush-105-shelf-and-ticket-proof]
+permissions:
+  contents: read
+jobs:
+  regressions:
+    name: Rush typecheck and existing regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-after-school-rush.mjs
+      - run: node scripts/test-after-school-rush-rotation.mjs
+      - run: node scripts/test-rush-native-deck.mjs
+      - run: node scripts/test-rush-natural-shards.mjs
+      - run: node scripts/test-star-peg-solitaire-wasm.mjs
+      - run: node scripts/test-tackle-box-pilot-wasm.mjs
+      - run: node scripts/test-lagunita-lakeshore-wasm.mjs
+      - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
+      - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
+      - run: node scripts/test-escaper-droid-archive-wasm.mjs public/arcade/escaper-droid-mirror-archive/core.wasm
+      - run: node scripts/test-fast-aurora-circuit-wasm.mjs public/arcade/fast-aurora-circuit/core.wasm
+      - run: node scripts/test-hashi-star-waterway-wasm.mjs public/arcade/hashi-star-waterway/core.wasm
+      - run: node scripts/test-mystic-balloon-canopy-wasm.mjs public/arcade/mystic-balloon-canopy-lab/core.wasm
+      - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
+      - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
+      - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
+      - run: node scripts/test-pixelportal-pilot-wasm.mjs public/arcade/pixelportal-pilot/core.wasm
+      - name: Verify the reproducible Fantasy Rampage kernel
+        run: |
+          sh scripts/fantasy-rampage-four-lights-build.sh "${RUNNER_TEMP}/fantasy-rampage-four-lights.wasm"
+          cmp "${RUNNER_TEMP}/fantasy-rampage-four-lights.wasm" public/arcade/fantasy-rampage-four-lights/core.wasm
+      - name: Verify the reproducible Banana Rocker kernel
+        run: |
+          sh scripts/banana-rocker-balance-build.sh "${RUNNER_TEMP}/banana-rocker-balance.wasm"
+          cmp "${RUNNER_TEMP}/banana-rocker-balance.wasm" public/arcade/banana-rocker-balance/core.wasm
+      - name: Verify the reproducible ArduDemon kernel
+        run: |
+          sh scripts/ardudemon-starvault-build.sh "${RUNNER_TEMP}/ardudemon-starvault.wasm"
+          cmp "${RUNNER_TEMP}/ardudemon-starvault.wasm" public/arcade/ardudemon-starvault/core.wasm
+      - name: Verify the reproducible Undertow kernel
+        run: |
+          sh scripts/undertow-beacon-build.sh "${RUNNER_TEMP}/undertow-beacon.wasm"
+          cmp "${RUNNER_TEMP}/undertow-beacon.wasm" public/arcade/undertow-beacon/core.wasm
+      - run: node scripts/test-rush-gate-rally.mjs
+      - run: node scripts/test-rush-signal-lens.mjs
+      - run: node scripts/test-rush-cloud-release.mjs
+      - run: node scripts/test-rush-notebook-route.mjs
+      - run: node scripts/test-rush-rocket-trace.mjs
+      - run: node scripts/report-mini-game-rush-catalog.mjs "${RUNNER_TEMP}/minigame-rush-catalog.csv"
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --check scripts/fixtures/puddle-park-rush-driver.mjs
+      - run: node --check scripts/fixtures/farkle-rush-driver.mjs
+      - run: node scripts/test-mini-game-rush-browser.mjs
+      - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
+  ticket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: kanatrail
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
