@@ -1,0 +1,7 @@
+Prism Imprint Hall / 光の印回廊
+Independent Learning Rogue inspection game.
+Arduboy concept source: Lasers (OBN-Y07) by OBONO. Exact author tree d4b1f041789dcd1d71907654e4025d613b4ab420.
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/lasers/game.cpp#L247-L251
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/lasers/game.cpp#L300-L314
+Conceptual scope: switch your personal polarity and match it to a beam's polarity on contact. Program blob 3e77ee79a38e36226faca490cc304c98ea086ca4; first-party info.json blob 9f8fc79b82f36ce6a32d3c70567a896861152242 confirms the Arduboy title. MIT notice (c) 2016-2026 OBONO, original blob 3657729a686db9f9184055fb51b78417672e3849.
+No source code, beam geometry or moving emitters, assets, audio, constants, dependencies, original sprites, courses, branding or ROM reused. No original executable or third-party artwork inspected. New beam barriers, matching-charge/print/exit rules, shaped monochrome cues, nine original rooms, Kana renderer and independent effects.
