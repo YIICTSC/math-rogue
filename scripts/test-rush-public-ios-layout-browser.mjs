@@ -35,12 +35,16 @@ for(const {site,root} of origins){
  const pageDoc=await fetch(root,{cache:'no-store',redirect:'error'});
  assert(pageDoc.ok,'unable to read initialized production index on '+site);
  const html=await pageDoc.text();
- const indexNames=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m=>new URL(m[1],root)).filter(u=>/^index-[\w-]+\.js$/.test(u.pathname.split('/').at(-1)));
- assert(indexNames.length,site+' is missing its production index entry');
- const basename=indexNames[0].pathname.split('/').at(-1);
+ const config=html.match(/<script\b[^>]*\bid=["']startup-config["'][^>]*>([\s\S]*?)<\/script>/i);
+ assert(config,site+' is missing its production startup manifest');
+ const startup=JSON.parse(config[1]);
+ assert(typeof startup.entry==='string'&&typeof startup.worker==='boolean',site+' contains an invalid production startup manifest');
+ const moduleUrl=new URL(startup.entry,root);
+ assert.equal(moduleUrl.origin,root.origin,site+' boot entry left the approved origin');
+ const basename=moduleUrl.pathname.split('/').at(-1);
  assert(signedIndexCandidates.includes(basename),site+' does not yet serve a module entry emitted by the approved production build: '+basename);
- const res=await fetch(indexNames[0],{cache:'no-store',redirect:'error'});
- assert(res.ok,site+' exact approved entry missing');
+ const res=await fetch(moduleUrl,{cache:'no-store',redirect:'error'});
+  assert(res.ok,site+' exact approved entry missing');
  const script=Buffer.from(await res.arrayBuffer());
  console.log('APPROVED PUBLIC ENTRY',site,basename,sha256(script));
  fingerprints.set(site,{index:basename,indexSha:sha256(script)});
@@ -75,8 +79,10 @@ try {
      const errors=[];page.on('pageerror',err=>errors.push(err.message));
      page.setDefaultTimeout(22000);
      const rushAssets=new Map();
+     let browserEntry;
      page.on('response',resp=>{
       const u=new URL(resp.url()),name=u.pathname.split('/').at(-1);
+      if(u.origin===root.origin&&resp.ok()&&name===fingerprints.get(site).index)browserEntry=resp;
       if(u.origin===root.origin&&resp.ok()&&(/^AfterSchoolRush-[\w-]+\.js$/.test(name)||/\/assets\/[\w-]+\.css$/.test(u.pathname)))rushAssets.set(name,resp);
      });
      const target=new URL(root);target.searchParams.set('_proof',release.slice(0,12));
@@ -261,6 +267,8 @@ try {
       if(i<2)await reach(async()=>await challenge.count()&&(await quizScope())!==actual,120);
      }
      await page.locator('.asr-results').waitFor();
+     assert(browserEntry,'the production entry was not loaded by the live browser');
+     assert.equal(sha256(await browserEntry.body()),fingerprints.get(site).indexSha,'browser used a different entry from the production manifest');
      const loaded=await Promise.all([...rushAssets].sort(([a],[b])=>a.localeCompare(b)).map(async ([name,response])=>[name,await response.body()]));
      const fingerprinted=loaded.filter(([name,bytes])=>name.endsWith('.js')?bytes.includes(Buffer.from('data-asr-clock')):bytes.includes(Buffer.from('--rush-safe-top')));
      assert(fingerprinted.some(([name])=>name.endsWith('.js')),'production lazy JS has the new Rush clock markup');
