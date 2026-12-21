@@ -33,7 +33,7 @@ for(const [i,b] of courses.entries()){
 assert.equal(new Set(masks).size,9);
 // The round specimen crosses its own dock (cell 5), never rests there, and cannot discover.
 go('B',0,1);slide(2,2,'edge',2);let crossed=false;
-slide(1,7,'edge',5,()=>{if(v(6)===5){crossed=true;assert(v(9));assert.equal(v(15),0);}});
+slide(1,7,'edge',5,()=>{if(v(6)===5){crossed=true;assert(v(9));assert.equal(v(15),0);assert.equal(v(14),0,'transient overlap does not count as docked');}});
 assert(crossed);assert.equal(v(15),0);assert.equal(v(14),0);
 // Real undo returns to the earlier stop, not the time or moves. One undo only.
 go('T',16);assert.equal(v(6),2);assert.equal(v(4),2);assert.equal(v(21),0);go('T',16);assert.equal(v(6),2);

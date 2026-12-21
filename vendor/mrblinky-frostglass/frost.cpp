@@ -14,7 +14,7 @@ static constexpr Course boards[]={
   {"....BA..............+............#.##..#...#..#.",18,28,5,4,12},
 };
 static_assert(sizeof(boards)/sizeof(*boards)==9);
-struct State { int stage,trial,ticks,phase,a,b,focus,toward,step,dest,wait,old,oldFocus,undo,used,verified,serial,sound,why,stop,last,score; };
+struct State { int stage,trial,ticks,phase,a,b,focus,toward,step,dest,wait,old,oldFocus,undo,used,verified,serial,sound,why,stop,score; };
 static State s;
 static const Course& board(){return boards[s.trial?8:s.stage];}
 static int docks(){return (s.a==board().goalA?1:0)|(s.b==board().goalB?2:0);}
@@ -31,12 +31,14 @@ static void settle(){
  }else if(s.used>=board().budget){s.phase=2;s.why=6;signal(5);}
 }
 extern "C" void frost_begin(int stage,int trial){
- s={};s.trial=!!trial;s.stage=stage<0?0:stage>7?7:stage;s.a=board().a;s.b=board().b;s.ticks=s.trial?660:0;
+ auto* bytes=reinterpret_cast<volatile unsigned char*>(&s);
+ for(unsigned i=0;i<sizeof(State);++i)bytes[i]=0;
+ s.trial=!!trial;s.stage=stage<0?0:stage>7?7:stage;s.a=board().a;s.b=board().b;s.ticks=s.trial?660:0;
  s.old=-1;s.dest=-1;
 }
 extern "C" int frost_tick(int e){
  if(s.phase)return s.phase;
- if(s.trial&&--s.ticks==0){s.toward=0;s.step=0;s.wait=0;s.phase=3;s.why=7;signal(5);return 3;}
+ if(s.trial&&--s.ticks==0){if(s.toward)current()=s.old;s.toward=0;s.step=0;s.wait=0;s.phase=3;s.why=7;signal(5);return 3;}
  if(s.toward){
   if(++s.wait>=4){s.wait=0;current()+=s.step;
    if(current()==s.dest)settle();
@@ -60,7 +62,7 @@ extern "C" int frost_tick(int e){
  }
  if(q==current()){s.why=8;signal(1);return 0;}
  s.old=current();s.oldFocus=s.focus;s.undo=1;s.dest=q;s.stop=cause;s.toward=d;s.step=step;s.wait=0;
- s.why=9;s.last=0;++s.used;
+ s.why=9;++s.used;
  return 0;
 }
 extern "C" int frost_tile(int pos){return pos>=0&&pos<48?board().map[pos]:0;}
@@ -68,7 +70,7 @@ extern "C" int frost_get(int k){
  switch(k){
  case 0:return s.phase;case 1:return s.trial;case 2:return s.stage;case 3:return s.ticks;case 4:return s.used;case 5:return board().budget;
  case 6:return s.a;case 7:return s.b;case 8:return s.focus;case 9:return s.toward;case 10:return s.dest;case 11:return s.wait;
- case 12:return board().goalA;case 13:return board().goalB;case 14:return docks();case 15:return s.verified;
+ case 12:return board().goalA;case 13:return board().goalB;case 14:return s.toward?docks()&~(s.focus?2:1):docks();case 15:return s.verified;
  case 16:return s.serial;case 17:return s.sound;case 18:return s.why;case 19:return s.score;case 20:return s.old;
  case 21:return s.undo;case 22:return s.stop;
  default:return -1;
