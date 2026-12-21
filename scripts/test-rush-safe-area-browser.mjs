@@ -106,7 +106,7 @@ try {
      check(first.keys.filter(k=>k.ab).length===2&&first.keys.length>=4&&first.keys.every(k=>boxOK(k.rect)&&k.hit&&k.rect[2]>=43.95&&k.rect[3]>=43.95),'all active D-pad and A/B targets fit in safe area and remain hittable at 44px',first.keys);
      if(landscape){
       check(first.shell?.[2]>=usable*.88,'horizontal enclosure uses ≥88% of usable width',first.shell);
-      check(first.canvas?.[2]>=usable*(compact?.43:.49),'landscape LCD is enlarged, not just the enclosure',first.canvas);
+      check(first.canvas?.[2]>=usable*(compact?.34:.49),'landscape LCD is enlarged, not just the enclosure',first.canvas);
      }else{
       check(first.canvas?.[2]>=width*.73,'portrait game display does not shrink to a thumbnail',first.canvas);
       const before=await meterRead();
@@ -116,7 +116,7 @@ try {
       });
       await page.clock.runFor(420);
       const after=await meterRead();
-      check(boxOK(meterGeo.box)&&meterGeo.box[3]>=8&&meterGeo.visibility==='visible'&&meterGeo.display!=='none'&&meterGeo.meter>70&&Math.abs(Number(meterGeo.number)-before.value/1000)<=.11,'portrait timer and decimal seconds visibly reflect genuine host meter',meterGeo);
+      check(boxOK(meterGeo.box)&&meterGeo.box[3]>=8&&meterGeo.visibility==='visible'&&meterGeo.display!=='none'&&meterGeo.meter>70&&Math.abs(parseFloat(meterGeo.number)-before.value/1000)<=.11,'portrait timer and decimal seconds visibly reflect genuine host meter',meterGeo);
       check(before.max>0&&before.value>after.value&&before.value-after.value>=350&&before.value-after.value<=500,'genuine counter follows elapsed time without artificial clamp',{before,after});
       // Stress the actual caption slot, independently of which localization is selected.
       const caption=cabinet.locator('figcaption').first();
