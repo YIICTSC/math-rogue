@@ -42,10 +42,10 @@ function gamepad(){
 }
 
 type Props={
- languageMode?:LanguageMode;palette?:PegPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+ languageMode?:LanguageMode;palette?:PegPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
-export function StarPegSolitaire({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,
+export function StarPegSolitaire({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<PegCore|null>(null);
@@ -106,14 +106,14 @@ export function StarPegSolitaire({languageMode='JAPANESE',palette='original',emb
     const s=readPeg(c);
     if(key!==k){key=k;setScreen(s);}
     const brush=canvas.current?.getContext('2d');
-    if(brush){look=view;renderPeg(brush,s,opts.palette,opts.languageMode!=='ENGLISH');}
+    if(brush){look=view;renderPeg(brush,s,opts.palette,opts.languageMode!=='ENGLISH',trial&&untimedTrial);}
    }
    raf=requestAnimationFrame(t=>frame(c,t));
   }
   void loadPeg(coreUrl??url('core.wasm'),stop.signal).then(c=>{
    if(stop.signal.aborted)return;
    if(!trial)try{const n=Number(localStorage.getItem(SAVE));if(Number.isInteger(n)&&n>=0&&n<16)progress=n;}catch{}
-   core.current=c;c.peg_reset(progress,trial?1:0);
+   core.current=c;c.peg_reset(progress,trial?(untimedTrial?2:1):0);
    if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
@@ -121,7 +121,7 @@ export function StarPegSolitaire({languageMode='JAPANESE',palette='original',emb
    stop.abort();cancelAnimationFrame(raf);clearInput();core.current=null;
    window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);
   };
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,trial,untimedTrial]);
  const tr=(s:Parameters<typeof gameText>[1])=>gameText(languageMode,s);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.altKey||e.ctrlKey||e.metaKey||(e.key==='Enter'&&e.target instanceof HTMLButtonElement))return;

@@ -57,12 +57,13 @@ static bool near(int x,int y,int px,int py,int radius){
  return dx*dx+dy*dy<=radius*radius;
 }
 extern "C" {
+ static bool untimedTrial;
  int si_begin(int level,int trial) {
   // Clear explicitly: deterministic, no host runtime/memory imports.
   tide.phase=tide.tick=tide.prev=tide.invuln=tide.open=tide.charge=tide.pulses=tide.launches=0;
   tide.lastTier=-1;tide.hits=tide.misses=tide.score=tide.note=tide.event=tide.sonar=tide.waveAge=0;
   tide.waveX=tide.waveY=tide.waveTier=tide.qualified=tide.pearls=tide.rawMoves=tide.canceled=0;
-  tide.charging=false;tide.trial=trial?1:0;
+  tide.charging=false;tide.trial=trial?1:0;untimedTrial=trial==2;
   tide.level=tide.trial?0:1+cap(level,0,8);
   tide.x=12*16;tide.y=map().start*16;tide.hp=tide.trial?3:4;
   return tide.level;
@@ -123,11 +124,11 @@ extern "C" {
    }
   }
   int needed=0;for(int i=0;i<4;++i)if(enabled(i))needed|=1<<i;
-  if(!tide.hp||tide.tick>=(tide.trial?540:1500)){
+  if(!tide.hp||(!untimedTrial&&tide.tick>=(tide.trial?540:1500))){
    tide.phase=2;tide.charging=false;tide.charge=0;event(10);
   }else if(tide.open==needed&&near(x,y,115,map().finish,7)){
    tide.phase=1;tide.charging=false;tide.charge=0;
-   tide.score+=tide.hp*15+(tide.trial?540:1500)/30-tide.tick/30;
+   tide.score+=tide.hp*15+(untimedTrial?0:(tide.trial?540:1500)/30-tide.tick/30);
    event(9);
   }
   tide.prev=keys;

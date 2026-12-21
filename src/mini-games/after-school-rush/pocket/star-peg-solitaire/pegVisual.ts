@@ -44,7 +44,7 @@ const themes={
  original:{base:'#131a1d',shadow:'#39434a',edge:'#84928c',peg:'#f2f5db'},
  pocket:{base:'#211832',shadow:'#423761',edge:'#9bc8a6',peg:'#ffd891'},
 };
-export function renderPeg(c:C,s:PegScreen,palette:PegPalette,kana:boolean){
+export function renderPeg(c:C,s:PegScreen,palette:PegPalette,kana:boolean,untimedTrial=false){
  const p=themes[palette];
  const rect=(x:number,y:number,w:number,h:number,k:string)=>{
   f(c,x,y,w,1,k);f(c,x,y+h-1,w,1,k);f(c,x,y,1,h,k);f(c,x+w-1,y,1,h,k);
@@ -116,7 +116,7 @@ export function renderPeg(c:C,s:PegScreen,palette:PegPalette,kana:boolean){
   ascii('A',72,42,p.edge);word(s.selected>=0?'とぶ':labels.pick,s.selected>=0?'JUMP':'PICK',79,41);
  }
  ascii('B',72,53,p.edge);word(labels.undo,'UNDO',79,52);
- if(s.trial){
+ if(s.trial&&!untimedTrial){
   ascii(String(Math.ceil(s.remaining/60)),113,29,p.peg);
   f(c,110,37,11,1,p.shadow);f(c,110,37,Math.ceil(11*s.remaining/(29*60)),1,p.edge);
  }

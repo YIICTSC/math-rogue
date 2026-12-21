@@ -41,7 +41,7 @@ const labels={1:S.left,2:S.right,4:S.up,8:S.down,16:S.a,32:S.b} as const;
 const tones:Readonly<Record<number,readonly number[]>>={1:[410,590],2:[245,175],3:[235,340,448],5:[210,175],6:[495,583,700],7:[400,553]};
 const path=(name:string)=>new URL(PATH+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 type Props={
- languageMode?:LanguageMode;palette?:DownPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+ languageMode?:LanguageMode;palette?:DownPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
 function padMask(){
@@ -52,7 +52,7 @@ function padMask(){
  }}catch{}
  return 0;
 }
-export function DownDraftShaft({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function DownDraftShaft({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const view=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
@@ -138,7 +138,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
    if(next!==lastView){
     lastView=next;
     const row=downScreen(c),context=lcd.current?.getContext('2d');
-    if(context)drawDown(context,row,c,a.palette,a.languageMode!=='ENGLISH',!!reduced?.matches,a.paused);
+    if(context)drawDown(context,row,c,a.palette,a.languageMode!=='ENGLISH',!!reduced?.matches,a.paused,trial&&untimedTrial);
     setData(row);
     if(!trial&&row.phase===DownPhase.Title)setRecord(best[row.stage*2+row.pace]);
    }
@@ -147,7 +147,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   void loadDown(coreUrl??path('core.wasm'),stop.signal).then(c=>{
    if(stop.signal.aborted)return;
-   engine.current=c;c.dd_reset(progress,pace,trial?1:0);
+   engine.current=c;c.dd_reset(progress,pace,trial?(untimedTrial?2:1):0);
    io.current={
     input(v){if(ended.current||live.current.paused||document.hidden)return;
      time(c,performance.now());localMask=v;c.dd_input(v|gamepad);settle(c);
@@ -161,7 +161,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
    window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);
    held.current.clear();const a=audio.current;audio.current=null;if(a)void a.close().catch(()=>{});
   };
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,trial,untimedTrial]);
  const tr=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.target instanceof HTMLSelectElement||e.altKey||e.ctrlKey||e.metaKey||

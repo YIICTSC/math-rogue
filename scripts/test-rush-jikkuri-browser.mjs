@@ -140,6 +140,24 @@ try{
   assert.equal(await stored(p,word),null);assert.equal(await stored(p,marble),null);
   await p.close();
  }
+ for(const [id,code,marker] of [
+  ['lab/pocket-hashi-star-waterway','hs','cursor'],['lab/pocket-little-rook-studio','lr','cursor'],
+  ['lab/pocket-bangi-star-seeds','bg','socket'],['lab/pocket-klondike-workshop','kc','x'],
+ ]){
+  const p=await visit([id],false);await runMode(p,'jikkuri','puzzle');assert.equal(await entry(p),id);
+  const game=p.locator('[data-'+code+'-phase]'),point='data-'+code+'-'+marker;
+  await reach(p,async()=>await game.count()>0&&await game.getAttribute(point)!==null,id+' native state loaded');
+  assert.equal(await game.getAttribute('data-'+code+'-phase'),'2');
+  await p.clock.runFor(41000);
+  assert.equal(await status(p).getAttribute('data-asr-screen'),'play');
+  assert.equal(await game.getAttribute('data-'+code+'-phase'),'2');
+  const before=await game.getAttribute(point);
+  await game.locator('[data-'+code+'-control="2"]').click();await p.clock.runFor(120);
+  if(await game.getAttribute(point)===before){await game.locator('[data-'+code+'-control="1"]').click();await p.clock.runFor(120);}
+  assert.notEqual(await game.getAttribute(point),before,id+' game accepts actual input long after former JS limit');
+  assert.equal(await stored(p,id),null);
+  await p.close();
+ }
  {
   const p=await visit([rally],false);await runMode(p,'jikkuri','race');
   assert.equal(await entry(p),rally);

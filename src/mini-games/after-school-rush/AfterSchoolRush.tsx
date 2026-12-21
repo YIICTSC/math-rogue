@@ -6,7 +6,7 @@ import { SpirePilot } from './pocket/spire/SpirePilot';
 import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import { useGameplayGamepad, PAD } from '../../hooks/useGameplayGamepad';
@@ -140,7 +140,7 @@ function AfterSchoolRushScene({
     stageRef.current=next;
     const cabinetOwnsAudio = switchAudioOwner(next, Boolean(pocketOpen));
     setStage(next);
-    if(!('pausedAt' in next)||next.pausedAt===undefined)setConcede(false);
+    if('pausedAt' in old&&old.pausedAt!==undefined&&(!('pausedAt' in next)||next.pausedAt===undefined))setConcede(false);
     if(next.tag==='study')setQuizCorrect(null);
     sound(()=>{
       if(next.tag==='ready'&&old.tag!=='ready')audioService.playMiniRushCue(isSpeedUp(next.run)?'speed':'ready');
@@ -304,11 +304,12 @@ function AfterSchoolRushScene({
   const seconds=(Math.ceil(remaining/100)/10).toFixed(1);
   const timerText=l(`${seconds} 秒`,`${seconds} s`,`${seconds} びょう`);
   const skin={'--asr-accent':isFinale?'#ffb4b7':'#ffdc68','--asr-backdrop':'url("'+assetUrl(HALL)+'")'} as React.CSSProperties;
-  const archiveRecords=pocketList(genre);
-  const known=knownOf(wavePocket,spireProgress);
-  const unseenTotal=unseenJikkuriGames(known).length;
+  const archiveRecords=useMemo(()=>pocketList(genre),[genre]);
+  const known=useMemo(()=>knownOf(wavePocket,spireProgress),[wavePocket,spireProgress]);
+  const unseenTotal=useMemo(()=>unseenJikkuriGames(known).length,[known]);
+  const unseenByGenre=useMemo(()=>new Map(POCKET_GENRE_IDS.map(id=>[id,unseenJikkuriGames(known,id).length])),[known]);
   const resultGenre=stage.tag==='results'&&(stage.run.mode.kind==='rush'||stage.run.mode.kind==='jikkuri')?stage.run.mode.genre:undefined;
-  const resultRemaining=stage.tag==='results'&&stage.run.mode.kind==='jikkuri'?unseenJikkuriGames(known,resultGenre).length:0;
+  const resultRemaining=stage.tag==='results'&&stage.run.mode.kind==='jikkuri'?(resultGenre?unseenByGenre.get(resultGenre)??0:unseenTotal):0;
   const openLibrary=()=>{setGenre(undefined);setMenu('library');if(stageRef.current.tag!=='lobby')show({tag:'lobby'});};
   const progressFor=(id:LicensedPocketKey)=>id===SPIRE_KEY?spireProgress:wavePocket[id];
   if(pocketOpen) return (
@@ -392,7 +393,7 @@ function AfterSchoolRushScene({
             <h2>{l('ジャンル別ステージ','Genre stages','ジャンルべつ ステージ')}</h2>
             <div className="asr-native-genres">
               {POCKET_GENRE_IDS.map(id=>{
-                const done=modeChoice==='jikkuri'&&!unseenJikkuriGames(known,id).length;
+                const done=modeChoice==='jikkuri'&&!unseenByGenre.get(id);
                 return <button key={id} type="button" data-pocket-stage={id} disabled={done} onClick={()=>launch(id)}>
                   {gameText(languageMode,POCKET_GENRES[id])}{done&&(' · '+l('コンプリート','Complete','コンプリート'))}
                 </button>;

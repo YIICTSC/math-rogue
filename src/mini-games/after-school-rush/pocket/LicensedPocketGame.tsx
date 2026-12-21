@@ -185,7 +185,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===MICROTD_GARDEN_LAB_KEY?
-    <MicroTdGardenLab onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <MicroTdGardenLab untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===TROLLY_FISH_CURRENT_KEY?
@@ -193,7 +193,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===DOWNDRAFT_SHAFT_KEY?
-    <DownDraftShaft onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <DownDraftShaft untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===PIXELPORTAL_TIDAL_ARCHES_KEY?
@@ -482,7 +482,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===RIFT_GLOWLANE_KEY?
-    <RiftGlowlane onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <RiftGlowlane untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===MYSTIC_BALLOON_CANOPY_LAB_KEY?
@@ -493,7 +493,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel}
       renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===SIRENE_TIDE_LANTERN_KEY?
-    <SireneTideLantern onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <SireneTideLantern untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===ESCAPER_DROID_MIRROR_ARCHIVE_KEY?
@@ -516,7 +516,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
     <OctetNightPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===LAGUNITA_LAKESHORE_KEY?
-    <LagunitaLakeshore onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <LagunitaLakeshore untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===UNDERTOW_BEACON_KEY?
@@ -524,17 +524,17 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===TACKLE_BOX_KEY?
-    <TackleBoxPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <TackleBoxPilot untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===JUMP_BOY_2_KEY?
     <JumpBoy2Pilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===DAZZLE_GLASSWIND_KEY?
-    <DazzleGlasswind onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <DazzleGlasswind untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===STAR_PEG_KEY?
-    <StarPegSolitaire onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <StarPegSolitaire untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===TILES_MOSAIC_KEY?
     <TilesMosaicPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}

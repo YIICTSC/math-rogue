@@ -1,0 +1,129 @@
+# Jikkuri native deadline inventory: 117 cabinet entry points
+
+Checked exact 117 catalog and `LicensedPocketGame.tsx` routing at `466ab396992eb9bdb6fd2312c134d9f77487b06d`. Spire is the single direct host route; all 116 other routes go through `LicensedPocketGame`. A local rendering timer is not treated as a campaign deadline: a falling object's contact, note window, authored course finish, or damage source may naturally cause failure. Browser Playwright is representative; sources and actual native sequencers identify the rest. Full play and original short trial outside Jikkuri retain normal/reproducible behavior.
+
+- **converted** (39): 専用ホスト経路。締切がある旧エンジンは既存の 0・1 に新しい 2 を追加する。Acorn と Shadow Breeze は運動上のイベント終端を残し、その正当な失敗をホストに返す。
+- **host-variant** (42): 既存の hostOwnsDeadline が実エンジンに渡り、ホスト試遊で全体締切を設定しない。
+- **wrapper-owned** (4): ホスト所有フラグがブラウザー側の締切を停止する。カーネルの固有制約のみ残る。
+- **native-cadence** (18): 音符・球・対戦相手・敵・床などの進行テンポと固有失敗だけ。モードの独立した全体締切なし。
+- **native-open** (14): 操作で変化するパズル、または対戦／物理の自然な失敗だけ。全体締切なし。必要ならプレイヤーの確認つきあきらめを使用。
+
+| Cabinet module | Deadline control |
+|---|---|
+| `hollow/HollowPilot` | native-cadence |
+| `flappy-ball/FlappyBallPilot` | native-cadence |
+| `pawn-path/PawnPathPilot` | native-open |
+| `waterline/WaterlinePilot` | native-open |
+| `cloudgarden/CloudGardenPilot` | native-open |
+| `rooftop-rescue/RooftopRescuePilot` | native-cadence |
+| `maze-rider/MazeRiderPilot` | native-open |
+| `joinery/JoineryPilot` | native-open |
+| `laser-maze/LightGreenhousePilot` | native-open |
+| `starcross/StarCrossPilot` | native-cadence |
+| `ardu-racer/ResearchRallyPilot` | converted |
+| `montana/MontanaStudyPilot` | native-open |
+| `pocketchi/PocketchiPilot` | native-open |
+| `ardu-skiing/ArduSkiingPilot` | native-cadence |
+| `logix/LogixPilot` | native-open |
+| `buck-clockwork/BuckClockwork` | converted |
+| `trolly-fish/TrollyFishPilot` | host-variant |
+| `fast-aurora-circuit/FastAuroraCircuitPilot` | host-variant |
+| `farkle-classroom-dice/FarkleClassroomDice` | converted |
+| `poop-panic-puddle-park/PoopPanicPuddlePark` | converted |
+| `hashi-star-waterway/HashiStarWaterwayPilot` | wrapper-owned |
+| `shadow-breeze-mail/ShadowBreezeMail` | converted |
+| `spark-chime-school/SparkChimeSchool` | native-cadence |
+| `rain-garden-relay/RainGardenRelay` | converted |
+| `moonlight-mini-putt/MoonlightMiniPutt` | converted |
+| `windward-ring-flight/WindwardRingFlight` | converted |
+| `phase-rail-workshop/PhaseRailWorkshop` | converted |
+| `starlight-memory-post/StarlightMemoryPost` | converted |
+| `sunbeam-sums/SunbeamSums` | converted |
+| `lantern-circuit/LanternCircuitCourier` | converted |
+| `observatory-lens/ObservatoryLensMatch` | converted |
+| `frostglass-twin-dock/FrostglassTwinDock` | converted |
+| `starlit-parcel-deck/StarlitParcelDeck` | host-variant |
+| `quiet-moon-landing/QuietMoonLanding` | host-variant |
+| `kitten-balloon-relay/KittenBalloonRelay` | host-variant |
+| `star-number-grid/StarNumberGrid` | host-variant |
+| `forkline-rally/ForklineRally` | host-variant |
+| `prism-imprint-hall/PrismImprintHall` | host-variant |
+| `dusk-aviary-guide/DuskAviaryGuide` | host-variant |
+| `sunset-tesserae-box/SunsetTesseraeBox` | host-variant |
+| `livewire-lantern/LivewireLantern` | host-variant |
+| `ebbtide-lock-survey/EbbtideLockSurvey` | host-variant |
+| `split-footwork/SplitFootwork` | host-variant |
+| `automaton-postcard-slide/AutomatonPostcardSlide` | host-variant |
+| `mist-canopy-lab/MistCanopyLab` | host-variant |
+| `fold-atlas-circuit/FoldAtlasCircuit` | host-variant |
+| `sunpatch-nap-nook/SunpatchNapNook` | host-variant |
+| `market-trio-conveyor/MarketTrioConveyor` | host-variant |
+| `warp-shuttle-sprint/WarpShuttleSprint` | host-variant |
+| `mosslight-breath-survey/MosslightBreathSurvey` | host-variant |
+| `sunbeam-crossing-guide/SunbeamCrossingGuide` | host-variant |
+| `kana-trail-tickets/KanaTrailTickets` | host-variant |
+| `windowlight-photo-run/WindowlightPhotoRun` | host-variant |
+| `ridge-rope-partners/RidgeRopePartners` | host-variant |
+| `arcane-panel-bowl/ArcanePanelBowl` | host-variant |
+| `arrow-lift-courier/ArrowLiftCourier` | host-variant |
+| `polaris-coil-ferry/PolarisCoilFerry` | host-variant |
+| `moonshade-clearance-hall/MoonshadeClearanceHall` | host-variant |
+| `starhouse-lift-keeper/StarhouseLiftKeeper` | host-variant |
+| `glaze-stamp-guild/GlazeStampGuild` | host-variant |
+| `echo-dial-receiver/EchoDialReceiver` | host-variant |
+| `saltwind-barter-ports/SaltwindBarterPorts` | host-variant |
+| `specimen-scale-bench/SpecimenScaleBench` | host-variant |
+| `sunbeam-marble-works/SunbeamMarbleWorks` | host-variant |
+| `chalk-drift-relay/ChalkDriftRelay` | host-variant |
+| `lantern-bracket-lab/LanternBracketLab` | host-variant |
+| `word-window-archive/WordWindowArchive` | converted |
+| `cloud-notebook/CloudNotebook` | converted |
+| `komorebi-shadow-press/KomorebiShadowPress` | converted |
+| `ribbon-duet/RibbonDuet` | native-cadence |
+| `acorn-loop-catcher/AcornLoopCatcher` | converted |
+| `orbit-ledger/OrbitLedger` | converted |
+| `tailwind-handoff-lab/TailwindHandoffLab` | converted |
+| `canal-colorworks/CanalColorworks` | converted |
+| `prism-seal-bench/PrismSealBench` | converted |
+| `overnight-gear-courier/DawnGearCourier` | converted |
+| `snowline-repair-cart/SnowlineRepairCart` | converted |
+| `library-book-relay/LibraryBookRelay` | converted |
+| `clockwork-arc-lab/ClockworkArcLab` | converted |
+| `pocket-klondike-workshop/KlondikeWorkshopPilot` | wrapper-owned |
+| `letterpress-paths/LetterpressPaths` | converted |
+| `little-rook-studio/LittleRookStudioPilot` | wrapper-owned |
+| `satellite-relay/SatelliteRelay` | converted |
+| `bangi-star-seeds/BangiStarSeedsPilot` | wrapper-owned |
+| `starlamp-beat-lab/StarlampBeatLab` | native-cadence |
+| `catacomb-archive/CatacombArchive` | converted |
+| `rift-glowlane/RiftGlowlane` | converted |
+| `mystic-balloon-canopy-lab/MysticBalloonCanopyPilot` | host-variant |
+| `german-whist-lantern-library/GermanWhistLanternLibrary` | native-cadence |
+| `sirene-tide-lantern/SireneTideLantern` | converted |
+| `escaper-droid/EscaperDroidPilot` | host-variant |
+| `fantasy-rampage-four-lights/FantasyRampageFourLights` | native-cadence |
+| `microtd-garden-lab/MicroTdGardenLab` | converted |
+| `downdraft-shaft/DownDraftShaft` | converted |
+| `pixelportal/PixelPortalPilot` | host-variant |
+| `jelliboi/JelliBoiPilot` | host-variant |
+| `ardubuggy/ArduBuggyPilot` | host-variant |
+| `banana-rocker-balance/BananaRockerBalance` | native-cadence |
+| `ardudemon-starvault/ArduDemonStarvault` | native-cadence |
+| `octet-night/OctetNightPilot` | host-variant |
+| `lagunita-lakeshore/LagunitaLakeshore` | converted |
+| `undertow-beacon/UndertowBeaconPilot` | native-cadence |
+| `tackle-box/TackleBoxPilot` | converted |
+| `jump-boy-2/JumpBoy2Pilot` | native-cadence |
+| `dazzle-glasswind/DazzleGlasswind` | converted |
+| `star-peg-solitaire/StarPegSolitaire` | converted |
+| `tiles-mosaic/TilesMosaicPilot` | native-open |
+| `go-home-specimen-lab/GoHomeSpecimenLab` | native-open |
+| `incher/IncherPilot` | native-cadence |
+| `stellar-impact/StellarImpactPilot` | converted |
+| `floor-fall/FloorFallPilot` | native-cadence |
+| `santas-happy-little-packer/SantaPackerPilot` | native-open |
+| `reverse-mermaid-hockey/ReverseMermaidHockeyPilot` | converted |
+| `knight-move/KnightMovePilot` | native-open |
+| `ring-puzzle/RingPuzzlePilot` | native-open |
+| `breakout-v/BreakoutVPilot` | native-cadence |
+| `spire/SpirePilot` | native-cadence |

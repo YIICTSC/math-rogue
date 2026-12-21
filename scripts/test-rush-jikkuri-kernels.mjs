@@ -30,4 +30,17 @@ const open={ 'moonlight-mini-putt':[0,3],'sunbeam-sums':[0,2],'lantern-circuit':
  'starlight-memory-post':[0,4],'phase-rail-workshop':[0,3],'snowline-repair-cart':[0,3],
  'library-book-relay':[0,3], 'cloud-notebook':[0,2], 'windward-ring-flight':[0,3] };
 if(open[id])assert.notEqual(after[open[id][0]],open[id][1],id+' reached native expiry during Jikkuri');
-console.log(id+' '+cases+' ordinary states byte-equivalent; real untimed engine state verified');
+const phaseKey=open[id]?.[0]??0;
+ const stillPlaying=id==='starlight-memory-post'?after[phaseKey]===1:after[phaseKey]===0;
+ if(stillPlaying){
+  const idle=create(current);start(idle,0,2);for(let i=0;i<1900;i++)tick(idle,0,0);
+  assert.deepEqual(read(idle),after,id+' independent simulation before late input');
+  const press=[2,0,8,0,1,0,4,0,16,0,32,0];
+  let lateResponse=false;
+  for(let frame=0;frame<96;frame++){
+   const input=press[frame%press.length];tick(now,input,input);tick(idle,0,0);
+   const quiet=read(idle);if(read(now).some((v,i)=>v!==quiet[i]))lateResponse=true;
+  }
+  assert(lateResponse,id+' actual controls must change native state beyond old local clock');
+ }
+ console.log(id+' '+cases+' ordinary exact states; '+(stillPlaying?'late native controls respond':'intrinsic course loss distinct from time'));

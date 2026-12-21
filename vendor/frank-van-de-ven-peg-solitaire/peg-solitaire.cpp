@@ -65,8 +65,9 @@ void undo(){
  cursor=j.from;selected=-1;++pegs;cue=3;
 }
 }
+static bool untimedTrial;
 extern "C" void peg_reset(int progress,int small){
- trial=small?1:0;saved=progress>=0&&progress<COUNT?progress:0;previous=0;
+ trial=small?1:0;untimedTrial=small==2;saved=progress>=0&&progress<COUNT?progress:0;previous=0;
  start(trial?0:saved);
  if(!trial)phase=Title;
 }
@@ -99,12 +100,12 @@ extern "C" void peg_tick(int held){
  if(pegs==1&&board[CENTER]==1){
   phase=Clear;if(!trial&&level+1<COUNT)saved=level+1;return;
  }
- ++ticks;if(trial&&ticks>=LIMIT)phase=TimeUp;
+ ++ticks;if(trial&&!untimedTrial&&ticks>=LIMIT)phase=TimeUp;
 }
 extern "C" int peg_read(int f){
  switch(f){case 0:return phase;case 1:return level;case 2:return saved;case 3:return length;
  case 4:return pegs;case 5:return cursor;case 6:return selected;case 7:return cue;
- case 8:return ticks;case 9:return trial?LIMIT-ticks:0;case 10:return trial?1:COUNT;
+ case 8:return ticks;case 9:return trial&&!untimedTrial?LIMIT-ticks:0;case 10:return trial?1:COUNT;
  case 11:return pegs==1?(board[CENTER]==1?0:2):(!more()?1:0);case 12:return trial;}
  return f>=16&&f<16+BOARD?board[f-16]:-1;
 }

@@ -161,9 +161,10 @@ void navigate(int mask,int pressed){
  if(!previousMove||(pressed&key)){x=wrap(x+dir);panWait=8;previousMove=true;}
  else if(--panWait<=0){x=wrap(x+dir);panWait=4;}
 }
+bool untimedTrial;
 void tickTown(int mask,int pressed){
  ++frame;
- if(trial&&frame>SHORT){markOut(TimeUp);return;}
+ if(trial&&!untimedTrial&&frame>SHORT){markOut(TimeUp);return;}
  if(pressed&B){
   if(overlay==1){overlay=notice=0;}else if(overlay==2)overlay=3;else if(overlay==3)overlay=0;else overlay=2;
   previousMove=false;panWait=0;
@@ -183,11 +184,11 @@ void tickTown(int mask,int pressed){
  }
  raiseProject();
  if(population>=target()&&built[map().needed]>=map().second){markOut(Clear);return;}
- if(trial&&frame>=SHORT)markOut(TimeUp);
+ if(trial&&!untimedTrial&&frame>=SHORT)markOut(TimeUp);
 }
 }
 extern "C" void lag_reset(int progress,int shortGame){
- prior=pulse=tone=0;trial=shortGame?1:0;practice=0;save=limit(progress,0,COURSES);
+ prior=pulse=tone=0;trial=shortGame?1:0;untimedTrial=shortGame==2;practice=0;save=limit(progress,0,COURSES);
  menu=chosen=overlay=notice=played=frame=days=elapsed=score=cash=population=x=finishAt=0;
  conf=0;width=routes[0].width;selected=Home;for(auto& p:land)p={};
  for(int i=0;i<8;i++){unlocked[i]=0;built[i]=0;}
@@ -224,7 +225,7 @@ extern "C" int lag_read(int k){
  switch(k){
   case 0:return phase;case 1:return conf;case 2:return save;case 3:return width;case 4:return x;case 5:return selected;
   case 6:return cash;case 7:return population;case 8:return cap();case 9:return food;case 10:return overlay;case 11:return notice;
-  case 12:return frame;case 13:return days;case 14:return trial?limit(SHORT-frame,0,SHORT):0;case 15:return played;
+  case 12:return frame;case 13:return days;case 14:return trial&&!untimedTrial?limit(SHORT-frame,0,SHORT):0;case 15:return played;
   case 16:return score;case 17:return elapsed;case 18:return tone;case 19:return pulse;case 20:return menu;case 21:return chosen;
   case 22:return target();case 23:return map().needed;case 24:return map().second;case 25:{
    int flags=0;for(int i=0;i<8;i++)if(unlocked[i])flags|=int(bit(i));return flags;}

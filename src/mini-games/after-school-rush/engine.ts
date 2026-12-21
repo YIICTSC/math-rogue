@@ -109,11 +109,8 @@ export function startPocketRush(now:number,genre?:PocketGenre,seed?:number):Stag
 }
 
 /** Exact eligible IDs only: no fallback to a seen game or a different genre. */
-// Temporary launch guard: remove individual entries only after verifying their
-// unbounded native loops. Normal Rush and the library retain every title.
-const PROVISIONAL_UNTIMED_EXCLUSIONS=new Set<string>(["lab/pocket-star-peg-solitaire","yard/pocket-dazzle-glasswind","yard/pocket-tackle-box","yard/pocket-lagunita-lakeshore","yard/pocket-downdraft-shaft","lab/pocket-microtd-garden-lab","yard/pocket-sirene-tide-lantern","lab/pocket-rift-glowlane"]);
 export function unseenJikkuriGames(known:ReadonlySet<string>,genre?:PocketGenre) {
- return pocketList(genre).filter(entry=>!known.has(entry.key)&&!PROVISIONAL_UNTIMED_EXCLUSIONS.has(entry.key));
+ return pocketList(genre).filter(entry=>!known.has(entry.key));
 }
 export function startPocketJikkuri(now:number,known:ReadonlySet<string>,genre?:PocketGenre,seed?:number):Stage{
  if(genre!==undefined&&!isPocketGenre(genre))return {tag:'lobby'};
