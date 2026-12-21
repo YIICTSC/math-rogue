@@ -84,7 +84,8 @@ export function DuskSpanRelay({languageMode='JAPANESE',palette='original',embedd
    if(!core||abort.signal.aborted)return;
    const c=config.current,cut=trial&&c.hostTimedOut,suspended=c.paused||document.hidden||cut;
    if((suspended&&!frozen)||cancelSeen!==scratch.current){
-    cancelSeen=scratch.current;clear();core.span_cancel();prev=clock=carry=0;blockPad=true;
+    if(suspended&&!frozen)clear();
+    cancelSeen=scratch.current;core.span_cancel();prev=clock=carry=0;blockPad=true;
     if(scene==='board')frame=readSpan(core);
    }
    frozen=suspended;
