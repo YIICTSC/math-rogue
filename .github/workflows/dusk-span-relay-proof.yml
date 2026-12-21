@@ -45,3 +45,43 @@ jobs:
           else
             echo "DUSK_SPAN_WASM_B64=$(base64 -w0 "$RUNNER_TEMP/span.wasm")"
           fi
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/dusk-span-relay/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/dusk-span-relay/
+            vendor/noobgeek-dusk-span/
+            scripts/build-dusk-span-relay.sh
+            scripts/test-dusk-span-relay-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dusk-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/dusk-deps/node_modules" node_modules
+          "$RUNNER_TEMP/dusk-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/dusk-span-relay/DuskSpanRelay.tsx
+          "$RUNNER_TEMP/dusk-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/dusk-span-relay/core.wasm; then sh scripts/build-dusk-span-relay.sh; fi
+          DUSK_SPAN_PROOF="$RUNNER_TEMP/dusk-cabinet-proof" node scripts/test-dusk-span-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dusk-span-relay-real-browser
+          path: ${{ runner.temp }}/dusk-cabinet-proof
+          if-no-files-found: error
