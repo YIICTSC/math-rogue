@@ -1,0 +1,8 @@
+Mist Canopy Lab / 放課後 きりよけ工房
+Independently authored Learning Rogue cabinet. Concept source: To (Action/To.hex), also titled "to - the door" / "扉", waday, Arduboy.
+Original author tree https://github.com/waday/to/tree/7963735f536276affbcf964f80ca3f14d41b392f, README.md 29d27aed08d4367dda0155615c4869ca7033ca69, LICENSE MIT ©2016 waday 810036457082ecaa4ff6a180bee07e8d9db66f5a.
+Only conceptual scope: award points while exposed, then consume a finite reserve while holding protective cover and disable scoring. Source actor.cpp ee896a246c07fd3c80946fc0c1d18c8fc07f6927, lines 36–37 and 54–60:
+https://github.com/waday/to/blob/7963735f536276affbcf964f80ca3f14d41b392f/actor.cpp#L36-L37
+https://github.com/waday/to/blob/7963735f536276affbcf964f80ca3f14d41b392f/actor.cpp#L54-L60
+Original author's i4arduboy MIT attribution is kept unaltered. The old yomogimaru repository redirects to d371ed/i4arduboy (GitHub repo 45609102). Its exact license at 60e156f4a01d1db1a71d990f2577496eebd43bdb is d2b17d0bcbf36d0ddde8b97dc3de2a6179ef1d89, ©2015 Planet Marimo, provided unaltered as NOTICE.txt. Neither original program nor any original code, sprites, music, layout, hardware/library effects, scores, or ROM is included.
+Original paper restorer timing, scanner, canopy/battery, eight new workshop programs, pixel scene and effects were created independently; no author endorsement or ROM equivalence.
