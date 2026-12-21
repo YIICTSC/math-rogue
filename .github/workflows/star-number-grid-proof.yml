@@ -1,0 +1,91 @@
+name: Star Number Grid scoped BSD-3 source and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-star-number-grid']
+    paths:
+      - '.github/workflows/star-number-grid-proof.yml'
+      - 'public/arcade/star-number-grid/**'
+      - 'vendor/neil-star-number-grid/**'
+      - 'src/mini-games/after-school-rush/pocket/star-number-grid/**'
+      - 'scripts/*star-number-grid*'
+      - 'scripts/fixtures/star-number-grid.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-star-number-grid-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/star-number-grid
+            vendor/neil-star-number-grid
+            scripts/build-star-number-grid.sh
+            scripts/test-star-number-grid-native.mjs
+            scripts/fixtures/star-number-grid.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/neilsunw/sudoku_AB_v11/53cb4ae1d310fd46892b09e19e7f7f1649220e91
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/sudoku-readme"
+          curl -fsSL --retry 2 "$source/sudoku_AB_v11.ino" -o "$RUNNER_TEMP/sudoku-upstream"
+          test "$(git hash-object "$RUNNER_TEMP/sudoku-readme")" = 36837fad32f57b9bcc32a69f1deb091b1bbc0e51
+          test "$(git hash-object "$RUNNER_TEMP/sudoku-upstream")" = da085577d0ff4a957e5669a9f7502e8425dac86a
+          test "$(sed -n '1195p' "$RUNNER_TEMP/sudoku-upstream")" = '        // check for unused numbers (row, col, box)'
+          node --input-type=module -e 'import {strict as a} from "node:assert";import {readFileSync as r} from "node:fs"; const s=r(process.argv[1],"utf8");a.equal(s.slice(s.indexOf("BSD 3-Clause License")).trimEnd()+"\n",r("public/arcade/star-number-grid/COPYING.txt","utf8"));' "$RUNNER_TEMP/sudoku-readme"
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          STAR_GRID_NATIVE=1 sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-star-number-grid-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          if [ -f public/arcade/star-number-grid/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid.wasm" public/arcade/star-number-grid/core.wasm
+          else
+            printf 'STAR_GRID_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/grid.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone cabinet typecheck
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/star-number-grid/StarNumberGrid.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play the authorized game inputs across seven layouts
+        run: |
+          sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid-screen.wasm"
+          if [ -f public/arcade/star-number-grid/core.wasm ]; then
+            cmp "$RUNNER_TEMP/grid-screen.wasm" public/arcade/star-number-grid/core.wasm
+          else
+            export STAR_GRID_TEMP_WASM="$RUNNER_TEMP/grid-screen.wasm"
+          fi
+          node scripts/test-star-number-grid-browser.mjs
+        env:
+          STAR_GRID_PROOF: star-number-grid-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-number-grid-playtest
+          path: star-number-grid-proof
+          if-no-files-found: ignore
