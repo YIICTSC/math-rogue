@@ -1,0 +1,5 @@
+Dusk Span Relay local reproducible build
+Ubuntu 24.04 clang++-18; C++17 native parity tool. WebAssembly has no imports.
+sh scripts/build-dusk-span-relay.sh public/arcade/dusk-span-relay/core.wasm
+DUSK_SPAN_NATIVE=1 sh scripts/build-dusk-span-relay.sh /tmp/dusk-span-native
+node scripts/test-dusk-span-relay-native.mjs /tmp/dusk-span-native public/arcade/dusk-span-relay/core.wasm

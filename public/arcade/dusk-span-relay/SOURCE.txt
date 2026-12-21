@@ -1,0 +1,9 @@
+夕凪のものさし橋 / Dusk Span Relay
+Independently authored for Learning Rogue. Limited design reference to the Arduboy work Blade Runner by NoobGeek (NoobGeek-Ilia), catalog Action/BladeRunner.hex.
+Pinned: https://github.com/NoobGeek-Ilia/BladeRunner/tree/cf6db4e496175cd11237787294fd6523271fa83a
+Arduboy source blob f89576bb58aba26ff8b56721b6a186c87b86ae6e; README blob df9830db66d10d26b3b9d785f91dbcc082e61441; license blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 (Apache-2.0, supplied as COPYING.txt).
+Scope: the idea to hold B to grow a bridge, release to drop it, accept the far platform only if the tip lands on it, and recognize a central landing.
+https://github.com/NoobGeek-Ilia/BladeRunner/blob/cf6db4e496175cd11237787294fd6523271fa83a/BladeRunner.ino#L278-L323
+https://github.com/NoobGeek-Ilia/BladeRunner/blob/cf6db4e496175cd11237787294fd6523271fa83a/BladeRunner.ino#L428-L450
+All implementation and timing, scoring, route geometry, eight sunset field-station routes, LCD backdrop and characters, words, cyan-amber palette, save and SFX are original. No unchanged source, title/branding assets, ROM, image data, maps, store or ESPboy hardware assets are redistributed. No catalog ROM equivalence claimed.
+Implementation: vendor/noobgeek-dusk-span/ and src/mini-games/after-school-rush/pocket/dusk-span-relay/.
