@@ -14,8 +14,9 @@
   padding: max(8px, var(--rush-safe-top)) max(10px, var(--rush-safe-right))
     max(8px, var(--rush-safe-bottom)) max(10px, var(--rush-safe-left));
 }
-/* Only cancel the native landscape shell's blanket inner padding in
-   components that have already consumed their safe insets. */
+/* Cancel the app-wide landscape padding only in Rush surfaces that already
+   place their controls using the resolved insets. The archive override also
+   covers the browser's landscape rule, which can mask asymmetric notches. */
 @media (orientation: landscape) {
   html.app-platform-ios .app-shell .app-screen-stage .asr-root[data-asr-screen] > :is(.asr-top, .asr-quiz, .asr-lobby) {
     padding-inline: 0 !important;
@@ -23,10 +24,10 @@
   html.app-platform-ios .app-shell .app-screen-stage .asr-root[data-asr-screen] > .asr-native-cabinet {
     padding-inline: 4px !important;
   }
-  html.app-platform-ios .app-shell .app-screen-stage .asr-library-player[data-asr-full-player] > .asr-library-player-nav {
+  html .app-shell .app-screen-stage .asr-library-player[data-asr-full-player][lang] > header.asr-library-player-nav {
     padding-inline: max(8px, var(--rush-safe-left)) max(8px, var(--rush-safe-right)) !important;
   }
-  html.app-platform-ios .app-shell .app-screen-stage .asr-library-player[data-asr-full-player] > .asr-library-player-body {
+  html .app-shell .app-screen-stage .asr-library-player[data-asr-full-player][lang] > div.asr-library-player-body {
     padding-inline: calc(4px + var(--rush-safe-left)) calc(4px + var(--rush-safe-right)) !important;
   }
 }
