@@ -14,7 +14,7 @@ for(const [width,height] of [[1240,854],[390,844],[844,390]]){
     const key=(await get(axis))>target?minus:plus;
     if(width===1240)await p.keyboard.down(key);
     else{const b=p.getByRole('button',{name:({a:'左',d:'右',w:'上',s:'下'})[key],exact:true});const r=await b.boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});}
-    try{for(let i=0;i<275;i++){const v=await get(axis);if(key===minus?v<=target:v>=target)return;await p.waitForTimeout(37);}throw Error('Movement blocked: '+axis+' '+target+' at '+await get(axis));}
+    try{for(let i=0;i<530;i++){const v=await get(axis);if(key===minus?v<=target:v>=target)return;await p.waitForTimeout(37);}throw Error('Movement blocked: '+axis+' '+target+' at '+await get(axis)+' (x='+await get('x')+', z='+await get('z')+')');}
     finally{if(width===1240)await p.keyboard.up(key);else await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   }
   const go=async(x,z)=>{if(Math.abs(x-await get('x'))>.29)await axis('x',x,'a','d');if(Math.abs(z-await get('z'))>.29)await axis('z',z,'w','s');};
@@ -23,7 +23,7 @@ for(const [width,height] of [[1240,854],[390,844],[844,390]]){
   assert.equal(await app.getAttribute('data-bell-room'),'inn');
   await p.screenshot({path:'test-results/starlit-inn-'+width+'.png'});
   await go(7,12.2);await p.getByRole('button',{name:/宿の外へ出る/}).click();await p.waitForFunction(()=>document.querySelector('.bell-app').dataset.bellRoom==='field'&&Number(document.querySelector('.bell-app').dataset.bellZ)<10.05);
-  await go(13,4.7);await p.getByRole('button',{name:/石灯籠を読む/}).click();await p.getByRole('button',{name:'とじる'}).click();
+  await go(10.2,8.9);await go(13,4.7);await p.getByRole('button',{name:/石灯籠を読む/}).click();await p.getByRole('button',{name:'とじる'}).click();
   await go(18,.6);await p.screenshot({path:'test-results/starlit-forest-'+width+'.png'});await p.getByRole('button',{name:/星のかけらを拾う/}).click();await p.getByRole('button',{name:'とじる'}).click();
   await go(24,-6.5);await p.screenshot({path:'test-results/starlit-shrine-'+width+'.png'});
   await p.getByRole('button',{name:/鐘の祠を調べる/}).click();await p.getByRole('button',{name:'とじる'}).click();

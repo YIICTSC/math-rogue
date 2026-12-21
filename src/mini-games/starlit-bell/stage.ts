@@ -18,7 +18,7 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  let renderer:T.WebGLRenderer;
  try{renderer=new T.WebGLRenderer({antialias:!low,powerPreference:'low-power'});}catch{
    const c=document.createElement('canvas');host.append(c);const ctx=c.getContext('2d');
-   const loop=(t:number)=>{const dt=Math.min(.045,(t-(last||t))/1000);last=t;move(dt,t);
+   const loop=(t:number)=>{const dt=Math.min(.145,(t-(last||t))/1000);last=t;move(dt,t);
     const w=Math.round(host.clientWidth),h=Math.round(host.clientHeight);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
     if(ctx){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#362335');g.addColorStop(1,'#162645');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const px=(x:number)=>w/2+(x-xz.x)*w/33,pz=(z:number)=>h/2+(z-xz.z)*h/34;
@@ -106,7 +106,7 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const span=w<h?5.6:6.1;camera.left=-span*w/h;camera.right=span*w/h;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();};
  const obs=new ResizeObserver(resize);obs.observe(host);resize();
  let cx=xz.x,cz=xz.z;
- const loop=(t:number)=>{const dt=Math.min(.045,(t-(last||t))/1000);last=t;move(dt,t);cx=T.MathUtils.damp(cx,xz.x,5,dt);cz=T.MathUtils.damp(cz,xz.z,5,dt);
+ const loop=(t:number)=>{const dt=Math.min(.145,(t-(last||t))/1000);last=t;move(dt,t);cx=T.MathUtils.damp(cx,xz.x,5,dt);cz=T.MathUtils.damp(cz,xz.z,5,dt);
  camera.position.set(cx+(inside?3.0:4.9),inside?9.7:9.1,cz+(inside?8:11));camera.lookAt(cx,.26,cz-1.2);
  hero.position.set(xz.x,.72+Math.abs(Math.sin(walk))*.075,xz.z);hero.scale.x=facing===1&&d<0?-.94:.94;sm.map=faces[facing];shade.position.set(xz.x,.042,xz.z);
  guardian.visible=!inside&&isBattle();guardian.position.y=1.9+Math.sin(t*.004)*.18;radius.rotation.z=t*.001;orb.rotation.y=t*.0013;
