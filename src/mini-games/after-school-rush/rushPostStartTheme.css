@@ -265,8 +265,28 @@
   --library-player-ink: var(--rush-paper);
 }
 .asr-library-player[data-asr-full-player] .asr-library-player-nav { background: var(--rush-panel); }
+/* Individual full cabinets had their own page backdrops; only unify their
+   outer glass and chrome, never descendants of the physical display. */
+.asr-library-player[data-asr-full-player] .asr-library-player-body > :is(.hopper-spire,.asr-licensed-pocket),
+.asr-library-player[data-asr-full-player] .asr-library-player-body > .asr-licensed-pocket > :is(section,.arduboy-device) {
+  color: var(--rush-paper);
+  background: transparent;
+}
 .asr-library-player[data-asr-full-player] .asr-library-player-body :is(header,footer,figcaption) { color: var(--rush-paper); }
-.asr-library-player[data-asr-full-player] .asr-library-player-body a:is([href$="COPYING.txt"],[href$="SOURCE.txt"],[href$="NOTICE.txt"],[href$="BUILD.txt"]) {
+.asr-library-player[data-asr-full-player] .asr-library-player-body :is(.bv-header h1,.bv-stats strong) { color: var(--rush-amber); }
+.asr-library-player[data-asr-full-player] .asr-library-player-body :is(.bv-header small,.bv-stats small,.bv-help,.bv-credit) { color: var(--rush-muted); }
+.asr-library-player[data-asr-full-player] .asr-library-player-body .bv-setup fieldset { color: var(--rush-paper); border-color: var(--rush-line); }
+.asr-library-player[data-asr-full-player] .asr-library-player-body button[aria-pressed]:not(:where(.arduboy-console *)) {
+  color: var(--rush-paper);
+  background: var(--rush-panel);
+  border-color: var(--rush-line);
+}
+.asr-library-player[data-asr-full-player] .asr-library-player-body button[aria-pressed="true"]:not(:where(.arduboy-console *)) {
+  color: var(--rush-aqua);
+  background: #26313b;
+  border-color: var(--rush-aqua);
+}
+.asr-library-player[data-asr-full-player] .asr-library-player-body a:not(:where(.arduboy-console *)) {
   color: var(--rush-aqua);
   text-decoration: underline;
 }

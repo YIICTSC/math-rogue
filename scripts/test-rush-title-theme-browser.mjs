@@ -100,6 +100,8 @@ try {
    const frame=p.locator(selectors.frame);await frame.waitFor();await frame.locator('.arduboy-display').first().waitFor();
    const back=frame.locator('[data-asr-library-back]');await reachable(back,w,h,safe,'archive back');
    assert.equal(await css(frame.locator('.asr-library-player-nav'),'backgroundColor'),color.plate);
+    assert.equal(await css(frame.locator('.bv-pilot'),'backgroundImage'),'none','full cabinet lives on the same host backdrop');
+    assert.equal(await css(frame.locator('.bv-header h1'),'color'),color.amber);
    await device(frame,w,h,safe,{center:w>h});await shot('archive-play');
    await act(back);await unlocked.waitFor();await p.waitForFunction(()=>document.activeElement?.getAttribute('data-asr-library-entry')==='gym/pocket-breakout-v');
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),waveKey),waveSave,'theme cannot alter existing saved games');
@@ -141,7 +143,7 @@ try {
     const board=quiz.locator('[data-gamepad-initial-scope^="unit-board-"]');
     if(await board.isVisible())await act(board.locator('button[data-gamepad-zone=unit-board-return]'));
     assert.equal(await css(quiz.locator('.basic-challenge-question'),'borderTopColor'),color.line);
-    assert.equal(await css(answers.first(),'backgroundColor'),color.raised);await contrast(answers.first(),'quiz answer');
+    await hoverBg(answers.first(),color.raised,'rgb(255, 223, 200)');await contrast(answers.first(),'quiz answer');
     await reachable(quiz.locator('.unit-board-open-button'),w,h,safe,'quiz help button');
     await shot('quiz');
     for(let q=0;q<3;q++){
