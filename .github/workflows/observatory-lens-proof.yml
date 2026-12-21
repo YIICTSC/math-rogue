@@ -44,9 +44,7 @@ jobs:
           sh scripts/build-observatory-lens.sh /tmp/lens.wasm
           sh scripts/build-observatory-lens.sh /tmp/lens-repeat.wasm
           cmp /tmp/lens.wasm /tmp/lens-repeat.wasm
-          if [ -f public/arcade/observatory-lens/core.wasm ]; then
-            cmp /tmp/lens.wasm public/arcade/observatory-lens/core.wasm
-          fi
+          cmp /tmp/lens.wasm public/arcade/observatory-lens/core.wasm
           LENS_NATIVE=1 sh scripts/build-observatory-lens.sh /tmp/lens-oracle
           node scripts/test-observatory-lens-native.mjs /tmp/lens.wasm /tmp/lens-oracle
           printf 'LENS_WASM_BASE64='
@@ -71,11 +69,7 @@ jobs:
       - name: Use the verified engine and exercise six genuine cabinet viewports
         run: |
           sh scripts/build-observatory-lens.sh /tmp/lens-screen.wasm
-          if [ -f public/arcade/observatory-lens/core.wasm ]; then
-            cmp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
-          else
-            cp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
-          fi
+          cmp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
           node scripts/test-observatory-lens-browser.mjs
         env:
           LENS_PROOF: lens-proof

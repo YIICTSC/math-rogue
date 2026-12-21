@@ -44,6 +44,9 @@ holdTo(18);tick('C');for(let i=0;i<20;i++)tick('T',16,0);
 advance(10);assert.equal(v(4),0);assert.equal(v(16),0);assert.equal(v(8),0);
 holdTo(18);tick('T');assert.equal(v(4),1);assert.equal(v(17),18);
 advance(700);assert.equal(v(0),3);assert.equal(v(4),1);assert.equal(v(5),0);
+// After a paused input reset, if A is no longer held, the very first fresh height press works.
+tick('B',0,1);aim(3);holdTo(9);tick('C');tick('T',8,8);
+assert.equal(v(6),2);assert.equal(v(4),0);assert.equal(v(16),0);assert.equal(v(12),0);
 // Idle vs. active overhold have the same no-discovery result.
 tick('B',0,1);advance(645);assert.equal(v(0),3);assert.equal(v(4),0);
 tick('B',0,1);aim(3,1);holdTo(48);for(let i=0;i<60;i++)tick('T',16);assert.equal(v(8),48);assert.equal(v(4),0);advance(648);assert.equal(v(0),3);assert.equal(v(4),0);
