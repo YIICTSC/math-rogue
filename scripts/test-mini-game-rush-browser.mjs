@@ -213,7 +213,7 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',22],['puzzle',42],['explore',17],['race',5],['sports',6],['care',9]];
+  const genreSizes=[['action',23],['puzzle',43],['explore',18],['race',5],['sports',6],['care',10]];
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));

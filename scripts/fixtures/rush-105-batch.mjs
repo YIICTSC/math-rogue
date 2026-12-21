@@ -55,7 +55,7 @@ export async function playBatch105Short({mode,test,driver:g,advance,host,page,st
   else if(test==='aligned-only'){await g.aim(Trail.short[0]);await g.want('x',Trail.short[0].x);await g.want('y',Trail.short[0].y);await g.want('axis',Trail.short[0].axis);await g.want('sent',0);}
   else if(test==='foil'){await g.press(16);await g.want('ink',2);await g.want('sent',0);}
   else if(test==='out-of-ink'){for(let i=0;i<3;i++)await g.press(16);await g.want('phase',2);await g.want('sent',0);}
-  else if(test==='wrong-axis'){await g.stamp(Trail.short[0]);await g.want('sent',1);await g.stamp({...Trail.short[1],axis:0});await g.want('ink',2);await g.want('sent',1);}
+  else if(test==='wrong-axis'){await g.stamp(Trail.short[0]);await g.want('sent',1);await g.want('index',1);await g.stamp({...Trail.short[1],axis:0});await g.want('ink',2);await g.want('sent',1);}
   else if(test==='host-clock'){await beforeEnd(10_850);await g.stamp(Trail.short[0]);await g.want('sent',1);await g.want('phase',0);}
  }else if(mode.type==='windowlightphoto'){
   if(test==='partial'){await g.snap(8,0);await g.want('progress',1);}
