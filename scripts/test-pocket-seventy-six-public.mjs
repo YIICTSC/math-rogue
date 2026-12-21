@@ -373,7 +373,7 @@ async function beginInput(q,host,selector,mask){
  for(const bit of bits){
   const ctl=host.locator('['+selector+'="'+bit+'"]'),b=await ctl.boundingBox();assert(b&&b.width>=43.5&&b.height>=43.5);
   assert(await ctl.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'native touch point is uncovered');
-  points.push({id:bit,x:b.x+b.width/2,y:b.y+b.height/2});
+  points.push({id:Math.log2(bit)+1,x:b.x+b.width/2,y:b.y+b.height/2});
  }
  await q.audioSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
  return ()=>q.audioSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
