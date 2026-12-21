@@ -1,0 +1,37 @@
+name: Rush safe-area QA
+on:
+  push:
+    branches: ["qa/rush-ios-safe-area*"]
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    timeout-minutes: 18
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps "$QA_BROWSER"
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+      - run: node scripts/test-rush-safe-area-browser.mjs
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_OUTPUT: tmp/rush-ios-safe-area
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush-ios-${{ matrix.browser }}
+          path: tmp/rush-ios-safe-area
+          if-no-files-found: warn
