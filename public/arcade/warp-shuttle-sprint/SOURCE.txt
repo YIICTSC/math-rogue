@@ -1,0 +1,7 @@
+Warp Shuttle Sprint / 放課後 はたおり急行
+Independently authored Learning Rogue cabinet. Concept source: Phos (Shooter/Phos.hex), Arduboy, DLeinHellios (Dial).
+Exact first-party tree https://github.com/DLeinHellios/arduboy-phos/tree/db52dd0c48a9c058ebb5c55d4e211546845ac5a9, README.md blob 8998cac1529742fdeb64961b80e1f6ffd4ee7c5c, MIT ©2021 DLeinHellios (LICENSE a99d5828623483af71291f8169c71b3e5f4f0ec5 reproduced unmodified in COPYING.txt).
+Only abstract progress-linked bounded arrival interval, with setbacks slowing progression, scoped to game.h blob 7830d597da11773163dcb019a86e118e32c53e36 lines 170–186 and 222–225:
+https://github.com/DLeinHellios/arduboy-phos/blob/db52dd0c48a9c058ebb5c55d4e211546845ac5a9/game.h#L170-L186
+https://github.com/DLeinHellios/arduboy-phos/blob/db52dd0c48a9c058ebb5c55d4e211546845ac5a9/game.h#L222-L225
+No original code, timings, combat, weapons, art by ZN or others, plates, music, fonts, layouts, data, sprites, hardware, libraries, or ROM are included. Paired weaving, motion/width, board pressures, eight authored pattern sets, weave tolerance, artwork and sound are local originals. No endorsement or ROM equivalence.

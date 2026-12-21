@@ -1,0 +1,5 @@
+Original Learning Rogue cabinet, no original cartridge.
+Deterministic core: sh scripts/build-warp-shuttle-sprint.sh public/arcade/warp-shuttle-sprint/core.wasm
+Native oracle: WARP_NATIVE=1 sh scripts/build-warp-shuttle-sprint.sh /tmp/warp-native
+Test: node scripts/test-warp-shuttle-sprint-native.mjs /tmp/warp-native public/arcade/warp-shuttle-sprint/core.wasm
+Freestanding C++17 with LLVM clang++; UI uses the shared Learning Rogue handheld frame.
