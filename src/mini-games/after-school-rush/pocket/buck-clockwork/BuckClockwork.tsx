@@ -40,7 +40,7 @@ const key:Readonly<Record<string,number>>={ArrowLeft:1,a:1,ArrowRight:2,d:2,Arro
 const labels={1:S.left,2:S.right,4:S.up,8:S.down,16:['A','A','A'],32:['B','B','B']} as const;
 const tones:Readonly<Record<number,readonly number[]>>={1:[455,570],2:[305],3:[275],4:[355,440,555],5:[395,495,593]};
 const path=(name:string)=>new URL(PATH+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
-type Props={languageMode?:LanguageMode;palette?:BuckPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
+type Props={languageMode?:LanguageMode;palette?:BuckPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 const padMask=()=>{
  try{for(const g of navigator.getGamepads?.()??[]){
   if(!g?.connected)continue;
@@ -50,7 +50,7 @@ const padMask=()=>{
  }}catch{}
  return 0;
 };
-export function BuckClockwork({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function BuckClockwork({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const view=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
@@ -144,7 +144,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
     let row=buckScreen(c);
     const context=lcd.current?.getContext('2d');
     if(context){
-     drawBuck(context,row,a.palette,a.languageMode!=='ENGLISH',!!motion?.matches);
+     drawBuck(context,row,a.palette,a.languageMode!=='ENGLISH',!!motion?.matches,trial&&untimedTrial);
      // A waiting prompt does not arm until its symbol has actually been painted.
      if(row.phase===BuckPhase.Play&&!row.visible&&!a.paused&&!ended.current){c.buck_shown();row=buckScreen(c);}
     }
@@ -155,7 +155,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   void loadBuck(coreUrl??path('core.wasm'),stop.signal).then(c=>{
    if(stop.signal.aborted)return;
-   engine.current=c;c.buck_reset(progress,rate,trial?1:0);
+   engine.current=c;c.buck_reset(progress,rate,trial?(untimedTrial?2:1):0);
    io.current={
     input(v){if(ended.current||live.current.paused||document.hidden)return;
      time(c,performance.now());localMask=v;c.buck_input(v|gamepad);settle(c);
@@ -169,7 +169,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
    window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);
    held.current.clear();const a=audio.current;audio.current=null;if(a)void a.close().catch(()=>{});
   };
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,untimedTrial,trial]);
  const tr=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.target instanceof HTMLSelectElement||e.altKey||e.ctrlKey||e.metaKey||
