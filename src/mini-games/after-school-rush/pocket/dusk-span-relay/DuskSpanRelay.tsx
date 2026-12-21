@@ -73,7 +73,7 @@ export function DuskSpanRelay({languageMode='JAPANESE',palette='original',embedd
   document.addEventListener('visibilitychange',disturb);
   const begin=()=>{
    if(!core)return;
-   scene='board';core.span_begin(route,Number(trial));frame=readSpan(core);
+   scene='board';core.span_begin(route,trial?(config.current.hostOwnsDeadline?2:1):0);frame=readSpan(core);
    signal=0;done=false;halt=false;
   };
   const store=(score:number)=>{

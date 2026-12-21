@@ -19,7 +19,7 @@ static void event(int effect){++signal;sound=effect;}
 static void reset_span(){phase=READY;length=held=age=drop=outcome=0;pos=anchor-2;}
 extern "C" int span_begin(int route,int short_mode){
  level=route<0?0:route>7?7:route;trial=short_mode!=0;
- span=marks=score=streak=signal=sound=prev=0;remaining=trial?600:0;
+ span=marks=score=streak=signal=sound=prev=0;remaining=short_mode==1?600:0;
  reset_span();return level;
 }
 extern "C" void span_cancel(){if(phase==CHARGING){reset_span();prev=0;}}
@@ -28,7 +28,7 @@ extern "C" int span_tick(int buttons){
  const bool fresh=b&&!prev;
  prev=b;
  if(phase>=WON)return phase;
- if(trial&&--remaining==0){phase=TIME;return phase;}
+ if(remaining>0&&--remaining==0){phase=TIME;return phase;}
  const Span &s=course();
  switch(phase){
   case READY:

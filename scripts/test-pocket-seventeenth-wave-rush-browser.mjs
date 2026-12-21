@@ -184,7 +184,7 @@ try {
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]))
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','duskspan'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]))
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -1382,7 +1382,10 @@ try {
    }else if(duskCase==='under'||duskCase==='over'){await dusk.cross(duskCase);assert.equal(await saved(),null);}
    else if(duskCase==='held'){
     const release=await dusk.extend(28);await dusk.want('phase',1);assert.equal(await saved(),null);
-    await p.clock.runFor(12_500);await release();
+    const elapsed=await p.evaluate(()=>performance.now())-playAt;
+    await p.clock.runFor(Math.max(0,11_000-elapsed));
+    await dusk.want('phase',1);assert.equal((await state()).tag,'play','the held bridge still follows the Rush host clock at eleven seconds');
+    await p.clock.runFor(1_500);await release();
    }else if(duskCase==='launch-with-A'){
     await dusk.press(16,400);await dusk.want('phase',0);await dusk.want('span',0);
    }
