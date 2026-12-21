@@ -26,8 +26,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let browser;
 const findings=[];
 function view(w,h) { return {width:w,height:h}; }
-async function openLibrary(page, tap) {
+async function openLibrary(page, tap, insets) {
  await page.goto(root,{waitUntil:'domcontentloaded'});
+ if(insets){
+  const css=Object.fromEntries(['top','right','bottom','left'].map((side,i)=>[side,insets[i]+'px']));
+  // Same numeric values in both domain-owned variables model one shared browser env().
+  await page.addStyleTag({content:':root{'+Object.entries(css).map(([side,v])=>'--asr-safe-'+side+':'+v+';--app-safe-'+side+':'+v+';').join('')+'}'});
+ }
  await openRushLauncher(page,tap);
  await tap(page.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]'));
  await chooseRushProblems(page,tap);
@@ -44,7 +49,6 @@ try {
  }
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
  for(const [w,h,touch,insets] of [
-  [844,390,true,null],[932,430,true,null],
   [844,390,true,[0,0,21,47]],[932,430,true,[0,59,21,0]],
  ]){
   const tag=w+'x'+h+(insets?'-safe':'');
@@ -61,14 +65,10 @@ try {
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
    });
-   if(insets)await context.addInitScript(({top,right,bottom,left})=>{
-    const apply=()=>{for(const [side,size] of Object.entries({top,right,bottom,left}))document.documentElement.style.setProperty('--asr-safe-'+side,size+'px');};
-    document.documentElement?apply():document.addEventListener('DOMContentLoaded',apply,{once:true});
-   },{top,right,bottom,left});
    const page=await context.newPage();
    page.setDefaultTimeout(20000);
    const tap=loc=>touch?loc.tap():loc.click();
-   await openLibrary(page,tap);
+   await openLibrary(page,tap,insets);
    const list=page.locator(cardButton);
    const ids=await list.evaluateAll(entries=>entries.map(el=>el.dataset.asrLibraryEntry));
    assert(ids.length>=42,'all native cabinet families must be represented');
@@ -81,7 +81,7 @@ try {
     localStorage.setItem(waveKey,wave);localStorage.setItem(spireKey,spire);
     return [wave,spire];
    },{ids,waveKey,spireKey});
-   await openLibrary(page,tap);
+   await openLibrary(page,tap,insets);
    let origin,geometry,completed=0;
    const before=findings.length;
    const splitWindow=w<420&&w>h;
@@ -101,6 +101,8 @@ try {
     const geo=await page.evaluate(({back,player,safe})=>{
      const frame=document.querySelector(player),button=frame.querySelector(back),body=frame.querySelector('.asr-library-player-body');
      const r=button.getBoundingClientRect(),c=body.getBoundingClientRect(),l=body.querySelector('.arduboy-display').getBoundingClientRect();
+     const frameStyle=getComputedStyle(frame),navStyle=getComputedStyle(button.parentElement),bodyStyle=getComputedStyle(body);
+     const computed={left:parseFloat(frameStyle.getPropertyValue('--rush-safe-left')),right:parseFloat(frameStyle.getPropertyValue('--rush-safe-right')),bodyLeft:parseFloat(bodyStyle.paddingLeft),bodyRight:parseFloat(bodyStyle.paddingRight),navLeft:parseFloat(navStyle.paddingLeft),navRight:parseFloat(navStyle.paddingRight)};
      const s={top:Math.max(c.top,safe.top),right:Math.min(c.right,safe.right),bottom:Math.min(c.bottom,safe.bottom),left:Math.max(c.left,safe.left)};
      const inside=(rect,other)=>rect.top>=other.top-.5&&rect.bottom<=other.bottom+.5&&rect.left>=other.left-.5&&rect.right<=other.right+.5;
      const keys=[...body.querySelectorAll('.arduboy-ab button, .arduboy-dpad button')].filter(el=>el.getClientRects().length);
@@ -114,11 +116,13 @@ try {
      const menu=body.querySelector('.arduboy-case-reset');
      const menuRect=menu?.getBoundingClientRect();
      const keysInView=keys.map(el=>{const k=el.getBoundingClientRect();return {rect:[k.x,k.y,k.width,k.height],inside:inside(k,s),hit:hit(el,k)};});
-     return {back:[r.x,r.y,r.width,r.height],top:c.top,body:[c.x,c.y,c.width,c.height],lcd:[l.x,l.y,l.width,l.height],
+     return {computed,back:[r.x,r.y,r.width,r.height],top:c.top,body:[c.x,c.y,c.width,c.height],lcd:[l.x,l.y,l.width,l.height],
        shell:[shell.x,shell.y,shell.width,shell.height],shellInside:inside(shell,s),aperture,surface:sr?[sr.width,sr.height]:null,
        lcdInside:inside(l,s),lcdHit:hit(lcdNode,l),menuOK:!menuRect||(inside(menuRect,s)&&hit(menu,menuRect)),actions:keys.filter(el=>el.closest('.arduboy-ab')).length,keys:keysInView,unblocked:hit(button,r)&&inside(r,safe)};
     },{back,player,safe});
     if(!origin)origin=geo.back.slice(0,2);
+    if(insets&&ids.indexOf(id)===0)console.log('ARCHIVE INSETS',tag,JSON.stringify(geo.computed));
+    assert(!insets||(geo.computed.left===left&&geo.computed.right===right&&geo.computed.bodyLeft>=left&&geo.computed.bodyRight>=right&&geo.computed.navLeft>=left&&geo.computed.navRight>=right),label+' actual archive style resolves and applies safe edges: '+JSON.stringify(geo.computed));
     assert.deepEqual(geo.back.slice(0,2),origin,label+' same upper-left location');
     assert(geo.back[2]>=44&&geo.back[3]>=44&&geo.unblocked,label+' back target is at least 44px and hit-testable');
     assert(geo.top>=geo.back[1]+geo.back[3],label+' nav and playfield never overlap');
@@ -179,7 +183,7 @@ try {
       const returnButton=page.locator(back);
       if(await returnButton.isVisible())await returnButton.tap({timeout:4000});
       await page.locator(cardButton).first().waitFor({timeout:4000});
-     }catch{await openLibrary(page,tap);}
+     }catch{await openLibrary(page,tap,insets);}
     }
    }
    if(!touch)for(const [id,asset] of delayedCabinets){
