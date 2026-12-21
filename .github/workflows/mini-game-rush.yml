@@ -141,6 +141,11 @@ on:
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
       - 'scripts/fixtures/canal-colorworks-rush-driver.mjs'
+      - 'scripts/fixtures/observatory-lens-rush-driver.mjs'
+      - 'scripts/test-observatory-lens-*.mjs'
+      - 'scripts/build-observatory-lens.sh'
+      - 'vendor/noobgeek-observatory-scope/**'
+      - 'public/arcade/observatory-lens/**'
       - 'scripts/fixtures/canal-colorworks-boards.mjs'
       - 'scripts/test-canal-colorworks-*.mjs'
       - 'scripts/build-canal-colorworks.sh'
@@ -377,7 +382,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 380 real input cases in four 95-case suites under the unchanged 25-minute budget.
+        # Run all 388 real input cases in four 97-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -444,6 +449,8 @@ jobs:
             vendor/franz-canal-colorworks
             public/arcade/canal-colorworks
             scripts/fixtures/canal-colorworks-boards.mjs
+            vendor/noobgeek-observatory-scope
+            public/arcade/observatory-lens
             vendor/obono-prism-seal-bench
             public/arcade/prism-seal-bench
             scripts/fixtures/prism-seal-bench-boards.mjs
@@ -1073,6 +1080,19 @@ jobs:
           cmp "$RUNNER_TEMP/canal.wasm" public/arcade/canal-colorworks/core.wasm
           CANAL_NATIVE=1 sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal-native"
           node scripts/test-canal-colorworks-native.mjs "$RUNNER_TEMP/canal-native" "$RUNNER_TEMP/canal.wasm"
+
+      - name: Verify scoped optical hold-release source (Apache) and exact packaged engine
+        run: |
+          base=https://raw.githubusercontent.com/NoobGeek-Ilia/BladeRunner/cf6db4e496175cd11237787294fd6523271fa83a
+          curl -fsSL --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/lens-apache"
+          curl -fsSL --retry 3 "$base/BladeRunner.ino" -o "$RUNNER_TEMP/lens-source"
+          test "$(git hash-object "$RUNNER_TEMP/lens-apache")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object "$RUNNER_TEMP/lens-source")" = f89576bb58aba26ff8b56721b6a186c87b86ae6e
+          cmp "$RUNNER_TEMP/lens-apache" public/arcade/observatory-lens/COPYING.txt
+          sh scripts/build-observatory-lens.sh "$RUNNER_TEMP/lens.wasm"
+          cmp "$RUNNER_TEMP/lens.wasm" public/arcade/observatory-lens/core.wasm
+          LENS_NATIVE=1 sh scripts/build-observatory-lens.sh "$RUNNER_TEMP/lens-native"
+          node scripts/test-observatory-lens-native.mjs "$RUNNER_TEMP/lens.wasm" "$RUNNER_TEMP/lens-native"
 
   verify:
     name: verify

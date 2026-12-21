@@ -1,0 +1,7 @@
+# 天文台レンズ合わせ / Observatory Lens Match
+
+Isolated pilot only, not present in the application registry. On an original school observatory display, up/down selects the elevation, left switches to fine extension with 1 unit every other tick, right selects coarse extension with 2 units per tick. A extends the optical support **while held**, and release locks its endpoint. Both the elevation band and the visible range bracket must match. B retracts/cancels without scoring. Three real misses or the timer end the route. Native trial: 645 ticks at 30 Hz = 21.5 seconds; candidate Rush budget 23 seconds. Two observations to clear the short route, first competent release discovers the title. Full game: eight separate three-observation laboratories, independent saved unlocked stage and best, 128×64 kana and English LCD, common 2:1 cabinet, local synthesized effects only.
+
+Original and explicitly different from Letterpress Paths (moving a player between dispatch locations under timing) and Phase Rail Workshop (switching timed floor groups with movement/jump). This is a measurement problem with independent up/down numeric alignment and a coarse/fine extension, not crossing a bridge or tapping a previously fixed location. No person enters danger or fires a weapon.
+
+Pinned scopes see public/arcade/observatory-lens/SOURCE.txt. No original source code was copied. All levels, values, visuals, sounds, state, scoring and feedback are new. The source title is attribution metadata only, not part of any player-facing name or the game art.

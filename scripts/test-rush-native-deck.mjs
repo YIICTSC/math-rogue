@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,74);
+assert.equal(registered.length,75);
+const lens=E.pocketList('action').find(entry=>entry.key==='roof/pocket-observatory-lens-match');
+assert(lens);assert.equal(lens.game.id,'pocket-observatory-lens-match');assert.equal(lens.game.seconds,23);
+assert.deepEqual(E.POCKET_ORIGINS[lens.key],{genre:'action',title:'Arduboy extension prototype',author:'NoobGeek-Ilia'});
 const canal=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-canal-colorworks');
 assert(canal);assert.equal(canal.game.id,'pocket-canal-colorworks');assert.equal(canal.game.seconds,23);
 assert.deepEqual(E.POCKET_ORIGINS[canal.key],{genre:'puzzle',title:'Flood Fill',author:'Gary Franz'});
@@ -174,7 +177,7 @@ assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,
+ 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,
 ]);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);

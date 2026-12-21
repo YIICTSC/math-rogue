@@ -15,6 +15,7 @@ import {windwardDriver} from './fixtures/windward-flight-rush-driver.mjs';
 import {phaseRailDriver} from './fixtures/phase-rail-workshop-driver.mjs';
 import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush-driver.mjs';
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
+import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {canalDriver} from './fixtures/canal-colorworks-rush-driver.mjs';
 import {prismDriver} from './fixtures/prism-seal-bench-rush-driver.mjs';
 import {dawnDriver} from './fixtures/dawn-gear-courier-rush-driver.mjs';
@@ -42,7 +43,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -532,6 +533,25 @@ try{
  assert((await native()).slice(ccLocal).every(([at,out])=>at===0&&out===0),'actual final drain fills silently with cabinet mute');
  await back();await nothingLeaves('Canal audio closes on shared Return');
  console.log('PASS Canal Colorworks actual water expansion and full clear with owned sound, master/local mute and shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="roof/pocket-observatory-lens-match"]').click();
+ const lensHost=p.locator('.observatory-lens'),lens=lensDriver({host:lensHost,hold:holdSnow,advance:tick,reach});
+ await lens.want('scene','title');await lensHost.focus();await lens.press(16);await lens.want('scene','select');
+ await lens.press(16);await lens.want('scene','bench');
+ before=(await native()).length;await lens.observe(true);
+ await emitted(before,.43,'actual optical alignment plays only owned SFX after A release');
+ assert.equal((await state()).bgm,0,'no other BGM behind the observatory');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences the observatory');
+ const oMute=(await native()).length;await lens.observe();
+ assert((await native()).slice(oMute).every(([at,out])=>at===0&&out===0),'second genuine observation is quiet with master mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+ const oSound=lensHost.getByRole('button',{name:'Game sound',exact:true});
+ await oSound.click();assert.equal(await oSound.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'observatory-local mute closes the effect graph');
+ await lensHost.focus();const oLocal=(await native()).length;await lens.observe();await lens.want('phase',1);
+ assert((await native()).slice(oLocal).every(([at,out])=>at===0&&out===0),'third genuine observation is quiet with cabinet mute');
+ await back();await nothingLeaves('observatory sound closes after shared Return');
+ console.log('PASS Observatory actual alignment release, scoped sound only, master/local mute and shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

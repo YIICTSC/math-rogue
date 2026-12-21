@@ -59,6 +59,7 @@ const expected=[
  'lab/pocket-prism-seal-bench',
  'yard/pocket-lantern-circuit-courier',
  'lab/pocket-canal-colorworks',
+ 'roof/pocket-observatory-lens-match',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -178,12 +179,13 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',16],['puzzle',32],['explore',12],['race',4],['sports',3],['care',7]];
+  const genreSizes=[['action',17],['puzzle',32],['explore',12],['race',4],['sports',3],['care',7]];
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
   },genreSizes.map(([genre])=>genre));
   assert.deepEqual(Object.values(canonicalShelves).flat().sort(),[...expected].sort(),'genre shelves must partition the complete known roster exactly once');
+  assert(canonicalShelves.action.includes('roof/pocket-observatory-lens-match'),'Observatory Lens Match belongs to Action');
   assert(canonicalShelves.puzzle.includes('lab/pocket-starlight-memory-post'),'Memory Post belongs to Puzzle');
   assert(canonicalShelves.puzzle.includes('lab/pocket-prism-seal-bench'),'Prism Seal Bench belongs to Puzzle');
   assert(canonicalShelves.puzzle.includes('lab/pocket-canal-colorworks'),'Canal Colorworks belongs to Puzzle');

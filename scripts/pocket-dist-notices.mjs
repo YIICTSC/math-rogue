@@ -24,6 +24,9 @@ export const pocketDistributions = [
   { core: 'arcade/lantern-circuit/core.wasm', required: true, notices: [
     'arcade/lantern-circuit/COPYING.txt', 'arcade/lantern-circuit/SOURCE.txt', 'arcade/lantern-circuit/BUILD.txt',
   ] },
+  { core: 'arcade/observatory-lens/core.wasm', required: true, notices: [
+    'arcade/observatory-lens/COPYING.txt', 'arcade/observatory-lens/SOURCE.txt', 'arcade/observatory-lens/BUILD.txt', 'arcade/observatory-lens/NOTICE.txt',
+  ] },
   { core: 'arcade/canal-colorworks/core.wasm', required: true, notices: [
     'arcade/canal-colorworks/COPYING.txt', 'arcade/canal-colorworks/SOURCE.txt', 'arcade/canal-colorworks/BUILD.txt',
   ] },

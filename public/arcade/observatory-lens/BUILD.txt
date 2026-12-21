@@ -1,0 +1,7 @@
+Observatory Lens Match
+From the repository root, with clang++/wasm-ld:
+  sh scripts/build-observatory-lens.sh /tmp/lens.wasm
+  cmp /tmp/lens.wasm public/arcade/observatory-lens/core.wasm
+  LENS_NATIVE=1 sh scripts/build-observatory-lens.sh /tmp/lens-native
+  node scripts/test-observatory-lens-native.mjs /tmp/lens.wasm /tmp/lens-native
+No third-party runtime, sprites, pictures, voices, levels, original numerics or ROM are linked.

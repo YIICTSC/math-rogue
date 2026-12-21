@@ -1,0 +1,114 @@
+name: Observatory Lens scoped Apache cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-observatory-lens-match', 'codex/mini-game-rush-audio-visual-75-observatory-lens-codex']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/observatory-lens/**'
+      - 'public/arcade/observatory-lens/**'
+      - 'vendor/noobgeek-observatory-scope/**'
+      - 'scripts/build-observatory-lens.sh'
+      - 'scripts/test-observatory-lens-*.mjs'
+      - 'scripts/fixtures/observatory-lens-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'scripts/test-rush-native-deck.mjs'
+      - 'src/mini-games/after-school-rush/pocket/LicensedPocketGame.tsx'
+      - 'src/mini-games/after-school-rush/pocket/licensedEntries.ts'
+      - 'src/mini-games/after-school-rush/pocket/genreCatalog.ts'
+      - '.github/workflows/observatory-lens-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-observatory-lens-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/noobgeek-observatory-scope
+            public/arcade/observatory-lens
+            scripts/build-observatory-lens.sh
+            scripts/test-observatory-lens-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact Apache scope and build twice
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/NoobGeek-Ilia/BladeRunner/cf6db4e496175cd11237787294fd6523271fa83a
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/lens-license
+          curl -fsSL --retry 2 "$url/BladeRunner.ino" -o /tmp/lens-upstream
+          test "$(git hash-object /tmp/lens-license)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object /tmp/lens-upstream)" = f89576bb58aba26ff8b56721b6a186c87b86ae6e
+          cmp /tmp/lens-license vendor/noobgeek-observatory-scope/COPYING.txt
+          cmp /tmp/lens-license public/arcade/observatory-lens/COPYING.txt
+          sed -n '285,299p;315,319p' /tmp/lens-upstream
+          sh scripts/build-observatory-lens.sh /tmp/lens.wasm
+          sh scripts/build-observatory-lens.sh /tmp/lens-repeat.wasm
+          cmp /tmp/lens.wasm /tmp/lens-repeat.wasm
+          cmp /tmp/lens.wasm public/arcade/observatory-lens/core.wasm
+          LENS_NATIVE=1 sh scripts/build-observatory-lens.sh /tmp/lens-oracle
+          node scripts/test-observatory-lens-native.mjs /tmp/lens.wasm /tmp/lens-oracle
+          printf 'LENS_WASM_BASE64='
+          base64 -w0 /tmp/lens.wasm
+          printf '\n'
+          sha256sum /tmp/lens.wasm
+  host:
+    if: ${{ github.ref != 'refs/heads/codex/pocket-observatory-lens-match' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: lens
+      QA_OUTPUT: observatory-host-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: observatory-lens-real-rush-host
+          path: observatory-host-proof
+          if-no-files-found: ignore
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Use the verified engine and exercise six genuine cabinet viewports
+        run: |
+          sh scripts/build-observatory-lens.sh /tmp/lens-screen.wasm
+          cmp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
+          node scripts/test-observatory-lens-browser.mjs
+        env:
+          LENS_PROOF: lens-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: observatory-lens-six-cabinets
+          path: lens-proof
+          if-no-files-found: ignore
