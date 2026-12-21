@@ -68,7 +68,7 @@ export function DuskAviaryGuide({embedded=false,paused=false,palette='original',
    scene='field';pause=false;serial=0;wipe();prev=0;blockPad=true;
    engine.aviary_begin(stage,+short,+current.current.hostOwnsDeadline);
   }
-  function step(mask:number,edge:number){
+  function step(edge:number){
    const e=engine,o=current.current;if(!e)return;
    if(scene==='title'){if(edge&A){stage=open-1;scene='routes';}return;}
    if(scene==='routes'){
@@ -111,11 +111,11 @@ export function DuskAviaryGuide({embedded=false,paused=false,palette='original',
    else if(!ended){
     if(last)debt+=Math.min(125,now-last);last=now;
     while(debt>=1000/30&&!ended){
-     debt-=1000/60;
+     debt-=1000/30;
      const pad=gamepad();if(!pad)blockPad=false;
      const mask=[...i.keys.values(),...i.touch.values(),blockPad?0:pad,i.pulse].reduce((a,b)=>a|b,0);
      const edge=(mask&~prev)|i.pulse;prev=mask;i.pulse=0;
-     step(mask,edge);
+     step(edge);
     }
    }
    const m=scene==='field'?readAviary(engine):undefined;

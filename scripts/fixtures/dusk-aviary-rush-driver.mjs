@@ -25,7 +25,8 @@ export function aviaryDriver({host,hold,reach,advance}){
  }
  async function fly(wave,half=false){
   const arr=sequence(wave);
-  await guide(arr[0],wave[arr[0]]);await want('cargo',1<<arr[0]);
+  await guide(arr[0],wave[arr[0]]);
+  assert.equal(await n('cargo'),1<<arr[0],'first accepted keeper; side='+await n('side')+' age='+await n('age')+' rejected='+await n('rejected'));
   if(!half)await guide(arr[1],wave[arr[1]]);
  }
  async function route(course){for(let i=0;i<course.length;i++){await want('wave',i);await fly(course[i]);}}
