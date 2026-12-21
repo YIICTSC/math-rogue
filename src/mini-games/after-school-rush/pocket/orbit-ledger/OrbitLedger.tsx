@@ -18,7 +18,7 @@ const words={
  time:['時間切れ。Aで選択、Bでもう一度。','Time is up. A chooses a table; B retries.','じかんぎれ。Aで えらぶ、Bで もういちど。'],
  shortTime:['時間切れ。','Time is up.','じかんぎれ。'],
  limit:['ぴったりに仕分けできなかった。Aで選択、Bでもう一度。','The ledger totals did not fit. A chooses; B retries.','ぴったりに できなかった。Aで えらぶ、Bで もういちど。'],
- shortLimit:['目標に届く前に枠を使い切った。','No slots remain to reach the target.','ぴったりに できなかった。'],
+ shortLimit:['ぴったりに仕分けできなかった。','The ledger totals did not fit.','ぴったりに できなかった。'],
  pause:['一時停止。メニューで再開。','Paused. Menu resumes.','やすみちゅう。メニューで つづける。'],
  end:['8つの仕分け台をクリア！ Aで台を選ぶ。','All eight tables complete! A returns to the tables.','8つの しわけだいを クリア！ Aで だいへ。'],
  loading:['仕分け台を準備中…','Opening the ledger workshop…','しわけだいの じゅんびちゅう…'],
