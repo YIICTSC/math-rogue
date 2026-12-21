@@ -63,7 +63,9 @@ try {
    assert(ids.length>=42,'all native cabinet families must be represented');
    assert.equal(new Set(ids).size,ids.length);
    for(const [id] of delayedCabinets)assert(ids.includes(id),id+' participates in the full navigation shelf');
-   assert.equal(await list.filter({hasText:'ラッシュで出会うと解放'}).count(),ids.length,'test only creates isolated earned progress');
+   const locked=list.and(page.locator('button:disabled[data-asr-locked="true"]'));
+   assert.equal(await locked.count(),ids.length,'every fresh unearned cabinet is disabled and marked locked');
+   assert.equal(await locked.locator('[data-pocket-status]').filter({hasText:'ラッシュで出会うか、じっくりでクリアして解放'}).count(),ids.length,'every locked title tells players both unlock routes');
    const markers=await page.evaluate(({ids,waveKey,spireKey})=>{
     const wave=JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(id=>id!=='roof/hopper-spire-pilot').map(id=>[id,{best:7}]))});
     const spire=JSON.stringify({v:1,encountered:true,best:7});

@@ -846,6 +846,12 @@ try {
     if(s.phase!==2)break;
     const light=s.lights.split(';').filter(Boolean).map(x=>x.split(',').map(Number))
      .map(([x,y,active])=>({x,y,active})).find(it=>it.active);
+    // Once the actual full-course quota is met and the jelly is approaching
+    // the last lantern, keep the real rightward drift. Another B here can arrive
+    // after the clear tick and dismiss the result into the shelf before React paints it.
+    if(fullControls&&s.target>0&&s.pearls===s.target&&s.x>=s.goal-18){
+     await p.clock.runFor(84);continue;
+    }
     const mask=steerTide(s.x,s.y,s.burst,light,s.goal);
     if(!mask){await p.clock.runFor(fullControls?32:84);continue;}
     // The full steering is feedback-controlled at shorter physical pulses than
@@ -4211,6 +4217,7 @@ try {
    }
   }else if(mode.type==='jelliboi'){
    assert.equal(await jellyMemory(),null,'short keeps the full current records untouched');
+   assert.equal(await host.getAttribute('data-jl-embedded'),null,'archive mounts the independent full cabinet');
    await host.focus();await tap(16);await jellyExpect('phase',1);
    await tap(16);await jellyExpect('phase',2);await jellyExpect('course',0);await jellyExpect('form',0);
    if(wins){
@@ -4226,13 +4233,17 @@ try {
      await tap(16);await jellyExpect('phase',2);await jellyExpect('form',0);
      await develop(48,50);await swimTide(false,true);
     }
-    assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
-    await tap(16);await jellyExpect('course',1);await jellyExpect('form',0);
-    if(!touch){
-     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await jellyExpect('phase',0);
-     await host.focus();await tap(16);await jellyExpect('phase',1);await jellyExpect('unlocked',2);
-     await tap(2);await jellyExpect('selected',1);await tap(16);await jellyExpect('course',1);
+    await jellyExpect('phase',4);assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
+    if(touch){
+     // Finish first, then intentionally request the native shelf using the real
+     // touch button. Returning to the shelf never redefines a clear.
+     await tap(32);await jellyExpect('phase',1);await jellyExpect('unlocked',2);
+     assert.equal(await jellyMemory(),'2');await tap(2);await jellyExpect('selected',1);
     }
+    await tap(16);await jellyExpect('phase',2);await jellyExpect('course',1);await jellyExpect('form',0);
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await jellyExpect('phase',0);
+    await host.focus();await tap(16);await jellyExpect('phase',1);await jellyExpect('unlocked',2);
+    await tap(2);await jellyExpect('selected',1);await tap(16);await jellyExpect('phase',2);await jellyExpect('course',1);
    }
   }else if(mode.type==='octet'){
    assert.equal(await octetMemory(),null,'no inherited short-trial seed or garden state');
