@@ -26,5 +26,5 @@ export class AcornSound {
    o.connect(g).connect(out);o.onended=()=>{o.disconnect();g.disconnect();this.voices.delete(o);};o.start(when);o.stop(when+.11);
   });
  }
- close(){this.live=false;this.level(0);this.output?.disconnect();this.unregister?.();void this.ctx?.close().catch(()=>{});}
+ close(){this.live=false;this.level(0);this.output?.disconnect();this.unregister?.();void this.ctx?.close().catch(()=>{}).finally(()=>this.scope?.refresh());}
 }
