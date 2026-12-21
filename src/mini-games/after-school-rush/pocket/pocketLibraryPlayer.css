@@ -15,8 +15,8 @@
 }
 .asr-library-player-nav {
   box-sizing: border-box;
-  padding-block: max(4px, var(--asr-safe-top, env(safe-area-inset-top))) 4px;
-  padding-inline: max(8px, var(--asr-safe-left, env(safe-area-inset-left))) max(8px, var(--asr-safe-right, env(safe-area-inset-right)));
+  padding-block: max(4px, var(--rush-safe-top)) 4px;
+  padding-inline: max(8px, var(--rush-safe-left)) max(8px, var(--rush-safe-right));
   border-block-end: 1px solid var(--library-player-line);
   display: flex;
   align-items: center;
@@ -48,8 +48,8 @@
   --rush-pocket-case-limit: 460px;
   --rush-pocket-height-reserve: 122px;
   --rush-pocket-inline-reserve: 14px;
-  padding-inline: calc(var(--asr-safe-left, env(safe-area-inset-left)) + 4px) calc(var(--asr-safe-right, env(safe-area-inset-right)) + 4px);
-  padding-block-end: max(4px, var(--asr-safe-bottom, env(safe-area-inset-bottom)));
+  padding-inline: calc(var(--rush-safe-left) + 4px) calc(var(--rush-safe-right) + 4px);
+  padding-block-end: max(4px, var(--rush-safe-bottom));
 }
 .asr-library-player-body > .asr-licensed-pocket { min-block-size: 100%; }
 .asr-library-player-body > .hopper-spire { min-block-size: 100%; }
