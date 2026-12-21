@@ -10,7 +10,7 @@ const out=process.env.RUSH_OBJECTIVE_OUTPUT;
 if(out)await mkdir(out,{recursive:true});
 const webkitMode=process.env.RUSH_OBJECTIVE_BROWSER==='webkit',engine=webkitMode?'webkit':'chromium';
 const server=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
- optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
+ optimizeDeps:{entries:['scripts/fixtures/after-school-rush.tsx'],noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'rush-goal-real-launcher',configureServer(s){s.middlewares.use(route,async(_,res)=>{
   res.setHeader('Content-Type','text/html');
   res.end(await s.transformIndexHtml(route,'<!doctype html><html lang="ja" class="app-platform-ios"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}.app-shell{height:100dvh!important}.app-screen-stage,#root{height:100%}</style><div class="app-shell"><div class="app-screen-stage"><div id="root"></div></div></div><script type="module" src="/scripts/fixtures/after-school-rush.tsx"></script></html>'));
