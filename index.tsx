@@ -14,6 +14,8 @@ const insideEntry = DISTRIBUTION_PLATFORM === 'web' && !PAID_EDITION && !OFFLINE
     && !(window as Window & { learningRogue?: { isElectron?: boolean } }).learningRogue?.isElectron
     ? insideEntryFromSearch(location.search) : undefined;
 const quizInvite = invitationFromLocation();
+const bellParams = new URLSearchParams(location.search);
+const starlitBellPreview = DEBUG_FEATURES_ENABLED && DISTRIBUTION_PLATFORM === 'web' && !PAID_EDITION && !OFFLINE_DISTRIBUTABLE && !Capacitor.isNativePlatform() && /^https?:$/.test(location.protocol) && [...bellParams].length === 2 && bellParams.get('adminDebug') === '1' && bellParams.get('play') === 'starlit-bell';
 function standaloneGame(): 'star-rescue' | 'arduboy' | null {
   if (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web' || PAID_EDITION || OFFLINE_DISTRIBUTABLE
       || !/^https?:$/.test(location.protocol) || location.hostname === 'math-rogue.vercel.app'
@@ -48,7 +50,7 @@ if (standalone) {
 
 // Render a small, usable loading shell before fetching the game and question
 // banks. The worker can start protecting downloads on the first visit, too.
-const cacheReady = standalone || insideEntry ? Promise.resolve() : registerWebServiceWorker().then(async registration => {
+const cacheReady = standalone || insideEntry || starlitBellPreview ? Promise.resolve() : registerWebServiceWorker().then(async registration => {
   if (!registration) return;
   if (!navigator.serviceWorker.controller || registration.installing || registration.waiting) await new Promise<void>(resolve => {
     navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
@@ -63,6 +65,7 @@ const App = deferredScreen(async () => {
     await Promise.race([cacheReady, new Promise(resolve => { timer = setTimeout(resolve, 1800); })]);
   } finally { clearTimeout(timer!); }
   window.dispatchEvent(new Event('learning-rogue-module-ready'));
+  if (starlitBellPreview) return import('./src/mini-games/starlit-bell/StarlitBell');
   if (insideEntry) {
     const {default: Standalone} = await import('./src/RescueOnly');
     return {default: () => <Standalone mode="inside-line" inviteCode={insideEntry.inviteCode}/>};

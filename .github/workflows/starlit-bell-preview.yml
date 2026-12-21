@@ -1,0 +1,34 @@
+name: Starlit Bell preview proof
+on:
+  push:
+    branches: [codex/starlit-bell-preview]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play chapter on touch and desktop
+        run: |
+          mkdir -p test-results
+          pnpm exec vite --host 127.0.0.1 --port 4173 > /tmp/bell-vite.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/test-starlit-bell-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starlit-bell-playtest
+          path: test-results/
