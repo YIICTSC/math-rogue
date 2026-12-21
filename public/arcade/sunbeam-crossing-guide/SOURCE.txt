@@ -1,0 +1,6 @@
+ひだまり横断サポート / Sunbeam Crossing Guide
+Independent Learning Rogue game, rule inspiration: The Social Distance Game by Marcus Sanatan (Arduboy author project).
+Pinned commit 025e8662092a5b553461d9688a053f33d9774d62, MIT ©2020, exact COPYING blob 635ca080c00468a577b1b1b440d87b66faba75c0 and author README 048097ecf5db52925d058dd61594ae85a7340359.
+TheSocialDistanceGame.ino blob c7df23d906f97fae403ad334d421260beefae881, lines 212–225:
+https://github.com/msanatan/TheSocialDistanceGame/blob/025e8662092a5b553461d9688a053f33d9774d62/TheSocialDistanceGame.ino#L212-L225
+Only the principle of moving traffic contact and a brief guard after contact; no upstream implementation, theme, player motion, pedestrian sprites, settings, text, art, audio, game data, fonts, or ROM included. Original observation-box role, visible marked assignments, concurrent autonomous guest crossings, and one optional traffic hold. No endorsement or affiliation.

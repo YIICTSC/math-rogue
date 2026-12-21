@@ -1,0 +1,4 @@
+sh scripts/build-sunbeam-crossing-guide.sh /tmp/guide.wasm
+GUIDE_NATIVE=1 sh scripts/build-sunbeam-crossing-guide.sh /tmp/guide
+node scripts/test-sunbeam-crossing-guide-native.mjs /tmp/guide /tmp/guide.wasm
+Ubuntu 24.04 clang/lld; freestanding WASM, no upstream build inputs.
