@@ -22,7 +22,7 @@ jobs:
       - name: Capture real playable LCDs
         run: node scripts/capture-rush-gameplay-thumbs.mjs
         env:
-          RUSH_CAPTURE_ONLY: "lab/pocket-knight-move,roof/pocket-rooftop-rescue"
+          RUSH_CAPTURE_ONLY: "roof/pocket-rooftop-rescue"
           RUSH_CAPTURE_OUTPUT: tmp/rush-knight-roof-thumbs
           RUSH_CAPTURE_INLINE: '1'
           RUSH_CAPTURE_CONTINUE: '1'
