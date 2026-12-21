@@ -1,0 +1,95 @@
+name: Compass Turn Observatory licensed cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-compass-turn-observatory']
+    paths:
+      - '.github/workflows/compass-turn-observatory-proof.yml'
+      - 'vendor/lorandil-compass-turn/**'
+      - 'public/arcade/compass-turn-observatory/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-compass-turn-observatory.webp'
+      - 'src/mini-games/after-school-rush/pocket/compass-turn-observatory/**'
+      - 'scripts/build-compass-turn-observatory.sh'
+      - 'scripts/test-compass-turn-*.mjs'
+      - 'scripts/fixtures/compass-turn-observatory*'
+permissions:
+  contents: read
+concurrency:
+  group: compass-turn-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/lorandil-compass-turn
+            public/arcade/compass-turn-observatory
+            scripts/build-compass-turn-observatory.sh
+            scripts/test-compass-turn-native.mjs
+            scripts/fixtures/compass-turn-observatory-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify author MIT and actual tile-entry source; prove original native parity
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Lorandil/TinyDungeon/1f0f60e8447a4e2e11aa559e38feb3fa7fda2ecf
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/compass-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/compass-author"
+          curl -fsSL --retry 2 "$src/dungeon.cpp" -o "$RUNNER_TEMP/compass-rule"
+          test "$(git hash-object "$RUNNER_TEMP/compass-MIT")" = 339d5986ba49554c6af5622111d318a59b4f6f7f
+          test "$(git hash-object "$RUNNER_TEMP/compass-author")" = f67dd653e0955be1c5bf9321841f6b3b3b63819b
+          test "$(git hash-object "$RUNNER_TEMP/compass-rule")" = e4af39f5faf7e6d01a489f507bfb740c0d2684c2
+          cmp "$RUNNER_TEMP/compass-MIT" public/arcade/compass-turn-observatory/COPYING.txt
+          sh scripts/build-compass-turn-observatory.sh "$RUNNER_TEMP/compass.wasm"
+          sh scripts/build-compass-turn-observatory.sh "$RUNNER_TEMP/compass-repeat.wasm"
+          cmp "$RUNNER_TEMP/compass.wasm" "$RUNNER_TEMP/compass-repeat.wasm"
+          COMPASS_NATIVE=1 sh scripts/build-compass-turn-observatory.sh "$RUNNER_TEMP/compass-native"
+          node scripts/test-compass-turn-native.mjs "$RUNNER_TEMP/compass-native" "$RUNNER_TEMP/compass.wasm"
+          if [ -f public/arcade/compass-turn-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/compass.wasm" public/arcade/compass-turn-observatory/core.wasm
+          else
+            printf 'COMPASS_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/compass.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/compass.wasm"
+          git hash-object "$RUNNER_TEMP/compass.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript for standalone compass cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/compass-turn-observatory/CompassTurnObservatory.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play genuine survey and save routes, explicitly test both clocks and render a real LCD still
+        run: |
+          set -euo pipefail
+          sh scripts/build-compass-turn-observatory.sh "$RUNNER_TEMP/compass-screen.wasm"
+          if [ -f public/arcade/compass-turn-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/compass-screen.wasm" public/arcade/compass-turn-observatory/core.wasm
+          else
+            export COMPASS_TEMP_WASM="$RUNNER_TEMP/compass-screen.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-compass-turn-observatory.webp
+          if [ ! -f "$thumb" ]; then export COMPASS_EMIT_THUMB=1; fi
+          node scripts/test-compass-turn-browser.mjs
+          if [ -f "$thumb" ]; then cmp "$thumb" compass-proof/yard--pocket-compass-turn-observatory.webp; fi
+        env:
+          COMPASS_PROOF: compass-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: compass-real-cabinets
+          path: compass-proof
+          if-no-files-found: ignore
