@@ -1,0 +1,5 @@
+Kana Trail Tickets / ことばの探検きっぷ
+Arduboy rule reference: Bananonsense (OBONO), MIT © 2016–2026 OBONO, catalog Puzzle/bananonsense_v0.02.hex.
+Exact first-party https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420
+Concept reference only: position a visible strip and confirm an exact contiguous target (bananonsense/game.cpp L141–183 and L328–335). Blob 4fc2aa8ba8f2984751ace945f952bda26e2bbb70; author metadata acdbd6e9f251b9870dd90892fda4e97f9ca6ff39; unmodified MIT LICENSE blob 3657729a686db9f9184055fb51b78417672e3849.
+New 8 by 4 letter boards, Japanese and English themed words per locale, switchable horizontal/vertical frame, ink budget, visual/audio, countdown integration and saves. No original source/list/board/layout, text, logo, character art, font, sound, ROM or machine libraries.
