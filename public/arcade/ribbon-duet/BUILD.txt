@@ -3,3 +3,8 @@ Debian/Ubuntu clang++-18 (Wasm), native C++17 (compiler); no libraries are impor
 sh scripts/build-ribbon-duet.sh public/arcade/ribbon-duet/core.wasm
 DUET_NATIVE=1 sh scripts/build-ribbon-duet.sh /tmp/ribbon-native
 node scripts/test-ribbon-duet-native.mjs /tmp/ribbon-native public/arcade/ribbon-duet/core.wasm
+
+Verified Ubuntu 24.04 clang++-18 output: 2994 bytes; no imports.
+Git blob object: cf78d5bbfb5ab14769cc7430b6716d41abb4794c
+SHA-256: ddbca73e0ae8c2c86c87520b885ed83b997c0b617cb171cce58ed8048e3bc436
+Native/WASM exact parity: 28,066 transitions (eight distinct full courts and one trial); independent cue boundary, false cue, hold, idle, wrong form and two-input negatives.
