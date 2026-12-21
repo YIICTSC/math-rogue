@@ -8,8 +8,9 @@ export interface LanternCore{
 const fields=['phase','room','cursor','moves','cap','ticks','dark','event','serial','flipped','score','canFlip'] as const;
 export type LanternState=Record<(typeof fields)[number],number>&{cells:number[]};
 export function snapshot(c:LanternCore):LanternState{
- const state=Object.fromEntries(fields.map((key,i)=>[key,c.lantern_get(i)])) as LanternState;
- state.cells=Array.from({length:42},(_,i)=>c.lantern_get(16+i));return state;
+ const v=(i:number)=>c.lantern_get(i);
+ return {phase:v(0),room:v(1),cursor:v(2),moves:v(3),cap:v(4),ticks:v(5),dark:v(6),event:v(7),serial:v(8),flipped:v(9),score:v(10),canFlip:v(11),
+  cells:Array.from({length:42},(_,i)=>v(16+i))};
 }
 export async function openLantern(url:string,signal:AbortSignal):Promise<LanternCore>{
  const r=await fetch(url,{signal});if(!r.ok)throw Error('Lantern engine '+r.status);
