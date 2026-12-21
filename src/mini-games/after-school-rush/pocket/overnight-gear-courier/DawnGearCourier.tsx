@@ -135,7 +135,7 @@ export function DawnGearCourier({languageMode='JAPANESE',palette='original',embe
    const pixels=[key,m?.tick??0,m?.phase??0,+hostCut,o.languageMode,o.palette,unlocked].join('/');
    if(pixels!==paintKey){
     paintKey=pixels;const c=lcd.current?.getContext('2d');
-    if(c)drawDawn(c,scene,m,stage,unlocked,best,auto,isPaused,hostCut,o.palette,o.languageMode!=='ENGLISH');
+    if(c)drawDawn(c,scene,m,stage,unlocked,best,auto,isPaused,hostCut,o.palette,o.languageMode!=='ENGLISH',untimedTrial);
     const data:Record<string,string|number|undefined>={scene,selection:stage,unlocked,assist:+auto,pause:+isPaused,'host-cut':+hostCut};
     for(const k of DAWN_FIELDS)data[k]=m?.[k];
     for(const [k,val] of Object.entries(data)){

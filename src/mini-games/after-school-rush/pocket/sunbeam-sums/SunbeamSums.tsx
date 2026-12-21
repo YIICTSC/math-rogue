@@ -130,7 +130,7 @@ export function SunbeamSums({languageMode='JAPANESE',palette='original',embedded
    if(signature!==viewKey){viewKey=signature;setView(info);}
    const renderKey=[signature,+hostCut,cfg.palette,cfg.languageMode,v?.time??0,v?.feedback??0,open].join('/');
    if(renderKey!==paintKey){
-    paintKey=renderKey;const c=canvas.current?.getContext('2d');if(c)drawSun(c,scene,painted,stage,open,best,cut,cfg.palette,cfg.languageMode!=='ENGLISH');
+    paintKey=renderKey;const c=canvas.current?.getContext('2d');if(c)drawSun(c,scene,painted,stage,open,best,cut,cfg.palette,cfg.languageMode!=='ENGLISH',untimedTrial);
     const fields:Record<string,string|number|undefined>={scene,selection:stage,open,cut:+cut,'host-cut':+hostCut,options:native?.answers.join(',')};
     for(const k of SUN_FIELDS)fields[k]=v?.[k];
     for(const [k,value] of Object.entries(fields)){

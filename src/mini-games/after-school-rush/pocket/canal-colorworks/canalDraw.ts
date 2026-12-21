@@ -5,7 +5,7 @@ const colors={
  original:{night:'#152624',ridge:'#38534d',tint:'#789086',paper:'#edf5d2',marker:'#dceabe',pool:'#233e39',dye:['#f4f0c4','#accbad','#fae7a5','#d9d3bd']},
  pocket:{night:'#17263c',ridge:'#344f70',tint:'#6cb8be',paper:'#edf9ff',marker:'#f6d88c',pool:'#30446b',dye:['#f9cb7a','#8bded4','#b5dd87','#e5a7ee']},
 } as const;
-export function drawCanal(c:CanvasRenderingContext2D,scene:CanalScene,m:CanalFrame|undefined,stage:number,open:number,palette:CanalPalette,kana:boolean,paused:boolean,trial:boolean){
+export function drawCanal(c:CanvasRenderingContext2D,scene:CanalScene,m:CanalFrame|undefined,stage:number,open:number,palette:CanalPalette,kana:boolean,paused:boolean,trial:boolean,untimed=false){
  const pal=colors[palette],j=(jp:string,en:string)=>kana?jp:en;
  const rect=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const word=(s:string,x:number,y:number,n=8,fill:string=pal.paper,align:CanvasTextAlign='left')=>{
@@ -49,7 +49,7 @@ export function drawCanal(c:CanvasRenderingContext2D,scene:CanalScene,m:CanalFra
   return;
  }
  word(j('みず','FLOW')+' '+m.wet+'/'+m.goal,4,3,8,pal.paper);
- if(trial){rect(51,6,19,2,pal.ridge);rect(51,6,Math.ceil(m.time/660*19),2,pal.marker);}
+ if(trial&&!untimed){rect(51,6,19,2,pal.ridge);rect(51,6,Math.ceil(m.time/660*19),2,pal.marker);}
  for(let i=0;i<35;i++){
   const x=3+i%7*10,y=13+Math.floor(i/7)*9,k=m.tiles[i],flooded=k>=4;
   rect(x,y,9,8,k<0?pal.ridge:flooded?pal.pool:pal.night);rect(x,y+8,9,1,pal.ridge);rect(x+9,y,1,8,pal.ridge);

@@ -41,7 +41,7 @@ const asset=(name:string)=>new URL('arcade/shadow-breeze-mail/'+name,new URL(imp
 const original='https://github.com/T-arg/ID-15-Shadow-Runner/blob/10518018f08458376445b1af8355561918d66a9f/SHRUN_AB/playfield.h#L140-L159';
 export type BreezeSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
 type Props={languageMode?:LanguageMode;palette?:BreezeInk;coreUrl?:string;embedded?:boolean;paused?:boolean;renderDevice?:(s:BreezeSlots)=>ReactNode;
- hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
 type View={scene:BreezeScene;stage:number;phase:number;pause:boolean;};
 const INIT:View={scene:'cover',stage:0,phase:0,pause:false};
 function gamepad(){
@@ -52,7 +52,7 @@ function gamepad(){
    (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?MENU:0);
  } catch{return 0;}
 }
-export function ShadowBreezeMail({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function ShadowBreezeMail({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const mode=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});mode.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
  const input=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,cancel:false});
@@ -99,7 +99,7 @@ export function ShadowBreezeMail({languageMode='JAPANESE',palette='original',cor
         ended=true;
         if(win)m.onScore?.(score);
         // A future host can own timeout so the summary reads consistently.
-        if(!m.hostOwnsDeadline||win||state===2)m.onTrialEnd?.(win);
+        if(untimedTrial||!m.hostOwnsDeadline||win||state===2)m.onTrialEnd?.(win);
        }
        else if(win){best=Math.max(best,score);unlocked=Math.min(BREEZE_LEVELS,Math.max(unlocked,stage+2));
         try{localStorage.setItem(SAVE,JSON.stringify({best,unlocked}));}catch{/* session only */}
@@ -139,7 +139,7 @@ export function ShadowBreezeMail({languageMode='JAPANESE',palette='original',cor
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;clear();window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',visible);};
- },[audioScope,coreUrl,retry,trial]);
+ },[audioScope,coreUrl,retry,trial,untimedTrial]);
 
  const t=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const press=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{

@@ -7,7 +7,7 @@ const stamps=[
  [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]],
 ];
 export function drawPrism(c:CanvasRenderingContext2D,scene:PrismScene,m:PrismFrame|undefined,stage:number,open:number,
- palette:PrismPalette,kana:boolean,paused:boolean,trial:boolean){
+ palette:PrismPalette,kana:boolean,paused:boolean,trial:boolean,untimed=false){
  const [night,wall,field,light,peach]=hues[palette];const copy=(a:string,b:string)=>kana?a:b;
  const r=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const line=(s:string,x:number,y:number,n=8,col:string=light,align:'left'|'center'='left')=>{
@@ -54,7 +54,7 @@ export function drawPrism(c:CanvasRenderingContext2D,scene:PrismScene,m:PrismFra
   if(i===m.square){r(x+1,y+1,8,8,wall);r(x+1,y+1,8,1,field);r(x+1,y+8,8,1,field);face(x+5,y+5,m.top);}
  }
  line(copy('いんばん','SEALS')+' '+m.sealed+'/'+m.goal,4,3,8,light);
- if(trial){const lit=Math.ceil(m.time/660*22);r(51,7,22,2,wall);r(51,7,Math.max(0,lit),2,peach);}
+ if(trial&&!untimed){const lit=Math.ceil(m.time/660*22);r(51,7,22,2,wall);r(51,7,Math.max(0,lit),2,peach);}
  else line(String(Math.max(0,m.budget-m.used)),73,3,8,peach,'center');
  r(77,4,1,55,wall);
  line(copy('いま','NOW'),81,5,8,field);line(copy('めやす','GOAL'),81,29,8,peach);

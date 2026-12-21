@@ -114,7 +114,7 @@ export function PrismSealBench({languageMode='JAPANESE',palette='original',embed
    if(visible!==signature){visible=signature;setView({scene,stage,paused:halt,phase:shown?.phase??0,frame:shown});}
    const paintSig=[signature,shown?.time,shown?.used,open,c.languageMode,c.palette].join('/');
    if(paintSig!==paint){
-    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawPrism(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial);
+    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawPrism(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial,untimedTrial);
    }
    const record:Record<string,string|number>={scene,stage,open,pause:+halt,...shown};
    for(const [key,val] of Object.entries(record)){const name='data-prism-'+key.replace(/[A-Z]/g,v=>'-'+v.toLowerCase());if(host.current?.getAttribute(name)!==String(val))host.current?.setAttribute(name,String(val));}

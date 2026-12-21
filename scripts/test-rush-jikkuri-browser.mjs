@@ -8,7 +8,7 @@ import {glazeDriver,glazeKeys} from './fixtures/glaze-stamp-guild-rush-driver.mj
 import {marbleDriver,marbleKeys} from './fixtures/sunbeam-marble-works-rush-driver.mjs';
 const P='/rush-jikkuri-proof',cache=await mkdtemp(join(tmpdir(),'rush-jikkuri-'));
 const save='learning-rogue:licensed-pocket-wave:v1',legacy='learning-rogue:after-school-rush:best:v1';
-const spire='roof/hopper-spire-pilot',marble='lab/pocket-sunbeam-marble-works',glaze='lab/pocket-glaze-stamp-guild',word='lab/pocket-word-window-archive';
+const rally='yard/pocket-research-rally',spire='roof/hopper-spire-pilot',marble='lab/pocket-sunbeam-marble-works',glaze='lab/pocket-glaze-stamp-guild',word='lab/pocket-word-window-archive';
 const capture=process.env.QA_OUTPUT;
 if(capture)await mkdir(capture,{recursive:true});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
@@ -138,6 +138,20 @@ try{
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'タイトルへ'}).click();
   assert.equal(await status(p).getAttribute('data-asr-screen'),'lobby');
   assert.equal(await stored(p,word),null);assert.equal(await stored(p,marble),null);
+  await p.close();
+ }
+ {
+  const p=await visit([rally],false);await runMode(p,'jikkuri','race');
+  assert.equal(await entry(p),rally);
+  const game=p.locator('.ar-pilot');await reach(p,()=>game.getAttribute('data-ar-mode').then(x=>x==='intro'),'real Rally intro');
+  await game.getByRole('button',{name:/^A /}).click();
+  await p.clock.runFor(4000);await reach(p,()=>game.getAttribute('data-ar-mode').then(x=>x==='drive'),'real Rally course');
+  assert.equal(await stored(p,rally),null,'older cabinet onPlayable cannot unlock Jikkuri');
+  for(let i=0;i<7;i++)await p.clock.runFor(18500);
+  assert.equal(await status(p).getAttribute('data-asr-screen'),'play');
+  assert.equal(await game.getAttribute('data-ar-mode'),'drive');
+  assert(+await game.getAttribute('data-ar-ms')>=120000,'old native 120-second deadline passed without a freeze');
+  assert.equal(await race(p).count(),0);assert.equal(await stored(p,rally),null);
   await p.close();
  }
  {

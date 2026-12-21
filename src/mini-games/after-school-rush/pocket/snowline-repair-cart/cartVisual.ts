@@ -11,7 +11,7 @@ const palette=[
  ['#172a31','#2b4849','#476768','#698a81','#a1b7a3','#dde8cf','#fcf6d8','#ffc87e','#80dadd'],
  ['#1b2938','#2f465e','#455d7a','#7188a1','#99a8bb','#d3e0e7','#f4f8f7','#f7ab8d','#7fdcf3'],
 ] as const;
-export function drawSnow(c:CanvasRenderingContext2D,scene:SnowScene,view:SnowFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:SnowInk,jp:boolean,clock:number){
+export function drawSnow(c:CanvasRenderingContext2D,scene:SnowScene,view:SnowFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:SnowInk,jp:boolean,clock:number,untimed=false){
  const [night,stone,deep,mid,soft,snow,white,heat,ice]=palette[ink==='original'?0:1+stage%4];
  const px=(col:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const edge=(col:string,x:number,y:number,w:number,h:number)=>{px(col,x,y,w);px(col,x,y+h-1,w);px(col,x,y,1,h);px(col,x+w-1,y,1,h);};
@@ -85,7 +85,7 @@ export function drawSnow(c:CanvasRenderingContext2D,scene:SnowScene,view:SnowFra
  cart(ox+a[3]*8,oy+a[4]*8,1,a[7]>0);
  if(a[9])px(heat,ox+a[3]*8+6,oy+a[4]*8+1,2,2);
  const time=a[32]?Math.max(0,Math.floor(111*(a[32]-a[1])/a[32])):111;
- px(deep,8,61,112,2);px(time<23?heat:ice,8,61,time,2);
+ if(!untimed){px(deep,8,61,112,2);px(time<23?heat:ice,8,61,time,2);}
  if(a[10]&&!a[0]){
   px(night,21,14,87,40);edge(ice,21,14,87,40);
   label(4,26,19,white);label(11,63,19,heat);tool(Math.log2(a[12]),95,19,heat);

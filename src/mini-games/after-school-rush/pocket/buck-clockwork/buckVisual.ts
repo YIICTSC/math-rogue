@@ -91,7 +91,7 @@ function machine(c:Ink,p:readonly string[],x:number,y:number,style:number){
   add(c,p[4],x+26,y+9+shift,7,2);
   add(c,p[3],x+12,y+22+shift,3,1);add(c,p[3],x+32,y+22+shift,3,1);
 }
-export function drawBuck(c:Ink,s:BuckScreen,palette:BuckPalette,ja:boolean,still:boolean){
+export function drawBuck(c:Ink,s:BuckScreen,palette:BuckPalette,ja:boolean,still:boolean,untimedTrial=false){
  const t=ja?J:E, p=palettes[palette==='pocket'?pick[s.stage%4]:'ink'];
  // Backdrop remains steady: no strobes, flashes, pulse or color-dependent cue.
  add(c,p[0],0,0,128,64);
@@ -137,7 +137,7 @@ export function drawBuck(c:Ink,s:BuckScreen,palette:BuckPalette,ja:boolean,still
   const label=s.result===1?t.good:s.result===2?t.bad:s.result===3?t.late:t.wait;
   center(c,label,23,p[5],89);
   if(s.result===1)center(c,Math.max(0,s.reaction)+' MS',35,p[5],89);
-  if(s.trial)center(c,Math.max(0,Math.ceil((26000-s.elapsed)/1000))+' S',54,p[4]);
+  if(s.trial&&!untimedTrial)center(c,Math.max(0,Math.ceil((26000-s.elapsed)/1000))+' S',54,p[4]);
   else center(c,t.shift+' '+(s.stage+1)+'/8',54,p[4]);
  }
 }

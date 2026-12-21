@@ -25,6 +25,7 @@ assert.equal(e.startPocketJikkuri(now,except(marble),'sports',55).tag,'lobby');
 assert.equal(e.startPocketJikkuri(now,new Set(),'wrong-genre',55).tag,'lobby');
 s=e.startPocketJikkuri(now,except(marble,glaze),'puzzle',55);
 assert.equal(e.pruneJikkuriDeck(s,new Set([second])).run.deck.length,0,'external genuine save prunes pending entry, not active one');
+assert.equal(e.pruneJikkuriDeck(s,new Set([first])).round.entry.key,second,'external save before first play cannot cause a known game to open');
 s=e.startPocketJikkuri(now,except(marble,glaze,word),'puzzle',42);
 const seen=new Set();
 for(let i=1;i<=3;i++){

@@ -114,7 +114,7 @@ export function CanalColorworks({languageMode='JAPANESE',palette='original',embe
    if(visible!==signature){visible=signature;setView({scene,stage,paused:halt,phase:shown?.phase??0,frame:shown});}
    const paintSig=[signature,shown?.time,shown?.used,open,c.languageMode,c.palette].join('/');
    if(paintSig!==paint){
-    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawCanal(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial);
+    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawCanal(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial,untimedTrial);
    }
    const {tiles=[],...stat}=shown??{};
    const record:Record<string,string|number>={scene,stage,open,pause:+halt,...stat,...(shown?{intakeWet:+(tiles[shown.intake]>=4)}:{})};

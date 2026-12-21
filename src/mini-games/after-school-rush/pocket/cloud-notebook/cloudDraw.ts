@@ -13,7 +13,7 @@ const tones=[
 const mono=['#202322','#414946','#7d8b83','#f2f4e9','#c8d0c8'] as const;
 const kana=['かすみ','こがらし','こもれび','くものみち','しらゆき','ゆうやけ','つきかげ','ほしぐも'];
 const names=['MIST','NORTH','GLADE','CLOUDWAY','SNOW','SUNSET','MOON','STAR'];
-export function drawCloud(c:CanvasRenderingContext2D,scene:CloudScene,f:CloudFrame|undefined,stage:number,open:number,palette:CloudPalette,ja:boolean,paused:boolean,trial:boolean){
+export function drawCloud(c:CanvasRenderingContext2D,scene:CloudScene,f:CloudFrame|undefined,stage:number,open:number,palette:CloudPalette,ja:boolean,paused:boolean,trial:boolean,untimed=false){
  const [dark,shade,mid,white,bright]=palette==='pocket'?tones[stage%tones.length]:mono;
  const r=(x:number,y:number,w:number,h:number,k:string)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const line=(x:number,y:number,x2:number,y2:number,k:string)=>{c.strokeStyle=k;c.beginPath();c.moveTo(x+.5,y+.5);c.lineTo(x2+.5,y2+.5);c.stroke();};
@@ -44,7 +44,7 @@ export function drawCloud(c:CanvasRenderingContext2D,scene:CloudScene,f:CloudFra
  r(1,1,126,12,dark);line(1,13,126,13,bright);
  label(trial?(ja?'おためし':'TRIAL'):(ja?kana[stage]:names[stage]),4,2,7);
  label((ja?'げんき ':'ENERGY ')+f.energy,49,2,7);
- if(trial){label(String(Math.ceil(f.time/30))+'s',108,2,7,bright);}
+ if(trial&&!untimed){label(String(Math.ceil(f.time/30))+'s',108,2,7,bright);}
  const arrow=(x:number,y:number,dir:number,k:string)=>{line(x-4,y,x+4,y,k);line(x+dir*4,y,x+dir*2,y-2,k);line(x+dir*4,y,x+dir*2,y+2,k);};
  for(let i=0;i<15;i++){
   const x=3+(i%5)*16,y=17+Math.floor(i/5)*14,k=f.cells[i],t=k&7;

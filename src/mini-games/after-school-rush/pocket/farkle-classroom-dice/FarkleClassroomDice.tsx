@@ -16,6 +16,7 @@ const text={
  select:['左右で課題を選ぶ。Aで開始、Bで表紙へ。','Left/Right selects a challenge. A starts; B returns to the cover.','ひだり・みぎで かだいを えらぶ。Aで はじめる。Bで ひょうしへ。'],
  play:['十字キーで移動、Aで目を選ぶ。「ふる」か「きろく」もA。Bで得点表。','D-pad moves, A keeps a die or confirms Roll/Note. B opens the score table.','じゅうじキーで うごく。Aで めを えらぶ。「ふる」「きろく」も A。Bで とくてんひょう。'],
  help:['単独の1は100点、5は50点。同じ出目3つは目×100点（1は1000点）。同じ目が増えるたび2倍。1〜6の並びは1500点、ペア3組は750点。「きろく」は100点から。','A single 1 is 100 and a 5 is 50. Three alike score face × 100 (three ones: 1000), doubled for each extra. 1–6: 1500; three pairs: 750. Note needs 100.','1は100てん、5は50てん。おなじ めが 3つで め×100てん（1は1000てん）。ふえるごとに2ばい。1〜6は1500てん、ペア3くみは750てん。きろくは100てんから。'],
+ helpUntimed:['Bで得点表を閉じる。','B closes the score table.','Bで とくてんひょうを とじる。'],
  helpTrial:['Bで得点表を閉じる。時計は止まりません。','B closes the score table. The timer stays active.','Bで とくてんひょうを とじる。とけいは とまらない。'],
  pause:['一時停止中。MENUかEscで再開。','Paused. MENU or Esc resumes.','やすみ。MENUか Escで さいかい。'],
  roll:['サイコロを振っています。','Rolling the dice.','サイコロを ふっている。'],
@@ -46,7 +47,7 @@ const asset=(name:string)=>new URL(FILES+name,new URL(import.meta.env.BASE_URL,d
 export const DICE_SAVE='learning-rogue:farkle-classroom-dice:v1';
 const DICE_SOUND='learning-rogue:farkle-classroom-dice:sound';
 type Slots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
-type Props={languageMode?:LanguageMode;palette?:DicePalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;renderDevice?:(slots:Slots)=>ReactNode;
+type Props={languageMode?:LanguageMode;palette?:DicePalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;renderDevice?:(slots:Slots)=>ReactNode;
  getSfxLevel?:()=>number;onBack?:()=>void;onScore?:(n:number)=>void;onPlayable?:()=>void;onTrialEnd?:(success:boolean)=>void;onNativePause?:()=>void;};
 type Header={scene:DiceScene;level:number;phase:number;help:boolean;localPause:boolean;clearedAll:boolean;cursor:number;score:number;goal:number;held:number;preview:number};
 const INITIAL:Header={scene:'cover',level:0,phase:0,help:false,localPause:false,clearedAll:false,cursor:0,score:0,goal:0,held:0,preview:0};
@@ -59,7 +60,7 @@ function padBits(){
  }catch{return 0;}
 }
 function readMute(){try{return localStorage.getItem(DICE_SOUND)==='off';}catch{return false;}}
-export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,renderDevice,
+export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,renderDevice,
  getSfxLevel,onBack,onScore,onPlayable,onTrialEnd,onNativePause}:Props){
  const brief=embedded&&Boolean(onTrialEnd),host=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
  const [screen,setScreen]=useState(INITIAL),[mute,setMute]=useState(readMute),[pending,setPending]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0);
@@ -80,7 +81,7 @@ export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',em
   const reset=()=>{clear();last=clock=previous=0;blockPad=true;quiet();};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
   ready.current=false;clear();setPending(true);setError(false);setScreen(INITIAL);
-  function begin(core:DiceCore){core.dk_begin(level,Number(brief));scene='board';help=localPause=registered=finished=clearedAll=false;events=-1;clear();}
+  function begin(core:DiceCore){core.dk_begin(level,brief&&untimedTrial?2:Number(brief));scene='board';help=localPause=registered=finished=clearedAll=false;events=-1;clear();}
   function step(core:DiceCore,edge:number){
    if(scene==='cover'){if(edge&16)scene='select';return;}
    if(scene==='select'){
@@ -136,7 +137,7 @@ export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',em
       if(win)unlocked=Math.min(DICE_LEVELS,Math.max(unlocked,level+2));
       best=Math.max(best,f.score);try{localStorage.setItem(DICE_SAVE,JSON.stringify({unlocked,best}));}catch{/* session only */}
      }
-     if(brief&&(!hostOwnsDeadline||f.age<f.limit||win))o.onTrialEnd?.(win);
+     if(brief&&(!hostOwnsDeadline||untimedTrial||f.age<f.limit||win))o.onTrialEnd?.(win);
     }
    }
    const next={scene,level,phase:f.phase,help,localPause,clearedAll,cursor:f.cursor,score:f.score,goal:f.goal,held:f.held,preview:f.preview};
@@ -164,7 +165,7 @@ export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',em
    nextFrame=requestAnimationFrame(now=>tick(core,now));
   }).catch(()=>{if(!abort.signal.aborted){setPending(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(nextFrame);ready.current=false;reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);};
- },[brief,embedded,coreUrl,hostOwnsDeadline,retry]);
+ },[brief,embedded,coreUrl,hostOwnsDeadline,untimedTrial,retry]);
  const t=(lines:Lines)=>lines[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   const k=keys[e.key.length===1?e.key.toLowerCase():e.key];
@@ -200,7 +201,7 @@ export function FarkleClassroomDice({languageMode='JAPANESE',palette='pocket',em
     <button type="button" aria-pressed={!mute} data-dice-mute onClick={toggle}>{t(mute?text.soundOff:text.soundOn)}</button></header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>
    {!error&&!pending&&scene==='select'&&<strong>{t(courses[level])} · </strong>}{t(page)}
-   {help&&brief&&<> {t(text.helpTrial)}</>}
+   {help&&brief&&<> {t(untimedTrial?text.helpUntimed:text.helpTrial)}</>}
    {scene==='board'&&phase===P.Pick&&held>0&&!help&&<span className="dice-sr" aria-live="polite">
     {preview>0?t(text.selected)+' +'+preview:t(text.invalid)}</span>}
   </figcaption></figure>

@@ -115,7 +115,7 @@ export function SnowlineRepairCart({languageMode='JAPANESE',palette='original',c
    const stamp=[signature,m.languageMode,m.palette,scene==='yard'?w.rc_get(1):clock,w.rc_get(28),unlocked].join('/');
    if(stamp!==drawSig){
     drawSig=stamp;const ctx=lcd.current?.getContext('2d'),s=scene==='yard'?getSnow(w):undefined;
-    if(ctx)drawSnow(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock);
+    if(ctx)drawSnow(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock,untimedTrial);
     const names=['phase','tick','yard','x','y','dir','cool','drift','gloves','heat','bench','choice','need','tools','picked','warm-mask','fixed','repairs','goal','moves','refused','contacts','protected','slips','pickups','heaters','workshop-ticks','panels','note','event','score','trial','limit','level','frost','braked','safe-x','safe-y'];
     const attrs:Record<string,string|number|undefined>={scene,stage,pause:+pause,unlocked,tiles:s?.tiles};
     names.forEach((n,i)=>attrs[n]=s?.a[i]);

@@ -105,7 +105,7 @@ export function KomorebiShadowPress({embedded=false,paused=false,palette='origin
    const key=Object.values(next).join('/');
    if(key!==viewKey){viewKey=key;setView(next);}
    const pixels=[key,m?.left??0,m?.x??0,m?.y??0,m?.brush??0,m?.ink??0,m?.preview??0,m?.moves??0,+hostCut,o.palette,o.languageMode,unlocked].join('/');
-   if(pixels!==paint){paint=pixels;const c=lcd.current?.getContext('2d');if(c)drawPress(c,scene,m,stage,unlocked,best,stopped,hostCut,o.palette,o.languageMode!=='ENGLISH',short);
+   if(pixels!==paint){paint=pixels;const c=lcd.current?.getContext('2d');if(c)drawPress(c,scene,m,stage,unlocked,best,stopped,hostCut,o.palette,o.languageMode!=='ENGLISH',short,untimedTrial);
     const data:Record<string,string|number|undefined>={scene,unlocked,selection:stage,pause:+stopped,'host-cut':+hostCut};
     for(const field of F)data[field]=m?.[field];
     for(const [k,v] of Object.entries(data)){const a='data-shadow-'+k;

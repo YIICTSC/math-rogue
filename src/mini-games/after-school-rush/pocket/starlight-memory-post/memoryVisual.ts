@@ -26,7 +26,7 @@ const palette=[
  ['#0d2427','#18383d','#305758','#5a8274','#a5bdad','#ecf5dd','#fce7a4','#f4aca8'],
  ['#232337','#343249','#514258','#78667f','#b3abd6','#f1f0e2','#ffe3a9','#f1a2ae']
 ] as const;
-export function paintMemory(c:CanvasRenderingContext2D,s:MemoryScene,core:MemoryCore,lang:string,ink:PocketPalette,stage:number,unlocked:number,pause:boolean,trial:boolean){
+export function paintMemory(c:CanvasRenderingContext2D,s:MemoryScene,core:MemoryCore,lang:string,ink:PocketPalette,stage:number,unlocked:number,pause:boolean,trial:boolean,untimed=false){
  const [night,panel,board,muted,trail,white,sun,wrong]=palette[ink==='original'?0:1+stage%3];
  const px=(col:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
  const outline=(col:string,x:number,y:number,w:number,h:number)=>{px(col,x,y,w);px(col,x,y+h-1,w);px(col,x,y,1,h);px(col,x+w-1,y,1,h);};
@@ -84,9 +84,9 @@ export function paintMemory(c:CanvasRenderingContext2D,s:MemoryScene,core:Memory
  px(night,bx-3,by-3,7,7);px(white,bx-2,by-3,5,6);px(white,bx-3,by-1,7,3);px(night,bx-1,by-1,3,1);px(sun,bx,by+1);
  label(mode===0?'preview':'recall',5,2,mode===0?sun:white);
  txt(String(stage+1)+'/'+(trial?'2':'10'),80,2,trail);
- if(trial)txt(Math.max(0,Math.ceil(g(20)/30))+'s',109,2,white);
+ if(trial&&!untimed)txt(Math.max(0,Math.ceil(g(20)/30))+'s',109,2,white);
  px(board,2,62,124);
- const bar=mode===0?(g(4)-g(3))/g(4):trial?g(20)/810:0;
+ const bar=mode===0?(g(4)-g(3))/g(4):trial&&!untimed?g(20)/810:0;
  if(bar>0)px(mode===0?sun:trail,2,62,Math.max(1,Math.floor(124*bar)));
  if(pause||mode>=2){
   px(night,13,24,102,20);outline(mode===2||mode===3?sun:muted,13,24,102,20);

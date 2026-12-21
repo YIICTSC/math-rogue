@@ -110,7 +110,7 @@ export function FrostglassTwinDock({embedded=false,paused=false,palette='origina
    const key=Object.values(next).join('/');
    if(key!==viewKey){viewKey=key;setView(next);}
    const pixels=[key,m?.ticks??0,m?.used??0,m?.a??0,m?.b??0,m?.docked??0,m?.focus??0,m?.substep??0,+hostCut,o.palette,o.languageMode,unlocked].join('/');
-   if(pixels!==paint){paint=pixels;const c=lcd.current?.getContext('2d');if(c)drawFrost(c,scene,m,tiles,stage,unlocked,best,stopped,hostCut,o.palette,o.languageMode!=='ENGLISH',short);
+   if(pixels!==paint){paint=pixels;const c=lcd.current?.getContext('2d');if(c)drawFrost(c,scene,m,tiles,stage,unlocked,best,stopped,hostCut,o.palette,o.languageMode!=='ENGLISH',short,untimedTrial);
     const data:Record<string,string|number|undefined>={scene,unlocked,selection:stage,pause:+stopped,'host-cut':+hostCut};
     for(const field of F)data[field]=m?.[field];
     for(const [k,v] of Object.entries(data)){const a='data-frost-'+k;

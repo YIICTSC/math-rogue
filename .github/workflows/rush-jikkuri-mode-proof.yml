@@ -39,9 +39,7 @@ jobs:
             sh "$script" "$RUNNER_TEMP/w/rebuilt.wasm"
             cmp "$RUNNER_TEMP/jikkuri/$id.wasm" "$RUNNER_TEMP/w/rebuilt.wasm"
             node scripts/test-rush-jikkuri-kernels.mjs "$id" "$prefix" "$RUNNER_TEMP/w/old.wasm" "$RUNNER_TEMP/jikkuri/$id.wasm"
-            if ! cmp -s "public/arcade/$id/core.wasm" "$RUNNER_TEMP/jikkuri/$id.wasm"; then
-              printf 'JIKKURI_WASM_%s=' "$id";base64 -w0 "$RUNNER_TEMP/jikkuri/$id.wasm";echo
-            fi
+            cmp "public/arcade/$id/core.wasm" "$RUNNER_TEMP/jikkuri/$id.wasm"
             git hash-object "$RUNNER_TEMP/jikkuri/$id.wasm"
           done < scripts/fixtures/rush-jikkuri-kernels.txt
       - uses: actions/upload-artifact@v7
@@ -73,6 +71,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rush-jikkuri-state.mjs && node scripts/test-rush-jikkuri-browser.mjs
         env:

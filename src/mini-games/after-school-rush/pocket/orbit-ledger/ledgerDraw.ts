@@ -5,7 +5,7 @@ const palettes={
  original:{night:'#172723',panel:'#364d46',dim:'#82988d',paper:'#edf8e2',star:'#f4e1b5',cool:'#d4ddc4',bad:'#d9a6a7'},
  pocket:{night:'#192842',panel:'#334971',dim:'#849ec0',paper:'#ecfaff',star:'#ffcf85',cool:'#92e9d5',bad:'#ffbcc7'},
 } as const;
-export function drawLedger(c:CanvasRenderingContext2D,scene:LedgerScene,m:LedgerFrame|undefined,stage:number,open:number,palette:LedgerPalette,kana:boolean,paused:boolean,trial:boolean){
+export function drawLedger(c:CanvasRenderingContext2D,scene:LedgerScene,m:LedgerFrame|undefined,stage:number,open:number,palette:LedgerPalette,kana:boolean,paused:boolean,trial:boolean,untimed=false){
  const p=palettes[palette],j=(ja:string,en:string)=>kana?ja:en;
  const rect=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const text=(s:string,x:number,y:number,n=8,color:string=p.paper,align:CanvasTextAlign='left')=>{
@@ -40,7 +40,7 @@ export function drawLedger(c:CanvasRenderingContext2D,scene:LedgerScene,m:Ledger
   return;
  }
  text(j('しわけ','LEDGER'),3,3,8,p.paper);
- if(trial){rect(43,6,21,2,p.panel);rect(43,6,Math.ceil(m.time/600*21),2,p.star);}
+ if(trial&&!untimed){rect(43,6,21,2,p.panel);rect(43,6,Math.ceil(m.time/600*21),2,p.star);}
  text(j('かずふだ','CARDS'),78,3,8,p.paper);
  const totals=[m.low,m.high],used=[m.lowUsed,m.highUsed],limit=[m.lowMax,m.highMax],colors=[p.star,p.cool];
  for(let i=0;i<2;i++){

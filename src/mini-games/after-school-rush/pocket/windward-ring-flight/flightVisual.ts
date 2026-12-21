@@ -2,7 +2,7 @@ import type {FlightPalette,FlightRead} from './flightCore';
 export type FlightScene='cover'|'select'|'air'|'finish';
 const sky=[['#22342c','#344a3c','#859b77','#eff5ce','#cee39d','#abba78','#f5cb9e'],['#14293d','#274956','#639293','#f6f2d3','#adf6da','#79b9cc','#ffd890'],['#253247','#4d4a6c','#837fab','#ffedd4','#a7ede5','#a4b0ee','#ffbf99'],['#1c3b3d','#3b6764','#99ac82','#fff4ce','#d8ffbb','#8bd9bd','#ffcf99']];
 function vector(a:number){const t=a*Math.PI/8;return {x:Math.cos(t),y:Math.sin(t)};}
-export function drawFlight(ctx:CanvasRenderingContext2D,scene:FlightScene,frame:FlightRead|undefined,stage:number,unlocked:number,best:number,paused:boolean,palette:FlightPalette,ja:boolean){
+export function drawFlight(ctx:CanvasRenderingContext2D,scene:FlightScene,frame:FlightRead|undefined,stage:number,unlocked:number,best:number,paused:boolean,palette:FlightPalette,ja:boolean,untimed=false){
  const [ink,air,dim,white,mint,glass,amber]=palette==='original'?sky[0]:sky[1+stage%3];
  const rect=(c:string,x:number,y:number,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);};
  const line=(c:string,xa:number,ya:number,xb:number,yb:number)=>{
@@ -46,7 +46,7 @@ export function drawFlight(ctx:CanvasRenderingContext2D,scene:FlightScene,frame:
  line(white,...ship(7,0),...ship(-5,4));line(white,...ship(7,0),...ship(-5,-4));line(mint,...ship(-5,-4),...ship(-3,0));line(mint,...ship(-3,0),...ship(-5,4));rect(white,x,y);
  if(frame.vx>80){line(amber,...ship(-5,0),...ship(-9-(frame.tick%3),0));}
  rect(air,0,0,128,10);label((ja?'わ ':'RINGS ')+frame.passed+'/'+frame.goal,3,1,mint,8);
- label(frame.trial?(ja?'じかん ':'TIME ')+Math.max(0,Math.ceil((750-frame.tick)/30)):(ja?'とくてん ':'SCORE ')+frame.score,52,1,white,8);
+ label(frame.trial&&!untimed?(ja?'じかん ':'TIME ')+Math.max(0,Math.ceil((750-frame.tick)/30)):(ja?'とくてん ':'SCORE ')+frame.score,52,1,white,8);
  for(let i=0;i<(frame.trial?4:6);i++)rect(i<frame.errors?amber:dim,106+i*3,4,2,2);
  if(frame.phase||paused){
   rect(ink,18,22,92,20);line(dim,18,22,109,22);line(dim,18,42,109,42);

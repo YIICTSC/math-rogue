@@ -5,7 +5,7 @@ const en=['First Harbor','Gull Rocks','Dew Point','Frozen Sound','Wind Store','C
 const accent=['#eacb89','#93e9ef','#9ee7be','#d8f2ff','#ffb59e','#d3c7ff','#91eadf','#f7d5a7'];
 const water=['#214454','#244457','#325257','#254462','#524851','#4e4163','#2c5264','#3b515a'];
 const points=[[21,24],[52,19],[89,20],[107,34],[86,47],[54,46],[24,45]] as const;
-export function drawLantern(ctx:CanvasRenderingContext2D,scene:LanternScene,m:LanternFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:LanternPalette,ja:boolean,lite:boolean){
+export function drawLantern(ctx:CanvasRenderingContext2D,scene:LanternScene,m:LanternFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:LanternPalette,ja:boolean,lite:boolean,untimed=false){
  const back=palette==='original'?'#161f22':'#192a35',sea=palette==='original'?'#35474a':water[stage],
   light=palette==='original'?'#ecf3e9':accent[stage],soft=palette==='original'?'#9ab6b1':'#a6c4c9',ink='#101e26';
  const box=(x:number,y:number,w:number,h:number,c:string)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -59,7 +59,7 @@ export function drawLantern(ctx:CanvasRenderingContext2D,scene:LanternScene,m:La
  }
  box(0,0,128,11,back);box(0,54,128,10,back);
  const total=Number(!!(m.done&1))+Number(!!(m.done&2))+Number(!!(m.done&4));
- text((ja?'ひかり ':'PWR ')+m.energy+'   '+Math.ceil(m.ticks/30)+'s   '+total+'/'+m.goal,4,1,8,light);
+ text((ja?'ひかり ':'PWR ')+m.energy+(untimed?'   ':'   '+Math.ceil(m.ticks/30)+'s   ')+total+'/'+m.goal,4,1,8,light);
  const bottom=hostCut||m.phase===3?(ja?'じかんぎれ':'Time over'):m.phase===1?(m.trial?(ja?'ぴかっ！ クリア':'Beacons lit!'):(ja?'クリア A で つぎ':'Clear • A: next')):paused?(ja?'いちじていし':'Paused'):m.beacon>=0?(ja?'B で てんとう ':'B: light ')+m.fee:(ja?'A で すすむ ':'A: travel ')+costs[m.choice];
  const reason=lite?'':m.reason===1?(ja?'+5':' +5'):m.reason===2?(ja?'ひかり なし':'No energy'):'';
  text(bottom,4,54,8,light);if(reason)text(reason,101,55,6,soft,true);

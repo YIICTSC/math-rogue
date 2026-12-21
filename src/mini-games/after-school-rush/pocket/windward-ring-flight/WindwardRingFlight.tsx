@@ -100,7 +100,7 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
    const drawTag=[viewTag,m.languageMode,m.palette,stage,unlocked,best,data?.tick].join('/');
    if(stDraw!==drawTag){
     stDraw=drawTag;const c=canvas.current?.getContext('2d');
-    if(c)drawFlight(c,scene,data,stage,unlocked,best,localPaused,m.palette,m.languageMode!=='ENGLISH');
+    if(c)drawFlight(c,scene,data,stage,unlocked,best,localPaused,m.palette,m.languageMode!=='ENGLISH',untimedTrial);
     const values:Record<string,number|string>={scene,stage,unlocked,...data};
     for(const [k,value] of Object.entries(values))root.current?.setAttribute('data-wind-'+k,String(value));
    }

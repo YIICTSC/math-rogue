@@ -111,7 +111,7 @@ export function startPocketRush(now:number,genre?:PocketGenre,seed?:number):Stag
 /** Exact eligible IDs only: no fallback to a seen game or a different genre. */
 // Temporary launch guard: remove individual entries only after verifying their
 // unbounded native loops. Normal Rush and the library retain every title.
-const PROVISIONAL_UNTIMED_EXCLUSIONS=new Set<string>(["roof/pocket-rooftop-rescue","lab/pocket-star-peg-solitaire","yard/pocket-dazzle-glasswind","yard/pocket-tackle-box","yard/pocket-lagunita-lakeshore","yard/pocket-buck-clockwork","yard/pocket-downdraft-shaft","lab/pocket-microtd-garden-lab","yard/pocket-sirene-tide-lantern","lab/pocket-catacomb-archive","lab/pocket-rift-glowlane","lab/pocket-farkle-classroom-dice","yard/pocket-shadow-breeze-mail","lab/pocket-satellite-relay","yard/pocket-rain-garden-relay","yard/pocket-letterpress-paths","yard/pocket-clockwork-arc-lab"]);
+const PROVISIONAL_UNTIMED_EXCLUSIONS=new Set<string>(["lab/pocket-star-peg-solitaire","yard/pocket-dazzle-glasswind","yard/pocket-tackle-box","yard/pocket-lagunita-lakeshore","yard/pocket-downdraft-shaft","lab/pocket-microtd-garden-lab","yard/pocket-sirene-tide-lantern","lab/pocket-rift-glowlane"]);
 export function unseenJikkuriGames(known:ReadonlySet<string>,genre?:PocketGenre) {
  return pocketList(genre).filter(entry=>!known.has(entry.key)&&!PROVISIONAL_UNTIMED_EXCLUSIONS.has(entry.key));
 }
@@ -123,6 +123,7 @@ export function startPocketJikkuri(now:number,known:ReadonlySet<string>,genre?:P
 export function pruneJikkuriDeck(stage:Stage,known:ReadonlySet<string>):Stage{
  if(!('run' in stage)||stage.run.mode.kind!=='jikkuri'||stage.tag==='results')return stage;
  const run=stage.run,deck=run.deck.filter(entry=>!known.has(entry.key));
+ if(stage.tag==='ready'&&known.has(stage.round.entry.key))return deck.length?nextRound({...run,deck},stage.now):{tag:'results',run:{...run,deck},exhausted:true};
  return deck.length===run.deck.length?stage:{...stage,run:{...run,deck}};
 }
 function finish(stage: Active, now: number, outcome: Outcome): Active {
@@ -259,10 +260,10 @@ export function step(stage: Stage, timestamp: number, input?: Input): Stage {
     const { run } = stage;
     if (run.mode.kind === 'practice' && (!run.mode.endless || stage.outcome!=='clear') || run.misses >= MAX_MISSES || (run.mode.kind === 'story' && !run.deck.length))
       return { tag: 'results', run };
-    if(run.mode.kind==='jikkuri'&&!run.deck.length)return {tag:'results',run,exhausted:true};
     const nextRun = { ...run, number: run.number + 1 };
     if (pocketRun(run) && run.number % RUSH_BLOCK === 0)
       return { tag: 'study', run: nextRun, last: stage.round.entry };
+    if(run.mode.kind==='jikkuri'&&!run.deck.length)return {tag:'results',run,exhausted:true};
     return nextRound(nextRun, now, stage.round.entry);
   }
   if (stage.tag === 'ready') {

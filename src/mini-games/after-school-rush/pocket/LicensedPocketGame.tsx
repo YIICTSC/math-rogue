@@ -201,7 +201,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===BUCK_CLOCKWORK_KEY?
-    <BuckClockwork onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <BuckClockwork untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===JELLIBOI_LANTERN_TIDE_KEY?
@@ -215,7 +215,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
     <FastAuroraCircuitPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===FARKLE_KEY?
-    <FarkleClassroomDice onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <FarkleClassroomDice untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline
       renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===POOP_PANIC_PUDDLE_PARK_KEY?
@@ -223,11 +223,11 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel}
       renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===RAIN_GARDEN_RELAY_KEY?
-    <RainGardenRelay onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <RainGardenRelay untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===SATELLITE_RELAY_KEY?
-    <SatelliteRelay onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <SatelliteRelay untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===LIBRARY_BOOK_RELAY_KEY?
@@ -451,11 +451,11 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
      trialVariant={(seed??0)&1} hostTimedOut={hostTimedOut} hostOwnsDeadline getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}/>:
    id===CLOCKWORK_ARC_LAB_KEY?
-    <ClockworkArcLab onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <ClockworkArcLab untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===LETTERPRESS_PATHS_KEY?
-    <LetterpressPaths onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <LetterpressPaths untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===LITTLE_ROOK_STUDIO_KEY?
@@ -468,7 +468,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
     <SparkChimeSchool onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}/>:
    id===SHADOW_BREEZE_MAIL_KEY?
-    <ShadowBreezeMail onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <ShadowBreezeMail untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===STARLAMP_BEAT_KEY?
@@ -478,7 +478,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
     <HashiStarWaterwayPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===CATACOMB_ARCHIVE_KEY?
-    <CatacombArchive onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+    <CatacombArchive untimedTrial={embedded&&untimedTrial} onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===RIFT_GLOWLANE_KEY?

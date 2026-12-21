@@ -136,7 +136,7 @@ export function StarlightMemoryPost(props:Props){
    const modeLang=cur.languageMode??'JAPANESE',ink=cur.palette??'original';
    const stamp=[v,modeLang,ink,save.unlocked,map?core.sm_get(2):0].join('/');
    if(stamp!==paintMark){
-    paintMark=stamp;const c=lcd.current?.getContext('2d');if(c)paintMemory(c,scene,core,modeLang,ink,index,save.unlocked,pausedHere,trial);
+    paintMark=stamp;const c=lcd.current?.getContext('2d');if(c)paintMemory(c,scene,core,modeLang,ink,index,save.unlocked,pausedHere,trial,props.untimedTrial);
     const fields:Record<string,string|number|undefined>={scene,active:index,unlocked:save.unlocked,paused:+pausedHere,trial:+trial};
     FLAGS.forEach((k,n)=>fields[k]=map?core.sm_get(n):undefined);
     for(const [k,val] of Object.entries(fields)){

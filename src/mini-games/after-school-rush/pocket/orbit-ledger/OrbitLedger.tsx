@@ -114,7 +114,7 @@ export function OrbitLedger({languageMode='JAPANESE',palette='original',embedded
    if(visible!==signature){visible=signature;setView({scene,stage,paused:halt,phase:shown?.phase??0,frame:shown});}
    const paintSig=[signature,shown?.time,shown?.placed,open,c.languageMode,c.palette].join('/');
    if(paintSig!==paint){
-    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawLedger(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial);
+    paint=paintSig;const surface=canvas.current?.getContext('2d');if(surface)drawLedger(surface,scene,shown,stage,open,c.palette,c.languageMode!=='ENGLISH',halt,trial,untimedTrial);
    }
    const {cards=[],...stat}=shown??{};
    const record:Record<string,string|number>={scene,stage,open,pause:+halt,...stat,...(shown?{selectedValue:cards[shown.cursor]}:{})};

@@ -39,7 +39,7 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const SAVE='learning-rogue:rain-garden-relay:v1',SOUND=SAVE+':sound';
 const asset=(f:string)=>new URL('arcade/rain-garden-relay/'+f,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type RainSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
-type Props={languageMode?:LanguageMode;palette?:RainPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+type Props={languageMode?:LanguageMode;palette?:RainPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;
  renderDevice?:(s:RainSlots)=>ReactNode;};
 type View={scene:RainScene;stage:number;phase:number;pause:boolean;};
@@ -55,7 +55,7 @@ function padBits(){
 function localSound(){
  try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}
 }
-export function RainGardenRelay({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
+export function RainGardenRelay({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
  const [view,setView]=useState<View>(INIT),[waiting,setWaiting]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0),[sound,setSound]=useState(localSound);
  const m=useRef({languageMode,palette,paused,getSfxLevel,onPlayable,onTrialEnd,onScore,hostOwnsDeadline,sound});
@@ -79,7 +79,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
   const reset=()=>{erase(false);core?.rain_cancel();prev=bank=last=0;blockPad=true;};
   const visibility=()=>{reset();if(document.hidden)audio.current?.level(0);};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);
-  const start=(w:RainCore)=>{scene='bed';cut=false;event=0;w.rain_begin(stage,Number(trial));erase(false);};
+  const start=(w:RainCore)=>{scene='bed';cut=false;event=0;w.rain_begin(stage,trial&&untimedTrial?2:Number(trial));erase(false);};
   const step=(w:RainCore,time:number)=>{
    if(abort.signal.aborted)return;
    const cfg=m.current,i=held.current;
@@ -154,7 +154,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
   }).catch(()=>{if(!abort.signal.aborted){setWaiting(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);reset();live.current=false;
    window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};
- },[coreUrl,retry,trial]);
+ },[coreUrl,retry,trial,untimedTrial]);
  const t=(x:readonly [string,string,string])=>x[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const onkey=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   const key=e.key.length===1?e.key.toLowerCase():e.key,n=keys[key];
