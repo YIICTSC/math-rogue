@@ -1,0 +1,4 @@
+sh scripts/build-arcane-panel-bowl.sh /tmp/bowl.wasm
+BOWL_NATIVE=1 sh scripts/build-arcane-panel-bowl.sh /tmp/bowl
+node scripts/test-arcane-panel-bowl-native.mjs /tmp/bowl /tmp/bowl.wasm
+Ubuntu 24.04 clang/lld; deterministic freestanding WASM; no source materials from the original are needed.

@@ -1,0 +1,6 @@
+魔法科 パネルボウル / Arcane Panel Bowl
+Original Learning Rogue sports cabinet. Rule inspiration: Jay Chugstein, Puck the Duck, Arduboy FX; catalog Action/PuckTheDuck.hex.
+Author pin cf6a09f2fb4406f7a043f60e5e8a29e5aea2c2a5, MIT ©2026; exact COPYING.txt blob bd1560bca414c4fea38f5817508f22d29cd35d53; author README blob dcecf55bb6301bb854c8806a457fce320d25350b.
+PuckTheDuck/PuckTheDuck.ino blob 7c0ad61d5a11ca916f2b720b4e41a0f874cac3e6, lines 192–195 (only contact changing one target from raised to lowered):
+https://github.com/jaychugstein/Puck-The-Duck/blob/cf6a09f2fb4406f7a043f60e5e8a29e5aea2c2a5/PuckTheDuck/PuckTheDuck.ino#L192-L195
+Not used: original source code, random dice, game show or prizes, score multipliers, vertical gravity drop, pinball response, duck, original court design, fonts, artwork, names/branding, hardware, audio or ROM. This game is a horizontal, deliberate shape-disc curl sport with stationary rails, one physical contact per stroke, layered routing, and entirely authored scenes and effects. No affiliation or endorsement.
