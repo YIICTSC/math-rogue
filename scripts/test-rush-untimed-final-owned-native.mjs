@@ -16,7 +16,8 @@ const trials=[
  ['dazzle-glasswind','daz','read',33,(w,m)=>w.daz_reset(0,m),(w,k)=>w.daz_tick(k)],
  ['star-peg-solitaire','peg','read',65,(w,m)=>w.peg_reset(0,m),(w,k)=>w.peg_tick(k)],
 ];
-for(const [id,abi,type,fields,start,step] of trials){
+const failed=[];
+for(const [id,abi,type,fields,start,step] of trials){try{
  const old=await open(join(baseline,id,'core.wasm')),w=await open(join(out,id+'.wasm')),getter=abi+'_'+type,r=w[getter];
  assert.deepEqual(Object.keys(w).sort(),Object.keys(old).sort());
  const tick=(key=0,n=1)=>{for(let k=0;k<n;++k)step(w,key);};
@@ -30,7 +31,7 @@ for(const [id,abi,type,fields,start,step] of trials){
  }
  start(w,2);
  switch(abi){
- case 'rv': tick(0,700);assert.equal(r(0),0);assert.equal(r(21),0);tick(4,10);assert.ok(r(12)>0);tap(16);assert.equal(r(9),1);break;
+ case 'rv': tick(0,700);assert.equal(r(0),0);assert.equal(r(21),0);const xy=[r(2),r(3)];tick(4,10);assert.notDeepEqual([r(2),r(3)],xy);tap(16);assert.equal(r(9),1);break;
  case 'si': tick(16,600);assert.equal(r(0),0);assert.ok(r(4)>0);tick(48,75);tick(16,1);assert.equal(r(8),1);break;
  case 'mt':
   tick(0,1700);assert.equal(r(0),1);assert.ok(r(17)>26000);
@@ -80,4 +81,6 @@ for(const [id,abi,type,fields,start,step] of trials){
   break;
  }
  console.log(id+': unchanged default snapshots and optional mode native route passed');
+}catch(error){failed.push(id);console.error(id,error.stack);}
 }
+assert.deepEqual(failed,[]);
