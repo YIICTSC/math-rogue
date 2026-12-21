@@ -105,7 +105,7 @@ try{
    if(kind==='all-rooms'){
     await btn(64);const pos=await n('cursor');await btn(2);assert.equal(await n('cursor'),pos);await btn(32);
     await sleep(350);await solveRoom(0);
-    const v=await save();assert.equal(v.open,2);assert(v.best>100);assert((await read()).tones.some(a=>a.includes(.37)),'new sound reaches only local scope');
+    const v=await save();assert.equal(v.open,2);assert(v.best>100);const routed=(await read()).tones;assert(routed.some(a=>a.some(level=>Math.abs(level-.37)<1e-5)),'new sound reaches only local scope: '+JSON.stringify(routed));
     await page.reload({waitUntil:'domcontentloaded'});await wait('scene','title');await btn(16);await wait('room',1);await btn(16);await wait('scene','field');
     for(let i=1;i<8;i++){await wait('room',i);await solveRoom(i);await btn(16);}
     await wait('scene','complete');assert.equal((await save()).open,8);await picture('all-clear');
