@@ -130,7 +130,7 @@ export function StarLanternEscort({embedded=false,paused=false,palette='original
      d.escortScene=scene;d.escortStage=String(stage);d.escortPhase=String(v.phase);d.escortOpen=String(open);d.escortCargo=String(v.cargo);
       d.escortTicks=String(m?.ticks??0);d.escortLeader=String(m?.leader??-1);d.escortSeen=String(m?.heard??0);
       d.escortLeft=String(m?.left??0);d.escortCount=String(m?.count??0);d.escortLoss=String(m?.loss??0);d.escortHold=String(m?.hold??0);
-      d.escortMat=String(m?.mat??0);d.escortScore=String(m?.score??0);d.escortCut=String(+cut);d.escortPause=String(+pause);
+      d.escortMat=String(m?.mat??0);d.escortSteps=String(m?.steps??0);d.escortScore=String(m?.score??0);d.escortCut=String(+cut);d.escortPause=String(+pause);
       d.escortPups=(m?.pups??[]).map(p=>p.pos+'/'+p.status+'/'+p.cursor+'/'+p.order).join(',');
       d.escortBoard=board.join('');d.escortEvent=String(m?.event??0);
     }

@@ -80,13 +80,13 @@ try{
   }
   async function press(mask){const end=await hold(mask);try{await advance(54);}finally{await end();}await advance(35);}
   const k=escortDriver({host:g,hold,advance,reach});
+  const shot=name=>proof?page.screenshot({animations:'disabled',path:join(proof,kind+'-'+name+'.png')}):undefined;
   try{
   await reach(async()=>await g.getAttribute('data-escort-ready')==='true','native WASM loaded');
   await k.seek('scene',trial?'field':'title');
   const lcd=await canvas.boundingBox();assert(lcd&&lcd.width>=92&&Math.abs(lcd.width/lcd.height-2)<.025,kind+' true 2:1 LCD');
   for(const z of [1,2,4,8,16,32])await hit(z);
   const png=()=>canvas.evaluate(c=>c.toDataURL('image/png'));
-  const shot=name=>proof?page.screenshot({animations:'disabled',path:join(proof,kind+'-'+name+'.png')}):undefined;
   if(kind==='saved-keyboard'){
    assert(await page.locator('[data-asr-library-back]').evaluate(el=>el===document.activeElement));
    await press(16);await k.seek('scene','routes');await press(16);await k.seek('scene','field');
@@ -100,12 +100,18 @@ try{
    const voicesBefore=(await data()).voices.length;
    await g.getByRole('button',{name:'Game sound'}).click();await advance(52);
    await press(16);await k.seek('stage',1);await k.seek('phase',0);
-   await k.drive(4);await k.drive(4);await advance(170);
-   assert.equal((await data()).voices.length,voicesBefore,'persisted mute stops full cabinet oscillators');
+   await k.solveStage();assert.equal((await saved()).open,3);
+   assert.equal((await data()).voices.length,voicesBefore,'persisted mute stops a second real full clear');
+   await page.evaluate(()=>{window.escortProof.level=0;});
+   await g.getByRole('button',{name:'Game sound'}).click();await advance(60);
+   await press(16);await k.seek('stage',2);await k.seek('phase',0);
+   await k.solveStage();assert.equal((await saved()).open,4);
+   assert.equal((await data()).voices.length,voicesBefore,'master SFX off stops a third real full clear');
+   await g.getByRole('button',{name:'Game sound'}).click();await advance(60);
    const old=await saved();
-   await page.reload({waitUntil:'domcontentloaded'});await k.seek('open',2);assert.deepEqual(await saved(),old);
+   await page.reload({waitUntil:'domcontentloaded'});await k.seek('open',4);assert.deepEqual(await saved(),old);
    await g.getByRole('button',{name:'ゲームのおと'}).waitFor();assert.equal(await g.getByRole('button',{name:'ゲームのおと'}).getAttribute('aria-pressed'),'false');
-   await press(16);await k.seek('scene','routes');await k.seek('stage',1);await press(16);await k.seek('scene','field');await k.seek('stage',1);
+   await press(16);await k.seek('scene','routes');await k.seek('stage',3);await press(16);await k.seek('scene','field');await k.seek('stage',3);
   }else if(kind==='clear-touch'){
    await k.first();const first=(await k.pups())[0][0];await k.drive(8);assert.equal((await k.pups())[0][0],first);
    await k.gather();await k.walk([2,2,2,2,8]);await k.seek('seen',3);await k.seek('cargo',2);await k.seek('phase',0);
@@ -151,7 +157,7 @@ try{
   }catch(error){
    if(proof){
     const state=await g.evaluate(e=>({...e.dataset})).catch(()=>null),core=await data().catch(()=>null);
-    console.log('ESCORT BROWSER STATE',kind,JSON.stringify({state,core,errors}));
+    console.log('ESCORT BROWSER STATE',kind,String(error),JSON.stringify({state,core,errors}));
     await writeFile(join(proof,kind+'-failure.json'),JSON.stringify({state,core,errors},null,2)+'\n');
     await shot('failure').catch(()=>{});
    }
