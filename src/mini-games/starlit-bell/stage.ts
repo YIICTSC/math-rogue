@@ -1,16 +1,17 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 type Point={x:number;z:number};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,blocked:()=>boolean,onMove:(p:Point)=>void){
  const xz={x:7,z:14};
- let frame=0,last=0,walk=0,d=-1,reported=0;
+ let frame=0,last=0,walk=0,d=-1,facing=0,reported=0;
  const collision=[{x:7,z:5,w:5,h:4},{x:1.3,z:10,w:3,h:3},{x:11.5,z:12.6,w:3,h:3},{x:24,z:-10,w:5,h:3}];
  function move(dt:number,t:number){
   const mx=+([...keys].some(k=>k==='arrowright'||k==='d'))-(+([...keys].some(k=>k==='arrowleft'||k==='a')));
   const mz=+([...keys].some(k=>k==='arrowdown'||k==='s'))-(+([...keys].some(k=>k==='arrowup'||k==='w')));
   if(!blocked()&&(mx||mz)){const scale=3.65*dt/(mx&&mz?Math.SQRT2:1);const tryAxis=(x:number,z:number)=>!collision.some(c=>Math.abs(x-c.x)<c.w/2+.33&&Math.abs(z-c.z)<c.h/2+.28);
    const nx=clamp(xz.x+mx*scale,.6,28.3),nz=clamp(xz.z+mz*scale,-12.1,16.5);
-   if(tryAxis(nx,xz.z))xz.x=nx;if(tryAxis(xz.x,nz))xz.z=nz;walk+=dt*9;d=mx===0?d:mx;
+   if(tryAxis(nx,xz.z))xz.x=nx;if(tryAxis(xz.x,nz))xz.z=nz;walk+=dt*9;d=mx===0?d:mx;facing=mx?1:mz<0?2:0;
   }else walk=0;
   if(t-reported>38){reported=t;onMove({...xz});}
  }
@@ -68,6 +69,8 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  box(24,.18,-9,5,.34,4.8,0x716780);box(24,.08,-6.5,3.3,.15,1.2,0x756b86);
  for(const x of [22,26]){box(x,1.6,-9,.47,3.3,.58,0x79718e);box(x,3.3,-9,.73,.26,.76,0x837891);for(let i=0;i<5;i++)box(x,i*.54+.26,-8.7,.49,.032,.04,0x524f6b);}
  box(24,3.54,-9,4.7,.42,.74,0x847a94);mesh(new T.CylinderGeometry(.36,.69,.82,12),0xc38b55,24,2.75,-9);
+ // Bake static world props by material, keeping emissive and moving meshes separate.
+ for(const mat of materials.values()){const parts=scene.children.filter((o):o is T.Mesh=>o instanceof T.Mesh&&o.material===mat);if(parts.length<2)continue;const posed=parts.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});const combined=mergeGeometries(posed);posed.forEach(g=>g.dispose());if(combined){parts.forEach(o=>{scene.remove(o);o.geometry.dispose();});scene.add(new T.Mesh(combined,mat));}}
  const spark=mesh(new T.OctahedronGeometry(.27),0xf8cf84,18,.54,0);
  const points=new Float32Array(150*3);for(let i=0;i<points.length;i+=3){points[i]=rand()*32;points[i+1]=.6+rand()*5;points[i+2]=rand()*30-13;}
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(points,3));const dust=new T.Points(pg,new T.PointsMaterial({color:0xffd491,size:.048,transparent:true,opacity:.53}));scene.add(dust);
@@ -77,6 +80,9 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  rect('#203247',5,12,12,10);rect('#344f68',5,14,8,9);rect('#4c7584',5,15,2,5);rect('#e6aa66',9,11,8,3);rect('#ffe0aa',12,12,4,1);rect('#eee0be',12,14,4,7);rect('#986146',6,18,5,5);rect('#71463c',7,19,3,1);rect('#393044',8,22,8,4);rect('#312b38',7,26,4,2);rect('#312b38',13,26,4,2);
  const texture=new T.CanvasTexture(pixel);texture.magFilter=T.NearestFilter;texture.minFilter=T.NearestFilter;texture.colorSpace=T.SRGBColorSpace;
  const sm=new T.SpriteMaterial({map:texture,transparent:true,alphaTest:.32,depthTest:true,depthWrite:true,toneMapped:false});
+ const fronts=texture;
+ const view=(id:number)=>{const q=document.createElement('canvas');q.width=pixel.width;q.height=pixel.height;const c=q.getContext('2d')!;c.drawImage(pixel,0,0);if(id===2){c.fillStyle='#6c4836';c.fillRect(8,6,7,6);c.fillStyle='#29495b';c.fillRect(12,14,4,7);c.fillStyle='#ba8255';c.fillRect(8,18,7,5);c.fillStyle='#f2ba6d';c.fillRect(9,19,5,1);}else{c.fillStyle='#674331';c.fillRect(6,6,4,6);c.fillStyle='#35304a';c.fillRect(11,7,1,2);}const tex=new T.CanvasTexture(q);tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;return tex;};
+ const faces=[fronts,view(1),view(2)];
  const hero=new T.Sprite(sm);hero.scale.set(.94,1.37,1);scene.add(hero);
  const shade=new T.Mesh(new T.CircleGeometry(.41,18),new T.MeshBasicMaterial({color:0x1a1525,transparent:true,opacity:.49,depthWrite:false}));shade.rotation.x=-Math.PI/2;scene.add(shade);
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const span=w<h?5.6:6.1;camera.left=-span*w/h;camera.right=span*w/h;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();};
@@ -84,10 +90,10 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  let cx=xz.x,cz=xz.z;
  const loop=(t:number)=>{const dt=Math.min(.045,(t-(last||t))/1000);last=t;move(dt,t);cx=T.MathUtils.damp(cx,xz.x,5,dt);cz=T.MathUtils.damp(cz,xz.z,5,dt);
  camera.position.set(cx+4.9,9.1,cz+11);camera.lookAt(cx,.26,cz-1.2);
- hero.position.set(xz.x,.72+Math.abs(Math.sin(walk))*.075,xz.z);hero.scale.x=d<0?.94:-.94;shade.position.set(xz.x,.042,xz.z);
+ hero.position.set(xz.x,.72+Math.abs(Math.sin(walk))*.075,xz.z);hero.scale.x=facing===1&&d<0?-.94:.94;sm.map=faces[facing];shade.position.set(xz.x,.042,xz.z);
  spark.rotation.y=t*.001;spark.position.y=.55+Math.sin(t*.004)*.14;dust.position.y=Math.sin(t*.00067)*.17;
  for(let i=0;i<glows.length;i++)(glows[i].material as T.MeshStandardMaterial).emissiveIntensity=1.8+Math.sin(t*.006+i)*.27;
  renderer.render(scene,camera);frame=requestAnimationFrame(loop);
  };frame=requestAnimationFrame(loop);
- return{webgl:true,dispose:()=>{cancelAnimationFrame(frame);obs.disconnect();scene.traverse(obj=>{if(obj instanceof T.Mesh||obj instanceof T.Points){obj.geometry.dispose();const ms=Array.isArray(obj.material)?obj.material:[obj.material];ms.forEach(mat=>mat.dispose());}});texture.dispose();sm.dispose();renderer.dispose();renderer.domElement.remove();}};
+ return{webgl:true,dispose:()=>{cancelAnimationFrame(frame);obs.disconnect();scene.traverse(obj=>{if(obj instanceof T.Mesh||obj instanceof T.Points){obj.geometry.dispose();const ms=Array.isArray(obj.material)?obj.material:[obj.material];ms.forEach(mat=>mat.dispose());}});faces.forEach(tex=>tex.dispose());sm.dispose();renderer.dispose();renderer.domElement.remove();}};
 }

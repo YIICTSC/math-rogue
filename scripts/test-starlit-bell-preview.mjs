@@ -4,7 +4,7 @@ const base=process.env.STARLIT_BASE||'http://127.0.0.1:4173';
 for(const [width,height] of [[1240,854],[390,844]]){
  const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
-  const p=await browser.newPage({viewport:{width,height},hasTouch:width<500,isMobile:width<500}); const errors=[];
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<500,isMobile:width<500}); const errors=[];const touch=width<500?await p.context().newCDPSession(p):null;
   p.on('pageerror', e=>errors.push(e.message));
   await p.goto(base+'/?adminDebug=1&play=starlit-bell');await p.getByRole('button',{name:'旅をはじめる'}).click();
   const app=p.locator('.bell-app');
@@ -13,9 +13,9 @@ for(const [width,height] of [[1240,854],[390,844]]){
   async function axis(axis,target,minus,plus){
     const key=(await get(axis))>target?minus:plus;
     if(width>=500)await p.keyboard.down(key);
-    else{const b=p.getByRole('button',{name:({a:'左',d:'右',w:'上',s:'下'})[key],exact:true});const r=await b.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();}
+    else{const b=p.getByRole('button',{name:({a:'左',d:'右',w:'上',s:'下'})[key],exact:true});const r=await b.boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});}
     try{for(let i=0;i<275;i++){const v=await get(axis);if(key===minus?v<=target:v>=target)return;await p.waitForTimeout(37);}throw Error('Movement blocked: '+axis+' '+target+' at '+await get(axis));}
-    finally{if(width>=500)await p.keyboard.up(key);else await p.mouse.up();}
+    finally{if(width>=500)await p.keyboard.up(key);else await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   }
   const go=async(x,z)=>{if(Math.abs(x-await get('x'))>.29)await axis('x',x,'a','d');if(Math.abs(z-await get('z'))>.29)await axis('z',z,'w','s');};
   await go(7,9.8);await p.getByRole('button',{name:/宿屋/}).click();await p.getByRole('button',{name:'つぎへ'}).click();await p.getByRole('button',{name:'とじる'}).click();
