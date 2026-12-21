@@ -30,6 +30,7 @@ import './pocket/pocketOnly.css';
 import './rushMobileLayout.css';
 import { RushTitle } from './RushTitle';
 import { RushGameplayThumb } from './pocket/RushGameplayThumb';
+import { RUSH_OBJECTIVES } from './pocket/rushObjectives';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
 // These cabinets do not expose a separate effect switch in their original menus.
@@ -444,7 +445,8 @@ function AfterSchoolRushScene({
             {stage.outcome === 'clear' && <b>+{stage.points} PTS {stage.run.streak > 1 && `· ${stage.run.streak} COMBO`}</b>}
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
-          <h2>{gameText(languageMode, game.cue)}</h2>
+          {pocketActive ? <h2 className="asr-round-objective" data-asr-objective={pocketActive}>{gameText(languageMode, RUSH_OBJECTIVES[pocketActive])}</h2>
+            : <h2>{gameText(languageMode, game.cue)}</h2>}
           <div className="asr-cabinet-content">
           {pocketActive&&stage.tag==='ready'&&<div className="asr-round-showcase" aria-hidden="true"><RushGameplayThumb id={pocketActive} opening/></div>}
           {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={()=>encounterSpire()} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>resolvePocket(SPIRE_KEY,roundNumber,session,won)}/> :

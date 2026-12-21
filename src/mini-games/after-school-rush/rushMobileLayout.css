@@ -437,3 +437,13 @@ html .asr-root > .asr-quiz > [data-gamepad-question-screen] > .unit-board-open-b
     padding-block: 3px;
   }
 }
+
+/* The host cue is the round goal only. Let a compact sentence wrap inside
+   its existing row; the LCD, clock, and native help keep their own rows. */
+.asr-native-cabinet > h2.asr-round-objective {
+  font-size: clamp(12px, 1.35vw, 15px);
+  line-height: 1;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
