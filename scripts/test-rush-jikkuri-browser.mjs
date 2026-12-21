@@ -25,7 +25,7 @@ try{
  const options=await dial.evaluate(async()=>{const m=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return {ids:m.pocketList().map(x=>x.key),wordSeed:Array.from({length:500},(_,i)=>i).find(i=>m.pocketRound(i,1,'puzzle').key==='lab/pocket-word-window-archive')};
  });
- assert(options.ids.length>=117);
+ assert(options.ids.length>=117);assert.equal(typeof options.wordSeed,'number');
  const spireKey=await dial.evaluate(async()=>{const m=await fetch('/src/mini-games/after-school-rush/pocket/spire/spireEntry.ts').then(r=>r.text());return m.match(/learning-rogue:[a-z-]+:v1/)?.[0];});
  assert(spireKey);
  await dial.close();
@@ -44,7 +44,7 @@ try{
   if(!compact)p.on('pageerror',err=>console.error(err.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});await p.clock.pauseAt(new Date('2026-12-01T00:00:02Z'));
   await p.goto(base+P+'?lang='+lang,{waitUntil:'domcontentloaded'});
-  await p.locator('.asr-pocket-title').waitFor();
+  await p.locator('[data-asr-open-start]').waitFor();
   return p;
  }
  const status=p=>p.locator('main.asr-root');
