@@ -8,8 +8,13 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        view: ['1240', '390', '844', 'fallback']
     env:
       VITE_ENABLE_DEBUG_FEATURES: 'true'
+      STARLIT_CASE: ${{ matrix.view }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,5 +35,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: starlit-bell-playtest
+          name: starlit-bell-playtest-${{ matrix.view }}
           path: test-results/
