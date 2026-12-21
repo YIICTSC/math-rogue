@@ -1,0 +1,89 @@
+name: Specimen Scale Bench scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-specimen-scale-bench']
+    paths:
+      - '.github/workflows/specimen-scale-bench-proof.yml'
+      - 'scripts/*specimen-scale-bench*'
+      - 'scripts/fixtures/specimen-scale-bench.mjs'
+      - 'scripts/fixtures/specimen-scale-rush-driver.mjs'
+      - 'src/mini-games/after-school-rush/pocket/specimen-scale-bench/**'
+      - 'vendor/falgout-specimen-scale/**'
+      - 'public/arcade/specimen-scale-bench/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-specimen-scale-bench-proof-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/falgout-specimen-scale
+            public/arcade/specimen-scale-bench
+            scripts/build-specimen-scale-bench.sh
+            scripts/test-specimen-scale-bench-native.mjs
+            scripts/fixtures/specimen-scale-bench.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match scoped MIT source and weigh all authored specimens
+        run: |
+          source=https://raw.githubusercontent.com/RetrobitCoder/BalancingAct/65cc7765f0957a7ac1c4fe9db383c597f250f7fb
+          curl -fsSL --retry 2 "$source/LICENSE.txt" -o "$RUNNER_TEMP/scale-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/scale-info"
+          curl -fsSL --retry 2 "$source/BalancingAct/BalancingAct.ino" -o "$RUNNER_TEMP/scale-source"
+          test "$(git hash-object "$RUNNER_TEMP/scale-MIT")" = 909e0ec034dfd6f564dc363e658c22e0114c92a9
+          test "$(git hash-object "$RUNNER_TEMP/scale-info")" = 9b243a3e8cdfa57f48cefde6bd135bdcc9457006
+          test "$(git hash-object "$RUNNER_TEMP/scale-source")" = 879807e558961df7b6be5861f0b4ff6c165edf46
+          cmp "$RUNNER_TEMP/scale-MIT" public/arcade/specimen-scale-bench/COPYING.txt
+          sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/scale.wasm"
+          sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/scale.wasm" "$RUNNER_TEMP/repeat.wasm"
+          SCALE_NATIVE=1 sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/scale-native"
+          node scripts/test-specimen-scale-bench-native.mjs "$RUNNER_TEMP/scale-native" "$RUNNER_TEMP/scale.wasm"
+          if [ -f public/arcade/specimen-scale-bench/core.wasm ]; then
+            cmp "$RUNNER_TEMP/scale.wasm" public/arcade/specimen-scale-bench/core.wasm
+          else
+            printf 'SCALE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/scale.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/scale.wasm"
+          git hash-object "$RUNNER_TEMP/scale.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/specimen-scale-bench/SpecimenScaleBench.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Prove actual balance/tilt and mobile gestures
+        run: |
+          sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/scale-screen.wasm"
+          if [ -f public/arcade/specimen-scale-bench/core.wasm ]; then
+            cmp "$RUNNER_TEMP/scale-screen.wasm" public/arcade/specimen-scale-bench/core.wasm
+          else
+            export SCALE_TEMP_WASM="$RUNNER_TEMP/scale-screen.wasm"
+          fi
+          node scripts/test-specimen-scale-bench-browser.mjs
+        env:
+          SCALE_PROOF: specimen-scale-bench-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: specimen-scale-bench-real-cabinets
+          path: specimen-scale-bench-proof
+          if-no-files-found: ignore

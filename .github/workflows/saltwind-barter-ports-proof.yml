@@ -1,0 +1,89 @@
+name: Saltwind Barter Ports scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-saltwind-barter-ports']
+    paths:
+      - '.github/workflows/saltwind-barter-ports-proof.yml'
+      - 'vendor/bert-saltwind/**'
+      - 'public/arcade/saltwind-barter-ports/**'
+      - 'src/mini-games/after-school-rush/pocket/saltwind-barter-ports/**'
+      - 'scripts/*saltwind-barter-ports*'
+      - 'scripts/fixtures/saltwind-barter-ports.mjs'
+      - 'scripts/fixtures/saltwind-barter-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: saltwind-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/bert-saltwind
+            public/arcade/saltwind-barter-ports
+            scripts/build-saltwind-barter-ports.sh
+            scripts/test-saltwind-barter-ports-native.mjs
+            scripts/fixtures/saltwind-barter-ports.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent local stock and cargo kernel
+        run: |
+          src=https://raw.githubusercontent.com/BertVeer/Piracy/4fe886ed5a3e18582c51ddc2421bb52594288e35
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/salt-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/salt-author"
+          curl -fsSL --retry 2 "$src/Piracy/logic.h" -o "$RUNNER_TEMP/salt-stock"
+          test "$(git hash-object "$RUNNER_TEMP/salt-MIT")" = bd9b5cb981a7f8d8501c02b9baa3654fe38967e3
+          test "$(git hash-object "$RUNNER_TEMP/salt-author")" = a0b6f6cf91fe834396c7808e3626716f75522fbc
+          test "$(git hash-object "$RUNNER_TEMP/salt-stock")" = 60c5d554ad1861eed1ab7f432a2fe6f75c653feb
+          cmp "$RUNNER_TEMP/salt-MIT" public/arcade/saltwind-barter-ports/COPYING.txt
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt.wasm"
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/salt.wasm" "$RUNNER_TEMP/repeat.wasm"
+          SALTWIND_NATIVE=1 sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt-native"
+          node scripts/test-saltwind-barter-ports-native.mjs "$RUNNER_TEMP/salt-native" "$RUNNER_TEMP/salt.wasm"
+          if [ -f public/arcade/saltwind-barter-ports/core.wasm ]; then
+            cmp "$RUNNER_TEMP/salt.wasm" public/arcade/saltwind-barter-ports/core.wasm
+          else
+            printf 'SALTWIND_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/salt.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/salt.wasm"
+          git hash-object "$RUNNER_TEMP/salt.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/saltwind-barter-ports/SaltwindBarterPorts.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Sail and trade by keyboard and touch, reporting true stock
+        run: |
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt-screen.wasm"
+          if [ -f public/arcade/saltwind-barter-ports/core.wasm ]; then
+            cmp "$RUNNER_TEMP/salt-screen.wasm" public/arcade/saltwind-barter-ports/core.wasm
+          else
+            export SALTWIND_TEMP_WASM="$RUNNER_TEMP/salt-screen.wasm"
+          fi
+          node scripts/test-saltwind-barter-ports-browser.mjs
+        env:
+          SALTWIND_PROOF: saltwind-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: saltwind-real-cabinets
+          path: saltwind-proof
+          if-no-files-found: ignore

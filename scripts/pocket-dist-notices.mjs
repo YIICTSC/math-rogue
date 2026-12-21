@@ -87,6 +87,18 @@ export const pocketDistributions = [
   { core: 'arcade/windowlight-photo-run/core.wasm', required: true, notices: [
     'arcade/windowlight-photo-run/COPYING.txt', 'arcade/windowlight-photo-run/SOURCE.txt', 'arcade/windowlight-photo-run/BUILD.txt',
   ] },
+  { core: 'arcade/saltwind-barter-ports/core.wasm', required: true, notices: [
+    'arcade/saltwind-barter-ports/COPYING.txt', 'arcade/saltwind-barter-ports/SOURCE.txt', 'arcade/saltwind-barter-ports/BUILD.txt',
+  ] },
+  { core: 'arcade/specimen-scale-bench/core.wasm', required: true, notices: [
+    'arcade/specimen-scale-bench/COPYING.txt', 'arcade/specimen-scale-bench/SOURCE.txt', 'arcade/specimen-scale-bench/BUILD.txt',
+  ] },
+  { core: 'arcade/sunbeam-marble-works/core.wasm', required: true, notices: [
+    'arcade/sunbeam-marble-works/COPYING.txt', 'arcade/sunbeam-marble-works/SOURCE.txt', 'arcade/sunbeam-marble-works/BUILD.txt',
+  ] },
+  { core: 'arcade/chalk-drift-relay/core.wasm', required: true, notices: [
+    'arcade/chalk-drift-relay/COPYING.txt', 'arcade/chalk-drift-relay/SOURCE.txt', 'arcade/chalk-drift-relay/BUILD.txt',
+  ] },
   { core: 'arcade/moonshade-clearance-hall/core.wasm', required: true, notices: [
     'arcade/moonshade-clearance-hall/COPYING.txt', 'arcade/moonshade-clearance-hall/SOURCE.txt', 'arcade/moonshade-clearance-hall/BUILD.txt',
   ] },

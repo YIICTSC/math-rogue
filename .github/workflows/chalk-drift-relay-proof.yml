@@ -1,0 +1,93 @@
+name: Chalk Drift Relay scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-chalk-drift-relay']
+    paths:
+      - '.github/workflows/chalk-drift-relay-proof.yml'
+      - 'scripts/*chalk-drift-relay*'
+      - 'scripts/fixtures/chalk-drift*'
+      - 'src/mini-games/after-school-rush/pocket/chalk-drift-relay/**'
+      - 'vendor/gary-chalk-drift/**'
+      - 'public/arcade/chalk-drift-relay/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-chalk-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/gary-chalk-drift
+            public/arcade/chalk-drift-relay
+            scripts/build-chalk-drift-relay.sh
+            scripts/test-chalk-drift-relay-native.mjs
+            scripts/fixtures/chalk-drift-relay.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight chalk tracks
+        run: |
+          source=https://raw.githubusercontent.com/gary909/Arduboy-Super-Sprint/81e1cc582006130bd770c5daa019ec10b67ced13
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/chalk-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/chalk-README"
+          curl -fsSL --retry 2 "$source/ArduboySprint.ino" -o "$RUNNER_TEMP/chalk-orig"
+          test "$(git hash-object "$RUNNER_TEMP/chalk-MIT")" = 1d90199e667e6589b3735d7b82ed2b8f0f29a252
+          test "$(git hash-object "$RUNNER_TEMP/chalk-README")" = 1f3144c4493fe897db606f519b00cad47d3d439e
+          test "$(git hash-object "$RUNNER_TEMP/chalk-orig")" = 44381ee79fff4bb62b0a273571e039359e90c347
+          cmp "$RUNNER_TEMP/chalk-MIT" public/arcade/chalk-drift-relay/COPYING.txt
+          sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/chalk.wasm"
+          sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/chalk.wasm" "$RUNNER_TEMP/repeat.wasm"
+          CHALK_NATIVE=1 sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/chalk-native"
+          node scripts/test-chalk-drift-relay-native.mjs "$RUNNER_TEMP/chalk-native" "$RUNNER_TEMP/chalk.wasm"
+          if [ -f public/arcade/chalk-drift-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/chalk.wasm" public/arcade/chalk-drift-relay/core.wasm
+          else
+            printf 'CHALK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/chalk.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/chalk.wasm"
+          git hash-object "$RUNNER_TEMP/chalk.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/gary-chalk-drift
+            public/arcade/chalk-drift-relay
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/chalk-drift-relay/ChalkDriftRelay.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original chalk tracks with real keyboard and held touch
+        run: |
+          sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/chalk-screen.wasm"
+          if [ -f public/arcade/chalk-drift-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/chalk-screen.wasm" public/arcade/chalk-drift-relay/core.wasm
+          else
+            export CHALK_TEMP_WASM="$RUNNER_TEMP/chalk-screen.wasm"
+          fi
+          node scripts/test-chalk-drift-relay-browser.mjs
+        env:
+          CHALK_PROOF: chalk-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: chalk-real-cabinets
+          path: chalk-proof
+          if-no-files-found: ignore

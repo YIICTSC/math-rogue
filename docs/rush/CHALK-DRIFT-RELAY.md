@@ -1,0 +1,3 @@
+# 放課後 チョークドリフト / Chalk Drift Relay
+Race through chalk flags without pointing the kart the way it slides. A accelerates, the D-pad changes the nose direction, and B leaves lateral momentum in place: lean toward the flag first, then hold B and steer the other way before passing through. The tire chalk is a history of actual positions where counter-steering and lateral momentum both qualified; a short or uninked trace cannot earn a flag even at the exact same position, heading and velocity.
+Three genuine drift marks in the host-timed short trial, five flags on each of eight full tracks. Full-only best times, next-track unlocks, original scoped local sound, and monochrome/canvas language options. See the exact author MIT attribution for the narrow conceptual scope.

@@ -1,0 +1,6 @@
+Chalk Drift Relay technical build.
+Only original Learning Rogue code is compiled; no external game code or assets.
+sh scripts/build-chalk-drift-relay.sh public/arcade/chalk-drift-relay/core.wasm
+CHALK_NATIVE=1 sh scripts/build-chalk-drift-relay.sh /tmp/chalk-drift-native
+node scripts/test-chalk-drift-relay-native.mjs /tmp/chalk-drift-native public/arcade/chalk-drift-relay/core.wasm
+Import-free WASM and no ROM.

@@ -1,0 +1,4 @@
+sh scripts/build-specimen-scale-bench.sh /tmp/scale.wasm
+SCALE_NATIVE=1 sh scripts/build-specimen-scale-bench.sh /tmp/scale
+node scripts/test-specimen-scale-bench-native.mjs /tmp/scale /tmp/scale.wasm
+Ubuntu 24.04 clang/lld; import-free deterministic WASM; no upstream game source or media are needed.

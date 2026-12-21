@@ -1,0 +1,5 @@
+Sunbeam Marble Works freestanding game kernel (not a ROM).
+  sh scripts/build-sunbeam-marble-works.sh public/arcade/sunbeam-marble-works/core.wasm
+  MARBLE_NATIVE=1 sh scripts/build-sunbeam-marble-works.sh /tmp/marble-stamp-native
+  node scripts/test-sunbeam-marble-works-native.mjs /tmp/marble-stamp-native public/arcade/sunbeam-marble-works/core.wasm
+Ubuntu 24.04 default clang/lld. Read SOURCE and COPYING for narrowly scoped attribution.

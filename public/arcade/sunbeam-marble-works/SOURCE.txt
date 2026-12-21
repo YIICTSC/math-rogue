@@ -1,0 +1,7 @@
+木もれ日のビー玉工房 / Sunbeam Marble Works
+Independent Learning Rogue cabinet. Reference: jaychugstein's Come On Down for Arduboy FX (catalog Puzzle/ComeOnDown.hex).
+First-party exact revision: 3113a2cd22b77d50c73cf466ab10d7ca16ce47d6, MIT copyright (c) 2026 jaychugstein.
+Exact permission: https://github.com/jaychugstein/Come-On-Down/blob/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6/LICENSE (blob bd1560bca414c4fea38f5817508f22d29cd35d53, verbatim COPYING.txt).
+Author/title context: https://github.com/jaychugstein/Come-On-Down/blob/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6/README.md (blob 62b8a670d74e684e319ba9eb597b4e615901b77d).
+Limited abstract rules: a dropped object changes its drift on contacting a peg, and can start in a selected lane; https://github.com/jaychugstein/Come-On-Down/blob/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6/ComeOnDown/ComeOnDown.ino#L224-L232 and https://github.com/jaychugstein/Come-On-Down/blob/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6/ComeOnDown/ComeOnDown.ino#L249-L267 (exact blob f6a9e7be2fdce1fdcb1ee0c6dc1896d370f9e4d6). No upstream implementation or parameters copied.
+All art, kana LCD layouts, original field patterns, mechanics of spring depletion and ordered matching of different shapes to fixed cups, and sounds are independent. No gameshow aesthetics or recognizable cues, randomness, prize/betting/currency mechanics, commercial source or assets, ROM/HEX/FX, branding, maps, graphics, melodies or hardware dependencies.

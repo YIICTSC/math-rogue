@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=113;
+export const EXPECTED_RUSH_COUNT=117;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -19,6 +19,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-rain-garden-relay','yard/pocket-dusk-aviary-guide','yard/pocket-sunpatch-nap-nook',
     'yard/pocket-sunbeam-crossing-guide',
     'yard/pocket-starhouse-lift-keeper',
+    'yard/pocket-specimen-scale-bench',
   ]),
   explore:Object.freeze([
     'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher',
@@ -29,6 +30,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-ebbtide-lock-survey','yard/pocket-fold-atlas-circuit','yard/pocket-mosslight-breath-survey',
     'yard/pocket-ridge-rope-partners',
     'yard/pocket-moonshade-clearance-hall',
+    'yard/pocket-saltwind-barter-ports',
   ]),
   puzzle:Object.freeze([
     'lab/pocket-waterline','yard/pocket-pawn-path','lab/pocket-joinery',
@@ -47,10 +49,12 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'lab/pocket-sunset-tesserae-box','lab/pocket-automaton-postcard-slide','lab/pocket-market-trio-conveyor',
     'lab/pocket-kana-trail-tickets','lab/pocket-arrow-lift-courier',
     'lab/pocket-glaze-stamp-guild',
+    'lab/pocket-sunbeam-marble-works',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',
     'yard/pocket-dawn-gear-courier','yard/pocket-forkline-rally',
+    'yard/pocket-chalk-drift-relay',
   ]),
   sports:Object.freeze([
     'gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey','gym/pocket-moonlight-mini-putt',

@@ -1,0 +1,5 @@
+Saltwind Barter Ports is a source-built native gameplay capsule, not an emulator or a copied ROM.
+Build at repository root: sh scripts/build-saltwind-barter-ports.sh public/arcade/saltwind-barter-ports/core.wasm
+Requires clang++ and wasm-ld; native command-line driver can be built via SALTWIND_NATIVE=1. Only cabinet kernel is vendor/bert-saltwind/salt.cpp; no Wasm imports.
+scripts/test-saltwind-barter-ports-native.mjs compares independent JavaScript oracle, bare WebAssembly and native output. Browser test drives actual keyboard and pointer-device input, accepts only explicit two-kind deliveries and validates actual stock depletion, controls, save, palette, language and muted audio.
+See SOURCE.txt and COPYING.txt for exact limited first-party reference and unmodified MIT notice.

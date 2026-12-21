@@ -1,0 +1,11 @@
+しおかぜの交換港 / Saltwind Barter Ports
+Independently authored Learning Rogue game. Rule-form credit: Piracy by Bert van’t Veer, MIT License ©2022 Bert van't Veer (COPYING.txt). No endorsement or connection implied.
+Public Pocket simulator catalog `Puzzle/Piracy.hex` (display title Piracy, legacy listing attribution "Prototype"; original copyright from author repository); catalogue identity only, no ROM or packaged upstream artifacts read or used.
+Pinned primary source https://github.com/BertVeer/Piracy/tree/4fe886ed5a3e18582c51ddc2421bb52594288e35
+Pinned author README blob a0b6f6cf91fe834396c7808e3626716f75522fbc.
+Pinned complete MIT LICENSE blob bd9b5cb981a7f8d8501c02b9baa3654fe38967e3, unmodified in COPYING.txt.
+Narrow rule inspiration: ports have different limited stock, and consummating a transaction changes the carried inventory.
+https://github.com/BertVeer/Piracy/blob/4fe886ed5a3e18582c51ddc2421bb52594288e35/Piracy/logic.h#L132-L171
+Pinned logic.h blob 60c5d554ad1861eed1ab7f432a2fe6f75c653feb.
+No stock/price constants, currency, weapons, combat, recruiting, dialogue, pirate theme, source code, fonts, levels, art, audio, libraries, nor hardware/ROM included.
+The original cabinet is nonviolent exchange of symbolic goods in two actual slots, limited sequential barter counters with visible offer changes and depletion, original shoals and currents, and simultaneous pair delivery at a lighthouse.

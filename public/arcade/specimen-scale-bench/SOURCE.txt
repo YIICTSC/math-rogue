@@ -1,0 +1,7 @@
+標本てんびん工房 / Specimen Scale Bench
+Independent Learning Rogue game. Scoped inspiration: Balancing Act by Zachariah Falgout (RetrobitCoder), an author-released Arduboy download usable as an import. It is not counted as a confirmed built-in BigFX catalog entry; no original HEX or source is distributed.
+First-party pin 65cc7765f0957a7ac1c4fe9db383c597f250f7fb. Exact LICENSE.txt MIT notice blob 909e0ec034dfd6f564dc363e658c22e0114c92a9 in COPYING.txt. Author README 9b243a3e8cdfa57f48cefde6bd135bdcc9457006.
+BalancingAct/BalancingAct.ino blob 879807e558961df7b6be5861f0b4ff6c165edf46. Only the abstract measurement of opposing side loads and consequences of imbalance:
+https://github.com/RetrobitCoder/BalancingAct/blob/65cc7765f0957a7ac1c4fe9db383c597f250f7fb/BalancingAct/BalancingAct.ino#L133-L148
+https://github.com/RetrobitCoder/BalancingAct/blob/65cc7765f0957a7ac1c4fe9db383c597f250f7fb/BalancingAct/BalancingAct.ino#L416-L420
+All code, positions, rotating scale visualization, moments from different lever arms, removable standard weights, hold-to-measure and settling, effects, type, graphics, and bench cases were created for this game. No original calculation code, falling pieces, art (including LENZ's banner), assets, circus story, font, titles or logo, sound, libraries or AVR ROM are shipped. No affiliation or endorsement.

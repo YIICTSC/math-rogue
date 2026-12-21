@@ -153,6 +153,31 @@ on:
       - 'scripts/fixtures/rush-105-batch.mjs'
       - 'scripts/fixtures/rush-109-batch.mjs'
       - 'scripts/fixtures/rush-113-batch.mjs'
+      - 'scripts/fixtures/rush-117-batch.mjs'
+      - 'vendor/bert-saltwind/**'
+      - 'public/arcade/saltwind-barter-ports/**'
+      - 'scripts/build-saltwind-barter-ports.sh'
+      - 'scripts/test-saltwind-barter-ports-native.mjs'
+      - 'scripts/fixtures/saltwind-barter-ports.mjs'
+      - 'scripts/fixtures/saltwind-barter-rush-driver.mjs'
+      - 'vendor/falgout-specimen-scale/**'
+      - 'public/arcade/specimen-scale-bench/**'
+      - 'scripts/build-specimen-scale-bench.sh'
+      - 'scripts/test-specimen-scale-bench-native.mjs'
+      - 'scripts/fixtures/specimen-scale-bench.mjs'
+      - 'scripts/fixtures/specimen-scale-rush-driver.mjs'
+      - 'vendor/jaychugstein-marble-works/**'
+      - 'public/arcade/sunbeam-marble-works/**'
+      - 'scripts/build-sunbeam-marble-works.sh'
+      - 'scripts/test-sunbeam-marble-works-native.mjs'
+      - 'scripts/fixtures/sunbeam-marble-works.mjs'
+      - 'scripts/fixtures/sunbeam-marble-works-rush-driver.mjs'
+      - 'vendor/gary-chalk-drift/**'
+      - 'public/arcade/chalk-drift-relay/**'
+      - 'scripts/build-chalk-drift-relay.sh'
+      - 'scripts/test-chalk-drift-relay-native.mjs'
+      - 'scripts/fixtures/chalk-drift-relay.mjs'
+      - 'scripts/fixtures/chalk-drift-rush-driver.mjs'
       - 'vendor/dir3kt-moonshade/**'
       - 'public/arcade/moonshade-clearance-hall/**'
       - 'scripts/build-moonshade-clearance-hall.sh'
@@ -616,7 +641,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 692 actual browser cases split over five shards without losing coverage.
+        # 724 actual browser cases split over five shards without losing coverage.
         shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -822,6 +847,26 @@ jobs:
             scripts/build-echo-dial-receiver.sh
             scripts/test-echo-dial-receiver-native.mjs
             scripts/fixtures/echo-dial-receiver.mjs
+            vendor/bert-saltwind
+            public/arcade/saltwind-barter-ports
+            scripts/build-saltwind-barter-ports.sh
+            scripts/test-saltwind-barter-ports-native.mjs
+            scripts/fixtures/saltwind-barter-ports.mjs
+            vendor/falgout-specimen-scale
+            public/arcade/specimen-scale-bench
+            scripts/build-specimen-scale-bench.sh
+            scripts/test-specimen-scale-bench-native.mjs
+            scripts/fixtures/specimen-scale-bench.mjs
+            vendor/jaychugstein-marble-works
+            public/arcade/sunbeam-marble-works
+            scripts/build-sunbeam-marble-works.sh
+            scripts/test-sunbeam-marble-works-native.mjs
+            scripts/fixtures/sunbeam-marble-works.mjs
+            vendor/gary-chalk-drift
+            public/arcade/chalk-drift-relay
+            scripts/build-chalk-drift-relay.sh
+            scripts/test-chalk-drift-relay-native.mjs
+            scripts/fixtures/chalk-drift-relay.mjs
             public/arcade/forkline-rally
             scripts/build-forkline-rally.sh
             scripts/test-forkline-rally-native.mjs
@@ -2164,6 +2209,83 @@ jobs:
           cmp "$RUNNER_TEMP/echo.wasm" public/arcade/echo-dial-receiver/core.wasm
           wc -c "$RUNNER_TEMP/echo.wasm"
           git hash-object "$RUNNER_TEMP/echo.wasm"
+
+      - name: Verify pinned author MIT and independent local stock and cargo kernel
+        run: |
+          src=https://raw.githubusercontent.com/BertVeer/Piracy/4fe886ed5a3e18582c51ddc2421bb52594288e35
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/salt-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/salt-author"
+          curl -fsSL --retry 2 "$src/Piracy/logic.h" -o "$RUNNER_TEMP/salt-stock"
+          test "$(git hash-object "$RUNNER_TEMP/salt-MIT")" = bd9b5cb981a7f8d8501c02b9baa3654fe38967e3
+          test "$(git hash-object "$RUNNER_TEMP/salt-author")" = a0b6f6cf91fe834396c7808e3626716f75522fbc
+          test "$(git hash-object "$RUNNER_TEMP/salt-stock")" = 60c5d554ad1861eed1ab7f432a2fe6f75c653feb
+          cmp "$RUNNER_TEMP/salt-MIT" public/arcade/saltwind-barter-ports/COPYING.txt
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt.wasm"
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/salt.wasm" "$RUNNER_TEMP/repeat.wasm"
+          SALTWIND_NATIVE=1 sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt-native"
+          node scripts/test-saltwind-barter-ports-native.mjs "$RUNNER_TEMP/salt-native" "$RUNNER_TEMP/salt.wasm"
+          cmp "$RUNNER_TEMP/salt.wasm" public/arcade/saltwind-barter-ports/core.wasm
+          wc -c "$RUNNER_TEMP/salt.wasm"
+          git hash-object "$RUNNER_TEMP/salt.wasm"
+      - name: Match scoped MIT source and weigh all authored specimens
+        run: |
+          source=https://raw.githubusercontent.com/RetrobitCoder/BalancingAct/65cc7765f0957a7ac1c4fe9db383c597f250f7fb
+          curl -fsSL --retry 2 "$source/LICENSE.txt" -o "$RUNNER_TEMP/scale-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/scale-info"
+          curl -fsSL --retry 2 "$source/BalancingAct/BalancingAct.ino" -o "$RUNNER_TEMP/scale-source"
+          test "$(git hash-object "$RUNNER_TEMP/scale-MIT")" = 909e0ec034dfd6f564dc363e658c22e0114c92a9
+          test "$(git hash-object "$RUNNER_TEMP/scale-info")" = 9b243a3e8cdfa57f48cefde6bd135bdcc9457006
+          test "$(git hash-object "$RUNNER_TEMP/scale-source")" = 879807e558961df7b6be5861f0b4ff6c165edf46
+          cmp "$RUNNER_TEMP/scale-MIT" public/arcade/specimen-scale-bench/COPYING.txt
+          sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/scale.wasm"
+          sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/scale.wasm" "$RUNNER_TEMP/repeat.wasm"
+          SCALE_NATIVE=1 sh scripts/build-specimen-scale-bench.sh "$RUNNER_TEMP/scale-native"
+          node scripts/test-specimen-scale-bench-native.mjs "$RUNNER_TEMP/scale-native" "$RUNNER_TEMP/scale.wasm"
+          cmp "$RUNNER_TEMP/scale.wasm" public/arcade/specimen-scale-bench/core.wasm
+          wc -c "$RUNNER_TEMP/scale.wasm"
+          git hash-object "$RUNNER_TEMP/scale.wasm"
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/jaychugstein/Come-On-Down/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
+          curl -fsSL --retry 2 "$source/ComeOnDown/ComeOnDown.ino" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/readme")" = 62b8a670d74e684e319ba9eb597b4e615901b77d
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = f6a9e7be2fdce1fdcb1ee0c6dc1896d370f9e4d6
+          cmp "$RUNNER_TEMP/license" public/arcade/sunbeam-marble-works/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-sunbeam-marble-works.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-sunbeam-marble-works.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          MARBLE_NATIVE=1 sh scripts/build-sunbeam-marble-works.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-sunbeam-marble-works-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/sunbeam-marble-works/core.wasm
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+      - name: Match upstream MIT author evidence and exercise all eight chalk tracks
+        run: |
+          source=https://raw.githubusercontent.com/gary909/Arduboy-Super-Sprint/81e1cc582006130bd770c5daa019ec10b67ced13
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/chalk-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/chalk-README"
+          curl -fsSL --retry 2 "$source/ArduboySprint.ino" -o "$RUNNER_TEMP/chalk-orig"
+          test "$(git hash-object "$RUNNER_TEMP/chalk-MIT")" = 1d90199e667e6589b3735d7b82ed2b8f0f29a252
+          test "$(git hash-object "$RUNNER_TEMP/chalk-README")" = 1f3144c4493fe897db606f519b00cad47d3d439e
+          test "$(git hash-object "$RUNNER_TEMP/chalk-orig")" = 44381ee79fff4bb62b0a273571e039359e90c347
+          cmp "$RUNNER_TEMP/chalk-MIT" public/arcade/chalk-drift-relay/COPYING.txt
+          sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/chalk.wasm"
+          sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/chalk.wasm" "$RUNNER_TEMP/repeat.wasm"
+          CHALK_NATIVE=1 sh scripts/build-chalk-drift-relay.sh "$RUNNER_TEMP/chalk-native"
+          node scripts/test-chalk-drift-relay-native.mjs "$RUNNER_TEMP/chalk-native" "$RUNNER_TEMP/chalk.wasm"
+          cmp "$RUNNER_TEMP/chalk.wasm" public/arcade/chalk-drift-relay/core.wasm
+          wc -c "$RUNNER_TEMP/chalk.wasm"
+          git hash-object "$RUNNER_TEMP/chalk.wasm"
 
   verify:
     name: verify
