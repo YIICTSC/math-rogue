@@ -12,7 +12,7 @@ const words={
  title:['追い風バトン工房','Tailwind Handoff Lab','おいかぜ バトン こうぼう'],
  cover:['Aでリレーコースを選ぶ。風を読んでバトンを渡そう。','Press A to choose a relay. Read the wind to pass the baton.','Aで リレーコースを えらぶ。かぜを よんで バトンを わたそう。'],
  choose:['左右でコースを選び、Aで開始。Bで戻る。','Left/Right picks a relay. A starts; B goes back.','さゆうで えらぶ。Aで はじめる。Bで もどる。'],
- task:['十字キーで速さを選び、予想の差が目安の範囲ならAでバトンを渡す。Bで一度だけ元気を補給。','Choose a pace. If the predicted gap fits the target window, press A to hand off. B restores charge once.','じゅうじキーで はやさを えらぶ。よそうの さが めやすの はんいなら Aで バトンを わたす。Bで いちどだけ げんきが もどる。'],
+ task:['十字キーで速さを選び、予想の差（＋は先、−は後）が目安の範囲ならAでバトンを渡す。Bで一度だけ元気を補給。','Choose a pace. A positive gap means ahead; negative means behind. If the gap fits, press A to hand off. B restores charge once.','じゅうじキーで はやさを えらぶ。よそうの さは ＋が さき、−が あと。めやすの はんいなら Aで バトンを わたす。Bで いちどだけ げんきが もどる。'],
  win:['リレー成功！ Aで次のコース、Bで選択に戻る。','Relay complete! A opens the next relay; B chooses a course.','リレー せいこう！ Aで つぎ、Bで コースを えらぶ。'],
  shortWin:['リレー成功！','Relay complete!','リレー せいこう！'],
  time:['時間切れ。Aでコースを選ぶ、Bでもう一度。','Time up. A chooses a course; B tries again.','じかんぎれ。Aで えらぶ、Bで もういちど。'],

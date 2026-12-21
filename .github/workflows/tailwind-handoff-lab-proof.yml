@@ -27,7 +27,7 @@ jobs:
           curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/targ-mit"
           curl -fsS --retry 3 "$base/ARDU_AB/battles.h" -o "$RUNNER_TEMP/upstream-initiative"
           test "$(git hash-object "$RUNNER_TEMP/targ-mit")" = eb6bd047b4a5e273993f42a3f95faf97d4e20811
-          test "$(git hash-object "$RUNNER_TEMP/upstream-initiative")" = dd6425856d1f84e48328d8d7d6548edf8c5f8cc11
+          test "$(git hash-object "$RUNNER_TEMP/upstream-initiative")" = dd6425856d1f84e48328d8d7d6548edf8c5f8cc1
           cmp "$RUNNER_TEMP/targ-mit" public/arcade/tailwind-handoff-lab/COPYING.txt
       - name: Reproducible engine and parity
         run: |

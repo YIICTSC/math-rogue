@@ -2,7 +2,7 @@ Tailwind Handoff Lab / 追い風バトン工房
 Entirely newly authored, nonviolent paced handoff challenge inspired only by speed-conditioned action order.
 Verified Arduboy source and exact first-party release: https://github.com/T-arg/ID-46-Arduventure/tree/f4d97fc19d14f207e6f385145c6a853ff2b6cba2
 Only initiative concept: https://github.com/T-arg/ID-46-Arduventure/blob/f4d97fc19d14f207e6f385145c6a853ff2b6cba2/ARDU_AB/battles.h#L416-L426
-Pinned rule file Git blob dd6425856d1f84e48328d8d7d6548edf8c5f8cc11.
+Pinned rule file Git blob dd6425856d1f84e48328d8d7d6548edf8c5f8cc1.
 Exact MIT code license blob eb6bd047b4a5e273993f42a3f95faf97d4e20811, Copyright (c) 2018 TEAM a.r.g. See COPYING.txt.
 Original repository states that story, characters, sprites, tiles, design and art are NOT under MIT. No upstream story, characters, sprites, tiles, art, design, logos, maps, format, music, fonts, ROMs, gameplay constants, RNG code, or code is copied or used in the distributed game.
 The new game uses disclosed wind and selectable pacing to meet signed relay handoff windows and has original campuses, schedules, glyphs, palettes, save format and synthesis.
