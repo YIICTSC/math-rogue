@@ -1,4 +1,12 @@
 // Original Learning Rogue tidal survey. No upstream program code is included.
+// LLVM may lower aggregate initialization to memset in freestanding WASM.
+#if defined(__wasm__)
+extern "C" void* memset(void* out,int value,decltype(sizeof(0)) count) {
+ auto* ptr=static_cast<volatile unsigned char*>(out);
+ while(count--) *ptr++=static_cast<unsigned char>(value);
+ return out;
+}
+#endif
 namespace {
 constexpr int W=11,H=5,Left=1,Right=2,Up=4,Down=8,A=16,B=32;
 constexpr char data[9][W*H+1]={

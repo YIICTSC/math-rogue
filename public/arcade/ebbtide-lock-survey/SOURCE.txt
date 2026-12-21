@@ -1,5 +1,6 @@
 Ebbtide Lock Survey / 干潮の片道水門
 Original Learning Rogue cabinet. The reference is the Arduboy Dark & Under work by Garage Collective (the pinned in-game credits identify Simon Holmes for code and Cyril Guichard for the original art, which is not used here).
+Cart Builder identity: Dark and Under, Garage Collective, RPG/darkandunder.hex. The separately distributed Dark and Under II (RPG/DarkAndUnderII.hex) is explicitly excluded from this reference and from every shipped file.
 Author repository and exact commit: https://github.com/Garage-Collective/Dark-And-Under/tree/7dd8f6a03eb179cec12ebc9261ddcb7a88259ce5
 Author README (Arduboy identity) blob 3a24894ca65fa3cc4c1e36c82944ac673403922a. Original BSD-3-Clause notice (retained unchanged) blob 09d493bf1fc257505c1336f3f87425568ab9da3c.
 Only abstract rule: leaving a specified self-locking threshold makes it close behind the player. Author DarkUnder_Play.ino blob b145eaa3ba526ec0180234fb2923d1a4a3369c5b, lines 45–65: https://github.com/Garage-Collective/Dark-And-Under/blob/7dd8f6a03eb179cec12ebc9261ddcb7a88259ce5/Dark-And-Under/DarkUnder_Play.ino#L45-L65
