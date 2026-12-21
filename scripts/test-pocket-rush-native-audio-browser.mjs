@@ -17,6 +17,7 @@ import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
 import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver.mjs';
+import {ledgerDriver} from './fixtures/orbit-ledger-rush-driver.mjs';
 import {tailwindDriver} from './fixtures/tailwind-handoff-lab-rush-driver.mjs';
 import {canalDriver} from './fixtures/canal-colorworks-rush-driver.mjs';
 import {prismDriver} from './fixtures/prism-seal-bench-rush-driver.mjs';
@@ -45,7 +46,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','lab/pocket-orbit-ledger'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -592,6 +593,25 @@ try{
  assert((await native()).slice(frostLocal).every(([at,out])=>at===0&&out===0),'double docking stays silent with local mute');
  await back();await nothingLeaves('Frostglass sounds close on shared Return');
  console.log('PASS Frostglass actual docking with owned sound, master/local mute and Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="lab/pocket-orbit-ledger"]').click();
+ const ohost=p.locator('.orbit-ledger'),orbit=ledgerDriver({host:ohost,hold:holdSnow,advance:tick,reach});
+ await orbit.want('scene','title');await ohost.focus();await orbit.press(16);await orbit.want('scene','choose');
+ await orbit.press(16);await orbit.want('scene','board');await orbit.want('low',3);
+ before=(await native()).length;await orbit.route([[0,2],[]]);await orbit.want('seals',1);
+ await emitted(before,.43,'a genuinely filled 15 ledger uses only Orbit local sounds');
+ assert.equal((await state()).bgm,0,'no shared Rush BGM behind Orbit Ledger');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences Orbit Ledger');
+ const olMuted=(await native()).length;await orbit.place(1,1);await orbit.want('high',14);
+ assert((await native()).slice(olMuted).every(([at,out])=>at===0&&out===0),'real partial 31 placement stays silent under master mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+ const orbitSound=ohost.getByRole('button',{name:'Game sounds',exact:true});
+ await orbitSound.click();assert.equal(await orbitSound.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'Orbit Ledger local mute stops only its sounds');
+ const olLocal=(await native()).length;await ohost.focus();await orbit.route([[],[3,4]]);await orbit.want('phase',1);await orbit.want('seals',3);
+ assert((await native()).slice(olLocal).every(([at,out])=>at===0&&out===0),'the final exact 31 seal stays silent under cabinet mute');
+ await back();await nothingLeaves('Orbit Ledger closes its audio on shared Return');
+ console.log('PASS Orbit Ledger real 15 and 31 seals with owned sound, master/local mute and Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

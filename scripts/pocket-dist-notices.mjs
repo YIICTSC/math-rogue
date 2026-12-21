@@ -30,6 +30,9 @@ export const pocketDistributions = [
   { core: 'arcade/frostglass-twin-dock/core.wasm', required: true, notices: [
     'arcade/frostglass-twin-dock/COPYING.txt', 'arcade/frostglass-twin-dock/SOURCE.txt', 'arcade/frostglass-twin-dock/BUILD.txt',
   ] },
+  { core: 'arcade/orbit-ledger/core.wasm', required: true, notices: [
+    'arcade/orbit-ledger/COPYING.txt', 'arcade/orbit-ledger/SOURCE.txt', 'arcade/orbit-ledger/BUILD.txt',
+  ] },
   { core: 'arcade/tailwind-handoff-lab/core.wasm', required: true, notices: [
     'arcade/tailwind-handoff-lab/COPYING.txt', 'arcade/tailwind-handoff-lab/SOURCE.txt', 'arcade/tailwind-handoff-lab/BUILD.txt',
   ] },

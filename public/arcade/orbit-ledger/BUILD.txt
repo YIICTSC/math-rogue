@@ -1,0 +1,9 @@
+Orbit Ledger 15/31 deterministic build (Ubuntu 24.04, Clang 18 wasm32, C++17, no imports).
+  sh scripts/build-orbit-ledger.sh
+  LEDGER_NATIVE=1 sh scripts/build-orbit-ledger.sh /tmp/native-ledger
+  node scripts/test-orbit-ledger-native.mjs /tmp/native-ledger public/arcade/orbit-ledger/core.wasm
+
+Scoped proof compares two fresh repeat builds and every native/WASM state in the same test tape.
+
+Exact output 3214 bytes, Git blob d12a55f57958012acaab86e85827a932d0705a1f.
+SHA-256: 6298786a372821be8fcec45c654c2fb7d1de1f443772e9141e31737c62d21f2a

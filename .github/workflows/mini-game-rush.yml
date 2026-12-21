@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/orbit-ledger-rush-driver.mjs'
+      - 'scripts/fixtures/orbit-ledger-routes.mjs'
+      - 'scripts/test-orbit-ledger-*.mjs'
+      - 'scripts/build-orbit-ledger.sh'
+      - 'vendor/ppot-orbit-ledger/**'
+      - 'public/arcade/orbit-ledger/**'
       - 'scripts/fixtures/tailwind-handoff-lab-rush-driver.mjs'
       - 'scripts/fixtures/frostglass-twin-dock-rush-driver.mjs'
       - 'scripts/fixtures/frostglass-boards.mjs'
@@ -390,11 +396,11 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # Run all 404 real input cases in four 101-case suites; allow slower browser runners enough margin.
+        # Run all 412 real input cases in four 103-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -458,6 +464,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/ppot-orbit-ledger
+            public/arcade/orbit-ledger
+            scripts/fixtures/orbit-ledger-routes.mjs
             vendor/targ-tailwind-initiative
             public/arcade/tailwind-handoff-lab
             scripts/fixtures/tailwind-handoff-lab-courses.mjs
@@ -1137,6 +1146,21 @@ jobs:
           cmp "$RUNNER_TEMP/frost.wasm" public/arcade/frostglass-twin-dock/core.wasm
           FROST_NATIVE=1 sh scripts/build-frostglass-twin-dock.sh "$RUNNER_TEMP/frost-native"
           node scripts/test-frostglass-twin-dock-native.mjs "$RUNNER_TEMP/frost.wasm" "$RUNNER_TEMP/frost-native"
+
+      - name: Verify scoped Cribbage totals and reproduce the packaged Orbit Ledger kernel
+        run: |
+          base=https://raw.githubusercontent.com/Press-Play-On-Tape/Cribbage/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/orbit-bsd"
+          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Utils.cpp" -o "$RUNNER_TEMP/orbit-tally"
+          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Update.cpp" -o "$RUNNER_TEMP/orbit-cap"
+          test "$(git hash-object "$RUNNER_TEMP/orbit-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/orbit-tally")" = 995c43efe1208c24ad078fec3af9ddc635c1017c
+          test "$(git hash-object "$RUNNER_TEMP/orbit-cap")" = cd4fb16f09b3be1a560fc0092d717dba0c1b4e05
+          cmp "$RUNNER_TEMP/orbit-bsd" public/arcade/orbit-ledger/COPYING.txt
+          sh scripts/build-orbit-ledger.sh "$RUNNER_TEMP/orbit.wasm"
+          cmp "$RUNNER_TEMP/orbit.wasm" public/arcade/orbit-ledger/core.wasm
+          LEDGER_NATIVE=1 sh scripts/build-orbit-ledger.sh "$RUNNER_TEMP/orbit-core"
+          node scripts/test-orbit-ledger-native.mjs "$RUNNER_TEMP/orbit-core" "$RUNNER_TEMP/orbit.wasm"
 
   verify:
     name: verify
