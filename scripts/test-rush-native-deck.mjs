@@ -4,6 +4,18 @@ const bundle=await build({stdin:{contents:"export * from './src/mini-games/after
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
 assert.equal(registered.length,84);
+const waveStoreDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+try{
+ const mem=new Map();
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(k,v)=>mem.set(k,v),getItem:k=>mem.get(k)??null}});
+ const wave=Object.fromEntries(registered.filter(key=>key!=='roof/hopper-spire-pilot').map((key,i)=>[key,{best:i}]));
+ E.saveWavePocket(wave);
+ assert.deepEqual(E.readWavePocket(),wave,'all current and inherited licensed cabinet discoveries reload without losing keys or scores');
+}finally{
+ if(waveStoreDescriptor)Object.defineProperty(globalThis,'localStorage',waveStoreDescriptor);
+ else delete globalThis.localStorage;
+}
+
 const dusk=E.pocketList('action').find(entry=>entry.key==='yard/pocket-dusk-span-relay');
 assert(dusk);assert.equal(dusk.game.id,'pocket-dusk-span-relay');assert.equal(dusk.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[dusk.key],{genre:'action',title:'Blade Runner',author:'NoobGeek'});
