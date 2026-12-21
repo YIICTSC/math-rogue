@@ -627,7 +627,7 @@ async function playFull(q,base,tag,g){
 
  const next=readDriver(q,again.host,g);
  if(g.kind==='lantern'){
-   await next.want('scene','title');await next.want('unlocked',2);await next.advance(300);await next.want('scene','title');
+   await next.want('scene','title');await next.want('unlocked',2);await p.clock.runFor(300);await next.want('scene','title');
    await next.press(16);await next.want('scene','select');await next.press(2);await next.want('selection',1);
    await next.press(16);await next.want('scene','map');await next.want('stage',1);await next.want('gate0',3);
  }else{
