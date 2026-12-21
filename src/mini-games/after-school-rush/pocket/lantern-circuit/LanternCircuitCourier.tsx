@@ -110,7 +110,7 @@ export function LanternCircuitCourier({embedded=false,paused=false,palette='orig
    const next:View={scene,stage,phase:hostCut?3:(m?.phase??0),pause:stopped,reason:m?.reason??0,need:m?.beacon??-1,localNode:m?.node??0};
    const key=Object.values(next).join('/');
    if(key!==viewKey){viewKey=key;setView(next);}
-   const pixels=[key,m?.ticks??0,m?.choice??0,m?.done??0,o.palette,o.languageMode,unlocked].join('/');
+   const pixels=[key,m?.ticks??0,m?.choice??0,m?.done??0,+hostCut,o.palette,o.languageMode,unlocked].join('/');
    if(pixels!==paint){paint=pixels;const c=lcd.current?.getContext('2d');if(c)drawLantern(c,scene,m,stage,unlocked,best,stopped,hostCut,o.palette,o.languageMode!=='ENGLISH',short);
     const data:Record<string,string|number|undefined>={scene,unlocked,selection:stage,pause:+stopped,'host-cut':+hostCut};
     for(const field of F)data[field]=m?.[field];
