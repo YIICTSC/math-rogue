@@ -1,0 +1,59 @@
+name: Rush Jelli exact phase witness
+on:
+  push:
+    branches: [codex/rush-jelli-phase-witness]
+permissions:
+  contents: read
+jobs:
+  jelli-real:
+    name: Jelli real full transition (${{ matrix.lane.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: previous-main
+            sha: 466ab396992eb9bdb6fd2312c134d9f77487b06d
+          - name: integrated
+            sha: 50d07d6fa14cff3a5802002eeb1ec09ec560a689
+    defaults:
+      run:
+        working-directory: trial
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: harness
+          persist-credentials: false
+          sparse-checkout: scripts/instrument-jelli-phase-witness.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v7
+        with:
+          path: trial
+          ref: ${{ matrix.lane.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+          package_json_file: trial/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: trial/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run original strict route assertions with read-only native transitions
+        run: |
+          node ../harness/scripts/instrument-jelli-phase-witness.mjs
+          node --check scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+          node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+        env:
+          POCKET_NATURAL_ONLY: jelliboi
+          QA_OUTPUT: ${{ runner.temp }}/jelli-phase-witness
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: jelli-phase-witness-${{ matrix.lane.name }}
+          path: ${{ runner.temp }}/jelli-phase-witness
+          if-no-files-found: ignore
