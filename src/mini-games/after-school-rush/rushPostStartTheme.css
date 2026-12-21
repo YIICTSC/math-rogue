@@ -101,7 +101,7 @@
   background: var(--rush-panel);
   box-shadow: inset 0 -3px 0 var(--rush-shadow);
 }
-.asr-root[data-asr-screen] :is(.asr-setup-mode-card small,.asr-setup-mode-card p) { color: var(--rush-muted); }
+.asr-root[data-asr-screen] :is(.asr-setup-mode-card small,.asr-setup-mode-card p,.asr-setup-mode-card > span) { color: var(--rush-muted); }
 .asr-root[data-asr-screen] .asr-setup-mode-card:is([aria-pressed="true"],[aria-checked="true"],:has(:checked)) {
   color: var(--rush-aqua);
   border-color: var(--rush-aqua);
@@ -143,9 +143,8 @@
 .asr-root[data-asr-screen] :is(.asr-pocket-shelf-list,.asr-round-showcase) .asr-game-thumb-frame {
   min-inline-size: 0;
   display: block;
-  border: 1px solid var(--rush-line-soft);
   background: var(--rush-lcd-black);
-  box-shadow: 2px 2px 0 var(--rush-shadow);
+  box-shadow: 0 0 0 1px var(--rush-line-soft), 2px 2px 0 var(--rush-shadow);
 }
 .asr-root[data-asr-screen] .asr-pocket-shelf-list :is(.asr-game-thumb-frame,.asr-game-thumb) {
   flex: 0 0 auto;
@@ -202,11 +201,12 @@
   color: var(--rush-paper);
   box-shadow: inset 0 0 0 1px var(--rush-line-soft);
 }
-.asr-root[data-asr-screen] .asr-native-cabinet > [data-asr-untimed] {
+.asr-root[data-asr-screen] .asr-native-cabinet > :is([data-asr-untimed],.asr-time:has([data-asr-untimed])) {
   color: var(--rush-aqua);
   background: #1c1520;
   box-shadow: inset 0 0 0 1px var(--rush-line-soft);
 }
+.asr-root[data-asr-screen] .asr-native-cabinet > .asr-time [data-asr-untimed] { color: var(--rush-aqua); }
 .asr-root[data-asr-screen] .asr-native-cabinet > .asr-time[data-urgent="true"] {
   background: #592437;
   color: #ffd1cc;

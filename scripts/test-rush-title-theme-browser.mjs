@@ -16,6 +16,7 @@ const color={
  aqua:'rgb(137, 231, 235)',red:'rgb(232, 60, 75)',amber:'rgb(255, 226, 157)',line:'rgb(196, 109, 118)',
 };
 const css=(l,k)=>l.evaluate((e,p)=>getComputedStyle(e)[p],k);
+const hoverBg=async(l,rest,raised)=>{const state=await l.evaluate(e=>({value:getComputedStyle(e).backgroundColor,active:e.matches(':hover,:focus-visible')}));assert.equal(state.value,state.active?raised:rest);};
 const colorContrast=(a,b)=>{
  const l=s=>s.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);
  const x=l(a),y=l(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
@@ -83,7 +84,7 @@ try {
    const unlocked=shelf.locator('[data-asr-library-entry="gym/pocket-breakout-v"]');
    const locked=shelf.locator('[data-asr-library-entry][data-asr-locked="true"]').first();
    assert.equal(await unlocked.isEnabled(),true);assert.equal(await locked.isDisabled(),true);
-   assert.equal(await css(unlocked,'backgroundColor'),color.plate);
+   await hoverBg(unlocked,color.plate,color.raised);
    assert.equal(await css(unlocked.locator('[data-pocket-status]'),'color'),color.aqua);
    await contrast(unlocked,'unlocked card');await contrast(locked,'locked card');
    const tab=shelf.locator('[data-pocket-genre=race]');
@@ -111,7 +112,7 @@ try {
    const setup=p.locator(selectors.setup);await setup.waitFor();
    const start=setup.locator('[data-asr-start-mode="rush"]').or(setup.getByRole('button',{name:/^(ミックスラッシュ|Mix Rush)$/})).first();
    assert.equal(await css(setup,'borderTopColor'),color.line);
-   assert.equal(await css(start,'backgroundColor'),color.red);await contrast(start,'start');
+   await hoverBg(start,color.red,'rgb(255, 223, 200)');await contrast(start,'start');
    await shot('setup');
    // Back through the real title then use the navigation fixture (shared with release checks).
    await act(p.getByRole('button',{name:/タイトルへ/}).first());await startRushMix(p,act);
