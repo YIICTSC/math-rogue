@@ -158,7 +158,7 @@ assert.deepEqual(E.POCKET_ORIGINS[prism.key],{genre:'puzzle',title:'Psi Colo',au
 const dawn=E.pocketList('race').find(entry=>entry.key==='yard/pocket-dawn-gear-courier');
 assert(dawn);assert.equal(dawn.game.id,'pocket-dawn-gear-courier');assert.equal(dawn.game.seconds,25);
 assert.deepEqual(E.POCKET_ORIGINS[dawn.key],{genre:'race',title:'Road Trip',author:'Press Play On Tape'});
-assert.equal(E.pocketList('race').length,5);
+assert.equal(E.pocketList('race').length,EXPECTED_RUSH_SHELVES.race.length);
 const memoryPost=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-starlight-memory-post');
 assert(memoryPost);assert.equal(memoryPost.game.id,'pocket-starlight-memory-post');assert.equal(memoryPost.game.seconds,28);
 assert.deepEqual(E.POCKET_ORIGINS[memoryPost.key],{genre:'puzzle',title:'TnTank',author:'Vincentius Madya'});
