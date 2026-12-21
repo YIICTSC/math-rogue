@@ -53,3 +53,36 @@ jobs:
           fi
           wc -c "$RUNNER_TEMP/parcel.wasm"
           git hash-object "$RUNNER_TEMP/parcel.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/starlit-parcel-deck/StarlitParcelDeck.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/parcel-screen.wasm"
+          if [ -f public/arcade/starlit-parcel-deck/core.wasm ]; then
+            cmp "$RUNNER_TEMP/parcel-screen.wasm" public/arcade/starlit-parcel-deck/core.wasm
+          else
+            export PARCEL_TEMP_WASM="$RUNNER_TEMP/parcel-screen.wasm"
+          fi
+          node scripts/test-starlit-parcel-deck-browser.mjs
+        env:
+          PARCEL_PROOF: starlit-parcel-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: starlit-parcel-real-cabinets
+          path: starlit-parcel-proof
+          if-no-files-found: ignore

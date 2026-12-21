@@ -282,14 +282,14 @@ export function safe(room,x,y,t){
  return CX.every((left,i)=>Math.abs(left-x)>5||
   [center(room,i,t),...(room.extra[i]?[center(room,i,t,true)]:[])].every(v=>Math.abs(v-y)>room.height[i]+2));
 }
-export function plan(room){
+export function plan(room,idle=0){
  const input=[];let x=8,y=room.start;
  const add=k=>{x+=(k&2?1:0)-(k&1?1:0);y+=(k&8?1:0)-(k&4?1:0);input.push(k);
-  if(!safe(room,x,y,input.length))throw Error('route collision at '+x+','+y+' tick '+input.length);};
+  if(!safe(room,x,y,idle+input.length))throw Error('route collision at '+x+','+y+' tick '+input.length);};
  const across=goal=>{
   for(let wait=0;wait<178;wait++){
    let ok=true;
-   for(let dx=0;dx<=goal-x;dx++)if(!safe(room,x+dx,y,input.length+wait+dx)||dx>0&&!safe(room,x+dx-1,y,input.length+wait+dx))ok=false;
+   for(let dx=0;dx<=goal-x;dx++)if(!safe(room,x+dx,y,idle+input.length+wait+dx)||dx>0&&!safe(room,x+dx-1,y,idle+input.length+wait+dx))ok=false;
    if(!ok)continue;
    for(let i=0;i<wait;i++)add(0);
    while(x<goal)add(2);
