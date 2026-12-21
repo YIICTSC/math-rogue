@@ -1,0 +1,30 @@
+name: Rush 93 targeted baseline confirmation
+on:
+  push:
+    branches: [codex/pocket-rush-93-baseline-diagnostic]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Existing ordinary launcher and all eight real Care players
+        run: node scripts/test-mini-game-rush-browser.mjs
+      - name: Existing Lantern Tide natural inputs and saved route
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+        env:
+          POCKET_NATURAL_ONLY: jelliboi
