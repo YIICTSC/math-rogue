@@ -131,7 +131,7 @@ try{
     assert.equal((await read()).found,0,'partial star chart never qualifies the encyclopedia');
     if(!host){
      await btn(16);await btn(16);await btn(32);await wait('empty',2);
-     for(const k of route)await btn(k);
+     for(const k of starGridSequence(v.solve,v.grid,await n('cursor'),await n('pencil')))await btn(k);
     }else for(const k of route.slice(3))await btn(k);
     await wait('phase',1);assert.equal(await at('cells'),v.solve);
     const d=await read();assert.equal(d.found,1);assert.deepEqual(d.ended,[true]);assert.equal(d.scores.length,1);assert.deepEqual(d.tones,[]);
