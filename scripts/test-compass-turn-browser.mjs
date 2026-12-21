@@ -135,9 +135,14 @@ try{
    await d.want('bearing',1);await d.want('turns',1);await d.want('marked',0);
    assert.equal((await data()).found,0);assert.deepEqual((await data()).ends,[]);await shot('held-and-blocked-are-not-new-entries');
   }else if(kind==='no-clock'){
-   await d.solve(8,5);await d.want('marked',1);await clock(17_000);await d.want('left',-1);await d.want('phase',0);
-   assert((await d.n('age'))>500);assert.equal((await data()).found,0);
-   await d.drive(compassCourses[8].slice(5));await d.want('phase',1);assert.deepEqual((await data()).ends,[true]);await shot('same-real-game-over-17-seconds');
+   await d.solve(8,5);await d.want('marked',1);
+   const start=await page.evaluate(()=>performance.now()),before=await d.n('age');
+   await clock(17_000);await d.want('left',-1);await d.want('phase',0);
+   assert((await page.evaluate(()=>performance.now()))-start>=17_000);assert.equal((await data()).found,0);
+   // Idle drawing samples are intentionally not published. One real move
+   // flushes the native age and demonstrates the same live route kept ticking.
+   await d.press(8);await d.want('pos',13);assert((await d.n('age'))-before>490);
+   await d.drive(compassCourses[8].slice(6));await d.want('phase',1);assert.deepEqual((await data()).ends,[true]);await shot('same-real-game-over-17-seconds');
   }else if(kind==='host-clock'){
    await clock(11_700);await d.want('left',-1);await d.want('phase',0);await d.press(2);await d.want('turns',1);
    assert.deepEqual((await data()).ends,[]);await page.locator('#cut').tap();await clock(100);await d.want('cut',1);await d.want('phase',3);assert.equal((await data()).found,0);await shot('authentic-late-input-before-host-cut');
