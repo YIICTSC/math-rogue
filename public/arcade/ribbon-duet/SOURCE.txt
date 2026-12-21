@@ -1,0 +1,12 @@
+放課後リボンデュエット / After-School Ribbon Duet
+Independent, nonviolent ribbon duet sport for the Learning Rogue Pocket cabinet.
+Original inspiration: StickFighter, Tony Mamacos. Arduboy and SDL2 author repository at exact deb2492720c4dc15427a72f9516116ada189438e:
+https://github.com/tonym128/stickfighter/blob/deb2492720c4dc15427a72f9516116ada189438e/README.md
+Scoped rules only: a fresh mirrored directional input takes priority as a cue ends;
+different techniques have a windup, active and recovery period.
+https://github.com/tonym128/stickfighter/blob/deb2492720c4dc15427a72f9516116ada189438e/Game.cpp#L30-L33
+https://github.com/tonym128/stickfighter/blob/deb2492720c4dc15427a72f9516116ada189438e/Game.cpp#L151-L173
+Exact author Game.cpp Git blob de5874265296ce9a633049bb310a14000dbcf109.
+Exact MIT LICENSE Git blob 719e369e23b27b279afb13d1b3efd2e19907f05c, Copyright (c) 2026 Tony Mamacos (COPYING.txt).
+No upstream code, battle system, move/character/animation data, timings, damage, names, stages, layouts, sprites, graphics, sound, fonts, ROMs or trademarks are included or used. Our choreography, accessible cues, artwork, save format and sound effects are original and unrelated to striking or fighting.
+Local core: vendor/mamacos-ribbon-duet/duet.cpp; local cabinet: src/mini-games/after-school-rush/pocket/ribbon-duet/.

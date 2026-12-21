@@ -1,0 +1,5 @@
+After-School Ribbon Duet local reproducible build
+Debian/Ubuntu clang++-18 (Wasm), native C++17 (compiler); no libraries are imported.
+sh scripts/build-ribbon-duet.sh public/arcade/ribbon-duet/core.wasm
+DUET_NATIVE=1 sh scripts/build-ribbon-duet.sh /tmp/ribbon-native
+node scripts/test-ribbon-duet-native.mjs /tmp/ribbon-native public/arcade/ribbon-duet/core.wasm
