@@ -30,12 +30,12 @@ jobs:
         run: |
           test "$(git hash-object public/sprites/after-school-rush/arduboy-title-landscape.webp)" = ce9cd1463e2cf66d046df4b347f9484969ae62fb
           test "$(git hash-object public/sprites/after-school-rush/arduboy-title-portrait.webp)" = 35936a20c1d1a19c05d4bc15fcf0a1c37e272239
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm run build
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
           VITE_WEB_PERFORMANCE_MODE: 'true'
           VITE_WEB_PRELOAD_ENABLED: 'false'
-      - run: pnpm exec playwright install --with-deps chromium webkit
       - name: Use real normal launcher, archive cabinet and three actual questions
         run: node scripts/test-rush-title-theme-browser.mjs
         env:

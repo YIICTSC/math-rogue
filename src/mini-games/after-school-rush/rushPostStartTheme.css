@@ -202,6 +202,11 @@
   color: var(--rush-paper);
   box-shadow: inset 0 0 0 1px var(--rush-line-soft);
 }
+.asr-root[data-asr-screen] .asr-native-cabinet > [data-asr-untimed] {
+  color: var(--rush-aqua);
+  background: #1c1520;
+  box-shadow: inset 0 0 0 1px var(--rush-line-soft);
+}
 .asr-root[data-asr-screen] .asr-native-cabinet > .asr-time[data-urgent="true"] {
   background: #592437;
   color: #ffd1cc;

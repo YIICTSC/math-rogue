@@ -91,6 +91,9 @@ try {
    assert.equal(await css(tab,'borderTopColor'),color.aqua);
    await shot('shelf-selected');
    await act(shelf.getByRole('button',{name:'すべて',exact:true}));
+   const still=unlocked.locator('img.asr-game-thumb').first();
+   if(await still.count()){const size=await still.evaluate(async image=>{await image.decode();const d=image.getBoundingClientRect();return [d.width,d.height];});
+    assert(size[0]>0&&Math.abs(size[0]-2*size[1])<1.5,'real shelf still fits its sharp 2:1 frame');}
    await shot('shelf-all');
    await act(unlocked);
    const frame=p.locator(selectors.frame);await frame.waitFor();await frame.locator('.arduboy-display').first().waitFor();
@@ -106,7 +109,7 @@ try {
    const reach=async(test,message,ms=75,attempts=160)=>{for(let i=0;i<attempts;i++){if(await test())return;await clock(ms);if(i%10===0)await sleep(14);}assert(await test(),message);};
    await act(p.locator('[data-asr-open-start]'));
    const setup=p.locator(selectors.setup);await setup.waitFor();
-   const start=setup.getByRole('button',{name:/^(ミックスラッシュ|Mix Rush)$/});
+   const start=setup.locator('[data-asr-start-mode="rush"]').or(setup.getByRole('button',{name:/^(ミックスラッシュ|Mix Rush)$/})).first();
    assert.equal(await css(setup,'borderTopColor'),color.line);
    assert.equal(await css(start,'backgroundColor'),color.red);await contrast(start,'start');
    await shot('setup');
@@ -148,6 +151,20 @@ try {
     assert.equal(await css(results.locator('.asr-results-summary > strong'),'color'),color.amber);
     await contrast(results.locator('.asr-primary'),'results retry');
     await shot('results');
+    // New mode shares the same surface and replaces the clock, not the reachability tests.
+    await act(results.getByRole('button',{name:/タイトルへ/}));
+    await act(p.locator('[data-asr-open-start]'));
+    const jikkuri=p.locator('[data-asr-mode-choice="jikkuri"]');
+    if(await jikkuri.count()){
+     await act(jikkuri);assert.equal(await jikkuri.getAttribute('aria-pressed'),'true');
+     await shot('setup-jikkuri');
+     await act(p.locator('[data-asr-start-mode="jikkuri"]'));
+     const leisurely=p.locator('[data-asr-mode="jikkuri"] [data-asr-untimed]');
+     await reach(()=>leisurely.isVisible(),'untimed mode has its own value');
+     assert.equal(await css(leisurely,'color'),color.aqua);
+     assert.equal(await p.locator(selectors.timer).count(),0);
+     await shot('trial-jikkuri');
+    }
    }
    assert.deepEqual(errors,[],label+' JavaScript clean');
    console.log('PASS Rush title-derived palette, real launcher and play/quiz/archive, contrast/controls/safe viewport',label,w,h);
