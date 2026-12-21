@@ -58,7 +58,7 @@ export function drawLantern(ctx:CanvasRenderingContext2D,scene:LanternScene,m:La
    if(i===m.node){box(x+3,y+3,4,3,light);box(x+4,y+2,2,1,light);}
  }
  box(0,0,128,11,back);box(0,54,128,10,back);
- const total=+(!!(m.done&1))+(!!(m.done&2))+(!!(m.done&4));
+ const total=Number(!!(m.done&1))+Number(!!(m.done&2))+Number(!!(m.done&4));
  text((ja?'ひかり ':'PWR ')+m.energy+'   '+Math.ceil(m.ticks/30)+'s   '+total+'/'+m.goal,4,1,8,light);
  const bottom=hostCut||m.phase===3?(ja?'じかんぎれ':'Time over'):m.phase===1?(m.trial?(ja?'ぴかっ！ クリア':'Beacons lit!'):(ja?'クリア A で つぎ':'Clear • A: next')):paused?(ja?'いちじていし':'Paused'):m.beacon>=0?(ja?'B で てんとう ':'B: light ')+m.fee:(ja?'A で すすむ ':'A: travel ')+costs[m.choice];
  const reason=lite?'':m.reason===1?(ja?'+5':' +5'):m.reason===2?(ja?'ひかり なし':'No energy'):'';
