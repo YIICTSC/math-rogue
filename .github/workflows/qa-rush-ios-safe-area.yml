@@ -1,0 +1,47 @@
+name: Final faithful Rush browser insets
+on:
+  push:
+    branches: ["qa/rush-ios-safe-area-faithful-final"]
+permissions:
+  contents: read
+jobs:
+  final-focused:
+    timeout-minutes: 13
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: webkit
+            form: mobile
+          - browser: chromium
+            form: desktop
+    env:
+      QA_BROWSER: ${{ matrix.browser }}
+      QA_DESKTOP: ${{ matrix.form == 'desktop' && '1' || '' }}
+      QA_OUTPUT: tmp/rush-layout-final
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install browser with transient apt retries
+        run: |
+          for attempt in 1 2 3; do
+            pnpm exec playwright install --with-deps "$QA_BROWSER" && exit 0
+            sleep $((attempt * 6))
+          done
+          exit 1
+      - run: node scripts/test-rush-focused-final-ios.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush-layout-final-${{ matrix.form }}
+          path: tmp/rush-layout-final
