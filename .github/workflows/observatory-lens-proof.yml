@@ -1,0 +1,87 @@
+name: Observatory Lens scoped Apache cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-observatory-lens-match']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/observatory-lens/**'
+      - 'public/arcade/observatory-lens/**'
+      - 'vendor/noobgeek-observatory-scope/**'
+      - 'scripts/build-observatory-lens.sh'
+      - 'scripts/test-observatory-lens-*.mjs'
+      - '.github/workflows/observatory-lens-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-observatory-lens-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/noobgeek-observatory-scope
+            public/arcade/observatory-lens
+            scripts/build-observatory-lens.sh
+            scripts/test-observatory-lens-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact Apache scope and build twice
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/NoobGeek-Ilia/BladeRunner/cf6db4e496175cd11237787294fd6523271fa83a
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/lens-license
+          curl -fsSL --retry 2 "$url/BladeRunner.ino" -o /tmp/lens-upstream
+          test "$(git hash-object /tmp/lens-license)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object /tmp/lens-upstream)" = f89576bb58aba26ff8b56721b6a186c87b86ae6e
+          cmp /tmp/lens-license vendor/noobgeek-observatory-scope/COPYING.txt
+          cmp /tmp/lens-license public/arcade/observatory-lens/COPYING.txt
+          sed -n '285,299p;315,319p' /tmp/lens-upstream
+          sh scripts/build-observatory-lens.sh /tmp/lens.wasm
+          sh scripts/build-observatory-lens.sh /tmp/lens-repeat.wasm
+          cmp /tmp/lens.wasm /tmp/lens-repeat.wasm
+          if [ -f public/arcade/observatory-lens/core.wasm ]; then
+            cmp /tmp/lens.wasm public/arcade/observatory-lens/core.wasm
+          fi
+          LENS_NATIVE=1 sh scripts/build-observatory-lens.sh /tmp/lens-oracle
+          node scripts/test-observatory-lens-native.mjs /tmp/lens.wasm /tmp/lens-oracle
+          printf 'LENS_WASM_BASE64='
+          base64 -w0 /tmp/lens.wasm
+          printf '\n'
+          sha256sum /tmp/lens.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Use the verified engine and exercise six genuine cabinet viewports
+        run: |
+          sh scripts/build-observatory-lens.sh /tmp/lens-screen.wasm
+          if [ -f public/arcade/observatory-lens/core.wasm ]; then
+            cmp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
+          else
+            cp /tmp/lens-screen.wasm public/arcade/observatory-lens/core.wasm
+          fi
+          node scripts/test-observatory-lens-browser.mjs
+        env:
+          LENS_PROOF: lens-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: observatory-lens-six-cabinets
+          path: lens-proof
+          if-no-files-found: ignore

@@ -1,0 +1,7 @@
+Observatory Lens Match / 天文台レンズ合わせ
+Concept inspiration: NoobGeek-Ilia's Arduboy program, Apache-2.0, not the film/brand.
+The upstream title is retained only in this private-source provenance reference; no title publicity, artwork, code arrays, levels, audio, numerical values, UI, firmware or ROM is included.
+Pinned upstream: https://github.com/NoobGeek-Ilia/BladeRunner/tree/cf6db4e496175cd11237787294fd6523271fa83a
+Only conceptual scope: held extension and released-endpoint detection in BladeRunner.ino:285-299 and 315-319; file Git blob f89576bb58aba26ff8b56721b6a186c87b86ae6e.
+Upstream license Git blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64, provided unaltered in COPYING.txt. No source NOTICE file was found at the pinned root.
+This rewrite applies independent dual-axis optical measurement, an extension rate choice, new target intervals, real failure and scoring, tests, local sounds and an original telescope-themed LCD. The new source is in vendor/noobgeek-observatory-scope.

@@ -1,0 +1,4 @@
+Observatory Lens Match by Learning Rogue.
+Concept credit: NoobGeek-Ilia, first-party Arduboy program, Apache License 2.0.
+The new game uses a re-authored hold-to-extend, release-to-lock concept, with distinct range/elevation alignment, pace, targets, skill gates, engine and media. No original game code, images, animation, sounds, layouts or branding are distributed.
+See SOURCE.txt for the precise scope and pinned source, and COPYING.txt for the unmodified Apache terms.
