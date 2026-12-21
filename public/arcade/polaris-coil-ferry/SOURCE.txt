@@ -1,0 +1,7 @@
+Particles' Segregation — MariEss — MIT ©2019
+First-party author's Game Jam entry: https://github.com/MariEss/GJM_Particles-_Segregation
+Reviewed exact revision: 8c9e0b8e85c9bd7a0ea28289924e058655b345ea
+Unaltered MIT COPYING license: https://github.com/MariEss/GJM_Particles-_Segregation/blob/8c9e0b8e85c9bd7a0ea28289924e058655b345ea/LICENSE
+First-person author README: https://github.com/MariEss/GJM_Particles-_Segregation/blob/8c9e0b8e85c9bd7a0ea28289924e058655b345ea/README.md
+Narrow conceptual attribution only: https://github.com/MariEss/GJM_Particles-_Segregation/blob/8c9e0b8e85c9bd7a0ea28289924e058655b345ea/back_up_gjm/Particule.h#L56-L70
+Only the general idea of routing two opposite categories to their matching sides is referenced. The original checks one halted object against a pressed direction; Polaris Coil Ferry instead simulates two autonomous continuously moving craft under the same local polarity-reversible field, with independent force, inertia, movement boundaries, simultaneous dual docking, and release/forecast markers. No original source lines, artwork, levels, theme, data, characters, numerical values, wording, audio, Arduino dependency, original ROM, or branding other than attribution are copied or distributed.

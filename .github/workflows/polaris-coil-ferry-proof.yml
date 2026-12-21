@@ -1,0 +1,88 @@
+name: Polaris Coil Ferry scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-polaris-coil-ferry']
+    paths:
+      - '.github/workflows/polaris-coil-ferry-proof.yml'
+      - 'scripts/*polaris-coil-ferry*'
+      - 'scripts/fixtures/polaris-coil*'
+      - 'src/mini-games/after-school-rush/pocket/polaris-coil-ferry/**'
+      - 'vendor/mariess-polaris-coil/**'
+      - 'public/arcade/polaris-coil-ferry/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-coil-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/mariess-polaris-coil
+            public/arcade/polaris-coil-ferry
+            scripts/build-polaris-coil-ferry.sh
+            scripts/test-polaris-coil-ferry-native.mjs
+            scripts/fixtures/polaris-coil-ferry.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight harbors
+        run: |
+          source=https://raw.githubusercontent.com/MariEss/GJM_Particles-_Segregation/8c9e0b8e85c9bd7a0ea28289924e058655b345ea
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/coil-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/coil-README"
+          curl -fsSL --retry 2 "$source/back_up_gjm/Particule.h" -o "$RUNNER_TEMP/coil-orig"
+          test "$(git hash-object "$RUNNER_TEMP/coil-MIT")" = 8b23445f4a55ae5f9e38055dec94b27ef2b14150
+          test "$(git hash-object "$RUNNER_TEMP/coil-README")" = c5fd4b49bcc5a241c54234f7dbf9054faf297106
+          test "$(git hash-object "$RUNNER_TEMP/coil-orig")" = 3f2e4670cd0bfb5ce7119dc26a4a1ee7d4245303
+          cmp "$RUNNER_TEMP/coil-MIT" public/arcade/polaris-coil-ferry/COPYING.txt
+          sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil.wasm"
+          sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/coil.wasm" "$RUNNER_TEMP/repeat.wasm"
+          COIL_NATIVE=1 sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil-native"
+          node scripts/test-polaris-coil-ferry-native.mjs "$RUNNER_TEMP/coil-native" "$RUNNER_TEMP/coil.wasm"
+          if [ -f public/arcade/polaris-coil-ferry/core.wasm ]; then
+            cmp "$RUNNER_TEMP/coil.wasm" public/arcade/polaris-coil-ferry/core.wasm
+          else
+            printf 'COIL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/coil.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/coil.wasm"
+          git hash-object "$RUNNER_TEMP/coil.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/polaris-coil-ferry/PolarisCoilFerry.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Coilgraph all original routes with real keyboard and held touch
+        run: |
+          sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil-screen.wasm"
+          if [ -f public/arcade/polaris-coil-ferry/core.wasm ]; then
+            cmp "$RUNNER_TEMP/coil-screen.wasm" public/arcade/polaris-coil-ferry/core.wasm
+          else
+            export COIL_TEMP_WASM="$RUNNER_TEMP/coil-screen.wasm"
+          fi
+          node scripts/test-polaris-coil-ferry-browser.mjs
+        env:
+          COIL_PROOF: coil-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coil-real-cabinets
+          path: coil-proof
+          if-no-files-found: ignore
