@@ -1,0 +1,47 @@
+name: Rush full archive landscape diagnostic
+on:
+  push:
+    branches: ["qa/rush-ios-archive-landscape*"]
+permissions:
+  contents: read
+jobs:
+  exact-archive:
+    timeout-minutes: 18
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium with transient apt retries
+        run: |
+          for attempt in 1 2 3; do
+            pnpm exec playwright install --with-deps chromium && exit 0
+            sleep $((attempt * 6))
+          done
+          exit 1
+      - name: Build production preview
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+          VITE_ISLAND_VISIT_PEER: '1'
+          VITE_ISLAND_VISIT_PEER_HOST: '0.peerjs.com'
+        run: pnpm exec vite build
+      - run: node scripts/test-rush-landscape-archive-diagnostic.mjs
+        env:
+          QA_OUTPUT: tmp/rush-archive-landscape-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush-archive-landscape-proof
+          path: tmp/rush-archive-landscape-proof
+          if-no-files-found: warn
