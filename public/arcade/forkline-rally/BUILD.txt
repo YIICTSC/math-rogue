@@ -1,0 +1,5 @@
+Original Learning Rogue cabinet, no original cartridge.
+Deterministic core: sh scripts/build-forkline-rally.sh public/arcade/forkline-rally/core.wasm
+Native oracle: FORK_NATIVE=1 sh scripts/build-forkline-rally.sh /tmp/forkline-native
+Test: node scripts/test-forkline-rally-native.mjs /tmp/forkline-native public/arcade/forkline-rally/core.wasm
+Freestanding C++17 with LLVM clang++; UI uses the shared Learning Rogue handheld frame.

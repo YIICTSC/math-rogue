@@ -1,0 +1,7 @@
+こねこの風船リレー / Kitten Balloon Relay
+Original inspiration: Chri-Bocchi Cat by OBONO (Arduboy; Arcade/chribocchi.hex).
+First-party pin d4b1f041789dcd1d71907654e4025d613b4ab420; game.cpp blob 0da2d7f01a67df187a01c86e0726d743979fd5b3; title info.json blob 3400067d539056314dc5daf067fdbcc65d4781c1; Arduboy entry blob 118f1d1bde1366dad1974a93952e13838135bca6; MIT license blob 3657729a686db9f9184055fb51b78417672e3849 follows in COPYING.txt.
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/chribocchi/game.cpp#L430-L445
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/chribocchi/game.cpp#L461-L484
+Scope: the idea that a descending object crossing the contact band can bounce up, steered by offset from the moving catcher; no source lines copied. Original object multiplication, scoring, velocities, dimensions, settings, audio, sprites, logo, title screen, and ROM/HEX are excluded.
+New full original courses, fixed-point rules, high/low hoop calibration, three misses, language/palette, save data, LCD art and local effects; no endorsement implied.

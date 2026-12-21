@@ -1,0 +1,11 @@
+Quiet Moon Landing Lab / 月面着陸教室
+An independently authored fictional practice capsule for Learning Rogue, not a recreation of an actual mission.
+Catalog original Action/LunarLanderArtemis_V1.hex: Lunar Lander Artemis IV by Karl P. Williams.
+Pinned author source https://github.com/Karl-Williams/Lunar-Lander-Artemis-IV/tree/bbee412dfe50890da2bea44dac25adbbafa3d60a
+README blob 25a3e8977142711788d5d38c106523ece2758fa5 confirms Arduboy game.
+Program blob 4f32ea13f14052c1fdbcf8ea3ced50190bba22bb, only conceptual gate reference:
+https://github.com/Karl-Williams/Lunar-Lander-Artemis-IV/blob/bbee412dfe50890da2bea44dac25adbbafa3d60a/LunarLanderArtemis_V1.ino#L592-L631
+Abstract rule only: on true terrain contact, a controlled landing needs sufficient pad coverage, low horizontal and descent speeds, and upright attitude. This is separate from airborne orientation/ring traversal (Windward Ring Flight).
+MIT (c) 2026 Karl P. Williams. Original LICENSE blob 409531abe439be1536c2a9566941fc4495320f46, verbatim COPYING.txt.
+No upstream flight dynamics, software, integer/timing values, canisters/lives, scrolling camera, course data or Artemis/NASA reference assets, screen, font, title, audio/sound, Arduboy libraries or ROM are reused. No original program execution or ROM matching claim.
+New stabilizer, fuel interaction, fixed 128×64 field, fictional practice pads, physical footprint, silhouettes, motions, kana HUD, save and synthesized sound are original. No endorsement.

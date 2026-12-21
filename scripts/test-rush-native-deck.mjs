@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,85);
+assert.equal(registered.length,89);
 assert.equal(new Set(registered).size,registered.length,'no duplicate native cabinet entries');
 const waveStoreDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
 try{
@@ -16,6 +16,18 @@ try{
  if(waveStoreDescriptor)Object.defineProperty(globalThis,'localStorage',waveStoreDescriptor);
  else delete globalThis.localStorage;
 }
+const moonlanding=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-quiet-moon-landing');
+assert(moonlanding);assert.equal(moonlanding.game.id,'pocket-quiet-moon-landing');assert.equal(moonlanding.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[moonlanding.key],{genre:'explore',title:'Lunar Lander Artemis IV',author:'Karl P. Williams'});
+const kittenballoon=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-kitten-balloon-relay');
+assert(kittenballoon);assert.equal(kittenballoon.game.id,'pocket-kitten-balloon-relay');assert.equal(kittenballoon.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[kittenballoon.key],{genre:'sports',title:'Chri-Bocchi Cat',author:'OBONO'});
+const starnumber=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-star-number-grid');
+assert(starnumber);assert.equal(starnumber.game.id,'pocket-star-number-grid');assert.equal(starnumber.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[starnumber.key],{genre:'puzzle',title:'Sudoku-NBP',author:'Neil Pierson'});
+const forkline=E.pocketList('race').find(entry=>entry.key==='yard/pocket-forkline-rally');
+assert(forkline);assert.equal(forkline.game.id,'pocket-forkline-rally');assert.equal(forkline.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[forkline.key],{genre:'race',title:'Randocity',author:'pmwasson'});
 const starlit=E.pocketList('action').find(entry=>entry.key==='yard/pocket-starlit-parcel-deck');
 assert(starlit);assert.equal(starlit.game.id,'pocket-starlit-parcel-deck');assert.equal(starlit.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[starlit.key],{genre:'action',title:'Back to the Jungle',author:'eried / Innovation Garage'});
@@ -61,7 +73,7 @@ assert.deepEqual(E.POCKET_ORIGINS[prism.key],{genre:'puzzle',title:'Psi Colo',au
 const dawn=E.pocketList('race').find(entry=>entry.key==='yard/pocket-dawn-gear-courier');
 assert(dawn);assert.equal(dawn.game.id,'pocket-dawn-gear-courier');assert.equal(dawn.game.seconds,25);
 assert.deepEqual(E.POCKET_ORIGINS[dawn.key],{genre:'race',title:'Road Trip',author:'Press Play On Tape'});
-assert.equal(E.pocketList('race').length,4);
+assert.equal(E.pocketList('race').length,5);
 const memoryPost=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-starlight-memory-post');
 assert(memoryPost);assert.equal(memoryPost.game.id,'pocket-starlight-memory-post');assert.equal(memoryPost.game.seconds,28);
 assert.deepEqual(E.POCKET_ORIGINS[memoryPost.key],{genre:'puzzle',title:'TnTank',author:'Vincentius Madya'});
@@ -197,7 +209,7 @@ const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mo
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,lantern.key,skyBook.key,
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,lantern.key,skyBook.key,moonlanding.key,
 ]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
@@ -214,7 +226,7 @@ assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
  'lab/pocket-tailwind-handoff-lab',
  'lab/pocket-frostglass-twin-dock',
  'lab/pocket-orbit-ledger',
- shadowPress.key,wordWindow.key,bracket.key,
+ shadowPress.key,wordWindow.key,bracket.key,starnumber.key,
 ]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
@@ -234,9 +246,9 @@ assert(packer);assert.equal(packer.game.seconds,22);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
 assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',title:'Ring Puzzle',author:'Skuratovich Sergey'});
 assert.equal(E.POCKET_GENRE_IDS.length,6);
-assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key]);
+assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key,forkline.key]);
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
-assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key]);
+assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key,kittenballoon.key]);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf cannot repeat a title back to back');
 assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key]);
 assert.equal(new Set(registered).size,registered.length);

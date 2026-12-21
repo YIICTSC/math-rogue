@@ -1,0 +1,5 @@
+Star Number Grid / ほしのすうじばん
+Concept reference: Sudoku-NBP (sudoku_AB_v11) by Neil Pierson, copyright 2020, BSD 3-Clause.
+Arduboy reference pinned: https://github.com/neilsunw/sudoku_AB_v11/tree/53cb4ae1d310fd46892b09e19e7f7f1649220e91
+Scope: row, column and square-region candidate constraint only, sudoku_AB_v11.ino lines 1195–1222 (blob da085577d0ff4a957e5669a9f7502e8425dac86a). COPYING.txt reproduces the license included in first-party README.md (blob 36837fad32f57b9bcc32a69f1deb091b1bbc0e51).
+Independent original 4×4 boards, timing, numeric controls, star catalog styling and local synthesized sounds. No upstream code, puzzles, solver, art, fonts, sound data, libraries, or ROM is redistributed.

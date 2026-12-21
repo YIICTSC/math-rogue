@@ -104,11 +104,15 @@ export const SHADOW_PRESS_KEY='lab/pocket-komorebi-shadow-press' as const;
 export const RIBBON_DUET_KEY='gym/pocket-ribbon-duet' as const;
 
 export const STARLIT_PARCEL_KEY='yard/pocket-starlit-parcel-deck' as const;
+export const QUIET_MOON_LANDING_KEY='yard/pocket-quiet-moon-landing' as const;
+export const KITTEN_BALLOON_RELAY_KEY='gym/pocket-kitten-balloon-relay' as const;
+export const STAR_NUMBER_GRID_KEY='lab/pocket-star-number-grid' as const;
+export const FORKLINE_RALLY_KEY='yard/pocket-forkline-rally' as const;
 export const LANTERN_BRACKET_KEY='lab/pocket-lantern-bracket-lab' as const;
 export const WORD_WINDOW_KEY='lab/pocket-word-window-archive' as const;
 export const CLOUD_NOTE_KEY='yard/pocket-cloud-notebook' as const;
 
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY,GERMAN_WHIST_LANTERN_LIBRARY_KEY,MYSTIC_BALLOON_CANOPY_LAB_KEY,RIFT_GLOWLANE_KEY,POOP_PANIC_PUDDLE_PARK_KEY,FARKLE_KEY,CATACOMB_ARCHIVE_KEY,HASHI_STAR_WATERWAY_KEY,STARLAMP_BEAT_KEY,SHADOW_BREEZE_MAIL_KEY,SPARK_CHIME_KEY,BANGI_STAR_SEEDS_KEY,SATELLITE_RELAY_KEY,RAIN_GARDEN_RELAY_KEY,LITTLE_ROOK_STUDIO_KEY,LETTERPRESS_PATHS_KEY,CLOCKWORK_ARC_LAB_KEY,KLONDIKE_WORKSHOP_KEY,SNOWLINE_REPAIR_CART_KEY,LIBRARY_BOOK_RELAY_KEY,MOONLIGHT_MINI_PUTT_KEY,WINDWARD_RING_FLIGHT_KEY,SUNBEAM_SUMS_KEY,PHASE_RAIL_WORKSHOP_KEY,STARLIGHT_MEMORY_POST_KEY,DAWN_GEAR_COURIER_KEY,PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY,CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY,TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY,ORBIT_LEDGER_KEY,ACORN_LOOP_KEY,RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY] as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY,BANANA_ROCKER_BALANCE_KEY,ARDUBUGGY_LUNAR_RELAY_KEY,MICROTD_GARDEN_LAB_KEY,FANTASY_RAMPAGE_FOUR_LIGHTS_KEY,ESCAPER_DROID_MIRROR_ARCHIVE_KEY,FAST_AURORA_CIRCUIT_KEY,SIRENE_TIDE_LANTERN_KEY,GERMAN_WHIST_LANTERN_LIBRARY_KEY,MYSTIC_BALLOON_CANOPY_LAB_KEY,RIFT_GLOWLANE_KEY,POOP_PANIC_PUDDLE_PARK_KEY,FARKLE_KEY,CATACOMB_ARCHIVE_KEY,HASHI_STAR_WATERWAY_KEY,STARLAMP_BEAT_KEY,SHADOW_BREEZE_MAIL_KEY,SPARK_CHIME_KEY,BANGI_STAR_SEEDS_KEY,SATELLITE_RELAY_KEY,RAIN_GARDEN_RELAY_KEY,LITTLE_ROOK_STUDIO_KEY,LETTERPRESS_PATHS_KEY,CLOCKWORK_ARC_LAB_KEY,KLONDIKE_WORKSHOP_KEY,SNOWLINE_REPAIR_CART_KEY,LIBRARY_BOOK_RELAY_KEY,MOONLIGHT_MINI_PUTT_KEY,WINDWARD_RING_FLIGHT_KEY,SUNBEAM_SUMS_KEY,PHASE_RAIL_WORKSHOP_KEY,STARLIGHT_MEMORY_POST_KEY,DAWN_GEAR_COURIER_KEY,PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY,CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY,TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY,ORBIT_LEDGER_KEY,ACORN_LOOP_KEY,RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY,QUIET_MOON_LANDING_KEY,KITTEN_BALLOON_RELAY_KEY,STAR_NUMBER_GRID_KEY,FORKLINE_RALLY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -448,6 +452,23 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
  {key:STARLIT_PARCEL_KEY,chapter:8,game:{id:'pocket-starlit-parcel-deck',
   title:loc('放課後 星便デッキ','Starlit Parcel Deck','ほうかご ほしびん デッキ'),
   cue:loc('十字で運搬車をよけ、荷物を2つ拾って右の受取口へ。Aで加速、Bでブレーキ！','Dodge crossing carts with the pad and deliver both parcels. A dashes, B brakes.','じゅうじで くるまを よけ、にもつを ふたつ ひろって みぎへ。Aで ダッシュ、Bで とまる！'),
+  genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+
+ {key:QUIET_MOON_LANDING_KEY,chapter:8,game:{id:'pocket-quiet-moon-landing',
+  title:loc('月面着陸教室','Quiet Moon Landing Lab','げつめん ちゃくりく きょうしつ'),
+  cue:loc('十字の左右で移動。Aで落下を抑え、Bで傾きを整えて、着陸台にそっと降りよう！','Steer with left or right, use A to soften descent and B to steady the capsule. Land gently on the pad!','さゆうで いどう。Aで おちかたを おさえ、Bで かたむきを ととのえて、ちゃくりくだいに そっと おりよう！'),
+  genre:'motion',icon:'target',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:KITTEN_BALLOON_RELAY_KEY,chapter:8,game:{id:'pocket-kitten-balloon-relay',
+  title:loc('こねこの風船リレー','Kitten Balloon Relay','こねこの ふうせんリレー'),
+  cue:loc('十字の左右で位置を合わせ、Aで高く、Bで低くはね返し、風船を輪2つに通そう！','Line up with left or right. Bounce high with A or low with B to send the balloon through both hoops!','さゆうで いちを あわせ、Aで たかく、Bで ひくく はねかえして、ふうせんを わ ふたつに とおそう！'),
+  genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:STAR_NUMBER_GRID_KEY,chapter:8,game:{id:'pocket-star-number-grid',
+  title:loc('ほしのすうじばん','Star Number Grid','ほしの すうじばん'),
+  cue:loc('十字でマスを選び、Aで数字、Bで記入。たて・よこ・四角に同じ数字が入らないように！','Move with the pad, choose a number with A and write with B. Keep each row, column and square free of duplicates!','じゅうじで マス、Aで すうじ、Bで かく。たて・よこ・しかくに おなじ すうじを いれない！'),
+  genre:'logic',icon:'crystal',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:FORKLINE_RALLY_KEY,chapter:8,game:{id:'pocket-forkline-rally',
+  title:loc('放課後 分かれ道ラリー','Forkline Rally','ほうかご わかれみちラリー'),
+  cue:loc('上下で距離と路面を見比べて道を選ぶ。Aで進み、Bで減速、2つの分かれ道を抜けよう！','Choose a road with up or down, comparing distance and surface. Hold A to drive, brake with B, and finish both forks!','うえ・したで みちの ながさと ろめんを くらべる。Aで すすみ、Bで へらす。ふたつの わかれみちを ぬけよう！'),
   genre:'motion',icon:'wind',seconds:12,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 
 ];

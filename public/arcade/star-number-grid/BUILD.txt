@@ -1,0 +1,6 @@
+Star Number Grid / ほしのすうじばん freestanding browser engine (not a ROM).
+From the application repository root with Ubuntu 24.04 default clang and lld:
+  sh scripts/build-star-number-grid.sh public/arcade/star-number-grid/core.wasm
+  STAR_GRID_NATIVE=1 sh scripts/build-star-number-grid.sh /tmp/star-number-native
+  node scripts/test-star-number-grid-native.mjs /tmp/star-number-native public/arcade/star-number-grid/core.wasm
+See SOURCE.txt and COPYING.txt for the small design-reference scope. Engine: vendor/neil-star-number-grid/.

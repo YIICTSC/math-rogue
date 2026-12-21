@@ -32,6 +32,10 @@ import { LanternCircuitCourier } from './lantern-circuit/LanternCircuitCourier';
 import { ObservatoryLensMatch } from './observatory-lens/ObservatoryLensMatch';
 import { FrostglassTwinDock } from './frostglass-twin-dock/FrostglassTwinDock';
 import { StarlitParcelDeck } from './starlit-parcel-deck/StarlitParcelDeck';
+import { QuietMoonLanding } from './quiet-moon-landing/QuietMoonLanding';
+import { KittenBalloonRelay } from './kitten-balloon-relay/KittenBalloonRelay';
+import { StarNumberGrid } from './star-number-grid/StarNumberGrid';
+import { ForklineRally } from './forkline-rally/ForklineRally';
 import { LanternBracketLab } from './lantern-bracket-lab/LanternBracketLab';
 import { WordWindowArchive } from './word-window-archive/WordWindowArchive';
 import { CloudNotebook } from './cloud-notebook/CloudNotebook';
@@ -85,7 +89,7 @@ import { ReverseMermaidHockeyPilot } from './reverse-mermaid-hockey/ReverseMerma
 import { KnightMovePilot } from './knight-move/KnightMovePilot';
 import { RingPuzzlePilot } from './ring-puzzle/RingPuzzlePilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, ESCAPER_DROID_MIRROR_ARCHIVE_KEY, SIRENE_TIDE_LANTERN_KEY, GERMAN_WHIST_LANTERN_LIBRARY_KEY, MYSTIC_BALLOON_CANOPY_LAB_KEY, RIFT_GLOWLANE_KEY, CATACOMB_ARCHIVE_KEY, HASHI_STAR_WATERWAY_KEY, STARLAMP_BEAT_KEY, SHADOW_BREEZE_MAIL_KEY, SPARK_CHIME_KEY, BANGI_STAR_SEEDS_KEY, SATELLITE_RELAY_KEY, RAIN_GARDEN_RELAY_KEY, LITTLE_ROOK_STUDIO_KEY, LETTERPRESS_PATHS_KEY, CLOCKWORK_ARC_LAB_KEY, KLONDIKE_WORKSHOP_KEY, MOONLIGHT_MINI_PUTT_KEY, SNOWLINE_REPAIR_CART_KEY, PHASE_RAIL_WORKSHOP_KEY, STARLIGHT_MEMORY_POST_KEY, DAWN_GEAR_COURIER_KEY,ORBIT_LEDGER_KEY, ACORN_LOOP_KEY, RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY, TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY, CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY, PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY, SUNBEAM_SUMS_KEY, WINDWARD_RING_FLIGHT_KEY, LIBRARY_BOOK_RELAY_KEY, POOP_PANIC_PUDDLE_PARK_KEY, FARKLE_KEY, FAST_AURORA_CIRCUIT_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, ESCAPER_DROID_MIRROR_ARCHIVE_KEY, SIRENE_TIDE_LANTERN_KEY, GERMAN_WHIST_LANTERN_LIBRARY_KEY, MYSTIC_BALLOON_CANOPY_LAB_KEY, RIFT_GLOWLANE_KEY, CATACOMB_ARCHIVE_KEY, HASHI_STAR_WATERWAY_KEY, STARLAMP_BEAT_KEY, SHADOW_BREEZE_MAIL_KEY, SPARK_CHIME_KEY, BANGI_STAR_SEEDS_KEY, SATELLITE_RELAY_KEY, RAIN_GARDEN_RELAY_KEY, LITTLE_ROOK_STUDIO_KEY, LETTERPRESS_PATHS_KEY, CLOCKWORK_ARC_LAB_KEY, KLONDIKE_WORKSHOP_KEY, MOONLIGHT_MINI_PUTT_KEY, SNOWLINE_REPAIR_CART_KEY, PHASE_RAIL_WORKSHOP_KEY, STARLIGHT_MEMORY_POST_KEY, DAWN_GEAR_COURIER_KEY,ORBIT_LEDGER_KEY, ACORN_LOOP_KEY, RIBBON_DUET_KEY,SHADOW_PRESS_KEY,CLOUD_NOTE_KEY,WORD_WINDOW_KEY,LANTERN_BRACKET_KEY,STARLIT_PARCEL_KEY,QUIET_MOON_LANDING_KEY,KITTEN_BALLOON_RELAY_KEY,STAR_NUMBER_GRID_KEY,FORKLINE_RALLY_KEY, TAILWIND_HANDOFF_KEY,FROSTGLASS_TWIN_DOCK_KEY, CANAL_COLORWORKS_KEY,OBSERVATORY_LENS_MATCH_KEY, PRISM_SEAL_BENCH_KEY,LANTERN_CIRCUIT_COURIER_KEY, SUNBEAM_SUMS_KEY, WINDWARD_RING_FLIGHT_KEY, LIBRARY_BOOK_RELAY_KEY, POOP_PANIC_PUDDLE_PARK_KEY, FARKLE_KEY, FAST_AURORA_CIRCUIT_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -226,6 +230,22 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,hostTimedOut
     <FrostglassTwinDock onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===QUIET_MOON_LANDING_KEY?
+     <QuietMoonLanding onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut}
+      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===KITTEN_BALLOON_RELAY_KEY?
+     <KittenBalloonRelay onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut}
+      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===STAR_NUMBER_GRID_KEY?
+     <StarNumberGrid onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut}
+      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===FORKLINE_RALLY_KEY?
+     <ForklineRally onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut}
+      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===STARLIT_PARCEL_KEY?
      <StarlitParcelDeck onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel} hostOwnsDeadline hostTimedOut={hostTimedOut}

@@ -30,6 +30,18 @@ export const pocketDistributions = [
   { core: 'arcade/frostglass-twin-dock/core.wasm', required: true, notices: [
     'arcade/frostglass-twin-dock/COPYING.txt', 'arcade/frostglass-twin-dock/SOURCE.txt', 'arcade/frostglass-twin-dock/BUILD.txt',
   ] },
+  { core: 'arcade/quiet-moon-landing/core.wasm', required: true, notices: [
+    'arcade/quiet-moon-landing/COPYING.txt', 'arcade/quiet-moon-landing/SOURCE.txt', 'arcade/quiet-moon-landing/BUILD.txt',
+  ] },
+  { core: 'arcade/kitten-balloon-relay/core.wasm', required: true, notices: [
+    'arcade/kitten-balloon-relay/COPYING.txt', 'arcade/kitten-balloon-relay/SOURCE.txt', 'arcade/kitten-balloon-relay/BUILD.txt',
+  ] },
+  { core: 'arcade/star-number-grid/core.wasm', required: true, notices: [
+    'arcade/star-number-grid/COPYING.txt', 'arcade/star-number-grid/SOURCE.txt', 'arcade/star-number-grid/BUILD.txt',
+  ] },
+  { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
+    'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
+  ] },
   { core: 'arcade/starlit-parcel-deck/core.wasm', required: true, notices: [
     'arcade/starlit-parcel-deck/COPYING.txt', 'arcade/starlit-parcel-deck/SOURCE.txt', 'arcade/starlit-parcel-deck/BUILD.txt',
   ] },

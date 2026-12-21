@@ -19,6 +19,7 @@ import {lensDriver} from './fixtures/observatory-lens-rush-driver.mjs';
 import {frostDriver,frostFull} from './fixtures/frostglass-twin-dock-rush-driver.mjs';
 import {parcelDriver} from './fixtures/starlit-parcel-rush-driver.mjs';
 import {rooms as parcelCourses} from './fixtures/starlit-parcel-deck.mjs';
+import {batch89Modes,enterBatch89Full} from './fixtures/rush-89-batch.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -56,7 +57,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck','yard/pocket-quiet-moon-landing','gym/pocket-kitten-balloon-relay','lab/pocket-star-number-grid','yard/pocket-forkline-rally'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -738,6 +739,29 @@ try{
  assert((await native()).slice(shipLocal).every(([at,out])=>at===0&&out===0),'true third route respects cabinet mute');
  await back();await nothingLeaves('parcel audio closes at shared Return');
  console.log('PASS Starlit Parcel Deck real two-scan deliveries, exclusive sound, master and local mute, Return');
+ for(const mode of batch89Modes){
+  await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+  await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
+  const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach});
+  await enterBatch89Full(mode,nativeGame,cabinetHost);
+  const audible=(await native()).length;
+  await mode.play(nativeGame,0);await nativeGame.want('phase',1);
+  await emitted(audible,.43,mode.titleDisplay+' plays only its own genuine in-game tones on the native bus');
+  assert.equal((await state()).bgm,0,'Rush music is off in '+mode.titleDisplay);
+  await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves(mode.titleDisplay+' global mute closes the bus');
+  const masterSilent=(await native()).length;
+  await nativeGame.press(16);await nativeGame.want(mode.stage,1);await mode.play(nativeGame,1);await nativeGame.want('phase',1);
+  assert((await native()).slice(masterSilent).every(([a,out])=>a===0&&out===0),mode.titleDisplay+' second room respects global mute');
+  await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+  const toggle=cabinetHost.getByRole('button',{name:'Game sound',exact:true});
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),mode.titleDisplay+' local mute closes its output');
+  const localSilent=(await native()).length;await cabinetHost.focus();await nativeGame.press(16);await nativeGame.want(mode.stage,2);
+  await mode.play(nativeGame,2);await nativeGame.want('phase',1);
+  assert((await native()).slice(localSilent).every(([a,out])=>a===0&&out===0),mode.titleDisplay+' third room respects cabinet mute');
+  await back();await nothingLeaves(mode.titleDisplay+' output closes at shared Return');assert((await state()).bgm>0,'Rush lobby BGM restores on Return');
+  console.log('PASS '+mode.titleDisplay+': actual gameplay, isolated SFX, master mute, local mute, and return');
+ }
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

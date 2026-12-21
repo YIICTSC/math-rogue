@@ -1,0 +1,90 @@
+name: Kitten Balloon Relay scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-kitten-balloon-relay']
+    paths:
+      - '.github/workflows/kitten-balloon-relay-proof.yml'
+      - 'scripts/*kitten-balloon-relay*'
+      - 'scripts/fixtures/kitten-balloon-relay.mjs'
+      - 'scripts/fixtures/kitten-balloon-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/kitten-balloon-relay/**'
+      - 'vendor/obono-kitten-balloon/**'
+      - 'public/arcade/kitten-balloon-relay/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-kitten-balloon-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/obono-kitten-balloon
+            public/arcade/kitten-balloon-relay
+            scripts/build-kitten-balloon-relay.sh
+            scripts/test-kitten-balloon-relay-native.mjs
+            scripts/fixtures/kitten-balloon-relay.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all authored hoops
+        run: |
+          source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/balloon-MIT"
+          curl -fsSL --retry 2 "$source/chribocchi/info.json" -o "$RUNNER_TEMP/balloon-info"
+          curl -fsSL --retry 2 "$source/chribocchi/game.cpp" -o "$RUNNER_TEMP/balloon-orig"
+          test "$(git hash-object "$RUNNER_TEMP/balloon-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/balloon-info")" = 3400067d539056314dc5daf067fdbcc65d4781c1
+          test "$(git hash-object "$RUNNER_TEMP/balloon-orig")" = 0da2d7f01a67df187a01c86e0726d743979fd5b3
+          cmp "$RUNNER_TEMP/balloon-MIT" public/arcade/kitten-balloon-relay/COPYING.txt
+          sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon.wasm"
+          sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/balloon.wasm" "$RUNNER_TEMP/repeat.wasm"
+          BALLOON_NATIVE=1 sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon-native"
+          node scripts/test-kitten-balloon-relay-native.mjs "$RUNNER_TEMP/balloon-native" "$RUNNER_TEMP/balloon.wasm"
+          if [ -f public/arcade/kitten-balloon-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/balloon.wasm" public/arcade/kitten-balloon-relay/core.wasm
+          else
+            printf 'BALLOON_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/balloon.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/balloon.wasm"
+          git hash-object "$RUNNER_TEMP/balloon.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/kitten-balloon-relay/KittenBalloonRelay.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon-screen.wasm"
+          if [ -f public/arcade/kitten-balloon-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/balloon-screen.wasm" public/arcade/kitten-balloon-relay/core.wasm
+          else
+            export BALLOON_TEMP_WASM="$RUNNER_TEMP/balloon-screen.wasm"
+          fi
+          node scripts/test-kitten-balloon-relay-browser.mjs
+        env:
+          BALLOON_PROOF: kitten-balloon-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kitten-balloon-real-cabinets
+          path: kitten-balloon-proof
+          if-no-files-found: ignore

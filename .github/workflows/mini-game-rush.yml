@@ -146,6 +146,29 @@ on:
       - 'scripts/test-starlit-parcel-deck-*.mjs'
       - 'scripts/build-starlit-parcel-deck.sh'
       - 'scripts/fixtures/starlit-parcel-deck.mjs'
+      - 'scripts/fixtures/rush-89-batch.mjs'
+      - 'scripts/test-quiet-moon-landing-*.mjs'
+      - 'scripts/build-quiet-moon-landing.sh'
+      - 'vendor/williams-quiet-moon/**'
+      - 'public/arcade/quiet-moon-landing/**'
+      - 'scripts/test-kitten-balloon-relay-*.mjs'
+      - 'scripts/build-kitten-balloon-relay.sh'
+      - 'vendor/obono-kitten-balloon/**'
+      - 'public/arcade/kitten-balloon-relay/**'
+      - 'scripts/test-star-number-grid-*.mjs'
+      - 'scripts/build-star-number-grid.sh'
+      - 'vendor/neil-star-number-grid/**'
+      - 'public/arcade/star-number-grid/**'
+      - 'scripts/test-forkline-rally-*.mjs'
+      - 'scripts/build-forkline-rally.sh'
+      - 'vendor/pmwasson-forkline/**'
+      - 'public/arcade/forkline-rally/**'
+      - 'scripts/fixtures/quiet-moon-landing.mjs'
+      - 'scripts/fixtures/kitten-balloon-relay.mjs'
+      - 'scripts/fixtures/kitten-balloon-rush-driver.mjs'
+      - 'scripts/fixtures/star-number-grid-rush-driver.mjs'
+      - 'scripts/fixtures/star-number-grid.mjs'
+      - 'scripts/fixtures/forkline-rush-driver.mjs'
       - 'public/arcade/starlit-parcel-deck/**'
       - 'vendor/eried-starlit-crossing/**'
       - 'scripts/test-lantern-bracket-lab-*.mjs'
@@ -442,7 +465,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 468 real input cases in four 117-case suites; allow slower browser runners enough margin.
+        # Run all 500 real input cases in four 125-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -466,7 +489,7 @@ jobs:
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
         with:
@@ -512,6 +535,25 @@ jobs:
             vendor/eried-starlit-crossing
             public/arcade/starlit-parcel-deck
             scripts/fixtures/starlit-parcel-deck.mjs
+            vendor/williams-quiet-moon
+            public/arcade/quiet-moon-landing
+            scripts/build-quiet-moon-landing.sh
+            scripts/test-quiet-moon-landing-native.mjs
+            scripts/fixtures/quiet-moon-landing.mjs
+            vendor/obono-kitten-balloon
+            public/arcade/kitten-balloon-relay
+            scripts/build-kitten-balloon-relay.sh
+            scripts/test-kitten-balloon-relay-native.mjs
+            scripts/fixtures/kitten-balloon-relay.mjs
+            vendor/neil-star-number-grid
+            public/arcade/star-number-grid
+            scripts/build-star-number-grid.sh
+            scripts/test-star-number-grid-native.mjs
+            scripts/fixtures/star-number-grid.mjs
+            vendor/pmwasson-forkline
+            public/arcade/forkline-rally
+            scripts/build-forkline-rally.sh
+            scripts/test-forkline-rally-native.mjs
             vendor/obono-lantern-bracket
             public/arcade/lantern-bracket-lab
             scripts/fixtures/lantern-bracket-lab.mjs
@@ -1333,6 +1375,69 @@ jobs:
           cmp "$RUNNER_TEMP/starlit.wasm" public/arcade/starlit-parcel-deck/core.wasm
           PARCEL_NATIVE=1 sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/starlit-native"
           node scripts/test-starlit-parcel-deck-native.mjs "$RUNNER_TEMP/starlit-native" "$RUNNER_TEMP/starlit.wasm"
+
+      - name: Verify scoped Quiet Moon Landing Lab provenance and reproducible engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon.wasm"
+          cmp "$RUNNER_TEMP/moon.wasm" public/arcade/quiet-moon-landing/core.wasm
+          src=https://raw.githubusercontent.com/Karl-Williams/Lunar-Lander-Artemis-IV/bbee412dfe50890da2bea44dac25adbbafa3d60a
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/moon-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/moon-author"
+          curl -fsSL --retry 2 "$src/LunarLanderArtemis_V1.ino" -o "$RUNNER_TEMP/moon-scope"
+          test "$(git hash-object "$RUNNER_TEMP/moon-MIT")" = 409531abe439be1536c2a9566941fc4495320f46
+          test "$(git hash-object "$RUNNER_TEMP/moon-author")" = 25a3e8977142711788d5d38c106523ece2758fa5
+          test "$(git hash-object "$RUNNER_TEMP/moon-scope")" = 4f32ea13f14052c1fdbcf8ea3ced50190bba22bb
+          cmp "$RUNNER_TEMP/moon-MIT" public/arcade/quiet-moon-landing/COPYING.txt
+          MOON_NATIVE=1 sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon-native"
+          node scripts/test-quiet-moon-landing-native.mjs "$RUNNER_TEMP/moon-native" "$RUNNER_TEMP/moon.wasm"
+
+      - name: Verify scoped Kitten Balloon Relay provenance and reproducible engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon.wasm"
+          cmp "$RUNNER_TEMP/balloon.wasm" public/arcade/kitten-balloon-relay/core.wasm
+          source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/balloon-MIT"
+          curl -fsSL --retry 2 "$source/chribocchi/info.json" -o "$RUNNER_TEMP/balloon-info"
+          curl -fsSL --retry 2 "$source/chribocchi/game.cpp" -o "$RUNNER_TEMP/balloon-orig"
+          test "$(git hash-object "$RUNNER_TEMP/balloon-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/balloon-info")" = 3400067d539056314dc5daf067fdbcc65d4781c1
+          test "$(git hash-object "$RUNNER_TEMP/balloon-orig")" = 0da2d7f01a67df187a01c86e0726d743979fd5b3
+          cmp "$RUNNER_TEMP/balloon-MIT" public/arcade/kitten-balloon-relay/COPYING.txt
+          BALLOON_NATIVE=1 sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon-native"
+          node scripts/test-kitten-balloon-relay-native.mjs "$RUNNER_TEMP/balloon-native" "$RUNNER_TEMP/balloon.wasm"
+
+      - name: Verify scoped Star Number Grid provenance and reproducible engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/star-number-grid/core.wasm
+          source=https://raw.githubusercontent.com/neilsunw/sudoku_AB_v11/53cb4ae1d310fd46892b09e19e7f7f1649220e91
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/sudoku-readme"
+          curl -fsSL --retry 2 "$source/sudoku_AB_v11.ino" -o "$RUNNER_TEMP/sudoku-upstream"
+          test "$(git hash-object "$RUNNER_TEMP/sudoku-readme")" = 36837fad32f57b9bcc32a69f1deb091b1bbc0e51
+          test "$(git hash-object "$RUNNER_TEMP/sudoku-upstream")" = da085577d0ff4a957e5669a9f7502e8425dac86a
+          test "$(sed -n '1195p' "$RUNNER_TEMP/sudoku-upstream")" = '        // check for unused numbers (row, col, box)'
+          node --input-type=module -e 'import {strict as a} from "node:assert";import {readFileSync as r} from "node:fs"; const s=r(process.argv[1],"utf8");a.equal(s.slice(s.indexOf("BSD 3-Clause License")).trimEnd()+"\n",r("public/arcade/star-number-grid/COPYING.txt","utf8"));' "$RUNNER_TEMP/sudoku-readme"
+          STAR_GRID_NATIVE=1 sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-star-number-grid-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+
+      - name: Verify scoped Forkline Rally provenance and reproducible engine
+        run: |
+          set -euo pipefail
+          sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork.wasm"
+          cmp "$RUNNER_TEMP/fork.wasm" public/arcade/forkline-rally/core.wasm
+          source=https://raw.githubusercontent.com/pmwasson/Randocity/42e9b7e0fe0e17ee231f43577b222288306be238
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/fork-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/fork-README"
+          curl -fsSL --retry 2 "$source/Randocity.ino" -o "$RUNNER_TEMP/fork-orig"
+          test "$(git hash-object "$RUNNER_TEMP/fork-MIT")" = 0e97f87fcbff49afd9d7572019b1f148ccf8f40f
+          test "$(git hash-object "$RUNNER_TEMP/fork-README")" = 8afcec69128cedb8e157f1bc47429a956eb1e4af
+          test "$(git hash-object "$RUNNER_TEMP/fork-orig")" = c2c4adc3cfd72872207dd40276fdd264c3db0122
+          cmp "$RUNNER_TEMP/fork-MIT" public/arcade/forkline-rally/COPYING.txt
+          FORK_NATIVE=1 sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork-native"
+          node scripts/test-forkline-rally-native.mjs "$RUNNER_TEMP/fork-native" "$RUNNER_TEMP/fork.wasm"
 
   verify:
     name: verify

@@ -1,0 +1,7 @@
+Forkline Rally / 放課後 分かれ道ラリー
+Original Learning Rogue cabinet. A limited concept reference to Randocity (Racing/Randocity.hex), a first-party Arduboy game by pmwasson.
+Exact author pin https://github.com/pmwasson/Randocity/tree/42e9b7e0fe0e17ee231f43577b222288306be238
+Original Arduboy README blob 8afcec69128cedb8e157f1bc47429a956eb1e4af; sketch blob c2c4adc3cfd72872207dd40276fdd264c3db0122; MIT license ©2019 pmwasson 0e97f87fcbff49afd9d7572019b1f148ccf8f40f (unaltered COPYING.txt).
+Only surface-dependent speed, originally Randocity.ino lines 648–659, informs these independently authored rules.
+https://github.com/pmwasson/Randocity/blob/42e9b7e0fe0e17ee231f43577b222288306be238/Randocity.ino#L648-L659
+No original engine, code excerpts, procedural generation, deliveries, drawings, fonts, maps, timings, scores, music, ROM, settings, or advertising is used. No endorsement or cartridge equivalence is asserted. See docs/rush/FORKLINE-RALLY-PILOT.md for distinctness.

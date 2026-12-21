@@ -1,0 +1,87 @@
+name: Forkline Rally scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-forkline-rally']
+    paths:
+      - '.github/workflows/forkline-rally-proof.yml'
+      - 'scripts/*forkline-rally*'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/forkline-rally/**'
+      - 'vendor/pmwasson-forkline/**'
+      - 'public/arcade/forkline-rally/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-forkline-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/pmwasson-forkline
+            public/arcade/forkline-rally
+            scripts/build-forkline-rally.sh
+            scripts/test-forkline-rally-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight courses
+        run: |
+          source=https://raw.githubusercontent.com/pmwasson/Randocity/42e9b7e0fe0e17ee231f43577b222288306be238
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/fork-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/fork-README"
+          curl -fsSL --retry 2 "$source/Randocity.ino" -o "$RUNNER_TEMP/fork-orig"
+          test "$(git hash-object "$RUNNER_TEMP/fork-MIT")" = 0e97f87fcbff49afd9d7572019b1f148ccf8f40f
+          test "$(git hash-object "$RUNNER_TEMP/fork-README")" = 8afcec69128cedb8e157f1bc47429a956eb1e4af
+          test "$(git hash-object "$RUNNER_TEMP/fork-orig")" = c2c4adc3cfd72872207dd40276fdd264c3db0122
+          cmp "$RUNNER_TEMP/fork-MIT" public/arcade/forkline-rally/COPYING.txt
+          sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork.wasm"
+          sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/fork.wasm" "$RUNNER_TEMP/repeat.wasm"
+          FORK_NATIVE=1 sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork-native"
+          node scripts/test-forkline-rally-native.mjs "$RUNNER_TEMP/fork-native" "$RUNNER_TEMP/fork.wasm"
+          if [ -f public/arcade/forkline-rally/core.wasm ]; then
+            cmp "$RUNNER_TEMP/fork.wasm" public/arcade/forkline-rally/core.wasm
+          else
+            printf 'FORK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/fork.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/fork.wasm"
+          git hash-object "$RUNNER_TEMP/fork.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/forkline-rally/ForklineRally.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original courses and phone-size held-touch roads
+        run: |
+          sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork-screen.wasm"
+          if [ -f public/arcade/forkline-rally/core.wasm ]; then
+            cmp "$RUNNER_TEMP/fork-screen.wasm" public/arcade/forkline-rally/core.wasm
+          else
+            export FORK_TEMP_WASM="$RUNNER_TEMP/fork-screen.wasm"
+          fi
+          node scripts/test-forkline-rally-browser.mjs
+        env:
+          FORK_PROOF: forkline-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: forkline-real-cabinets
+          path: forkline-proof
+          if-no-files-found: ignore
