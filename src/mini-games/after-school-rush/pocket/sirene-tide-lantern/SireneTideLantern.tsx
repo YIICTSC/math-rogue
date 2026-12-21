@@ -40,7 +40,7 @@ const asset=(name:string)=>new URL('arcade/sirene-tide-lantern/'+name,new URL(im
 const original='https://github.com/T-arg/ID-42-Sirene/blob/d4c1d25a07a07ddf5d92d7951251004afdc4e993/SRN_AB/inputs.h#L55-L74';
 export type TideSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
 type Props={languageMode?:LanguageMode;palette?:TideInk;coreUrl?:string;embedded?:boolean;paused?:boolean;renderDevice?:(s:TideSlots)=>ReactNode;
- hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
 type View={scene:TideScene;stage:number;phase:number;pause:boolean;};
 const INIT:View={scene:'cover',stage:0,phase:0,pause:false};
 function gamepad(){
@@ -51,7 +51,7 @@ function gamepad(){
    (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?MENU:0);
  } catch{return 0;}
 }
-export function SireneTideLantern({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function SireneTideLantern({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const mode=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});mode.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
  const input=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,cancel:false});
@@ -69,7 +69,7 @@ export function SireneTideLantern({languageMode='JAPANESE',palette='original',co
   function clear(){flush(false);core?.si_cancel();ms0=bank=prev=0;releasePad=true;}
   function visible(){clear();if(document.hidden)audio.current?.pause();else if(!pause&&!mode.current.paused)void audio.current?.resume();}
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',visible);
-  const start=(w:TideCore)=>{scene='dive';pause=false;event=0;w.si_begin(stage,Number(trial));flush(false);};
+  const start=(w:TideCore)=>{scene='dive';pause=false;event=0;w.si_begin(stage,trial&&untimedTrial?2:Number(trial));flush(false);};
   function loop(w:TideCore,ms:number){
    if(abort.signal.aborted)return;
    const m=mode.current,clock=Math.floor(ms/90),d=input.current;
@@ -117,7 +117,7 @@ export function SireneTideLantern({languageMode='JAPANESE',palette='original',co
    const stamp=[signature,m.languageMode,m.palette,scene==='dive'?w.si_get(1):clock,w.si_get(23),unlocked].join('/');
    if(stamp!==drawSig){
     drawSig=stamp;const ctx=lcd.current?.getContext('2d');const s=scene==='dive'?snapshot(w):undefined;
-    if(ctx)drawTide(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock,trial);
+    if(ctx)drawTide(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock,trial,trial&&untimedTrial);
     const names=['phase','tick','x','y','hp','open','charge','charging','launches','tier','hits','misses','score','note','event','sonar','wave-x','wave-y','wave-tier','wave-age','qualified','pearls','moves','cancelled','invulnerable','level','finish','trial'];
     const attributes:Record<string,string|number|undefined>={scene,stage,pause:+pause,unlocked,gates:s?.gates.map(g=>g.join(':')).join(';'),hazards:s?.hazards.map(g=>g.join(':')).join(';')};
     names.forEach((n,i)=>{attributes[n]=s?.a[i];});
@@ -138,7 +138,7 @@ export function SireneTideLantern({languageMode='JAPANESE',palette='original',co
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;clear();window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',visible);};
- },[audioScope,coreUrl,retry,trial]);
+ },[audioScope,coreUrl,retry,trial,untimedTrial]);
 
  const t=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const press=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{

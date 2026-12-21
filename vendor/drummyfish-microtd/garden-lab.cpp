@@ -175,8 +175,9 @@ void march(){
 int dominant(int v){if(v&Left)return Left;if(v&Right)return Right;if(v&Up)return Up;if(v&Down)return Down;return 0;}
 }
 extern "C" {
+static bool untimedTrial;
 void mt_reset(int saved,int speed,int shortMode){
- unlocked=clip(saved,0,STAGES);trial=shortMode?1:0;stage=0;pace=speed?1:0;
+ unlocked=clip(saved,0,STAGES);trial=shortMode?1:0;untimedTrial=shortMode==2;stage=0;pace=speed?1:0;
  buttons=0;repeat=0;seq=0;start();if(!trial)phase=Cover;
 }
 void mt_clear(){buttons=repeat=0;}
@@ -191,7 +192,7 @@ void mt_clock(int ms){
  if(ms<=0||phase==Cover||phase>=Win)return;
  // Trial uses wall-time (pause handled by host), full mode can slow animation without affecting rules.
  elapsed+=ms;
- if(trial&&elapsed>=TIME){phase=Time;emit(Ended);return;}
+ if(trial&&!untimedTrial&&elapsed>=TIME){phase=Time;emit(Ended);return;}
  if(const int d=dominant(buttons)){repeat+=ms;while(repeat>=0){action(d);repeat-=125;}}
  acc+=ms*(pace?3:4);
  while(acc>=STEP*4){acc-=STEP*4;if(phase==Wave)march();}

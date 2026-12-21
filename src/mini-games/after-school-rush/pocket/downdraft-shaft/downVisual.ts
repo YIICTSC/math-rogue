@@ -57,7 +57,7 @@ function lantern(c:Ink,x:number,y:number,facing:number,diving:boolean,hi:string,
  if(diving){rect(c,glow,x+3,y-2,2,2);rect(c,hi,x+2,y+8,5,1);rect(c,hi,x+3,y+9,3,1);}
  else rect(c,glow,x+(facing>0?-2:9),y+5,2,1);
 }
-export function drawDown(c:Ink,r:DownScreen,core:DownCore,palette:DownPalette,jp:boolean,reduced:boolean,paused:boolean){
+export function drawDown(c:Ink,r:DownScreen,core:DownCore,palette:DownPalette,jp:boolean,reduced:boolean,paused:boolean,untimedTrial=false){
  const [dark,shade,stone,silt,rock,white,bright,deep]=colors[palette==='original'?'original':tint[r.stage%tint.length]];
  const l=jp?J:E;
  rect(c,dark,0,0,128,64);
@@ -126,7 +126,7 @@ export function drawDown(c:Ink,r:DownScreen,core:DownCore,palette:DownPalette,jp
  const markerX=52;
  for(let j=0;j<3;j++)rect(c,white,markerX+j*3,3,2,3);
  word(c,r.breaks+'/'+r.goal,markerX+12,1,bright);
- word(c,r.trial?Math.max(0,28-Math.floor(r.elapsed/1000))+'S':String(Math.floor(r.depth)).padStart(3,'0')+'M',106,1,white);
+ word(c,r.trial&&!untimedTrial?Math.max(0,28-Math.floor(r.elapsed/1000))+'S':String(Math.floor(r.depth)).padStart(3,'0')+'M',106,1,white);
  if(paused||r.phase!==DownPhase.Play){
   rect(c,dark,12,15,104,37);box(c,rock,12,15,104,37);
   const label=paused?(jp?'いちじていし':'PAUSED'):

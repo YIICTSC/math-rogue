@@ -134,7 +134,7 @@ function scene(c:CanvasRenderingContext2D,p:readonly string[],s:LakeScreen,n:Lak
 function panel(c:CanvasRenderingContext2D,p:readonly string[]){
  box(c,p[0],4,14,120,45);rect(c,p[3],4,14,120,45);rect(c,p[2],6,16,116,41);
 }
-export function renderLake(ctx:CanvasRenderingContext2D,n:LakeCore,s:LakeScreen,palette:LakePalette,kana:boolean){
+export function renderLake(ctx:CanvasRenderingContext2D,n:LakeCore,s:LakeScreen,palette:LakePalette,kana:boolean,untimedTrial=false){
  const t=kana?JP:EN, names=kana?JPN:ENG, p=palette==='original'?tuples.mon:tuples[pkeys[s.stage%4]];
  ctx.imageSmoothingEnabled=false;box(ctx,p[0],0,0,128,64);
  if(s.phase===LakePhase.Title||s.phase===LakePhase.Select){
@@ -155,7 +155,7 @@ export function renderLake(ctx:CanvasRenderingContext2D,n:LakeCore,s:LakeScreen,
  }
  scene(ctx,p,s,n);
  label(ctx,t.people+' '+s.people+'/'+s.target,3,2,p[5]);
- const top=s.trial?String(s.seconds):t.days+' '+s.days;
+ const top=s.trial&&!untimedTrial?String(s.seconds):t.days+' '+s.days;
  label(ctx,top,125-width(top),2,p[4]);
  let fill=limit(Math.floor(s.people/s.target*120),0,120);
  box(ctx,p[2],4,10,120,1);if(fill)box(ctx,p[4],4,10,fill,1);

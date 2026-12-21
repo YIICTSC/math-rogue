@@ -116,6 +116,7 @@ float maxf(float a,float b){return a>b?a:b;}
 float minf(float a,float b){return a<b?a:b;}
 float clamp(float a,float lo,float hi){return minf(maxf(a,lo),hi);}
 constexpr float PHEH=7.f,PHEV=6.f;
+bool untimedTrial;
 const Course& course(){return courses[trial?0:stage+1];}
 char cell(int tx,int ty){
  const auto& c=course();
@@ -192,11 +193,11 @@ void physics(int mask,int press){
   invulnerable=75;jump=0;vy=-3.f;vx=face?-2.5f:2.5f;
  }
  touchObjects();refreshCamera();
- if(--remaining==0){if(trial){phase=TimeUp;cue=5;}else loseLife();}
+ if(!untimedTrial&&--remaining==0){if(trial){phase=TimeUp;cue=5;}else loseLife();}
 }
 }
 extern "C" void daz_reset(int progress,int small){
- trial=small?1:0;saved=progress<0||progress>=STAGES?0:progress;single=0;
+ trial=small?1:0;untimedTrial=small==2;saved=progress<0||progress>=STAGES?0:progress;single=0;
  playable=0;previous=0;lives=5;
  start(trial?0:saved);
  if(!trial)initMenu();
@@ -258,7 +259,7 @@ extern "C" int daz_read(int f){
  switch(f){
  case 0:return phase;case 1:return stage;case 2:return saved;case 3:return menu;case 4:return selected;
  case 5:return int(x*1000);case 6:return int(y*1000);case 7:return int(vx*1000);case 8:return int(vy*1000);
- case 9:return int(camX);case 10:return int(camY);case 11:return ticks;case 12:return remaining;
+ case 9:return int(camX);case 10:return int(camY);case 11:return ticks;case 12:return untimedTrial?0:remaining;
  case 13:return ground;case 14:return jump;case 15:return keys;case 16:return coins;case 17:return hearts;
  case 18:return lives;case 19:return playable;case 20:return invulnerable;case 21:return cue;case 22:return active;
  case 23:return wonFrames;case 24:return face?1:0;case 25:return trial;case 26:return single;case 27:return course().needed;
