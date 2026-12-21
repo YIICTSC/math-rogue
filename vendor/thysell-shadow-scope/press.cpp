@@ -27,12 +27,12 @@ static void emit(int note){s.sfx=note;++s.serial;}
 extern "C" void press_begin(int stage,int trial){
  auto* raw=reinterpret_cast<volatile unsigned char*>(&s);for(unsigned i=0;i<sizeof(State);++i)raw[i]=0;
  s.stage=stage<0?0:stage>7?7:stage;s.trial=!!trial;
- const auto a=layouts[s.trial?8:s.stage];s.ink=a.start;s.goal=a.goal;s.cap=a.cap;s.left=s.trial?750:0;
+ const auto a=layouts[s.trial?8:s.stage];s.ink=a.start;s.goal=a.goal;s.cap=a.cap;s.left=trial==1?750:0;
 }
 extern "C" int press_tick(int held,int edge){
  if(s.phase)return s.phase;
  ++s.time;
- if(s.trial&&--s.left<=0)return s.phase=3;
+ if(s.left>0&&--s.left==0)return s.phase=3;
  if(edge&32){s.brush^=1;emit(1);return 0;}
  if((edge&16)&&!(held&32)){
   ++s.moves;s.used|=1<<s.brush;s.ink^=stamp(s.x,s.y,s.brush);emit(2);

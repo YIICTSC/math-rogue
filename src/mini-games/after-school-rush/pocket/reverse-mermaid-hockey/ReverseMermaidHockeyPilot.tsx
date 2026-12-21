@@ -55,14 +55,14 @@ const padMask=()=>{
 };
 export type HockeySlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
 type Props={
-  languageMode?:LanguageMode;palette?:HockeyPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;
+  languageMode?:LanguageMode;palette?:HockeyPalette;embedded?:boolean;untimedTrial?:boolean;paused?:boolean;coreUrl?:string;
   renderDevice?:(slots:HockeySlots)=>ReactNode;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;
   onScore?:(score:number)=>void;onLoadError?:()=>void;
 };
 type Page='cover'|'courts'|'match'|'ending';
 type View={page:Page;phase:number;court:number;unlocked:number;charge:number;delay:number};
 const initial:View={page:'cover',phase:0,court:0,unlocked:1,charge:0,delay:0};
-export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore,onLoadError}:Props){
+export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='original',embedded=false,untimedTrial=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore,onLoadError}:Props){
   const trial=embedded&&!!onTrialEnd, scene=useRef<HTMLElement>(null), canvas=useRef<HTMLCanvasElement>(null);
   const held=useRef(new Map<string,number>()), pulse=useRef(0), ending=useRef(false), active=useRef(false);
   const recent=useRef({mask:0,time:-1000});
@@ -80,7 +80,7 @@ export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='orig
     active.current=false;ending.current=false;clear();setLoading(true);setFailed(false);publish(initial);
     const resetInput=()=>{clear();last=budget=0;neutralPad=true;};
     const newMatch=(c:HockeyCore)=>{
-      c.rh_start(selected,trial?1:0,3);
+      c.rh_start(selected,trial?(untimedTrial?2:1):0,3);
       // The UI consumes the start press; a new B press serves.
       page='match';
     };
@@ -170,7 +170,7 @@ export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='orig
       setFailed(true);setLoading(false);live.current.onLoadError?.();
     });
     return()=>{stop.abort();cancelAnimationFrame(raf);active.current=false;clear(); document.removeEventListener('visibilitychange',blur);window.removeEventListener('blur',blur);};
-  },[coreUrl,trial,attempt]);
+  },[coreUrl,trial,untimedTrial,attempt]);
 
   const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||(e.key==='Enter'&&e.target instanceof HTMLButtonElement))return;

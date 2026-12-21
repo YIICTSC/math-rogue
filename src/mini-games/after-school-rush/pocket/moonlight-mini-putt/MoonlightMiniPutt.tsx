@@ -42,7 +42,7 @@ const asset=(f:string)=>new URL('arcade/moonlight-mini-putt/'+f,new URL(import.m
 const fields=['phase','tick','hole','x','y','angle','power','charge','rolling','cups','strokes','local','banks','sand','water','retees','gap','tee-x','tee-y','cup-x','cup-y','par','event','note','score','limit','vx','vy'] as const;
 type Slots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean;controlsLabel:string};
 type Props={languageMode?:LanguageMode;palette?:PuttInk;embedded?:boolean;paused?:boolean;coreUrl?:string;renderDevice?:(props:Slots)=>ReactNode;
- hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void};
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void};
 type View={scene:PuttScene;index:number;phase:number;pause:boolean;gap:boolean;rolling:boolean};
 type Save={unlocked:number;best:number[]};
 const startView:View={scene:'title',index:0,phase:0,pause:false,gap:false,rolling:false};
@@ -88,7 +88,7 @@ export function MoonlightMiniPutt(props:Props){
    clearInput(false);w?.mp_cancel();needsPadRelease=true;last=carry=was=0;
   };
   const start=(c:PuttCore)=>{
-   c.mp_start(stage,Number(trial));event=0;p=false;scene='green';
+   c.mp_start(stage,trial?(props.untimedTrial?2:1):0);event=0;p=false;scene='green';
    // All menu confirmations belong to that menu. A held to enter/advance cannot charge a shot.
    clearInput(false);was=0;needsPadRelease=true;
   };
@@ -165,7 +165,7 @@ export function MoonlightMiniPutt(props:Props){
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!ac.signal.aborted){setLoading(false);setError(true);}});
   return()=>{ac.abort();cancelAnimationFrame(raf);ready.current=false;restart();window.removeEventListener('blur',restart);document.removeEventListener('visibilitychange',restart);};
- },[trial,coreUrl,attempt,nativeAudio]);
+ },[props.untimedTrial,trial,coreUrl,attempt,nativeAudio]);
  const t=(s:Parameters<typeof gameText>[1])=>gameText(languageMode,s);
  function key(e:KeyboardEvent<HTMLElement>,down:boolean){
   const k=e.key.length===1?e.key.toLowerCase():e.key,m=KEY[k];

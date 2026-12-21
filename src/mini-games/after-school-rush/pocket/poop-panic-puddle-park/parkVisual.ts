@@ -107,7 +107,7 @@ export function drawPark(ctx:CanvasRenderingContext2D,scene:ParkScene,f:ParkFram
  // HUD: main target and floor timer, plus count/ticks even without color.
  rect(back,0,0,128,13);rect(mist,3,11,122);
  label(3,4,3,ivory);type(String(f.clean)+'/'+f.goal,27,3,gold,7);
- label(4,52,3,ivory);type(String(Math.max(0,Math.ceil((f.limit-f.tick)/60))).padStart(2,'0'),73,3,gold,7);
+ if(f.limit){label(4,52,3,ivory);type(String(Math.max(0,Math.ceil((f.limit-f.tick)/60))).padStart(2,'0'),73,3,gold,7);}
  for(let i=0;i<f.cap;i++){const x=94+i*4;frame(mist,x,3,3,5);if(i<f.pending)rect(ivory,x+1,4,1,3);}
  if(f.brief)label(12,110,53,gold);
  if(f.chain>=2&&gathered<92){rect(back,6,49,17,7);type('×'+f.chain,7,50,gold);}

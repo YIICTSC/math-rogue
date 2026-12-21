@@ -33,7 +33,7 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const SAVE='learning-rogue:sunbeam-sums:v1',SOUND=SAVE+':sound';
 const asset=(file:string)=>new URL('arcade/sunbeam-sums/'+file,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type SunbeamDeviceSlots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
-type Props={languageMode?:LanguageMode;palette?:SunPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;hostTimedOut?:boolean;
+type Props={languageMode?:LanguageMode;palette?:SunPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;hostTimedOut?:boolean;
  getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;
  renderDevice?:(slots:SunbeamDeviceSlots)=>ReactNode;};
 type View={scene:SunScene;stage:number;verdict:number;cut:boolean;q:number;a:number;b:number;op:number;option:number;};
@@ -47,7 +47,7 @@ function gamepad(){
  }catch{return 0;}
 }
 function localSound(){try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}}
-export function SunbeamSums({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
+export function SunbeamSums({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd,host=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
  const [view,setView]=useState(INITIAL),[loading,setLoading]=useState(true),[error,setError]=useState(false),
   [retry,setRetry]=useState(0),[loud,setLoud]=useState(localSound);
@@ -70,7 +70,7 @@ export function SunbeamSums({languageMode='JAPANESE',palette='original',embedded
   const visibility=()=>{reset();if(document.hidden)audio.current?.setLevel(0);};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);
   const start=(w:SunCore)=>{scene='room';cut=false;pastNote=0;
-   w.sun_begin(stage,Number(trial),(Date.now()^(++runs*24917)^(stage*65537))>>>0);erase();
+   w.sun_begin(stage,trial?(untimedTrial?2:1):0,(Date.now()^(++runs*24917)^(stage*65537))>>>0);erase();
   };
   const step=(w:SunCore,time:number)=>{
    if(abort.signal.aborted)return;
@@ -155,7 +155,7 @@ export function SunbeamSums({languageMode='JAPANESE',palette='original',embedded
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);reset();ready.current=false;
    window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};
- },[coreUrl,retry,trial]);
+ },[untimedTrial,coreUrl,retry,trial]);
  const t=(w:readonly[string,string,string])=>w[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   const k=keys[e.key.length===1?e.key.toLowerCase():e.key];

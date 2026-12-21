@@ -1,0 +1,85 @@
+name: MiniGameRush Jikkuri mode proof
+on:
+  push:
+    branches: ['codex/rush-jikkuri-mode']
+permissions:
+  contents: read
+concurrency:
+  group: pocket-jikkuri-mode-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        group: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            vendor
+            public/arcade
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove old and new binaries
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/w" "$RUNNER_TEMP/jikkuri"
+          while read -r id script prefix group; do
+            test "$group" = "${{ matrix.group }}" || continue
+            git show 466ab396992eb9bdb6fd2312c134d9f77487b06d:"public/arcade/$id/core.wasm" > "$RUNNER_TEMP/w/old.wasm"
+            sh "$script" "$RUNNER_TEMP/jikkuri/$id.wasm"
+            sh "$script" "$RUNNER_TEMP/w/rebuilt.wasm"
+            cmp "$RUNNER_TEMP/jikkuri/$id.wasm" "$RUNNER_TEMP/w/rebuilt.wasm"
+            node scripts/test-rush-jikkuri-kernels.mjs "$id" "$prefix" "$RUNNER_TEMP/w/old.wasm" "$RUNNER_TEMP/jikkuri/$id.wasm"
+            if ! cmp -s "public/arcade/$id/core.wasm" "$RUNNER_TEMP/jikkuri/$id.wasm"; then
+              printf 'JIKKURI_WASM_%s=' "$id";base64 -w0 "$RUNNER_TEMP/jikkuri/$id.wasm";echo
+            fi
+            git hash-object "$RUNNER_TEMP/jikkuri/$id.wasm"
+          done < scripts/fixtures/rush-jikkuri-kernels.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jikkuri-native-${{ matrix.group }}
+          path: ${{ runner.temp }}/jikkuri
+          if-no-files-found: error
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: .jikkuri-test
+          pattern: jikkuri-native-*
+          merge-multiple: true
+      - run: |
+          for built in .jikkuri-test/*.wasm; do
+            name=$(basename "$built" .wasm)
+            cp -- "$built" "public/arcade/$name/core.wasm"
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rush-jikkuri-state.mjs && node scripts/test-rush-jikkuri-browser.mjs
+        env:
+          QA_OUTPUT: rush-jikkuri-captures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-jikkuri-playtest
+          path: rush-jikkuri-captures
+          if-no-files-found: ignore

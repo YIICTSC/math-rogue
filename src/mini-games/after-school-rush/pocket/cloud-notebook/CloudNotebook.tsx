@@ -34,7 +34,7 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const SAVE='learning-rogue:cloud-notebook:v1',SOUND=SAVE+':sound';
 const asset=(name:string)=>new URL('arcade/cloud-notebook/'+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type CloudDeviceSlots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true};
-type Props={languageMode?:LanguageMode;palette?:CloudPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;hostTimedOut?:boolean;
+type Props={languageMode?:LanguageMode;palette?:CloudPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;hostTimedOut?:boolean;
  getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;
  renderDevice?:(slots:CloudDeviceSlots)=>ReactNode;};
 type View={scene:CloudScene;stage:number;phase:number;paused:boolean;frame?:CloudFrame};
@@ -46,7 +46,7 @@ function pad(){
   (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?M:0);}catch{return 0;}
 }
 function getSound(){try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}}
-export function CloudNotebook({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,hostTimedOut=false,
+export function CloudNotebook({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,hostTimedOut=false,
  getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd, host=useRef<HTMLElement>(null), canvas=useRef<HTMLCanvasElement>(null);
  const [view,setView]=useState(initial),[loading,setLoading]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0),[loud,setLoud]=useState(getSound);
@@ -65,7 +65,7 @@ export function CloudNotebook({languageMode='JAPANESE',palette='original',embedd
   const visibility=()=>{reset();if(document.hidden)audio.current?.setLevel(0);};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);
   const enter=(core:CloudCore)=>{scene='board';halt=false;done=false;prevNote=0;edge.current=[];
-   core.cloud_begin(stage,+trial);};
+   core.cloud_begin(stage,trial?(untimedTrial?2:1):0);};
   const save=(score:number)=>{open=Math.min(CLOUD_ROOMS,Math.max(stage+2,open));best=Math.max(best,score);
    try{localStorage.setItem(SAVE,JSON.stringify({unlocked:open,best}));}catch{/* continue for this session */}};
   const tick=(core:CloudCore,time:number)=>{
@@ -132,7 +132,7 @@ export function CloudNotebook({languageMode='JAPANESE',palette='original',embedd
    raf=requestAnimationFrame(t=>tick(core,t));
   }).catch(()=>{if(!stop.signal.aborted){setLoading(false);setError(true);}});
   return()=>{stop.abort();cancelAnimationFrame(raf);reset();isReady.current=false;window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};
- },[coreUrl,retry,trial]);
+ },[untimedTrial,coreUrl,retry,trial]);
  const t=(w:readonly[string,string,string])=>w[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const keyboard=(e:KeyboardEvent<HTMLElement>)=>{
   const k=keys[e.key.length===1?e.key.toLowerCase():e.key];

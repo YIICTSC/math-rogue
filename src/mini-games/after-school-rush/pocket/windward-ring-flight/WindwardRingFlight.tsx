@@ -33,11 +33,11 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const SAVE='learning-rogue:windward-ring-flight:v1';
 const asset=(name:string)=>new URL('arcade/windward-ring-flight/'+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type FlightSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
-type Props={languageMode?:LanguageMode;palette?:FlightPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;
+type Props={languageMode?:LanguageMode;palette?:FlightPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;renderDevice?:(slots:FlightSlots)=>ReactNode;};
 type View={scene:FlightScene;phase:number;paused:boolean;};
 const INITIAL:View={scene:'cover',phase:0,paused:false};
-export function WindwardRingFlight({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
+export function WindwardRingFlight({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
  const options=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});
  options.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
@@ -52,7 +52,7 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
   let core:FlightCore|undefined,raf=0,scene:FlightScene=trial?'air':'cover',stage=0,unlocked=1,best=0,prev=0,last=-1,bank=0,localPaused=false,ended=false,qualified=false,waitForActionRelease=false,serial=0,stView='',stDraw='';
   loaded.current=false;clear();setWaiting(true);setError(false);setView(INITIAL);
   const reset=()=>{clear();core?.gl_release();prev=0;last=-1;bank=0;};
-  function start(w:FlightCore,fromMenu=false){scene='air';localPaused=false;ended=false;serial=0;waitForActionRelease=fromMenu;w.gl_start(stage,Number(trial));}
+  function start(w:FlightCore,fromMenu=false){scene='air';localPaused=false;ended=false;serial=0;waitForActionRelease=fromMenu;w.gl_start(stage,trial?(untimedTrial?2:1):0);}
   function frame(w:FlightCore,ms:number){
    if(abort.signal.aborted)return;
    const m=options.current;
@@ -119,7 +119,7 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
    raf=requestAnimationFrame(t=>frame(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setWaiting(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);loaded.current=false;reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);};
- },[trial,coreUrl,retry,scope]);
+ },[untimedTrial,trial,coreUrl,retry,scope]);
  const t=(x:Parameters<typeof gameText>[1])=>gameText(languageMode,x);
  const key=(e:KeyboardEvent<HTMLElement>,pressed:boolean)=>{
   const bit=keys[e.key]??keys[e.key.toLowerCase()];

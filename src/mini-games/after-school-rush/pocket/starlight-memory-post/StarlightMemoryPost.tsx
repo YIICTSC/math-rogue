@@ -37,7 +37,7 @@ const KEYS:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const FLAGS=['mode','stage','tick','phase-tick','preview','x','y','cursor','length','furthest','deliveries','misses','replays','steps','score','event','note','miss-x','miss-y','flash','remaining'] as const;
 type Slots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean;controlsLabel:string};
 type Props={languageMode?:LanguageMode;palette?:PocketPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;
- renderDevice?:(props:Slots)=>ReactNode;hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;
+ renderDevice?:(props:Slots)=>ReactNode;hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;
  onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void};
 type Save={unlocked:number;best:number[]};
 const newSave=():Save=>({unlocked:1,best:Array<number>(MEMORY_ROUTE_COUNT).fill(0)});
@@ -79,7 +79,7 @@ export function StarlightMemoryPost(props:Props){
   let raf=0,scene:MemoryScene=trial?'map':'title',stage=0,pausedHere=false,won=false,qualified=false;
   let last=0,carry=0,pad=0,padWasReleased=false,soundEvent=0,paintMark='',viewMark='';
   const resetFrame=()=>{reset();last=carry=pad=0;padWasReleased=false;};
-  const begin=(core:MemoryCore)=>{core.sm_start(stage,Number(trial));scene='map';pausedHere=false;soundEvent=0;resetFrame();};
+  const begin=(core:MemoryCore)=>{core.sm_start(stage,trial?(props.untimedTrial?2:1):0);scene='map';pausedHere=false;soundEvent=0;resetFrame();};
   setLoad('loading');active.current=false;
   window.addEventListener('blur',resetFrame);document.addEventListener('visibilitychange',resetFrame);
   function animate(core:MemoryCore,now:number){
@@ -152,7 +152,7 @@ export function StarlightMemoryPost(props:Props){
    raf=requestAnimationFrame(now=>animate(core,now));
   }).catch(()=>{if(!ac.signal.aborted)setLoad('error');});
   return()=>{ac.abort();active.current=false;cancelAnimationFrame(raf);resetFrame();window.removeEventListener('blur',resetFrame);document.removeEventListener('visibilitychange',resetFrame);};
- },[trial,retry,coreUrl,audio]);
+ },[props.untimedTrial,trial,retry,coreUrl,audio]);
  const tr=(s:Parameters<typeof gameText>[1])=>gameText(languageMode,s);
  function keyboard(e:KeyboardEvent<HTMLElement>,down:boolean){
   const k=e.key.length===1?e.key.toLowerCase():e.key,m=KEYS[k];

@@ -9,7 +9,7 @@ constexpr int stageGoals[stages]={4,4,5,5,6,6,7,8};
 constexpr int stageStart[stages]={660,660,690,690,720,750,780,810};
 struct Game {
  U rng;
- int phase,ticks,stage,shortMode,left,max,correct,wrong,goal,
+ int untimed,phase,ticks,stage,shortMode,left,max,correct,wrong,goal,
    term_a,term_b,op,answer,choice,key,answers[options],feedback,waiting,
    questions,eventSerial,eventKind,gain,score;
 };
@@ -68,7 +68,7 @@ void sound(int n){g.eventKind=n;++g.eventSerial;}
 }
 extern "C" int sun_begin(int stage,int trial,U seed){
  g.rng=seed?seed:0xa026b39du;
- g.phase=0;g.ticks=0;g.stage=clamp(stage,0,stages-1);g.shortMode=trial!=0;
+ g.phase=0;g.ticks=0;g.stage=clamp(stage,0,stages-1);g.shortMode=trial!=0;g.untimed=trial==2;
  g.max=g.shortMode?shortCap:fullCap;
  g.left=g.shortMode?shortCap:stageStart[g.stage];
  g.correct=0;g.wrong=0;g.goal=g.shortMode?3:stageGoals[g.stage];
@@ -97,7 +97,7 @@ extern "C" int sun_tick(int fresh){
      g.waiting=feedbackTicks;
    }
  }
- if(--g.left<=0){g.left=0;g.phase=2;sound(4);}
+ if(!g.untimed&&--g.left<=0){g.left=0;g.phase=2;sound(4);}
  return g.phase;
 }
 extern "C" int sun_get(int f){

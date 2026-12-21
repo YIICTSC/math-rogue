@@ -40,7 +40,7 @@ export const LIBRARY_SAVE='learning-rogue:library-book-relay:v1';
 const asset=(name:string)=>new URL('arcade/library-book-relay/'+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type LibrarySlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
 type Props={languageMode?:LanguageMode;palette?:LibraryInk;coreUrl?:string;embedded?:boolean;paused?:boolean;renderDevice?:(s:LibrarySlots)=>ReactNode;
- hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
 type View={scene:LibraryScene;stage:number;phase:number;pause:boolean};
 const INIT:View={scene:'cover',stage:0,phase:0,pause:false};
 function gamepad(){
@@ -51,7 +51,7 @@ function gamepad(){
    (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?MENU:0);
  }catch{return 0;}
 }
-export function LibraryBookRelay({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function LibraryBookRelay({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const mode=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});
  mode.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
@@ -68,7 +68,7 @@ export function LibraryBookRelay({languageMode='JAPANESE',palette='original',cor
   live.current=false;flush(false);setLoading(true);setError(false);setView(INIT);
   function reset(){flush(false);core?.ll_cancel();last=bank=prev=0;releasePad=true;}
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
-  const start=(w:LibraryCore)=>{scene='aisles';pause=false;event=0;w.ll_start(stage,Number(trial));flush(false);};
+  const start=(w:LibraryCore)=>{scene='aisles';pause=false;event=0;w.ll_start(stage,trial?(untimedTrial?2:1):0);flush(false);};
   function frame(w:LibraryCore,ms:number){
    if(abort.signal.aborted)return;
    const m=mode.current,clock=Math.floor(ms/110),inp=input.current;
@@ -134,7 +134,7 @@ export function LibraryBookRelay({languageMode='JAPANESE',palette='original',cor
    raf=requestAnimationFrame(t=>frame(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);};
- },[scope,coreUrl,retry,trial]);
+ },[untimedTrial,scope,coreUrl,retry,trial]);
  const t=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
  const press=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   const n=KEY[e.key.length===1?e.key.toLowerCase():e.key];

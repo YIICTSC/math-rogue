@@ -30,7 +30,7 @@ static void retreat(bool snap){
  if(retreats>=maxReturns){phase=3;event(8,6);}
 }
 extern "C" int cloud_begin(int level,int shortMode){
- stage=level<0?0:level>7?7:level;trial=shortMode!=0;time=trial?600:0;
+ stage=level<0?0:level>7?7:level;trial=shortMode!=0;time=shortMode==1?600:0;
  tick=carry=logged=sorted=phase=action=signal=sound=retreats=score=prev=lastCost=outlook=0;
  pos=base;energy=a().capacity;return stage;
 }
@@ -58,7 +58,7 @@ extern "C" int cloud_tick(int input){
    if(energy>1){energy--;carry|=m;event(2,2);}else retreat(true);
   }else event(3,3);
  }else if(fresh==32&&pos!=base)retreat(false);
- if(!phase&&trial&&!--time){phase=2;event(11,6);}
+ if(!phase&&time>0&&!--time){phase=2;event(11,6);}
  tick++;return phase;
 }
 extern "C" int cloud_cell(int cell){

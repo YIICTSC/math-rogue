@@ -5,6 +5,7 @@ struct Room {const char* name; int capacity,budget;const char* cells;};
 static constexpr Room rooms[]={
 #include "rooms.inc"
 };
+static int untimed;
 static int level,trial,pos,cargo,done,goal,steps,moved,tick,phase,prev,hold,repeats,event,note,pickups,denied,blocks,score,returned;
 static int bitcount(int n){return (n&1)+((n>>1)&1)+((n>>2)&1);}
 static const Room& room(){return rooms[trial?0:level+1];}
@@ -25,15 +26,15 @@ static void act(bool back){
 }
 extern "C" {
 int ll_start(int stage,int shortRun){
- trial=(shortRun!=0);level=stage<0?0:stage>=ROOMS?ROOMS-1:stage;
+ trial=(shortRun!=0);untimed=shortRun==2;level=stage<0?0:stage>=ROOMS?ROOMS-1:stage;
  pos=0;goal=0;for(int i=0;i<W*H;++i){const char t=room().cells[i];if(t=='@')pos=i;int k=kind(t,'a');if(k>=0)goal|=1<<k;}
  steps=room().budget;cargo=done=moved=tick=phase=prev=hold=repeats=event=note=pickups=denied=blocks=score=returned=0;return 0;
 }
 int ll_cancel(){prev=hold=repeats=0;return phase;}
 int ll_tick(int input){
  if(phase)return phase;
- if(trial && ++tick>=SHORT_LIMIT){phase=3;emit(6);return phase;}
- if(!trial)++tick;
+ ++tick;
+ if(trial && !untimed && tick>=SHORT_LIMIT){phase=3;emit(6);return phase;}
  const int fresh=input&~prev;prev=input;
  if(fresh&16){act(false);return phase;} if(fresh&32){act(true);return phase;}
  const int dir=input&15;
@@ -49,7 +50,7 @@ int ll_get(int k){
  switch(k){case 0:return phase;case 1:return tick;case 2:return pos%W;case 3:return pos/W;
  case 4:return cargo;case 5:return done;case 6:return goal;case 7:return steps;case 8:return room().capacity;
  case 9:return moved;case 10:return pickups;case 11:return denied;case 12:return blocks;case 13:return score;
- case 14:return event;case 15:return note;case 16:return trial;case 17:return trial?SHORT_LIMIT:0;case 18:return returned;
+ case 14:return event;case 15:return note;case 16:return trial;case 17:return trial&&!untimed?SHORT_LIMIT:0;case 18:return returned;
  case 19:return room().cells[pos];default:return 0;}
 }
 int ll_cell(int i){return i>=0&&i<W*H?room().cells[i]:0;}

@@ -40,7 +40,7 @@ extern "C" int dawn_begin(int stage,int trial,int automatic){
  d.lane=1;d.gear=1;d.speed=0;d.distance=0;d.cool=0;d.tick=0;d.index=0;
  d.good=0;d.bad=0;d.result=0;d.mistake=0;d.recovery=0;d.note=0;d.serial=0;d.shiftCount=0;d.score=0;
  d.capacity=d.trial?1090:supplies[d.stage];d.charge=d.capacity;
- d.limit=30*(d.trial?24:shiftsIn[d.stage]);return d.limit;
+ d.limit=trial==2?0:30*(d.trial?24:shiftsIn[d.stage]);return d.limit;
 }
 extern "C" int dawn_tick(int edges,int held){
  if(d.result)return d.result;
@@ -75,7 +75,7 @@ extern "C" int dawn_tick(int edges,int held){
   cue(Stamp);
  }
  if(!d.charge){d.result=Drained;cue(Flat);}
- else if(d.tick>=d.limit){d.result=Deadline;cue(Expired);}
+ else if(d.limit&&d.tick>=d.limit){d.result=Deadline;cue(Expired);}
  return d.result;
 }
 extern "C" int dawn_get(int i){

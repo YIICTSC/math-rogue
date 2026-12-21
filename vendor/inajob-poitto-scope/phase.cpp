@@ -5,6 +5,7 @@ struct Room{const char* name;int a,b,c,d,y0,y1,y2,s0,s1;};
 static constexpr Room rooms[]={
 #include "rails.inc"
 };
+static int untimed;
 static int level,trial,x,y,dy,ground,flags,crossed,tick,phase,lives,falls,jumps,toggles,denied,blocks,score,event,note,prev,lock;
 static const Room& r(){return rooms[trial?0:level+1];}
 static void emit(int n){++event;note=n;}
@@ -27,7 +28,7 @@ static int nearSwitch(){
 static void spawn(){x=4*S;y=r().y0*S;dy=0;ground=1;flags=0;lock=1;}
 extern "C" {
 int pc_start(int stage,int fast){
- trial=fast!=0;level=stage<0?0:stage>=ROOMS?ROOMS-1:stage;
+ trial=fast!=0;untimed=fast==2;level=stage<0?0:stage>=ROOMS?ROOMS-1:stage;
  tick=phase=crossed=falls=jumps=toggles=denied=blocks=score=event=note=prev=0;lives=3;spawn();lock=0;return 0;
 }
 // The wrapper flushes held keys/pointers and blocks mechanical pad carry on focus loss.
@@ -35,7 +36,7 @@ int pc_start(int stage,int fast){
 int pc_cancel(){prev=0;return phase;}
 int pc_tick(int v){
  if(phase)return phase;
- ++tick;if(trial&&tick>=LIMIT){phase=3;emit(6);return phase;}
+ ++tick;if(trial&&!untimed&&tick>=LIMIT){phase=3;emit(6);return phase;}
  if(lock){if((v&63)==0)lock=0;return phase;}
  const auto&m=r();const int edge=v&~prev;prev=v;
  if(edge&32){
@@ -73,7 +74,7 @@ int pc_get(int k){
  switch(k){case 0:return phase;case 1:return tick;case 2:return x;case 3:return y;
  case 4:return flags;case 5:return crossed;case 6:return lives;case 7:return falls;
  case 8:return jumps;case 9:return toggles;case 10:return denied;case 11:return blocks;
- case 12:return score;case 13:return event;case 14:return note;case 15:return trial;case 16:return trial?LIMIT:0;
+ case 12:return score;case 13:return event;case 14:return note;case 15:return trial;case 16:return trial&&!untimed?LIMIT:0;
  case 17:return m.a;case 18:return m.b;case 19:return m.c;case 20:return m.d;
  case 21:return m.y0;case 22:return m.y1;case 23:return m.y2;case 24:return m.s0;case 25:return m.s1;
  case 26:return ground;case 27:return segment(x/S);case 28:return nearSwitch();case 29:return lock;case 30:return level+1;

@@ -32,11 +32,11 @@ extern "C" void lantern_begin(int room,int trial){
  s.phase=0;s.node=0;s.choice=0;s.done=0;s.solar=0;
  s.seq=0;s.sfx=0;s.last=0;s.turns=0;
  s.room=room<0?0:room>7?7:room;
- s.trial=trial!=0;s.energy=route().start;s.time=route().ticks;
+ s.trial=trial!=0;s.energy=route().start;s.time=trial==2?0:route().ticks;
 }
 extern "C" int lantern_tick(int bits){
  if(s.phase)return s.phase;
- if(--s.time<=0){s.time=0;emit(5);return s.phase=3;}
+ if(s.time>0&&--s.time==0){s.time=0;emit(5);return s.phase=3;}
  if(bits&1)s.choice=(s.choice+2)%3;
  else if(bits&2)s.choice=(s.choice+1)%3;
  else if(bits&4)s.choice=0;

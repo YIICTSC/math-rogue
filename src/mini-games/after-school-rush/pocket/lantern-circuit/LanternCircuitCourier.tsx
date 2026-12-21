@@ -9,7 +9,7 @@ import './lantern-circuit.css';
 export type LanternDeviceSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;native:true;compact:boolean;menu?:ReactNode;};
 type Props={
  embedded?:boolean;paused?:boolean;palette?:LanternPalette;languageMode?:string;coreUrl?:string;
- hostOwnsDeadline?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;
  onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;renderDevice?:(props:LanternDeviceSlots)=>ReactNode;
 };
 type View={scene:LanternScene;stage:number;phase:number;pause:boolean;reason:number;need:number;localNode:number};
@@ -46,7 +46,7 @@ function padMask(){const p=Array.from(navigator.getGamepads?.()??[]).find(a=>a?.
    |((p.buttons[12]?.pressed||(p.axes[1]??0)<-.5)?U:0)|((p.buttons[13]?.pressed||(p.axes[1]??0)>.5)?D:0)
    |(p.buttons[0]?.pressed?A:0)|(p.buttons[1]?.pressed?B:0)|(p.buttons[9]?.pressed?MENU:0);
 }
-export function LanternCircuitCourier({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,
+export function LanternCircuitCourier({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,untimedTrial=false,
  hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const short=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),scope=usePocketNativeAudio();
  const [loud,setLoud]=useState(()=>{try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}});
@@ -68,7 +68,7 @@ export function LanternCircuitCourier({embedded=false,paused=false,palette='orig
   const reset=()=>{wipe();last=delta=previous=0;block=true;};
   const vanish=()=>{reset();if(document.hidden)audio.current?.level(0);};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',vanish);
-  function start(w:LanternCore){scene='map';stopped=false;serial=0;wipe();previous=0;block=true;w.lantern_begin(stage,+short);}
+  function start(w:LanternCore){scene='map';stopped=false;serial=0;wipe();previous=0;block=true;w.lantern_begin(stage,short?(untimedTrial?2:1):0);}
   function loop(w:LanternCore,now:number){
    if(abort.signal.aborted)return;
    const o=options.current,n=input.current,volume=!document.hidden&&!o.paused&&!o.hostTimedOut&&!stopped&&o.loud?(o.getSfxLevel?.()??1):0;
@@ -133,7 +133,7 @@ export function LanternCircuitCourier({embedded=false,paused=false,palette='orig
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();ready.current=false;reset();cancelAnimationFrame(raf);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',vanish);};
- },[coreUrl,attempt,short]);
+ },[untimedTrial,coreUrl,attempt,short]);
  const tr=(word:readonly[string,string,string])=>word[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const prompt=error?T.load:loading?T.wait:view.scene==='title'?T.cover:view.scene==='select'?T.choose:view.scene==='complete'?T.more:
    view.pause?T.pause:view.phase===3?T.time:view.phase===1?(short?T.wonShort:view.stage===ROOMS-1?T.final:T.won):

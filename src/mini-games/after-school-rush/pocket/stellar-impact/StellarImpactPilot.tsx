@@ -55,9 +55,9 @@ type Page='cover'|'dock'|'flight'|'ending';
 type View={page:Page;sector:number;phase:number;frozen:boolean;unlocked:number};
 const initial:View={page:'cover',sector:0,phase:0,frozen:false,unlocked:1};
 export type StellarSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
-type Props={languageMode?:LanguageMode;palette?:StellarInk;embedded?:boolean;paused?:boolean;coreUrl?:string;
+type Props={languageMode?:LanguageMode;palette?:StellarInk;embedded?:boolean;untimedTrial?:boolean;paused?:boolean;coreUrl?:string;
  renderDevice?:(slots:StellarSlots)=>ReactNode;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
-export function StellarImpactPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+export function StellarImpactPilot({languageMode='JAPANESE',palette='original',embedded=false,untimedTrial=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
  const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd, body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null), held=useRef(new Map<string,number>()),pulse=useRef(0);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
@@ -76,7 +76,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
   const abort=new AbortController();let raf=0,last=0,budget=0,prior=0,blocked=0,neutralPad=false,reported=false,event=0,visual='',visible='';
   let page:Page=trial?'flight':'cover',sector=0,unlocked=1;
   active.current=done.current=false;error(false);load(true);setView(initial);release();
-  const start=(c:StellarCore,mask=0)=>{c.st_start(sector,trial?1:0);page='flight';blocked=mask&(A|B);event=0;};
+  const start=(c:StellarCore,mask=0)=>{c.st_start(sector,trial?(untimedTrial?2:1):0);page='flight';blocked=mask&(A|B);event=0;};
   const neutral=(c?:StellarCore)=>{release();c?.st_release();prior=0;neutralPad=true;last=budget=0;};
   const lostFocus=()=>controls.current();
   const visibility=()=>{
@@ -157,7 +157,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
    raf=requestAnimationFrame(t=>step(c,t));
   }).catch(()=>{if(!abort.signal.aborted){error(true);load(false);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);active.current=false;release();controls.current=()=>{};document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',lostFocus);};
- },[coreUrl,trial,attempt]);
+ },[coreUrl,trial,untimedTrial,attempt]);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(!down)held.current.delete(e.code);
   if(e.metaKey||e.altKey||e.ctrlKey||(e.key==='Enter'&&e.target instanceof HTMLButtonElement))return;

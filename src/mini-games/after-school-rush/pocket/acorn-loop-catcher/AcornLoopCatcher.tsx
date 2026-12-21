@@ -9,7 +9,7 @@ import './acorn-loop-catcher.css';
 export type AcornDeviceSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;native:true;compact:boolean;menu?:ReactNode;};
 type Props={
  embedded?:boolean;paused?:boolean;palette?:AcornPalette;languageMode?:string;coreUrl?:string;
- hostOwnsDeadline?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;
  onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;renderDevice?:(props:AcornDeviceSlots)=>ReactNode;
 };
 type View={scene:AcornScene;stage:number;phase:number;pause:boolean;reason:number};
@@ -43,7 +43,7 @@ function padMask(){const p=Array.from(navigator.getGamepads?.()??[]).find(a=>a?.
    |((p.buttons[12]?.pressed||(p.axes[1]??0)<-.5)?U:0)|((p.buttons[13]?.pressed||(p.axes[1]??0)>.5)?D:0)
    |(p.buttons[0]?.pressed?A:0)|(p.buttons[1]?.pressed?B:0)|(p.buttons[9]?.pressed?MENU:0);
 }
-export function AcornLoopCatcher({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,
+export function AcornLoopCatcher({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,untimedTrial=false,
  hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const short=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),scope=usePocketNativeAudio();
  const [loud,setLoud]=useState(()=>{try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}});
@@ -93,7 +93,7 @@ export function AcornLoopCatcher({embedded=false,paused=false,palette='original'
       if(short&&w.acorn_get(9)>0&&!discovered){discovered=true;o.onPlayable?.();}
       if(result){
        const won=result===1,score=w.acorn_get(17);
-       if(short){ended=true;if(won)o.onScore?.(score);if(won||result!==3||!o.hostOwnsDeadline)o.onTrialEnd?.(won);break;}
+       if(short){ended=true;if(won)o.onScore?.(score);if(won||result!==3||!o.hostOwnsDeadline||untimedTrial)o.onTrialEnd?.(won);break;}
        if(won){unlocked=Math.max(unlocked,Math.min(ROOMS,stage+2));best=Math.max(best,score);
         try{localStorage.setItem(SAVE,JSON.stringify({unlocked,best}));}catch{}
         o.onScore?.(score);
@@ -130,7 +130,7 @@ export function AcornLoopCatcher({embedded=false,paused=false,palette='original'
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();ready.current=false;reset();cancelAnimationFrame(raf);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',vanish);};
- },[coreUrl,attempt,short]);
+ },[untimedTrial,coreUrl,attempt,short]);
  const tr=(word:readonly[string,string,string])=>word[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  const prompt=error?T.load:loading?T.wait:view.scene==='title'?T.cover:view.scene==='select'?T.choose:view.scene==='complete'?T.more:
    view.pause?T.pause:view.phase===3?T.time:view.phase===2?T.budget:view.phase===1?(short?T.wonShort:view.stage===ROOMS-1?T.final:T.won):
