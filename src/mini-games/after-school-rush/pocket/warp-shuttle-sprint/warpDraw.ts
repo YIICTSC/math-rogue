@@ -29,7 +29,7 @@ export function drawWarp(c:CanvasRenderingContext2D,scene:Scene,m:WarpFrame|unde
  if(m.grip)box(left,51,Math.max(1,(right-left+1)*m.grip/7),2,accent);
  for(let a=0;a<2;a++)box(111+7*a,58,5,3,a<m.stock?accent:cloth);
  const sub=m.stable?(near?(ja?'A で おる':'A: WEAVE'):(ja?'あわせた':'ALIGNED')):(ja?'りょうはしを あわせる':'SET BOTH HOOKS');
- text(sub,4,56,6,m.stable?accent:light);text((ja?'はやさ ':'PACE ')+m.rate,77,56,6,accent);
+ text(sub,4,56,6,m.stable?accent:light);text((ja?'はやさ ':'PACE ')+(90/m.rate).toFixed(1),77,56,6,accent);
  if(cut||pause||m.phase){
   box(18,24,92,16,bg);box(18,24,92,1,accent);box(18,39,92,1,accent);
   text(cut||m.phase===3?(ja?'じかんぎれ':'TIME OVER'):pause?(ja?'いちじていし':'PAUSED'):m.phase===1?(ja?'きれいに おれた！':'WELL WOVEN!'):(ja?'いとが からまった':'THREAD TANGLED'),23,28,8,accent);
