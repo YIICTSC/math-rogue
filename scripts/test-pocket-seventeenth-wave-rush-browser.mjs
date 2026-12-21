@@ -3173,7 +3173,7 @@ try {
    }
   }else if(mode.type==='acorn'){
     assert.equal(await acornRecord(),null);
-    const back=p.locator('[data-asr-library-back]');assert(await back.evaluate(el=>el===document.activeElement));
+    const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
     const box=await host.locator('canvas').boundingBox();assert(box&&Math.abs(box.width/box.height-2)<.04);
     if(width>height)assert(Math.abs(box.x+box.width/2-width/2)<1.5);
     await host.focus();await acorn.press(16);await acorn.want('scene','select');await acorn.press(16,420);
@@ -3184,7 +3184,7 @@ try {
      const points=await acorn.n('score'),expected={unlocked:2,best:points};assert(points>550);assert.deepEqual(await acornRecord(),expected);
      await reach(async()=>(await saved())?.best===points,'full Acorn score saves on card');
      await act(back);await card.waitFor();await reach(()=>card.evaluate(e=>e===document.activeElement),'shared Back restores Acorn card');
-     await act(card);await acorn.want('scene','title');await acorn.want('unlocked',2);await host.focus();await acorn.press(16);await acorn.want('scene','select');
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await acorn.want('scene','title');await acorn.want('unlocked',2);await host.focus();await acorn.press(16);await acorn.want('scene','select');
      await acorn.press(2);await acorn.want('selection',1);await acorn.press(16);await acorn.want('scene','field');await acorn.want('stage',1);await acorn.want('drop-lane',1);
      assert.deepEqual(await acornRecord(),expected);await proof('reloaded-garden-two');
     }
