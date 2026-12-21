@@ -98,15 +98,17 @@ try{
    // The same rendered heading and actual safe-area grid, no test mutation of game state.
    for(const [id,strings] of Object.entries(goals))for(const [lang,s] of strings.entries()){
     h.textContent=s;const r=new Range();r.selectNodeContents(h);
-    const lines=[...r.getClientRects()],a=h.getBoundingClientRect();
-    if(h.scrollWidth>h.clientWidth+1||lines.length>2||lines.some(b=>b.left<a.left-1||b.right>a.right+1||b.bottom>device.top+1||b.left<safe[3]||b.right>innerWidth-safe[1]+1))
+    const lines=[...r.getClientRects()],a=h.getBoundingClientRect(),lineHeight=parseFloat(getComputedStyle(h).lineHeight);
+    // Range rectangles include font ascent/descent outside the line box.
+    // Judge actual line-box layout, horizontal fit, and body overlap separately.
+    if(h.scrollWidth>h.clientWidth+1||lines.length>2||lines.some(b=>b.left<a.left-1||b.right>a.right+1||b.bottom-Math.max(0,(b.height-lineHeight)/2)>device.top+1||b.left<safe[3]||b.right>innerWidth-safe[1]+1))
      misses.push({id,lang,text:s,h:box(h),lines:lines.map(b=>[b.x,b.y,b.width,b.height]),limit:device.top});
    }
    h.textContent=legacyCue;h.classList.remove('asr-round-objective');const before=frames();
    h.textContent=text;h.className=cls;
    return {after,before,restored:frames(),misses};
   },{goals:all.goals,safe,legacyCue:all.cue[lang]??all.cue[0]});
-  assert.deepEqual(report.misses,[],label+' all labels fit the actual heading row');
+  assert.equal(report.misses.length,0,label+' actual overflow: '+JSON.stringify(report.misses.slice(0,5)));
   assert.deepEqual(report.before,report.after,'same LCD and lower native guide, before and after');
   assert.deepEqual(report.restored,report.after);
   const [[,,displayWidth,displayHeight],[,noteY]]=report.after;
