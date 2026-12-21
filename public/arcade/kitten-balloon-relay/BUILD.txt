@@ -1,0 +1,4 @@
+Build from the same Learning Rogue revision: sh scripts/build-kitten-balloon-relay.sh /tmp/kitten-balloon.wasm
+Native independent verifier: BALLOON_NATIVE=1 sh scripts/build-kitten-balloon-relay.sh /tmp/kitten-balloon-native
+node scripts/test-kitten-balloon-relay-native.mjs /tmp/kitten-balloon-native /tmp/kitten-balloon.wasm
+CI Ubuntu 24.04 clang/lld, freestanding, no WebAssembly imports. Reference executable and artwork are not required.
