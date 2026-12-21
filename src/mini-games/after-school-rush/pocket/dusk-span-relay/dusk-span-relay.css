@@ -1,0 +1,11 @@
+.dusk-span-relay{box-sizing:border-box;display:grid;justify-items:stretch;max-width:100%;min-width:0;width:min(100%,920px);margin-inline:auto;color:#ebfff8;text-align:center;outline-offset:2px}
+.dusk-span-relay>header,.dusk-span-relay>footer{display:flex;justify-content:center;gap:.5rem;align-items:center;flex-wrap:wrap;text-align:center}
+.dusk-span-relay>header{margin-block:.15rem .25rem}
+.dusk-span-relay h1{font-size:clamp(.8rem,3vw,1.25rem);margin:0}
+.dusk-span-relay>header button,.dusk-span-relay-retry{font:inherit;min-height:44px;border:1px solid #e1b572;border-radius:.6em;background:#252a2b;color:#ebfff8;padding:.04em .7em}
+.dusk-span-relay figure{display:grid;justify-items:center;inline-size:100%;margin:0;max-inline-size:100%;min-inline-size:0}
+.dusk-span-relay figcaption{text-align:center;line-height:1.28;margin-inline:.5rem;margin-block:.3rem;font-size:clamp(.6875rem,2.15vw,.9rem);overflow-wrap:anywhere;color:#ebfff8}
+.dusk-span-relay>footer{font-size:.76rem;margin:.15rem .5rem .3rem}
+.dusk-span-relay>footer a{color:#f0d79d}
+.dusk-span-relay .span-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dusk-span-relay canvas{display:block;width:100%;aspect-ratio:2 / 1;image-rendering:pixelated}

@@ -22,6 +22,7 @@ extern "C" int span_begin(int route,int short_mode){
  span=marks=score=streak=signal=sound=prev=0;remaining=trial?600:0;
  reset_span();return level;
 }
+extern "C" void span_cancel(){if(phase==CHARGING){reset_span();prev=0;}}
 extern "C" int span_tick(int buttons){
  const bool b=(buttons&32)!=0;
  const bool fresh=b&&!prev;
