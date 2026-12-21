@@ -1,0 +1,11 @@
+.cloud-notebook{box-sizing:border-box;display:grid;justify-items:stretch;max-width:100%;min-width:0;width:min(100%,920px);margin-inline:auto;color:#ebfff8;text-align:center;outline-offset:2px}
+.cloud-notebook>header,.cloud-notebook>footer{display:flex;justify-content:center;gap:.5rem;align-items:center;flex-wrap:wrap;text-align:center}
+.cloud-notebook>header{margin-block:.15rem .25rem}
+.cloud-notebook h1{font-size:clamp(.8rem,3vw,1.25rem);margin:0}
+.cloud-notebook>header button,.cloud-notebook-retry{font:inherit;min-height:44px;border:1px solid #8fd8d0;border-radius:.6em;background:#252a2b;color:#ebfff8;padding:.04em .7em}
+.cloud-notebook figure{display:grid;justify-items:center;inline-size:100%;margin:0;max-inline-size:100%;min-inline-size:0}
+.cloud-notebook figcaption{text-align:center;line-height:1.28;margin-inline:.5rem;margin-block:.3rem;font-size:clamp(.6875rem,2.15vw,.9rem);overflow-wrap:anywhere;color:#ebfff8}
+.cloud-notebook>footer{font-size:.76rem;margin:.15rem .5rem .3rem}
+.cloud-notebook>footer a{color:#b4e6db}
+.cloud-notebook .cloud-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cloud-notebook canvas{display:block;width:100%;aspect-ratio:2 / 1;image-rendering:pixelated}

@@ -19,6 +19,8 @@ on:
       - 'scripts/fixtures/bangi-star-seeds-rush-driver.mjs'
       - 'scripts/fixtures/little-rook-rush-driver.mjs'
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
+      - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
+      - 'scripts/fixtures/cloud-notebook-maps.mjs'
       - 'scripts/fixtures/komorebi-shadow-press-rush-driver.mjs'
       - 'scripts/fixtures/komorebi-shadow-layouts.mjs'
       - 'scripts/fixtures/ribbon-duet-rush-driver.mjs'

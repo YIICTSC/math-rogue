@@ -1,0 +1,10 @@
+雲の観測ノート / Cloudbank Sketch Expedition
+An original, nonviolent weather expedition independently authored for Learning Rogue.
+Primary source: the Arduboy build of The Curse of AstaroK by Press Play On Tape (exact 0403de7b8948b16512d55252110cc8e3ccf05d81).
+https://github.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/tree/0403de7b8948b16512d55252110cc8e3ccf05d81
+Only two ideas are referenced: voluntarily retreat through the previous threshold to a safe area; re-enter from the first location. Scope
+https://github.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/blob/0403de7b8948b16512d55252110cc8e3ccf05d81/Curse/Curse_PlayGameState_Update.ino#L1053-L1072
+https://github.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/blob/0403de7b8948b16512d55252110cc8e3ccf05d81/README.md#L227-L234
+Upstream rule source blob 7ffad2e6612147bec1ab4f27b1da2e2e312b7a0c. Author's README f83d17dc42bd507e27f24f7dbca96bc15be87d63. LICENSE blob 71571dcf6371c49b06accff8f5e30c90a2d8c2c4, exact BSD-3-Clause notice reproduced in COPYING.txt.
+All map, traversal/weather/exposure, by-hand observations, base archival logic, flash recovery, art, palette, kana/English words, save, SFX, and code are original. No upstream algorithm implementation, values, maps, controls layout, items, themes, story, combat, sprites, music, fonts, or ROMs are redistributed.
+Source: vendor/ppot-cloud-notebook/cloud.cpp and src/mini-games/after-school-rush/pocket/cloud-notebook/.

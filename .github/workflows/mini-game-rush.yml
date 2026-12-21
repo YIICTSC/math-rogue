@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
+      - 'scripts/fixtures/cloud-notebook-maps.mjs'
+      - 'scripts/test-cloud-notebook-*.mjs'
+      - 'scripts/build-cloud-notebook.sh'
+      - 'vendor/ppot-cloud-notebook/**'
+      - 'public/arcade/cloud-notebook/**'
       - 'scripts/fixtures/komorebi-shadow-press-rush-driver.mjs'
       - 'scripts/fixtures/komorebi-shadow-layouts.mjs'
       - 'scripts/fixtures/ribbon-duet-rush-driver.mjs'
@@ -418,7 +424,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 436 real input cases in four 109-case suites; allow slower browser runners enough margin.
+        # Run all 444 real input cases in four 111-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -485,6 +491,9 @@ jobs:
             vendor/thysell-shadow-scope
             public/arcade/komorebi-shadow-press
             scripts/fixtures/komorebi-shadow-layouts.mjs
+            vendor/ppot-cloud-notebook
+            public/arcade/cloud-notebook
+            scripts/fixtures/cloud-notebook-maps.mjs
             vendor/mamacos-ribbon-duet
             public/arcade/ribbon-duet
             scripts/fixtures/ribbon-duet-courts.mjs
@@ -1235,6 +1244,19 @@ jobs:
           cmp /tmp/shadow.wasm public/arcade/komorebi-shadow-press/core.wasm
           SHADOW_NATIVE=1 sh scripts/build-komorebi-shadow-press.sh /tmp/shadow-oracle
           node scripts/test-komorebi-shadow-press-native.mjs /tmp/shadow.wasm /tmp/shadow-oracle
+
+      - name: Verify Arduboy AstaroK notice and reproducible independent Cloud Notebook core
+        run: |
+          base=https://raw.githubusercontent.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/0403de7b8948b16512d55252110cc8e3ccf05d81
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/cloud-bsd"
+          curl -fsS --retry 3 "$base/Curse/Curse_PlayGameState_Update.ino" -o "$RUNNER_TEMP/cloud-source"
+          test "$(git hash-object "$RUNNER_TEMP/cloud-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/cloud-source")" = 7ffad2e6612147bec1ab4f27b1da2e2e312b7a0c
+          cmp "$RUNNER_TEMP/cloud-bsd" public/arcade/cloud-notebook/COPYING.txt
+          sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud-note.wasm"
+          cmp "$RUNNER_TEMP/cloud-note.wasm" public/arcade/cloud-notebook/core.wasm
+          CLOUD_NOTE_NATIVE=1 sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud-note-native"
+          node scripts/test-cloud-notebook-native.mjs "$RUNNER_TEMP/cloud-note-native" "$RUNNER_TEMP/cloud-note.wasm"
 
   verify:
     name: verify

@@ -1,0 +1,121 @@
+name: Cloud Notebook scoped BSD and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-cloud-notebook','codex/mini-game-rush-audio-visual-82-cloud-notebook-codex']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/ppot-cloud-notebook/
+            public/arcade/cloud-notebook/
+            scripts/build-cloud-notebook.sh
+            scripts/test-cloud-notebook-native.mjs
+            scripts/fixtures/cloud-notebook-maps.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact native Arduboy and Press Play On Tape BSD-3 files
+        run: |
+          base=https://raw.githubusercontent.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/0403de7b8948b16512d55252110cc8e3ccf05d81
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/cloud-bsd"
+          curl -fsS --retry 3 "$base/Curse/Curse_PlayGameState_Update.ino" -o "$RUNNER_TEMP/cloud-source"
+          curl -fsS --retry 3 "$base/README.md" -o "$RUNNER_TEMP/cloud-readme"
+          curl -fsS --retry 3 "$base/Curse/Curse.ino" -o "$RUNNER_TEMP/cloud-arduboy"
+          test "$(git hash-object "$RUNNER_TEMP/cloud-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/cloud-source")" = 7ffad2e6612147bec1ab4f27b1da2e2e312b7a0c
+          test "$(git hash-object "$RUNNER_TEMP/cloud-readme")" = f83d17dc42bd507e27f24f7dbca96bc15be87d63
+          test "$(git hash-object "$RUNNER_TEMP/cloud-arduboy")" = c51e7f9e14868d4d38c273fd086405fb2b720a93
+          cmp "$RUNNER_TEMP/cloud-bsd" public/arcade/cloud-notebook/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud.wasm"
+          sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud-repeat.wasm"
+          cmp "$RUNNER_TEMP/cloud.wasm" "$RUNNER_TEMP/cloud-repeat.wasm"
+          if test -e public/arcade/cloud-notebook/core.wasm; then cmp "$RUNNER_TEMP/cloud.wasm" public/arcade/cloud-notebook/core.wasm; fi
+          CLOUD_NOTE_NATIVE=1 sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud-native"
+          node scripts/test-cloud-notebook-native.mjs "$RUNNER_TEMP/cloud-native" "$RUNNER_TEMP/cloud.wasm"
+          wc -c "$RUNNER_TEMP/cloud.wasm"
+          sha256sum "$RUNNER_TEMP/cloud.wasm"
+          git hash-object "$RUNNER_TEMP/cloud.wasm"
+          if ! test -e public/arcade/cloud-notebook/core.wasm; then echo "CLOUD_NOTE_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/cloud.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-notebook-compiled
+          path: ${{ runner.temp }}/cloud.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/cloud-notebook/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/cloud-notebook/
+            vendor/ppot-cloud-notebook/
+            scripts/build-cloud-notebook.sh
+            scripts/test-cloud-notebook-browser.mjs
+            scripts/fixtures/cloud-notebook-maps.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cloud-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/cloud-deps/node_modules" node_modules
+          "$RUNNER_TEMP/cloud-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/cloud-notebook/CloudNotebook.tsx
+          "$RUNNER_TEMP/cloud-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/cloud-notebook/core.wasm; then sh scripts/build-cloud-notebook.sh; fi
+          CLOUD_NOTE_PROOF="$RUNNER_TEMP/cloud-cabinet-proof" node scripts/test-cloud-notebook-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloud-notebook-real-browser
+          path: ${{ runner.temp }}/cloud-cabinet-proof
+          if-no-files-found: error
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-cloud-notebook'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real game discovery and independent full progress
+        env:
+          POCKET_NATURAL_ONLY: skybook
+          QA_OUTPUT: cloud-notebook-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloud-notebook-real-rush
+          path: cloud-notebook-rush-proof
+          if-no-files-found: ignore
