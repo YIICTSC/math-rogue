@@ -2,26 +2,38 @@
 export const recentThumbRecipes=[
  {
   "id": "lab/pocket-farkle-classroom-dice",
-  "evidence": "A selected die is held in an actual rolling tableau",
+  "evidence": "A real held die and its arithmetic preview are visible on the play board",
   "input": [
    {
     "keys": [
      "z"
     ],
-    "ms": 60,
-    "after": 40
+    "ms": 75,
+    "after": 55
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 65,
+    "after": 55
    }
   ],
   "shell": ".farkle-classroom-dice",
   "ready": {
-   "attr": "data-dice-scene",
-   "equals": "board"
+   "attr": "data-dice-phase",
+   "equals": "1"
   },
   "phase": {
    "attr": "data-dice-scene",
    "values": [
     "board"
    ]
+  },
+  "initialMs": 160,
+  "witness": {
+   "attr": "data-dice-held",
+   "min": 1
   }
  },
  {
@@ -1071,12 +1083,12 @@ export const recentThumbRecipes=[
   "shell": ".quiet-moon-landing",
   "ready": {
    "attr": "data-moon-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-moon-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1108,12 +1120,12 @@ export const recentThumbRecipes=[
   "shell": ".kitten-balloon-relay",
   "ready": {
    "attr": "data-kitten-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-kitten-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1145,12 +1157,12 @@ export const recentThumbRecipes=[
   "shell": ".star-number-grid",
   "ready": {
    "attr": "data-star-grid-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-star-grid-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1182,12 +1194,12 @@ export const recentThumbRecipes=[
   "shell": ".forkline-rally",
   "ready": {
    "attr": "data-forkline-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-forkline-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1219,12 +1231,12 @@ export const recentThumbRecipes=[
   "shell": ".prism-imprint-hall",
   "ready": {
    "attr": "data-prism-hall-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-prism-hall-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1256,12 +1268,12 @@ export const recentThumbRecipes=[
   "shell": ".dusk-aviary-guide",
   "ready": {
    "attr": "data-aviary-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-aviary-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1293,12 +1305,12 @@ export const recentThumbRecipes=[
   "shell": ".sunset-tesserae-box",
   "ready": {
    "attr": "data-sunset-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-sunset-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1330,12 +1342,12 @@ export const recentThumbRecipes=[
   "shell": ".livewire-lantern",
   "ready": {
    "attr": "data-livewire-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-livewire-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1374,12 +1386,12 @@ export const recentThumbRecipes=[
   "shell": ".ebbtide-lock-survey",
   "ready": {
    "attr": "data-ebbtide-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-ebbtide-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1411,12 +1423,12 @@ export const recentThumbRecipes=[
   "shell": ".split-footwork",
   "ready": {
    "attr": "data-footwork-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-footwork-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1448,12 +1460,12 @@ export const recentThumbRecipes=[
   "shell": ".automaton-postcard-slide",
   "ready": {
    "attr": "data-postcard-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-postcard-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1478,12 +1490,12 @@ export const recentThumbRecipes=[
   "shell": ".mist-canopy-lab",
   "ready": {
    "attr": "data-mist-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-mist-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1515,12 +1527,12 @@ export const recentThumbRecipes=[
   "shell": ".fold-atlas-circuit",
   "ready": {
    "attr": "data-fold-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-fold-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1552,12 +1564,12 @@ export const recentThumbRecipes=[
   "shell": ".sunpatch-nap-nook",
   "ready": {
    "attr": "data-nook-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-nook-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1589,12 +1601,12 @@ export const recentThumbRecipes=[
   "shell": ".market-trio-conveyor",
   "ready": {
    "attr": "data-trio-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-trio-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1626,12 +1638,12 @@ export const recentThumbRecipes=[
   "shell": ".warp-shuttle-sprint",
   "ready": {
    "attr": "data-warp-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-warp-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1663,12 +1675,12 @@ export const recentThumbRecipes=[
   "shell": ".mosslight-breath-survey",
   "ready": {
    "attr": "data-moss-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-moss-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1700,12 +1712,12 @@ export const recentThumbRecipes=[
   "shell": ".sunbeam-crossing-guide",
   "ready": {
    "attr": "data-guide-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-guide-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1737,12 +1749,12 @@ export const recentThumbRecipes=[
   "shell": ".kana-trail-tickets",
   "ready": {
    "attr": "data-trail-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-trail-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1779,12 +1791,12 @@ export const recentThumbRecipes=[
   "shell": ".windowlight-photo-run",
   "ready": {
    "attr": "data-photo-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-photo-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1816,12 +1828,12 @@ export const recentThumbRecipes=[
   "shell": ".ridge-rope-partners",
   "ready": {
    "attr": "data-rope-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-rope-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1853,12 +1865,12 @@ export const recentThumbRecipes=[
   "shell": ".arcane-panel-bowl",
   "ready": {
    "attr": "data-bowl-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-bowl-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1890,12 +1902,12 @@ export const recentThumbRecipes=[
   "shell": ".arrow-lift-courier",
   "ready": {
    "attr": "data-lift-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-lift-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -1920,12 +1932,12 @@ export const recentThumbRecipes=[
   "shell": ".polaris-coil-ferry",
   "ready": {
    "attr": "data-coil-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-coil-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1957,12 +1969,12 @@ export const recentThumbRecipes=[
   "shell": ".moonshade-clearance-hall",
   "ready": {
    "attr": "data-hall-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-hall-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -1994,12 +2006,12 @@ export const recentThumbRecipes=[
   "shell": ".starhouse-lift-keeper",
   "ready": {
    "attr": "data-lift-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-lift-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -2031,12 +2043,12 @@ export const recentThumbRecipes=[
   "shell": ".glaze-stamp-guild",
   "ready": {
    "attr": "data-glaze-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-glaze-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -2069,12 +2081,12 @@ export const recentThumbRecipes=[
   "shell": ".echo-dial-receiver",
   "ready": {
    "attr": "data-echo-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-echo-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -2106,12 +2118,12 @@ export const recentThumbRecipes=[
   "shell": ".saltwind-barter-ports",
   "ready": {
    "attr": "data-salt-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-salt-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -2143,12 +2155,12 @@ export const recentThumbRecipes=[
   "shell": ".specimen-scale-bench",
   "ready": {
    "attr": "data-scale-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-scale-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {
@@ -2178,12 +2190,12 @@ export const recentThumbRecipes=[
   "shell": ".sunbeam-marble-works",
   "ready": {
    "attr": "data-marble-scene",
-   "equals": "room"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-marble-scene",
    "values": [
-    "room"
+    "field"
    ]
   },
   "witness": {
@@ -2231,12 +2243,12 @@ export const recentThumbRecipes=[
   "shell": ".chalk-drift-relay",
   "ready": {
    "attr": "data-chalk-scene",
-   "equals": "stage"
+   "equals": "field"
   },
   "phase": {
    "attr": "data-chalk-scene",
    "values": [
-    "stage"
+    "field"
    ]
   },
   "witness": {

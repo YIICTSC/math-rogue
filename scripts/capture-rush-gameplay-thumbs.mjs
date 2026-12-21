@@ -32,13 +32,10 @@ const fixture=[
  "import {createRoot} from 'react-dom/client';",
  "import './src/mini-games/after-school-rush/arcade.css';",
  "import './src/mini-games/after-school-rush/pocket/pocketOnly.css';",
- "const params=new URLSearchParams(location.search), id=params.get('id');",
- "const embedded=params.get('full')!=='1';",
- "const languageMode=params.get('language')??'JAPANESE';",
- "const status={id,ends:[],ready:0,entries:[],failure:null};",
+ "const status={id:null,ends:[],ready:0,entries:[],failure:null,open:null};",
  "Object.assign(window,{__rushCapture:status});",
  "const onPlayable=()=>status.ready++;const onTrialEnd=result=>status.ends.push(result);",
- "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);createRoot(document.getElementById('root')).render(<div className='asr-root'><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);}).catch(error=>{status.failure=String(error);console.error(error);});"
+ "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);const mount=createRoot(document.getElementById('root'));let serial=0;status.open=({id,mode,language})=>{const embedded=mode!=='full', languageMode=language??'JAPANESE';localStorage.clear();sessionStorage.clear();status.id=id;status.ends=[];status.ready=0;mount.render(<div className='asr-root' data-rush-capture-id={id} key={++serial}><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);};}).catch(error=>{status.failure=String(error);console.error(error);});"
 ].join('\n');
 try{
  await writeFile(entry,fixture,{flag:'wx'});
@@ -51,28 +48,35 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio','--no-proxy-server']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+route;
  if(process.env.RUSH_CAPTURE_VERBOSE==='1'){const ping=await fetch(url,{signal:AbortSignal.timeout(8000)}); console.log('RUSH_CAPTURE_BOOT',ping.status,(await ping.text()).length);}
+ const page=await browser.newPage({viewport:{width:1120,height:760},deviceScaleFactor:1,reducedMotion:'reduce'});
+ let running=null,errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',msg=>{if(process.env.RUSH_CAPTURE_VERBOSE==='1'&&msg.type()==='error')console.error('RUSH_CAPTURE_CONSOLE',running,msg.text());});
+ if(process.env.RUSH_CAPTURE_VERBOSE==='1')page.on('response',res=>{if(res.request().isNavigationRequest()||res.status()>=400)console.error('RUSH_CAPTURE_RESPONSE',running,res.status(),res.url());});
+ if(process.env.RUSH_CAPTURE_VERBOSE==='1')page.on('requestfailed',req=>console.error('RUSH_CAPTURE_REQUEST_FAILED',running,req.url(),req.failure()?.errorText));
+ await page.clock.install({time:new Date('2026-12-01T00:00:00Z')});
+ await page.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
+ await page.goto(url,{waitUntil:'commit',timeout:20_000});
+ for(let attempt=0;attempt<350&&!await page.evaluate(()=>typeof window.__rushCapture?.open==='function');attempt++){
+  const failure=await page.evaluate(()=>window.__rushCapture?.failure);
+  if(failure)throw Error('cabinet module could not boot: '+failure);
+  await page.clock.runFor(32);await new Promise(r=>setTimeout(r,60));
+ }
+ const registered=await page.evaluate(()=>window.__rushCapture?.entries);
+ assert(Array.isArray(registered)&&registered.length,'cabinet modules did not bootstrap: '+JSON.stringify(errors));
+ if(!f)assert.deepEqual([...seen].sort(),[...new Set(registered)].sort(),'exact live registry coverage');
+ page.setDefaultTimeout(3200);
  for(const r of selected){
-  const p=await browser.newPage({viewport:{width:1120,height:760},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
-  p.on('console',msg=>{if(process.env.RUSH_CAPTURE_VERBOSE==='1'&&msg.type()==='error')console.error('RUSH_CAPTURE_CONSOLE',r.id,msg.text());});
-  if(process.env.RUSH_CAPTURE_VERBOSE==='1')p.on('response',res=>{if(res.request().isNavigationRequest()||res.status()>=400)console.error('RUSH_CAPTURE_RESPONSE',r.id,res.status(),res.url());});
-  if(process.env.RUSH_CAPTURE_VERBOSE==='1')p.on('requestfailed',req=>console.error('RUSH_CAPTURE_REQUEST_FAILED',r.id,req.url(),req.failure()?.errorText));
+  const p=page;
+  running=r.id;errors=[];
   try{
-   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
-   await p.goto(url+'?id='+encodeURIComponent(r.id)+(r.mode==='full'?'&full=1':'')+(r.language?'&language='+r.language:''),{waitUntil:'commit',timeout:20_000});
-   const mount=p.locator('.asr-cabinet-content');
-   for(let attempt=0;attempt<350&&!await mount.count();attempt++){
-    const failure=await p.evaluate(()=>window.__rushCapture?.failure);
-    if(failure)throw Error('cabinet module could not boot: '+failure);
-    await p.clock.runFor(32);await new Promise(r=>setTimeout(r,60));
-   }
-   if(!await mount.count())throw Error('cabinet mount absent: '+JSON.stringify(await p.evaluate(()=>[document.readyState,document.title,!!window.__rushCapture,document.body?.innerText.slice(0,180)])));
-   p.setDefaultTimeout(3200);
-   const registered=await p.evaluate(()=>window.__rushCapture.entries);
-   if(!f)assert.deepEqual([...seen].sort(),[...new Set(registered)].sort(),'exact live registry coverage');
-   else assert(registered.includes(r.id),'active title in live registry '+r.id);
-   const lcd=p.locator(r.ready?.selector??'.asr-cabinet-content .arduboy-display').first();
-   const host=r.shell?p.locator(r.shell):lcd.locator('xpath=ancestor::*[@tabindex][1]');
+   assert(registered.includes(r.id),'active title in live registry '+r.id);
+   await p.evaluate(({id,mode,language})=>window.__rushCapture.open({id,mode,language}),r);
+   const mount=p.locator('[data-rush-capture-id="'+r.id+'"]');
+   for(let attempt=0;attempt<40&&!await mount.count();attempt++){await p.clock.runFor(25);await new Promise(r=>setTimeout(r,5));}
+   assert(await mount.count(),'fresh real cabinet did not mount '+r.id);
+   const lcd=mount.locator(r.ready?.selector??'.asr-cabinet-content .arduboy-display').first();
+   const host=r.shell?mount.locator(r.shell):lcd.locator('xpath=ancestor::*[@tabindex][1]');
    const advance=ms=>p.clock.runFor(ms);
    const runUntil=async(fn,limit=8500)=>{for(let total=0;total<limit;total+=40){if(await fn())return;await advance(40);await new Promise(r=>setTimeout(r,4));}throw Error('cabinet did not reach measurable state: '+r.id);};
    await runUntil(async()=>await lcd.isVisible()&&(!(r.ready?.attr)||(await host.count()&&await host.getAttribute(r.ready.attr)===r.ready.equals)));
@@ -109,7 +113,7 @@ try{
    changed=digest(taken)!==digest(original);
    const ends=await p.evaluate(()=>window.__rushCapture.ends);
    assert.equal(ends.length,0,'recipe ended game before image '+r.id);
-   if(r.phase)assert(r.phase.values.includes(await host.getAttribute(r.phase.attr)),'not in a curated playable state '+r.id);
+   if(r.phase){const actual=await host.getAttribute(r.phase.attr);assert(r.phase.values.includes(actual),'not in a curated playable state '+r.id+': '+r.phase.attr+'='+actual);}
    if(r.witness){
     const value=await host.getAttribute(r.witness.attr);
     assert(value!==null&&(r.witness.values?.includes(value)||Number(value)>=r.witness.min),'play evidence not observed '+r.id+': '+r.witness.attr+'='+value);
@@ -130,7 +134,7 @@ try{
    console.error('RUSH_CAPTURE_FAILED '+r.id+' '+(error?.stack??error));
    if(errors.length)console.error('RUSH_CAPTURE_PAGE_ERROR '+r.id+' '+JSON.stringify(errors));
    if(process.env.RUSH_CAPTURE_CONTINUE!=='1')throw error;
-  }finally{await p.close();}
+  }
  }
  await writeFile(join(output,'manifest-'+shard[1]+'.json'),JSON.stringify(Object.fromEntries(out),null,2)+'\n');
  assert.equal(out.size,selected.length,'capture must include every selected active title');

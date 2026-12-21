@@ -1,9 +1,9 @@
 // IDs 1–50 from the exact staged catalogue. Inputs drive real, licensed adaptations.
 // Evidence labels are scene intent; a changed in-play LCD and manual review are required before publication.
 export const legacyThumbRecipes = [
-  {"id":"roof/hopper-spire-pilot","shell":".hopper-spire","phase":{"attr":"data-spire-phase","values":["1"]},"input":[{"keys":["z"],"ms":65,"after":55},{"keys":["ArrowRight"],"ms":250,"after":55}],"evidence":"Hopper crosses toward a spring"},
+  {"id":"roof/hopper-spire-pilot","shell":".hopper-spire","phase":{"attr":"data-spire-phase","values":["1"]},"input":[{"keys":["ArrowRight"],"ms":250,"after":55}],"evidence":"Hopper crosses toward a spring","ready":{"attr":"data-spire-phase","equals":"1"}},
   {"id":"gym/pocket-breakout-v","shell":".bv-pilot","phase":{"attr":"data-bv-phase","values":["active"]},"input":[{"keys":["z"],"ms":80,"after":55},{"keys":["ArrowRight"],"ms":180,"after":55}],"evidence":"Ball rebounds while the paddle moves"},
-  {"id":"lab/pocket-hollow-seeker","shell":".pocket-hollow","phase":{"attr":"data-hollow-phase","values":["1"]},"input":[{"keys":["ArrowRight"],"ms":360,"after":55}],"evidence":"Player moves toward the open shelter"},
+  {"id":"lab/pocket-hollow-seeker","shell":".pocket-hollow","phase":{"attr":"data-hollow-phase","values":["1"]},"input":[{"keys":["ArrowRight"],"ms":360,"after":55}],"evidence":"Player moves toward the open shelter","ready":{"attr":"data-hollow-phase","equals":"1"}},
   {"id":"roof/pocket-flappy-ball","shell":".fb-pilot","phase":{"attr":"data-fb","values":["active"]},"input":[{"keys":["z"],"ms":100,"after":55},{"keys":["z"],"ms":115,"after":55}],"evidence":"Bird flaps toward the pipe gap"},
   {"id":"lab/pocket-waterline","shell":"[data-waterline-phase]","phase":{"attr":"data-waterline-phase","values":["4","5"]},"input":[{"keys":["ArrowRight"],"ms":55,"after":55},{"keys":["z"],"ms":70,"after":55}],"evidence":"Rotate a pipe and change the water route"},
   {"id":"yard/pocket-pawn-path","shell":".pp-pilot","phase":{"attr":"data-pp","values":["active"]},"input":[{"keys":["z"],"ms":60,"after":55},{"keys":["ArrowRight"],"ms":140,"after":55}],"evidence":"Pawn steps onto a lit trail tile"},
