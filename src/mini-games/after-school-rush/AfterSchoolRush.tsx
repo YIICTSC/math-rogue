@@ -26,6 +26,7 @@ import './after-school-rush.css';
 import './arcade.css';
 import './mix-rush.css';
 import './pocket/pocketOnly.css';
+import './rushMobileLayout.css';
 import { RushTitle } from './RushTitle';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
@@ -259,7 +260,9 @@ function AfterSchoolRushScene({
   const game=active?stage.round.entry.game:undefined;
   const origin=pocketActive?POCKET_ORIGINS[pocketActive]:undefined;
   const isFinale=Boolean(game?.boss);
-  const remaining=active?remainingTime(stage):0;
+  const remaining=stage.tag==='play'?remainingTime(stage):0;
+  const seconds=(Math.ceil(remaining/100)/10).toFixed(1);
+  const timerText=l(`${seconds} 秒`,`${seconds} s`,`${seconds} びょう`);
   const skin={'--asr-accent':isFinale?'#ffb4b7':'#ffdc68','--asr-backdrop':'url("'+assetUrl(HALL)+'")'} as React.CSSProperties;
   const archiveRecords=pocketList(genre);
   const progressFor=(id:LicensedPocketKey)=>id===SPIRE_KEY?spireProgress:wavePocket[id];
@@ -355,9 +358,11 @@ function AfterSchoolRushScene({
             {isFinale?l('最終ラウンド','Final round','さいしゅう ラウンド'):stage.tag==='ready'?l('出番！','You’re up!','でばん！'):l('挑戦中','In play','ちょうせんちゅう')} · {l('ステージ','Stage','ステージ')} {difficulty(stage.run)+1}
           </div>
           <div className="asr-block-progress" aria-hidden="true">{Array.from({ length: RUSH_BLOCK }, (_, i) => <i key={i} data-done={i < (stage.run.number - 1) % RUSH_BLOCK} data-current={i === (stage.run.number - 1) % RUSH_BLOCK}>{i === RUSH_BLOCK - 1 ? '◆' : '●'}</i>)}</div>
-          {stage.tag === 'play' && <div className="asr-time" data-urgent={remaining <= 2000}>
-            <meter aria-label={l('残り時間', 'Time remaining', 'のこりじかん')} min={0} max={stage.round.duration / stage.round.speed} value={remaining} />
-            <b aria-hidden="true">{(Math.ceil(remaining / 100) / 10).toFixed(1)}</b>
+          {stage.tag === 'play' && <div className="asr-time" data-asr-clock data-urgent={remaining <= 2000}>
+            <span aria-hidden="true">{l('残り', 'Time', 'のこり')}</span>
+            <meter aria-label={l('残り時間', 'Time remaining', 'のこりじかん')} aria-valuetext={timerText}
+              min={0} max={stage.round.duration / stage.round.speed} value={remaining} />
+            <b aria-hidden="true">{timerText}</b>
           </div>}
           {stage.tag === 'feedback' && <div className="asr-verdict" role="status" data-outcome={stage.outcome}>
             <Sprite name={stage.outcome === 'clear' ? 'bell' : 'hourglass'} />
@@ -367,12 +372,14 @@ function AfterSchoolRushScene({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
+          <div className="asr-cabinet-content">
           {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
               seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:1} hostTimedOut={stage.tag==='feedback'&&stage.outcome==='time'}
               onPlayable={()=>encounterPocket(pocketActive)}
               onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
               languageMode={languageMode}/> : null}
+          </div>
         </section>
         {paused && <div className="asr-pause" role="dialog" aria-modal="true" aria-label={l('一時停止', 'Paused', 'いちじていし')} data-gamepad-modal>
           <section>
