@@ -1,0 +1,5 @@
+Acorn Loop Catcher / くるり木の実キャッチ
+Concept credit: phoboslab's Crate Confusion. Their initial Crate Confusion commit is 248856ebfb834df2f2d3e9d1eac829385407aeeb (introduced crate-confusion/game.cpp).
+Reviewed exact release pin: https://github.com/phoboslab/arduboy-games/blob/de5e8589f20aeb48179b459172e0971f136dbc57/crate-confusion/game.cpp
+Concepts only: L138–144 horizontal edge wrap, L162–168 and L176 collecting adds a bounded resource. Source blob 58670dd2d1becc943cdbfe22a3abf1148265ec7e; upstream repo README directly licenses all games under MIT (license blob b9fad08ad1b366542f0cc7366701895372a328f4). Exact unmodified upstream notice (including its OBONO copyright credit): COPYING.txt.
+No original code, flight physics, interaction values, maps, collision/layouts, art, tunes, or ROM/HEX shipped. New eight-slot ground carousel, heading/braking logic, shape-select-and-open controls, original catches/difficulty, art/effects, independent saving.

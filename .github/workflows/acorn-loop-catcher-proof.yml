@@ -1,0 +1,83 @@
+name: Acorn Loop Catcher scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-acorn-loop-catcher']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/acorn-loop-catcher/**'
+      - 'public/arcade/acorn-loop-catcher/**'
+      - 'vendor/phoboslab-acorn-scope/**'
+      - 'scripts/build-acorn-loop-catcher.sh'
+      - 'scripts/test-acorn-loop-catcher-*.mjs'
+      - 'scripts/fixtures/acorn-loop-routes.mjs'
+      - '.github/workflows/acorn-loop-catcher-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-acorn-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/phoboslab-acorn-scope
+            public/arcade/acorn-loop-catcher
+            scripts/build-acorn-loop-catcher.sh
+            scripts/test-acorn-loop-catcher-native.mjs
+            scripts/fixtures/acorn-loop-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact MIT scope and build twice
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/phoboslab/arduboy-games/de5e8589f20aeb48179b459172e0971f136dbc57
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/acorn-license
+          curl -fsSL --retry 2 "$url/crate-confusion/game.cpp" -o /tmp/acorn-upstream
+          test "$(git hash-object /tmp/acorn-license)" = b9fad08ad1b366542f0cc7366701895372a328f4
+          test "$(git hash-object /tmp/acorn-upstream)" = 58670dd2d1becc943cdbfe22a3abf1148265ec7e
+          cmp /tmp/acorn-license vendor/phoboslab-acorn-scope/COPYING.txt
+          cmp /tmp/acorn-license public/arcade/acorn-loop-catcher/COPYING.txt
+          sed -n '138,144p;162,168p;176p' /tmp/acorn-upstream
+          sh scripts/build-acorn-loop-catcher.sh /tmp/acorn.wasm
+          sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-repeat.wasm
+          cmp /tmp/acorn.wasm /tmp/acorn-repeat.wasm
+          if [ -f public/arcade/acorn-loop-catcher/core.wasm ]; then cmp /tmp/acorn.wasm public/arcade/acorn-loop-catcher/core.wasm; fi
+          ACORN_NATIVE=1 sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-oracle
+          node scripts/test-acorn-loop-catcher-native.mjs /tmp/acorn.wasm /tmp/acorn-oracle
+          printf 'ACORN_WASM_BASE64='
+          base64 -w0 /tmp/acorn.wasm
+          printf '\n'
+          sha256sum /tmp/acorn.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Use the verified engine and exercise six genuine cabinet viewports
+        run: |
+          sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-screen.wasm
+          if [ -f public/arcade/acorn-loop-catcher/core.wasm ]; then cmp /tmp/acorn-screen.wasm public/arcade/acorn-loop-catcher/core.wasm; else cp /tmp/acorn-screen.wasm public/arcade/acorn-loop-catcher/core.wasm; fi
+          node scripts/test-acorn-loop-catcher-browser.mjs
+        env:
+          ACORN_PROOF: acorn-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: acorn-loop-catcher-six-cabinets
+          path: acorn-proof
+          if-no-files-found: ignore
