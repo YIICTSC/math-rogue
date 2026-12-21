@@ -49,7 +49,7 @@ for(let i=0;i<3;i++){
 }
 assert.equal(g(0),3);
 begin(0,true);for(let i=0;i<100;i++)tick(4);assert.equal(g(3),0);assert.equal(g(7),0);tick(0);
-tap(2);tap(16);assert.equal(g(6),1);const planned=[2,1,2,1,2,1,2,1,2,1];
+tap(2);tap(16);assert.equal(g(6),1);const planned=Array.from({length:25},(_,i)=>i%2?1:2);
 for(const d of planned){tap(d);if(g(13))break;}assert.equal(g(13),1);assert.equal(g(6),0);assert.equal(g(7),0);assert.equal(g(10),6);
 let seed=90192133;
 for(let j=0;j<9;j++){begin(j-1,j===0);for(let i=0;i<300;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;tick(seed>>>26);}}
