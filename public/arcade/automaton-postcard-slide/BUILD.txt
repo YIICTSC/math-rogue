@@ -1,0 +1,5 @@
+Automaton Postcard Slide freestanding browser kernel (not a ROM).
+  sh scripts/build-automaton-postcard-slide.sh public/arcade/automaton-postcard-slide/core.wasm
+  POSTCARD_NATIVE=1 sh scripts/build-automaton-postcard-slide.sh /tmp/postcard-native
+  node scripts/test-automaton-postcard-slide-native.mjs /tmp/postcard-native public/arcade/automaton-postcard-slide/core.wasm
+Ubuntu 24.04 online CI uses system clang and lld. See SOURCE and COPYING for original attribution and scope.

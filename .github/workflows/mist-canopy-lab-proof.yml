@@ -1,0 +1,91 @@
+name: Mist Canopy Lab scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-mist-canopy-lab']
+    paths:
+      - '.github/workflows/mist-canopy-lab-proof.yml'
+      - 'scripts/*mist-canopy-lab*'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/mist-canopy-lab/**'
+      - 'vendor/waday-mist-canopy/**'
+      - 'public/arcade/mist-canopy-lab/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-mist-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/waday-mist-canopy
+            public/arcade/mist-canopy-lab
+            scripts/build-mist-canopy-lab.sh
+            scripts/test-mist-canopy-lab-native.mjs
+            scripts/fixtures/mist-canopy-lab.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all eight courses
+        run: |
+          source=https://raw.githubusercontent.com/waday/to/7963735f536276affbcf964f80ca3f14d41b392f
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/mist-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/mist-README"
+          curl -fsSL --retry 2 "$source/actor.cpp" -o "$RUNNER_TEMP/mist-orig"
+          test "$(git hash-object "$RUNNER_TEMP/mist-MIT")" = 810036457082ecaa4ff6a180bee07e8d9db66f5a
+          test "$(git hash-object "$RUNNER_TEMP/mist-README")" = 29d27aed08d4367dda0155615c4869ca7033ca69
+          test "$(git hash-object "$RUNNER_TEMP/mist-orig")" = ee896a246c07fd3c80946fc0c1d18c8fc07f6927
+          curl -fsSL --retry 2 "https://raw.githubusercontent.com/d371ed/i4arduboy/60e156f4a01d1db1a71d990f2577496eebd43bdb/LICENSE" -o "$RUNNER_TEMP/mist-lineage"
+          test "$(git hash-object "$RUNNER_TEMP/mist-lineage")" = d2b17d0bcbf36d0ddde8b97dc3de2a6179ef1d89
+          cmp "$RUNNER_TEMP/mist-lineage" public/arcade/mist-canopy-lab/NOTICE.txt
+          cmp "$RUNNER_TEMP/mist-MIT" public/arcade/mist-canopy-lab/COPYING.txt
+          sh scripts/build-mist-canopy-lab.sh "$RUNNER_TEMP/mist.wasm"
+          sh scripts/build-mist-canopy-lab.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/mist.wasm" "$RUNNER_TEMP/repeat.wasm"
+          MIST_NATIVE=1 sh scripts/build-mist-canopy-lab.sh "$RUNNER_TEMP/mist-native"
+          node scripts/test-mist-canopy-lab-native.mjs "$RUNNER_TEMP/mist-native" "$RUNNER_TEMP/mist.wasm"
+          if [ -f public/arcade/mist-canopy-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/mist.wasm" public/arcade/mist-canopy-lab/core.wasm
+          else
+            printf 'MIST_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/mist.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/mist.wasm"
+          git hash-object "$RUNNER_TEMP/mist.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/mist-canopy-lab/MistCanopyLab.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Steer each original stage via real keys and phone-size held touch
+        run: |
+          sh scripts/build-mist-canopy-lab.sh "$RUNNER_TEMP/mist-screen.wasm"
+          if [ -f public/arcade/mist-canopy-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/mist-screen.wasm" public/arcade/mist-canopy-lab/core.wasm
+          else
+            export MIST_TEMP_WASM="$RUNNER_TEMP/mist-screen.wasm"
+          fi
+          node scripts/test-mist-canopy-lab-browser.mjs
+        env:
+          MIST_PROOF: mist-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mist-real-cabinets
+          path: mist-proof
+          if-no-files-found: ignore

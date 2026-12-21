@@ -1,0 +1,5 @@
+Automaton Postcard Slide / からくり絵はがき
+Arduboy rule reference: Slide-XL by Frank van de Ven, MIT © 2025 FrankVanDeVen. Catalog Puzzle/Slide-XL.hex.
+Exact first-party commit https://github.com/FrankVanDeVen/Slide-XL/tree/0b0b1606bdc1be45070ea8cd1b8d24c3089c8d7e
+Slide-XL.ino L138–183 only: exchange with the neighbouring blank when inside the board. Source blob b4e21a466e8347bb38018bc99b85e02658fc4c71; README a27c8bb6dcb87f95c06e19b30a0c28eeaf17820e; LICENSE 9887401fa858ccb8e9ca484ad8e4f27b79cba514, unmodified in COPYING.txt.
+The independent kernel, authored arrangements, undo/preview, numbered postcard artwork, menus, movement interpolation, language, original local audio and tests are this edition's new work. No source implementation, assets, levels, pictures, palette, fonts, timing values, audio, ROM or device library from Slide-XL ships.

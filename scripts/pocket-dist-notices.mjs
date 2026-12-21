@@ -51,6 +51,18 @@ export const pocketDistributions = [
   { core: 'arcade/livewire-lantern/core.wasm', required: true, notices: [
     'arcade/livewire-lantern/COPYING.txt', 'arcade/livewire-lantern/SOURCE.txt', 'arcade/livewire-lantern/BUILD.txt',
   ] },
+  { core: 'arcade/ebbtide-lock-survey/core.wasm', required: true, notices: [
+    'arcade/ebbtide-lock-survey/COPYING.txt', 'arcade/ebbtide-lock-survey/SOURCE.txt', 'arcade/ebbtide-lock-survey/BUILD.txt',
+  ] },
+  { core: 'arcade/split-footwork/core.wasm', required: true, notices: [
+    'arcade/split-footwork/COPYING.txt', 'arcade/split-footwork/SOURCE.txt', 'arcade/split-footwork/BUILD.txt',
+  ] },
+  { core: 'arcade/automaton-postcard-slide/core.wasm', required: true, notices: [
+    'arcade/automaton-postcard-slide/COPYING.txt', 'arcade/automaton-postcard-slide/SOURCE.txt', 'arcade/automaton-postcard-slide/BUILD.txt',
+  ] },
+  { core: 'arcade/mist-canopy-lab/core.wasm', required: true, notices: [
+    'arcade/mist-canopy-lab/COPYING.txt', 'arcade/mist-canopy-lab/SOURCE.txt', 'arcade/mist-canopy-lab/BUILD.txt', 'arcade/mist-canopy-lab/NOTICE.txt',
+  ] },
   { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
     'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
   ] },

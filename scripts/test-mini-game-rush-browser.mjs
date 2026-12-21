@@ -80,6 +80,10 @@ const expected=[
  'yard/pocket-dusk-aviary-guide',
  'lab/pocket-sunset-tesserae-box',
  'yard/pocket-livewire-lantern',
+ 'yard/pocket-ebbtide-lock-survey',
+ 'gym/pocket-split-footwork',
+ 'lab/pocket-automaton-postcard-slide',
+ 'yard/pocket-mist-canopy-lab',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -199,7 +203,7 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',20],['puzzle',40],['explore',15],['race',5],['sports',5],['care',8]];
+  const genreSizes=[['action',21],['puzzle',41],['explore',16],['race',5],['sports',6],['care',8]];
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
@@ -229,6 +233,10 @@ try{
   assert(canonicalShelves.care.includes('yard/pocket-dusk-aviary-guide'),'Dusk Aviary Guide belongs to care');
   assert(canonicalShelves.puzzle.includes('lab/pocket-sunset-tesserae-box'),'Sunset Tesserae Box belongs to puzzle');
   assert(canonicalShelves.action.includes('yard/pocket-livewire-lantern'),'Livewire Lantern belongs to action');
+  assert(canonicalShelves.explore.includes('yard/pocket-ebbtide-lock-survey'),'Ebbtide Lock Survey belongs to explore');
+  assert(canonicalShelves.sports.includes('gym/pocket-split-footwork'),'After-School Split Footwork belongs to sports');
+  assert(canonicalShelves.puzzle.includes('lab/pocket-automaton-postcard-slide'),'Automaton Postcard Slide belongs to puzzle');
+  assert(canonicalShelves.action.includes('yard/pocket-mist-canopy-lab'),'Mist Canopy Lab belongs to action');
   for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');

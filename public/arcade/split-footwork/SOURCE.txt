@@ -1,0 +1,6 @@
+放課後 スプリット・フットワーク / After-School Split Footwork
+Original independent sporting game. Rule inspiration only: AthleticBoy, Frank van de Ven, Arduboy catalog Action/AthleticBoy.hex. Copyright (c) 2024 FrankVanDeVen, MIT; matching notice in COPYING.txt.
+Pin https://github.com/FrankVanDeVen/AthleticBoy/tree/7025f0458cf5f712bf25b9fe7478b903cc7b4cbc
+AthleticBoy.ino blob fd2d22c5489719a2d33a0136c266f900a0caa7db; README.md blob dbdfe8a1ffcaef0efdb23f87185be686f2112359; LICENSE blob 3b1b7040e8ea12d37529a3f0b29ed3cb7de3b4e6.
+Only source concept: recover one point of a limited attempt reserve after a legitimate scene completion. https://github.com/FrankVanDeVen/AthleticBoy/blob/7025f0458cf5f712bf25b9fe7478b903cc7b4cbc/AthleticBoy.ino#L580-L581
+Original developer notes mention the MSX Athletic Land. This game uses none of that earlier game's expression, nor the Arduboy game's obstacle layout, sprites, characters, graphics, title design, constants, timed scenes, sounds, binary/ROM, libraries, or code. All implementation is original for Learning Rogue: alternate left/right foot strides, approach/depth/personally selected lane and accepted foot, precision scoring, restarts, text, sound, save, and eight new courts.

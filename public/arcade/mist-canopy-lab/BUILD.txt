@@ -1,0 +1,5 @@
+Original Learning Rogue cabinet, no original cartridge.
+Deterministic core: sh scripts/build-mist-canopy-lab.sh public/arcade/mist-canopy-lab/core.wasm
+Native oracle: MIST_NATIVE=1 sh scripts/build-mist-canopy-lab.sh /tmp/mist-native
+Test: node scripts/test-mist-canopy-lab-native.mjs /tmp/mist-native public/arcade/mist-canopy-lab/core.wasm
+Freestanding C++17 with LLVM clang++; UI uses the shared Learning Rogue handheld frame.
