@@ -137,7 +137,7 @@ try{
    await clock(12_600);await want('phase',0);assert.deepEqual((await data()).ends,[]);await want('waiting',0);const y=await n('y');await d.held(4,240);assert((await n('y'))<y);
    await page.locator('#cut').click();await clock(70);await want('phase',3);await want('cut',1);assert.equal((await data()).found,0);await shot('host-cut');
   }else if(kind==='same-path-lift'){
-   await d.crossing(8,0,true);assert.equal(await n('last-band'),1);assert.equal(await n('last-trail'),0);
+   await d.crossing(8,0,true,()=>shot('actual-skid-before-chalk-release'));assert.equal(await n('last-band'),1);assert.equal(await n('last-trail'),0);
    assert.equal(await n('phase'),0);assert.equal(await n('stock'),1);assert.equal((await data()).found,0);
    await shot('valid-position-without-chalk');
    await finish(8);assert.deepEqual((await data()).ends,[true]);await shot('chalk-through-all-flags');

@@ -16,10 +16,11 @@ export function chalkDriver({host,hold,reach,advance}){
   const drop=await hold(turn);try{await want('gate-in',9);}finally{await drop();}
   return {d,back};
  }
- async function crossing(r,i,lateLift=false){
+ async function crossing(r,i,lateLift=false,beforeFlag){
   const {d,back}=await prep(r,i);
   const turn=await hold(back|32);try{
    await want('gate-in',1);assert((await n('vel'))*d>=10);assert((await n('head'))*d<=-2);assert((await n('trail'))>=4);
+   await beforeFlag?.();
   }finally{await turn();}
   const cross=await hold(back|(lateLift?0:32));try{await want('gate-in',0);await want('report',lateLift?2:3);}finally{await cross();}
   await want('last-band',1);assert((await n('last-vel'))*d>=10);assert((await n('last-head'))*d<=-2);
