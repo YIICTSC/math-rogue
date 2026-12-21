@@ -1,0 +1,5 @@
+Glaze Stamp Guild freestanding game kernel (not a ROM).
+  sh scripts/build-glaze-stamp-guild.sh public/arcade/glaze-stamp-guild/core.wasm
+  GLAZE_NATIVE=1 sh scripts/build-glaze-stamp-guild.sh /tmp/glaze-stamp-native
+  node scripts/test-glaze-stamp-guild-native.mjs /tmp/glaze-stamp-native public/arcade/glaze-stamp-guild/core.wasm
+Ubuntu 24.04 default clang/lld. Read SOURCE and COPYING for narrowly scoped attribution.
