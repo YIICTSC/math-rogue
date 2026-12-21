@@ -151,6 +151,32 @@ on:
       - 'scripts/fixtures/rush-97-batch.mjs'
       - 'scripts/fixtures/rush-101-batch.mjs'
       - 'scripts/fixtures/rush-105-batch.mjs'
+      - 'scripts/fixtures/rush-109-batch.mjs'
+      - 'scripts/fixtures/pocket-native-expectations.mjs'
+      - 'vendor/felipe-ridge-rope/**'
+      - 'public/arcade/ridge-rope-partners/**'
+      - 'scripts/build-ridge-rope-partners.sh'
+      - 'scripts/test-ridge-rope-partners-native.mjs'
+      - 'scripts/fixtures/ridge-rope-partners.mjs'
+      - 'scripts/fixtures/ridge-rope-rush-driver.mjs'
+      - 'vendor/chugstein-panel-bowl/**'
+      - 'public/arcade/arcane-panel-bowl/**'
+      - 'scripts/build-arcane-panel-bowl.sh'
+      - 'scripts/test-arcane-panel-bowl-native.mjs'
+      - 'scripts/fixtures/arcane-panel-bowl.mjs'
+      - 'scripts/fixtures/arcane-bowl-rush-driver.mjs'
+      - 'public/arcade/arrow-lift-courier/**'
+      - 'vendor/blinky-arrow-lift/**'
+      - 'scripts/build-arrow-lift-courier.sh'
+      - 'scripts/test-arrow-lift-courier-native.mjs'
+      - 'scripts/fixtures/arrow-lift-courier.mjs'
+      - 'scripts/fixtures/arrow-lift-courier-rush-driver.mjs'
+      - 'vendor/mariess-polaris-coil/**'
+      - 'public/arcade/polaris-coil-ferry/**'
+      - 'scripts/build-polaris-coil-ferry.sh'
+      - 'scripts/test-polaris-coil-ferry-native.mjs'
+      - 'scripts/fixtures/polaris-coil-ferry.mjs'
+      - 'scripts/fixtures/polaris-coil-rush-driver.mjs'
       - 'vendor/fuopy-mosslight/**'
       - 'public/arcade/mosslight-breath-survey/**'
       - 'scripts/build-mosslight-breath-survey.sh'
@@ -565,7 +591,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 628 actual browser cases split across five shards (126/126/126/125/125) without losing coverage.
+        # 660 actual browser cases split across five shards (132 each) without losing coverage.
         shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -731,6 +757,26 @@ jobs:
             scripts/build-windowlight-photo-run.sh
             scripts/test-windowlight-photo-run-native.mjs
             scripts/fixtures/windowlight-photo-run.mjs
+            vendor/felipe-ridge-rope
+            public/arcade/ridge-rope-partners
+            scripts/build-ridge-rope-partners.sh
+            scripts/test-ridge-rope-partners-native.mjs
+            scripts/fixtures/ridge-rope-partners.mjs
+            vendor/chugstein-panel-bowl
+            public/arcade/arcane-panel-bowl
+            scripts/build-arcane-panel-bowl.sh
+            scripts/test-arcane-panel-bowl-native.mjs
+            scripts/fixtures/arcane-panel-bowl.mjs
+            public/arcade/arrow-lift-courier
+            vendor/blinky-arrow-lift
+            scripts/build-arrow-lift-courier.sh
+            scripts/test-arrow-lift-courier-native.mjs
+            scripts/fixtures/arrow-lift-courier.mjs
+            vendor/mariess-polaris-coil
+            public/arcade/polaris-coil-ferry
+            scripts/build-polaris-coil-ferry.sh
+            scripts/test-polaris-coil-ferry-native.mjs
+            scripts/fixtures/polaris-coil-ferry.mjs
             public/arcade/forkline-rally
             scripts/build-forkline-rally.sh
             scripts/test-forkline-rally-native.mjs
@@ -1916,6 +1962,85 @@ jobs:
           cmp "$RUNNER_TEMP/photo.wasm" public/arcade/windowlight-photo-run/core.wasm
           wc -c "$RUNNER_TEMP/photo.wasm"
           git hash-object "$RUNNER_TEMP/photo.wasm"
+
+      - name: Verify pinned author MIT and independent ridge kernel
+        run: |
+          src=https://raw.githubusercontent.com/felipemanga/HelloCommander/f540d0ab1f7c5386459569f92d536bebf7ed6345
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/rope-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/rope-author"
+          curl -fsSL --retry 2 "$src/world.h" -o "$RUNNER_TEMP/rope-cost"
+          curl -fsSL --retry 2 "$src/statePlayerTurn.cpp" -o "$RUNNER_TEMP/rope-preview"
+          test "$(git hash-object "$RUNNER_TEMP/rope-MIT")" = a626205492c13c2e9048457be42db87f22642d77
+          test "$(git hash-object "$RUNNER_TEMP/rope-author")" = 11e67cba32200260e1c2e4666176e0c4d0d1956b
+          test "$(git hash-object "$RUNNER_TEMP/rope-cost")" = 5259ed687bf5e928ab52cd110c95f53ab96eacd6
+          test "$(git hash-object "$RUNNER_TEMP/rope-preview")" = ecd402a9b603366bc1b3464f1ef057dd45e339fa
+          cmp "$RUNNER_TEMP/rope-MIT" public/arcade/ridge-rope-partners/COPYING.txt
+          sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/rope.wasm"
+          sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/rope.wasm" "$RUNNER_TEMP/repeat.wasm"
+          ROPES_NATIVE=1 sh scripts/build-ridge-rope-partners.sh "$RUNNER_TEMP/rope-native"
+          node scripts/test-ridge-rope-partners-native.mjs "$RUNNER_TEMP/rope-native" "$RUNNER_TEMP/rope.wasm"
+          cmp "$RUNNER_TEMP/rope.wasm" public/arcade/ridge-rope-partners/core.wasm
+          wc -c "$RUNNER_TEMP/rope.wasm"
+          git hash-object "$RUNNER_TEMP/rope.wasm"
+      - name: Match upstream MIT author evidence and exercise all authored courts
+        run: |
+          source=https://raw.githubusercontent.com/jaychugstein/Puck-The-Duck/cf6a09f2fb4406f7a043f60e5e8a29e5aea2c2a5
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/bowl-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/bowl-info"
+          curl -fsSL --retry 2 "$source/PuckTheDuck/PuckTheDuck.ino" -o "$RUNNER_TEMP/bowl-orig"
+          test "$(git hash-object "$RUNNER_TEMP/bowl-MIT")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/bowl-info")" = dcecf55bb6301bb854c8806a457fce320d25350b
+          test "$(git hash-object "$RUNNER_TEMP/bowl-orig")" = 7c0ad61d5a11ca916f2b720b4e41a0f874cac3e6
+          cmp "$RUNNER_TEMP/bowl-MIT" public/arcade/arcane-panel-bowl/COPYING.txt
+          sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/bowl.wasm"
+          sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/bowl.wasm" "$RUNNER_TEMP/repeat.wasm"
+          BOWL_NATIVE=1 sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/bowl-native"
+          node scripts/test-arcane-panel-bowl-native.mjs "$RUNNER_TEMP/bowl-native" "$RUNNER_TEMP/bowl.wasm"
+          cmp "$RUNNER_TEMP/bowl.wasm" public/arcade/arcane-panel-bowl/core.wasm
+          wc -c "$RUNNER_TEMP/bowl.wasm"
+          git hash-object "$RUNNER_TEMP/bowl.wasm"
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/MrBlinky/puzzle-banana/625f13e67b9ab07040060fa74d56eb1f96a4a86c
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
+          curl -fsSL --retry 2 "$source/puzzlebanana.ino" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = 0e259d42c996742e9e3cba14c677129b2c1b6311
+          test "$(git hash-object "$RUNNER_TEMP/readme")" = c5322656af3cb9e990a50a3d6b00c70f9b541f8e
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = 9ff9a9869ffef63d209e0289ddd8849763461714
+          cmp "$RUNNER_TEMP/license" public/arcade/arrow-lift-courier/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-arrow-lift-courier.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-arrow-lift-courier.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          LIFT_NATIVE=1 sh scripts/build-arrow-lift-courier.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-arrow-lift-courier-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/arrow-lift-courier/core.wasm
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+      - name: Match upstream MIT author evidence and exercise all eight harbors
+        run: |
+          source=https://raw.githubusercontent.com/MariEss/GJM_Particles-_Segregation/8c9e0b8e85c9bd7a0ea28289924e058655b345ea
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/coil-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/coil-README"
+          curl -fsSL --retry 2 "$source/back_up_gjm/Particule.h" -o "$RUNNER_TEMP/coil-orig"
+          test "$(git hash-object "$RUNNER_TEMP/coil-MIT")" = 8b23445f4a55ae5f9e38055dec94b27ef2b14150
+          test "$(git hash-object "$RUNNER_TEMP/coil-README")" = c5fd4b49bcc5a241c54234f7dbf9054faf297106
+          test "$(git hash-object "$RUNNER_TEMP/coil-orig")" = 3f2e4670cd0bfb5ce7119dc26a4a1ee7d4245303
+          cmp "$RUNNER_TEMP/coil-MIT" public/arcade/polaris-coil-ferry/COPYING.txt
+          sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil.wasm"
+          sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/coil.wasm" "$RUNNER_TEMP/repeat.wasm"
+          COIL_NATIVE=1 sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil-native"
+          node scripts/test-polaris-coil-ferry-native.mjs "$RUNNER_TEMP/coil-native" "$RUNNER_TEMP/coil.wasm"
+          cmp "$RUNNER_TEMP/coil.wasm" public/arcade/polaris-coil-ferry/core.wasm
+          wc -c "$RUNNER_TEMP/coil.wasm"
+          git hash-object "$RUNNER_TEMP/coil.wasm"
 
   verify:
     name: verify

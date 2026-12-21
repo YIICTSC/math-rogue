@@ -1,5 +1,6 @@
 import { startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
+import {EXPECTED_RUSH_SHELVES,EXPECTED_RUSH_COUNT} from './fixtures/pocket-native-expectations.mjs';
 import {mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -94,6 +95,10 @@ const expected=[
  "yard/pocket-sunbeam-crossing-guide",
  "lab/pocket-kana-trail-tickets",
  "yard/pocket-windowlight-photo-run",
+ "yard/pocket-ridge-rope-partners",
+ "gym/pocket-arcane-panel-bowl",
+ "lab/pocket-arrow-lift-courier",
+ "yard/pocket-polaris-coil-ferry",
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -213,7 +218,8 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  const genreSizes=[['action',23],['puzzle',43],['explore',18],['race',5],['sports',6],['care',10]];
+  const genreSizes=['action','puzzle','explore','race','sports','care'].map(genre=>[genre,EXPECTED_RUSH_SHELVES[genre].length]);
+  assert.equal(genreSizes.reduce((n,[,size])=>n+size,0),EXPECTED_RUSH_COUNT);
   const canonicalShelves=await p.evaluate(async genres=>{
    const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
    return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
@@ -255,12 +261,17 @@ try{
    assert(canonicalShelves.care.includes("yard/pocket-sunbeam-crossing-guide"),"Sunbeam Crossing Guide belongs to care");
    assert(canonicalShelves.puzzle.includes("lab/pocket-kana-trail-tickets"),"Kana Trail Tickets belongs to puzzle");
    assert(canonicalShelves.action.includes("yard/pocket-windowlight-photo-run"),"Windowlight Photo Run belongs to action");
+   assert(canonicalShelves.explore.includes("yard/pocket-ridge-rope-partners"),"Ridge Rope Partners belongs to explore");
+   assert(canonicalShelves.sports.includes("gym/pocket-arcane-panel-bowl"),"Arcane Panel Bowl belongs to sports");
+   assert(canonicalShelves.puzzle.includes("lab/pocket-arrow-lift-courier"),"Arrow Lift Courier belongs to puzzle");
+   assert(canonicalShelves.action.includes("yard/pocket-polaris-coil-ferry"),"Polaris Coil Ferry belongs to action");
   for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);
    const visible=await p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-asr-library-entry')));
    assert.equal(visible.length,size,genre+' shelf count');
+   assert.deepEqual(visible,EXPECTED_RUSH_SHELVES[genre],genre+' exact independent expected shelf order');
    assert.deepEqual(visible,canonicalShelves[genre],genre+' exact rendered roster');
   }
   assert.match(await card.innerText(),/Toyokumono/);

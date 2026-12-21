@@ -1,0 +1,5 @@
+Arrow Lift Courier / 矢印リフトの灯り便
+Concept source: Puzzle Banana v1.1 for Arduboy by Mr.Blinky (CC0-1.0), catalog Puzzle/puzzlebanana.hex.
+Exact first-party https://github.com/MrBlinky/puzzle-banana/tree/625f13e67b9ab07040060fa74d56eb1f96a4a86c
+Only puzzlebanana.ino L608–679, abstract idea of pressing B to move the arrow platform under a rider into open space and displace that rider. Author sketch blob 9ff9a9869ffef63d209e0289ddd8849763461714, author README c5322656af3cb9e990a50a3d6b00c70f9b541f8e, CC0 license 0e259d42c996742e9e3cba14c677129b2c1b6311 provided verbatim. Author identifies Puzzle Makai Mura as inspiration; none of that earlier work's source, maps, audiovisual expression, names or design tables are included.
+No Puzzle Banana source, pipeline, layouts, character, story, assets, settings, equipment, audio, ROM or dependencies used. All top-down marsh passages, physically boarded and numbered rafts, two-raft delivery gate, parcel, original HUD and sound, controls, timing and tests are this game's new implementation.

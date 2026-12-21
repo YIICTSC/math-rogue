@@ -1,0 +1,89 @@
+name: Arcane Panel Bowl scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-arcane-panel-bowl']
+    paths:
+      - '.github/workflows/arcane-panel-bowl-proof.yml'
+      - 'scripts/*arcane-panel-bowl*'
+      - 'scripts/fixtures/arcane-panel-bowl.mjs'
+      - 'scripts/fixtures/arcane-bowl-rush-driver.mjs'
+      - 'src/mini-games/after-school-rush/pocket/arcane-panel-bowl/**'
+      - 'vendor/chugstein-panel-bowl/**'
+      - 'public/arcade/arcane-panel-bowl/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-arcane-panel-bowl-proof-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/chugstein-panel-bowl
+            public/arcade/arcane-panel-bowl
+            scripts/build-arcane-panel-bowl.sh
+            scripts/test-arcane-panel-bowl-native.mjs
+            scripts/fixtures/arcane-panel-bowl.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all authored courts
+        run: |
+          source=https://raw.githubusercontent.com/jaychugstein/Puck-The-Duck/cf6a09f2fb4406f7a043f60e5e8a29e5aea2c2a5
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/bowl-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/bowl-info"
+          curl -fsSL --retry 2 "$source/PuckTheDuck/PuckTheDuck.ino" -o "$RUNNER_TEMP/bowl-orig"
+          test "$(git hash-object "$RUNNER_TEMP/bowl-MIT")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/bowl-info")" = dcecf55bb6301bb854c8806a457fce320d25350b
+          test "$(git hash-object "$RUNNER_TEMP/bowl-orig")" = 7c0ad61d5a11ca916f2b720b4e41a0f874cac3e6
+          cmp "$RUNNER_TEMP/bowl-MIT" public/arcade/arcane-panel-bowl/COPYING.txt
+          sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/bowl.wasm"
+          sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/bowl.wasm" "$RUNNER_TEMP/repeat.wasm"
+          BOWL_NATIVE=1 sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/bowl-native"
+          node scripts/test-arcane-panel-bowl-native.mjs "$RUNNER_TEMP/bowl-native" "$RUNNER_TEMP/bowl.wasm"
+          if [ -f public/arcade/arcane-panel-bowl/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bowl.wasm" public/arcade/arcane-panel-bowl/core.wasm
+          else
+            printf 'BOWL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/bowl.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/bowl.wasm"
+          git hash-object "$RUNNER_TEMP/bowl.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/arcane-panel-bowl/ArcanePanelBowl.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original courts and real phone-size tabletop shots
+        run: |
+          sh scripts/build-arcane-panel-bowl.sh "$RUNNER_TEMP/bowl-screen.wasm"
+          if [ -f public/arcade/arcane-panel-bowl/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bowl-screen.wasm" public/arcade/arcane-panel-bowl/core.wasm
+          else
+            export BOWL_TEMP_WASM="$RUNNER_TEMP/bowl-screen.wasm"
+          fi
+          node scripts/test-arcane-panel-bowl-browser.mjs
+        env:
+          BOWL_PROOF: arcane-panel-bowl-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: arcane-panel-bowl-real-cabinets
+          path: arcane-panel-bowl-proof
+          if-no-files-found: ignore

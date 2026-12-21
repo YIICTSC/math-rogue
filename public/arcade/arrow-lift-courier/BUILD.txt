@@ -1,0 +1,5 @@
+Arrow Lift Courier freestanding game kernel (not a ROM).
+  sh scripts/build-arrow-lift-courier.sh public/arcade/arrow-lift-courier/core.wasm
+  LIFT_NATIVE=1 sh scripts/build-arrow-lift-courier.sh /tmp/arrow-lift-native
+  node scripts/test-arrow-lift-courier-native.mjs /tmp/arrow-lift-native public/arcade/arrow-lift-courier/core.wasm
+Ubuntu 24.04 default clang/lld. Read SOURCE and COPYING for narrowly scoped attribution.

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
+import {EXPECTED_RUSH_COUNT,EXPECTED_RUSH_SHELVES,genuineSecondRoundSeeds,NATURAL_RUSH_OPENING,NATURAL_RUSH_SEED_LIMIT} from './fixtures/pocket-native-expectations.mjs';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,105);
+assert.equal(registered.length,EXPECTED_RUSH_COUNT);
 assert.equal(new Set(registered).size,registered.length,'no duplicate native cabinet entries');
 const waveStoreDescriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
 try{
@@ -76,6 +77,18 @@ assert.deepEqual(E.POCKET_ORIGINS[kanatrail.key],{genre:'puzzle',title:"Bananons
 const windowlightphoto=E.pocketList('action').find(entry=>entry.key==='yard/pocket-windowlight-photo-run');
 assert(windowlightphoto);assert.equal(windowlightphoto.game.id,'pocket-windowlight-photo-run');assert.equal(windowlightphoto.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[windowlightphoto.key],{genre:'action',title:"Evade 2",author:"Modus Create, Inc."});
+const ridgerope=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-ridge-rope-partners');
+assert(ridgerope);assert.equal(ridgerope.game.id,'pocket-ridge-rope-partners');assert.equal(ridgerope.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[ridgerope.key],{genre:'explore',title:"Hello Commander",author:"Felipe Manga"});
+const arcanebowl=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-arcane-panel-bowl');
+assert(arcanebowl);assert.equal(arcanebowl.game.id,'pocket-arcane-panel-bowl');assert.equal(arcanebowl.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[arcanebowl.key],{genre:'sports',title:"Puck the Duck",author:"Jay Chugstein"});
+const arrowlift=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-arrow-lift-courier');
+assert(arrowlift);assert.equal(arrowlift.game.id,'pocket-arrow-lift-courier');assert.equal(arrowlift.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[arrowlift.key],{genre:'puzzle',title:"Puzzle Banana",author:"Mr.Blinky"});
+const polariscoil=E.pocketList('action').find(entry=>entry.key==='yard/pocket-polaris-coil-ferry');
+assert(polariscoil);assert.equal(polariscoil.game.id,'pocket-polaris-coil-ferry');assert.equal(polariscoil.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[polariscoil.key],{genre:'action',title:"Particles' Segregation",author:"MariEss"});
 const starlit=E.pocketList('action').find(entry=>entry.key==='yard/pocket-starlit-parcel-deck');
 assert(starlit);assert.equal(starlit.game.id,'pocket-starlit-parcel-deck');assert.equal(starlit.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[starlit.key],{genre:'action',title:'Back to the Jungle',author:'eried / Innovation Garage'});
@@ -256,35 +269,17 @@ assert.deepEqual(E.POCKET_ORIGINS[starPeg.key],{genre:'puzzle',title:'Peg Solita
 const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mosaic');
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
-assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,lantern.key,skyBook.key,moonlanding.key,imprinthall.key,ebbtide.key,foldatlas.key,mosslight.key,
-]);
+
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
- 'lab/pocket-waterline','yard/pocket-pawn-path','lab/pocket-joinery','lab/pocket-light-greenhouse',
- 'roof/pocket-starcross','lab/pocket-montana','lab/pocket-logix','lab/pocket-knight-move',
- 'lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','lab/pocket-go-home-specimen-lab',
- 'lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','lab/pocket-undertow-beacon','lab/pocket-pixelportal-tidal-arches',
- 'lab/pocket-banana-rocker','lab/pocket-microtd-garden-lab','lab/pocket-fantasy-rampage','lab/pocket-german-whist-lantern-library',
- 'lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds',
- 'lab/pocket-satellite-relay','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','lab/pocket-library-book-relay',
- 'lab/pocket-sunbeam-sums','lab/pocket-starlight-memory-post','lab/pocket-prism-seal-bench','lab/pocket-canal-colorworks',
- 'lab/pocket-tailwind-handoff-lab',
- 'lab/pocket-frostglass-twin-dock',
- 'lab/pocket-orbit-ledger',
- shadowPress.key,wordWindow.key,bracket.key,starnumber.key,tesserae.key,postcard.key,markettrio.key, kanatrail.key,
-]);
+
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
 assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
-assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
- 'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,letterpress.key,arc.key,phaseRail.key,lens.key,acorn.key,starlit.key,livewire.key,mistcanopy.key,warpshuttle.key,windowlightphoto.key,
-]);
+
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-floor-fall'));
@@ -294,18 +289,23 @@ assert(packer);assert.equal(packer.game.seconds,22);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
 assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',title:'Ring Puzzle',author:'Skuratovich Sergey'});
 assert.equal(E.POCKET_GENRE_IDS.length,6);
-assert.deepEqual(Object.fromEntries(E.POCKET_GENRE_IDS.map(g=>[g,E.pocketList(g).length])),{action:23,puzzle:43,explore:18,race:5,sports:6,care:10});
-assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key,forkline.key]);
-assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
-const baselineFirst='yard/pocket-cloudgarden';
-const uncoveredSecond=new Set(registered.filter(key=>key!==baselineFirst));
-for(let seed=0;seed<131_072&&uncoveredSecond.size;seed++){
- if(E.pocketRound(seed,1).key===baselineFirst)uncoveredSecond.delete(E.pocketRound(seed,2).key);
+assert.deepEqual(E.POCKET_GENRE_IDS.toSorted(),Object.keys(EXPECTED_RUSH_SHELVES).toSorted(),'all actual shelves match the reviewed fixture');
+const expectedKeys=Object.values(EXPECTED_RUSH_SHELVES).flat();
+assert.equal(new Set(expectedKeys).size,EXPECTED_RUSH_COUNT,'independent fixture has one placement per intended cabinet');
+assert.deepEqual(registered.toSorted(),expectedKeys.toSorted(),'explicit cabinet membership is exact');
+for(const [genre,list] of Object.entries(EXPECTED_RUSH_SHELVES)){
+ assert.deepEqual(E.pocketList(genre).map(entry=>entry.key),list,genre+' exact expected order');
 }
-assert.deepEqual([...uncoveredSecond],[],'all natural QA cabinets can follow a real Toyokumono opening within the bounded seed search');
-assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key,kittenballoon.key,footwork.key]);
+
+assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
+const secondProof=genuineSecondRoundSeeds(E.pocketRound,registered.filter(key=>key!==NATURAL_RUSH_OPENING));
+assert.deepEqual(secondProof.missing,[],'no natural second-round cases missing below '+NATURAL_RUSH_SEED_LIMIT);
+assert.equal(secondProof.found.size,EXPECTED_RUSH_COUNT-1);
+console.log('PASS '+secondProof.found.size+' genuine two-round seed witnesses, max '+Math.max(...secondProof.found.values())+' of '+NATURAL_RUSH_SEED_LIMIT);
+assert([...secondProof.found].every(([key,seed])=>E.pocketRound(seed,1).key===NATURAL_RUSH_OPENING&&E.pocketRound(seed,2).key===key),'each seed witness verifies both real rounds');
+
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf cannot repeat a title back to back');
-assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key,duskaviary.key,sunpatch.key,sunbeamguide.key]);
+
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');

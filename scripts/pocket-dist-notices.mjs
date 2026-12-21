@@ -87,6 +87,18 @@ export const pocketDistributions = [
   { core: 'arcade/windowlight-photo-run/core.wasm', required: true, notices: [
     'arcade/windowlight-photo-run/COPYING.txt', 'arcade/windowlight-photo-run/SOURCE.txt', 'arcade/windowlight-photo-run/BUILD.txt',
   ] },
+  { core: 'arcade/ridge-rope-partners/core.wasm', required: true, notices: [
+    'arcade/ridge-rope-partners/COPYING.txt', 'arcade/ridge-rope-partners/SOURCE.txt', 'arcade/ridge-rope-partners/BUILD.txt',
+  ] },
+  { core: 'arcade/arcane-panel-bowl/core.wasm', required: true, notices: [
+    'arcade/arcane-panel-bowl/COPYING.txt', 'arcade/arcane-panel-bowl/SOURCE.txt', 'arcade/arcane-panel-bowl/BUILD.txt',
+  ] },
+  { core: 'arcade/arrow-lift-courier/core.wasm', required: true, notices: [
+    'arcade/arrow-lift-courier/COPYING.txt', 'arcade/arrow-lift-courier/SOURCE.txt', 'arcade/arrow-lift-courier/BUILD.txt',
+  ] },
+  { core: 'arcade/polaris-coil-ferry/core.wasm', required: true, notices: [
+    'arcade/polaris-coil-ferry/COPYING.txt', 'arcade/polaris-coil-ferry/SOURCE.txt', 'arcade/polaris-coil-ferry/BUILD.txt',
+  ] },
   { core: 'arcade/forkline-rally/core.wasm', required: true, notices: [
     'arcade/forkline-rally/COPYING.txt', 'arcade/forkline-rally/SOURCE.txt', 'arcade/forkline-rally/BUILD.txt',
   ] },

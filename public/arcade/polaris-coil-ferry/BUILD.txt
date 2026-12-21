@@ -1,0 +1,5 @@
+Polaris Coil Ferry technical build.
+Only original Learning Rogue code is compiled, no Arduboy program, dependency or assets.
+Run sh scripts/build-polaris-coil-ferry.sh public/arcade/polaris-coil-ferry/core.wasm
+Run COIL_NATIVE=1 sh scripts/build-polaris-coil-ferry.sh /tmp/polaris-coil-native then node scripts/test-polaris-coil-ferry-native.mjs /tmp/polaris-coil-native public/arcade/polaris-coil-ferry/core.wasm
+No imported WASM functions or original ROM.
