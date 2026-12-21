@@ -1,0 +1,5 @@
+Sunset Tesserae Box / ゆうやけ色の標本ばこ
+Arduboy rule reference: SameGame by OBONO (MIT © 2016–2026 OBONO), catalog Arcade/Samegame.hex.
+Exact first-party https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420
+Only concept: find a connected same-type group, remove it and repack tiles and empty columns (samegame/game.cpp:291–359, plus closeFieldInColumn), source blob a6f8ddf4a04e381fdbd13c651150df7e4aebf1f0 and metadata blob 29dfed580435ee7d0b716498fd34fb59c4293f76; MIT text blob 3657729a686db9f9184055fb51b78417672e3849.
+Independent engine, 6×6 original catalog boards with designed choices/dead ends, a rolling one-move undo, actual full-clear timing, original tile symbols, canvas art, kana, SFX, save. No upstream source/layouts/assets/sounds/title art/fonts/ROM/libraries included.

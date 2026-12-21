@@ -1,0 +1,5 @@
+Reproducible Sunset Tesserae Box freestanding kernel, not cartridge ROM.
+  sh scripts/build-sunset-tesserae-box.sh public/arcade/sunset-tesserae-box/core.wasm
+  SUNSET_NATIVE=1 sh scripts/build-sunset-tesserae-box.sh /tmp/sunset-native
+  node scripts/test-sunset-tesserae-box-native.mjs /tmp/sunset-native public/arcade/sunset-tesserae-box/core.wasm
+Ubuntu 24.04 system clang and lld. Source in vendor/obono-sunset-tesserae. See SOURCE.txt and COPYING.txt.
