@@ -1,0 +1,6 @@
+夕暮れ ことりのおやすみ係 / Dusk Aviary Guide
+Original narrow concept credit: Press Play On Tape's Arduboy Lion (catalog Lion Tamer, Arcade/LionTamer.hex); code BSD-3-Clause, Copyright (c) 2020, Simon Holmes. No endorsement implied.
+Author repository pinned 022ba38165c4d117ba54f8cd3f8da453e8e0e79e. Author Arduboy entry Lion.ino blob c92e2065587e40b2d08261e93c29f4e50c3ee331; Lion_PlayGame.ino blob fbec436dbfc45f97b2879da8b1fbb730f49b939e; LICENSE blob 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b, exact notice in COPYING.txt.
+https://github.com/Press-Play-On-Tape/Lion/blob/022ba38165c4d117ba54f8cd3f8da453e8e0e79e/Lion_PlayGame.ino#L85-L93
+Only abstract concept: two independent positions changed by inputs. The upstream itself is a remake; no Game & Watch expression, rules for keeping animals caged or attacking, outside branding, characters, story, stages, layout, artwork, assets, score systems, audio, binary, or code is included. All compiled source is independently authored.
+New fictional aviary cooperative game, two bird arrivals with separate marked perch matches and a short recall, original scheduling and scoring, scenes, Japanese/English LCD, monochrome/pocket design, sounds, and saves.
