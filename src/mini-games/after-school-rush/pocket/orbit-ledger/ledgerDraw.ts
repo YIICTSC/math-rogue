@@ -62,5 +62,5 @@ export function drawLedger(c:CanvasRenderingContext2D,scene:LedgerScene,m:Ledger
  else if(m.last===2)text(j('ぴったり！','SEALED!'),68,55,7,p.star);
  else if(m.last===5)text(j('Bで もどそう','B · UNDO'),68,55,7,p.bad);
  else if(m.last===4)text(j('もどした','UNDONE'),68,55,7,p.cool);
- else text(j('Aで いれる','A · PLACE'),68,55,7,p.sheet);
+ else text(j('Aで いれる','A · PLACE'),68,55,7,p.paper);
 }
