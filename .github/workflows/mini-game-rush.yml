@@ -141,6 +141,12 @@ on:
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
       - 'scripts/fixtures/tailwind-handoff-lab-rush-driver.mjs'
+      - 'scripts/fixtures/frostglass-twin-dock-rush-driver.mjs'
+      - 'scripts/fixtures/frostglass-boards.mjs'
+      - 'scripts/test-frostglass-twin-dock-*.mjs'
+      - 'scripts/build-frostglass-twin-dock.sh'
+      - 'vendor/mrblinky-frostglass/**'
+      - 'public/arcade/frostglass-twin-dock/**'
       - 'scripts/fixtures/tailwind-handoff-lab-courses.mjs'
       - 'scripts/test-tailwind-handoff-lab-*.mjs'
       - 'scripts/build-tailwind-handoff-lab.sh'
@@ -388,7 +394,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 396 real input cases in four 99-case suites; allow slower browser runners enough margin.
+        # Run all 404 real input cases in four 101-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -455,6 +461,9 @@ jobs:
             vendor/targ-tailwind-initiative
             public/arcade/tailwind-handoff-lab
             scripts/fixtures/tailwind-handoff-lab-courses.mjs
+            vendor/mrblinky-frostglass
+            public/arcade/frostglass-twin-dock
+            scripts/fixtures/frostglass-boards.mjs
             vendor/franz-canal-colorworks
             public/arcade/canal-colorworks
             scripts/fixtures/canal-colorworks-boards.mjs
@@ -1115,6 +1124,19 @@ jobs:
           cmp "$RUNNER_TEMP/tailwind.wasm" public/arcade/tailwind-handoff-lab/core.wasm
           TAILWIND_NATIVE=1 sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind-native"
           node scripts/test-tailwind-handoff-lab-native.mjs "$RUNNER_TEMP/tailwind-native" "$RUNNER_TEMP/tailwind.wasm"
+
+      - name: Verify scoped Dark Star CC0 stopping rules and packaged Frostglass engine
+        run: |
+          base=https://raw.githubusercontent.com/MrBlinky/DarkStar/29e6273b90d54659b731ceae06b54e0c1dae33d5
+          curl -fsSL --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/frost-cc0"
+          curl -fsSL --retry 3 "$base/darkstar/game.h" -o "$RUNNER_TEMP/frost-source"
+          test "$(git hash-object "$RUNNER_TEMP/frost-cc0")" = 354f1e04f1247b3ddcbfc83b7519594d0f1ba261
+          test "$(git hash-object "$RUNNER_TEMP/frost-source")" = 39ce631cfb66b065701a62806e7b8ac4e944f022
+          cmp "$RUNNER_TEMP/frost-cc0" public/arcade/frostglass-twin-dock/COPYING.txt
+          sh scripts/build-frostglass-twin-dock.sh "$RUNNER_TEMP/frost.wasm"
+          cmp "$RUNNER_TEMP/frost.wasm" public/arcade/frostglass-twin-dock/core.wasm
+          FROST_NATIVE=1 sh scripts/build-frostglass-twin-dock.sh "$RUNNER_TEMP/frost-native"
+          node scripts/test-frostglass-twin-dock-native.mjs "$RUNNER_TEMP/frost.wasm" "$RUNNER_TEMP/frost-native"
 
   verify:
     name: verify

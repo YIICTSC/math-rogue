@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,76);
+assert.equal(registered.length,77);
+const frost=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-frostglass-twin-dock');
+assert(frost);assert.equal(frost.game.id,'pocket-frostglass-twin-dock');assert.equal(frost.game.seconds,23);
+assert.deepEqual(E.POCKET_ORIGINS[frost.key],{genre:'puzzle',title:'Dark Star',author:'Mr.Blinky'});
 const tailwind=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tailwind-handoff-lab');
 assert(tailwind);assert.equal(tailwind.game.id,'pocket-tailwind-handoff-lab');assert.equal(tailwind.game.seconds,20);
 assert.deepEqual(E.POCKET_ORIGINS[tailwind.key],{genre:'puzzle',title:'Arduventure',author:'TEAM a.r.g.'});
@@ -173,6 +176,7 @@ assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
  'lab/pocket-satellite-relay','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','lab/pocket-library-book-relay',
  'lab/pocket-sunbeam-sums','lab/pocket-starlight-memory-post','lab/pocket-prism-seal-bench','lab/pocket-canal-colorworks',
  'lab/pocket-tailwind-handoff-lab',
+ 'lab/pocket-frostglass-twin-dock',
 ]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);

@@ -27,6 +27,9 @@ export const pocketDistributions = [
   { core: 'arcade/observatory-lens/core.wasm', required: true, notices: [
     'arcade/observatory-lens/COPYING.txt', 'arcade/observatory-lens/SOURCE.txt', 'arcade/observatory-lens/BUILD.txt', 'arcade/observatory-lens/NOTICE.txt',
   ] },
+  { core: 'arcade/frostglass-twin-dock/core.wasm', required: true, notices: [
+    'arcade/frostglass-twin-dock/COPYING.txt', 'arcade/frostglass-twin-dock/SOURCE.txt', 'arcade/frostglass-twin-dock/BUILD.txt',
+  ] },
   { core: 'arcade/tailwind-handoff-lab/core.wasm', required: true, notices: [
     'arcade/tailwind-handoff-lab/COPYING.txt', 'arcade/tailwind-handoff-lab/SOURCE.txt', 'arcade/tailwind-handoff-lab/BUILD.txt',
   ] },

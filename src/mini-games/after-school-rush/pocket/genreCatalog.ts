@@ -85,6 +85,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-prism-seal-bench':{genre:'puzzle',title:'Psi Colo',author:'OBONO'},
  'lab/pocket-canal-colorworks':{genre:'puzzle',title:'Flood Fill',author:'Gary Franz'},
  'lab/pocket-tailwind-handoff-lab':{genre:'puzzle',title:'Arduventure',author:'TEAM a.r.g.'},
+ 'lab/pocket-frostglass-twin-dock':{genre:'puzzle',title:'Dark Star',author:'Mr.Blinky'},
  'roof/pocket-observatory-lens-match':{genre:'action',title:'Arduboy extension prototype',author:'NoobGeek-Ilia'},
  'yard/pocket-lantern-circuit-courier':{genre:'explore',title:'Star Honor',author:'Wenceslao Villanueva Jr'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;

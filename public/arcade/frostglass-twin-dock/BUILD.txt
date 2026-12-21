@@ -1,0 +1,6 @@
+Frostglass Twin Dock
+  sh scripts/build-frostglass-twin-dock.sh /tmp/frost.wasm
+  cmp /tmp/frost.wasm public/arcade/frostglass-twin-dock/core.wasm
+  FROST_NATIVE=1 sh scripts/build-frostglass-twin-dock.sh /tmp/frost-native
+  node scripts/test-frostglass-twin-dock-native.mjs /tmp/frost.wasm /tmp/frost-native
+Single freestanding simulation source, no third-party code linked. Clean geometry/provenance and native/wasm fixtures separate from media; no borrowed old maps or ROM.
