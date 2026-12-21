@@ -5,5 +5,5 @@ Orbit Ledger 15/31 deterministic build (Ubuntu 24.04, Clang 18 wasm32, C++17, no
 
 Scoped proof compares two fresh repeat builds and every native/WASM state in the same test tape.
 
-Exact output 3214 bytes, Git blob d12a55f57958012acaab86e85827a932d0705a1f.
-SHA-256: 6298786a372821be8fcec45c654c2fb7d1de1f443772e9141e31737c62d21f2a
+Exact output 3211 bytes, Git blob 49270e2379e98e0035c5a56ba15d43b758bc8366.
+SHA-256: 40a11e245f5b8b274fc2b2b055d18cdc493c37b807f49f477cc83dee9d771a58

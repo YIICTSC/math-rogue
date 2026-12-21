@@ -73,7 +73,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium
-      - run: node scripts/test-rush-jikkuri-state.mjs && node scripts/test-rush-jikkuri-browser.mjs
+      - run: node scripts/verify-rush-jikkuri-build-fingerprints.mjs && node scripts/test-rush-jikkuri-state.mjs && node scripts/test-rush-jikkuri-browser.mjs
         env:
           QA_OUTPUT: rush-jikkuri-captures
       - uses: actions/upload-artifact@v7

@@ -3,5 +3,5 @@ From the Learning Rogue source checkout at the same revision, use:
   DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh /tmp/farkle-native
   cmp /tmp/farkle.wasm public/arcade/farkle-classroom-dice/core.wasm
 Crafted source and Apache license: vendor/ppot-farkle-classroom-dice/{score.cpp,game.cpp,COPYING.txt,UPSTREAM.json}.
-Freestanding WASM, no imports, SHA-256 947a7e95dd007cc2fc0ea294c1da6d93c3621f51055c65ae84ea46b368d037b2.
+Freestanding WASM, no imports, SHA-256 a89dd01a30da73636782d5c6ef48cfce998305666cc3f336b2ffb41fcacc0037.
 See the pinned author source in SOURCE.txt. Dedicated CI checks real input, byte parity and strict/flexible face outcomes.

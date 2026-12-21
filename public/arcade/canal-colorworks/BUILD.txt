@@ -7,5 +7,5 @@ Reference: ubuntu-24.04, Clang 18 WASM target, C++17, no imports.
 
 The scoped proof builds twice and compares bytes and the independent native/WASM tapes.
 
-Verified bytes: 2,764. Git blob: 85f06870cc31b81206ede28fc27112ac3434a03f.
-SHA-256: ecaed16cc0d3fff04564feadf922ee8eb1af37a2e8db93353b662850cf890281
+Verified bytes: 2,761. Git blob: 30db2d48b26d0669704c7832a7f6262c80680a61.
+SHA-256: 96c0da65aee0ee745f1b0ec8754169d6f29a4eb8219325d54127f1974c7225f9

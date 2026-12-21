@@ -2,7 +2,7 @@ name: Rush gameplay thumbnail and launcher proof
 on:
   push:
     branches: [codex/rush-gameplay-thumbnails-117, 'codex/mini-game-rush-audio-visual-117-jikkuri-integration']
-    paths: ['src/mini-games/after-school-rush/pocket/gameplayThumbs.json', 'src/mini-games/after-school-rush/RushTitle.tsx', 'scripts/test-rush-gameplay-thumbs.mjs']
+    paths: ['src/mini-games/after-school-rush/pocket/gameplayThumbs.json', 'src/mini-games/after-school-rush/RushTitle.tsx', 'scripts/test-rush-gameplay-thumbs.mjs', 'src/mini-games/after-school-rush/rushPostStartTheme.css']
   workflow_dispatch:
 permissions:
   contents: read

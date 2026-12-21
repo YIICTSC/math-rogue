@@ -5,6 +5,6 @@ CLOUD_NOTE_NATIVE=1 sh scripts/build-cloud-notebook.sh /tmp/cloud-note-native
 node scripts/test-cloud-notebook-native.mjs /tmp/cloud-note-native public/arcade/cloud-notebook/core.wasm
 
 Verified Ubuntu 24.04 clang++-18 output: 3347 bytes; no imports.
-Git blob object: 42f6b7013966dcfcae1ecfd9558b3aabad86a0b7
-SHA-256: 091ae3b4756746c053f3fdc16da0c26b4d131ce1bae2ac4cd0a543deac474f40
+Git blob object: 9ce92363eb6e5cd80d244f4da07459606edcc7f2
+SHA-256: 448342ab2afe7e027773aa5b696693d07ecd0ea21432fa74282fea129574c3f3
 Independent native/WASM exact parity: 4,116 transitions, all 26 full/trial objective surveys, and actual wind/whiteout, retreat, miscued movement, idle, and unfiled negatives.
