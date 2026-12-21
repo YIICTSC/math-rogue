@@ -113,9 +113,18 @@ try{
     for(let i=1;i<8;i++){await wait('room',i);await solveRoom(i);await btn(16);}
     await wait('scene','complete');assert.equal((await save()).open,8);await picture('all-clear');
    }else{
-    await page.getByRole('button',{name:'ゲームのおと'}).tap();await tick(120);await solveRoom(0);
+    const soundToggle=page.getByRole('button',{name:'ゲームのおと'});
+    await soundToggle.tap();await tick(120);await solveRoom(0);
     assert.deepEqual((await read()).tones,[],'mute does not create oscillator output');
     assert.equal((await save()).open,2);
+    await page.reload({waitUntil:'domcontentloaded'});await wait('scene','title');
+    assert.equal(await soundToggle.getAttribute('aria-pressed'),'false');
+    await btn(16);await wait('room',1);await btn(16);await wait('scene','field');await solveRoom(1);
+    assert.deepEqual((await read()).tones,[],'local mute remains silent after actual reopen');
+    await page.evaluate(()=>{window.sunsetProof.level=0;});await soundToggle.tap();await tick(120);
+    assert.equal(await soundToggle.getAttribute('aria-pressed'),'true');
+    await btn(16);await wait('room',2);await solveRoom(2);
+    assert.deepEqual((await read()).tones,[],'master sound 0 wins even after local unmute');
    }
   }else if(kind==='expiry'){
     await tick(12400);await wait('phase',3);const d=await read();assert.deepEqual(d.ended,[false]);assert.equal(d.found,0);
