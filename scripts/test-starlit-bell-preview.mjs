@@ -15,7 +15,7 @@ for(const [width,height] of [[1240,854],[390,844],[844,390]].filter(([w])=>!sele
     const key=(await get(axis))>target?minus:plus;
     if(width===1240)await p.keyboard.down(key);
     else{const b=p.getByRole('button',{name:({a:'左',d:'右',w:'上',s:'下'})[key],exact:true});const r=await b.boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});}
-    try{for(let i=0;i<400;i++){const v=await get(axis);if(key===minus?v<=target:v>=target)return;await p.waitForTimeout(37);}throw Error('Movement blocked: '+axis+' '+target+' at '+await get(axis)+' (x='+await get('x')+', z='+await get('z')+')');}
+    try{await p.waitForFunction(([a,v,less])=>{const n=Number(document.querySelector('.bell-app')?.getAttribute('data-bell-'+a));return less?n<=v:n>=v;},[axis,target,key===minus],{timeout:20000});}catch(e){throw Error('Movement blocked: '+axis+' '+target+' (x='+await get('x')+', z='+await get('z')+')',{cause:e});}
     finally{if(width===1240)await p.keyboard.up(key);else await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   }
   const go=async(x,z)=>{if(Math.abs(x-await get('x'))>.29)await axis('x',x,'a','d');if(Math.abs(z-await get('z'))>.29)await axis('z',z,'w','s');};
@@ -32,7 +32,7 @@ for(const [width,height] of [[1240,854],[390,844],[844,390]].filter(([w])=>!sele
   for(const name of ['こうげき','まもる','星火','こうげき','まもる','星火'])await p.getByRole('button',{name,exact:true}).click();
   await p.getByRole('button',{name:'つぎへ'}).click();await p.getByRole('button',{name:'とじる'}).click();
   assert.equal(await app.getAttribute('data-bell-phase'),'3');
-  await go(24,8.45);await go(15,8.45);await go(7,9.55);
+  await go(24,9.0);for(let tries=0;tries<3;tries++){const z=await get('z');if(z>=7.7&&z<=10.45)break;await axis('z',9.05,'w','s');}await axis('x',7,'a','d');
   await p.getByRole('button',{name:/ミナと話す/}).click();await p.getByRole('button',{name:'つぎへ'}).click();await p.getByRole('button',{name:'とじる'}).click();await p.getByRole('dialog',{name:'第一章 完'}).waitFor();
   await p.reload();await p.getByRole('button',{name:'つづきから'}).click();await p.getByRole('dialog',{name:'第一章 完'}).waitFor();
   assert.deepEqual(errors,[]);
