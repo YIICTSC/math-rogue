@@ -1,0 +1,56 @@
+name: Prism Seal Bench scoped MIT and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-prism-seal-bench']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact OBONO pin and MIT file
+        run: |
+          base=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/obono-mit"
+          curl -fsS --retry 3 "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
+          test "$(git hash-object "$RUNNER_TEMP/obono-mit")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b7
+          cmp "$RUNNER_TEMP/obono-mit" public/arcade/prism-seal-bench/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism.wasm"
+          sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-repeat.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" "$RUNNER_TEMP/prism-repeat.wasm"
+          if test -e public/arcade/prism-seal-bench/core.wasm; then cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-seal-bench/core.wasm; fi
+          PRISM_NATIVE=1 sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-seal-bench-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+          wc -c "$RUNNER_TEMP/prism.wasm"
+          sha256sum "$RUNNER_TEMP/prism.wasm"
+          echo "PRISM_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/prism.wasm")"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          if ! test -e public/arcade/prism-seal-bench/core.wasm; then sh scripts/build-prism-seal-bench.sh; fi
+          PRISM_PROOF="$RUNNER_TEMP/prism-cabinet-proof" node scripts/test-prism-seal-bench-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prism-seal-bench-real-browser
+          path: ${{ runner.temp }}/prism-cabinet-proof
+          if-no-files-found: error
