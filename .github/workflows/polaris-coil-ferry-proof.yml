@@ -63,6 +63,7 @@ jobs:
           sparse-checkout: |
             src
             scripts
+            vendor/mariess-polaris-coil
             public/arcade/polaris-coil-ferry
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
