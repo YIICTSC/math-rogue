@@ -17,6 +17,7 @@ const jsx=[
  "import {createRoot} from 'react-dom/client';",
  "import {StarLanternEscort} from './src/mini-games/after-school-rush/pocket/star-lantern-escort/StarLanternEscort';",
  "import {PocketNativeAudio,PocketNativeAudioContext} from './src/mini-games/after-school-rush/pocket/nativeAudio';",
+ "import './src/mini-games/after-school-rush/pocket/pocketLibraryPlayer.css';",
  "import './src/mini-games/after-school-rush/rushMobileLayout.css';",
  "const q=new URLSearchParams(location.search),trial=q.has('trial');",
  "window.escortProof={found:0,ends:[],points:[],voices:[],level:.42};",
@@ -39,7 +40,7 @@ const map=new Map([[base+'runner.mjs',[out,'text/javascript']],[base+'runner.css
  ...['core.wasm','COPYING.txt','SOURCE.txt','BUILD.txt'].map(n=>[base+'arcade/star-lantern-escort/'+n,[n==='core.wasm'&&process.env.ESCORT_WASM||folder+n,n.endsWith('wasm')?'application/wasm':'text/plain']])]);
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
- if(path===base){res.setHeader('Content-Type','text/html');return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#root{margin:0;width:100%;height:100%;background:#191624;color:white}.qa-tools{position:absolute;top:4px;right:6px;z-index:3;display:flex;gap:2px;pointer-events:auto}.asr-library-player-body{height:calc(100dvh - 56px)}</style><link rel="stylesheet" href="runner.css"><div id="root"></div><script type="module" src="runner.mjs"></script>');}
+ if(path===base){res.setHeader('Content-Type','text/html');return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#root{margin:0;width:100%;height:100%;background:#191624;color:white}.qa-tools{position:absolute;top:4px;right:6px;z-index:3;display:flex;gap:2px;pointer-events:auto}</style><link rel="stylesheet" href="runner.css"><div id="root"></div><script type="module" src="runner.mjs"></script>');}
  try{const [file,mime]=map.get(path);res.setHeader('Content-Type',mime);res.end(await readFile(file));}catch{res.statusCode=404;res.end('Missing');}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -85,7 +86,9 @@ try{
   await reach(async()=>await g.getAttribute('data-escort-ready')==='true','native WASM loaded');
   await k.seek('scene',trial?'field':'title');
   const lcd=await canvas.boundingBox();assert(lcd&&lcd.width>=92&&Math.abs(lcd.width/lcd.height-2)<.025,kind+' true 2:1 LCD');
-  for(const z of [1,2,4,8,16,32])await hit(z);
+  const left=await hit(1),right=await hit(16);
+  if(w>h&&w>=440)assert(left.x+left.width<=lcd.x+3&&right.x>=lcd.x+lcd.width-3,kind+' real landscape D-pad and A/B flank the screen');
+  for(const z of [2,4,8,32])await hit(z);
   const png=()=>canvas.evaluate(c=>c.toDataURL('image/png'));
   if(kind==='saved-keyboard'){
    assert(await page.locator('[data-asr-library-back]').evaluate(el=>el===document.activeElement));
