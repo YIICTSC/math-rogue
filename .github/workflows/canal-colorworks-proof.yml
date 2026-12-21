@@ -1,0 +1,88 @@
+name: Canal Colorworks scoped MIT and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-canal-colorworks']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/franz-canal-colorworks/
+            public/arcade/canal-colorworks/
+            scripts/build-canal-colorworks.sh
+            scripts/test-canal-colorworks-native.mjs
+            scripts/fixtures/canal-colorworks-boards.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact Gary Franz pin and MIT file
+        run: |
+          base=https://raw.githubusercontent.com/garyfranz/arduboy_floodfill/4680ed8decf8ecbc644218598e03d8713d58cf4a
+          curl -fsS --retry 3 "$base/LICENSE.md" -o "$RUNNER_TEMP/franz-mit"
+          curl -fsS --retry 3 "$base/arduboy_floodfill.ino" -o "$RUNNER_TEMP/flood-fill-source"
+          test "$(git hash-object "$RUNNER_TEMP/franz-mit")" = db0e373f7c503a25627a55edde82e5eb9dee19fe
+          test "$(git hash-object "$RUNNER_TEMP/flood-fill-source")" = 0cf3b938c567e821f1886786209ff16cc8b3f14a
+          cmp "$RUNNER_TEMP/franz-mit" public/arcade/canal-colorworks/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal.wasm"
+          sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal-repeat.wasm"
+          cmp "$RUNNER_TEMP/canal.wasm" "$RUNNER_TEMP/canal-repeat.wasm"
+          if test -e public/arcade/canal-colorworks/core.wasm; then cmp "$RUNNER_TEMP/canal.wasm" public/arcade/canal-colorworks/core.wasm; fi
+          CANAL_NATIVE=1 sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal-native"
+          node scripts/test-canal-colorworks-native.mjs "$RUNNER_TEMP/canal-native" "$RUNNER_TEMP/canal.wasm"
+          wc -c "$RUNNER_TEMP/canal.wasm"
+          sha256sum "$RUNNER_TEMP/canal.wasm"
+          git hash-object "$RUNNER_TEMP/canal.wasm"
+          if ! test -e public/arcade/canal-colorworks/core.wasm; then echo "CANAL_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/canal.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canal-colorworks-compiled
+          path: ${{ runner.temp }}/canal.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/canal-colorworks/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/canal-colorworks/
+            vendor/franz-canal-colorworks/
+            scripts/build-canal-colorworks.sh
+            scripts/test-canal-colorworks-browser.mjs
+            scripts/fixtures/canal-colorworks-boards.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/canal-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/canal-deps/node_modules" node_modules
+          "$RUNNER_TEMP/canal-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/canal-colorworks/CanalColorworks.tsx
+          "$RUNNER_TEMP/canal-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/canal-colorworks/core.wasm; then sh scripts/build-canal-colorworks.sh; fi
+          CANAL_PROOF="$RUNNER_TEMP/canal-cabinet-proof" node scripts/test-canal-colorworks-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canal-colorworks-real-browser
+          path: ${{ runner.temp }}/canal-cabinet-proof
+          if-no-files-found: error

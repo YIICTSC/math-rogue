@@ -1,0 +1,10 @@
+Canal Colorworks / にじいろ水路工房
+Independent adaptation of Gary Franz's Flood Fill for Arduboy, a listing in the audited Pocket catalog.
+Exact first-party pin: https://github.com/garyfranz/arduboy_floodfill/tree/4680ed8decf8ecbc644218598e03d8713d58cf4a
+Rules reference only: https://github.com/garyfranz/arduboy_floodfill/blob/4680ed8decf8ecbc644218598e03d8713d58cf4a/arduboy_floodfill.ino#L654-L733
+Source file Git blob: 0cf3b938c567e821f1886786209ff16cc8b3f14a
+License: MIT, Copyright (c) 2018 Gary Franz. LICENSE.md blob db0e373f7c503a25627a55edde82e5eb9dee19fe. See COPYING.txt.
+Scope: selecting a new dye recolors one orthogonally linked region, subject to a move budget.
+All shipped code is newly authored; no upstream code or algorithm implementation, generated or original levels, fonts, sprites, music, sound, title art, QR code, logo, EEPROM state or ROM are included.
+Canal boards, marked intake, skill/discovery qualification, timing, controls, multilingual pixel display, patterns, and sound effects are original.
+Project source: vendor/franz-canal-colorworks/canal.cpp and src/mini-games/after-school-rush/pocket/canal-colorworks/.

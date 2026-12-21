@@ -1,0 +1,8 @@
+Canal Colorworks reproducible pocket build
+
+Reference: ubuntu-24.04, Clang 18 WASM target, C++17, no imports.
+  sh scripts/build-canal-colorworks.sh
+  CANAL_NATIVE=1 sh scripts/build-canal-colorworks.sh /tmp/canal-native
+  node scripts/test-canal-colorworks-native.mjs /tmp/canal-native public/arcade/canal-colorworks/core.wasm
+
+The scoped proof builds twice and compares bytes and the independent native/WASM tapes.
