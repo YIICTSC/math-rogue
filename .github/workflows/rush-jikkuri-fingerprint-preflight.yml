@@ -1,0 +1,41 @@
+name: Verify revised Rush build fingerprints
+on:
+  push:
+    branches: [codex/rush-jikkuri-fingerprint-preflight]
+permissions:
+  contents: read
+jobs:
+  verified-pinned-builds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+          sparse-checkout: |
+            public/arcade
+            scripts
+            src/mini-games/after-school-rush/pocket
+            vendor
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild every corrected documented program
+        run: |
+          set -euo pipefail
+          clang++-18 --version
+          mkdir -p "${RUNNER_TEMP}/rush-rebuild"
+          while read -r id script; do
+            CLANGXX=clang++-18 sh "$script" "${RUNNER_TEMP}/rush-rebuild/$id.wasm"
+            cmp "public/arcade/$id/core.wasm" "${RUNNER_TEMP}/rush-rebuild/$id.wasm"
+          done <<'KERNELS'
+          ardu-racer scripts/build-pocket-ardu-racer.sh
+          canal-colorworks scripts/build-canal-colorworks.sh
+          cloud-notebook scripts/build-cloud-notebook.sh
+          farkle-classroom-dice scripts/build-farkle-classroom-dice.sh
+          orbit-ledger scripts/build-orbit-ledger.sh
+          reverse-mermaid-hockey scripts/build-pocket-reverse-mermaid-hockey.sh
+          tailwind-handoff-lab scripts/build-tailwind-handoff-lab.sh
+          KERNELS
+          RUSH_JIKKURI_REBUILD_DIR="${RUNNER_TEMP}/rush-rebuild" RUSH_JIKKURI_PRIOR_COMMIT=466ab396992eb9bdb6fd2312c134d9f77487b06d node scripts/verify-rush-jikkuri-build-fingerprints.mjs
