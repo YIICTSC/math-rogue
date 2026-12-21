@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,79);
+assert.equal(registered.length,80);
 const ribbon=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-ribbon-duet');
 assert(ribbon);assert.equal(ribbon.game.id,'pocket-ribbon-duet');assert.equal(ribbon.game.seconds,9);
 assert.deepEqual(E.POCKET_ORIGINS[ribbon.key],{genre:'sports',title:'StickFighter',author:'Tony Mamacos'});
