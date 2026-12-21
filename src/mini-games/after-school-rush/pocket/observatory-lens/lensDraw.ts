@@ -4,7 +4,7 @@ const inKana=['ゆうぐれの おか','つきなみの くも','あさきりの
 const inEnglish=['Sunset Hill','Cloud Moon','Dawn Tower','Winter Sky','South Stars','Firefly Hollow','Crescent Lane','Rainbow Lab'];
 const hues=['#f0e6a6','#a1f2ef','#ffcbac','#d6e3fd','#ffd5f0','#c8e9ac','#cbd1ff','#9df1cc'];
 const sky=['#25344c','#463951','#3f3d51','#2d405c','#413657','#263d45','#35375d','#214449'];
-export function drawLens(ctx:CanvasRenderingContext2D,scene:LensScene,m:LensFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:LensPalette,ja:boolean,short:boolean){
+export function drawLens(ctx:CanvasRenderingContext2D,scene:LensScene,m:LensFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:LensPalette,ja:boolean,short:boolean,untimed=false){
  const bg=palette==='original'?'#172102':'#14263b',grid=palette==='original'?'#465533':sky[stage],
   bright=palette==='original'?'#eff6c8':hues[stage],dim=palette==='original'?'#a8b58c':'#a6b9cd',
   shade=palette==='original'?'#d1dba8':'#92efe3';
@@ -50,7 +50,7 @@ export function drawLens(ctx:CanvasRenderingContext2D,scene:LensScene,m:LensFram
  instrument(x-1,levelY);
  if(m.reason===3&&m.wait)star(x+m.latched*2,levelY,shade);
  box(0,53,128,11,bg);
- label((ja?'かんそく ':'SEEN ')+m.done+'/'+m.goal+'   '+Math.ceil(m.ticks/30)+'s   '+(m.gear?(ja?'はやい':'FAST'):(ja?'ゆっくり':'FINE')),4,1,8,bright);
+ label((ja?'かんそく ':'SEEN ')+m.done+'/'+m.goal+(untimed?'   ':'   '+Math.ceil(m.ticks/30)+'s   ')+(m.gear?(ja?'はやい':'FAST'):(ja?'ゆっくり':'FINE')),4,1,8,bright);
  const cap=hostCut||m.phase===3?(ja?'じかんぎれ':'Time over'):m.phase===2?(ja?'しっぱい 3かい':'Three misses'):
   m.phase===1?(short?(ja?'みつけた！':'Found!'):(ja?'かんそく せいこう':'Observation complete')):
   paused?(ja?'いちじ ていし':'Paused'):m.armed?(ja?'はなすと けってい '+m.reach:'Release to lock '+m.reach):

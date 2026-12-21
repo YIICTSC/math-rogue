@@ -1,0 +1,42 @@
+name: Rush gameplay thumbnail and launcher proof
+on:
+  push:
+    branches: [codex/rush-gameplay-thumbnails-117, 'codex/mini-game-rush-audio-visual-117-jikkuri-integration']
+    paths: ['src/mini-games/after-school-rush/pocket/gameplayThumbs.json', 'src/mini-games/after-school-rush/RushTitle.tsx', 'scripts/test-rush-gameplay-thumbs.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/fonts
+            public/sprites/after-school-rush
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rush-gameplay-thumbs.mjs
+        env:
+          RUSH_THUMB_PROOF_OUTPUT: /tmp/rush-thumbnail-proof
+      - run: node scripts/test-mini-game-rush-browser.mjs
+        env:
+          QA_TITLE_ONLY: '1'
+          QA_OUTPUT: /tmp/rush-thumbnail-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: real-rush-gameplay-thumbnail-proof
+          path: /tmp/rush-thumbnail-proof/
+          if-no-files-found: error

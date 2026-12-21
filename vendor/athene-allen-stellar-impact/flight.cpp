@@ -15,6 +15,7 @@ struct Spark{int x,y,dy,live;};            // fixed quarter pixels
 struct Cue{int at,kind,y,hp;};
 static Mob objects[Caps];
 static Spark clouds[Hazards];
+static bool untimedTrial;
 static int phase,sector,trial,ticks,world,prev,freezeUses,frozenHits,hull,invulnerable,relays,shots,event,signal,score,cursor,bossKilled;
 static constexpr Cue routes[Levels][11]={
  {{12,Relay,33,1},{30,Kite,44,2},{79,Relay,20,1},{110,Spinner,49,2},{175,Relay,38,1},{245,Kite,20,2},{320,Spinner,34,2},{500,Warden,34,5},{-1,0,0,0}},
@@ -130,7 +131,7 @@ static void movePlayerPulses(){
 #endif
 API(st_start)(int s,int isTrial){
  if(s<0||s>=Levels)return 0;
- initialize(s,isTrial!=0);return 1;
+ initialize(s,isTrial!=0);untimedTrial=isTrial==2;return 1;
 }
 API(st_release)(){prev=0;return 1;}
 API(st_tick)(int mask){
@@ -146,7 +147,7 @@ API(st_tick)(int mask){
  movePlayerPulses();
  if((trial&&relays>=2&&freezeUses>0)||(!trial&&bossKilled)){
   phase=Clear;notify(5);
- }else if(trial&&ticks>=840){phase=Lost;notify(7);}
+ }else if(trial&&!untimedTrial&&ticks>=840){phase=Lost;notify(7);}
  return phase;
 }
 API(st_get)(int n){switch(n){

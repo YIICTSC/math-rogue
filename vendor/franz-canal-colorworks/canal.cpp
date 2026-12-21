@@ -44,14 +44,14 @@ extern "C" {
 int canal_begin(int level,int shortGame){
  st.room=shortGame?TRIAL:level>=0&&level<FULL?level:0;
  st.shortGame=shortGame?1:0;st.phase=st.tick=st.used=st.chosen=st.dye=st.event=st.note=0;
- st.time=st.shortGame?DEADLINE:0;st.source=st.goal=0;st.port=0;st.canUndo=false;
+ st.time=shortGame==1?DEADLINE:0;st.source=st.goal=0;st.port=0;st.canUndo=false;
  for(int i=0;i<N;++i){if(kind(i)!='#')++st.goal;if(kind(i)=='S')st.source=i;}
  st.active=extend(bit(st.source),0);st.hits=count(st.active);return st.room;
 }
 int canal_tick(int key){
  if(st.phase)return st.phase;
  ++st.tick;
- if(st.shortGame&&--st.time<=0){st.time=0;st.phase=2;ring(6);return st.phase;}
+ if(st.time>0&&--st.time==0){st.time=0;st.phase=2;ring(6);return st.phase;}
  if(key==1||key==4){st.chosen=(st.chosen+3)&3;return 0;}
  if(key==2||key==8){st.chosen=(st.chosen+1)&3;return 0;}
  if(key==32&&st.canUndo){

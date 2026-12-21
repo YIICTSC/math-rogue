@@ -126,6 +126,7 @@
 
 
 .asr-title-strip {
+  container-type: inline-size;
   grid-column: 1 / -1;
   overflow: hidden;
   min-width: 0;
@@ -140,10 +141,10 @@
   width: max-content;
 }
 .asr-title-strip-track {
-  animation: asr-title-reel 32s linear infinite;
+  animation: asr-title-reel 36s linear infinite alternate;
 }
 .asr-title-strip[data-scroll-direction='right'] .asr-title-strip-track {
-  animation-direction: reverse;
+  animation-direction: alternate-reverse;
 }
 .asr-title-strip-reel {
   gap: 8px;
@@ -159,7 +160,8 @@
   border: 1px solid #716374;
 }
 @keyframes asr-title-reel {
-  to { transform: translateX(-25%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(min(0px, calc(100cqw - 100%))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .asr-title-strip-track { animation: none; }

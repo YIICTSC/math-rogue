@@ -59,15 +59,16 @@ bool direction(int input){
  return true;
 }
 }
+static bool untimedTrial;
 extern "C" void dk_begin(int stage,int trial){
- level=(stage>=0&&stage<6)?stage:0;brief=trial!=0;goal=brief?450:targets[level];turns=brief?2:3;
+ level=(stage>=0&&stage<6)?stage:0;brief=trial!=0;untimedTrial=trial==2;goal=brief?450:targets[level];turns=brief?2:3;
  round=elapsed=total=commitValue=qualify=event=eventId=0;rng=0xab91391u+unsigned(level)*9001u+unsigned(brief)*73u;
  startTurn();
 }
 extern "C" void dk_tick(int edge){
  if(phase>=Complete)return;
  ++elapsed;
- if(brief&&elapsed>=TICKS){phase=Unfinished;cue(6);return;}
+ if(brief&&!untimedTrial&&elapsed>=TICKS){phase=Unfinished;cue(6);return;}
  if(phase==Rolling){
   if(++beat<15)return;
   showing=upcoming;cursor=0;while(cursor<5&&!(showing&(15u<<(cursor*4))))++cursor;
@@ -97,7 +98,7 @@ extern "C" int dk_get(int id){
  switch(id){
   case 0:return phase; case 1:return brief; case 2:return level; case 3:return round; case 4:return turns;
   case 5:return cursor;case 6:return int(showing);case 7:return int(held);case 8:return int(reserved);case 9:return preview;
-  case 10:return sticky;case 11:return total;case 12:return goal;case 13:return elapsed;case 14:return brief?TICKS:0;
+  case 10:return sticky;case 11:return total;case 12:return goal;case 13:return elapsed;case 14:return brief&&!untimedTrial?TICKS:0;
   case 15:return qualify;case 16:return event;case 17:return eventId;case 18:return commitValue;case 19:return hot;
   case 20:return beat;case 21:return canCommit();case 22:return int(upcoming);default:return 0;
  }

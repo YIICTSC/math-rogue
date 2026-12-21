@@ -33,12 +33,12 @@ static void settle(){
 extern "C" void frost_begin(int stage,int trial){
  auto* bytes=reinterpret_cast<volatile unsigned char*>(&s);
  for(unsigned i=0;i<sizeof(State);++i)bytes[i]=0;
- s.trial=!!trial;s.stage=stage<0?0:stage>7?7:stage;s.a=board().a;s.b=board().b;s.ticks=s.trial?660:0;
+ s.trial=!!trial;s.stage=stage<0?0:stage>7?7:stage;s.a=board().a;s.b=board().b;s.ticks=trial==1?660:0;
  s.old=-1;s.dest=-1;
 }
 extern "C" int frost_tick(int e){
  if(s.phase)return s.phase;
- if(s.trial&&--s.ticks==0){if(s.toward)current()=s.old;s.toward=0;s.step=0;s.wait=0;s.phase=3;s.why=7;signal(5);return 3;}
+ if(s.ticks>0&&--s.ticks==0){if(s.toward)current()=s.old;s.toward=0;s.step=0;s.wait=0;s.phase=3;s.why=7;signal(5);return 3;}
  if(s.toward){
   if(++s.wait>=4){s.wait=0;current()+=s.step;
    if(current()==s.dest)settle();

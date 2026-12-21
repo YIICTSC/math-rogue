@@ -6,7 +6,7 @@ import { SpirePilot } from './pocket/spire/SpirePilot';
 import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import { useGameplayGamepad, PAD } from '../../hooks/useGameplayGamepad';
@@ -21,7 +21,7 @@ import { TITLE_TRACK, musicFor } from './music';
 import { PocketNativeAudio, PocketNativeAudioContext } from './pocket/nativeAudio';
 import { nativeOwnsRushAudio } from './rushAudioOwnership';
 import {
-  finishSpireTrial, finishPocketTrial, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, remainingTime, resumeAfterStudy, pause, startPocketRush, step, type Stage,
+  concedeJikkuri, finishPocketTrial, difficulty, MAX_MISSES, RUSH_BLOCK, hasRoundDeadline, isSpeedUp, pocketRun, remainingTime, resumeAfterStudy, pause, pruneJikkuriDeck, startPocketJikkuri, startPocketRush, unseenJikkuriGames, step, type Stage,
 } from './engine';
 import './after-school-rush.css';
 import './arcade.css';
@@ -29,10 +29,12 @@ import './mix-rush.css';
 import './pocket/pocketOnly.css';
 import './rushMobileLayout.css';
 import { RushTitle } from './RushTitle';
+import { RushGameplayThumb } from './pocket/RushGameplayThumb';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
 // These cabinets do not expose a separate effect switch in their original menus.
 const LIBRARY_SOUND_KEYS: ReadonlySet<LicensedPocketKey> = new Set([SPIRE_KEY,HOLLOW_KEY,ARDUDEMON_STARVAULT_KEY,BANANA_ROCKER_BALANCE_KEY,INCHER_KEY,JUMP_BOY_2_KEY,PACKER_KEY,STELLAR_KEY,TILES_MOSAIC_KEY,UNDERTOW_BEACON_KEY]);
+type PocketPlayMode = 'rush' | 'jikkuri';
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {
@@ -75,9 +77,9 @@ function AfterSchoolRushScene({
   const libraryReturnFocus=useRef<LicensedPocketKey|null>(null);
   const [spireProgress,setSpireProgress]=useState<SpireProgress|null>(readSpireProgress);
   const spireRef=useRef(spireProgress);
-  function encounterSpire(){
+  function encounterSpire(verified=false){
    const live=stageRef.current;
-   if(debugPreview||isUiPreview||live.tag!=='play'||live.run.mode.kind!=='rush'||live.round.entry.key!==SPIRE_KEY||spireRef.current)return;
+   if(debugPreview||isUiPreview||live.tag!=='play'||live.pausedAt!==undefined||(!pocketRun(live.run)||live.run.mode.kind==='jikkuri'&&!verified)||live.round.entry.key!==SPIRE_KEY||spireRef.current)return;
    const next={encountered:true,best:0} as const;spireRef.current=next;setSpireProgress(next);saveSpireProgress(next);
   }
   function recordSpire(score:number){
@@ -86,9 +88,9 @@ function AfterSchoolRushScene({
   }
   const [wavePocket,setWavePocket]=useState<WavePocketProgress>(readWavePocket);
   const waveRef=useRef(wavePocket);
-  function encounterPocket(key:WavePocketKey){
+  function encounterPocket(key:WavePocketKey,verified=false){
    const live=stageRef.current;
-   if(debugPreview||isUiPreview||live.tag!=='play'||live.pausedAt!==undefined||live.run.mode.kind!=='rush'||live.round.entry.key!==key||waveRef.current[key])return;
+   if(debugPreview||isUiPreview||live.tag!=='play'||live.pausedAt!==undefined||(!pocketRun(live.run)||live.run.mode.kind==='jikkuri'&&!verified)||live.round.entry.key!==key||waveRef.current[key])return;
    const next={...waveRef.current,[key]:{best:0}};waveRef.current=next;setWavePocket(next);saveWavePocket(next);
   }
   function recordPocket(key:WavePocketKey,score:number){
@@ -99,6 +101,9 @@ function AfterSchoolRushScene({
   const [pocketPalette,setPocketPalette]=useState(readPocketPalette);
   const togglePocketPalette=()=>{const next=pocketPalette==='original'?'pocket':'original';setPocketPalette(next);savePocketPalette(next);};
   const [menu, setMenu] = useState<'home' | 'start' | 'library'>('home');
+  const [modeChoice,setModeChoice]=useState<PocketPlayMode>('rush');
+  const [concede,setConcede]=useState(false);
+  const sequence=useRef(0);
   const [genre, setGenre] = useState<PocketGenre|undefined>();
   const [best, setBest] = useState(readBest);
   const l: Localize = (ja, en, hira) => translate(languageMode, [ja, en, hira]);
@@ -136,6 +141,7 @@ function AfterSchoolRushScene({
     stageRef.current=next;
     const cabinetOwnsAudio = switchAudioOwner(next, Boolean(pocketOpen));
     setStage(next);
+    if('pausedAt' in old&&old.pausedAt!==undefined&&(!('pausedAt' in next)||next.pausedAt===undefined))setConcede(false);
     if(next.tag==='study')setQuizCorrect(null);
     sound(()=>{
       if(next.tag==='ready'&&old.tag!=='ready')audioService.playMiniRushCue(isSpeedUp(next.run)?'speed':'ready');
@@ -149,27 +155,55 @@ function AfterSchoolRushScene({
         if(second>0&&second<=3&&clockCue.current!==key){clockCue.current=key;audioService.playMiniRushCue('count');}
       }
     });
-    if(next.tag==='results'&&!debugPreview&&!isUiPreview&&next.run.score>readBest()){
+    if(next.tag==='results'&&next.run.mode.kind==='rush'&&!debugPreview&&!isUiPreview&&next.run.score>readBest()){
       try{localStorage.setItem(POCKET_RUSH_BEST_KEY,String(next.run.score));}catch{/* Storage can be unavailable. */}
       setBest(previous=>Math.max(previous,next.run.score));
     }
   }
 
-  function launch(trialGenre?:PocketGenre){
-    setMenu("home");
+  function knownOf(wave:WavePocketProgress,spire:SpireProgress|null) {
+    return new Set<string>([...Object.keys(wave),...(spire?.encountered?[SPIRE_KEY]:[])]);
+  }
+  function refreshKnown() {
+    const freshWave=readWavePocket(),freshSpire=readSpireProgress();
+    // Retain in-session progress if storage is blocked. Do not overwrite a better cross-tab record.
+    const wave={...waveRef.current};
+    for(const [k,v] of Object.entries(freshWave)){
+      const key=k as WavePocketKey;if(v&&(!wave[key]||v.best>wave[key]!.best))wave[key]=v;
+    }
+    const spire=!spireRef.current||freshSpire&&freshSpire.best>spireRef.current.best?freshSpire:spireRef.current;
+    waveRef.current=wave;spireRef.current=spire;setWavePocket(wave);setSpireProgress(spire);
+    return knownOf(wave,spire);
+  }
+  function launch(trialGenre?:PocketGenre,mode:PocketPlayMode=modeChoice){
+    const known=refreshKnown();
+    const now=performance.now(),next=mode==='jikkuri'?startPocketJikkuri(now,known,trialGenre):startPocketRush(now,trialGenre);
+    if(next.tag==='lobby'){setModeChoice(mode);setMenu('start');show(next);return;}
+    sequence.current++;
+    setMenu('home');
     setQuizCorrect(null);
     setLearning({correct:0,answered:0});
     clockCue.current='';
     sound(()=>{audioService.stopMiniRushAudio();audioService.playMiniRushCue('start');});
-    show(startPocketRush(performance.now(),trialGenre));
+    show(next);
+  }
+  function resolvePocket(id:LicensedPocketKey,round:number,session:number,won:boolean){
+    const live=stageRef.current;
+    if(sequence.current!==session||live.tag!=='play'||live.run.number!==round)return;
+    const next=finishPocketTrial(live,performance.now(),id,won);
+    if(next.tag==='feedback'&&next.outcome==='clear'&&live.run.mode.kind==='jikkuri'){
+      if(id===SPIRE_KEY)encounterSpire(true);else encounterPocket(id,true);
+    }
+    show(next);
   }
 
   const active = stage.tag === 'play' || stage.tag === 'ready' || stage.tag === 'feedback';
   const paused = active && stage.pausedAt !== undefined;
+  const session=sequence.current;
   const roundNumber = active ? stage.run.number : 0;
   const activeKey = active ? stage.round.entry.key : '';
-  const studying = stage.tag === 'study' || stage.tag === 'results' && quizCorrect === null;
-  const selectedMusic = active ? musicFor(stage.round.entry, stage.run.mode.kind === 'rush' ? Math.floor((stage.run.number - 1) / RUSH_BLOCK) : undefined) : undefined;
+  const studying = stage.tag === 'study' || stage.tag === 'results' && !stage.exhausted && quizCorrect === null;
+  const selectedMusic = active ? musicFor(stage.round.entry, pocketRun(stage.run) ? Math.floor((stage.run.number - 1) / RUSH_BLOCK) : undefined) : undefined;
   const musicTrack = selectedMusic?.type ?? (studying?'math':stage.tag==='results'?'game_over':menu==='library'?'poker_shop':TITLE_TRACK);
   const musicTheme = selectedMusic?.options.theme ?? 'high-school';
   const musicMode = selectedMusic?.options.mode;
@@ -224,10 +258,13 @@ function AfterSchoolRushScene({
         show(pause(current, performance.now()));
       }
     };
+    const onStorage=()=>show(pruneJikkuriDeck(stageRef.current,refreshKnown()));
+    window.addEventListener('storage',onStorage);
     document.addEventListener('visibilitychange', onHide);
     return () => {
       mounted.current = false;
       document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('storage',onStorage);
       sound(() => audioService.stopMiniRushAudio());
     };
   }, []);
@@ -263,11 +300,18 @@ function AfterSchoolRushScene({
   const game=active?stage.round.entry.game:undefined;
   const origin=pocketActive?POCKET_ORIGINS[pocketActive]:undefined;
   const isFinale=Boolean(game?.boss);
-  const remaining=stage.tag==='play'?remainingTime(stage):0;
+  const untimed=active&&!hasRoundDeadline(stage.run);
+  const remaining=stage.tag==='play'&&!untimed?remainingTime(stage):0;
   const seconds=(Math.ceil(remaining/100)/10).toFixed(1);
   const timerText=l(`${seconds} 秒`,`${seconds} s`,`${seconds} びょう`);
   const skin={'--asr-accent':isFinale?'#ffb4b7':'#ffdc68','--asr-backdrop':'url("'+assetUrl(HALL)+'")'} as React.CSSProperties;
-  const archiveRecords=pocketList(genre);
+  const archiveRecords=useMemo(()=>pocketList(genre),[genre]);
+  const known=useMemo(()=>knownOf(wavePocket,spireProgress),[wavePocket,spireProgress]);
+  const unseenTotal=useMemo(()=>unseenJikkuriGames(known).length,[known]);
+  const unseenByGenre=useMemo(()=>new Map(POCKET_GENRE_IDS.map(id=>[id,unseenJikkuriGames(known,id).length])),[known]);
+  const resultGenre=stage.tag==='results'&&(stage.run.mode.kind==='rush'||stage.run.mode.kind==='jikkuri')?stage.run.mode.genre:undefined;
+  const resultRemaining=stage.tag==='results'&&stage.run.mode.kind==='jikkuri'?(resultGenre?unseenByGenre.get(resultGenre)??0:unseenTotal):0;
+  const openLibrary=()=>{setGenre(undefined);setMenu('library');if(stageRef.current.tag!=='lobby')show({tag:'lobby'});};
   const progressFor=(id:LicensedPocketKey)=>id===SPIRE_KEY?spireProgress:wavePocket[id];
   if(pocketOpen) return (
     <PocketLibraryPlayer key={pocketOpen} languageMode={languageMode} soundKey={LIBRARY_SOUND_KEYS.has(pocketOpen)?pocketOpen:undefined} onBack={()=>{
@@ -281,7 +325,7 @@ function AfterSchoolRushScene({
     </PocketLibraryPlayer>
   );
   return (
-    <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
+    <main className="asr-root" data-asr-screen={stage.tag} data-asr-menu={stage.tag==='lobby'?menu:undefined} data-asr-selected-mode={stage.tag==='lobby'&&menu==='start'?modeChoice:undefined} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown}
       data-gamepad-navigation-root={studying ? undefined : true} data-gamepad-initial-scope={`mini-rush-${stage.tag}-${paused}-${menu}-${activeKey}`}
       aria-label={title} lang={languageMode === 'ENGLISH' ? 'en' : 'ja'}>
@@ -306,30 +350,55 @@ function AfterSchoolRushScene({
               if(!isLicensedPocketKey(entry.key))return null;
               const id=entry.key,meta=POCKET_ORIGINS[id],progress=progressFor(id);
               return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)openLibraryCabinet(id);}} disabled={!progress}>
-                <Sprite name={entry.game.icon}/>
+                <RushGameplayThumb id={id}/>
                 <span className="asr-pocket-shelf-copy">
                   <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>
                   <small className="asr-pocket-byline">{l('原作','Original','げんさく')}：{meta.author}</small>
-                  <small data-pocket-status>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うと解放','Encounter in Rush to unlock','ラッシュで であうと かいほう')}</small>
+                  <small data-pocket-status>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うか、じっくりでクリアして解放','Encounter in Rush or clear in Discovery to unlock','ラッシュで であうか、じっくりで クリアして かいほう')}</small>
                 </span>
               </button>;
             })}
           </div>
         </section> : menu === 'home' ? (
           <RushTitle l={l} title={title} onStart={() => setMenu('start')}
-            onLibrary={() => { setGenre(undefined); setMenu('library'); }} />
-        ) : <section className="asr-title-card asr-pocket-title">
+            onLibrary={openLibrary} />
+        ) : <section className="asr-title-card asr-pocket-title asr-setup">
           <div className="asr-title-copy">
-            <h1>{l('遊び方を選ぶ','Choose a mode','あそびかたを えらぶ')}</h1>
-            <p>{l('8本ごとに問題でひと休み。','Take a study break every 8 rounds.','8ほんごとに もんだいで ひとやすみ。')}</p>
-            <div className="asr-menu">
-              <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={() => launch()}>
-                {l('ミックスラッシュ','Mix Rush','ミックスラッシュ')}
+            <header className="asr-setup-intro">
+              <h1>{l('遊び方を選ぶ','Choose a mode','あそびかたを えらぶ')}</h1>
+              <p>{l('8本ごとに問題でひと休み。','Take a study break every 8 rounds.','8ほんごとに もんだいで ひとやすみ。')}</p>
+            </header>
+            <div className="asr-menu" role="group" aria-label={l('モード','Mode','モード')}>
+              <button type="button" className="asr-setup-mode-card" data-asr-mode-choice="rush" aria-pressed={modeChoice==='rush'}
+                onClick={()=>setModeChoice('rush')}>
+                <b>{l('ラッシュ','Rush','ラッシュ')}</b><span>{l('制限時間内に連続クリア','Clear a series of timed games','じかんないに れんぞくクリア')}</span>
               </button>
+              <button type="button" className="asr-setup-mode-card" data-asr-mode-choice="jikkuri" aria-pressed={modeChoice==='jikkuri'}
+                aria-describedby="asr-jikkuri-status" onClick={()=>setModeChoice('jikkuri')}>
+                <b>{l('じっくり','Discovery','じっくり')}</b><span>{l('未発見のゲームだけ・時間制限なし','Only undiscovered games, no time limit','まだの ゲームだけ・じかんせいげんなし')}</span>
+              </button>
+            </div>
+            <p id="asr-jikkuri-status" role="status" data-asr-unseen={unseenTotal}>{modeChoice==='jikkuri'
+              ? unseenTotal ? l(`未発見：${unseenTotal}本`, `${unseenTotal} undiscovered`, `まだ ${unseenTotal}ほん`)
+                : l('コンプリート！ 図鑑で遊ぶか、ラッシュに切り替えられます。','Complete! Play from the Library or switch to Rush.','コンプリート！ ずかんか ラッシュで あそべます。')
+              : l('ジャンルをえらぶか、すべてのジャンルで始めよう。','Choose a genre or start with all genres.','ジャンルを えらぶか、ぜんぶで はじめよう。')}</p>
+            <div className="asr-menu asr-setup-actions">
+              <button type="button" className="asr-primary" data-asr-start-mode={modeChoice}
+                data-gamepad-initial-choice={modeChoice==='rush'||unseenTotal>0||undefined} onClick={()=>launch()}
+                disabled={modeChoice==='jikkuri'&&!unseenTotal}>
+                {modeChoice==='rush'?l('ミックスラッシュ','Mix Rush','ミックスラッシュ'):l('じっくりを始める','Start Discovery','じっくりを はじめる')}
+              </button>
+              {modeChoice==='jikkuri'&&!unseenTotal&&<button type="button" className="asr-secondary" data-gamepad-initial-choice onClick={openLibrary}>{l('図鑑へ','Library','ずかんへ')}</button>}
+              {modeChoice==='jikkuri'&&!unseenTotal&&<button type="button" className="asr-secondary" onClick={()=>setModeChoice('rush')}>{l('ラッシュへ','Rush','ラッシュへ')}</button>}
             </div>
             <h2>{l('ジャンル別ステージ','Genre stages','ジャンルべつ ステージ')}</h2>
             <div className="asr-native-genres">
-              {POCKET_GENRE_IDS.map(id=><button key={id} type="button" data-pocket-stage={id} onClick={()=>launch(id)}>{gameText(languageMode,POCKET_GENRES[id])}</button>)}
+              {POCKET_GENRE_IDS.map(id=>{
+                const done=modeChoice==='jikkuri'&&!unseenByGenre.get(id);
+                return <button key={id} type="button" data-pocket-stage={id} disabled={done} onClick={()=>launch(id)}>
+                  {gameText(languageMode,POCKET_GENRES[id])}{done&&(' · '+l('コンプリート','Complete','コンプリート'))}
+                </button>;
+              })}
             </div>
           </div>
         </section>}
@@ -354,14 +423,15 @@ function AfterSchoolRushScene({
           data-asr-outcome={stage.outcome} data-asr-entry={pocketActive} data-asr-round={stage.run.number}
           data-asr-genre={origin?.genre} data-asr-finale={isFinale||undefined} aria-label={origin?.title} inert={paused}>
           <div className="asr-cabinet-top">
-            <span><Sprite name={game.icon}/>{origin?.title}<small>{gameText(languageMode,game.title)}</small></span>
+            <span>{origin?.title}<small>{gameText(languageMode,game.title)}</small></span>
             {origin&&<span className="asr-category-chip">{gameText(languageMode,POCKET_GENRES[origin.genre])}</span>}
           </div>
           <div className="asr-phase-label">
             {isFinale?l('最終ラウンド','Final round','さいしゅう ラウンド'):stage.tag==='ready'?l('出番！','You’re up!','でばん！'):l('挑戦中','In play','ちょうせんちゅう')} · {l('ステージ','Stage','ステージ')} {difficulty(stage.run)+1}
           </div>
           <div className="asr-block-progress" aria-hidden="true">{Array.from({ length: RUSH_BLOCK }, (_, i) => <i key={i} data-done={i < (stage.run.number - 1) % RUSH_BLOCK} data-current={i === (stage.run.number - 1) % RUSH_BLOCK}>{i === RUSH_BLOCK - 1 ? '◆' : '●'}</i>)}</div>
-          {stage.tag === 'play' && <div className="asr-time" data-asr-clock data-urgent={remaining <= 2000}>
+          {stage.tag === 'play' && untimed && <div className="asr-time" data-asr-untimed>{l('時間制限なし','No time limit','じかんせいげんなし')}</div>}
+          {stage.tag === 'play' && !untimed && <div className="asr-time" data-asr-clock data-urgent={remaining <= 2000}>
             <span aria-hidden="true">{l('残り', 'Time', 'のこり')}</span>
             <meter aria-label={l('残り時間', 'Time remaining', 'のこりじかん')} aria-valuetext={timerText}
               min={0} max={stage.round.duration / stage.round.speed} value={remaining} />
@@ -376,11 +446,12 @@ function AfterSchoolRushScene({
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
           <div className="asr-cabinet-content">
-          {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
+          {pocketActive&&stage.tag==='ready'&&<div className="asr-round-showcase" aria-hidden="true"><RushGameplayThumb id={pocketActive} opening/></div>}
+          {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={()=>encounterSpire()} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>resolvePocket(SPIRE_KEY,roundNumber,session,won)}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
-              seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:1} hostTimedOut={stage.tag==='feedback'&&stage.outcome==='time'}
+              seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:1} untimedTrial={untimed} hostTimedOut={!untimed&&stage.tag==='feedback'&&stage.outcome==='time'}
               onPlayable={()=>encounterPocket(pocketActive)}
-              onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
+              onTrialEnd={won=>resolvePocket(pocketActive,roundNumber,session,won)}
               languageMode={languageMode}/> : null}
           </div>
         </section>
@@ -392,6 +463,12 @@ function AfterSchoolRushScene({
             {pocketActive&&<button type="button" className="asr-pocket-palette" aria-pressed={pocketPalette==='pocket'} onClick={togglePocketPalette}>{pocketPalette==='pocket'?l('画面色：ポケットカラー','LCD: Pocket color','がめんいろ：ポケットカラー'):l('画面色：モノクロ','LCD: Monochrome','がめんいろ：モノクロ')}</button>}
             <button type="button" className="asr-primary" data-asr-resume data-gamepad-initial-choice
               onClick={() => show(pause(stageRef.current, performance.now()))}>{l('続ける', 'Resume', 'つづける')}</button>
+            {untimed&&stage.tag==='play'&&!concede&&<button type="button" className="asr-secondary" data-asr-concede onClick={()=>setConcede(true)}>{l('このゲームをあきらめる','Give up this game','この ゲームを あきらめる')}</button>}
+            {untimed&&stage.tag==='play'&&concede&&<div role="group" aria-label={l('あきらめる確認','Confirm surrender','あきらめる かくにん')}>
+              <p>{l('ライフを1つ失います。このゲームは解放されません。','Lose one life. This game will remain locked.','ライフが 1つ へります。このゲームは かいほうされません。')}</p>
+              <button type="button" className="asr-secondary" data-asr-confirm-concede onClick={()=>show(concedeJikkuri(stageRef.current,performance.now()))}>{l('あきらめる','Give up','あきらめる')}</button>
+              <button type="button" className="asr-quiet" onClick={()=>setConcede(false)}>{l('取り消す','Cancel','とりけす')}</button>
+            </div>}
             <button type="button" className="asr-secondary" onClick={() => show({ tag: 'lobby' })}>
               {l('タイトルへ','Title','タイトルへ')}
             </button>
@@ -414,17 +491,21 @@ function AfterSchoolRushScene({
       </div>}
       {stage.tag === 'results' && !studying && <section className="asr-results"><div className="asr-results-summary">
         <Sprite name={stage.run.wins ? 'gem' : 'hourglass'} />
-        <h1>{l('今回の記録','Your result','こんかいの きろく')}</h1>
+        <h1>{stage.exhausted&&!resultRemaining?l('コンプリート！','Complete!','コンプリート！'):l('今回の記録','Your result','こんかいの きろく')}</h1>
+        {stage.exhausted&&<p>{resultRemaining?l('残りの未発見ゲームは、次の回で再挑戦できます。','Retry the remaining undiscovered games in a new session.','まだの ゲームは、つぎの かいで もういちど あそべます。'):
+          l('このコースの未発見ゲームはありません。図鑑で遊ぶか、ラッシュへ。','No undiscovered games remain in this selection. Try the Library or Rush.','このコースで まだの ゲームは ありません。ずかんか ラッシュへ。')}</p>}
         {learning.answered > 0 && <p className="asr-quiz-score">{l(`問題は${learning.answered}問中${learning.correct}問正解`, `${learning.correct} of ${learning.answered} questions correct`, `もんだいは ${learning.answered}もんちゅう ${learning.correct}もん せいかい`)}</p>}
         <strong>{stage.run.score} <small>PTS</small></strong>
         <dl>
           <div><dt>{l('クリア数', 'Cleared', 'クリアすう')}</dt><dd>{stage.run.wins}</dd></div>
           <div><dt>{l('最高連続', 'Best streak', 'さいこうれんぞく')}</dt><dd>{stage.run.bestStreak}</dd></div>
-          {stage.run.mode.kind === 'rush' && <div><dt>{l('最終ラウンドのクリア', 'Final rounds cleared', 'さいしゅう ラウンドの クリア')}</dt><dd>{stage.run.bosses}</dd></div>}
+          {pocketRun(stage.run) && <div><dt>{l('最終ラウンドのクリア', 'Final rounds cleared', 'さいしゅう ラウンドの クリア')}</dt><dd>{stage.run.bosses}</dd></div>}
           {stage.run.mode.kind === 'rush' && <div><dt>{l('自己ベスト', 'Personal best', 'じこベスト')}</dt><dd>{best}</dd></div>}
         </dl>
         </div><div className="asr-menu">
-          <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={()=>launch(stage.run.mode.kind==='rush'?stage.run.mode.genre:undefined)}>{l('もう一度','Play again','もういちど')}</button>
+          {!(stage.run.mode.kind==='jikkuri'&&!resultRemaining)&&<button type="button" className="asr-primary" data-gamepad-initial-choice onClick={()=>launch(resultGenre,stage.run.mode.kind==='jikkuri'?'jikkuri':'rush')}>{l('もう一度','Play again','もういちど')}</button>}
+          {stage.run.mode.kind==='jikkuri'&&!resultRemaining&&<button type="button" className="asr-primary" data-gamepad-initial-choice onClick={openLibrary}>{l('図鑑へ','Library','ずかんへ')}</button>}
+          {stage.run.mode.kind==='jikkuri'&&!resultRemaining&&<button type="button" className="asr-secondary" onClick={()=>{setModeChoice('rush');setMenu('start');show({tag:'lobby'});}}>{l('ラッシュへ','Rush','ラッシュへ')}</button>}
           <button type="button" className="asr-secondary" data-gamepad-back onClick={() => show({ tag: 'lobby' })}>
             {l('タイトルへ','Title','タイトルへ')}
           </button>

@@ -2,7 +2,7 @@
 namespace {
 constexpr int L=1,R=2,U=4,D=8,A=16,B=32,MAX=8,LIMIT=840,HEAVY=7,STEP=5,JUMP=6;
 struct Session{
- int room,trial,phase,tick,lane,col,toLane,toCol,flight,flightLength,vaultFlight,
+ int room,trial,untimedTrial,phase,tick,lane,col,toLane,toCol,flight,flightLength,vaultFlight,
      letters,loaded,goal,stamps,steps,vaults,falls,gloves,edge,lastDir,tries,event,note,recover,avoid,collects,crosses;
 } w;
 const Route& route(){return courses[w.trial?MAX:w.room];}
@@ -26,7 +26,7 @@ extern "C" {
 int lp_begin(int room,int trial){
  auto* bytes=reinterpret_cast<volatile unsigned char*>(&w);
  for(unsigned i=0;i<sizeof(w);++i)bytes[i]=0;
- w.room=range(room,0,MAX-1);w.trial=!!trial;w.goal=route().goal;w.gloves=maxlife();w.lastDir=1;return w.goal;
+ w.room=range(room,0,MAX-1);w.trial=!!trial;w.untimedTrial=trial==2;w.goal=route().goal;w.gloves=maxlife();w.lastDir=1;return w.goal;
 }
 int lp_cancel(){w.edge=0;return w.phase;}
 int lp_tick(int buttons){
@@ -74,7 +74,7 @@ int lp_tick(int buttons){
    }
   }
  }
- if(!w.phase&&w.trial&&w.tick>=LIMIT){w.phase=3;sound(7);}
+ if(!w.phase&&w.trial&&!w.untimedTrial&&w.tick>=LIMIT){w.phase=3;sound(7);}
  return w.phase;
 }
 int lp_get(int i){
@@ -84,7 +84,7 @@ int lp_get(int i){
   case 11:return w.goal;case 12:return w.stamps;case 13:return w.steps;case 14:return w.vaults;case 15:return w.falls;
   case 16:return w.gloves;case 17:return w.lastDir;case 18:return w.tries;case 19:return w.event;
   case 20:return w.note;case 21:return w.recover;case 22:return w.avoid;case 23:return w.collects;case 24:return w.crosses;
-  case 25:return w.room+1;case 26:return w.trial;case 27:return w.trial?LIMIT:0;case 28:return pressOpen(w.tick);case 29:return route().cross;
+  case 25:return w.room+1;case 26:return w.trial;case 27:return w.trial&&!w.untimedTrial?LIMIT:0;case 28:return pressOpen(w.tick);case 29:return route().cross;
   case 30:return pressSchedule(w.tick);case 31:return maxlife();default:return -1;
  }
 }

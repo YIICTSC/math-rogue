@@ -41,7 +41,7 @@ const SAVE='learning-rogue:dawn-gear-courier:v1',SOUND=SAVE+':sound';
 const asset=(file:string)=>new URL('arcade/overnight-gear-courier/'+file,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type DawnDeviceSlots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;native:true;compact:boolean;menu?:ReactNode;};
 type Props={languageMode?:LanguageMode;palette?:DawnPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;
- hostOwnsDeadline?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;
+ hostOwnsDeadline?:boolean;untimedTrial?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(win:boolean)=>void;onScore?:(score:number)=>void;
  onBack?:()=>void;renderDevice?:(slots:DawnDeviceSlots)=>ReactNode;};
 type View={scene:DawnScene;stage:number;phase:number;pause:boolean;gear:number;goalLane:number;goalGear:number;mistake:number;auto:boolean;};
 const initial:View={scene:'cover',stage:0,phase:0,pause:false,gear:1,goalLane:0,goalGear:0,mistake:0,auto:false};
@@ -54,7 +54,7 @@ function pad(){
  }catch{return 0;}
 }
 function soundPref(){try{return localStorage.getItem(SOUND)!=='0';}catch{return true;}}
-export function DawnGearCourier({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,
+export function DawnGearCourier({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,
  hostTimedOut=false,getSfxLevel,onPlayable,onTrialEnd,onScore,onBack,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd,host=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),scope=usePocketNativeAudio();
  const [view,setView]=useState(initial),[loading,setLoading]=useState(true),[error,setError]=useState(false),
@@ -77,7 +77,7 @@ export function DawnGearCourier({languageMode='JAPANESE',palette='original',embe
   const reset=()=>{wipe();last=carry=prev=0;block=true;};
   const vanish=()=>{reset();if(document.hidden)audio.current?.level(0);};
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',vanish);
-  const start=(w:DawnCore)=>{scene='road';isPaused=false;serial=0;wipe();prev=0;block=true;w.dawn_begin(stage,+trial,+auto);};
+  const start=(w:DawnCore)=>{scene='road';isPaused=false;serial=0;wipe();prev=0;block=true;w.dawn_begin(stage,trial?(untimedTrial?2:1):0,+auto);};
   const run=(w:DawnCore,time:number)=>{
    if(abort.signal.aborted)return;
    const o=opts.current,n=input.current,volume=!document.hidden&&!o.paused&&!o.hostTimedOut&&!isPaused&&o.loud?(o.getSfxLevel?.()??1):0;
@@ -135,7 +135,7 @@ export function DawnGearCourier({languageMode='JAPANESE',palette='original',embe
    const pixels=[key,m?.tick??0,m?.phase??0,+hostCut,o.languageMode,o.palette,unlocked].join('/');
    if(pixels!==paintKey){
     paintKey=pixels;const c=lcd.current?.getContext('2d');
-    if(c)drawDawn(c,scene,m,stage,unlocked,best,auto,isPaused,hostCut,o.palette,o.languageMode!=='ENGLISH');
+    if(c)drawDawn(c,scene,m,stage,unlocked,best,auto,isPaused,hostCut,o.palette,o.languageMode!=='ENGLISH',untimedTrial);
     const data:Record<string,string|number|undefined>={scene,selection:stage,unlocked,assist:+auto,pause:+isPaused,'host-cut':+hostCut};
     for(const k of DAWN_FIELDS)data[k]=m?.[k];
     for(const [k,val] of Object.entries(data)){
@@ -160,7 +160,7 @@ export function DawnGearCourier({languageMode='JAPANESE',palette='original',embe
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(frame);reset();ready.current=false;
    window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',vanish);};
- },[coreUrl,retry,trial]);
+ },[untimedTrial,coreUrl,retry,trial]);
  const t=(word:readonly[string,string,string])=>word[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0],
    status=error?words.error:loading?words.wait:view.scene==='cover'?words.cover:view.scene==='select'?words.choose:
    view.scene==='complete'?words.done:view.pause?words.pause:view.phase===1?(trial?words.wonShort:view.stage===DAWN_ROOMS-1?words.final:words.won):

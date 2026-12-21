@@ -3,7 +3,7 @@ export type FrostScene='title'|'select'|'board'|'complete';
 const stages=['しろい ひろば','ゆきの せきしつ','つららの へや','こおりの とびら','ひょうがの ひろば','ゆきげしき','かがみの つうろ','ほっきょくの としょ'];
 const en=['Snow Square','Stone Room','Icicle Hall','Ice Gate','Glacier Yard','Snowfall','Mirror Gallery','Polar Archive'];
 const ice=['#c6f7e8','#cbd8ff','#d6f5fb','#e2d5ff','#9cf2ff','#e8f5df','#b1e1fc','#f2dfcb'];
-export function drawFrost(ctx:CanvasRenderingContext2D,scene:FrostScene,m:FrostFrame|undefined,cells:number[],stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:FrostPalette,ja:boolean,short:boolean){
+export function drawFrost(ctx:CanvasRenderingContext2D,scene:FrostScene,m:FrostFrame|undefined,cells:number[],stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:FrostPalette,ja:boolean,short:boolean,untimed=false){
  const bg=palette==='original'?'#172123':'#182538',shade=palette==='original'?'#3e5d57':'#294e65',
   bright=palette==='original'?'#e7f7cf':ice[stage],floor=palette==='original'?'#8fa295':'#9bbdd0',
   highlight=palette==='original'?'#f7ffe6':'#f6cf8b';
@@ -43,7 +43,7 @@ export function drawFrost(ctx:CanvasRenderingContext2D,scene:FrostScene,m:FrostF
   crate(t,x,y,m.docked&(t?2:1)?bright:on?highlight:floor);
  }
  const filled=Number(!!(m.docked&1))+Number(!!(m.docked&2));
- label((ja?'のこり ':'LEFT ')+(m.budget-m.used)+'   '+filled+'/2'+(m.trial?'   '+Math.ceil(m.ticks/30)+'s':''),4,1,8,bright);
+ label((ja?'のこり ':'LEFT ')+(m.budget-m.used)+'   '+filled+'/2'+(m.trial&&!untimed?'   '+Math.ceil(m.ticks/30)+'s':''),4,1,8,bright);
  const cap=hostCut||m.phase===3?(ja?'じかんぎれ':'Time over'):m.phase===2?(ja?'てかず なし':'No moves left'):
   m.phase===1?(short?(ja?'2つ そろった！':'Both docked!'):(ja?'A で つぎへ':'Docked! A: next')):
   paused?(ja?'いちじ ていし':'Paused'):

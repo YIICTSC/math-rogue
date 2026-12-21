@@ -51,13 +51,13 @@ function gamepad(){
 
 type Props={
  languageMode?:LanguageMode;palette?:LakePalette;embedded?:boolean;paused?:boolean;
- coreUrl?:string;hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;
+ coreUrl?:string;hostOwnsDeadline?:boolean;untimedTrial?:boolean;getSfxLevel?:()=>number;
  onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
 const motif:Readonly<Record<number,readonly number[]>>={
  1:[523,659],2:[349,523],3:[392,523,659],4:[523,587,698],5:[392,523,659,784],6:[294],7:[294,196]
 };
-export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,
+export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,untimedTrial=false,getSfxLevel,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
  const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
@@ -144,7 +144,7 @@ export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',em
     const row=lakeScreen(c,best[r(1)]?Math.ceil(best[r(1)]/32):0);
     if(key!==next){key=next;update(row);}
     const paint=canvas.current?.getContext('2d');
-    if(paint){looks=view;renderLake(paint,c,row,a.palette,a.languageMode!=='ENGLISH');}
+    if(paint){looks=view;renderLake(paint,c,row,a.palette,a.languageMode!=='ENGLISH',trial&&untimedTrial);}
    }
    raf=requestAnimationFrame(t=>frame(c,t));
   }
@@ -155,7 +155,7 @@ export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',em
     const old:Record<string,unknown>=JSON.parse(localStorage.getItem(RECORDS)??'{}');
     for(let i=0;i<8;i++){const v=old?.[String(i)];if(typeof v==='number'&&Number.isInteger(v)&&v>0&&v<20_000_000)best[i]=v;}
    }catch{}
-   core.current=c;c.lag_reset(progress,trial?1:0);
+   core.current=c;c.lag_reset(progress,trial?(untimedTrial?2:1):0);
    if(!section.current?.contains(document.activeElement))focusPocketCabinet(section.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
@@ -165,7 +165,7 @@ export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',em
    const a=sound.current;sound.current=null;if(a)void a.close().catch(()=>{});
   };
  // Each route owns one clock and module. Live callbacks and style are in the ref.
- },[attempt,coreUrl,hostOwnsDeadline,trial]);
+ },[attempt,coreUrl,hostOwnsDeadline,trial,untimedTrial]);
 
  const tr=(label:Parameters<typeof gameText>[1])=>gameText(languageMode,label);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{

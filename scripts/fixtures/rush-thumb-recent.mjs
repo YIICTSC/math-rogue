@@ -1,0 +1,2262 @@
+// Explicit 117-catalog capture recipes, curated input only (no state injection).
+export const recentThumbRecipes=[
+ {
+  "id": "lab/pocket-farkle-classroom-dice",
+  "evidence": "A real held die and its arithmetic preview are visible on the play board",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 75,
+    "after": 55
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 65,
+    "after": 55
+   }
+  ],
+  "shell": ".farkle-classroom-dice",
+  "ready": {
+   "attr": "data-dice-phase",
+   "equals": "1"
+  },
+  "phase": {
+   "attr": "data-dice-scene",
+   "values": [
+    "board"
+   ]
+  },
+  "initialMs": 160,
+  "witness": {
+   "attr": "data-dice-held",
+   "min": 1
+  }
+ },
+ {
+  "id": "lab/pocket-catacomb-archive",
+  "evidence": "Excavator travels between actual exhibit tiles",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".catacomb-archive",
+  "ready": {
+   "attr": "data-archive-scene",
+   "equals": "gallery"
+  },
+  "phase": {
+   "attr": "data-archive-scene",
+   "values": [
+    "gallery"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-hashi-star-waterway",
+  "evidence": "A bridge mark appears between island nodes",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".hashi-star-waterway",
+  "ready": {
+   "attr": "data-hs-phase",
+   "equals": "2"
+  },
+  "phase": {
+   "attr": "data-hs-phase",
+   "values": [
+    "2"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-starlamp-beat-lab",
+  "evidence": "A real first rhythm note lands and other cues approach on the active track",
+  "input": [
+   {
+    "keys": [],
+    "ms": 2450,
+    "until": {
+     "attr": "data-beat-tick",
+     "equals": "91"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 46,
+    "after": 75
+   }
+  ],
+  "shell": ".starlamp-beat-lab",
+  "ready": {
+   "attr": "data-beat-scene",
+   "equals": "stage"
+  },
+  "phase": {
+   "attr": "data-beat-scene",
+   "values": [
+    "stage"
+   ]
+  },
+  "witness": {
+   "attr": "data-beat-hit",
+   "min": 1
+  }
+ },
+ {
+  "id": "yard/pocket-shadow-breeze-mail",
+  "evidence": "Courier jumps while the live hurdle lane scrolls",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 190,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 160,
+    "after": 40
+   }
+  ],
+  "shell": ".shadow-breeze-mail",
+  "ready": {
+   "attr": "data-breeze-scene",
+   "equals": "gallery"
+  },
+  "phase": {
+   "attr": "data-breeze-scene",
+   "values": [
+    "gallery"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-spark-chime-school",
+  "evidence": "Actual contestant buzzer ready with a live choice board",
+  "input": [
+   {
+    "keys": [],
+    "ms": 520,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".spark-chime-school",
+  "ready": {
+   "attr": "data-spark-scene",
+   "equals": "play"
+  },
+  "phase": {
+   "attr": "data-spark-scene",
+   "values": [
+    "play"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-bangi-star-seeds",
+  "evidence": "Select next star socket and turn its pattern",
+  "input": [
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".bangi-star-seeds",
+  "ready": {
+   "attr": "data-bg-phase",
+   "equals": "2"
+  },
+  "phase": {
+   "attr": "data-bg-phase",
+   "values": [
+    "2"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-satellite-relay",
+  "evidence": "Relay dish steers and switches form in its corridor",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 260,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".satellite-relay",
+  "ready": {
+   "attr": "data-relay-scene",
+   "equals": "gallery"
+  },
+  "phase": {
+   "attr": "data-relay-scene",
+   "values": [
+    "gallery"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-rain-garden-relay",
+  "evidence": "Collector moves under falling raindrops over the beds",
+  "input": [
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 240,
+    "after": 40
+   },
+   {
+    "keys": [],
+    "ms": 350,
+    "after": 40
+   }
+  ],
+  "shell": ".rain-garden-relay",
+  "ready": {
+   "attr": "data-rain-scene",
+   "equals": "bed"
+  },
+  "phase": {
+   "attr": "data-rain-scene",
+   "values": [
+    "bed"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-little-rook-studio",
+  "evidence": "The cursor is moved across the actual check puzzle",
+  "input": [
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".little-rook-studio",
+  "ready": {
+   "attr": "data-lr-phase",
+   "equals": "2"
+  },
+  "phase": {
+   "attr": "data-lr-phase",
+   "values": [
+    "2"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-letterpress-paths",
+  "evidence": "Move through the print room between raised panels",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".letterpress-paths",
+  "ready": {
+   "attr": "data-post-scene",
+   "equals": "gallery"
+  },
+  "phase": {
+   "attr": "data-post-scene",
+   "values": [
+    "gallery"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-clockwork-arc-lab",
+  "evidence": "Holder jumps under the moving pendulum arc",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight",
+     "z"
+    ],
+    "ms": 250,
+    "after": 40
+   }
+  ],
+  "shell": ".clockwork-arc-lab",
+  "ready": {
+   "attr": "data-arc-scene",
+   "equals": "course"
+  },
+  "phase": {
+   "attr": "data-arc-scene",
+   "values": [
+    "course"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-klondike-workshop",
+  "evidence": "Shift the selection on a dealt Klondike tableau",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".klondike-workshop",
+  "ready": {
+   "attr": "data-kc-phase",
+   "equals": "2"
+  },
+  "phase": {
+   "attr": "data-kc-phase",
+   "values": [
+    "2"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-snowline-repair-cart",
+  "evidence": "Move the repair cart among parts and snow benches",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".snowline-repair-cart",
+  "ready": {
+   "attr": "data-snow-scene",
+   "equals": "yard"
+  },
+  "phase": {
+   "attr": "data-snow-scene",
+   "values": [
+    "yard"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-library-book-relay",
+  "evidence": "Explore aisle and handle a real shelf or book",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".library-book-relay",
+  "ready": {
+   "attr": "data-ll-scene",
+   "equals": "aisles"
+  },
+  "phase": {
+   "attr": "data-ll-scene",
+   "values": [
+    "aisles"
+   ]
+  }
+ },
+ {
+  "id": "gym/pocket-moonlight-mini-putt",
+  "evidence": "Aim a putt and release it across the active green",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 340,
+    "after": 40
+   }
+  ],
+  "shell": ".moonlight-mini-putt",
+  "ready": {
+   "attr": "data-putt-scene",
+   "equals": "green"
+  },
+  "phase": {
+   "attr": "data-putt-scene",
+   "values": [
+    "green"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-windward-ring-flight",
+  "evidence": "Rotate and actually thrust across the wind field",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 320,
+    "after": 40
+   }
+  ],
+  "shell": ".windward-ring-flight",
+  "ready": {
+   "attr": "data-wind-scene",
+   "equals": "air"
+  },
+  "phase": {
+   "attr": "data-wind-scene",
+   "values": [
+    "air"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-sunbeam-sums",
+  "evidence": "Change the highlighted answer within the arithmetic board",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".sunbeam-sums",
+  "ready": {
+   "attr": "data-sun-scene",
+   "equals": "room"
+  },
+  "phase": {
+   "attr": "data-sun-scene",
+   "values": [
+    "room"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-phase-rail-workshop",
+  "evidence": "Jump from the ledge over the first bridge section",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight",
+     "z"
+    ],
+    "ms": 240,
+    "after": 40
+   }
+  ],
+  "shell": ".phase-rail-workshop",
+  "ready": {
+   "attr": "data-ph-scene",
+   "equals": "rails"
+  },
+  "phase": {
+   "attr": "data-ph-scene",
+   "values": [
+    "rails"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-starlight-memory-post",
+  "evidence": "See the memory trail during the real route rehearsal",
+  "input": [
+   {
+    "keys": [],
+    "ms": 720,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".starlight-memory-post",
+  "ready": {
+   "attr": "data-smp-scene",
+   "equals": "map"
+  },
+  "phase": {
+   "attr": "data-smp-scene",
+   "values": [
+    "map"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-dawn-gear-courier",
+  "evidence": "Shift gear and drive toward a delivery gate",
+  "input": [
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 400,
+    "after": 40
+   }
+  ],
+  "shell": ".dawn-gear-courier",
+  "ready": {
+   "attr": "data-dawn-scene",
+   "equals": "road"
+  },
+  "phase": {
+   "attr": "data-dawn-scene",
+   "values": [
+    "road"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-prism-seal-bench",
+  "evidence": "Roll the prism across its tile board",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".prism-seal-bench",
+  "ready": {
+   "attr": "data-prism-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-prism-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-lantern-circuit-courier",
+  "evidence": "Travel toward a light relay and gather from a node",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".lantern-circuit",
+  "ready": {
+   "attr": "data-lantern-scene",
+   "equals": "map"
+  },
+  "phase": {
+   "attr": "data-lantern-scene",
+   "values": [
+    "map"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-canal-colorworks",
+  "evidence": "Pick a dye and send water across the real network",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".canal-colorworks",
+  "ready": {
+   "attr": "data-canal-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-canal-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "roof/pocket-observatory-lens-match",
+  "evidence": "Telescope extends toward its active in-LCD mark",
+  "input": [
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 300,
+    "after": 40
+   }
+  ],
+  "shell": ".observatory-lens",
+  "ready": {
+   "attr": "data-lens-scene",
+   "equals": "bench"
+  },
+  "phase": {
+   "attr": "data-lens-scene",
+   "values": [
+    "bench"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-tailwind-handoff-lab",
+  "evidence": "Select a runner pace and initiate the real handoff",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".tailwind-handoff-lab",
+  "ready": {
+   "attr": "data-tailwind-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-tailwind-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-frostglass-twin-dock",
+  "evidence": "Slide the active specimen across the ice lane",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".frostglass-twin-dock",
+  "ready": {
+   "attr": "data-frost-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-frost-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-orbit-ledger",
+  "evidence": "Move a numbered card into a real ledger bay",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".orbit-ledger",
+  "ready": {
+   "attr": "data-ledger-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-ledger-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-acorn-loop-catcher",
+  "evidence": "Shift basket underneath falling specimens",
+  "input": [
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 170,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 200,
+    "after": 40
+   }
+  ],
+  "shell": ".acorn-loop-catcher",
+  "ready": {
+   "attr": "data-acorn-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-acorn-scene",
+   "values": [
+    "field"
+   ]
+  }
+ },
+ {
+  "id": "gym/pocket-ribbon-duet",
+  "evidence": "An active ribbon approaches the player windup mark",
+  "input": [
+   {
+    "keys": [],
+    "ms": 360,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".ribbon-duet",
+  "ready": {
+   "attr": "data-duet-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-duet-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-komorebi-shadow-press",
+  "evidence": "Press one real stencil into the silhouette grid",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".komorebi-shadow-press",
+  "ready": {
+   "attr": "data-shadow-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-shadow-scene",
+   "values": [
+    "field"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-cloud-notebook",
+  "evidence": "Explore the field and inspect a cloud event",
+  "input": [
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".cloud-notebook",
+  "ready": {
+   "attr": "data-cloud-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-cloud-scene",
+   "values": [
+    "board"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-word-window-archive",
+  "evidence": "Select a kana and reveal an actual clue in play",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".word-window-archive",
+  "ready": {
+   "attr": "data-word-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-word-scene",
+   "values": [
+    "field"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-lantern-bracket-lab",
+  "evidence": "Shift the placement cursor beside an actual lit panel",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".lantern-bracket-lab",
+  "ready": {
+   "attr": "data-lantern-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-lantern-scene",
+   "values": [
+    "field"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-starlit-parcel-deck",
+  "evidence": "Courier moves along the active parcel-deck crossing",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".starlit-parcel-deck",
+  "ready": {
+   "attr": "data-starlit-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-starlit-scene",
+   "values": [
+    "field"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-quiet-moon-landing",
+  "evidence": "Use the actual thruster above the landing site",
+  "input": [
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 230,
+    "after": 40
+   }
+  ],
+  "shell": ".quiet-moon-landing",
+  "ready": {
+   "attr": "data-moon-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-moon-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-moon-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "gym/pocket-kitten-balloon-relay",
+  "evidence": "The kitten returns a real low balloon after serving; the ball is already in flight",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 2100,
+    "until": {
+     "attr": "data-kitten-returns",
+     "equals": "1"
+    },
+    "after": 20
+   }
+  ],
+  "shell": ".kitten-balloon-relay",
+  "ready": {
+   "attr": "data-kitten-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-kitten-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-kitten-serve",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-star-number-grid",
+  "evidence": "Move the number-grid cursor inside its physical puzzle",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".star-number-grid",
+  "ready": {
+   "attr": "data-star-grid-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-star-grid-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-star-grid-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-forkline-rally",
+  "evidence": "Accelerate out of the start and choose a road surface",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 600,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".forkline-rally",
+  "ready": {
+   "attr": "data-forkline-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-forkline-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-forkline-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-prism-imprint-hall",
+  "evidence": "Toggle optical shape while walking the corridor",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 250,
+    "after": 40
+   }
+  ],
+  "shell": ".prism-imprint-hall",
+  "ready": {
+   "attr": "data-prism-hall-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-prism-hall-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-prism-hall-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-dusk-aviary-guide",
+  "evidence": "Aim and send an in-play bird cue into its lane",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".dusk-aviary-guide",
+  "ready": {
+   "attr": "data-aviary-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-aviary-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-aviary-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-sunset-tesserae-box",
+  "evidence": "Interact with the actual clustered tesserae board",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".sunset-tesserae-box",
+  "ready": {
+   "attr": "data-sunset-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-sunset-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-sunset-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-livewire-lantern",
+  "evidence": "Launch and steer the moving lantern trail",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 230,
+    "after": 40
+   }
+  ],
+  "shell": ".livewire-lantern",
+  "ready": {
+   "attr": "data-livewire-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-livewire-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-livewire-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-ebbtide-lock-survey",
+  "evidence": "Move the survey probe and sample tidal position",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".ebbtide-lock-survey",
+  "ready": {
+   "attr": "data-ebbtide-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-ebbtide-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-ebbtide-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "gym/pocket-split-footwork",
+  "evidence": "Shift and hold a genuine footwork stance",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 220,
+    "after": 40
+   }
+  ],
+  "shell": ".split-footwork",
+  "ready": {
+   "attr": "data-footwork-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-footwork-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-footwork-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-automaton-postcard-slide",
+  "evidence": "A genuine tile slides into the blank space and changes the postcard relief",
+  "input": [
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 75,
+    "after": 60
+   }
+  ],
+  "shell": ".automaton-postcard-slide",
+  "ready": {
+   "attr": "data-postcard-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-postcard-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-postcard-moves",
+   "min": 1
+  }
+ },
+ {
+  "id": "yard/pocket-mist-canopy-lab",
+  "evidence": "Lift canopy against actual evolving mist",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 720,
+    "after": 40
+   }
+  ],
+  "shell": ".mist-canopy-lab",
+  "ready": {
+   "attr": "data-mist-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-mist-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-mist-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-fold-atlas-circuit",
+  "evidence": "Cross two physical borders in the actual playfield with the optional chart closed",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 54,
+    "after": 65
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 54,
+    "after": 75
+   }
+  ],
+  "shell": ".fold-atlas-circuit",
+  "ready": {
+   "attr": "data-fold-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-fold-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-fold-cross",
+   "min": 2
+  }
+ },
+ {
+  "id": "yard/pocket-sunpatch-nap-nook",
+  "evidence": "Listen on the real cushion to reveal the creature’s active care request",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 65,
+    "after": 45
+   }
+  ],
+  "shell": ".sunpatch-nap-nook",
+  "ready": {
+   "attr": "data-nook-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-nook-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-nook-need",
+   "values": [
+    "1"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-market-trio-conveyor",
+  "evidence": "Cycle the moving three-piece batch above sorter lanes",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".market-trio-conveyor",
+  "ready": {
+   "attr": "data-trio-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-trio-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-trio-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-warp-shuttle-sprint",
+  "evidence": "Move the thread shuttle and change its span during live play",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".warp-shuttle-sprint",
+  "ready": {
+   "attr": "data-warp-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-warp-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-warp-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-mosslight-breath-survey",
+  "evidence": "Survey a corridor and collect a living sample",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".mosslight-breath-survey",
+  "ready": {
+   "attr": "data-moss-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-moss-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-moss-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-sunbeam-crossing-guide",
+  "evidence": "Approach crossing while controlling the sunbeam ward",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".sunbeam-crossing-guide",
+  "ready": {
+   "attr": "data-guide-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-guide-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-guide-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-kana-trail-tickets",
+  "evidence": "Move across the kana ticket path collecting toward its goal",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".kana-trail-tickets",
+  "ready": {
+   "attr": "data-trail-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-trail-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-trail-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-windowlight-photo-run",
+  "evidence": "Change near/far focus while different planes scroll",
+  "input": [
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 330,
+    "after": 40
+   },
+   {
+    "keys": [],
+    "ms": 170,
+    "after": 40
+   }
+  ],
+  "shell": ".windowlight-photo-run",
+  "ready": {
+   "attr": "data-photo-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-photo-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-photo-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-ridge-rope-partners",
+  "evidence": "Move a linked hiker and inspect next rope placement",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".ridge-rope-partners",
+  "ready": {
+   "attr": "data-rope-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-rope-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-rope-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "gym/pocket-arcane-panel-bowl",
+  "evidence": "Angle a disc and hold its curling charge",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 250,
+    "after": 40
+   }
+  ],
+  "shell": ".arcane-panel-bowl",
+  "ready": {
+   "attr": "data-bowl-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-bowl-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-bowl-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-arrow-lift-courier",
+  "evidence": "Step onto a railed platform and actuate the lift",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".arrow-lift-courier",
+  "ready": {
+   "attr": "data-lift-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-lift-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-lift-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-polaris-coil-ferry",
+  "evidence": "Use localized field to separate the two glider bodies",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 410,
+    "after": 40
+   }
+  ],
+  "shell": ".polaris-coil-ferry",
+  "ready": {
+   "attr": "data-coil-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-coil-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-coil-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-moonshade-clearance-hall",
+  "evidence": "Steer through timed moonshade with a real crossing cue",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".moonshade-clearance-hall",
+  "ready": {
+   "attr": "data-hall-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-hall-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-hall-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-starhouse-lift-keeper",
+  "evidence": "Move into the lift cabin and operate the switch",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".starhouse-lift-keeper",
+  "ready": {
+   "attr": "data-lift-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-lift-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-lift-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-glaze-stamp-guild",
+  "evidence": "Offset a stamp on the original live glaze board",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".glaze-stamp-guild",
+  "ready": {
+   "attr": "data-glaze-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-glaze-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-glaze-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-echo-dial-receiver",
+  "evidence": "Fine-tune rate and phase while the waves move",
+  "input": [
+   {
+    "keys": [
+     "z",
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 150,
+    "after": 40
+   }
+  ],
+  "shell": ".echo-dial-receiver",
+  "ready": {
+   "attr": "data-echo-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-echo-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-echo-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-saltwind-barter-ports",
+  "evidence": "Arrive at a real barter dock and initiate the offer",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".saltwind-barter-ports",
+  "ready": {
+   "attr": "data-salt-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-salt-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-salt-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-specimen-scale-bench",
+  "evidence": "Place a load on the physical weighing beam",
+  "input": [
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   }
+  ],
+  "shell": ".specimen-scale-bench",
+  "ready": {
+   "attr": "data-scale-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-scale-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-scale-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "lab/pocket-sunbeam-marble-works",
+  "evidence": "Release an actual marble into the spring and cup lane",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 60,
+    "after": 40
+   },
+   {
+    "keys": [],
+    "ms": 185,
+    "after": 40
+   }
+  ],
+  "shell": ".sunbeam-marble-works",
+  "ready": {
+   "attr": "data-marble-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-marble-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-marble-phase",
+   "values": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "yard/pocket-chalk-drift-relay",
+  "evidence": "A real sideways chalk trail hangs just before the checkpoint",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 860,
+    "after": 34
+   },
+   {
+    "keys": [],
+    "ms": 2200,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "17"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp",
+     "x"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-chalk-gate-in",
+     "equals": "1"
+    },
+    "after": 0
+   }
+  ],
+  "shell": ".chalk-drift-relay",
+  "ready": {
+   "attr": "data-chalk-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-chalk-scene",
+   "values": [
+    "field"
+   ]
+  },
+  "witness": {
+   "attr": "data-chalk-trail",
+   "min": 4
+  }
+ }
+];

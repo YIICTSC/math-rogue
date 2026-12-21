@@ -28,7 +28,7 @@ void lose(int phase){s.phase=phase;ring(4);}
 int apply(int key){
  if(s.phase)return s.phase;
  ++s.tick;
- if(s.trial&&--s.time<=0){s.time=0;lose(2);return s.phase;}
+ if(s.time>0&&--s.time==0){s.time=0;lose(2);return s.phase;}
  if(key&A){
   if(matching()){++s.sealed;s.depth=0;s.score=s.sealed*100+(board().budget-s.used)*5; ring(2);
     if(s.sealed==board().count){s.phase=1;ring(3);} }
@@ -57,7 +57,7 @@ int apply(int key){
 extern "C" {
 int prism_begin(int stage,int trial){
  s.layout=trial?TRIAL:(stage>=0&&stage<FULL?stage:0);s.trial=trial?1:0;s.phase=s.tick=s.used=s.sealed=s.note=s.event=s.depth=s.score=0;
- s.time=s.trial?SHORT_TICKS:0;s.pos={board().start,board().face};return s.layout;
+ s.time=trial==1?SHORT_TICKS:0;s.pos={board().start,board().face};return s.layout;
 }
 int prism_tick(int fresh){return apply(fresh&63);}
 int prism_get(int k){const auto& b=board();const Pad& pad=b.pads[s.sealed<b.count?s.sealed:b.count-1];switch(k){

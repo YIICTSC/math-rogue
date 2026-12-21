@@ -15,6 +15,7 @@ const text={
  select:['左右で広場を選び、Aで始める。Bでタイトルに戻る。','Choose a park with Left/Right. A starts, B returns.','ひだり・みぎで ひろばを えらぶ。Aで はじめる。Bで もどる。'],
  yard:['十字キーで近づけば自動でおそうじ。片づけ目標を達成して、混みすぎずに時間いっぱい保とう。','Move close with the D-pad for automatic pickup. Reach the cleanup goal and keep the park from getting overcrowded until time is up.','じゅうじキーで そばへ いくと、おそうじ。めあての かずを かたづけ、じかんまで ちらかりを ふやさない。'],
  rules:['白い印のある紙・羽・麦わらがおそうじの目印。Bで説明を閉じる。','Scraps, feathers and straw bundles have a bright mark. B closes the instructions.','しろい しるしの かみ・はね・むぎわらが めじるし。Bで せつめいを とじる。'],
+ untimedRules:['白い印が目印。ごみがたまりすぎる前に拾おう。Bで閉じる。','Look for bright markers. Collect litter before it piles up. B closes.','しろい しるしが めじるし。ごみが たまるまえに ひろおう。Bで とじる。'],
  shortRules:['白い印が目印。説明中も時計は進みます。Bで閉じる。','Look for bright markers. The clock continues here. B closes.','しろい しるしが めじるし。せつめいちゅうも とけいは すすむ。Bで とじる。'],
  clear:['広場がきれいになりました！ Aで次の広場、Bで一覧。','The park is clean! A goes to the next park, B opens the map.','ひろばが きれいに なった！ Aで つぎ、Bで いちらん。'],
  crowd:['残った物が増えすぎました。Aで再挑戦、Bで広場一覧。','There are too many scraps. A retries, B opens the map.','のこった ものが ふえすぎた。Aで さいちょうせん、Bで いちらん。'],
@@ -40,7 +41,7 @@ const UPSTREAM='https://github.com/inajob/poop-panic/blob/c0c44a89c897e1c7ab9026
 const keyMap:Readonly<Record<string,number>>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Enter:16,Escape:64,p:64};
 const asset=(name:string)=>new URL(URL_ROOT+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
 export type ParkSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
-type Props={languageMode?:LanguageMode;palette?:ParkPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;renderDevice?:(slots:ParkSlots)=>ReactNode;
+type Props={languageMode?:LanguageMode;palette?:ParkPalette;embedded?:boolean;untimedTrial?:boolean;paused?:boolean;coreUrl?:string;renderDevice?:(slots:ParkSlots)=>ReactNode;
  getSfxLevel?:()=>number;onBack?:()=>void;onScore?:(score:number)=>void;onPlayable?:()=>void;onTrialEnd?:(success:boolean)=>void;onNativePause?:()=>void;};
 type Header={scene:ParkScene;level:number;phase:number;paused:boolean;help:boolean;clearedAll:boolean;clean:number;goal:number;pending:number};
 const INIT:Header={scene:'cover',level:0,phase:0,paused:false,help:false,clearedAll:false,clean:0,goal:0,pending:0};
@@ -53,7 +54,7 @@ function padBits(){
  }catch{return 0;}
 }
 export function PoopPanicPuddlePark({
- languageMode='JAPANESE',palette='pocket',embedded=false,paused=false,coreUrl,renderDevice,getSfxLevel,onBack,onScore,onPlayable,onTrialEnd,onNativePause,
+ languageMode='JAPANESE',palette='pocket',embedded=false,untimedTrial=false,paused=false,coreUrl,renderDevice,getSfxLevel,onBack,onScore,onPlayable,onTrialEnd,onNativePause,
 }:Props){
  const brief=embedded&&Boolean(onTrialEnd),host=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const current=useRef({languageMode,palette,paused,getSfxLevel,onScore,onPlayable,onTrialEnd,onNativePause});
@@ -73,7 +74,7 @@ export function PoopPanicPuddlePark({
   function reset(){clear();time=bank=previous=0;requireNeutral=true;}
   window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
   function begin(core:ParkCore){
-   core.cp_begin(level,Number(brief));scene='yard';help=localPause=registered=result=clearedAll=false;notes=0;clear();
+   core.cp_begin(level,brief&&untimedTrial?2:Number(brief));scene='yard';help=localPause=registered=result=clearedAll=false;notes=0;clear();
   }
   function tickControls(core:ParkCore,mask:number,fresh:number){
    const phase=core.cp_get(0);
@@ -159,7 +160,7 @@ export function PoopPanicPuddlePark({
    frame=requestAnimationFrame(ms=>tick(core,ms));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setFailed(true);}});
   return()=>{abort.abort();cancelAnimationFrame(frame);ready.current=false;reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);};
- },[brief,coreUrl,embedded,retry]);
+ },[brief,coreUrl,embedded,untimedTrial,retry]);
  const t=(copy:readonly [string,string,string])=>copy[languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0];
  function keys(e:KeyboardEvent<HTMLElement>,down:boolean){
   const bit=keyMap[e.key.length===1?e.key.toLowerCase():e.key];
@@ -178,7 +179,7 @@ export function PoopPanicPuddlePark({
   data-park-control={bit} aria-label={label} disabled={loading||failed||paused}
   onPointerDown={e=>press(e,bit)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
   onClick={e=>{if(!e.detail&&!paused&&ready.current&&performance.now()-lastPointer.current>375){wake();controls.current.pulse|=bit;}}}>{bit>=16?label:null}</button>;
- const caption=failed?text.error:loading?text.loading:screen.scene==='cover'?text.cover:screen.scene==='select'?text.select:screen.clearedAll?text.all:screen.paused?text.paused:screen.help?(brief?text.shortRules:text.rules):
+ const caption=failed?text.error:loading?text.loading:screen.scene==='cover'?text.cover:screen.scene==='select'?text.select:screen.clearedAll?text.all:screen.paused?text.paused:screen.help?(brief?(untimedTrial?text.untimedRules:text.shortRules):text.rules):
   screen.phase===1?(brief?text.shortClear:text.clear):screen.phase===2?(brief?text.shortLoss:text.crowd):screen.phase===3?(brief?text.shortLoss:text.time):text.yard;
  const label=t(text.image)+(screen.scene==='yard'?' '+screen.clean+' / '+screen.goal:'');
  const slots:ParkSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={label}/>,directions:[button(4,t(text.up)),button(1,t(text.left)),button(8,t(text.down)),button(2,t(text.right))],actions:[button(16,'A'),button(32,'B')],

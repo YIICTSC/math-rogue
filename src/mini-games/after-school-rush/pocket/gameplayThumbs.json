@@ -1,0 +1,704 @@
+{
+  "gym/pocket-arcane-panel-bowl": {
+    "file": "gym--pocket-arcane-panel-bowl.webp",
+    "digest": "27d28d0bcabd4a231f09191cb474a0e64a99292af59a1fd5df92e8d9b173bf8f",
+    "bytes": 2426,
+    "evidence": "Angle a disc and hold its curling charge"
+  },
+  "gym/pocket-ardu-skiing": {
+    "file": "gym--pocket-ardu-skiing.webp",
+    "digest": "4bb37fbed4710c042771af07821bda8b2f1f9f16018427ef8a1ec96f377fb00c",
+    "bytes": 3702,
+    "evidence": "Skier lines up at a flag gate"
+  },
+  "gym/pocket-breakout-v": {
+    "file": "gym--pocket-breakout-v.webp",
+    "digest": "1b599d3fc4ca097d94a6eb61fc0f168a41ae32f137339ad2be21b7a0aaf43226",
+    "bytes": 3224,
+    "evidence": "Ball rebounds while the paddle moves"
+  },
+  "gym/pocket-kitten-balloon-relay": {
+    "file": "gym--pocket-kitten-balloon-relay.webp",
+    "digest": "a78ccf05b4a9b543ecb76f77fd08e633a852cb7303e337922d389c737ecec409",
+    "bytes": 1336,
+    "evidence": "The kitten returns a real low balloon after serving; the ball is already in flight"
+  },
+  "gym/pocket-moonlight-mini-putt": {
+    "file": "gym--pocket-moonlight-mini-putt.webp",
+    "digest": "eca72abd3a0b0b06d632b64cee640d534cd5fb137cbda3effe31a59b4f722e1a",
+    "bytes": 3034,
+    "evidence": "Aim a putt and release it across the active green"
+  },
+  "gym/pocket-reverse-mermaid-hockey": {
+    "file": "gym--pocket-reverse-mermaid-hockey.webp",
+    "digest": "dd7a53b42c8ec61adcc66c1cd4d8eb45d97128654cbccf233736ab85dc0cbd71",
+    "bytes": 2726,
+    "evidence": "The puck travels off a directional bank shot"
+  },
+  "gym/pocket-ribbon-duet": {
+    "file": "gym--pocket-ribbon-duet.webp",
+    "digest": "ed1305a8f525b9a4d2a4fc974359d347908dbdb594ea94efc91c77be02959d7c",
+    "bytes": 4612,
+    "evidence": "An active ribbon approaches the player windup mark"
+  },
+  "gym/pocket-split-footwork": {
+    "file": "gym--pocket-split-footwork.webp",
+    "digest": "2215551868a9284ee76701b3afd40ea6b213fbff012bc463c8da01da656c5373",
+    "bytes": 2116,
+    "evidence": "Shift and hold a genuine footwork stance"
+  },
+  "lab/pocket-ardudemon-starvault": {
+    "file": "lab--pocket-ardudemon-starvault.webp",
+    "digest": "5ecccd26efe8508cbe628dd2b53c8f8d117d025aa064d56f86e3ec285fc26b78",
+    "bytes": 2146,
+    "evidence": "Dungeon runner dashes and swings among obstacles"
+  },
+  "lab/pocket-arrow-lift-courier": {
+    "file": "lab--pocket-arrow-lift-courier.webp",
+    "digest": "c63e2e0f28bee75f0dc7f9eeb82cd6b021212fe411fb52104bc45fea0d2c31ec",
+    "bytes": 3272,
+    "evidence": "Step onto a railed platform and actuate the lift"
+  },
+  "lab/pocket-automaton-postcard-slide": {
+    "file": "lab--pocket-automaton-postcard-slide.webp",
+    "digest": "7082d62dca09aef64192dd3fc3e2c721ab5722d4e4141562da172109798b7f35",
+    "bytes": 3502,
+    "evidence": "A genuine tile slides into the blank space and changes the postcard relief"
+  },
+  "lab/pocket-banana-rocker": {
+    "file": "lab--pocket-banana-rocker.webp",
+    "digest": "25ad9c20a84fb278ae8d657c875ef79019c1c15da2f29c5f93dd1cd74d5a74dd",
+    "bytes": 3008,
+    "evidence": "Fruit is moved using a tilting balance bar"
+  },
+  "lab/pocket-bangi-star-seeds": {
+    "file": "lab--pocket-bangi-star-seeds.webp",
+    "digest": "f28746d96fafbf513b122b28e59b01e61a2c236289bfcb63cee20b8a5996964b",
+    "bytes": 2796,
+    "evidence": "Select next star socket and turn its pattern"
+  },
+  "lab/pocket-canal-colorworks": {
+    "file": "lab--pocket-canal-colorworks.webp",
+    "digest": "f360a27674196f52da9c84c6ad56974af5114b478e4b5ec4a6ab16177fb4079d",
+    "bytes": 5318,
+    "evidence": "Pick a dye and send water across the real network"
+  },
+  "lab/pocket-catacomb-archive": {
+    "file": "lab--pocket-catacomb-archive.webp",
+    "digest": "2206f65d1721e4d33d132b9d644011593f2f5e834dbf4c4354b8a2213a3abce9",
+    "bytes": 1996,
+    "evidence": "Excavator travels between actual exhibit tiles"
+  },
+  "lab/pocket-escaper-droid-mirror-archive": {
+    "file": "lab--pocket-escaper-droid-mirror-archive.webp",
+    "digest": "f55429886a36beddedce94a095aa61b4337f71d74f987858a118a713f5d7d22b",
+    "bytes": 4644,
+    "evidence": "Droid moves through key-and-door rooms"
+  },
+  "lab/pocket-fantasy-rampage": {
+    "file": "lab--pocket-fantasy-rampage.webp",
+    "digest": "c167dab9f2e5b4ef9a2d38400f0b0d1dbf8fca18ad4c43e4af4e8c3b358213ef",
+    "bytes": 3876,
+    "evidence": "Select and play a card at the rune table"
+  },
+  "lab/pocket-farkle-classroom-dice": {
+    "file": "lab--pocket-farkle-classroom-dice.webp",
+    "digest": "a786fe28585f4b07d226b57a1100dade37238a81428585516b0ee7f859709941",
+    "bytes": 4372,
+    "evidence": "A real held die and its arithmetic preview are visible on the play board"
+  },
+  "lab/pocket-floor-fall": {
+    "file": "lab--pocket-floor-fall.webp",
+    "digest": "d3ee18802dc3a0e27de854f8c6974ab5e24f2fea2e5a78bad4babf6403f5c76a",
+    "bytes": 3870,
+    "evidence": "First lamp lit; path advances onto brittle floor"
+  },
+  "lab/pocket-frostglass-twin-dock": {
+    "file": "lab--pocket-frostglass-twin-dock.webp",
+    "digest": "aeb609164299293ecc9ac963a893c6e4f2b787752e9689b1491611c0cceedbd3",
+    "bytes": 3666,
+    "evidence": "Slide the active specimen across the ice lane"
+  },
+  "lab/pocket-german-whist-lantern-library": {
+    "file": "lab--pocket-german-whist-lantern-library.webp",
+    "digest": "afb11b79200261cf1b419f28e007345cb4f30d7048f9ca7cbe4ed91cb2f00dae",
+    "bytes": 5236,
+    "evidence": "Commit a genuine draft trick"
+  },
+  "lab/pocket-glaze-stamp-guild": {
+    "file": "lab--pocket-glaze-stamp-guild.webp",
+    "digest": "9d4caf913f23b8f84251e317feeff5a6a7b549ecd6e7c3a481e622d5bf79f46c",
+    "bytes": 5138,
+    "evidence": "Offset a stamp on the original live glaze board"
+  },
+  "lab/pocket-go-home-specimen-lab": {
+    "file": "lab--pocket-go-home-specimen-lab.webp",
+    "digest": "c81e358d402e9c3c19c0b9c4e9dc27840f89cab4523a1dcbbbfb7576a0ba3b96",
+    "bytes": 3210,
+    "evidence": "Multiple specimens slide together toward their docks"
+  },
+  "lab/pocket-hashi-star-waterway": {
+    "file": "lab--pocket-hashi-star-waterway.webp",
+    "digest": "b687cea956200f11a847cb6be393203137ad5e7cc46ac33a103caafd5fc5f8c2",
+    "bytes": 2280,
+    "evidence": "A bridge mark appears between island nodes"
+  },
+  "lab/pocket-hollow-seeker": {
+    "file": "lab--pocket-hollow-seeker.webp",
+    "digest": "e53acafc1e4743a4e9e15501339020a1d2eaa3a1d38d6adcc3bd4a5743e844b3",
+    "bytes": 4382,
+    "evidence": "Player moves toward the open shelter"
+  },
+  "lab/pocket-joinery": {
+    "file": "lab--pocket-joinery.webp",
+    "digest": "80e190dff68948df7976e22a93cdf7c2e8c11de0862d101b2dc2700d56340654",
+    "bytes": 2442,
+    "evidence": "Lift or slide a joinery piece"
+  },
+  "lab/pocket-kana-trail-tickets": {
+    "file": "lab--pocket-kana-trail-tickets.webp",
+    "digest": "23099477eed5afb8ff2db05db8f6819c6fe02fc8a263b72023a737f84e38524b",
+    "bytes": 5620,
+    "evidence": "Move across the kana ticket path collecting toward its goal"
+  },
+  "lab/pocket-klondike-workshop": {
+    "file": "lab--pocket-klondike-workshop.webp",
+    "digest": "6cbbd19e1b0a6a486feb21d8c47c2b6669af68fd56d15589ee37194982323ce6",
+    "bytes": 4086,
+    "evidence": "Shift the selection on a dealt Klondike tableau"
+  },
+  "lab/pocket-knight-move": {
+    "file": "lab--pocket-knight-move.webp",
+    "digest": "927211a17ce4d0c9c5eca2a7265fad2b257023fbbee92016ff3f0af067769bcf",
+    "bytes": 3970,
+    "evidence": "Real knight jumps and on-screen beacon count increases"
+  },
+  "lab/pocket-komorebi-shadow-press": {
+    "file": "lab--pocket-komorebi-shadow-press.webp",
+    "digest": "91dcec9597c931c426556c7209124dac6920a9d44bcbe78938c836e036a7649e",
+    "bytes": 3880,
+    "evidence": "Press one real stencil into the silhouette grid"
+  },
+  "lab/pocket-lantern-bracket-lab": {
+    "file": "lab--pocket-lantern-bracket-lab.webp",
+    "digest": "1acea425053badb7730b347df989dbfd4ea2e827beffa63624c49bdcb82d1f33",
+    "bytes": 4830,
+    "evidence": "Shift the placement cursor beside an actual lit panel"
+  },
+  "lab/pocket-library-book-relay": {
+    "file": "lab--pocket-library-book-relay.webp",
+    "digest": "c41d22b0ff2366d57e8dac38bae4683a6aff297a0f7591099f51533358dbb48e",
+    "bytes": 3352,
+    "evidence": "Explore aisle and handle a real shelf or book"
+  },
+  "lab/pocket-light-greenhouse": {
+    "file": "lab--pocket-light-greenhouse.webp",
+    "digest": "db5fd88bd606834ccb2d0d99e9ad630a9115fd9130cbcecc0e41656aac0ae570",
+    "bytes": 3084,
+    "evidence": "A mirror rotates on the ray-path board"
+  },
+  "lab/pocket-little-rook-studio": {
+    "file": "lab--pocket-little-rook-studio.webp",
+    "digest": "866f12c8a3d1568e7f104d77a93fe87bb79da863e599e4348cdf3123aa87b057",
+    "bytes": 2416,
+    "evidence": "The cursor is moved across the actual check puzzle"
+  },
+  "lab/pocket-logix": {
+    "file": "lab--pocket-logix.webp",
+    "digest": "766e08bb6b9b43e6695c825e2ccd2506b7f912ec3375ed1dbeeb5fa86f0344f8",
+    "bytes": 1836,
+    "evidence": "A selected color is entered on the deduction board"
+  },
+  "lab/pocket-market-trio-conveyor": {
+    "file": "lab--pocket-market-trio-conveyor.webp",
+    "digest": "43832b6363bdfaeb2a490377c5b849ef0b88d786050d37bb8d076268e705f368",
+    "bytes": 3354,
+    "evidence": "Cycle the moving three-piece batch above sorter lanes"
+  },
+  "lab/pocket-microtd-garden-lab": {
+    "file": "lab--pocket-microtd-garden-lab.webp",
+    "digest": "a131d4d5879f01e7765fc557d5107480aeb354462c6ea10e536d394c3070dcd4",
+    "bytes": 3520,
+    "evidence": "Place defensive sigils on an active path"
+  },
+  "lab/pocket-montana": {
+    "file": "lab--pocket-montana.webp",
+    "digest": "856dc175360268b1cb095859c5500ddb4384561aeb39d69371bd01aac037f92c",
+    "bytes": 9392,
+    "evidence": "Cards return to a study row"
+  },
+  "lab/pocket-mystic-balloon-canopy-lab": {
+    "file": "lab--pocket-mystic-balloon-canopy-lab.webp",
+    "digest": "61dd61904d37d412783d1f6d592d69a9c7685d9fef8342e4956cab8ef02c44d3",
+    "bytes": 2594,
+    "evidence": "Jump and hold a floating canopy above the terrace"
+  },
+  "lab/pocket-orbit-ledger": {
+    "file": "lab--pocket-orbit-ledger.webp",
+    "digest": "2d1c6e259bc5aa550132f8587708f1ff03ee664214603538101cea419ab4554c",
+    "bytes": 4202,
+    "evidence": "Move a numbered card into a real ledger bay"
+  },
+  "lab/pocket-pixelportal-tidal-arches": {
+    "file": "lab--pocket-pixelportal-tidal-arches.webp",
+    "digest": "79b235e9ebdf96af2d47d2ace4f3cde8810768d2a1d1b00aa72e36f2c08df594",
+    "bytes": 3334,
+    "evidence": "Hero jumps along the aperture corridor"
+  },
+  "lab/pocket-prism-seal-bench": {
+    "file": "lab--pocket-prism-seal-bench.webp",
+    "digest": "881fa3fb68d09ff6c92e22e0d3e230756ce2aec4042a3d89348696763633ff7c",
+    "bytes": 4722,
+    "evidence": "Roll the prism across its tile board"
+  },
+  "lab/pocket-rift-glowlane": {
+    "file": "lab--pocket-rift-glowlane.webp",
+    "digest": "017406a89c1ed67e63d29b104f1c38fb6b3ca7d4feaad54203342d3840a12812",
+    "bytes": 2346,
+    "evidence": "Probe the corridor and face the scanning target"
+  },
+  "lab/pocket-ring-puzzle": {
+    "file": "lab--pocket-ring-puzzle.webp",
+    "digest": "f32becad74c23b2f4b69f4edbfea6a85d97a2c5ca0116c525c8fe73a56b9b0cb",
+    "bytes": 3268,
+    "evidence": "A selected row rotates around a toroidal ring"
+  },
+  "lab/pocket-santa-packer": {
+    "file": "lab--pocket-santa-packer.webp",
+    "digest": "427e9679dada30b895bd47360c1ac236133309c65d311032e94dd49de6a2ddd0",
+    "bytes": 2180,
+    "evidence": "One parcel is arranged in a tight tile tray"
+  },
+  "lab/pocket-satellite-relay": {
+    "file": "lab--pocket-satellite-relay.webp",
+    "digest": "c0911ce469e44d25de5bd64603cc0af6670c519858d91339e3d191f1f748e38c",
+    "bytes": 3144,
+    "evidence": "Relay dish steers and switches form in its corridor"
+  },
+  "lab/pocket-spark-chime-school": {
+    "file": "lab--pocket-spark-chime-school.webp",
+    "digest": "b8f154af43ec9f17fb531486299686fac90153710336ba0d192137a5c2b55a94",
+    "bytes": 2936,
+    "evidence": "Actual contestant buzzer ready with a live choice board"
+  },
+  "lab/pocket-star-number-grid": {
+    "file": "lab--pocket-star-number-grid.webp",
+    "digest": "72c58034d201e77e75d8e655737f91d3ec2d41eac4e366a5129b825b0e35a539",
+    "bytes": 3600,
+    "evidence": "Move the number-grid cursor inside its physical puzzle"
+  },
+  "lab/pocket-star-peg-solitaire": {
+    "file": "lab--pocket-star-peg-solitaire.webp",
+    "digest": "2f1a2ed3768c21751b9be84d63115bbe126638bcfe5368ab42c9892d1183ea46",
+    "bytes": 3008,
+    "evidence": "Peg lift and directional jump selection"
+  },
+  "lab/pocket-starlamp-beat-lab": {
+    "file": "lab--pocket-starlamp-beat-lab.webp",
+    "digest": "06c216d299d7aa1dade182e3225a5377ca6864076cb80481c689047aff610db0",
+    "bytes": 2802,
+    "evidence": "A real first rhythm note lands and other cues approach on the active track"
+  },
+  "lab/pocket-starlight-memory-post": {
+    "file": "lab--pocket-starlight-memory-post.webp",
+    "digest": "580d2ca95100c4250dbfaa0425b16bdb587f4345232caf3949d456754f55ffa4",
+    "bytes": 3448,
+    "evidence": "See the memory trail during the real route rehearsal"
+  },
+  "lab/pocket-sunbeam-marble-works": {
+    "file": "lab--pocket-sunbeam-marble-works.webp",
+    "digest": "b77807e5e39dc9bd86752baf2ee083e0472b2147413038ad9a7cf0fa2e68727d",
+    "bytes": 4008,
+    "evidence": "Release an actual marble into the spring and cup lane"
+  },
+  "lab/pocket-sunbeam-sums": {
+    "file": "lab--pocket-sunbeam-sums.webp",
+    "digest": "64fe24285d8c99d65cf73339e1d068d4a021f93d351895e8a922019273daaf90",
+    "bytes": 3204,
+    "evidence": "Change the highlighted answer within the arithmetic board"
+  },
+  "lab/pocket-sunset-tesserae-box": {
+    "file": "lab--pocket-sunset-tesserae-box.webp",
+    "digest": "4fdfe69ae6abee4a7729d8eec22fd795fa0f44685246f5a7c89bb096b7458068",
+    "bytes": 2452,
+    "evidence": "Interact with the actual clustered tesserae board"
+  },
+  "lab/pocket-tailwind-handoff-lab": {
+    "file": "lab--pocket-tailwind-handoff-lab.webp",
+    "digest": "89a82b5676ab9b9548d16cb36049df95d4531076b927ca2e0dc268623e732b3f",
+    "bytes": 3976,
+    "evidence": "Select a runner pace and initiate the real handoff"
+  },
+  "lab/pocket-tiles-mosaic": {
+    "file": "lab--pocket-tiles-mosaic.webp",
+    "digest": "abbb6f80b0892bf3b1f77462a0348e9e015db56d01208fef18d712747e7e555f",
+    "bytes": 3708,
+    "evidence": "A colored glass piece is positioned over a mosaic"
+  },
+  "lab/pocket-undertow-beacon": {
+    "file": "lab--pocket-undertow-beacon.webp",
+    "digest": "0afa91e2c3a6fcde616ff60e9ff8de0b977802cfbb64a984bcb3a47ed04aa63c",
+    "bytes": 2958,
+    "evidence": "Unit selected with the tactical range overlay visible"
+  },
+  "lab/pocket-waterline": {
+    "file": "lab--pocket-waterline.webp",
+    "digest": "9bfa6f602a0f1615c1d2d8bf44966a9c684e1b1fa880ed209921f7d1251bae6a",
+    "bytes": 3210,
+    "evidence": "Rotate a pipe and change the water route"
+  },
+  "lab/pocket-word-window-archive": {
+    "file": "lab--pocket-word-window-archive.webp",
+    "digest": "b844330ed265470f0b1a49761e27c0cc4376a0a0980ba12bc11a6c5eba2b8d59",
+    "bytes": 4916,
+    "evidence": "Select a kana and reveal an actual clue in play"
+  },
+  "roof/hopper-spire-pilot": {
+    "file": "roof--hopper-spire-pilot.webp",
+    "digest": "9029823c0408282a10d2c5caabe19ffd0c3c5fa873b2c090305a811cb66edbb6",
+    "bytes": 1572,
+    "evidence": "Hopper crosses toward a spring"
+  },
+  "roof/pocket-flappy-ball": {
+    "file": "roof--pocket-flappy-ball.webp",
+    "digest": "5711e5224a5129177c0f82166b429819381fa4b4268f6993ba508428be38a9f7",
+    "bytes": 886,
+    "evidence": "Bird flaps toward the pipe gap"
+  },
+  "roof/pocket-jump-boy-2": {
+    "file": "roof--pocket-jump-boy-2.webp",
+    "digest": "6b6e4c5a611c7ea4c2952d523a545f5e8f7587f4174c4a9246e2570ec59e495a",
+    "bytes": 2052,
+    "evidence": "Moon-Spring hero jumps and shoots while moving"
+  },
+  "roof/pocket-observatory-lens-match": {
+    "file": "roof--pocket-observatory-lens-match.webp",
+    "digest": "13a8086a69377386698f58fc8501876ef1da3859922e3b0a10965108cb73af84",
+    "bytes": 4538,
+    "evidence": "Telescope extends toward its active in-LCD mark"
+  },
+  "roof/pocket-rooftop-rescue": {
+    "file": "roof--pocket-rooftop-rescue.webp",
+    "digest": "7a66e080dc72dc7ad37b9bcbea7455bc29f7a0d8c52276236b516fb05aa9f93d",
+    "bytes": 3074,
+    "evidence": "Rooftop helicopter extends rescue line"
+  },
+  "roof/pocket-starcross": {
+    "file": "roof--pocket-starcross.webp",
+    "digest": "eab4dfa4de2031ce284002e82fa2fdb2e714a1c29ac9292ce689a1ae8c1f93b8",
+    "bytes": 2140,
+    "evidence": "The first nonogram cell becomes a star"
+  },
+  "roof/pocket-stellar-impact": {
+    "file": "roof--pocket-stellar-impact.webp",
+    "digest": "6352670eee4be8c3da65f412bfff3d4a773893d7df7b619546eba78134c40b3a",
+    "bytes": 2338,
+    "evidence": "The ship steers and fires actual rescue pulses without pausing or freezing time"
+  },
+  "yard/pocket-acorn-loop-catcher": {
+    "file": "yard--pocket-acorn-loop-catcher.webp",
+    "digest": "1e1559136a4ba3f121ab23999a51be918e2ae62bcd0e5c03b103dbf42a68bc17",
+    "bytes": 3350,
+    "evidence": "Shift basket underneath falling specimens"
+  },
+  "yard/pocket-ardubuggy-lunar-relay": {
+    "file": "yard--pocket-ardubuggy-lunar-relay.webp",
+    "digest": "b2c07ff8571d81c69d951ac8763b02e0cadb6a32cf4fdd81ac6b06642ba08e19",
+    "bytes": 2946,
+    "evidence": "Lunar tires accelerate and hop toward a trench"
+  },
+  "yard/pocket-buck-clockwork": {
+    "file": "yard--pocket-buck-clockwork.webp",
+    "digest": "95d91a42a1a4d6be688b45df4213ba9fbf9aef20b4fa8fc29452752cb039329a",
+    "bytes": 3068,
+    "evidence": "A correctly matched real clockwork cue and the next live timing window"
+  },
+  "yard/pocket-chalk-drift-relay": {
+    "file": "yard--pocket-chalk-drift-relay.webp",
+    "digest": "483d9e44c129d7a098a25ac2496d8edf74e2585c5a7720b2dc49458676b8ff56",
+    "bytes": 2790,
+    "evidence": "A real sideways chalk trail hangs just before the checkpoint"
+  },
+  "yard/pocket-clockwork-arc-lab": {
+    "file": "yard--pocket-clockwork-arc-lab.webp",
+    "digest": "47bc76911cf8976566f8fd8e4cbbe67395985c8976c4029665fe75b36fd48333",
+    "bytes": 3368,
+    "evidence": "Holder jumps under the moving pendulum arc"
+  },
+  "yard/pocket-cloud-notebook": {
+    "file": "yard--pocket-cloud-notebook.webp",
+    "digest": "798375db6331da27189ea492881fe1433d5e3a8ef9e7adf461f3777982ba78c1",
+    "bytes": 4846,
+    "evidence": "Explore the field and inspect a cloud event"
+  },
+  "yard/pocket-cloudgarden": {
+    "file": "yard--pocket-cloudgarden.webp",
+    "digest": "305e1dc6992219bf320eb04ad4f4e77572223a9c3b86d2b1687b5ffd83154a7c",
+    "bytes": 1896,
+    "evidence": "Three actual clouds and the flying rain-club student fill the playable garden above falling rain"
+  },
+  "yard/pocket-dawn-gear-courier": {
+    "file": "yard--pocket-dawn-gear-courier.webp",
+    "digest": "47175ede53e74bb1933996360e6aa5268ff0be3a8e156f3113452ab99788b9f5",
+    "bytes": 3472,
+    "evidence": "Shift gear and drive toward a delivery gate"
+  },
+  "yard/pocket-dazzle-glasswind": {
+    "file": "yard--pocket-dazzle-glasswind.webp",
+    "digest": "1e4cc43365467c31b667aed72de7d4d115fe2d91d4ebfdb8f93dccf548a1a49e",
+    "bytes": 2164,
+    "evidence": "Runner jumps over the first ledge"
+  },
+  "yard/pocket-downdraft-shaft": {
+    "file": "yard--pocket-downdraft-shaft.webp",
+    "digest": "812947aa7cc93ee2c5914d5ff7b61f05921281abae33bf70ecef9878652eeb42",
+    "bytes": 2430,
+    "evidence": "Miner drops toward a lower ledge"
+  },
+  "yard/pocket-dusk-aviary-guide": {
+    "file": "yard--pocket-dusk-aviary-guide.webp",
+    "digest": "c15389975d4bab8f62dcd9baf26d54f7c4897aab01cc8805de41cfac714ca9c5",
+    "bytes": 1624,
+    "evidence": "Aim and send an in-play bird cue into its lane"
+  },
+  "yard/pocket-ebbtide-lock-survey": {
+    "file": "yard--pocket-ebbtide-lock-survey.webp",
+    "digest": "3874d561568acaca7c74ce7f7581bf99ee42f81708797a3b674a888606be3163",
+    "bytes": 4562,
+    "evidence": "Move the survey probe and sample tidal position"
+  },
+  "yard/pocket-echo-dial-receiver": {
+    "file": "yard--pocket-echo-dial-receiver.webp",
+    "digest": "038e3042ccc7c952e33238a8aace8497feb9ae76b04b03d8015cdd3a6ec70f2b",
+    "bytes": 5106,
+    "evidence": "Fine-tune rate and phase while the waves move"
+  },
+  "yard/pocket-fast-aurora-circuit": {
+    "file": "yard--pocket-fast-aurora-circuit.webp",
+    "digest": "5e9d90a9a0a7692f242c8e49d523622bde822ad0e6658f8026219cfc7b8e8d4b",
+    "bytes": 3852,
+    "evidence": "Ship rotates while approaching a marked ring"
+  },
+  "yard/pocket-fold-atlas-circuit": {
+    "file": "yard--pocket-fold-atlas-circuit.webp",
+    "digest": "aecb615a39d33e443c342b5b8a056144fbe1183572d4ff03523b5138f3a97232",
+    "bytes": 3044,
+    "evidence": "Cross two physical borders in the actual playfield with the optional chart closed"
+  },
+  "yard/pocket-forkline-rally": {
+    "file": "yard--pocket-forkline-rally.webp",
+    "digest": "1a65caaccca0b27cb655fc7284d905059abd5fa565c9c7e401fce37485ceecff",
+    "bytes": 4816,
+    "evidence": "Accelerate out of the start and choose a road surface"
+  },
+  "yard/pocket-incher": {
+    "file": "yard--pocket-incher.webp",
+    "digest": "ed40f97d3eedf99a5b12464a7ef8f8949046a3f2fadad69564ecc82c5ac1b20a",
+    "bytes": 2994,
+    "evidence": "The greenhouse worm crawls toward a checkpoint"
+  },
+  "yard/pocket-jelliboi-lantern-tide": {
+    "file": "yard--pocket-jelliboi-lantern-tide.webp",
+    "digest": "1a6954bd0f0f87c94f2f1ee8927ba4030b205ef82c0aee91d8bd65c278fef48e",
+    "bytes": 3072,
+    "evidence": "Swimmer steers into the underwater current"
+  },
+  "yard/pocket-lagunita-lakeshore": {
+    "file": "yard--pocket-lagunita-lakeshore.webp",
+    "digest": "b410eaa8a01713411e0fec51f6eed8f1e60ae977e7b3e3d1b75f3460dfff319c",
+    "bytes": 3530,
+    "evidence": "Survey actual construction plots on the lakeshore"
+  },
+  "yard/pocket-lantern-circuit-courier": {
+    "file": "yard--pocket-lantern-circuit-courier.webp",
+    "digest": "43cabd44d326f63f996e0cb8b4f273bea8e82430f0670714c7cc2c9ed6a0f789",
+    "bytes": 3008,
+    "evidence": "Travel toward a light relay and gather from a node"
+  },
+  "yard/pocket-letterpress-paths": {
+    "file": "yard--pocket-letterpress-paths.webp",
+    "digest": "d43de0b2d61ef3c3a234ff3f70451173200ebc9535b76309a31e896fa55ce2e9",
+    "bytes": 4068,
+    "evidence": "Move through the print room between raised panels"
+  },
+  "yard/pocket-livewire-lantern": {
+    "file": "yard--pocket-livewire-lantern.webp",
+    "digest": "c8391b8c0678406f0f4af27e466926652a20ad4ed23a9097f43311719e75290f",
+    "bytes": 3012,
+    "evidence": "Launch and steer the moving lantern trail"
+  },
+  "yard/pocket-maze-rider": {
+    "file": "yard--pocket-maze-rider.webp",
+    "digest": "81a8111b849930b813b39c8bc50812c01488477175c8f54b47a31ba4437b2744",
+    "bytes": 1938,
+    "evidence": "Search the maze for mechanical parts"
+  },
+  "yard/pocket-mist-canopy-lab": {
+    "file": "yard--pocket-mist-canopy-lab.webp",
+    "digest": "77ca878449df8c267919ef143e3e4b5dcfa2eadf628d096353f900c1937ff013",
+    "bytes": 2420,
+    "evidence": "Lift canopy against actual evolving mist"
+  },
+  "yard/pocket-moonshade-clearance-hall": {
+    "file": "yard--pocket-moonshade-clearance-hall.webp",
+    "digest": "7b58d830cbcd3c246267ab472967916feef61d2e13e02bec43c99a8022829499",
+    "bytes": 3696,
+    "evidence": "Steer through timed moonshade with a real crossing cue"
+  },
+  "yard/pocket-mosslight-breath-survey": {
+    "file": "yard--pocket-mosslight-breath-survey.webp",
+    "digest": "031eb019a6c05cb8b5763de49ba814fc1dce364989a03cefbb79aa532410afe1",
+    "bytes": 3506,
+    "evidence": "Survey a corridor and collect a living sample"
+  },
+  "yard/pocket-octet-night": {
+    "file": "yard--pocket-octet-night.webp",
+    "digest": "04b8e7b2a246b070a8fb98eae6ba72ad013259c6ad00107f599097ddbb54f552",
+    "bytes": 4472,
+    "evidence": "Garden walker reaches a planting bed"
+  },
+  "yard/pocket-pawn-path": {
+    "file": "yard--pocket-pawn-path.webp",
+    "digest": "986539a997287e93ef1d3ade6e86fb08c905313920461240b3bb0d6922d0a14a",
+    "bytes": 2122,
+    "evidence": "Pawn steps onto a lit trail tile"
+  },
+  "yard/pocket-phase-rail-workshop": {
+    "file": "yard--pocket-phase-rail-workshop.webp",
+    "digest": "2465ee9764d79b14acf2f7e6fed17c9707331b11c1de12bf9383b659e9e041b3",
+    "bytes": 2154,
+    "evidence": "Jump from the ledge over the first bridge section"
+  },
+  "yard/pocket-pocketchi": {
+    "file": "yard--pocket-pocketchi.webp",
+    "digest": "0a065fb8ce4de1809e23ebd1f182e2b9f429087640a59eafd48f21b92b3660dc",
+    "bytes": 3672,
+    "evidence": "The duel cursor passes its target diamond"
+  },
+  "yard/pocket-polaris-coil-ferry": {
+    "file": "yard--pocket-polaris-coil-ferry.webp",
+    "digest": "ca409a9f9a0bf93e78ef8039879aaecdf7304dae063108ffe420aa311d1aaffd",
+    "bytes": 3342,
+    "evidence": "Use localized field to separate the two glider bodies"
+  },
+  "yard/pocket-poop-panic-puddle-park": {
+    "file": "yard--pocket-poop-panic-puddle-park.webp",
+    "digest": "04b5ec15f85b47e362986235d167c6ba0555a7ef5a0b5066192992377bd39156",
+    "bytes": 5972,
+    "evidence": "Caretaker steers toward park cleanup targets"
+  },
+  "yard/pocket-prism-imprint-hall": {
+    "file": "yard--pocket-prism-imprint-hall.webp",
+    "digest": "dc8e0538e4dd868826d94ebcb0936a02ea50e58b8f5e2408cefccedd42270847",
+    "bytes": 4024,
+    "evidence": "Toggle optical shape while walking the corridor"
+  },
+  "yard/pocket-quiet-moon-landing": {
+    "file": "yard--pocket-quiet-moon-landing.webp",
+    "digest": "5c447cce0dedc7a664a1c28fe8947e852f47f4ff2ca08407ad1067fc3ae8b563",
+    "bytes": 2670,
+    "evidence": "Use the actual thruster above the landing site"
+  },
+  "yard/pocket-rain-garden-relay": {
+    "file": "yard--pocket-rain-garden-relay.webp",
+    "digest": "a7acbca5edeba28574089251074c1550081ba7340d5060a25e64a70442e30a04",
+    "bytes": 3718,
+    "evidence": "Collector moves under falling raindrops over the beds"
+  },
+  "yard/pocket-research-rally": {
+    "file": "yard--pocket-research-rally.webp",
+    "digest": "b2c502968628f859187d83d3ec41d0f070dedf3fbb7301abbfe62c4c64401dc5",
+    "bytes": 2410,
+    "evidence": "Accelerating through the first directional racing gate"
+  },
+  "yard/pocket-ridge-rope-partners": {
+    "file": "yard--pocket-ridge-rope-partners.webp",
+    "digest": "1e813ad494d92ddb8c2a437174ea4ed69d263ffe8b8ded4298973ceb30c514ba",
+    "bytes": 4590,
+    "evidence": "Move a linked hiker and inspect next rope placement"
+  },
+  "yard/pocket-saltwind-barter-ports": {
+    "file": "yard--pocket-saltwind-barter-ports.webp",
+    "digest": "756d09fb35fb0a314b53197debcdcb997385d996fcaebaca0421c3944b8b7471",
+    "bytes": 3838,
+    "evidence": "Arrive at a real barter dock and initiate the offer"
+  },
+  "yard/pocket-shadow-breeze-mail": {
+    "file": "yard--pocket-shadow-breeze-mail.webp",
+    "digest": "a1c5f6b32e592b63821d3ab76e7557b45b1a2d762b6d05934d64649f34a22478",
+    "bytes": 3372,
+    "evidence": "Courier jumps while the live hurdle lane scrolls"
+  },
+  "yard/pocket-sirene-tide-lantern": {
+    "file": "yard--pocket-sirene-tide-lantern.webp",
+    "digest": "9473c0f0b7f95fab2e915e962fff1881ee2453412618d4d36c3dca583c0f9f3c",
+    "bytes": 3932,
+    "evidence": "Diver builds a charged light while moving"
+  },
+  "yard/pocket-snowline-repair-cart": {
+    "file": "yard--pocket-snowline-repair-cart.webp",
+    "digest": "78c3cd2ecd5a08ecce93dcb2edea6199476b081c4a5a715a3f9a01debc6660da",
+    "bytes": 4446,
+    "evidence": "Move the repair cart among parts and snow benches"
+  },
+  "yard/pocket-specimen-scale-bench": {
+    "file": "yard--pocket-specimen-scale-bench.webp",
+    "digest": "2e2ce843dc7cfcc63f9db0d10197902c5267d2e87a930053a7127290d72824ed",
+    "bytes": 3124,
+    "evidence": "Place a load on the physical weighing beam"
+  },
+  "yard/pocket-starhouse-lift-keeper": {
+    "file": "yard--pocket-starhouse-lift-keeper.webp",
+    "digest": "917f5f6e79b001e41326f5d5bb092b40cd94da0759716fd2d75e5f8e6932da32",
+    "bytes": 2040,
+    "evidence": "Move into the lift cabin and operate the switch"
+  },
+  "yard/pocket-starlit-parcel-deck": {
+    "file": "yard--pocket-starlit-parcel-deck.webp",
+    "digest": "7594a78001e0da39b1c88a300d56c78aea83fecda7a2062d6fbee6aae2b99a9c",
+    "bytes": 2302,
+    "evidence": "Courier moves along the active parcel-deck crossing"
+  },
+  "yard/pocket-sunbeam-crossing-guide": {
+    "file": "yard--pocket-sunbeam-crossing-guide.webp",
+    "digest": "0b2f9471fd478a8980fd2b46b61e007eeef08709218a227295fd92d38111af93",
+    "bytes": 2540,
+    "evidence": "Approach crossing while controlling the sunbeam ward"
+  },
+  "yard/pocket-sunpatch-nap-nook": {
+    "file": "yard--pocket-sunpatch-nap-nook.webp",
+    "digest": "9a2805e1abc01d31768f908088dcfb78b03c4467d96c4b5397f0530b6b00722e",
+    "bytes": 2134,
+    "evidence": "Listen on the real cushion to reveal the creature’s active care request"
+  },
+  "yard/pocket-tackle-box": {
+    "file": "yard--pocket-tackle-box.webp",
+    "digest": "286bab6a5d05f270310639de065f7adf1380f766c294e6a3f9973989e3db0b58",
+    "bytes": 3084,
+    "evidence": "Cast line and react to a changing fishing gauge"
+  },
+  "yard/pocket-trolly-fish-lantern-current": {
+    "file": "yard--pocket-trolly-fish-lantern-current.webp",
+    "digest": "a9b56bdae528b659a5d5089551f6a8506e8cc83a9b056731959a426b928db330",
+    "bytes": 3132,
+    "evidence": "Courier maneuvers beneath cargo in the current"
+  },
+  "yard/pocket-warp-shuttle-sprint": {
+    "file": "yard--pocket-warp-shuttle-sprint.webp",
+    "digest": "ef8fe2254e788e8eb7a234b75151760763c91b015495de6018782f17e34db428",
+    "bytes": 2880,
+    "evidence": "Move the thread shuttle and change its span during live play"
+  },
+  "yard/pocket-windowlight-photo-run": {
+    "file": "yard--pocket-windowlight-photo-run.webp",
+    "digest": "4d8a7c06494d4afe679c8fc09c80d176e03c16048650c6c1eca11b59ea04b4e1",
+    "bytes": 4190,
+    "evidence": "Change near/far focus while different planes scroll"
+  },
+  "yard/pocket-windward-ring-flight": {
+    "file": "yard--pocket-windward-ring-flight.webp",
+    "digest": "c89fc43b7daae21434e6def9ed6e19e7c2ad60f682986019bd4615b6422ef9a8",
+    "bytes": 2006,
+    "evidence": "Rotate and actually thrust across the wind field"
+  }
+}

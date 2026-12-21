@@ -1,0 +1,57 @@
+name: Rush title theme browser proof
+on:
+  push:
+    branches: [main, 'codex/rush-title-theme-visual*', 'codex/mini-game-rush-audio-visual-117-jikkuri-integration']
+    paths:
+      - '.github/workflows/rush-title-theme-isolated.yml'
+      - 'src/mini-games/after-school-rush/rushPostStartTheme.css'
+      - 'src/mini-games/after-school-rush/rushMobileLayout.css'
+      - 'scripts/test-rush-title-theme-browser.mjs'
+      - 'scripts/test-rush-jikkuri-warm-upgrade.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: rush-title-theme-visual-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  production-preview-theme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Keep the shipped title art untouched
+        run: |
+          test "$(git hash-object public/sprites/after-school-rush/arduboy-title-landscape.webp)" = ce9cd1463e2cf66d046df4b347f9484969ae62fb
+          test "$(git hash-object public/sprites/after-school-rush/arduboy-title-portrait.webp)" = 35936a20c1d1a19c05d4bc15fcf0a1c37e272239
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm run build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Use real normal launcher, archive cabinet and three actual questions
+        run: node scripts/test-rush-title-theme-browser.mjs
+        env:
+          QA_OUTPUT: rush-title-theme-proof
+      - name: Prove existing-user warm Jikkuri upgrade and original Hopper kernel
+        if: hashFiles('scripts/test-rush-jikkuri-warm-upgrade.mjs') != ''
+        run: |
+          git fetch --no-tags --depth=1 origin 466ab396992eb9bdb6fd2312c134d9f77487b06d
+          node scripts/test-hopper-wasm-pilot.mjs public/arcade/hopper-pilot/core.wasm
+          node scripts/test-rush-jikkuri-warm-upgrade.mjs
+        env:
+          QA_OUTPUT: rush-title-theme-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-title-theme-real-game
+          path: rush-title-theme-proof
+          if-no-files-found: ignore

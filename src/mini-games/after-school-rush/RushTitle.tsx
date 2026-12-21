@@ -1,59 +1,39 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { assetUrl } from '../../utils/assetPaths';
 import type { Localize } from './art';
 import { POCKET_ORIGINS } from './pocket/genreCatalog';
 import type { LicensedPocketKey } from './pocket/licensedEntries';
+import { getRushGameplayThumb, selectRushGameplayThumbs } from './pocket/gameplayThumbs';
 import './rush-title.css';
 
 const art = 'sprites/after-school-rush/arduboy-title-';
-// Still frames from the playable adaptations, kept as thumbnails so that
-// opening the title never starts the cartridges or their audio.
-const upperTitles = [
-  ['breakout-v', 'gym/pocket-breakout-v'],
-  ['cloudgarden', 'yard/pocket-cloudgarden'],
-  ['research-rally', 'yard/pocket-research-rally'],
-  ['hollow-seeker', 'lab/pocket-hollow-seeker'],
-  ['ardu-skiing', 'gym/pocket-ardu-skiing'],
-  ['waterline', 'lab/pocket-waterline'],
-] as const satisfies readonly (readonly [string, LicensedPocketKey])[];
-const lowerTitles = [
-  ['flappy-ball', 'roof/pocket-flappy-ball'],
-  ['maze-rider', 'yard/pocket-maze-rider'],
-  ['pocketchi', 'yard/pocket-pocketchi'],
-  ['rooftop-rescue', 'roof/pocket-rooftop-rescue'],
-  ['laser-maze', 'lab/pocket-light-greenhouse'],
-  ['starcross', 'roof/pocket-starcross'],
-] as const satisfies readonly (readonly [string, LicensedPocketKey])[];
+const nativeTitleIds=Object.keys(POCKET_ORIGINS);
 const sourceNotices = 'https://github.com/YIICTSC/math-rogue/tree/main/public/arcade';
 
-function GameTitleStrip({ titles, direction }: {
-  titles: readonly (readonly [string, LicensedPocketKey])[];
-  direction: 'left' | 'right';
-}) {
-  return (
-    <div className="asr-title-strip" data-scroll-direction={direction} aria-hidden="true">
-      <div className="asr-title-strip-track">
-        {[0, 1, 2, 3].map(copy => (
-          <div className="asr-title-strip-reel" key={copy}>
-            {titles.map(([name, id]) => (
-              <figure key={id}>
-                <img src={assetUrl(`sprites/after-school-rush/game-titles/${name}.webp`)} alt="" decoding="async" />
-                <figcaption>{POCKET_ORIGINS[id].title}</figcaption>
-              </figure>
-            ))}
-          </div>
-        ))}
+function GameTitleStrip({ ids, direction }: {ids: readonly string[];direction:'left'|'right';}) {
+  if(!ids.length)return null;
+  return <div className="asr-title-strip" data-scroll-direction={direction} aria-hidden="true">
+    <div className="asr-title-strip-track">
+      <div className="asr-title-strip-reel">
+        {ids.map(id=>{
+          const src=getRushGameplayThumb(id);
+          return src?<figure key={id} data-rush-title-shot={id}>
+            <img src={src} alt="" decoding="async" loading="lazy" width={256} height={128}/>
+            <figcaption>{POCKET_ORIGINS[id as LicensedPocketKey].title}</figcaption>
+          </figure>:null;
+        })}
       </div>
     </div>
-  );
+  </div>;
 }
-
 export function RushTitle({ l, title, onStart, onLibrary }: {
   l: Localize;
   title: string;
   onStart: () => void;
   onLibrary: () => void;
 }) {
+  const [selection]=useState(()=>selectRushGameplayThumbs(nativeTitleIds,32));
+  const upper=selection.slice(0,16),lower=selection.slice(16,32);
   const about = useRef<HTMLDialogElement>(null);
   const aboutTrigger = useRef<HTMLButtonElement>(null);
   const aboutLabelId = useId();
@@ -61,7 +41,7 @@ export function RushTitle({ l, title, onStart, onLibrary }: {
 
   return (
     <section className="asr-rush-home">
-      <GameTitleStrip titles={upperTitles} direction="left" />
+      <GameTitleStrip ids={upper} direction="left" />
       <div className="asr-rush-illustration">
         <picture>
           <source media="(orientation: portrait)" srcSet={assetUrl(art + 'portrait.webp')} />
@@ -86,7 +66,7 @@ export function RushTitle({ l, title, onStart, onLibrary }: {
           {l('Arduboyの原作者のみなさまに敬意を。各作品のライセンスに従い、学習ローグ向けに移植・アレンジしています。', 'With respect to the original Arduboy creators. Each game is ported and adapted for Learning Rogue under its own license.', 'Arduboyの げんさくしゃの みなさまに けいいを。さくひんごとの ライセンスに したがい、がくしゅうローグむけに いしょく・アレンジしています。')}
         </footer>
       </div>
-      <GameTitleStrip titles={lowerTitles} direction="right" />
+      <GameTitleStrip ids={lower} direction="right" />
       <dialog ref={about} className="asr-rush-about" aria-labelledby={aboutLabelId}
         data-gamepad-modal data-gamepad-initial-scope="rush-about" onClose={() => aboutTrigger.current?.focus()}>
         <div className="asr-rush-about-content">

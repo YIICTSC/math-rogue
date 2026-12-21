@@ -7,7 +7,7 @@ const colors={
 } as const;
 const speed=[1,4,8],cost=[0,1,3];
 const signed=(n:number)=>(n<0?'−':n>0?'+':'')+Math.abs(n);
-export function drawTailwind(c:CanvasRenderingContext2D,scene:TailwindScene,m:TailwindFrame|undefined,stage:number,open:number,palette:TailwindPalette,kana:boolean,paused:boolean,trial:boolean){
+export function drawTailwind(c:CanvasRenderingContext2D,scene:TailwindScene,m:TailwindFrame|undefined,stage:number,open:number,palette:TailwindPalette,kana:boolean,paused:boolean,trial:boolean,untimed=false){
  const pal=colors[palette],j=(ja:string,en:string)=>kana?ja:en;
  const rect=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const text=(s:string,x:number,y:number,n=8,color:string=pal.sheet,align:CanvasTextAlign='left')=>{
@@ -46,7 +46,7 @@ export function drawTailwind(c:CanvasRenderingContext2D,scene:TailwindScene,m:Ta
  }
  const fit=m.gap>=m.minGap&&m.gap<=m.maxGap&&m.effort<=m.charge;
  text(j('バトン','RELAY')+' '+(m.station+1)+'/'+m.stations,3,2,8,pal.sheet);
- if(trial){rect(66,5,20,2,pal.panel);rect(66,5,Math.ceil(m.time/570*20),2,pal.accent);}
+ if(trial&&!untimed){rect(66,5,20,2,pal.panel);rect(66,5,Math.ceil(m.time/570*20),2,pal.accent);}
  else{for(let k=0;k<m.stations;k++)rect(53+6*k,5,4,3,k<m.pass?pal.good:k===m.station?pal.accent:pal.panel);}
  text(m.pass+'/'+m.required,124,2,8,pal.accent,'right');
  rect(2,12,124,25,pal.panel);

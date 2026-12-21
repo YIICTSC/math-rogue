@@ -46,7 +46,7 @@ const palettes={
  original:{sky:'#142324',deep:'#233a3b',wall:'#64807a',detail:'#a0b4a1',paper:'#e8f2d5',gold:'#eff5dc'},
  pocket:{sky:'#182543',deep:'#34345c',wall:'#577d92',detail:'#8fceb1',paper:'#ece9cd',gold:'#ffc77a'},
 };
-export function renderDazzle(c:X,core:DazCore,s:DazScreen,palette:DazPalette,kana:boolean){
+export function renderDazzle(c:X,core:DazCore,s:DazScreen,palette:DazPalette,kana:boolean,untimedTrial=false){
  const p=palettes[palette];
  const f=(x:number,y:number,w:number,h:number,ink:string)=>{c.fillStyle=ink;c.fillRect(x|0,y|0,w,h);};
  const frame=(x:number,y:number,w:number,h:number,k:string)=>{
@@ -152,7 +152,7 @@ export function renderDazzle(c:X,core:DazCore,s:DazScreen,palette:DazPalette,kan
  else ascii(String(s.stage+1)+'/'+String(s.courses),4,2,p.detail);
  word(jp.key,'KEY',44,1,p.gold);ascii(String(s.keys)+'/'+String(s.required),63,2);
  for(let i=0;i<3;++i){frame(83+i*5,3,4,4,p.wall);if(i<s.hearts)f(84+i*5,4,2,2,p.gold);}
- ascii(String(Math.max(0,Math.ceil(s.remaining/50))),113,2);
+ if(!untimedTrial)ascii(String(Math.max(0,Math.ceil(s.remaining/50))),113,2);
  if(s.phase===DazPhase.Pause||s.phase===DazPhase.Retry||s.phase===DazPhase.Clear||s.phase===DazPhase.Finished||s.phase===DazPhase.TimeUp){
   f(13,15,102,43,p.sky);frame(13,15,102,43,p.detail);
   if(s.phase===DazPhase.Pause){

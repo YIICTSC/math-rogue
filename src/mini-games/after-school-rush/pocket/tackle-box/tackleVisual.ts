@@ -70,7 +70,7 @@ const themes={
  pocket:[['#17253a','#37637e','#76bab5','#ffe49f'],['#1b263d','#4c6995','#9bc6e8','#f5f6da'],['#311f32','#745063','#ea9687','#ffe9ac'],['#102836','#267072','#79c697','#f6eba6'],['#201735','#57466c','#bf9ac9','#ffdf9c']],
 };
 type C=CanvasRenderingContext2D;
-export function renderTackle(c:C,s:TackleScreen,palette:TacklePalette,kana:boolean,frame:number){
+export function renderTackle(c:C,s:TackleScreen,palette:TacklePalette,kana:boolean,frame:number,untimedTrial=false){
  const [dark,lake,foam,ink]=themes[palette][s.water];
  const f=(x:number,y:number,w:number,h:number,k=ink)=>{c.fillStyle=k;c.fillRect(x,y,w,h);};
  const rect=(x:number,y:number,w:number,h:number,k=foam)=>{f(x,y,w,1,k);f(x,y+h-1,w,1,k);f(x,y,1,h,k);f(x+w-1,y,1,h,k);};
@@ -139,7 +139,7 @@ export function renderTackle(c:C,s:TackleScreen,palette:TacklePalette,kana:boole
  if(s.phase===P.Dock){
   f(0,49,128,15,dark);ascii('A',4,54);row(labels.hold,11,53);
   if(!s.trial){ascii('B',65,54);row(labels.catalog,73,53);}
-  if(s.trial)ascii(String(Math.max(0,22-Math.floor(s.time/60))),113,54,foam);
+  if(s.trial&&!untimedTrial)ascii(String(Math.max(0,22-Math.floor(s.time/60))),113,54,foam);
  }else if(s.phase===P.Aim||s.phase===P.Cast){
   const x=33+s.depth*15,y=28+s.lane*7+Math.floor(s.depth/2);
   if(s.phase===P.Aim){line(38,13,x,y,lake);sparks(x,y);}

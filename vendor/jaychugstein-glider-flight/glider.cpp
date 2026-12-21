@@ -19,13 +19,14 @@ constexpr int Q=256;
 constexpr int dx[]={256,236,181,98,0,-98,-181,-236,-256,-236,-181,-98,0,98,181,236};
 constexpr int dy[]={0,98,181,236,256,236,181,98,0,-98,-181,-236,-256,-236,-181,-98};
 static struct{const Route*r;int x,y,vx,vy,angle,queue,mask,held,age,pass,phase,trial,errors,score,boost,turn,event,serial; }st;
+static bool untimed;
 static int limit(int a,int lo,int hi){return a<lo?lo:a>hi?hi:a;}
 static int abs_(int a){return a<0?-a:a;}
 static void note(int n){st.event=n;++st.serial;}
 OUT void gl_start(int stage,int trial){
  st.r=trial?&trialRoute:&routes[limit(stage,0,7)];
  st.x=12*Q;st.y=34*Q;st.vx=0;st.vy=0;st.angle=st.queue=st.mask=st.held=0;
- st.age=st.pass=st.phase=st.errors=st.score=st.boost=st.turn=st.event=st.serial=0;st.trial=trial?1:0;
+ st.age=st.pass=st.phase=st.errors=st.score=st.boost=st.turn=st.event=st.serial=0;st.trial=trial?1:0;untimed=trial==2;
 }
 OUT void gl_release(){st.mask=st.held=0;}
 OUT void gl_tick(int mask){
@@ -40,7 +41,7 @@ OUT void gl_tick(int mask){
  const Gate &g=st.r->gate[st.pass];
  const bool boost=(mask&32)!=0;
  if(!boost&&!st.boost){
-  if(st.trial&&st.age>=750){st.phase=3;note(8);}
+  if(st.trial&&!untimed&&st.age>=750){st.phase=3;note(8);}
   return;
  }
  int trim=((mask&8)?1:0)-((mask&4)?1:0);
@@ -57,13 +58,13 @@ OUT void gl_tick(int mask){
   int yerr=abs_(st.y-g.y*Q);
   if(st.angle==g.a&&yerr<=g.w*Q){
    ++st.pass;st.score+=100+((g.w*Q-yerr)/Q)*3;note(3);
-   if(st.pass==st.r->n){st.phase=1;st.score+=st.trial?limit((750-st.age)/5,0,150):100;note(4);}
+   if(st.pass==st.r->n){st.phase=1;st.score+=st.trial&&!untimed?limit((750-st.age)/5,0,150):100;note(4);}
   }else{
    ++st.errors;note(st.angle==g.a?6:5);st.x=(g.x-19)*Q;st.vx=64;st.vy=0;
    if(st.errors>=(st.trial?4:6)){st.phase=2;note(7);}
   }
  }
- if(!st.phase&&st.trial&&st.age>=750){st.phase=3;note(8);}
+ if(!st.phase&&st.trial&&!untimed&&st.age>=750){st.phase=3;note(8);}
 }
 OUT int gl_get(int k){
  if(!st.r)return 0;

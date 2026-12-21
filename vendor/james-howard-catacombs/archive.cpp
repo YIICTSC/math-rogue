@@ -66,10 +66,11 @@ void move(int key){
 }
 
 extern "C" {
+static bool untimedTrial;
 int ca_begin(int level,int trial){
  auto* bytes=reinterpret_cast<volatile unsigned char*>(&r);
  for(unsigned i=0;i<sizeof(r);++i)bytes[i]=0;
- r.level=level<0?0:level>=FLOORS?FLOORS-1:level;r.trial=trial?1:0;r.x=r.y=1;r.facing=R;
+ r.level=level<0?0:level>=FLOORS?FLOORS-1:level;r.trial=trial?1:0;untimedTrial=trial==2;r.x=r.y=1;r.facing=R;
  r.wanted=r.trial?2:3+(r.level>=2)+(r.level>=5);populate();reveal();
  return r.count;
 }
@@ -95,11 +96,11 @@ int ca_tick(int mask){
    }else{++r.bad;note(2,12);}
   }
   if(r.x==13&&r.y==7&&r.taken==r.wanted){
-   r.phase=1;r.score=200*r.taken+maxn(0,200-r.steps*2)+(r.trial?maxn(0,(TRIAL_TICKS-r.tick)/4):0);
+   r.phase=1;r.score=200*r.taken+maxn(0,200-r.steps*2)+(r.trial&&!untimedTrial?maxn(0,(TRIAL_TICKS-r.tick)/4):0);
    note(3,50);return 1;
   }
  }else{r.lastMove=r.wait=0;}
- if(r.trial&&r.tick>=TRIAL_TICKS){r.phase=2;note(6,50);}
+ if(r.trial&&!untimedTrial&&r.tick>=TRIAL_TICKS){r.phase=2;note(6,50);}
  return r.phase;
 }
 int ca_get(int n){
@@ -108,7 +109,7 @@ int ca_get(int n){
  case 5:return r.bumps;case 6:return r.taken;case 7:return r.bad;case 8:return r.clue;case 9:return r.event;
  case 10:return r.flash;case 11:return r.note;case 12:return r.score;case 13:return r.wanted;case 14:return r.count;
  case 15:return r.level+1;case 16:return r.trial;case 17:return r.map;case 18:return r.attempts;case 19:return r.blocked;
- case 20:return r.visible;case 21:return r.facing;case 22:return TRIAL_TICKS;
+ case 20:return r.visible;case 21:return r.facing;case 22:return untimedTrial?0:TRIAL_TICKS;
  default:return -1;
  }
 }

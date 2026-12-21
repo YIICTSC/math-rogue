@@ -57,10 +57,10 @@ function readSave():Save{
  }catch{return blank;}
 }
 type Props={
- languageMode?:LanguageMode;palette?:TacklePalette;embedded?:boolean;paused?:boolean;seed?:number;coreUrl?:string;sfxVolume?:number;hostOwnsDeadline?:boolean;
+ languageMode?:LanguageMode;palette?:TacklePalette;embedded?:boolean;paused?:boolean;seed?:number;coreUrl?:string;sfxVolume?:number;hostOwnsDeadline?:boolean;untimedTrial?:boolean;
  onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;
 };
-export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,seed,coreUrl,sfxVolume,hostOwnsDeadline=false,
+export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,seed,coreUrl,sfxVolume,hostOwnsDeadline=false,untimedTrial=false,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
  const effects=usePocketEffects(TACKLE_BOX_KEY,paused,sfxVolume??.65);
  const sound=effects.enabled;
@@ -128,14 +128,14 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
     const s=readTackle(c);
     if(key!==k){key=k;setScreen(s);}
     const ctx=canvas.current?.getContext('2d');
-    if(ctx){look=visual;renderTackle(ctx,s,opts.palette,opts.languageMode!=='ENGLISH',Math.floor(frameCount/10));}
+    if(ctx){look=visual;renderTackle(ctx,s,opts.palette,opts.languageMode!=='ENGLISH',Math.floor(frameCount/10),trial&&untimedTrial);}
    }
    raf=requestAnimationFrame(t=>frame(c,t));
   }
   void loadTackle(coreUrl??url('core.wasm'),stop.signal).then(c=>{
    if(stop.signal.aborted)return;
    const entropy=seed??Math.floor((Date.now()%2**32)^Math.floor(Math.random()*2**31));
-   core.current=c;c.tackle_reset(save.unlocked,save.mask,trial?1:0,entropy>>>0);
+   core.current=c;c.tackle_reset(save.unlocked,save.mask,trial?(untimedTrial?2:1):0,entropy>>>0);
    if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
@@ -143,7 +143,7 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
    stop.abort();cancelAnimationFrame(raf);clearInput();core.current=null;
    window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);
   };
- },[attempt,coreUrl,trial,seed,hostOwnsDeadline]);
+ },[attempt,coreUrl,trial,seed,hostOwnsDeadline,untimedTrial]);
  const tr=(s:Parameters<typeof gameText>[1])=>gameText(languageMode,s);
  const keyboard=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
   if(e.altKey||e.ctrlKey||e.metaKey||(e.key==='Enter'&&e.target instanceof HTMLButtonElement))return;

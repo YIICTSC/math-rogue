@@ -13,6 +13,7 @@ static void sfx(SoundCue){} // model-only; no original audio, device or audiovis
 static Ball ball;
 static bool ballMoves,isSuperkicking;
 static byte playerScore,AIScore;
+static bool untimedTrial;
 static int phase,trial,arena,frames,roundFrames,delayFrames,pressed,previous,meter,pX,pY,enemyY,goalSide,flash,touchSide;
 static unsigned seed;
 static int random(int a,int b){
@@ -100,14 +101,14 @@ static void advance(int k){
  }
  pX=clamp(pX+((k&RIGHT)?3:0)-((k&LEFT)?3:0),4,22);
  pY=clamp(pY+((k&DOWN)?3:0)-((k&UP)?3:0),4,36);
- if(trial&&frames>=450&&phase==1)phase=4;
+ if(trial&&!untimedTrial&&frames>=450&&phase==1)phase=4;
 }
 #if defined(__wasm__)
  #define API(n) extern "C" __attribute__((export_name(#n))) int n
 #else
  #define API(n) extern "C" int n
 #endif
-API(rh_start)(int i,int one,int seed0){if(i<0||i>=courts)return 0;init(i,one!=0,seed0);return 1;}
+API(rh_start)(int i,int one,int seed0){if(i<0||i>=courts)return 0;init(i,one!=0,seed0);untimedTrial=one==2;return 1;}
 API(rh_step)(int k){advance(k);return phase;}
 API(rh_get)(int key){
  switch(key){

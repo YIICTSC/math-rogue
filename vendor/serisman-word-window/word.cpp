@@ -20,12 +20,12 @@ static void tell(int note){s.note=note;++s.serial;}
 static int all(){return (1<<card().n)-1;}
 extern "C" void word_begin(int stage,int trial){
  auto* raw=reinterpret_cast<volatile unsigned char*>(&s);for(unsigned i=0;i<sizeof(State);++i)raw[i]=0;
- s.stage=stage<0?0:stage>7?7:stage;s.trial=!!trial;s.tickets=card().cap;s.left=s.trial?720:0;
+ s.stage=stage<0?0:stage>7?7:stage;s.trial=!!trial;s.tickets=card().cap;s.left=trial==1?720:0;
 }
 extern "C" int word_tick(int held,int edge){
  if(s.phase)return s.phase;
  ++s.time;
- if(s.trial&&--s.left<=0)return s.phase=3;
+ if(s.left>0&&--s.left==0)return s.phase=3;
  if(edge&32){
   if(!s.hint&&s.tickets>1){s.hint=1;--s.tickets;s.signal=4;tell(4);}
   else{s.signal=5;tell(3);}

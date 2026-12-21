@@ -10,6 +10,7 @@ struct State{
  int mode,zone,trial,tick,x,y,angle,vx,vy,previous,seen,lit,pulses,misses,turns,steps,bumps,last,event,fx,points,focus,cancel;
 };
 static State run;
+static bool untimedTrial;
 static const Gallery& map(){return levels[run.zone];}
 static int absn(int a){return a<0?-a:a;}
 static int cap(int a,int l,int h){return a<l?l:a>h?h:a;}
@@ -43,7 +44,7 @@ extern "C"{
  int rv_begin(int level,int trial){
   run.mode=run.tick=run.vx=run.vy=run.previous=run.seen=run.lit=run.pulses=run.misses=0;
   run.turns=run.steps=run.bumps=run.last=run.event=run.fx=run.points=run.cancel=0;
-  run.trial=trial?1:0;run.zone=run.trial?0:1+cap(level,0,7);
+  run.trial=trial?1:0;untimedTrial=trial==2;run.zone=run.trial?0:1+cap(level,0,7);
   run.x=map().x0*256+128;run.y=map().y0*256+128;run.angle=map().facing;run.focus=nearest();return run.zone;
  }
  int rv_cancel(){run.previous=0;run.vx=run.vy=0;return ++run.cancel;}
@@ -62,8 +63,8 @@ extern "C"{
   }
   const int ex=map().ex*256+128-run.x,ey=map().ey*256+128-run.y;
   if(run.lit==map().n&&ex*ex+ey*ey<68*68){
-   run.mode=1;run.points+=(limit()-run.tick)/9;effect(4);
-  }else if(run.tick>=limit()){run.mode=2;effect(5);}
+   run.mode=1;if(!untimedTrial)run.points+=(limit()-run.tick)/9;effect(4);
+  }else if(!untimedTrial&&run.tick>=limit()){run.mode=2;effect(5);}
   run.previous=keys;
   return run.mode;
  }
@@ -72,7 +73,7 @@ extern "C"{
   case 5:return run.vx;case 6:return run.vy;case 7:return run.seen;case 8:return run.lit;case 9:return run.pulses;
   case 10:return run.misses;case 11:return run.turns;case 12:return run.steps;case 13:return run.bumps;
   case 14:return run.last;case 15:return run.event;case 16:return run.fx;case 17:return run.points;
-  case 18:return run.focus;case 19:return run.zone;case 20:return run.trial;case 21:return limit();case 22:return map().n;
+  case 18:return run.focus;case 19:return run.zone;case 20:return run.trial;case 21:return untimedTrial?0:limit();case 22:return map().n;
   case 23:return map().ex;case 24:return map().ey;case 25:return map().ink;case 26:return run.cancel;
   default:return 0;
  }}

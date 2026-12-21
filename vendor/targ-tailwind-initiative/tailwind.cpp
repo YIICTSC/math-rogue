@@ -30,11 +30,11 @@ extern "C" {
 int tailwind_begin(int stage,int trial){
  s.course=trial?TRIAL:(stage>=0&&stage<FULL?stage:0);s.trial=trial?1:0;
  s.tick=s.phase=s.choice=s.station=s.pass=s.refill=s.last=s.lastGap=s.event=s.note=0;
- s.time=trial?FRAME_LIMIT:0;s.charge=route().charge;return s.course;
+ s.time=trial==1?FRAME_LIMIT:0;s.charge=route().charge;return s.course;
 }
 int tailwind_tick(int key){
  if(s.phase)return s.phase;
- ++s.tick;if(s.trial&&--s.time<=0){s.time=0;miss(2);return s.phase;}
+ ++s.tick;if(s.time>0&&--s.time==0){s.time=0;miss(2);return s.phase;}
  if(key==LEFT||key==UP){s.choice=(s.choice+2)%3;return 0;}
  if(key==RIGHT||key==DOWN){s.choice=(s.choice+1)%3;return 0;}
  if(key==B){

@@ -37,12 +37,12 @@ extern "C" {
 int ledger_begin(int stage,int trial){
  s.table=trial?TRIAL:stage>=0&&stage<FULL?stage:0;s.trial=trial?1:0;
  s.phase=s.tick=s.cursor=s.bay=s.placed=s.used=s.mark=s.event=s.note=s.result=s.amp=0;s.undo=1;s.last=-1;s.lastBay=0;
- s.time=s.trial?TRIAL_CLOCK:0;
+ s.time=trial==1?TRIAL_CLOCK:0;
  for(int i=0;i<2;i++){s.sum[i]=t().base[i];s.slots[i]=0;}return s.table;
 }
 int ledger_tick(int input){
  if(s.phase)return s.phase;
- ++s.tick;if(s.trial&&--s.time<=0){s.time=0;out(2);return s.phase;}
+ ++s.tick;if(s.time>0&&--s.time==0){s.time=0;out(2);return s.phase;}
  if(input==LEFT||input==RIGHT){focusFree(input==LEFT?-1:1);return 0;}
  if(input==UP||input==DOWN){s.bay=input==UP?0:1;return 0;}
  if(input==B&&s.undo&&s.last>=0){

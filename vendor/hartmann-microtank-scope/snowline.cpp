@@ -11,6 +11,7 @@ extern "C" void* memset(void* memory,int fill,__SIZE_TYPE__ size){
 }
 #endif
 namespace {
+bool untimed;
 constexpr int W=14,H=6,TRIAL_ROOM=8,TRIAL_TICKS=780;
 enum Control{L=1,R=2,U=4,D=8,A=16,B=32};
 struct Work{
@@ -82,7 +83,7 @@ int direction(int k){
 }
 extern "C"{
 int rc_start(int stage,int trial){
- s={};s.trial=trial!=0;s.room=s.trial?TRIAL_ROOM:stage>=0&&stage<TRIAL_ROOM?stage:0;
+ s={};s.trial=trial!=0;untimed=trial==2;s.room=s.trial?TRIAL_ROOM:stage>=0&&stage<TRIAL_ROOM?stage:0;
  s.gloves=s.trial?3:4;s.goals=rooms[s.room].goal;
  const char* p=rooms[s.room].tiles;
  for(int i=0;i<W*H;i++)if(p[i]=='S'){s.x=s.safeX=i%W;s.y=s.safeY=i/W;break;}
@@ -118,7 +119,7 @@ int rc_tick(int keys){
  }
  // Trial safety clock is intentionally independent: leaving the repair panel
  // open cannot keep a live Rush room open. Full workshops are untimed.
- if(!s.phase&&s.trial&&s.ticks>=TRIAL_TICKS){s.phase=3;signal(9);}
+ if(!s.phase&&s.trial&&!untimed&&s.ticks>=TRIAL_TICKS){s.phase=3;signal(9);}
  return s.phase;
 }
 int rc_get(int k){
@@ -129,7 +130,7 @@ int rc_get(int k){
   case 17:return s.repairs;case 18:return s.goals;case 19:return s.moves;case 20:return s.refs;case 21:return s.contacts;
   case 22:return s.protectedContacts;case 23:return s.slips;case 24:return s.partLoads;case 25:return s.heaterLoads;
   case 26:return s.waitRepair;case 27:return s.panels;case 28:return s.notes;case 29:return s.event;case 30:return s.score;
-  case 31:return s.trial;case 32:return s.trial?TRIAL_TICKS:0;case 33:return s.trial?0:s.room+1;
+  case 31:return s.trial;case 32:return s.trial&&!untimed?TRIAL_TICKS:0;case 33:return s.trial?0:s.room+1;
   case 34:return phaseFrost();case 35:return s.braked;case 36:return s.safeX;case 37:return s.safeY;
   default:return 0;
  }

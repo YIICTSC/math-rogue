@@ -69,7 +69,7 @@ extern "C" {
 int mp_start(int which,int demo){
  trial=demo!=0;hole=lim(which,0,trial?1:7);
  ticks=cups=shots=phase=last=repeat=delay=serial=note=banks=sands=splashes=retees=score=0;
- maxTime=trial?840:0;setup();return 0;
+ maxTime=demo==1?840:0;setup();return 0;
 }
 int mp_cancel(){last=repeat=b.charge=b.press=0;return 0;}
 int mp_tick(int mask){

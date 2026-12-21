@@ -1,3 +1,5 @@
+@import './rushPostStartTheme.css';
+
 /* Rush owns these insets for both its own cabinet and its viewport-fixed quiz.
    Native WKWebView can report zero; use the app's existing fallback there.
    Removing the surrounding shell padding prevents double insetting/clipping. */

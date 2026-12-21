@@ -25,12 +25,12 @@ static void signal(int c){s.sound=c;++s.serial;}
 static void clearHold(){s.armed=0;s.hold=0;s.reach=0;}
 extern "C" void lens_begin(int stage,int trial){
  s={};s.stage=stage<0?0:stage>7?7:stage;s.trial=!!trial;
- s.height=2;s.ticks=current().time;
+ s.height=2;s.ticks=trial==2?0:current().time;
 }
 extern "C" void lens_cancel(){clearHold();s.gate=1;}
 extern "C" int lens_tick(int held,int edge){
  if(s.phase)return s.phase;
- if(--s.ticks==0){clearHold();s.reason=5;signal(4);return s.phase=3;}
+ if(s.ticks>0&&--s.ticks==0){clearHold();s.reason=5;signal(4);return s.phase=3;}
  const bool a=held&16;
  if(edge&32){lens_cancel();s.reason=4;return 0;}
  if(s.gate){if(a)return 0;s.gate=0;}

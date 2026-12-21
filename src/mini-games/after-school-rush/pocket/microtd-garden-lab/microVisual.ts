@@ -91,7 +91,7 @@ function icon(b:Brush,x:number,y:number,i:number,c:Colors){
  else if(i===4){r(x+1,y+1,3,1,c.wat);r(x+1,y+2,1,2,c.wat);r(x+5,y+1,3,1,c.wat);r(x+7,y+2,1,2,c.wat);r(x+1,y+6,1,2,c.wat);r(x+2,y+7,2,1,c.wat);r(x+7,y+6,1,2,c.wat);r(x+5,y+7,2,1,c.wat);}
  else{r(x+2,y+2,1,5,c.warm);r(x+3,y+3,2,3,c.warm);r(x+5,y+4,2,1,c.warm);}
 }
-export function drawMicro(ctx:CanvasRenderingContext2D,d:MicroState,c:MicroCore,palette:MicroPalette,jp:boolean,reduce:boolean,paused:boolean){
+export function drawMicro(ctx:CanvasRenderingContext2D,d:MicroState,c:MicroCore,palette:MicroPalette,jp:boolean,reduce:boolean,paused:boolean,untimedTrial=false){
  const b=make(ctx),r=b.rect,ink=palette==='pocket'?pocket:mono,t=jp?J:E;
  if(d.phase===MicroPhase.Cover){cover(b,d,ink,jp);return;}
  frame(b,ink);
@@ -130,7 +130,7 @@ export function drawMicro(ctx:CanvasRenderingContext2D,d:MicroState,c:MicroCore,
  b.label('+'+d.funds,8,1,ink.warm);b.center(d.wave+'/'+d.waves,1,ink.rite);
  r(97,3,2,2,ink.warm);r(99,4,1,2,ink.warm);r(100,3,2,2,ink.warm);
  b.label(String(d.lives),105,1,ink.rite);
- if(d.trial){const left=Math.max(0,26000-d.elapsed);r(112,2,8,5,ink.panel);r(113,3,Math.ceil(left*6/26000),3,ink.wat);}
+ if(d.trial&&!untimedTrial){const left=Math.max(0,26000-d.elapsed);r(112,2,8,5,ink.panel);r(113,3,Math.ceil(left*6/26000),3,ink.wat);}
  const line=d.phase===MicroPhase.Wave?t.wave+' '+d.tagged:d.trial?t.short+'  '+t.build:t.build;
  b.center(line,57,ink.lantern);
  if(d.phase===MicroPhase.Menu){

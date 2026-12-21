@@ -9,7 +9,7 @@ constexpr SourceCourse COURSES[]{
 #include "routes.inc"
 };
 static_assert(sizeof(COURSES)/sizeof(COURSES[0])==COURSE_COUNT+TRIAL_COUNT);
-struct State { int mode,stage,trial,clock,phaseClock,preview,cursor,length,furthest,deliveries,misses,replays,steps,score,serial,sound,wrongX,wrongY,flash; };
+struct State { int untimed,mode,stage,trial,clock,phaseClock,preview,cursor,length,furthest,deliveries,misses,replays,steps,score,serial,sound,wrongX,wrongY,flash; };
 State g{};
 int pathX[24]{},pathY[24]{};
 void cue(int s){g.sound=s;++g.serial;}
@@ -35,7 +35,7 @@ void arrive(){
 static_assert(W*H>24);
 // inputs are discrete newly pressed directions only: 1=L, 2=R, 4=U, 8=D, 32=B.
 extern "C" void sm_start(int stage,int trial){
- g=State{};g.trial=trial!=0;
+ g=State{};g.trial=trial!=0;g.untimed=trial==2;
  g.stage=g.trial?0:(stage<0?0:stage>=COURSE_COUNT?COURSE_COUNT-1:stage);
  startStage();
 }
@@ -43,7 +43,7 @@ extern "C" void sm_tick(int key){
  if(g.mode>=Won||(g.mode==Delivered&&!g.trial))return;
  // A true delivery only counts if it occurred before the trial deadline.
  ++g.clock;++g.phaseClock;if(g.flash>0)--g.flash;
- if(g.trial&&g.clock>=SHORT_TICKS){g.mode=Time;cue(Failure);return;}
+ if(g.trial&&!g.untimed&&g.clock>=SHORT_TICKS){g.mode=Time;cue(Failure);return;}
  if(g.mode==Delivered){
   if(g.phaseClock>=39){++g.stage;startStage();}
   return;
@@ -74,7 +74,7 @@ extern "C" int sm_get(int n){
  case 5:return pathX[g.cursor];case 6:return pathY[g.cursor];case 7:return g.cursor;case 8:return g.length;case 9:return g.furthest;
  case 10:return g.deliveries;case 11:return g.misses;case 12:return g.replays;case 13:return g.steps;case 14:return g.score;
  case 15:return g.serial;case 16:return g.sound;case 17:return g.wrongX;case 18:return g.wrongY;case 19:return g.flash;
- case 20:return g.trial?SHORT_TICKS-g.clock:0;default:return -1;
+ case 20:return g.trial&&!g.untimed?SHORT_TICKS-g.clock:0;default:return -1;
  }
 }
 extern "C" int sm_route(int i){

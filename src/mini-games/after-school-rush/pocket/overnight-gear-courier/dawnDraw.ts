@@ -7,8 +7,7 @@ const skies=['#393a58','#254f68','#281f40','#384b58','#4f3b41','#294662','#572d4
 const lights=['#f7ce89','#94ffe7','#ead2ff','#e3f2f3','#ffd29b','#c7e7ff','#ffdbb8','#d7ffc7'];
 export function drawDawn(
  ctx:CanvasRenderingContext2D,scene:DawnScene,m:DawnFrame|undefined,stage:number,unlocked:number,best:number,auto:boolean,
- halted:boolean,hostCut:boolean,palette:DawnPalette,kana:boolean,
-){
+ halted:boolean,hostCut:boolean,palette:DawnPalette,kana:boolean,untimed=false){
  const amber=palette==='pocket'?'#fdebb6':lights[stage%8],leaf=palette==='pocket'?'#969259':'#88cb9e',
   sky=palette==='pocket'?'#656148':skies[stage%8],base=palette==='pocket'?'#262c28':'#141e29',
   asphalt=palette==='pocket'?'#4c5441':'#354450',rim=palette==='pocket'?'#99966e':'#bba578';
@@ -67,7 +66,7 @@ export function drawDawn(
  text(m.good+'/'+m.goal,106,3,8,amber);
  for(let i=0;i<10;i++)box(46+3*i,4,2,4,i*10<m.power/m.capacity*100?leaf:asphalt);
  for(let i=0;i<8;i++)box(48+4*i,10,3,1,i*12.5<m.rpm?amber:asphalt);
- const time=hostCut?0:Math.ceil((m.limit-m.tick)/30);text(String(time).padStart(2,'0'),84,3,8,amber);
+ const time=hostCut?0:Math.ceil((m.limit-m.tick)/30);if(!untimed)text(String(time).padStart(2,'0'),84,3,8,amber);
  box(1,17,31,10,base);
  const laneSign=['←','↑','→'][m['gate-lane']]??'';
  text(laneSign+' G'+m['gate-gear'],16,17,8,amber,true);

@@ -1,0 +1,50 @@
+name: Rush curated gameplay screenshot capture
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Optional comma-separated active cabinet IDs (one full batch per manually triggered run)'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: rush-gameplay-capture
+  cancel-in-progress: true
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: ${{ fromJSON(inputs.only != '' && '[1]' || '[1, 2, 3, 4, 5, 6]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture original adapted playfields with deterministic input
+        run: node scripts/capture-rush-gameplay-thumbs.mjs
+        env:
+          RUSH_CAPTURE_SHARD: "${{ matrix.shard }}/${{ inputs.only != '' && '1' || '6' }}"
+          RUSH_CAPTURE_ONLY: "${{ inputs.only }}"
+          RUSH_CAPTURE_OUTPUT: tmp/rush-gameplay-thumbs
+          RUSH_CAPTURE_INLINE: '1'
+          RUSH_CAPTURE_CONTINUE: '1'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-gameplay-thumbs-${{ matrix.shard }}
+          path: |
+            tmp/rush-gameplay-thumbs/*.webp
+            tmp/rush-gameplay-thumbs/manifest-*.json
+          if-no-files-found: ignore

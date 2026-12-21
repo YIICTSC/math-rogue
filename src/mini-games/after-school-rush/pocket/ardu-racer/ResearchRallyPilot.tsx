@@ -10,18 +10,18 @@ const pc:Record<string,number>={ArrowLeft:K.left,ArrowRight:K.right,ArrowUp:K.up
  a:K.left,d:K.right,w:K.up,s:K.down,z:K.a,x:K.b,Enter:K.a,Escape:K.up};
 const jTrack=['校庭の試験走行','温室外周コース','夕暮れパドック','水路の切り返し','観測所の外周','学園グランツアー'];
 const eTrack=['Schoolyard Circuit','Glasshouse Loop','Dusk Paddock','Canal Switchback','Observatory Loop','Academy Grand Tour'];
-export type ResearchRallyProps={embedded?:boolean;paused?:boolean;language?:Language;palette?:Palette;coreBytes?:BufferSource;
+export type ResearchRallyProps={embedded?:boolean;untimedTrial?:boolean;paused?:boolean;language?:Language;palette?:Palette;coreBytes?:BufferSource;
  seed?:number;onBack?:()=>void;onPlayable?:()=>void;onScore?:(score:number)=>void;onTrialEnd?:(won:boolean)=>void};
 const text=(l:Language,a:string,b:string)=>l==='ja'?a:b;
 type Runtime={mode:Mode;select:number;unlocked:number;remaining:number;at:number;elapsed:number;timer:number;score:number;pad:number;edges:number;done:boolean};
 function initial():Runtime{return {mode:'loading',select:0,unlocked:0,remaining:0,at:0,elapsed:0,timer:0,score:0,pad:0,edges:0,done:false};}
 export default function ResearchRallyPilot({embedded=false,paused=false,language='ja',palette='original',coreBytes,
- onBack,onPlayable,onTrialEnd,onScore}:ResearchRallyProps){
+ untimedTrial=false,onBack,onPlayable,onTrialEnd,onScore}:ResearchRallyProps){
  const [f,show]=useState<RallyFrame|null>(null),[mode,sMode]=useState<Mode>('loading'),[select,sSelect]=useState(0),[count,sCount]=useState(3);
  const [best,sBest]=useState<Record<number,number>>({}),[retry,sRetry]=useState(0),[held,sHeld]=useState(0);
  const runtime=useRef(initial()),engine=useRef<RallyPort|null>(null),latest=useRef<RallyFrame|null>(null);
  const keyHeld=useRef(new Map<string,number>()),touchHeld=useRef(new Map<number,number>());
- const cfg=useRef({embedded,paused,onBack,onPlayable,onTrialEnd,onScore});cfg.current={embedded,paused,onBack,onPlayable,onTrialEnd,onScore};
+ const cfg=useRef({embedded,untimedTrial,paused,onBack,onPlayable,onTrialEnd,onScore});cfg.current={embedded,untimedTrial,paused,onBack,onPlayable,onTrialEnd,onScore};
  const label=(a:string,b:string)=>text(language,a,b);
  const nextMode=(m:Mode)=>{runtime.current.mode=m;sMode(m);};
  const report=(v:RallyFrame)=>{latest.current=v;show(v);};
@@ -29,7 +29,7 @@ export default function ResearchRallyPilot({embedded=false,paused=false,language
  const selectAt=(v:number)=>{runtime.current.select=v;sSelect(v);};
  function launch(){
   const p=engine.current,c=cfg.current,state=runtime.current;if(!p)return;
-  report(p.start(c.embedded?0:state.select,c.embedded));state.remaining=2700;state.score=0;state.elapsed=0;state.done=false;
+  report(p.start(c.embedded?0:state.select,c.embedded,c.untimedTrial));state.remaining=2700;state.score=0;state.elapsed=0;state.done=false;
   clear();sCount(3);nextMode('count');
  }
  function press(bit:number){
@@ -50,9 +50,9 @@ export default function ResearchRallyPilot({embedded=false,paused=false,language
  }
  useEffect(()=>{
   let live=true;runtime.current=initial();engine.current=null;latest.current=null;show(null);sBest({});sSelect(0);nextMode('loading');clear();
-  loadRally(coreBytes).then(h=>{if(live){engine.current=h;report(h.start(0,embedded));nextMode('intro');}},()=>{if(live)nextMode('error');});
+  loadRally(coreBytes,embedded&&untimedTrial).then(h=>{if(live){engine.current=h;report(h.start(0,embedded,untimedTrial));nextMode('intro');}},()=>{if(live)nextMode('error');});
   return()=>{live=false;engine.current=null;};
- },[coreBytes,embedded,retry]);
+ },[coreBytes,embedded,untimedTrial,retry]);
  useEffect(()=>{if(paused)clear();},[paused]);
  useEffect(()=>{
   let handle=0,last=0;

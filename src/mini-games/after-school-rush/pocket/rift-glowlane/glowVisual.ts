@@ -101,7 +101,7 @@ export function drawGlow(c:CanvasRenderingContext2D,scene:GlowScene,f:GlowFrame|
  }
  rect(base,0,0,128,10);rect(mid,0,9,128);
  word(4,3,2);ascii(a[8]+'/'+a[22],45,2,focus);
- const remain=Math.ceil(Math.max(0,a[21]-t)/30);ascii(String(remain).padStart(2,'0')+'s',112,2,remain<6?focus:light);
+ const remain=Math.ceil(Math.max(0,a[21]-t)/30);if(a[21])ascii(String(remain).padStart(2,'0')+'s',112,2,remain<6?focus:light);
  const cx=63,cy=33,ret=a[18]>=0?focus:light;
  rect(ret,cx-5,cy,3);rect(ret,cx+3,cy,3);rect(ret,cx,cy-4,1,2);rect(ret,cx,cy+2,1,2);
  if(a[16]>0){const d=9+(13-a[16])*2;if(a[14]===3&&d<22)edge(focus,cx-d,cy-d/2,d*2+1,d+1);}

@@ -3,7 +3,7 @@ export type WordScene='title'|'select'|'field'|'complete';
 const cards=[{"word":["し","り","と","り"],"tray":["た","こ","と","き","す","は","び","ち","の","し","う","り"],"info":["ことばの あそび","Word game"],"second":["おわりの おとから つなぐ","Next word starts with the last sound"]},{"word":["す","い","と","う"],"tray":["せ","や","ほ","ん","あ","ま","き","す","と","に","う","い"],"info":["のむ ものを いれる","For a drink"],"second":["ふたを して もちあるく","A capped bottle you carry"]},{"word":["つ","み","き"],"tray":["み","た","か","き","ま","し","ね","ら","く","や","の","つ"],"info":["つんで あそぶ","Things you stack"],"second":["きの かたちを かさねる","Playing by piling up wooden shapes"]},{"word":["ま","つ","ぼ","っ","く","り"],"tray":["き","ん","く","の","は","ま","ぼ","ち","り","つ","こ","っ"],"info":["はやしで ひろう","Found in a grove"],"second":["まつの きに つく","Grows on a pine tree"]},{"word":["こ","い","の","ぼ","り"],"tray":["け","ぼ","の","ふ","り","は","る","め","ひ","な","こ","い"],"info":["そらを およぐ","Swims in the sky"],"second":["こどもの ひに かざる","A Children's Day decoration"]},{"word":["あ","ま","の","が","わ"],"tray":["さ","が","む","は","わ","お","ほ","し","あ","み","の","ま"],"info":["よぞらの かわ","A river in the sky"],"second":["ほしが たくさん ならぶ","A band made of countless stars"]},{"word":["し","ろ","つ","め","く","さ"],"tray":["り","う","さ","の","は","な","し","め","み","つ","ろ","く"],"info":["はらっぱの はな","A flower in the grass"],"second":["よつばを さがす","Look for four leaflets"]},{"word":["お","り","が","み"],"tray":["は","な","と","ち","お","り","か","が","う","み","や","す"],"info":["かみで つくる","Made from paper"],"second":["おって つるに する","Fold it to make a crane"]},{"word":["た","な","ば","た"],"tray":["き","ば","み","さ","つ","ね","は","よ","る","た","ほ","な"],"info":["ほしの おまつり","Star festival"],"second":["ささに ねがいを かざる","Hang wishes on bamboo"]}];
 const accent=['#e8ab90','#eaddaf','#a8d5ab','#d5b8ec','#b8c7ef','#aee1df','#f6b98b','#ece095','#e3aeca'];
 const tags=[['あそび','Play'],['くらし','Home'],['おもちゃ','Toy'],['もり','Forest'],['きせつ','Season'],['そら','Sky'],['はらっぱ','Field'],['こうさく','Craft']];
-export function drawWord(ctx:CanvasRenderingContext2D,scene:WordScene,m:WordFrame|undefined,stage:number,unlocked:number,best:number,pause:boolean,cut:boolean,palette:WordPalette,ja:boolean,short:boolean){
+export function drawWord(ctx:CanvasRenderingContext2D,scene:WordScene,m:WordFrame|undefined,stage:number,unlocked:number,best:number,pause:boolean,cut:boolean,palette:WordPalette,ja:boolean,short:boolean,untimed=false){
  const room=cards[short?8:stage],color=palette==='pocket',back=color?'#201b33':'#1d2822',panel=color?'#493850':'#394d40',
   line=color?'#68526e':'#5d7865',light=color?'#fcf0d5':'#ecf4d4',ink=color?accent[short?8:stage]:'#b5d3ac',pale=color?'#d0bdca':'#a1b5a0',mark=color?'#ffd389':'#edf3a6';
  const rect=(x:number,y:number,w:number,h:number,c:string)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -29,7 +29,7 @@ export function drawWord(ctx:CanvasRenderingContext2D,scene:WordScene,m:WordFram
   m.phase===1?(ja?'ことばが そろった！':'Word complete!'):pause?(ja?'いちじていし':'Paused'):
   (m.hint?room.second:room.info)[ja?0:1];
  label(clue,6,3,8,light,short?96:115);
- if(short&&!ended)label(Math.ceil(m.left/30)+'s',105,4,7,ink,17);
+ if(short&&!ended&&!untimed)label(Math.ceil(m.left/30)+'s',105,4,7,ink,17);
  for(let i=0;i<room.word.length;i++){
   const x=6+i*13,revealed=Boolean(m.revealed&(1<<i));
   rect(x,15,11,12,back);rect(x,26,11,1,revealed?light:line);

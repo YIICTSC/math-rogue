@@ -108,10 +108,11 @@ void hurt(){
  landed=chosen;spawned=42;buoy=0;stagedEntry=chosen;edges=0;
  note(LostLife);
 }
+bool untimedTrial;
 void tick(){
  if(phase!=Play)return;
  frames++;elapsed=(frames*1000)/60;
- if(trial&&frames>=TrialSeconds*60){phase=Time;return;}
+ if(trial&&!untimedTrial&&frames>=TrialSeconds*60){phase=Time;return;}
  if(flash)flash--;
  if(spawned)spawned--;
  int oldX=move.x,oldY=y,stepScroll=scroll(),p=edges,held=(keys|(edges&B));edges=0;
@@ -155,7 +156,7 @@ void tick(){
 }
 }
 extern "C" void dd_reset(int saved,int easy,int isTrial){
- trial=isTrial?1:0;pace=easy?1:0;unlocked=trial?0:clamp(saved,0,Sectors);stage=0;
+ trial=isTrial?1:0;untimedTrial=isTrial==2;pace=easy?1:0;unlocked=trial?0:clamp(saved,0,Sectors);stage=0;
  event=events=elapsed=frames=depth=breaks=points=dir=flash=buoy=spawned=landed=0;
  move={Cap,57*U,0,false};y=20*U;n=0;keys=edges=acc=0;lives=trial?2:3;
  qualified=false;goal=2;phase=Title;if(trial)climbIn();

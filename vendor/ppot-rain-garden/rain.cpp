@@ -23,6 +23,7 @@ static constexpr int stageCount=sizeof(stages)/sizeof(stages[0]);
 struct Drop {int lane, born, active;};
 static const Stage *route;
 static Drop drops[3];
+static bool untimedTrial;
 static int tick, player, tank, west, east, harvested, handed, score, spill, event, tag, status, prior, next, feed, stageId, trial, lastSide;
 static int min(int a,int b){return a<b?a:b;}
 static int windowLeft(int side){
@@ -47,7 +48,7 @@ static void move(int dir) {
  player+=dir;
 }
 extern "C" int rain_begin(int selected,int shortRun){
- trial=shortRun?1:0;stageId=selected<0?0:(selected>=stageCount?stageCount-1:selected);
+ trial=shortRun?1:0;untimedTrial=shortRun==2;stageId=selected<0?0:(selected>=stageCount?stageCount-1:selected);
  route=trial?&trialStage:&stages[stageId];
  tick=tank=west=east=harvested=handed=score=spill=event=tag=status=prior=feed=0;
  next=16;lastSide=-1;player=1;
@@ -77,7 +78,7 @@ extern "C" int rain_tick(int mask){
    ++spill;d.active=0;sound(Spill);
   }
  }
- if(tick>=route->duration||(!trial&&spill>=route->spills))finish(false);
+ if((!untimedTrial&&tick>=route->duration)||(!trial&&spill>=route->spills))finish(false);
  return status;
 }
 extern "C" int rain_get(int field){
@@ -87,7 +88,7 @@ extern "C" int rain_get(int field){
   case 4:return route->cap;case 5:return west;case 6:return east;case 7:return route->west;
   case 8:return route->east;case 9:return windowLeft(0);case 10:return windowLeft(1);
   case 11:return harvested;case 12:return handed;case 13:return score;case 14:return spill;
-  case 15:return event;case 16:return tag;case 17:return route->duration;case 18:return trial;
+  case 15:return event;case 16:return tag;case 17:return untimedTrial?0:route->duration;case 18:return trial;
   case 19:return stageId;case 20:return route->fall;case 21:return route->spills;case 22:return lastSide;
   case 23:return route->span;case 24:return route->period;
   default:return 0;

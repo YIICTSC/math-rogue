@@ -2,7 +2,7 @@ import type {PressFrame,PressPalette} from './pressCore';
 export type PressScene='title'|'select'|'field'|'complete';
 const artNames=[["はね","Wing"],["めぶき","Sprout"],["ほし","Star"],["かさ","Umbrella"],["かざぐるま","Pinwheel"],["ともしび","Lantern"],["こみち","Garden Path"],["もみじ","Maple"],["こもれび","Canopy"]];
 const hues=['#f2c787','#b5d884','#d8c5f0','#aadecf','#ffb6ab','#eed589','#b6deed','#ffb182','#efe7a0'];
-export function drawPress(ctx:CanvasRenderingContext2D,scene:PressScene,m:PressFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:PressPalette,ja:boolean,short:boolean){
+export function drawPress(ctx:CanvasRenderingContext2D,scene:PressScene,m:PressFrame|undefined,stage:number,unlocked:number,best:number,paused:boolean,hostCut:boolean,palette:PressPalette,ja:boolean,short:boolean,untimed=false){
  const board=palette==='original'?'#263328':'#362e45',behind=palette==='original'?'#19241b':'#1c1d32',
   paper=palette==='original'?'#b4c7a1':hues[short?8:stage],ink=palette==='original'?'#ebf3c8':'#fff1d6',
   dark=palette==='original'?'#536a54':'#6c586f',hot=palette==='original'?'#e7f9be':'#f6a585';
@@ -30,7 +30,7 @@ export function drawPress(ctx:CanvasRenderingContext2D,scene:PressScene,m:PressF
  }
  box(3,16,49,36,board);box(75,16,49,36,board);
  label(ja?'いま':'YOUR PRINT',5,8,7,paper);label(ja?'おてほん':'TARGET',78,8,7,paper);
- label((short?String(Math.ceil(m.left/30))+'s  ':'')+m.matched+'/20',95,1,6,ink);
+ label((short&&!untimed?String(Math.ceil(m.left/30))+'s  ':'')+m.matched+'/20',95,1,6,ink);
  target(m.ink,8,18);target(m.goal,80,18);
  if(!m.phase&&!paused&&!hostCut)for(let i=0;i<20;i++){
   if(!(m.preview&(1<<i)))continue;
