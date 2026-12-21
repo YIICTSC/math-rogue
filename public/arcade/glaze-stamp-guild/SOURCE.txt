@@ -1,0 +1,8 @@
+いろつやの三連工房 / Glaze Stamp Guild
+An independent Learning Rogue cabinet. Reference: BEGEMMED for Arduboy (catalog arg/begemmed.hex), TEAM a.r.g. / JO3RI.
+First-party exact revision: 74c042634a1e79a80913d079ef59c03d938f20f0. MIT copyright (c) 2016 TEAM a.r.g.
+License: https://github.com/T-arg/ID-30-BEGEMMED/blob/74c042634a1e79a80913d079ef59c03d938f20f0/LICENSE (blob 552626b3f708381770aa99ec85a47f118791cdbc; verbatim in COPYING.txt).
+First-party identity and credits: https://github.com/T-arg/ID-30-BEGEMMED/blob/74c042634a1e79a80913d079ef59c03d938f20f0/README.md (blob 3f0036be44b8dad07feb7d640e1e2a7c11a46633).
+Exact idea references: https://github.com/T-arg/ID-30-BEGEMMED/blob/74c042634a1e79a80913d079ef59c03d938f20f0/BGEM_AB/stage.h#L162-L222 (blob d712a69b51065ee3b56efe0ebcf242140214ba91; contiguous straight run of 3+); https://github.com/T-arg/ID-30-BEGEMMED/blob/74c042634a1e79a80913d079ef59c03d938f20f0/BGEM_AB/stage.h#L317-L356 (orthogonal adjacent swap).
+Only those high-level rules are independently written; no code, random replenishment, gravity/chain behavior, assets, original palette or boards, ROM/HEX/FX, music, visuals, style-specific branding, or libraries from the upstream or any commercial comparators are shipped. No upstream art or title portrayed in the LCD.
+New glaze-art theme, palette, sound design, tile positions, freeze/ordered marked graft mechanism, and level progress are independent project content.

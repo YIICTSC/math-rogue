@@ -1,0 +1,4 @@
+sh scripts/build-starhouse-lift-keeper.sh /tmp/lift.wasm
+LIFT_NATIVE=1 sh scripts/build-starhouse-lift-keeper.sh /tmp/lift
+node scripts/test-starhouse-lift-keeper-native.mjs /tmp/lift /tmp/lift.wasm
+Ubuntu 24.04 clang/lld; deterministic freestanding WASM. Original source or third-party assets are not required to build the new game.

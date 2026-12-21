@@ -1,0 +1,3 @@
+# 放課後 こだま受信局 / Echo Dial Receiver
+Tune a live receiver to the incoming trace. Left/right sets the rate, up/down adjusts phase, and holding A selects fine adjustment. Holding B receives only while the rate matches and the two periodic phases stay within tolerance across two actual wraps. Releasing B, or drifting while still holding B, removes partial lock. Frequency-only matching is not enough. No tap, waiting or unfinished channel unlocks the archive.
+Three transmissions in the real short game, five at each of eight original aerials. Best time and unlocked next aerial persist after successful full play. Original sound is local (silence in timed short); monochrome, English and kana in the LCD. Author license and narrow independent scope are included.

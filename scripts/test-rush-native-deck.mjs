@@ -89,6 +89,18 @@ assert.deepEqual(E.POCKET_ORIGINS[arrowlift.key],{genre:'puzzle',title:"Puzzle B
 const polariscoil=E.pocketList('action').find(entry=>entry.key==='yard/pocket-polaris-coil-ferry');
 assert(polariscoil);assert.equal(polariscoil.game.id,'pocket-polaris-coil-ferry');assert.equal(polariscoil.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[polariscoil.key],{genre:'action',title:"Particles' Segregation",author:"MariEss"});
+const moonshade=E.pocketList("explore").find(entry=>entry.key==="yard/pocket-moonshade-clearance-hall");
+assert(moonshade);assert.equal(moonshade.game.id,"pocket-moonshade-clearance-hall");assert.equal(moonshade.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[moonshade.key],{genre:"explore",title:"Castle Boy",author:"ZappedCow & Increment"});
+const starlift=E.pocketList("care").find(entry=>entry.key==="yard/pocket-starhouse-lift-keeper");
+assert(starlift);assert.equal(starlift.game.id,"pocket-starhouse-lift-keeper");assert.equal(starlift.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[starlift.key],{genre:"care",title:"Beam ’Em Up",author:"Ben Combee"});
+const glazeguild=E.pocketList("puzzle").find(entry=>entry.key==="lab/pocket-glaze-stamp-guild");
+assert(glazeguild);assert.equal(glazeguild.game.id,"pocket-glaze-stamp-guild");assert.equal(glazeguild.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[glazeguild.key],{genre:"puzzle",title:"BEGEMMED",author:"TEAM a.r.g. / JO3RI"});
+const echodial=E.pocketList("action").find(entry=>entry.key==="yard/pocket-echo-dial-receiver");
+assert(echodial);assert.equal(echodial.game.id,"pocket-echo-dial-receiver");assert.equal(echodial.game.seconds,12);
+assert.deepEqual(E.POCKET_ORIGINS[echodial.key],{genre:"action",title:"TeenyTank",author:"Jez Swanson"});
 const starlit=E.pocketList('action').find(entry=>entry.key==='yard/pocket-starlit-parcel-deck');
 assert(starlit);assert.equal(starlit.game.id,'pocket-starlit-parcel-deck');assert.equal(starlit.game.seconds,12);
 assert.deepEqual(E.POCKET_ORIGINS[starlit.key],{genre:'action',title:'Back to the Jungle',author:'eried / Innovation Garage'});

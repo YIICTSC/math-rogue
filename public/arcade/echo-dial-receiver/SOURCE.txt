@@ -1,0 +1,7 @@
+TeenyTank — Jez Swanson — MIT ©2020
+First-party author's Arduboy repository: https://github.com/Jezzamonn/TeenyTank
+Reviewed exact revision: 9e83e83dc979ab372822da10777a128d9e14547c
+Unaltered license: https://github.com/Jezzamonn/TeenyTank/blob/9e83e83dc979ab372822da10777a128d9e14547c/LICENSE
+Author README: https://github.com/Jezzamonn/TeenyTank/blob/9e83e83dc979ab372822da10777a128d9e14547c/README.md
+Narrow control concept: https://github.com/Jezzamonn/TeenyTank/blob/9e83e83dc979ab372822da10777a128d9e14547c/TeenyTank.ino#L169-L178
+Only holding an input to switch from coarse to fine increments is referenced. The new Echo Dial Receiver models independent noncombat oscillators, continuous phase coherence, edge accumulation and broadcast recovery. The source's turn, projectile, terrain, camera, threshold, input code, names beyond attribution, numerical values, artwork, audio, hardware, dependencies and ROM are not copied, used or distributed. No affiliation or endorsement is intended.

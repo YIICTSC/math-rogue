@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=109;
+export const EXPECTED_RUSH_COUNT=113;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -11,12 +11,14 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-phase-rail-workshop','roof/pocket-observatory-lens-match','yard/pocket-acorn-loop-catcher',
     'yard/pocket-starlit-parcel-deck','yard/pocket-livewire-lantern','yard/pocket-mist-canopy-lab',
     'yard/pocket-warp-shuttle-sprint','yard/pocket-windowlight-photo-run','yard/pocket-polaris-coil-ferry',
+    'yard/pocket-echo-dial-receiver',
   ]),
   care:Object.freeze([
     'yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box',
     'yard/pocket-lagunita-lakeshore','yard/pocket-octet-night','yard/pocket-poop-panic-puddle-park',
     'yard/pocket-rain-garden-relay','yard/pocket-dusk-aviary-guide','yard/pocket-sunpatch-nap-nook',
     'yard/pocket-sunbeam-crossing-guide',
+    'yard/pocket-starhouse-lift-keeper',
   ]),
   explore:Object.freeze([
     'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher',
@@ -26,6 +28,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-cloud-notebook','yard/pocket-quiet-moon-landing','yard/pocket-prism-imprint-hall',
     'yard/pocket-ebbtide-lock-survey','yard/pocket-fold-atlas-circuit','yard/pocket-mosslight-breath-survey',
     'yard/pocket-ridge-rope-partners',
+    'yard/pocket-moonshade-clearance-hall',
   ]),
   puzzle:Object.freeze([
     'lab/pocket-waterline','yard/pocket-pawn-path','lab/pocket-joinery',
@@ -43,6 +46,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','lab/pocket-star-number-grid',
     'lab/pocket-sunset-tesserae-box','lab/pocket-automaton-postcard-slide','lab/pocket-market-trio-conveyor',
     'lab/pocket-kana-trail-tickets','lab/pocket-arrow-lift-courier',
+    'lab/pocket-glaze-stamp-guild',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',

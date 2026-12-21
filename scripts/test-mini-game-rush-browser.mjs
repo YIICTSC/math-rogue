@@ -99,6 +99,10 @@ const expected=[
  "gym/pocket-arcane-panel-bowl",
  "lab/pocket-arrow-lift-courier",
  "yard/pocket-polaris-coil-ferry",
+ "yard/pocket-moonshade-clearance-hall",
+ "yard/pocket-starhouse-lift-keeper",
+ "lab/pocket-glaze-stamp-guild",
+ "yard/pocket-echo-dial-receiver",
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -265,6 +269,10 @@ try{
    assert(canonicalShelves.sports.includes("gym/pocket-arcane-panel-bowl"),"Arcane Panel Bowl belongs to sports");
    assert(canonicalShelves.puzzle.includes("lab/pocket-arrow-lift-courier"),"Arrow Lift Courier belongs to puzzle");
    assert(canonicalShelves.action.includes("yard/pocket-polaris-coil-ferry"),"Polaris Coil Ferry belongs to action");
+   assert(canonicalShelves.explore.includes("yard/pocket-moonshade-clearance-hall"),"Moonshade Clearance Hall belongs to explore");
+   assert(canonicalShelves.care.includes("yard/pocket-starhouse-lift-keeper"),"Starhouse Lift Keeper belongs to care");
+   assert(canonicalShelves.puzzle.includes("lab/pocket-glaze-stamp-guild"),"Glaze Stamp Guild belongs to puzzle");
+   assert(canonicalShelves.action.includes("yard/pocket-echo-dial-receiver"),"Echo Dial Receiver belongs to action");
   for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
@@ -348,14 +356,15 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // With ten native Care titles, keep eight real original rounds, study, then the ninth.
-  // Choose Toyokumono ninth and the newly added guide tenth so the eight exact prior controls still execute.
+  // Keep the eight genuine Care clears, study, and original auto-rain check.
+  // Fix the last three in the seeded first pass, preserving the exact earlier eight.
   // The preceding eight different rounds (including Sunpatch) use actual controls.
   if(w===1280){
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});
    await p.evaluate(async id=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
-    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,9,'care').key===id && pocketRound(n,10,'care').key==='yard/pocket-sunbeam-crossing-guide');
+    let seed;
+    for(let n=0;n<262144;n++)if(pocketRound(n,9,'care').key===id&&pocketRound(n,10,'care').key==='yard/pocket-sunbeam-crossing-guide'&&pocketRound(n,11,'care').key==='yard/pocket-starhouse-lift-keeper'){seed=n;break;}
     if(seed===undefined)throw Error('No native care seed with the intended ninth-round auto-rain check');
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;

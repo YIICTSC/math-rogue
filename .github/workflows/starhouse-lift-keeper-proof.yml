@@ -1,0 +1,90 @@
+name: Starhouse Lift Keeper scoped Apache cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-starhouse-lift-keeper']
+    paths:
+      - '.github/workflows/starhouse-lift-keeper-proof.yml'
+      - 'scripts/*starhouse-lift-keeper*'
+      - 'scripts/fixtures/starhouse-lift-keeper.mjs'
+      - 'scripts/fixtures/starhouse-lift-rush-driver.mjs'
+      - 'src/mini-games/after-school-rush/pocket/starhouse-lift-keeper/**'
+      - 'vendor/combee-starhouse-lift/**'
+      - 'public/arcade/starhouse-lift-keeper/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-starhouse-lift-keeper-proof-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/combee-starhouse-lift
+            public/arcade/starhouse-lift-keeper
+            scripts/build-starhouse-lift-keeper.sh
+            scripts/test-starhouse-lift-keeper-native.mjs
+            scripts/fixtures/starhouse-lift-keeper.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match scoped Apache author notice and exercise all authored greenhouses
+        run: |
+          source=https://raw.githubusercontent.com/unwiredben/arduboy-beamemup/95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/lift-origin-license"
+          curl -fsSL --retry 2 "$source/readme.md" -o "$RUNNER_TEMP/lift-info"
+          curl -fsSL --retry 2 "$source/BeamEmUp/Game.h" -o "$RUNNER_TEMP/lift-orig"
+          test "$(git hash-object "$RUNNER_TEMP/lift-origin-license")" = a82eb2b72f63355294f15cfbe3c1e42990a39e56
+          test "$(git hash-object "$RUNNER_TEMP/lift-info")" = bf41a1e91aca037f34f26431b0f75682a0e8fa51
+          test "$(git hash-object "$RUNNER_TEMP/lift-orig")" = d22aeb7199276f58e8aa34ed26c0f2beaded0bd5
+          test "$(git hash-object public/arcade/starhouse-lift-keeper/COPYING.txt)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          python3 -c 'from pathlib import Path; import sys; assert Path(sys.argv[2]).read_bytes().startswith(Path(sys.argv[1]).read_bytes())' "$RUNNER_TEMP/lift-origin-license" public/arcade/starhouse-lift-keeper/NOTICE.txt
+          sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/lift.wasm"
+          sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/lift.wasm" "$RUNNER_TEMP/repeat.wasm"
+          LIFT_NATIVE=1 sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/lift-native"
+          node scripts/test-starhouse-lift-keeper-native.mjs "$RUNNER_TEMP/lift-native" "$RUNNER_TEMP/lift.wasm"
+          if [ -f public/arcade/starhouse-lift-keeper/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lift.wasm" public/arcade/starhouse-lift-keeper/core.wasm
+          else
+            printf 'LIFT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/lift.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/lift.wasm"
+          git hash-object "$RUNNER_TEMP/lift.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/starhouse-lift-keeper/StarhouseLiftKeeper.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive real greenhouse hold gestures and mobile layout
+        run: |
+          sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/lift-screen.wasm"
+          if [ -f public/arcade/starhouse-lift-keeper/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lift-screen.wasm" public/arcade/starhouse-lift-keeper/core.wasm
+          else
+            export LIFT_TEMP_WASM="$RUNNER_TEMP/lift-screen.wasm"
+          fi
+          node scripts/test-starhouse-lift-keeper-browser.mjs
+        env:
+          LIFT_PROOF: starhouse-lift-keeper-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: starhouse-lift-keeper-real-cabinets
+          path: starhouse-lift-keeper-proof
+          if-no-files-found: ignore

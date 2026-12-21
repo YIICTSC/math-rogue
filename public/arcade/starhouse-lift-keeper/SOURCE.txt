@@ -1,0 +1,6 @@
+星の温室 リフト係 / Starhouse Lift Keeper
+Independent Learning Rogue cabinet. Scope reference: Beam 'Em Up, Ben Combee (@unwiredben), Arduboy catalog Arcade/BeamEmUp.hex.
+First-party pin 95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd; original Apache-2.0 author-license header in LICENSE (blob a82eb2b72f63355294f15cfbe3c1e42990a39e56), author readme.md bf41a1e91aca037f34f26431b0f75682a0e8fa51.
+BeamEmUp/Game.h d22aeb7199276f58e8aa34ed26c0f2beaded0bd5, lines 420–427 (only the abstract in-field update giving an object vertical and centering motion):
+https://github.com/unwiredben/arduboy-beamemup/blob/95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd/BeamEmUp/Game.h#L420-L427
+All code, numerical motion, separate A-lift/B-lateral fields, soft settling, layered shelf clearance, sprites, displays, and effects are original. No original cow, saucer, meteor, imagery, tunes, original program, AVR ROM, hardware/library implementation, credited Physics code, or separately attributed Font4x6 content is copied or shipped. Not affiliated with the original title or developer. See NOTICE.txt for the upstream author header and COPYING.txt for Apache-2.0.

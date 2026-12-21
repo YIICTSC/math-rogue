@@ -87,6 +87,18 @@ export const pocketDistributions = [
   { core: 'arcade/windowlight-photo-run/core.wasm', required: true, notices: [
     'arcade/windowlight-photo-run/COPYING.txt', 'arcade/windowlight-photo-run/SOURCE.txt', 'arcade/windowlight-photo-run/BUILD.txt',
   ] },
+  { core: 'arcade/moonshade-clearance-hall/core.wasm', required: true, notices: [
+    'arcade/moonshade-clearance-hall/COPYING.txt', 'arcade/moonshade-clearance-hall/SOURCE.txt', 'arcade/moonshade-clearance-hall/BUILD.txt',
+  ] },
+  { core: 'arcade/starhouse-lift-keeper/core.wasm', required: true, notices: [
+    'arcade/starhouse-lift-keeper/COPYING.txt', 'arcade/starhouse-lift-keeper/SOURCE.txt', 'arcade/starhouse-lift-keeper/BUILD.txt', 'arcade/starhouse-lift-keeper/NOTICE.txt',
+  ] },
+  { core: 'arcade/glaze-stamp-guild/core.wasm', required: true, notices: [
+    'arcade/glaze-stamp-guild/COPYING.txt', 'arcade/glaze-stamp-guild/SOURCE.txt', 'arcade/glaze-stamp-guild/BUILD.txt',
+  ] },
+  { core: 'arcade/echo-dial-receiver/core.wasm', required: true, notices: [
+    'arcade/echo-dial-receiver/COPYING.txt', 'arcade/echo-dial-receiver/SOURCE.txt', 'arcade/echo-dial-receiver/BUILD.txt',
+  ] },
   { core: 'arcade/ridge-rope-partners/core.wasm', required: true, notices: [
     'arcade/ridge-rope-partners/COPYING.txt', 'arcade/ridge-rope-partners/SOURCE.txt', 'arcade/ridge-rope-partners/BUILD.txt',
   ] },

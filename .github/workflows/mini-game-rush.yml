@@ -152,6 +152,31 @@ on:
       - 'scripts/fixtures/rush-101-batch.mjs'
       - 'scripts/fixtures/rush-105-batch.mjs'
       - 'scripts/fixtures/rush-109-batch.mjs'
+      - 'scripts/fixtures/rush-113-batch.mjs'
+      - 'vendor/dir3kt-moonshade/**'
+      - 'public/arcade/moonshade-clearance-hall/**'
+      - 'scripts/build-moonshade-clearance-hall.sh'
+      - 'scripts/test-moonshade-clearance-hall-native.mjs'
+      - 'scripts/fixtures/moonshade-clearance-hall.mjs'
+      - 'scripts/fixtures/moonshade-clearance-rush-driver.mjs'
+      - 'vendor/combee-starhouse-lift/**'
+      - 'public/arcade/starhouse-lift-keeper/**'
+      - 'scripts/build-starhouse-lift-keeper.sh'
+      - 'scripts/test-starhouse-lift-keeper-native.mjs'
+      - 'scripts/fixtures/starhouse-lift-keeper.mjs'
+      - 'scripts/fixtures/starhouse-lift-rush-driver.mjs'
+      - 'vendor/team-arg-glaze-stamps/**'
+      - 'public/arcade/glaze-stamp-guild/**'
+      - 'scripts/build-glaze-stamp-guild.sh'
+      - 'scripts/test-glaze-stamp-guild-native.mjs'
+      - 'scripts/fixtures/glaze-stamp-guild.mjs'
+      - 'scripts/fixtures/glaze-stamp-guild-rush-driver.mjs'
+      - 'vendor/jez-echo-dial/**'
+      - 'public/arcade/echo-dial-receiver/**'
+      - 'scripts/build-echo-dial-receiver.sh'
+      - 'scripts/test-echo-dial-receiver-native.mjs'
+      - 'scripts/fixtures/echo-dial-receiver.mjs'
+      - 'scripts/fixtures/echo-dial-rush-driver.mjs'
       - 'scripts/fixtures/pocket-native-expectations.mjs'
       - 'vendor/felipe-ridge-rope/**'
       - 'public/arcade/ridge-rope-partners/**'
@@ -591,7 +616,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 660 actual browser cases split across five shards (132 each) without losing coverage.
+        # 692 actual browser cases split over five shards without losing coverage.
         shard: ['1/5', '2/5', '3/5', '4/5', '5/5']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -777,6 +802,26 @@ jobs:
             scripts/build-polaris-coil-ferry.sh
             scripts/test-polaris-coil-ferry-native.mjs
             scripts/fixtures/polaris-coil-ferry.mjs
+            vendor/dir3kt-moonshade
+            public/arcade/moonshade-clearance-hall
+            scripts/build-moonshade-clearance-hall.sh
+            scripts/test-moonshade-clearance-hall-native.mjs
+            scripts/fixtures/moonshade-clearance-hall.mjs
+            vendor/combee-starhouse-lift
+            public/arcade/starhouse-lift-keeper
+            scripts/build-starhouse-lift-keeper.sh
+            scripts/test-starhouse-lift-keeper-native.mjs
+            scripts/fixtures/starhouse-lift-keeper.mjs
+            vendor/team-arg-glaze-stamps
+            public/arcade/glaze-stamp-guild
+            scripts/build-glaze-stamp-guild.sh
+            scripts/test-glaze-stamp-guild-native.mjs
+            scripts/fixtures/glaze-stamp-guild.mjs
+            vendor/jez-echo-dial
+            public/arcade/echo-dial-receiver
+            scripts/build-echo-dial-receiver.sh
+            scripts/test-echo-dial-receiver-native.mjs
+            scripts/fixtures/echo-dial-receiver.mjs
             public/arcade/forkline-rally
             scripts/build-forkline-rally.sh
             scripts/test-forkline-rally-native.mjs
@@ -2041,6 +2086,84 @@ jobs:
           cmp "$RUNNER_TEMP/coil.wasm" public/arcade/polaris-coil-ferry/core.wasm
           wc -c "$RUNNER_TEMP/coil.wasm"
           git hash-object "$RUNNER_TEMP/coil.wasm"
+
+      - name: Verify pinned author MIT and independent posture and clearance kernel
+        run: |
+          src=https://raw.githubusercontent.com/jlauener/CastleBoy/1d758fdd862d6269dc459661779c52d75cc87f98
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/hall-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/hall-author"
+          curl -fsSL --retry 2 "$src/CastleBoy/player.cpp" -o "$RUNNER_TEMP/hall-posture"
+          test "$(git hash-object "$RUNNER_TEMP/hall-MIT")" = 431cea156f18ff7c48f17ea78222d3226a5f4b91
+          test "$(git hash-object "$RUNNER_TEMP/hall-author")" = 3492434595f0f2cf7becfa26b15125b9f3282bb4
+          test "$(git hash-object "$RUNNER_TEMP/hall-posture")" = d0359b4755daed497f4e7fb9987ccb9ab2c76000
+          cmp "$RUNNER_TEMP/hall-MIT" public/arcade/moonshade-clearance-hall/COPYING.txt
+          sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/hall.wasm"
+          sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/hall.wasm" "$RUNNER_TEMP/repeat.wasm"
+          MOONSHADE_NATIVE=1 sh scripts/build-moonshade-clearance-hall.sh "$RUNNER_TEMP/hall-native"
+          node scripts/test-moonshade-clearance-hall-native.mjs "$RUNNER_TEMP/hall-native" "$RUNNER_TEMP/hall.wasm"
+          cmp "$RUNNER_TEMP/hall.wasm" public/arcade/moonshade-clearance-hall/core.wasm
+          wc -c "$RUNNER_TEMP/hall.wasm"
+          git hash-object "$RUNNER_TEMP/hall.wasm"
+      - name: Match scoped Apache author notice and exercise all authored greenhouses
+        run: |
+          source=https://raw.githubusercontent.com/unwiredben/arduboy-beamemup/95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/lift-origin-license"
+          curl -fsSL --retry 2 "$source/readme.md" -o "$RUNNER_TEMP/lift-info"
+          curl -fsSL --retry 2 "$source/BeamEmUp/Game.h" -o "$RUNNER_TEMP/lift-orig"
+          test "$(git hash-object "$RUNNER_TEMP/lift-origin-license")" = a82eb2b72f63355294f15cfbe3c1e42990a39e56
+          test "$(git hash-object "$RUNNER_TEMP/lift-info")" = bf41a1e91aca037f34f26431b0f75682a0e8fa51
+          test "$(git hash-object "$RUNNER_TEMP/lift-orig")" = d22aeb7199276f58e8aa34ed26c0f2beaded0bd5
+          test "$(git hash-object public/arcade/starhouse-lift-keeper/COPYING.txt)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          python3 -c 'from pathlib import Path; import sys; assert Path(sys.argv[2]).read_bytes().startswith(Path(sys.argv[1]).read_bytes())' "$RUNNER_TEMP/lift-origin-license" public/arcade/starhouse-lift-keeper/NOTICE.txt
+          sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/lift.wasm"
+          sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/lift.wasm" "$RUNNER_TEMP/repeat.wasm"
+          LIFT_NATIVE=1 sh scripts/build-starhouse-lift-keeper.sh "$RUNNER_TEMP/lift-native"
+          node scripts/test-starhouse-lift-keeper-native.mjs "$RUNNER_TEMP/lift-native" "$RUNNER_TEMP/lift.wasm"
+          cmp "$RUNNER_TEMP/lift.wasm" public/arcade/starhouse-lift-keeper/core.wasm
+          wc -c "$RUNNER_TEMP/lift.wasm"
+          git hash-object "$RUNNER_TEMP/lift.wasm"
+      - name: Verify first-party Arduboy source and license text
+        run: |
+          set -euo pipefail
+          source=https://raw.githubusercontent.com/T-arg/ID-30-BEGEMMED/74c042634a1e79a80913d079ef59c03d938f20f0
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
+          curl -fsSL --retry 2 "$source/BGEM_AB/stage.h" -o "$RUNNER_TEMP/upstream"
+          test "$(git hash-object "$RUNNER_TEMP/license")" = 552626b3f708381770aa99ec85a47f118791cdbc
+          test "$(git hash-object "$RUNNER_TEMP/readme")" = 3f0036be44b8dad07feb7d640e1e2a7c11a46633
+          test "$(git hash-object "$RUNNER_TEMP/upstream")" = d712a69b51065ee3b56efe0ebcf242140214ba91
+          cmp "$RUNNER_TEMP/license" public/arcade/glaze-stamp-guild/COPYING.txt
+      - name: Reproduce engine and exact native/WebAssembly transitions
+        run: |
+          set -euo pipefail
+          sh scripts/build-glaze-stamp-guild.sh "$RUNNER_TEMP/grid.wasm"
+          sh scripts/build-glaze-stamp-guild.sh "$RUNNER_TEMP/rebuilt.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" "$RUNNER_TEMP/rebuilt.wasm"
+          GLAZE_NATIVE=1 sh scripts/build-glaze-stamp-guild.sh "$RUNNER_TEMP/grid-native"
+          node scripts/test-glaze-stamp-guild-native.mjs "$RUNNER_TEMP/grid-native" "$RUNNER_TEMP/grid.wasm"
+          cmp "$RUNNER_TEMP/grid.wasm" public/arcade/glaze-stamp-guild/core.wasm
+          wc -c "$RUNNER_TEMP/grid.wasm"
+          git hash-object "$RUNNER_TEMP/grid.wasm"
+      - name: Match upstream MIT author evidence and exercise all eight aerials
+        run: |
+          source=https://raw.githubusercontent.com/Jezzamonn/TeenyTank/9e83e83dc979ab372822da10777a128d9e14547c
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/echo-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/echo-README"
+          curl -fsSL --retry 2 "$source/TeenyTank.ino" -o "$RUNNER_TEMP/echo-orig"
+          test "$(git hash-object "$RUNNER_TEMP/echo-MIT")" = dee48dfd59bdabc351f4c14e7c6c56aed8dc3f04
+          test "$(git hash-object "$RUNNER_TEMP/echo-README")" = 82feea7b76463ed7586e661b9ae7979db9e7a8ec
+          test "$(git hash-object "$RUNNER_TEMP/echo-orig")" = 89443dbdd3be8b7787519aecf78665d653441c06
+          cmp "$RUNNER_TEMP/echo-MIT" public/arcade/echo-dial-receiver/COPYING.txt
+          sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/echo.wasm"
+          sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/echo.wasm" "$RUNNER_TEMP/repeat.wasm"
+          ECHO_NATIVE=1 sh scripts/build-echo-dial-receiver.sh "$RUNNER_TEMP/echo-native"
+          node scripts/test-echo-dial-receiver-native.mjs "$RUNNER_TEMP/echo-native" "$RUNNER_TEMP/echo.wasm"
+          cmp "$RUNNER_TEMP/echo.wasm" public/arcade/echo-dial-receiver/core.wasm
+          wc -c "$RUNNER_TEMP/echo.wasm"
+          git hash-object "$RUNNER_TEMP/echo.wasm"
 
   verify:
     name: verify
