@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,82);
+assert.equal(registered.length,83);
+const wordWindow=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-word-window-archive');
+assert(wordWindow);assert.equal(wordWindow.game.id,'pocket-word-window-archive');assert.equal(wordWindow.game.seconds,25);
+assert.deepEqual(E.POCKET_ORIGINS[wordWindow.key],{genre:'puzzle',title:'Hangman',author:'serisman'});
 const skyBook=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-cloud-notebook');
 assert(skyBook);assert.equal(skyBook.game.id,'pocket-cloud-notebook');assert.equal(skyBook.game.seconds,21);
 assert.deepEqual(E.POCKET_ORIGINS[skyBook.key],{genre:'explore',title:'The Curse of AstaroK',author:'Press Play On Tape'});
@@ -193,7 +196,7 @@ assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
  'lab/pocket-tailwind-handoff-lab',
  'lab/pocket-frostglass-twin-dock',
  'lab/pocket-orbit-ledger',
- shadowPress.key,
+ shadowPress.key,wordWindow.key,
 ]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);

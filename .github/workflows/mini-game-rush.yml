@@ -140,8 +140,14 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/word-window-archive-rush-driver.mjs'
+      - 'scripts/fixtures/word-window-riddles.mjs'
       - 'scripts/fixtures/cloud-notebook-rush-driver.mjs'
       - 'scripts/fixtures/cloud-notebook-maps.mjs'
+      - 'scripts/test-word-window-archive-*.mjs'
+      - 'scripts/build-word-window-archive.sh'
+      - 'vendor/serisman-word-window/**'
+      - 'public/arcade/word-window-archive/**'
       - 'scripts/test-cloud-notebook-*.mjs'
       - 'scripts/build-cloud-notebook.sh'
       - 'vendor/ppot-cloud-notebook/**'
@@ -424,7 +430,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 444 real input cases in four 111-case suites; allow slower browser runners enough margin.
+        # Run all 452 real input cases in four 113-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -491,6 +497,9 @@ jobs:
             vendor/thysell-shadow-scope
             public/arcade/komorebi-shadow-press
             scripts/fixtures/komorebi-shadow-layouts.mjs
+            vendor/serisman-word-window
+            public/arcade/word-window-archive
+            scripts/fixtures/word-window-riddles.mjs
             vendor/ppot-cloud-notebook
             public/arcade/cloud-notebook
             scripts/fixtures/cloud-notebook-maps.mjs
@@ -1257,6 +1266,23 @@ jobs:
           cmp "$RUNNER_TEMP/cloud-note.wasm" public/arcade/cloud-notebook/core.wasm
           CLOUD_NOTE_NATIVE=1 sh scripts/build-cloud-notebook.sh "$RUNNER_TEMP/cloud-note-native"
           node scripts/test-cloud-notebook-native.mjs "$RUNNER_TEMP/cloud-note-native" "$RUNNER_TEMP/cloud-note.wasm"
+      - name: Check exact serisman MIT source and independent Word Window
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/serisman/arduboy-hangman/da1825fb509b5b44d1fea67d931d4f535a240608
+          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/word-window-license
+          curl -fsSL --retry 2 "$url/Hangman/Hangman.ino" -o /tmp/word-window-upstream
+          test "$(git hash-object /tmp/word-window-license)" = 214c9993fc868bcf2545d99dcb37765774b74255
+          test "$(git hash-object /tmp/word-window-upstream)" = 12b518c0c86e7aeec51a6c72728e721fc69aa43d
+          cmp /tmp/word-window-license vendor/serisman-word-window/COPYING.txt
+          cmp /tmp/word-window-license public/arcade/word-window-archive/COPYING.txt
+          sed -n '254,259p;410,419p;428,430p' /tmp/word-window-upstream
+          sh scripts/build-word-window-archive.sh /tmp/word-window.wasm
+          sh scripts/build-word-window-archive.sh /tmp/word-window-repeat.wasm
+          cmp /tmp/word-window.wasm /tmp/word-window-repeat.wasm
+          cmp /tmp/word-window.wasm public/arcade/word-window-archive/core.wasm
+          WORD_NATIVE=1 sh scripts/build-word-window-archive.sh /tmp/word-window-oracle
+          node scripts/test-word-window-archive-native.mjs /tmp/word-window.wasm /tmp/word-window-oracle
 
   verify:
     name: verify

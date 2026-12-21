@@ -1,0 +1,6 @@
+Word Window Archive / ことばの標本窓
+Provenance acknowledgment: Hangman by serisman (copyright 2018 arduboy@serisman.com).
+Exact pinned author's revision da1825fb509b5b44d1fea67d931d4f535a240608; unaltered LICENSE (MIT) blob 214c9993fc868bcf2545d99dcb37765774b74255 is shipped in COPYING.txt.
+Only the conceptual idea of ignoring already-tried letters, revealing all matching positions, and consuming a non-violent attempt budget on misses was referenced: Hangman/Hangman.ino L254–259, L410–419, L428–430, blob 12b518c0c86e7aeec51a6c72728e721fc69aa43d.
+https://github.com/serisman/arduboy-hangman/blob/da1825fb509b5b44d1fea67d931d4f535a240608/Hangman/Hangman.ino
+The published original dictionary, original data, art, characters, death or penalty rendering, fonts, sounds, binary/ROM, mechanics outside those abstract concepts, and source code are not used. Independently selected Japanese readings, primary and optional educational clues, individualized 12-card trays, paper-window symbols, sound effects, save progression and new code. Not an official sequel.
