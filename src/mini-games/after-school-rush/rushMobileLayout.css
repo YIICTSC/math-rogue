@@ -210,7 +210,8 @@
   --rush-stack-space: calc(104px + var(--rush-case-gap));
   --rush-aperture: max(0px, min(
     calc(var(--rush-case-width) - 2 * var(--rush-case-inset) - 10px - var(--rush-side-area)),
-    calc((100cqh - var(--rush-pocket-height-reserve) - var(--rush-case-head) - var(--rush-case-tail) - var(--rush-stack-space) - 10px) * 2)
+    max(var(--rush-archive-aperture-floor, 0px),
+      calc((100cqh - var(--rush-pocket-height-reserve) - var(--rush-case-head) - var(--rush-case-tail) - var(--rush-stack-space) - 10px) * 2))
   ));
   container-type: normal;
   display: block;
@@ -278,6 +279,9 @@
 .asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
   /* The top-edge hardware Menu must not cover the portrait LCD's bezel. */
   --rush-case-head: 44px;
+  /* A very short library window can scroll. Do not collapse the stacked
+     device to a zero-size LCD merely to fit all of its help in the viewport. */
+  --rush-archive-aperture-floor: calc(272px - 2 * var(--rush-case-inset) - 10px);
 }
 
 @media (orientation: landscape) {
@@ -316,6 +320,7 @@
     :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] {
       --rush-pocket-case-limit: 1160px;
       --rush-case-head: 31px;
+      --rush-archive-aperture-floor: 0px;
       --rush-case-tail: 9px;
       --rush-case-gap: clamp(8px, 1cqw, 12px);
       --rush-case-inset: 10px;
@@ -389,6 +394,21 @@ html .asr-root > .asr-quiz > [data-gamepad-question-screen] > .unit-board-open-b
   right: calc(var(--rush-quiz-right) + 8px);
 }
 .asr-root > .asr-quiz > [data-gamepad-question-screen] > .absolute.right-4 > button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* First-visit math opens the unit board before questions; keep that
+   dialog and its top close control in the very same safe rectangle. */
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > [data-gamepad-modal]:has(> .unit-board-dialog) {
+  box-sizing: border-box;
+  padding-block: max(8px, var(--rush-quiz-top)) max(8px, var(--rush-quiz-bottom));
+  padding-inline: max(8px, var(--rush-quiz-left)) max(8px, var(--rush-quiz-right));
+}
+.asr-root > .asr-quiz .unit-board-dialog {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+.asr-root > .asr-quiz .unit-board-close {
   min-inline-size: 44px;
   min-block-size: 44px;
 }

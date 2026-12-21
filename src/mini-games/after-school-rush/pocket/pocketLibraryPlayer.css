@@ -54,6 +54,12 @@
 .asr-library-player-body > .asr-licensed-pocket { min-block-size: 100%; }
 .asr-library-player-body > .hopper-spire { min-block-size: 100%; }
 
+/* Keep centering identical between tall and short desktop cartridges. */
+@media (pointer: fine) {
+  .asr-library-player-body {
+    scrollbar-gutter: stable both-edges;
+  }
+}
 /* Width/height of the shared case are computed in rushMobileLayout.css. */
 .asr-library-player-body :is(.asr-licensed-pocket > section, .hopper-spire) {
   box-sizing: border-box;
