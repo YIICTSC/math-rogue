@@ -1,0 +1,59 @@
+name: Star Lantern Escort isolated proof
+on:
+  push:
+    branches: ['codex/rush-star-lantern-escort*']
+    paths:
+      - '.github/workflows/rush-star-lantern-escort-isolated.yml'
+      - 'public/arcade/star-lantern-escort/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-star-lantern-escort.webp'
+      - 'vendor/teamarg-star-lantern-escort/**'
+      - 'src/mini-games/after-school-rush/pocket/star-lantern-escort/**'
+      - 'scripts/*star-lantern-escort*'
+      - 'scripts/fixtures/*star-lantern-escort*'
+permissions:
+  contents: read
+concurrency:
+  group: star-lantern-escort-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Pin exact copyright receipt and package boundary
+        run: |
+          test "$(git hash-object public/arcade/star-lantern-escort/COPYING.txt)" = 552626b3f708381770aa99ec85a47f118791cdbc
+          ! find public/arcade/star-lantern-escort -iname '*.hex' -o -iname '*.bin' -o -iname '*.arduboy' | grep -q .
+      - name: Exact native and import-free Wasm deterministic replay
+        run: |
+          mkdir -p escort-proof
+          ESCORT_NATIVE=1 sh scripts/build-star-lantern-escort.sh /tmp/escort
+          sh scripts/build-star-lantern-escort.sh escort-proof/core.wasm
+          node scripts/test-star-lantern-escort-native.mjs /tmp/escort escort-proof/core.wasm
+          if test -f public/arcade/star-lantern-escort/core.wasm; then cmp public/arcade/star-lantern-escort/core.wasm escort-proof/core.wasm; fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run typecheck
+      - name: Real input, clock scopes, local audio and actual LCD thumbnail
+        env:
+          ESCORT_PROOF: escort-proof
+          ESCORT_WASM: escort-proof/core.wasm
+        run: node scripts/test-star-lantern-escort-browser.mjs
+      - name: Exact packaged real-game thumbnails
+        run: |
+          img=yard--pocket-star-lantern-escort.webp
+          if test -f public/sprites/after-school-rush/gameplay-thumbs/$img; then cmp public/sprites/after-school-rush/gameplay-thumbs/$img escort-proof/$img; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-lantern-escort-exact-proof
+          path: escort-proof
+          if-no-files-found: warn

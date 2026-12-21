@@ -1,0 +1,9 @@
+Star Lantern Escort Roll / 星あかりの引率ノート
+Rule reference: VIRUS LQP-79 by TEAM a.r.g. (2016), MIT license (retained verbatim in COPYING.txt).
+First-party source: https://github.com/T-arg/ID-40-VIRUS-LQP-79/tree/ed3f05c8696cf66c170132f2928ba4268495240d
+Source license: https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/LICENSE
+Only the abstract contact-to-find and all-contacts-open-exit relationship was studied from:
+https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/VLQP_AB/elements.h#L51-L59
+https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/VLQP_AB/elements.h#L83-L98
+https://github.com/T-arg/ID-40-VIRUS-LQP-79/blob/ed3f05c8696cf66c170132f2928ba4268495240d/VLQP_AB/door.h#L30-L33
+All new code, club story, 8 maps, mascot graphics, gate patterns, audio, moving delayed follow chain, loss/recovery, physical occupancy, timers and persistence are original to the Gakuro Pocket adaptation. No upstream code, characters, tools, maps, fonts, art, ROM, name/logo branding in-game, combat/violence, sounds, music or source strings are redistributed. Source identification is attribution, not endorsement.
