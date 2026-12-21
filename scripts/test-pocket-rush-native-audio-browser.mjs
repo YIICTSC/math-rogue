@@ -15,6 +15,7 @@ import {windwardDriver} from './fixtures/windward-flight-rush-driver.mjs';
 import {phaseRailDriver} from './fixtures/phase-rail-workshop-driver.mjs';
 import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush-driver.mjs';
 import {lanternDriver,lanternFull} from './fixtures/lantern-circuit-rush-driver.mjs';
+import {canalDriver} from './fixtures/canal-colorworks-rush-driver.mjs';
 import {prismDriver} from './fixtures/prism-seal-bench-rush-driver.mjs';
 import {dawnDriver} from './fixtures/dawn-gear-courier-rush-driver.mjs';
 import {sunbeamDriver} from './fixtures/sunbeam-sums-rush-driver.mjs';
@@ -41,7 +42,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -512,6 +513,25 @@ try{
  assert((await native()).slice(lLocal).every(([at,out])=>at===0&&out===0),'third actual transmission is silent with cabinet mute');
  await back();await nothingLeaves('lighthouse audio closes on shared Return');
  console.log('PASS Lantern Circuit actual deliveries with owned sound, master and cabinet mute, and shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="lab/pocket-canal-colorworks"]').click();
+ const chost=p.locator('.canal-colorworks'),canal=canalDriver({host:chost,hold:holdSnow,advance:tick,reach});
+ await canal.want('scene','title');await chost.focus();await canal.press(16);await canal.want('scene','choose');
+ await canal.press(16);await canal.want('scene','board');await canal.want('wet',8);
+ before=(await native()).length;await canal.dye(1);await canal.want('wet',15);
+ await emitted(before,.43,'actual first water expansion uses only the local Canal effect bus');
+ assert.equal((await state()).bgm,0,'no shared Rush audio behind the canal cabinet');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('master mute silences the canal');
+ const ccMuted=(await native()).length;await canal.dye(0);await canal.want('wet',16);
+ assert((await native()).slice(ccMuted).every(([at,out])=>at===0&&out===0),'second real expansion is silent with master mute');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+ const csound=chost.getByRole('button',{name:'Game sounds',exact:true});
+ await csound.click();assert.equal(await csound.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'canal-local mute closes its sound nodes');
+ const ccLocal=(await native()).length;await chost.focus();await canal.sequence('23');await canal.want('phase',1);
+ assert((await native()).slice(ccLocal).every(([at,out])=>at===0&&out===0),'actual final drain fills silently with cabinet mute');
+ await back();await nothingLeaves('Canal audio closes on shared Return');
+ console.log('PASS Canal Colorworks actual water expansion and full clear with owned sound, master/local mute and shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

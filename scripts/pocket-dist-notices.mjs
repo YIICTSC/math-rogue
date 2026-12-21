@@ -24,6 +24,9 @@ export const pocketDistributions = [
   { core: 'arcade/lantern-circuit/core.wasm', required: true, notices: [
     'arcade/lantern-circuit/COPYING.txt', 'arcade/lantern-circuit/SOURCE.txt', 'arcade/lantern-circuit/BUILD.txt',
   ] },
+  { core: 'arcade/canal-colorworks/core.wasm', required: true, notices: [
+    'arcade/canal-colorworks/COPYING.txt', 'arcade/canal-colorworks/SOURCE.txt', 'arcade/canal-colorworks/BUILD.txt',
+  ] },
   { core: 'arcade/prism-seal-bench/core.wasm', required: true, notices: [
     'arcade/prism-seal-bench/COPYING.txt', 'arcade/prism-seal-bench/SOURCE.txt', 'arcade/prism-seal-bench/BUILD.txt',
   ] },

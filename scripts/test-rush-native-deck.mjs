@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,73);
+assert.equal(registered.length,74);
+const canal=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-canal-colorworks');
+assert(canal);assert.equal(canal.game.id,'pocket-canal-colorworks');assert.equal(canal.game.seconds,23);
+assert.deepEqual(E.POCKET_ORIGINS[canal.key],{genre:'puzzle',title:'Flood Fill',author:'Gary Franz'});
 const lantern=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-lantern-circuit-courier');
 assert(lantern);assert.equal(lantern.game.id,'pocket-lantern-circuit-courier');assert.equal(lantern.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[lantern.key],{genre:'explore',title:'Star Honor',author:'Wenceslao Villanueva Jr'});
@@ -154,7 +157,16 @@ assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,31);
+assert.deepEqual(E.pocketList('puzzle').map(entry=>entry.key),[
+ 'lab/pocket-waterline','yard/pocket-pawn-path','lab/pocket-joinery','lab/pocket-light-greenhouse',
+ 'roof/pocket-starcross','lab/pocket-montana','lab/pocket-logix','lab/pocket-knight-move',
+ 'lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','lab/pocket-go-home-specimen-lab',
+ 'lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','lab/pocket-undertow-beacon','lab/pocket-pixelportal-tidal-arches',
+ 'lab/pocket-banana-rocker','lab/pocket-microtd-garden-lab','lab/pocket-fantasy-rampage','lab/pocket-german-whist-lantern-library',
+ 'lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds',
+ 'lab/pocket-satellite-relay','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','lab/pocket-library-book-relay',
+ 'lab/pocket-sunbeam-sums','lab/pocket-starlight-memory-post','lab/pocket-prism-seal-bench','lab/pocket-canal-colorworks',
+]);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');

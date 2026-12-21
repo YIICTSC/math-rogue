@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/canal-colorworks-rush-driver.mjs'
+      - 'scripts/fixtures/canal-colorworks-boards.mjs'
+      - 'scripts/test-canal-colorworks-*.mjs'
+      - 'scripts/build-canal-colorworks.sh'
+      - 'vendor/franz-canal-colorworks/**'
+      - 'public/arcade/canal-colorworks/**'
       - 'scripts/fixtures/prism-seal-bench-rush-driver.mjs'
       - 'scripts/fixtures/lantern-circuit-rush-driver.mjs'
       - 'scripts/fixtures/lantern-circuit-routes.mjs'
@@ -371,7 +377,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 372 real input cases in four 93-case suites under the unchanged 25-minute budget.
+        # Run all 380 real input cases in four 95-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -435,6 +441,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/franz-canal-colorworks
+            public/arcade/canal-colorworks
+            scripts/fixtures/canal-colorworks-boards.mjs
             vendor/obono-prism-seal-bench
             public/arcade/prism-seal-bench
             scripts/fixtures/prism-seal-bench-boards.mjs
@@ -1051,6 +1060,19 @@ jobs:
           cmp "$RUNNER_TEMP/lantern.wasm" public/arcade/lantern-circuit/core.wasm
           LANTERN_NATIVE=1 sh scripts/build-lantern-circuit.sh "$RUNNER_TEMP/lantern-oracle"
           node scripts/test-lantern-circuit-native.mjs "$RUNNER_TEMP/lantern.wasm" "$RUNNER_TEMP/lantern-oracle"
+
+      - name: Verify scoped Flood Fill and reproduce the packaged Canal kernel
+        run: |
+          base=https://raw.githubusercontent.com/garyfranz/arduboy_floodfill/4680ed8decf8ecbc644218598e03d8713d58cf4a
+          curl -fsS --retry 3 "$base/LICENSE.md" -o "$RUNNER_TEMP/canal-mit"
+          curl -fsS --retry 3 "$base/arduboy_floodfill.ino" -o "$RUNNER_TEMP/canal-source"
+          test "$(git hash-object "$RUNNER_TEMP/canal-mit")" = db0e373f7c503a25627a55edde82e5eb9dee19fe
+          test "$(git hash-object "$RUNNER_TEMP/canal-source")" = 0cf3b938c567e821f1886786209ff16cc8b3f14a
+          cmp "$RUNNER_TEMP/canal-mit" public/arcade/canal-colorworks/COPYING.txt
+          sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal.wasm"
+          cmp "$RUNNER_TEMP/canal.wasm" public/arcade/canal-colorworks/core.wasm
+          CANAL_NATIVE=1 sh scripts/build-canal-colorworks.sh "$RUNNER_TEMP/canal-native"
+          node scripts/test-canal-colorworks-native.mjs "$RUNNER_TEMP/canal-native" "$RUNNER_TEMP/canal.wasm"
 
   verify:
     name: verify
