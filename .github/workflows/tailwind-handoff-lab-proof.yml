@@ -1,0 +1,88 @@
+name: Tailwind Handoff Lab scoped MIT and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-tailwind-handoff-lab']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/targ-tailwind-initiative/
+            public/arcade/tailwind-handoff-lab/
+            scripts/build-tailwind-handoff-lab.sh
+            scripts/test-tailwind-handoff-lab-native.mjs
+            scripts/fixtures/tailwind-handoff-lab-courses.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact TEAM a.r.g. pin and MIT file
+        run: |
+          base=https://raw.githubusercontent.com/T-arg/ID-46-Arduventure/f4d97fc19d14f207e6f385145c6a853ff2b6cba2
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/targ-mit"
+          curl -fsS --retry 3 "$base/ARDU_AB/battles.h" -o "$RUNNER_TEMP/upstream-initiative"
+          test "$(git hash-object "$RUNNER_TEMP/targ-mit")" = eb6bd047b4a5e273993f42a3f95faf97d4e20811
+          test "$(git hash-object "$RUNNER_TEMP/upstream-initiative")" = dd6425856d1f84e48328d8d7d6548edf8c5f8cc11
+          cmp "$RUNNER_TEMP/targ-mit" public/arcade/tailwind-handoff-lab/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind.wasm"
+          sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind-repeat.wasm"
+          cmp "$RUNNER_TEMP/tailwind.wasm" "$RUNNER_TEMP/tailwind-repeat.wasm"
+          if test -e public/arcade/tailwind-handoff-lab/core.wasm; then cmp "$RUNNER_TEMP/tailwind.wasm" public/arcade/tailwind-handoff-lab/core.wasm; fi
+          TAILWIND_NATIVE=1 sh scripts/build-tailwind-handoff-lab.sh "$RUNNER_TEMP/tailwind-native"
+          node scripts/test-tailwind-handoff-lab-native.mjs "$RUNNER_TEMP/tailwind-native" "$RUNNER_TEMP/tailwind.wasm"
+          wc -c "$RUNNER_TEMP/tailwind.wasm"
+          sha256sum "$RUNNER_TEMP/tailwind.wasm"
+          git hash-object "$RUNNER_TEMP/tailwind.wasm"
+          if ! test -e public/arcade/tailwind-handoff-lab/core.wasm; then echo "TAILWIND_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/tailwind.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tailwind-handoff-lab-compiled
+          path: ${{ runner.temp }}/tailwind.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/tailwind-handoff-lab/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/tailwind-handoff-lab/
+            vendor/targ-tailwind-initiative/
+            scripts/build-tailwind-handoff-lab.sh
+            scripts/test-tailwind-handoff-lab-browser.mjs
+            scripts/fixtures/tailwind-handoff-lab-courses.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tailwind-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/tailwind-deps/node_modules" node_modules
+          "$RUNNER_TEMP/tailwind-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/tailwind-handoff-lab/TailwindHandoffLab.tsx
+          "$RUNNER_TEMP/tailwind-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/tailwind-handoff-lab/core.wasm; then sh scripts/build-tailwind-handoff-lab.sh; fi
+          TAILWIND_PROOF="$RUNNER_TEMP/tailwind-cabinet-proof" node scripts/test-tailwind-handoff-lab-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tailwind-handoff-lab-real-browser
+          path: ${{ runner.temp }}/tailwind-cabinet-proof
+          if-no-files-found: error

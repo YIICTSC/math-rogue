@@ -1,0 +1,7 @@
+Tailwind Handoff Lab deterministic build
+Ubuntu 24.04, Clang 18 wasm32, no imports, C++17.
+  sh scripts/build-tailwind-handoff-lab.sh
+  TAILWIND_NATIVE=1 sh scripts/build-tailwind-handoff-lab.sh /tmp/native-tailwind
+  node scripts/test-tailwind-handoff-lab-native.mjs /tmp/native-tailwind public/arcade/tailwind-handoff-lab/core.wasm
+
+The two repeat builds must match both one another and the released WASM, with an identical full native/WASM state tape.
