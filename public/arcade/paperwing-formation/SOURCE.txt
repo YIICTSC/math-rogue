@@ -1,0 +1,8 @@
+Galaxion (2017) by tako2, MIT.
+Cart Builder identity: Galaxian / tak02 / Shooter/galaxian.hex. The first-party repository spells the title Galaxion and the author tako2.
+Author repository and pin: https://github.com/tako2/galaxion/tree/8cfbafdf57d0dae448c64f6576de788d8105bec8
+License blob d5a9b4a33d3e838cee01704770402778a82fdd2d:
+https://github.com/tako2/galaxion/blob/8cfbafdf57d0dae448c64f6576de788d8105bec8/LICENSE
+Only conceptual reference: a craft rejoins a slot relative to a moving convoy (enemy.cpp, blob 90bb94c39e9d08ecc84ea335f952e1b96221ab16, displayed lines 238–248):
+https://github.com/tako2/galaxion/blob/8cfbafdf57d0dae448c64f6576de788d8105bec8/enemy.cpp#L238-L248
+Learning Rogue independently authors all source, paper birds, aerodynamics, instruments, moving arch routes, Japanese UI, and local sounds. Original ROM/HEX, graphics, maps, constants, ship/sprites, soundtrack and combat are not included.

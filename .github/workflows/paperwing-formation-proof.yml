@@ -1,0 +1,48 @@
+name: Paperwing Formation isolated native and browser proof
+on:
+  push:
+    branches: [codex/rush-paperwing-formation-121]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade/paperwing-formation
+            public/sprites/after-school-rush
+            public/fonts
+            vendor/tako2-paperwing
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Reproduce the 4.4KB WASM and compare to native
+        run: |
+          zip=$(cd /tmp && npm pack @oven/zig-linux-x64@0.12.0-dev.1286 --silent)
+          echo "1567526f285feec6f56df87bbaec5a9b998a1241e6964d6c6c2097e28e758ddc  /tmp/$zip" | sha256sum -c -
+          mkdir -p /tmp/paperwing-zig
+          tar -xzf "/tmp/$zip" -C /tmp/paperwing-zig
+          PAPERWING_ZIG=/tmp/paperwing-zig/package/zig sh scripts/build-paperwing-formation.sh /tmp/paperwing-from-src.wasm
+          cmp /tmp/paperwing-from-src.wasm public/arcade/paperwing-formation/core.wasm
+          PAPERWING_NATIVE=1 sh scripts/build-paperwing-formation.sh /tmp/paperwing-native
+          node scripts/test-paperwing-formation-native.mjs /tmp/paperwing-native public/arcade/paperwing-formation/core.wasm
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-paperwing-formation-browser.mjs
+        env:
+          WING_PROOF_OUTPUT: /tmp/paperwing-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: paperwing-formation-tested-cabinet
+          path: /tmp/paperwing-proof
+          if-no-files-found: error
