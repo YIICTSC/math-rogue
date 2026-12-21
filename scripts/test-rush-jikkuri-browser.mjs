@@ -87,7 +87,8 @@ try{
   assert.equal(await status(p).getAttribute('data-asr-screen'),'play');
   assert.equal(await p.locator('.asr-lives [data-lost="true"]').count(),0);
   await shots(p,'01-jikkuri-'+(compact?'portrait':'desktop'));
-  await controller(p,first,compact).solve();
+  const firstCabinet=controller(p,first,compact);await firstCabinet.want('ticks',-1);
+  await firstCabinet.solve();
   await p.locator('[data-asr-outcome="clear"]').waitFor();
   assert.deepEqual(await stored(p,first),{best:0});
   await p.clock.runFor(1850);

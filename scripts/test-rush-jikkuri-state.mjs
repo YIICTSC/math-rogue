@@ -38,5 +38,6 @@ assert.equal(seen.size,3);assert.equal(s.tag,'results');assert.equal(s.exhausted
 const ordinary=e.startPocketRush(now,'puzzle',55);
 assert.equal(e.hasRoundDeadline(ordinary.run),true);
 s=e.step(ordinary,now+e.readyDuration(ordinary));s=e.step(s,s.now+s.round.duration/s.round.speed+1);assert.equal(s.outcome,'time');
-assert(eligible.length>60&&eligible.length<=catalogue.length);
+assert.equal(eligible.length,catalogue.length,'all current licensed titles must be eligible with a clean save');
+assert.equal(new Set(eligible).size,eligible.length,'each eligible title appears once');
 console.log('Jikkuri routing/authentication/exhaustion/concession/verified archive progress; '+eligible.length+' eligible of '+catalogue.length+' licensed entries');
