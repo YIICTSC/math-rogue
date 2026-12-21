@@ -1,4 +1,4 @@
-name: Saltwind Clearance Hall scoped MIT cabinet proof
+name: Saltwind Barter Ports scoped MIT cabinet proof
 on:
   push:
     branches: ['codex/pocket-saltwind-barter-ports']
@@ -42,18 +42,18 @@ jobs:
           test "$(git hash-object "$RUNNER_TEMP/salt-author")" = a0b6f6cf91fe834396c7808e3626716f75522fbc
           test "$(git hash-object "$RUNNER_TEMP/salt-stock")" = 60c5d554ad1861eed1ab7f432a2fe6f75c653feb
           cmp "$RUNNER_TEMP/salt-MIT" public/arcade/saltwind-barter-ports/COPYING.txt
-          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/hall.wasm"
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt.wasm"
           sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/repeat.wasm"
-          cmp "$RUNNER_TEMP/hall.wasm" "$RUNNER_TEMP/repeat.wasm"
-          SALTWIND_NATIVE=1 sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/hall-native"
-          node scripts/test-saltwind-barter-ports-native.mjs "$RUNNER_TEMP/hall-native" "$RUNNER_TEMP/hall.wasm"
+          cmp "$RUNNER_TEMP/salt.wasm" "$RUNNER_TEMP/repeat.wasm"
+          SALTWIND_NATIVE=1 sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt-native"
+          node scripts/test-saltwind-barter-ports-native.mjs "$RUNNER_TEMP/salt-native" "$RUNNER_TEMP/salt.wasm"
           if [ -f public/arcade/saltwind-barter-ports/core.wasm ]; then
-            cmp "$RUNNER_TEMP/hall.wasm" public/arcade/saltwind-barter-ports/core.wasm
+            cmp "$RUNNER_TEMP/salt.wasm" public/arcade/saltwind-barter-ports/core.wasm
           else
-            printf 'SALTWIND_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/hall.wasm";printf '\n'
+            printf 'SALTWIND_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/salt.wasm";printf '\n'
           fi
-          wc -c "$RUNNER_TEMP/hall.wasm"
-          git hash-object "$RUNNER_TEMP/hall.wasm"
+          wc -c "$RUNNER_TEMP/salt.wasm"
+          git hash-object "$RUNNER_TEMP/salt.wasm"
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 13
@@ -72,11 +72,11 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Sail and trade by keyboard and touch, reporting true stock
         run: |
-          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/hall-screen.wasm"
+          sh scripts/build-saltwind-barter-ports.sh "$RUNNER_TEMP/salt-screen.wasm"
           if [ -f public/arcade/saltwind-barter-ports/core.wasm ]; then
-            cmp "$RUNNER_TEMP/hall-screen.wasm" public/arcade/saltwind-barter-ports/core.wasm
+            cmp "$RUNNER_TEMP/salt-screen.wasm" public/arcade/saltwind-barter-ports/core.wasm
           else
-            export SALTWIND_TEMP_WASM="$RUNNER_TEMP/hall-screen.wasm"
+            export SALTWIND_TEMP_WASM="$RUNNER_TEMP/salt-screen.wasm"
           fi
           node scripts/test-saltwind-barter-ports-browser.mjs
         env:
