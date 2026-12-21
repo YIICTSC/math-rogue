@@ -1,0 +1,90 @@
+name: Split Footwork scoped MIT cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-split-footwork']
+    paths:
+      - '.github/workflows/split-footwork-proof.yml'
+      - 'scripts/*split-footwork*'
+      - 'scripts/fixtures/split-footwork.mjs'
+      - 'scripts/fixtures/split-footwork-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'src/mini-games/after-school-rush/pocket/split-footwork/**'
+      - 'vendor/fven-split-footwork/**'
+      - 'public/arcade/split-footwork/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-split-footwork-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/fven-split-footwork
+            public/arcade/split-footwork
+            scripts/build-split-footwork.sh
+            scripts/test-split-footwork-native.mjs
+            scripts/fixtures/split-footwork.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream MIT author evidence and exercise all authored courts
+        run: |
+          source=https://raw.githubusercontent.com/FrankVanDeVen/AthleticBoy/7025f0458cf5f712bf25b9fe7478b903cc7b4cbc
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/footwork-MIT"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/footwork-info"
+          curl -fsSL --retry 2 "$source/AthleticBoy.ino" -o "$RUNNER_TEMP/footwork-orig"
+          test "$(git hash-object "$RUNNER_TEMP/footwork-MIT")" = 3b1b7040e8ea12d37529a3f0b29ed3cb7de3b4e6
+          test "$(git hash-object "$RUNNER_TEMP/footwork-info")" = dbdfe8a1ffcaef0efdb23f87185be686f2112359
+          test "$(git hash-object "$RUNNER_TEMP/footwork-orig")" = fd2d22c5489719a2d33a0136c266f900a0caa7db
+          cmp "$RUNNER_TEMP/footwork-MIT" public/arcade/split-footwork/COPYING.txt
+          sh scripts/build-split-footwork.sh "$RUNNER_TEMP/footwork.wasm"
+          sh scripts/build-split-footwork.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/footwork.wasm" "$RUNNER_TEMP/repeat.wasm"
+          FOOTWORK_NATIVE=1 sh scripts/build-split-footwork.sh "$RUNNER_TEMP/footwork-native"
+          node scripts/test-split-footwork-native.mjs "$RUNNER_TEMP/footwork-native" "$RUNNER_TEMP/footwork.wasm"
+          if [ -f public/arcade/split-footwork/core.wasm ]; then
+            cmp "$RUNNER_TEMP/footwork.wasm" public/arcade/split-footwork/core.wasm
+          else
+            printf 'FOOTWORK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/footwork.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/footwork.wasm"
+          git hash-object "$RUNNER_TEMP/footwork.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the original cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/split-footwork/SplitFootwork.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Drive all original routes and Android/iPhone-size touch crossings
+        run: |
+          sh scripts/build-split-footwork.sh "$RUNNER_TEMP/footwork-screen.wasm"
+          if [ -f public/arcade/split-footwork/core.wasm ]; then
+            cmp "$RUNNER_TEMP/footwork-screen.wasm" public/arcade/split-footwork/core.wasm
+          else
+            export FOOTWORK_TEMP_WASM="$RUNNER_TEMP/footwork-screen.wasm"
+          fi
+          node scripts/test-split-footwork-browser.mjs
+        env:
+          FOOTWORK_PROOF: split-footwork-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: split-footwork-real-cabinets
+          path: split-footwork-proof
+          if-no-files-found: ignore

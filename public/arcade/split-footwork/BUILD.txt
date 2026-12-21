@@ -1,0 +1,4 @@
+sh scripts/build-split-footwork.sh /tmp/footwork.wasm
+FOOTWORK_NATIVE=1 sh scripts/build-split-footwork.sh /tmp/footwork
+node scripts/test-split-footwork-native.mjs /tmp/footwork /tmp/footwork.wasm
+CI Ubuntu 24.04 clang/lld; freestanding WASM, no upstream code, original executable or media required.
