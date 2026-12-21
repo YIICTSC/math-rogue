@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pocket-jikkuri-mode-${{ github.ref }}
+  group: pocket-jikkuri-mode-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   native:

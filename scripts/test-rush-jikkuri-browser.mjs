@@ -75,6 +75,17 @@ try{
   };
   return (isMarble?marbleDriver:glazeDriver)({host,hold,reach:(cond,msg)=>reach(p,cond,msg),advance});
  }
+ {
+  const p=await visit([],false);await runMode(p,'rush','puzzle');
+  assert.equal(await entry(p),word);await race(p).waitFor();
+  const remaining=Number(await race(p).locator('meter').getAttribute('value'));
+  assert(Number.isFinite(remaining)&&remaining>0,'real ordinary Rush deadline is counting down');
+  if(remaining>200)await p.clock.runFor(Math.floor(remaining)-200);
+  await reach(p,async()=>Boolean(await p.locator('[data-asr-outcome="time"]').count()),'ordinary Rush must show time-up without skipping the brief feedback phase');
+  console.log('Ordinary Rush timeout verified on the same real launcher');
+  await shots(p,'03-ordinary-rush-timeout');
+  await p.close();
+ }
  for(const compact of [false,true]){
   const p=await visit([marble,glaze],compact);
   await runMode(p,'jikkuri');assert.equal(await status(p).getAttribute('data-asr-mode'),'jikkuri');
@@ -104,6 +115,7 @@ try{
   await cabinet.press(16);await cabinet.want('scene','levels');await cabinet.press(16);await cabinet.want('scene','field');await cabinet.solve(0);
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue:sunbeam-marble-works:v1'))),{open:2,best:178});
   await shots(p,'02-library-full-'+(compact?'portrait':'desktop'));
+  console.log('Jikkuri '+(compact?'portrait touch':'desktop keyboard')+' genuine short/unseen/full-save proof');
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),legacy),'789');
   await p.close();
  }
@@ -139,6 +151,7 @@ try{
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'タイトルへ'}).click();
   assert.equal(await status(p).getAttribute('data-asr-screen'),'lobby');
   assert.equal(await stored(p,word),null);assert.equal(await stored(p,marble),null);
+  console.log('Authentic three-marble resource loss and explicit concession did not discover a title');
   await p.close();
  }
  for(const [id,code,marker] of [
@@ -156,6 +169,7 @@ try{
   await game.locator('[data-'+code+'-control="2"]').click();await p.clock.runFor(120);
   if(await game.getAttribute(point)===before){await game.locator('[data-'+code+'-control="1"]').click();await p.clock.runFor(120);}
   assert.notEqual(await game.getAttribute(point),before,id+' game accepts actual input long after former JS limit');
+  console.log(id+' accepted real input beyond 41 seconds');
   assert.equal(await stored(p,id),null);
   await p.close();
  }
@@ -171,15 +185,9 @@ try{
   assert.equal(await game.getAttribute('data-ar-mode'),'drive');
   assert(+await game.getAttribute('data-ar-ms')>=120000,'old native 120-second deadline passed without a freeze');
   assert.equal(await race(p).count(),0);assert.equal(await stored(p,rally),null);
+  console.log('Rally native clock passes 120 seconds without blocking play or unlocking');
   await p.close();
  }
- {
-  const p=await visit([],false);await runMode(p,'rush','puzzle');
-  assert.equal(await entry(p),word);await race(p).waitFor();
-  for(let i=0;i<15&&!await p.locator('[data-asr-outcome="time"]').count();i++)await p.clock.runFor(1000);
-  await p.locator('[data-asr-outcome="time"]').waitFor();
-  await shots(p,'03-ordinary-rush-timeout');
-  await p.close();
- }
+
  console.log('Real title, native controls, remote-independent clock/physics, puzzle loss, recurrence, full cabinet and old save checks passed.');
 }finally{await browser?.close();await vite.close();await rm(cache,{force:true,recursive:true});}
