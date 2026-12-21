@@ -1,0 +1,50 @@
+name: Pocket seventy-six public proof
+on:
+  push:
+    branches: [codex/qa-rush-seventy-six-live]
+    paths: ['.github/workflows/pocket-seventy-six-public-proof.yml', 'scripts/test-pocket-seventy-six-public.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/test-pocket-seventy-six-public.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/pocket-seventy-six-qa playwright --no-audit --no-fund && ln -s /tmp/pocket-seventy-six-qa/node_modules node_modules
+      - run: /tmp/pocket-seventy-six-qa/node_modules/.bin/playwright install chromium
+      - name: Confirm exact main Pages deployment, retrying the API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..90}; do
+            if snapshot=$(gh run view 50731673077 --repo YIICTSC/math-rogue --json headSha,headBranch,status,conclusion --jq '[.headSha,.headBranch,.status,.conclusion] | @tsv'); then
+              read -r sha branch status conclusion <<<"$snapshot"
+              test "$sha" = "cc5cbeee95d3097df018d6ee3d515f61bf9f2072"
+              test "$branch" = main
+              if [[ "$status" = completed ]]; then
+                test "$conclusion" = success
+                count=$(gh api repos/YIICTSC/math-rogue/actions/runs/50731673077/jobs --jq '[.jobs[] | select((.name == "build" or .name == "deploy") and .conclusion == "success")] | length')
+                test "$count" = 2
+                exit 0
+              fi
+            else
+              echo "Actions API unavailable on poll $attempt; retrying"
+            fi
+            sleep 15
+          done
+          exit 1
+      - run: node scripts/test-pocket-seventy-six-public.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-seventy-six-public-proof
+          path: /tmp/pocket-seventy-six-live/*.png
