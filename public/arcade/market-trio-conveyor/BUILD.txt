@@ -1,0 +1,5 @@
+Reproducible Market Trio Conveyor engine, not a ROM.
+  sh scripts/build-market-trio-conveyor.sh public/arcade/market-trio-conveyor/core.wasm
+  TRIO_NATIVE=1 sh scripts/build-market-trio-conveyor.sh /tmp/trio-native
+  node scripts/test-market-trio-conveyor-native.mjs /tmp/trio-native public/arcade/market-trio-conveyor/core.wasm
+Ubuntu 24.04 system clang/lld. Attribution in SOURCE.txt/COPYING.txt.
