@@ -130,7 +130,7 @@ export function DuskAviaryGuide({embedded=false,paused=false,palette='original',
      d.aviaryScene=scene;d.aviaryStage=String(stage);d.aviaryPhase=String(v.phase);d.aviaryOpen=String(open);d.aviaryCargo=String(v.cargo);
      d.aviaryTicks=String(m?.ticks??0);d.aviaryAge=String(m?.age??0);d.aviaryWave=String(m?.wave??0);
      d.aviarySide=String(m?.side??0);d.aviaryLeft=String(m?.keeper[0]??1);d.aviaryRight=String(m?.keeper[1]??1);
-     d.aviaryLT=String(m?.perch[0]??-1);d.aviaryRT=String(m?.perch[1]??-1);d.aviaryLD=String(m?.due[0]??-1);d.aviaryRD=String(m?.due[1]??-1);
+     d.aviaryLt=String(m?.perch[0]??-1);d.aviaryRt=String(m?.perch[1]??-1);d.aviaryLd=String(m?.due[0]??-1);d.aviaryRd=String(m?.due[1]??-1);
      d.aviaryWindow=String(m?.window??0);d.aviaryMiss=String(m?.miss??0);d.aviaryRecall=String(m?.recall??-1);
      d.aviaryActions=String(m?.actions??0);d.aviaryRejected=String(m?.rejected??0);d.aviaryScore=String(m?.score??0);d.aviaryCut=String(+cut);d.aviaryPause=String(+pause);
     }
