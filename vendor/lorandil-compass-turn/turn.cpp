@@ -21,7 +21,13 @@ int turn(char c){return c=='>'?1:c=='<'?3:c=='*'?2:0;}
 int desired(int e){switch(e){case U:return 0;case R:return 1;case D:return 2;case L:return 3;default:return -1;}}
 }
 extern "C" void turn_begin(int stage,int shortRun,int host){
- s={};s.room=shortRun?8:stage>=0&&stage<8?stage:0;s.ink=3;s.left=shortRun&&!host?SHORT_TICKS:-1;s.from=-1;
+ // Explicit stores keep boot entirely freestanding: aggregate zeroization can
+ // lower to an unavailable libc memset when compiled for Arduboy-like WASM.
+ volatile Run& r=s;
+ r.phase=0;r.age=0;r.where=0;r.yaw=0;r.turns=0;r.marked=0;r.ink=3;
+ r.left=shortRun&&!host?SHORT_TICKS:-1;
+ r.preview=0;r.event=0;r.serial=0;r.steps=0;r.score=0;r.room=shortRun?8:stage>=0&&stage<8?stage:0;
+ r.deny=0;r.from=-1;r.oldYaw=0;r.newYaw=0;
  for(int i=0;i<N;++i)if(map().cells[i]=='S'){s.where=i;break;}
 }
 extern "C" int turn_tick(int edge){
