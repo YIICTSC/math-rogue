@@ -1,7 +1,7 @@
 name: MiniGameRush Jikkuri mode proof
 on:
   push:
-    branches: ['codex/rush-jikkuri-mode']
+    branches: ['codex/rush-jikkuri-mode','codex/rush-jikkuri-final']
 permissions:
   contents: read
 concurrency:
@@ -50,7 +50,7 @@ jobs:
   browser:
     needs: native
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
