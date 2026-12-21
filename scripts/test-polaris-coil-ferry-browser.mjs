@@ -47,7 +47,7 @@ try{
  browser=await chromium.launch({args:['--no-sandbox','--autoplay-policy=user-gesture-required']});
  const url='http://127.0.0.1:'+server.address().port+base;
  const scenarios=[[1280,800,false,'all-routes'],[844,390,true,'owned-mute'],[568,320,true,'short-clear'],
-  [390,844,true,'partial-album'],[320,568,true,'wrong-plane'],[414,896,true,'host-clock'],[932,430,true,'pause-field'],[412,915,true,'single-socket']];
+  [390,844,true,'partial-pair'],[320,568,true,'reversed-field'],[414,896,true,'host-clock'],[932,430,true,'pause-field'],[412,915,true,'single-socket']];
  for(const [width,height,touch,kind] of scenarios){
   const trial=!['all-routes','owned-mute'].includes(kind),page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -129,10 +129,10 @@ try{
    const d=await data();assert.deepEqual(d.ends,[true]);assert.equal(d.found,1);assert.deepEqual(d.voices,[]);assert.equal(await saved(),null);await shot('short-clear');
   }else if(kind==='partial-pair'){
    await d.drivePair(8,0);await want('progress',1);
-   await clock(13_000);await want('phase',3);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('one-shot-keeps-locked');
+   await clock(13_000);await want('phase',3);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('one-pair-keeps-locked');
   }else if(kind==='reversed-field'){
    await d.wrongPolarity(8,0);await want('progress',0);await want('stock',1);
-   await d.wrongPolarity(8,0);await want('phase',2);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('mark-refused');
+   await d.wrongPolarity(8,0);await want('phase',2);assert.deepEqual((await data()).ends,[false]);assert.equal((await data()).found,0);await shot('reversed-field-refused');
   }else if(kind==='host-clock'){
    await clock(12_600);await want('phase',0);assert.deepEqual((await data()).ends,[]);await d.held(1,210);assert((await n('x'))<64);
    await page.locator('#cut').click();await clock(70);await want('phase',3);await want('cut',1);assert.equal((await data()).found,0);await shot('host-cut');

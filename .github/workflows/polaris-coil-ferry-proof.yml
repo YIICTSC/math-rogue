@@ -60,6 +60,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade/polaris-coil-ferry
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
@@ -69,7 +73,7 @@ jobs:
       - name: Strictly typecheck the original cabinet
         run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/polaris-coil-ferry/PolarisCoilFerry.tsx
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Coilgraph all original routes with real keyboard and held touch
+      - name: Dock all original harbor routes with real keyboard and held touch
         run: |
           sh scripts/build-polaris-coil-ferry.sh "$RUNNER_TEMP/coil-screen.wasm"
           if [ -f public/arcade/polaris-coil-ferry/core.wasm ]; then

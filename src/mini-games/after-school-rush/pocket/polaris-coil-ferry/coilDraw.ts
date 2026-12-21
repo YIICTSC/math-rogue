@@ -41,13 +41,14 @@ export function drawCoil(c:CanvasRenderingContext2D,scene:Scene,m:CoilFrame|unde
   return;
  }
  waterway(m.ticks);
- c.save();c.beginPath();c.rect(9,9,110,46);c.clip();
+ c.save();c.beginPath();c.rect(9,9,110,46);c.clip();c.translate(0,Math.min(0,49-m.mouth));
  const leftKind=m.target,rightKind=1-m.target;
  const good=m.gliders.every((g,i)=>Math.abs(g.ghost-(i===leftKind?m.dockLeft:m.dockRight))<=7);
  for(let i=0;i<14;i++){
   const px=m.x-43+i*6,dy=(i%2?1:-1)*15;
   box(px,m.y+dy,3,1,m.powered&&m.gliders.some(g=>!!g.v)?pulse:dim);
  }
+ for(let i=0;i<5;i++)for(const side of [-1,1])box(m.x+side*43,m.y-12+i*6,1,3,dim);
  box(m.x-5,m.y-5,11,11,bg);
  box(m.x-4,m.y-4,1,9,dim);box(m.x+4,m.y-4,1,9,dim);
  box(m.x-3,m.y-3,6,2,pulse);box(m.x-3,m.y+2,6,2,pulse);
@@ -56,7 +57,7 @@ export function drawCoil(c:CanvasRenderingContext2D,scene:Scene,m:CoilFrame|unde
  dock(m.dockRight,m.mouth,rightKind,m.gliders[rightKind].land===1);
  for(const [i,g] of m.gliders.entries()){
   if(!g.land){
-   box(g.ghost-1,m.mouth-3,3,1,good?pulse:dim);box(g.ghost,m.mouth-4,1,3,good?pulse:dim);
+   box(g.ghost-2,m.mouth-3,5,1,good?pulse:dim);if(i)box(g.ghost,m.mouth-5,1,5,good?pulse:dim);
    box(g.x-1,g.y-6,3,1,dim);box(g.x,g.y-8,1,1,dim);
   }
   boat(i,g.x,g.y,!g.land||g.land===1);
