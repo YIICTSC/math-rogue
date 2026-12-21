@@ -1,0 +1,425 @@
+/* Rush owns these insets for both its own cabinet and its viewport-fixed quiz.
+   Native WKWebView can report zero; use the app's existing fallback there.
+   Removing the surrounding shell padding prevents double insetting/clipping. */
+.app-shell:has(.app-screen-stage :is(.asr-root[data-asr-screen], .asr-library-player[data-asr-full-player])) {
+  padding: 0;
+}
+:is(.asr-root, .asr-library-player) {
+  --rush-safe-top: var(--asr-safe-top, var(--ios-ui-safe-top, env(safe-area-inset-top)));
+  --rush-safe-right: var(--asr-safe-right, var(--ios-ui-safe-right, env(safe-area-inset-right)));
+  --rush-safe-bottom: var(--asr-safe-bottom, var(--ios-ui-safe-bottom, env(safe-area-inset-bottom)));
+  --rush-safe-left: var(--asr-safe-left, var(--ios-ui-safe-left, env(safe-area-inset-left)));
+}
+.asr-root {
+  padding: max(8px, var(--rush-safe-top)) max(10px, var(--rush-safe-right))
+    max(8px, var(--rush-safe-bottom)) max(10px, var(--rush-safe-left));
+}
+/* Only cancel the native landscape shell's blanket inner padding in
+   components that have already consumed their safe insets. */
+@media (orientation: landscape) {
+  html.app-platform-ios .app-shell .app-screen-stage .asr-root[data-asr-screen] > :is(.asr-top, .asr-quiz, .asr-lobby) {
+    padding-inline: 0 !important;
+  }
+  html.app-platform-ios .app-shell .app-screen-stage .asr-root[data-asr-screen] > .asr-native-cabinet {
+    padding-inline: 4px !important;
+  }
+  html.app-platform-ios .app-shell .app-screen-stage .asr-library-player[data-asr-full-player] > .asr-library-player-nav {
+    padding-inline: max(8px, var(--rush-safe-left)) max(8px, var(--rush-safe-right)) !important;
+  }
+  html.app-platform-ios .app-shell .app-screen-stage .asr-library-player[data-asr-full-player] > .asr-library-player-body {
+    padding-inline: calc(4px + var(--rush-safe-left)) calc(4px + var(--rush-safe-right)) !important;
+  }
+}
+.asr-root:is([data-asr-screen=ready], [data-asr-screen=play], [data-asr-screen=feedback]) {
+  grid-template-rows: 44px minmax(0, 1fr);
+  gap: 4px;
+  padding:
+    max(4px, var(--rush-safe-top))
+    calc(4px + var(--rush-safe-right))
+    max(5px, var(--rush-safe-bottom))
+    calc(4px + var(--rush-safe-left));
+}
+.asr-root:is([data-asr-screen=ready], [data-asr-screen=play], [data-asr-screen=feedback]) > .asr-top {
+  height: 44px;
+}
+.asr-root > .asr-top .asr-quiet[data-gamepad-back] {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.asr-root > .asr-native-cabinet {
+  display: grid;
+  grid-template: "mast" 27px "cue" 25px "clock" 27px "device" minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0;
+  padding: 0 4px 4px;
+}
+.asr-native-cabinet > .asr-cabinet-top {
+  grid-area: mast;
+  min-block-size: 0;
+  padding: 2px 2px;
+}
+.asr-native-cabinet > .asr-cabinet-top > span:first-child {
+  display: block;
+  white-space: nowrap;
+}
+.asr-native-cabinet > .asr-cabinet-top > span:first-child > :is(img, svg) {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+}
+.asr-native-cabinet > .asr-cabinet-top > span:first-child small {
+  white-space: nowrap;
+  margin-inline-start: 5px;
+}
+.asr-native-cabinet > h2 {
+  grid-area: cue;
+  align-self: center;
+  margin: 0;
+  padding-inline: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(14px, 2.7dvh, 24px);
+}
+.asr-native-cabinet > .asr-block-progress {
+  inset: 4px auto auto 50%;
+}
+.asr-native-cabinet > .asr-time[data-asr-clock] {
+  grid-area: clock;
+  position: static;
+  z-index: auto;
+  width: 100%;
+  height: 22px;
+  align-self: center;
+  margin: 0;
+  padding: 2px 7px;
+  gap: 6px;
+  border-radius: 7px;
+  background: #f0e2c4;
+  color: #483357;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.asr-native-cabinet > .asr-time[data-asr-clock] meter {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 12px;
+  height: 9px;
+}
+.asr-native-cabinet > .asr-time[data-asr-clock] b {
+  width: auto;
+  min-width: 4ch;
+  font-size: 12px;
+  color: inherit;
+}
+.asr-native-cabinet > .asr-time[data-asr-clock] small {
+  font-size: 10px;
+  margin-inline-start: -3px;
+}
+.asr-native-cabinet > .asr-time[data-urgent=true] {
+  background: #f8d3ce;
+  color: #881334;
+}
+.asr-cabinet-content {
+  grid-area: device;
+  --rush-pocket-case-limit: 460px;
+  --rush-pocket-height-reserve: 63px;
+  --rush-pocket-inline-reserve: 14px;
+  min-block-size: 0;
+  min-inline-size: 0;
+  container-type: size;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.asr-cabinet-content > .asr-licensed-pocket {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-block-size: 0;
+}
+/*
+ * Embedded pilots use different copy. Give every pilot the same stationary
+ * figure and separate, fixed-height notes; changing text may scroll only its
+ * own note, never move the LCD or a held button under a finger.
+ */
+.asr-cabinet-content :is(.asr-licensed-pocket > .arduboy-device, .hopper-spire) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  max-width: none;
+  min-width: 0;
+  padding: 4px;
+  margin: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) 27px / minmax(0, 1fr);
+  justify-content: stretch;
+  align-content: stretch;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+}
+.asr-cabinet-content .arduboy-device > :is(figure, [data-pocket-native]) {
+  grid-area: 1 / 1;
+}
+.asr-cabinet-content .arduboy-device > p:not([hidden]) {
+  grid-area: 2 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.18;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device figure:has(> [data-pocket-native]) {
+  inline-size: 100%;
+  max-inline-size: none;
+  min-block-size: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  grid-template-rows: auto 27px;
+  gap: 4px;
+  margin: 0;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device figure:has(> [data-pocket-native]) > figcaption {
+  grid-row: 2;
+  max-inline-size: 100%;
+  max-block-size: 27px;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 11px;
+  line-height: 1.2;
+}
+/*
+ * One bezel/panel formula shared by trial and archive. With a 5px bezel
+ * around a true 2:1 LCD, width is limited independently by usable height
+ * and width. Wider landscapes use the slack to space the side controls.
+ */
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] {
+  --rush-case-width: min(calc(100cqw - var(--rush-pocket-inline-reserve)), var(--rush-pocket-case-limit));
+  --rush-case-head: 34px;
+  --rush-case-tail: 11px;
+  --rush-case-gap: 9px;
+  --rush-case-inset: 14px;
+  --rush-side-area: 0px;
+  --rush-stack-space: calc(104px + var(--rush-case-gap));
+  --rush-aperture: max(0px, min(
+    calc(var(--rush-case-width) - 2 * var(--rush-case-inset) - 10px - var(--rush-side-area)),
+    max(var(--rush-archive-aperture-floor, 0px),
+      calc((100cqh - var(--rush-pocket-height-reserve) - var(--rush-case-head) - var(--rush-case-tail) - var(--rush-stack-space) - 10px) * 2))
+  ));
+  container-type: normal;
+  display: block;
+  inline-size: calc(var(--rush-aperture) + 2 * var(--rush-case-inset) + 10px);
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: none;
+  justify-self: center;
+  align-self: center;
+  margin-inline: auto;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] .arduboy-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: var(--rush-case-head) var(--rush-case-inset) var(--rush-case-tail);
+  gap: var(--rush-case-gap);
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-display {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  grid-area: auto;
+  inline-size: calc(var(--rush-aperture) + 10px);
+  block-size: calc(var(--rush-aperture) / 2 + 10px);
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  max-block-size: none;
+  border-width: 5px;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-display > :is(canvas, svg, div),
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-display > div > :is(canvas, svg) {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  max-block-size: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-controls-row {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console :is(.arduboy-dpad, .arduboy-ab) {
+  grid-area: auto;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab {
+  gap: 4px;
+}
+:is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab .arduboy-control {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  flex-shrink: 0;
+}
+
+.asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
+  /* The top-edge hardware Menu must not cover the portrait LCD's bezel. */
+  --rush-case-head: 44px;
+  /* A very short library window can scroll. Do not collapse the stacked
+     device to a zero-size LCD merely to fit all of its help in the viewport. */
+  --rush-archive-aperture-floor: calc(272px - 2 * var(--rush-case-inset) - 10px);
+}
+
+@media (orientation: landscape) {
+  .asr-root:is([data-asr-screen=ready], [data-asr-screen=play], [data-asr-screen=feedback]) > .asr-top,
+  .asr-root > .asr-native-cabinet {
+    width: 100%;
+    max-width: none;
+  }
+  .asr-root > .asr-native-cabinet {
+    grid-template: "mast cue clock" 24px "device device device" minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.1fr) minmax(100px, 29%);
+    column-gap: 4px;
+  }
+  .asr-native-cabinet > .asr-block-progress {
+    display: none;
+  }
+  .asr-native-cabinet > h2 {
+    font-size: clamp(13px, 4dvh, 21px);
+  }
+  .asr-cabinet-content {
+    --rush-pocket-height-reserve: 45px;
+    --rush-pocket-inline-reserve: 10px;
+  }
+  .asr-cabinet-content :is(.asr-licensed-pocket > .arduboy-device, .hopper-spire) {
+    grid-template-rows: minmax(0, 1fr) 15px;
+    padding-block: 2px;
+  }
+  .asr-cabinet-content .arduboy-device figure:has(> [data-pocket-native]) {
+    grid-template-rows: auto 19px;
+    gap: 3px;
+  }
+  .asr-cabinet-content .arduboy-device figure:has(> [data-pocket-native]) > figcaption {
+    max-block-size: 19px;
+  }
+  @container (min-width: 370px) {
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] {
+      --rush-pocket-case-limit: 1160px;
+      --rush-case-head: 31px;
+      --rush-archive-aperture-floor: 0px;
+      --rush-case-tail: 9px;
+      --rush-case-gap: clamp(8px, 1cqw, 12px);
+      --rush-case-inset: 10px;
+      /* The 132px pad can extend 7px into this arm's 8px gap, without
+         overlapping the LCD or shrinking any of its 44px touch targets. */
+      --rush-side-area: calc(236px + 2 * var(--rush-case-gap));
+      --rush-stack-space: 0px;
+      inline-size: var(--rush-case-width);
+    }
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] .arduboy-console {
+      grid-template-columns: minmax(118px, 1fr) auto minmax(118px, 1fr);
+      align-items: center;
+    }
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-controls-row {
+      display: contents;
+    }
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-dpad {
+      grid-area: 1 / 1;
+      justify-self: center;
+    }
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-display {
+      grid-area: 1 / 2;
+    }
+    :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab {
+      grid-area: 1 / 3;
+      justify-self: center;
+    }
+  }
+}
+@container (max-width: 283px) {
+  :is(.asr-cabinet-content, .asr-library-player-body) .arduboy-device .arduboy-case-well[data-pocket-native] {
+    --rush-pocket-inline-reserve: 10px;
+    --rush-case-inset: 8px;
+  }
+}
+
+/* Allow art/texture to reach the edges. Move Rush's interactive question
+   content below the cutout without changing the shared subject screens. */
+.asr-root > .asr-quiz > [data-gamepad-question-screen] {
+  --rush-quiz-left: var(--rush-safe-left);
+  --rush-quiz-right: var(--rush-safe-right);
+  --rush-quiz-top: var(--rush-safe-top);
+  --rush-quiz-bottom: var(--rush-safe-bottom);
+  box-sizing: border-box;
+  block-size: auto;
+  min-block-size: 100%;
+  padding-block: calc(var(--rush-quiz-top) + 62px) max(10px, var(--rush-quiz-bottom));
+  padding-inline: calc(var(--rush-quiz-left) + 12px) calc(var(--rush-quiz-right) + 12px);
+}
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > .reward-hint-banner {
+  /* Shared compact/native quiz defaults use !important at these same edges. */
+  position: absolute !important;
+  inset: calc(var(--rush-quiz-top) + 10px) calc(var(--rush-quiz-right) + 57px) auto calc(var(--rush-quiz-left) + 57px) !important;
+  width: auto !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  transform: none !important;
+  translate: none;
+}
+html .asr-root > .asr-quiz > [data-gamepad-question-screen] > .unit-board-open-button {
+  top: calc(var(--rush-quiz-top) + 8px) !important;
+  left: calc(var(--rush-quiz-left) + 8px) !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > .reward-hint-banner span {
+  white-space: normal;
+}
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > .absolute.right-4 {
+  top: calc(var(--rush-quiz-top) + 8px);
+  right: calc(var(--rush-quiz-right) + 8px);
+}
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > .absolute.right-4 > button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* First-visit math opens the unit board before questions; keep that
+   dialog and its top close control in the very same safe rectangle. */
+.asr-root > .asr-quiz > [data-gamepad-question-screen] > [data-gamepad-modal]:has(> .unit-board-dialog) {
+  box-sizing: border-box;
+  padding-block: max(8px, var(--rush-quiz-top)) max(8px, var(--rush-quiz-bottom));
+  padding-inline: max(8px, var(--rush-quiz-left)) max(8px, var(--rush-quiz-right));
+}
+.asr-root > .asr-quiz .unit-board-dialog {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+.asr-root > .asr-quiz .unit-board-close {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  .asr-root > .asr-quiz .basic-challenge-question:not(.kanji-challenge-question) {
+    min-block-size: 95px;
+    margin-block-end: 10px;
+    padding-block: 6px;
+  }
+  .asr-root > .asr-quiz .basic-challenge-options button {
+    min-block-size: 44px;
+    padding-block: 3px;
+  }
+}
