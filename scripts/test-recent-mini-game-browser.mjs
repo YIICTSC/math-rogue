@@ -1,3 +1,4 @@
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -15,6 +16,7 @@ const getId = p => p.evaluate(k=>localStorage.getItem(k),key);
 const button=(p,name)=>p.getByRole('button',{name,exact:typeof name==='string'});
 const recent = p => p.locator('[data-recent-mini-game-id]');
 async function dismiss(p){
+  await dismissWebPlayLimitNotice(p);
   for (const name of ['あとで','後で','ランキングに参加しない','あとで決める']) {
     const control=p.getByText(name,{exact:true}).filter({visible:true}).first();
     if(await control.isVisible()) await control.click({timeout:1200}).catch(()=>{});

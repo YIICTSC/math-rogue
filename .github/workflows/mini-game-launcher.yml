@@ -8,6 +8,7 @@ on:
       - 'src/miniGameConfig.ts'
       - 'public/sprites/mini-game-launcher/**'
       - 'scripts/test-mini-game-launcher-browser.mjs'
+      - 'scripts/fixtures/web-play-limit-notice.mjs'
       - '.github/workflows/mini-game-launcher.yml'
   workflow_dispatch:
 permissions:

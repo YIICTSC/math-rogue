@@ -12,6 +12,7 @@ on:
       - 'src/services/recentMiniGame.ts'
       - 'scripts/minigame-lock-browser.mjs'
       - 'scripts/test-mini-game-launcher-browser.mjs'
+      - 'scripts/fixtures/web-play-limit-notice.mjs'
       - 'scripts/test-recent-mini-game*.mjs'
       - '.github/workflows/mini-game-launcher-ux.yml'
   workflow_dispatch:
