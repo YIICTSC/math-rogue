@@ -52,7 +52,7 @@ try{
   [320,568,[26,0,16,0],0,'rush'],[844,390,[0,0,21,47],0,'rush'],
   [844,390,[0,47,21,0],1,'jikkuri'],[320,568,[26,0,16,0],1,'jikkuri'],
   [568,320,[0,0,12,30],2,'rush'],[390,844,[54,0,34,0],2,'jikkuri'],
- ]){
+ ].filter(([w,h])=>!process.env.RUSH_OBJECTIVE_VIEW||process.env.RUSH_OBJECTIVE_VIEW===w+'x'+h)){
   const label=engine+'-'+mode+'-'+langs[lang]+'-'+w+'x'+h;
   const p=await browser.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -108,6 +108,7 @@ try{
    h.textContent=text;h.className=cls;
    return {after,before,restored:frames(),misses};
   },{goals:all.goals,safe,legacyCue:all.cue[lang]??all.cue[0]});
+  if(process.env.RUSH_OBJECTIVE_VIEW)for(const e of report.misses)console.log('HEADING_OVERFLOW '+e.id+' '+e.lang+' '+e.text);
   assert.equal(report.misses.length,0,label+' actual overflow: '+JSON.stringify(report.misses.slice(0,5)));
   assert.deepEqual(report.before,report.after,'same LCD and lower native guide, before and after');
   assert.deepEqual(report.restored,report.after);
