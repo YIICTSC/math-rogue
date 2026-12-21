@@ -14,7 +14,7 @@ export function drawDuet(c:CanvasRenderingContext2D,scene:DuetScene,f:DuetFrame|
  const [dark,shade,mid,light,accent]=palette==='pocket'?themes[stage%themes.length]:mono;
  const r=(x:number,y:number,w:number,h:number,k:string)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const line=(x:number,y:number,x2:number,y2:number,k:string,width=1)=>{c.strokeStyle=k;c.lineWidth=width;c.beginPath();c.moveTo(Math.round(x)+.5,Math.round(y)+.5);c.lineTo(Math.round(x2)+.5,Math.round(y2)+.5);c.stroke();};
- const label=(s:string,x:number,y:number,n=7,k=light,center=false)=>{c.font='bold '+n+'px "Noto Sans CJK JP", sans-serif';c.textAlign=center?'center':'left';c.textBaseline='top';c.fillStyle=k;c.fillText(s,x,y);};
+ const label=(s:string,x:number,y:number,n=7,k:string=light,center=false)=>{c.font='bold '+n+'px "Noto Sans CJK JP", sans-serif';c.textAlign=center?'center':'left';c.textBaseline='top';c.fillStyle=k;c.fillText(s,x,y);};
  const diamond=(x:number,y:number,size:number,k:string)=>{line(x-size,y,x,y-size,k);line(x,y-size,x+size,y,k);line(x+size,y,x,y+size,k);line(x,y+size,x-size,y,k);};
  const star=(x:number,y:number,k:string)=>{line(x-2,y,x+2,y,k);line(x,y-2,x,y+2,k);r(x,y,1,1,light);};
  const athlete=(x:number,y:number,flip:number,pose:number,k:string)=>{
