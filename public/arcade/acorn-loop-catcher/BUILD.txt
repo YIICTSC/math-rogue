@@ -1,0 +1,6 @@
+Acorn Loop Catcher
+  sh scripts/build-acorn-loop-catcher.sh /tmp/acorn.wasm
+  cmp /tmp/acorn.wasm public/arcade/acorn-loop-catcher/core.wasm
+  ACORN_NATIVE=1 sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-native
+  node scripts/test-acorn-loop-catcher-native.mjs /tmp/acorn.wasm /tmp/acorn-native
+Only rewritten control and progression source, no old code, physics, music, artwork, or ROM.

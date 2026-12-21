@@ -85,6 +85,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-prism-seal-bench':{genre:'puzzle',title:'Psi Colo',author:'OBONO'},
  'lab/pocket-canal-colorworks':{genre:'puzzle',title:'Flood Fill',author:'Gary Franz'},
  'lab/pocket-tailwind-handoff-lab':{genre:'puzzle',title:'Arduventure',author:'TEAM a.r.g.'},
+ 'yard/pocket-acorn-loop-catcher':{genre:'action',title:'Crate Confusion',author:'phoboslab'},
  'lab/pocket-orbit-ledger':{genre:'puzzle',title:'Cribbage',author:'Press Play On Tape'},
  'lab/pocket-frostglass-twin-dock':{genre:'puzzle',title:'Dark Star',author:'Mr.Blinky'},
  'roof/pocket-observatory-lens-match':{genre:'action',title:'Arduboy extension prototype',author:'NoobGeek-Ilia'},
