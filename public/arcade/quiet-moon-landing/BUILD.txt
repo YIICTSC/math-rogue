@@ -1,0 +1,5 @@
+Quiet Moon Landing Lab. From repository root:
+sh scripts/build-quiet-moon-landing.sh public/arcade/quiet-moon-landing/core.wasm
+MOON_NATIVE=1 sh scripts/build-quiet-moon-landing.sh /tmp/quiet-moon-native
+node scripts/test-quiet-moon-landing-native.mjs /tmp/quiet-moon-native public/arcade/quiet-moon-landing/core.wasm
+No WASM imports, assets or Arduino hardware dependencies. Only the authored fictional game files are compiled.

@@ -1,0 +1,55 @@
+name: Quiet Moon Landing scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-quiet-moon-landing']
+    paths:
+      - '.github/workflows/quiet-moon-landing-proof.yml'
+      - 'vendor/williams-quiet-moon/**'
+      - 'public/arcade/quiet-moon-landing/**'
+      - 'src/mini-games/after-school-rush/pocket/quiet-moon-landing/**'
+      - 'scripts/*quiet-moon-landing*'
+      - 'scripts/fixtures/quiet-moon-landing.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: quiet-moon-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/williams-quiet-moon
+            public/arcade/quiet-moon-landing
+            scripts/build-quiet-moon-landing.sh
+            scripts/test-quiet-moon-landing-native.mjs
+            scripts/fixtures/quiet-moon-landing.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent touchdown kernel
+        run: |
+          src=https://raw.githubusercontent.com/Karl-Williams/Lunar-Lander-Artemis-IV/bbee412dfe50890da2bea44dac25adbbafa3d60a
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/moon-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/moon-author"
+          curl -fsSL --retry 2 "$src/LunarLanderArtemis_V1.ino" -o "$RUNNER_TEMP/moon-scope"
+          test "$(git hash-object "$RUNNER_TEMP/moon-MIT")" = 409531abe439be1536c2a9566941fc4495320f46
+          test "$(git hash-object "$RUNNER_TEMP/moon-author")" = 25a3e8977142711788d5d38c106523ece2758fa5
+          test "$(git hash-object "$RUNNER_TEMP/moon-scope")" = 4f32ea13f14052c1fdbcf8ea3ced50190bba22bb
+          cmp "$RUNNER_TEMP/moon-MIT" public/arcade/quiet-moon-landing/COPYING.txt
+          sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon.wasm"
+          sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/moon.wasm" "$RUNNER_TEMP/repeat.wasm"
+          MOON_NATIVE=1 sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon-native"
+          node scripts/test-quiet-moon-landing-native.mjs "$RUNNER_TEMP/moon-native" "$RUNNER_TEMP/moon.wasm"
+          if [ -f public/arcade/quiet-moon-landing/core.wasm ]; then
+            cmp "$RUNNER_TEMP/moon.wasm" public/arcade/quiet-moon-landing/core.wasm
+          else
+            printf 'MOON_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/moon.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/moon.wasm"
+          git hash-object "$RUNNER_TEMP/moon.wasm"
