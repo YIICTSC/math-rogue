@@ -1,0 +1,55 @@
+name: Starlit Parcel Deck scoped BSD cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-starlit-parcel-deck']
+    paths:
+      - '.github/workflows/starlit-parcel-deck-proof.yml'
+      - 'scripts/*starlit-parcel-deck*'
+      - 'scripts/fixtures/starlit-parcel-deck.mjs'
+      - 'src/mini-games/after-school-rush/pocket/starlit-parcel-deck/**'
+      - 'vendor/eried-starlit-crossing/**'
+      - 'public/arcade/starlit-parcel-deck/**'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-starlit-parcel-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/eried-starlit-crossing
+            public/arcade/starlit-parcel-deck
+            scripts/build-starlit-parcel-deck.sh
+            scripts/test-starlit-parcel-deck-native.mjs
+            scripts/fixtures/starlit-parcel-deck.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match upstream BSD author evidence and exercise all authored lanes
+        run: |
+          source=https://raw.githubusercontent.com/eried/ArduboyBackToTheJungle/c3af5436e9f565091dd5f0b82f7597fa46a1cabf
+          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/parcel-BSD"
+          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/parcel-README"
+          curl -fsSL --retry 2 "$source/back2jungle/game.ino" -o "$RUNNER_TEMP/parcel-orig"
+          test "$(git hash-object "$RUNNER_TEMP/parcel-BSD")" = ad36efa3293e688e9d071720384435ba31d7b384
+          test "$(git hash-object "$RUNNER_TEMP/parcel-README")" = 796c98533c4e303255d29d0a1cbbd1516be6ffb3
+          test "$(git hash-object "$RUNNER_TEMP/parcel-orig")" = 5296bc4c4a0d04d56bd8679184effe73c32e1281
+          cmp "$RUNNER_TEMP/parcel-BSD" public/arcade/starlit-parcel-deck/COPYING.txt
+          sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/parcel.wasm"
+          sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/parcel.wasm" "$RUNNER_TEMP/repeat.wasm"
+          PARCEL_NATIVE=1 sh scripts/build-starlit-parcel-deck.sh "$RUNNER_TEMP/parcel-native"
+          node scripts/test-starlit-parcel-deck-native.mjs "$RUNNER_TEMP/parcel-native" "$RUNNER_TEMP/parcel.wasm"
+          if [ -f public/arcade/starlit-parcel-deck/core.wasm ]; then
+            cmp "$RUNNER_TEMP/parcel.wasm" public/arcade/starlit-parcel-deck/core.wasm
+          else
+            printf 'PARCEL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/parcel.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/parcel.wasm"
+          git hash-object "$RUNNER_TEMP/parcel.wasm"
