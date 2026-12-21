@@ -1,0 +1,7 @@
+Fold Atlas Circuit / つなぎ地図の見回り
+An original Learning Rogue cabinet. Original scope credit only: Shattered Lands by tuxinator2009 (catalog RPG/shatteredlands.hex), MIT copyright 2020 tuxinator2009.
+Pinned creator tree: https://github.com/tuxinator2009/ShatteredLands/tree/2b67b479b4090e893d6864d7d4c604692fec0033
+Arduboy identity: README.md Git blob 9aa528693aab08f8562a7c393630d1bfac3feab7. License MIT: Git blob 76ddd49017d5628476a950c0a95e95bd8054864a; retained verbatim in COPYING.txt.
+Only the idea of leaving a room through its boundary and placing the traveler at a specified neighboring room's reciprocal edge is referenced. SLEngine/game.h L285–312 Git blob 51aca8d7bf24fdd60672a5d54c052f881b7dc1c0.
+https://github.com/tuxinator2009/ShatteredLands/blob/2b67b479b4090e893d6864d7d4c604692fec0033/SLEngine/game.h#L285-L312
+Independent top-down atlas, 9 original editable route graphs, fresh direction inputs, one crossing per boundary, signed start/finish, art, in-screen kana and sounds. No original source, map data, devices, media, graphics, narrative, assets, enemies, rules beyond the narrow idea, or ROMs are included. No endorsement implied.

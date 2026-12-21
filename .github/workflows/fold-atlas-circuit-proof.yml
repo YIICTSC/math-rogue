@@ -1,0 +1,89 @@
+name: Fold Atlas Circuit scoped MIT cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-fold-atlas-circuit']
+    paths:
+      - '.github/workflows/fold-atlas-circuit-proof.yml'
+      - 'vendor/tuxinator-fold-atlas/**'
+      - 'public/arcade/fold-atlas-circuit/**'
+      - 'src/mini-games/after-school-rush/pocket/fold-atlas-circuit/**'
+      - 'scripts/*fold-atlas-circuit*'
+      - 'scripts/fixtures/fold-atlas-circuit.mjs'
+      - 'scripts/fixtures/fold-atlas-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: fold-atlas-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/tuxinator-fold-atlas
+            public/arcade/fold-atlas-circuit
+            scripts/build-fold-atlas-circuit.sh
+            scripts/test-fold-atlas-circuit-native.mjs
+            scripts/fixtures/fold-atlas-circuit.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author MIT and independent atlas kernel
+        run: |
+          src=https://raw.githubusercontent.com/tuxinator2009/ShatteredLands/2b67b479b4090e893d6864d7d4c604692fec0033
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/fold-MIT"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/fold-author"
+          curl -fsSL --retry 2 "$src/SLEngine/game.h" -o "$RUNNER_TEMP/fold-scope"
+          test "$(git hash-object "$RUNNER_TEMP/fold-MIT")" = 76ddd49017d5628476a950c0a95e95bd8054864a
+          test "$(git hash-object "$RUNNER_TEMP/fold-author")" = 9aa528693aab08f8562a7c393630d1bfac3feab7
+          test "$(git hash-object "$RUNNER_TEMP/fold-scope")" = 51aca8d7bf24fdd60672a5d54c052f881b7dc1c0
+          cmp "$RUNNER_TEMP/fold-MIT" public/arcade/fold-atlas-circuit/COPYING.txt
+          sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/fold.wasm"
+          sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/fold.wasm" "$RUNNER_TEMP/repeat.wasm"
+          FOLD_ATLAS_NATIVE=1 sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/fold-native"
+          node scripts/test-fold-atlas-circuit-native.mjs "$RUNNER_TEMP/fold-native" "$RUNNER_TEMP/fold.wasm"
+          if [ -f public/arcade/fold-atlas-circuit/core.wasm ]; then
+            cmp "$RUNNER_TEMP/fold.wasm" public/arcade/fold-atlas-circuit/core.wasm
+          else
+            printf 'FOLD_ATLAS_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/fold.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/fold.wasm"
+          git hash-object "$RUNNER_TEMP/fold.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/fold-atlas-circuit/FoldAtlasCircuit.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Traverse and sign the new atlas maps with keyboard and touch
+        run: |
+          sh scripts/build-fold-atlas-circuit.sh "$RUNNER_TEMP/fold-screen.wasm"
+          if [ -f public/arcade/fold-atlas-circuit/core.wasm ]; then
+            cmp "$RUNNER_TEMP/fold-screen.wasm" public/arcade/fold-atlas-circuit/core.wasm
+          else
+            export FOLD_ATLAS_TEMP_WASM="$RUNNER_TEMP/fold-screen.wasm"
+          fi
+          node scripts/test-fold-atlas-circuit-browser.mjs
+        env:
+          FOLD_ATLAS_PROOF: fold-atlas-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fold-atlas-real-cabinets
+          path: fold-atlas-proof
+          if-no-files-found: ignore
