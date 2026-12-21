@@ -1,0 +1,46 @@
+{
+  "release": "3f36c54c3cc2865897a5f9e3b76954db492b6f11",
+  "entry": "index-BS6SP-UV.js",
+  "lazy": [
+    "AfterSchoolRush-DXtU9aU7.css",
+    "AfterSchoolRush-DzwAQZtS.js"
+  ],
+  "artifactFrom": "official Pages #50767963370, verified download/receipt in QA #50771110354 job 156673754663",
+  "requests": [
+    {
+      "file": "assets/index-BS6SP-UV.js",
+      "sha256": "05219311806e73af081950a78ce317f4a1a5ab1da69d7da77c3746537e1870a7",
+      "bytes": 15146
+    },
+    {
+      "file": "assets/AfterSchoolRush-DXtU9aU7.css",
+      "sha256": "31e35568a1f181a4ee440948f9be972de86784f0223fa8318e084f22e8d03395",
+      "bytes": 181603
+    },
+    {
+      "file": "assets/AfterSchoolRush-DzwAQZtS.js",
+      "sha256": "01af0522cf7cc3744e5c5b51d15af4c84dccf2e1f3fbbe9025b69e4edda5d038",
+      "bytes": 1747173
+    },
+    {
+      "file": "arcade/word-window-archive/core.wasm",
+      "sha256": "a392785d81e2bedafadb8c5d3dc912068d1916ea1d4ef8f54b093d84f173e951",
+      "bytes": 2304
+    },
+    {
+      "file": "arcade/word-window-archive/COPYING.txt",
+      "sha256": "f0b41a52f4dced5fa94921ffd18c72ba72c367d9a5cc5f74c069a31613aa54b5",
+      "bytes": 1077
+    },
+    {
+      "file": "arcade/word-window-archive/SOURCE.txt",
+      "sha256": "f1dbc0b1b4be0dc677de02f5385db46e432b3fbe0367b0f740ad4c24e9126a81",
+      "bytes": 1075
+    },
+    {
+      "file": "arcade/word-window-archive/BUILD.txt",
+      "sha256": "7a6cec17df564a8d1ad2fa22ac612d25446d7bd92b297170462d83096c7fe72c",
+      "bytes": 430
+    }
+  ]
+}

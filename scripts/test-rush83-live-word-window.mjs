@@ -77,6 +77,13 @@ try{
      if(to instanceof AudioNode){const from=edges.get(this)??new Set();from.add(to);edges.set(this,from);}
      return realConnect.apply(this,[to,...rest]);
     };
+    const realDisconnect=AudioNode.prototype.disconnect;
+    AudioNode.prototype.disconnect=function(to,...rest){
+     const targets=edges.get(this);
+     if(to instanceof AudioNode)targets?.delete(to);
+     else if(to===undefined)targets?.clear();
+     return realDisconnect.apply(this,to===undefined?[]:[to,...rest]);
+    };
     function paths(node,visited=new Set(),gains=[]){
      if(visited.has(node))return [];
      const seen=new Set(visited).add(node);
@@ -88,7 +95,7 @@ try{
      const origin=ctor.prototype.start;
      ctor.prototype.start=function(...args){
       const result=origin.apply(this,args),source=this;
-      const row={id:id(source.context),kind,frequency:source.frequency?.value??null,paths:paths(source),state:source.context.state};
+      const row={id:id(source.context),kind,loop:!!source.loop,frequency:source.frequency?.value??null,paths:paths(source),state:source.context.state};
       starts.push(row);
       live.add(source);source.addEventListener('ended',()=>live.delete(source),{once:true});
       return result;
@@ -96,7 +103,7 @@ try{
     }
     const realPlay=HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play=function(...args){tracks.add(this);return realPlay.apply(this,args);};
-    window.__rush83Audio=()=>({starts:[...starts],live:[...live].filter(x=>x.context.state==='running').map(x=>({id:id(x.context),paths:paths(x)})),
+    window.__rush83Audio=()=>({starts:[...starts],live:[...live].filter(x=>x.context.state==='running').map(x=>({id:id(x.context),kind:x instanceof AudioBufferSourceNode?'buffer':'osc',loop:!!x.loop,frequency:x.frequency?.value??null,paths:paths(x)})),
     audibleMedia:[...tracks].filter(x=>!x.paused&&!x.muted&&x.volume>0.01).map(x=>x.currentSrc||x.src)});
    },{storage,prior});
    const page=await context.newPage(),errors=[],loaded=new Map(),official=assets[i];
@@ -157,16 +164,17 @@ try{
    await page.clock.resume();await launcher();await library();assert(!(await card.isDisabled()));
    await card.click();await freeze();await word.want('scene','title');await host.focus();
    await word.press(16);await word.want('scene','select');await word.press(16);await word.want('scene','field');
-   await sleep(650);
-   const before=(await audio()).starts.length;
+   let before=0;
    const [aa,bb,cc]=wordRiddles[0].answer;
-   await word.guess(bb);await word.want('revealed',10);
+   // The actual answer, not menu navigation or its sound, defines the measured cabinet window.
+   await word.guess(bb,async()=>{await sleep(720);before=(await audio()).starts.length;});await word.want('revealed',10);
    await reach(async()=>(await audio()).starts.slice(before).some(row=>row.kind==='osc'&&[311,466,523].includes(row.frequency)&&row.state==='running'&&row.paths.some(p=>p.at(-1)>0.01)),'real Word Window own sound');
    const sound=await audio(),fresh=sound.starts.slice(before);
    const owned=new Set(fresh.filter(row=>row.kind==='osc'&&[311,466,523].includes(row.frequency)&&row.paths.some(p=>p.at(-1)>0.01)).map(row=>row.id));
    assert.equal(owned.size,1,'one native cabinet audio context');
    const mixed=[...sound.live.filter(row=>!owned.has(row.id)),...fresh.filter(row=>!owned.has(row.id))];
-   assert(mixed.every(row=>row.paths.every(p=>p.some(g=>g<=.009))), 'unrelated WebAudio remains muted');
+   const audibleUnrelated=mixed.filter(row=>row.paths.some(p=>p.reduce((a,b)=>a*b,1)>.009));
+   assert.deepEqual(audibleUnrelated,[], 'unrelated WebAudio remains muted during the actual answer');
    assert.deepEqual(sound.audibleMedia,[],'no other HTML media behind cabinet');
    await word.guess(aa);await word.want('revealed',11);
    await word.guess(cc);await word.want('phase',1);await word.want('revealed',15);
