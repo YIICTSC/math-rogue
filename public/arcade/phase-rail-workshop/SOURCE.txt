@@ -1,0 +1,6 @@
+Poitto / inajob (@ina_ani)
+Author repository: https://github.com/inajob/poitto/tree/0e5830989a215964281ef7809ffbe8ee19d17ff3
+Catalog reference: Action/poitto.hex; no ROM was downloaded, incorporated, or used as code.
+Pinned LICENSE.txt (MIT terms, Copyright 2016 @ina_ani): ab23852cf3760058016f55f33108f54a67ab2469
+Pinned poitto/Game.cpp: bea70602964dff923f2e3ad3f02f0764eb35a77f
+Adapted rule concept only: a switch flips one group's collision state and the group-matching surfaces apply that state (L50–54). No upstream audio L49, switch-trigger code, physics, constants, names, levels, art, UI, sounds, device dependencies, or ROM. The eight new workshop layouts, short approach, A jump/B nearby switch, actual bridge-traversal witness, movement, imagery, synth and scoring are independently authored for Learning Rogue.

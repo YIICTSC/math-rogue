@@ -53,6 +53,8 @@ const expected=[
  'gym/pocket-moonlight-mini-putt',
  'yard/pocket-windward-ring-flight',
  'lab/pocket-sunbeam-sums',
+ 'yard/pocket-phase-rail-workshop',
+ 'lab/pocket-starlight-memory-post',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -172,10 +174,20 @@ try{
    continue;
   }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',15],['puzzle',29],['explore',11],['race',3],['sports',3],['care',7]]){
+  const genreSizes=[['action',16],['puzzle',30],['explore',11],['race',3],['sports',3],['care',7]];
+  const canonicalShelves=await p.evaluate(async genres=>{
+   const {pocketList}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
+   return Object.fromEntries(genres.map(genre=>[genre,pocketList(genre).map(entry=>entry.key)]));
+  },genreSizes.map(([genre])=>genre));
+  assert.deepEqual(Object.values(canonicalShelves).flat().sort(),[...expected].sort(),'genre shelves must partition the complete known roster exactly once');
+  assert(canonicalShelves.puzzle.includes('lab/pocket-starlight-memory-post'),'Memory Post belongs to Puzzle');
+  for(const [genre,size] of genreSizes){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
-   await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
+   await act(filter);
+   const visible=await p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-asr-library-entry')));
+   assert.equal(visible.length,size,genre+' shelf count');
+   assert.deepEqual(visible,canonicalShelves[genre],genre+' exact rendered roster');
   }
   assert.match(await card.innerText(),/Toyokumono/);
   await goTitle();

@@ -1,0 +1,7 @@
+Starlight Memory Post
+Build from newly authored sources with clang++-18 and wasm-ld on Ubuntu 24.04:
+  sh scripts/build-starlight-memory-post.sh public/arcade/starlight-memory-post/core.wasm
+Native parity:
+  MEMORY_POST_NATIVE=1 sh scripts/build-starlight-memory-post.sh /tmp/memory-post-native
+  node scripts/test-starlight-memory-post-native.mjs /tmp/memory-post-native public/arcade/starlight-memory-post/core.wasm
+No external imports or source binaries.

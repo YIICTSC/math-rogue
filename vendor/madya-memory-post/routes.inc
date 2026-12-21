@@ -1,0 +1,13 @@
+// Learning Rogue originals, not the original TnTank board generation or maps.
+ {1,2,105,"RUURRDRUR"},
+ {0,3,108,"RRUULURRRDRUR"},
+ {1,1,125,"DRRURRU"},
+ {0,2,124,"RURDRURR"},
+ {1,3,126,"URRUURRDRR"},
+ {0,0,128,"RRDRDRUURR"},
+ {8,3,131,"LUULLDLUL"},
+ {0,3,135,"RRUULURRRDRURRDD"},
+ {8,1,139,"DLLULLULDDL"},
+ {2,3,142,"UULURRRDRRRDD"},
+ {8,0,144,"LDLLULDLDRDRU"},
+ {0,1,147,"RURRRDRDRURRDL"},
