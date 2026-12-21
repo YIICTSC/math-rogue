@@ -1,0 +1,89 @@
+name: Ebbtide Lock Survey scoped BSD cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-ebbtide-lock-survey']
+    paths:
+      - '.github/workflows/ebbtide-lock-survey-proof.yml'
+      - 'vendor/garage-ebbtide-survey/**'
+      - 'public/arcade/ebbtide-lock-survey/**'
+      - 'src/mini-games/after-school-rush/pocket/ebbtide-lock-survey/**'
+      - 'scripts/*ebbtide-lock-survey*'
+      - 'scripts/fixtures/ebbtide-lock-survey.mjs'
+      - 'scripts/fixtures/ebbtide-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: ebbtide-lock-cabinet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/garage-ebbtide-survey
+            public/arcade/ebbtide-lock-survey
+            scripts/build-ebbtide-lock-survey.sh
+            scripts/test-ebbtide-lock-survey-native.mjs
+            scripts/fixtures/ebbtide-lock-survey.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned author BSD and independent survey kernel
+        run: |
+          src=https://raw.githubusercontent.com/Garage-Collective/Dark-And-Under/7dd8f6a03eb179cec12ebc9261ddcb7a88259ce5
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/ebbtide-BSD"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/ebbtide-author"
+          curl -fsSL --retry 2 "$src/Dark-And-Under/DarkUnder_Play.ino" -o "$RUNNER_TEMP/ebbtide-scope"
+          test "$(git hash-object "$RUNNER_TEMP/ebbtide-BSD")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
+          test "$(git hash-object "$RUNNER_TEMP/ebbtide-author")" = 3a24894ca65fa3cc4c1e36c82944ac673403922a
+          test "$(git hash-object "$RUNNER_TEMP/ebbtide-scope")" = b145eaa3ba526ec0180234fb2923d1a4a3369c5b
+          cmp "$RUNNER_TEMP/ebbtide-BSD" public/arcade/ebbtide-lock-survey/COPYING.txt
+          sh scripts/build-ebbtide-lock-survey.sh "$RUNNER_TEMP/ebbtide.wasm"
+          sh scripts/build-ebbtide-lock-survey.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/ebbtide.wasm" "$RUNNER_TEMP/repeat.wasm"
+          EBBTIDE_NATIVE=1 sh scripts/build-ebbtide-lock-survey.sh "$RUNNER_TEMP/ebbtide-native"
+          node scripts/test-ebbtide-lock-survey-native.mjs "$RUNNER_TEMP/ebbtide-native" "$RUNNER_TEMP/ebbtide.wasm"
+          if [ -f public/arcade/ebbtide-lock-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/ebbtide.wasm" public/arcade/ebbtide-lock-survey/core.wasm
+          else
+            printf 'EBBTIDE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/ebbtide.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/ebbtide.wasm"
+          git hash-object "$RUNNER_TEMP/ebbtide.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strictly typecheck the isolated survey cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/ebbtide-lock-survey/EbbtideLockSurvey.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Survey and cross the new channels with keyboard and touch
+        run: |
+          sh scripts/build-ebbtide-lock-survey.sh "$RUNNER_TEMP/ebbtide-screen.wasm"
+          if [ -f public/arcade/ebbtide-lock-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/ebbtide-screen.wasm" public/arcade/ebbtide-lock-survey/core.wasm
+          else
+            export EBBTIDE_TEMP_WASM="$RUNNER_TEMP/ebbtide-screen.wasm"
+          fi
+          node scripts/test-ebbtide-lock-survey-browser.mjs
+        env:
+          EBBTIDE_PROOF: ebbtide-lock-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ebbtide-lock-real-cabinets
+          path: ebbtide-lock-proof
+          if-no-files-found: ignore

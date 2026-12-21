@@ -1,0 +1,6 @@
+Reproducible Ebbtide Lock Survey bytecode from independent Learning Rogue sources.
+Source: vendor/garage-ebbtide-survey/survey.cpp.
+From repository root: sh scripts/build-ebbtide-lock-survey.sh /tmp/ebbtide.wasm
+Native: EBBTIDE_NATIVE=1 sh scripts/build-ebbtide-lock-survey.sh /tmp/ebbtide-native
+Validate: node scripts/test-ebbtide-lock-survey-native.mjs /tmp/ebbtide-native /tmp/ebbtide.wasm
+CI on Ubuntu 24.04 compares two compiler outputs and checked-in WASM exactly, rejects any runtime imports, and verifies notice and author metadata blobs at the pin. No ROM, compiler-provided libraries, or third-party implementation is packaged.
