@@ -21,6 +21,9 @@ export const pocketDistributions = [
   { core: 'arcade/library-book-relay/core.wasm', required: true, notices: [
     'arcade/library-book-relay/COPYING.txt', 'arcade/library-book-relay/SOURCE.txt', 'arcade/library-book-relay/BUILD.txt',
   ] },
+  { core: 'arcade/prism-seal-bench/core.wasm', required: true, notices: [
+    'arcade/prism-seal-bench/COPYING.txt', 'arcade/prism-seal-bench/SOURCE.txt', 'arcade/prism-seal-bench/BUILD.txt',
+  ] },
   { core: 'arcade/overnight-gear-courier/core.wasm', required: true, notices: [
     'arcade/overnight-gear-courier/COPYING.txt', 'arcade/overnight-gear-courier/SOURCE.txt', 'arcade/overnight-gear-courier/BUILD.txt',
   ] },

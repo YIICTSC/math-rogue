@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/prism-seal-bench-rush-driver.mjs'
+      - 'scripts/fixtures/prism-seal-bench-boards.mjs'
+      - 'scripts/test-prism-seal-bench-*.mjs'
+      - 'scripts/build-prism-seal-bench.sh'
+      - 'vendor/obono-prism-seal-bench/**'
+      - 'public/arcade/prism-seal-bench/**'
       - 'scripts/fixtures/dawn-gear-courier-rush-driver.mjs'
       - 'vendor/ppot-road-trip-scope/**'
       - 'public/arcade/overnight-gear-courier/**'
@@ -359,7 +365,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 356 real input cases in four 89-case suites under the unchanged 25-minute budget.
+        # Run all 364 real input cases in four 91-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -423,6 +429,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/obono-prism-seal-bench
+            public/arcade/prism-seal-bench
+            scripts/fixtures/prism-seal-bench-boards.mjs
             vendor/ppot-road-trip-scope
             public/arcade/overnight-gear-courier
             vendor/madya-memory-post
@@ -1007,6 +1016,19 @@ jobs:
           cmp /tmp/dawn-main.wasm public/arcade/overnight-gear-courier/core.wasm
           COURIER_NATIVE=1 sh scripts/build-overnight-gear-courier.sh /tmp/dawn-main-oracle
           node scripts/test-overnight-gear-courier-native.mjs /tmp/dawn-main-oracle /tmp/dawn-main.wasm
+
+      - name: Verify scoped Psi Colo and reproduce the packaged Prism kernel
+        run: |
+          base=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/obono-prism-mit"
+          curl -fsS --retry 3 "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
+          test "$(git hash-object "$RUNNER_TEMP/obono-prism-mit")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b
+          cmp "$RUNNER_TEMP/obono-prism-mit" public/arcade/prism-seal-bench/COPYING.txt
+          sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-seal-bench/core.wasm
+          PRISM_NATIVE=1 sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-seal-bench-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
 
   verify:
     name: verify

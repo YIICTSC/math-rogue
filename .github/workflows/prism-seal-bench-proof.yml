@@ -1,0 +1,127 @@
+name: Prism Seal Bench scoped MIT and cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-prism-seal-bench', 'codex/mini-game-rush-audio-visual-72-prism-seal-codex']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/prism-seal-bench/**'
+      - 'vendor/obono-prism-seal-bench/**'
+      - 'public/arcade/prism-seal-bench/**'
+      - 'scripts/build-prism-seal-bench.sh'
+      - 'scripts/test-prism-seal-bench-*.mjs'
+      - 'scripts/fixtures/prism-seal-bench-*.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - '.github/workflows/mini-game-rush.yml'
+      - '.github/workflows/prism-seal-bench-proof.yml'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/obono-prism-seal-bench/
+            public/arcade/prism-seal-bench/
+            scripts/build-prism-seal-bench.sh
+            scripts/test-prism-seal-bench-native.mjs
+            scripts/fixtures/prism-seal-bench-boards.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact OBONO pin and MIT file
+        run: |
+          base=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/obono-mit"
+          curl -fsS --retry 3 "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
+          test "$(git hash-object "$RUNNER_TEMP/obono-mit")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b
+          cmp "$RUNNER_TEMP/obono-mit" public/arcade/prism-seal-bench/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism.wasm"
+          sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-repeat.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" "$RUNNER_TEMP/prism-repeat.wasm"
+          if test -e public/arcade/prism-seal-bench/core.wasm; then cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-seal-bench/core.wasm; fi
+          PRISM_NATIVE=1 sh scripts/build-prism-seal-bench.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-seal-bench-native.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+          wc -c "$RUNNER_TEMP/prism.wasm"
+          sha256sum "$RUNNER_TEMP/prism.wasm"
+          git hash-object "$RUNNER_TEMP/prism.wasm"
+          if ! test -e public/arcade/prism-seal-bench/core.wasm; then echo "PRISM_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/prism.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prism-seal-bench-compiled
+          path: ${{ runner.temp }}/prism.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/prism-seal-bench/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/prism-seal-bench/
+            vendor/obono-prism-seal-bench/
+            scripts/build-prism-seal-bench.sh
+            scripts/test-prism-seal-bench-browser.mjs
+            scripts/fixtures/prism-seal-bench-boards.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/prism-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/prism-deps/node_modules" node_modules
+          "$RUNNER_TEMP/prism-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/prism-seal-bench/PrismSealBench.tsx
+          "$RUNNER_TEMP/prism-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/prism-seal-bench/core.wasm; then sh scripts/build-prism-seal-bench.sh; fi
+          PRISM_PROOF="$RUNNER_TEMP/prism-cabinet-proof" node scripts/test-prism-seal-bench-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prism-seal-bench-real-browser
+          path: ${{ runner.temp }}/prism-cabinet-proof
+          if-no-files-found: error
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-prism-seal-bench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real game discovery and independent full progress
+        env:
+          POCKET_NATURAL_ONLY: prism
+          QA_OUTPUT: prism-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prism-seal-bench-real-rush
+          path: prism-rush-proof
+          if-no-files-found: ignore

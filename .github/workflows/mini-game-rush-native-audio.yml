@@ -19,6 +19,7 @@ on:
       - 'scripts/fixtures/bangi-star-seeds-rush-driver.mjs'
       - 'scripts/fixtures/little-rook-rush-driver.mjs'
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
+      - 'scripts/fixtures/prism-seal-bench-rush-driver.mjs'
       - 'scripts/fixtures/dawn-gear-courier-rush-driver.mjs'
       - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
       - 'scripts/test-mini-game-rush-browser.mjs'

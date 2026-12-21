@@ -1,0 +1,8 @@
+星のサイコロ印版工房 / Prism Seal Bench
+Independent Learning Rogue adaptation. Catalog source: Puzzle/psicolo.hex.
+Reference only: Psi Colo by OBONO, MIT, ArduboyWorks d4b1f041789dcd1d71907654e4025d613b4ab420.
+Author description: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/psicolo/info.json
+Exact source: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/psicolo/game.cpp#L503-L509
+Exact Git source blob 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b, MIT license Git blob 3657729a686db9f9184055fb51b78417672e3849.
+Referenced mechanic only: a cardinal step rolls a die, changing its exposed faces. All rotation arithmetic here is independently expressed using three visible/orthogonal faces, not the upstream rotation table, ID encoding or ad hoc graphics-coordinate logic. There is no original source statement, art, music/audio, font, preset/coordinates, rules for same-face chains, original score/timing, Arduboy hardware library or ROM. No exact catalog HEX equivalence asserted.
+Our stamping of ordered pads with matching top and north faces, undo, eight full tables, trial, these source files, controls, illustrations, accessible cues and synthesized sound are new for Learning Rogue.
