@@ -1,0 +1,90 @@
+name: Orbit Ledger scoped BSD-3 and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-orbit-ledger']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/ppot-orbit-ledger/
+            public/arcade/orbit-ledger/
+            scripts/build-orbit-ledger.sh
+            scripts/test-orbit-ledger-native.mjs
+            scripts/fixtures/orbit-ledger-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact Press Play On Tape pin and BSD-3 file
+        run: |
+          base=https://raw.githubusercontent.com/Press-Play-On-Tape/Cribbage/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/ppot-bsd"
+          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Utils.cpp" -o "$RUNNER_TEMP/upstream-peg"
+          test "$(git hash-object "$RUNNER_TEMP/ppot-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/upstream-peg")" = 995c43efe1208c24ad078fec3af9ddc635c1017c
+          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Update.cpp" -o "$RUNNER_TEMP/upstream-cap"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-cap")" = cd4fb16f09b3be1a560fc0092d717dba0c1b4e05
+          cmp "$RUNNER_TEMP/ppot-bsd" public/arcade/orbit-ledger/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-orbit-ledger.sh "$RUNNER_TEMP/ledger.wasm"
+          sh scripts/build-orbit-ledger.sh "$RUNNER_TEMP/ledger-repeat.wasm"
+          cmp "$RUNNER_TEMP/ledger.wasm" "$RUNNER_TEMP/ledger-repeat.wasm"
+          if test -e public/arcade/orbit-ledger/core.wasm; then cmp "$RUNNER_TEMP/ledger.wasm" public/arcade/orbit-ledger/core.wasm; fi
+          LEDGER_NATIVE=1 sh scripts/build-orbit-ledger.sh "$RUNNER_TEMP/ledger-native"
+          node scripts/test-orbit-ledger-native.mjs "$RUNNER_TEMP/ledger-native" "$RUNNER_TEMP/ledger.wasm"
+          wc -c "$RUNNER_TEMP/ledger.wasm"
+          sha256sum "$RUNNER_TEMP/ledger.wasm"
+          git hash-object "$RUNNER_TEMP/ledger.wasm"
+          if ! test -e public/arcade/orbit-ledger/core.wasm; then echo "LEDGER_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/ledger.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-ledger-compiled
+          path: ${{ runner.temp }}/ledger.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/orbit-ledger/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/orbit-ledger/
+            vendor/ppot-orbit-ledger/
+            scripts/build-orbit-ledger.sh
+            scripts/test-orbit-ledger-browser.mjs
+            scripts/fixtures/orbit-ledger-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ledger-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/ledger-deps/node_modules" node_modules
+          "$RUNNER_TEMP/ledger-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/orbit-ledger/OrbitLedger.tsx
+          "$RUNNER_TEMP/ledger-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/orbit-ledger/core.wasm; then sh scripts/build-orbit-ledger.sh; fi
+          LEDGER_PROOF="$RUNNER_TEMP/ledger-cabinet-proof" node scripts/test-orbit-ledger-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbit-ledger-real-browser
+          path: ${{ runner.temp }}/ledger-cabinet-proof
+          if-no-files-found: error

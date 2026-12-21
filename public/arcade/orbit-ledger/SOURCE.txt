@@ -1,0 +1,9 @@
+Orbit Ledger 15/31 / 銀河の数札仕分け
+Original single-player allocation puzzle; abstract running-score rules reference only.
+First-party Cribbage for Arduboy, Press Play On Tape, pinned exact c8f5f5b15ccc53405c971d113cc6e74546b4c8d5:
+https://github.com/Press-Play-On-Tape/Cribbage/tree/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5
+Source for marks at an exact 15 or 31: https://github.com/Press-Play-On-Tape/Cribbage/blob/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5/Cribbage/src/states/PlayGameState_Utils.cpp#L198-L206 (blob 995c43efe1208c24ad078fec3af9ddc635c1017c).
+Source for refusing overflow: https://github.com/Press-Play-On-Tape/Cribbage/blob/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5/Cribbage/src/states/PlayGameState_Update.cpp#L380-L388 (blob cd4fb16f09b3be1a560fc0092d717dba0c1b4e05).
+License BSD-3-Clause, Copyright (c) 2019 Press Play On Tape. License blob 71571dcf6371c49b06accff8f5e30c90a2d8c2c4 reproduced in COPYING.txt. The original creator does not sponsor this work.
+No upstream code, card ranks/suits/pairs/runs, rule tables, dealer, opponent, original decks, graphics, layouts, music, original sound, documents, brands, or ROMs are bundled. No bets, purchase, prizes or chance. Two concurrent ledgers, scarce resources, bays, numbered original cargo, fixtures, art, synthesized sound, local save and interface are independently authored.
+Implementation: vendor/ppot-orbit-ledger/ledger.cpp and src/mini-games/after-school-rush/pocket/orbit-ledger.
