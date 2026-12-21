@@ -46,7 +46,7 @@ jobs:
           sh scripts/build-acorn-loop-catcher.sh /tmp/acorn.wasm
           sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-repeat.wasm
           cmp /tmp/acorn.wasm /tmp/acorn-repeat.wasm
-          if [ -f public/arcade/acorn-loop-catcher/core.wasm ]; then cmp /tmp/acorn.wasm public/arcade/acorn-loop-catcher/core.wasm; fi
+          cmp /tmp/acorn.wasm public/arcade/acorn-loop-catcher/core.wasm
           ACORN_NATIVE=1 sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-oracle
           node scripts/test-acorn-loop-catcher-native.mjs /tmp/acorn.wasm /tmp/acorn-oracle
           printf 'ACORN_WASM_BASE64='
@@ -71,7 +71,7 @@ jobs:
       - name: Use the verified engine and exercise six genuine cabinet viewports
         run: |
           sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-screen.wasm
-          if [ -f public/arcade/acorn-loop-catcher/core.wasm ]; then cmp /tmp/acorn-screen.wasm public/arcade/acorn-loop-catcher/core.wasm; else cp /tmp/acorn-screen.wasm public/arcade/acorn-loop-catcher/core.wasm; fi
+          cmp /tmp/acorn-screen.wasm public/arcade/acorn-loop-catcher/core.wasm
           node scripts/test-acorn-loop-catcher-browser.mjs
         env:
           ACORN_PROOF: acorn-proof

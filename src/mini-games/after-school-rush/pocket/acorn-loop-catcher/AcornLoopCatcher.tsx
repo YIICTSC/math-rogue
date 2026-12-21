@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {focusPocketCabinet} from '../focusPocketCabinet';
 import {usePocketNativeAudio} from '../nativeAudio';
@@ -21,7 +21,7 @@ const T={
  title:['くるり木の実キャッチ','Acorn Loop Catcher','くるり きのみキャッチ'],
  cover:['落ちてくる木の実を、形が合うかごで受け止めよう','Catch the falling seeds in the matching basket','おちてくる きのみを、あう かごで うけよう'],
  choose:['庭を選んでAで開始','Choose an orchard, then press A','にわを えらんで A で はじめる'],
- move:['左右で巡回。Bでかごの形、A長押しで開く','Left/Right: move. B: shape. Hold A: open.','さゆうで まわる。Bで かたち、Aを おすと ひらく'],
+ move:['左右で巡回。Bでかごの形、A長押しで開く','Left/Right: move. B: shape. Hold A: open.','さゆうで まわる。Bで かたち、Aを おしたまま うける'],
  wrong:['合う形のかごにしよう','Use the matching shape','かたちが あう かごに しよう'],
  caught:['木の実を取った。元気が戻った','A good catch restored energy','きのみを とった。げんきが もどった'],
  wonShort:['木の実をキャッチ！','Seeds caught!','きのみ キャッチ！'],
@@ -143,11 +143,11 @@ export function AcornLoopCatcher({embedded=false,paused=false,palette='original'
   if(!ready.current||paused||e.repeat)return;
   playAudio();input.current.keys.set(e.code,m);input.current.pulse|=m;
  }
- function press(e:PointerEvent<HTMLButtonElement>,k:number){
+ function press(e:ReactPointerEvent<HTMLButtonElement>,k:number){
   if(!ready.current||paused||e.button!==0)return;e.preventDefault();playAudio();e.currentTarget.setPointerCapture(e.pointerId);
   pointerTime.current=performance.now();input.current.pointers.set(e.pointerId,k);input.current.pulse|=k;
  }
- function release(e:PointerEvent<HTMLButtonElement>,cancel=false){
+ function release(e:ReactPointerEvent<HTMLButtonElement>,cancel=false){
   pointerTime.current=performance.now();const p=input.current,k=p.pointers.get(e.pointerId);p.pointers.delete(e.pointerId);
   if(cancel&&k!==undefined&&![...p.keys.values(),...p.pointers.values()].includes(k))p.pulse&=~k;
  }
