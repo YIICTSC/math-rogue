@@ -1,0 +1,70 @@
+name: Thermal Specimen Trail isolated proof
+on:
+  push:
+    branches: ['codex/rush-120-puzzle']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/supersolik-thermal-specimen
+            public/arcade/thermal-specimen-trail
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Verify exact first-party license and mechanic-reference source
+        run: |
+          set -euo pipefail
+          ref=https://raw.githubusercontent.com/SuperSolik/arduboy-games/523b23abb239f0e520a01073acc92cb24fb262b4
+          curl -fsSL --retry 2 "$ref/LICENSE" -o "$RUNNER_TEMP/upstream-license"
+          curl -fsSL --retry 2 "$ref/minesweeper/game.h" -o "$RUNNER_TEMP/upstream-game"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = db81893c820226302f7bff3ae89a12f42fed21c4
+          test "$(git hash-object "$RUNNER_TEMP/upstream-game")" = 0d015883df5b194f9e7f23a8e3519c531bc7abcc
+          cmp public/arcade/thermal-specimen-trail/COPYING.txt "$RUNNER_TEMP/upstream-license"
+      - name: Verify two reproducible compiled kernels and natural native parity
+        run: |
+          set -euo pipefail
+          if ! command -v clang++-19 || ! command -v wasm-ld-19; then sudo apt-get update -qq && sudo apt-get install -y -qq clang-19 lld-19; fi
+          WASM_CXX=clang++-19 sh scripts/build-thermal-specimen-trail.sh "$RUNNER_TEMP/thermal.wasm"
+          WASM_CXX=clang++-19 sh scripts/build-thermal-specimen-trail.sh "$RUNNER_TEMP/thermal-again.wasm"
+          cmp "$RUNNER_TEMP/thermal.wasm" "$RUNNER_TEMP/thermal-again.wasm"
+          cmp public/arcade/thermal-specimen-trail/core.wasm "$RUNNER_TEMP/thermal.wasm"
+          THERMAL_NATIVE=1 CXX=clang++-19 sh scripts/build-thermal-specimen-trail.sh "$RUNNER_TEMP/thermal-native"
+          node scripts/test-thermal-specimen-trail-native.mjs "$RUNNER_TEMP/thermal.wasm" "$RUNNER_TEMP/thermal-native"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            public/arcade/thermal-specimen-trail
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/thermal-specimen-trail/ThermalSpecimenTrail.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y -qq fonts-noto-cjk
+      - name: Reach real outcomes and capture the certified 2:1 frame
+        run: node scripts/test-thermal-specimen-trail-browser.mjs
+        env:
+          THERMAL_PROOF: thermal-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: thermal-specimen-trail-proof
+          path: thermal-proof/
+          if-no-files-found: ignore
