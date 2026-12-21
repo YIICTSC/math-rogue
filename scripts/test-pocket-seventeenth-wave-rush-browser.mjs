@@ -804,15 +804,22 @@ try {
   const jellyMemory=()=>p.evaluate(key=>localStorage.getItem(key),jellySave);
   const jellyExpect=(key,value)=>reach(async()=>await attr(key)===String(value),'Lantern Tide '+key+'='+value,480);
   const jellyDive=async()=>{const before=await v('y');await tap(16,64);assert(await v('y')>before,'held A produces a real dive');};
-  async function swimTide(){
+  async function swimTide(retryable=false){
    await jellyExpect('form',3);
    for(let n=0;n<350&&await v('phase')===2;n++){
     const light=(await attr('lights')).split(';').map(s=>s.split(',').map(Number)).map(([x,y,active])=>({x,y,active})).find(it=>it.active);
     const mask=steerTide(await v('x'),await v('y'),await v('burst'),light,await v('goal'));
     if(mask)await tap(mask);else await p.clock.runFor(84);
    }
+   if(retryable&&[5,6].includes(await v('phase'))){
+    console.log('Real full Lantern Tide attempt ended before the lantern; retrying via the cabinet button',{
+     phase:await v('phase'),age:await v('age'),x:await v('x'),y:await v('y'),pearls:await v('pearls'),
+    });
+    return false;
+   }
    await jellyExpect('phase',4);
    assert.equal(await v('pearls'),await v('target'));assert(await v('x')>=await v('goal'),'a visible real lantern gate was reached');
+   return true;
   }
   const banana=bananaRockerRushDriver({page:p,host,hold});
   const bananaSave='learning-rogue:banana-rocker-balance:v1';
@@ -4125,10 +4132,19 @@ try {
    await host.focus();await tap(16);await jellyExpect('phase',1);
    await tap(16);await jellyExpect('phase',2);await jellyExpect('course',0);await jellyExpect('form',0);
    if(wins){
-    await jellyExpect('form',1);await jellyExpect('form',2);
-    await reach(async()=>await v('age')>=36,'actual young bud develops the ability to pulse');
-    await tap(2|32);await jellyExpect('qualified',true);await jellyExpect('form',3);await jellyDive();
-    await swimTide();assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
+    const develop=async(budAge,initialDive)=>{
+     await jellyExpect('form',1);await jellyExpect('form',2);
+     await reach(async()=>await v('age')>=budAge,'actual young bud develops the ability to pulse');
+     await tap(2|32);await jellyExpect('qualified',true);await jellyExpect('form',3);
+     const beforeDive=await v('y');await tap(16,initialDive);assert(await v('y')>beforeDive,'real dive on full approach');
+    };
+    await develop(36,64);
+    if(!await swimTide(true)){
+     assert.equal(await jellyMemory(),null,'an actual failed swim must not unlock another course');
+     await tap(16);await jellyExpect('phase',2);await jellyExpect('form',0);
+     await develop(48,84);await swimTide();
+    }
+    assert.equal(await jellyMemory(),'2');assert((await saved()).best>0);
     await tap(16);await jellyExpect('course',1);await jellyExpect('form',0);
     if(!touch){
      await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await jellyExpect('phase',0);

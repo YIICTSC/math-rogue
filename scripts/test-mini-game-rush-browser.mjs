@@ -11,12 +11,14 @@ const output=process.env.QA_OUTPUT;
 if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
+import {aviaryDriver,aviaryKeys,aviaryTrial} from './fixtures/dusk-aviary-rush-driver.mjs';
 import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box',lakeshore='yard/pocket-lagunita-lakeshore',octet='yard/pocket-octet-night';
 import {rainGardenDriver} from './fixtures/rain-garden-rush-driver.mjs';
 const puddle='yard/pocket-poop-panic-puddle-park';
 const rain='yard/pocket-rain-garden-relay';
+const aviary='yard/pocket-dusk-aviary-guide';
 const saved='learning-rogue:licensed-pocket-wave:v1';
 const oldValues={
  'learning-rogue:after-school-rush:best:v1':'12345',
@@ -309,7 +311,7 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // The care shelf now deals all seven independently authored native titles.
+  // The Care shelf deals all eight independently authored native titles.
   // Choose the seed to open with Toyokumono, without mutating actual gameplay state.
   // Eight rounds are cleared by real input, never by synthetic game results.
   if(w===1280){
@@ -373,6 +375,17 @@ try{
      await garden.focus();await d.solve();
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real Care daytime and nighttime crops delivered');
      assert.deepEqual((await memory())[octet],{best:0});
+    }else if(id===aviary){
+     const host=p.locator('.dusk-aviary-guide');
+     const d=aviaryDriver({host,reach,advance:ms=>p.clock.runFor(ms),hold:async mask=>{
+      const inputs=Object.entries(aviaryKeys).filter(([bit])=>Number(bit)&mask).map(([,key])=>key);
+      for(const key of inputs)await p.keyboard.down(key);
+      return async()=>{for(const key of inputs.toReversed())await p.keyboard.up(key);};
+     }});
+     await reach(async()=>await host.isVisible()&&await d.n('ld')>0,'real new Care aviary with two approaching birds');
+     await host.focus();await d.route(aviaryTrial);
+     await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'actual Care aviary accepted both birds');
+     assert.deepEqual((await memory())[aviary],{best:0});
     }else{
      assert.equal(id,lakeshore);
      const town=p.locator('.lagunita-lakeshore'),d=lakeshoreDriver({page:p,host:town,reach,tap:async mask=>{
@@ -387,7 +400,7 @@ try{
     assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
     assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
    }
-   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore,octet,puddle,rain]),'eight real rounds exercise all seven care titles');
+   assert.deepEqual(played,new Set([cloud,pet,tackle,lakeshore,octet,puddle,rain,aviary]),'eight real rounds exercise all eight Care titles');
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
    const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');
@@ -433,7 +446,7 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore,octet,puddle,rain]:[cloud];
+  const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore,octet,puddle,rain,aviary]:[cloud];
   const unlockedIds=await p.locator('[data-asr-library-entry]:not(:disabled)').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-asr-library-entry')));
   assert.deepEqual(unlockedIds.toSorted(),expectedUnlocked.toSorted(),'exact newly encountered games remain visible after reload');
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-expectedUnlocked.length);

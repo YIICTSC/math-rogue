@@ -66,7 +66,7 @@ export async function playBatch93Short({mode,test,driver:g,advance,host,page,sta
  }else if(mode.type==='tesserae'){
   if(test==='partial'){await g.lift(30);await g.want('left',3);await proof('one-of-two-removed');}
   else if(test==='singleton'){await g.aim(32);await g.want('group',1);await g.press(16);await g.want('left',5);await g.want('moves',0);}
-  else if(test==='dead-end'){await g.lift(24);await g.lift(30);await g.want('phase',2);await g.want('left',1);}
+  else if(test==='dead-end'){await g.lift(24);await g.lift(30);await g.want('phase',2);await g.want('left',1);await proof('recoverable-dead-end');await g.press(32);await g.want('phase',0);assert((await g.n('left'))>1,'Undo lets a dead-ended board continue without unlocking');}
   else if(test==='undo'){await g.lift(30);await g.want('left',3);await g.press(32);await g.want('left',5);await g.want('moves',0);}
   else if(test==='host-clock'){await beforeEnd(10_800);await g.want('ticks',-1);await g.lift(30);await g.want('left',3);}
  }else if(mode.type==='livewire'){
@@ -87,7 +87,7 @@ export async function playBatch93Short({mode,test,driver:g,advance,host,page,sta
 
 export async function assertBatch93Verdict({mode,test,wins,driver:g,verdict,page,playAt,record,saved}){
  const outcome=await verdict.getAttribute('data-outcome'),dt=await page.evaluate(()=>performance.now())-playAt;
- const nativeLoss=!wins&&(mode.type==='imprinthall'&&test==='wrong-phase'||mode.type==='duskaviary'&&test!=='host-clock'||mode.type==='tesserae'&&test==='dead-end'||mode.type==='livewire'&&test==='wall-stock');
+ const nativeLoss=!wins&&(mode.type==='imprinthall'&&test==='wrong-phase'||mode.type==='duskaviary'&&test!=='host-clock'||mode.type==='livewire'&&test==='wall-stock');
  assert.equal(outcome,wins?'clear':nativeLoss?'mistake':'time',mode.type+' '+test+' reports a truthful loss/win');
  await g.want('phase',wins?1:nativeLoss?2:3);
  if(!wins&&!nativeLoss){await g.want(mode.cut,1);assert(dt>=11_500&&dt<=15_000,'only the actual Rush clock can end the still-active trial '+dt);}
