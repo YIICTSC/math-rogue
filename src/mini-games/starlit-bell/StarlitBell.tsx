@@ -21,12 +21,13 @@ const [low,setLow]=useState(false),[fallback,setFallback]=useState(false),[near,
 const [battle,setBattle]=useState<{hp:number; foe:number; turn:number; ward:number; stun:boolean; used:boolean; log:string}|null>(null);
 const host=useRef<HTMLDivElement>(null), keys=useRef(new Set<string>()), state=useRef({save,dialog,battle,intro}), act=useRef<()=>void>(()=>{});
 state.current={save,dialog,battle,intro};
+useEffect(()=>{const f=requestAnimationFrame(()=>window.dispatchEvent(new Event('learning-rogue-ready')));return()=>cancelAnimationFrame(f);},[]);
 const update=(delta:Partial<Save>)=>setSave(s=>({...s,...delta}));
 useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}},[save]);
 useEffect(()=>{const d=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(!['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e',' '].includes(k)||e.target instanceof HTMLButtonElement&&k===' ')return;e.preventDefault();if((k==='e'||k===' ')&&!e.repeat)act.current();else keys.current.add(k);};const u=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>keys.current.clear();window.addEventListener('keydown',d);window.addEventListener('keyup',u);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',d);window.removeEventListener('keyup',u);window.removeEventListener('blur',blur);};},[]);
 useEffect(()=>{
  if(!host.current)return;
- const stage=makeStage(host.current,low,keys.current,()=>!!(state.current.intro||state.current.dialog||state.current.battle||state.current.save.phase===4),p=>setPos(p),inside,spawn.current);
+ const stage=makeStage(host.current,low,keys.current,()=>!!(state.current.intro||state.current.dialog||state.current.battle||state.current.save.phase===4),p=>setPos(p),inside,spawn.current,()=>!!state.current.battle);
  setFallback(!stage.webgl);
  return stage.dispose;
 },[low,inside]);

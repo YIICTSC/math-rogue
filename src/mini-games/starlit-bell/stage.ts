@@ -2,7 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 type Point={x:number;z:number};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
-export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,blocked:()=>boolean,onMove:(p:Point)=>void,inside=false,initial?:Point){
+export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,blocked:()=>boolean,onMove:(p:Point)=>void,inside=false,initial?:Point,isBattle:()=>boolean=()=>false){
  const xz=initial?{...initial}:{x:7,z:14};
  let frame=0,last=0,walk=0,d=-1,facing=0,reported=0;
  const collision=inside?[{x:3.9,z:8,w:2,h:1.3},{x:10,z:8,w:1.7,h:1.5},{x:7,z:4.8,w:7,h:1.4}]:[{x:7,z:5,w:5,h:4},{x:1.3,z:10,w:3,h:3},{x:11.5,z:12.6,w:3,h:3},{x:24,z:-10,w:5,h:3}];
@@ -85,6 +85,11 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  // Bake static world props by material, keeping emissive and moving meshes separate.
  for(const mat of materials.values()){const parts=scene.children.filter((o):o is T.Mesh=>o instanceof T.Mesh&&o.material===mat);if(parts.length<2)continue;const posed=parts.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});const combined=mergeGeometries(posed);posed.forEach(g=>g.dispose());if(combined){parts.forEach(o=>{scene.remove(o);o.geometry.dispose();});scene.add(new T.Mesh(combined,mat));}}
  const spark=mesh(new T.OctahedronGeometry(.27),0xf8cf84,18,.54,0);
+ const guardian=new T.Group();guardian.position.set(24,1.85,-8.2);scene.add(guardian);
+ const orb=new T.Mesh(new T.OctahedronGeometry(.7),new T.MeshStandardMaterial({color:0xae5f64,emissive:0xff885b,emissiveIntensity:.8,roughness:.4}));guardian.add(orb);
+ const radius=new T.Mesh(new T.TorusGeometry(.85,.055,8,24),new T.MeshStandardMaterial({color:0xffbe7b,emissive:0xff8050,emissiveIntensity:1.1})); guardian.add(radius);radius.rotation.x=.16;
+ const mantle=new T.Mesh(new T.ConeGeometry(.98,1.08,6,1,true),new T.MeshStandardMaterial({color:0x483049,side:T.DoubleSide,roughness:.8}));mantle.position.y=-.61; mantle.rotation.z=Math.PI;guardian.add(mantle);
+ for(const side of [-1,1]){const hand=new T.Mesh(new T.IcosahedronGeometry(.25,0),m(0x88576b));hand.position.set(side*.95,-.25,0);guardian.add(hand);}
  const points=new Float32Array(150*3);for(let i=0;i<points.length;i+=3){points[i]=rand()*32;points[i+1]=.6+rand()*5;points[i+2]=rand()*30-13;}
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(points,3));const dust=new T.Points(pg,new T.PointsMaterial({color:0xffd491,size:.048,transparent:true,opacity:.53}));scene.add(dust);
  const pixel=document.createElement('canvas');pixel.width=20;pixel.height=29;const p=pixel.getContext('2d')!;
@@ -104,6 +109,7 @@ export function makeStage(host:HTMLDivElement,low:boolean,keys:Set<string>,block
  const loop=(t:number)=>{const dt=Math.min(.045,(t-(last||t))/1000);last=t;move(dt,t);cx=T.MathUtils.damp(cx,xz.x,5,dt);cz=T.MathUtils.damp(cz,xz.z,5,dt);
  camera.position.set(cx+(inside?3.0:4.9),inside?9.7:9.1,cz+(inside?8:11));camera.lookAt(cx,.26,cz-1.2);
  hero.position.set(xz.x,.72+Math.abs(Math.sin(walk))*.075,xz.z);hero.scale.x=facing===1&&d<0?-.94:.94;sm.map=faces[facing];shade.position.set(xz.x,.042,xz.z);
+ guardian.visible=!inside&&isBattle();guardian.position.y=1.9+Math.sin(t*.004)*.18;radius.rotation.z=t*.001;orb.rotation.y=t*.0013;
  spark.visible=!inside;spark.rotation.y=t*.001;spark.position.y=.55+Math.sin(t*.004)*.14;dust.position.y=Math.sin(t*.00067)*.17;
  for(let i=0;i<glows.length;i++)(glows[i].material as T.MeshStandardMaterial).emissiveIntensity=1.8+Math.sin(t*.006+i)*.27;
  renderer.render(scene,camera);frame=requestAnimationFrame(loop);
