@@ -4,6 +4,9 @@ const bundle=await build({stdin:{contents:"export * from './src/mini-games/after
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
 assert.equal(registered.length,79);
+const ribbon=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-ribbon-duet');
+assert(ribbon);assert.equal(ribbon.game.id,'pocket-ribbon-duet');assert.equal(ribbon.game.seconds,9);
+assert.deepEqual(E.POCKET_ORIGINS[ribbon.key],{genre:'sports',title:'StickFighter',author:'Tony Mamacos'});
 const acorn=E.pocketList('action').find(entry=>entry.key==='yard/pocket-acorn-loop-catcher');
 assert(acorn);assert.equal(acorn.game.id,'pocket-acorn-loop-catcher');assert.equal(acorn.game.seconds,23);
 assert.deepEqual(E.POCKET_ORIGINS[acorn.key],{genre:'action',title:'Crate Confusion',author:'phoboslab'});
@@ -205,7 +208,7 @@ assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',titl
 assert.equal(E.POCKET_GENRE_IDS.length,6);
 assert.deepEqual(E.pocketList('race').map(entry=>entry.key),['yard/pocket-research-rally',lunar.key,aurora.key,dawn.key]);
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
-assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key]);
+assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey',moonlight.key,ribbon.key]);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf cannot repeat a title back to back');
 assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box','yard/pocket-lagunita-lakeshore','yard/pocket-octet-night',park.key,rain.key]);
 assert.equal(new Set(registered).size,registered.length);

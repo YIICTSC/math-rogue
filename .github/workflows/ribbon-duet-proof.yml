@@ -1,0 +1,119 @@
+name: Ribbon Duet scoped MIT and cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-ribbon-duet','codex/mini-game-rush-audio-visual-80-ribbon-duet-codex']
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/mamacos-ribbon-duet/
+            public/arcade/ribbon-duet/
+            scripts/build-ribbon-duet.sh
+            scripts/test-ribbon-duet-native.mjs
+            scripts/fixtures/ribbon-duet-courts.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prove exact Tony Mamacos Arduboy source and MIT file
+        run: |
+          base=https://raw.githubusercontent.com/tonym128/stickfighter/deb2492720c4dc15427a72f9516116ada189438e
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/mamacos-mit"
+          curl -fsS --retry 3 "$base/Game.cpp" -o "$RUNNER_TEMP/mamacos-game"
+          curl -fsS --retry 3 "$base/README.md" -o "$RUNNER_TEMP/mamacos-readme"
+          test "$(git hash-object "$RUNNER_TEMP/mamacos-mit")" = 719e369e23b27b279afb13d1b3efd2e19907f05c
+          test "$(git hash-object "$RUNNER_TEMP/mamacos-game")" = de5874265296ce9a633049bb310a14000dbcf109
+          test "$(git hash-object "$RUNNER_TEMP/mamacos-readme")" = 8666d107cb572f431942e2ee3b8dbe6bd19ef4dd
+          cmp "$RUNNER_TEMP/mamacos-mit" public/arcade/ribbon-duet/COPYING.txt
+      - name: Reproducible engine and parity
+        run: |
+          sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet.wasm"
+          sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet-repeat.wasm"
+          cmp "$RUNNER_TEMP/duet.wasm" "$RUNNER_TEMP/duet-repeat.wasm"
+          if test -e public/arcade/ribbon-duet/core.wasm; then cmp "$RUNNER_TEMP/duet.wasm" public/arcade/ribbon-duet/core.wasm; fi
+          DUET_NATIVE=1 sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet-native"
+          node scripts/test-ribbon-duet-native.mjs "$RUNNER_TEMP/duet-native" "$RUNNER_TEMP/duet.wasm"
+          wc -c "$RUNNER_TEMP/duet.wasm"
+          sha256sum "$RUNNER_TEMP/duet.wasm"
+          git hash-object "$RUNNER_TEMP/duet.wasm"
+          if ! test -e public/arcade/ribbon-duet/core.wasm; then echo "DUET_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/duet.wasm")"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ribbon-duet-compiled
+          path: ${{ runner.temp }}/duet.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/ribbon-duet/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/ribbon-duet/
+            vendor/mamacos-ribbon-duet/
+            scripts/build-ribbon-duet.sh
+            scripts/test-ribbon-duet-browser.mjs
+            scripts/fixtures/ribbon-duet-courts.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict cabinet TypeScript and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/duet-deps" --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s "$RUNNER_TEMP/duet-deps/node_modules" node_modules
+          "$RUNNER_TEMP/duet-deps/node_modules/.bin/tsc" --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/ribbon-duet/RibbonDuet.tsx
+          "$RUNNER_TEMP/duet-deps/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          if ! test -e public/arcade/ribbon-duet/core.wasm; then sh scripts/build-ribbon-duet.sh; fi
+          DUET_PROOF="$RUNNER_TEMP/duet-cabinet-proof" node scripts/test-ribbon-duet-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ribbon-duet-real-browser
+          path: ${{ runner.temp }}/duet-cabinet-proof
+          if-no-files-found: error
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-ribbon-duet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real game discovery and independent full progress
+        env:
+          POCKET_NATURAL_ONLY: ribbon
+          QA_OUTPUT: ribbon-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ribbon-duet-real-rush
+          path: ribbon-rush-proof
+          if-no-files-found: ignore

@@ -140,6 +140,12 @@ on:
       - 'public/arcade/phase-rail-workshop/**'
       - 'scripts/test-overnight-gear-courier-*.mjs'
       - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/ribbon-duet-rush-driver.mjs'
+      - 'scripts/fixtures/ribbon-duet-courts.mjs'
+      - 'scripts/test-ribbon-duet-*.mjs'
+      - 'scripts/build-ribbon-duet.sh'
+      - 'vendor/mamacos-ribbon-duet/**'
+      - 'public/arcade/ribbon-duet/**'
       - 'scripts/fixtures/acorn-loop-catcher-rush-driver.mjs'
       - 'scripts/fixtures/orbit-ledger-rush-driver.mjs'
       - 'scripts/fixtures/acorn-loop-routes.mjs'
@@ -402,11 +408,11 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        # Run all 420 real input cases in four 105-case suites; allow slower browser runners enough margin.
+        # Run all 428 real input cases in four 107-case suites; allow slower browser runners enough margin.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -470,6 +476,9 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/mamacos-ribbon-duet
+            public/arcade/ribbon-duet
+            scripts/fixtures/ribbon-duet-courts.mjs
             vendor/phoboslab-acorn-scope
             public/arcade/acorn-loop-catcher
             scripts/fixtures/acorn-loop-routes.mjs
@@ -1187,6 +1196,19 @@ jobs:
           cmp /tmp/acorn.wasm public/arcade/acorn-loop-catcher/core.wasm
           ACORN_NATIVE=1 sh scripts/build-acorn-loop-catcher.sh /tmp/acorn-oracle
           node scripts/test-acorn-loop-catcher-native.mjs /tmp/acorn.wasm /tmp/acorn-oracle
+
+      - name: Verify Tony Mamacos MIT scope and reproduce the Ribbon Duet core
+        run: |
+          base=https://raw.githubusercontent.com/tonym128/stickfighter/deb2492720c4dc15427a72f9516116ada189438e
+          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/mamacos-mit"
+          curl -fsS --retry 3 "$base/Game.cpp" -o "$RUNNER_TEMP/mamacos-game"
+          test "$(git hash-object "$RUNNER_TEMP/mamacos-mit")" = 719e369e23b27b279afb13d1b3efd2e19907f05c
+          test "$(git hash-object "$RUNNER_TEMP/mamacos-game")" = de5874265296ce9a633049bb310a14000dbcf109
+          cmp "$RUNNER_TEMP/mamacos-mit" public/arcade/ribbon-duet/COPYING.txt
+          sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet.wasm"
+          cmp "$RUNNER_TEMP/duet.wasm" public/arcade/ribbon-duet/core.wasm
+          DUET_NATIVE=1 sh scripts/build-ribbon-duet.sh "$RUNNER_TEMP/duet-native"
+          node scripts/test-ribbon-duet-native.mjs "$RUNNER_TEMP/duet-native" "$RUNNER_TEMP/duet.wasm"
 
   verify:
     name: verify
