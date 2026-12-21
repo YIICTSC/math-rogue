@@ -41,30 +41,24 @@ async function device(play,w,h,limit,opt={}){
 }
 async function compareArchiveLayers(p,label,w,safe) {
  const geometry=await p.evaluate(()=>{
+  const body=document.querySelector('.asr-library-player-body');
   const rect=(sel)=>{
    const el=document.querySelector(sel),r=el?.getBoundingClientRect(),g=el&&getComputedStyle(el);
-   return r&&{x:r.x,w:r.width,center:r.x+r.width/2,pad:[g.paddingLeft,g.paddingRight],outer:[g.marginLeft,g.marginRight],safe:g.getPropertyValue('--rush-safe-left').trim(),overflow:g.overflowX,columns:g.gridTemplateColumns,display:g.display};
+   return r&&{x:r.x,w:r.width,center:r.x+r.width/2,pad:[g.paddingLeft,g.paddingRight],gutter:g.scrollbarGutter};
   };
-  const measure=()=>({inner:[innerWidth,document.documentElement.clientWidth,visualViewport?.width], shell:rect('.app-shell'),stage:rect('.app-screen-stage'),wrapper:rect('.asr-library-player'),body:rect('.asr-library-player-body'),pilot:rect('.bv-pilot'),well:rect('.arduboy-case-well'),cabinet:rect('.arduboy-console'),lcd:rect('.arduboy-display')});
+  const measure=()=>({inner:[innerWidth,document.documentElement.clientWidth,visualViewport?.width],stage:rect('.app-screen-stage'),wrapper:rect('.asr-library-player'),body:rect('.asr-library-player-body'),pilot:rect('.bv-pilot'),well:rect('.arduboy-case-well'),lcd:rect('.arduboy-display')});
   const styled=measure();
-  let clean, cut=0;
-  for(const sheet of document.styleSheets){
-   let rules;try{rules=Array.from(sheet.cssRules);}catch{continue;}
-   const first=rules.findIndex(r=>r.style?.getPropertyValue('--rush-ink'));
-   if(first<0)continue;
-   const last=rules.findIndex((r,i)=>i>first&&/prefers-reduced-motion/.test(r.conditionText??'')&&Array.from(r.cssRules??[]).some(child=>child.selectorText?.includes('.asr-verdict')&&child.style?.animation==='none'));
-   if(last<first)continue;
-   cut=last-first+1;const copied=rules.slice(first,last+1).map(r=>r.cssText);
-   for(let i=last;i>=first;i--)sheet.deleteRule(i);
-   try{clean=measure();}finally{for(let i=0;i<copied.length;i++)sheet.insertRule(copied[i],first+i);}
-   break;
-  }
-  return {styled,clean,cut};
+  // Reapply the shipped touch viewport's 'auto' gutter in the same real cabinet, then restore it.
+  const original=body.style.getPropertyValue('scrollbar-gutter'),priority=body.style.getPropertyPriority('scrollbar-gutter');
+  body.style.setProperty('scrollbar-gutter','auto','important');
+  let clean;
+  try{clean=measure();}finally{if(original)body.style.setProperty('scrollbar-gutter',original,priority);else body.style.removeProperty('scrollbar-gutter');}
+  return {styled,clean};
  });
- assert(geometry.clean&&geometry.cut>20,'exact production sheet comparison removed only the added CSS block');
  const expected=(w+safe.left-safe.right)/2;
  console.log('ARCHIVE NOTCH COMPARISON',label,JSON.stringify({expected,...geometry}));
- assert.equal(await css(p.locator('.bv-header h1'),'color'),color.amber,'theme restored after geometry comparison');
+ assert.equal(geometry.styled.body.gutter,'stable both-edges','balanced gutters apply only in landscape archive');
+ assert.equal(geometry.clean.body.gutter,'auto','preexisting scroll policy was also measured');
  const d=geometry.styled.lcd.center-expected;
  if(Math.abs(d)>1.5)layoutFailures.push({label,offset:d,oldOffset:geometry.clean.lcd.center-expected});
 }
@@ -78,9 +72,9 @@ try {
  const phone=await webkit.launch();
  browsers=[desk,phone];
  for(const [label,b,w,h,touch,safe] of [
+  ['phone-landscape',phone,844,390,true,{top:0,left:47,right:0,bottom:18}],
   ['desktop',desk,1280,800,false,{top:0,left:0,right:0,bottom:0}],
   ['phone-portrait',phone,390,844,true,{top:44,left:0,right:0,bottom:24}],
-  ['phone-landscape',phone,844,390,true,{top:0,left:47,right:0,bottom:18}],
   ['compact-portrait',phone,320,568,true,{top:0,left:0,right:0,bottom:0}],
  ]){
   const cx=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,locale:'ja-JP',reducedMotion:'reduce',serviceWorkers:'block'});

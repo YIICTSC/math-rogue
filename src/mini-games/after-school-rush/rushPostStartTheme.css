@@ -265,6 +265,13 @@
   --library-player-ink: var(--rush-paper);
 }
 .asr-library-player[data-asr-full-player] .asr-library-player-nav { background: var(--rush-panel); }
+@media (orientation: landscape) {
+  /* A classic thin scrollbar must not pull the archive LCD away from the
+     notch-safe center. Overlay scrollbars keep both gutters at zero. */
+  .asr-library-player[data-asr-full-player] > .asr-library-player-body {
+    scrollbar-gutter: stable both-edges;
+  }
+}
 /* Individual full cabinets had their own page backdrops; only unify their
    outer glass and chrome, never descendants of the physical display. */
 .asr-library-player[data-asr-full-player] .asr-library-player-body > :is(.hopper-spire,.asr-licensed-pocket),
