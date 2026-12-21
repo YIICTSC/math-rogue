@@ -64,6 +64,7 @@ export function AutomatonPostcardSlide({embedded=false,paused=false,palette='ori
  }
  useEffect(()=>{
   const abort=new AbortController();
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   let engine:Engine|undefined,scene:Scene=short?'field':'title',room=0,open=1,best=0,frozen=false,complete=false;
   let last=0,elapsed=0,frame=0,padLock=true,oldPad=0,serial=0,drawKey='',viewKey='';
   ready.current=false;inputs.current=[];setLoad('waiting');
@@ -124,11 +125,11 @@ export function AutomatonPostcardSlide({embedded=false,paused=false,palette='ori
    const state=scene==='field'?snapshot(engine):undefined;
    const next:View={scene,room,phase:cut?3:state?.phase??0,frozen,moves:state?.moves??0,preview:!!state?.preview,undo:!!state?.undo};
    const v=Object.values(next).join('/');if(v!==viewKey){viewKey=v;setView(next);}
-   const repaint=[v,state?.blank,state?.animation,state?.serial,state?.ticks,state?.cells.join(''),o.languageMode,o.palette,+cut,open,best].join(':');
+   const repaint=[v,state?.blank,state?.animation,state?.serial,state?.ticks,state?.cells.join(''),o.languageMode,o.palette,+cut,+reduce.matches,open,best].join(':');
    if(repaint!==drawKey){
     drawKey=repaint;
     const ctx=canvas.current?.getContext('2d');
-    if(ctx)drawPostcard(ctx,scene,state,room,open,best,o.languageMode!=='ENGLISH',o.palette,frozen,cut);
+    if(ctx)drawPostcard(ctx,scene,reduce.matches&&state?{...state,animation:0}:state,room,open,best,o.languageMode!=='ENGLISH',o.palette,frozen,cut);
     const d=root.current?.dataset;if(d){
      d.postcardScene=scene;d.postcardPhase=String(next.phase);d.postcardRoom=String(room);d.postcardOpen=String(open);
      d.postcardBlank=String(state?.blank??-1);d.postcardSide=String(state?.side??0);d.postcardMoves=String(next.moves);

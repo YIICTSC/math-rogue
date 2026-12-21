@@ -48,7 +48,7 @@ try{
  browser=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  const url='http://127.0.0.1:'+server.address().port+root;
  for(const [width,height,touch,kind] of [[1280,800,false,'all-rooms'],[844,390,true,'full-mute'],[568,320,true,'mapped-clear'],[390,844,true,'short-clear'],[320,568,true,'bad-route'],[414,896,true,'expiry'],[932,430,true,'host-authority']]){
-  const short=!['all-rooms','full-mute'].includes(kind),host=kind==='host-authority',page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch});
+  const short=!['all-rooms','full-mute'].includes(kind),host=kind==='host-authority',page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:kind==='mapped-clear'?'reduce':'no-preference'});
   const logs=[];page.on('pageerror',e=>logs.push(e.message));
   await page.clock.install({time:new Date('2026-12-04T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-04T12:00:04Z'));
@@ -107,7 +107,7 @@ try{
     await sleep(350);await solveRoom(0);
     const v=await save();assert.equal(v.open,2);assert.equal(v.best,124);const routed=(await read()).tones;assert(routed.some(a=>a.some(level=>Math.abs(level-.37)<1e-5)),'new sound reaches only local scope: '+JSON.stringify(routed));
     await page.reload({waitUntil:'domcontentloaded'});await wait('scene','title');await btn(16);await wait('room',1);await btn(16);await wait('scene','field');
-    for(let i=1;i<8;i++){await wait('room',i);await solveRoom(i);await btn(16);}
+    for(let i=1;i<8;i++){await wait('room',i);if(i===4){await tick(70);await picture('4x4-postcard');}await solveRoom(i);await btn(16);}
     await wait('scene','complete');assert.equal((await save()).open,8);await picture('all-clear');
    }else{
     const soundToggle=page.getByRole('button',{name:'ゲームのおと'});
@@ -126,8 +126,8 @@ try{
   }else if(kind==='expiry'){
     await tick(12400);await wait('phase',3);const d=await read();assert.deepEqual(d.ended,[false]);assert.equal(d.found,0);
   }else if(kind==='bad-route'){
-    const before=toHex(Postcard.short.grid);
-    await btn(32);await wait('preview',1);await btn(8);await btn(2);assert.equal(await at('cells'),before);
+    const before=toHex(Postcard.short.grid),gameLCD=await canvas.evaluate(c=>c.toDataURL());
+    await btn(32);await wait('preview',1);assert.notEqual(await canvas.evaluate(c=>c.toDataURL()),gameLCD,'real preview draws a different LCD');await btn(8);await btn(2);assert.equal(await at('cells'),before);
     await btn(32);await wait('preview',0);
     await btn(4);await btn(4);await wait('blank',1);await wait('moves',1); // genuine off-route then edge denial
     assert.equal((await read()).found,0);
