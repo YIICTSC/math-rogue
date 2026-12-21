@@ -2,6 +2,30 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {frostBoards as courses,frostDirections as dir} from './fixtures/frostglass-boards.mjs';
+// Independent breadth-first geometry check: not based on the native transition implementation.
+function shortestRoom(b,passOther){
+ const map=b.terrain.join(''),transitions=[[-1,0],[1,0],[0,-1],[0,1]];
+ const todo=[[b.p,b.q,0]],used=new Set([b.p*48+b.q]);
+ for(let i=0;i<todo.length;i++){
+  const [a,z,moves]=todo[i];if(a===b.gp&&z===b.gq)return moves;
+  for(const focus of [0,1])for(const [dx,dy] of transitions){
+   const pos=focus?z:a,other=focus?a:z;let x=pos%8,y=Math.floor(pos/8);
+   for(;;){
+    const nx=x+dx,ny=y+dy,j=ny*8+nx;
+    if(nx<0||nx>7||ny<0||ny>5||map[j]==='#'||!passOther&&j===other)break;
+    x=nx;y=ny;if(map[j]==='+')break;
+   }
+   const at=y*8+x;if(at===pos)continue;
+   const ua=focus?a:at,uz=focus?at:z,k=ua*48+uz;
+   if(!used.has(k)){used.add(k);todo.push([ua,uz,moves+1]);}
+  }
+ }
+ return Infinity;
+}
+for(const b of courses){
+ assert.equal(shortestRoom(b,false),b.plan.length,'the independent shortest path matches actual authored traces');
+ assert(shortestRoom(b,true)>b.plan.length+2,'the sample that blocks its partner materially changes the puzzle');
+}
 const [wasm,oracle]=process.argv.slice(2);
 const module=await WebAssembly.compile(await readFile(wasm));
 assert.deepEqual(WebAssembly.Module.imports(module),[]);

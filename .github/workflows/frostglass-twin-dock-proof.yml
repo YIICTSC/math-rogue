@@ -46,9 +46,7 @@ jobs:
           sh scripts/build-frostglass-twin-dock.sh /tmp/frost.wasm
           sh scripts/build-frostglass-twin-dock.sh /tmp/frost-repeat.wasm
           cmp /tmp/frost.wasm /tmp/frost-repeat.wasm
-          if [ -f public/arcade/frostglass-twin-dock/core.wasm ]; then
-            cmp /tmp/frost.wasm public/arcade/frostglass-twin-dock/core.wasm
-          fi
+          cmp /tmp/frost.wasm public/arcade/frostglass-twin-dock/core.wasm
           FROST_NATIVE=1 sh scripts/build-frostglass-twin-dock.sh /tmp/frost-oracle
           node scripts/test-frostglass-twin-dock-native.mjs /tmp/frost.wasm /tmp/frost-oracle
           printf 'FROST_WASM_BASE64='
@@ -73,11 +71,7 @@ jobs:
       - name: Use the verified engine and exercise six genuine cabinet viewports
         run: |
           sh scripts/build-frostglass-twin-dock.sh /tmp/frost-screen.wasm
-          if [ -f public/arcade/frostglass-twin-dock/core.wasm ]; then
-            cmp /tmp/frost-screen.wasm public/arcade/frostglass-twin-dock/core.wasm
-          else
-            cp /tmp/frost-screen.wasm public/arcade/frostglass-twin-dock/core.wasm
-          fi
+          cmp /tmp/frost-screen.wasm public/arcade/frostglass-twin-dock/core.wasm
           node scripts/test-frostglass-twin-dock-browser.mjs
         env:
           FROST_PROOF: frost-proof
