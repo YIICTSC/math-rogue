@@ -1,0 +1,60 @@
+name: Icicle Tray Keeper isolated proof
+on:
+  push:
+    branches: ['codex/rush-icicle-tray*']
+    paths:
+      - '.github/workflows/rush-icicle-tray-keeper-isolated.yml'
+      - 'public/arcade/icicle-tray-keeper/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-icicle-tray-keeper.webp'
+      - 'vendor/combee-icicle-tray/**'
+      - 'src/mini-games/after-school-rush/pocket/icicle-tray-keeper/**'
+      - 'scripts/*icicle-tray*'
+      - 'scripts/fixtures/*icicle-tray*'
+permissions:
+  contents: read
+concurrency:
+  group: icicle-tray-keeper-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Pin exact copyright receipt and package boundary
+        run: |
+          test "$(git hash-object public/arcade/icicle-tray-keeper/COPYING.txt)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(head -c 610 public/arcade/icicle-tray-keeper/NOTICE.txt | git hash-object --stdin)" = 00e26120c4d5cead8d878ecce5d154df44a7e561
+          ! find public/arcade/icicle-tray-keeper -iname '*.hex' -o -iname '*.bin' -o -iname '*.arduboy' | grep -q .
+      - name: Exact native and import-free Wasm deterministic replay
+        run: |
+          mkdir -p ice-proof
+          ICE_NATIVE=1 sh scripts/build-icicle-tray.sh /tmp/ice
+          sh scripts/build-icicle-tray.sh ice-proof/core.wasm
+          node scripts/test-icicle-tray-native.mjs /tmp/ice ice-proof/core.wasm
+          if test -f public/arcade/icicle-tray-keeper/core.wasm; then cmp public/arcade/icicle-tray-keeper/core.wasm ice-proof/core.wasm; fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run typecheck
+      - name: Real input, clock scopes, local audio and actual LCD thumbnail
+        env:
+          ICE_PROOF: ice-proof
+          ICE_WASM: ice-proof/core.wasm
+        run: node scripts/test-icicle-tray-browser.mjs
+      - name: Exact packaged real-game thumbnails
+        run: |
+          img=yard--pocket-icicle-tray-keeper.webp
+          if test -f public/sprites/after-school-rush/gameplay-thumbs/$img; then cmp public/sprites/after-school-rush/gameplay-thumbs/$img ice-proof/$img; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: icicle-tray-keeper-exact-proof
+          path: ice-proof
+          if-no-files-found: warn
