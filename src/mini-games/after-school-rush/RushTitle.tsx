@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
 import { assetUrl } from '../../utils/assetPaths';
 import type { Localize } from './art';
 import { POCKET_ORIGINS } from './pocket/genreCatalog';
@@ -12,16 +12,20 @@ const sourceNotices = 'https://github.com/YIICTSC/math-rogue/tree/main/public/ar
 
 function GameTitleStrip({ ids, direction }: {ids: readonly string[];direction:'left'|'right';}) {
   if(!ids.length)return null;
-  return <div className="asr-title-strip" data-scroll-direction={direction} aria-hidden="true">
+  const pages=Array.from({length:Math.ceil(ids.length/4)},(_,index)=>ids.slice(index*4,index*4+4));
+  const reelStyle={'--rush-reel-pages':pages.length} as CSSProperties;
+  return <div className="asr-title-strip" data-scroll-direction={direction} data-rush-reel-pages={pages.length} style={reelStyle} aria-hidden="true">
     <div className="asr-title-strip-track">
       <div className="asr-title-strip-reel">
-        {ids.map(id=>{
-          const src=getRushGameplayThumb(id);
-          return src?<figure key={id} data-rush-title-shot={id}>
-            <img src={src} alt="" decoding="async" loading="lazy" width={256} height={128}/>
-            <figcaption>{POCKET_ORIGINS[id as LicensedPocketKey].title}</figcaption>
-          </figure>:null;
-        })}
+        {pages.map((page,index)=><div className="asr-title-strip-page" key={index}>
+          {page.map(id=>{
+            const src=getRushGameplayThumb(id);
+            return src?<figure key={id} data-rush-title-shot={id}>
+              <img src={src} alt="" decoding="async" loading="lazy" width={256} height={128}/>
+              <figcaption>{POCKET_ORIGINS[id as LicensedPocketKey].title}</figcaption>
+            </figure>:null;
+          })}
+        </div>)}
       </div>
     </div>
   </div>;

@@ -1,0 +1,49 @@
+name: Rush portrait title and safe controls
+on:
+  push:
+    branches: ['codex/rush-title-portrait-layout-proof*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-title-portrait-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-title:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Do not change the two shipped title illustrations
+        run: |
+          test "$(git hash-object public/sprites/after-school-rush/arduboy-title-landscape.webp)" = ce9cd1463e2cf66d046df4b347f9484969ae62fb
+          test "$(git hash-object public/sprites/after-school-rush/arduboy-title-portrait.webp)" = 35936a20c1d1a19c05d4bc15fcf0a1c37e272239
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm run build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Measure the real title and navigate both unchanged entrances
+        run: node scripts/test-rush-title-portrait-browser.mjs
+        env:
+          QA_ENGINE: ${{ matrix.browser }}
+          QA_OUTPUT: rush-title-portrait-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-title-portrait-${{ matrix.browser }}
+          path: rush-title-portrait-proof/
+          if-no-files-found: ignore
