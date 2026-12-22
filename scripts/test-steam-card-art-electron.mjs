@@ -32,9 +32,9 @@ try {
   // Electron resolves app.asar with its own FS; compare real files here rather
   // than reading pixels from a canvas (file: URLs can taint a canvas).
   const digests = await app.evaluate(async ({ app }, files) => {
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    const { createHash } = await import('node:crypto');
+    const fs = process.getBuiltinModule('node:fs').promises;
+    const path = process.getBuiltinModule('node:path');
+    const { createHash } = process.getBuiltinModule('node:crypto');
     return Promise.all(files.map(name => fs.readFile(path.join(app.getAppPath(), 'dist', 'card-illustrations', name))
       .then(bytes => createHash('sha256').update(bytes).digest('hex'))));
   }, manifest.cardArt.sampleFiles);
