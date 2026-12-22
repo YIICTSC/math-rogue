@@ -1,0 +1,57 @@
+name: Card Club one-screen hero selection
+on:
+  push:
+    branches: [main, 'codex/card-club-hero-one-screen']
+    paths:
+      - 'src/mini-games/card-club/CardClub.tsx'
+      - 'src/mini-games/card-club/ClubSetup.tsx'
+      - 'src/mini-games/card-club/heroPicker.css'
+      - 'scripts/test-card-club-hero-viewport-browser.mjs'
+      - '.github/workflows/card-club-hero-viewport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/card-club-hero-qa
+      CARD_CLUB_BROWSER: ${{ matrix.browser }}
+      APP_URL: http://127.0.0.1:4197/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Drive the real mini-game menu and card tables
+        shell: bash
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort >/tmp/card-club-hero-vite.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for n in {1..50}; do
+            if curl --fail --silent "$APP_URL" >/dev/null; then break; fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then cat /tmp/card-club-hero-vite.log; exit 1; fi
+            sleep 1
+          done
+          curl --fail --silent "$APP_URL" >/dev/null
+          node scripts/test-card-club-hero-viewport-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-club-hero-viewport-${{ matrix.browser }}
+          path: |
+            /tmp/card-club-hero-qa
+            /tmp/card-club-hero-vite.log

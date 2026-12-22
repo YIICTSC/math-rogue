@@ -1,0 +1,185 @@
+/* The lobby, game catalogue and tables keep their existing layouts. */
+.cc-online-entry .cc-picker-fields { display: contents; }
+
+.card-club:is(.cc-page-hero, :has(> .cc-hero-picker)) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding:
+    max(3px, var(--cc-hero-safe-top, env(safe-area-inset-top)))
+    max(6px, var(--cc-hero-safe-right, env(safe-area-inset-right)))
+    max(6px, var(--cc-hero-safe-bottom, env(safe-area-inset-bottom)))
+    max(6px, var(--cc-hero-safe-left, env(safe-area-inset-left)));
+}
+.card-club:is(.cc-page-hero, :has(> .cc-hero-picker)) > .cc-header {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  width: min(100%, 1000px);
+  align-self: center;
+  border-radius: 10px;
+}
+.card-club:is(.cc-page-hero, :has(> .cc-hero-picker)) > .cc-header > button {
+  min-width: 44px;
+  padding: 5px 10px;
+}
+.card-club:is(.cc-page-hero, :has(> .cc-hero-picker)) > .cc-header > .cc-brand { padding-inline: 8px; }
+
+.card-club > .cc-hero-picker {
+  --cc-picker-gap: 5px;
+  align-self: center;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-areas: "heading fields" "roster roster" "actions actions";
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  gap: var(--cc-picker-gap);
+  width: 100%;
+  min-width: 0;
+  max-width: 780px;
+  max-height: 740px;
+  margin: 0 auto;
+  padding: clamp(5px, 1.4vmin, 12px);
+  border-radius: 14px;
+}
+.card-club .cc-hero-picker > .cc-picker-heading {
+  grid-area: heading;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.card-club .cc-picker-heading h1 { font-size: clamp(14px, 3.4vmin, 25px); line-height: 1.15; margin: 0; }
+.card-club .cc-picker-heading small {
+  font-size: clamp(11px, 2.8vmin, 15px);
+  color: #ffe3a2;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.card-club .cc-hero-picker > .cc-picker-fields {
+  grid-area: fields;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-content: center;
+  min-width: 0;
+}
+.card-club .cc-hero-picker .cc-picker-fields label {
+  min-width: 0;
+  gap: 1px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.card-club .cc-hero-picker .cc-picker-fields input {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 6px;
+  font-size: 16px;
+}
+.card-club .cc-hero-picker > .cc-heroes {
+  grid-area: roster;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  grid-auto-rows: minmax(44px, 1fr);
+  gap: var(--cc-picker-gap);
+  margin: 0;
+  max-height: none;
+  overflow: visible;
+}
+.card-club .cc-hero-picker .cc-heroes > button {
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  justify-items: center;
+  gap: 1px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 1px;
+  border-radius: 6px;
+  touch-action: manipulation;
+}
+.card-club .cc-hero-picker .cc-heroes > button[aria-pressed="true"] {
+  border: 1px solid #ffdf80;
+  background: #38515c;
+  box-shadow: inset 0 0 0 2px #ffdf80;
+}
+.card-club .cc-hero-picker .cc-heroes > button[aria-pressed="true"]::after {
+  content: '✓';
+  position: absolute;
+  inset: 2px 2px auto auto;
+  background: #ffdf80;
+  color: #102532;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 950;
+  pointer-events: none;
+}
+.card-club .cc-hero-picker .cc-heroes > button:focus-visible {
+  outline-offset: -3px;
+}
+.card-club .cc-hero-picker .cc-heroes .cc-face {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1.25;
+  border-radius: 4px;
+}
+.card-club .cc-hero-picker .cc-heroes small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  font-size: clamp(11px, 2.9vmin, 14px);
+  line-height: 1.08;
+  max-width: 100%;
+}
+.card-club .cc-hero-picker > .cc-picker-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+}
+.card-club .cc-hero-picker .cc-picker-actions > button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 6px;
+  font-size: clamp(12px, 3.2vmin, 16px);
+  line-height: 1.15;
+}
+.card-club .cc-hero-picker .cc-picker-actions > .cc-primary { flex: 1; }
+
+@media (max-width: 599px) {
+  .card-club > .cc-hero-picker { --cc-picker-gap: 4px; }
+  .card-club .cc-hero-picker > .cc-heroes { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+}
+@media (max-width: 359px) {
+  .card-club .cc-hero-picker > .cc-heroes { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .card-club > .cc-hero-picker {
+    --cc-picker-gap: 4px;
+    grid-template-areas: "heading roster" "fields roster" "actions roster";
+    grid-template-columns: clamp(108px, 23%, 178px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    max-width: 1000px;
+  }
+  .card-club .cc-hero-picker > .cc-picker-fields {
+    grid-auto-flow: row;
+    align-content: start;
+  }
+  .card-club .cc-hero-picker > .cc-heroes {
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  }
+  .card-club .cc-hero-picker > .cc-picker-actions {
+    flex-wrap: wrap;
+  }
+}
