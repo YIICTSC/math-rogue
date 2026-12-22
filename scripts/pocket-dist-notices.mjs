@@ -1,5 +1,17 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/compass-turn-observatory/core.wasm', required: true, notices: [
+    'arcade/compass-turn-observatory/COPYING.txt', 'arcade/compass-turn-observatory/SOURCE.txt', 'arcade/compass-turn-observatory/BUILD.txt',
+  ] },
+  { core: 'arcade/star-lantern-escort/core.wasm', required: true, notices: [
+    'arcade/star-lantern-escort/COPYING.txt', 'arcade/star-lantern-escort/SOURCE.txt', 'arcade/star-lantern-escort/BUILD.txt',
+  ] },
+  { core: 'arcade/thermal-specimen-trail/core.wasm', required: true, notices: [
+    'arcade/thermal-specimen-trail/COPYING.txt', 'arcade/thermal-specimen-trail/SOURCE.txt', 'arcade/thermal-specimen-trail/BUILD.txt',
+  ] },
+  { core: 'arcade/paperwing-formation/core.wasm', required: true, notices: [
+    'arcade/paperwing-formation/COPYING.txt', 'arcade/paperwing-formation/SOURCE.txt', 'arcade/paperwing-formation/BUILD.txt',
+  ] },
   { core: 'arcade/moonlight-mini-putt/core.wasm', required: true, notices: [
     'arcade/moonlight-mini-putt/COPYING.txt', 'arcade/moonlight-mini-putt/SOURCE.txt', 'arcade/moonlight-mini-putt/BUILD.txt',
   ] },

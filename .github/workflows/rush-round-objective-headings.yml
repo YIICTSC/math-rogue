@@ -1,7 +1,7 @@
 name: Rush per-game objective headings proof
 on:
   push:
-    branches: [codex/rush-round-objective-headings]
+    branches: [codex/rush-round-objective-headings, codex/rush-121-integration-preflight, codex/mini-game-rush-audio-visual-121-four-cabinet-batch, codex/mini-game-rush-audio-visual-121-steam-base, codex/mini-game-rush-audio-visual-121-steam-base-final]
   workflow_dispatch:
 permissions:
   contents: read
