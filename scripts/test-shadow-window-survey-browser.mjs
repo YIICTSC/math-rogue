@@ -18,7 +18,7 @@ const src=[
  "import {createRoot} from 'react-dom/client';",
  "import {ShadowWindowSurvey} from './src/mini-games/after-school-rush/pocket/shadow-window-survey/ShadowWindowSurvey';",
  "import {PocketNativeAudio,PocketNativeAudioContext} from './src/mini-games/after-school-rush/pocket/nativeAudio';",
- "const q=new URLSearchParams(location.search),short=q.has('short'), mode=q.get('mode');",
+ "const q=new URLSearchParams(location.search),short=q.has('short'), mode=q.get('mode'), jikkuri=mode==='jikkuri'||mode==='jikkuri-loss';",
  "window.shadowProof={found:0,ends:[],scores:[],voices:[],level:.41};",
  "const scope=new PocketNativeAudio(()=>({bgm:0,sfx:window.shadowProof.level})),nodes=[];const original=AudioNode.prototype.connect,start=OscillatorNode.prototype.start;",
  "window.shadowSet=n=>{window.shadowProof.level=n;scope.refresh();};",
@@ -28,7 +28,7 @@ const src=[
  "useLayoutEffect(()=>{b.current?.focus();},[]);useLayoutEffect(()=>{if(mode!=='timed')return;const id=setTimeout(()=>C(true),12000);return ()=>clearTimeout(id);},[]);useLayoutEffect(()=>{scope.setAudible(!pause&&!cut);},[pause,cut]);",
  "return <><div className='qa-tools'><button type='button' id='lang' onClick={()=>J(!ja)}>LANG</button><button type='button' id='ink' onClick={()=>I(!ink)}>INK</button><button type='button' id='pause' onClick={()=>P(!pause)}>STOP</button><button type='button' id='cut' onClick={()=>C(true)}>CUT</button></div>",
  "<div data-asr-full-player>{!short&&<button type='button' id='back' ref={b} data-asr-library-back>Back</button>}",
- "<PocketNativeAudioContext.Provider value={scope}><ShadowWindowSurvey embedded={short} palette={ink?'pocket':'original'} languageMode={ja?'HIRAGANA':'ENGLISH'} paused={pause} hostTimedOut={cut} hostOwnsDeadline={mode==='timed'||mode==='jikkuri'} untimedTrial={mode==='jikkuri'}",
+ "<PocketNativeAudioContext.Provider value={scope}><ShadowWindowSurvey embedded={short} palette={ink?'pocket':'original'} languageMode={ja?'HIRAGANA':'ENGLISH'} paused={pause} hostTimedOut={cut} hostOwnsDeadline={mode==='timed'||jikkuri} untimedTrial={jikkuri}",
  "onPlayable={()=>window.shadowProof.found++} onTrialEnd={short?n=>window.shadowProof.ends.push(n):undefined} onScore={n=>window.shadowProof.scores.push(n)} getSfxLevel={()=>window.shadowProof.level}/>",
  "</PocketNativeAudioContext.Provider></div></>;}",
  "createRoot(document.querySelector('#root')).render(<App/>);"
