@@ -43,7 +43,9 @@ const coverageBlocks=4*Math.ceil(largestCategory/3);
 // deck. Measure reach against each category's own aggregate, not a fixed denominator
 // from a smaller roster. The native-deck test independently guards live 512-seed openings.
 const early=new Map();
-const earlySeedCount=8192;
+// Retain the same per-title reach floor while keeping hundreds of samples
+// per title as the largest compatibility category grows.
+const earlySeedCount=Math.max(8192,2**Math.ceil(Math.log2(largestCategory*256)));
 for(let seed=0;seed<earlySeedCount;seed++)for(const slot of [1,3,5]){
  const key=E.rushSpecial(seed,0,slot).key;early.set(key,(early.get(key)??0)+1);
 }
@@ -52,7 +54,7 @@ for(const entry of E.RUSH_ORIGINAL_ENTRIES){
  const categoryMean=pool.reduce((sum,other)=>sum+(early.get(other.key)??0),0)/pool.length;
  assert((early.get(entry.key)??0)>=categoryMean*.65,`Insufficient first-block reach: ${entry.key} (${early.get(entry.key)??0} of ${earlySeedCount})`);
 }
-console.log('PASS retired sequencing first block reach across 8192 consecutive seeds',Object.fromEntries(early));
+console.log('PASS retired sequencing first block reach across '+earlySeedCount+' consecutive seeds',Object.fromEntries(early));
 for(let seed=0;seed<64;seed++){
  const {seq,seen}=timeline(seed,coverageBlocks);assert.deepEqual([...seen].sort(),E.RUSH_ORIGINAL_ENTRIES.map(e=>e.key).sort());
  if(seed<4)assert.deepEqual(timeline(seed,coverageBlocks).seq,seq);
