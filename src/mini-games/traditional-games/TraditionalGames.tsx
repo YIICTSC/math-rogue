@@ -1,6 +1,6 @@
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import { SeatHandCount } from '../shared/SeatHandCount';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -8,6 +8,7 @@ import {
   CircleDot,
   Dice5,
   Link2,
+  MapPin,
   UsersRound,
   X,
 } from 'lucide-react';
@@ -18,7 +19,9 @@ import { CARD_CLUB_VOICE_HEROES } from '../../data/cardClubVoices';
 import { OFFLINE_DISTRIBUTABLE } from '../../config/runtime';
 import { audioService } from '../../services/audioService';
 import { trans } from '../../utils/textUtils';
-import { ClubHeroes, ClubOnlineEntry, Face } from '../card-club/ClubSetup';
+import { normalizeRoomInput } from '../../services/onlineTransport';
+import { ClubHeroes, Face } from '../card-club/ClubSetup';
+import { CARD_CLUB_HEROES } from '../card-club/session';
 import '../card-club/cardClub.css';
 import { copyInviteUrl } from '../shared/copyInviteUrl';
 import { tableRoomCode, tableInviteUrl } from '../shared/tableInvite';
@@ -77,6 +80,46 @@ const familyEntries: Array<{
     piece: 'goita',
   },
 ];
+
+// Locations identify places the games are associated with, not exclusive origins.
+// Peeper: https://sekaiyugi.com/2020/10/18/peeper/ (World Game Museum).
+// Dominoes: https://jis.gov.jm/sdc-hanover-domino-competition-final-on-august-30-in-lucea-bus-park/
+// Crokinole: https://worldcrokinole.com/history.html (World Crokinole Championship).
+// Goita: https://goita.jp/aboutgoita/ (Noto Goita Preservation Society).
+const familyIntroductions: Record<TableFamily, {region: Copy; guide: Copy}> = {
+  domino: {
+    region: ['世界各地・ジャマイカなど', 'Worldwide, including Jamaica', 'せかい かくち・ジャマイカなど'],
+    guide: [
+      '同じ目の牌をつなげる遊び。いろいろなルールで楽しめる。',
+      'Join tiles with matching dots. There are many ways to play.',
+      'おなじ めの はいを つなげる あそび。いろいろな ルールが あるよ。',
+    ],
+  },
+  peeper: {
+    region: ['韓国', 'South Korea', 'かんこく'],
+    guide: [
+      '大富豪に似た牌遊び。より強い組み合わせを出して、手牌を出し切る。',
+      'A tile game like President. Play stronger combinations to empty your hand.',
+      'だいふごうに にた はいあそび。つよい くみあわせで、てもちを だしきろう。',
+    ],
+  },
+  crokinole: {
+    region: ['カナダ・オンタリオ州', 'Ontario, Canada', 'カナダ・オンタリオしゅう'],
+    guide: [
+      '指で円盤をはじいて、丸い盤の中央をねらう遊び。',
+      'Flick discs with your fingers and aim for the middle of the round board.',
+      'ゆびで えんばんを はじいて、まるい ばんの まんなかを ねらうよ。',
+    ],
+  },
+  goita: {
+    region: ['日本・石川県 能登町宇出津', 'Ushitsu, Noto, Ishikawa, Japan', 'にほん・いしかわけん のとまち うしつ'],
+    guide: [
+      '2人組で攻めと受けをくり返し、先に手駒を出し切る遊び。',
+      'Play in pairs: take turns attacking and blocking to empty a hand first.',
+      'ふたりぐみで せめと うけを くりかえし、さきに てごまを だしきるよ。',
+    ],
+  },
+};
 
 const eventCopy: Partial<Record<NonNullable<TableView['event']>['key'], Copy>> = {
   place: ['置いた', 'Placed', 'おいた'],
@@ -214,9 +257,15 @@ export default function TraditionalGames({
   const [dominoSort, setDominoSort] = useState<'level' | 'category' | 'name'>('level');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [showHero, setShowHero] = useState(false);
+  const [heroDraft, setHeroDraft] = useState<string | null>(null);
+  const heroDialog = useRef<HTMLDialogElement>(null);
+  const heroTrigger = useRef<HTMLButtonElement | null>(null);
+  const overviewId = useId();
+  const heroTitleId = useId();
+  const heroOpen = heroDraft !== null;
   const [rules, setRules] = useState(false);
   const [packet, setPacket] = useState<TablePacket | null>(null);
+  const overview = page === 'select' && !game && !packet && !dominoPickerOpen;
   const room = useRef<TraditionalRoom | null>(null);
   const current = packet?.phase === 'game' ? packet.view : null;
   useRecentMiniGameGameplay(Boolean(current));
@@ -266,9 +315,25 @@ export default function TraditionalGames({
     [!!current, localMatch],
   );
 
+  useEffect(() => {
+    const dialog = heroDialog.current;
+    if (!heroOpen || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
+  }, [heroOpen]);
+
+  function closeHeroPicker() {
+    setHeroDraft(null);
+    const trigger = heroTrigger.current;
+    requestAnimationFrame(() => { if (trigger?.isConnected) trigger.focus({ preventScroll: true }); });
+  }
+  function openHeroPicker(event: React.MouseEvent<HTMLButtonElement>) {
+    heroTrigger.current = event.currentTarget;
+    setHeroDraft(hero);
+  }
   function chooseHero(id: string) {
     setHero(id);
-    setShowHero(false);
+    closeHeroPicker();
     try {
       localStorage.setItem(profileKey, id);
     } catch {}
@@ -364,33 +429,48 @@ export default function TraditionalGames({
     setPage(page === 'tutorial' ? 'select' : 'title');
   }
 
+  const showFamilyNotes = game === null && (!packet || packet.phase === 'lobby');
   const selectFamily = (
     <div
-      className="tt-families"
+      className={showFamilyNotes ? 'tt-families tt-families-with-notes' : 'tt-families'}
       role="group"
       aria-label={l('ゲームの種類', 'Game families', 'ゲームの しゅるい')}
     >
-      {familyEntries.map((f) => (
-        <button
-          key={f.id}
-          aria-pressed={game !== null && f.id === family.id}
-          disabled={
-            packet?.phase === 'lobby' &&
-            !seatsFor(f.game).some((n) => n >= packet.members.length) &&
-            f.id !== 'domino'
-          }
-          onClick={() => {
-            if (f.id === 'domino') setDominoPickerOpen(true);
-            else chooseGame(f.game);
-          }}
-          style={{
-            backgroundImage: `linear-gradient(0deg,#151015bd,transparent 67%),url("${tableArt(f.surface)}")`,
-          }}
-        >
-          <img src={tableArt(f.piece)} alt="" />
-          <strong>{say(languageMode, f.name)}</strong>
-        </button>
-      ))}
+      {familyEntries.map((f) => {
+        const about = familyIntroductions[f.id];
+        const description = overviewId + '-' + f.id;
+        return (
+          <button
+            type="button"
+            key={f.id}
+            data-table-family={f.id}
+            aria-label={say(languageMode, f.name)}
+            aria-describedby={showFamilyNotes ? description : undefined}
+            aria-pressed={game !== null && f.id === family.id}
+            disabled={
+              packet?.phase === 'lobby' &&
+              !seatsFor(f.game).some((n) => n >= packet.members.length) &&
+              f.id !== 'domino'
+            }
+            onClick={() => {
+              if (f.id === 'domino') setDominoPickerOpen(true);
+              else chooseGame(f.game);
+            }}
+            style={{
+              backgroundImage: `linear-gradient(0deg,#151015bd,transparent 67%),url("${tableArt(f.surface)}")`,
+            }}
+          >
+            <img src={tableArt(f.piece)} alt="" />
+            <strong>{say(languageMode, f.name)}</strong>
+            {showFamilyNotes && (
+              <span className="tt-family-notes" id={description}>
+                <span className="tt-family-region"><MapPin size={14} aria-hidden="true" />{say(languageMode, about.region)}</span>
+                <span className="tt-family-guide">{say(languageMode, about.guide)}</span>
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 
@@ -504,6 +584,20 @@ export default function TraditionalGames({
     </section>
   );
 
+  const heroButton = (online: boolean) => (
+    <button
+      type="button"
+      className="tt-hero-trigger"
+      disabled={busy || !!packet}
+      aria-haspopup="dialog"
+      aria-expanded={heroOpen}
+      onClick={openHeroPicker}
+    >
+      {online
+        ? l('キャラクター変更', 'Change character', 'キャラクター へんこう')
+        : l('キャラを選ぶ', 'Choose character', 'キャラを えらぶ')}
+    </button>
+  );
   const personPicker = (
     <div className="tt-profile">
       <Face hero={hero} />
@@ -517,24 +611,44 @@ export default function TraditionalGames({
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      <button
-        type="button"
-        disabled={busy || !!packet}
-        aria-expanded={showHero}
-        onClick={() => setShowHero((v) => !v)}
-      >
-        {l('キャラを選ぶ', 'Choose character', 'キャラを えらぶ')}
-      </button>
-      {showHero && (
-        <div className="tt-hero-picker">
-          <ClubHeroes
-            hero={hero}
-            onHero={chooseHero}
-            l={(ja, en) => (languageMode === 'ENGLISH' ? en : trans(ja, languageMode))}
-          />
-        </div>
-      )}
+      {heroButton(false)}
     </div>
+  );
+
+  const hostEntry = page === 'host';
+  const canConnect = !busy && !!name.trim() && (hostEntry || !!tableRoomCode(code));
+  const selectedHero = CARD_CLUB_HEROES.find((option) => option.id === hero);
+  const onlineEntry = (
+    <form
+      className="cc-panel cc-connection cc-online-entry tt-online-entry"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (canConnect) void connect(hostEntry ? 'host' : 'join');
+      }}
+    >
+      <h1>{hostEntry ? l('オンラインの部屋を作る', 'Create online room', 'オンラインの へやを つくる') : l('招待に参加する', 'Join invitation', 'しょうたいに さんかする')}</h1>
+      <p>{hostEntry
+        ? l('部屋を作ったら、招待URLか6桁のコードを友達に送れます。', 'Create a room, then share a link or six-digit code with friends.', 'へやを つくったら、しょうたいURLか 6けたの コードを おくれます。')
+        : l('参加名と招待コードを確認して、部屋に入ります。', 'Check your name and invitation code, then join the room.', 'さんかめいと しょうたいコードを たしかめて、へやに はいります。')}</p>
+      <label>{l('参加名', 'Player name', 'さんかめい')}<input autoComplete="nickname" maxLength={32} value={name} disabled={busy} onChange={(e) => setName(e.target.value)} /></label>
+      {!hostEntry && <label>{l('招待コード', 'Invitation code', 'しょうたいコード')}
+        <input inputMode="numeric" autoComplete="off" maxLength={6} placeholder="000000" value={code} disabled={busy}
+          onChange={(e) => setCode(normalizeRoomInput(e.target.value).replace(/[^0-9]/g, '').slice(0, 6))}
+          onPaste={(e) => {
+            const pasted = traditionalInviteCode(e.clipboardData.getData('text'));
+            if (pasted) { e.preventDefault(); setCode(pasted); }
+          }}
+        />
+      </label>}
+      <div className="cc-profile-preview">
+        <Face hero={hero} />
+        <strong>{selectedHero ? l(selectedHero.name, hero.replace(/^(high-school|magic)-/, '').replaceAll('-', ' '), trans(selectedHero.name, 'HIRAGANA')) : ''}</strong>
+        {heroButton(true)}
+      </div>
+      <button type="submit" className="cc-primary cc-entry-submit" disabled={!canConnect}>
+        {busy ? l('接続中…', 'Connecting…', 'せつぞくちゅう…') : hostEntry ? l('部屋を作る', 'Create room', 'へやを つくる') : l('参加する', 'Join room', 'さんかする')}
+      </button>
+    </form>
   );
 
   if (page === 'title' && !packet)
@@ -593,7 +707,7 @@ export default function TraditionalGames({
 
   return (
     <main
-      className={`traditional-tables tt-theme-${dominoPickerOpen ? 'domino' : family.id}${current ? ' tt-playing' : dominoPickerOpen ? ' tt-browse-dominoes' : ''}`}
+      className={`traditional-tables tt-theme-${dominoPickerOpen ? 'domino' : family.id}${current ? ' tt-playing' : dominoPickerOpen ? ' tt-browse-dominoes' : overview ? ' tt-overview' : ''}`}
       data-table-kind={current?.kind}
       data-gamepad-navigation-root
       data-table-game={activeGame}
@@ -821,19 +935,7 @@ export default function TraditionalGames({
               )}
             </section>
           ) : page === 'host' || page === 'join' ? (
-            <ClubOnlineEntry
-              mode={page}
-              name={name}
-              onName={setName}
-              hero={hero}
-              onHero={chooseHero}
-              code={code}
-              onCode={setCode}
-              busy={busy}
-              l={l}
-              parseInviteCode={traditionalInviteCode}
-              onSubmit={() => void connect(page)}
-            />
+            onlineEntry
           ) : (
             <section className="tt-setup">
               {selectFamily}
@@ -879,6 +981,36 @@ export default function TraditionalGames({
             </section>
           )}
         </>
+      )}
+      {heroDraft !== null && (
+        <dialog
+          ref={heroDialog}
+          className="tt-hero-dialog"
+          aria-labelledby={heroTitleId}
+          onCancel={(e) => { e.preventDefault(); closeHeroPicker(); }}
+          onClose={closeHeroPicker}
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            const box = e.currentTarget.getBoundingClientRect();
+            if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) closeHeroPicker();
+          }}
+        >
+          <header>
+            <h2 id={heroTitleId}>{l('キャラを選ぶ', 'Choose character', 'キャラを えらぶ')}</h2>
+            <button type="button" onClick={closeHeroPicker} aria-label={l('閉じる', 'Close', 'とじる')}><X size={20} /></button>
+          </header>
+          <div className="tt-hero-dialog-list">
+            <ClubHeroes
+              hero={heroDraft}
+              onHero={setHeroDraft}
+              l={(ja, en) => (languageMode === 'ENGLISH' ? en : trans(ja, languageMode))}
+            />
+          </div>
+          <footer>
+            <button type="button" onClick={closeHeroPicker}>{l('キャンセル', 'Cancel', 'キャンセル')}</button>
+            <button type="button" className="tt-primary" onClick={() => chooseHero(heroDraft)}>{l('このキャラにする', 'Confirm character', 'この キャラに する')}</button>
+          </footer>
+        </dialog>
       )}
       {rules && (
         <div className="tt-modal">

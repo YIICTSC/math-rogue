@@ -16,7 +16,7 @@ import { CARD_CLUB_HIRAGANA } from './hiragana';
 import { trans } from '../../utils/textUtils';
 import { CARD_CLUB_HEROES, type ClubPacket } from './session';
 import { definition, referenceGame, type GameId } from './catalog';
-import {ClubHeroes,ClubLobbyPanel,ClubOnlineEntry,Face} from './ClubSetup';
+import {ClubHeroes,ClubLobbyPanel,ClubOnlineEntry,Face,heroName} from './ClubSetup';
 import {cardClubInviteCode} from './invite';
 import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime';
 import { cardLabel, rank, SUITS } from './cards';
@@ -24,6 +24,7 @@ import { actionKey, type Action, type ClubEvent, type ClubView } from './model';
 import { CardClubRoom } from './network';
 import './cardClub.css';
 import './seatedTable.css';
+import './heroPicker.css';
 import { GameChooser } from './GameChooser';
 import { CardFace } from './CardFace';
 import { GameTableExtras } from './GameTableExtras';
@@ -272,11 +273,12 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     </section>}
     {!packet&&(page==='host'||page==='join')&&<ClubOnlineEntry key={page} mode={page} name={name} onName={setName} hero={hero} onHero={setHero}
       code={code} onCode={setCode} busy={busy} l={l} onSubmit={()=>void open(page==='host'?'create':'join')}/>}
-    {!packet&&page==='hero'&&<section className="cc-panel">
-      <h1>{l('キャラクター選択','Choose your character')}</h1>
-      <label>{l('参加名','Player name')}<input maxLength={32} value={name} onChange={e=>setName(e.target.value)} placeholder={l('プレイヤー','Player')}/></label>
+    {!packet&&page==='hero'&&<section className="cc-panel cc-hero-picker">
+      <div className="cc-picker-heading"><h1>{l('キャラクター選択','Choose your character')}</h1>
+        <small aria-live="polite">{heroName(CARD_CLUB_HEROES.find(h=>h.id===hero)!,l)}</small></div>
+      <div className="cc-picker-fields"><label>{l('参加名','Player name')}<input autoComplete="nickname" maxLength={32} value={name} onChange={e=>setName(e.target.value)} placeholder={l('プレイヤー','Player')}/></label></div>
       <ClubHeroes hero={hero} onHero={setHero} l={l}/>
-      <button className="cc-primary" onClick={()=>{remember();setPage('games');}}>{l('このキャラクターでゲーム選択','Choose a game with this character')} →</button>
+      <div className="cc-picker-actions"><button type="button" className="cc-primary" onClick={()=>{remember();setPage('games');}}>{l('このキャラクターでゲーム選択','Choose a game with this character')} →</button></div>
     </section>}
     {!packet&&page==='games'&&<section className="cc-panel">
       <div className="cc-heading"><h1>{l('ゲーム選択','Choose a game')}</h1><Face hero={hero}/></div>
