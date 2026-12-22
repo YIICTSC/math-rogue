@@ -1,0 +1,6 @@
+Campus Cart Survey Trail core, freestanding WebAssembly, no imports.
+Ubuntu 24.04, clang++-18, C++17.
+sh scripts/build-campus-cart-survey.sh /tmp/campus-cart-survey.wasm
+CART_NATIVE=1 sh scripts/build-campus-cart-survey.sh /tmp/campus-cart-survey-native
+node scripts/test-campus-cart-native.mjs /tmp/campus-cart-survey-native /tmp/campus-cart-survey.wasm
+CI builds twice, checks exact bytes against the shipped core and compares a separate move/refusal model with both builds.

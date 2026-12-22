@@ -127,4 +127,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-star-lantern-escort": ["仲間を2人ともマットへ案内しよう。","Lead both friends onto the mat.","ふたりを マットまで つれていこう。"],
   "lab/pocket-thermal-specimen-trail": ["熱の数を合わせ、標本灯を2つつなごう。","Match heat; link both beacons.","ねつを あわせ、あかりを 2つ つなごう。"],
   "yard/pocket-paperwing-formation": ["V字の編隊で撮影アーチを2つくぐろう。","Keep a V and pass two photo arches.","Vじを たもち、わを 2つ くぐろう。"],
+  "yard/pocket-icicle-tray-keeper": ["受け皿でつららを3つ受けよう。","Catch three icicles in the tray.","うけざらで つららを 3つ うけよう。"],
+  "yard/pocket-campus-cart-survey": ["カートと徒歩で調べ、車庫へ戻ろう。","Survey both stops; return the cart.","カートと あるきで しらべ、しゃこへ もどろう。"],
+  "lab/pocket-constellation-junction": ["印を合わせて、星を2つ灯そう。","Match tile ends to light both stars.","しるしを あわせ、ほしを 2つ ともそう。"],
+  "yard/pocket-pulse-rail-observatory": ["光をためて、観測ゲートを2つ通ろう。","Charge up; cross both gates.","ひかりを ためて、ゲートを 2つ とおろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

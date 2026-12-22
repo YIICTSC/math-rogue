@@ -89,6 +89,12 @@
     "bytes": 1996,
     "evidence": "Excavator travels between actual exhibit tiles"
   },
+  "lab/pocket-constellation-junction": {
+    "file": "lab--pocket-constellation-junction.webp",
+    "bytes": 3904,
+    "digest": "3b8530a07baac5f8fdfea7b8d126d772809ae07bb5d45153e4d31f1a9cdc0ff5",
+    "evidence": "Actual double opens physical side spurs; one star is lit, the second socket shows an oriented piece in live play. No title or result overlay."
+  },
   "lab/pocket-escaper-droid-mirror-archive": {
     "file": "lab--pocket-escaper-droid-mirror-archive.webp",
     "digest": "f55429886a36beddedce94a095aa61b4337f71d74f987858a118a713f5d7d22b",
@@ -419,6 +425,12 @@
     "bytes": 3068,
     "evidence": "A correctly matched real clockwork cue and the next live timing window"
   },
+  "yard/pocket-campus-cart-survey": {
+    "file": "yard--pocket-campus-cart-survey.webp",
+    "bytes": 1976,
+    "digest": "b7715ae27103427a06c8e419cd540773cc6d0fa758928cea915a9b708c27dce9",
+    "evidence": "The actual walker surveys the second physical checkpoint while the same marked cart remains parked at the first bay"
+  },
   "yard/pocket-chalk-drift-relay": {
     "file": "yard--pocket-chalk-drift-relay.webp",
     "digest": "483d9e44c129d7a098a25ac2496d8edf74e2585c5a7720b2dc49458676b8ff56",
@@ -502,6 +514,12 @@
     "digest": "1a65caaccca0b27cb655fc7284d905059abd5fa565c9c7e401fce37485ceecff",
     "bytes": 4816,
     "evidence": "Accelerate out of the start and choose a road surface"
+  },
+  "yard/pocket-icicle-tray-keeper": {
+    "file": "yard--pocket-icicle-tray-keeper.webp",
+    "bytes": 2218,
+    "digest": "5aa5490c7a4a139765664f1ec8b30c5fc30adea89808f9cb5d0990d0f4b8c431",
+    "evidence": "Two real ice chips falling in the same newly unsupported column above the aimed tray"
   },
   "yard/pocket-incher": {
     "file": "yard--pocket-incher.webp",
@@ -610,6 +628,12 @@
     "digest": "dc8e0538e4dd868826d94ebcb0936a02ea50e58b8f5e2408cefccedd42270847",
     "bytes": 4024,
     "evidence": "Toggle optical shape while walking the corridor"
+  },
+  "yard/pocket-pulse-rail-observatory": {
+    "file": "yard--pocket-pulse-rail-observatory.webp",
+    "bytes": 1722,
+    "digest": "a5fffbd04e7cac9f58cb1c2fe9b9e8f2cb7a0ae022d7d9f79b8543cffbb8e4f7",
+    "evidence": "The charged survey car has crossed the first gate; the illuminated second gate awaits on the lower track."
   },
   "yard/pocket-quiet-moon-landing": {
     "file": "yard--pocket-quiet-moon-landing.webp",

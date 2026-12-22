@@ -1,0 +1,7 @@
+Constellation Junction Lab, Learning Rogue original deterministic native and WASM build.
+Zig 0.12.0-dev.1286+cc394431a (x86_64 Linux @oven/zig-linux-x64@0.12.0-dev.1286 tarball SHA-256 1567526f285feec6f56df87bbaec5a9b998a1241e6964d6c6c2097e28e758ddc).
+JUNCTION_ZIG=/path/to/zig sh scripts/build-constellation-junction.sh public/arcade/constellation-junction/core.wasm
+JUNCTION_NATIVE=1 sh scripts/build-constellation-junction.sh /tmp/constellation-junction-native
+node scripts/test-constellation-junction-native.mjs /tmp/constellation-junction-native public/arcade/constellation-junction/core.wasm
+Published WASM: 5,946 bytes; SHA-256 0dca124ac13ce39adc8510c32b2d4ef40e9a0e6d02014ba6d379bd0f5a2f0b51; zero imports.
+WASM contains original puzzle logic only. No external game executable, ROM, images, fonts, music or runtime calls.

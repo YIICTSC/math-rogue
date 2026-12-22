@@ -1,0 +1,7 @@
+つらら棚の受け皿係 / Icicle Tray Keeper
+Independent Care cabinet. Factual BigFX credit: Ravine Despoiler by Ben Combee, @unwiredben, original Arduboy author.
+Exact upstream revision: https://github.com/unwiredben/arduboy-ravine-despoiler/tree/c48915c69c92c1f2e070775558866d84cd70b91b
+Author Apache-2.0 licence header (Git blob 00e26120c4d5cead8d878ecce5d154df44a7e561): https://github.com/unwiredben/arduboy-ravine-despoiler/blob/c48915c69c92c1f2e070775558866d84cd70b91b/LICENSE
+Only abstract delayed clearing of a cell and whole unsupported column gravity were examined:
+https://github.com/unwiredben/arduboy-ravine-despoiler/blob/c48915c69c92c1f2e070775558866d84cd70b91b/RavineDespoiler/Game.h#L129-L159
+The new puzzle mechanics are exact physical tray occupancy and collection, removable supports, intermediate stacking, lost-sample failure, and a separate host time policy. No original code, motion values, levels, images, colors, name/logo branding, maps, sounds, aircraft, attack tools or ROM are shipped. Upstream notice reproduced in NOTICE.txt; full terms in COPYING.txt.
