@@ -1,0 +1,10 @@
+From the repository root with LLVM clang++ and wasm-ld (19.1.7 used):
+  sh scripts/build-thermal-specimen-trail.sh /tmp/thermal-core.wasm
+  THERMAL_NATIVE=1 sh scripts/build-thermal-specimen-trail.sh /tmp/thermal-native
+  cmp public/arcade/thermal-specimen-trail/core.wasm /tmp/thermal-core.wasm
+  node scripts/test-thermal-specimen-trail-native.mjs /tmp/thermal-core.wasm /tmp/thermal-native
+
+Core: vendor/supersolik-thermal-specimen/core.cpp.
+Imports: none. Exports: thermal_begin, thermal_tick, thermal_get (plus memory).
+Browser tests use actual keyboard or touch controls and the same shipped WASM.
+Upstream is a gameplay-mechanism reference only; no ROM or raw asset build.

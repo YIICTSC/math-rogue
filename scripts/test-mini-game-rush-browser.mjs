@@ -107,6 +107,10 @@ const expected=[
  "yard/pocket-specimen-scale-bench",
  "lab/pocket-sunbeam-marble-works",
  "yard/pocket-chalk-drift-relay",
+ "yard/pocket-compass-turn-observatory",
+ "yard/pocket-star-lantern-escort",
+ "lab/pocket-thermal-specimen-trail",
+ "yard/pocket-paperwing-formation",
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();

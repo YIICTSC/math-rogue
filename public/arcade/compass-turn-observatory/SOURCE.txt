@@ -1,0 +1,7 @@
+Original Learning Rogue cabinet. Narrow conceptual credit: Tiny Dungeon (TinyDungeon) by Lorandil, MIT per the author README and LICENSE.
+Author commit 1f0f60e8447a4e2e11aa559e38feb3fa7fda2ecf; README Git blob f67dd653e0955be1c5bf9321841f6b3b3b63819b and MIT license Git blob 339d5986ba49554c6af5622111d318a59b4f6f7f.
+Author's Arduboy import directory: https://github.com/Lorandil/TinyDungeon/tree/1f0f60e8447a4e2e11aa559e38feb3fa7fda2ecf/hex/Arduboy (not claiming this release is bundled in the BigFX catalog).
+Only the abstract effect of a tile changing orientation on genuine entry: dungeon.cpp lines 266–267 and 295–300, Git blob e4af39f5faf7e6d01a489f507bfb740c0d2684c2.
+https://github.com/Lorandil/TinyDungeon/blob/1f0f60e8447a4e2e11aa559e38feb3fa7fda2ecf/dungeon.cpp#L266-L300
+Upstream also has a GPL-3.0 COPYING file and other authors' drivers/graphics; no author-source code, GPL file content/code, third-party dependency, graphics, ROM, map data, sound, story, character, or branding from the project is imported. Only the independently implemented rule above and the author-provided MIT attribution notice are included.
+The compass rotates relative D-pad axes in a fresh top-down world. Eight original survey maps, bearing-gated stamp/ink rules, Japanese LCD presentation, sounds, shapes and browser shell are original. No endorsement implied.

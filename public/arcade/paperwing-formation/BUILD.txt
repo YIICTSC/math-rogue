@@ -1,0 +1,7 @@
+Paperwing Formation Lab, Learning Rogue original deterministic native and WASM build.
+Build compiler: Zig 0.12.0-dev.1286+cc394431a (x86_64 Linux package @oven/zig-linux-x64@0.12.0-dev.1286; npm tarball SHA-256 1567526f285feec6f56df87bbaec5a9b998a1241e6964d6c6c2097e28e758ddc).
+PAPERWING_ZIG=/path/to/zig sh scripts/build-paperwing-formation.sh public/arcade/paperwing-formation/core.wasm
+PAPERWING_NATIVE=1 sh scripts/build-paperwing-formation.sh /tmp/paperwing-native
+node scripts/test-paperwing-formation-native.mjs /tmp/paperwing-native public/arcade/paperwing-formation/core.wasm
+Packaged WASM: 4,409 bytes, SHA-256 346325f8c2a059730aef88a29c2564738f6975271716b19a753df1016e80a1ec; no imports.
+WASM includes only original simulation; no ROM, external game code, audio or artwork.

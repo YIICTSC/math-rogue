@@ -1,0 +1,76 @@
+name: Rush four cabinet host and asset proof (118–121)
+on:
+  push:
+    branches: [codex/rush-121-integration-preflight, codex/mini-game-rush-audio-visual-121-four-cabinet-batch, codex/mini-game-rush-audio-visual-121-steam-base]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-host-121-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  real-host:
+    name: Ordinary and Jikkuri real host (${{ matrix.game }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [compassturn, starlanternescort, thermaltrail, paperwing]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: ${{ matrix.game }}
+      QA_OUTPUT: tmp/rush-121-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: node scripts/test-rush-jikkuri-121-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-121-${{ matrix.game }}-proof
+          path: tmp/rush-121-proof/*.png
+          if-no-files-found: ignore
+  assets:
+    name: Exact game images and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-121-images
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            scripts
+            public/android-asset-pack-manifest.json
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-rush-gameplay-thumbs.mjs
+      - run: node scripts/test-rush-asset-manifest-scope.mjs "$(git rev-parse HEAD^)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-121-authentic-games-contact-sheet
+          path: tmp/rush-121-images/*.png
+          if-no-files-found: ignore
