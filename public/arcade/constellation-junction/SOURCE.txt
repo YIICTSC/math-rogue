@@ -1,0 +1,11 @@
+Dominoes / Dominoes 'All Fives' (2017) by the Press Play On Tape project, BSD 3-Clause.
+Author repository and pin: https://github.com/Press-Play-On-Tape/Dominoes/tree/c094998ae445f24d7fead4d5f51e36e458704cc4
+License blob 09d493bf1fc257505c1336f3f87425568ab9da3c:
+https://github.com/Press-Play-On-Tape/Dominoes/blob/c094998ae445f24d7fead4d5f51e36e458704cc4/LICENSE
+The BSD notice leaves its copyright holder blank. COPYING.txt reproduces it byte for byte; attribution to the repository project is independent and does not imply endorsement.
+Concept only: exposed orthogonal tile endpoints and a double creating perpendicular branches. Reference: Dominoes_Utils.ino (blob 9324024eb1db70a6b6d9de7c3955d21d45674e14) lines 128–172, only the orientation of open ends (not pip counts or sums):
+https://github.com/Press-Play-On-Tape/Dominoes/blob/c094998ae445f24d7fead4d5f51e36e458704cc4/Dominoes_Utils.ino#L128-L172
+Dominoes_Play_Logic.ino (blob 18d0e95a07bbf801f84e9df5041ca72bc803ee9f) lines 891–918 for branch-state transition and 1003–1058 for endpoint matches; no source copied:
+https://github.com/Press-Play-On-Tape/Dominoes/blob/c094998ae445f24d7fead4d5f51e36e458704cc4/Dominoes_Play_Logic.ino#L891-L918
+https://github.com/Press-Play-On-Tape/Dominoes/blob/c094998ae445f24d7fead4d5f51e36e458704cc4/Dominoes_Play_Logic.ino#L1003-L1058
+Learning Rogue independently authors the solo constellation objectives, courses, deterministic grid simulation, draft tray, symbol art, typography, collision, timers and local chimes. The original's code, roles, random deck/hand logic, pip scoring, AI, branding, sprites, layouts, ROM/HEX, art and audio are not included or linked at runtime.

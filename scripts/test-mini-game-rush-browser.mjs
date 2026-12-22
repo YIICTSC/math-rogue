@@ -111,6 +111,10 @@ const expected=[
  "yard/pocket-star-lantern-escort",
  "lab/pocket-thermal-specimen-trail",
  "yard/pocket-paperwing-formation",
+ "yard/pocket-icicle-tray-keeper",
+ "yard/pocket-campus-cart-survey",
+ "lab/pocket-constellation-junction",
+ "yard/pocket-pulse-rail-observatory",
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -408,13 +412,13 @@ try{
    await p.evaluate(async ({ninth,preceding})=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
     const expected=new Set(preceding);
-    let seed;
-    for(let n=0;n<262144;n++){
-     if(pocketRound(n,9,'care').key!==ninth||pocketRound(n,10,'care').key!=='yard/pocket-sunbeam-crossing-guide'||pocketRound(n,11,'care').key!=='yard/pocket-starhouse-lift-keeper'||pocketRound(n,12,'care').key!=='yard/pocket-specimen-scale-bench')continue;
-     const actual=Array.from({length:8},(_,i)=>pocketRound(n,i+1,'care').key);
-     if(new Set(actual).size===expected.size&&actual.every(key=>expected.has(key))){seed=n;break;}
+    // Independent witness for the approved 14-entry Care shelf; validate it against the real dealer.
+    const seed=3174230;
+    const actual=Array.from({length:8},(_,i)=>pocketRound(seed,i+1,'care').key);
+    const tail=[ninth,'yard/pocket-sunbeam-crossing-guide','yard/pocket-starhouse-lift-keeper','yard/pocket-specimen-scale-bench'];
+    if(new Set(actual).size!==expected.size||!actual.every(key=>expected.has(key))||!tail.every((key,i)=>pocketRound(seed,9+i,'care').key===key)){
+     throw Error('Reviewed natural Care witness must retain each of the eight genuine playable rounds and the exact following four');
     }
-    if(seed===undefined)throw Error('No natural Care seed for the eight genuine playable routes and ninth Cloud check');
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;
    },{ninth:cloud,preceding:[pet,tackle,lakeshore,octet,puddle,rain,aviary,sunpatch]});
