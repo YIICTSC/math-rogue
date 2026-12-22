@@ -58,13 +58,15 @@ async function assets(page) {
   return await page.locator(selectors.roster).evaluate(async group=>{
     const faces=[...group.querySelectorAll('.cc-picker-portrait img')];
     return Promise.all(faces.map(async image=>{
-      await image.decode();
+      await image.decode().catch(error=>{throw Error('portrait decode failed: '+image.src+' ('+error.message+')');});
+      if(!image.naturalWidth||!image.naturalHeight)throw Error('portrait decoded without natural dimensions: '+image.src);
       return [new URL(image.currentSrc||image.src,location.href).pathname.split('/').at(-1)?.replace(/\.webp$/,''),image.naturalWidth,image.naturalHeight];
     }));
   });
 }
 
 async function inspect(page,contextName,safe) {
+  if(!prior)assert.equal((await assets(page)).length,26,'all 26 real portraits decoded in '+contextName);
   const metrics=await page.locator(selectors.root).evaluate((root,safe)=>{
     const box=(el)=>{const r=el?.getBoundingClientRect();return r?[r.left,r.top,r.right,r.bottom,r.width,r.height]:null;};
     const inside=(b)=>b&&b[0]>=safe[3]-.5&&b[1]>=safe[0]-.5&&b[2]<=innerWidth-safe[1]+.5&&b[3]<=innerHeight-safe[2]+.5;
