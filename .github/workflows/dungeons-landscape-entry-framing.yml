@@ -1,0 +1,56 @@
+name: Dungeons landscape exact WebKit independent retry
+on:
+  push:
+    branches: [qa/dungeons-landscape-webkit-mirror]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/fonts
+            public/sprites/dialogue
+            public/sprites/dungeons-chronicles
+            public/sprites/dungeons2
+            public/sprites/wandering-student
+            public/sprites/high-school/characters
+            public/sprites/magic/characters
+            public/sprites/mini-game-titles
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install selected browser
+        run: |
+          for tries in 1 2 3; do
+            timeout 150s pnpm exec playwright install --with-deps ${{ matrix.engine }} && exit 0
+            sleep $((tries * 6))
+          done
+          exit 1
+      - name: Real mini-game menu, town gate, responsive entry and stored dialogue
+        run: node scripts/test-dungeons-landscape-entry-browser.mjs
+        env:
+          DUNGEONS_FRAMING_BROWSER: ${{ matrix.engine }}
+          DUNGEONS_FRAMING_OUTPUT: tmp/dungeons-landscape-entry-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dungeons-landscape-entry-${{ matrix.engine }}
+          path: tmp/dungeons-landscape-entry-proof
+          if-no-files-found: warn
