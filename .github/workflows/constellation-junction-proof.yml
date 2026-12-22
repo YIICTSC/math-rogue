@@ -1,0 +1,72 @@
+name: Constellation Junction isolated proof
+on:
+  push:
+    branches: [codex/rush-124-constellation-junction]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: constellation-junction-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            vendor/ppt-constellation-junction
+            public/arcade/constellation-junction
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - shell: bash
+        run: |
+          npm pack @oven/zig-linux-x64@0.12.0-dev.1286 --pack-destination /tmp
+          echo '1567526f285feec6f56df87bbaec5a9b998a1241e6964d6c6c2097e28e758ddc  /tmp/oven-zig-linux-x64-0.12.0-dev.1286.tgz' | sha256sum -c -
+          tar -xzf /tmp/oven-zig-linux-x64-0.12.0-dev.1286.tgz -C /tmp
+          JUNCTION_ZIG=/tmp/package/zig sh scripts/build-constellation-junction.sh /tmp/constellation-junction.wasm
+          cmp /tmp/constellation-junction.wasm public/arcade/constellation-junction/core.wasm
+          JUNCTION_NATIVE=1 sh scripts/build-constellation-junction.sh /tmp/constellation-junction-native
+          node scripts/test-constellation-junction-native.mjs /tmp/constellation-junction-native /tmp/constellation-junction.wasm
+          test "$(git hash-object public/arcade/constellation-junction/COPYING.txt)" = '09d493bf1fc257505c1336f3f87425568ab9da3c'
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JUNCTION_PROOF_OUTPUT: /tmp/junction-proof
+      RUSH_CAPTURE_INLINE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/services
+            public/arcade/constellation-junction
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-constellation-junction-browser.mjs
+      - shell: bash
+        run: |
+          packaged=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-constellation-junction.webp
+          test ! -f "$packaged" || cmp "$packaged" "$JUNCTION_PROOF_OUTPUT/lab--pocket-constellation-junction.webp"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: constellation-junction-browser-proof
+          path: /tmp/junction-proof
+          if-no-files-found: ignore
