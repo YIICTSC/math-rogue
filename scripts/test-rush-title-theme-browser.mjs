@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium,webkit} from 'playwright';
+import {build} from 'esbuild';
 import {chooseRushProblems,openRushLauncher,startRushMix} from './fixtures/rush-title-navigation.mjs';
 
 const application='http://127.0.0.1:4523/',output=process.env.QA_OUTPUT;
@@ -11,6 +12,20 @@ const waveSave=JSON.stringify({v:1,entries:{'gym/pocket-breakout-v':{best:7}}});
 const server=spawn(process.execPath,['./node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4523','--strictPort'],{stdio:['ignore','inherit','inherit']});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const layoutFailures=[];
+const idleCandidates=new Set([
+ 'lab/pocket-star-number-grid','lab/pocket-sunset-tesserae-box','lab/pocket-automaton-postcard-slide',
+ 'lab/pocket-arrow-lift-courier','lab/pocket-glaze-stamp-guild','lab/pocket-sunbeam-marble-works',
+ 'yard/pocket-star-lantern-escort','yard/pocket-icicle-tray-keeper','yard/pocket-campus-cart-survey','lab/pocket-constellation-junction',
+]);
+const dealer=await build({stdin:{contents:"export {pocketRound} from './src/mini-games/after-school-rush/pocket/genreCatalog';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
+const {pocketRound}=await import('data:text/javascript;base64,'+Buffer.from(dealer.outputFiles[0].text).toString('base64'));
+let idleSeed=-1,idleTrio=[];
+for(let n=0;n<262_144;n++){
+ const entries=[1,2,3].map(round=>pocketRound(n,round));
+ if(entries.every(e=>idleCandidates.has(e.key)&&e.game.seconds<=13)){idleSeed=n;idleTrio=entries.map(e=>e.key);break;}
+}
+assert(idleSeed>=0,'find an ordinary real three-cabinet draw with bounded native idle rounds');
+console.log('ARCHIVE THEME real idle draw',idleSeed,idleTrio);
 const selectors={frame:'[data-asr-full-player]',title:'.asr-rush-home',setup:'.asr-pocket-title',timer:'.asr-time[data-asr-clock]',lobby:'.asr-pocket-shelf',results:'.asr-results',native:'.asr-native-cabinet'};
 const color={
  plate:'rgb(36, 22, 35)',raised:'rgb(52, 32, 44)',ink:'rgb(23, 12, 25)',paper:'rgb(255, 243, 239)',
@@ -164,8 +179,14 @@ try {
    await shot('setup-discovery');
    await act(setup.locator('[data-asr-mode-choice="rush"]'));
    // Back through the real title then use the navigation fixture (shared with release checks).
-   await act(p.getByRole('button',{name:/タイトルへ/}).first());await startRushMix(p,act);
+   await act(p.getByRole('button',{name:/タイトルへ/}).first());
+   // Choose only the initial RNG seed; the genuine normal deal, all idle
+   // outcomes, and the following three questions still run through the app.
+   await p.evaluate(n=>{window.__themeOriginalRandom=Math.random;Math.random=()=>n/2**32;},idleSeed);
+   await startRushMix(p,act);
+   await p.evaluate(()=>{Math.random=window.__themeOriginalRandom;delete window.__themeOriginalRandom;});
    const game=p.locator(selectors.native);await reach(()=>game.isVisible(),'real round reaches ready');
+   assert.equal(await game.getAttribute('data-asr-entry'),idleTrio[0],'actual launch used the independently bounded ordinary shuffle');
    assert.equal(await css(game,'borderTopColor'),color.line);
    await shot('ready');
    const timer=p.locator(selectors.timer);await reach(()=>timer.isVisible(),'real round HUD loads');
