@@ -1,0 +1,98 @@
+name: Three-Trait Sorting Desk licensed cabinet proof
+on:
+  push:
+    branches: ['codex/pocket-trait-sorting-desk']
+    paths:
+      - '.github/workflows/trait-sorting-desk-proof.yml'
+      - 'native-arcade/trait-sorting-desk/**'
+      - 'public/arcade/trait-sorting-desk/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-trait-sorting-desk.webp'
+      - 'src/mini-games/after-school-rush/pocket/trait-sorting-desk/**'
+      - 'scripts/build-trait-sorting-desk.sh'
+      - 'scripts/test-trait-sorting-*.mjs'
+      - 'scripts/fixtures/trait-sorting-*'
+permissions:
+  contents: read
+concurrency:
+  group: trait-sorting-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/trait-sorting-desk
+            public/arcade/trait-sorting-desk
+            scripts/build-trait-sorting-desk.sh
+            scripts/test-trait-sorting-native.mjs
+            scripts/fixtures/trait-sorting-rush-driver.mjs
+            src/mini-games/after-school-rush/pocket/trait-sorting-desk/traitCore.ts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify the author MIT and bounded common-trait rule; prove original native parity
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/trait-sorting-MIT"
+          curl -fsSL --retry 2 "$src/quarto/info.json" -o "$RUNNER_TEMP/trait-sorting-author"
+          curl -fsSL --retry 2 "$src/quarto/game.cpp" -o "$RUNNER_TEMP/trait-sorting-rule"
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-author")" = 75529a1773fee7b5ddb2bf386b538413d81ff659
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-rule")" = 6fa4d447611169174f1beaabe7bd1471a90fab8b
+          cmp "$RUNNER_TEMP/trait-sorting-MIT" public/arcade/trait-sorting-desk/COPYING.txt
+          sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting.wasm"
+          sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting-repeat.wasm"
+          cmp "$RUNNER_TEMP/trait-sorting.wasm" "$RUNNER_TEMP/trait-sorting-repeat.wasm"
+          TRAIT_NATIVE=1 sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting-native"
+          node scripts/test-trait-sorting-native.mjs "$RUNNER_TEMP/trait-sorting-native" "$RUNNER_TEMP/trait-sorting.wasm"
+          if [ -f public/arcade/trait-sorting-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/trait-sorting.wasm" public/arcade/trait-sorting-desk/core.wasm
+          else
+            printf 'TRAIT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/trait-sorting.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/trait-sorting.wasm"
+          git hash-object "$RUNNER_TEMP/trait-sorting.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript for standalone trait-sorting cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/trait-sorting-desk/TraitSortingDesk.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Play and inspect real groups, prove local/host mode clocks, save routes, and capture the live LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting-screen.wasm"
+          if [ -f public/arcade/trait-sorting-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/trait-sorting-screen.wasm" public/arcade/trait-sorting-desk/core.wasm
+          else
+            export TRAIT_TEMP_WASM="$RUNNER_TEMP/trait-sorting-screen.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-trait-sorting-desk.webp
+          if [ ! -f "$thumb" ]; then export TRAIT_EMIT_THUMB=1; fi
+          node scripts/test-trait-sorting-browser.mjs
+          if [ -f "$thumb" ]; then cmp "$thumb" trait-sorting-proof/lab--pocket-trait-sorting-desk.webp; fi
+          if [ -f scripts/fixtures/trait-sorting-desk-thumb.json ]; then cmp scripts/fixtures/trait-sorting-desk-thumb.json trait-sorting-proof/trait-thumb.json; fi
+        env:
+          TRAIT_PROOF: trait-sorting-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trait-sorting-real-cabinets
+          path: trait-sorting-proof
+          if-no-files-found: ignore
