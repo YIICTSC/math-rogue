@@ -1,0 +1,64 @@
+name: SteamCMD Windows bootstrap fixed-path proof
+on:
+  push:
+    branches: [qa/steamcmd-windows-bootstrap-retry]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Initialize Valve SteamCMD without credentials
+        id: steamcmd
+        timeout-minutes: 8
+        run: |
+          $working = Join-Path $env:RUNNER_TEMP ('steamcmd-' + [guid]::NewGuid())
+          $null = New-Item -ItemType Directory $working
+          $ready = $false
+          try {
+            $zip = Join-Path $working 'steamcmd.zip'
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip
+            Expand-Archive -LiteralPath $zip -DestinationPath $working
+            Push-Location $working
+            try {
+              # Valve's Windows stub may exit 7 after a successful self-update.
+              # Retry only when the update completion and installed runtime are both proven.
+              for ($attempt = 1; $attempt -le 3; $attempt++) {
+                & .\steamcmd.exe '+quit' *> bootstrap.log
+                $code = $LASTEXITCODE
+                $messages = Get-Content -LiteralPath bootstrap.log -Raw -ErrorAction SilentlyContinue
+                $runtime = Test-Path -LiteralPath 'steamclient.dll' -PathType Leaf
+                if ($code -eq 0 -and $runtime -and $messages -match 'Steam Console Client' -and $messages -match 'Loading Steam API\.\.\.OK') {
+                  $ready = $true
+                  break
+                }
+                if ($code -ne 7 -or !$runtime -or $messages -notmatch 'Update complete, launching') {
+                  throw "Valve SteamCMD did not initialize (exit $code, installed runtime $runtime). No Steam session was used."
+                }
+                Write-Host "Valve SteamCMD self-update finished (exit 7, attempt $attempt); re-opening to verify startup."
+                Start-Sleep -Seconds 2
+              }
+              if (!$ready) { throw 'Valve SteamCMD updated but did not reach its console. No Steam session was used.' }
+              "directory=$working" >> $env:GITHUB_OUTPUT
+              Write-Host 'Valve SteamCMD credentials-free startup verified (exit 0, Steam API OK).'
+            } finally { Pop-Location }
+          } finally {
+            if (!$ready) { Remove-Item -LiteralPath $working -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+      - name: Verify actual startup and no session staged
+        env:
+          PROBE_DIRECTORY: ${{ steps.steamcmd.outputs.directory }}
+        run: |
+          if (!$env:PROBE_DIRECTORY -or !(Test-Path -LiteralPath (Join-Path $env:PROBE_DIRECTORY 'steamclient.dll') -PathType Leaf)) { throw 'SteamCMD runtime was not initialized.' }
+          if ($env:STEAM_AUTH_CONFIG_BASE64 -or $env:STEAM_BUILD_USERNAME) { throw 'A Steam secret was unexpectedly present.' }
+          Write-Host 'Production-equivalent bootstrap succeeded without any Steam login or upload.'
+      - name: Remove anonymous probe
+        if: ${{ always() }}
+        env:
+          PROBE_DIRECTORY: ${{ steps.steamcmd.outputs.directory }}
+        run: |
+          if ($env:PROBE_DIRECTORY) { Remove-Item -LiteralPath $env:PROBE_DIRECTORY -Recurse -Force -ErrorAction SilentlyContinue }
