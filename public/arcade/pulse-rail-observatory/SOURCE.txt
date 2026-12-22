@@ -1,0 +1,7 @@
+Pulse Rail Observatory / 光のレール観測所
+Provenance reference only: Paku Paku (Arduboy conversion: OBONO; original crisp-game-lib: ABA Games).
+Upstream MIT notice (exact pinned): https://github.com/obono/crisp-game-lib-arduboy/blob/2ec8957f96512f5f628e08d8e514e33e284c6d1f/LICENSE
+Mechanics references: https://github.com/obono/crisp-game-lib-arduboy/blob/2ec8957f96512f5f628e08d8e514e33e284c6d1f/cglabPakuPaku/gamePakuPaku.c#L89-L101 and #L118-L145.
+Only auto-forward reversal and the charged/un-charged change between retreat and pursuit were considered.
+No upstream source code, sprites, level designs, assets, audio, boot sequence, scores, collectibles or ghost/maze systems are shipped or reused. New rules, layout, source and original graphics form a different two-track optical survey game.
+Learning Rogue core: vendor/learning-rogue-pulse-rail/core.cpp; matching native proof runner: vendor/learning-rogue-pulse-rail/native.cpp.

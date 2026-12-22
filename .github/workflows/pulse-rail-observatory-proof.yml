@@ -1,0 +1,39 @@
+name: Pulse Rail Observatory standalone proof
+on:
+  push:
+    branches: [codex/rush-125-pulse-rail-observatory]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PULSE_PROOF: proof/pulse-rail-observatory
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github
+            /src
+            /vendor/learning-rogue-pulse-rail
+            /scripts
+            /public/arcade/pulse-rail-observatory
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /tsconfig*.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.19.0 && pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pulse-rail-native.mjs
+      - run: node scripts/test-pulse-rail-browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulse-rail-observatory-proof
+          path: proof/pulse-rail-observatory/
+          if-no-files-found: error
