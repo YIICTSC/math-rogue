@@ -1,0 +1,120 @@
+name: Steam Windows build & SteamPipe upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: "Exact reviewed 40-character main commit"
+        required: true
+        type: string
+      upload_to_steam:
+        description: "Upload to SteamPipe (never make live). Off = build and verify only."
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-windows-upload
+  cancel-in-progress: false
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce repository, reviewed commit and ref
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          [[ "$GITHUB_REPOSITORY" = YIICTSC/math-rogue ]]
+          [[ "$GITHUB_EVENT_NAME" = workflow_dispatch && "$GITHUB_REF" = refs/heads/main ]]
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" = "$GITHUB_SHA" ]]
+
+  build:
+    needs: request
+    runs-on: windows-latest
+    timeout-minutes: 90
+    environment: ${{ inputs.upload_to_steam && 'steam-upload' || 'steam-preview' }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and verify the Windows Steam executable and depot
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checked out unexpected source.' }
+          npm install --global pnpm@11.19.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm exec playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm run dist:steam:win
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-card-art-electron.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Credentialless content preview
+        if: ${{ !inputs.upload_to_steam }}
+        env:
+          STEAM_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          node scripts/steam-upload-guard.mjs preview
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "Windows Steam depot built and verified; nothing sent to Steam." >> $env:GITHUB_STEP_SUMMARY
+          "Source: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+      - name: Create upload-only SteamPipe configuration
+        if: ${{ inputs.upload_to_steam }}
+        env:
+          STEAM_SOURCE_SHA: ${{ github.sha }}
+          STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
+          STEAM_WINDOWS_DEPOT_ID: ${{ vars.STEAM_WINDOWS_DEPOT_ID }}
+        run: node scripts/steam-upload-guard.mjs upload
+      - name: Upload verified depot to Steam (no release or branch promotion)
+        if: ${{ inputs.upload_to_steam }}
+        env:
+          STEAM_BUILD_USERNAME: ${{ secrets.STEAM_BUILD_USERNAME }}
+          STEAM_AUTH_CONFIG_BASE64: ${{ secrets.STEAM_AUTH_CONFIG_BASE64 }}
+          STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
+        run: |
+          if ($env:STEAM_BUILD_USERNAME -notmatch '^[A-Za-z0-9_]{2,64}$' -or -not $env:STEAM_AUTH_CONFIG_BASE64) { throw 'Configure the dedicated Steam build session in the protected environment.' }
+          $working = Join-Path $env:RUNNER_TEMP ('steamcmd-' + [guid]::NewGuid())
+          $null = New-Item -ItemType Directory $working
+          try {
+            $vdf = (Resolve-Path 'release/steam/steampipe/app_build.vdf').Path
+            $zip = Join-Path $working 'steamcmd.zip'
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip
+            Expand-Archive -LiteralPath $zip -DestinationPath $working
+            Push-Location $working
+            try {
+              & .\steamcmd.exe +quit *> bootstrap.log
+              if ($LASTEXITCODE) { throw 'Valve SteamCMD initialization failed.' }
+              $null = New-Item -ItemType Directory -Path config -Force
+              [IO.File]::WriteAllBytes((Join-Path $working 'config/config.vdf'), [Convert]::FromBase64String($env:STEAM_AUTH_CONFIG_BASE64))
+              Remove-Item Env:STEAM_AUTH_CONFIG_BASE64
+              & .\steamcmd.exe '+@ShutdownOnFailedCommand' '1' '+@NoPromptForPassword' '1' '+login' $env:STEAM_BUILD_USERNAME '+run_app_build' $vdf '+quit' *> receipt.log
+              $code = $LASTEXITCODE
+              $contents = Get-Content -LiteralPath receipt.log -Raw
+              $id = [regex]::Escape($env:STEAM_APP_ID)
+              $result = [regex]::Match($contents, "Successfully finished AppID\s+$id\s+build\s+\(BuildID\s+([1-9][0-9]*)\)", 'IgnoreCase')
+              if ($code -ne 0 -or -not $result.Success) {
+                if ($contents -match 'Steam Guard|password|Not Logged On|Account Logon Denied|Invalid Login') { throw 'SteamCMD login expired or unavailable. Refresh the cached build-account session before rerunning.' }
+                throw 'SteamCMD did not confirm a build ID. Check SteamPipe Builds before retrying; raw SteamCMD output was not published.'
+              }
+              $buildID = $result.Groups[1].Value
+              "SteamPipe BuildID: $buildID (not made live)." >> $env:GITHUB_STEP_SUMMARY
+              "Source: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+              "Steamworks: https://partner.steamgames.com/apps/builds/$env:STEAM_APP_ID" >> $env:GITHUB_STEP_SUMMARY
+              Write-Host "SteamPipe BuildID $buildID uploaded; no branch changed."
+            } finally { Pop-Location }
+          } finally {
+            Remove-Item -LiteralPath $working -Recurse -Force -ErrorAction SilentlyContinue
+          }

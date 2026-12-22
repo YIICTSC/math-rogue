@@ -1,0 +1,42 @@
+name: Steam Windows card artwork and build proof
+on:
+  push:
+    branches: [codex/steam-windows-card-art-fix, codex/steam-windows-card-art-fix-latest]
+permissions:
+  contents: read
+concurrency:
+  group: steam-card-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install exact package manager
+        run: npm install --global pnpm@11.19.0
+      - name: Install dependencies and browser for the existing English audit
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium
+      - name: Build the verified Steam Windows depot
+        shell: pwsh
+        run: |
+          pnpm run dist:steam:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/test-steam-card-art-electron.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish non-sensitive verification manifest only
+        uses: actions/upload-artifact@v7
+        with:
+          name: steam-card-build-manifest-${{ github.sha }}
+          path: release/steam/build-manifest.json
+          if-no-files-found: error
+          retention-days: 14
