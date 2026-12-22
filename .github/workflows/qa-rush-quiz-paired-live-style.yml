@@ -1,0 +1,34 @@
+name: Rush direct paired device geometry proof
+on:
+  push:
+    branches: ['qa/rush-quiz-paired-live-style']
+permissions: {contents: read}
+jobs:
+  web:
+    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    env:
+      QA_BROWSER: ${{ matrix.browser }}
+      QA_OUTPUT: tmp/rush-paired-quiz
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/
+            src/mini-games/after-school-rush/
+      - uses: actions/setup-node@v6
+        with: {node-version: '22'}
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/rush-pair" playwright@1.61.1 --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rush-pair/node_modules" node_modules
+          "$RUNNER_TEMP/rush-pair/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - run: node scripts/test-rush-quiz-same-screen-pair.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush-same-question-before-after-${{ matrix.browser }}
+          path: tmp/rush-paired-quiz
