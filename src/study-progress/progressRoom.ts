@@ -1,14 +1,17 @@
 import Peer, {type DataConnection, type PeerOptions} from 'peerjs';
-import {studyProgressName} from './progressIdentity';
+import {STUDY_PROGRESS_ATTENDANCE_NUMBERS,studyProgressAttendanceNumber,studyProgressName} from './progressIdentity';
 
-export const MAX_STUDY_PROGRESS_PARTICIPANTS=40;
+export const MAX_STUDY_PROGRESS_PARTICIPANTS=STUDY_PROGRESS_ATTENDANCE_NUMBERS.length;
 const CODE=/^[a-f0-9]{32}$/;
 const label='gakuro-study-progress-v2';
 const tabKeys=new Map<string,string>();
-export type StudyProgressStatus='connecting'|'connected'|'reconnecting'|'full'|'closed'|'error';
+export type StudyProgressStatus='connecting'|'connected'|'reconnecting'|'full'|'attendance-in-use'|'attendance-mismatch'|'update-needed'|'closed'|'error';
 export type StudyProgressUpdate={unit:string;correct:number;gameProgress:number};
-export type StudyProgressRow=StudyProgressUpdate&{id:string;alias:string;displayName:string;score:number;connected:boolean};
-export type StudyProgressResume={id:string;alias:string;correct:number;gameProgress:number};
+export type StudyProgressRow=StudyProgressUpdate&{attendanceNumber:number;displayName:string;score:number;connected:boolean};
+export type StudyProgressResume={attendanceNumber:number;correct:number;gameProgress:number};
+type Admission={kind:'joined';own:StudyProgressResume}
+  |{kind:'full'|'attendance-in-use'|'invalid'}
+  |{kind:'attendance-mismatch';attendanceNumber:number};
 type Config={onStatus?:(s:StudyProgressStatus)=>void};
 export type StudyProgressHost={code:string;close():void};
 export type StudyProgressGuest={report(value:StudyProgressUpdate):boolean;close():void};
@@ -21,21 +24,26 @@ function parseUpdate(v:unknown):StudyProgressUpdate|null{
 }
 export class StudyProgressAuthority{
   private seats=new Map<string,{link:object;row:StudyProgressRow}>();
-  attach(key:string,link:object,rawName:unknown):StudyProgressResume|null{
-    const name=studyProgressName(rawName);
-    if(!CODE.test(key)||!name)return null;
+  private occupied=new Set<number>();
+  attach(key:string,link:object,rawName:unknown,rawAttendanceNumber:unknown):Admission{
+    const name=studyProgressName(rawName),attendanceNumber=studyProgressAttendanceNumber(rawAttendanceNumber);
+    if(!CODE.test(key)||!name||attendanceNumber===null)return {kind:'invalid'};
     let seat=this.seats.get(key);
     if(!seat){
-      if(this.seats.size>=MAX_STUDY_PROGRESS_PARTICIPANTS)return null;
-      const id=String(this.seats.size+1).padStart(2,'0');
-      seat={link,row:{id,alias:'席'+id,displayName:name,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
+      if(this.seats.size>=MAX_STUDY_PROGRESS_PARTICIPANTS)return {kind:'full'};
+      // An offline number remains reserved to its original session until the room closes.
+      if(this.occupied.has(attendanceNumber))return {kind:'attendance-in-use'};
+      seat={link,row:{attendanceNumber,displayName:name,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
       this.seats.set(key,seat);
+      this.occupied.add(attendanceNumber);
+    }else if(seat.row.attendanceNumber!==attendanceNumber){
+      return {kind:'attendance-mismatch',attendanceNumber:seat.row.attendanceNumber};
     }
     seat.link=link;
     seat.row.connected=true;
     seat.row.displayName=name;
-    const {id,alias,correct,gameProgress}=seat.row;
-    return {id,alias,correct,gameProgress};
+    const {correct,gameProgress}=seat.row;
+    return {kind:'joined',own:{attendanceNumber,correct,gameProgress}};
   }
   report(key:string,link:object,value:unknown):boolean{
     const seat=this.seats.get(key),update=parseUpdate(value);
@@ -52,8 +60,8 @@ export class StudyProgressAuthority{
     seat.row.connected=false;
     return true;
   }
-  rows(){return Array.from(this.seats.values(),s=>({...s.row}));}
-  clear(){this.seats.clear();}
+  rows(){return Array.from(this.seats.values(),s=>({...s.row})).sort((a,b)=>a.attendanceNumber-b.attendanceNumber);}
+  clear(){this.seats.clear();this.occupied.clear();}
 }
 const hex=(bytes:Uint8Array)=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
 const key=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -147,22 +155,29 @@ export async function createStudyProgressHost(config:Config&{onUpdate(rows:Study
         const p=parse(raw);
         if(!member){
           if(p?.kind!=='join'||p.code!==code||typeof p.key!=='string'||!CODE.test(p.key)){c.close();return;}
-          if(!studyProgressName(p.displayName)){c.close();return;}
-          const own=room.attach(p.key,c,p.displayName);
-          if(!own){denied=true;send(c,{kind:'full'});setTimeout(()=>c.close(),350);return;}
+          const admission=room.attach(p.key,c,p.displayName,p.attendanceNumber);
+          if(admission.kind!=='joined'){
+            denied=true;
+            clearTimeout(deadline);
+            // A pre-attendance client understands "closed"; it must not take an arbitrary number.
+            send(c,admission.kind==='invalid'?{kind:'closed'}:admission);
+            setTimeout(()=>c.close(),350);
+            return;
+          }
           member=p.key;clearTimeout(deadline);
           const old=admitted.get(member);
           admitted.set(member,c);old?.close();
-          send(c,{kind:'joined',own});
+          send(c,admission);
           config.onUpdate(room.rows());
         }else if(p?.kind==='progress'&&room.report(member,c,p)){config.onUpdate(room.rows());}
       });
     });
   });
 }
-export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:string;onResume?(own:StudyProgressResume):void}):StudyProgressGuest{
+export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:string;attendanceNumber:number;onAttendanceMismatch?(number:number):void;onResume?(own:StudyProgressResume):void}):StudyProgressGuest{
   const code=clean(rawCode),displayName=studyProgressName(config.displayName);
-  if(!code||!displayName){queueMicrotask(()=>config.onStatus?.('error'));return {report:()=>false,close(){}};}
+  const attendanceNumber=studyProgressAttendanceNumber(config.attendanceNumber);
+  if(!code||!displayName||attendanceNumber===null){queueMicrotask(()=>config.onStatus?.('error'));return {report:()=>false,close(){}};}
   const seat=reloadKey(code);
   let peer:Peer|undefined,conn:DataConnection|undefined;
   let prior={correct:0,gameProgress:0};
@@ -200,23 +215,29 @@ export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:
     next.on('open',()=>{
       if(stopped||failed)return;
       const c=next.connect(id,{label,serialization:'binary',reliable:true});conn=c;
-      c.on('open',()=>{if(!send(c,{kind:'join',code,key:seat,displayName}))fail();});
+      c.on('open',()=>{if(!send(c,{kind:'join',code,key:seat,displayName,attendanceNumber}))fail();});
       c.on('close',fail);c.on('error',fail);
       c.on('data',raw=>{
         if(stopped||failed)return;
         const p=parse(raw);
-        if(p?.kind==='full'){close('full');return;}
-        if(p?.kind==='closed'){close('closed');return;}
+        if(p?.kind==='full'||p?.kind==='attendance-in-use'||p?.kind==='closed'){close(p.kind);return;}
+        if(p?.kind==='attendance-mismatch'){
+          const original=studyProgressAttendanceNumber(p.attendanceNumber);
+          if(original!==null)config.onAttendanceMismatch?.(original);
+          close('attendance-mismatch');return;
+        }
         if(active||p?.kind!=='joined')return;
         const own=p.own as Partial<StudyProgressResume>|undefined;
-        if(!own||typeof own.id!=='string'||!/^\d{2}$/.test(own.id)||!validInt(own.correct,9999)||!validInt(own.gameProgress,100))return;
+        // An older teacher screen may reply with a join-order seat instead of an attendance number.
+        if(!own||own.attendanceNumber!==attendanceNumber){close('update-needed');return;}
+        if(!validInt(own.correct,9999)||!validInt(own.gameProgress,100))return;
         prior={correct:own.correct,gameProgress:own.gameProgress};
         if(pending){
           pending={unit:pending.unit,correct:Math.max(pending.correct,prior.correct),gameProgress:Math.max(pending.gameProgress,prior.gameProgress)};
           dirty=true;
         }
         active=true;attempts=0;clearTimeout(timer);
-        config.onResume?.({id:own.id,alias:'席'+own.id,...prior});config.onStatus?.('connected');flush();
+        config.onResume?.({attendanceNumber,...prior});config.onStatus?.('connected');flush();
       });
     });
   }

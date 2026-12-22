@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/test-study-progress-telemetry.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: mkdir -p /tmp/study-shots && STUDY_SHOTS=/tmp/study-shots node scripts/test-study-progress-browser.mjs
+      - run: node scripts/test-study-progress-webrtc.mjs
       - run: pnpm run typecheck
       - uses: actions/upload-artifact@v4
         if: always()

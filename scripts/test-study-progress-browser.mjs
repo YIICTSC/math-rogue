@@ -18,14 +18,14 @@ export const MAX_STUDY_PROGRESS_PARTICIPANTS=40;
 export const buildStudyProgressInvite=(href,code)=>href+'&studyProgress='+code;
 export async function createStudyProgressHost({onUpdate,onStatus}){
   const rows=Array.from({length:40},(_,i)=>{
-    const id=String(i+1).padStart(2,'0');
-    return {id,alias:'席'+id,displayName:'そら組'+id,unit:i===4?'他の参加者に投影してはいけない値':'分数のたし算',correct:i%17,gameProgress:(i*13)%101,score:(i%17)*10+(i*13)%101,connected:i%9!==0};
+    const attendanceNumber=(i*17)%40+1;
+    return {attendanceNumber,displayName:'そら組'+attendanceNumber,unit:i===4?'他の参加者に投影してはいけない値':'分数のたし算',correct:i%17,gameProgress:(i*13)%101,score:(i%17)*10+(i*13)%101,connected:i%9!==0};
   });
   onUpdate(rows);onStatus('connected');return {code:'abcdef0123456789abcdef0123456789',close(){onUpdate([]);}};
 }
-export function joinStudyProgressRoom(code,{displayName,onResume,onStatus}){
-  window.nameSharedWithTeacher=displayName;
-  setTimeout(()=>{onResume({id:'03',alias:'席03',correct:2,gameProgress:10});onStatus('connected');},0);
+export function joinStudyProgressRoom(code,{displayName,attendanceNumber,onResume,onStatus}){
+  window.nameSharedWithTeacher=displayName;window.selectedAttendance=attendanceNumber;
+  setTimeout(()=>{onResume({attendanceNumber,correct:2,gameProgress:10});onStatus('connected');},0);
   return {report(value){window.sentToTeacher=value;return true;},close(){window.left=true;}};
 }
 `;
@@ -46,7 +46,11 @@ try{
  for(const [width,height] of [[1366,768],[1024,600],[390,844],[320,568],[568,320]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,isMobile:width<1000,reducedMotion:'reduce'});
   p.on('pageerror',e=>console.error(e));p.setDefaultTimeout(9000);await p.goto(base);await p.getByRole('button',{name:'進捗確認の部屋を作る',exact:true}).click();
-  await p.getByText('そら組01',{exact:true}).waitFor();
+  await p.getByText('そら組1',{exact:true}).waitFor();
+  const expectedNumbers=Array.from({length:40},(_,i)=>(i+1)+'番');
+  assert.deepEqual(await p.locator('.sp-seat-id').allTextContents(),expectedNumbers,'numeric attendance display order');
+  assert.deepEqual(await p.locator('.sp-display-name').allTextContents(),Array.from({length:40},(_,i)=>'そら組'+(i+1)),'names follow attendance numbers, not arrival order');
+  assert.equal(await p.getByText('席01',{exact:true}).count(),0);
   await p.getByRole('button',{name:'参加名を非表示',exact:true}).click();
   assert.equal(await p.locator('.sp-display-name').count(),0);
   await p.getByRole('button',{name:'参加名を表示',exact:true}).click();
@@ -77,14 +81,20 @@ try{
   await p.getByRole('button',{name:'結果を消去して終了',exact:true}).click();
   assert(await p.evaluate(()=>window.closedFromFixture===true));await p.close();
  }
- const learner=await browser.newPage();learner.setDefaultTimeout(9000);await learner.goto(base+'?learner=1');
+ const learner=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});learner.setDefaultTimeout(9000);await learner.goto(base+'?learner=1');
  assert.equal(await learner.evaluate(()=>window.sentToTeacher),undefined);
  assert(await learner.getByRole('button',{name:'参加する',exact:true}).isDisabled());
  await learner.getByRole('button',{name:'ライトモードに切り替える',exact:true}).click();
+ const attendance=learner.getByLabel('出席番号',{exact:true});
+ assert.equal(await attendance.inputValue(),'');
+ assert.deepEqual(await attendance.locator('option').evaluateAll(options=>options.map(o=>o.value)),['',...Array.from({length:40},(_,i)=>String(i+1))]);
  await learner.getByLabel('参加名',{exact:true}).fill('  ほし組  ');
- await learner.getByLabel('参加名',{exact:true}).press('Enter');
+ assert(await learner.getByRole('button',{name:'参加する',exact:true}).isDisabled());
+ await attendance.selectOption('3');
+ await learner.getByRole('button',{name:'参加する',exact:true}).click();
+ assert.equal(await learner.evaluate(()=>window.selectedAttendance),3);
  assert.equal(await learner.evaluate(()=>window.nameSharedWithTeacher),'ほし組');
- await learner.getByText('席03',{exact:true}).waitFor();
+ await learner.getByText('出席番号 3',{exact:true}).waitFor();
  await learner.waitForFunction(()=>window.sentToTeacher?.gameProgress===55);
  assert.equal(await learner.locator('.study-progress-grid').count(),0);
  assert.equal(await learner.evaluate(()=>window.sentToTeacher.correct),2);
@@ -92,5 +102,5 @@ try{
  await learner.getByRole('button',{name:'共有を終了',exact:true}).click();
  await learner.getByRole('button',{name:'共有を終了する',exact:true}).click();
  assert(await learner.evaluate(()=>window.left));
- console.log('PASS classroom projection, 40 visible seats in five screen sizes, allowlist, consent, display names, privacy defaults, both themes and leave');
+ console.log('PASS classroom projection, 40 numerically sorted attendance tiles in five screen sizes, allowlist, consent, display names, privacy defaults, both themes and leave');
 }finally{await browser.close();server.close();}
