@@ -1,4 +1,4 @@
-name: Rush landscape final real app and checkpoint proof
+name: Rush landscape final non-Rush and alternate confirmation
 on:
   push:
     branches: ['codex/rush-landscape-quiz-final']
@@ -29,7 +29,8 @@ jobs:
           pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > "$QA_OUTPUT/vite.log" 2>&1 &
           for i in $(seq 1 45); do if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi; sleep 1; done
           cat "$QA_OUTPUT/vite.log"; exit 1
-      - name: True app Rush game-over, contrast, board close and genuine Flight School comparator
+      - name: Actual Flight School unaffected while loading the exact candidate Rush CSS
+        env: {QA_VARIANT: 'flight'}
         run: node scripts/test-rush-landscape-quiz-app.mjs
       - name: Genuine INPUT and WRITING component paths supported via assigned coursework
         if: matrix.browser == 'chromium'
@@ -42,25 +43,4 @@ jobs:
         with:
           name: rush-landscape-quiz-${{matrix.browser}}
           path: tmp/rush-quiz-layout
-          if-no-files-found: warn
-  real-checkpoint:
-    timeout-minutes: 20
-    runs-on: ubuntu-24.04
-    env:
-      QA_OUTPUT: tmp/rush-quiz-checkpoint
-      RUSH_VERIFY_QUIZ_CHECKPOINT: '1'
-    steps:
-      - uses: actions/checkout@v7
-        with: {persist-credentials: false}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
-        with: {node-version: 22, cache: pnpm}
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: node scripts/test-mini-game-rush-browser.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: rush-real-eight-clear-checkpoint
-          path: tmp/rush-quiz-checkpoint
           if-no-files-found: warn

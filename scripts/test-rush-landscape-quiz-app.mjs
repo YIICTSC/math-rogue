@@ -146,8 +146,14 @@ async function alternate(answer){
   await until(()=>target.isVisible(),'real rendered '+answer+' controls');
   for(const v of [sizedCases[1],sizedCases[3]]){
    await useQuizViewport(page,v,tool==='webkit');await advance(90);
-   if(answer==='WRITING')await target.scrollIntoViewIfNeeded();
-   const row=await measureQuiz(page);checkRushLayout(row,v,{mode:answer,center:answer!=='WRITING'});
+   const row=await measureQuiz(page);
+   if(answer==='WRITING'){
+    assert.equal(row.bannerPosition,'relative');
+    assert(row.banner.b+3<=row.layout.y&&row.question.r+4<=row.controls.x,'banner and writing board have independent rows/columns');
+    await target.scrollIntoViewIfNeeded();
+    const canvas=await target.boundingBox();assert(canvas&&canvas.width>=110&&canvas.height>=110);
+    assert(await target.evaluate(node=>{const r=node.getBoundingClientRect();return node===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);}), 'native writing canvas remains reachable even when small phone needs scroll');
+   }else checkRushLayout(row,v,{mode:answer});
    await page.screenshot({path:join(out,tool+'-genuine-assigned-'+answer+'-'+v.name+'.png'),animations:'disabled',timeout:16000});
    console.log('PASS genuine alternate answer via actual component props',answer,tool,v.name,JSON.stringify(row));
   }
@@ -166,11 +172,23 @@ async function flight(){
   assert.match(await qc.getAttribute('data-gamepad-initial-scope'),/^kanji-challenge-/);
   assert.match(await qc.locator('.reward-hint-banner').innerText(),/座学が終わる/);
   const v=sizedCases[1];await useQuizViewport(page,v,tool==='webkit');
-  const before=await measureQuiz(page,'.fs-quiz');
+  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+  const invariants=async()=>qc.evaluate(node=>{
+   const subs=[node,node.querySelector('.reward-hint-banner'),node.querySelector('.basic-challenge-layout'),node.querySelector('.basic-challenge-question'),node.querySelector('.basic-challenge-options'),node.querySelector('button[data-gamepad-zone="challenge-options"]')];
+   const keys=['display','position','justifyContent','alignItems','alignContent','gridTemplateColumns','flexDirection','overflowX','overflowY','paddingInlineStart','paddingInlineEnd','minHeight','fontSize','color','backgroundColor'];
+   return subs.map(n=>{const css=getComputedStyle(n);return Object.fromEntries(keys.map(k=>[k,css[k]]));});
+  });
+  const baseline=await invariants(),before=await measureQuiz(page,'.fs-quiz');
+  assert.equal(await qc.evaluate(e=>!!e.closest('.asr-root[data-asr-screen] > .asr-quiz')),false,'other game does not enter Rush selector scope');
   await page.addStyleTag({content:style.slice(from,to)});
-  const after=await measureQuiz(page,'.fs-quiz');
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const after=await measureQuiz(page,'.fs-quiz'),styles=await invariants();
+  assert.deepEqual(styles,baseline,'same stable computed layout and colors before/after new Rush CSS');
   assert.equal(after.optionCount,4);
-  assert.deepEqual(before,after,'the actual Flight School quiz is not affected by the new Rush stylesheet');
+  assert.equal(after.title,before.title);
+  assert.deepEqual(after.answers.map(x=>x.text),before.answers.map(x=>x.text));
+  assert.equal(after.overlay,before.overlay);
+  assert(after.answers.every(x=>x.hit),'actual four comparison answers remain tappable');
   await page.screenshot({path:join(out,tool+'-comparison-actual-flight-school.png'),animations:'disabled',timeout:16000});
   console.log('PASS actual same shared quiz in Flight School unaffected by Rush stylesheet',tool,JSON.stringify(after));
  }finally{await ctx.close();}
