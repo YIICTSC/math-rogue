@@ -263,9 +263,9 @@ export default function TraditionalGames({
   const overviewId = useId();
   const heroTitleId = useId();
   const heroOpen = heroDraft !== null;
-  const overview = page === 'select' && !game && !packet && !dominoPickerOpen;
   const [rules, setRules] = useState(false);
   const [packet, setPacket] = useState<TablePacket | null>(null);
+  const overview = page === 'select' && !game && !packet && !dominoPickerOpen;
   const room = useRef<TraditionalRoom | null>(null);
   const current = packet?.phase === 'game' ? packet.view : null;
   useRecentMiniGameGameplay(Boolean(current));
