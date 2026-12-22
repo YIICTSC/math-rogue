@@ -1,0 +1,76 @@
+name: Public Rush 117 round objectives measured final
+on:
+  push:
+    branches: ['qa/rush117-goal-header-live-subpixel-v2']
+permissions:
+  contents: read
+  actions: read
+env:
+  QA_PUBLIC_PRODUCT_SHA: "8ac24775c21de9b92e9cb5cfd49a6ce83be33427"
+  QA_PUBLIC_PRODUCT_TREE: "4899da0f96ca116645e53598904e1f4621d08021"
+  QA_PROD_PAGES_RUN_ID: "50932345204"
+  QA_PUBLIC_URLS: https://yiictsc.github.io/math-rogue/,https://learning-rogue.yishigeict.chatgpt.site/
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: webkit, proof: goal, site: 0}
+          - {browser: webkit, proof: goal, site: 1}
+    env:
+      QA_OUTPUT: tmp/rush117-goals-official-release-proof
+      QA_BROWSER: ${{ matrix.browser }}
+      QA_SITE_IDX: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/
+            src/mini-games/after-school-rush/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: rush117-goals-approved-official-receipt
+          path: tmp/rush117-goals-receipt
+          repository: ${{ github.repository }}
+          run-id: 50934442160
+          github-token: ${{ github.token }}
+      - name: Use only hashes from the verified official artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD~2)" = "$QA_PUBLIC_PRODUCT_SHA"
+          test "$(git rev-parse HEAD~2^{tree})" = "$QA_PUBLIC_PRODUCT_TREE"
+          rapi="repos/$GITHUB_REPOSITORY/actions/runs/$QA_PROD_PAGES_RUN_ID"
+          gh api "$rapi" | jq -e --arg sha "$QA_PUBLIC_PRODUCT_SHA" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .conclusion=="success" and .path==".github/workflows/deploy-pages.yml"'
+          gh api "$rapi/jobs" | jq -e '([.jobs[] | select(.name=="build" and .conclusion=="success")]|length)==1 and ([.jobs[] | select(.name=="deploy" and .conclusion=="success")]|length)==1'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/50934442160/jobs" | jq -e '([.jobs[] | select(.name=="receipt" and .conclusion=="success")]|length)==1'
+          export QA_OFFICIAL_MANIFEST="$PWD/tmp/rush117-goals-receipt/approved-artifact-sha256.json"
+          jq -e --arg sha "$QA_PUBLIC_PRODUCT_SHA" '.release==$sha and (.requests|length)==7 and (.thumbs|length)==117' "$QA_OFFICIAL_MANIFEST"
+          printf 'QA_OFFICIAL_MANIFEST=%s\nQA_EXPECTED_INDEX_ENTRY=%s\nQA_EXPECTED_RUSH_BUILD=%s\n' "$QA_OFFICIAL_MANIFEST" "$(jq -r .entry "$QA_OFFICIAL_MANIFEST")" "$(jq -r '.lazy|join(",")' "$QA_OFFICIAL_MANIFEST")" >> "$GITHUB_ENV"
+          mkdir -p "$QA_OUTPUT"
+          cp "$QA_OFFICIAL_MANIFEST" "$QA_OUTPUT/approved-artifact-sha256.json"
+      - name: Install scoped browser harness dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rush117-goals-public" playwright@1.61.1 esbuild@0.28.2 --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rush117-goals-public/node_modules" node_modules
+          for attempt in 1 2 3; do
+            "$RUNNER_TEMP/rush117-goals-public/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }} && exit 0
+            sleep $((attempt * 6))
+          done
+          exit 1
+      - name: Actual normal launcher and both gameplay modes, unchanged cabinet and exact localized goals
+        run: node scripts/test-rush117-goals-live-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rush117-goals-final-${{ matrix.browser }}-${{ matrix.site }}
+          path: tmp/rush117-goals-official-release-proof
+          if-no-files-found: warn
