@@ -349,13 +349,22 @@ function AfterSchoolRushScene({
           <div className="asr-pocket-shelf-list">
             {archiveRecords.map(entry=>{
               if(!isLicensedPocketKey(entry.key))return null;
-              const id=entry.key,meta=POCKET_ORIGINS[id],progress=progressFor(id);
-              return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)openLibraryCabinet(id);}} disabled={!progress}>
+              const id=entry.key;
+              // Locked entries never mount their own media or expose their game-specific copy.
+              if(!progressFor(id))return <button key={id} type="button" data-asr-library-entry="" data-asr-locked="true" disabled>
+                <span className="asr-game-thumb-frame asr-locked-thumb" aria-hidden="true"><span>?</span></span>
+                <span className="asr-pocket-shelf-copy">
+                  <b>{l('未発見のゲーム','Undiscovered game','まだ みつけていない ゲーム')}</b>
+                  <small data-pocket-status>{l('ラッシュで出会うか、じっくりでクリアして解放','Encounter in Rush or clear in Discovery to unlock','ラッシュで であうか、じっくりで クリアして かいほう')}</small>
+                </span>
+              </button>;
+              const meta=POCKET_ORIGINS[id];
+              return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked="false" onClick={()=>openLibraryCabinet(id)}>
                 <RushGameplayThumb id={id}/>
                 <span className="asr-pocket-shelf-copy">
                   <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>
                   <small className="asr-pocket-byline">{l('原作','Original','げんさく')}：{meta.author}</small>
-                  <small data-pocket-status>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うか、じっくりでクリアして解放','Encounter in Rush or clear in Discovery to unlock','ラッシュで であうか、じっくりで クリアして かいほう')}</small>
+                  <small data-pocket-status>{l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ')}</small>
                 </span>
               </button>;
             })}

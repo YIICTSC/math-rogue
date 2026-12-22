@@ -176,6 +176,24 @@
   inline-size: clamp(58px, 17vw, 98px);
   aspect-ratio: 2 / 1;
 }
+.asr-root[data-asr-screen][data-asr-menu="library"] .asr-pocket-shelf-list .asr-locked-thumb {
+  display: grid;
+  place-items: center;
+  color: var(--rush-paper);
+  background: radial-gradient(circle, var(--rush-line-soft) .6px, transparent .9px) 0 0 / 4px 4px, var(--rush-lcd-black);
+}
+.asr-root[data-asr-screen][data-asr-menu="library"] .asr-locked-thumb > span {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 1.65rem;
+  border: 1px solid var(--rush-line-soft);
+  border-radius: 2px;
+  background: var(--rush-lcd-black);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
 .asr-root[data-asr-screen] .asr-game-thumb-frame .asr-game-thumb {
   inline-size: 100%;
 }

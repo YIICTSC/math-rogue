@@ -12,8 +12,9 @@ export function ReactionPortrait({actor,mirror=false}:{actor:ConversationActor;m
   const art=DIALOGUE_PORTRAITS[actor.id], [failed,setFailed]=useState(false),[missing,setMissing]=useState(false);
   useEffect(()=>{setFailed(false);setMissing(false);},[art?.sheet,actor.id]);
   const fallback=failed||!art?.sheet,src=fallback?art?.fallback:art.sheet;
-  return <span className={`conversation-portrait ${mirror?'is-mirrored':''} ${actor.echo?'is-echo':''}`} data-portrait={actor.id} data-reaction={actor.reaction||'neutral'} aria-hidden="true">
-    {src&&!missing?<svg viewBox={`${fallback?0:(art.focusX??192)-192} ${fallback?0:art.top} 384 ${fallback?576:576-art.top}`} preserveAspectRatio="xMidYMin slice" focusable="false"><svg x="0" y="0" width="384" height="576" overflow="hidden"><image href={assetUrl(src)} onError={()=>{if(fallback)setMissing(true);else setFailed(true);}} x={fallback?0:-expressions.indexOf(actor.reaction||'neutral')*384} y={fallback?0:-art.row*576} width={fallback?384:art.columns*384} height={fallback?576:art.rows*576} preserveAspectRatio={fallback?'xMidYMax meet':'none'}/></svg></svg>:<span className="conversation-missing">✦</span>}
+  const portraitHeight=fallback?576:576-art.top;
+  return <span className={`conversation-portrait ${mirror?'is-mirrored':''} ${actor.echo?'is-echo':''}`} data-portrait={actor.id} data-reaction={actor.reaction||'neutral'} style={{'--cv-portrait-shape':`384 / ${portraitHeight}`} as React.CSSProperties} aria-hidden="true">
+    {src&&!missing?<svg viewBox={`${fallback?0:(art.focusX??192)-192} ${fallback?0:art.top} 384 ${portraitHeight}`} preserveAspectRatio="xMidYMin slice" focusable="false"><svg x="0" y="0" width="384" height="576" overflow="hidden"><image href={assetUrl(src)} onError={()=>{if(fallback)setMissing(true);else setFailed(true);}} x={fallback?0:-expressions.indexOf(actor.reaction||'neutral')*384} y={fallback?0:-art.row*576} width={fallback?384:art.columns*384} height={fallback?576:art.rows*576} preserveAspectRatio={fallback?'xMidYMax meet':'none'}/></svg></svg>:<span className="conversation-missing">✦</span>}
   </span>;
 }
 

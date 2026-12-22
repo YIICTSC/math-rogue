@@ -42,7 +42,8 @@ try {
   const card=p.locator('[data-asr-library-entry="'+mode.id+'"]');
   const library=async()=>{await act(p.getByRole('button',{name:'お題図鑑'}));await act(p.getByRole('button',{name:mode.chapter}));};
   const saved=()=>p.evaluate(([key,id])=>JSON.parse(localStorage.getItem(key)||'{}').entries?.[id]??null,[save,mode.id]);
-  await p.goto(url);await library();assert(await card.isDisabled());
+  await p.goto(url);await library();assert.equal(await card.count(),0,'undiscovered title must remain anonymous');
+  assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0);
   await act(p.getByRole('button',{name:/タイトルへ/}));
   const seed=await p.evaluate(id=>{
     const found=window.__w3Find(id); if(found===undefined)throw Error('No natural second-round rotation for '+id);
