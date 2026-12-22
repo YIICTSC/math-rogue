@@ -1,0 +1,13 @@
+Campus Cart Survey Trail / 校庭カートの観測路
+A new clean-room campus exploration game for Learning Rogue.
+
+Arduboy rules reference: Small Theft Auto — Joël Coster, MIT.
+Pinned primary source: https://github.com/JoelCoster/SmallTheftAuto/tree/9a54caa9b527c7255739908ec21428380c595e6d
+MIT license: https://github.com/JoelCoster/SmallTheftAuto/blob/9a54caa9b527c7255739908ec21428380c595e6d/LICENSE
+Exact license blob: 80b6641296b8e69fd2645c201579d5d41fb52c26
+Author README blob (Arduboy FX, original title, no assets reused): 3e350139d159ef96b811fd9be7b39fe3c1e6ed09
+Exact game.h blob: fa8514a6aea7f3093e05a908d788df848acb8a44
+Only abstract clearance on two sides and persistent parked/mounted identity:
+https://github.com/JoelCoster/SmallTheftAuto/blob/9a54caa9b527c7255739908ec21428380c595e6d/SmallTheftAuto/game.h#L1081-L1104
+https://github.com/JoelCoster/SmallTheftAuto/blob/9a54caa9b527c7255739908ec21428380c595e6d/SmallTheftAuto/game.h#L1116-L1124
+The reference's logic is not shipped or executed. No theft, street traffic, weapons, original areas, scores, ROM, graphics, sounds, branding, tables, or any original source lines are used. Only one assigned campus cart exists. Alternating campus survey checkpoints, walking-only tiles, all nine maps, rules, layout, art and sound are new; the original name is displayed only as a source credit. License text retained verbatim.
