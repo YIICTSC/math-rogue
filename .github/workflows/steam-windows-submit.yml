@@ -78,25 +78,82 @@ jobs:
           STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
           STEAM_WINDOWS_DEPOT_ID: ${{ vars.STEAM_WINDOWS_DEPOT_ID }}
         run: node scripts/steam-upload-guard.mjs upload
-      - name: Upload verified depot to Steam (no release or branch promotion)
+      - name: Initialize Valve SteamCMD without credentials
         if: ${{ inputs.upload_to_steam }}
-        env:
-          STEAM_BUILD_USERNAME: ${{ secrets.STEAM_BUILD_USERNAME }}
-          STEAM_AUTH_CONFIG_BASE64: ${{ secrets.STEAM_AUTH_CONFIG_BASE64 }}
-          STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
+        id: steamcmd
+        timeout-minutes: 8
         run: |
-          if ($env:STEAM_BUILD_USERNAME -notmatch '^[A-Za-z0-9_]{2,64}$' -or -not $env:STEAM_AUTH_CONFIG_BASE64) { throw 'Configure the dedicated Steam build session in the protected environment.' }
           $working = Join-Path $env:RUNNER_TEMP ('steamcmd-' + [guid]::NewGuid())
           $null = New-Item -ItemType Directory $working
+          $ready = $false
           try {
-            $vdf = (Resolve-Path 'release/steam/steampipe/app_build.vdf').Path
             $zip = Join-Path $working 'steamcmd.zip'
             Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip
             Expand-Archive -LiteralPath $zip -DestinationPath $working
             Push-Location $working
             try {
-              & .\steamcmd.exe +quit *> bootstrap.log
-              if ($LASTEXITCODE) { throw 'Valve SteamCMD initialization failed.' }
+              # Valve's Windows stub may exit 7 after a successful self-update.
+              # Retry only when the update completion and installed runtime are both proven.
+              for ($attempt = 1; $attempt -le 3; $attempt++) {
+                & .\steamcmd.exe '+quit' *> bootstrap.log
+                $code = $LASTEXITCODE
+                $messages = Get-Content -LiteralPath bootstrap.log -Raw -ErrorAction SilentlyContinue
+                $runtime = Test-Path -LiteralPath 'steamclient.dll' -PathType Leaf
+                if ($code -eq 0 -and $runtime -and $messages -match 'Steam Console Client' -and $messages -match 'Loading Steam API\.\.\.OK') {
+                  $ready = $true
+                  break
+                }
+                if ($code -ne 7 -or !$runtime -or $messages -notmatch 'Update complete, launching') {
+                  throw "Valve SteamCMD did not initialize (exit $code, installed runtime $runtime). No Steam session was used."
+                }
+                Write-Host "Valve SteamCMD self-update finished (exit 7, attempt $attempt); re-opening to verify startup."
+                Start-Sleep -Seconds 2
+              }
+              if (!$ready) { throw 'Valve SteamCMD updated but did not reach its console. No Steam session was used.' }
+              "directory=$working" >> $env:GITHUB_OUTPUT
+              Write-Host 'Valve SteamCMD credentials-free startup verified (exit 0, Steam API OK).'
+            } finally { Pop-Location }
+          } finally {
+            if (!$ready) { Remove-Item -LiteralPath $working -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+      - name: Upload verified depot to Steam (no release or branch promotion)
+        if: ${{ inputs.upload_to_steam }}
+        env:
+          STEAM_BUILD_USERNAME: ${{ secrets.STEAM_BUILD_USERNAME }}
+          STEAM_AUTH_CONFIG_BASE64: ${{ secrets.STEAM_AUTH_CONFIG_BASE64 }}
+          STEAMCMD_DIRECTORY: ${{ steps.steamcmd.outputs.directory }}
+          STEAM_APP_ID: ${{ vars.STEAM_APP_ID }}
+        run: |
+          if ($env:STEAM_BUILD_USERNAME -notmatch '^[A-Za-z0-9_]{2,64}$' -or -not $env:STEAM_AUTH_CONFIG_BASE64) { throw 'Configure the dedicated Steam build session in the protected environment.' }
+          if (!$env:STEAMCMD_DIRECTORY) { throw 'Missing verified SteamCMD startup path.' }
+          $working = [IO.Path]::GetFullPath($env:STEAMCMD_DIRECTORY)
+          $runnerTemp = [IO.Path]::GetFullPath($env:RUNNER_TEMP)
+          if ((Split-Path -Parent $working) -ne $runnerTemp -or (Split-Path -Leaf $working) -notmatch '^steamcmd-[0-9a-f-]{36}              $null = New-Item -ItemType Directory -Path config -Force
+              [IO.File]::WriteAllBytes((Join-Path $working 'config/config.vdf'), [Convert]::FromBase64String($env:STEAM_AUTH_CONFIG_BASE64))
+              Remove-Item Env:STEAM_AUTH_CONFIG_BASE64
+              & .\steamcmd.exe '+@ShutdownOnFailedCommand' '1' '+@NoPromptForPassword' '1' '+login' $env:STEAM_BUILD_USERNAME '+run_app_build' $vdf '+quit' *> receipt.log
+              $code = $LASTEXITCODE
+              $contents = Get-Content -LiteralPath receipt.log -Raw
+              $id = [regex]::Escape($env:STEAM_APP_ID)
+              $result = [regex]::Match($contents, "Successfully finished AppID\s+$id\s+build\s+\(BuildID\s+([1-9][0-9]*)\)", 'IgnoreCase')
+              if ($code -ne 0 -or -not $result.Success) {
+                if ($contents -match 'Steam Guard|password|Not Logged On|Account Logon Denied|Invalid Login') { throw 'SteamCMD login expired or unavailable. Refresh the cached build-account session before rerunning.' }
+                throw 'SteamCMD did not confirm a build ID. Check SteamPipe Builds before retrying; raw SteamCMD output was not published.'
+              }
+              $buildID = $result.Groups[1].Value
+              "SteamPipe BuildID: $buildID (not made live)." >> $env:GITHUB_STEP_SUMMARY
+              "Source: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+              "Steamworks: https://partner.steamgames.com/apps/builds/$env:STEAM_APP_ID" >> $env:GITHUB_STEP_SUMMARY
+              Write-Host "SteamPipe BuildID $buildID uploaded; no branch changed."
+            } finally { Pop-Location }
+          } finally {
+            Remove-Item -LiteralPath $working -Recurse -Force -ErrorAction SilentlyContinue
+          }
+ -or !(Test-Path -LiteralPath (Join-Path $working 'steamcmd.exe') -PathType Leaf)) { throw 'Unexpected SteamCMD startup path.' }
+          try {
+            $vdf = (Resolve-Path 'release/steam/steampipe/app_build.vdf').Path
+            Push-Location $working
+            try {
               $null = New-Item -ItemType Directory -Path config -Force
               [IO.File]::WriteAllBytes((Join-Path $working 'config/config.vdf'), [Convert]::FromBase64String($env:STEAM_AUTH_CONFIG_BASE64))
               Remove-Item Env:STEAM_AUTH_CONFIG_BASE64
