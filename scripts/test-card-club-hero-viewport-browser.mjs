@@ -16,6 +16,7 @@ const baselinePortraits=[
 const cases=[
   [320,568,[54,0,34,0]],
   [390,844,[54,0,34,0]],
+  [710,1536,[86,0,62,0]],
   [568,320,[0,44,21,44]],
   [844,390,[0,47,21,47]],
   [1440,900,[0,0,0,0]],
@@ -55,18 +56,17 @@ async function openClub(width,height,language){
 
 async function assets(page) {
   return await page.locator(selectors.roster).evaluate(async group=>{
-    const faces=[...group.querySelectorAll('.cc-face')];
-    return Promise.all(faces.map(async face=>{
-      const m=getComputedStyle(face).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/);
-      if(!m)return [null,0,0];
-      const image=new Image();image.src=m[1];
-      await image.decode().catch(()=>{});
-      return [new URL(image.src,location.href).pathname.split('/').at(-1)?.replace(/\.webp$/,''),image.naturalWidth,image.naturalHeight];
+    const faces=[...group.querySelectorAll('.cc-picker-portrait img')];
+    return Promise.all(faces.map(async image=>{
+      await image.decode().catch(error=>{throw Error('portrait decode failed: '+image.src+' ('+error.message+')');});
+      if(!image.naturalWidth||!image.naturalHeight)throw Error('portrait decoded without natural dimensions: '+image.src);
+      return [new URL(image.currentSrc||image.src,location.href).pathname.split('/').at(-1)?.replace(/\.webp$/,''),image.naturalWidth,image.naturalHeight];
     }));
   });
 }
 
 async function inspect(page,contextName,safe) {
+  if(!prior)assert.equal((await assets(page)).length,26,'all 26 real portraits decoded in '+contextName);
   const metrics=await page.locator(selectors.root).evaluate((root,safe)=>{
     const box=(el)=>{const r=el?.getBoundingClientRect();return r?[r.left,r.top,r.right,r.bottom,r.width,r.height]:null;};
     const inside=(b)=>b&&b[0]>=safe[3]-.5&&b[1]>=safe[0]-.5&&b[2]<=innerWidth-safe[1]+.5&&b[3]<=innerHeight-safe[2]+.5;
@@ -82,19 +82,40 @@ async function inspect(page,contextName,safe) {
         return inside(b)&&b[4]>=43.8&&b[5]>=43.8&&el.contains(document.elementFromPoint((b[0]+b[2])/2,(b[1]+b[3])/2))?[]:[[el.dataset.cardClubHero||el.textContent||el.outerHTML,b]];
       }),
       selected:tiles.filter(el=>el.ariaPressed==='true').map(el=>el.dataset.cardClubHero),
-      portraits:tiles.every(el=>{const b=box(el.querySelector('.cc-face'));return b[4]>8&&b[5]>8&&b[0]>=box(el)[0]-1&&b[2]<=box(el)[2]+1;}),
+      portraits:tiles.map(el=>{
+        const frame=el.querySelector('.cc-picker-portrait'), img=frame?.querySelector('img'), text=el.querySelector('small');
+        const dims=n=>{const b=box(n);return b?[b[4],b[5]]:null;};
+        const f=dims(frame), image=dims(img);
+        return {card:dims(el),frame:f,image, name:dims(text),natural:img&&[img.naturalWidth,img.naturalHeight],
+          fit:img&&getComputedStyle(img).objectFit, crop:frame&&getComputedStyle(frame).overflow,
+          label:el.getAttribute('aria-label'), tooltip:el.getAttribute('title'), text:text?.textContent,
+          inside:frame&&inside(box(frame))&&box(frame)[0]>=box(el)[0]-1&&box(frame)[2]<=box(el)[2]+1};
+      }),
       fields:other.filter(el=>el.tagName==='INPUT').length,
       columns:getComputedStyle(group).gridTemplateColumns.split(' ').length,
       roles:other.map(el=>el.tagName),
     };
   },safe);
   receipts.push({contextName,...metrics});
-  console.log(engine,contextName,JSON.stringify(metrics));
+  console.log(engine,contextName,JSON.stringify({...metrics,portraits:{count:metrics.portraits.length,first:metrics.portraits[0],last:metrics.portraits.at(-1)}}));
   if(prior)return metrics;
   assert.equal(metrics.tiles,26);
   assert.equal(metrics.visible,26,'all portraits present without scrolling');
   assert.deepEqual(metrics.misses,[],'every tile and button and name input is tappable inside safe area');
-  assert(metrics.portraits,'all tile portraits must have meaningful painted area');
+  const grid=metrics.portraits;
+  if(metrics.size[0]<760&&metrics.size[0]>=360&&metrics.size[1]>620&&metrics.size[1]>metrics.size[0])assert.equal(metrics.columns,4,'traditional-style four columns on normal portrait phones');
+  for(const [i,g] of grid.entries()){
+    assert(g.inside&&g.frame[0]>8&&g.frame[1]>8,'painted portrait inside card '+i);
+    assert.equal(g.fit,'contain');
+    assert.equal(g.crop,'hidden');
+    assert.deepEqual(g.natural,[1536,205],'existing six-frame sprite dimensions '+i);
+    assert(Math.abs(g.frame[0]/g.frame[1]-256/205)<0.025,'first expression aspect preserved '+i);
+    assert(Math.abs(g.image[0]/g.image[1]-g.natural[0]/g.natural[1])<0.03,'full sprite intrinsic aspect preserved '+i);
+    assert(Math.abs(g.image[0]-6*g.frame[0])<0.15&&Math.abs(g.image[1]-g.frame[1])<0.08,'exactly the left expression frame fits '+i);
+    assert.equal(g.label,g.tooltip,'assistive name is complete '+i);
+    assert.equal(g.label,g.text,'clamping does not replace the original name '+i);
+    for(const field of ['card','frame','name'])for(const dim of [0,1])assert(Math.abs(g[field][dim]-grid[0][field][dim])<0.75,field+' width/height uniform '+i);
+  }
   for(const data of [metrics.root,metrics.roster])assert(data[0]<=data[1]+1&&data[2]<=data[3]+1&&data[4]===0,'no scroll needed');
   assert.equal(metrics.fields,contextName.startsWith('join')?2:1);
   return metrics;
@@ -126,6 +147,25 @@ try{
       assert.deepEqual(ids,baselinePortraits,'no hero lost or reordered');
       assert.deepEqual((await assets(page)).map(([id,w,h])=>{assert(w>0&&h>0,'source art for '+id);return id;}),baselinePortraits);
       assert.deepEqual((await inspect(page,'cpu-initial-'+width,safe)).selected,['high-school-warrior']);
+      // Only visual stress input uses synthetic text; all selections below are actual clicks.
+      await page.locator('[data-card-club-hero="magic-elliot"]').evaluate(button=>{
+        const name=button.querySelector('small'); const original=name.textContent;
+        const capture=()=>{const b=button.getBoundingClientRect(),p=button.querySelector('.cc-picker-portrait').getBoundingClientRect(),l=name.getBoundingClientRect();return [b.width,b.height,p.width,p.height,l.width,l.height];};
+        const first=capture(), full=button.getAttribute('aria-label');
+        try{
+          name.textContent='非常に長い名前とLongUnbrokenCharacterName'.repeat(5);
+          const changed=capture();
+          if(changed.some((v,i)=>Math.abs(v-first[i])>0.05))throw Error('long caption resized card: '+changed+' vs '+first);
+          if(full!==button.getAttribute('aria-label')||getComputedStyle(name).webkitLineClamp!=='2')throw Error('full accessible label or two-line clamp did not remain');
+        }finally{name.textContent=original;}
+      });
+      if(width===390||width===844){
+        for(const id of baselinePortraits){
+          const card=page.locator('[data-card-club-hero='+JSON.stringify(id)+']');
+          await tap(card);
+          assert.equal(await card.getAttribute('aria-pressed'),'true','every hero can actually be selected: '+id);
+        }
+      }
       // Tap the very last portrait; no scrolling or programmatic state injection.
       await tap(page.locator('[data-card-club-hero="magic-sakuya"]'));
       assert.deepEqual((await inspect(page,'cpu-selected-'+width,safe)).selected,['magic-sakuya']);
