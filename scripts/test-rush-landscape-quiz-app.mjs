@@ -171,8 +171,12 @@ async function flight(){
   assert.equal(await page.locator('[data-asr-quiz]').count(),0);
   assert.match(await qc.getAttribute('data-gamepad-initial-scope'),/^kanji-challenge-/);
   assert.match(await qc.locator('.reward-hint-banner').innerText(),/座学が終わる/);
+  // Actual components, but turn off interpolation for the comparative A/B snapshots.
+  // Otherwise CSS transition-all interpolates font/min height as viewport units resize.
+  await page.addStyleTag({content:'.fs-quiz, .fs-quiz * { transition: none !important; animation: none !important; }'});
   const v=sizedCases[1];await useQuizViewport(page,v,tool==='webkit');
   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+  await page.waitForTimeout(600);
   const invariants=async()=>qc.evaluate(node=>{
    const subs=[node,node.querySelector('.reward-hint-banner'),node.querySelector('.basic-challenge-layout'),node.querySelector('.basic-challenge-question'),node.querySelector('.basic-challenge-options'),node.querySelector('button[data-gamepad-zone="challenge-options"]')];
    const keys=['display','position','justifyContent','alignItems','alignContent','gridTemplateColumns','flexDirection','overflowX','overflowY','paddingInlineStart','paddingInlineEnd','minHeight','fontSize','color','backgroundColor'];
