@@ -573,8 +573,18 @@ try{
    const id=row.dataset.asrLibraryEntry,f=row.querySelector('[data-rush-media]'),img=f?.querySelector('img');
    return f?.getAttribute('data-rush-media')===id&&img?.loading==='lazy'&&img.src.endsWith('/'+id.replace('/','--')+'.webp');
   })),'only each discovered title now mounts its own confirmed play image');
-  const fronts=await decodeFront(p.locator('[data-asr-library-entry] img.asr-game-thumb'));
-  assert(fronts.length>0&&fronts.every(img=>img.ratio===2&&img.width>=58),'revealed gallery preview retains authentic 2:1 artwork');
+  // This unlocked slot may be below the scrollable shelf viewport on phones.
+  // Reach the real card first; don't mistake an intentionally lazy offscreen image for a failed ratio.
+  const revealed=card.locator('img.asr-game-thumb');
+  await revealed.scrollIntoViewIfNeeded();
+  const preview=await revealed.evaluate(async img=>{
+   img.loading='eager';
+   await img.decode();
+   const box=img.getBoundingClientRect();
+   return {naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,width:box.width,height:box.height};
+  });
+  assert(preview.naturalWidth===2*preview.naturalHeight&&preview.width>=58&&Math.abs(preview.width-2*preview.height)<1.5,
+   'revealed gallery preview retains the authentic 2:1 artwork and display geometry: '+JSON.stringify(preview));
   assert.match(await card.innerText(),/Toyokumono/);
   assert.deepEqual(await statusClipping(p),[],'revealed origin bylines still fit');
   await act(card);await host.waitFor();

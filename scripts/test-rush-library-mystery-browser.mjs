@@ -156,12 +156,35 @@ try{
     assert.match(await known.locator('.asr-pocket-byline').innerText(),/Press Play On Tape/);
     assert.match(await known.locator('[data-pocket-status]').innerText(),/全編を遊ぶ/);
     assert.equal(await rows.locator('img.asr-game-thumb').count(),1);
-    const media=known.locator('img.asr-game-thumb');
+    const media=known.locator('img.asr-game-thumb'),file='lab--pocket-constellation-junction.webp';
+    const packaged=await p.request.get(new URL('sprites/after-school-rush/gameplay-thumbs/'+file,app).href);
+    assert(packaged.ok()&&(packaged.headers()['content-type']||'').startsWith('image/webp'),
+      'production preview must actually deliver the approved WebP: '+packaged.status()+' '+packaged.headers()['content-type']);
+    assert.equal(await media.getAttribute('loading'),'lazy');
     await media.scrollIntoViewIfNeeded();
-    const [imageWidth,imageHeight,imageFile]=await media.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight,img.currentSrc.split('/').at(-1)];});
+    await media.evaluate(async(img)=>{
+     if(!img.complete||img.naturalWidth===0)await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('revealed WebP never loaded: '+img.src)),6000);
+      const done=(err)=>{clearTimeout(timer);err?reject(err):resolve();};
+      img.addEventListener('load',()=>done(),{once:true});
+      img.addEventListener('error',()=>done(Error('revealed WebP error: '+img.src)),{once:true});
+      // Confirm the exact lazy accessibility contract separately; eagerly ask the
+      // browser to finish decoding the now-visible evidence frame on the locked fixture clock.
+      img.loading='eager';
+      if(img.complete&&img.naturalWidth>0)done();
+     });
+    });
+    const [imageWidth,imageHeight,imageFile]=await media.evaluate(img=>[img.naturalWidth,img.naturalHeight,img.currentSrc.split('/').at(-1)]);
     assert([224,256].includes(imageWidth)&&imageWidth===imageHeight*2);
     assert.equal(imageFile,'lab--pocket-constellation-junction.webp');
     await shot('revealed');
+    if(out&&engine==='webkit'&&width===390){
+     const {default:sharp}=await import('sharp');
+     const tiles=await Promise.all(['locked','revealed'].map(name=>sharp(join(out,caseId+'-'+name+'.png')).resize(228,494).toBuffer()));
+     const preview=await sharp({create:{width:456,height:494,channels:3,background:'#171523'}})
+      .composite(tiles.map((input,i)=>({input,left:228*i,top:0}))).webp({quality:82}).toBuffer();
+     console.log('RUSH_ARCHIVE_PROOF_WEBP='+preview.toString('base64'));
+    }
     await act(known);
     const frame=p.locator('[data-asr-full-player]'),back=frame.locator('[data-asr-library-back]');
     await frame.waitFor();await frame.locator('.constellation-junction[data-junction-scene="title"]').waitFor();
