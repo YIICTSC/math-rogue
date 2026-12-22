@@ -1,0 +1,41 @@
+name: Traditional Games setup accessibility and viewport
+on:
+  push:
+    branches: ['codex/traditional-setup-dialog-and-guides']
+    paths:
+      - 'src/mini-games/traditional-games/**'
+      - 'scripts/test-traditional-setup-browser.mjs'
+      - '.github/workflows/traditional-setup-proof.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      TRADITIONAL_BROWSER: ${{ matrix.browser }}
+      TRADITIONAL_SCREENSHOT_DIR: proof/traditional-setup
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Exercise the normal mini-game launcher, real practice and local transport seam
+        run: node scripts/test-traditional-setup-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traditional-setup-${{ matrix.browser }}
+          path: proof/traditional-setup/
+          if-no-files-found: ignore

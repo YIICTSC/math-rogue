@@ -210,12 +210,6 @@
 .tt-profile > button {
   align-self: end;
 }
-.tt-hero-picker {
-  flex: 0 0 100%;
-  padding: 8px;
-  border: 1px solid var(--tt-border);
-  border-radius: 10px;
-}
 .tt-connect {
   width: min(100%, 540px);
   padding: 18px;
@@ -1782,4 +1776,167 @@
 }
 .tt-grid-target text {
   pointer-events: none;
+}
+
+
+/* The first selection screen gives the four games enough room to explain
+   themselves. Once a game is selected, the old compact icon row returns. */
+.traditional-tables.tt-overview {
+  display: flex;
+  flex-direction: column;
+}
+.tt-overview .tt-nav {
+  flex: none;
+}
+.tt-overview .tt-setup {
+  flex: 1 0 auto;
+  align-content: center;
+  padding-block: 7px clamp(18px, 8dvh, 78px);
+}
+.traditional-tables .tt-families-with-notes {
+  gap: clamp(8px, 1.5vw, 14px);
+}
+.traditional-tables .tt-families-with-notes button {
+  justify-content: flex-start;
+  min-height: 44px;
+  height: 100%;
+  gap: 5px;
+  padding: clamp(7px, 1.35vw, 14px);
+  border-radius: 13px;
+}
+.tt-families-with-notes img {
+  width: clamp(38px, 8dvh, 68px);
+  height: clamp(34px, 8dvh, 66px);
+  object-fit: contain;
+}
+.tt-families-with-notes strong {
+  white-space: normal;
+  line-height: 1.25;
+}
+.tt-family-notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  flex: 1 0 auto;
+  gap: 6px;
+  padding: 8px 6px;
+  background: #181917ed;
+  border: 1px solid #e1c58d66;
+  border-radius: 8px;
+  color: #fff2d4;
+}
+.tt-family-region {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ffe19b;
+  line-height: 1.25;
+  font-size: clamp(11px, 1.8vw, 13px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.tt-family-guide {
+  color: #f8ebd6;
+  font-size: clamp(12px, 1.8vw, 15px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.traditional-tables .tt-hero-trigger,
+.traditional-tables .tt-online-entry .cc-entry-submit {
+  min-height: 44px;
+}
+.traditional-tables:has(> .tt-hero-dialog[open]) {
+  overflow: hidden;
+}
+.traditional-tables .tt-hero-dialog {
+  --tt-dialog-top: max(8px, env(safe-area-inset-top));
+  --tt-dialog-bottom: max(8px, env(safe-area-inset-bottom));
+  --tt-dialog-left: max(8px, env(safe-area-inset-left));
+  --tt-dialog-right: max(8px, env(safe-area-inset-right));
+  position: fixed;
+  inset: var(--tt-dialog-top) var(--tt-dialog-right) var(--tt-dialog-bottom) var(--tt-dialog-left);
+  margin: auto;
+  width: min(700px, calc(100% - var(--tt-dialog-left) - var(--tt-dialog-right)));
+  max-width: none;
+  max-height: calc(100dvh - var(--tt-dialog-top) - var(--tt-dialog-bottom));
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--tt-gold);
+  border-radius: 14px;
+  background: var(--tt-panel);
+  color: var(--tt-ink);
+  box-shadow: 0 20px 52px #000a;
+}
+.traditional-tables .tt-hero-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.tt-hero-dialog::backdrop {
+  background: #110e0be2;
+}
+.tt-hero-dialog > header,
+.tt-hero-dialog > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 6px clamp(7px, 2vw, 14px);
+  background: #28241a;
+}
+.tt-hero-dialog > header { border-bottom: 1px solid var(--tt-border); }
+.tt-hero-dialog > footer { border-top: 1px solid var(--tt-border); justify-content: flex-end; }
+.tt-hero-dialog > header h2 {
+  font-size: clamp(16px, 3vw, 24px);
+  text-align: left;
+}
+.traditional-tables .tt-hero-dialog button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.tt-hero-dialog > header button {
+  display: grid;
+  place-items: center;
+}
+.tt-hero-dialog-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 9px clamp(7px, 2vw, 14px);
+}
+.tt-hero-dialog .cc-heroes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 78px), 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.traditional-tables .tt-hero-dialog .cc-heroes button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+  min-width: 44px;
+  padding: 5px 4px;
+}
+.tt-hero-dialog .cc-heroes .cc-face {
+  flex: none;
+  width: min(100%, 56px);
+  min-width: 0;
+}
+.tt-hero-dialog .cc-heroes small {
+  font-size: 11px;
+  line-height: 1.25;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.traditional-tables .tt-hero-dialog .cc-heroes button[aria-pressed='true'] {
+  border: 1px solid #f8d18f;
+  box-shadow: inset 0 0 0 2px #f8d18f;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .traditional-tables.tt-overview .tt-setup { padding-bottom: 12px; }
+  .traditional-tables .tt-online-entry { margin-block: 0 8px; }
 }
