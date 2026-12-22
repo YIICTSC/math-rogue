@@ -66,7 +66,7 @@ export const batch121Modes=[
  },
  {id:wingId,type:'paperwing',shell:'.paperwing-formation',attr:'data-wing-',control:'data-wing-control',
   title:'[data-wing-scene="title"]',titleName:'Galaxion',author:'tako2',titleDisplay:'Paperwing Formation Lab',
-  selection:'routes',stage:'stage',cut:'cut',keys:wingKeys,save:'learning-rogue:paperwing-formation:v1',saveFormat:'records',driver:integratedWing,
+  selection:'routes',stage:'stage',cut:'cut',keys:wingKeys,save:'learning-rogue:paperwing-formation:v1',saveFormat:'records',points:'points',driver:integratedWing,
   cases:['formed-without-crossing','one-active-wing','lost-formation-lock','off-axis','three-real-refusals','host-clock'],fatal:'three-real-refusals',
   play:async(g,i)=>{await g.clear(i===8?2:3);await g.want('phase',1);},
   ready:async(g)=>{await g.want('phase',0);await g.want('stock',3);await g.want('progress',0);},
@@ -159,7 +159,7 @@ export async function playBatch121Full({mode,driver:g,host,page,act,library,card
  const lcd=await host.locator('canvas').boundingBox();assert(lcd&&Math.abs(lcd.width/lcd.height-2)<.04);
  if(width>height)assert(Math.abs(lcd.x+lcd.width/2-width/2)<1.5);
  await enterBatch89Full(mode,g,host);await mode.play(g,0);await g.want('phase',1);
- const score=await g.n('score'),data=await record();assert(score>0);assert.equal(data?.open,2);
+ const score=await g.n(mode.points??'score'),data=await record();assert(score>0);assert.equal(data?.open,2);
  if(mode.saveFormat==='records')assert(data.records[0]>0);else assert.equal(data.best,score);
  await reach(async()=>(await saved())?.best===score,'the real full game clears and updates archive score');
  await act(back);await card.waitFor();await reach(()=>card.evaluate(el=>el===document.activeElement),'Back restores the same card focus');
