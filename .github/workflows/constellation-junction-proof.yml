@@ -58,6 +58,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx --types vite/client src/mini-games/after-school-rush/pocket/constellation-junction/ConstellationJunction.tsx
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-constellation-junction-browser.mjs
       - shell: bash

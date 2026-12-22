@@ -11,7 +11,7 @@ import {junctionDriver,junctionKeys,junctionThumbRecipe,charts,trialMoves} from 
 const output=process.env.JUNCTION_PROOF_OUTPUT;
 if(output)await mkdir(output,{recursive:true});
 const cache=await mkdtemp(join(tmpdir(),'junction-browser-'));
-const server=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
+const server=await createServer({configFile:false,css:{postcss:{plugins:[]}},esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
  optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime']},
  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'junction-browser-proof',
  configureServer(v){v.middlewares.use('/junction-proof',async(_,res)=>{
