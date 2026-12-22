@@ -89,7 +89,7 @@ async function rush(root,kind,subject){
   await initial(page,root,'AFTER_SCHOOL_RUSH',subject);
   if(subject==='KANJI'){
    const book=page.getByRole('button',{name:'図鑑',exact:true});await book.waitFor();await doAct(book);
-   assert.equal(await page.locator('[data-asr-library-entry]').count(),121);
+   const tiles=page.locator('[data-asr-library-entry]');await tiles.first().waitFor();assert.equal(await tiles.count(),121);
    await doAct(page.getByRole('button',{name:/タイトルへ/}).first());
   }
   const {quiz,advance,until}=await genuineGameOver(page);
