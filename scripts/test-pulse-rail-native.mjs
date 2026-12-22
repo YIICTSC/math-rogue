@@ -28,6 +28,11 @@ if(process.argv[1]?.endsWith('test-pulse-rail-native.mjs')){
   start(0,1,0);for(let i=0;i<1349;i++)stayAtCharger();assert.equal(read()[0],0);assert.equal(read()[12],1);step();assert.equal(read()[0],3);
   start(0,1,1);for(let i=0;i<1500;i++)stayAtCharger();assert.equal(read()[0],0);assert.equal(read()[12],-1);
   start(0,1,1);assert.equal(step(16)[4],-1);assert.equal(step(32)[3],1);
+  start(0,1,1);step(8);step();assert.ok(step()[5]<73,'same-track sentinel pursues an uncharged car');
+  start(0,1,1);for(let i=0;i<4;i++)step();assert.ok(read()[8]>0);
+  step(8);assert.ok(step()[5]>73,'same-track sentinel retreats from the charged car');
+  start(0,1,1);for(let i=0;i<24;i++)step(8);assert.equal(read()[7],0,'an uncharged crossing cannot survey any gate');
+  assert.equal(read()[20],0,'passing a charger on the other track does not charge');
   let s=709342;
   for(let j=0;j<48;j++){start(j%8,+(j%3===0),+(j%2===0));for(let i=0;i<246;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;step(s>>>26);}}
   const n=spawnSync(out,{input:commands.map(c=>c.join(' ')).join('\n')+'\n',encoding:'utf8',maxBuffer:8*1024*1024});

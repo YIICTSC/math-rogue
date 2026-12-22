@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 export const pulseId='yard/pocket-pulse-rail-observatory';
 export const pulseKey='pulse-rail-observatory';
 export const pulseSave='learning-rogue:pulse-rail-observatory:v1';
-export const pulseEvidence='The charged survey car has crossed the first gate and changed rail; the highlighted second gate remains ahead.';
+export const pulseEvidence='The charged survey car has crossed the first gate; the illuminated second gate awaits on the lower track.';
 export function pulseDriver({host,hold,reach,advance}){
  const read=k=>host.getAttribute('data-pulse-'+k);
  const n=async k=>{const t=await read(k);assert(t!==null,'real pulse rail '+k);return Number(t);};
