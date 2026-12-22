@@ -9,6 +9,18 @@ export const pocketDistributions = [
   { core: 'arcade/thermal-specimen-trail/core.wasm', required: true, notices: [
     'arcade/thermal-specimen-trail/COPYING.txt', 'arcade/thermal-specimen-trail/SOURCE.txt', 'arcade/thermal-specimen-trail/BUILD.txt',
   ] },
+  { core: 'arcade/icicle-tray-keeper/core.wasm', required: true, notices: [
+    'arcade/icicle-tray-keeper/COPYING.txt', 'arcade/icicle-tray-keeper/SOURCE.txt', 'arcade/icicle-tray-keeper/NOTICE.txt', 'arcade/icicle-tray-keeper/BUILD.txt',
+  ] },
+  { core: 'arcade/campus-cart-survey/core.wasm', required: true, notices: [
+    'arcade/campus-cart-survey/COPYING.txt', 'arcade/campus-cart-survey/SOURCE.txt', 'arcade/campus-cart-survey/BUILD.txt',
+  ] },
+  { core: 'arcade/constellation-junction/core.wasm', required: true, notices: [
+    'arcade/constellation-junction/COPYING.txt', 'arcade/constellation-junction/SOURCE.txt', 'arcade/constellation-junction/BUILD.txt',
+  ] },
+  { core: 'arcade/pulse-rail-observatory/core.wasm', required: true, notices: [
+    'arcade/pulse-rail-observatory/COPYING.txt', 'arcade/pulse-rail-observatory/SOURCE.txt', 'arcade/pulse-rail-observatory/BUILD.txt',
+  ] },
   { core: 'arcade/paperwing-formation/core.wasm', required: true, notices: [
     'arcade/paperwing-formation/COPYING.txt', 'arcade/paperwing-formation/SOURCE.txt', 'arcade/paperwing-formation/BUILD.txt',
   ] },

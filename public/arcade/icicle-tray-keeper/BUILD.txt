@@ -1,0 +1,4 @@
+sh scripts/build-icicle-tray.sh /tmp/ice.wasm
+ICE_NATIVE=1 sh scripts/build-icicle-tray.sh /tmp/ice
+node scripts/test-icicle-tray-native.mjs /tmp/ice /tmp/ice.wasm
+Ubuntu 24.04 clang/lld; import-free deterministic WASM; no upstream game source or media required.

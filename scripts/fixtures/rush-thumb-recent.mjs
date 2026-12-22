@@ -1,13 +1,21 @@
+import {icicleTrayThumbRecipe} from './icicle-tray-thumb-recipe.mjs';
+import {campusCartId,campusCartEvidence,campusCartShort,campusCartKeys} from './campus-cart-survey-rush-driver.mjs';
+import {junctionThumbRecipe} from './constellation-junction-rush-driver.mjs';
+import {pulseId,pulseEvidence} from './pulse-rail-observatory-rush-driver.mjs';
 import {compassThumbRecipe} from './compass-turn-observatory-rush-driver.mjs';
 import {starLanternEscortThumbRecipe} from './star-lantern-escort-thumb-recipe.mjs';
 import {thermalThumbRecipe} from './rush-cohort121-thermal.mjs';
 import {wingThumbRecipe} from './paperwing-rush-driver.mjs';
-// Explicit 117-catalog capture recipes, curated input only (no state injection).
+// Explicit active-catalog capture recipes, curated input only (no state injection).
 export const recentThumbRecipes=[
  compassThumbRecipe,
  starLanternEscortThumbRecipe,
  thermalThumbRecipe,
  wingThumbRecipe,
+ icicleTrayThumbRecipe,
+ {id:campusCartId,evidence:campusCartEvidence,shell:'.campus-cart-survey',initialMs:75,ready:{attr:'data-cart-scene',equals:'field'},phase:{attr:'data-cart-phase',values:['0']},witness:{attr:'data-cart-stamped',values:['2']},input:campusCartShort.slice(0,8).map(n=>({keys:[campusCartKeys[n]],ms:55,after:40}))},
+ junctionThumbRecipe,
+ {id:pulseId,evidence:pulseEvidence,shell:'.pulse-rail-observatory',initialMs:0,ready:{attr:'data-pulse-scene',equals:'field'},phase:{attr:'data-pulse-phase',values:['0']},witness:{attr:'data-pulse-marked',values:['1']},input:[{keys:[],ms:1600,until:{attr:'data-pulse-marked',equals:'1'},after:0}]},
  {
   "id": "lab/pocket-farkle-classroom-dice",
   "evidence": "A real held die and its arithmetic preview are visible on the play board",
