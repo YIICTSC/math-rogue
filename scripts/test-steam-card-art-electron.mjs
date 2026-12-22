@@ -21,17 +21,26 @@ try {
       const image = new Image();
       image.src = './card-illustrations/' + encodeURIComponent(name) + '?v=20260801-english-stable-card-art';
       await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = 24;
-      canvas.height = 24;
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      return { name, width: image.naturalWidth, height: image.naturalHeight, pixels: canvas.toDataURL() };
+      const local = new URL(image.currentSrc);
+      if (local.protocol !== 'file:' || decodeURIComponent(local.pathname.split('/').at(-1)) !== name) {
+        throw new Error('Unexpected Steam card illustration URL for ' + name);
+      }
+      return { name, width: image.naturalWidth, height: image.naturalHeight };
     }));
   }, manifest.cardArt.sampleFiles);
   assert.ok(images.every(x => x.width > 0 && x.height > 0), 'Steam packaged card artwork did not decode');
-  assert.equal(new Set(images.map(x => x.pixels)).size, images.length,
-    'Packaged cards must render distinct images, including the unmapped-card fallback');
-  console.log(JSON.stringify(images.map(({ pixels, ...image }) => image)));
+  // Electron resolves app.asar with its own FS; compare real files here rather
+  // than reading pixels from a canvas (file: URLs can taint a canvas).
+  const digests = await app.evaluate(async ({ app }, files) => {
+    const fs = await import('node:fs/promises');
+    const path = await import('node:path');
+    const { createHash } = await import('node:crypto');
+    return Promise.all(files.map(name => fs.readFile(path.join(app.getAppPath(), 'dist', 'card-illustrations', name))
+      .then(bytes => createHash('sha256').update(bytes).digest('hex'))));
+  }, manifest.cardArt.sampleFiles);
+  assert.equal(new Set(digests).size, images.length,
+    'Packaged cards must use distinct images, including the unmapped-card fallback');
+  console.log(JSON.stringify(images));
   console.log('PASS: real packaged Steam EXE entry decoded each distinct card illustration from app.asar.');
 } finally {
   await app?.close();
