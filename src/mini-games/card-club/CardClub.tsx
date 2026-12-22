@@ -277,7 +277,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <div className="cc-picker-heading"><h1>{l('キャラクター選択','Choose your character')}</h1>
         <small aria-live="polite">{heroName(CARD_CLUB_HEROES.find(h=>h.id===hero)!,l)}</small></div>
       <div className="cc-picker-fields"><label>{l('参加名','Player name')}<input autoComplete="nickname" maxLength={32} value={name} onChange={e=>setName(e.target.value)} placeholder={l('プレイヤー','Player')}/></label></div>
-      <ClubHeroes hero={hero} onHero={setHero} l={l}/>
+      <ClubHeroes hero={hero} onHero={setHero} l={l} compact/>
       <div className="cc-picker-actions"><button type="button" className="cc-primary" onClick={()=>{remember();setPage('games');}}>{l('このキャラクターでゲーム選択','Choose a game with this character')} →</button></div>
     </section>}
     {!packet&&page==='games'&&<section className="cc-panel">

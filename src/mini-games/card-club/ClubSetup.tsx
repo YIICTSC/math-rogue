@@ -22,15 +22,19 @@ export function Face({hero}:{hero:string}){
 export const heroName = (hero:{id:string;name:string}, l:Copy) =>
   l(hero.name,hero.id.replace(/^(high-school|magic)-/,'').replaceAll('-',' '));
 
-export function ClubHeroes({hero,onHero,l,disabled=false}:{
-  hero:string;onHero:(id:string)=>void;l:Copy;disabled?:boolean;
+export function ClubHeroes({hero,onHero,l,disabled=false,compact=false}:{
+  hero:string;onHero:(id:string)=>void;l:Copy;disabled?:boolean;compact?:boolean;
 }){
   return <div className="cc-heroes" role="group" aria-label={l('キャラクター選択','Choose your character')}>
     {CARD_CLUB_HEROES.map(h=>{
       const label=heroName(h,l);
       return <button key={h.id} type="button" data-card-club-hero={h.id} title={label}
-        disabled={disabled} aria-pressed={hero===h.id} onClick={()=>onHero(h.id)}>
-        <Face hero={h.id}/><small>{label}</small>
+        disabled={disabled} aria-pressed={hero===h.id} aria-label={label} onClick={()=>onHero(h.id)}>
+        {compact?<span className="cc-picker-art" aria-hidden="true">
+          <span className="cc-picker-portrait">
+            <img src={assetUrl(`sprites/after-school-poker/portraits/${h.id}.webp`)} alt="" decoding="async" />
+          </span>
+        </span>:<Face hero={h.id}/>}<small>{label}</small>
       </button>;
     })}
   </div>;
@@ -69,7 +73,7 @@ export function ClubOnlineEntry({mode,name,onName,hero,onHero,code,onCode,busy,l
         onChange={e=>onCode(normalizeRoomInput(e.target.value).replace(/[^0-9]/g,'').slice(0,6))}
         onPaste={e=>{const pastedCode=parseInviteCode(e.clipboardData.getData('text'));if(pastedCode){e.preventDefault();onCode(pastedCode);}}}/></label>}
     </div>
-    {chooseHero?<><ClubHeroes hero={hero} onHero={id=>{onHero(id);closePicker();}} l={l} disabled={busy}/>
+    {chooseHero?<><ClubHeroes hero={hero} onHero={id=>{onHero(id);closePicker();}} l={l} disabled={busy} compact/>
       <div className="cc-picker-actions">
         <button type="button" onClick={closePicker}>{l('閉じる','Close')}</button>{submit}
       </div></>:<>

@@ -94,15 +94,20 @@
   overflow: visible;
 }
 .card-club .cc-hero-picker .cc-heroes > button {
+  --cc-picker-caption: clamp(11px, 2.9vmin, 14px);
   position: relative;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) calc(var(--cc-picker-caption) * 2.2);
   align-content: stretch;
   justify-items: center;
   gap: 1px;
+  width: 100%;
+  height: 100%;
   min-width: 44px;
   min-height: 44px;
-  padding: 2px 1px;
-  border-radius: 6px;
+  padding: 2px 2px;
+  border: 1px solid #d6b56b80;
+  border-radius: 10px;
   touch-action: manipulation;
 }
 .card-club .cc-hero-picker .cc-heroes > button[aria-pressed="true"] {
@@ -125,14 +130,44 @@
 .card-club .cc-hero-picker .cc-heroes > button:focus-visible {
   outline-offset: -3px;
 }
-.card-club .cc-hero-picker .cc-heroes .cc-face {
-  width: auto;
+.card-club .cc-hero-picker .cc-picker-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
   height: 100%;
-  max-width: 100%;
   min-width: 0;
   min-height: 0;
-  aspect-ratio: 1.25;
-  border-radius: 4px;
+  /* Portraits fit the actual art row, independently of the caption. */
+  container-type: size;
+}
+.card-club .cc-hero-picker .cc-picker-portrait {
+  display: block;
+  position: relative;
+  width: min(100%, 56px);
+  width: min(100%, 56px, calc(100cqh * 1.2487804878));
+  aspect-ratio: 256 / 205;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #d7bb71;
+  background-color: #102d42;
+}
+.card-club .cc-hero-picker .cc-picker-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #d7bb71;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.card-club .cc-hero-picker .cc-picker-portrait img {
+  display: block;
+  width: 600%;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: left top;
 }
 .card-club .cc-hero-picker .cc-heroes small {
   display: -webkit-box;
@@ -140,10 +175,13 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
-  font-size: clamp(11px, 2.9vmin, 14px);
-  line-height: 1.08;
-  max-width: 100%;
+  height: 100%;
+  font-size: var(--cc-picker-caption);
+  line-height: 1.1;
+  text-align: center;
 }
 .card-club .cc-hero-picker > .cc-picker-actions {
   grid-area: actions;
@@ -161,11 +199,12 @@
 }
 .card-club .cc-hero-picker .cc-picker-actions > .cc-primary { flex: 1; }
 
-@media (max-width: 599px) {
-  .card-club > .cc-hero-picker { --cc-picker-gap: 4px; }
-  .card-club .cc-hero-picker > .cc-heroes { grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+@media (orientation: portrait) and (max-width: 759px) {
+  .card-club > .cc-hero-picker { --cc-picker-gap: 5px; }
+  .card-club .cc-hero-picker > .cc-heroes { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
 }
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-width: 599px) and (max-height: 620px) {
+  .card-club > .cc-hero-picker { --cc-picker-gap: 4px; }
   .card-club .cc-hero-picker > .cc-heroes { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
