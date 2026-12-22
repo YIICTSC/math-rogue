@@ -1,0 +1,12 @@
+Shadow Window Survey / 影窓の二方向測量
+A new Learning Rogue survey puzzle, implemented independently.
+
+Arduboy rules reference only: ArduRogue — tiberiusbrown. MPL-2.0 applies to the upstream reference; no upstream software is incorporated. COPYING.txt preserves the upstream license text verbatim for attribution only.
+Pinned primary source: https://github.com/tiberiusbrown/ardurogue/tree/35b13869e82ab9ea449835c2d9a0658cf147390f
+Exact LICENSE blob: a612ad9813b006ce81d1ee438dd784da99a54007
+Author README blob: 8ccfd3c6a2acb489ef72c3ac314e18f5a77358e1
+Only the general idea that an intervening barrier can block a present view:
+https://github.com/tiberiusbrown/ardurogue/blob/35b13869e82ab9ea449835c2d9a0658cf147390f/light.cpp#L3-L12
+Exact light.cpp blob: 60af12b9afdc2a12c32a7cfc59f93d892c6eff77
+
+This game uses two physical, straight optical rails aimed at one marker; opposite shutters change which viewing window is open. Two actual survey stamps are required. A blocked reading costs battery; past sightings do not substitute for a clear ray. The maps, tiles, rail code, rules, captions, art and synthesis are new. No upstream source code, assets, room data, radius check, visibility map, dungeon generation, enemies, item rules, branding, FX or ROM is included or invoked.

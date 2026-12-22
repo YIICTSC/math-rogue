@@ -1,0 +1,97 @@
+name: Shadow Window Survey independent optics and cabinet proof
+on:
+  push:
+    branches: ['codex/rush-shadow-window-128']
+    paths:
+      - '.github/workflows/shadow-window-survey-proof.yml'
+      - 'native-arcade/shadow-window-survey/**'
+      - 'public/arcade/shadow-window-survey/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-shadow-window-survey.webp'
+      - 'src/mini-games/after-school-rush/pocket/shadow-window-survey/**'
+      - 'scripts/build-shadow-window-survey.sh'
+      - 'scripts/test-shadow-window-survey-*.mjs'
+      - 'scripts/fixtures/shadow-window-survey*'
+permissions:
+  contents: read
+concurrency:
+  group: shadow-window-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/shadow-window-survey
+            public/arcade/shadow-window-survey
+            scripts/build-shadow-window-survey.sh
+            scripts/test-shadow-window-survey-native.mjs
+            scripts/fixtures/shadow-window-survey-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Confirm pinned author and upstream visibility provenance, then prove independent native/WASM parity
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/tiberiusbrown/ardurogue/35b13869e82ab9ea449835c2d9a0658cf147390f
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/shadow-reference-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/shadow-reference-author"
+          curl -fsSL --retry 2 "$src/light.cpp" -o "$RUNNER_TEMP/shadow-reference-light"
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-license")" = a612ad9813b006ce81d1ee438dd784da99a54007
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-author")" = 8ccfd3c6a2acb489ef72c3ac314e18f5a77358e1
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-light")" = 60af12b9afdc2a12c32a7cfc59f93d892c6eff77
+          cmp "$RUNNER_TEMP/shadow-reference-license" public/arcade/shadow-window-survey/COPYING.txt
+          sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window.wasm"
+          sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window-repeat.wasm"
+          cmp "$RUNNER_TEMP/shadow-window.wasm" "$RUNNER_TEMP/shadow-window-repeat.wasm"
+          SHADOW_NATIVE=1 sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window-native"
+          node scripts/test-shadow-window-survey-native.mjs "$RUNNER_TEMP/shadow-window-native" "$RUNNER_TEMP/shadow-window.wasm"
+          if [ -f public/arcade/shadow-window-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/shadow-window.wasm" public/arcade/shadow-window-survey/core.wasm
+          else
+            printf 'SHADOW_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/shadow-window.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/shadow-window.wasm"
+          git hash-object "$RUNNER_TEMP/shadow-window.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript for the standalone cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/shadow-window-survey/ShadowWindowSurvey.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Play actual rails on keyboard/touch and reproduce live LCD thumbnail
+        env:
+          SHADOW_PROOF: shadow-window-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window-screen.wasm"
+          if [ -f public/arcade/shadow-window-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/shadow-window-screen.wasm" public/arcade/shadow-window-survey/core.wasm
+          else
+            export SHADOW_TEMP_WASM="$RUNNER_TEMP/shadow-window-screen.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-shadow-window-survey.webp
+          if [ ! -f "$thumb" ]; then export SHADOW_EMIT_THUMB=1; fi
+          node scripts/test-shadow-window-survey-browser.mjs
+          if [ -f "$thumb" ]; then cmp "$thumb" shadow-window-proof/lab--pocket-shadow-window-survey.webp; fi
+          if [ -f scripts/fixtures/shadow-window-survey-thumb.json ]; then cmp scripts/fixtures/shadow-window-survey-thumb.json shadow-window-proof/shadow-window-thumb.json; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shadow-window-real-cabinets
+          path: shadow-window-proof
+          if-no-files-found: ignore
