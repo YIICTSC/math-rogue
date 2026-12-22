@@ -48,6 +48,7 @@ import {batch113Modes,batch113Cases,playBatch113Short,assertBatch113Verdict,play
 import {batch117Modes,batch117Cases,playBatch117Short,assertBatch117Verdict,playBatch117Full} from './fixtures/rush-117-batch.mjs';
 import {batch121Modes,batch121Cases,playBatch121Short,assertBatch121Verdict,playBatch121Full} from './fixtures/rush-121-batch.mjs';
 import {batch125Modes,batch125Cases,playBatch125Short,assertBatch125Verdict,playBatch125Full} from './fixtures/rush-125-batch.mjs';
+import {batch129Modes,batch129Cases,playBatch129Short,assertBatch129Verdict,playBatch129Full} from './fixtures/rush-129-batch.mjs';
 import {bracketDriver,bracketSave,bracketKeys} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver,wordSave,wordKeys} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -135,6 +136,7 @@ try {
   ...batch117Modes,
   ...batch121Modes,
   ...batch125Modes,
+  ...batch129Modes,
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
@@ -209,7 +211,7 @@ try {
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)&&!batch129Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -504,6 +506,7 @@ try {
   pairs.push(...batch117Cases());
   pairs.push(...batch121Cases());
   pairs.push(...batch125Cases());
+  pairs.push(...batch129Cases());
   assert.equal(pairs.length,788,'32 real native paths join the unchanged 756');
   const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
@@ -518,6 +521,7 @@ try {
   const inBatch117=batch117Modes.includes(mode);
   const inBatch121=batch121Modes.includes(mode);
   const inBatch125=batch125Modes.includes(mode);
+  const inBatch129=batch129Modes.includes(mode);
   const hasBatchFixture=typeof mode.driver==='function'&&typeof mode.save==='string';
   if(batchTest)assert(hasBatchFixture,mode.type+' named scenario must provide a genuine input driver and full-game save key');
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -1490,6 +1494,8 @@ try {
    await playBatch117Short(batchArgs);
   }else if(inBatch121){
    await playBatch121Short(batchArgs);
+  }else if(inBatch129){
+   await playBatch129Short(batchArgs);
   }else if(inBatch125){
    await playBatch125Short(batchArgs);
   }else if(mode.type==='starlitparcel'){
@@ -2793,6 +2799,7 @@ try {
   if(inBatch117)await assertBatch117Verdict({...batchArgs,verdict});
   if(inBatch121)await assertBatch121Verdict({...batchArgs,verdict});
   if(inBatch125)await assertBatch125Verdict({...batchArgs,verdict});
+  if(inBatch129)await assertBatch129Verdict({...batchArgs,verdict});
   if(mode.type==='starlitparcel'){
    const hit=parcelCase==='collision',outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    assert.equal(outcome,wins?'clear':hit?'mistake':'time');await parcel.want('phase',wins?1:hit?2:3);
@@ -3552,6 +3559,8 @@ try {
    await playBatch117Full(batchArgs);
   }else if(inBatch121){
    await playBatch121Full(batchArgs);
+  }else if(inBatch129){
+   await playBatch129Full(batchArgs);
   }else if(inBatch125){
    await playBatch125Full(batchArgs);
   }else if(mode.type==='starlitparcel'){

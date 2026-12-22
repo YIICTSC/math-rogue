@@ -748,5 +748,29 @@
     "digest": "c89fc43b7daae21434e6def9ed6e19e7c2ad60f682986019bd4615b6422ef9a8",
     "bytes": 2006,
     "evidence": "Rotate and actually thrust across the wind field"
+  },
+  "lab/pocket-trait-sorting-desk": {
+    "file": "lab--pocket-trait-sorting-desk.webp",
+    "bytes": 2564,
+    "digest": "ca6dda8e0a99b63741f2389697e2565769b5ce3254ee0d53e0f8931d978a21dc",
+    "evidence": "Two real specimen cards are settled in separate trays with two different selected traits. The live inspection has not run."
+  },
+  "yard/pocket-beatstamp-workshop": {
+    "file": "yard--pocket-beatstamp-workshop.webp",
+    "bytes": 976,
+    "digest": "ebaac703554cd062b504c3c36e72dc2a2fc34e395ab7358f5cf7c9752311d1fc",
+    "evidence": "The first score was stamped; the next three note cards are already queued and the confirmation beat is visibly illuminated."
+  },
+  "lab/pocket-shadow-window-survey": {
+    "file": "lab--pocket-shadow-window-survey.webp",
+    "bytes": 2426,
+    "digest": "715f400d29944d6a355782e5458951a8e8ed34b13a6a1e723d98d4321629b5e8",
+    "evidence": "Actual first sighting recorded, shutter flipped at the lever, then clear ray arrives at the second physical window"
+  },
+  "yard/pocket-water-stop-hatches": {
+    "file": "yard--pocket-water-stop-hatches.webp",
+    "bytes": 2260,
+    "digest": "08063a4bfa15b902031c27b8931b53bc0057663ab63281ffab05b20e6d3cdd89",
+    "evidence": "The parked cart pumps both independently filling water tanks at the first stop. The flashing bay and two progress bars identify the actual running gameplay."
   }
 }

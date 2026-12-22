@@ -131,4 +131,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-campus-cart-survey": ["カートと徒歩で調べ、車庫へ戻ろう。","Survey both stops; return the cart.","カートと あるきで しらべ、しゃこへ もどろう。"],
   "lab/pocket-constellation-junction": ["印を合わせて、星を2つ灯そう。","Match tile ends to light both stars.","しるしを あわせ、ほしを 2つ ともそう。"],
   "yard/pocket-pulse-rail-observatory": ["光をためて、観測ゲートを2つ通ろう。","Charge up; cross both gates.","ひかりを ためて、ゲートを 2つ とおろう。"],
+  "lab/pocket-trait-sorting-desk": ["2つのトレーに別々の特徴をそろえよう。","Sort both trays by distinct traits.","2つの トレーに ちがう しるしを そろえよう。"],
+  "yard/pocket-beatstamp-workshop": ["拍に合わせて、譜面を2つ仕上げよう。","Seal two patterns on the beat.","はくに あわせて、ふめんを 2つ しあげよう。"],
+  "lab/pocket-shadow-window-survey": ["2つの窓から、同じ目印を測ろう。","Survey one marker from both windows.","2つの まどから、おなじ めじるしを はかろう。"],
+  "yard/pocket-water-stop-hatches": ["2か所でタンクを満タンにしよう。","Fill both tanks at two stops.","2かしょで タンクを いっぱいに しよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

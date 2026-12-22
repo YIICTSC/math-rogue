@@ -194,7 +194,7 @@ try{
     await p.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,junctionId);
     await disguised(EXPECTED_RUSH_COUNT-1);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+caseId+' anonymous 125-slot library, authentic Ready image, real ordinary win, reveal, restored course and Back focus');
+    console.log('PASS '+caseId+' anonymous '+EXPECTED_RUSH_COUNT+'-slot library, authentic Ready image, real ordinary win, reveal, restored course and Back focus');
    }finally{await cx.close();}
   }
  }
