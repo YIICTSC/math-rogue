@@ -1,0 +1,99 @@
+name: Water Stop Hatches licensed inspiration and handheld proof
+on:
+  push:
+    branches: ['codex/rush-water-stop-hatches-129']
+    paths:
+      - '.github/workflows/water-stop-hatches-proof.yml'
+      - 'vendor/learning-rogue-water-hatch/**'
+      - 'public/arcade/water-stop-hatches/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-water-stop-hatches.webp'
+      - 'src/mini-games/after-school-rush/pocket/water-stop-hatches/**'
+      - 'scripts/build-water-stop-hatches.sh'
+      - 'scripts/test-water-hatch-*.mjs'
+      - 'scripts/fixtures/water-stop-hatches*'
+permissions:
+  contents: read
+concurrency:
+  group: water-hatch-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-water-hatch
+            public/arcade/water-stop-hatches
+            scripts/build-water-stop-hatches.sh
+            scripts/test-water-hatch-native.mjs
+            scripts/fixtures/water-stop-hatches-rush-driver.mjs
+            src/mini-games/after-school-rush/pocket/water-stop-hatches/hatchCore.ts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify pinned upstream evidence and exact native/WASM traces
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/SpaceCab/928747e379fd91e95ba332b0200e9b1641e5b99c
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/hatch-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/hatch-credits"
+          curl -fsSL --retry 2 "$src/SpaceCab/SpaceCab/SpaceCab_Play.ino" -o "$RUNNER_TEMP/hatch-rule"
+          test "$(git hash-object "$RUNNER_TEMP/hatch-license")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
+          test "$(git hash-object "$RUNNER_TEMP/hatch-credits")" = 0e4e0435690d3fce9d84d837179da4745566279a
+          test "$(git hash-object "$RUNNER_TEMP/hatch-rule")" = 4eaa8febb3e1fe9bad51d5cadb83b8ffdc048697
+          cmp "$RUNNER_TEMP/hatch-license" public/arcade/water-stop-hatches/COPYING.txt
+          sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch.wasm"
+          sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch-repeat.wasm"
+          cmp "$RUNNER_TEMP/hatch.wasm" "$RUNNER_TEMP/hatch-repeat.wasm"
+          HATCH_NATIVE=1 sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch-native"
+          node scripts/test-water-hatch-native.mjs "$RUNNER_TEMP/hatch-native" "$RUNNER_TEMP/hatch.wasm"
+          if [ -f public/arcade/water-stop-hatches/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hatch.wasm" public/arcade/water-stop-hatches/core.wasm
+          else
+            printf 'HATCH_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/hatch.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/hatch.wasm"
+          git hash-object "$RUNNER_TEMP/hatch.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript for standalone water-route cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/water-stop-hatches/WaterStopHatches.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Play real water routes and capture the parked pump LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/water-hatch-screen.wasm"
+          if [ -f public/arcade/water-stop-hatches/core.wasm ]; then
+            cmp "$RUNNER_TEMP/water-hatch-screen.wasm" public/arcade/water-stop-hatches/core.wasm
+          else
+            export HATCH_TEMP_WASM="$RUNNER_TEMP/water-hatch-screen.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-water-stop-hatches.webp
+          node scripts/test-water-hatch-browser.mjs
+          proof=water-hatch-proof/yard--pocket-water-stop-hatches.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'HATCH_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+        env:
+          HATCH_PROOF: water-hatch-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: water-hatch-real-cabinets
+          path: water-hatch-proof
+          if-no-files-found: ignore

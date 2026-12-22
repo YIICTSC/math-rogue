@@ -1,0 +1,11 @@
+Title: Space Cab (Arduboy) — reference only
+Authors credited by exact README: Vampirics and filmote
+Upstream: https://github.com/Press-Play-On-Tape/SpaceCab
+Revision: 928747e379fd91e95ba332b0200e9b1641e5b99c
+License: BSD-3-Clause; the original notice's blank holder field is preserved unchanged in COPYING.txt.
+LICENSE blob: 09d493bf1fc257505c1336f3f87425568ab9da3c
+README.md blob: 0e4e0435690d3fce9d84d837179da4745566279a
+Source reference: https://github.com/Press-Play-On-Tape/SpaceCab/blob/928747e379fd91e95ba332b0200e9b1641e5b99c/SpaceCab/SpaceCab/SpaceCab_Play.ino#L5-L14
+Source reference blob: 4eaa8febb3e1fe9bad51d5cadb83b8ffdc048697
+
+Inspiration scope: a vehicle cannot steer during active loading; no upstream program material is included. This is independently implemented top-down irrigation service, not an upstream ROM or title port. Two pressure-fed tanks, wheel chocks, spill rules, stage maps, UI, text, sounds and art are original. No implied endorsement.

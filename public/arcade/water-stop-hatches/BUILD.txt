@@ -1,0 +1,8 @@
+Water Stop Hatches — Learning Rogue native cabinet
+Independent source: vendor/learning-rogue-water-hatch/core.cpp
+Run: sh scripts/build-water-stop-hatches.sh <output.wasm>
+Toolchain: clang++-19, wasm32 freestanding, no host imports, -Oz; native trace companion C++17.
+Run native: HATCH_NATIVE=1 sh scripts/build-water-stop-hatches.sh <native>
+Proof: node scripts/test-water-hatch-native.mjs <native> <output.wasm>
+Original visual and sound modules: src/mini-games/after-school-rush/pocket/water-stop-hatches/
+No source program or other assets from the upstream reference are distributed here.
