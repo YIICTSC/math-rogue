@@ -1,0 +1,32 @@
+name: SteamCMD Windows anonymous bootstrap diagnostic
+on:
+  push:
+    branches: [qa/steamcmd-windows-bootstrap-diagnostic]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Probe real Valve bootstrap without credentials or app data
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP ('steamcmd-' + [guid]::NewGuid())
+          $null = New-Item -ItemType Directory $root
+          try {
+            Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$root/steamcmd.zip"
+            Expand-Archive -LiteralPath "$root/steamcmd.zip" -DestinationPath $root
+            Write-Host "Archive bytes=$((Get-Item "$root/steamcmd.zip").Length); original exe bytes=$((Get-Item "$root/steamcmd.exe").Length)"
+            Push-Location $root
+            try {
+              for ($i = 1; $i -le 3; $i++) {
+                & .\steamcmd.exe +quit *> "bootstrap-$i.log"
+                $status = $LASTEXITCODE
+                $raw = Get-Content -LiteralPath "bootstrap-$i.log" -Raw
+                Write-Host "Anonymous bootstrap pass $i exit=$status; exe=$((Get-Item './steamcmd.exe').Length); runtime DLL=$(Test-Path -LiteralPath './steamclient.dll')"
+                if ($raw) { $raw -split '\r?\n' | Select-Object -Last 24 | ForEach-Object { $_ -replace [regex]::Escape($root), '<isolated>' -replace '[a-f0-9]{32,}', '<hash>' } | Write-Host }
+                Start-Sleep -Seconds 2
+              }
+            } finally { Pop-Location }
+          } finally { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
