@@ -329,6 +329,12 @@
     "bytes": 3976,
     "evidence": "Select a runner pace and initiate the real handoff"
   },
+  "lab/pocket-thermal-specimen-trail": {
+    "file": "lab--pocket-thermal-specimen-trail.webp",
+    "digest": "03a9f1d1a4000740bfc7f71a79158ef0687049cdb0b74570dafb1d29e85d3e8a",
+    "bytes": 5620,
+    "evidence": "A real flag matches the displayed heat count; the safe connected survey glows while both destination beacons remain live."
+  },
   "lab/pocket-tiles-mosaic": {
     "file": "lab--pocket-tiles-mosaic.webp",
     "digest": "abbb6f80b0892bf3b1f77462a0348e9e015db56d01208fef18d712747e7e555f",
@@ -436,6 +442,12 @@
     "digest": "305e1dc6992219bf320eb04ad4f4e77572223a9c3b86d2b1687b5ffd83154a7c",
     "bytes": 1896,
     "evidence": "Three actual clouds and the flying rain-club student fill the playable garden above falling rain"
+  },
+  "yard/pocket-compass-turn-observatory": {
+    "file": "yard--pocket-compass-turn-observatory.webp",
+    "digest": "8ed9fb1f6f6fb9a8fa5890127ed4a7e73d82500ea919e5a6b21c4e0e828841d0",
+    "bytes": 5848,
+    "evidence": "Re-enter the same turntable after a bearing-matched survey, rotating the compass again"
   },
   "yard/pocket-dawn-gear-courier": {
     "file": "yard--pocket-dawn-gear-courier.webp",
@@ -557,6 +569,12 @@
     "bytes": 4472,
     "evidence": "Garden walker reaches a planting bed"
   },
+  "yard/pocket-paperwing-formation": {
+    "file": "yard--pocket-paperwing-formation.webp",
+    "digest": "30f79057c5cad7d27036fe5dd00e17e90f1df1b2c7d708a78c82c67b34e22542",
+    "bytes": 3608,
+    "evidence": "Two actual paper birds hold the V while the lead climbs toward a live moving photo arch; no result overlay"
+  },
   "yard/pocket-pawn-path": {
     "file": "yard--pocket-pawn-path.webp",
     "digest": "986539a997287e93ef1d3ade6e86fb08c905313920461240b3bb0d6922d0a14a",
@@ -646,6 +664,12 @@
     "digest": "2e2ce843dc7cfcc63f9db0d10197902c5267d2e87a930053a7127290d72824ed",
     "bytes": 3124,
     "evidence": "Place a load on the physical weighing beam"
+  },
+  "yard/pocket-star-lantern-escort": {
+    "file": "yard--pocket-star-lantern-escort.webp",
+    "digest": "f0d5d73d991294afc22b40d242d6cd282288e636ec61091eede6e7c2a0ca7705",
+    "bytes": 2052,
+    "evidence": "Lead two real mascots in distinct following cells before the safe mat"
   },
   "yard/pocket-starhouse-lift-keeper": {
     "file": "yard--pocket-starhouse-lift-keeper.webp",

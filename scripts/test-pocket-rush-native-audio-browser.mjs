@@ -27,6 +27,7 @@ import {batch105Modes} from './fixtures/rush-105-batch.mjs';
 import {batch109Modes} from './fixtures/rush-109-batch.mjs';
 import {batch113Modes} from './fixtures/rush-113-batch.mjs';
 import {batch117Modes} from './fixtures/rush-117-batch.mjs';
+import {batch121Modes} from './fixtures/rush-121-batch.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -746,10 +747,10 @@ try{
  assert((await native()).slice(shipLocal).every(([at,out])=>at===0&&out===0),'true third route respects cabinet mute');
  await back();await nothingLeaves('parcel audio closes at shared Return');
  console.log('PASS Starlit Parcel Deck real two-scan deliveries, exclusive sound, master and local mute, Return');
- for(const mode of [...batch89Modes,...batch93Modes,...batch97Modes,...batch101Modes,...batch105Modes,...batch109Modes,...batch113Modes,...batch117Modes]){
+ for(const mode of [...batch89Modes,...batch93Modes,...batch97Modes,...batch101Modes,...batch105Modes,...batch109Modes,...batch113Modes,...batch117Modes,...batch121Modes]){
   await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
   await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
-  const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach});
+  const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach,page:p,touch:false});
   await enterBatch89Full(mode,nativeGame,cabinetHost);
   const audible=(await native()).length;
   await mode.play(nativeGame,0);await nativeGame.want('phase',1);

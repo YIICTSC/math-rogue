@@ -1,5 +1,13 @@
+import {compassThumbRecipe} from './compass-turn-observatory-rush-driver.mjs';
+import {starLanternEscortThumbRecipe} from './star-lantern-escort-thumb-recipe.mjs';
+import {thermalThumbRecipe} from './rush-cohort121-thermal.mjs';
+import {wingThumbRecipe} from './paperwing-rush-driver.mjs';
 // Explicit 117-catalog capture recipes, curated input only (no state injection).
 export const recentThumbRecipes=[
+ compassThumbRecipe,
+ starLanternEscortThumbRecipe,
+ thermalThumbRecipe,
+ wingThumbRecipe,
  {
   "id": "lab/pocket-farkle-classroom-dice",
   "evidence": "A real held die and its arithmetic preview are visible on the play board",

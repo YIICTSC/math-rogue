@@ -1,0 +1,4 @@
+sh scripts/build-star-lantern-escort.sh /tmp/escort.wasm
+ESCORT_NATIVE=1 sh scripts/build-star-lantern-escort.sh /tmp/escort
+node scripts/test-star-lantern-escort-native.mjs /tmp/escort /tmp/escort.wasm
+Ubuntu 24.04 clang/lld; import-free deterministic WASM; no upstream game source or media required.
