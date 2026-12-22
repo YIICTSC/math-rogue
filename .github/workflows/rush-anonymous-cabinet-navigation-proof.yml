@@ -1,0 +1,37 @@
+name: Rush anonymous and revealed cabinets production proof
+on:
+  push:
+    branches: [codex/rush-anonymous-cabinet-navigation]
+permissions:
+  contents: read
+jobs:
+  production-full-library-navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - run: node scripts/test-rush-full-library-nav-browser.mjs
+        env:
+          QA_OUTPUT: rush-full-library-nav
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-anonymous-full-library-proof
+          path: rush-full-library-nav
+          if-no-files-found: ignore

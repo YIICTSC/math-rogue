@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { EXPECTED_RUSH_COUNT, EXPECTED_RUSH_SHELVES } from './fixtures/pocket-native-expectations.mjs';
 
 const root='http://127.0.0.1:4488/';
 const screenshots=process.env.QA_OUTPUT;
@@ -59,20 +60,31 @@ try {
    const tap=loc=>touch?loc.tap():loc.click();
    await openLibrary(page,tap);
    const list=page.locator(cardButton);
-   const ids=await list.evaluateAll(entries=>entries.map(el=>el.dataset.asrLibraryEntry));
-   assert(ids.length>=42,'all native cabinet families must be represented');
-   assert.equal(new Set(ids).size,ids.length);
-   for(const [id] of delayedCabinets)assert(ids.includes(id),id+' participates in the full navigation shelf');
-   const locked=list.and(page.locator('button:disabled[data-asr-locked="true"]'));
-   assert.equal(await locked.count(),ids.length,'every fresh unearned cabinet is disabled and marked locked');
-   assert.equal(await locked.locator('[data-pocket-status]').filter({hasText:'ラッシュで出会うか、じっくりでクリアして解放'}).count(),ids.length,'every locked title tells players both unlock routes');
+   // The cold shelf still has every cabinet slot, but a secret slot has no
+   // cabinet ID, source credit, or screenshot. Don't derive save keys from it.
+   const expected=Object.values(EXPECTED_RUSH_SHELVES).flat();
+   assert.equal(expected.length,EXPECTED_RUSH_COUNT);
+   assert.equal(new Set(expected).size,EXPECTED_RUSH_COUNT);
+   assert.equal(await list.count(),EXPECTED_RUSH_COUNT,'all native cabinet slots are still represented');
+   const locked=list.and(page.locator('button:disabled[data-asr-locked="true"][data-asr-library-entry=""]'));
+   assert.equal(await locked.count(),EXPECTED_RUSH_COUNT,'all cold cabinets are disabled and anonymous');
+   assert.equal(await locked.locator('.asr-locked-thumb').count(),EXPECTED_RUSH_COUNT,'every locked cabinet uses the same placeholder');
+   assert.equal(await list.locator('img,picture,[data-rush-media],.asr-pocket-byline').count(),0,'no undiscovered game art or source credit leaks into the shelf');
+   assert.equal(await locked.locator('[data-pocket-status]').filter({hasText:'ラッシュで出会うか、じっくりでクリアして解放'}).count(),EXPECTED_RUSH_COUNT,'every locked slot still explains both unlock routes');
    const markers=await page.evaluate(({ids,waveKey,spireKey})=>{
     const wave=JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(id=>id!=='roof/hopper-spire-pilot').map(id=>[id,{best:7}]))});
     const spire=JSON.stringify({v:1,encountered:true,best:7});
     localStorage.setItem(waveKey,wave);localStorage.setItem(spireKey,spire);
     return [wave,spire];
-   },{ids,waveKey,spireKey});
+   },{ids:expected,waveKey,spireKey});
    await openLibrary(page,tap);
+   const ids=await list.evaluateAll(entries=>entries.map(el=>el.dataset.asrLibraryEntry));
+   assert.deepEqual(ids.toSorted(),expected.toSorted(),'every independently expected cabinet is revealed exactly once by its saved entitlement');
+   assert.equal(await list.locator('.asr-locked-thumb').count(),0);
+   assert.equal(await list.locator('img.asr-game-thumb').count(),EXPECTED_RUSH_COUNT);
+   assert(await list.evaluateAll(entries=>entries.every(row=>!row.disabled&&row.querySelector('[data-rush-media]')?.getAttribute('data-rush-media')===row.dataset.asrLibraryEntry)),
+     'each revealed title has its own true image and remains playable');
+   for(const [id] of delayedCabinets)assert(ids.includes(id),id+' participates in the full navigation shelf');
    let origin,geometry;
    const splitWindow=w<420&&w>h;
    for(const id of ids){
