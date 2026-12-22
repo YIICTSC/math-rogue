@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium,webkit} from 'playwright';
 import {build} from 'esbuild';
-import {chooseRushProblems,openRushLauncher,startRushMix} from './fixtures/rush-title-navigation.mjs';
+import {chooseRushProblems,startRushMix} from './fixtures/rush-title-navigation.mjs';
 
 const application='http://127.0.0.1:4523/',output=process.env.QA_OUTPUT;
 const waveKey='learning-rogue:licensed-pocket-wave:v1';
@@ -106,10 +106,25 @@ try {
     if(document.documentElement)setInsets();else document.addEventListener('DOMContentLoaded',setInsets,{once:true});
    },{waveKey,waveSave,safe});
    const p=await cx.newPage(),errors=[];p.setDefaultTimeout(40_000);p.on('pageerror',e=>errors.push(e.message));
-   const act=l=>touch?l.tap():l.click();
+   const act=(l,options)=>touch?l.tap(options):l.click(options);
    const shot=async(name)=>{if(output)await p.screenshot({path:join(output,label+'-'+name+'.png'),animations:'disabled'});};
    await p.goto(application,{waitUntil:'domcontentloaded'});
-   await openRushLauncher(p,act);
+   await p.locator('#startup-status').waitFor({state:'hidden',timeout:90_000});
+   const launcher=p.getByRole('button',{name:'ミニゲーム',exact:true});
+   await launcher.waitFor({timeout:90_000});
+   const limitNotice=p.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+   let opened=false;
+   for(let attempt=0;attempt<14;attempt++){
+    // The real Web announcement can arrive a frame after the startup status clears.
+    if(await limitNotice.isVisible()){
+     await act(limitNotice.getByRole('button',{name:'わかった！',exact:true}));
+     await limitNotice.waitFor({state:'hidden'});
+    }
+    try{await act(launcher,{timeout:1250});opened=true;break;}
+    catch(err){if(err?.name!=='TimeoutError'||attempt===13)throw err;}
+   }
+   assert(opened,'normal launcher is genuinely activated');
+   await p.locator('.mini-launch-grid').waitFor();
    await act(p.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]'));
    await chooseRushProblems(p,act);
    if(!touch)await p.mouse.move(0,0);
