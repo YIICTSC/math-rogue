@@ -58,6 +58,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           pnpm run dist:steam:win
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-card-art-electron.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Credentialless content preview
         if: ${{ !inputs.upload_to_steam }}
         env:
