@@ -444,6 +444,16 @@ html .asr-root > .asr-quiz > [data-gamepad-question-screen] > .unit-board-open-b
   font-size: clamp(12px, 1.35vw, 15px);
   line-height: 1;
   white-space: normal;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
   overflow: visible;
   text-overflow: clip;
+}
+
+/* On especially narrow landscape screens, only rebalance the header tracks:
+   the full-span device keeps the same row and physical size. */
+@media (orientation: landscape) and (max-width: 700px) {
+  .asr-root > .asr-native-cabinet:has(> .asr-round-objective) {
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1.42fr) minmax(100px, 29%);
+  }
 }

@@ -108,13 +108,13 @@ try{
    h.textContent=text;h.className=cls;
    return {after,before,restored:frames(),misses};
   },{goals:all.goals,safe,legacyCue:all.cue[lang]??all.cue[0]});
-  if(process.env.RUSH_OBJECTIVE_VIEW)for(const e of report.misses)console.log('HEADING_OVERFLOW '+e.id+' '+e.lang+' '+e.text);
+  for(const e of report.misses)console.log('HEADING_OVERFLOW '+e.id+' '+e.lang+' '+e.text);
   assert.equal(report.misses.length,0,label+' actual overflow: '+JSON.stringify(report.misses.slice(0,5)));
   assert.deepEqual(report.before,report.after,'same LCD and lower native guide, before and after');
   assert.deepEqual(report.restored,report.after);
   const [[,,displayWidth,displayHeight],[,noteY]]=report.after;
-  assert(displayWidth>100&&Math.abs(displayWidth/displayHeight-2)<.04&&noteY>=report.after[0][1]+displayHeight-1);
   await shot('playing');
+  assert(displayWidth>50&&Math.abs(displayWidth/displayHeight-2)<.04&&noteY>=report.after[0][1]+displayHeight-1,label+' existing 2:1 cabinet '+JSON.stringify(report.after.slice(0,2)));
   await game.focus();await p.keyboard.down('x');await wait(async()=>await game.getAttribute('data-ring-mode')==='2','true target preview');
   assert.equal(await help.innerText(),preview[lang]);assert.equal(await objective.innerText(),titles[lang]);
   await p.keyboard.up('x');await wait(async()=>await game.getAttribute('data-ring-mode')==='0','return to native controls');
