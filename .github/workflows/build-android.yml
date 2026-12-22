@@ -6,6 +6,9 @@ on:
       allow_auto_review:
         type: boolean
         default: false
+      version_name:
+        type: string
+        default: ''
       retry_run:
         type: string
         default: ''
@@ -14,6 +17,10 @@ on:
         required: true
   workflow_dispatch:
     inputs:
+      version_name:
+        description: Optional Android versionName (example 1.1.1); leave blank to use the dispatched Gradle version
+        type: string
+        default: ''
       upload:
         description: Increment versionCode and upload an internal draft
         type: boolean
@@ -33,6 +40,7 @@ jobs:
       contents: write
     outputs:
       code: ${{ steps.number.outputs.code }}
+      version_name: ${{ steps.number.outputs.version_name }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -42,11 +50,21 @@ jobs:
             /.github/play-builds.json
             /scripts/play-release.py
           sparse-checkout-cone-mode: false
+      - name: Resolve versionName from the dispatched revision
+        id: release_version
+        env:
+          REQUESTED_VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -o pipefail
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          resolved=$(git show "$GITHUB_SHA:android/app/build.gradle" | python3 scripts/play-release.py resolve-name)
+          printf 'version_name=%s\n' "$resolved" >> "$GITHUB_OUTPUT"
       - run: python3 -m pip install google-api-python-client==2.179.0
       - id: number
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          RESOLVED_VERSION_NAME: ${{ steps.release_version.outputs.version_name }}
         run: |
           [[ -n "$PLAY_JSON" && "$SIGNED" == true ]] || { echo "::error::Configure Play and Android signing secrets"; exit 1; }
           python3 scripts/play-release.py reserve
@@ -107,21 +125,14 @@ jobs:
         run: |
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/learning-rogue-upload.p12"
 
-      - name: Apply reserved versionCode to the dispatched source
-        if: needs.reserve.result == 'success'
+      - name: Apply release version to the dispatched source
+        if: needs.reserve.result == 'success' || inputs.version_name != ''
         env:
-          CODE: ${{ needs.reserve.outputs.code }}
-        run: |
-          python3 - <<'PYTHON'
-          import os, re
-          from pathlib import Path
-          path = Path('android/app/build.gradle')
-          code = int(os.environ['CODE'])
-          text, count = re.subn(r'(?m)^(\s*versionCode\s+)\d+$', lambda m: m[1] + str(code), path.read_text())
-          if count != 1:
-              raise RuntimeError("Expected one versionCode")
-          path.write_text(text)
-          PYTHON
+          RESERVED_CODE: ${{ needs.reserve.outputs.code }}
+          APPLY_RESERVATION: ${{ needs.reserve.result == 'success' }}
+          RESOLVED_VERSION_NAME: ${{ needs.reserve.outputs.version_name }}
+          REQUESTED_VERSION_NAME: ${{ inputs.version_name }}
+        run: python3 scripts/play-release.py apply-version
 
       - name: Build release app bundle
         working-directory: android
@@ -164,11 +175,11 @@ jobs:
         if: inputs.retry_run != ''
         id: retry
         env:
-          RUN: ${{ inputs.retry_run }}
+          ORIGINAL_RUN: ${{ inputs.retry_run }}
+          REQUESTED_VERSION_NAME: ${{ inputs.version_name }}
         run: |
-          [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
-          code=$(jq -er --arg id "$RUN" '.[$id] | select(type == "number")' .github/play-builds.json)
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          code=$(python3 scripts/play-release.py retry-code)
+          printf 'code=%s\n' "$code" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v5
         if: inputs.retry_run != ''
         with:

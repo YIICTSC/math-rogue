@@ -6,6 +6,10 @@ on:
         description: Allow Google Play automatic review if required (internal draft only)
         type: boolean
         default: false
+      version_name:
+        description: Optional Android versionName (example 1.1.1); leave blank to use the dispatched Gradle version
+        type: string
+        default: ''
       retry_run:
         description: Optional original release run ID to retry only its signed AAB upload
         type: string
@@ -22,5 +26,6 @@ jobs:
     with:
       upload: true
       allow_auto_review: ${{ inputs.allow_auto_review }}
+      version_name: ${{ inputs.version_name }}
       retry_run: ${{ inputs.retry_run }}
     secrets: inherit

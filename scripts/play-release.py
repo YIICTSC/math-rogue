@@ -9,23 +9,85 @@ import time
 
 PACKAGE = "jp.yusukeishige.learningrogue"
 GRADLE = Path("android/app/build.gradle")
-CODE = re.compile(r"(?m)^(\s*versionCode\s+)(\d+)$")
+CODE = re.compile(r"(?m)^([ \t]*versionCode[ \t]+)([0-9]+)([ \t]*)$")
+NAME = re.compile(r"""(?m)^([ \t]*versionName[ \t]+)(["'])([^"'\r\n]+)\2([ \t]*)$""")
+VERSION = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
+RUN_ID = re.compile(r"[1-9][0-9]*")
 LEDGER = Path(".github/play-builds.json")
+MAX_CODE = 2_100_000_000
 
 
-def reserve(run, remote):
-    history = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
-    if run in history:
-        return history[run]
+def validate_name(name):
+    if not isinstance(name, str) or len(name) > 50 or not VERSION.fullmatch(name):
+        raise ValueError("version_name must be three decimal numbers such as 1.1.1 (max 50 characters)")
+    return name
+
+
+def resolve_name(source, requested=""):
+    if requested != "":
+        return validate_name(requested)
+    (_, _, current, _), = NAME.findall(source)
+    return validate_name(current)
+
+
+def gradle_source(source, version_name, code=None):
+    name = validate_name(version_name)
+    quote_name = lambda m: m[1] + m[2] + name + m[2] + m[4]
+    source, count = NAME.subn(quote_name, source)
+    if count != 1:
+        raise ValueError("Expected exactly one versionName in android/app/build.gradle")
+    if code is not None:
+        if type(code) is not int or not 1 <= code <= MAX_CODE:
+            raise ValueError("Invalid Android versionCode")
+        source, count = CODE.subn(lambda m: m[1] + str(code) + m[3], source)
+        if count != 1:
+            raise ValueError("Expected exactly one versionCode in android/app/build.gradle")
+    return source
+
+
+def read_ledger():
+    return json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+
+
+def reservation_parts(record):
+    if type(record) is int:  # Older signed artifacts only recorded a code.
+        code, name = record, None
+    else:
+        code, name = record["code"], validate_name(record["version_name"])
+    if type(code) is not int or not 1 <= code <= MAX_CODE:
+        raise ValueError("Invalid Android release reservation")
+    return code, name
+
+
+def retry_code(run, requested=""):
+    if requested != "":
+        raise ValueError("version_name cannot be used with retry_run; retry uploads the original signed AAB unchanged")
+    if not RUN_ID.fullmatch(run):
+        raise ValueError("retry_run must be the original GitHub Actions run ID")
+    history = read_ledger()
+    if run not in history:
+        raise ValueError("No Play reservation exists for retry_run")
+    return reservation_parts(history[run])[0]
+
+
+def reserve(run, remote, version_name=None):
+    history = read_ledger()
     source = GRADLE.read_text()
-    (_, current), = CODE.findall(source)
-    code = max(int(current), remote, *history.values()) + 1
-    if code > 2100000000:
+    name = resolve_name(source, "" if version_name is None else version_name)
+    if run in history:
+        code, original = reservation_parts(history[run])
+        if original is not None and original != name:
+            raise ValueError("This run already reserved a different version_name; start a new release run")
+        return code, original or name
+    (_, current, _), = CODE.findall(source)
+    code = max([int(current), remote, *(reservation_parts(record)[0] for record in history.values())]) + 1
+    if code > MAX_CODE:
         raise ValueError("Play versionCode limit exceeded")
-    GRADLE.write_text(CODE.sub(lambda m: m[1] + str(code), source))
-    history[run] = code
+    next_gradle = gradle_source(source, name, code)
+    history[run] = {"code": code, "version_name": name}
+    GRADLE.write_text(next_gradle)
     LEDGER.write_text(json.dumps(history, indent=2) + "\n")
-    return code
+    return code, name
 
 
 def latest(edits, args):
@@ -59,12 +121,13 @@ def execute(edits, args, mode):
     remote = latest(edits, args)
     releases = edits.tracks().get(**args, track="internal").execute().get("releases", [])
     if mode == "reserve":
-        code = reserve(run, remote)
+        code, version_name = reserve(run, remote, os.environ.get("RESOLVED_VERSION_NAME"))
         if code > remote:
             retained(releases, code)
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             print(f"code={code}", file=out)
-        print(f"Play maximum {remote}, reserved {code}")
+            print(f"version_name={version_name}", file=out)
+        print(f"Play maximum {remote}, reserved {code} ({version_name})")
         return False
     if mode != "upload":
         raise ValueError(mode)
@@ -169,4 +232,19 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    command = sys.argv[1]
+    if command == "resolve-name":
+        print(resolve_name(sys.stdin.read(), os.environ.get("REQUESTED_VERSION_NAME", "")))
+    elif command == "apply-version":
+        source = GRADLE.read_text()
+        if os.environ.get("APPLY_RESERVATION") == "true":
+            name = os.environ["RESOLVED_VERSION_NAME"]
+            code = int(os.environ["RESERVED_CODE"])
+        else:
+            name = resolve_name(source, os.environ.get("REQUESTED_VERSION_NAME", ""))
+            code = None
+        GRADLE.write_text(gradle_source(source, name, code))
+    elif command == "retry-code":
+        print(retry_code(os.environ["ORIGINAL_RUN"], os.environ.get("REQUESTED_VERSION_NAME", "")))
+    else:
+        main()

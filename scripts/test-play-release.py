@@ -1,8 +1,8 @@
 import importlib.util
+import json
 import os
 from pathlib import Path
 import runpy
-import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -10,21 +10,65 @@ play = runpy.run_path(str(Path(__file__).with_name("play-release.py")))
 
 
 class ReleaseTests(unittest.TestCase):
-    def test_reservations(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            old = os.getcwd()
-            self.addCleanup(os.chdir, old)
-            os.chdir(tmp)
-            Path(".github").mkdir()
-            gradle = play["GRADLE"]
-            gradle.parent.mkdir(parents=True)
-            gradle.write_text('    versionCode 22\n    versionName "1.0.8"\n')
-            reserve = play["reserve"]
-            self.assertEqual(reserve("100", 19), 23)
-            self.assertEqual(reserve("101", 28), 29)
-            self.assertEqual(reserve("100", 30), 23)
-            self.assertEqual(gradle.read_text(), '    versionCode 29\n    versionName "1.0.8"\n')
-            self.assertEqual(reserve("102", 29), 30)
+    def test_reservations_preserve_legacy_and_pin_new_name(self):
+        source = '    versionCode 30\n    versionName "1.0.8"\n'
+        original_history = {"49976229762": 29, "50998344129": 30}
+        gradle, ledger = MagicMock(), MagicMock()
+        gradle.read_text.side_effect = lambda: source_box[0]
+        gradle.write_text.side_effect = lambda text: source_box.__setitem__(0, text)
+        ledger.read_text.side_effect = lambda: ledger_box[0]
+        ledger.write_text.side_effect = lambda text: ledger_box.__setitem__(0, text)
+        source_box = [source]
+        ledger_box = [json.dumps(original_history)]
+        namespace = play["reserve"].__globals__
+        with patch.dict(namespace, GRADLE=gradle, LEDGER=ledger):
+            self.assertEqual(play["reserve"]("50998344129", 30, "1.0.8"), (30, "1.0.8"))
+            self.assertEqual(play["retry_code"]("50998344129"), 30)
+            gradle.write_text.assert_not_called()
+            ledger.write_text.assert_not_called()
+            self.assertEqual(play["reserve"]("100", 30, "1.1.1"), (31, "1.1.1"))
+            self.assertEqual(source_box[0], '    versionCode 31\n    versionName "1.1.1"\n')
+            self.assertEqual(json.loads(ledger_box[0]), {
+                **original_history, "100": {"code": 31, "version_name": "1.1.1"}})
+            self.assertEqual(play["retry_code"]("100"), 31)
+            with self.assertRaisesRegex(ValueError, "cannot be used with retry_run"):
+                play["retry_code"]("100", "1.1.1")
+            self.assertEqual(play["reserve"]("101", 34, "1.2.0"), (35, "1.2.0"))
+            self.assertEqual(play["reserve"]("100", 35, "1.1.1"), (31, "1.1.1"))
+            with self.assertRaisesRegex(ValueError, "already reserved"):
+                play["reserve"]("100", 35, "9.9.9")
+            self.assertEqual(gradle.write_text.call_count, 2)
+            self.assertEqual(ledger.write_text.call_count, 2)
+            self.assertEqual(play["reserve"]("102", 36), (37, "1.2.0"))
+            with self.assertRaisesRegex(ValueError, "original GitHub Actions run ID"):
+                play["retry_code"]("100\n")
+            with self.assertRaisesRegex(ValueError, "No Play reservation"):
+                play["retry_code"]("999")
+
+    def test_explicit_and_dispatched_default_app_metadata(self):
+        dispatched = '        versionName "1.0.8"\n        versionCode 30\n'
+        latest = "        versionName '1.4.0'  \n        versionCode 45  \n"
+        chosen = play["resolve_name"](dispatched)
+        self.assertEqual(chosen, "1.0.8")
+        self.assertEqual(play["resolve_name"](dispatched, "1.1.1"), "1.1.1")
+        self.assertEqual(play["gradle_source"](latest, chosen, 46),
+                         "        versionName '1.0.8'  \n        versionCode 46  \n")
+        self.assertEqual(play["gradle_source"](dispatched, '1.1.1'),
+                         '        versionName "1.1.1"\n        versionCode 30\n')
+
+    def test_rejects_noncanonical_names_before_writing_gradle(self):
+        source = '    versionCode 30\n    versionName "1.0.8"\n'
+        for value in ["1", "1.1", "1.2.3.4", "1..1", " 1.1.1", "1.1.1 ",
+                      "1.1.1\ncode=7", '1.1.1";exit 1', "1.1.$(id)", "１.１.１", "01.1.1",
+                      "1.1.1-beta", "1." + "1" * 50 + ".1"]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "version_name"):
+                play["resolve_name"](source, value)
+        with self.assertRaisesRegex(ValueError, "versionName"):
+            play["gradle_source"](source * 2, "1.1.1", 31)
+        with self.assertRaisesRegex(ValueError, "versionCode"):
+            play["gradle_source"]('    versionName "1.0.8"\n', "1.1.1", 31)
+        with self.assertRaisesRegex(ValueError, "versionCode"):
+            play["gradle_source"](source, "1.1.1", 2_100_000_001)
 
     def setUp(self):
         self.api = MagicMock()
