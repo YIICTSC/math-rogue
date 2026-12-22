@@ -2,6 +2,7 @@ Campus Cart Survey Trail / 校庭カートの観測路
 A new clean-room campus exploration game for Learning Rogue.
 
 Arduboy rules reference: Small Theft Auto — Joël Coster, MIT.
+Reviewed BigFX item: Small Theft Auto / JoelCoster / Racing/SmallTheftAuto.hex (upstream catalog identity only; its HEX, FX data and save are not used).
 Pinned primary source: https://github.com/JoelCoster/SmallTheftAuto/tree/9a54caa9b527c7255739908ec21428380c595e6d
 MIT license: https://github.com/JoelCoster/SmallTheftAuto/blob/9a54caa9b527c7255739908ec21428380c595e6d/LICENSE
 Exact license blob: 80b6641296b8e69fd2645c201579d5d41fb52c26

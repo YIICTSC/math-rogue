@@ -87,6 +87,7 @@ jobs:
           if [ ! -f "$thumb" ]; then export CART_EMIT_THUMB=1; fi
           node scripts/test-campus-cart-browser.mjs
           if [ -f "$thumb" ]; then cmp "$thumb" campus-cart-proof/yard--pocket-campus-cart-survey.webp; fi
+          if [ -f scripts/fixtures/campus-cart-survey-thumb.json ]; then cmp scripts/fixtures/campus-cart-survey-thumb.json campus-cart-proof/campus-cart-thumb.json; fi
         env:
           CART_PROOF: campus-cart-proof
       - uses: actions/upload-artifact@v7

@@ -60,6 +60,7 @@ function run(keys){for(const k of keys){tick(k);tick(0);}}
 for(const [room,route] of campusCartRoutes.entries()){
  begin(room,false,false);run(route);assert.equal(m.phase,1);assert.equal(m.stamped,5);assert.equal(m.mask,15);assert.equal(m.parkings,2);assert.equal(m.boards,2);assert.equal(m.score,370);
 }
+begin(0,false,false);run([2,2,2,1,32,16]);assert.equal(m.side,-1);assert.equal(m.pos,33);assert.equal(m.cart,23);assert.equal(m.heading,3);run([16]);assert.equal(m.mounted,1);assert.equal(m.pos,23);assert.equal(m.heading,3);
 begin(0,true,false);run([2,16]);assert.equal(m.boxed,1);assert.equal(m.pos,22);assert.equal(m.cart,22);assert.equal(m.heading,1);
 run([2,2,8]);assert.equal(m.bumps,1);assert.equal(m.cart,24);
 run([32,16]);assert.equal(m.side,1);assert.equal(m.pos,34);assert.equal(m.cart,24);
