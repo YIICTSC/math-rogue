@@ -1,0 +1,71 @@
+name: Exact Steam Windows upload workflow preview proof
+on:
+  push:
+    branches: [qa/steam-windows-combined-preview]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and verify the Windows Steam executable and depot
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checked out unexpected source.' }
+          npm install --global pnpm@11.19.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm exec playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm run dist:steam:win
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-card-art-electron.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Credentialless content preview
+        env:
+          STEAM_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          node scripts/steam-upload-guard.mjs preview
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "Windows Steam depot built and verified; nothing sent to Steam." >> $env:GITHUB_STEP_SUMMARY
+          "Source: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+      - name: Steam guard policy fixtures and Windows path safety
+        run: |
+          node scripts/test-steam-upload-guard.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $guard = Get-Content scripts/steam-upload-guard.mjs -Raw
+          $ship = Get-Content .github/workflows/steam-windows-submit.yml -Raw
+          if ($ship -notmatch 'workflow_dispatch:' -or $ship -notmatch 'refs/heads/main' -or $ship -notmatch "STEAM_SOURCE_SHA:" -or $ship -notmatch "steam-upload" -or $ship -match 'upload-artifact|SetLive|push:') { throw 'Unsafe release entry point.' }
+          $root = (Resolve-Path release/steam/win-unpacked).Path
+          $files = @(Get-ChildItem -LiteralPath $root -Recurse -Force -File)
+          $longest = ($files | ForEach-Object { $_.FullName.Length - $root.Length - 1 } | Measure-Object -Maximum).Maximum
+          if ($files.Count -lt 3 -or $longest -gt 120) { throw 'Packaged depot missing files or has long relative Windows paths.' }
+          Write-Host "Verified $($files.Count) installed files; longest relative path: $longest characters. No upload or public artifact."
+      - name: Measure Web Upload ZIP privately and discard it
+        run: |
+          $depot = (Resolve-Path release/steam/win-unpacked).Path
+          $zip = Join-Path $env:RUNNER_TEMP ('learning-rogue-compressed-size-' + [guid]::NewGuid() + '.zip')
+          try {
+            tar.exe -a -cf "$zip" -C "$depot" .
+            if ($LASTEXITCODE) { throw 'Private standard ZIP creation failed.' }
+            $size = (Get-Item -LiteralPath $zip).Length
+            $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($size -lt 1) { throw 'Empty private depot ZIP.' }
+            Write-Host "Standard depot ZIP: $size bytes; SHA-256 $hash. Not attached or retained."
+            "ZIP bytes: $size; SHA-256: $hash (private temporary measurement only)." >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+          }
