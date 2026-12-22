@@ -32,7 +32,15 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pulse-rail-native.mjs
       - run: node scripts/test-pulse-rail-browser.mjs
+      - name: Record captured artwork fingerprint
+        if: always()
+        run: |
+          if test -f "$PULSE_PROOF/yard--pocket-pulse-rail-observatory.webp"; then
+            sha256sum "$PULSE_PROOF/yard--pocket-pulse-rail-observatory.webp"
+            printf 'PULSE_GAMEPLAY_WEBP='; base64 -w0 "$PULSE_PROOF/yard--pocket-pulse-rail-observatory.webp"; echo
+          fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: pulse-rail-observatory-proof
           path: proof/pulse-rail-observatory/

@@ -80,7 +80,9 @@ try{
   assert.deepEqual(errors,[]);await page.close();
  }
  {
-  const {page,val,step}=await harness(1280,800);
+  const {page,root,val,step}=await harness(1280,800);
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'back');
+  await root.evaluate(el=>el.focus());
   const click=async k=>{await page.keyboard.press(k);await page.clock.runFor(50);};
   await click('z');await click('z');
   for(let i=0;i<40&&!(await val('marked'));i++)await step();assert.equal(await val('marked'),1);
@@ -91,6 +93,8 @@ try{
   assert.ok((await page.evaluate(()=>window.pulseProof.voices)).length>0,'native audio started');
   await page.reload();
   for(let i=0;i<10;i++)await page.clock.runFor(20);
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'back');
+  await root.evaluate(el=>el.focus());
   await click('z');await click('z');assert.equal(await val('room'),1);
   const voices=()=>page.evaluate(()=>window.pulseProof.voices.length);
   await page.evaluate(()=>window.pulseSet(0));const silent=await voices();await click('z');assert.equal(await voices(),silent,'global mute');
