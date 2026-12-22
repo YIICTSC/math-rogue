@@ -1,0 +1,6 @@
+Compass Turn Observatory, original freestanding WASM.
+Ubuntu 24.04 clang++-18, C++17; native engine has no WebAssembly imports.
+sh scripts/build-compass-turn-observatory.sh /tmp/compass-turn.wasm
+COMPASS_NATIVE=1 sh scripts/build-compass-turn-observatory.sh /tmp/compass-turn-native
+node scripts/test-compass-turn-native.mjs /tmp/compass-turn-native /tmp/compass-turn.wasm
+The two builds must be byte-identical and match the packaged binary; a separately implemented route oracle compares state on every frame and keyboard/touch drives the visible game.

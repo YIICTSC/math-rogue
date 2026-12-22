@@ -123,4 +123,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-specimen-scale-bench": ["てんびんをつり合わせ、標本2つを量ろう。", "Balance and weigh both specimens.", "てんびんで ひょうほん2つを はかろう。"],
   "lab/pocket-sunbeam-marble-works": ["ビー玉を2つの的に入れよう。", "Guide marbles into both target cups.", "ビーだまを 2つの まとに いれよう。"],
   "yard/pocket-chalk-drift-relay": ["チョークの線を引き、旗を3つ通ろう。", "Drift chalk through all three flags.", "チョークの せんを ひき、はたを 3つ とおろう。"],
+  "yard/pocket-compass-turn-observatory": ["方位を合わせ、観測点を2つ記録しよう。","Match bearings; log both stations.","ほういを あわせ、2かしょを きろくしよう。"],
+  "yard/pocket-star-lantern-escort": ["仲間を2人ともマットへ案内しよう。","Lead both friends onto the mat.","ふたりを マットまで つれていこう。"],
+  "lab/pocket-thermal-specimen-trail": ["熱の数を合わせ、標本灯を2つつなごう。","Match heat; link both beacons.","ねつを あわせ、あかりを 2つ つなごう。"],
+  "yard/pocket-paperwing-formation": ["V字の編隊で撮影アーチを2つくぐろう。","Keep a V and pass two photo arches.","Vじを たもち、わを 2つ くぐろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

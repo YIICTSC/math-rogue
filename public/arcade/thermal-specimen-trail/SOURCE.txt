@@ -1,0 +1,14 @@
+Minesweeper for Arduboy by Sergei Petrov (SuperSolik), MIT (COPYING.txt).
+Reference repository: https://github.com/SuperSolik/arduboy-games
+Pinned revision: 523b23abb239f0e520a01073acc92cb24fb262b4
+https://github.com/SuperSolik/arduboy-games/blob/523b23abb239f0e520a01073acc92cb24fb262b4/LICENSE
+Reference scope: adjacent-count accounting and mark/reveal interaction only:
+minesweeper/game.h lines 218-225, 238-277, 315-322.
+https://github.com/SuperSolik/arduboy-games/blob/523b23abb239f0e520a01073acc92cb24fb262b4/minesweeper/game.h#L238-L277
+
+This port is an independent authored implementation of a geothermal survey
+route. No files, source code, firmware, boards, sprites, logos, sound, graphic
+layout, third-party games (Dot/Dash), or Arduino libraries are distributed from
+that project. Existing GAKURO POCKET controls are project-owned. Beacons,
+connected routing and calibrated positive-count sweeps, all maps, original
+geology pixel art, synthesized event cues and kana/English were authored here.
