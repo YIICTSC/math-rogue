@@ -1,3 +1,4 @@
+import {checkRushLayout,measureQuiz,sizedCases,useQuizViewport} from './fixtures/rush-landscape-quiz-geometry.mjs';
 import { startRushMix } from './fixtures/rush-title-navigation.mjs';
 import assert from 'node:assert/strict';
 import {EXPECTED_RUSH_SHELVES,EXPECTED_RUSH_COUNT} from './fixtures/pocket-native-expectations.mjs';
@@ -522,6 +523,18 @@ try{
     // The normal first visit presents a study board. Close it through the same
     // visible return button a player uses before interacting with the quiz.
     if(await board.isVisible())await act(board.locator('button[data-gamepad-zone=unit-board-return]'));
+    if(q===1&&process.env.RUSH_VERIFY_QUIZ_CHECKPOINT==='1'){
+     assert.match(await quiz.locator('.reward-hint-banner').innerText(),/ひと休みして3問/);
+     for(const v of sizedCases){
+      await useQuizViewport(p,v,v.w<1100);
+      await p.clock.runFor(70);
+      const measurements=await measureQuiz(p);
+      checkRushLayout(measurements,v);
+      await p.screenshot({path:join(output,'genuine-eight-clear-'+v.name+'.png'),animations:'disabled'});
+      console.log('PASS actual checkpoint landscape/portrait',v.name,JSON.stringify(measurements));
+     }
+     await useQuizViewport(p,{w,h,safe:[0,0,0,0]},false);
+    }
     const question=await quiz.locator('.basic-challenge-question').innerText();
     const n=question.match(/([0-9]+)\s*\+\s*([0-9]+)/);
     const opts=quiz.locator('button[data-gamepad-zone=challenge-options]');

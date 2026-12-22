@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import FlightSchool from '../../src/mini-games/flight-school/FlightSchool';
+import AfterSchoolRush from '../../src/mini-games/after-school-rush/AfterSchoolRush';
+import {GameMode} from '../../src/types';
+import '../../src/styles.css';
+const query=new URLSearchParams(location.search);
+const props={onBack:()=>{},problemMode:GameMode.KANJI_2,languageMode:'JAPANESE' as const};
+const answerMode=query.get('answer')==='WRITING'?'WRITING':query.get('answer')==='INPUT'?'INPUT':'CHOICE';
+createRoot(document.getElementById('root')!).render(query.get('game')==='rush'?<AfterSchoolRush {...props} answerMode={answerMode}/>:<FlightSchool {...props}/>);
