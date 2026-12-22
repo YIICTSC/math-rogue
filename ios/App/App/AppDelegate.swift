@@ -1,6 +1,5 @@
 import UIKit
 import Capacitor
-import AVFoundation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,34 +7,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        configureGameAudioSession()
+        GameMicrophoneSession.configurePlayback()
         return true
-    }
-
-    private func configureGameAudioSession() {
-        let session = AVAudioSession.sharedInstance()
-        do {
-            // BGM is an explicit in-game setting, so keep it audible when the hardware
-            // silent switch is enabled. Web content still pauses when the app backgrounds.
-            try session.setCategory(.playback, mode: .default)
-            try session.setActive(true)
-        } catch {
-            print("Failed to configure game audio session: \(error)")
-        }
-    }
-
-    private func deactivateGameAudioSession() {
-        do {
-            // WKWebView JavaScript can be suspended before its visibility event
-            // pauses an HTMLAudioElement. Deactivating natively guarantees that
-            // game BGM never remains audible after the app enters background.
-            try AVAudioSession.sharedInstance().setActive(
-                false,
-                options: .notifyOthersOnDeactivation
-            )
-        } catch {
-            print("Failed to deactivate game audio session: \(error)")
-        }
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
@@ -44,7 +17,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
-        deactivateGameAudioSession()
+        GameMicrophoneSession.enterBackground()
     }
 
     func applicationWillEnterForeground(_ application: UIApplication) {
@@ -52,7 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        configureGameAudioSession()
+        GameMicrophoneSession.configurePlayback()
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

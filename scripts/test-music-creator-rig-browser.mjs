@@ -32,16 +32,16 @@ try {
     window.rigCounters=counters;
     const media=navigator.mediaDevices,capture=media.getUserMedia.bind(media);
     media.getUserMedia=async options=>{counters.capture++;return (window.rigStream=await capture(options));};
-    const recorder=window.MediaRecorder;
-    window.MediaRecorder=new Proxy(recorder,{construct(target,args,newTarget){
-      if(args[0]===window.rigStream)counters.dry++;
-      return Reflect.construct(target,args,newTarget);
-    }});
     const make=AudioContext.prototype.createMediaStreamSource;
     AudioContext.prototype.createMediaStreamSource=function(...args){
       counters.source++;
       const node=make.apply(this,args),original=node.connect.bind(node);
-      node.connect=(...next)=>{counters.route++;return original(...next);};
+      node.connect=(...next)=>{
+        const destination=next[0];
+        if (destination instanceof AudioWorkletNode || destination instanceof ScriptProcessorNode) counters.dry++;
+        else counters.route++;
+        return original(...next);
+      };
       return node;
     };
   });
@@ -69,7 +69,7 @@ try {
   await button('● マイクで録音').click();
   await button('■ 録音を終了').waitFor();
   await page.waitForTimeout(400);
-  assert.deepEqual(await page.evaluate(()=>window.rigCounters),{capture:1,source:0,route:0,dry:1});
+  assert.deepEqual(await page.evaluate(()=>window.rigCounters),{capture:1,source:1,route:0,dry:1});
   await button('■ 録音を終了').click();
   await page.locator('.ms-clip').first().waitFor();
   await monitor.check();
@@ -80,7 +80,7 @@ try {
   await pedal.click();
   assert.equal(await pedal.getAttribute('aria-pressed'),'true');
   await page.waitForFunction(()=>window.rigCounters.route===2);
-  assert.deepEqual(await page.evaluate(()=>window.rigCounters),{capture:2,source:1,route:2,dry:2});
+  assert.deepEqual(await page.evaluate(()=>window.rigCounters),{capture:2,source:2,route:2,dry:2});
   await monitor.uncheck();
   assert(await monitor.isDisabled(),'The live monitor can be cut immediately but not re-enabled mid-take');
   await page.waitForTimeout(550);

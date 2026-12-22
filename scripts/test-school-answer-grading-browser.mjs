@@ -39,11 +39,24 @@ async function pronunciationContext(browser, base, { platform, nativeFailure, lo
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: TestUtterance });
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: engine });
     if (locked) Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: false } });
+    const recognitionRequests = [];
+    let pendingRecognition;
     if (platform) {
       window.CapacitorCustomPlatform = { name: platform };
       window.Capacitor = {
-        PluginHeaders: [{ name: 'TextToSpeech', methods: ['isLanguageSupported', 'speak', 'stop'].map(name => ({ name, rtype: 'promise' })) }],
+        PluginHeaders: [
+          { name: 'TextToSpeech', methods: ['isLanguageSupported', 'speak', 'stop'].map(name => ({ name, rtype: 'promise' })) },
+          { name: 'LearningRogueMicrophone', methods: ['recognize', 'cancelRecognition'].map(name => ({ name, rtype: 'promise' })) },
+        ],
         async nativePromise(plugin, method, options) {
+          if (plugin === 'LearningRogueMicrophone') {
+            recognitionRequests.push({ method, ...options });
+            if (method === 'recognize') {
+              return new Promise((resolve, reject) => { pendingRecognition = { resolve, reject }; });
+            }
+            // Keep the old response pending to exercise a result arriving after cancellation.
+            return;
+          }
           if (plugin !== 'TextToSpeech') throw new Error(plugin);
           if (method === 'isLanguageSupported') return { supported: ++languageChecks > Number(nativeWarmingUp) };
           if (method === 'speak') {
@@ -57,7 +70,9 @@ async function pronunciationContext(browser, base, { platform, nativeFailure, lo
       };
     }
     window.speechProbe = {
-      requests,
+      requests, recognitionRequests,
+      recognized: alternatives => pendingRecognition.resolve({ alternatives }),
+      recognitionError: code => pendingRecognition.reject(Object.assign(new Error(code), { code })),
       end: () => { utterance?.onend?.(); utterance = undefined; resolveNative?.(); },
       voicesReady: () => { voices = [voice]; engine.dispatchEvent(new Event('voiceschanged')); },
     };
@@ -124,12 +139,21 @@ async function checkPronunciation(browser, base, errors) {
   page.on('pageerror', error => errors.push(error.message));
   try {
     await open({ kind: 'speaking' });
-    await page.getByRole('button', { name: '過去進行形を はなす' }).waitFor();
+    const speak = page.getByRole('button', { name: '過去進行形を はなす' });
+    await speak.waitFor();
     assert.deepEqual(await getBgm(page), { effective: 0, setting: gameBgmVolume });
     assert.deepEqual(await page.evaluate(() => window.speechProbe.requests), []);
+    await speak.tap();
+    await page.waitForFunction(() => window.speechProbe.recognitionRequests.length === 1);
     await page.evaluate(() => window.closeQuestion());
+    await page.waitForFunction(() => window.speechProbe.recognitionRequests.length === 2);
+    const [start, cancel] = await page.evaluate(() => window.speechProbe.recognitionRequests);
+    assert.equal(cancel.method, 'cancelRecognition');
+    assert.equal(cancel.id, start.id);
+    await page.evaluate(() => window.speechProbe.recognized([window.pronunciationProblem.speechPrompt.expected]));
     await waitForBgm(page);
-    console.log('PASS speaking-only question mutes BGM through unmount');
+    assert.equal(await page.evaluate(() => window.schoolAnswerOutcome.submissions), 0);
+    console.log('PASS speaking question unmount stops capture and discards late results');
 
     await open();
     await checkPrompt(page, 'ios', 'en-US');
@@ -140,6 +164,28 @@ async function checkPronunciation(browser, base, errors) {
     assert.equal(await page.evaluate(() => window.speechProbe.requests.filter(request => request.text).length), 1);
     console.log('PASS native speech stops when voice volume is muted');
   } finally { await page.close(); }
+
+  for (const platform of ['ios', 'android']) {
+    const { page, open } = await pronunciationContext(browser, base, { platform });
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await open({ kind: 'speaking' });
+      const speak = page.getByRole('button', { name: '過去進行形を はなす' });
+      await speak.tap();
+      await page.waitForFunction(() => window.speechProbe.recognitionRequests.length === 1);
+      await page.evaluate(() => window.speechProbe.recognitionError('not-allowed'));
+      await page.getByText('マイクの許可を確認してください', { exact: true }).waitFor();
+      await speak.tap();
+      await page.waitForFunction(() => window.speechProbe.recognitionRequests.length === 2);
+      const [first, retry] = await page.evaluate(() => window.speechProbe.recognitionRequests);
+      assert.equal(retry.lang, 'en-US');
+      assert.notEqual(first.id, retry.id);
+      await page.evaluate(() => window.speechProbe.recognized(['wrong answer', window.pronunciationProblem.speechPrompt.expected]));
+      await page.waitForFunction(() => window.schoolAnswerOutcome.submissions === 1);
+      assert.equal(await page.evaluate(() => window.schoolAnswerOutcome.result.correct), true);
+      console.log('PASS ' + platform + ' native recognition denies gracefully, retries, and grades a valid alternative once');
+    } finally { await page.close(); }
+  }
 }
 
 let server, browser;

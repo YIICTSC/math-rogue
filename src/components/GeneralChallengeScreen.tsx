@@ -20,6 +20,7 @@ import { assignmentFilterForMode, matchesAssignmentRangeFilter } from '../utils/
 import { getProblemCycleScope, selectProblemsForCycle } from '../utils/problemCycle';
 import { matchesSchoolAnswer, matchesSchoolSpeech, normalizeSchoolNumber, schoolAnswerOptions, schoolQuestionNeedsChoices, schoolQuestionPromptKey } from '../utils/schoolAnswer';
 import { questionSpeechMessage, useQuestionPronunciation } from '../utils/useQuestionPronunciation';
+import { recognizeQuestion } from '../services/questionRecognition';
 import { useSchoolAnswerInput } from '../utils/useSchoolAnswerInput';
 
 interface GeneralChallengeScreenProps {
@@ -96,26 +97,6 @@ interface ExtendedGeneralProblem extends GeneralProblem {
   timeLimitSeconds?: number | null;
 }
 
-type BrowserSpeechRecognition = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((event: any) => void) | null;
-  onerror: ((event: any) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort?: () => void;
-};
-
-declare global {
-  interface Window {
-    SpeechRecognition?: new () => BrowserSpeechRecognition;
-    webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
-  }
-}
-
 // 教科に応じた背景色の取得
 const getBackgroundClass = (mode: string) => {
     if (mode.startsWith('MATH')) return 'bg-emerald-950';
@@ -154,9 +135,7 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const visualCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
-  const speechSynthSettlingTimerRef = useRef<number | null>(null);
-  const speechStartInProgressRef = useRef(false);
+  const recognitionRef = useRef<AbortController | null>(null);
   const questionStartedAtRef = useRef(Date.now());
   const unitBoardAutoShownRef = useRef<string | null>(null);
   const [mapSymbolImageFailed, setMapSymbolImageFailed] = useState(false);
@@ -199,61 +178,6 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
 
   const handleUnitBoardClose = useCallback(() => {
     setIsUnitBoardOpen(false);
-  }, []);
-
-  const stopSpeechSynthesis = useCallback((settleMs = 0) => new Promise<void>((resolve) => {
-    stopPronunciation();
-    const synthesis = window.speechSynthesis;
-    if (!synthesis) {
-      resolve();
-      return;
-    }
-
-    if (synthesis.speaking || synthesis.pending) synthesis.cancel();
-
-    if (speechSynthSettlingTimerRef.current) {
-      window.clearTimeout(speechSynthSettlingTimerRef.current);
-      speechSynthSettlingTimerRef.current = null;
-    }
-
-    const start = Date.now();
-    const waitUntilQuiet = () => {
-      if (!synthesis.speaking && !synthesis.pending) {
-        speechSynthSettlingTimerRef.current = window.setTimeout(() => {
-          speechSynthSettlingTimerRef.current = null;
-          resolve();
-        }, settleMs);
-        return;
-      }
-
-      if (Date.now() - start > 900) {
-        resolve();
-        return;
-      }
-
-      speechSynthSettlingTimerRef.current = window.setTimeout(waitUntilQuiet, 50);
-    };
-
-    waitUntilQuiet();
-  }), [stopPronunciation]);
-
-  const primeMicrophonePermission = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return true;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: false,
-        },
-        video: false,
-      });
-      stream.getTracks().forEach((track) => track.stop());
-      return true;
-    } catch (error) {
-      console.warn('Microphone permission check failed:', error);
-      return false;
-    }
   }, []);
 
   useEffect(() => {
@@ -380,20 +304,21 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
   const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
 
   useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort?.();
-          recognitionRef.current.stop();
-        } catch (error) {
-          console.warn('Failed to stop speech recognition:', error);
-        }
-      }
-      if (speechSynthSettlingTimerRef.current) {
-        window.clearTimeout(speechSynthSettlingTimerRef.current);
-      }
+    const stop = () => {
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
     };
-  }, []);
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      stop();
+      setIsListening(false);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      stop();
+    };
+  }, [currentProblem]);
 
   useEffect(() => {
     setSpeechTranscript('');
@@ -402,12 +327,15 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
     setMapSymbolImageFailed(false);
     setRemainingSeconds(currentProblem?.timeLimitSeconds || null);
     questionStartedAtRef.current = Date.now();
-  }, [currentProblem?.timeLimitSeconds, currentProblemIndex]);
+  }, [currentProblem, currentProblemIndex]);
 
   const submitAnswerResult = useCallback((isCorrect: boolean, selected: string) => {
     const problem = problems[currentProblemIndex];
     if (!problem || isAnswered || activeProblem.current !== problem || submittedProblem.current === problem) return;
     submittedProblem.current = problem;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setIsListening(false);
     stopPronunciation();
 
     setSelectedOption(selected);
@@ -503,76 +431,59 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
   }, [isAnswered, currentProblemIndex]);
 
   const startSpeechRecognition = useCallback(async () => {
-    if (!currentProblem?.speechPrompt || isAnswered || isListening || speechStartInProgressRef.current) return;
-    const RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!RecognitionCtor) {
-      setSpeechError(trans('このブラウザでは はつわ判定が つかえません', languageMode));
-      return;
-    }
-
-    speechStartInProgressRef.current = true;
+    const prompt = currentProblem?.speechPrompt;
+    if (!prompt || isAnswered || isUnitBoardOpen || recognitionRef.current) return;
+    const controller = new AbortController();
+    recognitionRef.current = controller;
+    stopPronunciation();
     setSpeechError('');
     setSpeechTranscript('');
     setIsListening(true);
 
-    await stopSpeechSynthesis(180);
-    const microphoneReady = await primeMicrophonePermission();
-    if (!microphoneReady) {
-      setSpeechError(trans('マイクの許可を確認してください', languageMode));
-      setIsListening(false);
-      speechStartInProgressRef.current = false;
-      return;
-    }
-
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 120));
-
-    if (!currentProblem?.speechPrompt || isAnswered) {
-      setIsListening(false);
-      speechStartInProgressRef.current = false;
-      return;
-    }
-
-    const recognition = new RecognitionCtor();
-    recognition.lang = currentProblem.speechPrompt.lang || 'en-US';
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 5;
-    recognition.onresult = (event) => {
-      const result = event.results?.[event.resultIndex ?? 0] ?? event.results?.[0];
-      const alternatives = Array.from(result || [])
-        .map((candidate: any) => String(candidate?.transcript || '').trim())
-        .filter(Boolean);
-      const transcript = alternatives[0] || '';
-      setSpeechTranscript(transcript);
-      if (!result?.isFinal) return;
-      const acceptedTranscript = alternatives.find(candidate => matchesSchoolSpeech(candidate, currentProblem.speechPrompt!));
-      submitAnswerResult(!!acceptedTranscript, acceptedTranscript || transcript || currentProblem.speechPrompt!.expected);
-    };
-    recognition.onerror = (event: any) => {
-      const detail = event?.error;
-      setSpeechError(
-        detail === 'not-allowed' || detail === 'service-not-allowed'
-          ? trans('マイクの許可を確認してください', languageMode)
-          : detail === 'no-speech'
-            ? trans('声が聞こえませんでした。もう一度どうぞ', languageMode)
-            : trans('うまく ききとれませんでした', languageMode)
-      );
-      setIsListening(false);
-    };
-    recognition.onend = () => {
-      setIsListening(false);
-      speechStartInProgressRef.current = false;
-    };
-    recognitionRef.current = recognition;
+    const isCurrent = () => recognitionRef.current === controller &&
+      !controller.signal.aborted && activeProblem.current === currentProblem &&
+      submittedProblem.current !== currentProblem;
     try {
-      recognition.start();
+      const alternatives = await recognizeQuestion(prompt.lang || 'en-US', controller.signal, text => {
+        if (isCurrent()) setSpeechTranscript(text);
+      });
+      if (!isCurrent()) return;
+      const transcripts = alternatives.map(text => text.trim()).filter(Boolean);
+      if (!transcripts.length) {
+        setSpeechError(trans('声が聞こえませんでした。もう一度どうぞ', languageMode));
+        return;
+      }
+      setSpeechTranscript(transcripts[0]);
+      const accepted = transcripts.find(text => matchesSchoolSpeech(text, prompt));
+      submitAnswerResult(Boolean(accepted), accepted ?? transcripts[0]);
     } catch (error) {
-      console.warn('Speech recognition failed to start:', error);
-      setSpeechError(trans('マイクを開始できませんでした。もう一度押してください', languageMode));
-      setIsListening(false);
-      speechStartInProgressRef.current = false;
+      if (!isCurrent()) return;
+      const code = (error as { code?: string } | null)?.code;
+      if (code === 'aborted') return;
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setSpeechError(trans('マイクの許可を確認してください', languageMode));
+      } else if (code === 'speech-not-allowed') {
+        setSpeechError(languageMode === 'ENGLISH' ? 'Allow speech recognition in your device settings.'
+          : languageMode === 'HIRAGANA' ? 'たんまつの せっていで おんせいにんしきを きょかしてね。'
+          : '端末の設定で音声認識を許可してください。');
+      } else if (code === 'no-speech') {
+        setSpeechError(trans('声が聞こえませんでした。もう一度どうぞ', languageMode));
+      } else if (code === 'unavailable') {
+        setSpeechError(languageMode === 'ENGLISH' ? 'Speech recognition is unavailable on this device.'
+          : languageMode === 'HIRAGANA' ? 'この たんまつでは おんせいにんしきが つかえないよ。'
+          : 'この端末では音声認識を利用できません。');
+      } else if (code === 'start-failed') {
+        setSpeechError(trans('マイクを開始できませんでした。もう一度押してください', languageMode));
+      } else {
+        setSpeechError(trans('うまく ききとれませんでした', languageMode));
+      }
+    } finally {
+      if (recognitionRef.current === controller) {
+        recognitionRef.current = null;
+        setIsListening(false);
+      }
     }
-  }, [currentProblem, isAnswered, isListening, languageMode, primeMicrophonePermission, stopSpeechSynthesis, submitAnswerResult]);
+  }, [currentProblem, isAnswered, isUnitBoardOpen, languageMode, stopPronunciation, submitAnswerResult]);
 
   useEffect(() => {
     if (visualCanvasRef.current && currentProblem?.visual) drawProblemVisual(visualCanvasRef.current, currentProblem.visual);
@@ -608,7 +519,12 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
         {unitBoardSummary && (
             <button
                 type="button"
-                onClick={() => setIsUnitBoardOpen(true)}
+                onClick={() => {
+                  recognitionRef.current?.abort();
+                  recognitionRef.current = null;
+                  setIsListening(false);
+                  setIsUnitBoardOpen(true);
+                }}
                 data-gamepad-zone="challenge-tools"
                 data-gamepad-order={0}
                 className="unit-board-open-button absolute left-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-yellow-100/45 bg-black/35 text-yellow-100 shadow-lg transition hover:bg-black/55"

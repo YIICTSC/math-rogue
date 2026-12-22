@@ -11,6 +11,8 @@ import {copyBarBlock, planBarPaste, type BarBlock} from './barClipboard';
 import {editorNoteMidi, INSTRUMENT_FAMILIES, instrumentFamily, instrumentName, isDrumInstrument} from './instrumentVoices';
 import type {LanguageMode} from '../types';
 import {audioService} from '../services/audioService';
+import {prepareStudioMicrophone} from '../services/nativeMicrophone';
+import {captureMicrophone, type MicrophoneRecording} from './microphoneRecording';
 import {auditionNote, prepareRecordedProject, renderProject, StudioOfflineRenderLimitError, toWav} from './audio';
 import {startLiveSequence, type LiveSequence, type RecordingStem} from './liveSequencer';
 import {exportStudioFile, exportWavFile} from './export';
@@ -40,7 +42,15 @@ const tonicJa=['ド','ド♯','レ','ミ♭','ミ','ファ','ファ♯','ソ','�
 const tonicEn=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'] as const;
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
-interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; updateMonitor?: (effects:RecordingEffects) => void; }
+interface Take {
+  capture: MicrophoneRecording;
+  stream: MediaStream;
+  restoreAudio: () => void;
+  finish: () => void;
+  timeout?: number;
+  stopMonitor?: () => void;
+  updateMonitor?: (effects:RecordingEffects) => void;
+}
 type AudioCtxConstructor = new() => AudioContext;
 type Panel = 'tracks' | 'edit' | 'perform' | 'mix' | 'song' | 'arrange' | 'export';
 
@@ -146,6 +156,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const animation = useRef(0);
   const generation = useRef(0);
   const take = useRef<Take | undefined>(undefined);
+  const recordingAttempt = useRef(0);
   const track = project.tracks.find(t => t.id === trackId) ?? project.tracks[0];
   const working = busy || playing || recording;
   const sequenceLocked = busy || recording;
@@ -171,9 +182,10 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
         `おとにするのは やく ${Math.floor(error.maxSeconds/60)}ふんまで。おんぷは MIDIで かきだせるよ。`));
       return;
     }
-    const denied = error instanceof DOMException && error.name === 'NotAllowedError';
+    const denied = (error as {name?: string; code?: string} | undefined)?.name === 'NotAllowedError' ||
+      (error as {code?: string} | undefined)?.code === 'not-allowed';
     setMessage(denied
-      ? L('マイクを使うには、このサイトのマイクを許可してください。','Allow this site to use your microphone to record.','ろくおんするには マイクを きょかしてね。')
+      ? L('録音するには、ブラウザーや端末の設定でマイクを許可してください。','Allow microphone access in your browser or device settings to record.','ろくおんするには マイクを きょかしてね。')
       : L('うまくいきませんでした。音声機能や端末の空き容量を確認してください。','Something went wrong. Check audio support and device storage.','うまくいかなかったよ。おとの せっていと あきようりょうを かくにんしてね。'));
   };
   const stopPreview = () => {
@@ -191,11 +203,9 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if (current) {
       window.clearTimeout(current.timeout);
       current.stopMonitor?.();
-      current.recorder.onstop = null;
-      current.recorder.ondataavailable = null;
-      current.recorder.onerror = null;
-      if (current.recorder.state !== 'inactive') { try { current.recorder.stop(); } catch { /* already stopped */ } }
+      current.capture.dispose();
       current.stream.getTracks().forEach(t => t.stop());
+      current.restoreAudio();
     }
   };
   useEffect(() => {
@@ -208,13 +218,15 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     }).catch(fail).finally(() => { if (alive.current) setBusy(false); });
     const handleHidden = () => {
       if (!document.hidden) return;
-      if (take.current?.recorder.state === 'recording') take.current.recorder.stop();
+      recordingAttempt.current++;
+      if (take.current) take.current.finish();
       else stopPreview();
     };
     document.addEventListener('visibilitychange', handleHidden);
     return () => {
       document.removeEventListener('visibilitychange', handleHidden);
       alive.current = false;
+      recordingAttempt.current++;
       releaseTake();
       stopPreview();
       void context.current?.close().catch(() => {});
@@ -402,75 +414,107 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if(result.bpm!==undefined&&result.bpm!==project.bpm)patch(p=>({...p,bpm:result.bpm!}),'tap-tempo');
   };
   const startRecording = () => run(async () => {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setMessage(L('この環境では録音できません。対応ブラウザーで開いてください。','Recording is unavailable here. Open the game in a supported browser.','ここでは ろくおんできないよ。たいおうブラウザーで ひらいてね。'));
+    if (take.current) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMessage(L('録音にはHTTPSで開いた対応ブラウザーかアプリが必要です。','Open the game over HTTPS in a supported browser, or use the app to record.','ろくおんは HTTPSの ブラウザーか アプリで つかえるよ。'));
       return;
     }
-    const target = track.id;
+    const newTrack = track.instrument !== 'recording';
+    const target = newTrack ? makeTrack('recording', trackName('recording') + ' ' + (project.tracks.length + 1)) : track;
     const fromBar = bar;
-    const ctxPromise = backing || monitor ? getContext() : undefined;
+    const attempt = ++recordingAttempt.current;
+    const abandoned = () => !alive.current || document.hidden || recordingAttempt.current !== attempt;
+    const ctxPromise = getContext();
     const mixPromise = backing ? renderProject(project, fromBar) : undefined;
-    // Observe failures even if the permission prompt is denied first.
-    void ctxPromise?.catch(() => {});
+    // Permission prompts may outlast a rejected audio initialization.
+    void ctxPromise.catch(() => {});
     void mixPromise?.catch(() => {});
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {echoCancellation: !backing && !monitor, autoGainControl: false, noiseSuppression: false},
-    });
-    if (!alive.current || document.hidden) { stream.getTracks().forEach(t => t.stop()); return; }
+    const restoreAudio = await prepareStudioMicrophone();
+    let stream: MediaStream | undefined;
+    let capture: MicrophoneRecording | undefined;
+    let current: Take | undefined;
     try {
+      if (abandoned()) return;
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {echoCancellation: !backing && !monitor, autoGainControl: false, noiseSuppression: false},
+      });
+      if (abandoned()) return;
       const [ctx, mix] = await Promise.all([ctxPromise, mixPromise]);
-      if (!alive.current || document.hidden) { stream.getTracks().forEach(t => t.stop()); return; }
-      const recorder = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      const current: Take = {recorder, stream};
+      if (abandoned()) return;
+      if (ctx.state !== 'running') await ctx.resume();
+      const maxSeconds = Math.min(MAX_TAKE_SECONDS, (timing.totalSteps-timing.bars[fromBar].startStep) * stepSeconds(project.bpm));
+      capture = await captureMicrophone(ctx, stream, maxSeconds, () => {
+        if (!current || take.current !== current) return;
+        releaseTake(); stopPreview(); setRecording(false); fail();
+      });
+      if (abandoned()) return;
+      const finish = () => {
+        if (take.current !== current || !current) return;
+        let result: ReturnType<MicrophoneRecording['finish']>;
+        try {
+          result = current.capture.finish();
+        } catch (error) {
+          fail(error);
+          return;
+        } finally {
+          releaseTake(); stopPreview(); setRecording(false);
+        }
+        if (!result) {
+          setMessage(L('録音できる音声がありませんでした。マイクを確認してもう一度お試しください。','No audio was captured. Check your microphone and try again.','おとが とれなかったよ。マイクを かくにんして もういちど ためしてね。'));
+          return;
+        }
+        const clip: Clip = {id: newId(), ...result, start: timing.bars[fromBar].startStep/4,
+          trimStart: 0, trimEnd: Math.floor(result.duration * 100) / 100};
+        if (newTrack) {
+          patch(p => ({...p, tracks: [...p.tracks, {...target, clips: [clip]}]}));
+          setTrackId(target.id);
+        } else {
+          patchTrack(target.id, t => ({...t, clips: [...t.clips, clip]}));
+        }
+        setMessage(L('録音をトラックに追加しました。','Recording added to the track.','ろくおんを トラックに いれたよ。'));
+      };
+      current = {capture, stream, restoreAudio, finish};
       take.current = current;
-      if (ctx && monitor) {
-        const mic = ctx.createMediaStreamSource(stream);
+      if (monitor) {
+        const mic = capture.input;
         const output = ctx.createGain();
-        const limiter=ctx.createDynamicsCompressor();
+        const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value=-13;limiter.knee.value=0;limiter.ratio.value=20;
         limiter.attack.value=.003;limiter.release.value=.09;
         output.gain.value=.16;
-        // Audio routing is user-opt-in. A separate dry stream feeds MediaRecorder.
-        let processed=connectRecordingEffects(ctx, output, track.effects, project.bpm);
-        let frame=0;
-        current.updateMonitor=effects=>{
+        // Monitoring uses its own effects chain. Recorded takes stay dry.
+        let processed = connectRecordingEffects(ctx, output, target.effects, project.bpm);
+        let frame = 0;
+        current.updateMonitor = effects => {
           cancelAnimationFrame(frame);
-          frame=requestAnimationFrame(()=>{
-            const next=connectRecordingEffects(ctx,output,effects,project.bpm);
-            mic.disconnect();processed.dispose();processed=next;mic.connect(processed.input);
+          frame = requestAnimationFrame(() => {
+            const next = connectRecordingEffects(ctx, output, effects, project.bpm);
+            mic.disconnect(processed.input); processed.dispose(); processed = next; mic.connect(processed.input);
           });
         };
-        current.stopMonitor=()=>{
-          cancelAnimationFrame(frame);mic.disconnect();processed.dispose();output.disconnect();limiter.disconnect();
+        current.stopMonitor = () => {
+          cancelAnimationFrame(frame); mic.disconnect(processed.input); processed.dispose(); output.disconnect(); limiter.disconnect();
         };
         mic.connect(processed.input);
         output.connect(limiter).connect(ctx.destination);
       }
-      const maxMs = Math.min(MAX_TAKE_SECONDS, (timing.totalSteps-timing.bars[fromBar].startStep) * stepSeconds(project.bpm)) * 1000;
-      let startedAt = performance.now();
-      recorder.ondataavailable = ({data}) => { if (data.size) chunks.push(data); };
-      recorder.onerror = () => {
-        releaseTake(); stopPreview(); setRecording(false); fail();
-      };
-      recorder.onstop = () => {
-        const duration = Math.min(MAX_TAKE_SECONDS, (performance.now() - startedAt) / 1000, maxMs / 1000);
-        releaseTake(); stopPreview();
-        if (!alive.current) return;
-        setRecording(false);
-        if (!chunks.length || duration < 0.1) { fail(); return; }
-        const clip: Clip = {id: newId(), audio: new Blob(chunks, {type: recorder.mimeType || chunks[0].type}),
-          start: timing.bars[fromBar].startStep/4, duration, trimStart: 0, trimEnd: Math.floor(duration * 100) / 100};
-        patchTrack(target, t => ({...t, clips: [...t.clips, clip]}));
-        setMessage(L('録音をトラックに追加しました。','Recording added to the track.','ろくおんを トラックに いれたよ。'));
-      };
-      recorder.start();
-      startedAt = performance.now();
-      if (ctx && mix) startPreview(ctx, mix, fromBar, false);
+      if (mix) startPreview(ctx, mix, fromBar, false);
       setRecording(true);
-      current.timeout = window.setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, maxMs);
+      current.timeout = window.setTimeout(finish, maxSeconds * 1000);
+      stream.getAudioTracks().forEach(input => input.addEventListener('ended', finish, {once: true}));
+      if (!stream.active) finish();
     } catch (error) {
-      releaseTake(); stream.getTracks().forEach(t => t.stop()); throw error;
+      if (current && take.current === current) {
+        releaseTake();
+        stopPreview();
+      }
+      throw error;
+    } finally {
+      if (!current) {
+        capture?.dispose();
+        stream?.getTracks().forEach(input => input.stop());
+        restoreAudio();
+      }
     }
   });
   const add = () => {
@@ -681,9 +725,9 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
           title={L('選んだ小節を再生','Play selected bar','この しょうせつを きく')} disabled={working} onClick={() => void preview(bar,bar+1)}><StepForward size={18} aria-hidden="true"/></button>
         <button type="button" className="ms-icon" aria-label={L('■ 停止','■ Stop','■ とめる')}
           title={L('停止','Stop','とめる')} disabled={!playing || recording} onClick={stopPreview}><Square size={16} aria-hidden="true"/></button>
-        <button type="button" className="ms-icon ms-record" aria-label={recordLabel} title={track.instrument==='recording'?recordLabel:L('録音トラックを選んで録音','Choose a recording track','ろくおん トラックを えらんでね')}
-          data-active={recording} disabled={!recording && (working || track.instrument!=='recording' || track.clips.length>=MAX_CLIPS)} onClick={()=>{
-            if(recording) { if(take.current?.recorder.state==='recording') take.current.recorder.stop(); }
+        <button type="button" className="ms-icon ms-record" aria-label={recordLabel} title={recordLabel}
+          data-active={recording} disabled={!recording && (working || (track.instrument==='recording' ? track.clips.length>=MAX_CLIPS : project.tracks.length>=MAX_TRACKS))} onClick={()=>{
+            if(recording) take.current?.finish();
             else { setPanel('edit'); void startRecording(); }
           }}>{recording?<Square size={16} aria-hidden="true"/>:<Mic size={17} aria-hidden="true"/>}</button>
         <button type="button" className="ms-icon" aria-label={L('くり返し','Loop','くりかえし')} title={L('くり返し','Loop','くりかえし')}

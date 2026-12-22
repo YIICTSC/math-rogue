@@ -68,6 +68,32 @@ try {
   assert.equal(wallet.earned,0);
   assert.equal(wallet.spent,0);
   assert(!wallet.owned.includes('music-creator'));
+  // Recording can begin directly from the default instrument, even without MediaRecorder.
+  await page.evaluate(() => { window.MediaRecorder = undefined; });
+  await button('● マイクで録音').click();
+  await button('■ 録音を終了').waitFor();
+  await page.waitForTimeout(500);
+  await button('■ 録音を終了').click();
+  await page.locator('.ms-clip').waitFor();
+  await page.waitForFunction(async () => {
+    const {loadDraft} = await import('/src/music-creator/library.ts');
+    return (await loadDraft())?.tracks.some(track => track.instrument === 'recording' && track.clips.length);
+  });
+  const take = await page.evaluate(async () => {
+    const {loadDraft} = await import('/src/music-creator/library.ts');
+    const draft = await loadDraft();
+    const clip = draft.tracks.find(t => t.instrument === 'recording').clips[0];
+    const wav = await clip.audio.arrayBuffer();
+    const ctx = new AudioContext();
+    const decoded = await ctx.decodeAudioData(wav);
+    await ctx.close();
+    return { type: clip.audio.type, channels: decoded.numberOfChannels,
+      audible: decoded.getChannelData(0).some(sample => Math.abs(sample) > .001) };
+  });
+  assert.deepEqual(take, { type: 'audio/wav', channels: 1, audible: true });
+  await button('閉じる').click();
+  await page.evaluate(async () => (await import('/src/music-creator/library.ts')).clearMusicLibrary());
+  await openStudio();
   await panel('曲の管理').click();
   await page.getByLabel('曲名',{exact:true}).fill('ステージのテーマ');
   await page.getByLabel('曲の長さ（小節）',{exact:true}).selectOption('1');
