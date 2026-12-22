@@ -1,0 +1,6 @@
+Original Learning Rogue C++17 freestanding WebAssembly, no imports.
+Ubuntu 24.04, clang++-18.
+sh scripts/build-trait-sorting-desk.sh /tmp/trait-core.wasm
+TRAIT_NATIVE=1 sh scripts/build-trait-sorting-desk.sh /tmp/trait-native
+node scripts/test-trait-sorting-native.mjs /tmp/trait-native /tmp/trait-core.wasm
+CI proves repeat original bytes, matching the packaged kernel, against a separate board interpreter.

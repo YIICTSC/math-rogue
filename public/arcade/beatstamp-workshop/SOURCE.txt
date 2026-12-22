@@ -1,0 +1,6 @@
+Beatstamp Workshop / 譜面の予約スタンプ
+Reference only: DanceRow by Vincentius Madya (madya121), pinned e2172e11fc596b2d504d163c656071f86ad394ae.
+Exact MIT notice: https://github.com/madya121/DanceRow/blob/e2172e11fc596b2d504d163c656071f86ad394ae/LICENSE (blob 0e56f89de23da3472f81209e9ec6cd8ccba97300).
+Rule reference: https://github.com/madya121/DanceRow/blob/e2172e11fc596b2d504d163c656071f86ad394ae/Dancerow.ino#L439-L447 and #L591-L615 (blob 0d1e208599936fde30dfae6db67ddecc8e728b27).
+Only the abstract rule “enter a direction sequence before using a separate timing confirmation” was consulted.
+No third-party source, compiled game, art, arrow sprites, puzzles, beat windows, songs, constants, animation, scores, name or branding are distributed or used. The presentation, Cue/Seal interface, original 24 full measures plus two short measures, loss rules, cancellation, optional audio and code are independent authored Learning Rogue material.

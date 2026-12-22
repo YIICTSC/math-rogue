@@ -115,6 +115,10 @@ const expected=[
  "yard/pocket-campus-cart-survey",
  "lab/pocket-constellation-junction",
  "yard/pocket-pulse-rail-observatory",
+ "lab/pocket-trait-sorting-desk",
+ "yard/pocket-beatstamp-workshop",
+ "lab/pocket-shadow-window-survey",
+ "yard/pocket-water-stop-hatches",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
@@ -417,8 +421,8 @@ try{
    await p.evaluate(async ({ninth,preceding})=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
     const expected=new Set(preceding);
-    // Independent witness for the approved 14-entry Care shelf; validate it against the real dealer.
-    const seed=3174230;
+    // Independent witness for the approved 15-entry Care shelf; validate it against the real dealer.
+    const seed=432939;
     const actual=Array.from({length:8},(_,i)=>pocketRound(seed,i+1,'care').key);
     const tail=[ninth,'yard/pocket-sunbeam-crossing-guide','yard/pocket-starhouse-lift-keeper','yard/pocket-specimen-scale-bench'];
     if(new Set(actual).size!==expected.size||!actual.every(key=>expected.has(key))||!tail.every((key,i)=>pocketRound(seed,9+i,'care').key===key)){

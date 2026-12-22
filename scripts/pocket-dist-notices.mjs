@@ -1,5 +1,17 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/trait-sorting-desk/core.wasm', required: true, notices: [
+    'arcade/trait-sorting-desk/COPYING.txt', 'arcade/trait-sorting-desk/SOURCE.txt', 'arcade/trait-sorting-desk/BUILD.txt',
+  ] },
+  { core: 'arcade/beatstamp-workshop/core.wasm', required: true, notices: [
+    'arcade/beatstamp-workshop/COPYING.txt', 'arcade/beatstamp-workshop/SOURCE.txt', 'arcade/beatstamp-workshop/BUILD.txt',
+  ] },
+  { core: 'arcade/shadow-window-survey/core.wasm', required: true, notices: [
+    'arcade/shadow-window-survey/COPYING.txt', 'arcade/shadow-window-survey/SOURCE.txt', 'arcade/shadow-window-survey/BUILD.txt',
+  ] },
+  { core: 'arcade/water-stop-hatches/core.wasm', required: true, notices: [
+    'arcade/water-stop-hatches/COPYING.txt', 'arcade/water-stop-hatches/SOURCE.txt', 'arcade/water-stop-hatches/BUILD.txt',
+  ] },
   { core: 'arcade/compass-turn-observatory/core.wasm', required: true, notices: [
     'arcade/compass-turn-observatory/COPYING.txt', 'arcade/compass-turn-observatory/SOURCE.txt', 'arcade/compass-turn-observatory/BUILD.txt',
   ] },

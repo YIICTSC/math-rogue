@@ -1,0 +1,218 @@
+name: Rush four cabinet host and asset proof (126–129)
+on:
+  push:
+    branches: [codex/mini-game-rush-audio-visual-129-four-cabinet-batch]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-host-129-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-trait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/trait-sorting-desk
+            public/arcade/trait-sorting-desk
+            scripts/build-trait-sorting-desk.sh
+            scripts/test-trait-sorting-native.mjs
+            scripts/fixtures/trait-sorting-rush-driver.mjs
+            src/mini-games/after-school-rush/pocket/trait-sorting-desk/traitCore.ts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify the author MIT and bounded common-trait rule; prove original native parity
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/trait-sorting-MIT"
+          curl -fsSL --retry 2 "$src/quarto/info.json" -o "$RUNNER_TEMP/trait-sorting-author"
+          curl -fsSL --retry 2 "$src/quarto/game.cpp" -o "$RUNNER_TEMP/trait-sorting-rule"
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-author")" = 75529a1773fee7b5ddb2bf386b538413d81ff659
+          test "$(git hash-object "$RUNNER_TEMP/trait-sorting-rule")" = 6fa4d447611169174f1beaabe7bd1471a90fab8b
+          cmp "$RUNNER_TEMP/trait-sorting-MIT" public/arcade/trait-sorting-desk/COPYING.txt
+          sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting.wasm"
+          sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting-repeat.wasm"
+          cmp "$RUNNER_TEMP/trait-sorting.wasm" "$RUNNER_TEMP/trait-sorting-repeat.wasm"
+          TRAIT_NATIVE=1 sh scripts/build-trait-sorting-desk.sh "$RUNNER_TEMP/trait-sorting-native"
+          node scripts/test-trait-sorting-native.mjs "$RUNNER_TEMP/trait-sorting-native" "$RUNNER_TEMP/trait-sorting.wasm"
+          if [ -f public/arcade/trait-sorting-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/trait-sorting.wasm" public/arcade/trait-sorting-desk/core.wasm
+          else
+            printf 'TRAIT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/trait-sorting.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/trait-sorting.wasm"
+          git hash-object "$RUNNER_TEMP/trait-sorting.wasm"
+  native-rhythm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/build-beatstamp.sh
+            scripts/test-beatstamp-native.mjs
+            vendor/learning-rogue-beatstamp
+            public/arcade/beatstamp-workshop
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get -qq update && sudo apt-get -qq install clang-19 lld-19
+      - run: |
+          sh scripts/build-beatstamp.sh /tmp/rush127.wasm
+          cmp /tmp/rush127.wasm public/arcade/beatstamp-workshop/core.wasm
+          node scripts/test-beatstamp-native.mjs
+  native-optics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/shadow-window-survey
+            public/arcade/shadow-window-survey
+            scripts/build-shadow-window-survey.sh
+            scripts/test-shadow-window-survey-native.mjs
+            scripts/fixtures/shadow-window-survey-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Confirm pinned author and upstream visibility provenance, then prove independent native/WASM parity
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/tiberiusbrown/ardurogue/35b13869e82ab9ea449835c2d9a0658cf147390f
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/shadow-reference-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/shadow-reference-author"
+          curl -fsSL --retry 2 "$src/light.cpp" -o "$RUNNER_TEMP/shadow-reference-light"
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-license")" = a612ad9813b006ce81d1ee438dd784da99a54007
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-author")" = 8ccfd3c6a2acb489ef72c3ac314e18f5a77358e1
+          test "$(git hash-object "$RUNNER_TEMP/shadow-reference-light")" = 60af12b9afdc2a12c32a7cfc59f93d892c6eff77
+          cmp "$RUNNER_TEMP/shadow-reference-license" public/arcade/shadow-window-survey/COPYING.txt
+          sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window.wasm"
+          sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window-repeat.wasm"
+          cmp "$RUNNER_TEMP/shadow-window.wasm" "$RUNNER_TEMP/shadow-window-repeat.wasm"
+          SHADOW_NATIVE=1 sh scripts/build-shadow-window-survey.sh "$RUNNER_TEMP/shadow-window-native"
+          node scripts/test-shadow-window-survey-native.mjs "$RUNNER_TEMP/shadow-window-native" "$RUNNER_TEMP/shadow-window.wasm"
+          if [ -f public/arcade/shadow-window-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/shadow-window.wasm" public/arcade/shadow-window-survey/core.wasm
+          else
+            printf 'SHADOW_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/shadow-window.wasm";printf '\n'
+          fi
+          wc -c "$RUNNER_TEMP/shadow-window.wasm"
+          git hash-object "$RUNNER_TEMP/shadow-window.wasm"
+  native-hatches:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-water-hatch
+            public/arcade/water-stop-hatches
+            scripts/build-water-stop-hatches.sh
+            scripts/test-water-hatch-native.mjs
+            scripts/fixtures/water-stop-hatches-rush-driver.mjs
+            src/mini-games/after-school-rush/pocket/water-stop-hatches/hatchCore.ts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install the pinned WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned upstream evidence and exact native/WASM traces
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/SpaceCab/928747e379fd91e95ba332b0200e9b1641e5b99c
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/hatch-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/hatch-credits"
+          curl -fsSL --retry 2 "$src/SpaceCab/SpaceCab/SpaceCab_Play.ino" -o "$RUNNER_TEMP/hatch-rule"
+          test "$(git hash-object "$RUNNER_TEMP/hatch-license")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
+          test "$(git hash-object "$RUNNER_TEMP/hatch-credits")" = 0e4e0435690d3fce9d84d837179da4745566279a
+          test "$(git hash-object "$RUNNER_TEMP/hatch-rule")" = 4eaa8febb3e1fe9bad51d5cadb83b8ffdc048697
+          cmp "$RUNNER_TEMP/hatch-license" public/arcade/water-stop-hatches/COPYING.txt
+          sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch.wasm"
+          sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch-repeat.wasm"
+          cmp "$RUNNER_TEMP/hatch.wasm" "$RUNNER_TEMP/hatch-repeat.wasm"
+          HATCH_NATIVE=1 sh scripts/build-water-stop-hatches.sh "$RUNNER_TEMP/hatch-native"
+          node scripts/test-water-hatch-native.mjs "$RUNNER_TEMP/hatch-native" "$RUNNER_TEMP/hatch.wasm"
+          if [ -f public/arcade/water-stop-hatches/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hatch.wasm" public/arcade/water-stop-hatches/core.wasm
+          else
+            printf 'HATCH_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/hatch.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/hatch.wasm"
+          git hash-object "$RUNNER_TEMP/hatch.wasm"
+  real-host:
+    name: Ordinary and Jikkuri real host (${{ matrix.game }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [traitdesk, beatstamp, shadowwindow, waterhatch]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: ${{ matrix.game }}
+      QA_OUTPUT: tmp/rush-129-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: node scripts/test-rush-jikkuri-129-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-129-${{ matrix.game }}-proof
+          path: tmp/rush-129-proof/*.png
+          if-no-files-found: ignore
+  assets:
+    name: Exact game images and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-129-images
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            scripts
+            public/android-asset-pack-manifest.json
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-rush-gameplay-thumbs.mjs
+      - run: node scripts/test-rush-asset-manifest-scope.mjs "$(git rev-parse HEAD^)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-129-authentic-games-contact-sheet
+          path: tmp/rush-129-images/*.png
+          if-no-files-found: ignore

@@ -1,0 +1,11 @@
+Shadow Window Survey / 影窓の二方向測量
+
+Rebuild with Clang/LLD 18:
+  sh scripts/build-shadow-window-survey.sh public/arcade/shadow-window-survey/core.wasm
+Native parity:
+  SHADOW_NATIVE=1 sh scripts/build-shadow-window-survey.sh /tmp/shadow-window-native
+  node scripts/test-shadow-window-survey-native.mjs /tmp/shadow-window-native public/arcade/shadow-window-survey/core.wasm
+
+Freestanding implementation: native-arcade/shadow-window-survey/core.cpp.
+No WASM imports, external ROM or copyrighted upstream game data.
+The count and progress are stored only on the user's device for full play; trial does not mutate the full save.

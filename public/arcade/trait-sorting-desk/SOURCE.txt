@@ -1,0 +1,12 @@
+Three-Trait Sorting Desk / 三つのしるし分け
+
+First-party conceptual Arduboy reference: Quarto! (OBONO), MIT; BigFX index "Quarto" / "Puzzle/quarto.hex".
+Author and exact revision: https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420/quarto
+First-party work metadata blob 75529a1773fee7b5ddb2bf386b538413d81ff659.
+Umbrella MIT license blob 3657729a686db9f9184055fb51b78417672e3849, reproduced byte-for-byte in COPYING.txt:
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/LICENSE
+
+Only rule concept: a group of physical pieces can share an all-present or all-absent trait. Exact evidence blob 6fa4d447611169174f1beaabe7bd1471a90fab8b, attribute counting/comparison lines 510–532:
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/quarto/game.cpp#L510-L532
+
+Original Learning Rogue mechanics are a solitary curated specimen sorting desk: separate trays, fixed anchor specimens, finite card placement, independent trait labels, no duplicate tray labels across the live assignment, and a deliberate physical inspection. No original program lines, game ROM or binaries, board layouts, 4x4 board, complete original piece set, opponent, passing a piece to the other player, winning lines, branding, images, sound or other assets reused. The original title is attribution only.
