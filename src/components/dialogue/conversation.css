@@ -38,3 +38,53 @@
 
 .conversation-solo .conversation-landscape{filter:brightness(.7) saturate(.9);transform:none}
 .conversation-solo .conversation-veil{background:linear-gradient(0deg,#07121ecc,transparent 75%)}
+
+/* Entering the first floor: use a wider shot only in landscape. Let the
+   authored atlas frame fit above the name and dialogue, not behind them. */
+@media (orientation: landscape) {
+  .conversation-stage.dialogue-dungeon-entry {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: clamp(5px, 1.3dvh, 12px);
+  }
+  .dialogue-dungeon-entry .conversation-cast-single {
+    width: min(460px, 100%);
+  }
+  .dialogue-dungeon-entry .conversation-cast-single .conversation-actor {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    justify-items: center;
+    align-items: end;
+    gap: clamp(2px, .65dvh, 5px);
+  }
+  .conversation-stage.dialogue-dungeon-entry .conversation-portrait {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: end center;
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    max-height: min(400px, 57dvh);
+    min-height: 0;
+  }
+  .conversation-stage.dialogue-dungeon-entry .conversation-portrait > svg {
+    width: min(100%, calc(100cqh * var(--cv-portrait-shape, 2 / 3)));
+    height: 100%;
+  }
+  .dialogue-dungeon-entry .conversation-actor figcaption {
+    position: static;
+    width: min(300px, 90%);
+  }
+  .dialogue-dungeon-entry .conversation-script {
+    margin-top: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .conversation-stage.dialogue-dungeon-entry {
+    padding-top: max(5px, var(--ios-ui-safe-top, env(safe-area-inset-top)));
+    padding-bottom: max(8px, var(--ios-ui-safe-bottom, env(safe-area-inset-bottom)));
+  }
+  .dialogue-dungeon-entry .conversation-header > button,
+  .dialogue-dungeon-entry .conversation-actions button {
+    min-height: 44px;
+  }
+}
