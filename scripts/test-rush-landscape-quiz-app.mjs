@@ -182,4 +182,4 @@ try{
   assert.equal(after.optionCount,4);
   assert.deepEqual([after.layoutClass,after.bannerPosition,after.stack,after.optionCount],[before.layoutClass,before.bannerPosition,before.stack,before.optionCount],'the same real shared quiz outside Rush retains its layout');
  }
-}finally{await browser.close();await writeFile(join(out,tool+'-measurements.json'),JSON.stringify(details,null,2)+'\n');}
+}finally{await browser.close();await writeFile(join(out,tool+(process.env.QA_COMPARE_ONLY?'-comparison':'-measurements')+'.json'),JSON.stringify(details,null,2)+'\n');}
