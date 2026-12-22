@@ -51,7 +51,7 @@ try{
  async function harness(width,height,flags=''){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<=930,isMobile:width<=930});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const now=new Date('2026-12-22T00:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(now);await page.goto(base+flags);
+  const now=new Date('2026-12-22T00:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));await page.goto(base+flags);
   const root=page.locator('.pulse-rail-observatory');for(let i=0;i<50&&!await root.getAttribute('data-pulse-scene');i++)await page.clock.runFor(35);
   assert.ok(await root.getAttribute('data-pulse-scene'));
   const val=async k=>Number(await root.getAttribute('data-pulse-'+k));
@@ -92,6 +92,10 @@ try{
   await page.reload();
   for(let i=0;i<10;i++)await page.clock.runFor(20);
   await click('z');await click('z');assert.equal(await val('room'),1);
+  const voices=()=>page.evaluate(()=>window.pulseProof.voices.length);
+  await page.evaluate(()=>window.pulseSet(0));const silent=await voices();await click('z');assert.equal(await voices(),silent,'global mute');
+  await page.evaluate(()=>window.pulseSet(.6));await click('z');assert.ok(await voices()>silent,'global sound restored');
+  await page.locator('header button[aria-pressed]').evaluate(b=>b.click());const local=await voices();await click('z');assert.equal(await voices(),local,'local mute');
   await page.close();
  }
  {

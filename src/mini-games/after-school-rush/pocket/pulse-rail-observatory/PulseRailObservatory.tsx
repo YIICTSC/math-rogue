@@ -38,7 +38,7 @@ function gamepad(){
  return ((down(14)||(p.axes[0]??0)<-.55)?L:0)|((down(15)||(p.axes[0]??0)>.55)?R:0)|((down(12)||(p.axes[1]??0)<-.55)?U:0)
  |((down(13)||(p.axes[1]??0)>.55)?D:0)|(down(0)?A:0)|(down(1)?B:0)|(down(9)?MENU:0);
 }
-export function PulseRailTurnObservatory({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,hostTimedOut=false,
+export function PulseRailObservatory({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,hostTimedOut=false,
  getSfxLevel,onBack,onPlayable,onTrialEnd,onScore,renderDevice}:Props){
  const short=embedded&&!!onTrialEnd,scope=usePocketNativeAudio();
  const root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),ready=useRef(false),audio=useRef<PulseRailSound|null>(null);
@@ -184,4 +184,4 @@ export function PulseRailTurnObservatory({embedded=false,paused=false,palette='o
   {!embedded&&<footer>OBONO / ABA Games · Paku Paku · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">MIT</a> · <a href={assets+'SOURCE.txt'}>{t('source')}</a> · <a href={assets+'BUILD.txt'}>{t('build')}</a></footer>}
  </section>;
 }
-export default PulseRailTurnObservatory;
+export default PulseRailObservatory;
