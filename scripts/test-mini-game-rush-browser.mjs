@@ -116,6 +116,15 @@ const expected=[
  "lab/pocket-constellation-junction",
  "yard/pocket-pulse-rail-observatory",
 ];
+
+const archiveEntries = page => page.locator('[data-asr-library-entry]');
+const anonymousCards = page => archiveEntries(page).filter({has:page.locator('.asr-locked-thumb')});
+async function requireAnonymous(page, count) {
+ const rows=anonymousCards(page);
+ assert.equal(await rows.count(),count);
+ assert.equal(await rows.locator('img,picture,svg,[data-rush-media],.asr-pocket-byline,a').count(),0);
+ assert(await rows.evaluateAll(items=>items.every(b=>b.disabled&&b.getAttribute('data-asr-library-entry')===''&&b.dataset.asrLocked==='true')));
+}
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
  return [...card.querySelectorAll('.asr-pocket-byline,[data-pocket-status]')].filter(node=>{
@@ -155,11 +164,12 @@ try{
   await p.goto(url+'?lang=HIRAGANA',{waitUntil:'domcontentloaded',timeout:90_000});
   await p.getByRole('button',{name:'ずかん',exact:true}).tap({timeout:90_000});
   assert.equal(await p.locator('[data-asr-library-entry]').count(),expected.length);
-  assert.equal(await p.locator('.asr-pocket-byline').count(),expected.length);
+  await requireAnonymous(p,expected.length);
   assert.deepEqual(await statusClipping(p),[],'all kana author and status captions fit '+width+'×'+height);
   const race=p.locator('[data-pocket-genre=race]');
   await race.tap();
-  assert.equal(await p.locator('[data-asr-library-entry="yard/pocket-research-rally"]').count(),1);
+  assert.equal(await p.locator('[data-asr-library-entry="yard/pocket-research-rally"]').count(),0);
+  await requireAnonymous(p,EXPECTED_RUSH_SHELVES.race.length);
   if(output)await p.screenshot({path:join(output,'pocket-race-kana-'+width+'x'+height+'.png')});
   await p.close();
  }
@@ -238,17 +248,11 @@ try{
   for(const [genre,height,hit,visible] of starts)assert(height>=44&&hit&&visible,'Reachable genre stage: '+genre+' at '+w+'×'+h+' '+JSON.stringify(starts));
   await goTitle();
   await act(buttons);
-  assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
-  const shelfImages=p.locator('[data-asr-library-entry] img.asr-game-thumb');
-  assert.equal(await shelfImages.count(),expected.length);
-  assert(await p.locator('[data-asr-library-entry]').evaluateAll(rows=>rows.every(r=>{
-   const id=r.getAttribute('data-asr-library-entry');
-   const f=r.querySelector('[data-rush-media]'),img=f?.querySelector('img');
-   return f?.getAttribute('data-rush-media')===id&&img.loading==='lazy'&&img.src.endsWith('/'+id.replace('/','--')+'.webp');
-  })),'every encyclopedia card has its own native play frame');
-  const shelfFront=await decodeFront(shelfImages);
-  assert(shelfFront.length>0&&shelfFront.every(img=>img.ratio===2&&img.width>=58),'gallery keeps real LCD aspect and useful touch-size previews');
+  assert.equal(await archiveEntries(p).count(),expected.length);
+  await requireAnonymous(p,expected.length);
+  const firstBlank=anonymousCards(p).first().locator('.asr-locked-thumb');
+  const blankRect=await firstBlank.boundingBox();
+  assert(blankRect&&blankRect.width>=58&&Math.abs(blankRect.width-2*blankRect.height)<1.5,'generic library placeholder preserves the touch-size 2:1 preview');
   if(output)await p.screenshot({path:join(output,'pocket-gameplay-library-'+w+'.png')});
   if(process.env.QA_TITLE_ONLY==='1'){
    await goTitle();
@@ -327,10 +331,11 @@ try{
    await act(filter);
    const visible=await p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.map(card=>card.getAttribute('data-asr-library-entry')));
    assert.equal(visible.length,size,genre+' shelf count');
-   assert.deepEqual(visible,EXPECTED_RUSH_SHELVES[genre],genre+' exact independent expected shelf order');
-   assert.deepEqual(visible,canonicalShelves[genre],genre+' exact rendered roster');
+   assert.deepEqual(canonicalShelves[genre],EXPECTED_RUSH_SHELVES[genre],genre+' exact independent expected shelf order');
+   assert(visible.every(id=>id===''),genre+' does not disclose its locked titles');
+   await requireAnonymous(p,size);
   }
-  assert.match(await card.innerText(),/Toyokumono/);
+  assert.equal(await card.count(),0,'the undiscovered Cloud cabinet is anonymous');
   await goTitle();
 
   // A real mix seed selects the first trial; never mutate gameplay state.
@@ -559,7 +564,19 @@ try{
   const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore,octet,puddle,rain,aviary,sunpatch]:[cloud];
   const unlockedIds=await p.locator('[data-asr-library-entry]:not(:disabled)').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-asr-library-entry')));
   assert.deepEqual(unlockedIds.toSorted(),expectedUnlocked.toSorted(),'exact newly encountered games remain visible after reload');
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-expectedUnlocked.length);
+
+  await requireAnonymous(p,expected.length-expectedUnlocked.length);
+  assert.deepEqual(await archiveEntries(p).evaluateAll(rows=>rows.map(row=>row.dataset.asrLibraryEntry)),
+   expected.map(id=>expectedUnlocked.includes(id)?id:''),'each old unlocked title retains its exact historic catalog slot');
+  assert.equal(await p.locator('[data-asr-library-entry] img.asr-game-thumb').count(),expectedUnlocked.length);
+  assert(await p.locator('[data-asr-library-entry]:not(:disabled)').evaluateAll(rows=>rows.every(row=>{
+   const id=row.dataset.asrLibraryEntry,f=row.querySelector('[data-rush-media]'),img=f?.querySelector('img');
+   return f?.getAttribute('data-rush-media')===id&&img?.loading==='lazy'&&img.src.endsWith('/'+id.replace('/','--')+'.webp');
+  })),'only each discovered title now mounts its own confirmed play image');
+  const fronts=await decodeFront(p.locator('[data-asr-library-entry] img.asr-game-thumb'));
+  assert(fronts.length>0&&fronts.every(img=>img.ratio===2&&img.width>=58),'revealed gallery preview retains authentic 2:1 artwork');
+  assert.match(await card.innerText(),/Toyokumono/);
+  assert.deepEqual(await statusClipping(p),[],'revealed origin bylines still fit');
   await act(card);await host.waitFor();
   assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);

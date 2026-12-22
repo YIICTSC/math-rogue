@@ -54,8 +54,9 @@ try {
   const saved=()=>p.evaluate(([key,id])=>JSON.parse(localStorage.getItem(key)||'{}').entries?.[id]??null,[save,mode.id]);
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:90_000});
   await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor({timeout:90_000});
-  await library();assert(await card.isDisabled());
-  const name=await card.innerText();assert(name.includes(mode.titleName)&&name.includes(mode.author));
+  await library();
+  assert.equal(await card.count(),0,'locked cabinet has no title-specific library entry');
+  assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0,'anonymous locked placeholders remain in the catalog');
   await act(p.getByRole('button',{name:/タイトルへ/}));
   const seed=await p.evaluate(id=>{
     const found=window.__w3Find(id); if(found===undefined)throw Error('No natural second-round rotation for '+id);
@@ -180,7 +181,9 @@ try {
   assert.deepEqual(await saved(),{best:0});
   assert.deepEqual(await p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').entries??{}),save),[cloud,mode.id]);
   await proof(wins?'rush-kana':'rush-miss-kana');
-  await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);await act(card);
+  await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+  const discoveredName=await card.innerText();assert(discoveredName.includes(mode.titleName)&&discoveredName.includes(mode.author),'authentic author and origin are disclosed only after entitlement');
+  await act(card);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
   await reach(async()=>await p.locator(mode.title).count()>0,'unlocked full title');
   if(mode.type==='greenhouse'){

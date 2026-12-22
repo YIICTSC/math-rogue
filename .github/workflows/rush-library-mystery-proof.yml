@@ -1,0 +1,65 @@
+name: Rush spoiler-free library proof
+on:
+  push:
+    branches: [codex/rush-library-spoiler-free]
+permissions:
+  contents: read
+concurrency:
+  group: rush-library-mystery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-library:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm run build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Real public launcher, genuine clear, anonymous library and return focus on both engines
+        run: node scripts/test-rush-library-mystery-browser.mjs
+        env:
+          QA_OUTPUT: rush-library-mystery
+      - name: Existing theme and responsive cabinet/quiz behavior
+        run: node scripts/test-rush-title-theme-browser.mjs
+        env:
+          QA_OUTPUT: rush-library-theme
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-library-gameplay-screens
+          path: |
+            rush-library-mystery/*.png
+            rush-library-theme/*.png
+          if-no-files-found: ignore
+  catalogue-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Existing catalog order, every genre and genuinely saved discovery paths
+        run: node scripts/test-mini-game-rush-browser.mjs
+      - name: Preserve actual locked loss, short win, full game and archive return in the ordinary host
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+        env:
+          POCKET_NATURAL_ONLY: constellation

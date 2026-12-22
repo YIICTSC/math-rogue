@@ -41,7 +41,8 @@ try {
  }
  await p.goto(url);
  await roof();
- assert.equal(await p.locator(card).isDisabled(),true);
+ assert.equal(await p.locator(card).count(),0,'undiscovered Hopper has no identifiable card');
+  assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0);
  await p.getByRole('button',{name:/タイトルへ/}).tap();
  await p.getByRole('button',{name:/ミックスラッシュ/}).tap();
  await p.evaluate(()=>window.__seekSpire()); // Seek past earlier unrelated rounds only; external trial remains unmocked.

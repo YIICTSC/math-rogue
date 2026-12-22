@@ -38,12 +38,14 @@ try {
    await p.getByRole('button',{name:'お題図鑑'}).tap();
    await p.getByRole('button',{name:mode.chapter}).tap();
   };
-  await p.goto(url);await library();assert(await entry.isDisabled());
+  await p.goto(url);await library();assert.equal(await entry.count(),0,'undiscovered title must remain anonymous');
+  assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0);
   const checkPalette=width===568&&mode===modes[0];
   if(checkPalette){
    await p.getByRole('button',{name:'モノクロ',exact:true}).tap();
    assert.equal(await p.getByRole('button',{name:'ポケットカラー',exact:true}).getAttribute('aria-pressed'),'true');
-   assert(await entry.isDisabled());
+   assert.equal(await entry.count(),0,'undiscovered title must remain anonymous');
+  assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0);
   }
   await p.getByRole('button',{name:/タイトルへ/}).tap();
   await p.getByRole('button',{name:/ミックスラッシュ/}).tap();

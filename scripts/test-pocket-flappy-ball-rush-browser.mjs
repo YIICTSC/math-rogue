@@ -47,7 +47,8 @@ try {
    const frame=async()=>Number(await host.getAttribute('data-fb-frame'));
    const advance=async n=>{for(let i=0;i<260&&await frame()<n&&['ready','active'].includes(await active());i++)await page.clock.runFor(16);};
    const known=()=>page.evaluate(([store,key])=>JSON.parse(localStorage.getItem(store)||'{}').entries?.[key]??null,[store,key]);
-   await page.goto(url);await library();assert(await card.isDisabled());
+   await page.goto(url);await library();assert.equal(await card.count(),0,'undiscovered title must remain anonymous');
+  assert(await page.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0);
    await tap(page.getByRole('button',{name:/タイトルへ/}));
    await tap(page.getByRole('button',{name:/ミックスラッシュ/}));await page.evaluate(k=>window.__seekLicensed(k),key);
    for(let i=0;i<220&&!await host.count();i++)await page.clock.runFor(16);
