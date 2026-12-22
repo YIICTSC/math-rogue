@@ -30,7 +30,7 @@ jobs:
         run: |
           test "$(git hash-object public/sprites/after-school-rush/arduboy-title-landscape.webp)" = ce9cd1463e2cf66d046df4b347f9484969ae62fb
           test "$(git hash-object public/sprites/after-school-rush/arduboy-title-portrait.webp)" = 35936a20c1d1a19c05d4bc15fcf0a1c37e272239
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm exec playwright install --with-deps chromium ${{ matrix.browser == 'webkit' && 'webkit' || '' }}
       - run: pnpm run build
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'

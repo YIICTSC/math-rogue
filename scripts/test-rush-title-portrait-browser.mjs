@@ -64,13 +64,13 @@ async function report(p){
   const root=$(s.root), wrappers=Array.from(document.querySelectorAll(s.strips)),art=$(s.art),score=$('.asr-best'),copy=$(s.caption);
   const menu=$(s.menu), buttons=Array.from(menu.querySelectorAll('button'));
   const copyBoxes=[copy,...buttons].map(e=>[e.textContent,expr(e)]);
-  const g=getComputedStyle(root);
+  const g=getComputedStyle(root), content=getComputedStyle(root.querySelector('.asr-lobby'));
   const textBoxes=Array.from(art.querySelectorAll('h1 span')).map(e=>box(e));
   return {root:box(root),top:box($(s.top)),score:box(score),art:box(art),image:box(art.querySelector('img')),
    title:box($(s.title)),upper:box(wrappers[0]),lower:box(wrappers[1]),menu:box(menu),credit:box(copy),
    titleScroll:$(s.title).scrollHeight, titleClient:$(s.title).clientHeight,rootScroll:root.scrollHeight,rootClient:root.clientHeight,
    rootScrollWidth:root.scrollWidth, rootClientWidth:root.clientWidth, parentScroll:document.scrollingElement.scrollHeight,
-   pads:[g.paddingTop,g.paddingRight,g.paddingBottom,g.paddingLeft].map(parseFloat),
+   pads:[parseFloat(g.paddingTop),parseFloat(g.paddingRight),parseFloat(g.paddingBottom)+parseFloat(content.paddingBottom),parseFloat(g.paddingLeft)],
    buttons:buttons.map(e=>[e.textContent,box(e)]),copyBoxes,textBoxes,
    layout:getComputedStyle($(s.title)).display,
    scroller:getComputedStyle($(s.title)).overflowY,
@@ -137,7 +137,8 @@ async function okButton(p,loc){
  await loc.scrollIntoViewIfNeeded();
  const x=await loc.evaluate(e=>{const r=e.getBoundingClientRect(),a=getComputedStyle(document.querySelector('.asr-root'));
   const inside=e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-  return {w:r.width,h:r.height,top:r.y,bottom:r.bottom,inside,usableBottom:innerHeight-parseFloat(a.paddingBottom)};
+  const bottom=Math.max(parseFloat(a.paddingBottom)||0,parseFloat(a.scrollPaddingBottom)||0);
+  return {w:r.width,h:r.height,top:r.y,bottom:r.bottom,inside,usableBottom:innerHeight-bottom};
  });
  assert(x.h>=44&&x.w>=44&&x.inside&&x.top>=0&&x.bottom<=x.usableBottom+1,JSON.stringify(x));
 }
@@ -193,8 +194,8 @@ try{
     await p.locator(sel.root).evaluate(e=>e.scrollTop=0);await shot('title-top');
     await p.locator(sel.strips).last().scrollIntoViewIfNeeded();
     const bottomBox=await p.locator(sel.strips).last().boundingBox();
-    assert(bottomBox&&bottomBox.y>=0&&bottomBox.y+bottomBox.height<=h-bottom+1,'scroll reaches the whole lower reel above the home indicator '+JSON.stringify(bottomBox));
     await shot('credit-reel');
+    assert(bottomBox&&bottomBox.y>=0&&bottomBox.y+bottomBox.height<=h-bottom+1,'scroll reaches the whole lower reel above the home indicator '+JSON.stringify(bottomBox));
     if(w===320){
      const credit=p.locator(sel.caption);
      await credit.evaluate(e=>e.style.fontSize='16px');

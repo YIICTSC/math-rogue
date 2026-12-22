@@ -172,12 +172,16 @@
 }
 
 @media (orientation: portrait) {
-  /* Let the viewport root consume the safe-area insets and be the only
-     vertical scroller. Every title row keeps its real height, even when
-     mobile toolbar or larger text reduces the available viewport. */
+  /* Keep a single viewport scroller. Its bottom inset belongs to the
+     scrolling content: a flex scrollport can omit its own end padding. */
+  .asr-root[data-asr-menu="home"] {
+    padding-block-end: 0;
+    scroll-padding-block: max(8px, var(--rush-safe-top, 0px)) max(8px, var(--rush-safe-bottom, 0px));
+  }
   .asr-root[data-asr-menu="home"] > .asr-lobby {
     flex: 0 0 auto;
     min-width: 0;
+    padding-block-end: max(8px, var(--rush-safe-bottom, 0px));
   }
   .asr-rush-home {
     --rush-art-ratio: .5628;
