@@ -14,7 +14,7 @@ await mkdir(out,{recursive:true});
 const details=[];
 const doAct=l=>l.tap();
 const nap=()=>new Promise(r=>setTimeout(r,10));
-async function initial(page,root,id='AFTER_SCHOOL_RUSH',subject='KANJI'){
+async function initial(page,root,id='AFTER_SCHOOL_RUSH',subject='KANJI',answer='CHOICE'){
  await page.goto(root,{waitUntil:'domcontentloaded',timeout:90000});
  await page.locator('#startup-status').waitFor({state:'hidden',timeout:90000});
  await openRushLauncher(page,doAct);
@@ -33,6 +33,7 @@ async function initial(page,root,id='AFTER_SCHOOL_RUSH',subject='KANJI'){
   await doAct(tab);
   const year=picker.getByRole('button',{name:/^小学2年/}).first();
   await year.waitFor();await doAct(year);
+  if(answer!=='CHOICE')await doAct(picker.getByRole('button',{name:answer==='WRITING'?'書き':'入力',exact:true}).first());
   await doAct(picker.getByRole('button',{name:'この条件で開始',exact:true}).first());
  }
 }
@@ -60,7 +61,7 @@ async function genuineGameOver(page){
    let left=t-250;
    while(left>0){const hop=Math.min(4000,left);await advance(hop);left-=hop;}
   }
-  await until(async()=>await cabinet.count()&&['time','mistake'].includes(await cabinet.getAttribute('data-asr-outcome')),'real lost life '+n,90,100);
+  await until(async()=>n===3&&(await app.getAttribute('data-asr-screen'))==='results'||await cabinet.count()&&['time','mistake'].includes(await cabinet.getAttribute('data-asr-outcome')),'real lost life '+n,90,145);
   await advance(820);
  }
  const quiz=page.locator('[data-asr-quiz] > [data-gamepad-question-screen]');
@@ -133,6 +134,21 @@ async function rush(root,kind,subject){
  }finally{await ctx.close();}
 }
 function risky(row,v){return row.overlay||row.bannerPosition==='absolute'&&row.banner.y<45&&(row.banner.y+row.layout.b)/2<v.h*.40;}
+async function alternate(root,answer){
+ const ctx=await browserContext(),page=await ctx.newPage();page.setDefaultTimeout(40000);
+ try{
+  await initial(page,root,'AFTER_SCHOOL_RUSH','KANJI',answer);
+  const {quiz,advance}=await genuineGameOver(page);
+  const target=quiz.locator(answer==='WRITING'?'.kanji-handwriting-input canvas':'form.basic-challenge-options input');
+  assert.equal(await target.count(),1);
+  for(const v of [sizedCases[1],sizedCases[3]]){
+   await useQuizViewport(page,v,tool==='webkit');await advance(90);
+   const row=await measureQuiz(page);checkRushLayout(row,v,{mode:answer});
+   await page.screenshot({path:join(out,tool+'-genuine-'+answer+'-'+v.name+'.png'),animations:'disabled',timeout:16000});
+   console.log('PASS genuine alternate answer',answer,tool,v.name,JSON.stringify(row));
+  }
+ }finally{await ctx.close();}
+}
 async function flight(root,kind){
  const ctx=await browserContext(),page=await ctx.newPage();page.setDefaultTimeout(40000);
  try{
@@ -158,5 +174,6 @@ try{
   if(compared){
    assert.deepEqual([row.layoutClass,row.bannerPosition,row.stack,row.optionCount],[compared.layoutClass,compared.bannerPosition,compared.stack,compared.optionCount],'the same real shared quiz outside Rush must retain layout');
   }
+  if(process.env.QA_ALTERNATE==='1'){await alternate(preview,'INPUT');await alternate(preview,'WRITING');}
  }
 }finally{await browser.close();await writeFile(join(out,tool+'-measurements.json'),JSON.stringify(details,null,2)+'\n');}

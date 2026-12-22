@@ -15,6 +15,7 @@ jobs:
     env:
       QA_BROWSER: ${{ matrix.browser }}
       QA_OUTPUT: tmp/rush-quiz-layout
+      QA_ALTERNATE: '1'
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
