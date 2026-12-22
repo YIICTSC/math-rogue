@@ -309,7 +309,13 @@ try{
    await assertBatch125Verdict({...args,verdict:result});
    const shortStarts=(await audio()).starts.slice(beforeShort);
    const winPitches=ownWinPitches[mode.type];
-   assert(!shortStarts.some(r=>r.kind==='osc'&&winPitches.includes(r.frequency)&&r.paths.some(p=>p.at(-1)>0.01)),'short native audio remains silent by design');
+   const ownShort=shortStarts.filter(r=>r.kind==='osc'&&winPitches.includes(r.frequency)&&r.paths.some(p=>p.at(-1)>0.01));
+   if(mode.type==='icicletray'){
+    assert(ownShort.some(r=>[530,665,893].includes(r.frequency)),'genuine short Icicle clear owns its audible clear chord');
+    const ids=new Set(ownShort.map(r=>r.id));assert.equal(ids.size,1);
+    assert.deepEqual(shortStarts.filter(r=>!ids.has(r.id)&&!r.silentPrime&&r.paths.some(p=>p.reduce((a,b)=>a*b,1)>.009)),[],'only cabinet cues during short play');
+    assert.deepEqual((await audio()).audibleMedia,[],'no legacy music behind active short Icicle');
+   }else assert.equal(ownShort.length,0,'this cabinet short trial is silent by design');
    await proof('earned-archive');
    await page.clock.resume();await launcher();await library();assert(!(await card.isDisabled()));
    await activate(card);await page.locator(mode.shell+mode.title).waitFor({state:'attached',timeout:30000});await freeze();
