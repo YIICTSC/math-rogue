@@ -86,6 +86,9 @@ on:
       - codex/mini-game-rush-audio-visual-113-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-117-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-117-jikkuri-integration
+      - codex/mini-game-rush-audio-visual-121-four-cabinet-batch
+      - codex/mini-game-rush-audio-visual-121-steam-base
+      - codex/mini-game-rush-audio-visual-121-steam-base-final
       - codex/mini-game-rush-audio-visual-82-cloud-notebook-codex
       - codex/mini-game-rush-audio-visual-82-ios-layout
       - codex/mini-game-rush-audio-visual-81-komorebi-shadow-press-codex
@@ -193,7 +196,14 @@ jobs:
       - name: Verify packaged Pocket notices and production subpath
         run: |
           node scripts/verify-pocket-dist-notices.mjs
+          node scripts/test-rush-built-thumb-manifests.mjs
           node scripts/test-pocket-production-subpath.mjs
+
+      - name: Check the prior cached Rush binary and current game save against this production build
+        if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-four-cabinet-batch' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base-final'
+        run: |
+          git fetch --no-tags --depth=1 origin 466ab396992eb9bdb6fd2312c134d9f77487b06d
+          node scripts/test-rush-jikkuri-warm-upgrade.mjs
 
       - name: Check the public Rush launcher in the production app
         run: node scripts/test-rush-public-launch-browser.mjs
