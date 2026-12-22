@@ -34,6 +34,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Install the pinned WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
       - name: Verify pinned upstream evidence and exact native/WASM traces
         run: |
           set -euo pipefail
@@ -73,7 +75,7 @@ jobs:
       - name: Strict TypeScript for standalone water-route cabinet
         run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/water-stop-hatches/WaterStopHatches.tsx
       - run: pnpm exec playwright install --with-deps chromium
-      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
       - name: Play real water routes and capture the parked pump LCD
         run: |
           set -euo pipefail
