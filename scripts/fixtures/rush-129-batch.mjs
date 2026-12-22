@@ -77,7 +77,7 @@ export async function playBatch129Short({mode,test,driver:g,advance,host,page,st
   if(test==='correct-unchecked'){await g.arrange();await g.want('valid',3);await g.want('checks',0);}
   else if(test==='only-one'){await g.place(0,2,2);await g.want('assigned',1);await g.want('checks',0);}
   else if(test==='duplicate-card'){await g.place(0,2,2);await g.row(1);await g.token(2);await g.press(16);await g.want('assigned',1);await g.want('event',5);}
-  else if(test==='wrong-trait'){await g.arrange();await g.tag(0,1);await g.inspect();await g.want('fault',2);await g.want('assigned',3);await g.want('ink',2);await proof('physically-placed-tray-wrong-feature');}
+  else if(test==='wrong-trait'){await g.arrange();await g.row(0);await g.tag(0,1);await g.inspect();await g.want('fault',2);await g.want('assigned',3);await g.want('ink',2);await proof('physically-placed-tray-wrong-feature');}
   else throw Error(test);
  }else if(mode.type==='beatstamp'){
   if(test==='wrong-pattern'){await g.press(2);await g.want('ink',2);await g.want('marked',0);}

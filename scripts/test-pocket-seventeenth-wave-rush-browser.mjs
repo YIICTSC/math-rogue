@@ -506,8 +506,9 @@ try {
   pairs.push(...batch117Cases());
   pairs.push(...batch121Cases());
   pairs.push(...batch125Cases());
+  assert.equal(pairs.length,788,'all previous real native scenarios are unchanged');
   pairs.push(...batch129Cases());
-  assert.equal(pairs.length,788,'32 real native paths join the unchanged 756');
+  assert.equal(pairs.length,820,'32 new real native paths join the unchanged 788');
   const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly,shadowCase,wordCase,bracketCase,parcelCase,batchTest] of plan.cases){

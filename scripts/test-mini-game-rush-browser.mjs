@@ -115,6 +115,10 @@ const expected=[
  "yard/pocket-campus-cart-survey",
  "lab/pocket-constellation-junction",
  "yard/pocket-pulse-rail-observatory",
+ "lab/pocket-trait-sorting-desk",
+ "yard/pocket-beatstamp-workshop",
+ "lab/pocket-shadow-window-survey",
+ "yard/pocket-water-stop-hatches",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

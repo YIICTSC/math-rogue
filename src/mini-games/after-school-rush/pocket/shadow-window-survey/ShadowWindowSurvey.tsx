@@ -30,6 +30,7 @@ const copy={
  retry:['再読み込み','Reload','もういちど よみこむ'],back:['戻る','Back','もどる'],sound:['ゲームのおと','Game sound','ゲームのおと'],
  l:['左','Left','ひだり'],r:['右','Right','みぎ'],u:['上','Up','うえ'],d:['下','Down','した'],
  lcd:['影窓の液晶','Shadow Window Survey LCD','かげまどの えきしょう'],source:['出典','Source','しゅってん'],build:['ビルド','Build','ビルド'],
+ license:['MPL-2.0（参照のみ）','MPL-2.0 (reference only)','MPL-2.0（さんしょうのみ）'],
 } as const;
 type View={scene:Scene;stage:number;phase:number;pause:boolean};
 function gamepad(){
@@ -181,7 +182,7 @@ export function ShadowWindowSurvey({embedded=false,paused=false,palette='origina
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>{t(caption)}{!short&&view.phase===2&&(' '+t('hit'))}</figcaption></figure>
   <div className="shadow-reader" aria-live="polite">{t(caption)}{view.scene==='field'&&(!short&&view.phase===2?' '+t('hit'):'')}</div>
   {load==='error'&&<button type="button" onClick={()=>setAttempt(i=>i+1)}>{t('retry')}</button>}
-  {!embedded&&<footer>tiberiusbrown · ArduRogue · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">MPL-2.0（参照のみ）</a> · <a href={assets+'SOURCE.txt'}>{t('source')}</a> · <a href={assets+'BUILD.txt'}>{t('build')}</a></footer>}
+  {!embedded&&<footer>tiberiusbrown · ArduRogue · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">{t('license')}</a> · <a href={assets+'SOURCE.txt'}>{t('source')}</a> · <a href={assets+'BUILD.txt'}>{t('build')}</a></footer>}
  </section>;
 }
 export default ShadowWindowSurvey;
