@@ -1,0 +1,76 @@
+name: Beatstamp Workshop independent cabinet proof
+on:
+  push:
+    branches: [codex/rush-score-stamp-127]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/build-beatstamp.sh
+            scripts/test-beatstamp-native.mjs
+            vendor/learning-rogue-beatstamp
+            public/arcade/beatstamp-workshop
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get -qq update && sudo apt-get -qq install clang-19 lld-19
+      - run: |
+          sh scripts/build-beatstamp.sh /tmp/rush127.wasm
+          cmp /tmp/rush127.wasm public/arcade/beatstamp-workshop/core.wasm
+          node scripts/test-beatstamp-native.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      STAMP_ENGINE: ${{ matrix.engine }}
+      STAMP_PROOF: tmp/beatstamp-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/test-beatstamp-browser.mjs
+            src/mini-games/after-school-rush/pocket/beatstamp-workshop
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy
+            src/services/webAudioSession.ts
+            public/arcade/beatstamp-workshop
+            public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-beatstamp-workshop.webp
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/stamp-deps --no-audit --no-fund react@19 react-dom@19 esbuild@0.25.12 playwright@1.61.1 sharp@0.34.5 && ln -s /tmp/stamp-deps/node_modules node_modules
+      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }} && sudo apt-get -qq install fonts-noto-cjk
+      - run: node scripts/test-beatstamp-browser.mjs
+      - name: Record the authentic in-play LCD capture
+        if: matrix.engine == 'chromium'
+        run: |
+          IMG=tmp/beatstamp-proof/yard--pocket-beatstamp-workshop.webp
+          sha256sum "$IMG"
+          if test -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-beatstamp-workshop.webp; then
+            cmp "$IMG" public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-beatstamp-workshop.webp
+          fi
+          echo BEATSTAMP_WEBP_BASE64
+          base64 -w0 "$IMG"
+          echo
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Beatstamp-cabinet-${{ matrix.engine }}
+          path: tmp/beatstamp-proof
+          if-no-files-found: ignore

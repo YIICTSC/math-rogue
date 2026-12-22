@@ -1,0 +1,5 @@
+Beatstamp Workshop: original C++ state machine, vendor/learning-rogue-beatstamp/core.cpp.
+Build from the repository root with: sh scripts/build-beatstamp.sh public/arcade/beatstamp-workshop/core.wasm
+Toolchain: clang++-19/LLD 19 with wasm32, -Oz, freestanding, bundled imports: none.
+Native state witness: STAMP_NATIVE=1 sh scripts/build-beatstamp.sh /tmp/beatstamp-native
+Deterministic state/round verification: node scripts/test-beatstamp-native.mjs
