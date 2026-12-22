@@ -72,7 +72,7 @@ try {
   browser = await engine.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const errors=[];
-  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('pageerror', (err) => { errors.push(err.message); console.error('Page error:',err.stack||err.message); });
   const url = 'http://127.0.0.1:' + vite.httpServer.address().port + '/traditional-setup-qa';
   const family = page.locator('.tt-families');
   const picker = page.getByRole('dialog', { name: 'Choose character', exact: true });
@@ -82,8 +82,10 @@ try {
   await page.goto(url);
   await start();
   await page.getByRole('button', { name: 'Play solo', exact: true }).click();
+  await family.waitFor();
   for (const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]) {
     await page.setViewportSize({width,height});
+    await page.waitForFunction(()=>document.querySelectorAll('.tt-families [data-table-family]').length===4);
     assert.equal(await family.getByRole('button').count(),4);
     const regions = await family.locator('.tt-family-region').allTextContents();
     assert.deepEqual(regions, ['Worldwide, including Jamaica', 'South Korea', 'Ontario, Canada', 'Ushitsu, Noto, Ishikawa, Japan']);
@@ -101,8 +103,8 @@ try {
     if(process.env.TRADITIONAL_SCREENSHOT_DIR)await page.screenshot({path:screenshots+'/overview-'+width+'.png'});
   }
   await family.getByRole('button',{name:'Peeper',exact:true}).click();
-  assert.equal(await family.locator('.tt-family-notes').count(),0,'selected row is compact');
   await page.getByRole('heading',{name:'Peeper',exact:true}).waitFor();
+  assert.equal(await family.locator('.tt-family-notes').count(),0,'selected row is compact');
   const name = page.getByRole('textbox', { name: 'Name', exact: true });
   await name.fill('Test practice');
   const trigger = page.getByRole('button',{name:'Choose character',exact:true});
@@ -128,7 +130,8 @@ try {
     await last.click();assert.equal(await selected.innerText(),chosen);
     assert.equal(await page.evaluate(()=>localStorage.getItem('traditional-table-hero')),previous,'draft selection is not yet committed');
     if(process.env.TRADITIONAL_SCREENSHOT_DIR)await page.screenshot({path:screenshots+'/hero-'+width+'.png'});
-    if (width===844) await page.keyboard.press('Escape');
+    if(width===1440)await page.mouse.click(2,2);
+    else if (width===844) await page.keyboard.press('Escape');
     else if(width===390)await picker.getByRole('button',{name:'Cancel',exact:true}).click();
     else await picker.getByRole('button',{name:'Close',exact:true}).click();
     await picker.waitFor({state:'hidden'});
@@ -179,12 +182,17 @@ try {
   ]){
     await page.goto(url+'?lang='+lang);await start();
     await page.getByRole('button',{name:startLabel,exact:true}).click();
+    await family.locator('[data-table-family=peeper] .tt-family-region').waitFor();
     assert.equal(await family.locator('[data-table-family=peeper] .tt-family-region').innerText(),region);
     await family.locator('[data-table-family=peeper]').click();
     await page.getByRole('button',{name:localTitle,exact:true}).click();
     await page.getByRole('dialog',{name:localTitle,exact:true}).waitFor();
   }
   console.log('Traditional Games: menu/router, four family notes and bounds, native modal focus/cancel/confirm, real Peeper CPU game and preserved host/join profiles; all 4 viewports and JA/EN/kana.');
+} catch(error){
+  console.error('Traditional setup proof failed',error);
+  if(process.env.TRADITIONAL_SCREENSHOT_DIR)await browser?.contexts().at(-1)?.pages().at(-1)?.screenshot({path:screenshots+'/failure.png'}).catch(()=>{});
+  throw error;
 } finally {
   await browser?.close();
   await vite.close();
