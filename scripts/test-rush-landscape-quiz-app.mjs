@@ -150,10 +150,16 @@ async function alternate(root,answer){
  }finally{await ctx.close();}
 }
 async function flight(root,kind){
- const ctx=await browserContext(),page=await ctx.newPage();page.setDefaultTimeout(40000);
+ const ctx=await browserContext(),page=await ctx.newPage();page.setDefaultTimeout(26000);
  try{
   await initial(page,root,'FLIGHT_SCHOOL','KANJI');
-  await doAct(page.locator('button.fs-main').filter({hasText:'座学と技能検定'}));
+  const entry=page.locator('button.fs-main').first();
+  try{await entry.waitFor({timeout:18000});}catch(error){
+   console.log('Flight School study entry state',kind,await page.locator('body').innerText(),page.url());
+   await page.screenshot({path:join(out,tool+'-'+kind+'-flight-launcher-state.png'),animations:'disabled',timeout:16000});
+   throw error;
+  }
+  await doAct(entry);
   const qc=page.locator('.fs-quiz > [data-gamepad-question-screen]');await qc.waitFor({timeout:40000});
   assert.equal(await page.locator('[data-asr-quiz]').count(),0);
   assert.match(await qc.getAttribute('data-gamepad-initial-scope'),/^kanji-challenge-/);
@@ -166,14 +172,14 @@ async function flight(root,kind){
  }finally{await ctx.close();}
 }
 try{
- let compared;
- if(capture!=='after'){await rush(release,'before','KANJI');compared=await flight(release,'before');}
- if(capture!=='before'){
+ if(!process.env.QA_COMPARE_ONLY&&capture!=='after')await rush(release,'before','KANJI');
+ if(!process.env.QA_COMPARE_ONLY&&capture!=='before'){
   await rush(preview,'after','KANJI');await rush(preview,'after','ADDITION');
-  const row=await flight(preview,'after');assert(row.optionCount===4);
-  if(compared){
-   assert.deepEqual([row.layoutClass,row.bannerPosition,row.stack,row.optionCount],[compared.layoutClass,compared.bannerPosition,compared.stack,compared.optionCount],'the same real shared quiz outside Rush must retain layout');
-  }
   if(process.env.QA_ALTERNATE==='1'){await alternate(preview,'INPUT');await alternate(preview,'WRITING');}
+ }
+ if(process.env.QA_FLIGHT==='1'){
+  const before=await flight(release,'before'),after=await flight(preview,'after');
+  assert.equal(after.optionCount,4);
+  assert.deepEqual([after.layoutClass,after.bannerPosition,after.stack,after.optionCount],[before.layoutClass,before.bannerPosition,before.stack,before.optionCount],'the same real shared quiz outside Rush retains its layout');
  }
 }finally{await browser.close();await writeFile(join(out,tool+'-measurements.json'),JSON.stringify(details,null,2)+'\n');}

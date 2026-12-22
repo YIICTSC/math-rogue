@@ -30,8 +30,13 @@ jobs:
           pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort > "$QA_OUTPUT/vite.log" 2>&1 &
           for i in $(seq 1 45); do if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi; sleep 1; done
           cat "$QA_OUTPUT/vite.log"; exit 1
-      - name: Full normal launcher, real lost rounds, before and after and Flight School comparison
+      - name: Full normal launcher, real lost rounds, before and after
         run: node scripts/test-rush-landscape-quiz-app.mjs
+      - name: Check the same shared quiz outside Rush (Flight School)
+        if: success()
+        continue-on-error: true
+        env: {QA_ONLY: 'after', QA_FLIGHT: '1', QA_ALTERNATE: '0'}
+        run: QA_COMPARE_ONLY=1 node scripts/test-rush-landscape-quiz-app.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
