@@ -136,6 +136,7 @@
 }
 /* Portrait uses whole pages; landscape still lays out the same continuous reel. */
 .asr-title-strip-page { display: contents; }
+.asr-rush-scroll-end { display: none; }
 .asr-title-strip img {
   display: block;
   width: calc(var(--rush-strip-height) * 2);
@@ -172,8 +173,8 @@
 }
 
 @media (orientation: portrait) {
-  /* Keep a single viewport scroller. Its bottom inset belongs to the
-     scrolling content: a flex scrollport can omit its own end padding. */
+  /* Keep a single viewport scroller. Reserve the home-indicator area
+     with a real final layout box rather than end padding on the scroller. */
   .asr-root[data-asr-menu="home"] {
     padding-block-end: 0;
     scroll-padding-block: max(8px, var(--rush-safe-top, 0px)) max(8px, var(--rush-safe-bottom, 0px));
@@ -181,7 +182,6 @@
   .asr-root[data-asr-menu="home"] > .asr-lobby {
     flex: 0 0 auto;
     min-width: 0;
-    padding-block-end: max(8px, var(--rush-safe-bottom, 0px));
   }
   .asr-rush-home {
     --rush-art-ratio: .5628;
@@ -193,6 +193,11 @@
     overflow: visible;
     min-width: 0;
     padding: 8px 8px 10px;
+  }
+  .asr-rush-scroll-end {
+    display: block;
+    flex: 0 0 auto;
+    block-size: max(8px, var(--rush-safe-bottom, 0px));
   }
   .asr-rush-home > :is(.asr-title-strip, .asr-rush-illustration, .asr-rush-sidebar) {
     flex: none;

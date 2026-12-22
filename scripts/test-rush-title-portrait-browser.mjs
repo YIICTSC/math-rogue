@@ -18,6 +18,7 @@ const selectionKeys=['left','right'];
 const sel={root:'.asr-root[data-asr-menu=home]',title:'.asr-rush-home',art:'.asr-rush-illustration',
  strips:'.asr-title-strip', caption:'.asr-rush-credit', menu:'.asr-rush-menu', top:'.asr-lobby > .asr-top'};
 let browser;
+const layoutFailures=[];
 
 async function arrange(p,act,language){
  const en=language==='ENGLISH';
@@ -64,13 +65,14 @@ async function report(p){
   const root=$(s.root), wrappers=Array.from(document.querySelectorAll(s.strips)),art=$(s.art),score=$('.asr-best'),copy=$(s.caption);
   const menu=$(s.menu), buttons=Array.from(menu.querySelectorAll('button'));
   const copyBoxes=[copy,...buttons].map(e=>[e.textContent,expr(e)]);
-  const g=getComputedStyle(root), content=getComputedStyle(root.querySelector('.asr-lobby'));
+  const g=getComputedStyle(root), tail=$('.asr-rush-scroll-end');
   const textBoxes=Array.from(art.querySelectorAll('h1 span')).map(e=>box(e));
   return {root:box(root),top:box($(s.top)),score:box(score),art:box(art),image:box(art.querySelector('img')),
    title:box($(s.title)),upper:box(wrappers[0]),lower:box(wrappers[1]),menu:box(menu),credit:box(copy),
    titleScroll:$(s.title).scrollHeight, titleClient:$(s.title).clientHeight,rootScroll:root.scrollHeight,rootClient:root.clientHeight,
    rootScrollWidth:root.scrollWidth, rootClientWidth:root.clientWidth, parentScroll:document.scrollingElement.scrollHeight,
-   pads:[parseFloat(g.paddingTop),parseFloat(g.paddingRight),parseFloat(g.paddingBottom)+parseFloat(content.paddingBottom),parseFloat(g.paddingLeft)],
+   pads:[parseFloat(g.paddingTop),parseFloat(g.paddingRight),parseFloat(g.paddingBottom),parseFloat(g.paddingLeft)],
+   endBox:box(tail),scrollPadding:parseFloat(g.scrollPaddingBottom)||0,
    buttons:buttons.map(e=>[e.textContent,box(e)]),copyBoxes,textBoxes,
    layout:getComputedStyle($(s.title)).display,
    scroller:getComputedStyle($(s.title)).overflowY,
@@ -175,7 +177,8 @@ try{
    assert.match(a.artSrc,/arduboy-title-(portrait|landscape)\.webp$/);
    assert.equal(a.artSrc.endsWith(portrait?'portrait.webp':'landscape.webp'),true);
    assert.equal(a.images.flat().length,32);assert.equal(new Set(a.images.flat()).size,32);
-   assert(a.pads[0]>=Math.max(8,top)-1 && a.pads[2]>=Math.max(8,bottom)-1);
+   assert(a.pads[0]>=Math.max(8,top)-1);
+   assert(portrait ? a.endBox.h>=Math.max(8,bottom)-1 && a.scrollPadding>=Math.max(8,bottom)-1 : a.pads[2]>=Math.max(8,bottom)-1 && a.endBox.h===0);
    assert(a.top.top>=top-.8&&a.score.top>=top-.8&&a.score.bottom<=a.top.bottom+1);
    assert(a.buttons.length===3&&a.buttons.every(([,r])=>r.h>=44&&r.w>=44));
    assert.match(await p.locator('.asr-best').innerText(),/1234/);
@@ -192,10 +195,12 @@ try{
     for(const b of await p.locator(sel.menu+' button').all())await okButton(p,b);
     await deckMotion(p);
     await p.locator(sel.root).evaluate(e=>e.scrollTop=0);await shot('title-top');
-    await p.locator(sel.strips).last().scrollIntoViewIfNeeded();
-    const bottomBox=await p.locator(sel.strips).last().boundingBox();
+    const scroll=await p.locator(sel.root).evaluate(e=>{e.scrollTop=e.scrollHeight;return [e.scrollTop,e.scrollHeight,e.clientHeight];});
+    assert(Math.abs(scroll[0]-(scroll[1]-scroll[2]))<=1,'manual scrolling reaches the title end');
+    const end=await report(p),bottomBox=end.lower;
     await shot('credit-reel');
-    assert(bottomBox&&bottomBox.y>=0&&bottomBox.y+bottomBox.height<=h-bottom+1,'scroll reaches the whole lower reel above the home indicator '+JSON.stringify(bottomBox));
+    assert(bottomBox.top>=0&&bottomBox.bottom<=h-bottom+1&&end.credit.top>=0&&end.credit.bottom<=h-bottom+1,
+      'manual bottom scroll shows the complete credit and reel above the home indicator '+JSON.stringify({lower:bottomBox,credit:end.credit,tail:end.endBox,scroll,expected:h-bottom}));
     if(w===320){
      const credit=p.locator(sel.caption);
      await credit.evaluate(e=>e.style.fontSize='16px');
@@ -224,6 +229,9 @@ try{
    assert.equal(await p.locator('[data-asr-library-entry][data-asr-locked=true] img').count(),0);
    assert.deepEqual(errors,[],'no actual application exceptions');
    console.log('PASS',kind,w,h,language,'actual launcher, credits/reels, controls, mode setup and anonymous library');
+  }catch(error){const info={kind,w,h,language,failure:short(error),stack:error?.stack};
+   layoutFailures.push(info);console.error('PORTRAIT SCENARIO FAILURE',JSON.stringify(info));
   }finally{await context.close();}
  }
+ assert.deepEqual(layoutFailures,[],'all actual viewport scenarios');
 }finally{await browser?.close();server.kill();}

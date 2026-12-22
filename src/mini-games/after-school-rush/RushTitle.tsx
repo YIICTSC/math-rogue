@@ -71,6 +71,7 @@ export function RushTitle({ l, title, onStart, onLibrary }: {
         </footer>
       </div>
       <GameTitleStrip ids={lower} direction="right" />
+      <div className="asr-rush-scroll-end" aria-hidden="true" />
       <dialog ref={about} className="asr-rush-about" aria-labelledby={aboutLabelId}
         data-gamepad-modal data-gamepad-initial-scope="rush-about" onClose={() => aboutTrigger.current?.focus()}>
         <div className="asr-rush-about-content">
