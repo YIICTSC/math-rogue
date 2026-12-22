@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { verifySteamCardAssets } from './verify-steam-card-assets.mjs';
 
 const root = path.resolve('release/steam/win-unpacked');
 const executable = path.join(root, 'LearningRogue.exe');
@@ -22,6 +23,9 @@ if (
 ) {
   throw new Error(`Unexpected Steam build metadata: ${JSON.stringify(buildMetadata)}`);
 }
+
+const cardArt = await verifySteamCardAssets(asar);
+console.log(`Verified ${cardArt.manifestFileCount} card illustrations in app.asar (exact names and bytes).`);
 
 const hashFile = filePath => new Promise((resolve, reject) => {
   const hash = createHash('sha256');
@@ -46,6 +50,7 @@ const manifest = {
   paidEdition: buildMetadata.paidEdition,
   offlineDistributable: buildMetadata.offlineDistributable,
   generatedAt: buildMetadata.generatedAt,
+  cardArt,
   files: {
     'LearningRogue.exe': {
       bytes: executableStat.size,
