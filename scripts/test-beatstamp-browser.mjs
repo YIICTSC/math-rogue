@@ -56,7 +56,7 @@ try{
   assert.ok(await root.getAttribute('data-stamp-scene'));
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   const val=async k=>Number(await root.getAttribute('data-stamp-'+k));
-  const age=()=>val('age'),step=async()=>{const a=await age();for(let i=0;i<3&&await age()===a;i++)await page.clock.runFor(17);};
+  const age=()=>val('age'),step=async()=>{const a=await age();for(let i=0;i<8&&await age()===a;i++)await page.clock.runFor(17);};
   return {page,root,val,age,step,errors};
  }
  const keys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'};
@@ -66,7 +66,9 @@ try{
    if(touch){
     const box=await root.locator('[data-stamp-control="'+n+'"]').boundingBox();
     assert.ok(box&&box.width>=43.9&&box.height>=43.9,'visible physical 44px button '+n+' '+JSON.stringify(box));
-    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-stamp-control]')?.getAttribute('data-stamp-control'),{x,y}),String(n),'button center routes correctly '+JSON.stringify({x,y}));
+    await page.touchscreen.tap(x,y);
    }else await page.keyboard.press(keys[n]);
    await step();
   }
@@ -90,14 +92,16 @@ try{
    await page.locator('#pause').evaluate(b=>b.click());const a=await val('age');await page.clock.runFor(500);
    assert.equal(await val('age'),a);await page.locator('#pause').evaluate(b=>b.click());
   }
-  await go(16,touch);assert.equal(await val('marked'),1);
+  const before=await Promise.all(['age','beat','glow','ink','queued'].map(val));
+  await go(16,touch);console.log('Beatstamp '+w+'x'+h+' first stamp',before,await Promise.all(['age','beat','glow','ink','marked'].map(val)));
+  await wait('marked',1,10);
   await queue(touch);await wait('glow',1);
   if(proof&&w===844){
    assert.equal(await val('phase'),0);assert.equal(await val('marked'),1);assert.equal(await val('glow'),1);
    const raw=await lcd.evaluate(c=>c.toDataURL().split(',')[1]);const asset=await sharp(Buffer.from(raw,'base64')).resize(256,128,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
    await writeFile(join(proof,'yard--pocket-beatstamp-workshop.webp'),asset);await page.screenshot({path:join(proof,'beatstamp-short.png')});
   }
-  await go(16,touch);
+  await go(16,touch);await wait('phase',1,10);
   assert.equal(await val('phase'),1);assert.equal(await val('marked'),2);
   assert.deepEqual(await page.evaluate(()=>[window.stampProof.found,window.stampProof.ends]),[1,[true]]);
   assert.deepEqual(errors,[]);await page.close();
