@@ -89,6 +89,8 @@ on:
       - codex/mini-game-rush-audio-visual-121-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-121-steam-base
       - codex/mini-game-rush-audio-visual-121-steam-base-final
+      - codex/mini-game-rush-audio-visual-125-four-cabinet-batch
+      - codex/mini-game-rush-audio-visual-125-four-cabinet-batch-final
       - codex/mini-game-rush-audio-visual-82-cloud-notebook-codex
       - codex/mini-game-rush-audio-visual-82-ios-layout
       - codex/mini-game-rush-audio-visual-81-komorebi-shadow-press-codex
@@ -200,7 +202,7 @@ jobs:
           node scripts/test-pocket-production-subpath.mjs
 
       - name: Check the prior cached Rush binary and current game save against this production build
-        if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-four-cabinet-batch' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base-final'
+        if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-four-cabinet-batch' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-121-steam-base-final' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-125-four-cabinet-batch' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-125-four-cabinet-batch-final'
         run: |
           git fetch --no-tags --depth=1 origin 466ab396992eb9bdb6fd2312c134d9f77487b06d
           node scripts/test-rush-jikkuri-warm-upgrade.mjs

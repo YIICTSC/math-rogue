@@ -1,0 +1,6 @@
+Original Learning Rogue Pulse Rail Observatory.
+Rebuild core.wasm with clang++-19 (verified 19.1.7):
+  sh scripts/build-pulse-rail-observatory.sh public/arcade/pulse-rail-observatory/core.wasm
+Reproduce native/WASM compatibility:
+  node scripts/test-pulse-rail-native.mjs
+The compiled cartridge imports no external code or resources.
