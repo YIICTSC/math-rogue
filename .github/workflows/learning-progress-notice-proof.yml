@@ -1,0 +1,47 @@
+name: First-title web notice comparison
+on:
+  push:
+    branches: [codex/learning-progress-notice-proof-1223]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [parent-reproduction, repaired-music-title, repaired-grade]
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.case == 'parent-reproduction' && '686b62f082daafcbac22109f14018b96470c6e00' || github.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Reproduce the precise startup overlay on the parent
+        if: matrix.case == 'parent-reproduction'
+        shell: bash
+        run: |
+          set +e
+          node scripts/test-music-creator-title-release-browser.mjs 2>&1 | tee "$RUNNER_TEMP/parent-music-title.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          test "$rc" -ne 0
+          grep -F 'Web版の冒険は1日1時間までです。' "$RUNNER_TEMP/parent-music-title.log"
+          grep -F 'intercepts pointer events' "$RUNNER_TEMP/parent-music-title.log"
+          echo 'PASS exact pre-existing parent fixture regression'
+      - name: Run the repaired real Music Creator launch fixture
+        if: matrix.case == 'repaired-music-title'
+        run: node scripts/test-music-creator-title-release-browser.mjs
+      - name: Run the repaired grade and initial-title fixture
+        if: matrix.case == 'repaired-grade'
+        run: node scripts/test-initial-ranking-grade-browser.mjs
