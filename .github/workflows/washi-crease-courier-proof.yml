@@ -1,0 +1,78 @@
+name: Washi Crease Courier physical cabinet proof
+on:
+  push:
+    branches: ['codex/rush-washi-crease-courier-134']
+    paths:
+      - '.github/workflows/washi-crease-courier-proof.yml'
+      - 'src/mini-games/after-school-rush/pocket/washi-crease-courier/**'
+      - 'public/arcade/washi-crease-courier/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-washi-crease-courier.webp'
+      - 'vendor/learning-rogue-washi-crease/**'
+      - 'scripts/*washi-crease-courier*'
+      - 'scripts/fixtures/*washi-crease-courier*'
+permissions:
+  contents: read
+concurrency:
+  group: washi-crease-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-washi-crease
+            public/arcade/washi-crease-courier
+            scripts/fixtures/washi-crease-courier-rush-driver.mjs
+            scripts/build-washi-crease-courier.sh
+            scripts/test-washi-crease-courier-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify original notices and native/WASM parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=https://raw.githubusercontent.com/jaguile6/arduboy-longcat/5894110c825f1c351c3f1055779b9b109f917cd3
+          curl -fsSL --retry 2 "$pin/LICENSE" -o "$RUNNER_TEMP/washi-license"
+          curl -fsSL --retry 2 "$pin/README.md" -o "$RUNNER_TEMP/washi-readme"
+          curl -fsSL --retry 2 "$pin/longcat/src/States/GameStateSimulate.cpp" -o "$RUNNER_TEMP/washi-rules"
+          test "$(git hash-object "$RUNNER_TEMP/washi-license")" = b9fad08ad1b366542f0cc7366701895372a328f4
+          test "$(git hash-object "$RUNNER_TEMP/washi-readme")" = 38ce9fa13a5c525a94eabf4a619b222add5e6f09
+          test "$(git hash-object "$RUNNER_TEMP/washi-rules")" = 2270579d9aa47f58143c6c0ad48e810c437317cf
+          cmp "$RUNNER_TEMP/washi-license" public/arcade/washi-crease-courier/COPYING.txt
+          node scripts/test-washi-crease-courier-native.mjs
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/washi-crease-courier/WashiCreaseCourier.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-washi-crease-courier-browser.mjs
+        env:
+          WASHI_ENGINE: ${{ matrix.browser }}
+          WASHI_PROOF: washi-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: washi-cabinet-${{ matrix.browser }}
+          path: washi-proof
+          if-no-files-found: ignore
