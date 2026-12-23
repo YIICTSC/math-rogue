@@ -1,0 +1,84 @@
+name: Fan Door Conservatory source and cabinet proof
+on:
+  push:
+    branches: [codex/rush-fan-door-conservatory-135]
+permissions:
+  contents: read
+concurrency:
+  group: fan-door-conservatory-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/fan-door-conservatory
+            vendor/learning-rogue-fan-door
+            scripts/build-fan-door-conservatory.sh
+            scripts/fixtures/fan-door-conservatory.mjs
+            scripts/test-fan-door-conservatory-native.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clang-19 lld-19
+      - name: Confirm pinned provenance and identical native and WASM
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/Kwirk/730456d92254681e8683167716bd47b16019105c
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/fan-license"
+          curl -fsSL --retry 2 "$src/src/entities/Level_Rotate.hpp" -o "$RUNNER_TEMP/fan-rule"
+          test "$(git hash-object "$RUNNER_TEMP/fan-license")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/fan-rule")" = 0026b0f7387f9ebba68abb4cd01a56f01a792165
+          cmp "$RUNNER_TEMP/fan-license" public/arcade/fan-door-conservatory/COPYING.txt
+          bash scripts/build-fan-door-conservatory.sh "$RUNNER_TEMP/fan-a.wasm"
+          bash scripts/build-fan-door-conservatory.sh "$RUNNER_TEMP/fan-b.wasm"
+          cmp "$RUNNER_TEMP/fan-a.wasm" "$RUNNER_TEMP/fan-b.wasm"
+          cmp "$RUNNER_TEMP/fan-a.wasm" public/arcade/fan-door-conservatory/core.wasm
+          node scripts/test-fan-door-conservatory-native.mjs
+  cabinet:
+    name: Cabinet (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict type contract and actual cabinet play
+        run: |
+          set -euo pipefail
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/fan-door-conservatory/FanDoorConservatory.tsx
+          node scripts/test-fan-door-conservatory-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-fan-door-conservatory.webp
+          echo "fdcde3c121920ca87c076f44788cb488ec705f6045ad0cebc01f367234cee48a  $thumb" | sha256sum -c -
+          if [ "$FAN_ENGINE" = chromium ]; then
+            FAN_LATE=0 FAN_SCREENSHOT=fan-proof/repeat/frame.webp node scripts/test-fan-door-conservatory-browser.mjs
+            cmp fan-proof/frame.webp fan-proof/repeat/frame.webp
+          fi
+          sha256sum fan-proof/frame.webp
+        env:
+          FAN_ENGINE: ${{ matrix.engine }}
+          FAN_LATE: ${{ matrix.engine == 'chromium' && '1' || '0' }}
+          FAN_SCREENSHOT: fan-proof/frame.webp
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fan-door-${{ matrix.engine }}-cabinet-proof
+          path: fan-proof
+          if-no-files-found: ignore
