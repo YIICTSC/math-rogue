@@ -1,0 +1,93 @@
+name: Komorebi Clinic confined license and actual care
+on:
+  push:
+    branches: [codex/rush-komorebi-clinic-140]
+permissions:
+  contents: read
+concurrency:
+  group: komorebi-clinic-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            vendor/learning-rogue-komorebi-clinic
+            public/arcade/komorebi-clinic
+            scripts/build-komorebi-clinic.sh
+            scripts/test-komorebi-clinic-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Pinned source, precise license, reproducible WASM, actual native care transitions
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/Revlis64/Monpals/2fd1e2ba8472fe80e3dd6d3e4cb4e97b1724cd67
+          curl -fsSL --retry 2 "$base/LICENSE" -o "$RUNNER_TEMP/clinic-license"
+          curl -fsSL --retry 2 "$base/Monpals.ino" -o "$RUNNER_TEMP/clinic-reference"
+          test "$(git hash-object "$RUNNER_TEMP/clinic-license")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object "$RUNNER_TEMP/clinic-reference")" = ae854ecd13c960d497658a5ccfd4456011f9ca45
+          cmp "$RUNNER_TEMP/clinic-license" public/arcade/komorebi-clinic/COPYING.txt
+          sh scripts/build-komorebi-clinic.sh "$RUNNER_TEMP/clinic.wasm"
+          sh scripts/build-komorebi-clinic.sh "$RUNNER_TEMP/clinic-again.wasm"
+          cmp "$RUNNER_TEMP/clinic.wasm" "$RUNNER_TEMP/clinic-again.wasm"
+          cmp "$RUNNER_TEMP/clinic.wasm" public/arcade/komorebi-clinic/core.wasm
+          CLINIC_NATIVE=1 sh scripts/build-komorebi-clinic.sh "$RUNNER_TEMP/clinic-native"
+          node scripts/test-komorebi-clinic-native.mjs "$RUNNER_TEMP/clinic.wasm" "$RUNNER_TEMP/clinic-native"
+  browser:
+    name: Real clinic play (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      CLINIC_ENGINE: ${{ matrix.engine }}
+      CLINIC_PROOF: clinic-browser-proof
+      CLINIC_VERIFY_THUMB: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            src/vite-env.d.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/after-school-rush/pocket/lcdKana.ts
+            src/mini-games/after-school-rush/pocket/komorebi-clinic
+            public/arcade/komorebi-clinic
+            public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-komorebi-clinic.webp
+            scripts/fixtures/komorebi-clinic-rush-driver.mjs
+            scripts/test-komorebi-clinic-browser.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict types, genuine physical care, previously captured LCD, deadlines and audio
+        run: |
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/komorebi-clinic/KomorebiClinic.tsx
+          node scripts/test-komorebi-clinic-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: komorebi-clinic-${{ matrix.engine }}-proof
+          path: clinic-browser-proof/
+          if-no-files-found: ignore

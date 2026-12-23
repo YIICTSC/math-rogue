@@ -1,0 +1,11 @@
+こもれび保健室 / Komorebi Clinic
+Learning Rogue original implementation, setting, illustrations, stage schedules and game sounds.
+
+Reference: Monpals by Revlis64 (Revlis), Apache-2.0.
+https://github.com/Revlis64/Monpals/blob/2fd1e2ba8472fe80e3dd6d3e4cb4e97b1724cd67/Monpals.ino#L721-L832
+Monpals.ino pinned Git blob ae854ecd13c960d497658a5ccfd4456011f9ca45.
+COPYING.txt is the exact upstream license blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64.
+
+General design reference: different finite recovery supplies, with a condition for applying each to a party member.
+The adaptation is a movement-and-care game about matching water, a snack, or a towel to illustrated needs.
+No Monpals code, creature, item name, design, menu, levels, stats, combat, audio, art or ROM is distributed.
