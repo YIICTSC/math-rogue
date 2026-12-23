@@ -1,0 +1,110 @@
+name: Gear Rescue Workshop upstream, native and browser proof
+on:
+  push:
+    branches: ['codex/rush-gear-rescue-141']
+    paths:
+      - '.github/workflows/gear-rescue-proof.yml'
+      - 'docs/rush/GEAR-RESCUE-WORKSHOP.md'
+      - 'public/arcade/gear-rescue/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-gear-rescue.webp'
+      - 'scripts/*gear-rescue*'
+      - 'scripts/fixtures/gear-rescue-driver.mjs'
+      - 'src/mini-games/after-school-rush/pocket/gear-rescue/**'
+      - 'vendor/learning-rogue-gear-rescue/**'
+permissions:
+  contents: read
+concurrency:
+  group: gear-rescue-workshop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  provenance-and-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/gear-rescue
+            scripts/build-gear-rescue.sh
+            scripts/test-gear-rescue-native.mjs
+            scripts/fixtures/gear-rescue-driver.mjs
+            vendor/learning-rogue-gear-rescue
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned creator sources and byte exact known MIT notice
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/RetrobitCoder/TechnoMonkey/266686b1c30150b1d6fd55c68ce86249689b7fd0
+          while read -r file git_blob; do
+            curl -fsSL --retry 2 "$upstream/$file" -o "$RUNNER_TEMP/gear-orig-$file"
+            test "$(git hash-object "$RUNNER_TEMP/gear-orig-$file")" = "$git_blob"
+          done <<'EOF_HASHES'
+          LICENSE.txt 909e0ec034dfd6f564dc363e658c22e0114c92a9
+          README.md 8c7e1c2e57299550547d8ec6fd054e0eeddbf914
+          TechnoMonkey.ino 202a124cbd93e7fe343d0041444a3116e12f1ae7
+          Player.cpp 8b8c95bff696eb326eee2d080cd143becba69075
+          Bear.cpp bb5528f1e851b7a2f1f8ab6974ad553d86fc708c
+          Vulture.cpp ec0a4e8dbd05a2c952855052c4f395248815d362
+          EOF_HASHES
+          cmp "$RUNNER_TEMP/gear-orig-LICENSE.txt" public/arcade/gear-rescue/COPYING.txt
+      - name: Rebuild twice and compare all six win, loss, timing and state traces
+        run: |
+          set -euo pipefail
+          bash scripts/build-gear-rescue.sh "$RUNNER_TEMP/gear.wasm"
+          bash scripts/build-gear-rescue.sh "$RUNNER_TEMP/gear-repeat.wasm"
+          cmp "$RUNNER_TEMP/gear.wasm" "$RUNNER_TEMP/gear-repeat.wasm"
+          cmp "$RUNNER_TEMP/gear.wasm" public/arcade/gear-rescue/core.wasm
+          GEAR_NATIVE=1 bash scripts/build-gear-rescue.sh "$RUNNER_TEMP/gear-native"
+          node scripts/test-gear-rescue-native.mjs "$RUNNER_TEMP/gear-native" "$RUNNER_TEMP/gear.wasm"
+          sha256sum "$RUNNER_TEMP/gear.wasm"
+  cabinet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/gear-rescue
+            public/sprites/after-school-rush/gameplay-thumbs
+            src/mini-games/arduboy
+            src/mini-games/after-school-rush/pocket
+            src/services
+            src/rpg/customHero.ts
+            scripts/test-gear-rescue-browser.mjs
+            scripts/fixtures/gear-rescue-driver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Typecheck isolated cabinet
+        run: >
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler
+          --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts
+          src/mini-games/after-school-rush/pocket/gear-rescue/GearRescue.tsx
+      - name: Play actual chapters on all screen sizes
+        env:
+          GEAR_ENGINE: ${{ matrix.browser }}
+          GEAR_PROOF_DIR: /tmp/gear-proof
+        run: node scripts/test-gear-rescue-browser.mjs
+      - name: Compare the actual gameplay LCD with the committed thumbnail
+        if: matrix.browser == 'chromium'
+        run: |
+          cmp /tmp/gear-proof/yard--pocket-gear-rescue.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-gear-rescue.webp
+          sha256sum /tmp/gear-proof/yard--pocket-gear-rescue.webp
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gear-rescue-${{ matrix.browser }}-cabinet
+          path: /tmp/gear-proof
+          if-no-files-found: ignore
