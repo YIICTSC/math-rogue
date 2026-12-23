@@ -1,0 +1,78 @@
+name: Reflection Club Relay physical cabinet proof
+on:
+  push:
+    branches: ['codex/rush-reflection-club-relay-131']
+    paths:
+      - '.github/workflows/reflection-club-relay-proof.yml'
+      - 'src/mini-games/after-school-rush/pocket/reflection-club-relay/**'
+      - 'public/arcade/reflection-club-relay/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-reflection-club-relay.webp'
+      - 'vendor/learning-rogue-reflection-relay/**'
+      - 'scripts/*reflection-club-relay*'
+      - 'scripts/fixtures/*reflection-club-relay*'
+permissions:
+  contents: read
+concurrency:
+  group: reflection-club-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-reflection-relay
+            public/arcade/reflection-club-relay
+            scripts/fixtures/reflection-club-relay-rush-driver.mjs
+            scripts/build-reflection-club-relay.sh
+            scripts/test-reflection-club-relay-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify original notices and native/WASM parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=https://raw.githubusercontent.com/RetrobitCoder/Bounce/2f62ab597d6decc659409ccf83274cf0348994d1
+          curl -fsSL --retry 2 "$pin/LICENSE.txt" -o "$RUNNER_TEMP/relay-license"
+          curl -fsSL --retry 2 "$pin/Bounce.ino" -o "$RUNNER_TEMP/relay-rules"
+          curl -fsSL --retry 2 "$pin/README.md" -o "$RUNNER_TEMP/relay-credits"
+          test "$(git hash-object "$RUNNER_TEMP/relay-license")" = 909e0ec034dfd6f564dc363e658c22e0114c92a9
+          test "$(git hash-object "$RUNNER_TEMP/relay-rules")" = 7b5a4ccf0e13efdaa2daacd5cda89c392f8d85ac
+          test "$(git hash-object "$RUNNER_TEMP/relay-credits")" = 2d5dc1a04ecfbd50419a56e7ef41c8186079a503
+          cmp "$RUNNER_TEMP/relay-license" public/arcade/reflection-club-relay/COPYING.txt
+          node scripts/test-reflection-club-relay-native.mjs
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/reflection-club-relay/ReflectionClubRelay.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-reflection-club-relay-browser.mjs
+        env:
+          RELAY_ENGINE: ${{ matrix.browser }}
+          RELAY_PROOF: reflection-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reflection-cabinet-${{ matrix.browser }}
+          path: reflection-proof
+          if-no-files-found: ignore

@@ -1,0 +1,17 @@
+Reflection Club Relay / 反射クラブ・往復パス
+Original Learning Rogue sports cabinet.
+
+Rules reference only: Bounce, Zachariah Falgout (RetrobitCoder).
+Exact upstream revision: https://github.com/RetrobitCoder/Bounce/tree/2f62ab597d6decc659409ccf83274cf0348994d1
+MIT terms: https://github.com/RetrobitCoder/Bounce/blob/2f62ab597d6decc659409ccf83274cf0348994d1/LICENSE.txt
+Exact license Git blob: 909e0ec034dfd6f564dc363e658c22e0114c92a9
+Exact reviewed rules blob: 7b5a4ccf0e13efdaa2daacd5cda89c392f8d85ac
+Read only the abstract ideas of accelerating successive paddle contacts and
+reversing at a playfield edge (Bounce.ino lines 375–407):
+https://github.com/RetrobitCoder/Bounce/blob/2f62ab597d6decc659409ccf83274cf0348994d1/Bounce.ino#L375-L407
+
+No original code, scoring, dogs, layouts, options, frames, numerical values,
+name/logo as branding, bitmap graphics, title/concept art credited to LENZ,
+sound, music, FX data, ROM/HEX, or unrelated library code is shipped or reused.
+The new court, alternating human-controlled return buttons, gate-chain
+witness, stages, save data, original pixels and sounds belong to this adaptation.

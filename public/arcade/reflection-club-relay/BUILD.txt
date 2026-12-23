@@ -1,0 +1,7 @@
+Original Learning Rogue Reflection Club Relay.
+Rebuild core.wasm with clang++-19 + wasm-ld-19:
+  sh scripts/build-reflection-club-relay.sh public/arcade/reflection-club-relay/core.wasm
+Check whole native/WASM snapshots and byte reproducibility:
+  node scripts/test-reflection-club-relay-native.mjs
+The verified 2,800-byte cartridge imports no external code or resources.
+SHA-256: bfebd73d089e02c797a3e0ed2e0d9943bc19e79f98b4a5d01d754e48721ad953
