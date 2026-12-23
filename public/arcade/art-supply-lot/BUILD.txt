@@ -1,0 +1,19 @@
+Art Supply Lot reproducible asset notes
+Build/compiler: clang++-19 and LLD 19 (validated with Debian 19.1.7).
+No WASM imports, external media, or external font dependencies in the LCD.
+
+From the repository root:
+  sh scripts/build-art-supply-lot.sh /tmp/art-supply-lot.wasm
+  cmp /tmp/art-supply-lot.wasm public/arcade/art-supply-lot/core.wasm
+  LOT_NATIVE=1 sh scripts/build-art-supply-lot.sh /tmp/art-supply-lot-native
+  node scripts/test-art-supply-lot-core.mjs public/arcade/art-supply-lot/core.wasm /tmp/art-supply-lot-native
+Expected 1,949-byte WASM SHA-256: c6d9462bf52b908939b2b58b8240e12c92a65aa12bd4979b2479303e478f0a8e
+The solver walks all ten orders and compares 27,272 native/WASM states.
+
+Recreate the 256×128 lossless WebP from the running cabinet:
+  LOT_PROOF=art-supply-lot-proof LOT_VERIFY_THUMB=1 node scripts/test-art-supply-lot-browser.mjs
+  LOT_ENGINE=webkit LOT_VERIFY_THUMB=1 node scripts/test-art-supply-lot-browser.mjs
+The real 844×390 touch sequence LARADLARADRA reveals paper 4/4, twine 6/6 and clips 3/4 before sealing.
+The active color-mode 128×64 canvas is captured and scaled 2× with nearest-neighbor.
+Rendered RGBA SHA-256: 8c9e69217a4e9bf8a777879592fa10239873e1be4128266e721a940e0e693af6
+Published 646-byte WebP SHA-256: c2ec861051149ff5ab0df5d1dc2fd36b5b5133fdbfae5429e0dcc10003fc4cd4

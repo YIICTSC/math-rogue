@@ -1,0 +1,94 @@
+name: Art Supply Lot confined source and cabinet proof
+on:
+  push:
+    branches: [codex/rush-art-supply-lot-133]
+permissions:
+  contents: read
+concurrency:
+  group: art-supply-lot-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-art-supply-lot
+            public/arcade/art-supply-lot
+            scripts/build-art-supply-lot.sh
+            scripts/test-art-supply-lot-core.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install reproducible WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Prove pinned MIT scope and exact native to WASM transitions
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/laconic-code/arduboy-stonk-simulator/e44bc1e49a8d258849fb68b9a6693e3c1f503270/game.ino
+          curl -fsSL --retry 2 "$src" -o "$RUNNER_TEMP/lot-reference.ino"
+          test "$(git hash-object "$RUNNER_TEMP/lot-reference.ino")" = 5cc7e845c52d73ef1a5d4021127c7fbb031a171c
+          sed -n '2,22p' "$RUNNER_TEMP/lot-reference.ino" | sed -E 's/^ \* ?//' > "$RUNNER_TEMP/lot-license"
+          cmp "$RUNNER_TEMP/lot-license" public/arcade/art-supply-lot/COPYING.txt
+          sh scripts/build-art-supply-lot.sh "$RUNNER_TEMP/art-supply-lot.wasm"
+          sh scripts/build-art-supply-lot.sh "$RUNNER_TEMP/art-supply-lot-repeat.wasm"
+          cmp "$RUNNER_TEMP/art-supply-lot.wasm" "$RUNNER_TEMP/art-supply-lot-repeat.wasm"
+          cmp "$RUNNER_TEMP/art-supply-lot.wasm" public/arcade/art-supply-lot/core.wasm
+          LOT_NATIVE=1 sh scripts/build-art-supply-lot.sh "$RUNNER_TEMP/art-supply-lot-native"
+          node scripts/test-art-supply-lot-core.mjs "$RUNNER_TEMP/art-supply-lot.wasm" "$RUNNER_TEMP/art-supply-lot-native"
+  cabinet:
+    name: Actual cabinet (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      LOT_ENGINE: ${{ matrix.engine }}
+      LOT_PROOF: lot-browser-proof
+      LOT_VERIFY_THUMB: '1'
+      LOT_VERIFY_THUMB_BYTES: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            src/vite-env.d.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/after-school-rush/pocket/lcdKana.ts
+            src/mini-games/after-school-rush/pocket/art-supply-lot
+            public/arcade/art-supply-lot
+            public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-art-supply-lot.webp
+            scripts/fixtures/art-supply-lot-rush-driver.mjs
+            scripts/test-art-supply-lot-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict types and real touch, keyboard, deadlines, audio, and save
+        run: |
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/art-supply-lot/ArtSupplyLot.tsx
+          node scripts/test-art-supply-lot-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: art-supply-lot-${{ matrix.engine }}-cabinet
+          path: lot-browser-proof/
+          if-no-files-found: ignore
