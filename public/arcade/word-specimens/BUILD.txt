@@ -1,0 +1,7 @@
+Build rooted in the Learning Rogue repository, using Clang 19.1.7 and LLD 19.1.7.
+The offline Python deck generator emits target/source data and validates tile
+multiplicity, alphabet, uniqueness and solvability. The executable has no
+imports, no browser-dependent game rules and no external network data.
+sh scripts/build-word-specimens.sh public/arcade/word-specimens/core.wasm
+WORDS_NATIVE=1 sh scripts/build-word-specimens.sh /tmp/word-specimens-native
+node scripts/test-word-specimens-native.mjs

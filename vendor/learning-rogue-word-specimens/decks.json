@@ -1,0 +1,426 @@
+[
+  {
+    "ja": {
+      "rack": "なつみかんう",
+      "goals": [
+        2,
+        3,
+        5
+      ],
+      "words": [
+        "なつ",
+        "うみ",
+        "みかん",
+        "なつみかん"
+      ],
+      "title": "なつの くだもの"
+    },
+    "en": {
+      "rack": "STONEA",
+      "goals": [
+        3,
+        4,
+        5
+      ],
+      "words": [
+        "SEA",
+        "TEA",
+        "EAT",
+        "TEN",
+        "ONE",
+        "NOTE",
+        "TONE",
+        "EAST",
+        "SEAT",
+        "STONE",
+        "NOTES",
+        "TONES",
+        "SON",
+        "SAT",
+        "SET",
+        "NET",
+        "TOE",
+        "NEAT",
+        "NOSE",
+        "OATS",
+        "SENT",
+        "NEST",
+        "TENS",
+        "EATS",
+        "TEAS",
+        "TOES"
+      ],
+      "title": "Stone collection"
+    }
+  },
+  {
+    "ja": {
+      "rack": "ももくもりき",
+      "goals": [
+        2,
+        2,
+        3
+      ],
+      "words": [
+        "もも",
+        "くも",
+        "もり",
+        "きり",
+        "くもり",
+        "きく"
+      ],
+      "title": "まどの そら"
+    },
+    "en": {
+      "rack": "APPLES",
+      "goals": [
+        3,
+        3,
+        5
+      ],
+      "words": [
+        "APE",
+        "SEA",
+        "SAP",
+        "PEA",
+        "APES",
+        "PEAS",
+        "APPLE",
+        "SALE",
+        "SEAL",
+        "LEAP",
+        "PALE",
+        "LAP",
+        "PAL",
+        "LAPS",
+        "SLAP"
+      ],
+      "title": "Fruit basket"
+    }
+  },
+  {
+    "ja": {
+      "rack": "おんがくとり",
+      "goals": [
+        2,
+        2,
+        4
+      ],
+      "words": [
+        "とり",
+        "おと",
+        "くり",
+        "おんがく",
+        "とおく"
+      ],
+      "title": "おとの へや"
+    },
+    "en": {
+      "rack": "CLOUDS",
+      "goals": [
+        3,
+        4,
+        5
+      ],
+      "words": [
+        "OLD",
+        "COLD",
+        "LOUD",
+        "SOLD",
+        "CLOUD",
+        "COULD",
+        "CLOUDS",
+        "DUO",
+        "COD",
+        "COLDS"
+      ],
+      "title": "Cloud notes"
+    }
+  },
+  {
+    "ja": {
+      "rack": "こうえんまつ",
+      "goals": [
+        2,
+        3,
+        4
+      ],
+      "words": [
+        "こえ",
+        "まつ",
+        "つえ",
+        "こうま",
+        "こうえん",
+        "まえ"
+      ],
+      "title": "こうえん"
+    },
+    "en": {
+      "rack": "GARDEN",
+      "goals": [
+        3,
+        4,
+        6
+      ],
+      "words": [
+        "AGE",
+        "RED",
+        "RAG",
+        "EAR",
+        "READ",
+        "DEAR",
+        "GEAR",
+        "GARDEN",
+        "RAN",
+        "AND",
+        "DEN",
+        "END",
+        "NAG",
+        "DANGER",
+        "RANGE",
+        "GRADE"
+      ],
+      "title": "Garden notes"
+    }
+  },
+  {
+    "ja": {
+      "rack": "しろねこゆき",
+      "goals": [
+        2,
+        2,
+        4
+      ],
+      "words": [
+        "しろ",
+        "ねこ",
+        "ゆき",
+        "しろねこ"
+      ],
+      "title": "ゆきの ひ"
+    },
+    "en": {
+      "rack": "FLOWER",
+      "goals": [
+        3,
+        4,
+        6
+      ],
+      "words": [
+        "LOW",
+        "ROW",
+        "FEW",
+        "FLOW",
+        "FLEW",
+        "WOLF",
+        "LOWER",
+        "FLOWER",
+        "OWL",
+        "OWE",
+        "FOE",
+        "FOR",
+        "ORE",
+        "ROLE",
+        "FOWL",
+        "WOE",
+        "WORE"
+      ],
+      "title": "Flower bed"
+    }
+  },
+  {
+    "ja": {
+      "rack": "たけのこまめ",
+      "goals": [
+        2,
+        2,
+        4
+      ],
+      "words": [
+        "たけ",
+        "まめ",
+        "こめ",
+        "こま",
+        "たけのこ",
+        "たこ"
+      ],
+      "title": "はたけの めぐみ"
+    },
+    "en": {
+      "rack": "PLANET",
+      "goals": [
+        3,
+        4,
+        6
+      ],
+      "words": [
+        "ANT",
+        "TEA",
+        "EAT",
+        "NET",
+        "TEN",
+        "PET",
+        "PLAN",
+        "LATE",
+        "LANE",
+        "TAPE",
+        "PLANE",
+        "PLANT",
+        "PLANET",
+        "PAN",
+        "NAP",
+        "TAN",
+        "PAT",
+        "LAP",
+        "LET",
+        "NEAT",
+        "TALE",
+        "PETAL",
+        "PLATE",
+        "LEAP",
+        "PEAL"
+      ],
+      "title": "Planet journal"
+    }
+  },
+  {
+    "ja": {
+      "rack": "まるしかくつ",
+      "goals": [
+        2,
+        2,
+        3
+      ],
+      "words": [
+        "まる",
+        "まつ",
+        "しか",
+        "つる",
+        "くつ",
+        "しかく",
+        "まく",
+        "かく",
+        "かつ"
+      ],
+      "title": "かたちの ノート"
+    },
+    "en": {
+      "rack": "BRANCH",
+      "goals": [
+        3,
+        4,
+        5
+      ],
+      "words": [
+        "CAR",
+        "CAB",
+        "BAR",
+        "CAN",
+        "BARN",
+        "CRAB",
+        "RANCH",
+        "BRANCH",
+        "BAN",
+        "RAN",
+        "ARC",
+        "ARCH"
+      ],
+      "title": "Branch case"
+    }
+  },
+  {
+    "ja": {
+      "rack": "あめあがりひ",
+      "goals": [
+        2,
+        2,
+        5
+      ],
+      "words": [
+        "あめ",
+        "あり",
+        "ひめ",
+        "あめあがり"
+      ],
+      "title": "あめあがり"
+    },
+    "en": {
+      "rack": "COTTON",
+      "goals": [
+        3,
+        4,
+        6
+      ],
+      "words": [
+        "COT",
+        "NOT",
+        "TOO",
+        "TON",
+        "ONTO",
+        "TOOT",
+        "COTTON"
+      ],
+      "title": "Cotton drawer"
+    }
+  },
+  {
+    "ja": {
+      "rack": "さかなくらす",
+      "goals": [
+        2,
+        3
+      ],
+      "words": [
+        "かさ",
+        "すな",
+        "さかな",
+        "さくら",
+        "くさ",
+        "さか",
+        "なか",
+        "さら",
+        "くら",
+        "からす",
+        "くらす",
+        "なく",
+        "かく",
+        "さく"
+      ],
+      "title": "はじめの ふだ"
+    },
+    "en": {
+      "rack": "TRACES",
+      "goals": [
+        3,
+        4
+      ],
+      "words": [
+        "CAT",
+        "CAR",
+        "SEA",
+        "TEA",
+        "STAR",
+        "CARE",
+        "CART",
+        "RACE",
+        "EAST",
+        "SEAT",
+        "ART",
+        "ARC",
+        "RAT",
+        "TAR",
+        "TEAR",
+        "RATE",
+        "REST",
+        "EARS",
+        "ACT",
+        "ACE",
+        "EAT",
+        "SAT",
+        "SET",
+        "SCAR"
+      ],
+      "title": "First tray"
+    }
+  }
+]

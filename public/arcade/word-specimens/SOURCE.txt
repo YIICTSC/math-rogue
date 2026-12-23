@@ -1,0 +1,17 @@
+Word Specimen Room: Letter Trays / ことば標本室・ならべ札
+Independent Learning Rogue puzzle.
+
+Rules reference: Term Twirl by Jay Chan (Corruptio) for the Arduboy.
+Pinned creator revision a9b12b700a4dc8fb66d538e9bac3f79cd49e4290.
+https://github.com/justecorruptio/term_twirl/tree/a9b12b700a4dc8fb66d538e9bac3f79cd49e4290
+Only the idea of assembling several partial anagrams from reusable letters, the
+physical select/delete/submit controls, and recording only unique solutions
+was consulted. Readable reference: term_twirl.ino lines 60–84, exact Git blob
+87d59fa25f36e5863e16c86dac929012e2f8eb39.
+https://github.com/justecorruptio/term_twirl/blob/a9b12b700a4dc8fb66d538e9bac3f79cd49e4290/term_twirl.ino#L60-L84
+README.md Git blob 978f2e03678376c58b53b4c0cb1864bea6e197b9.
+MIT LICENSE Git blob bac4b0326c3db2adaa370647c5bd45b72a39e531; copied byte for byte.
+
+No original code, English corpus, generated dictionary, graphics, maps, music,
+branding, third-party Text Twist material, or ROM is reused. The separate
+kana and Latin decks, target slots, ink rules, audio and visuals are original.

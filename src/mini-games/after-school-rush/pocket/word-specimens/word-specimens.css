@@ -1,0 +1,10 @@
+.word-specimens{width:min(100%,680px);margin-inline:auto;min-width:0;outline:none;color:#ffeab3}
+.word-specimens header{display:flex;align-items:center;justify-content:space-between;gap:.32rem;margin-bottom:.25rem}
+.word-specimens h3{font-size:clamp(14px,3vw,22px);margin:0;font-weight:800}
+.word-specimens header button,.word-specimens .word-loading button{min-height:44px;border-radius:7px;background:#252237;color:#ffeab3;border:1px solid #976d93}
+.word-specimens figure{margin:0}.word-specimens figcaption{font-size:clamp(10px,2vw,13px);line-height:1.25;min-height:1.25em;text-align:center;padding:.15rem 1px}
+.word-specimens footer{text-align:center;font-size:.69rem;overflow-wrap:anywhere}.word-specimens footer a{color:#c5dcff}
+.word-specimens .word-loading{text-align:center}
+@media(max-height:420px){.word-specimens figcaption{font-size:10px;padding:.11rem 0}.word-specimens header{margin-bottom:0}.word-specimens header button{min-height:36px}}
+
+.word-specimens figure{display:grid;justify-items:center;min-width:0}

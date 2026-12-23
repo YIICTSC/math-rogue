@@ -1,0 +1,77 @@
+name: Word Specimen Room physical cabinet proof
+on:
+  push:
+    branches: ['codex/rush-word-specimens-139']
+    paths:
+      - '.github/workflows/word-specimens-proof.yml'
+      - 'vendor/learning-rogue-word-specimens/**'
+      - 'src/mini-games/after-school-rush/pocket/word-specimens/**'
+      - 'public/arcade/word-specimens/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-word-specimens.webp'
+      - 'scripts/*word-specimens*'
+      - 'scripts/fixtures/*word-specimens*'
+permissions:
+  contents: read
+concurrency:
+  group: word-specimens-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-word-specimens
+            public/arcade/word-specimens
+            scripts/build-word-specimens.sh
+            scripts/test-word-specimens-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check origin notice, corpus independence, and exact simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/justecorruptio/term_twirl/a9b12b700a4dc8fb66d538e9bac3f79cd49e4290
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/word-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/word-readme"
+          curl -fsSL --retry 2 "$upstream/term_twirl.ino" -o "$RUNNER_TEMP/word-source"
+          test "$(git hash-object "$RUNNER_TEMP/word-license")" = bac4b0326c3db2adaa370647c5bd45b72a39e531
+          test "$(git hash-object "$RUNNER_TEMP/word-readme")" = 978f2e03678376c58b53b4c0cb1864bea6e197b9
+          test "$(git hash-object "$RUNNER_TEMP/word-source")" = 87d59fa25f36e5863e16c86dac929012e2f8eb39
+          cmp "$RUNNER_TEMP/word-license" public/arcade/word-specimens/COPYING.txt
+          node scripts/test-word-specimens-native.mjs
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --resolveJsonModule --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/word-specimens/WordSpecimens.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-word-specimens-browser.mjs
+        env:
+          WORD_ENGINE: ${{ matrix.browser }}
+          WORD_PROOF: word-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: word-cabinet-${{ matrix.browser }}
+          path: word-proof
+          if-no-files-found: ignore
