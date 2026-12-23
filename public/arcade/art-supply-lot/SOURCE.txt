@@ -1,0 +1,12 @@
+図工便の予算ロット / Art Supply Lot
+Learning Rogue original controls, level table, implementation, pixel display, and sounds.
+
+Design reference: Arduboy Stonk Simulator by Benjamin Martin (MIT).
+Source: https://github.com/laconic-code/arduboy-stonk-simulator/blob/e44bc1e49a8d258849fb68b9a6693e3c1f503270/game.ino
+License header: lines 1–23. Considered mechanics: lines 893–930 only.
+Pinned upstream blob: 5cc7e845c52d73ef1a5d4021127c7fbb031a171c.
+Concept only: reserve a quantity up to an available budget, and restore its original fixed cost when returned.
+No original code, ROM, artwork, audio, branding, assets, level or text are included.
+Market, trading, real money, random values, portfolio, and graph mechanisms are not reproduced.
+The fixed non-cash art-class tokens, exact order quantities, and carton capacity are independently designed.
+COPYING.txt records the original license for reference; it does not change Learning Rogue licensing.

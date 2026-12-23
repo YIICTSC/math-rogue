@@ -1,0 +1,23 @@
+Climate Tray Lab standalone cabinet build
+
+Independent original cabinet: vendor/learning-rogue-climate-tray-lab/core.cpp.
+Pinned upstream concept audit: SOURCE.txt. Exact MIT notice: COPYING.txt.
+Build script: scripts/build-climate-tray-lab.sh.
+Compiler: Debian clang and LLD 19.1.7, generic wasm32, zero runtime imports.
+WASM: 1473 bytes; SHA-256 9ae4f10db6cadcff17711c5a551757121747fe622266f98685d1f532ff0ce739.
+The GCC native CLI and packaged WASM exactly match 25,157 state and score outputs.
+Two separately compiled WASM binaries were byte-identical to the distributed file.
+
+The 256x128 catalog frame comes from the mounted browser canvas after
+Right, A, Right, Right from the short nursery route in Pocket color and kana.
+The transport tray is on the second cold tile; the transferred protective
+sheet has saved both specimens. It is an active frame, not a title screen.
+Capture with CLIMATE_SCREENSHOT=proof/climate.webp node scripts/test-climate-tray-cabinet-browser.mjs.
+The test reads the live 384x192 canvas, downsamples by nearest neighbor, and
+stores loss-targeted WebP quality 90, effort 6 plus a full cabinet PNG.
+Two separate headless Chromium 158 sessions with Noto CJK produced identical
+5888-byte WebPs; SHA-256 71a0e09eac7857ba0ba6f39e4e90fd1e87e249bea540ebac0f4999cd1a9a9e97.
+Browser/OS font rasterization may differ across engines; test repeated bytes
+in the same Chromium release/font environment. Local Chromium and WebKit
+tested real touch, keys, outcomes, persistent stage unlocks, and local audio;
+CLIMATE_LATE=1 proves actual untimed play after a 46-second idle.

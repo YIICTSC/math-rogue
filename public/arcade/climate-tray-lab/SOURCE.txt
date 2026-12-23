@@ -1,0 +1,16 @@
+Climate Tray Lab / 温湿トレーの保護実習
+
+Original Learning Rogue mechanics, levels, drawing, audio, names and code.
+Concept credit: RAYNE THE ROGUE by shdwwzrd (MIT; Copyright (c) 2016 shdwwzrd).
+Source repository: https://github.com/shdwwzrd/RAYNE_THE_ROGUE
+Audited revision: 899c1a7f5721a23daf0f5e75e417ec7ec0a41d83
+Audit reference: https://github.com/shdwwzrd/RAYNE_THE_ROGUE/blob/899c1a7f5721a23daf0f5e75e417ec7ec0a41d83/RAYNE_AB/RAYNE_AB.ino#L1687-L1704
+Audit source blob: 5a5933e897ead12b756b927835511063dae80787
+Exact upstream license file: license; blob 82754117e12cc2791fc0449cd2174eb58bf952a8 (see COPYING.txt).
+
+The only referenced idea is that a corresponding protective layer is consumed
+before damage reaches the item it protects. In this adaptation the layer is a
+finite laboratory cover assigned to one of two physically carried specimens.
+Environmental profiles, route planning, transfer benches, acceptance at the
+greenhouse, drawings, palette, sound, map topology and program are new.
+No original code, story, sprites, maps, music, ROM or branding are included.

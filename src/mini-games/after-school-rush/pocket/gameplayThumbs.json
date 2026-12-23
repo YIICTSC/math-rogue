@@ -772,5 +772,29 @@
     "bytes": 2260,
     "digest": "08063a4bfa15b902031c27b8931b53bc0057663ab63281ffab05b20e6d3cdd89",
     "evidence": "The parked cart pumps both independently filling water tanks at the first stop. The flashing bay and two progress bars identify the actual running gameplay."
+  },
+  "yard/pocket-white-stair-model-room": {
+    "file": "yard--pocket-white-stair-model-room.webp",
+    "digest": "c16da9bad6116408a3b2e42f2f599158a6e040d8e5765775a1c4f92d8e446f76",
+    "bytes": 2650,
+    "evidence": "The crate-only shelf has settled and a real first survey badge has been stamped at the newly reachable height. A second flag remains unrecorded."
+  },
+  "gym/pocket-reflection-club-relay": {
+    "file": "gym--pocket-reflection-club-relay.webp",
+    "digest": "172c378dbb4d6c16f7e5b7f4abb9b5c6f5ae74d6cb82c461f83f0cd8341134cc",
+    "bytes": 992,
+    "evidence": "Actual first reflection followed by real central aperture crossing on a live course; before receiving plate and no cover art."
+  },
+  "yard/pocket-climate-tray-lab": {
+    "file": "yard--pocket-climate-tray-lab.webp",
+    "digest": "71a0e09eac7857ba0ba6f39e4e90fd1e87e249bea540ebac0f4999cd1a9a9e97",
+    "bytes": 5888,
+    "evidence": "Actual cold-room play: the reassigned sheet absorbed two cold tiles; both specimens are intact and the thermal sheet is depleted."
+  },
+  "lab/pocket-art-supply-lot": {
+    "file": "lab--pocket-art-supply-lot.webp",
+    "digest": "355a461e176b8631ca5a9313642395c68386a914d387582d18fb4db459a9766b",
+    "bytes": 658,
+    "evidence": "Live WASM order: paper 4/4, twine 6/6, clips 3/4, attention on selected clips pack; seal not attempted."
   }
 }

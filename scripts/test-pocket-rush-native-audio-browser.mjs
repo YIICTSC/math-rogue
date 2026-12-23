@@ -30,6 +30,7 @@ import {batch117Modes} from './fixtures/rush-117-batch.mjs';
 import {batch121Modes} from './fixtures/rush-121-batch.mjs';
 import {batch125Modes} from './fixtures/rush-125-batch.mjs';
 import {batch129Modes} from './fixtures/rush-129-batch.mjs';
+import {batch133Modes} from './fixtures/rush-133-batch.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -67,7 +68,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck','yard/pocket-quiet-moon-landing','gym/pocket-kitten-balloon-relay','lab/pocket-star-number-grid','yard/pocket-forkline-rally','yard/pocket-prism-imprint-hall','yard/pocket-dusk-aviary-guide','lab/pocket-sunset-tesserae-box','yard/pocket-livewire-lantern','yard/pocket-ebbtide-lock-survey','gym/pocket-split-footwork','lab/pocket-automaton-postcard-slide','yard/pocket-mist-canopy-lab','yard/pocket-fold-atlas-circuit','yard/pocket-sunpatch-nap-nook','lab/pocket-market-trio-conveyor','yard/pocket-warp-shuttle-sprint',"yard/pocket-mosslight-breath-survey","yard/pocket-sunbeam-crossing-guide","lab/pocket-kana-trail-tickets","yard/pocket-windowlight-photo-run","yard/pocket-ridge-rope-partners","gym/pocket-arcane-panel-bowl","lab/pocket-arrow-lift-courier","yard/pocket-polaris-coil-ferry","yard/pocket-moonshade-clearance-hall","yard/pocket-starhouse-lift-keeper","lab/pocket-glaze-stamp-guild","yard/pocket-echo-dial-receiver","yard/pocket-saltwind-barter-ports","yard/pocket-specimen-scale-bench","lab/pocket-sunbeam-marble-works","yard/pocket-chalk-drift-relay","yard/pocket-compass-turn-observatory","yard/pocket-star-lantern-escort","lab/pocket-thermal-specimen-trail","yard/pocket-paperwing-formation","yard/pocket-icicle-tray-keeper","yard/pocket-campus-cart-survey","lab/pocket-constellation-junction","yard/pocket-pulse-rail-observatory","lab/pocket-trait-sorting-desk","yard/pocket-beatstamp-workshop","lab/pocket-shadow-window-survey","yard/pocket-water-stop-hatches"].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post','yard/pocket-dawn-gear-courier','lab/pocket-prism-seal-bench','yard/pocket-lantern-circuit-courier','lab/pocket-canal-colorworks','roof/pocket-observatory-lens-match','lab/pocket-tailwind-handoff-lab','lab/pocket-frostglass-twin-dock','yard/pocket-acorn-loop-catcher','lab/pocket-orbit-ledger','gym/pocket-ribbon-duet','lab/pocket-komorebi-shadow-press','yard/pocket-cloud-notebook','lab/pocket-word-window-archive','lab/pocket-lantern-bracket-lab','yard/pocket-starlit-parcel-deck','yard/pocket-quiet-moon-landing','gym/pocket-kitten-balloon-relay','lab/pocket-star-number-grid','yard/pocket-forkline-rally','yard/pocket-prism-imprint-hall','yard/pocket-dusk-aviary-guide','lab/pocket-sunset-tesserae-box','yard/pocket-livewire-lantern','yard/pocket-ebbtide-lock-survey','gym/pocket-split-footwork','lab/pocket-automaton-postcard-slide','yard/pocket-mist-canopy-lab','yard/pocket-fold-atlas-circuit','yard/pocket-sunpatch-nap-nook','lab/pocket-market-trio-conveyor','yard/pocket-warp-shuttle-sprint',"yard/pocket-mosslight-breath-survey","yard/pocket-sunbeam-crossing-guide","lab/pocket-kana-trail-tickets","yard/pocket-windowlight-photo-run","yard/pocket-ridge-rope-partners","gym/pocket-arcane-panel-bowl","lab/pocket-arrow-lift-courier","yard/pocket-polaris-coil-ferry","yard/pocket-moonshade-clearance-hall","yard/pocket-starhouse-lift-keeper","lab/pocket-glaze-stamp-guild","yard/pocket-echo-dial-receiver","yard/pocket-saltwind-barter-ports","yard/pocket-specimen-scale-bench","lab/pocket-sunbeam-marble-works","yard/pocket-chalk-drift-relay","yard/pocket-compass-turn-observatory","yard/pocket-star-lantern-escort","lab/pocket-thermal-specimen-trail","yard/pocket-paperwing-formation","yard/pocket-icicle-tray-keeper","yard/pocket-campus-cart-survey","lab/pocket-constellation-junction","yard/pocket-pulse-rail-observatory","lab/pocket-trait-sorting-desk","yard/pocket-beatstamp-workshop","lab/pocket-shadow-window-survey","yard/pocket-water-stop-hatches","yard/pocket-white-stair-model-room","gym/pocket-reflection-club-relay","yard/pocket-climate-tray-lab","lab/pocket-art-supply-lot"].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -77,14 +78,14 @@ try{
    function route(node,depth=0){
      if(depth>8)return null;
      for(const next of links.get(node)??[]){
-       if(next instanceof AudioDestinationNode)return node instanceof GainNode?node:null;
-       const found=route(next,depth+1);if(found)return found;
+       if(next instanceof AudioDestinationNode)return node instanceof GainNode?[node]:null;
+       const found=route(next,depth+1);if(found)return node instanceof GainNode?[node,...found]:found;
      }
      return null;
    }
    OscillatorNode.prototype.start=function(...args){
-     const bus=route(this);
-     if(bus)tones.push({bus,level:bus.gain.value,ctx:this.context});
+     const chain=route(this);
+     if(chain){const bus=chain.at(-1);tones.push({bus,chain,level:bus.gain.value,ctx:this.context});}
      return originalStart.apply(this,args);
    };
    window.rushNativeToneEvents=tones;
@@ -99,6 +100,10 @@ try{
  };
  const state=()=>p.evaluate(()=>{const {shellContext,...output}=window.rushAudio.observe();return output;});
  const native=()=>p.evaluate(()=>{const ctx=window.rushAudio.observe().shellContext;return window.rushNativeToneEvents.filter(t=>t.ctx!==ctx).map(t=>[t.level,t.bus.gain.value,t.ctx.state]);});
+ const effectiveMute=from=>p.evaluate(from=>{
+   const ctx=window.rushAudio.observe().shellContext;
+   return window.rushNativeToneEvents.filter(t=>t.ctx!==ctx).slice(from).every(t=>t.ctx.state==='closed'||t.chain.slice(1).some(n=>n.gain.value===0));
+ },from);
  const calls=()=>p.evaluate(()=>window.rushAudio.cues.slice());
  const sound=js=>p.evaluate(js);
  const cab=p.locator('.asr-native-cabinet'),game=p.locator('.microtd-garden-lab');
@@ -749,7 +754,7 @@ try{
  assert((await native()).slice(shipLocal).every(([at,out])=>at===0&&out===0),'true third route respects cabinet mute');
  await back();await nothingLeaves('parcel audio closes at shared Return');
  console.log('PASS Starlit Parcel Deck real two-scan deliveries, exclusive sound, master and local mute, Return');
- for(const mode of [...batch89Modes,...batch93Modes,...batch97Modes,...batch101Modes,...batch105Modes,...batch109Modes,...batch113Modes,...batch117Modes,...batch121Modes,...batch125Modes,...batch129Modes]){
+ for(const mode of [...batch89Modes,...batch93Modes,...batch97Modes,...batch101Modes,...batch105Modes,...batch109Modes,...batch113Modes,...batch117Modes,...batch121Modes,...batch125Modes,...batch129Modes,...batch133Modes]){
   await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
   await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
   const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach,page:p,touch:false});
@@ -765,9 +770,9 @@ try{
   else{await mode.play(nativeGame,1);await nativeGame.want('phase',1);}
   assert((await native()).slice(masterSilent).every(([a,out])=>a===0&&out===0),mode.titleDisplay+' second room respects global mute');
   await sound(()=>window.rushAudio.app.setSfxVolume(.43));
-  const toggle=cabinetHost.getByRole('button',{name:'Game sound',exact:true});
+  const toggle=cabinetHost.getByRole('button',{name:mode.soundLabel??'Game sound',exact:true});
   await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-  await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),mode.titleDisplay+' local mute closes its output');
+  await reach(async()=>mode.localGate?await effectiveMute(audible):(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),mode.titleDisplay+' local mute silences its actual output chain');
   const localSilent=(await native()).length;await cabinetHost.focus();
   if(mode.audioSample)await mode.audioSample(nativeGame);
   else{await nativeGame.press(16);await nativeGame.want(mode.stage,2);await mode.play(nativeGame,2);await nativeGame.want('phase',1);}

@@ -1,0 +1,15 @@
+White Stair Model Room / 白い階段の模型室
+Original Learning Rogue creation; source consultation only.
+
+First-party Arduboy reference: Stairs Sweep by OBONO, BigFX game payload Puzzle/stairssweep.hex (not used).
+Author project: https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420/stairssweep
+Work metadata: stairssweep/info.json Git blob 5e98b0632a5aa09c33eb94dda2d7c778eae96145.
+Universal MIT license: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/LICENSE
+Exact license Git blob 3657729a686db9f9184055fb51b78417672e3849, copied without changing copyright or license text.
+
+Scope: loose pieces settle after a horizontal row of boxes is removed. The concept was consulted only in:
+https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/stairssweep/game.cpp#L594-L643
+Pinned source Git blob a519da3f581169915abd132ad10b511d466f8cdd.
+The simulation, stacked model terrain, separate crane and walker, directional height checks, exact-height stamps, row ranges, layouts,
+supply and ink limits, input schedule, all imagery and synthesis are original.
+No upstream software, asset, sound, stage, ROM, build, title branding, enemies or data is included. No upstream title is used as a product name.
