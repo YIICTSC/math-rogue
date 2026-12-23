@@ -1,0 +1,93 @@
+name: Cloud Height Control confined license and actual flight
+on:
+  push:
+    branches: [codex/rush-cloud-height-control-136]
+permissions:
+  contents: read
+concurrency:
+  group: cloud-height-control-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            vendor/learning-rogue-cloud-height-control
+            public/arcade/cloud-height-control
+            scripts/build-cloud-height-control.sh
+            scripts/test-cloud-height-core.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact license and source, deterministic rebuild and native transitions
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/ajsaucier/ArduJudge/be91850a9740a1da7e0d58e5335742b1ab8d66e1
+          curl -fsSL --retry 2 "$base/LICENSE" -o "$RUNNER_TEMP/upstream-height-license"
+          curl -fsSL --retry 2 "$base/game.h" -o "$RUNNER_TEMP/upstream-height-rule"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-height-license")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object "$RUNNER_TEMP/upstream-height-rule")" = 11c72d12ed4c27d1a34bca472878eb6a5c1024fe
+          cmp "$RUNNER_TEMP/upstream-height-license" public/arcade/cloud-height-control/COPYING.txt
+          sh scripts/build-cloud-height-control.sh "$RUNNER_TEMP/height.wasm"
+          sh scripts/build-cloud-height-control.sh "$RUNNER_TEMP/height-repeat.wasm"
+          cmp "$RUNNER_TEMP/height.wasm" "$RUNNER_TEMP/height-repeat.wasm"
+          cmp "$RUNNER_TEMP/height.wasm" public/arcade/cloud-height-control/core.wasm
+          HEIGHT_NATIVE=1 sh scripts/build-cloud-height-control.sh "$RUNNER_TEMP/height-native"
+          node scripts/test-cloud-height-core.mjs "$RUNNER_TEMP/height.wasm" "$RUNNER_TEMP/height-native"
+  browser:
+    name: Real flight and defeat (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      HEIGHT_ENGINE: ${{ matrix.engine }}
+      HEIGHT_PROOF: height-browser-proof
+      HEIGHT_VERIFY_THUMB: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            src/vite-env.d.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/after-school-rush/pocket/lcdKana.ts
+            src/mini-games/after-school-rush/pocket/cloud-height-control
+            public/arcade/cloud-height-control
+            public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-cloud-height-control.webp
+            scripts/fixtures/cloud-height-rush-driver.mjs
+            scripts/test-cloud-height-browser.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict types, actual touch, cross-engine images, deadlines and play
+        run: |
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/cloud-height-control/CloudHeightControl.tsx
+          node scripts/test-cloud-height-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cloud-height-control-${{ matrix.engine }}-proof
+          path: height-browser-proof/
+          if-no-files-found: ignore
