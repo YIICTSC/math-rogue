@@ -152,6 +152,12 @@ try{
  }
  for(const [w,h] of [[320,568],[390,844],[568,320],[844,390],[1366,768]]){
   const v=await open(w,h,'?short&host&slots');await geometry(v);assert.equal(await v.val('left'),-1);
+  const at=await v.root.locator('canvas').boundingBox();
+  await v.frame(125);
+  await v.root.locator('figcaption').filter({hasText:/ひかる くちが あいた/}).waitFor();
+  const opened=await v.root.locator('canvas').boundingBox();
+  assert(at&&opened&&Math.abs(at.y-opened.y)<.1,'LCD must not shift between guide and open window: '+[w,h,at?.y,opened?.y].join('/'));
+
   if(proof&&w===844)await v.page.screenshot({path:join(proof,engineName+'-844x390.png')});
   assert.deepEqual(v.errors,[]);await v.page.close();
  }
