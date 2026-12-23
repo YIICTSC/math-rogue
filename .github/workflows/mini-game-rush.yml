@@ -561,6 +561,7 @@ on:
       - 'scripts/fixtures/after-school-rush.tsx'
       - 'scripts/fixtures/rush-action-driver.ts'
       - 'scripts/fixtures/pocket-natural-shards.mjs'
+      - 'scripts/fixtures/rush-125-batch.mjs'
       - 'public/sprites/after-school-rush/**'
       - '.github/workflows/mini-game-rush.yml'
   workflow_dispatch:
