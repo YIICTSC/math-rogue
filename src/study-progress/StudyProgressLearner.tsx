@@ -9,7 +9,7 @@ import {readStudyProgressAttendanceNumber,rememberStudyProgressAttendanceNumber,
 import {useStudyProgressTheme} from './useStudyProgressTheme';
 import './studyProgress.css';
 
-const ClassroomLesson=deferredScreen(()=>import('./ClassroomLesson'),{pending:()=><aside className="study-progress-lesson-wait" role="status">先生の指定単元を準備中</aside>});
+const ClassroomLesson=deferredScreen(()=>import('./ClassroomLesson'),{pending:({languageMode})=><aside className="study-progress-lesson-wait" role="status">{languageMode==='ENGLISH'?'Loading your teacher’s unit…':languageMode==='HIRAGANA'?'せんせいが えらんだ たんげんを じゅんびちゅう':'先生の指定単元を準備中'}</aside>});
 type Props={invite:StudyProgressInvite;assignmentReady:boolean;percent:number;english?:boolean;languageMode?:LanguageMode;
   canStartTeacherLesson?:boolean;practiceBoundary?:number;inOrdinaryPractice?:boolean;
   onClassroomLessonActive?(active:boolean):void;onClassroomCorrectAnswers?(mode:string,count:number):void;};
