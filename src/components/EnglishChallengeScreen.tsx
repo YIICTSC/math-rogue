@@ -26,6 +26,7 @@ interface EnglishChallengeScreenProps {
   rewardHint?: string;
   languageMode?: LanguageMode;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
+  onQuestionPresented?: (mode:string)=>void;
   reviewProblem?: AssignmentReviewProblem | null;
   assignmentUnits?: AssignmentUnit[];
 }
@@ -37,7 +38,7 @@ interface ExtendedEnglishProblem extends EnglishProblem {
   retryOfProblemKey?: string;
 }
 
-const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, reviewProblem = null, assignmentUnits }) => {
+const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, onQuestionPresented, reviewProblem = null, assignmentUnits }) => {
   const pointQuestionRef = React.useRef<{problem:unknown;index:number;receipt:string}>({problem:null,index:-1,receipt:''});
   const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=createAnswerReceipt();}return q.receipt;};
   const [problems, setProblems] = useState<ExtendedEnglishProblem[]>([]);
@@ -53,7 +54,7 @@ const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onCompl
   const questionStartedAtRef = React.useRef(Date.now());
   const submittedProblem = useRef<ExtendedEnglishProblem | undefined>(undefined);
   const currentProblem = problems[currentProblemIndex];
-  useEffect(()=>{if(currentProblem&&onAnswerResult&&!debugSkip)recordStudyProgressUnit(mode);},[currentProblem,mode,onAnswerResult,debugSkip]);
+  useEffect(()=>{if(currentProblem&&!debugSkip){if(onAnswerResult)recordStudyProgressUnit(mode);onQuestionPresented?.(mode);}},[currentProblem,mode,onAnswerResult,onQuestionPresented,debugSkip]);
   const filter = assignmentFilterForMode(assignmentUnits, mode);
   const listeningAssignment = filter?.kind === 'english_words' && filter.values.includes('listening');
   const prompt = currentProblem && { text: currentProblem.question, lang: /[ぁ-んァ-ヶ一-龠]/.test(currentProblem.question) ? 'ja-JP' : 'en-US' };

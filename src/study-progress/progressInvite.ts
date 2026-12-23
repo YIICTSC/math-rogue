@@ -1,9 +1,10 @@
+import {classroomTeacherKey} from './classroomAuthority';
 import {studyProgressAttendanceNumber,studyProgressName} from './progressIdentity';
 
-export type StudyProgressInvite = {code:string;assignmentId:string|null};
+export type StudyProgressInvite = {code:string;assignmentId:string|null;teacherKey?:string};
 type ProgressSnapshot={unit:string;correct:number;gameProgress:number};
 export type StudyProgressSession={
-  invite:StudyProgressInvite;displayName:string;attendanceNumber:number;snapshot?:ProgressSnapshot;
+  invite:StudyProgressInvite;displayName:string;attendanceNumber:number;snapshot?:ProgressSnapshot;teacherUnitConsent?:true;
 };
 const ROOM=/^[a-f0-9]{32}$/;
 const activeKey='gakuro-study-progress-active:v1';
@@ -23,7 +24,9 @@ export function readStudyProgressSession():StudyProgressSession|null{
       ||(s.invite.assignmentId!==null&&!validId(s.invite.assignmentId)))return null;
     const displayName=studyProgressName(s.displayName),attendanceNumber=studyProgressAttendanceNumber(s.attendanceNumber);
     if(!displayName||attendanceNumber===null)return null;
-    return {invite:s.invite,displayName,attendanceNumber,snapshot:safeSnapshot(s.snapshot)};
+    const {code,assignmentId}=s.invite,teacherKey=classroomTeacherKey(s.invite.teacherKey);
+    return {invite:{code,assignmentId,...(teacherKey?{teacherKey}:{})},displayName,attendanceNumber,snapshot:safeSnapshot(s.snapshot),
+      ...(teacherKey&&s.teacherUnitConsent===true?{teacherUnitConsent:true as const}:{})};
   }catch{return null;}
 }
 export function readStudyProgressInvite(assignmentFromLink?:{id:string}|null):StudyProgressInvite|null{
@@ -32,12 +35,14 @@ export function readStudyProgressInvite(assignmentFromLink?:{id:string}|null):St
   if(!params.has('studyProgress'))return saved?.invite??null;
   const code=(params.get('studyProgress')??'').toLowerCase();
   if(!ROOM.test(code))return null;
-  if(validId(assignmentFromLink?.id))return {code,assignmentId:assignmentFromLink.id};
-  if(saved?.invite.code===code)return saved.invite;
+  const teacherKey=(saved?.invite.code===code?saved.invite.teacherKey:undefined)??classroomTeacherKey(params.get('studyHost'));
+  const teacher=teacherKey?{teacherKey}:{};
+  if(validId(assignmentFromLink?.id))return {code,assignmentId:assignmentFromLink.id,...teacher};
+  if(saved?.invite.code===code)return {...saved.invite,...teacher};
   try{
     const assignmentId=sessionStorage.getItem(key(code));
-    return {code,assignmentId:validId(assignmentId)?assignmentId:null};
-  }catch{return {code,assignmentId:null};}
+    return {code,assignmentId:validId(assignmentId)?assignmentId:null,...teacher};
+  }catch{return {code,assignmentId:null,...teacher};}
 }
 export function supersedeStudyProgressSession(invite:StudyProgressInvite){
   try{
@@ -60,6 +65,7 @@ export function forgetStudyProgressInvite(invite:StudyProgressInvite){
     const url=new URL(window.location.href);
     if(url.searchParams.get('studyProgress')?.toLowerCase()===invite.code){
       url.searchParams.delete('studyProgress');
+      url.searchParams.delete('studyHost');
       window.history.replaceState(window.history.state,'',url.href);
     }
   }

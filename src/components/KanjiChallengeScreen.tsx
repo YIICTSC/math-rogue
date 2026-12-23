@@ -27,6 +27,7 @@ interface KanjiChallengeScreenProps {
   rewardHint?: string;
   languageMode?: LanguageMode;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
+  onQuestionPresented?: (mode:string)=>void;
   reviewProblem?: AssignmentReviewProblem | null;
   assignmentUnits?: AssignmentUnit[];
 }
@@ -39,7 +40,7 @@ interface ExtendedKanjiProblem extends KanjiProblem {
   retryOfProblemKey?: string;
 }
 
-const KanjiChallengeScreen: React.FC<KanjiChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE' as AnswerMode, useSavedAnswerMode = false, debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, reviewProblem = null, assignmentUnits }) => {
+const KanjiChallengeScreen: React.FC<KanjiChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE' as AnswerMode, useSavedAnswerMode = false, debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, onQuestionPresented, reviewProblem = null, assignmentUnits }) => {
   const pointQuestionRef = React.useRef<{problem:unknown;index:number;receipt:string}>({problem:null,index:-1,receipt:''});
   const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=createAnswerReceipt();}return q.receipt;};
   const resolvedAnswerMode = resolveAnswerMode(answerMode as AnswerMode, useSavedAnswerMode);
@@ -234,7 +235,7 @@ const KanjiChallengeScreen: React.FC<KanjiChallengeScreenProps> = ({ onComplete,
     handleAnswer(inputAnswer);
   };
 
-  useEffect(()=>{if(problems[currentProblemIndex]&&onAnswerResult&&!debugSkip)recordStudyProgressUnit(mode);},[problems,currentProblemIndex,mode,onAnswerResult,debugSkip]);
+  useEffect(()=>{if(problems[currentProblemIndex]&&!debugSkip){if(onAnswerResult)recordStudyProgressUnit(mode);onQuestionPresented?.(mode);}},[problems,currentProblemIndex,mode,onAnswerResult,onQuestionPresented,debugSkip]);
 
   if (debugSkip) return <div className="w-full h-full bg-black"></div>;
 

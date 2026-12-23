@@ -27,7 +27,9 @@ import {storageService} from './src/services/storageService';
 function LearnerRoute({invite,assignment}){
   const [ready,setReady]=useState(!!assignment),[percent,setPercent]=useState(0);
   const [mode,setMode]=useState('MULTIPLICATION');
-  return <><Learner invite={invite} assignmentReady={ready} percent={percent}/>
+  const [safe,setSafe]=useState(()=>sessionStorage.getItem('studyFixtureSafe')==='yes');
+  return <><Learner invite={invite} assignmentReady={ready} percent={percent} canStartTeacherLesson={safe}/>
+    <button type="button" onClick={()=>{sessionStorage.setItem('studyFixtureSafe','yes');setSafe(true);}}>対戦終了の区切りに戻る</button>
     <button type="button" onClick={()=>recordStudyProgressUnit(mode)}>問題を開く</button>
     <button type="button" onClick={()=>recordStudyProgressUnit('MATH_G1_U01')}>算数の単元を開く</button>
     <button type="button" onClick={()=>{setMode('KOKUGO_G1_U01');recordStudyProgressUnit('KOKUGO_G1_U01');}}>国語へ切り替える</button>
@@ -50,7 +52,7 @@ try{
     stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},
     outfile:'fixture.js',bundle:true,write:false,platform:'browser',
     define:{'import.meta.env':JSON.stringify({BASE_URL:'/',VITE_RPG_PEER_HOST:'127.0.0.1',VITE_RPG_PEER_PORT:signaling.address().port,VITE_RPG_PEER_PATH:'/test-study/',VITE_RPG_PEER_SECURE:'false'})},
-    loader:{'.png':'dataurl','.webp':'dataurl','.mp3':'empty'},
+    loader:{'.png':'dataurl','.webp':'dataurl','.mp3':'empty','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},
   });
   server=createServer((req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname;
@@ -82,6 +84,7 @@ try{
     await input.waitFor();
     const link=await input.inputValue();
     assert.equal(new URL(link).searchParams.has('assignment'),hasUnit);
+    assert.match(new URL(link).searchParams.get('studyHost')??'',/^[A-Za-z0-9_-]{87}$/);
     return {p,link};
   };
   const badge=(p,n)=>p.locator('.study-progress-learner-pill').getByText('出席番号 '+n,{exact:true});
@@ -170,7 +173,66 @@ try{
   await second.getByText('先生が部屋を終了しました。',{exact:true}).waitFor();
   await second.goto(base+'redirect');await second.waitForURL(base+'returned');
   await second.getByText('復帰対象なし',{exact:true}).waitFor();
-  console.log('PASS normal teacher entry, optional unit links, exact progress after goal, live unit before answering, retained totals, score sorting/ties, invite privacy, 302/reload restore, explicit room priority and end');
+  const classroom=await makeRoom(false),t=classroom.p,d1=await newPage(),d2=await newPage(true),old=await newPage(true);
+  await d1.goto(classroom.link);await admit(d1,18,'一番目');
+  await d2.goto(classroom.link);await admit(d2,3,'二番目');
+  await old.addInitScript(code=>{
+    if(sessionStorage.getItem('studyTestLegacy'))return;
+    sessionStorage.setItem('studyTestLegacy','yes');
+    sessionStorage.setItem('gakuro-study-progress-active:v1',JSON.stringify({invite:{code,assignmentId:null},displayName:'以前の参加者',attendanceNumber:9,snapshot:{unit:'未着手',correct:0,gameProgress:0}}));
+  },new URL(classroom.link).searchParams.get('studyProgress'));
+  await old.goto(classroom.link);await badge(old,9).waitFor();
+  await row(t,9).getByText('以前の参加者',{exact:true}).waitFor();
+  assert.equal(await button(t,'出席番号 9 の単元を変更').count(),0,'old progress-only consent stays read-only');
+  const choose=async (target,id)=>{
+    const label=target==='all'?'全体の単元を変更':'出席番号 '+target+' の単元を変更';
+    await button(t,target==='all'?'全体の単元変更':label).click();
+    const picker=t.getByRole('dialog',{name:label,exact:true});
+    await picker.getByLabel('教科',{exact:true}).selectOption('MATH');
+    await picker.getByLabel('単元',{exact:true}).selectOption(id);
+    await button(picker,'適用する').click();
+  };
+  const lesson=p=>p.locator('[data-classroom-unit]');
+  const question=p=>lesson(p).locator('.basic-challenge-question h3');
+  const correct=async(p,product)=>{
+    const text=await question(p).innerText(),n=text.match(/[0-9]+/g)?.map(Number);
+    assert(n?.length===2&& (product?/[×x*]/:/[+＋]/).test(text),'actual question reflects the selected unit: '+text);
+    await button(lesson(p),String(product?n[0]*n[1]:n[0]+n[1])).click();
+  };
+  await choose(18,'MATH:0:MULTIPLICATION');
+  assert.equal(await row(t,18).getAttribute('data-unit-state'),'pending');
+  assert.equal(await lesson(d1).count(),0,'wait for safe point');
+  assert.equal(await lesson(d2).count(),0,'individual classroom command does not affect another attendee');
+  await button(d1,'対戦終了の区切りに戻る').click();
+  await question(d1).waitFor();
+  await t.locator('.study-progress-seat[data-unit-state=opened][aria-label="出席番号 18"]').waitFor();
+  const prior=await question(d1).innerText();assert.match(prior,/[×x*]/);
+  await choose('all','MATH:0:ADDITION');
+  await t.locator('.study-progress-seat[data-unit-state=pending][aria-label="出席番号 18"]').waitFor();
+  assert.equal(await question(d1).innerText(),prior,'the open problem remains until answered');
+  await correct(d1,true);
+  await d1.locator('[data-classroom-unit="MATH:0:ADDITION"] .basic-challenge-question h3').waitFor();
+  await score(t,18,10);
+  await correct(d1,false);
+  await t.locator('.study-progress-seat[data-unit-state=answered][aria-label="出席番号 18"]').waitFor();
+  await score(t,18,20);
+  assert.equal(await lesson(d2).count(),0);
+  await button(d2,'対戦終了の区切りに戻る').click();
+  await question(d2).waitFor();assert.match(await question(d2).innerText(),/[+＋]/);
+  assert.equal(await lesson(old).count(),0);
+  await d1.goto(base+'redirect');await d1.waitForURL(base+'returned');
+  await d1.locator('[data-classroom-unit="MATH:0:ADDITION"] .basic-challenge-question h3').waitFor();
+  await score(t,18,20);
+  await button(t,'全体を映す').click();assert.equal(await t.locator('.sp-display-name').count(),0);
+  assert.equal(await button(t,'全体の単元変更').count(),0);await button(t,'投影を終了').click();
+  await button(d1,'進捗共有・退出').click();
+  await button(d1,'共有を終了').click();await button(d1,'共有を終了する').click();
+  assert.equal(await lesson(d1).count(),0,'share exit ends forced lesson');
+  await score(t,18,20);
+  await button(t,'部屋を終了').click();await button(t,'結果を消去して終了').click();
+  await d2.locator('.study-progress-learner-pill').getByText('先生が部屋を終了しました。',{exact:true}).waitFor();
+  assert.equal(await lesson(d2).count(),0);
+  console.log('PASS real RTC, teacher/learner entry, consenting private+whole room, safe boundary, real arithmetic, totals, redirect, projection, exit');
 }finally{
   await browser?.close();
   if(server)await new Promise(resolve=>server.close(resolve));

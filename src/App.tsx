@@ -2083,6 +2083,10 @@ const App: React.FC = () => {
         DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE && typeof window !== 'undefined'
             ? readStudyProgressInvite(getAssignmentFromUrl()) : null,
     );
+    const [teacherLessonActive,setTeacherLessonActive]=useState(false);
+    const [ordinaryPracticeSelectionSafe,setOrdinaryPracticeSelectionSafe]=useState(false);
+    const [ordinaryPracticeBoundary,setOrdinaryPracticeBoundary]=useState(0);
+    const markPracticeBoundary=useCallback(()=>setOrdinaryPracticeBoundary(value=>value+1),[]);
     const showFirstAdventureTitle = firstAdventureTitlePending && !hasSave
         && !isUiPreviewMode && !managementProfile && !currentAssignment && !rpgInviteCode;
     const [assignmentProgressVersion, setAssignmentProgressVersion] = useState(0);
@@ -21168,6 +21172,9 @@ const App: React.FC = () => {
                             onAnswerResult={handleAssignmentAnswerResult}
                             visualTheme={visualTheme}
                             appearanceMode={gameState.player.appearanceMode}
+                            onQuestionBoundary={studyProgressInvite?markPracticeBoundary:undefined}
+                            onStudySelectionSafeChange={studyProgressInvite?setOrdinaryPracticeSelectionSafe:undefined}
+                            suspendedForClassroom={teacherLessonActive}
                         />
                     </div>
                 )}
@@ -23155,6 +23162,17 @@ const App: React.FC = () => {
                         assignmentReady={studyProgressAssignmentReady}
                         percent={studyProgressPercent}
                         english={languageMode === 'ENGLISH'}
+                        languageMode={languageMode}
+                        practiceBoundary={ordinaryPracticeBoundary}
+                        inOrdinaryPractice={gameState.screen===GameScreen.PROBLEM_CHALLENGE && !showSettingsModal}
+                        canStartTeacherLesson={!isUiPreviewMode && !isLoading && !showStudentGradeSurvey && !showAssignmentLetter
+                            && !showSettingsModal && !showOnlineNameSetup && !showTimeLimitModal && webMasteryNotice===null
+                            && (gameState.screen===GameScreen.START_MENU || gameState.screen===GameScreen.MINI_GAME_SELECT
+                                || gameState.screen===GameScreen.MODE_SELECTION && !gameState.challengeMode
+                                || gameState.screen===GameScreen.MAP && !gameState.rpgOnline && !gameState.challengeMode
+                                || gameState.screen===GameScreen.PROBLEM_CHALLENGE && ordinaryPracticeSelectionSafe)}
+                        onClassroomLessonActive={setTeacherLessonActive}
+                        onClassroomCorrectAnswers={handleModeCorrectProgress}
                     />
                 </React.Suspense>}
                 <AndroidAssetPackStartupModal languageMode={languageMode} />

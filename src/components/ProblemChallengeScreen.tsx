@@ -30,6 +30,10 @@ interface ProblemChallengeScreenProps {
   assignment?: AssignmentPayload | null;
   problemSourceAssignment?: AssignmentPayload | null;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
+  onQuestionPresented?: (mode:string)=>void;
+  onQuestionBoundary?: ()=>void;
+  onStudySelectionSafeChange?: (safe:boolean)=>void;
+  suspendedForClassroom?: boolean;
   visualTheme?: VisualThemeId;
   appearanceMode?: CharacterAppearanceMode;
 }
@@ -700,7 +704,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
   modeCorrectCounts = {},
   assignment,
   problemSourceAssignment,
-  onAnswerResult,
+  onAnswerResult,onQuestionPresented,onQuestionBoundary,onStudySelectionSafeChange,suspendedForClassroom=false,
   visualTheme = 'elementary',
   appearanceMode = 'STANDARD',
 }) => {
@@ -724,6 +728,10 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
   const appliedAssignmentSignatureRef = useRef('');
   const assignmentSessionRef = useRef(false);
   const assignmentSourceStepRef = useRef(0);
+  useEffect(()=>{
+    onStudySelectionSafeChange?.(phase==='SELECT'&&!quizShow&&!isQuitting);
+    return()=>onStudySelectionSafeChange?.(false);
+  },[phase,quizShow,isQuitting,onStudySelectionSafeChange]);
   const displayedCategories = useMemo<SubjectCategoryConfig[]>(() => {
     const kanjiCategory = SUBJECT_CATEGORIES.find((cat) => cat.id === 'KANJI');
     if (problemSetView === 'nativeEnglish') {
@@ -962,6 +970,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
     const challengeSubMode = activeChallenge?.subMode ?? selectedSubMode;
     const challengeModePool = activeChallenge?.modePool;
     setChallengeStep(prev => prev + 1);
+    onQuestionBoundary?.();
 
     if (correctCount > 0) {
       if (!challengeModePool || challengeModePool.length === 0) {
@@ -1083,6 +1092,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
     );
   };
 
+  if(suspendedForClassroom)return null;
   if (quizShow) return <Suspense fallback={<div role="status" className="w-full h-full flex items-center justify-center bg-slate-950 text-amber-100">{languageMode === 'ENGLISH' ? 'Loading quiz studio…' : languageMode === 'HIRAGANA' ? 'クイズをじゅんびちゅう…' : 'クイズ番組を準備中…'}</div>}><QuizShow languageMode={languageMode} onBack={() => setQuizShow(false)} /></Suspense>;
 
   if (phase === 'CHALLENGE') {
@@ -1134,6 +1144,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
               useSavedAnswerMode={!activeChallenge?.assignmentSignature}
               onComplete={handleCompleteOne}
               onAnswerResult={handleChallengeAnswerResult}
+              onQuestionPresented={onQuestionPresented}
               reviewProblem={activeReviewProblem?.mode === challengeSubMode.mode ? activeReviewProblem : null}
               isChallenge={true}
               streak={streak}
@@ -1148,6 +1159,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
               useSavedAnswerMode={!activeChallenge?.assignmentSignature}
               onComplete={handleCompleteOne}
               onAnswerResult={handleChallengeAnswerResult}
+              onQuestionPresented={onQuestionPresented}
               reviewProblem={activeReviewProblem?.mode === challengeSubMode.mode ? activeReviewProblem : null}
               isChallenge={true}
               streak={streak}
@@ -1161,6 +1173,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
               answerMode={challengeAnswerMode}
               onComplete={handleCompleteOne}
               onAnswerResult={handleChallengeAnswerResult}
+              onQuestionPresented={onQuestionPresented}
               reviewProblem={activeReviewProblem?.mode === challengeSubMode.mode ? activeReviewProblem : null}
               isChallenge={true}
               streak={streak}
@@ -1176,6 +1189,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
               onModeCorrect={onCorrectAnswers}
               onComplete={handleCompleteOne}
               onAnswerResult={handleChallengeAnswerResult}
+              onQuestionPresented={onQuestionPresented}
               customProblems={activeChallenge?.customProblems}
               reviewProblem={activeReviewProblem}
               problemOffset={challengeStep}

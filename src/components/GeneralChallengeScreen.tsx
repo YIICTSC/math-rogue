@@ -36,6 +36,7 @@ interface GeneralChallengeScreenProps {
   rewardHint?: string;
   languageMode?: LanguageMode;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
+  onQuestionPresented?: (mode:string)=>void;
   customProblems?: AssignmentCustomProblem[];
   problemOffset?: number;
   reviewProblem?: AssignmentReviewProblem | null;
@@ -120,7 +121,7 @@ const isEnglishSpeakingReviewMode = (mode: string) =>
   /^ENGLISH_G8_U(11|12|13)$/.test(mode) ||
   /^ENGLISH_G9_U(12|13|14)$/.test(mode);
 
-const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onComplete, mode, modePool, onModeCorrect, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, customProblems = EMPTY_CUSTOM_PROBLEMS, problemOffset = 0, reviewProblem = null, assignmentUnits, debugProblems = EMPTY_DEBUG_PROBLEMS, previewOnly = false }) => {
+const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onComplete, mode, modePool, onModeCorrect, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, onQuestionPresented, customProblems = EMPTY_CUSTOM_PROBLEMS, problemOffset = 0, reviewProblem = null, assignmentUnits, debugProblems = EMPTY_DEBUG_PROBLEMS, previewOnly = false }) => {
   const pointQuestionRef = React.useRef<{problem:unknown;index:number;receipt:string}>({problem:null,index:-1,receipt:''});
   const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=createAnswerReceipt();}return q.receipt;};
   const [problems, setProblems] = useState<ExtendedGeneralProblem[]>([]);
@@ -142,7 +143,7 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
   const [mapSymbolImageFailed, setMapSymbolImageFailed] = useState(false);
   const [isUnitBoardOpen, setIsUnitBoardOpen] = useState(false);
   const currentProblem = problems[currentProblemIndex];
-  useEffect(()=>{if(currentProblem&&onAnswerResult&&!previewOnly&&!debugSkip)recordStudyProgressUnit(currentProblem.sourceMode);},[currentProblem,onAnswerResult,previewOnly,debugSkip]);
+  useEffect(()=>{if(currentProblem&&!previewOnly&&!debugSkip){if(onAnswerResult)recordStudyProgressUnit(currentProblem.sourceMode);onQuestionPresented?.(currentProblem.sourceMode);}},[currentProblem,onAnswerResult,onQuestionPresented,previewOnly,debugSkip]);
   const activeProblem = useRef<ExtendedGeneralProblem | undefined>(undefined);
   const submittedProblem = useRef<ExtendedGeneralProblem | undefined>(undefined);
   activeProblem.current = currentProblem;
