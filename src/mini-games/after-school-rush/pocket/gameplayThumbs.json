@@ -796,5 +796,29 @@
     "digest": "355a461e176b8631ca5a9313642395c68386a914d387582d18fb4db459a9766b",
     "bytes": 658,
     "evidence": "Live WASM order: paper 4/4, twine 6/6, clips 3/4, attention on selected clips pack; seal not attempted."
+  },
+  "lab/pocket-washi-crease-courier": {
+    "file": "lab--pocket-washi-crease-courier.webp",
+    "digest": "cf454fe802ec8a81da611a80f26a472cd0a5946c9c36bae3c8a1d83618073361",
+    "bytes": 2838,
+    "evidence": "Actual first press creates wall between sheet cells; seal 2 remains and envelope is on other side."
+  },
+  "lab/pocket-fan-door-conservatory": {
+    "file": "lab--pocket-fan-door-conservatory.webp",
+    "digest": "fdcde3c121920ca87c076f44788cb488ec705f6045ad0cebc01f367234cee48a",
+    "bytes": 6438,
+    "evidence": "Actual counterclockwise movement is crossing the checked quarter-turn. The protected swept cell is highlighted and seedlings are live on the board."
+  },
+  "lab/pocket-cloud-height-control": {
+    "file": "lab--pocket-cloud-height-control.webp",
+    "digest": "e3f9b3acebde924ddddc21cb090cf081f41655fb6cc34c833c96622382fb5803",
+    "bytes": 516,
+    "evidence": "First gate, high clearance A, glider actually inside the gate at x77/y18; no gate or points awarded yet."
+  },
+  "yard/pocket-greenhouse-switch-carts": {
+    "file": "yard--pocket-greenhouse-switch-carts.webp",
+    "digest": "1fd3d6f1bdcd2ff7bd567e4cb21e18fef330668dffe2b03911599d2b7e7f50f3",
+    "bytes": 2656,
+    "evidence": "First physical rail-link exchange: the two cart positions have interchanged and neither seed tray is parked yet."
   }
 }

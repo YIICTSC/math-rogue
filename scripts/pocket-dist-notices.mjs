@@ -1,5 +1,17 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/washi-crease-courier/core.wasm', required: true, notices: [
+    'arcade/washi-crease-courier/COPYING.txt', 'arcade/washi-crease-courier/SOURCE.txt', 'arcade/washi-crease-courier/BUILD.txt',
+  ] },
+  { core: 'arcade/fan-door-conservatory/core.wasm', required: true, notices: [
+    'arcade/fan-door-conservatory/COPYING.txt', 'arcade/fan-door-conservatory/SOURCE.txt', 'arcade/fan-door-conservatory/BUILD.txt',
+  ] },
+  { core: 'arcade/cloud-height-control/core.wasm', required: true, notices: [
+    'arcade/cloud-height-control/COPYING.txt', 'arcade/cloud-height-control/SOURCE.txt', 'arcade/cloud-height-control/BUILD.txt',
+  ] },
+  { core: 'arcade/greenhouse-switch-carts/core.wasm', required: true, notices: [
+    'arcade/greenhouse-switch-carts/COPYING.txt', 'arcade/greenhouse-switch-carts/SOURCE.txt', 'arcade/greenhouse-switch-carts/BUILD.txt',
+  ] },
   { core: 'arcade/white-stair-model-room/core.wasm', required: true, notices: [
     'arcade/white-stair-model-room/COPYING.txt', 'arcade/white-stair-model-room/SOURCE.txt', 'arcade/white-stair-model-room/BUILD.txt',
   ] },

@@ -561,7 +561,9 @@ on:
       - 'scripts/fixtures/after-school-rush.tsx'
       - 'scripts/fixtures/rush-action-driver.ts'
       - 'scripts/fixtures/pocket-natural-shards.mjs'
+      - 'scripts/fixtures/rush-125-batch.mjs'
       - 'public/sprites/after-school-rush/**'
+      - 'public/android-asset-pack-manifest.json'
       - '.github/workflows/mini-game-rush.yml'
   workflow_dispatch:
 permissions:
@@ -641,7 +643,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 852 real paths (142 per shard).
+        # The full modulo partition retains 884 real paths (148/148/147/147/147/147).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

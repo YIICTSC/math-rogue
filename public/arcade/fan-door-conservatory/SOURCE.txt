@@ -1,0 +1,15 @@
+Fan Door Conservatory / 温室の扇戸回廊
+Learning Rogue team. Independent source, maps, art, sound, rules and implementation.
+
+Concept credit only: Kwirk (Press Play On Tape's Arduboy implementation),
+https://github.com/Press-Play-On-Tape/Kwirk at 730456d92254681e8683167716bd47b16019105c.
+BSD-3-Clause notice retained: see COPYING.txt. Original notice Git blob
+71571dcf6371c49b06accff8f5e30c90a2d8c2c4.
+Narrow mechanic inspected: a rotating arm needs the final position and intermediate
+swept area clear. Reference:
+https://github.com/Press-Play-On-Tape/Kwirk/blob/730456d92254681e8683167716bd47b16019105c/src/entities/Level_Rotate.hpp#L39-L81
+Source blob 0026b0f7387f9ebba68abb4cd01a56f01a792165.
+
+No original source code, maps, artwork, branding, sound, firmware, or ROM is included.
+The greenhouse geometry, wall tests, door animation, seedling logistics and all assets are new.
+The credit is descriptive, and does not imply endorsement.

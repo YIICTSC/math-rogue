@@ -36,6 +36,19 @@ function pulse({host,hold,reach,advance}){
   }
   throw Error('Pulse Rail never reached its genuine active movement horizon');
  }
+ async function parkBeforeDeadline(timeLeft){
+  for(let i=0;i<400;i++){
+   const left=await timeLeft();
+   assert(left>0,'charge laps must remain active just before the real Rush cutoff');
+   if(left<=350){
+    const f=await snapshot();
+    assert.equal(f.phase,0);assert.equal(f.lane,0);assert.equal(f.marked,1);assert(f.armor>0);
+    return;
+   }
+   await lap();
+  }
+  throw Error('Pulse Rail did not reach the actual host deadline margin');
+ }
  async function lateWin(){
   for(let i=0;i<150;i++){
    const f=await snapshot();
@@ -61,7 +74,7 @@ function pulse({host,hold,reach,advance}){
   await reach(async()=>await g.n('x')>=67,'physical crossing of the second gate column on wrong track');
   await g.want('lane',0);await g.want('marked',1);await g.want('phase',0);
  }
- return {...g,press,snapshot,parkUntil,lateWin,realCollisionLoss,reachUpper};
+ return {...g,press,snapshot,parkUntil,parkBeforeDeadline,lateWin,realCollisionLoss,reachUpper};
 }
 export const batch125Modes=[
  {id:'yard/pocket-icicle-tray-keeper',type:'icicletray',shell:'.icicle-tray-keeper',attr:'data-ice-',control:'data-ice-control',
@@ -154,6 +167,9 @@ export async function playBatch125Short({mode,test,driver:g,advance,host,page,st
   else if(test==='early-lane-return'){
    await g.want('marked',1);await g.press(8);await g.want('lane',1);await g.press(4);await g.want('lane',0);
    assert.equal(await g.n('marked'),1);await g.parkUntil(140);
+   // The car never stops moving. Keep cruising the upper charge strip instead of
+   // releasing it for ~7 s, when a genuine third collision can beat the host clock.
+   await g.parkBeforeDeadline(async()=>(mode.shortMs??12_000)-((await page.evaluate(()=>performance.now()))-playAt));
   }else if(test==='reverse-without-survey'){
    await reach(async()=>await g.n('x')>=18,'pulse car physically advances');await g.press(1);await g.want('dir',-1);await g.want('marked',0);
    await g.parkUntil(140);

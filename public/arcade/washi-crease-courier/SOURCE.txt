@@ -1,0 +1,17 @@
+Washi Crease Courier / 和紙の折り筋便
+Original Learning Rogue pocket cabinet.
+
+Rules reference only: LongCat, by jaguile6, from the creator's Arduboy repository.
+Exact revision: https://github.com/jaguile6/arduboy-longcat/tree/5894110c825f1c351c3f1055779b9b109f917cd3
+Source notice: https://github.com/jaguile6/arduboy-longcat/blob/5894110c825f1c351c3f1055779b9b109f917cd3/LICENSE
+MIT notice Git blob b9fad08ad1b366542f0cc7366701895372a328f4, copied unmodified with original OBONO copyright.
+Readme Git blob 38ce9fa13a5c525a94eabf4a619b222add5e6f09 identifies the original fill goal.
+Only the idea of creating a lasting movement obstruction was consulted:
+https://github.com/jaguile6/arduboy-longcat/blob/5894110c825f1c351c3f1055779b9b109f917cd3/longcat/src/States/GameStateSimulate.cpp#L150-L168
+Rule-file Git blob 2270579d9aa47f58143c6c0ad48e810c437317cf.
+
+No original program code, ROM, tiles, artwork, layouts, sounds, branding, scoring
+or Fancade content is copied. Set two workshop stamps in order by deliberately
+pressing two line segments along true walkable edges. Walking with the press
+off remains reusable. A finished crease cannot be crossed from either end.
+The new catalog goal is postal delivery, not filling a stage.

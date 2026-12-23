@@ -123,6 +123,10 @@ const expected=[
  "gym/pocket-reflection-club-relay",
  "yard/pocket-climate-tray-lab",
  "lab/pocket-art-supply-lot",
+ "lab/pocket-washi-crease-courier",
+ "lab/pocket-fan-door-conservatory",
+ "lab/pocket-cloud-height-control",
+ "yard/pocket-greenhouse-switch-carts",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
