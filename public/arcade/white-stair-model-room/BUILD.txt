@@ -1,0 +1,6 @@
+# Reproducible chalk model core
+Debian clang + LLD 19.1.7 (3+b1). No WebAssembly imports.
+Run bash scripts/build-white-stair-model-room.sh /tmp/white-stair-model-room.wasm from the checkout.
+Compare to public/arcade/white-stair-model-room/core.wasm; 3388 bytes.
+SHA-256: 3c835fe07c9264e7fc577e0c2b93aadcea58a81ceab90f02be4a7f3f33886578
+Run node scripts/test-white-stair-model-core.mjs /tmp/white-stair-model-room.wasm for the exhaustive independent model replay.

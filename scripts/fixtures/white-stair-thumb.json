@@ -1,0 +1,27 @@
+{
+  "id": "yard/pocket-white-stair-model-room",
+  "path": "public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-white-stair-model-room.webp",
+  "capture": {
+    "browser": "Chromium 158",
+    "state": "real first flag post-collapse, in progress",
+    "width": 256,
+    "height": 128,
+    "bytes": 2650,
+    "sha256": "c16da9bad6116408a3b2e42f2f599158a6e040d8e5765775a1c4f92d8e446f76",
+    "input": [
+      16,
+      2,
+      32,
+      2
+    ],
+    "witness": {
+      "marked": 1,
+      "rows": 1,
+      "body": 3,
+      "boxes": 2
+    },
+    "language": "HIRAGANA",
+    "palette": "pocket"
+  },
+  "verifier": "scripts/test-white-stair-browser.mjs"
+}

@@ -641,7 +641,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 820 real paths (137/137/137/137/136/136).
+        # The full modulo partition retains 852 real paths (142 per shard).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

@@ -135,4 +135,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-beatstamp-workshop": ["拍に合わせて、譜面を2つ仕上げよう。","Seal two patterns on the beat.","はくに あわせて、ふめんを 2つ しあげよう。"],
   "lab/pocket-shadow-window-survey": ["2つの窓から、同じ目印を測ろう。","Survey one marker from both windows.","2つの まどから、おなじ めじるしを はかろう。"],
   "yard/pocket-water-stop-hatches": ["2か所でタンクを満タンにしよう。","Fill both tanks at two stops.","2かしょで タンクを いっぱいに しよう。"],
+  "yard/pocket-white-stair-model-room": ["階段を整え、2つの目印を記録しよう。","Reshape the steps and record both marks.","かいだんを ととのえ、2つの めじるしを きろくしよう。"],
+  "gym/pocket-reflection-club-relay": ["光をゲートに通し、反対側で受けよう。","Send light through the gate and catch it.","ひかりを ゲートに とおし、はんたいがわで うけよう。"],
+  "yard/pocket-climate-tray-lab": ["2つの標本を守って届けよう。","Protect and deliver both specimens.","ふたつの ひょうほんを まもって とどけよう。"],
+  "lab/pocket-art-supply-lot": ["注文どおりに箱をそろえよう。","Pack the order exactly.","ちゅうもんどおりに はこを そろえよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

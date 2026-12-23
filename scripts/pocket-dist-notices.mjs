@@ -1,5 +1,17 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/white-stair-model-room/core.wasm', required: true, notices: [
+    'arcade/white-stair-model-room/COPYING.txt', 'arcade/white-stair-model-room/SOURCE.txt', 'arcade/white-stair-model-room/BUILD.txt',
+  ] },
+  { core: 'arcade/reflection-club-relay/core.wasm', required: true, notices: [
+    'arcade/reflection-club-relay/COPYING.txt', 'arcade/reflection-club-relay/SOURCE.txt', 'arcade/reflection-club-relay/BUILD.txt',
+  ] },
+  { core: 'arcade/climate-tray-lab/climate-tray-lab.wasm', required: true, notices: [
+    'arcade/climate-tray-lab/COPYING.txt', 'arcade/climate-tray-lab/SOURCE.txt', 'arcade/climate-tray-lab/BUILD.txt',
+  ] },
+  { core: 'arcade/art-supply-lot/core.wasm', required: true, notices: [
+    'arcade/art-supply-lot/COPYING.txt', 'arcade/art-supply-lot/SOURCE.txt', 'arcade/art-supply-lot/BUILD.txt',
+  ] },
   { core: 'arcade/trait-sorting-desk/core.wasm', required: true, notices: [
     'arcade/trait-sorting-desk/COPYING.txt', 'arcade/trait-sorting-desk/SOURCE.txt', 'arcade/trait-sorting-desk/BUILD.txt',
   ] },

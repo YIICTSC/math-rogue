@@ -1,0 +1,12 @@
+.art-supply-lot{display:grid;justify-items:center;min-width:0;width:100%;outline:none}
+.art-supply-lot header{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,680px);padding:3px 8px}
+.art-supply-lot h1{margin:0;font-size:clamp(14px,3vw,21px)}
+.art-supply-lot figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
+.art-supply-lot canvas{display:block;width:100%;height:100%;aspect-ratio:2;image-rendering:pixelated}
+.art-supply-lot figcaption{width:100%;box-sizing:border-box;text-align:center;padding:3px 8px;font-size:12px;min-height:51px;line-height:1.25}
+.art-supply-lot footer{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px;font-size:10px}
+.art-supply-lot [data-lot-control]{touch-action:none;min-width:44px;min-height:44px;user-select:none;-webkit-user-select:none}
+.art-supply-lot button:not([data-lot-control]):focus-visible,.art-supply-lot a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (orientation:landscape) and (max-width:439px){
+ .art-supply-lot [data-pocket-native][data-pocket-compact] .arduboy-console{padding-inline:6px;--case-gap:4px}
+}
