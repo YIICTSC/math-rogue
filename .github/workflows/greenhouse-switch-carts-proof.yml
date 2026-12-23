@@ -54,19 +54,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: |
-            src/mini-games/after-school-rush/pocket/greenhouse-switch-carts
-            src/mini-games/after-school-rush/pocket/nativeAudio.ts
-            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
-            src/mini-games/arduboy/PocketDeviceFrame.tsx
-            src/mini-games/arduboy/arduboyDevice.css
-            src/services/webAudioSession.ts
-            src/vite-env.d.ts
-            public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-greenhouse-switch-carts.webp
-            public/arcade/greenhouse-switch-carts
-            scripts/fixtures/greenhouse-switch-carts-driver.mjs
-            scripts/fixtures/greenhouse-switch-carts-thumb.json
-            scripts/test-greenhouse-switch-carts-browser.mjs
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
