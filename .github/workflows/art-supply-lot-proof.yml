@@ -32,7 +32,8 @@ jobs:
           src=https://raw.githubusercontent.com/laconic-code/arduboy-stonk-simulator/e44bc1e49a8d258849fb68b9a6693e3c1f503270/game.ino
           curl -fsSL --retry 2 "$src" -o "$RUNNER_TEMP/lot-reference.ino"
           test "$(git hash-object "$RUNNER_TEMP/lot-reference.ino")" = 5cc7e845c52d73ef1a5d4021127c7fbb031a171c
-          sed -n '2,22p' "$RUNNER_TEMP/lot-reference.ino" | sed -E 's/^ \* ?//' > "$RUNNER_TEMP/lot-license"
+          # Preserve the header text; remove comment framing and normalize the upstream CRLF.
+          sed -n '2,22p' "$RUNNER_TEMP/lot-reference.ino" | tr -d '\015' | sed -E 's/^ \* ?//' > "$RUNNER_TEMP/lot-license"
           cmp "$RUNNER_TEMP/lot-license" public/arcade/art-supply-lot/COPYING.txt
           sh scripts/build-art-supply-lot.sh "$RUNNER_TEMP/art-supply-lot.wasm"
           sh scripts/build-art-supply-lot.sh "$RUNNER_TEMP/art-supply-lot-repeat.wasm"

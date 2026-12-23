@@ -38,9 +38,9 @@ type Save={unlocked:number;scores:number[];complete:number};
 function loadSave():Save{
  const init={unlocked:1,scores:Array(9).fill(0) as number[],complete:0};
  try{
-  const v=JSON.parse(localStorage.getItem(saveKey)??'null');
-  if(!v||!Number.isInteger(v.unlocked)||v.unlocked<1||v.unlocked>9||!Array.isArray(v.scores))return init;
-  return {unlocked:v.unlocked,complete:Number.isInteger(v.complete)?v.complete&511:0,scores:init.scores.map((_,i)=>Number.isInteger(v.scores[i])&&v.scores[i]>0?Math.min(5000,v.scores[i]):0)};
+  const v=JSON.parse(localStorage.getItem(saveKey)??'null'),open=v?.open??v?.unlocked;
+  if(!Number.isInteger(open)||open<1||open>9||!Array.isArray(v?.scores))return init;
+  return {unlocked:open,complete:Number.isInteger(v.complete)?v.complete&511:0,scores:init.scores.map((_,i)=>Number.isInteger(v.scores[i])&&v.scores[i]>0?Math.min(5000,v.scores[i]):0)};
  }catch{return init;}
 }
 const caseText=(scene:LotScreen,v:number[])=>scene==='title'?'start':scene==='route'?'route':v[fields.phase]===1?'success':v[fields.phase]===2?'time':v[fields.phase]===3?'bad':v[fields.paused]?'pause':'help';
@@ -131,7 +131,7 @@ export function ArtSupplyLot({embedded=false,paused=false,palette='original',lan
       if(button&A){if(previous===1)chosen=chosen<9?chosen+1:1;begin();}
       return;
      }
-     const current=core.lot_tick(button);
+     const current=core.lot_tick(short&&cfg.current.hostOwnsDeadline?button&~M:button);
      if(current){cue=current;visualUntil=core.lot_get(fields.age)+Math.round(.62*30);sfx(current);}
     }
     function finish(v:number[]){
@@ -143,7 +143,7 @@ export function ArtSupplyLot({embedded=false,paused=false,palette='original',lan
       if(!short&&!lifecycleCut){
        const old=sref.current,i=chosen-1,next={unlocked:Math.max(old.unlocked,Math.min(9,chosen+1)),complete:old.complete|(1<<i),scores:old.scores.map((score,k)=>k===i?Math.max(score,v[fields.score]):score)};
        sref.current=next;S(next);
-       try{localStorage.setItem(saveKey,JSON.stringify(next));}catch{/* optional storage */}
+       try{localStorage.setItem(saveKey,JSON.stringify({open:next.unlocked,best:Math.max(...next.scores),...next}));}catch{/* optional storage */}
       }
      }
      if(short&&!lifecycleCut)cfg.current.onTrialEnd?.(phase===1);
@@ -184,12 +184,11 @@ export function ArtSupplyLot({embedded=false,paused=false,palette='original',lan
  const t=(k:keyof typeof txt)=>txt[k][language];
  const active=status==='ok';
  const controls=(k:number,label:keyof typeof txt,c:string)=><button type="button" key={k} className={k===M?'arduboy-case-reset':'arduboy-control'} disabled={!active} data-lot-control={k} aria-label={t(label)}
-  onPointerDown={e=>{if(e.button!==0)return;e.preventDefault();root.current?.focus({preventScroll:true});enqueue(k);}}
-  onClick={e=>{if(e.detail===0)enqueue(k);}}>{c}</button>;
- const slots:ArtSupplyLotDeviceSlots={lcd:<canvas ref={canvas} width={128} height={64} aria-label={t('title')}/>,directions:[controls(U,'up','▲'),controls(L,'left','◀'),controls(D,'down','▼'),controls(R,'right','▶')],actions:<>{controls(B,'remove','B')}{controls(A,'add','A')}</>,menu:controls(M,'menu','MENU'),native:true,compact:short};
+  onClick={()=>{root.current?.focus({preventScroll:true});enqueue(k);}}>{c}</button>;
+ const slots:ArtSupplyLotDeviceSlots={lcd:<canvas ref={canvas} width={128} height={64} aria-label={t('title')}/>,directions:[controls(U,'up','▲'),controls(L,'left','◀'),controls(D,'down','▼'),controls(R,'right','▶')],actions:<>{controls(B,'remove','B')}{controls(A,'add','A')}</>,menu:short&&hostOwnsDeadline?undefined:controls(M,'menu','MENU'),native:true,compact:short};
  const v=view.v,ending=v[fields.phase],state=caseText(view.scene,v);
  return <section className="art-supply-lot arduboy-device" ref={root} tabIndex={0} onKeyDown={key} lang={language===1?'en':'ja'} aria-label={t('title')}
-  data-lot-scene={active?view.scene:undefined} data-lot-stage={view.stage} data-lot-phase={ending} data-lot-mistakes={v[7]} data-lot-boxes={v[5]} data-lot-paused={v[10]} data-lot-units={v.slice(13,16).join(',')} data-lot-unlocked={save.unlocked} data-lot-score={v[fields.score]}
+  data-lot-scene={active?view.scene:undefined} data-lot-stage={view.stage} data-lot-phase={ending} data-lot-mistakes={v[7]} data-lot-boxes={v[5]} data-lot-paused={v[10]} data-lot-units={v.slice(13,16).join(',')} data-lot-unlocked={save.unlocked} data-lot-open={save.unlocked} data-lot-score={v[fields.score]}
   data-lot-row={v[fields.row]} data-lot-option={v[fields.opt]} data-lot-tokens={v[fields.tokens]}
   data-lot-goal={v.slice(16,19).join(',')} data-lot-untimed={short&&untimedTrial?'1':'0'}>
   {!embedded&&<header><h1>{t('title')}</h1>{onBack&&<button type="button" onClick={onBack}>{t('back')}</button>}</header>}
@@ -201,6 +200,8 @@ export function ArtSupplyLot({embedded=false,paused=false,palette='original',lan
   </figure>
   {!embedded&&<footer>
    <button type="button" aria-pressed={loud} onClick={()=>{const next=!loud;if(!next&&effectGain.current)effectGain.current.gain.value=0;setLoud(next);try{localStorage.setItem(muteKey,next?'off':'on');}catch{/* optional */}}}>{t('sound')}</button>
+   <span>Benjamin Martin · Arduboy Stonk Simulator</span>
+   <a href={asset+'COPYING.txt'} target="_blank" rel="noreferrer">MIT</a>
    <a href={asset+'SOURCE.txt'} target="_blank" rel="noreferrer">{t('source')}</a>
    <a href={asset+'BUILD.txt'} target="_blank" rel="noreferrer">{t('build')}</a>
   </footer>}

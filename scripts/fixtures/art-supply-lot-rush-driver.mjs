@@ -20,7 +20,7 @@ export const lotThumbRecipe={
 export function lotDriver({host,hold,reach,advance}){
  const read=k=>host.getAttribute('data-lot-'+k),n=async k=>Number(await read(k)??-99);
  const want=(k,v)=>reach(async()=>await read(k)===String(v),k+'='+v);
- async function press(mask){const done=await hold(mask);try{await advance(53);}finally{await done();}await advance(17);}
+ async function press(mask){const done=await hold(mask);try{await advance(53);}finally{await done();}await advance(55);}
  async function run(sequence){for(const k of sequence){assert(lotMasks[k]>0,'actual Art Supply Lot button');await press(lotMasks[k]);}}
  async function solveShort(){await run(lotShortWin);await want('units','4,6,4');await want('phase',1);}
  async function solveFirstFull(){await run(lotFullFirstWin);await want('units','3,4,3');await want('phase',1);}

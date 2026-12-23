@@ -74,13 +74,17 @@ try{
     assert.ok(await get('scene'));
    };
    await go();
+   async function want(k,value){
+    for(let i=0;i<45;i++){if(await get(k)===String(value))return;await page.clock.runFor(40);}
+    assert.equal(await get(k),String(value),engine+' '+w+'×'+h+' observed '+k+' after completed input');
+   }
    async function type(seq){for(const k of seq){
     if(touch){const elem=r.locator('[data-lot-control="'+lotMasks[k]+'"]');await elem.scrollIntoViewIfNeeded();
-     const b=await elem.boundingBox();assert.ok(b);await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);}
+     const b=await elem.boundingBox();assert.ok(b);await elem.tap();}
     else {await r.focus();await page.keyboard.press(lotKeys[lotMasks[k]]);}
-    await page.clock.runFor(49);
+    await page.clock.runFor(85);
    }}
-   return {page,r,get,type,go,ends:()=>page.evaluate(()=>window.bench.ends),finish:async()=>{assert.deepEqual(errors,[]);await page.close();}};
+   return {page,r,get,want,type,go,ends:()=>page.evaluate(()=>window.bench.ends),finish:async()=>{assert.deepEqual(errors,[]);await page.close();}};
   }
   for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[1363,936]]){
    const run=await open(w,h,'?trial&untimed',w<1000),canvas=run.r.locator('canvas'),dim=await canvas.boundingBox();
@@ -92,7 +96,7 @@ try{
    assert.deepEqual(await run.page.evaluate(()=>window.bench.painted),[255],'one loaded and already visible LCD triggers readiness');
    assert.deepEqual(await run.ends(),[],'ready is not a verdict');
    assert.deepEqual(await canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data)),[21,41,45,255],'pocket option is in color');
-   await run.type(lotThumbInput);assert.equal(await run.get('units'),'4,6,3');
+   await run.type(lotThumbInput);await run.want('units','4,6,3');
    if(w===844){
     const img=Buffer.from((await canvas.evaluate(c=>c.toDataURL('image/png'))).split(',')[1],'base64');
     const packed=await sharp(img).resize(256,128,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
@@ -109,7 +113,7 @@ try{
     }
    }
    if(proof&&w===320)await run.page.screenshot({path:resolve(proof,'art-supply-lot-320x568.png')});
-   await run.type('LADA');assert.equal(await run.get('phase'),'1');assert.deepEqual(await run.ends(),[true]);
+   await run.type('LADA');await run.want('phase',1);assert.deepEqual(await run.ends(),[true]);
    assert.equal(await run.get('units'),'4,6,4');
    assert.equal(await run.page.evaluate(k=>localStorage.getItem(k),lotSave),null,'trial cannot write full campaign save');
    assert.ok(Math.abs((await canvas.boundingBox()).y-dim.y)<=.2,'unchanging LCD when status text changes');
@@ -118,15 +122,23 @@ try{
   const late=await open(1363,936,'?trial&untimed&mono');await late.page.clock.runFor(44000);assert.equal(await late.get('ticks'),'-1');
   assert.deepEqual(await late.r.locator('canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data)),[27,39,31,255],'original option is monochrome');
   await late.type(lotShortWin);assert.deepEqual(await late.ends(),[true]);await late.finish();
-  const lost=await open(1363,936,'?trial&untimed');await lost.type(lotShortLose);assert.equal(await lost.get('phase'),'3');assert.deepEqual(await lost.ends(),[false]);await lost.finish();
-  const timer=await open(1363,936,'?trial');await timer.page.clock.runFor(27000);assert.equal(await timer.get('phase'),'2');assert.equal(await timer.get('cut'),'0');assert.deepEqual(await timer.ends(),[false]);await timer.finish();
-  const host=await open(1363,936,'?trial&host');await host.page.clock.runFor(27000);assert.equal(await host.get('phase'),'0');
-  await host.page.evaluate(()=>window.setBench({end:true}));await host.page.clock.runFor(120);assert.equal(await host.get('phase'),'2');assert.equal(await host.get('cut'),'1');assert.deepEqual(await host.ends(),[]);await host.finish();
-  const full=await open(1363,936,'?en');await full.type('AA');assert.equal(await full.get('scene'),'board');
+  const lost=await open(1363,936,'?trial&untimed');await lost.type(lotShortLose);await lost.want('phase',3);assert.deepEqual(await lost.ends(),[false]);await lost.finish();
+  const timer=await open(1363,936,'?trial');await timer.page.clock.runFor(27000);await timer.want('phase',2);assert.equal(await timer.get('cut'),'0');assert.deepEqual(await timer.ends(),[false]);await timer.finish();
+  const host=await open(1363,936,'?trial&host');
+  assert.equal(await host.r.locator('[data-lot-control="64"]').count(),0,'host already owns pause controls');
+  await host.type('M');assert.equal(await host.get('paused'),'0','no second local pause under host ownership');
+  await host.page.clock.runFor(27000);assert.equal(await host.get('phase'),'0');
+  await host.page.evaluate(()=>window.setBench({end:true}));await host.page.clock.runFor(120);await host.want('phase',2);assert.equal(await host.get('cut'),'1');assert.deepEqual(await host.ends(),[]);await host.finish();
+  const full=await open(1363,936,'?en');await full.type('AA');await full.want('scene','board');
   await full.type('MA');assert.equal(await full.get('boxes'),'0');assert.equal(await full.get('paused'),'1');await full.type('M');
-  await full.type(lotFullFirstWin);assert.equal(await full.get('phase'),'1');assert.equal(await full.get('unlocked'),'2');
-  await full.go();assert.equal(await full.get('unlocked'),'2');await full.type('ARA');assert.equal(await full.get('stage'),'2');
+  await full.type(lotFullFirstWin);await full.want('phase',1);assert.equal(await full.get('unlocked'),'2');
+  const record=await full.page.evaluate(k=>JSON.parse(localStorage.getItem(k)),lotSave);
+  assert.equal(record.open,2);assert.equal(record.best,record.scores[0]);assert.ok(record.best>0);
+  await full.go();assert.equal(await full.get('unlocked'),'2');assert.equal(await full.get('open'),'2');await full.type('ARA');await full.want('stage',2);
   assert.match(await full.r.locator('figcaption').textContent(),/Up\/Down selects a material/);
+  const license=full.r.getByRole('link',{name:'MIT'});
+  assert.equal(await license.getAttribute('href'),base+'arcade/art-supply-lot/COPYING.txt');
+  assert.match(await (await fetch(new URL(await license.getAttribute('href'),url))).text(),/Copyright \(c\) 2023 Benjamin Martin/);
   const source=full.r.getByRole('link',{name:'Source'});
   assert.equal(await source.getAttribute('href'),base+'arcade/art-supply-lot/SOURCE.txt');
   assert.match(await (await fetch(new URL(await source.getAttribute('href'),url))).text(),/Benjamin Martin/);
