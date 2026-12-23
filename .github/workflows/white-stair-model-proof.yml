@@ -1,0 +1,76 @@
+name: White Stair model room licensed cabinet proof
+on:
+  push:
+    branches: [codex/rush-white-stair-model-room-130]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/white-stair-model-room
+            public/arcade/white-stair-model-room
+            scripts/build-white-stair-model-room.sh
+            scripts/test-white-stair-model-core.mjs
+            scripts/test-white-stair-native-parity.mjs
+            scripts/fixtures/white-stair-native-main.cpp
+            scripts/fixtures/white-stair-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify upstream and exact native/WASM
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/stair-license"
+          curl -fsSL --retry 2 "$src/stairssweep/info.json" -o "$RUNNER_TEMP/stair-meta"
+          curl -fsSL --retry 2 "$src/stairssweep/game.cpp" -o "$RUNNER_TEMP/stair-rule"
+          test "$(git hash-object "$RUNNER_TEMP/stair-license")" = 3657729a686db9f9184055fb51b78417672e3849
+          test "$(git hash-object "$RUNNER_TEMP/stair-meta")" = 5e98b0632a5aa09c33eb94dda2d7c778eae96145
+          test "$(git hash-object "$RUNNER_TEMP/stair-rule")" = a519da3f581169915abd132ad10b511d466f8cdd
+          cmp "$RUNNER_TEMP/stair-license" public/arcade/white-stair-model-room/COPYING.txt
+          bash scripts/build-white-stair-model-room.sh "$RUNNER_TEMP/stair.wasm"
+          bash scripts/build-white-stair-model-room.sh "$RUNNER_TEMP/stair-repeat.wasm"
+          cmp "$RUNNER_TEMP/stair.wasm" "$RUNNER_TEMP/stair-repeat.wasm"
+          cmp "$RUNNER_TEMP/stair.wasm" public/arcade/white-stair-model-room/core.wasm
+          test "$(sha256sum "$RUNNER_TEMP/stair.wasm" | cut -d' ' -f1)" = 3c835fe07c9264e7fc577e0c2b93aadcea58a81ceab90f02be4a7f3f33886578
+          c++ -std=c++17 -Wall -Wextra -Werror -O2 native-arcade/white-stair-model-room/core.cpp scripts/fixtures/white-stair-native-main.cpp -o "$RUNNER_TEMP/stair-native"
+          node scripts/test-white-stair-native-parity.mjs "$RUNNER_TEMP/stair-native" "$RUNNER_TEMP/stair.wasm"
+          node scripts/test-white-stair-model-core.mjs "$RUNNER_TEMP/stair.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/white-stair-model-room/WhiteStairModelRoom.tsx
+      - run: |
+          pnpm exec playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-white-stair-browser.mjs
+        env:
+          STAIR_ENGINE: ${{ matrix.engine }}
+          STAIR_PROOF: white-stair-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: white-stair-${{ matrix.engine }}
+          path: white-stair-proof
+          if-no-files-found: ignore
