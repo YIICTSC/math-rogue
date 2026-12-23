@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -70,6 +71,7 @@ try {
       const title = page.locator(firstTitle), adventure = title.locator(firstAction);
       await adventure.waitFor();
       await page.locator('#startup-status').waitFor({ state: 'detached' });
+      await dismissWebPlayLimitNotice(page);
       assert.equal(await grade.count(), 0, 'Grade setup must not cover the first title');
       assert.equal(await online.count(), 0);
       const firstToolbar = title.locator('.start-menu-toolbar button');

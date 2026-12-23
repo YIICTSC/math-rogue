@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
 
@@ -17,7 +18,9 @@ try {
   await page.goto('http://127.0.0.1:'+server.httpServer.address().port,{waitUntil:'domcontentloaded'});
   const first=page.locator('[data-first-adventure-title]');
   const theme=first.locator('.start-menu-theme-switch button').nth(2);
+  await first.waitFor();
   await page.locator('#startup-status').waitFor({state:'detached'});
+  await dismissWebPlayLimitNotice(page);
   await theme.tap();
   assert.equal(await theme.getAttribute('aria-pressed'),'true');
   assert.equal(await first.getByRole('button',{name:'ミニゲーム',exact:true}).count(),0);
