@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createServer } from 'vite';
 
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({ optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 
 try {
   const engine = await server.ssrLoadModule('/src/mini-games/crane-game/craneGameEngine.ts');
@@ -68,6 +68,56 @@ try {
   assert(manifestSource.includes('crane-game-held-prizes-3x2-alpha-v1.webp'), 'the sprite manifest should include the held-claw production sheet');
   assert(!manifestSource.includes('chuteFenceImage'), 'the sprite manifest should not advertise an overlay chute');
 
+  const relics = await server.ssrLoadModule('/src/mini-games/crane-game/craneRelics.ts');
+  const { NodeType } = await server.ssrLoadModule('/src/types.ts');
+  const { RELIC_LIBRARY } = await server.ssrLoadModule('/src/constants.ts');
+  assert.equal(CRANE_PRIZES.length, 18);
+  assert.equal(new Set(CRANE_PRIZES.map(prize => prize.id)).size, CRANE_PRIZES.length);
+  assert.equal(relics.CRANE_RELICS.length, CRANE_PRIZES.length);
+  for (const prize of CRANE_PRIZES) {
+    const id = relics.craneRelicId(prize.id);
+    assert.equal(RELIC_LIBRARY[id], undefined, 'crane prizes must not leak into shops or normal loot pools');
+    for (const lang of ['JAPANESE', 'HIRAGANA', 'ENGLISH']) assert(relics.getCraneRelicText(id, lang)?.description);
+    assert(fs.statSync('public/' + relics.getCraneRelicArtPath(id)).size > 1000);
+    if (prize.heldSpriteColumns === 1) {
+      assert.equal(prize.heldSpriteSheet, 'sprites/mini-games/crane-game/prizes/' + prize.id + '-held.webp');
+      assert(fs.statSync('public/' + prize.heldSpriteSheet).size > 1000);
+    }
+    assert(!Object.hasOwn(prize, 'goldReward'));
+  }
+  const basePlayer = {
+    maxHp: 50, currentHp: 20, maxEnergy: 3, currentEnergy: 3, gold: 100,
+    relics: [], relicCounters: { CRANE_PRIZE_BATTLE_STRENGTH: 2, CRANE_PRIZE_BATTLE_BLOCK: 3, CRANE_PRIZE_BATTLE_DRAW: 1 },
+    block: 0, strength: 0, powers: {}, nextTurnEnergy: 0,
+  };
+  assert.equal(relics.collectCraneRelics(basePlayer, []), basePlayer);
+  assert.equal(relics.collectCraneRelics(basePlayer, ['unknown']), basePlayer);
+  const run = relics.collectCraneRelics(basePlayer, CRANE_PRIZES.flatMap(prize => [prize.id, prize.id]));
+  assert.equal(run.gold, basePlayer.gold);
+  assert.equal(run.relics.length, 18);
+  assert.equal(run.maxHp, 60);
+  assert.equal(run.currentHp, 30);
+  assert.equal(run.maxEnergy, 5);
+  assert.equal(basePlayer.relics.length, 0);
+  assert.equal(relics.collectCraneRelics(run, ['cat', 'magic-hero']), run, 'already-owned trophies cannot reapply acquisition stats');
+  assert.deepEqual(relics.getCraneLegacyBattleBonuses(run), { strength: 2, block: 3, draw: 1 });
+  const old = JSON.parse(JSON.stringify(basePlayer));
+  assert.equal(relics.applyCraneBattleRelics(old, NodeType.COMBAT), 1);
+  assert.deepEqual([old.strength, old.block, old.maxEnergy, old.maxHp], [2, 3, 3, 50]);
+  assert.equal(old.relics.length, 0, 'old counters do not fabricate collection records');
+  const battle = JSON.parse(JSON.stringify(run));
+  battle.currentEnergy = battle.maxEnergy;
+  assert.equal(relics.applyCraneBattleRelics(battle, NodeType.BOSS), 4);
+  assert.deepEqual([battle.strength, battle.block, battle.currentHp, battle.currentEnergy], [5, 15, 32, 6]);
+  assert.deepEqual(battle.powers, { REGEN: 2, DEXTERITY: 1, METALLICIZE: 2, THORNS: 3 });
+  assert.equal(relics.getCraneTurnEnergy(battle, 1), 0);
+  assert.equal(relics.getCraneTurnEnergy(battle, 2), 1);
+  assert.equal(relics.getCraneTurnEnergy(battle, 3), 0);
+  const commonBattle = JSON.parse(JSON.stringify(run));
+  commonBattle.currentHp = 45;
+  assert.equal(relics.applyCraneBattleRelics(commonBattle, NodeType.COMBAT), 2);
+  assert.equal(commonBattle.block, 7, 'the Aster trophy only works in the boss/elite encounters');
+  console.log('Crane relic tests: 18 unique exclusive relics, paired assets, 9 new real effects, zero G, old-save benefits and repeated claims verified.');
   console.log('Crane game trigger, collision, angle preservation, and sprite-use checks passed.');
 } finally {
   await server.close();

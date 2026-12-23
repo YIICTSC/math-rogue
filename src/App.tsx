@@ -71,9 +71,6 @@ type HighSchoolBattleVoiceAction = 'attack' | 'summon' | 'block' | 'power' | 'da
 const NON_FINISH_BATTLE_VOICE_RATE = 0.3;
 const BATTLE_VOICE_REPLY_DELAY_MS = 420;
 
-const CRANE_BATTLE_STRENGTH_COUNTER = 'CRANE_PRIZE_BATTLE_STRENGTH';
-const CRANE_BATTLE_BLOCK_COUNTER = 'CRANE_PRIZE_BATTLE_BLOCK';
-const CRANE_BATTLE_DRAW_COUNTER = 'CRANE_PRIZE_BATTLE_DRAW';
 const ENDLESS_REWARD_PROFILE_KEY = 'learning-rogue-endless-rewards-v1';
 
 const readEndlessProfileRewards = (): Record<string, number> => {
@@ -158,30 +155,6 @@ const applyEndlessRewardChoice = (player: Player, choice: EndlessRewardChoice): 
     }
 };
 
-const applyCranePermanentEffect = (player: Player, kind: CranePermanentEffectKind, amount: number): void => {
-    if (!Number.isFinite(amount) || amount <= 0) return;
-    switch (kind) {
-        case 'MAX_HP':
-            player.maxHp += amount;
-            player.currentHp = Math.min(player.maxHp, player.currentHp + amount);
-            break;
-        case 'MAX_ENERGY':
-            player.maxEnergy += amount;
-            break;
-        case 'BATTLE_STRENGTH':
-            player.relicCounters[CRANE_BATTLE_STRENGTH_COUNTER] = (player.relicCounters[CRANE_BATTLE_STRENGTH_COUNTER] || 0) + amount;
-            break;
-        case 'BATTLE_BLOCK':
-            player.relicCounters[CRANE_BATTLE_BLOCK_COUNTER] = (player.relicCounters[CRANE_BATTLE_BLOCK_COUNTER] || 0) + amount;
-            break;
-        case 'BATTLE_DRAW':
-            player.relicCounters[CRANE_BATTLE_DRAW_COUNTER] = (player.relicCounters[CRANE_BATTLE_DRAW_COUNTER] || 0) + amount;
-            break;
-        default:
-            break;
-    }
-};
-
 // `retained` is transient battle UI/state metadata.  It must not leak into a
 // discard/draw cycle, otherwise a previously retained card could be shown as
 // retained again when it is drawn normally later in the battle.
@@ -238,7 +211,7 @@ import {
     CRANE_REPLAY_COST,
     shouldTriggerCraneEvent,
 } from './mini-games/crane-game/craneGameEngine';
-import type { CranePermanentEffectKind, CranePrizeId } from './mini-games/crane-game/craneGameEngine';
+import { applyCraneBattleRelics, collectCraneRelics, craneRelicId, getCraneRelicText, getCraneTurnEnergy, getOwnedCranePrizes } from './mini-games/crane-game/craneRelics';
 import DodgeballShooting from './components/DodgeballShooting';
 import BasketballLayupShooting from './components/BasketballLayupShooting';
 import FinalBridgeScreen from './components/FinalBridgeScreen';
@@ -3797,10 +3770,7 @@ const App: React.FC = () => {
 
         const eventStrengthBonus = p.relicCounters['EVENT_STRENGTH_BONUS'] || 0;
         if (eventStrengthBonus > 0) p.strength += eventStrengthBonus;
-        const craneBattleStrength = p.relicCounters[CRANE_BATTLE_STRENGTH_COUNTER] || 0;
-        if (craneBattleStrength > 0) p.strength += craneBattleStrength;
-        const craneBattleBlock = p.relicCounters[CRANE_BATTLE_BLOCK_COUNTER] || 0;
-        if (craneBattleBlock > 0) p.block += craneBattleBlock;
+        const craneOpeningDraw = applyCraneBattleRelics(p, nodeType);
         if (p.relics.find(r => r.id === 'HAPPY_FLOWER')) p.relicCounters['HAPPY_FLOWER'] = 0;
         if (p.relics.find(r => r.id === 'VAJRA')) p.strength += 1;
         if (p.relics.find(r => r.id === 'HACHIMAKI')) p.powers['DEXTERITY'] = (p.powers['DEXTERITY'] || 0) + 1;
@@ -3863,7 +3833,7 @@ const App: React.FC = () => {
         let drawCount = HAND_SIZE + applyEnemyHeroRelics(p) + (furnitureBonus?applyHomeBattleBonus(p,furnitureBonus):0);
         if (p.relics.find(r => r.id === 'SNAKE_RING')) drawCount += 2;
         if (p.relics.find(r => r.id === 'SNECKO_EYE')) drawCount += 2;
-        drawCount += p.relicCounters[CRANE_BATTLE_DRAW_COUNTER] || 0;
+        drawCount += craneOpeningDraw;
 
         for (let i = 0; i < drawCount; i++) {
             const drawn = p.drawPile.pop();
@@ -6666,7 +6636,7 @@ const App: React.FC = () => {
                 p.completedSpecialEducation = true;
             }
             if (completedNode?.type === NodeType.EVENT) {
-                if (hasRelic(p, 'FIELD_TRIP_BADGE')) p.gold += 15;
+                if (prev.craneGameContext !== 'EVENT' && hasRelic(p, 'FIELD_TRIP_BADGE')) p.gold += 15;
                 if (hasRelic(p, 'SECRET_BASE_MAP')) p.currentHp = Math.min(p.maxHp, p.currentHp + 3);
                 if (hasRelic(p, 'PTA_HANDOUT')) p.relicCounters['PTA_HANDOUT_ENERGY'] = 1;
             }
@@ -6709,7 +6679,8 @@ const App: React.FC = () => {
                 player: p,
                 map: newMap,
                 screen: GameScreen.MAP,
-                currentEventTitle: undefined
+                currentEventTitle: undefined,
+                craneGameContext: undefined
             };
         });
         if (shouldAdvanceCoopDecisionOwner) {
@@ -6729,64 +6700,41 @@ const App: React.FC = () => {
     }, [gameState.challengeMode]);
 
     const handleCraneGameComplete = useCallback((result: CraneGameResult) => {
-        const isMainEvent = stateRef.current.craneGameContext === 'EVENT';
-        if (isMainEvent && !isUiPreviewMode && result.outcome === 'WIN') {
-            recordMiniGameScore('adventure_crane_prizes', new Set(result.prizeIds ?? (result.prizeId ? [result.prizeId] : [])).size);
-        }
-        if (!isMainEvent) {
+        const state = stateRef.current;
+        if (state.screen !== GameScreen.MINI_GAME_CRANE) return;
+        if (state.craneGameContext !== 'EVENT') {
             setGameState(prev => ({
-                ...prev,
-                screen: GameScreen.MINI_GAME_SELECT,
-                craneGameContext: undefined,
-                currentEventTitle: undefined
+                ...prev, screen: GameScreen.MINI_GAME_SELECT,
+                craneGameContext: undefined, currentEventTitle: undefined,
             }));
             audioService.playBGM('menu');
             return;
         }
 
-        const deliveredPrizeIds = result.outcome === 'WIN'
-            ? Array.from(new Set(result.prizeIds ?? (result.prizeId ? [result.prizeId as CranePrizeId] : [])))
-            : [];
+        const candidates = new Set(result.outcome === 'WIN' ? result.prizeIds : []);
+        const wonPrizeIds = CRANE_PRIZES.filter(prize => candidates.has(prize.id)).map(prize => prize.id);
+        if (!isUiPreviewMode && wonPrizeIds.length > 0) {
+            for (const prizeId of wonPrizeIds) storageService.saveUnlockedRelic(craneRelicId(prizeId));
+            recordMiniGameScore('adventure_crane_prizes', wonPrizeIds.length);
+        }
         setGameState(prev => {
-            const nextPlayer: Player = {
-                ...prev.player,
-                gold: prev.player.gold + result.goldReward,
-                relicCounters: { ...prev.player.relicCounters },
-            };
-            // The crane event can occur once per floor (act). Apply every
-            // delivered prize in this event once; the same prize may grant its
-            // permanent effect again on a later floor.
-            const newlyAppliedEffects = deliveredPrizeIds.flatMap((prizeId) => {
-                const prize = CRANE_PRIZES.find(candidate => candidate.id === prizeId);
-                if (!prize) return [];
-                applyCranePermanentEffect(nextPlayer, prize.permanentEffect.kind, prize.permanentEffect.amount);
-                return [prize.permanentEffect];
-            });
-            const effectTextJa = newlyAppliedEffects.map(effect => effect.label.ja).join('、');
-            const effectTextHira = newlyAppliedEffects.map(effect => effect.label.hira).join('、');
-            const effectTextEn = newlyAppliedEffects.map(effect => effect.label.en).join(', ');
-            const winLog = languageMode === 'ENGLISH'
-                ? `Prize get! You got ${result.prizeLabel ?? 'a prize'} and ${result.goldReward}G.${effectTextEn ? ` Permanent bonus: ${effectTextEn}.` : ''}`
-                : languageMode === 'HIRAGANA'
-                    ? `けいひん ゲット！「${result.prizeLabel ?? 'けいひん'}」と${result.goldReward}Gを てにいれた。${effectTextHira ? `ほんぺんの えいぞく こうか：${effectTextHira}。` : ''}`
-                    : `景品ゲット！「${result.prizeLabel ?? '景品'}」と${result.goldReward}Gを手に入れた。${effectTextJa ? `本編の永続効果：${effectTextJa}。` : ''}`;
-            const loseLog = languageMode === 'ENGLISH'
-                ? result.reason === 'SLIPPED'
-                    ? `${result.prizeLabel ?? 'The prize'} slipped on the way to the chute, but you received an ${result.goldReward}G consolation prize.`
-                    : `The claw missed, but you received an ${result.goldReward}G consolation prize.`
-                : languageMode === 'HIRAGANA'
-                    ? result.reason === 'SLIPPED'
-                        ? `「${result.prizeLabel ?? 'けいひん'}」は かくとくぐちまでに おちたが、さんかしょうとして${result.goldReward}Gを えた。`
-                        : `あーむは からぶりしたが、さんかしょうとして${result.goldReward}Gを えた。`
-                    : result.reason === 'SLIPPED'
-                        ? `「${result.prizeLabel ?? '景品'}」は獲得口までに落ちたが、参加賞として${result.goldReward}Gを得た。`
-                        : `アームは空振りしたが、参加賞として${result.goldReward}Gを得た。`;
-            return {
-                ...prev,
-                player: nextPlayer,
-                narrativeLog: [...prev.narrativeLog, result.outcome === 'WIN' ? winLog : loseLog],
-                craneGameContext: undefined,
-            };
+            if (prev.screen !== GameScreen.MINI_GAME_CRANE || prev.craneGameContext !== 'EVENT') return prev;
+            const player = collectCraneRelics(prev.player, wonPrizeIds);
+            const labels = wonPrizeIds
+                .map(id => getCraneRelicText(craneRelicId(id), languageMode)?.name ?? '')
+                .filter(Boolean).join(languageMode === 'ENGLISH' ? ', ' : '、');
+            const line = wonPrizeIds.length > 0
+                ? languageMode === 'ENGLISH' ? `Relics collected: ${labels}.`
+                    : languageMode === 'HIRAGANA' ? `レリックを てにいれた：${labels}。`
+                    : `レリックを手に入れた：${labels}。`
+                : result.reason === 'SLIPPED'
+                    ? languageMode === 'ENGLISH' ? 'The prize slipped before the chute.'
+                        : languageMode === 'HIRAGANA' ? 'かくとくぐちの まえで けいひんが おちた。'
+                        : '獲得口の手前で景品が落ちた。'
+                    : languageMode === 'ENGLISH' ? 'No relic collected.'
+                        : languageMode === 'HIRAGANA' ? 'レリックは とれなかった。'
+                        : 'レリックは取れなかった。';
+            return { ...prev, player, narrativeLog: [...prev.narrativeLog, line] };
         });
         handleNodeComplete();
     }, [handleNodeComplete, isUiPreviewMode, languageMode]);
@@ -6802,7 +6750,7 @@ const App: React.FC = () => {
 
     const handleCraneGameBack = useCallback(() => {
         if (stateRef.current.craneGameContext === 'EVENT') {
-            handleCraneGameComplete({ outcome: 'LOSE', reason: 'MISSED', prizeId: null, prizeIds: [], prizeLabel: null, goldReward: 8, permanentEffects: [] });
+            handleCraneGameComplete({ outcome: 'LOSE', reason: 'MISSED', prizeIds: [], prizeLabel: null });
             return;
         }
         setGameState(prev => ({
@@ -9913,6 +9861,7 @@ const App: React.FC = () => {
                 );
                 if (
                     gameState.challengeMode !== 'COOP'
+                    && getOwnedCranePrizes(p).length < CRANE_PRIZES.length
                     && shouldTriggerCraneEvent(Math.random(), nextState.act, lastCraneAct)
                 ) {
                     const cranePlayer = {
@@ -12668,7 +12617,7 @@ const App: React.FC = () => {
                     p.relicCounters['HAPPY_FLOWER'] = current;
                 }
             }
-            let baseEnergy = p.maxEnergy + p.nextTurnEnergy + devaBonus + extraEnergy;
+            let baseEnergy = p.maxEnergy + p.nextTurnEnergy + devaBonus + extraEnergy + getCraneTurnEnergy(p, prev.turn + 1);
             if (p.relics.find(r => r.id === 'ICE_CREAM')) {
                 baseEnergy += p.currentEnergy;
             }
@@ -21590,6 +21539,7 @@ const App: React.FC = () => {
                             onCraneComplete={handleCraneGameComplete}
                             onCraneReplay={handleCraneGameReplay}
                             craneGold={gameState.player.gold}
+                            craneOwnedPrizes={getOwnedCranePrizes(gameState.player)}
                             craneEventMode={gameState.craneGameContext === 'EVENT'}
                         />
                         </RecentMiniGameLaunch.Provider>

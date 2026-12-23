@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Crosshair, RotateCcw, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Crosshair, Gem, RotateCcw, Sparkles } from 'lucide-react';
 import { LanguageMode } from '../../types';
 import { audioService } from '../../services/audioService';
 import { assetUrl } from '../../utils/assetPaths';
@@ -17,8 +17,11 @@ import {
   getHangingPrizeRotation,
   interpolateCraneX,
   getPrizePose,
+  getCranePrizeArtPath,
 } from './craneGameEngine';
-import type { CraneCatch, CranePermanentEffect, CranePrizeDefinition, CranePrizeId } from './craneGameEngine';
+import type { CraneCatch, CranePrizeDefinition, CranePrizeId } from './craneGameEngine';
+import { craneLocalized } from './craneRelics';
+import './craneResult.css';
 
 type CranePhase = 'AIM' | 'DROPPING' | 'CLOSING' | 'LIFTING' | 'CARRYING' | 'DROPPING_INTO_CHUTE' | 'FALLING' | 'RESULT';
 type CraneDropReason = 'MISSED' | 'SLIPPED' | 'DELIVERED';
@@ -26,13 +29,9 @@ type CraneDropReason = 'MISSED' | 'SLIPPED' | 'DELIVERED';
 export interface CraneGameResult {
   outcome: 'WIN' | 'LOSE';
   reason: CraneDropReason;
-  prizeId: string | null;
-  /** All prizes delivered during this attempt, including chute-chain drops. */
-  prizeIds?: CranePrizeId[];
+  /** All prizes physically delivered during the event, including paid replays and chain drops. */
+  prizeIds: CranePrizeId[];
   prizeLabel: string | null;
-  goldReward: number;
-  /** Permanent main-game effects represented by the delivered prizes. */
-  permanentEffects?: CranePermanentEffect[];
 }
 
 interface CraneGameProps {
@@ -41,6 +40,7 @@ interface CraneGameProps {
   onCraneReplay?: () => boolean;
   /** Current main-game wallet balance, shown when replay is available. */
   craneGold?: number;
+  craneOwnedPrizes?: readonly CranePrizeId[];
   languageMode?: LanguageMode;
   eventMode?: boolean;
 }
@@ -101,8 +101,8 @@ const shufflePrizes = (prizes: CranePrizeDefinition[]): CranePrizeDefinition[] =
   return shuffled;
 };
 
-const selectRandomPrizes = (): CranePrizeDefinition[] => (
-  shufflePrizes(CRANE_PRIZES).slice(0, Math.min(CRANE_PRIZES_PER_GAME, CRANE_PRIZES.length))
+const selectRandomPrizes = (ownedIds: readonly CranePrizeId[] = []): CranePrizeDefinition[] => (
+  shufflePrizes(CRANE_PRIZES.filter(prize => !ownedIds.includes(prize.id))).slice(0, CRANE_PRIZES_PER_GAME)
 );
 
 const createInitialPrizeMotions = (prizes: CranePrizeDefinition[]): PrizeMotionMap => {
@@ -203,11 +203,14 @@ const CraneGame: React.FC<CraneGameProps> = ({
   onCraneComplete,
   onCraneReplay,
   craneGold,
+  craneOwnedPrizes,
   languageMode = 'JAPANESE',
   eventMode = false,
 }) => {
   const [phase, setPhase] = useState<CranePhase>('AIM');
-  const [activePrizes] = useState<CranePrizeDefinition[]>(() => selectRandomPrizes());
+  const [activePrizes, setActivePrizes] = useState<CranePrizeDefinition[]>(() => selectRandomPrizes(eventMode ? craneOwnedPrizes : undefined));
+  const resultDialog = useRef<HTMLDialogElement>(null);
+  const resultTitle = useId();
   const [claw, setClaw] = useState({ x: 50, y: CLAW_TOP_Y });
   const [elapsedMs, setElapsedMs] = useState(0);
   const [caught, setCaught] = useState<CraneCatch | null>(null);
@@ -217,7 +220,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
   const [chuteDelivered, setChuteDelivered] = useState(false);
   const [bonusPrizeIds, setBonusPrizeIds] = useState<CranePrizeId[]>([]);
   const [deliveredPrizeIds, setDeliveredPrizeIds] = useState<CranePrizeId[]>([]);
-  const [attemptHistory, setAttemptHistory] = useState<CraneGameResult[]>([]);
+  const [earlierPrizeIds, setEarlierPrizeIds] = useState<CranePrizeId[]>([]);
   const [replayDenied, setReplayDenied] = useState(false);
   const [prizeMotions, setPrizeMotions] = useState<PrizeMotionMap>(() => createInitialPrizeMotions(activePrizes));
   // The animation loop and the rendered sprites must read the same position.
@@ -290,59 +293,31 @@ const CraneGame: React.FC<CraneGameProps> = ({
     ];
   }, [activePrizes, bonusPrizeIds, caught, chuteDelivered, deliveredPrizeIds]);
 
-  const attemptResult = useMemo<CraneGameResult>(() => {
-    const won = deliveredPrizes.length > 0;
-    const displayedPrizes = won ? deliveredPrizes : caught ? [caught.prize] : [];
-    const prizeLabel = displayedPrizes.length > 0
-      ? displayedPrizes.map((prize) => copy(languageMode, prize.label.ja, prize.label.hira, prize.label.en)).join(' ＋ ')
-      : null;
-    return {
-      outcome: won ? 'WIN' : 'LOSE',
-      reason: won ? 'DELIVERED' : caught ? dropReason : 'MISSED',
-      prizeId: deliveredPrizes[0]?.id ?? caught?.prize.id ?? null,
-      prizeIds: deliveredPrizes.map((prize) => prize.id),
-      prizeLabel,
-      goldReward: won ? deliveredPrizes.reduce((total, prize) => total + prize.goldReward, 0) : 8,
-      permanentEffects: deliveredPrizes.map((prize) => prize.permanentEffect),
-    };
-  }, [caught, deliveredPrizes, dropReason, languageMode]);
+  const attemptResult = useMemo<CraneGameResult>(() => ({
+    outcome: deliveredPrizes.length ? 'WIN' : 'LOSE',
+    reason: deliveredPrizes.length ? 'DELIVERED' : caught ? dropReason : 'MISSED',
+    prizeIds: deliveredPrizes.map(prize => prize.id),
+    prizeLabel: deliveredPrizes.length ? deliveredPrizes.map(prize => craneLocalized(prize.label, languageMode)).join(' ＋ ')
+      : caught ? craneLocalized(caught.prize.label, languageMode) : null,
+  }), [caught, deliveredPrizes, dropReason, languageMode]);
 
-  // A paid replay is still part of the same main-game event. Keep earlier
-  // attempts in the completion payload so a prize won before replay is not
-  // lost, while the result overlay below intentionally shows only the current
-  // attempt for readability.
   const result = useMemo<CraneGameResult>(() => {
-    if (attemptHistory.length === 0) return attemptResult;
-    const allPrizeIds = Array.from(new Set(
-      attemptHistory.flatMap((entry) => entry.prizeIds ?? (entry.prizeId ? [entry.prizeId as CranePrizeId] : []))
-        .concat(attemptResult.prizeIds ?? (attemptResult.prizeId ? [attemptResult.prizeId as CranePrizeId] : [])),
-    ));
-    const winningLabels = attemptHistory
-      .filter((entry) => entry.outcome === 'WIN' && entry.prizeLabel)
-      .map((entry) => entry.prizeLabel as string)
-      .concat(attemptResult.outcome === 'WIN' && attemptResult.prizeLabel ? [attemptResult.prizeLabel] : []);
-    const permanentEffects = attemptHistory
-      .flatMap((entry) => entry.permanentEffects ?? [])
-      .concat(attemptResult.permanentEffects ?? []);
-    const hasWin = allPrizeIds.length > 0;
+    if (!earlierPrizeIds.length) return attemptResult;
+    const ids = [...new Set([...earlierPrizeIds, ...attemptResult.prizeIds])];
     return {
-      ...attemptResult,
-      outcome: hasWin ? 'WIN' : attemptResult.outcome,
-      reason: hasWin ? 'DELIVERED' : attemptResult.reason,
-      prizeId: allPrizeIds[0] ?? attemptResult.prizeId,
-      prizeIds: allPrizeIds,
-      prizeLabel: winningLabels.length > 0 ? winningLabels.join(' ＋ ') : attemptResult.prizeLabel,
-      goldReward: attemptHistory.reduce((total, entry) => total + entry.goldReward, 0) + attemptResult.goldReward,
-      permanentEffects,
+      outcome: 'WIN',
+      reason: 'DELIVERED',
+      prizeIds: ids,
+      prizeLabel: ids.map(id => activePrizes.find(prize => prize.id === id))
+        .filter((prize): prize is CranePrizeDefinition => Boolean(prize))
+        .map(prize => craneLocalized(prize.label, languageMode)).join(' ＋ '),
     };
-  }, [attemptHistory, attemptResult]);
+  }, [activePrizes, attemptResult, earlierPrizeIds, languageMode]);
 
-  const currentResultPrizes = useMemo<CranePrizeDefinition[]>(() => {
-    const prizes = (attemptResult.prizeIds ?? [])
-      .map((prizeId) => activePrizes.find((prize) => prize.id === prizeId))
-      .filter((prize): prize is CranePrizeDefinition => Boolean(prize));
-    return prizes.length > 0 ? prizes : caught ? [caught.prize] : [];
-  }, [activePrizes, attemptResult.prizeIds, caught]);
+  const securedPrizes = result.prizeIds
+    .map(prizeId => activePrizes.find(prize => prize.id === prizeId))
+    .filter((prize): prize is CranePrizeDefinition => Boolean(prize));
+  const cabinetHasPrize = activePrizes.some(prize => prizeMotions[prize.id]?.status !== 'REMOVED');
 
   const resetGame = useCallback(() => {
     finishSubmittedRef.current = false;
@@ -371,19 +346,25 @@ const CraneGame: React.FC<CraneGameProps> = ({
     fallStartX.current = 50;
     contactedPrizeIds.current = new Set();
     chainContactedPrizeIds.current = new Set();
-    // Replay is another attempt in the same cabinet. Keep the selected six and
-    // their motion map so a rolled, slipped, or removed prize is not silently
-    // re-positioned between attempts. A fresh random lineup is selected when
-    // the crane-game screen is entered (the initial state above).
+    // Paid attempts share the same shelf and preserve every earlier catch.
+    // Free practice offers a fresh lineup rather than an empty spent cabinet.
+    if (!eventMode) {
+      const prizes = selectRandomPrizes();
+      const freshMotions = createInitialPrizeMotions(prizes);
+      activePrizesRef.current = prizes;
+      prizeMotionsRef.current = freshMotions;
+      setActivePrizes(prizes);
+      setPrizeMotions(freshMotions);
+    }
     const initialPosition = { x: 50, y: CLAW_TOP_Y };
     clawPositionRef.current = initialPosition;
     setClaw(initialPosition);
     setPhase('AIM');
     audioService.playSound('select');
-  }, []);
+  }, [eventMode]);
 
   const replay = useCallback(() => {
-    if (finishSubmittedRef.current || replaySubmittedRef.current || !eventMode || phase !== 'RESULT' || !onCraneReplay) return;
+    if (finishSubmittedRef.current || replaySubmittedRef.current || !eventMode || phase !== 'RESULT' || !onCraneReplay || !cabinetHasPrize) return;
     if (!onCraneReplay()) {
       setReplayDenied(true);
       audioService.playSound('wrong');
@@ -393,9 +374,9 @@ const CraneGame: React.FC<CraneGameProps> = ({
     // charge the replay fee twice while React is still batching the update.
     replaySubmittedRef.current = true;
     setReplayDenied(false);
-    setAttemptHistory((history) => [...history, attemptResult]);
+    setEarlierPrizeIds(result.prizeIds);
     resetGame();
-  }, [attemptResult, eventMode, onCraneReplay, phase, resetGame]);
+  }, [cabinetHasPrize, eventMode, onCraneReplay, phase, resetGame, result.prizeIds]);
 
   useEffect(() => {
     if (phase === 'AIM') replaySubmittedRef.current = false;
@@ -850,12 +831,26 @@ const CraneGame: React.FC<CraneGameProps> = ({
   };
 
   const finish = useCallback(() => {
-    if (phase !== 'RESULT' || finishSubmittedRef.current) return;
+    if (finishSubmittedRef.current) return;
     finishSubmittedRef.current = true;
     setFinishSubmitted(true);
     if (onCraneComplete) onCraneComplete(result);
     else onBack();
-  }, [onBack, onCraneComplete, phase, result]);
+  }, [onBack, onCraneComplete, result]);
+
+  const leave = () => {
+    if (phase === 'RESULT' || (eventMode && result.prizeIds.length > 0)) finish();
+    else onBack();
+  };
+
+  useEffect(() => {
+    if (phase !== 'RESULT') return;
+    const dialog = resultDialog.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-gamepad-initial-choice]')?.focus({ preventScroll: true });
+    return () => { if (dialog.open) dialog.close(); };
+  }, [phase]);
 
   const isHoldingPrize = Boolean(caught && caughtMode === 'CLAW' && (
     phase === 'CLOSING'
@@ -869,7 +864,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
   return (
     <main className="crane-game-screen" data-gamepad-initial-scope="crane-game">
       <div className="crane-game-machine" style={{ backgroundImage: `url("${assetUrl(CABINET_BACKGROUND)}")` }}>
-        <button type="button" className="crane-game-back" onClick={phase === 'RESULT' ? finish : onBack} aria-label={copy(languageMode, '戻る', 'もどる', 'Back')}>
+        <button type="button" className="crane-game-back" onClick={leave} aria-label={copy(languageMode, '戻る', 'もどる', 'Back')}>
           <ArrowLeft size={18} />
         </button>
 
@@ -925,10 +920,10 @@ const CraneGame: React.FC<CraneGameProps> = ({
         </div>
 
         <div className="crane-game-controls" aria-label={copy(languageMode, '操作ボタン', 'そうさ ボタン', 'Controls')}>
-          <button type="button" onPointerDown={() => beginMove(-1)} onPointerUp={stopMove} onPointerCancel={stopMove} onPointerLeave={stopMove} onClick={() => nudgeMove(-1)} disabled={phase !== 'AIM'}>
+          <button type="button" aria-label={copy(languageMode, '左へ動かす', 'ひだりへ うごかす', 'Move left')} onPointerDown={() => beginMove(-1)} onPointerUp={stopMove} onPointerCancel={stopMove} onPointerLeave={stopMove} onClick={() => nudgeMove(-1)} disabled={phase !== 'AIM'}>
             <ChevronLeft />
           </button>
-          <button type="button" onPointerDown={() => beginMove(1)} onPointerUp={stopMove} onPointerCancel={stopMove} onPointerLeave={stopMove} onClick={() => nudgeMove(1)} disabled={phase !== 'AIM'}>
+          <button type="button" aria-label={copy(languageMode, '右へ動かす', 'みぎへ うごかす', 'Move right')} onPointerDown={() => beginMove(1)} onPointerUp={stopMove} onPointerCancel={stopMove} onPointerLeave={stopMove} onClick={() => nudgeMove(1)} disabled={phase !== 'AIM'}>
             <ChevronRight />
           </button>
           <button
@@ -943,96 +938,97 @@ const CraneGame: React.FC<CraneGameProps> = ({
           </button>
         </div>
 
-        {phase === 'RESULT' && (
-          <div
-            className={`crane-game-result${currentResultPrizes.length <= 1 ? ' is-single-prize' : ''}`}
-            role="dialog"
-            aria-modal="true"
-            data-gamepad-navigation-root
-          >
-            <div
-              className={`crane-game-result-prizes${currentResultPrizes.length <= 1 ? ' is-single' : ''}`}
-              aria-label={copy(languageMode, '今回獲得した景品', 'こんかい かくとくした けいひん', 'Prizes won this turn')}
-            >
-              {currentResultPrizes.length > 0
-                ? currentResultPrizes.map((prize) => (
-                    <Sprite
-                      key={`result-${prize.id}`}
-                      index={prize.spriteIndex}
-                      className="crane-game-result-prize"
-                      sheet={prize.spriteSheet}
-                      columns={prize.spriteColumns}
-                      rows={prize.spriteRows}
-                      aspectRatio={prize.spriteAspectRatio}
-                    />
-                  ))
-                : caught
-                  ? <Sprite
-                      index={caught.prize.spriteIndex}
-                      className="crane-game-result-prize"
-                      sheet={caught.prize.spriteSheet}
-                      columns={caught.prize.spriteColumns}
-                      rows={caught.prize.spriteRows}
-                      aspectRatio={caught.prize.spriteAspectRatio}
-                    />
-                  : <Sprite index={15} className="crane-game-result-prize" />}
-            </div>
-            <div className="crane-game-result-copy">
-              <Sparkles aria-hidden="true" />
-              <h2>
-                {attemptResult.outcome === 'WIN'
-                  ? copy(languageMode, '景品ゲット！', 'けいひん ゲット！', 'PRIZE GET!')
-                  : caught && dropReason === 'SLIPPED'
-                    ? copy(languageMode, '途中でポロリ…', 'とちゅうで ポロリ…', 'SLIPPED ON THE WAY…')
-                    : copy(languageMode, 'おしい！', 'おしい！', 'SO CLOSE!')}
-              </h2>
-              <p>
-                {attemptResult.outcome === 'WIN'
-                  ? attemptResult.prizeLabel
-                  : caught
-                    ? copy(languageMode, 'あと少しで獲得口だった…', 'あと すこしで かくとくぐちだった…', 'It almost made the chute…')
-                  : copy(languageMode, '参加賞をもらった', 'さんかしょうを もらった', 'You received a consolation prize')}
-              </p>
-              {eventMode && attemptResult.outcome === 'WIN' && currentResultPrizes.length > 0 && (
-                <div className="crane-game-result-effects" aria-label={copy(languageMode, '本編の永続効果', 'ほんぺんの えいぞく こうか', 'Permanent bonuses')}>
-                  <span>{copy(languageMode, '本編の永続効果', 'ほんぺんの えいぞく こうか', 'PERMANENT BONUS')}</span>
-                  {currentResultPrizes.map((prize) => (
-                    <strong key={`effect-${prize.id}`}>
-                      {copy(languageMode, prize.permanentEffect.label.ja, prize.permanentEffect.label.hira, prize.permanentEffect.label.en)}
-                    </strong>
-                  ))}
-                </div>
-              )}
-              {eventMode && replayDenied && (
-                <small className="crane-game-replay-denied">
-                  {copy(languageMode, `リプレイには${CRANE_REPLAY_COST}G必要です`, `リプレイには${CRANE_REPLAY_COST}Gひつようです`, `You need ${CRANE_REPLAY_COST}G to replay`)}
-                </small>
-              )}
-              {eventMode && <strong>{attemptResult.goldReward}G</strong>}
-              {eventMode && (
-                <span className="crane-game-result-wallet" role="status" aria-live="polite">
-                  {copy(languageMode, '所持G', 'しょじG', 'G ON HAND')}: {craneGold ?? 0}G
-                </span>
-              )}
-            </div>
-            <div className="crane-game-result-actions">
-              {eventMode && (
-                <button type="button" onClick={replay} disabled={!onCraneReplay || finishSubmitted}>
-                  <RotateCcw size={17} /> {copy(languageMode, `リプレイ（${CRANE_REPLAY_COST}G）`, `リプレイ（${CRANE_REPLAY_COST}G）`, `REPLAY (${CRANE_REPLAY_COST}G)`)}
-                </button>
-              )}
-              {!eventMode && (
-                <button type="button" onClick={resetGame}>
-                  <RotateCcw size={17} /> {copy(languageMode, 'もう一度', 'もういちど', 'PLAY AGAIN')}
-                </button>
-              )}
-              <button type="button" data-gamepad-initial-choice onClick={finish} disabled={finishSubmitted}>
-                {eventMode ? copy(languageMode, '受け取って進む', 'うけとって すすむ', 'CLAIM & CONTINUE') : copy(languageMode, '終了', 'おわる', 'FINISH')}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+      {phase === 'RESULT' && (
+        <dialog
+          ref={resultDialog}
+          className="crane-relic-result"
+          data-outcome={attemptResult.outcome.toLowerCase()}
+          aria-labelledby={resultTitle}
+          data-gamepad-modal
+          data-gamepad-navigation-root
+          onCancel={event => { event.preventDefault(); finish(); }}
+        >
+          <header className="crane-relic-result-header">
+            {attemptResult.outcome === 'WIN' ? <Sparkles aria-hidden="true" /> : <Crosshair aria-hidden="true" />}
+            <div>
+              <small>{copy(languageMode, '放課後クレーン', 'ほうかご クレーン', 'AFTER-SCHOOL CRANE')}</small>
+              <h2 id={resultTitle}>{attemptResult.outcome === 'WIN'
+                ? eventMode ? copy(languageMode, 'レリック獲得！', 'レリック ゲット！', 'RELIC FOUND!')
+                  : copy(languageMode, '景品ゲット！', 'けいひん ゲット！', 'PRIZE GET!')
+                : attemptResult.reason === 'SLIPPED'
+                  ? copy(languageMode, '途中でポロリ…', 'とちゅうで ポロリ…', 'SLIPPED ON THE WAY…')
+                  : copy(languageMode, 'おしい！', 'おしい！', 'SO CLOSE!')}</h2>
+            </div>
+          </header>
+          <div className="crane-relic-result-content">
+            {attemptResult.outcome === 'LOSE' && (
+              <div className="crane-relic-result-miss">
+                {caught && (
+                  <img
+                    src={assetUrl(getCranePrizeArtPath(caught.prize.id))}
+                    alt={craneLocalized(caught.prize.label, languageMode)}
+                    draggable={false}
+                    width={76}
+                    height={76}
+                  />
+                )}
+                <p>{attemptResult.reason === 'SLIPPED'
+                  ? copy(languageMode, '景品が獲得口の手前で落ちました。', 'けいひんが かくとくぐちの てまえで おちました。', 'The prize fell just before the chute.')
+                  : copy(languageMode, '今回のアームは景品に届きませんでした。', 'こんかいの アームは けいひんに とどきませんでした。', 'The claw did not reach a prize this time.')}</p>
+              </div>
+            )}
+            {securedPrizes.length > 0 && (
+              <>
+                <p className="crane-relic-result-caption"><Gem size={15} aria-hidden="true" />
+                  {eventMode
+                    ? copy(languageMode, 'このイベントで獲得したレリック', 'このイベントで てにいれた レリック', 'Relics secured in this event')
+                    : copy(languageMode, '練習プレイ：レリックは本編に追加されません', 'れんしゅうでは レリックは ふえません', 'Practice only: prizes do not go into the collection')}
+                </p>
+                <ul className="crane-relic-result-list">
+                  {securedPrizes.map(prize => (
+                    <li key={prize.id} data-crane-result-prize={prize.id}>
+                      <img src={assetUrl(getCranePrizeArtPath(prize.id))} alt="" width={96} height={96} draggable={false} />
+                      <div>
+                        <strong>{craneLocalized(prize.label, languageMode)}</strong>
+                        {eventMode && <span>{craneLocalized(prize.permanentEffect.label, languageMode)}</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+          {eventMode && (
+            <div className="crane-relic-result-replay-info">
+              <p>{copy(languageMode, '所持G', 'しょじG', 'G ON HAND')}: {craneGold ?? 0}G</p>
+              {!cabinetHasPrize && <p>{copy(languageMode, '景品はすべて取りました。', 'けいひんは すべて とりました。', 'Every prize has been collected.')}</p>}
+              {replayDenied && (
+                <p role="status">{copy(languageMode, `リプレイには${CRANE_REPLAY_COST}G必要です。`, `リプレイには${CRANE_REPLAY_COST}G ひつようです。`, `You need ${CRANE_REPLAY_COST}G to replay.`)}</p>
+              )}
+            </div>
+          )}
+          <footer className="crane-relic-result-actions">
+            {eventMode && cabinetHasPrize && (
+              <button type="button" onClick={replay} disabled={!onCraneReplay || finishSubmitted}>
+                <RotateCcw size={16} /> {copy(languageMode, `リプレイ（${CRANE_REPLAY_COST}G）`, `リプレイ（${CRANE_REPLAY_COST}G）`, `REPLAY (${CRANE_REPLAY_COST}G)`)}
+              </button>
+            )}
+            {!eventMode && (
+              <button type="button" onClick={resetGame}>
+                <RotateCcw size={16} /> {copy(languageMode, 'もう一度', 'もういちど', 'PLAY AGAIN')}
+              </button>
+            )}
+            <button type="button" className="crane-relic-result-claim" data-gamepad-initial-choice onClick={finish} disabled={finishSubmitted}>
+              {eventMode
+                ? securedPrizes.length > 0
+                  ? copy(languageMode, '受け取って進む', 'うけとって すすむ', 'CLAIM & CONTINUE')
+                  : copy(languageMode, 'マップへ戻る', 'マップへ もどる', 'RETURN TO MAP')
+                : copy(languageMode, '終了', 'おわる', 'FINISH')}
+            </button>
+          </footer>
+        </dialog>
+      )}
     </main>
   );
 };

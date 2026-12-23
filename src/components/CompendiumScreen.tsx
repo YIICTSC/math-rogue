@@ -13,6 +13,7 @@ import { assetUrl } from '../utils/assetPaths';
 import { getCardIllustrationPaths } from '../utils/cardIllustration';
 import { ENEMY_ILLUSTRATION_SIZE_CLASS } from '../constants/uiSizing';
 import { PotionIcon, RelicIcon } from './ItemIcon';
+import { CRANE_RELICS, getCraneRelicText, getCranePrizeForRelic } from '../mini-games/crane-game/craneRelics';
 import { getThemedEnemyDisplayName, type VisualThemeId } from '../data/visualThemes';
 import { getEnvironmentBackgroundCss } from '../data/vacationEnvironmentAssets';
 import { getEnemyLibraryByTheme } from '../data/enemyCatalogs';
@@ -270,7 +271,10 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
         });
     }, [visualTheme]);
 
-    const allRelics = useMemo(() => Object.values(RELIC_LIBRARY), []);
+    const allRelics = useMemo(() => [...Object.values(RELIC_LIBRARY), ...CRANE_RELICS], []);
+    const [craneRelicsOnly, setCraneRelicsOnly] = useState(false);
+    const relicName = (relic: { id: string; name: string }) => getCraneRelicText(relic.id, languageMode)?.name ?? trans(relic.name, languageMode);
+    const relicSourceLabel = languageMode === 'ENGLISH' ? 'Crane prizes' : languageMode === 'HIRAGANA' ? 'クレーン けいひん' : 'クレーン景品';
     const allPotions = useMemo(() => Object.values(POTION_LIBRARY), []);
     const allEnemies = useMemo<CompendiumEnemy[]>(() => {
         return Object.values(getEnemyLibraryByTheme(enemyCompendiumTheme))
@@ -317,7 +321,7 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
     const percentage = Math.floor((currentLibraryUnlockedCount / totalCards) * 100);
 
     const totalRelics = allRelics.length;
-    const unlockedRelicsCount = isDebug ? totalRelics : unlockedRelics.length;
+    const unlockedRelicsCount = isDebug ? totalRelics : allRelics.filter(relic => unlockedRelics.includes(relic.id)).length;
     const relicsPercentage = Math.floor((unlockedRelicsCount / totalRelics) * 100);
 
     const totalPotions = allPotions.length;
@@ -462,26 +466,36 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
                 )}
 
                 {activeTab === 'RELICS' && (
+                    <>
+                    <div className="mb-4 flex flex-wrap items-center gap-3">
+                        <button type="button" aria-pressed={craneRelicsOnly} onClick={() => setCraneRelicsOnly(value => !value)}
+                            className="min-h-11 rounded border border-cyan-600/60 bg-slate-900 px-3 text-xs font-bold text-cyan-100 transition-colors hover:border-cyan-300 aria-pressed:bg-cyan-900">
+                            {relicSourceLabel}
+                        </button>
+                        {craneRelicsOnly && <span className="text-xs tabular-nums text-slate-300">
+                            {isDebug ? CRANE_RELICS.length : CRANE_RELICS.filter(relic => unlockedRelics.includes(relic.id)).length}/{CRANE_RELICS.length}
+                        </span>}
+                    </div>
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
-                        {allRelics.map((relic, idx) => {
+                        {(craneRelicsOnly ? CRANE_RELICS : allRelics).map(relic => {
                             const isUnlocked = isDebug || unlockedRelics.includes(relic.id);
+                            const isCrane = Boolean(getCranePrizeForRelic(relic.id));
                             return (
-                                <div
-                                    key={idx}
+                                <button type="button" key={relic.id} data-compendium-relic={isUnlocked ? relic.id : undefined}
                                     onClick={() => handleItemClick('RELIC', relic, isUnlocked)}
-                                    onPointerDown={(e) => handlePointerDown(e, 'RELIC', relic, isUnlocked)}
+                                    onPointerDown={e => handlePointerDown(e, 'RELIC', relic, isUnlocked)}
                                     onPointerUp={handlePointerUp}
                                     onPointerMove={handlePointerMove}
-                                    className={`bg-black/60 border ${isUnlocked ? 'border-gray-600 hover:border-yellow-500' : 'border-gray-800'} p-4 rounded flex flex-col items-center text-center cursor-pointer transition-colors aspect-square justify-center`}
-                                >
+                                    className={`bg-black/60 border ${isUnlocked ? 'border-gray-600 hover:border-yellow-500' : 'border-gray-800'} p-2 sm:p-4 rounded flex flex-col items-center text-center cursor-pointer transition-colors aspect-square justify-center focus-visible:outline-2 focus-visible:outline-amber-200`}>
                                     <div className={`w-12 h-12 bg-gray-800 rounded-full border border-yellow-600 flex items-center justify-center mb-2 p-1.5 ${!isUnlocked ? 'grayscale opacity-30' : ''}`}>
-                                        <RelicIcon id={relic.id} alt={trans(relic.name, languageMode)} />
+                                        {!isUnlocked && isCrane ? <Gem aria-hidden="true" size={22} /> : <RelicIcon id={relic.id} alt="" />}
                                     </div>
-                                    <div className={`font-bold text-xs mb-1 truncate w-full ${isUnlocked ? 'text-yellow-200' : 'text-gray-600'}`}>{isUnlocked ? trans(relic.name, languageMode) : '???'}</div>
-                                </div>
+                                    <div className={`font-bold text-xs mb-1 w-full break-words ${isUnlocked ? 'text-yellow-200' : 'text-gray-600'}`}>{isUnlocked ? relicName(relic) : '???'}</div>
+                                </button>
                             );
                         })}
                     </div>
+                    </>
                 )}
 
                 {activeTab === 'POTIONS' && (
@@ -661,7 +675,8 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
 
                         <h3 className={`text-2xl font-bold mb-4 ${selectedItem.unlocked ? 'text-amber-200' : 'text-gray-500'}`}>
                             {selectedItem.unlocked
-                                ? trans(selectedItem.type === 'ENEMY' ? getEnemyDisplayName(selectedItem.data) : selectedItem.data.name, languageMode)
+                                ? selectedItem.type === 'RELIC' ? relicName(selectedItem.data)
+                                    : trans(selectedItem.type === 'ENEMY' ? getEnemyDisplayName(selectedItem.data) : selectedItem.data.name, languageMode)
                                 : trans('未発見', languageMode)}
                         </h3>
 
@@ -687,7 +702,7 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
                                 ) : <Lock size={64} className="text-gray-600" />
                             )}
                             {selectedItem.type === 'RELIC' && (
-                                selectedItem.unlocked ? <div className="h-24 w-24 rounded-full border border-yellow-500/60 bg-gray-900 p-3 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]"><RelicIcon id={selectedItem.data.id} alt={trans(selectedItem.data.name, languageMode)} /></div> : <Gem size={80} className="text-gray-700" />
+                                selectedItem.unlocked ? <div className="h-24 w-24 rounded-full border border-yellow-500/60 bg-gray-900 p-3 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]"><RelicIcon id={selectedItem.data.id} alt={relicName(selectedItem.data)} /></div> : <Gem size={80} className="text-gray-700" />
                             )}
                             {selectedItem.type === 'POTION' && (
                                 selectedItem.unlocked ? <div className="h-24 w-24 rounded border border-white/30 bg-gray-900 p-3 drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]"><PotionIcon id={selectedItem.data.templateId} alt={trans(selectedItem.data.name, languageMode)} /></div> : <FlaskConical size={80} className="text-gray-700" />
@@ -715,10 +730,11 @@ const CompendiumScreen: React.FC<CompendiumScreenProps> = ({ unlockedCardNames, 
                             {selectedItem.unlocked ? (
                                 <>
                                     <p className="text-gray-300 text-sm leading-relaxed mb-2">
-                                        {trans(selectedItem.type === 'ENEMY' ? getEnemyDescription(selectedItem.data) : selectedItem.data.description, languageMode)}
+                                        {selectedItem.type === 'RELIC' && getCraneRelicText(selectedItem.data.id, languageMode)?.description
+                                            || trans(selectedItem.type === 'ENEMY' ? getEnemyDescription(selectedItem.data) : selectedItem.data.description, languageMode)}
                                     </p>
                                     {selectedItem.type === 'ENEMY' && <p className="text-red-400 text-xs mt-2 font-mono">{trans("危険度", languageMode)}: Tier {selectedItem.data.tier}</p>}
-                                    {selectedItem.type === 'RELIC' && <p className="text-yellow-600 text-xs mt-2 font-mono">{trans("レアリティ", languageMode)}: {selectedItem.data.rarity}</p>}
+                                    {selectedItem.type === 'RELIC' && <p className="text-yellow-600 text-xs mt-2 font-mono">{getCranePrizeForRelic(selectedItem.data.id) ? relicSourceLabel : `${trans("レアリティ", languageMode)}: ${selectedItem.data.rarity}`}</p>}
                                 </>
                             ) : (
                                 <p className="text-gray-500 text-sm italic">{trans("このアイテムはまだ発見されていません。", languageMode)}<br />{trans("冒険を進めて解禁しましょう。", languageMode)}</p>

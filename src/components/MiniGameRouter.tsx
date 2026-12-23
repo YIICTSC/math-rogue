@@ -6,6 +6,7 @@ import { canLaunchReChronicle, isDebugMiniGameScreen, RE_CHRONICLE_GAME, type Mi
 import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+import type { CranePrizeId } from '../mini-games/crane-game/craneGameEngine';
 const InsideLine = deferredScreen(() => import('../mini-games/inside-line/InsideLine'));
 const StarRescue = deferredScreen(() => import('../mini-games/star-rescue/StarRescue'));
 const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
@@ -65,6 +66,7 @@ interface MiniGameRouterProps {
     onCraneComplete?: (result: CraneGameResult) => void;
     onCraneReplay?: () => boolean;
     craneGold?: number;
+    craneOwnedPrizes?: readonly CranePrizeId[];
     craneEventMode?: boolean;
 }
 
@@ -86,6 +88,7 @@ export interface MiniGameComponentProps {
     onCraneComplete?: (result: CraneGameResult) => void;
     onCraneReplay?: () => boolean;
     craneGold?: number;
+    craneOwnedPrizes?: readonly CranePrizeId[];
     eventMode?: boolean;
 }
 
@@ -123,7 +126,7 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_CRANE]: CraneGame,
 };
 
-const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, unlockProgress, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
+const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, unlockProgress, onCraneComplete, onCraneReplay, craneGold, craneOwnedPrizes, craneEventMode }) => {
     const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
     const rescue = screen === GameScreen.MINI_GAME_STAR_RESCUE;
     if (isDebugMiniGameScreen(screen) && (debugMode !== true || (rescue && (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web')))) {
@@ -190,6 +193,7 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             onCraneComplete={onCraneComplete}
             onCraneReplay={onCraneReplay}
             craneGold={craneGold}
+            craneOwnedPrizes={craneOwnedPrizes}
             eventMode={craneEventMode}
         /></React.Suspense></IllustratedMiniGameEntry>
     );

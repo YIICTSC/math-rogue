@@ -1,9 +1,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { MapNode, NodeType, Player, LanguageMode } from '../types';
-import { Swords, Skull, BedDouble, ShoppingBag, HelpCircle, AlertTriangle, PlayCircle, Coins, Heart, Layers, X, Home, MessageSquare, Settings } from 'lucide-react';
+import { Swords, Skull, BedDouble, ShoppingBag, HelpCircle, AlertTriangle, PlayCircle, Coins, Heart, Layers, Gem, X, Home, MessageSquare, Settings } from 'lucide-react';
 import { MAP_WIDTH, MAP_HEIGHT } from '../services/mapGenerator';
 import Card from './Card';
+import MapRelicInventory from './MapRelicInventory';
 import { trans } from '../utils/textUtils';
 import { assetUrl } from '../utils/assetPaths';
 import { getThemedCharacterIdleSpriteSheetPath, type VisualThemeId } from '../data/visualThemes';
@@ -31,6 +32,13 @@ interface MapScreenProps {
 const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelect, onReturnToTitle, onOpenSettings, player, languageMode, narrative, act, floor, typingMode = false, selectionHoldMs = 0, selectionDisabled = false, selectionDisabledMessage, visualTheme = 'elementary', highSchoolStoryId, isEndless = false }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [showDeck, setShowDeck] = useState(false);
+    const [showRelics, setShowRelics] = useState(false);
+    const relicButton = useRef<HTMLButtonElement>(null);
+    const relicTitle = languageMode === 'ENGLISH' ? 'View relics' : languageMode === 'HIRAGANA' ? 'レリックを かくにん' : 'レリック確認';
+    const closeRelics = () => {
+        setShowRelics(false);
+        requestAnimationFrame(() => relicButton.current?.focus({ preventScroll: true }));
+    };
     const holdTimerRef = useRef<number | null>(null);
     const mapHeight = Math.max(MAP_HEIGHT, nodes.reduce((max, node) => Math.max(max, node.y + 1), 0));
     const endlessChapter = Math.max(1, act);
@@ -95,8 +103,13 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
     const isInitialRouteSelection = currentNodeId === null;
 
     useEffect(() => {
-        if (!typingMode || showDeck || selectionDisabled) return;
+        if (!typingMode || showDeck || showRelics || selectionDisabled) return;
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key.toLowerCase() === 'r') {
+                e.preventDefault();
+                setShowRelics(true);
+                return;
+            }
             if (e.key.toLowerCase() === 'd') {
                 e.preventDefault();
                 setShowDeck(true);
@@ -119,7 +132,7 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
         };
         window.addEventListener('keydown', handleKeyDown);
         window.__MAP_DEBUG = { connections: connections.map(c => ({from: c.from.id, to: c.to.id})), reachable: Array.from(reachableNodeIds), available: availableNodeIds, nodes: nodes }; return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [typingMode, showDeck, availableNodes, onNodeSelect, selectionDisabled]);
+    }, [typingMode, showDeck, showRelics, availableNodes, onNodeSelect, selectionDisabled]);
 
     useEffect(() => () => {
         if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
@@ -273,7 +286,22 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
 
                 <div className="flex items-center gap-1 md:gap-2">
                     <button
+                        type="button"
+                        ref={relicButton}
+                        onClick={() => setShowRelics(true)}
+                        aria-label={relicTitle}
+                        title={relicTitle}
+                        data-map-relic-button
+                        className="group flex shrink-0 items-center gap-1 rounded border-2 border-amber-500/30 bg-amber-900/20 px-1.5 py-0.5 text-amber-200 transition-colors hover:border-amber-400 hover:bg-amber-800/40 focus-visible:outline-2 focus-visible:outline-amber-300 md:px-2 md:py-1"
+                    >
+                        <Gem size={14} className="shrink-0 md:size-4" aria-hidden="true" />
+                        <span className="hidden text-xs font-bold lg:inline">{languageMode === 'ENGLISH' ? 'RELICS' : 'レリック'}</span>
+                        <span className="text-[10px] font-bold tabular-nums md:text-sm">({player.relics.length})</span>
+                        {typingMode && <span className="rounded border border-cyan-300 bg-cyan-950/95 px-1 py-0.5 text-[8px] font-black text-cyan-200">R</span>}
+                    </button>
+                    <button
                         onClick={() => setShowDeck(true)}
+                        data-map-deck-button
                         className="flex items-center gap-1 md:gap-2 text-blue-300 border-2 border-blue-500/20 bg-blue-900/20 px-2 py-0.5 md:px-3 md:py-1 rounded hover:bg-blue-800/40 hover:border-blue-400 transition-all cursor-pointer group"
                     >
                         <Layers size={14} className="md:size-4 group-hover:scale-110 transition-transform" />
@@ -490,7 +518,7 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
             {/* フッターガイド */}
             <div className="p-2 bg-black/90 border-t border-slate-800 text-[10px] text-center text-slate-500 z-30 font-bold tracking-widest uppercase">
                 {selectionDisabled ? (selectionDisabledMessage || trans("ホストの選択を待っています", languageMode)) : trans("次の目的地を選択してください", languageMode)}
-                {typingMode && <span className="ml-2 text-cyan-300">1-9 / Enter / D / 0</span>}
+                {typingMode && <span className="ml-2 text-cyan-300">1-9 / Enter / R / D / 0</span>}
             </div>
 
             {selectionDisabled && (
@@ -502,6 +530,7 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
                 </div>
             )}
 
+            {showRelics && <MapRelicInventory player={player} languageMode={languageMode} onClose={closeRelics} />}
             {/* デッキ確認用モーダル */}
             {showDeck && (
                 <div className="app-modal-overlay fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300" onClick={() => setShowDeck(false)}>
