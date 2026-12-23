@@ -1,0 +1,26 @@
+Fan Door Conservatory standalone cabinet build
+
+Original canonical rule source: vendor/learning-rogue-fan-door/core.cpp.
+Scoped concept credit and pinned evidence: SOURCE.txt and COPYING.txt.
+Build: bash scripts/build-fan-door-conservatory.sh [output.wasm].
+Compiler tested: Debian Clang/LLD 19.1.7; freestanding wasm32, no imports.
+The packaged WASM is 3368 bytes, SHA-256
+f986e6c5de623028844814880e787c9cd94c22e48908c97cf09fa272a39c89cc.
+Two independent compiles byte-match. The native CLI and WASM matched all 35,023
+state/score outputs, including all nine authored routes, ordinary timeout,
+untimed win, diagonal obstruction with the endpoint empty, and the corridor
+remaining reserved during an active rotation. Open the same square afterwards.
+
+Recreate the actual-browser gameplay frame with
+FAN_SCREENSHOT=proof/fan.webp node scripts/test-fan-door-conservatory-browser.mjs.
+In the short nursery course (Pocket palette, kana), press Right then B and
+capture when the first door's quarter-turn has two ticks left. The real
+browser draws the 45-degree door, swept cell and cart on the switch. The
+recipe downsamples its live 384x192 canvas to 256x128 with nearest-neighbor
+and encodes WebP quality 89, effort 6. The catalog crop is 6438 bytes, SHA-256
+fdcde3c121920ca87c076f44788cb488ec705f6045ad0cebc01f367234cee48a.
+A full cabinet PNG is also available from the recipe. Browser/font builds
+may render slightly differently. Local Chromium and WebKit both passed the
+same interactive tests across five dimensions, including a physical
+sweep, touch, keyboard, real clearance and loss, save, mute and return.
+Runner flag FAN_LATE=1 rechecks a real untimed clear after 39.2 seconds.

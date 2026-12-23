@@ -1,0 +1,5 @@
+Original C++ core: vendor/learning-rogue-washi-crease/core.cpp
+Rebuild: sh scripts/build-washi-crease-courier.sh public/arcade/washi-crease-courier/core.wasm
+Toolchain: Clang and LLD 19, wasm32; zero runtime imports. Exports are
+washi_begin, washi_tick, and washi_get. The TypeScript renderer and original
+synthesized cabinet effects are not derived from LongCat.

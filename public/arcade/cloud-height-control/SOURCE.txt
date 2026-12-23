@@ -1,0 +1,9 @@
+くもの高さ管制 / Cloud Height Control
+Original Learning Rogue game, art, level plans, controls, code and audio.
+Reference: ArduJudge by ajsaucier (raspberrybrain), Apache-2.0.
+https://github.com/ajsaucier/ArduJudge/blob/be91850a9740a1da7e0d58e5335742b1ab8d66e1/game.h#L154-L182
+Reference game.h Git blob 11c72d12ed4c27d1a34bca472878eb6a5c1024fe.
+COPYING.txt is the exact pinned Apache-2.0 Git blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64.
+Only the general A equal-or-greater / B less decision is referenced.
+No upstream game code, ROM, sprite, audio, board, branding, text, points, CPU, cards or hammer action is included.
+Independent treatment: tag a geometric comparison and pilot a school glider through a physically bounded optical gate.

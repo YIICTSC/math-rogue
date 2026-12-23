@@ -1,0 +1,16 @@
+Cloud Height Control reproducible asset notes
+Debian Clang and LLD 19.1.7; no WASM imports, font downloads, or external media.
+  sh scripts/build-cloud-height-control.sh /tmp/cloud-height.wasm
+  cmp /tmp/cloud-height.wasm public/arcade/cloud-height-control/core.wasm
+  HEIGHT_NATIVE=1 sh scripts/build-cloud-height-control.sh /tmp/cloud-height-native
+  node scripts/test-cloud-height-core.mjs /tmp/cloud-height.wasm /tmp/cloud-height-native
+WASM size 2082 bytes; SHA-256 a0c6cea8396646422cef0ce8efe4398f5ee6b4e201ca64a18c2d0023d9cdc827.
+The exact native and WASM traces cover 31,802 states and 34 physical solver gates.
+
+Browser proof (Chromium and WebKit):
+  HEIGHT_PROOF=height-proof HEIGHT_VERIFY_THUMB=1 node scripts/test-cloud-height-browser.mjs
+  HEIGHT_ENGINE=webkit HEIGHT_VERIFY_THUMB=1 node scripts/test-cloud-height-browser.mjs
+Actual 844×390 touch flight inside gate 1: x=77, y=18, A clearance, passed=0 and score=0.
+The 128×64 browser LCD scales exactly by two with nearest-neighbor. The 256×128 WebP is 516 bytes:
+  SHA-256 e3f9b3acebde924ddddc21cb090cf081f41655fb6cc34c833c96622382fb5803
+  RGBA c657b58ae03a8bda855166617c24da2ffcc85ed167b60446b480fbcb0cd3ce55

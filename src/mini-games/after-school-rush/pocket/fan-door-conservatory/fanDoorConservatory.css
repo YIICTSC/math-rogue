@@ -1,0 +1,11 @@
+.fan-door-conservatory{--pocket-device-lcd-aspect:2/1;min-width:0;min-height:0;max-height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f2f4e9;outline:none;touch-action:manipulation}
+.fan-door-conservatory .arduboy-case-well{min-width:0;min-height:0;width:100%}
+.fan-door-conservatory .arduboy-display,.fan-door-lcd{aspect-ratio:2/1;overflow:hidden}
+.fan-door-lcd{position:relative;width:100%;min-width:0;max-height:100%;background:#0f2424}
+.fan-door-lcd canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.fan-door-message{position:absolute;inset:0;display:grid;place-content:center;gap:.35rem;text-align:center;padding:.4rem;background:#0f2424;color:#f1efc8;font-size:.82rem}
+.fan-door-conservatory footer{max-width:100%;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;padding:.18rem .4rem;font-size:clamp(.66rem,2vw,.82rem);line-height:1.3;text-align:center}
+.fan-door-help{margin:0;max-width:100%;overflow-wrap:anywhere;text-wrap:pretty}
+.fan-door-conservatory :is(footer a,footer button,header button),.fan-door-message button{display:inline-grid;place-content:center;min-width:44px;min-height:44px}
+.fan-door-conservatory button[data-fan-control]{touch-action:none;-webkit-user-select:none;user-select:none}
+.fan-door-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
