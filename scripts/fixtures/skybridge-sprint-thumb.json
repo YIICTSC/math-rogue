@@ -1,0 +1,21 @@
+{
+  "id": "yard/pocket-skybridge-sort-sprint",
+  "path": "public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-skybridge-sort-sprint.webp",
+  "scene": "field",
+  "phase": 0,
+  "mode": "normal",
+  "language": "HIRAGANA",
+  "palette": "pocket",
+  "capture": "first genuine correct tag scan, freeze only after witness, no state mutation",
+  "width": 256,
+  "height": 128,
+  "bytes": 3038,
+  "sha256": "fff6a9cb6e108ad00b9cd1fc3a0d844afb3176f295a60fea8fe28dfc6980d333",
+  "witness": {
+    "stamps": 1,
+    "deck": 1,
+    "lane": 0,
+    "speed": 3,
+    "shields": 3
+  }
+}

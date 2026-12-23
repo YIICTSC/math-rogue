@@ -1,0 +1,7 @@
+Skybridge Sort Sprint: original Learning Rogue cabinet.
+Clang+LLD 19.1.7, WebAssembly with no imports.
+Rebuild: bash scripts/build-skybridge-sort-sprint.sh /tmp/skybridge-sort-sprint.wasm
+Byte-compare with public/arcade/skybridge-sort-sprint/core.wasm: 3906 bytes.
+SHA256: c75db1e13131f9f07a388c5340ab856b7f8d6fe4d601187087233077b203ad7d
+Run node scripts/test-skybridge-sprint-core.mjs /tmp/skybridge-sort-sprint.wasm
+or pass the optional executable for the native/WASM exact parity trace.

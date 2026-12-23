@@ -1,0 +1,74 @@
+name: Skybridge Sort Sprint licensed cabinet proof
+on:
+  push:
+    branches: [codex/rush-skybridge-sort-sprint-138]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/skybridge-sort-sprint
+            public/arcade/skybridge-sort-sprint
+            scripts/build-skybridge-sort-sprint.sh
+            scripts/test-skybridge-sprint-core.mjs
+            scripts/fixtures/skybridge-sprint-driver.mjs
+            scripts/fixtures/skybridge-sprint-native.cpp
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify upstream and repeat native/WASM builds
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/marggines/Street-Racer/84e86e6ef0c3f2a150bf0df6c9abe7f2050d2b02
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/skybridge-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/skybridge-meta"
+          curl -fsSL --retry 2 "$upstream/StreetRacer/StreetRacer.ino" -o "$RUNNER_TEMP/skybridge-rule"
+          test "$(git hash-object "$RUNNER_TEMP/skybridge-license")" = e3e4ef7b17d321dd2ab8dd58507b14e3f353524d
+          test "$(git hash-object "$RUNNER_TEMP/skybridge-meta")" = 135e77ba502b346b503c57522f74b44fe06dfaa1
+          test "$(git hash-object "$RUNNER_TEMP/skybridge-rule")" = 711c7245e01720d7765fc0579024d89723357380
+          cmp "$RUNNER_TEMP/skybridge-license" public/arcade/skybridge-sort-sprint/COPYING.txt
+          bash scripts/build-skybridge-sort-sprint.sh "$RUNNER_TEMP/sprint.wasm"
+          bash scripts/build-skybridge-sort-sprint.sh "$RUNNER_TEMP/sprint-repeat.wasm"
+          cmp "$RUNNER_TEMP/sprint.wasm" "$RUNNER_TEMP/sprint-repeat.wasm"
+          cmp "$RUNNER_TEMP/sprint.wasm" public/arcade/skybridge-sort-sprint/core.wasm
+          test "$(sha256sum "$RUNNER_TEMP/sprint.wasm" | cut -d' ' -f1)" = c75db1e13131f9f07a388c5340ab856b7f8d6fe4d601187087233077b203ad7d
+          c++ -std=c++17 -Wall -Wextra -Werror -O2 native-arcade/skybridge-sort-sprint/core.cpp scripts/fixtures/skybridge-sprint-native.cpp -o "$RUNNER_TEMP/sprint-native"
+          node scripts/test-skybridge-sprint-core.mjs "$RUNNER_TEMP/sprint.wasm" "$RUNNER_TEMP/sprint-native"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/skybridge-sort-sprint/SkybridgeSortSprint.tsx
+      - run: |
+          pnpm exec playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-skybridge-sprint-browser.mjs
+        env:
+          SPRINT_ENGINE: ${{ matrix.engine }}
+          SPRINT_PROOF: skybridge-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: skybridge-sort-sprint-${{ matrix.engine }}
+          path: skybridge-proof
+          if-no-files-found: ignore

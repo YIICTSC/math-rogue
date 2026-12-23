@@ -1,0 +1,10 @@
+# Skybridge Sort Sprint / 空橋の仕分け便
+
+The player controls an original Learning Rogue school mail cart. A and B move the throttle a step at a time. Left/right adjust the position on the current span, up/down transfer to adjacent bridge decks while moving. The upper deck pays better; the lowest deck costs points at very low speed. To scan a parcel tag, pass the same lane and deck within that gate's speed band, then finish with a sufficient score. The gate speed bands follow the course plan rather than a globally optimal speed. Bright triangles are scanners, rectangular carts are actual collision hazards, and the deck display identifies the next scan without color only. Three physical collisions stop the cart, and missing any parcel gate or the score threshold also loses. No random fallbacks.
+
+The original consulted rule is Street Racer by marggines, MIT, scoring range/controls only. No original ROM, source routine, designs, track, car sprite, brand, music or sound is reused. Tracks, scoring amounts, exact speed bands, gate checks, art, UI and effects are new. Authored short training and eight separate full courses, exclusive full cabinet effects, mute support and real save. Scoring survives deliberate coasting only if enough points remain on crossing the finish, not merely because the cart displayed a high score earlier.
+
+Registration key `yard/pocket-skybridge-sort-sprint`, game ID `pocket-skybridge-sort-sprint`, genre race (internal motion, suggested wind), ordinary host 15 sec; standalone short 16 sec; Jikkuri never runs either countdown. Short training needs two scans and at least 76 pts. Complete first full course needs three scans and 104 pts, then unlocks course 2; exact score varies by operating pace.
+
+Goal: 「荷札を2つ読み取り、76点で完走しよう。」 / “Scan both parcel tags and finish with 76 points.” / 「にふだを 2つ よんで、76てんで かんそうしよう。」.
+Cue: 「上下で段、左右で位置。A/Bで加減速。荷札の速度表示に合わせよう。」 / “Up/down changes deck; left/right shifts. A/B sets pace. Match each tag gate's speed band.” / 「じょうげで だん、さゆうで ばしょ。AとBで はやさを かえよう。」.
