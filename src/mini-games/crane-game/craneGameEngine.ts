@@ -1,3 +1,5 @@
+import { CRANE_EXPANSION_ROWS, getCraneExpansionEffectCopy, type CraneExpansionId, type CraneExpansionPerk } from './craneExpansionCatalog';
+
 export type CranePrizeId =
   | 'raccoon'
   | 'dragon'
@@ -16,7 +18,8 @@ export type CranePrizeId =
   | 'gakumon-golem'
   | 'gakumon-schoolwyrm'
   | 'rechronicle-clockwork-lantern'
-  | 'rechronicle-coral-moray';
+  | 'rechronicle-coral-moray'
+  | CraneExpansionId;
 
 export type CranePermanentEffectKind =
   | 'MAX_HP'
@@ -32,11 +35,13 @@ export type CranePermanentEffectKind =
   | 'BATTLE_METALLICIZE'
   | 'BATTLE_THORNS'
   | 'BATTLE_SECOND_TURN_ENERGY'
-  | 'BATTLE_DRAW_LOW_HP';
+  | 'BATTLE_DRAW_LOW_HP'
+  | 'BATTLE_EXPANSION';
 
 export interface CranePermanentEffect {
   kind: CranePermanentEffectKind;
   amount: number;
+  expansion?: CraneExpansionPerk;
   label: {
     ja: string;
     hira: string;
@@ -88,6 +93,7 @@ export interface CraneCatch {
 
 export const CRANE_EVENT_CHANCE = 0.25;
 export const CRANE_REPLAY_COST = 100;
+export const CRANE_CABINET_SLOTS = 6;
 // The physical internal chute opening is on the left side of the cabinet sheet.
 export const CRANE_CHUTE_X = 19;
 export const CRANE_CARRY_DURATION_MS = 1250;
@@ -272,7 +278,37 @@ export const CRANE_PRIZES: CranePrizeDefinition[] = [
     { ja: 'サンゴウツボのぬいぐるみ', hira: 'サンゴウツボの ぬいぐるみ', en: 'Coral Moray Plush' },
     'BATTLE_DRAW_LOW_HP', 2,
     { ja: '戦闘開始時にHPが半分以下なら、カードを2枚引く。', hira: 'せんとう かいしじに HPが はんぶんいかなら、カードを2まい ひく。', en: 'Draw 2 extra cards when starting battle at half HP or less.' }, 85, 0.31, 9),
+  ...CRANE_EXPANSION_ROWS.map(([id, ja, hira, en, turn, stat, condition, amount], index) => {
+    const expansion = { turn, stat, condition };
+    const prize = generatedPrize(id, { ja, hira, en }, 'BATTLE_EXPANSION', amount,
+      getCraneExpansionEffectCopy(expansion, amount), 31 + (index % 6) * 10, 0.22 + (index % 7) * 0.025, 8.5 + (index % 4) * 0.5);
+    return { ...prize, permanentEffect: { ...prize.permanentEffect, expansion } };
+  }),
 ];
+
+const prizesById = new Map(CRANE_PRIZES.map(prize => [prize.id, prize] as const));
+export const getCranePrize = (id: CranePrizeId) => prizesById.get(id);
+
+/** Lifetime compendium discoveries do not remove items from a fresh adventure. */
+export function getEligibleCranePrizes(owned: readonly CranePrizeId[] = [], secured: readonly CranePrizeId[] = []) {
+  const alreadyOwned = new Set([...owned, ...secured]);
+  return CRANE_PRIZES.filter(prize => !alreadyOwned.has(prize.id));
+}
+
+export function selectCraneCabinetPrizes(
+  owned: readonly CranePrizeId[] = [],
+  secured: readonly CranePrizeId[] = [],
+  random = Math.random,
+) {
+  const eligible = getEligibleCranePrizes(owned, secured);
+  const slots = Math.min(eligible.length, CRANE_CABINET_SLOTS);
+  // Only the chosen prefix is needed; every remaining item has the same chance.
+  for (let index = 0; index < slots; index++) {
+    const pick = index + Math.floor(random() * (eligible.length - index));
+    [eligible[index], eligible[pick]] = [eligible[pick], eligible[index]];
+  }
+  return eligible.slice(0, slots);
+}
 
 export const clampCraneX = (x: number): number => Math.max(8, Math.min(92, x));
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
@@ -10,18 +11,18 @@ const cacheDir = await mkdtemp(join(tmpdir(), 'learning-rogue-crane-vite-'));
 const marker = '\n    return (\n        <div key={`app-shell-';
 const fixture = `
     (window as any).__craneQA = {
-        prepare({unowned, gold=225}) {
+        prepare({unowned, gold=225, act=1}) {
             setShowStudentGradeSurvey(false);
             setStudentProfile({grade:'小学5年生',schoolYear:'2026',dailyAssignmentLanguageMode:'JAPANESE'});
             setShowAssignmentLetter(false);
             setCurrentAssignment(null);
             setGameState(prev => ({
                ...prev, screen: GameScreen.MAP, mode: GameMode.MULTIPLICATION,
-               act: 1, floor: 0, challengeMode: undefined, isEndless: false, rpgOnline: false,
+               act, floor: 0, challengeMode: undefined, isEndless: false, rpgOnline: false,
                currentMapNodeId: null, craneGameContext: undefined, currentEventTitle: undefined,
                map: [{id:'crane-test-event', x:3, y:0, type:NodeType.EVENT, nextNodes:[], completed:false}],
                player: {...prev.player, deck:createDeck(), gold, maxHp:50, currentHp:20, maxEnergy:3,
-                   relics:[RELIC_LIBRARY.FIELD_TRIP_BADGE, ...qaCraneRelics.filter(relic=>!unowned.some(id=>relic.id===craneRelicId(id)))],
+                   relics:[RELIC_LIBRARY.FIELD_TRIP_BADGE, ...(unowned===null?[]:qaCraneRelics.filter(relic=>!unowned.some(id=>relic.id===craneRelicId(id))))],
                    relicCounters:{CRANE_PRIZE_BATTLE_STRENGTH:2, CRANE_PRIZE_BATTLE_BLOCK:3, CRANE_PRIZE_BATTLE_DRAW:1}},
             }));
             let index=0;
@@ -30,7 +31,12 @@ const fixture = `
         state(){return { screen:gameState.screen, player:gameState.player, map:gameState.map, narrative:gameState.narrativeLog.at(-1), context:gameState.craneGameContext, saved:storageService.loadGame()?.player, unlocked:storageService.getUnlockedRelics() }},
         openCompendium(){setGameState(prev=>({...prev,screen:GameScreen.COMPENDIUM}));},
         practice(){handleMiniGameSelect(GameScreen.MINI_GAME_CRANE);},
-        battle(){const p=preparePlayerForBattle(gameState.player,NodeType.BOSS);return [p.block,p.strength,p.currentHp,p.currentEnergy,p.hand.length];},
+        battle(extra?: string){
+            const known = new Set([...qaCraneRelics.slice(0,18).map(relic=>relic.id), extra && craneRelicId(extra as any)]);
+            const p=preparePlayerForBattle({...gameState.player,
+              relics:gameState.player.relics.filter(relic=>!relic.id.startsWith('CRANE_PRIZE:') || known.has(relic.id))},NodeType.BOSS);
+            return [p.block,p.strength,p.currentHp,p.currentEnergy,p.hand.length];
+        },
     };
 `;
 const server = await createServer({
@@ -74,15 +80,19 @@ try {
   const notice = page.getByRole('button',{name:'わかった！',exact:true});
   if (await notice.isVisible()) await notice.click();
   const state = () => page.evaluate(() => window.__craneQA.state());
-  const start = async (unowned, gold=225) => {
-    await page.evaluate((args) => window.__craneQA.prepare(args), { unowned, gold });
+  const start = async (unowned, gold=225, act=1) => {
+    await page.evaluate((args) => window.__craneQA.prepare(args), { unowned, gold, act });
     await page.waitForFunction(() => window.__craneQA.state().screen==='MAP', undefined, {timeout:8000});
-    console.log('Prepared event path',unowned.join(', '));
+    console.log('Prepared event path',unowned?.join(', ')??'new adventure');
     const eventNode = page.locator('.main-map-screen [data-gamepad-initial-choice][role="button"]');
     await eventNode.click();
     await page.locator('.crane-game-machine').waitFor();
     assert.equal((await state()).context, 'EVENT');
     assert.equal((await state()).player.gold, gold, 'first play is free');
+    const floor=await page.locator('[data-crane-prize-id]').evaluateAll(items=>items.map(item=>item.dataset.cranePrizeId));
+    assert.equal(floor.length,Math.min(6,unowned?.length??90));
+    assert.equal(new Set(floor).size,floor.length);
+    if(unowned) assert(floor.every(id=>unowned.includes(id)));
   };
   const result = page.locator('dialog.crane-relic-result[open]');
   const controls = page.locator('.crane-game-controls button');
@@ -90,18 +100,31 @@ try {
   const aim = async (x) => {
     for(let i=0;i<20;i++){
       const current=await aimX();
-      if (Math.abs(current-x)<4) return;
-      await controls.nth(current>x?0:1).click();
+      if (Math.abs(current-x)<=2.55) return;
+      await controls.nth(current>x?0:1).evaluate(el=>el.click());
     }
     assert.fail('could not aim at '+x);
   };
   const shoot = async (id, expectHeld = true) => {
-    const target = page.locator(`.crane-game-prize[style*="${id}.webp"]`);
+    const target = page.locator(`[data-crane-prize-id="${id}"]`);
     const x = await target.evaluate(el=>parseFloat(el.style.left));
     await aim(x);
     await page.evaluate(()=>{Math.random = () => .99;});
     await controls.nth(2).click();
-    if (expectHeld) await page.locator(`.crane-game-held-prize[style*="${id}-held.webp"]`).waitFor();
+    if (expectHeld) {
+      const held=page.locator(`.crane-game-held-prize[style*="${id}-held.webp"]`);
+      await held.waitFor();
+      if (id==='dungeons2-celis') {
+        await held.evaluate(async el=>{
+          const url=el.style.backgroundImage.slice(4,-1).replace(/^["']|["']$/g,'');
+          const sprite=new Image();
+          sprite.src=url;
+          await sprite.decode();
+          if (sprite.naturalWidth!==512 || sprite.naturalHeight!==512) throw new Error('Wrong held sprite dimensions.');
+        });
+        if (output) await page.screenshot({path:join(output,'celis-held.png')});
+      }
+    }
     await result.waitFor();
     assert.equal(await result.getAttribute('data-outcome'),'win');
     assert.equal(await result.locator(`[data-crane-result-prize="${id}"]`).count(),1);
@@ -128,12 +151,19 @@ try {
     }
     await page.setViewportSize({width:390,height:844});
   };
+  await start(null);
+  assert.equal((await state()).player.relics.filter(r=>r.id.startsWith('CRANE_PRIZE:')).length,0,'legacy aggregates do not populate the shelf exclusions');
+  await page.locator('.crane-game-back').click();
+  await page.locator('[data-map-relic-button]').waitFor();
   await start(['aster']);
   await shoot('aster');
   await result.locator('img[src*="/aster.webp"]').evaluate(el=>el.decode());
   await checkModal('win', true);
   assert.match(await result.innerText(),/アステル.*ぬいぐるみ/s);
   assert.match(await result.innerText(),/エリート戦・ボス戦.*ブロック\+8/);
+  assert.match(await result.innerText(),/90\/90/);
+  assert.equal(await result.getByRole('button',{name:/リプレイ/}).count(),0,'all 90 owned: no paid replay');
+
   await result.getByRole('button',{name:'受け取って進む',exact:true}).click();
   await page.locator('[data-map-relic-button]').waitFor();
   const win = await state();
@@ -171,24 +201,55 @@ try {
   await result.waitFor();
   assert.equal(await result.getAttribute('data-outcome'),'lose');
   await checkModal('miss',false);
+  // A missed single remaining prize stays on the same shelf at the paid retry.
+  await result.getByRole('button',{name:/リプレイ/}).click();
+  await result.waitFor({state:'detached'});
+  assert.equal((await state()).player.gold,77);
+  assert.equal(await page.locator('[data-crane-prize-id="lyra"]').count(),1);
+  await aim(8);
+  await controls.nth(2).click();
+  await result.waitFor();
   await result.getByRole('button',{name:'マップへ戻る',exact:true}).click();
   await mapRelics.waitFor();
-  assert.equal((await state()).player.gold,177,'failure grants no G');
+  assert.equal((await state()).player.gold,77,'failure grants no G');
   assert.equal((await state()).unlocked.includes('CRANE_PRIZE:lyra'),false);
 
-  // An earlier physical win survives an interrupted paid replay; the fee is not reimbursed.
-  await start(['lyra','lyria'],225);
+  // A real win, including any physics-chained additional prize, survives a paid retry and Back.
+  const replayShelf=['lyra','lyria','gakumon-chalk','gakumon-golem','gakumon-schoolwyrm','noctia'];
+  await start(replayShelf,225);
   await shoot('lyra');
+  const wonInFirst=await result.locator('[data-crane-result-prize]')
+    .evaluateAll(elements=>elements.map(element=>element.dataset.craneResultPrize));
+  assert.equal(new Set(wonInFirst).size,wonInFirst.length);
+  assert(wonInFirst.length>=1 && wonInFirst.length<replayShelf.length);
   await result.getByRole('button',{name:/リプレイ/}).click();
   await result.waitFor({state:'detached'});
   assert.equal((await state()).player.gold,125);
+  const retained=await page.locator('[data-crane-prize-id]')
+    .evaluateAll(elements=>elements.map(element=>element.dataset.cranePrizeId));
+  assert.deepEqual(retained.sort(),replayShelf.filter(id=>!wonInFirst.includes(id)).sort());
   await page.locator('.crane-game-back').click();
   await mapRelics.waitFor();
   const replay = await state();
   assert.equal(replay.player.gold,125);
-  assert.equal(replay.player.relics.filter(r=>r.id==='CRANE_PRIZE:lyra').length,1);
-  assert(replay.unlocked.includes('CRANE_PRIZE:lyra'));
-  assert(!replay.unlocked.includes('CRANE_PRIZE:lyria'));
+  for(const id of wonInFirst) {
+    assert.equal(replay.player.relics.filter(r=>r.id==='CRANE_PRIZE:'+id).length,1);
+    assert(replay.unlocked.includes('CRANE_PRIZE:'+id));
+  }
+  for(const id of retained) assert(!replay.unlocked.includes('CRANE_PRIZE:'+id));
+
+  // A later chapter keeps earlier run ownership but may find another new prize.
+  await start(['lyria'],125,2);
+  assert.equal(await page.locator('[data-crane-prize-id="lyra"]').count(),0);
+  await page.locator('.crane-game-back').click();
+  await mapRelics.waitFor();
+
+  // Fully collected adventures fall back to the regular map event, not an empty crane.
+  await page.evaluate(()=>window.__craneQA.prepare({unowned:[]}));
+  await page.locator('.main-map-screen [data-gamepad-initial-choice][role="button"]').click();
+  await page.waitForFunction(()=>window.__craneQA.state().screen!=='MAP');
+  assert.notEqual((await state()).screen,'MINI_GAME_CRANE');
+  assert.equal(await page.locator('.crane-game-machine').count(),0);
 
   // Exiting before the first drop also grants no G.
   await start(['noctia'],145);
@@ -198,6 +259,54 @@ try {
   assert.equal((await state()).player.gold,145);
   assert.deepEqual((await state()).unlocked,before);
 
+  // Catch the newly generated Celis real held sprite and confirm the new text is visible.
+  const canCheckNew=existsSync('public/sprites/mini-games/crane-game/prizes/dungeons2-celis.webp');
+  assert(canCheckNew || !process.env.CI, 'CI must include new Celis prize art');
+  if(canCheckNew) {
+    await start(['dungeons2-celis'],145);
+    await shoot('dungeons2-celis');
+    await result.locator('img[src*="/dungeons2-celis.webp"]').evaluate(el=>el.decode());
+    assert.match(await result.innerText(), /セリス.*ブロック\+3/s);
+    if(output) await page.screenshot({path:join(output,'celis-win.png')});
+    await result.getByRole('button',{name:'受け取って進む',exact:true}).click();
+    await mapRelics.waitFor();
+    assert.equal((await state()).player.gold,145);
+    const blocks=await page.evaluate(()=>[window.__craneQA.battle()[0],window.__craneQA.battle('dungeons2-celis')[0]]);
+    assert.equal(blocks[1]-blocks[0],3,'new Celis prize adds actual Block at battle preparation');
+  }
+  const beforePractice = await state();
+  await page.evaluate(()=>window.__craneQA.practice());
+  await page.getByRole('button',{name:/^はじめる/}).click();
+  await page.locator('.crane-game-machine').waitFor();
+  console.log('Practice title start');
+  assert.equal((await state()).context,'TITLE');
+  const practiceId=await page.locator('[data-crane-prize-id]').first().getAttribute('data-crane-prize-id');
+  assert.equal(await page.locator('[data-crane-prize-id]').count(),6);
+  assert((await state()).player.relics.some(r=>r.id==='CRANE_PRIZE:'+practiceId));
+  await shoot(practiceId,false);
+  assert.match(await result.innerText(), /練習プレイ/);
+  await result.locator('.crane-relic-result-claim').click();
+  await page.waitForFunction(()=>window.__craneQA.state().screen!=='MINI_GAME_CRANE');
+  const afterPractice = await state();
+  assert.equal(afterPractice.player.gold,beforePractice.player.gold);
+  assert.deepEqual(afterPractice.player.relics,beforePractice.player.relics);
+  assert.deepEqual(afterPractice.unlocked,beforePractice.unlocked);
+
+  // Load the persisted adventure through the standard continue button.
+  console.log('Reloading after practice');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:/続きから|つづきから/}).click();
+  const resumePicker=page.locator('[class*="z-[1200]"]').filter({has:page.getByText('モード選択',{exact:true})});
+  // The current title offers a fresh problem choice on resume; backing out
+  // keeps the already-loaded adventure and its saved problem selection.
+  await resumePicker.getByRole('button',{name:'戻る',exact:true}).click();
+  await resumePicker.waitFor({state:'detached'});
+  await mapRelics.waitFor();
+  const continued=await state();
+  assert.equal(continued.player.gold,beforePractice.player.gold);
+  assert.deepEqual(continued.player.relics,beforePractice.player.relics);
+  assert.deepEqual(continued.player.relicCounters,beforePractice.player.relicCounters);
+
   // Display the real saved discoveries through the actual encyclopedia screen.
   await page.evaluate(()=>window.__craneQA.openCompendium());
   await page.getByRole('button',{name:'レリック',exact:true}).click();
@@ -206,10 +315,10 @@ try {
   await archived.getByText('アステルのぬいぐるみ').click();
   await page.getByRole('heading',{name:'アステルのぬいぐるみ'}).waitFor();
   assert.match(await page.locator('body').innerText(), /エリート戦・ボス戦の開始時、ブロック\+8/);
-  assert.equal(await page.locator('[data-compendium-relic="CRANE_PRIZE:lyria"]').count(),0);
+  assert.equal(await page.locator('[data-compendium-relic="CRANE_PRIZE:rescue-frost"]').count(),0);
   if (output) await page.screenshot({path:join(output,'compendium-detail.png')});
   assert.deepEqual(errors,[]);
-  console.log('Crane real browser run: map event, physical held image, win/miss ×5 viewport sizes, no G, paid replay and Back, save, owned relics and title encyclopedia all passed.');
+  console.log('Crane real browser run: 0/89/90 owned, paid win/miss retries, chapter rotation, real new held sprite, reload and Continue, legacy isolation, practice, map relics and encyclopedia, mobile and desktop modal proof.');
 } catch(error) {
   if(page){
     if(output) await page.screenshot({path:join(output,'failure.png')}).catch(()=>{});

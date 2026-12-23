@@ -207,11 +207,11 @@ const MiniGameRouter = deferredScreen(() => import('./components/MiniGameRouter'
 import { canLaunchReChronicle, isDebugMiniGameScreen, isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
 import type { CraneGameResult } from './mini-games/crane-game/CraneGame';
 import {
-    CRANE_PRIZES,
     CRANE_REPLAY_COST,
+    getEligibleCranePrizes,
     shouldTriggerCraneEvent,
 } from './mini-games/crane-game/craneGameEngine';
-import { applyCraneBattleRelics, collectCraneRelics, craneRelicId, getCraneRelicText, getCraneTurnEnergy, getOwnedCranePrizes } from './mini-games/crane-game/craneRelics';
+import { applyCraneBattleRelics, applyCraneExpansionTurn, collectCraneRelics, craneRelicId, getCraneRelicText, getCraneTurnEnergy, getOwnedCranePrizes } from './mini-games/crane-game/craneRelics';
 import DodgeballShooting from './components/DodgeballShooting';
 import BasketballLayupShooting from './components/BasketballLayupShooting';
 import FinalBridgeScreen from './components/FinalBridgeScreen';
@@ -1980,6 +1980,7 @@ const App: React.FC = () => {
         gameState.player.appearanceMode,
         gameState.isEndless,
     ) ? activeRunVisualTheme : null;
+    const craneOwnedPrizes = useMemo(() => getOwnedCranePrizes(gameState.player), [gameState.player.relics]);
     const activeRunThemedCharacters = useMemo(() => getThemedCharacters(CHARACTERS, activeRunVisualTheme), [activeRunVisualTheme]);
     const [currentNarrative, setCurrentNarrative] = useState<string>("...");
     const [currentBattleBackgroundId, setCurrentBattleBackgroundId] = useState<string>('classroom');
@@ -6716,7 +6717,8 @@ const App: React.FC = () => {
         }
 
         const candidates = new Set(result.outcome === 'WIN' ? result.prizeIds : []);
-        const wonPrizeIds = CRANE_PRIZES.filter(prize => candidates.has(prize.id)).map(prize => prize.id);
+        const wonPrizeIds = getEligibleCranePrizes(getOwnedCranePrizes(state.player))
+            .filter(prize => candidates.has(prize.id)).map(prize => prize.id);
         if (!isUiPreviewMode && wonPrizeIds.length > 0) {
             for (const prizeId of wonPrizeIds) storageService.saveUnlockedRelic(craneRelicId(prizeId));
             recordMiniGameScore('adventure_crane_prizes', wonPrizeIds.length);
@@ -9865,7 +9867,7 @@ const App: React.FC = () => {
                 );
                 if (
                     gameState.challengeMode !== 'COOP'
-                    && getOwnedCranePrizes(p).length < CRANE_PRIZES.length
+                    && getEligibleCranePrizes(getOwnedCranePrizes(p)).length > 0
                     && shouldTriggerCraneEvent(Math.random(), nextState.act, lastCraneAct)
                 ) {
                     const cranePlayer = {
@@ -12621,7 +12623,10 @@ const App: React.FC = () => {
                     p.relicCounters['HAPPY_FLOWER'] = current;
                 }
             }
-            let baseEnergy = p.maxEnergy + p.nextTurnEnergy + devaBonus + extraEnergy + getCraneTurnEnergy(p, prev.turn + 1);
+            const craneNode = prev.map.find(node => node.id === prev.currentMapNodeId)?.type ?? NodeType.COMBAT;
+            const craneTurn = applyCraneExpansionTurn(p, craneNode, prev.turn + 1, actorPlayer.currentHp);
+            drawBonus += craneTurn.draw;
+            let baseEnergy = p.maxEnergy + p.nextTurnEnergy + devaBonus + extraEnergy + getCraneTurnEnergy(p, prev.turn + 1) + craneTurn.energy;
             if (p.relics.find(r => r.id === 'ICE_CREAM')) {
                 baseEnergy += p.currentEnergy;
             }
@@ -21546,7 +21551,7 @@ const App: React.FC = () => {
                             onCraneComplete={handleCraneGameComplete}
                             onCraneReplay={handleCraneGameReplay}
                             craneGold={gameState.player.gold}
-                            craneOwnedPrizes={getOwnedCranePrizes(gameState.player)}
+                            craneOwnedPrizes={craneOwnedPrizes}
                             craneEventMode={gameState.craneGameContext === 'EVENT'}
                         />
                         </RecentMiniGameLaunch.Provider>

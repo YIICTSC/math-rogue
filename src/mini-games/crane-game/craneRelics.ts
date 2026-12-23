@@ -1,5 +1,6 @@
 import { NodeType } from '../../types';
 import type { LanguageMode, Player, Relic } from '../../types';
+import { CRANE_EXPANSION_CAPS, type CraneExpansionStat } from './craneExpansionCatalog';
 import { CRANE_PRIZES, getCranePrizeArtPath, type CranePrizeDefinition, type CranePrizeId } from './craneGameEngine';
 
 /** Separate from the ordinary shop, starter, boss and treasure reward pool. */
@@ -23,6 +24,7 @@ export const CRANE_RELICS: readonly Relic[] = CRANE_PRIZES.map(prize => ({
   description: prize.permanentEffect.label.ja,
   rarity: 'RARE',
   effectType: prize.permanentEffect.kind === 'MAX_HP' || prize.permanentEffect.kind === 'MAX_ENERGY'
+    || (prize.permanentEffect.expansion?.turn ?? 1) > 1
     ? 'PASSIVE' : 'START_BATTLE',
 }));
 
@@ -35,10 +37,10 @@ export function getCraneRelicText(id: string, mode: LanguageMode) {
   } : undefined;
 }
 export function getOwnedCranePrizes(player: Pick<Player, 'relics'>): CranePrizeId[] {
-  return player.relics.flatMap(relic => {
+  return [...new Set(player.relics.flatMap(relic => {
     const prize = getCranePrizeForRelic(relic.id);
     return prize ? [prize.id] : [];
-  });
+  }))];
 }
 
 /** Authoritative, immutable and idempotent; neither a claim nor a miss yields G. */
@@ -89,7 +91,8 @@ export function applyCraneBattleRelics(player: Player, nodeType: NodeType): numb
   player.strength += legacy.strength;
   player.block += legacy.block;
   let draw = legacy.draw;
-  const startLowHp = player.currentHp * 2 <= player.maxHp;
+  const openingHp = player.currentHp;
+  const startLowHp = openingHp * 2 <= player.maxHp;
   const seen = new Set<string>();
   const power = (id: string, amount: number) => { player.powers[id] = (player.powers[id] || 0) + amount; };
   for (const relic of player.relics) {
@@ -116,7 +119,39 @@ export function applyCraneBattleRelics(player: Player, nodeType: NodeType): numb
       default: break;
     }
   }
-  return draw;
+  const expansion = applyCraneExpansionTurn(player, nodeType, 1, openingHp);
+  player.currentEnergy += expansion.energy;
+  return draw + expansion.draw;
+}
+
+/** New prizes share per-turn caps per stat. Old prizes and other relics are unaffected. */
+export function applyCraneExpansionTurn(player: Player, nodeType: NodeType, turn: number, startHp = player.currentHp) {
+  const bonuses: Record<CraneExpansionStat, number> = {
+    heal: 0, block: 0, strength: 0, dexterity: 0, draw: 0, energy: 0,
+    regen: 0, metallicize: 0, thorns: 0, artifact: 0,
+  };
+  for (const id of new Set(player.relics.map(relic => relic.id))) {
+    const effect = byId.get(id)?.permanentEffect;
+    const perk = effect?.expansion;
+    if (!effect || !perk || turn !== perk.turn) continue;
+    if (perk.condition === 'low' && startHp * 2 > player.maxHp) continue;
+    if (perk.condition === 'high' && startHp * 4 < player.maxHp * 3) continue;
+    if (perk.condition === 'regular' && nodeType !== NodeType.COMBAT) continue;
+    if (perk.condition === 'elite' && nodeType !== NodeType.ELITE) continue;
+    if (perk.condition === 'boss' && nodeType !== NodeType.BOSS) continue;
+    if (perk.condition === 'eliteBoss' && nodeType !== NodeType.ELITE && nodeType !== NodeType.BOSS) continue;
+    bonuses[perk.stat] = Math.min(CRANE_EXPANSION_CAPS[perk.stat], bonuses[perk.stat] + effect.amount);
+  }
+  if (bonuses.heal) player.currentHp = Math.min(player.maxHp, player.currentHp + bonuses.heal);
+  player.block += bonuses.block;
+  player.strength += bonuses.strength;
+  const powers = [
+    ['DEXTERITY','dexterity'], ['REGEN','regen'], ['METALLICIZE','metallicize'], ['THORNS','thorns'], ['ARTIFACT','artifact'],
+  ] as const;
+  for (const [power, stat] of powers) {
+    if (bonuses[stat]) player.powers[power] = (player.powers[power] || 0) + bonuses[stat];
+  }
+  return { draw: bonuses.draw, energy: bonuses.energy };
 }
 
 /** This is a property of turn two, not carry-over energy from a shorter fight. */

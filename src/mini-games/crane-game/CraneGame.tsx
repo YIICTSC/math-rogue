@@ -18,6 +18,8 @@ import {
   interpolateCraneX,
   getPrizePose,
   getCranePrizeArtPath,
+  getCranePrize,
+  selectCraneCabinetPrizes,
 } from './craneGameEngine';
 import type { CraneCatch, CranePrizeDefinition, CranePrizeId } from './craneGameEngine';
 import { craneLocalized } from './craneRelics';
@@ -72,7 +74,6 @@ const PRIZE_LAYOUT_MAX_X = 88;
 const PRIZE_LAYOUT_MIN_Y = 77;
 const PRIZE_LAYOUT_MAX_Y = 90;
 const PRIZE_LAYOUT_MIN_SPACING = 5.5;
-const CRANE_PRIZES_PER_GAME = 6;
 
 type PrizeMotionStatus = 'FLOOR' | 'ROLLING' | 'FALLING' | 'REMOVED';
 
@@ -101,10 +102,6 @@ const shufflePrizes = (prizes: CranePrizeDefinition[]): CranePrizeDefinition[] =
   return shuffled;
 };
 
-const selectRandomPrizes = (ownedIds: readonly CranePrizeId[] = []): CranePrizeDefinition[] => (
-  shufflePrizes(CRANE_PRIZES.filter(prize => !ownedIds.includes(prize.id))).slice(0, CRANE_PRIZES_PER_GAME)
-);
-
 const createInitialPrizeMotions = (prizes: CranePrizeDefinition[]): PrizeMotionMap => {
   const placedX: number[] = [];
   const randomizedPrizes = shufflePrizes(prizes);
@@ -115,6 +112,14 @@ const createInitialPrizeMotions = (prizes: CranePrizeDefinition[]): PrizeMotionM
       if (placedX.every((existingX) => Math.abs(existingX - candidate) >= PRIZE_LAYOUT_MIN_SPACING)) {
         x = candidate;
         break;
+      }
+    }
+    if (placedX.some(existingX => Math.abs(existingX - x) < PRIZE_LAYOUT_MIN_SPACING)) {
+      for (let candidate = PRIZE_LAYOUT_MIN_X; candidate <= PRIZE_LAYOUT_MAX_X; candidate += PRIZE_LAYOUT_MIN_SPACING) {
+        if (placedX.every(existingX => Math.abs(existingX - candidate) >= PRIZE_LAYOUT_MIN_SPACING)) {
+          x = candidate;
+          break;
+        }
       }
     }
     placedX.push(x);
@@ -159,15 +164,17 @@ interface SpriteSheetProps {
   columns?: number;
   rows?: number;
   aspectRatio?: number;
+  prizeId?: CranePrizeId;
 }
 
-const Sprite: React.FC<SpriteSheetProps> = ({ index, className = '', style, sheet, columns = 4, rows = 4, aspectRatio = 1 }) => {
+const Sprite: React.FC<SpriteSheetProps> = ({ index, className = '', style, sheet, columns = 4, rows = 4, aspectRatio = 1, prizeId }) => {
   const column = index % columns;
   const row = Math.floor(index / columns);
   const isRedCapsule = index === 8 && (!sheet || sheet === SPRITE_SHEET) && columns === 4 && rows === 4;
   return (
     <span
       aria-hidden="true"
+      data-crane-prize-id={prizeId}
       className={`crane-game-sprite${isRedCapsule ? ' crane-game-red-capsule' : ''} ${className}`}
       style={{
         backgroundImage: `url("${assetUrl(sheet ?? SPRITE_SHEET)}")`,
@@ -208,7 +215,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
   eventMode = false,
 }) => {
   const [phase, setPhase] = useState<CranePhase>('AIM');
-  const [activePrizes, setActivePrizes] = useState<CranePrizeDefinition[]>(() => selectRandomPrizes(eventMode ? craneOwnedPrizes : undefined));
+  const [activePrizes, setActivePrizes] = useState<CranePrizeDefinition[]>(() => selectCraneCabinetPrizes(eventMode ? craneOwnedPrizes : undefined));
   const resultDialog = useRef<HTMLDialogElement>(null);
   const resultTitle = useId();
   const [claw, setClaw] = useState({ x: 50, y: CLAW_TOP_Y });
@@ -233,6 +240,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
   const chainContactedPrizeIds = useRef<Set<CranePrizeId>>(new Set());
   const bonusPrizeIdsRef = useRef<Set<CranePrizeId>>(new Set());
   const deliveredPrizeIdsRef = useRef<Set<CranePrizeId>>(new Set());
+  const securedInEventRef = useRef<Set<CranePrizeId>>(new Set());
   const caughtRef = useRef<CraneCatch | null>(null);
   const caughtModeRef = useRef<CaughtMode>(null);
   const heldDirection = useRef<-1 | 0 | 1>(0);
@@ -255,16 +263,21 @@ const CraneGame: React.FC<CraneGameProps> = ({
   // result re-render. This is deliberately reset per attempt so prizes
   // removed on an earlier paid replay are not counted a second time.
   const registerDeliveredPrize = useCallback((prizeId: CranePrizeId) => {
-    if (deliveredPrizeIdsRef.current.has(prizeId)) return;
+    if (deliveredPrizeIdsRef.current.has(prizeId)
+        || securedInEventRef.current.has(prizeId)
+        || (eventMode && craneOwnedPrizes?.includes(prizeId))
+        || !activePrizesRef.current.some(prize => prize.id === prizeId)) return;
+    if (eventMode) securedInEventRef.current.add(prizeId);
     deliveredPrizeIdsRef.current.add(prizeId);
     setDeliveredPrizeIds((currentIds) => currentIds.includes(prizeId) ? currentIds : [...currentIds, prizeId]);
-  }, []);
+  }, [craneOwnedPrizes, eventMode]);
 
   // Record a chained/secondary prize as both a visible bonus and a delivered
   // prize. The two collections have separate UI purposes, but share the same
   // idempotent delivery record used by the result payload.
   const registerBonusPrize = useCallback((prizeId: CranePrizeId) => {
-    if (bonusPrizeIdsRef.current.has(prizeId)) return;
+    if (!deliveredPrizeIdsRef.current.has(prizeId)
+        || bonusPrizeIdsRef.current.has(prizeId)) return;
     bonusPrizeIdsRef.current.add(prizeId);
     setBonusPrizeIds((currentIds) => currentIds.includes(prizeId) ? currentIds : [...currentIds, prizeId]);
     registerDeliveredPrize(prizeId);
@@ -283,15 +296,13 @@ const CraneGame: React.FC<CraneGameProps> = ({
       ...bonusPrizeIds,
       ...bonusPrizeIdsRef.current,
     ]));
-    const deliveredByAttempt = recordedDeliveredIds
-      .filter((prizeId) => prizeId !== caught?.prize.id)
-      .map((prizeId) => activePrizes.find((prize) => prize.id === prizeId))
+    if (caught) {
+      const primaryIndex = recordedDeliveredIds.indexOf(caught.prize.id);
+      if (primaryIndex > 0) recordedDeliveredIds.unshift(...recordedDeliveredIds.splice(primaryIndex, 1));
+    }
+    return recordedDeliveredIds.map(getCranePrize)
       .filter((prize): prize is CranePrizeDefinition => Boolean(prize));
-    return [
-      ...(caught && chuteDelivered ? [caught.prize] : []),
-      ...deliveredByAttempt,
-    ];
-  }, [activePrizes, bonusPrizeIds, caught, chuteDelivered, deliveredPrizeIds]);
+  }, [bonusPrizeIds, caught, deliveredPrizeIds]);
 
   const attemptResult = useMemo<CraneGameResult>(() => ({
     outcome: deliveredPrizes.length ? 'WIN' : 'LOSE',
@@ -308,16 +319,20 @@ const CraneGame: React.FC<CraneGameProps> = ({
       outcome: 'WIN',
       reason: 'DELIVERED',
       prizeIds: ids,
-      prizeLabel: ids.map(id => activePrizes.find(prize => prize.id === id))
+      prizeLabel: ids.map(getCranePrize)
         .filter((prize): prize is CranePrizeDefinition => Boolean(prize))
         .map(prize => craneLocalized(prize.label, languageMode)).join(' ＋ '),
     };
-  }, [activePrizes, attemptResult, earlierPrizeIds, languageMode]);
+  }, [attemptResult, earlierPrizeIds, languageMode]);
 
   const securedPrizes = result.prizeIds
-    .map(prizeId => activePrizes.find(prize => prize.id === prizeId))
+    .map(getCranePrize)
     .filter((prize): prize is CranePrizeDefinition => Boolean(prize));
-  const cabinetHasPrize = activePrizes.some(prize => prizeMotions[prize.id]?.status !== 'REMOVED');
+  const cabinetHasPrize = activePrizes.some(prize => prizeMotions[prize.id]?.status !== 'REMOVED'
+    && !securedInEventRef.current.has(prize.id)
+    && !(eventMode && craneOwnedPrizes?.includes(prize.id)));
+  const runPrizeCount = useMemo(() => new Set([...(craneOwnedPrizes ?? []), ...result.prizeIds]).size,
+    [craneOwnedPrizes, result.prizeIds]);
 
   const resetGame = useCallback(() => {
     finishSubmittedRef.current = false;
@@ -349,19 +364,26 @@ const CraneGame: React.FC<CraneGameProps> = ({
     // Paid attempts share the same shelf and preserve every earlier catch.
     // Free practice offers a fresh lineup rather than an empty spent cabinet.
     if (!eventMode) {
-      const prizes = selectRandomPrizes();
+      securedInEventRef.current.clear();
+      const prizes = selectCraneCabinetPrizes();
       const freshMotions = createInitialPrizeMotions(prizes);
       activePrizesRef.current = prizes;
       prizeMotionsRef.current = freshMotions;
       setActivePrizes(prizes);
       setPrizeMotions(freshMotions);
+    } else {
+      const ineligible = new Set([...securedInEventRef.current, ...(craneOwnedPrizes ?? [])]);
+      const remaining = activePrizesRef.current.filter(prize => !ineligible.has(prize.id)
+        && prizeMotionsRef.current[prize.id]?.status !== 'REMOVED');
+      activePrizesRef.current = remaining;
+      setActivePrizes(remaining);
     }
     const initialPosition = { x: 50, y: CLAW_TOP_Y };
     clawPositionRef.current = initialPosition;
     setClaw(initialPosition);
     setPhase('AIM');
     audioService.playSound('select');
-  }, [eventMode]);
+  }, [craneOwnedPrizes, eventMode]);
 
   const replay = useCallback(() => {
     if (finishSubmittedRef.current || replaySubmittedRef.current || !eventMode || phase !== 'RESULT' || !onCraneReplay || !cabinetHasPrize) return;
@@ -805,6 +827,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
       return (
         <Sprite
           key={prize.id}
+          prizeId={prize.id}
           index={prize.spriteIndex}
           className="crane-game-prize is-falling"
           sheet={prize.spriteSheet}
@@ -819,6 +842,7 @@ const CraneGame: React.FC<CraneGameProps> = ({
     return (
       <Sprite
         key={prize.id}
+        prizeId={prize.id}
         index={prize.spriteIndex}
         className={`crane-game-prize${motion.status === 'ROLLING' ? ' is-rolling' : ''}`}
         sheet={prize.spriteSheet}
@@ -1002,7 +1026,10 @@ const CraneGame: React.FC<CraneGameProps> = ({
           {eventMode && (
             <div className="crane-relic-result-replay-info">
               <p>{copy(languageMode, '所持G', 'しょじG', 'G ON HAND')}: {craneGold ?? 0}G</p>
-              {!cabinetHasPrize && <p>{copy(languageMode, '景品はすべて取りました。', 'けいひんは すべて とりました。', 'Every prize has been collected.')}</p>}
+              <p>{copy(languageMode, 'この冒険の景品', 'この ぼうけんの けいひん', 'THIS ADVENTURE')}: {runPrizeCount}/{CRANE_PRIZES.length}</p>
+              {!cabinetHasPrize && <p>{runPrizeCount === CRANE_PRIZES.length
+                ? copy(languageMode, 'この冒険の景品をすべて集めました。', 'この ぼうけんの けいひんを ぜんぶ あつめました。', 'All prizes collected in this adventure.')
+                : copy(languageMode, 'この台の景品はすべて取りました。', 'この だいの けいひんは ぜんぶ とりました。', 'This cabinet is empty.')}</p>}
               {replayDenied && (
                 <p role="status">{copy(languageMode, `リプレイには${CRANE_REPLAY_COST}G必要です。`, `リプレイには${CRANE_REPLAY_COST}G ひつようです。`, `You need ${CRANE_REPLAY_COST}G to replay.`)}</p>
               )}
