@@ -1,3 +1,4 @@
+import {recordStudyProgressUnit} from '../study-progress/progressTelemetry';
 import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 
@@ -52,6 +53,7 @@ const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onCompl
   const questionStartedAtRef = React.useRef(Date.now());
   const submittedProblem = useRef<ExtendedEnglishProblem | undefined>(undefined);
   const currentProblem = problems[currentProblemIndex];
+  useEffect(()=>{if(currentProblem&&onAnswerResult&&!debugSkip)recordStudyProgressUnit(mode);},[currentProblem,mode,onAnswerResult,debugSkip]);
   const filter = assignmentFilterForMode(assignmentUnits, mode);
   const listeningAssignment = filter?.kind === 'english_words' && filter.values.includes('listening');
   const prompt = currentProblem && { text: currentProblem.question, lang: /[ぁ-んァ-ヶ一-龠]/.test(currentProblem.question) ? 'ja-JP' : 'en-US' };

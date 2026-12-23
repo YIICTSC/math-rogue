@@ -2080,8 +2080,7 @@ const App: React.FC = () => {
     const [showAssignmentInbox, setShowAssignmentInbox] = useState(false);
     const [currentAssignment, setCurrentAssignment] = useState<AssignmentPayload | null>(() => storageService.getCurrentAssignment());
     const [studyProgressInvite] = useState(() =>
-        DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE && typeof window !== 'undefined' &&
-        new URLSearchParams(window.location.search).has('studyProgress')
+        DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE && typeof window !== 'undefined'
             ? readStudyProgressInvite(getAssignmentFromUrl()) : null,
     );
     const showFirstAdventureTitle = firstAdventureTitlePending && !hasSave
@@ -2496,19 +2495,20 @@ const App: React.FC = () => {
         if (!currentAssignment) return [];
         return storageService.getAssignmentAnswers().filter(answer => answer.assignmentId === currentAssignment.id);
     }, [assignmentProgressVersion, currentAssignment]);
-    const studyProgressAssignmentReady = !!studyProgressInvite && currentAssignment?.id === studyProgressInvite.assignmentId;
+    const studyProgressAssignmentReady = !!studyProgressInvite?.assignmentId && currentAssignment?.id === studyProgressInvite.assignmentId;
     const studyProgressPercent = useMemo(() => {
-        if (!studyProgressAssignmentReady || !currentAssignment) return 0;
-        const custom = currentAssignment.customProblems?.length ? getAssignmentCustomTargetCorrect(currentAssignment) : 0;
-        const assigned = studyAssignmentPercent(currentAssignment.units, custom, currentUrlAssignmentAnswers);
-        const adventure = currentAssignment.gameMode !== 'CHALLENGE_ONLY'
-            && assignmentStartConfirmedId === currentAssignment.id
+        if (!studyProgressInvite) return 0;
+        const monitoredAssignment=studyProgressAssignmentReady?currentAssignment:null;
+        const custom = monitoredAssignment?.customProblems?.length ? getAssignmentCustomTargetCorrect(monitoredAssignment) : 0;
+        const assigned = monitoredAssignment ? studyAssignmentPercent(monitoredAssignment.units, custom, currentUrlAssignmentAnswers) : 0;
+        const adventure = (!studyProgressInvite.assignmentId || (monitoredAssignment?.gameMode==='FREE'
+            && assignmentStartConfirmedId === monitoredAssignment.id))
             && (gameState.screen === GameScreen.REWARD || gameState.screen === GameScreen.VICTORY)
             ? gameState.screen === GameScreen.VICTORY ? 100
                 : Math.min(99, Math.floor(((Math.max(1, gameState.act ?? 1) - 1) * 17 + Math.max(0, gameState.floor ?? 0)) * 100 / 51))
             : 0;
         return Math.max(assigned, adventure);
-    }, [studyProgressAssignmentReady, currentAssignment, currentUrlAssignmentAnswers, assignmentStartConfirmedId, gameState.screen, gameState.act, gameState.floor]);
+    }, [studyProgressInvite, studyProgressAssignmentReady, currentAssignment, currentUrlAssignmentAnswers, assignmentStartConfirmedId, gameState.screen, gameState.act, gameState.floor]);
     const isCurrentUrlAssignmentComplete = useMemo(() => {
         if (!currentAssignment) return false;
         const hasTargets = currentAssignment.units.length > 0 || (currentAssignment.customProblems || []).length > 0;
@@ -23150,6 +23150,7 @@ const App: React.FC = () => {
                 )}
                 {studyProgressInvite && <React.Suspense fallback={null}>
                     <StudyProgressLearner
+                        key={studyProgressInvite.code}
                         invite={studyProgressInvite}
                         assignmentReady={studyProgressAssignmentReady}
                         percent={studyProgressPercent}

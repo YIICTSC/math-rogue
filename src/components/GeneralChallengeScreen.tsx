@@ -1,3 +1,4 @@
+import {recordStudyProgressUnit} from '../study-progress/progressTelemetry';
 import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 import { drawProblemVisual } from '../utils/drawProblemVisual';
@@ -141,6 +142,7 @@ const GeneralChallengeScreen: React.FC<GeneralChallengeScreenProps> = ({ onCompl
   const [mapSymbolImageFailed, setMapSymbolImageFailed] = useState(false);
   const [isUnitBoardOpen, setIsUnitBoardOpen] = useState(false);
   const currentProblem = problems[currentProblemIndex];
+  useEffect(()=>{if(currentProblem&&onAnswerResult&&!previewOnly&&!debugSkip)recordStudyProgressUnit(currentProblem.sourceMode);},[currentProblem,onAnswerResult,previewOnly,debugSkip]);
   const activeProblem = useRef<ExtendedGeneralProblem | undefined>(undefined);
   const submittedProblem = useRef<ExtendedGeneralProblem | undefined>(undefined);
   activeProblem.current = currentProblem;

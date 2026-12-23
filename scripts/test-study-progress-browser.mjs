@@ -58,6 +58,11 @@ try{
   await p.locator('[data-study-progress-host][data-projection]').waitFor();
   assert.equal(await p.getByRole('listitem').count(),40);
   assert.equal(await p.locator('.sp-display-name').count(),0,'projection defaults to no names');
+  const order=p.getByLabel('表示順',{exact:true});
+  assert.equal(await order.inputValue(),'attendance');
+  await order.selectOption('score');
+  const scores=Array.from({length:40},(_,i)=>({number:(i*17)%40+1,value:(i%17)*10+(i*13)%101}));
+  assert.deepEqual(await p.locator('.sp-seat-id').allTextContents(),scores.sort((a,b)=>b.value-a.value||a.number-b.number).map(r=>r.number+'番'));
   await p.getByRole('button',{name:'ライトモードに切り替える',exact:true}).click();
   assert.equal(await p.locator('[data-study-progress-host]').getAttribute('data-theme'),'light');
   await p.getByRole('button',{name:'参加名を表示',exact:true}).click();
@@ -102,5 +107,5 @@ try{
  await learner.getByRole('button',{name:'共有を終了',exact:true}).click();
  await learner.getByRole('button',{name:'共有を終了する',exact:true}).click();
  assert(await learner.evaluate(()=>window.left));
- console.log('PASS classroom projection, 40 numerically sorted attendance tiles in five screen sizes, allowlist, consent, display names, privacy defaults, both themes and leave');
+ console.log('PASS classroom projection, 40 attendance/score sorted tiles in five screen sizes, allowlist, consent, display names, privacy defaults, both themes and leave');
 }finally{await browser.close();server.close();}

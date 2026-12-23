@@ -4,11 +4,12 @@ import { NATIVE_ENGLISH_GRADE_UNITS } from '../nativeEnglishUnitConfig';
 import { SCIENCE_GRADE_UNITS } from '../scienceUnitConfig';
 import { SOCIAL_GRADE_UNITS } from '../socialUnitConfig';
 import type { AssignmentAnswerRecord } from '../types';
+import { KOKUGO_GRADE_UNITS, MATH_GRADE_UNITS, UPPER_PROBLEM_CATEGORIES } from '../data/studyUnitCatalog';
 
 export type StudyProgressSummary = { unit: string; correct: number; gameProgress: number };
-type ProgressBaseline = Omit<StudyProgressSummary, 'unit'>;
+type ProgressBaseline = Omit<StudyProgressSummary, 'unit'> & {unit?:string};
 type Binding = {
-  assignmentId: string;
+  roomCode: string;
   summary: StudyProgressSummary;
   publish: (summary: StudyProgressSummary) => void;
   receipts: Set<string>;
@@ -16,7 +17,7 @@ type Binding = {
 };
 
 const labels = new Map<string, string>();
-for (const category of SUBJECT_CATEGORIES) {
+for (const category of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES]) {
   for (const subMode of category.subModes) {
     if (!labels.has(subMode.mode)) labels.set(subMode.mode, subMode.name);
   }
@@ -31,7 +32,18 @@ for (const unit of [
   if (!labels.has(unit.mode)) labels.set(unit.mode, unit.name);
 }
 
+for(const unit of [...Object.values(KOKUGO_GRADE_UNITS).flat(),...Object.values(MATH_GRADE_UNITS).flat()]){
+  for(const mode of unit.modes??(unit.mode?[unit.mode]:[]))if(!labels.has(mode))labels.set(mode,unit.name);
+}
+
 export const STUDY_PROGRESS_NOT_STARTED = '未着手';
+const allowedLabels=new Set([...labels.values()].map(name=>name.slice(0,40)));
+allowedLabels.add('オリジナル問題');
+allowedLabels.add('学習問題');
+allowedLabels.add(STUDY_PROGRESS_NOT_STARTED);
+export function isStudyProgressUnitLabel(value:unknown):value is string{
+  return typeof value==='string'&&allowedLabels.has(value);
+}
 let active: Binding | undefined;
 
 function count(value: number, limit: number): number {
@@ -60,16 +72,16 @@ function update(binding: Binding, summary: StudyProgressSummary) {
 }
 
 export function bindStudyProgressTelemetry(
-  assignmentId: string,
+  roomCode: string,
   baseline: ProgressBaseline,
   publish: (summary: StudyProgressSummary) => void,
 ): () => void {
-  if (!assignmentId) return () => {};
-  const previous = active?.assignmentId === assignmentId ? active : undefined;
+  if (!roomCode) return () => {};
+  const previous = active?.roomCode === roomCode ? active : undefined;
   const binding: Binding = {
-    assignmentId,
+    roomCode,
     summary: {
-      unit: previous?.summary.unit || STUDY_PROGRESS_NOT_STARTED,
+      unit: previous?.summary.unit || (isStudyProgressUnitLabel(baseline.unit)?baseline.unit:STUDY_PROGRESS_NOT_STARTED),
       correct: Math.max(count(baseline.correct, 9999), previous?.summary.correct ?? 0),
       gameProgress: Math.max(count(baseline.gameProgress, 100), previous?.summary.gameProgress ?? 0),
     },
@@ -78,12 +90,13 @@ export function bindStudyProgressTelemetry(
     correctKeys: previous?.correctKeys || new Set(),
   };
   active = binding;
+  try{binding.publish({...binding.summary});}catch{/* A connection must not interrupt learning. */}
   return () => { if (active === binding) active = undefined; };
 }
 
 export function recordStudyProgressAnswer(record: AssignmentAnswerRecord) {
   const binding = active;
-  if (!binding || record.assignmentId !== binding.assignmentId) return;
+  if (!binding) return;
   if (record.pointReceipt && binding.receipts.has(record.pointReceipt)) return;
   if (record.pointReceipt) remember(binding.receipts, record.pointReceipt);
 
@@ -91,9 +104,10 @@ export function recordStudyProgressAnswer(record: AssignmentAnswerRecord) {
     : record.isRetry ? (record.retryOfProblemKey || record.problemKey) : record.problemKey;
   const uniqueKey = key ? JSON.stringify([record.mode, key]) : undefined;
   const isRepeated = !!uniqueKey && binding.correctKeys.has(uniqueKey);
-  // Regular recurring questions can count again. Retried already-correct questions and
-  // previously solved custom problem IDs must not add a second dashboard point.
-  const increments = record.correct && (!(record.isRetry || record.mode === 'ASSIGNMENT_CUSTOM') || !isRepeated);
+  // A new attempt can count after the class goal, including on custom questions.
+  // A repeated receipt, or a review of a previously correct question, cannot.
+  const suppressRepeat=record.isRetry||(record.mode==='ASSIGNMENT_CUSTOM'&&!record.pointReceipt);
+  const increments=record.correct&&(!suppressRepeat||!isRepeated);
   if (record.correct && uniqueKey) remember(binding.correctKeys, uniqueKey);
   update(binding, {
     unit: studyProgressUnitLabel(record.mode),
@@ -102,8 +116,13 @@ export function recordStudyProgressAnswer(record: AssignmentAnswerRecord) {
   });
 }
 
-export function recordStudyProgressStage(assignmentId: string, stage: number) {
+export function recordStudyProgressUnit(mode:string) {
+  const binding=active;
+  if(binding&&mode)update(binding,{...binding.summary,unit:studyProgressUnitLabel(mode)});
+}
+
+export function recordStudyProgressStage(roomCode: string, stage: number) {
   const binding = active;
-  if (!binding || binding.assignmentId !== assignmentId) return;
+  if (!binding || binding.roomCode !== roomCode) return;
   update(binding, { ...binding.summary, gameProgress: Math.max(binding.summary.gameProgress, count(stage, 100)) });
 }

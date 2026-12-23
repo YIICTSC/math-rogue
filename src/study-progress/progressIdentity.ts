@@ -1,5 +1,12 @@
 export const STUDY_PROGRESS_NAME_LIMIT=16;
 export const STUDY_PROGRESS_ATTENDANCE_NUMBERS:readonly number[]=Object.freeze(Array.from({length:40},(_,i)=>i+1));
+export type StudyProgressOrder='attendance'|'score';
+export function orderedStudyProgressNumbers(rows:readonly {attendanceNumber:number;score:number}[], order:StudyProgressOrder){
+  if(order==='attendance')return STUDY_PROGRESS_ATTENDANCE_NUMBERS;
+  const scores=new Map(rows.map(row=>[row.attendanceNumber,row.score]));
+  return [...STUDY_PROGRESS_ATTENDANCE_NUMBERS].sort((a,b)=>
+    (scores.get(b)??-1)-(scores.get(a)??-1)||a-b);
+}
 export function studyProgressAttendanceNumber(raw:unknown):number|null{
   return typeof raw==='number'&&Number.isInteger(raw)&&raw>=1&&raw<=STUDY_PROGRESS_ATTENDANCE_NUMBERS.length?raw:null;
 }

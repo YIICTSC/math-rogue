@@ -1,3 +1,4 @@
+import {recordStudyProgressUnit} from '../study-progress/progressTelemetry';
 import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 
@@ -179,6 +180,8 @@ const MathChallengeScreen: React.FC<MathChallengeScreenProps> = ({ onComplete, m
     if (isComposing() || !problem || !inputAnswer.trim()) return;
     handleAnswer(normalizeSchoolNumber(inputAnswer) === String(problem.answer) ? problem.answer : Number.NaN);
   };
+
+  useEffect(()=>{if(problems[currentProblemIndex]&&onAnswerResult&&!debugSkip)recordStudyProgressUnit(mode);},[problems,currentProblemIndex,mode,onAnswerResult,debugSkip]);
 
   if (debugSkip) return <div className="w-full h-full bg-black"></div>;
 

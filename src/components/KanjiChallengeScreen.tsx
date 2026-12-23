@@ -1,3 +1,4 @@
+import {recordStudyProgressUnit} from '../study-progress/progressTelemetry';
 import { createAnswerReceipt } from '../point-exchange/answerReceipt';
 import {awardAnswer} from '../point-exchange/store';
 import React, { useState, useEffect, useRef } from 'react';
@@ -232,6 +233,8 @@ const KanjiChallengeScreen: React.FC<KanjiChallengeScreenProps> = ({ onComplete,
     if (isComposing() || !inputAnswer.trim()) return;
     handleAnswer(inputAnswer);
   };
+
+  useEffect(()=>{if(problems[currentProblemIndex]&&onAnswerResult&&!debugSkip)recordStudyProgressUnit(mode);},[problems,currentProblemIndex,mode,onAnswerResult,debugSkip]);
 
   if (debugSkip) return <div className="w-full h-full bg-black"></div>;
 

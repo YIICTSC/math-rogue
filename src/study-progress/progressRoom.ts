@@ -8,7 +8,7 @@ const tabKeys=new Map<string,string>();
 export type StudyProgressStatus='connecting'|'connected'|'reconnecting'|'full'|'attendance-in-use'|'attendance-mismatch'|'update-needed'|'closed'|'error';
 export type StudyProgressUpdate={unit:string;correct:number;gameProgress:number};
 export type StudyProgressRow=StudyProgressUpdate&{attendanceNumber:number;displayName:string;score:number;connected:boolean};
-export type StudyProgressResume={attendanceNumber:number;correct:number;gameProgress:number};
+export type StudyProgressResume=StudyProgressUpdate&{attendanceNumber:number};
 type Admission={kind:'joined';own:StudyProgressResume}
   |{kind:'full'|'attendance-in-use'|'invalid'}
   |{kind:'attendance-mismatch';attendanceNumber:number};
@@ -42,8 +42,8 @@ export class StudyProgressAuthority{
     seat.link=link;
     seat.row.connected=true;
     seat.row.displayName=name;
-    const {correct,gameProgress}=seat.row;
-    return {kind:'joined',own:{attendanceNumber,correct,gameProgress}};
+    const {unit,correct,gameProgress}=seat.row;
+    return {kind:'joined',own:{attendanceNumber,unit,correct,gameProgress}};
   }
   report(key:string,link:object,value:unknown):boolean{
     const seat=this.seats.get(key),update=parseUpdate(value);
@@ -116,8 +116,10 @@ export async function createStudyProgressHost(config:Config&{onUpdate(rows:Study
       if(closed)return;
       closed=true;
       clearTimeout(watchdog);
-      for(const c of links){send(c,{kind:'closed'});c.close();}
-      peer.destroy();
+      for(const c of links)send(c,{kind:'closed'});
+      // Deliver the explicit room end before tearing down the reliable data channel.
+      if(ready)setTimeout(()=>peer.destroy(),180);
+      else peer.destroy();
       room.clear();links.clear();admitted.clear();
       config.onUpdate([]);
       config.onStatus?.('closed');
@@ -202,21 +204,21 @@ export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:
     if(stopped)return;
     const next=new Peer(options());peer=next;
     let failed=false;
-    const fail=()=>{
+    const fail=(missingRoom=false)=>{
       if(stopped||failed||peer!==next)return;
       failed=true;active=false;clearTimeout(timer);next.destroy();
-      if(attempts>=5){close('error');return;}
+      if(attempts>=5){close(missingRoom?'closed':'error');return;}
       config.onStatus?.('reconnecting');
       retry=setTimeout(()=>{void open();},Math.max(1000,Math.min(attempts*1000,3000)));
     };
-    timer=setTimeout(fail,8000);
-    next.on('error',fail);
+    timer=setTimeout(()=>fail(),8000);
+    next.on('error',err=>fail(err.type==='peer-unavailable'));
     next.on('connection',c=>c.close());
     next.on('open',()=>{
       if(stopped||failed)return;
       const c=next.connect(id,{label,serialization:'binary',reliable:true});conn=c;
       c.on('open',()=>{if(!send(c,{kind:'join',code,key:seat,displayName,attendanceNumber}))fail();});
-      c.on('close',fail);c.on('error',fail);
+      c.on('close',()=>fail());c.on('error',()=>fail());
       c.on('data',raw=>{
         if(stopped||failed)return;
         const p=parse(raw);
@@ -237,7 +239,8 @@ export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:
           dirty=true;
         }
         active=true;attempts=0;clearTimeout(timer);
-        config.onResume?.({attendanceNumber,...prior});config.onStatus?.('connected');flush();
+        const unit=typeof own.unit==='string'&&own.unit.length<=48?own.unit:'';
+        config.onResume?.({attendanceNumber,unit,...prior});config.onStatus?.('connected');flush();
       });
     });
   }

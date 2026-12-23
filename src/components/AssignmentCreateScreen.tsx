@@ -10,7 +10,6 @@ import { formatProblemUnitName } from '../utils/problemUnitName';
 import { audioService } from '../services/audioService';
 import { getManagementPortalUrl } from '../services/managementPortalService';
 import { DISTRIBUTION_PLATFORM, OFFLINE_DISTRIBUTABLE } from '../config/runtime';
-import { studyProgressUnitLabel } from '../study-progress/progressTelemetry';
 
 const StudyProgressHostPanel = React.lazy(() => import('../study-progress/StudyProgressHostPanel'));
 
@@ -355,19 +354,19 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
   };
 
   const canCopy = selectedUnits.length > 0 || assignment.customProblems.length > 0;
-  const [progressRoom, setProgressRoom] = useState<{url:string;units:string[]}|null>(null);
+  const [progressRoom, setProgressRoom] = useState<{url:string;hasAssignment:boolean}|null>(null);
   const canUseProgress = DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE;
   const openProgress = () => {
-    if (!canCopy || !canUseProgress) return;
-    const units = assignment.units.flatMap(unit => unit.modes.map(studyProgressUnitLabel));
-    if (assignment.customProblems.length) units.push(studyProgressUnitLabel('ASSIGNMENT_CUSTOM'));
-    setProgressRoom({url:createAssignmentUrl(assignment),units:[...new Set(units)]});
+    if (!canUseProgress) return;
+    const roomUrl=new URL(window.location.href);
+    roomUrl.search='';roomUrl.hash='';
+    setProgressRoom({url:canCopy?createAssignmentUrl(assignment):roomUrl.href,hasAssignment:canCopy});
   };
 
   return (
     <div data-gamepad-initial-scope="assignment-create-screen" className="assignment-create-screen h-full w-full overflow-hidden bg-slate-950 text-white">
       {progressRoom && <React.Suspense fallback={null}>
-        <StudyProgressHostPanel assignmentUrl={progressRoom.url} allowedUnits={progressRoom.units}
+        <StudyProgressHostPanel assignmentUrl={progressRoom.url} hasAssignment={progressRoom.hasAssignment}
           english={languageMode === 'ENGLISH'} onClose={() => setProgressRoom(null)} />
       </React.Suspense>}
       <div className="assignment-create-shell flex h-full flex-col bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.18),transparent_38%),linear-gradient(180deg,#020617,#0f172a)]">
@@ -392,8 +391,7 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
               type="button"
               data-study-progress-open
               onClick={openProgress}
-              disabled={!canCopy}
-              title={!canCopy ? trans('先に送る課題を設定してください。', languageMode) : undefined}
+              title={languageMode==='ENGLISH'?'Units are optional for monitoring':'単元を指定せずに進捗を確認できます。'}
               className="flex items-center gap-2 rounded-lg border border-emerald-300/70 bg-emerald-950 px-2 py-2 text-xs sm:px-3 sm:text-sm font-black text-emerald-100 hover:bg-emerald-900 disabled:opacity-50"
             >
               <span>{languageMode === 'ENGLISH' ? 'Learning progress' : '学習進捗確認'}</span>
