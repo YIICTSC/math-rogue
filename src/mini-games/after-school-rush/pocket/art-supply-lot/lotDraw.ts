@@ -1,4 +1,4 @@
-import {drawLcdKana} from '../lcdKana';
+import {drawLcdKana,hasLcdKana} from '../lcdKana';
 
 export const fields={phase:0,stage:1,row:2,opt:3,tokens:4,parcels:5,limit:6,mistakes:7,ticks:8,age:9,paused:10,cue:11,score:12,units:13,goal:16,count:19} as const;
 export type LotCore={lot_begin(stage:number,deadline:number):void;lot_tick(mask:number):number;lot_timeout():number;lot_get(field:number):number};
@@ -6,6 +6,10 @@ export type LotPalette='original'|'pocket'|'mono';
 export type LotScreen='title'|'route'|'board';
 const own:Record<string,readonly string[]>={
  'ず':['0001010','1111101','0001000','0011000','0101000','0010000','0100000'],
+ 'と':['0100000','0100000','0101100','0110000','1000000','1000000','0111110'],
+ 'わ':['0100000','0101100','1100010','0110001','1100001','0100010','0101100'],
+ 'む':['0100000','1111110','0100000','1111001','1011000','0111001','0011110'],
+ 'や':['0100100','0101000','1111110','1001001','0010001','0010000','0001000'],
  'ら':['0111000','0000000','0100000','0111100','0000010','0000010','0111100'],
  'か':['0100000','0100100','1110010','0101001','1001001','1010000','0100000'],
  'け':['1000100','1000100','1011111','1000100','1000100','1000100','0001000'],
@@ -30,6 +34,7 @@ const digits:Readonly<Record<string,number>>={
  U:0b101101101101111,V:0b101101101101010,W:0b101101111111101,X:0b101101010101101,Y:0b101101010010010,Z:0b111001010100111,
  '/':0b001001010100100,'-':0b000000111000000,'<':0b001010100010001,'>':0b100010001010100,'!':0b010010010000010,
 };
+export const artSupplyLotMissingKana=[...'ずこうはこすすむえらぶきろくのこりかみいとこものけっていちがうせいこうおわりやりなおしていし'].filter(ch=>!own[ch]&&!hasLcdKana(ch));
 const pack=[[1,3],[2,4],[1,3]], fee=[[2,4],[2,3],[1,3]];
 export function paintArtSupplyLot(g:CanvasRenderingContext2D,opt:{screen:LotScreen;stage:number;best:number;en:boolean;palette:LotPalette;core:LotCore;cueAt:number;cue:number}){
  const {screen,stage,best,en,palette,core,cueAt}=opt, n=core.lot_get;
@@ -111,8 +116,7 @@ export function paintArtSupplyLot(g:CanvasRenderingContext2D,opt:{screen:LotScre
   rect(19,21,90,27,p.pop);rect(20,22,88,25,p.shadow);
   const phase=n(fields.phase);
   const lines=phase===1?['せいこう','ORDER DONE']:phase===2?['おわり','TIME OVER']:phase===3?['やりなおし','TRY AGAIN']:['ていし','PAUSED'];
-  if(phase===3&&!en)label('おわり','TRY AGAIN',38,28,p.ink);
-  else label(lines[0],lines[1],35,28,p.ink);
+  label(lines[0],lines[1],35,28,p.ink);
   if(phase===1)text('SCORE '+n(fields.score),45,39,p.pop);
   else if(phase===3)text('X X X',52,39,p.alert);
  }

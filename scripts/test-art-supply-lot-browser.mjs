@@ -14,9 +14,10 @@ const bundled=await build({write:false,bundle:true,format:'esm',platform:'browse
  import {useEffect,useState} from 'react';
  import {createRoot} from 'react-dom/client';
  import {ArtSupplyLot} from './src/mini-games/after-school-rush/pocket/art-supply-lot/ArtSupplyLot';
+ import {artSupplyLotMissingKana} from './src/mini-games/after-school-rush/pocket/art-supply-lot/lotDraw';
  import {PocketNativeAudio,PocketNativeAudioContext} from './src/mini-games/after-school-rush/pocket/nativeAudio';
  const q=new URLSearchParams(location.search),v={seen:0,painted:[],ends:[],points:[],volume:.6,voices:0,closed:0};
- window.bench=v;
+ window.bench=v;v.missingKana=artSupplyLotMissingKana;
  const scope=new PocketNativeAudio(()=>({bgm:0,sfx:v.volume}));
  scope.setAudible(true);
  const o=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(...a){v.voices++;return o.apply(this,a);};
@@ -93,6 +94,7 @@ try{
     const size=await el.boundingBox();assert.ok(size&&size.width>=44&&size.height>=44);
     assert(await el.evaluate(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}),'each cabinet control is actually hit-testable');
    }
+   assert.deepEqual(await run.page.evaluate(()=>window.bench.missingKana),[],'owned LCD glyphs cover each Japanese title, material, and result character');
    assert.deepEqual(await run.page.evaluate(()=>window.bench.painted),[255],'one loaded and already visible LCD triggers readiness');
    assert.deepEqual(await run.ends(),[],'ready is not a verdict');
    assert.deepEqual(await canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data)),[21,41,45,255],'pocket option is in color');

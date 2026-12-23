@@ -15,5 +15,5 @@ Recreate the 256×128 lossless WebP from the running cabinet:
   LOT_ENGINE=webkit LOT_VERIFY_THUMB=1 node scripts/test-art-supply-lot-browser.mjs
 The real 844×390 touch sequence LARADLARADRA reveals paper 4/4, twine 6/6 and clips 3/4 before sealing.
 The active color-mode 128×64 canvas is captured and scaled 2× with nearest-neighbor.
-Rendered RGBA SHA-256: 8c9e69217a4e9bf8a777879592fa10239873e1be4128266e721a940e0e693af6
-Published 646-byte WebP SHA-256: c2ec861051149ff5ab0df5d1dc2fd36b5b5133fdbfae5429e0dcc10003fc4cd4
+Rendered RGBA SHA-256: bcf8d0a108c1f058d14870f6ed43f8dd5d8817411fe8c3811ea9ba860bf22dee
+Published 658-byte WebP SHA-256: 355a461e176b8631ca5a9313642395c68386a914d387582d18fb4db459a9766b
