@@ -1,0 +1,31 @@
+{
+  "id": "yard/pocket-greenhouse-switch-carts",
+  "path": "public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-greenhouse-switch-carts.webp",
+  "engine": "Chromium",
+  "mode": "normal",
+  "width": 256,
+  "height": 128,
+  "bytes": 2656,
+  "sha256": "1fd3d6f1bdcd2ff7bd567e4cb21e18fef330668dffe2b03911599d2b7e7f50f3",
+  "language": "HIRAGANA",
+  "palette": "pocket",
+  "input": [
+    2,
+    2,
+    8,
+    8,
+    16,
+    1,
+    1,
+    4,
+    4,
+    32
+  ],
+  "witness": {
+    "red": 18,
+    "blue": 16,
+    "locks": 1,
+    "fuses": 3,
+    "phase": 0
+  }
+}

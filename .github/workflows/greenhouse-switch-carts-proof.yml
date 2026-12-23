@@ -1,0 +1,89 @@
+name: Greenhouse Switch Carts licensed cabinet proof
+on:
+  push:
+    branches: [codex/rush-greenhouse-switch-carts-137]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native-arcade/greenhouse-switch-carts
+            public/arcade/greenhouse-switch-carts
+            scripts/build-greenhouse-switch-carts.sh
+            scripts/test-greenhouse-switch-carts.mjs
+            scripts/test-greenhouse-switch-carts-parity.mjs
+            scripts/fixtures/greenhouse-switch-carts-driver.mjs
+            scripts/fixtures/greenhouse-switch-carts-native.cpp
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify source, repeatable wasm, and native game model
+        run: |
+          set -euo pipefail
+          project=https://raw.githubusercontent.com/Revlis64/Creapawn/bdc5bd624fb786dacddd328bf5a809f9a2dd4362
+          curl -fsSL --retry 2 "$project/LICENSE" -o "$RUNNER_TEMP/carts-license"
+          curl -fsSL --retry 2 "$project/README.md" -o "$RUNNER_TEMP/carts-meta"
+          curl -fsSL --retry 2 "$project/Creapawn/battle/updatebattle/attack.h" -o "$RUNNER_TEMP/carts-rule"
+          test "$(git hash-object "$RUNNER_TEMP/carts-license")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
+          test "$(git hash-object "$RUNNER_TEMP/carts-meta")" = 65e3d146a2d5a6f35606091d518518be4d5ea124
+          test "$(git hash-object "$RUNNER_TEMP/carts-rule")" = f78d62f51ddf27dc3e3bf03a1dc75ab86ce77ac1
+          cmp "$RUNNER_TEMP/carts-license" public/arcade/greenhouse-switch-carts/COPYING.txt
+          bash scripts/build-greenhouse-switch-carts.sh "$RUNNER_TEMP/carts.wasm"
+          bash scripts/build-greenhouse-switch-carts.sh "$RUNNER_TEMP/carts-repeat.wasm"
+          cmp "$RUNNER_TEMP/carts.wasm" "$RUNNER_TEMP/carts-repeat.wasm"
+          cmp "$RUNNER_TEMP/carts.wasm" public/arcade/greenhouse-switch-carts/core.wasm
+          test "$(sha256sum "$RUNNER_TEMP/carts.wasm" | cut -d' ' -f1)" = a1fe808a46c3be8cae07ae0369c16413161177b7e0c3c1809b77c0a0463533f3
+          c++ -std=c++17 -Wall -Wextra -Werror -O2 native-arcade/greenhouse-switch-carts/core.cpp scripts/fixtures/greenhouse-switch-carts-native.cpp -o "$RUNNER_TEMP/carts-native"
+          node scripts/test-greenhouse-switch-carts-parity.mjs "$RUNNER_TEMP/carts-native" "$RUNNER_TEMP/carts.wasm"
+          node scripts/test-greenhouse-switch-carts.mjs "$RUNNER_TEMP/carts.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/greenhouse-switch-carts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/vite-env.d.ts
+            public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-greenhouse-switch-carts.webp
+            public/arcade/greenhouse-switch-carts
+            scripts/fixtures/greenhouse-switch-carts-driver.mjs
+            scripts/fixtures/greenhouse-switch-carts-thumb.json
+            scripts/test-greenhouse-switch-carts-browser.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/greenhouse-switch-carts/GreenhouseSwitchCarts.tsx
+      - run: |
+          pnpm exec playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-greenhouse-switch-carts-browser.mjs
+        env:
+          CARTS_ENGINE: ${{ matrix.engine }}
+          CARTS_PROOF: greenhouse-carts-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: greenhouse-switch-carts-${{ matrix.engine }}
+          path: greenhouse-carts-proof
+          if-no-files-found: ignore

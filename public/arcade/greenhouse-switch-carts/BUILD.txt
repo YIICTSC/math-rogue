@@ -1,0 +1,6 @@
+Greenhouse Switch Carts: original Learning Rogue game.
+Built with Debian clang and LLD 19.1.7 (3+b1), no WASM imports.
+Run bash scripts/build-greenhouse-switch-carts.sh /tmp/greenhouse-switch-carts.wasm
+Compare to public/arcade/greenhouse-switch-carts/core.wasm; 4707 bytes.
+SHA256: a1fe808a46c3be8cae07ae0369c16413161177b7e0c3c1809b77c0a0463533f3
+Run node scripts/test-greenhouse-switch-carts.mjs /tmp/greenhouse-switch-carts.wasm for independent state search and authentic WASM solution routes.

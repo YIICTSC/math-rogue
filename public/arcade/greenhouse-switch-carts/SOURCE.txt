@@ -1,0 +1,12 @@
+Greenhouse Switch Carts / 温室の席替え台車
+Original Learning Rogue cabinet; the source is referenced for a limited rule only.
+
+First-party Arduboy reference: Creapawn by Revlis64.
+Pinned source repo: https://github.com/Revlis64/Creapawn/tree/bdc5bd624fb786dacddd328bf5a809f9a2dd4362
+License: Apache License 2.0, exact LICENSE Git blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64.
+Scope: the two occupied board positions swap; Creapawn/battle/updatebattle/attack.h L125–137.
+Pinned source lines: https://github.com/Revlis64/Creapawn/blob/bdc5bd624fb786dacddd328bf5a809f9a2dd4362/Creapawn/battle/updatebattle/attack.h#L125-L137
+Exact rule file Git blob f78d62f51ddf27dc3e3bf03a1dc75ab86ce77ac1.
+
+No source code, targeting/direction rules, combat, branding, campaign, board, sprites, audio, or ROM is reused.
+All two-rail stages, sequence lights, parked seed-tray goals, fuse rules, art, sounds and implementation are original.
