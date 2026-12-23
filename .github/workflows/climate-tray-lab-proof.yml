@@ -1,0 +1,81 @@
+name: Climate Tray Lab source and cabinet proof
+on:
+  push:
+    branches: [codex/rush-climate-tray-lab-132]
+permissions:
+  contents: read
+concurrency:
+  group: climate-tray-lab-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/arcade/climate-tray-lab
+            vendor/learning-rogue-climate-tray-lab
+            scripts/build-climate-tray-lab.sh
+            scripts/fixtures/climate-tray-lab.mjs
+            scripts/test-climate-tray-native.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq clang-19 lld-19
+      - name: Confirm pinned authorship and prove exact independent native and WASM
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/shdwwzrd/RAYNE_THE_ROGUE/899c1a7f5721a23daf0f5e75e417ec7ec0a41d83
+          curl -fsSL --retry 2 "$src/license" -o "$RUNNER_TEMP/climate-mit"
+          curl -fsSL --retry 2 "$src/RAYNE_AB/RAYNE_AB.ino" -o "$RUNNER_TEMP/climate-audited-source"
+          test "$(git hash-object "$RUNNER_TEMP/climate-mit")" = 82754117e12cc2791fc0449cd2174eb58bf952a8
+          test "$(git hash-object "$RUNNER_TEMP/climate-audited-source")" = 5a5933e897ead12b756b927835511063dae80787
+          cmp "$RUNNER_TEMP/climate-mit" public/arcade/climate-tray-lab/COPYING.txt
+          bash scripts/build-climate-tray-lab.sh "$RUNNER_TEMP/climate-a.wasm"
+          bash scripts/build-climate-tray-lab.sh "$RUNNER_TEMP/climate-b.wasm"
+          cmp "$RUNNER_TEMP/climate-a.wasm" "$RUNNER_TEMP/climate-b.wasm"
+          cmp "$RUNNER_TEMP/climate-a.wasm" public/arcade/climate-tray-lab/climate-tray-lab.wasm
+          node scripts/test-climate-tray-native.mjs
+  cabinet:
+    name: Cabinet (${{ matrix.engine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict type contract and actual cabinet play
+        run: |
+          set -euo pipefail
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/climate-tray-lab/ClimateTrayLab.tsx
+          node scripts/test-climate-tray-cabinet-browser.mjs
+          if [ "$CLIMATE_BROWSER" = chromium ]; then
+            CLIMATE_LATE=0 CLIMATE_SCREENSHOT=climate-proof/repeat/frame.webp node scripts/test-climate-tray-cabinet-browser.mjs
+            cmp climate-proof/frame.webp climate-proof/repeat/frame.webp
+          fi
+        env:
+          CLIMATE_BROWSER: ${{ matrix.engine }}
+          CLIMATE_LATE: ${{ matrix.engine == 'chromium' && '1' || '0' }}
+          CLIMATE_SCREENSHOT: climate-proof/frame.webp
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: climate-tray-${{ matrix.engine }}-cabinet-proof
+          path: climate-proof
+          if-no-files-found: ignore
