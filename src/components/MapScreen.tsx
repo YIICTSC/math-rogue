@@ -37,7 +37,7 @@ const MapScreen: React.FC<MapScreenProps> = ({ nodes, currentNodeId, onNodeSelec
     const relicTitle = languageMode === 'ENGLISH' ? 'View relics' : languageMode === 'HIRAGANA' ? 'レリックを かくにん' : 'レリック確認';
     const closeRelics = () => {
         setShowRelics(false);
-        requestAnimationFrame(() => relicButton.current?.focus({ preventScroll: true }));
+        relicButton.current?.focus({ preventScroll: true });
     };
     const holdTimerRef = useRef<number | null>(null);
     const mapHeight = Math.max(MAP_HEIGHT, nodes.reduce((max, node) => Math.max(max, node.y + 1), 0));

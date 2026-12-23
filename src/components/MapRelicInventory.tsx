@@ -20,6 +20,11 @@ export default function MapRelicInventory({ player, languageMode, onClose }: Pro
         legacy.block > 0 ? copy(languageMode, `戦闘開始時のブロック +${legacy.block}`, `せんとう かいしじの ブロック +${legacy.block}`, `Opening Block +${legacy.block}`) : '',
         legacy.draw > 0 ? copy(languageMode, `戦闘開始時のドロー +${legacy.draw}`, `せんとう かいしじの ドロー +${legacy.draw}`, `Opening Draw +${legacy.draw}`) : '',
     ].filter(Boolean);
+    const dismiss = () => {
+        // Drop the native modal's inert state before focusing the map trigger.
+        if (dialogRef.current?.open) dialogRef.current.close();
+        onClose();
+    };
     useEffect(() => {
         const node = dialogRef.current;
         if (!node) return;
@@ -36,7 +41,7 @@ export default function MapRelicInventory({ player, languageMode, onClose }: Pro
             data-map-relic-inventory
             data-gamepad-modal
             data-gamepad-navigation-root
-            onCancel={event => { event.preventDefault(); onClose(); }}
+            onCancel={event => { event.preventDefault(); dismiss(); }}
             className="m-auto w-[min(94vw,44rem)] max-h-[min(88dvh,36rem)] overflow-auto rounded-xl border-2 border-amber-500/65 bg-slate-950 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/85"
         >
             <header className="sticky top-0 z-10 flex items-center justify-between border-b border-amber-500/25 bg-slate-900 px-4 py-2 sm:px-6">
@@ -44,7 +49,7 @@ export default function MapRelicInventory({ player, languageMode, onClose }: Pro
                     <Gem size={21} aria-hidden="true" /> {label}
                     <span className="rounded bg-amber-900/55 px-2 text-sm tabular-nums">{player.relics.length}</span>
                 </h2>
-                <button type="button" aria-label={close} title={close} data-gamepad-initial-choice onClick={onClose}
+                <button type="button" aria-label={close} title={close} data-gamepad-initial-choice onClick={dismiss}
                     className="grid min-h-11 min-w-11 place-items-center rounded border border-slate-600 text-slate-100 transition-colors hover:border-amber-300 focus-visible:outline-2 focus-visible:outline-amber-200">
                     <X size={20} aria-hidden="true" />
                 </button>

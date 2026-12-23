@@ -158,7 +158,11 @@ try {
   if (output) await page.screenshot({path:join(output,'owned-relics.png')});
   await page.keyboard.press('Escape');
   await owned.waitFor({state:'detached'});
-  assert(await mapRelics.evaluate(el=>document.activeElement===el));
+  await mapRelics.and(page.locator(':focus')).waitFor({timeout:6000});
+  await mapRelics.click();
+  await owned.getByRole('button',{name:'閉じる',exact:true}).click();
+  await owned.waitFor({state:'detached'});
+  await mapRelics.and(page.locator(':focus')).waitFor({timeout:6000});
 
   // Failure with no reward, and no fake collection entry.
   await start(['lyra'],177);
