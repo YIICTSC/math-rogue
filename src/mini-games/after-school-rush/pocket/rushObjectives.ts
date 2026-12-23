@@ -141,6 +141,6 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-art-supply-lot": ["注文どおりに箱をそろえよう。","Pack the order exactly.","ちゅうもんどおりに はこを そろえよう。"],
   "lab/pocket-washi-crease-courier": ["2つのしるしを順に折り、手紙を届けよう。","Fold both stamps in order and deliver the letter.","ふたつの しるしを じゅんに おり、てがみを とどけよう。"],
   "lab/pocket-fan-door-conservatory": ["扇戸を回し、苗を2つ届けよう。","Turn both doors; deliver both seedlings.","おうぎどを まわして、なえを ふたつ とどけよう。"],
-  "lab/pocket-cloud-height-control": ["雲と高さを比べて、ゲートを通ろう。","Compare heights and fly through!","くもと たかさを くらべ、ゲートを とおろう。"],
+  "lab/pocket-cloud-height-control": ["雲と高さを比べて、ゲートを通ろう。","Compare heights and fly through.","くもと たかさを くらべ、ゲートを とおろう。"],
   "yard/pocket-greenhouse-switch-carts": ["台車を入れ替えて、苗をふたつ届けよう。","Swap the carts and dock both seed trays.","だいしゃを いれかえて、なえを ふたつ とどけよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

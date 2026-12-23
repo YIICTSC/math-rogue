@@ -20,7 +20,7 @@ const expectedGoals={
   ],
   "cloudheight": [
     "雲と高さを比べて、ゲートを通ろう。",
-    "Compare heights and fly through!",
+    "Compare heights and fly through.",
     "くもと たかさを くらべ、ゲートを とおろう。"
   ],
   "greencarts": [

@@ -20,7 +20,11 @@ function fanDriver(opts){
  const {host,hold,reach,advance}=opts;
  const read=async k=>{
   if(k==='open')return savedField(opts,fanSave,'open');
-  if(k==='scene')return fromKey(await host.getAttribute('data-fan-scene'),v=>v==='route'?'levels':v);
+  if(k==='scene'){
+   // The cover renders before fetching the kernel after re-entry. Wait for actual input readiness.
+   if(await host.getAttribute('data-fan-ready')!=='yes')return null;
+   return fromKey(await host.getAttribute('data-fan-scene'),v=>v==='route'?'levels':v);
+  }
   if(k==='stage')return fromKey(await host.getAttribute('data-fan-stage'),v=>Math.max(0,Number(v)-1));
   return host.getAttribute('data-fan-'+k);
  };
