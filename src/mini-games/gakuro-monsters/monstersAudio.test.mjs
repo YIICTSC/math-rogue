@@ -12,7 +12,7 @@ const server = await createServer({
   define: { 'import.meta.env.VITE_WEB_PERFORMANCE_MODE': '"false"', 'import.meta.env.VITE_APP_PLATFORM': '"web"' },
 })
 const { audioService: audio } = await server.ssrLoadModule('/src/services/audioService.ts')
-const { monstersTrack: track, openMonstersAudio: open, captureReceipt } =
+const { monstersTrack: track, monstersAceCue: ace, openMonstersAudio: open, captureReceipt } =
   await server.ssrLoadModule('/src/mini-games/gakuro-monsters/monstersAudio.ts')
 
 const running = new Set()
@@ -442,4 +442,245 @@ test('nine geographic soundtracks span the library, keep overlays continuous and
   await tick()
   assert.equal([...running].filter(source => source.loop).length, 0)
   visit.close()
+})
+
+
+// Every dedicated cue has a real screen / saved-state transition through the
+// same resolver used by useMonstersAudio, not a playback-only filename table.
+const dedicatedCases = [
+  [{page:'title'}, 'menu', '01-title'],
+  [{page:'route', region:'school'}, 'school_psyche', '02-field'],
+  [{page:'battle', battle:{}}, 'battle', '03-battle'],
+  [{page:'battle', battle:{school:'rival'}}, 'mid_boss', '04-rival'],
+  [{page:'field', region:'school'}, 'school_psyche', '05-school'],
+  [{page:'field', region:'forest', time:'day'}, 'map', '06-forest'],
+  [{page:'field', region:'water'}, 'map', '07-water'],
+  [{page:'field', region:'mine'}, 'dungeon_music', '08-mine'],
+  [{page:'field', region:'city'}, 'map', '09-city'],
+  [{page:'field', region:'volcano'}, 'map', '10-volcano'],
+  [{page:'field', region:'snow'}, 'rest', '11-snow'],
+  [{page:'field', region:'stars'}, 'star_tide_sky', '12-stars'],
+  [{page:'field', region:'dragon'}, 'dungeon_roof', '13-dragon'],
+  [{page:'field', region:'forest', time:'night'}, 'rest', '14-forest-night'],
+  [{page:'lab', region:'school'}, 'dungeon_science', '15-lab'],
+  [{page:'cup', region:'school'}, 'event', '16-school-cup'],
+  [{page:'shop', region:'school'}, 'shop', '17-shop'],
+  [{page:'quiz', study:true, battle:{cup:{round:7}}}, 'math', '18-study'],
+  [{page:'battle', battle:{tower:{floor:5}}}, 'boss', '19-boss'],
+  [{page:'battle', battle:{cup:{round:7}}}, 'final_boss', '20-final-boss'],
+  [{page:'result',battle:{outcome:'caught'}}, 'reward', '21-capture'],
+  [{page:'result',battle:{outcome:'victory'}}, 'reward', '22-victory'],
+  [{page:'result',battle:{outcome:'defeat'}}, 'game_over', '23-defeat'],
+  [{page:'ending'}, 'victory', '24-ending'],
+]
+test('dedicated NEW scope resolves all 24 distinct cues from game state', async () => {
+  audio.setBgmMode('NEW')
+  const before = settings()
+  const listeners = audio.nativePocketSettingsListeners.size
+  const visit = open(track(dedicatedCases[0][0]), ace(dedicatedCases[0][0]))
+  try {
+    const ids = new Set()
+    for (const [screen, type, expected] of dedicatedCases) {
+      assert.equal(ace(screen), expected)
+      ids.add(ace(screen))
+      visit.update(track(screen), ace(screen))
+      await tick()
+      music(type, '/bgm-new/monsters/ace/' + expected + '.mp3')
+      assert.equal(audio.getCurrentBgmPlayback().options.newModeAsset, 'bgm-new/monsters/ace/' + expected + '.mp3')
+      assert.equal(audio.nativePocketSettingsListeners.size, listeners + 1)
+    }
+    assert.equal(ids.size, 24)
+    assert.deepEqual(settings(), before)
+    for (const page of ['observe','net','journal','dex','diel','watchlife']) {
+      assert.equal(ace({page,region:'forest',time:'night'}), '14-forest-night')
+    }
+    assert.equal(ace({page:'battle',battle:{cup:{round:3}}}), '16-school-cup')
+    assert.equal(ace({page:'battle',battle:{school:'waterCaptain'}}), '19-boss')
+    assert.equal(ace({page:'battle',battle:{trial:{}}}), '19-boss')
+    assert.equal(ace({page:'battle',battle:{rival:true}}), '04-rival')
+    assert.equal(ace({page:'result',region:'forest',time:'night',battle:{outcome:'escape'}}), '14-forest-night')
+  } finally { visit.close() }
+  await tick()
+  assert.equal(audio.nativePocketSettingsListeners.size, listeners)
+})
+
+test('OLD regional and reward continuity; switching global modes refreshes the current NEW cue only', async () => {
+  audio.setBgmMode('OLD')
+  const field={page:'field',region:'forest',time:'day'}, route={...field,page:'route'}
+  const caught={page:'result',battle:{outcome:'caught'}}, victory={page:'result',battle:{outcome:'victory'}}
+  const night={...field,time:'night'}
+  const study={page:'quiz',study:true}
+  const listeners=audio.nativePocketSettingsListeners.size
+  const visit=open(track(field),ace(field))
+  const change=async screen => { visit.update(track(screen),ace(screen)); await tick() }
+  try {
+    await tick()
+    music('map','/bgm-new/magic-female/map.mp3')
+    let source=audio.currentSource
+    let start=requests.length
+    await change(route)
+    assert.equal(audio.currentSource,source,'OLD map is not restarted by semantic cue change')
+    assert.equal(requests.length,start)
+    assert.equal(audio.getCurrentBgmPlayback().options.newModeAsset,undefined)
+    audio.setBgmMode('NEW')
+    await tick()
+    music('map','/bgm-new/monsters/ace/02-field.mp3')
+    source=audio.currentSource
+    audio.setBgmVolume(.57)
+    audio.setSfxVolume(.19)
+    assert.equal(audio.currentSource,source,'volume notifications never restart the dedicated track')
+    await change(field)
+    music('map','/bgm-new/monsters/ace/06-forest.mp3')
+    source=audio.currentSource
+    await change({...field,page:'journal'})
+    assert.equal(audio.currentSource,source,'NEW journal preserves the regional track')
+    audio.setBgmMode('OLD')
+    await tick()
+    music('map','/bgm-new/magic-female/map.mp3')
+    await change(caught)
+    music('reward')
+    source=audio.currentSource
+    start=requests.length
+    await change(victory)
+    assert.equal(audio.currentSource,source,'OLD capture/victory keep the single stock reward bed')
+    assert.equal(requests.length,start)
+    audio.setBgmMode('NEW')
+    await tick()
+    music('reward','/bgm-new/monsters/ace/22-victory.mp3')
+    audio.setBgmMode('STUDY')
+    await tick()
+    assert.equal([...running].filter(s=>s.loop).length,0)
+    await change(night)
+    await change(study)
+    await tick()
+    assert.equal([...running].filter(s=>s.loop).length,0)
+    assert.equal(audio.getCurrentBgmPlayback().options.newModeAsset,undefined)
+    audio.setBgmMode('NEW')
+    await tick()
+    music('math','/bgm-new/monsters/ace/18-study.mp3')
+    audio.setBgmMode('OSCILLATOR')
+    await tick()
+    music('math')
+    assert.equal(audio.getCurrentBgmPlayback().options.newModeAsset,undefined)
+    audio.setBgmMode('NEW')
+    await tick()
+    music('math','/bgm-new/monsters/ace/18-study.mp3')
+  } finally { visit.close() }
+  await tick()
+  assert.equal(audio.nativePocketSettingsListeners.size,listeners)
+})
+
+test('all nine OLD route overlays retain the actual legacy track with the dedicated resolver active', async () => {
+  audio.setBgmMode('OLD')
+  const original=settings()
+  const fields=[
+    ['school','school_psyche','/bgm/school_psyche.mp3'],
+    ['forest','map','/bgm-new/magic-female/map.mp3'],
+    ['water','map','/bgm-new/star-tide/map.mp3'],
+    ['mine','dungeon_music','/bgm/dungeon_music.mp3'],
+    ['city','map','/bgm-new/high-school/map.mp3'],
+    ['volcano','map','/bgm/magic-male/map.mp3'],
+    ['snow','rest','/bgm/magic-female/rest.mp3'],
+    ['stars','star_tide_sky','/bgm-new/star-tide/star_tide_sky.mp3'],
+    ['dragon','dungeon_roof','/bgm/dungeon_roof.mp3'],
+    ['forest','rest','/bgm/rest.mp3','night'],
+  ]
+  const first={page:'field',region:'school'}
+  const visit=open(track(first),ace(first))
+  const start=requests.length
+  try{
+    for(const [region,type,filename,time] of fields){
+      const field={page:'field',region,time}
+      visit.update(track(field),ace(field))
+      await tick()
+      music(type,filename)
+      const source=audio.currentSource,n=requests.length
+      assert.equal(audio.getCurrentBgmPlayback().options.newModeAsset,undefined)
+      for(const page of ['route','journal','observe','net','dex','field']){
+        const scene={...field,page}
+        visit.update(track(scene),ace(scene))
+        await tick()
+        assert.equal(audio.currentSource,source,'continuous legacy bed '+region+' '+page)
+        assert.equal(requests.length,n,'no repeat load '+region+' '+page)
+      }
+    }
+    assert(!requests.slice(start).some(url=>url.includes('/monsters/ace/')))
+    assert.deepEqual(settings(),original)
+  }finally{visit.close()}
+})
+
+test('overlapping semantic owners retain a single setting listener and the visible new cue', async () => {
+  audio.setBgmMode('NEW')
+  const count=audio.nativePocketSettingsListeners.size
+  const forest={page:'field',region:'forest'}, water={page:'field',region:'water'}
+  const a=open(track(forest),ace(forest)),b=open(track(water),ace(water))
+  try{
+    await tick()
+    music('map','/bgm-new/monsters/ace/07-water.mp3')
+    assert.equal(audio.nativePocketSettingsListeners.size,count+1)
+    a.update(track({page:'ending'}),ace({page:'ending'}));await tick()
+    music('map','/bgm-new/monsters/ace/07-water.mp3')
+    audio.setBgmMode('OLD');await tick()
+    music('map','/bgm-new/star-tide/map.mp3')
+    audio.setBgmMode('NEW');await tick()
+    music('map','/bgm-new/monsters/ace/07-water.mp3')
+    a.close();await tick()
+    music('map','/bgm-new/monsters/ace/07-water.mp3')
+  } finally { a.close();b.close() }
+  await tick()
+  assert.equal(audio.nativePocketSettingsListeners.size,count)
+})
+
+
+test('actual monster encounters, settled capture/victory/defeat and championship state choose the intended cues', async () => {
+  const bio=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
+  const quiz=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/postBattleQuiz.ts')
+  const started=bio.start('ember')
+  const normal=bio.encounter(started,'silk')
+  assert.equal(ace({page:'battle',battle:normal}), '03-battle')
+  const captain=bio.encounter(started,'wing','captain')
+  assert.equal(ace({page:'battle',battle:captain}), '19-boss')
+  const qualified=bio.start('ember')
+  for(const id of ['silk','leaf','glint','spore','ripple','reed','mole','geode','spark','coil','spring','cinder','fluff','floe','wisp','veil','scale','fang'])bio.observe(qualified,id,true)
+  Object.assign(qualified,{dew:true,gates:true,cave:true,circuit:true,thermal:true,ice:true,runes:true,relic:true,
+    wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember','starsCaptain','dragonMember','dragonCaptain']})
+  assert(bio.valid(qualified)&&bio.eligible(qualified))
+  const rival=bio.startRival(qualified,'mio')
+  assert(rival?.rival);assert.equal(ace({page:'battle',battle:rival}), '04-rival')
+  const earlyCup=bio.startCup(qualified)
+  assert.equal(earlyCup?.cup?.round,0);assert.equal(ace({page:'battle',battle:earlyCup}), '16-school-cup')
+  const last=structuredClone(qualified);last.cup=7;assert(bio.valid(last))
+  const final=bio.startCup(last)
+  assert.equal(final?.cup?.round,7);assert.equal(ace({page:'battle',battle:final}), '20-final-boss')
+  // A real loss against the champion; no fake result page or direct outcome edit.
+  for(let i=0;i<120&&!final.outcome;i++)bio.endTurn(last,final)
+  assert.equal(final.outcome,'defeat')
+  const lost=structuredClone(last);bio.settle(lost,final)
+  assert.equal(quiz.battleExperience(last,lost).length,0)
+  assert.equal(ace({page:'result',battle:final}), '23-defeat')
+  // A genuine field capture resolved by the game engine and its normal receipt.
+  const survey=bio.start('ember');bio.observe(survey,'silk',true)
+  const caught=bio.swingNet(survey,'silk',1,1,0,'bug',0)
+  assert.equal(caught?.outcome,'caught')
+  const withFriend=structuredClone(survey);bio.settle(withFriend,caught)
+  assert.equal(withFriend.roster.length,survey.roster.length+1)
+  assert(captureReceipt(survey,withFriend,caught,true))
+  assert.equal(ace({page:'result',region:'school',battle:caught}), '21-capture')
+  // An ordinary played hand, then the real post-battle XP settlement.
+  const trained=bio.start('ember');Object.assign(trained.roster[0],{xp:30,battleWins:2,bond:2})
+  assert(bio.valid(trained))
+  const duel=bio.encounter(trained,'silk')
+  for(let i=0;i<90&&!duel.outcome;i++){
+    const ally=bio.ally(duel)
+    const index=ally.hand.findIndex((n,k)=>bio.cost(ally.cards[n],duel)<=duel.energy&&bio.preview(trained,duel,k).attack)
+    if(index===-1)bio.endTurn(trained,duel)
+    else bio.playCard(trained,duel,index)
+  }
+  assert.equal(duel.outcome,'victory')
+  const after=structuredClone(trained);bio.settle(after,duel)
+  assert(quiz.battleExperience(trained,after).length>0)
+  assert.equal(ace({page:'quiz',study:true,battle:duel}), '18-study')
+  assert.equal(ace({page:'result',battle:duel}), '22-victory')
+  const champion=structuredClone(qualified);champion.cup=8;assert(bio.eligible(champion)&&bio.valid(champion))
+  assert.equal(ace({page:'ending',region:champion.region}), '24-ending')
 })
