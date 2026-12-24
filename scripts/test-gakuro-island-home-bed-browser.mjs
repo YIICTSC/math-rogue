@@ -68,9 +68,9 @@ try{
    const initial=await read();
    const hallEntry=page.locator('[data-island-door-entry=hall]').filter({hasText:'工作台を開く'});
    await hallEntry.click();
-   const atWorkshop=await read();
-   assert.deepEqual(atWorkshop.position,{x:initial.position.x,z:initial.position.z-1},'public workshop interaction uses the actual doorway');
-   const workbench=page.getByRole('dialog',{name:'工作台'});
+   const atWorkshop={x:initial.position.x,z:initial.position.z-1};
+   await page.locator('[data-island-phase=field][data-island-position="'+atWorkshop.x+','+atWorkshop.z+'"]').waitFor({state:'attached'});
+   const workbench=page.getByRole('dialog',{name:'工作台'});await workbench.waitFor();
    assert.equal(await workbench.locator('[data-island-recipe=bed]').count(),0,'Craft actions are hidden until their category opens');
    await workbench.getByRole('button',{name:'道具をつくる',exact:true}).click();
    const recipe=workbench.locator('li').filter({hasText:'まるい島のベッド'});
@@ -91,6 +91,7 @@ try{
    await craft.click();
    const crafted=await read();
    assert.deepEqual([crafted.inventory.bed,crafted.inventory.wood,crafted.inventory.stone,crafted.energy,crafted.coins],[1,0,0,13,0]);
+   assert.deepEqual(crafted.position,atWorkshop,'craft saves the actual doorway position');
    if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
    await b('閉じる').click();
    const path=await page.evaluate(async()=>{
