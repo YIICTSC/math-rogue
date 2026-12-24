@@ -1,0 +1,446 @@
+name: Final 20 ACE score integrated proof
+on:
+  push:
+    branches: ['codex/ace-final20-integrated-20261224']
+    paths:
+      - '.github/workflows/ace-final20-integrated-proof.yml'
+      - 'scripts/test-vr-training-ace-score-browser.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ace-final20-integrated-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  flight-types-assets-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/flight-school/ace/
+            /public/web-audio/bgm-new/flight-school/ace/
+            /public/sprites/flight-school/pilots/
+            /public/sfx/flight-radio/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-flight-school-music.mjs
+      - run: node scripts/test-flight-school.mjs
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/flight-school/ace/
+      - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node scripts/test-flight-school-ace-assets.mjs
+  flight-real-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: web-ogg
+            platform: web
+            web: 'true'
+            fallback: '0'
+          - profile: web-mp3-fallback
+            platform: web
+            web: 'true'
+            fallback: '1'
+          - profile: android-ogg
+            platform: android
+            web: 'false'
+            fallback: '0'
+          - profile: steam-ogg
+            platform: steam
+            web: 'false'
+            fallback: '0'
+          - profile: ios-mp3
+            platform: ios
+            web: 'false'
+            fallback: '0'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      FLIGHT_ACE_FORCE_MP3: ${{ matrix.fallback }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/flight-school/ace/
+            /public/web-audio/bgm-new/flight-school/ace/
+            /public/bgm-new/menu.mp3
+            /public/bgm/menu.mp3
+            /public/bgm/high-school/rest.mp3
+            /public/bgm/paper_plane_vacation.mp3
+            /public/bgm-new/high-school/rest.mp3
+            /public/bgm-new/high-school/math.mp3
+            /public/bgm-new/high-school/map.mp3
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/bgm-new/paper_plane_vacation.mp3
+            /public/bgm-new/paper_plane_battle.mp3
+            /public/bgm-new/paper_plane_setup.mp3
+            /public/bgm-new/victory.mp3
+            /public/bgm-new/rest.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/sprites/mini-game-titles/flight-school*
+            /public/sprites/flight-school/pilots/
+            /public/sprites/flight-school/routes/kix-ukb.webp
+            /public/sprites/flight-school/routes/kix.webp
+            /public/sprites/flight-school/routes/ukb.webp
+            /public/sfx/flight-radio/
+            /public/sfx/flight-school/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-flight-school-ace-browser.mjs
+  kotoba-types-and-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/kotoba-life/ace/
+            /public/web-audio/bgm-new/kotoba-life/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Project types and existing Kotoba life rules
+        run: |
+          pnpm exec tsc -p tsconfig.typecheck.json --noEmit
+          node scripts/test-kotoba-life.mjs
+      - name: Verify exact media, metadata, codec matching, Android and Web revisions
+        run: |
+          set -euo pipefail
+          command -v ffprobe >/dev/null || { sudo apt-get update -q && sudo apt-get install -y ffmpeg; }
+          cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/old-manifest.json"
+          cp src/generated/androidAssetPackVersions.ts "$RUNNER_TEMP/old-versions.ts"
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/kotoba-life/ace/
+          cmp "$RUNNER_TEMP/old-manifest.json" public/android-asset-pack-manifest.json
+          cmp "$RUNNER_TEMP/old-versions.ts" src/generated/androidAssetPackVersions.ts
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-kotoba-ace-assets.mjs
+  kotoba-real-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: ogg
+            platform: web
+            performance: 'true'
+          - variant: fallback
+            platform: web
+            performance: 'true'
+          - variant: ios
+            platform: ios
+            performance: 'false'
+          - variant: android
+            platform: android
+            performance: 'false'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      KOTOBA_ACE_VARIANT: ${{ matrix.variant }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.performance }}
+      VITE_ANDROID_BUNDLED_ASSETS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/kotoba-life/ace/
+            /public/web-audio/bgm-new/kotoba-life/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/high-school/rest.mp3
+            /public/bgm/high-school/shop.mp3
+            /public/bgm/high-school/math.mp3
+            /public/bgm/rest.mp3
+            /public/bgm/shop.mp3
+            /public/bgm/math.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/high-school/rest.ogg
+            /public/web-audio/bgm/high-school/shop.ogg
+            /public/web-audio/bgm/high-school/math.ogg
+            /public/web-audio/bgm/rest.ogg
+            /public/web-audio/bgm/shop.ogg
+            /public/web-audio/bgm/math.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/sfx/quiz-show/
+            /public/web-audio/sfx/quiz-show/
+            /public/sprites/kotoba-life/
+            /public/sprites/mini-game-launcher/kotoba-life.webp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Decode all four tracks through normal mini-game UI and verify actual scene transitions
+        run: KOTOBA_ACE_QA_OUTPUT="$RUNNER_TEMP/kotoba-ace-${{ matrix.variant }}" node scripts/test-kotoba-ace-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: kotoba-ace-${{ matrix.variant }}-failure
+          path: ${{ runner.temp }}/kotoba-ace-${{ matrix.variant }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+  vr-routing-media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /assets/vr-training/ace-soundtrack.json
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/vr-training/ace/
+            /public/web-audio/bgm-new/vr-training/ace/
+            /public/sfx/gakuro-vr/
+            /public/web-audio/sfx/gakuro-vr/
+            /public/sprites/gakuro-vr/
+            /public/models/gakurogear/
+            /public/sprites/backgrounds/mini-games/secret-mission/
+            /public/sprites/backgrounds/mini-games/vr*
+            /public/sprites/backgrounds/mini-games/gakuro-vr*
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/fonts/
+            /public/ui/
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm-new/high-school/shop.mp3
+            /public/web-audio/bgm-new/high-school/shop.ogg
+            /public/bgm-new/high-school/relic_select.mp3
+            /public/web-audio/bgm-new/high-school/relic_select.ogg
+            /public/bgm-new/high-school/victory.mp3
+            /public/web-audio/bgm-new/high-school/victory.ogg
+            /public/bgm/kocho_setup.mp3
+            /public/web-audio/bgm/kocho_setup.ogg
+            /public/bgm/paper_plane_setup.mp3
+            /public/web-audio/bgm/paper_plane_setup.ogg
+            /public/bgm/survivor_metal.mp3
+            /public/web-audio/bgm/survivor_metal.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/school_psyche.mp3
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/bgm/dungeon_gym.mp3
+            /public/web-audio/bgm/dungeon_gym.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/dungeon_boss.mp3
+            /public/web-audio/bgm/dungeon_boss.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_battle.mp3
+            /public/web-audio/bgm/paper_plane_battle.ogg
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Repository TypeScript
+        run: pnpm run typecheck
+      - name: All eight score routes and existing derivative media
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-vr-training-ace-score.mjs
+          node scripts/verify-android-asset-manifest.mjs
+  vr-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web, ios, android, steam]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /assets/vr-training/ace-soundtrack.json
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/vr-training/ace/
+            /public/web-audio/bgm-new/vr-training/ace/
+            /public/sfx/gakuro-vr/
+            /public/web-audio/sfx/gakuro-vr/
+            /public/sprites/gakuro-vr/
+            /public/models/gakurogear/
+            /public/sprites/backgrounds/mini-games/secret-mission/
+            /public/sprites/backgrounds/mini-games/vr*
+            /public/sprites/backgrounds/mini-games/gakuro-vr*
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/fonts/
+            /public/ui/
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm-new/high-school/shop.mp3
+            /public/web-audio/bgm-new/high-school/shop.ogg
+            /public/bgm-new/high-school/relic_select.mp3
+            /public/web-audio/bgm-new/high-school/relic_select.ogg
+            /public/bgm-new/high-school/victory.mp3
+            /public/web-audio/bgm-new/high-school/victory.ogg
+            /public/bgm/kocho_setup.mp3
+            /public/web-audio/bgm/kocho_setup.ogg
+            /public/bgm/paper_plane_setup.mp3
+            /public/web-audio/bgm/paper_plane_setup.ogg
+            /public/bgm/survivor_metal.mp3
+            /public/web-audio/bgm/survivor_metal.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/school_psyche.mp3
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/bgm/dungeon_gym.mp3
+            /public/web-audio/bgm/dungeon_gym.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/dungeon_boss.mp3
+            /public/web-audio/bgm/dungeon_boss.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_battle.mp3
+            /public/web-audio/bgm/paper_plane_battle.ogg
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Score through actual VR UI, same-recording fallback and mode preservation
+        env:
+          VITE_APP_PLATFORM: ${{ matrix.platform }}
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: node scripts/test-vr-training-ace-score-browser.mjs
