@@ -11,3 +11,15 @@ TypeScript, and plays the real rendered cabinet in Chromium and WebKit
 at five viewport sizes. The proof's gameplay WebP witness is captured from
 the live mandatory compound jump, before the terminal winning capture.
 No external ROM, art, sound or music is required by the build.
+Verified package receipts (GitHub Actions isolated proof 51559992309):
+WASM: 5,949 bytes
+SHA-256: 6638050b12c78d529236da4b8ebb8f50846d8fe7c87adf3fc9704230e13c35f3
+Git blob: 62f6f7a4d900cb97d7e42cdf89a69efec3a73400
+Native/WASM: 7,489 identical complete 160-field states, trace SHA-256:
+4e329263b09b0f697a5fde30d1f8aa73945e0d118b60adb83dfcefab7744d03c
+Gameplay WebP: 256x128 pixels, 592 bytes; real pre-win chain on both engines:
+ce15b53b4b319f74f7629cf1a739d0af1b853ab4d9c2932cdece0193b7d9f376
+Git blob: a490113c3089c79df00c89dfe37b026d2373f914
+Three short tactical lines clear after 5, 3 and 5 legal turns; genuine
+loss after a compulsory opposing double capture. Nine full seeded matches
+terminal, 23 crowns and 30 continued captures across the native/WASM audit.

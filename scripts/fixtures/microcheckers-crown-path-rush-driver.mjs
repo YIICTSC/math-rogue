@@ -6,6 +6,7 @@ export const crownThumbRecipe={id:crownId,shell:'.microcheckers-crown-path',init
  ready:{attr:'data-crown-scene',equals:'field'},phase:{attr:'data-crown-phase',values:['0']},
  witness:{attr:'data-crown-chain',values:['1']},
  evidence:'Actual fifth-turn first forced jump: black crown on cell 21 has captured the adjacent white, chain must continue to 35; terminal not awarded.',
+ input:[{"keys":["x"],"ms":50,"after":50},{"keys":["ArrowLeft"],"ms":50,"after":50},{"keys":["ArrowDown"],"ms":50,"after":50},{"keys":["x"],"ms":50,"after":600},{"keys":["ArrowLeft"],"ms":50,"after":50},{"keys":["ArrowDown"],"ms":50,"after":50},{"keys":["ArrowDown"],"ms":50,"after":50},{"keys":["ArrowDown"],"ms":50,"after":50},{"keys":["x"],"ms":50,"after":50},{"keys":["ArrowLeft"],"ms":50,"after":50},{"keys":["ArrowUp"],"ms":50,"after":50},{"keys":["x"],"ms":50,"after":600},{"keys":["ArrowRight"],"ms":50,"after":50},{"keys":["ArrowRight"],"ms":50,"after":50},{"keys":["ArrowRight"],"ms":50,"after":50},{"keys":["ArrowDown"],"ms":50,"after":50},{"keys":["x"],"ms":50,"after":50},{"keys":["ArrowLeft"],"ms":50,"after":50},{"keys":["ArrowLeft"],"ms":50,"after":50},{"keys":["ArrowUp"],"ms":50,"after":50},{"keys":["ArrowUp"],"ms":50,"after":50},{"keys":["x"],"ms":50,"after":50}],
 };
 export function crownDriver({host,hold,reach,advance,tap}){
  const read=k=>host.getAttribute('data-crown-'+k),n=async k=>Number(await read(k)??-99),want=(k,v)=>reach(async()=>await read(k)===String(v),k+'='+v);
