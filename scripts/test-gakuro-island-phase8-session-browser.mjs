@@ -208,6 +208,23 @@ try{
  });
  await step('genuine coastal catch and museum donation',async()=>{
   const cast=main.locator('[data-island-waterline-fishing=waterline-rockpool]');
+  // The current compact HUD keeps one primary action and puts other genuine
+  // nearby actions in a native disclosure. Reveal the fishing action by using
+  // the same visible disclosure control a player uses, not by forcing a hidden
+  // action or changing the saved position, weather, inventory or fishing rules.
+  await cast.waitFor({state:'attached'});
+  const more=main.locator('[data-island-context-actions] details.island-hud-more');
+  let actionable=false;
+  for(let attempt=0;attempt<6&&!actionable;attempt++){
+   if(await cast.isVisible()){
+    actionable=await cast.click({trial:true,timeout:1000}).then(()=>true,()=>false);
+    if(actionable)break;
+   }
+   const summary=more.locator('summary');
+   if(await summary.isVisible()&&await more.getAttribute('open')===null)await summary.click();
+   await main.waitForTimeout(125);
+  }
+  assert(actionable,'The rocky-shore fishing action is visible and normally clickable from the contextual HUD');
   await cast.evaluate((button,roll)=>{
    button.addEventListener('click',()=>{
     const original=Math.random;let n=0;
