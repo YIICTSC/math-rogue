@@ -31,7 +31,7 @@ function tunnel(o){
      i=j;
    }
  }
- async function fail(){await g.press(32);await advance(4_300);await reach(async()=>await g.n('phase')>0,'real dry-flight third collision');await g.want('phase',2);await g.want('shields',0);}
+ async function fail(){await g.press(32);await reach(async()=>await g.n('phase')>0,'real dry-flight third collision');await g.want('phase',2);await g.want('shields',0);}
  return {...g,fly,fail};
 }
 function skate(o){
