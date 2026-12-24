@@ -30,7 +30,7 @@ jobs:
       VITE_WEB_PERFORMANCE_MODE: ${{ matrix.performance }}
       VITE_ANDROID_BUNDLED_ASSETS: 'false'
       VITE_WEB_PRELOAD_ENABLED: 'false'
-      MONSTER_MOVE_QA_OUTPUT: ${{ runner.temp }}/monsters-move-sfx-${{ matrix.variant }}
+      MONSTER_MOVE_QA_OUTPUT: tmp/monsters-move-sfx-${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,12 +82,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Decode every existing ACE asset and exercise the actual Monsters entry
+      - name: Actual battle controls, audible output and media fallback
         run: node scripts/test-gakuro-monsters-move-sfx-browser.mjs
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: monsters-move-sfx-${{ matrix.variant }}-failure
-          path: ${{ runner.temp }}/monsters-move-sfx-${{ matrix.variant }}/*.png
+          path: tmp/monsters-move-sfx-${{ matrix.variant }}/*.png
           if-no-files-found: ignore
           retention-days: 7
