@@ -117,9 +117,9 @@ try{
  await btn('退室').click();await title.waitFor();await episode('01-title');
  assert.equal(played.size,8,'All eight songs played through real game music hooks');
  // The unrelated Secret Mission keeps the original shared legacy hook.
- await p.locator('.vr-secret-banner').click();await p.locator('.sm-back').waitFor();
+ await p.locator('.vr-secret-banner').click();await p.locator('.sm-back').filter({hasText:/^戻る$/}).waitFor();
  await p.waitForFunction(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');const x=a.getCurrentBgmPlayback();return x&&!x.options?.newModeAsset&&x.type==='kocho_setup';});
- await p.locator('.sm-back').click();await title.waitFor();await episode('01-title');
+ await p.locator('.sm-back').filter({hasText:/^戻る$/}).click();await title.waitFor();await episode('01-title');
  if(!ios){
   rejectedOgg=true;await btn('オンラインの部屋を作る').click();await episode('02-lobby','mp3');
   assert(requests.some(x=>x.endsWith('/02-lobby.ogg')));
