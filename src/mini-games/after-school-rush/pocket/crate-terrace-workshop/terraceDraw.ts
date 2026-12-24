@@ -9,7 +9,7 @@ const copy={
  rotate:['A:回転','A:TURN','A:まわす'],
  push:['B+十字:押す','B+D-PAD:PUSH','B+じゅうじ:おす'],
  blocked:['行き止まり！','BOX STUCK!','つんだ！'],
- win:['運搬完了！','DELIVERED!','はんこ かんりょう！'],
+ win:['運搬完了！','DELIVERED!','はこはこび クリア！'],
  all:['全工房クリア！','ALL TERRACES CLEAR','ぜんぶ クリア！'],
  pause:['一時停止','PAUSED','おやすみ'],
  time:['時間切れ','TIME OVER','じかんぎれ']

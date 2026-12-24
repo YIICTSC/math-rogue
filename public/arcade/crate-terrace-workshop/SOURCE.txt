@@ -1,4 +1,4 @@
-Learning Rogue: Crates 3D – Terrace Workshop (立体工房の箱運び)
+Learning Rogue: Terrace Crate Workshop (立体工房の箱運び)
 Mechanics reference only: Crates3D by Brian (briansm-github), documented Arduboy port.
 https://github.com/briansm-github/Crates3D/tree/75735474d325c6f609af5d7da6a4b12a676af8d9
 Pinned README.md Git blob 3b6c43ef3a1bbaee5c6bb32fba974b070ee232b1

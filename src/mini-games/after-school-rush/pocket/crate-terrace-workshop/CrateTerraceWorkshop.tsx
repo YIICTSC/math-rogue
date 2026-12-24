@@ -9,7 +9,7 @@ const SAVE='learning-rogue:crate-terrace-workshop:v1';
 const base=import.meta.env.BASE_URL+'arcade/crate-terrace-workshop/';
 const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D,a:L,d:R,w:U,s:D,z:A,x:B,Enter:A,' ':A,Escape:MENU};
 const copy={
- title:['立体工房の箱運び','Crates 3D: Terrace Workshop','りったいこうぼうの はこはこび'],
+ title:['立体工房の箱運び','Terrace Crate Workshop','りったいこうぼうの はこはこび'],
  cover:['段差を読んで、同じしるしへ箱を運ぼう。','Bring each crate to its matching terrace marker.','だんさを みて、おなじ しるしへ はこを はこぼう。'],
  choose:['十字で工房を選び、Aで開始。','Choose a terrace with the D-pad, then A.','じゅうじで ばしょを えらび、Aで はじめる。'],
  guide:['十字で移動。Aで視点を90°回転。Bを押しながら十字で箱を押す。箱は同じ高さか一段下へ。','D-pad: move. A: rotate 90°. Hold B + direction to push level/down one step.','じゅうじで いどう。Aで むきを かえる。Bを おしながら じゅうじで はこを おす。おなじ たかさか、ひとつ したへ。'],

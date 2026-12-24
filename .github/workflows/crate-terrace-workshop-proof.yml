@@ -64,6 +64,7 @@ jobs:
             /src/
             /build-tools/
             /scripts/
+            /vendor/learning-rogue-crate-terrace/
             /public/arcade/crate-terrace-workshop/
             /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-crate-terrace-workshop.webp
       - uses: pnpm/action-setup@v4
