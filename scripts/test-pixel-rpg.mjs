@@ -91,7 +91,7 @@ try{
   assert.equal(m.cursorTarget(targetBattle,roaming.leader,'self',second.id),roaming.leader);
   second.hp=0;
   assert.equal(m.cursorTarget(targetBattle,roaming.leader,'foe',second.id),first.id);
-  console.log('PASS 53 distinct voice identities, nine guest sprites, 88 local residents, and cursor targeting');
+  console.log('PASS 44 retained voice identities, nine intentionally silent elementary heroes, nine guest sprites, 88 local residents, and cursor targeting');
   const action=(art,from='hero',to='foe',element='steel',value)=>({id:1,art,from,to,element,value});
   assert.equal(m.battleActionForActor([action('blade')],'hero'),'attack');
   assert.equal(m.battleActionForActor([action('critical','hero','foe','fire')],'hero'),'skill');
