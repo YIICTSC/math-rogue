@@ -61,7 +61,7 @@ try{
  }
  {
    const x=await open(844,390,'?short&jikkuri',true);await x.focus();
-   await x.d.wait('placed',6);await x.d.place(...shortWin[0]);await x.d.wait('placed',8);await x.d.wait('phase',0);
+   await x.d.wait('placed',6);assert.match(await x.host.locator('.star-rule').textContent(),/おおきい へんが つよい/);assert.match(await x.host.locator('.star-reader').textContent(),/うえ [1-9] \/ みぎ [1-9]/);await x.d.place(...shortWin[0]);await x.d.wait('placed',8);await x.d.wait('phase',0);
    assert.equal((await x.d.value('cells')).split(',').filter(x=>x==='0').length,1);
    const live=await sharp(Buffer.from(await x.lcd.evaluate(el=>el.toDataURL().split(',')[1]),'base64')).resize(256,128,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
    if(proof){await writeFile(join(proof,thumb),live);await x.page.screenshot({path:join(proof,'real-edge-response.png')})}
@@ -102,6 +102,22 @@ try{
    const x=await open(320,568,'?short',true);await x.advance(16400);await x.d.wait('phase',3);assert.deepEqual(await x.receipt(),[0,[],[],0]);await x.page.close();
    const y=await open(844,390,'?short',true);await y.d.play(shortWin);await y.d.wait('phase',1);await y.page.close();
    console.log('PASS ordinary host timed expiry and real short win before 16 seconds');
+ }
+ for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[1280,800]]){
+   const t=await open(w,h,'',w<930);await t.focus();await t.d.press(16);await t.d.wait('scene','levels');await t.d.press(16);await t.d.wait('level',0);
+   const box=await t.lcd.boundingBox();assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=w+.5&&box.y+box.height<=h+.5);
+   for(const b of [1,2,4,8,16,32]){const r=await t.host.locator('[data-star-control="'+b+'"]').boundingBox();assert(r&&r.width>=43.9&&r.height>=43.9&&r.x>=0&&r.y>=0&&r.x+r.width<=w+.5&&r.y+r.height<=h+.5)}
+   assert.deepEqual(t.errors,[]);await t.page.close();
+ }
+ console.log('PASS five full-version field layouts, all physical buttons and LCD');
+ {
+   const t=await open(844,390,'',true);
+   await t.page.evaluate(k=>localStorage.setItem(k,JSON.stringify({open:8,best:240})),starSave);
+   await t.page.reload();await t.d.wait('scene','title');await t.focus();await t.d.press(16);await t.d.wait('stage',7);await t.d.press(16);await t.d.wait('rule',2);
+   assert.match(await t.host.locator('.star-rule').textContent(),/1は9にも かつ/);
+   await t.page.reload();await t.d.wait('scene','title');await t.focus();await t.d.press(16);await t.d.press(1);await t.d.press(1);await t.d.press(1);await t.d.wait('stage',4);
+   await t.d.press(16);await t.d.wait('rule',1);assert.match(await t.host.locator('.star-rule').textContent(),/おなじ かずでも とる/);await t.page.close();
+   console.log('PASS full progression rule notices for equal edges and 1 versus 9');
  }
  {
    const x=await open(1280,800);assert.equal(await x.page.evaluate(()=>document.activeElement?.id),'back');await x.focus();

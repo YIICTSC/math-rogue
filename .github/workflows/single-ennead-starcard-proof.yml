@@ -14,7 +14,7 @@ permissions:
   contents: read
 concurrency:
   group: single-ennead-starcard-proof-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   core:
     runs-on: ubuntu-24.04
@@ -70,6 +70,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-single-ennead-starcard
+            public/arcade/single-ennead-starcard
+            public/sprites/after-school-rush/gameplay-thumbs
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:

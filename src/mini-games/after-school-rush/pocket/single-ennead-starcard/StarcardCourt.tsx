@@ -29,7 +29,7 @@ const copy={
  select:['札を選択','Choose a card','ふだを えらぶ'],place:['空きマスへ配置','Place in an empty space','あきマスに おく'],enemy:['相手の手番','Rival turn','あいての てばん'],empty:['空きマスを選んでください','Choose an empty square','あきマスを えらぼう'],
 } as const;
 type Save={open:number;best:number};
-type Hud={scene:Scene;stage:number;pause:boolean;phase:number;done:boolean;reader:string};
+type Hud={scene:Scene;stage:number;pause:boolean;phase:number;done:boolean;reader:string;rule:number};
 function loadSave():Save{try{const v=JSON.parse(localStorage.getItem(SAVE)??'{}');return {open:Math.max(1,Math.min(8,Number.isInteger(v.open)?v.open:1)),best:Math.max(0,Number.isInteger(v.best)?v.best:0)}}catch{return {open:1,best:0}}}
 function padMask(){const p=Array.from(navigator.getGamepads?.()??[]).find(x=>x?.connected);if(!p)return 0;const down=(n:number)=>!!p.buttons[n]?.pressed;
  return ((down(14)||(p.axes[0]??0)<-.55)?L:0)|((down(15)||(p.axes[0]??0)>.55)?R:0)|((down(12)||(p.axes[1]??0)<-.55)?U:0)|((down(13)||(p.axes[1]??0)>.55)?D:0)|(down(0)?A:0)|(down(1)?B:0)|(down(9)?MENU:0);}
@@ -40,13 +40,13 @@ export function StarcardCourt({embedded=false,paused=false,palette='original',la
  const t=(k:keyof typeof copy)=>copy[k][locale];
  const root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),press=useRef<(bit:number)=>void>(()=>{});
  const [load,loading]=useState<'wait'|'ok'|'error'>('wait'),[retry,retryLoad]=useState(0);
- const initial:Hud={scene:trial?'field':'title',stage:trial?8:0,pause:false,phase:0,done:false,reader:''};
+ const initial:Hud={scene:trial?'field':'title',stage:trial?8:0,pause:false,phase:0,done:false,reader:'',rule:0};
  const [hud,setHud]=useState(initial);
  const opts=useRef({paused,palette,locale,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onScore});
  opts.current={paused,palette,locale,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onScore};
  useEffect(()=>{
   const ctrl=new AbortController();
-  let raf=0,engine:StarCore|undefined,s:Hud={scene:trial?'field':'title',stage:trial?8:0,pause:false,phase:0,done:false,reader:''};
+  let raf=0,engine:StarCore|undefined,s:Hud={scene:trial?'field':'title',stage:trial?8:0,pause:false,phase:0,done:false,reader:'',rule:0};
   let pad=0,saved=loadSave(),reported=false,dirty=true,aiAt=0,flashUntil=0,flash=false;
   let oldPalette:Palette|undefined,oldLocale=-1;
   loading('wait');setHud({...s});
@@ -54,14 +54,14 @@ export function StarcardCourt({embedded=false,paused=false,palette='original',la
   function update(){
    if(engine&&s.scene==='field'){
      const v=readStarCore(engine),l=opts.current.locale,ct=(name:keyof typeof copy)=>copy[name][l];
-     const vals=v.deck[v.pick];
+     const vals=v.deck[v.pick];s.rule=v.rule;
      s.reader=ct('own')+' '+v.player+' / '+ct('rival')+' '+v.rival+' · '+ct(v.rule===0?'high':v.rule===1?'same':'low')+' · '+
-      ct(v.invalid?'empty':v.mode===0?'select':v.mode===1?'place':'enemy')+' · #'+(v.pick+1)+' '+vals.join(' / ');
+      ct(v.invalid?'empty':v.mode===0?'select':v.mode===1?'place':'enemy')+' · #'+(v.pick+1)+' '+[ct('up'),ct('right'),ct('down'),ct('left')].map((dir,i)=>dir+' '+vals[i]).join(' / ');
    }else s.reader='';
    dirty=true;setHud({...s});
   }
   function begin(level:number){
-   s={scene:'field',stage:level,pause:false,phase:0,done:false,reader:''};reported=false;aiAt=0;flashUntil=0;flash=false;
+   s={scene:'field',stage:level,pause:false,phase:0,done:false,reader:'',rule:0};reported=false;aiAt=0;flashUntil=0;flash=false;
    engine?.star_begin(level,Number(trial&&opts.current.untimedTrial));update();
   }
   function finish(p:number){
@@ -139,7 +139,7 @@ export function StarcardCourt({embedded=false,paused=false,palette='original',la
  const guide=hud.scene==='levels'?'pick':!trial&&hud.phase===1?(hud.done?'all':'win'):!trial&&hud.phase===2?'fail':'guide';
  return <section className="starcard-court arduboy-device" tabIndex={0} ref={root} lang={locale===1?'en':'ja'} aria-label={t('title')}>
   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t('back')}</button>}<h3>{t('title')}</h3></header>}
-  <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption aria-live="polite">{t(guide)}</figcaption></figure>
+  <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption aria-live="polite">{t(guide)}{hud.scene==='field'&&<span className="star-rule">{t(hud.rule===0?'high':hud.rule===1?'same':'low')}</span>}</figcaption></figure>
   {load!=='ok'&&<div className="star-load" role={load==='error'?'alert':'status'}>{t(load==='wait'?'wait':'error')}{load==='error'&&<button type="button" onClick={()=>retryLoad(x=>x+1)}>{t('retry')}</button>}</div>}
   {!embedded&&<footer>Single Ennead · Jay Chan (Corruptio) · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">MIT</a> · <a href={assets+'SOURCE.txt'} target="_blank" rel="noreferrer">{t('source')}</a> · <a href={assets+'BUILD.txt'} target="_blank" rel="noreferrer">{t('build')}</a></footer>}
   <span className="star-reader" aria-live="polite">{hud.reader}</span>
