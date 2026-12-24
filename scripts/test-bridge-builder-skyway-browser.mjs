@@ -59,7 +59,11 @@ try{
   return {page,host,lcd,advance,reach,focus,receipt,errors,layout,point,d:bridgeDriver({host,hold,advance,reach})};
  }
  {
-  const x=await open(844,390,'?short&jikkuri',true);await x.focus();await x.d.lay(await x.d.center());await x.d.wait('frame',9);
+  const x=await open(844,390,'?short&jikkuri',true);await x.focus();await x.d.lay(await x.d.center());
+  // Clock/RAF scheduling may deliver two fixed ticks in one 17 ms test step.
+  // Stay in the first rotation frame sequence with small increments, without mutating the game.
+  const rotation=[];for(let i=0;i<600;i++){const phase=await x.d.n('phase'),frame=await x.d.n('frame');if(rotation.at(-1)!==phase+':'+frame)rotation.push(phase+':'+frame);if(phase===2&&frame===9)break;if(phase!==2||frame>9)assert.fail('exact canonical rotation frame unavailable: '+rotation.join(','));await x.advance(1)}
+  assert.equal(await x.d.n('frame'),9,'rotation samples '+rotation.join(','));
   assert.equal(await x.d.n('phase'),2);
   const live=await sharp(Buffer.from(await x.lcd.evaluate(el=>el.toDataURL().split(',')[1]),'base64')).resize(256,128,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
   if(proof){await writeFile(join(proof,thumb),live);await x.page.screenshot({path:join(proof,'real-bridge-rotation.png')})}
