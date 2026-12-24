@@ -1,5 +1,7 @@
 import {COZY_CHATS,cozyChat,CASUAL_REPLIES} from './cozyDialogue';
 import { ROOM_TOPICS, PERSONA, type ReplyId } from './dialogueCorpus';
+import { learnedScene, recordScene, suitableWord, LEARNED_RECIPES, type LearnedUse } from './learnedDialogue';
+import { dailyMoment } from './dailyDialogue';
 import {
   CHARACTERS, CHARACTER_IDS, ROOM_IDS, NPC_IDS, CATEGORY_IDS, words,
   type CharacterId, type RoomId, type NpcId, type WordCategory, type Localized,
@@ -27,6 +29,7 @@ export interface CompanionState {
   outings: number;
   friendships: Record<NpcId, number>;
   memories: Memory[];
+  dialogueHistory: LearnedUse;
 }
 export interface LifeState {
   version: 1;
@@ -39,9 +42,9 @@ export interface LifeState {
   lastPlayed: number;
 }
 export interface DialogueLine { speaker: 'pet' | 'npc' | 'narrator'; text: Localized; reaction: Reaction }
-export interface Dialogue { id: string; kind: 'talk' | 'care' | 'learn' | 'town'; npcId?: NpcId; lines: DialogueLine[]; choices?: {id: ReplyId; label:Localized}[]; chatId?:string }
+export interface Dialogue { id: string; kind: 'talk' | 'care' | 'learn' | 'town'; npcId?: NpcId; lines: DialogueLine[]; choices?: {id: ReplyId; label:Localized}[]; chatId?:string; replies?:Record<ReplyId,Localized>; learnedWordIds?:string[] }
 export interface Interaction { state: LifeState; dialogue: Dialogue }
-export type TeachStatus = 'learned' | 'duplicate' | 'empty' | 'too-long' | 'no-energy' | 'full' | 'reading-required' | 'invalid-reading';
+export type TeachStatus = 'learned' | 'duplicate' | 'empty' | 'too-long' | 'no-energy' | 'full' | 'reading-required' | 'invalid-reading' | 'not-suitable';
 export interface TeachResult { state: LifeState; status: TeachStatus; dialogue?: Dialogue }
 interface StoragePort { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
@@ -59,7 +62,7 @@ function freshCompanion(id: CharacterId): CompanionState {
   if (id === 'momo') traits.creativity = 24;
   if (id === 'sora' || id === 'pico') traits.curiosity = 24;
   return { words: [], affinity: 0, satiety: 75, rest: 80, mood: 'content', traits, talkCount: 0, outings: 0,
-    friendships: { bakery: 0, florist: 0, station: 0 }, memories: [] };
+    friendships: { bakery: 0, florist: 0, station: 0 }, memories: [], dialogueHistory:{uses:{},recipes:{},recent:[]} };
 }
 
 export function freshState(now = Date.now()): LifeState {
@@ -103,8 +106,16 @@ export function parseState(raw: unknown, now = Date.now()): LifeState {
       memories.push({ id: typeof item.id === 'string' ? clean(item.id).slice(0,120) : `memory-${id}-${memories.length}`, at: number(item.at, now, Number.MAX_SAFE_INTEGER),
         text: words(clean(item.text.ja).slice(0, 500), clean(item.text.en).slice(0, 500)) });
     }
+    const history = isRecord(candidate.dialogueHistory) ? candidate.dialogueHistory : {};
+    const uses = isRecord(history.uses) ? history.uses : {};
+    const recipes=isRecord(history.recipes)?history.recipes:{};
+    const dialogueHistory: LearnedUse = {
+      recipes:Object.fromEntries(LEARNED_RECIPES.filter(v=>Object.hasOwn(recipes,v.id)&&typeof recipes[v.id]==='number').map(v=>[v.id,number(recipes[v.id],0,1000000)])),
+      uses:Object.fromEntries(learned.filter(w=>Object.hasOwn(uses,w.id)&&typeof uses[w.id]==='number').map(w=>[w.id,number(uses[w.id],0,1000000)])),
+      recent:(Array.isArray(history.recent)?history.recent:[]).filter((v):v is string=>typeof v==='string'&&/^[a-z0-9-]{1,80}$/u.test(v)).slice(-96),
+    };
     state.companions[id] = {
-      words: learned, memories,
+      words: learned, memories, dialogueHistory,
       affinity: number(candidate.affinity, 0, 999), satiety: number(candidate.satiety, base.satiety), rest: number(candidate.rest, base.rest),
       mood: has(['content', 'happy', 'curious', 'sleepy'] as const, candidate.mood) ? candidate.mood : 'content',
       traits: { curiosity: number(traits.curiosity, base.traits.curiosity), kindness: number(traits.kindness, base.traits.kindness), creativity: number(traits.creativity, base.traits.creativity) },
@@ -196,6 +207,7 @@ export function teachWord(state: LifeState, input: string, category: WordCategor
   if (companion.words.length >= MAX_WORDS) return { state, status: 'full' };
   const reading = clean(readingInput) || value;
   if (!/^[ぁ-ゖァ-ヺー・ 　]+$/u.test(reading)) return {state,status:readingInput ? 'invalid-reading' : 'reading-required'};
+  if (!suitableWord(value,reading)) return { state, status: 'not-suitable' };
   if (state.energy < 1) return { state, status: 'no-energy' };
   const now = Date.now();
   const trait = category === 'feeling' || category === 'person' ? 'kindness' : category === 'activity' || category === 'thing' ? 'creativity' : 'curiosity';
@@ -215,7 +227,7 @@ export function teachWord(state: LifeState, input: string, category: WordCategor
 export function removeWord(state: LifeState, wordId: string): LifeState {
   const companion = currentCompanion(state);
   if (!companion.words.some(word => word.id === wordId)) return state;
-  return changeCompanion(state, { ...companion, words: companion.words.filter(word => word.id !== wordId) });
+  return changeCompanion(state, { ...companion, words: companion.words.filter(word => word.id !== wordId), dialogueHistory:{...companion.dialogueHistory,uses:Object.fromEntries(Object.entries(companion.dialogueHistory.uses).filter(([id])=>id!==wordId))} });
 }
 
 export function rechargeEnergy(state: LifeState, correctCount: number): LifeState {
@@ -256,43 +268,35 @@ const smallTalk: Record<CharacterId, ReadonlyArray<Localized>> = {
   ],
 };
 
-function wordConversation(word: LearnedWord, variation: number): DialogueLine[] {
-  const w = word.value;
-  const categoryLines: Record<WordCategory, Array<DialogueLine>> = {
-    food: [pet(`「${w}」のことを考えていたら、おなかが返事したよ。`, `I was thinking about “${w}”, and my tummy answered.`, 'think'), pet(`今度「${w}」を食べるとき、一緒にゆっくり味わいたいな。`, `Next time there's “${w}”, I'd like to savor it together.`, 'happy')],
-    place: [pet(`「${w}」って、ここからどれくらいかな。おやつ一回分？`, `How far is “${w}” from here? About one snack break?`, 'think'), pet(`「${w}」へ行くなら、途中の道も覚えて帰りたい。`, `If we go to “${w}”, I want to remember the way there too.`, 'wave')],
-    activity: [pet(`「${w}」、うまくできるかより、一緒にできるかが気になる。`, `With “${w}”, I care more about doing it together than doing it perfectly.`, 'shy'), pet(`「${w}」の練習を頭の中でしたよ。本番は明日でもいい？`, `I practiced “${w}” in my head. Can the real try wait until tomorrow?`, 'happy')],
-    feeling: [pet(`「${w}」っていう気持ち、顔にするとどんな顔かな。……こう？`, `What face goes with the feeling “${w}”? ...Like this?`, 'surprise'), pet(`今日の気持ちに「${w}」を少し混ぜたら、どんな一日になるかな。`, `What kind of day would it be with a little “${w}” mixed in?`, 'think')],
-    thing: [pet(`「${w}」に名前をつけるとしたら……もう名前があったね。`, `If I gave “${w}” a name... Oh, it already has one.`, 'surprise'), pet(`「${w}」がひとつあるだけで、いつもの部屋が変わりそう。`, `Just one “${w}” might make our ordinary room feel different.`, 'think')],
-    person: [pet(`「${w}」さんにも、この日なたを少し分けてあげたい。`, `I'd like to share a little of this sunbeam with “${w}” too.`, 'happy'), pet(`「${w}」さんは、雨の日に何をしてるんだろう。`, `I wonder what “${w}” does on rainy days.`, 'think')],
-  };
-  return [categoryLines[word.category][variation % 2], pet('教えてもらった言葉を使うと、ちょっと世界が広くなるね。', 'Using a word you taught me makes the world feel a little bigger.', 'happy')];
-}
-
-export function talk(state: LifeState): Interaction {
+const withRecent=(history:LearnedUse,id:string):LearnedUse=>({...history,recent:[...history.recent,id].slice(-96)});
+export function talk(state: LifeState, now = new Date()): Interaction {
   const companion = currentCompanion(state);
-  const turn = companion.talkCount;
-  const topic = ROOM_TOPICS[(Math.floor(turn / 2) * 53 + CHARACTER_IDS.indexOf(state.character) * 17) % ROOM_TOPICS.length];
-  const response = PERSONA[topic.theme][state.character];
-  const scene = turn % 2 === 0 ? cozyChat(state.character,turn,companion.affinity) : undefined;
-  const lines: DialogueLine[] = scene ? scene.lines.map((line,i)=>pet(line.ja,line.en,i===0?'think':'happy')) : [pet(topic.opening.ja,topic.opening.en,'think'),pet(response.ja,response.en,'happy')];
-  if (!scene && companion.words.length) lines.push(...wordConversation(companion.words[Math.floor(turn/2) % companion.words.length],Math.floor(turn / (2*Math.max(1,companion.words.length)))));
-  const setting = ROOM_CONTEXT[state.room];
-  const hour = new Date().getHours();
-  const time = TIME_CONTEXT[hour < 6 ? 0 : hour < 12 ? 1 : hour < 18 ? 2 : 3];
-  if (!scene && turn % 5 === 0) lines.push(pet(setting.ja,setting.en,'happy'));
-  if (!scene && turn % 7 === 0) lines.push(pet(time.ja,time.en,'think'));
-  if (!scene && companion.affinity >= 30 && turn % 11 === 0) lines.push(pet('こんな話を覚えていてくれる人がいる。ぼくには、それがうれしい。','Having someone who remembers these little stories makes me happy.','shy'));
-  const next: CompanionState = { ...companion, talkCount: turn + 1,
-    affinity: clamp(companion.affinity + 2, 0, 999), mood: 'happy', satiety: Math.max(20, companion.satiety - 1),
-    traits: { ...companion.traits, kindness: clamp(companion.traits.kindness + 1) } };
-  return { state: changeCompanion(state, next), dialogue: { ...dialogue(state, 'talk', lines), choices: scene?.choices || replyChoices, ...(scene ? {chatId:scene.id} : {}) } };
+  const turn = companion.talkCount, history = companion.dialogueHistory;
+  // Four chats out of five use taught vocabulary, including the most recent
+  // and least-recalled words; leave room for independent little stories.
+  const learned = turn % 5 !== 0 ? learnedScene(companion.words,history,state.character,turn,state.room) : undefined;
+  const hasVocabulary = companion.words.some(w=>suitableWord(w.value,w.reading||''));
+  const cozyInterval = hasVocabulary ? 25 : 8;
+  const cozyCandidates = COZY_CHATS.filter(c=>c.hero===state.character&&c.affinity<=companion.affinity&&!history.recent.includes(c.id));
+  const scene = !learned && turn % cozyInterval === 0 ? (cozyCandidates.length ? cozyCandidates[Math.floor(turn/cozyInterval)%cozyCandidates.length] : cozyChat(state.character,Math.floor(turn/cozyInterval)*2,companion.affinity)) : undefined;
+  const daily = !learned && !scene && (hasVocabulary ? Math.floor(turn/5) % 2 === 1 : turn % 4 === 2) ? dailyMoment(state.character,state.room,turn,companion.affinity,history.recent,now) : undefined;
+  const topicIndex=(turn*53+CHARACTER_IDS.indexOf(state.character)*17)%ROOM_TOPICS.length;
+  const topic=ROOM_TOPICS[topicIndex];
+  const response=PERSONA[topic.theme][state.character];
+  const sceneId=learned?.id || scene?.id || daily?.id || 'room-'+topicIndex;
+  const lines: DialogueLine[] = learned ? learned.lines : scene ? scene.lines.map((line,i)=>pet(line.ja,line.en,i===0?'think':'happy')) : daily ? daily.lines : [pet(topic.opening.ja,topic.opening.en,'think'),pet(response.ja,response.en,'happy')];
+  const setting=ROOM_CONTEXT[state.room],hour=now.getHours(),time=TIME_CONTEXT[hour<6?0:hour<12?1:hour<18?2:3];
+  if (!learned && !scene && !daily && turn%5===0) lines.push(pet(setting.ja,setting.en,'happy'));
+  if (!learned && !scene && !daily && turn%7===0) lines.push(pet(time.ja,time.en,'think'));
+  const next: CompanionState = {...companion,talkCount:turn+1, affinity:clamp(companion.affinity+2,0,999),mood:'happy',satiety:Math.max(20,companion.satiety-1),
+    traits:{...companion.traits,kindness:clamp(companion.traits.kindness+1)},dialogueHistory:learned?recordScene(history,learned):withRecent(history,sceneId)};
+  return {state:changeCompanion(state,next),dialogue:{...dialogue(state,'talk',lines),choices:learned?.choices||scene?.choices||replyChoices,chatId:sceneId,...(learned?{replies:learned.replies,learnedWordIds:learned.wordIds}:{})}};
 }
 
 export function care(state: LifeState, action: CareAction): Interaction {
   const companion = currentCompanion(state);
   let next: CompanionState = { ...companion, affinity: clamp(companion.affinity + 2, 0, 999), traits: { ...companion.traits } };
-  const snack = [...companion.words].reverse().find(word => word.category === 'food');
+  const snack = [...companion.words].reverse().find(word => word.category === 'food' && suitableWord(word.value,word.reading||''));
   let lines: DialogueLine[];
   let memory: Localized;
   if (action === 'feed') {
@@ -321,7 +325,8 @@ function townTopic(companion: CompanionState, place: NpcId): Localized {
   const preferred: Record<NpcId, WordCategory[]> = { bakery: ['food', 'feeling'], florist: ['thing', 'feeling'], station: ['place', 'activity'] };
   const candidates = companion.words.filter(word => preferred[place].includes(word.category));
   const choices = candidates.length ? candidates : companion.words;
-  const learned = choices[(companion.outings + companion.friendships[place]) % Math.max(1, choices.length)];
+  const safe = choices.filter(w=>suitableWord(w.value,w.reading||''));
+  const learned = safe[(companion.outings + companion.friendships[place]) % Math.max(1, safe.length)];
   return learned ? words(learned.value, learned.value) : place === 'bakery' ? words('焼きたて', 'freshly baked')
     : place === 'florist' ? words('木漏れ日', 'sunlight through leaves') : words('寄り道', 'a little detour');
 }
@@ -330,13 +335,14 @@ function townTopic(companion: CompanionState, place: NpcId): Localized {
 export function visitTown(state: LifeState, place: NpcId): Interaction {
   const companion = currentCompanion(state);
   const topic = townTopic(companion, place);
+  const learned = learnedScene(companion.words,companion.dialogueHistory,state.character,companion.outings,state.room,place);
   const points = companion.friendships[place];
   const variation = Math.floor(points / 3) % 3;
   const greeting = points >= 9
     ? npc('お、また来てくれたんだ。今日はどんなお話？', 'Oh, good to see you again. What have you been thinking about?')
     : points > 0 ? npc('こんにちは。この前はどうも。今日は少しゆっくりしていって。', 'Hello again. Thanks for dropping by. Take your time today.')
       : npc('こんにちは。見かけない顔だね。この辺りをお散歩？', 'Hello. I haven’t seen you around before. Exploring the neighborhood?');
-  const intro = pet(`最近「${topic.ja}」って言葉を覚えたんだ。誰かに話してみたくて。`, `I learned the words “${topic.en}” recently. I wanted to tell someone.`, 'wave');
+  const intro = pet('きょうは なにか おもしろい はなしが あるかな。', 'I wonder what interesting stories we might hear today.', 'wave');
   const scripts: Record<NpcId, DialogueLine[][]> = {
     bakery: [
       [npc(`「${topic.ja}」かあ。いいね。私は毎朝四時起きで、まずオーブンを温めるんだ。`, `“${topic.en}”, hmm? Nice. I get up at four every morning and warm the oven first.`),
@@ -396,8 +402,11 @@ export function visitTown(state: LifeState, place: NpcId): Interaction {
   };
   const placeNames: Record<NpcId, Localized> = { bakery: words('パン屋さん', 'the baker'), florist: words('花屋さん', 'the florist'), station: words('まちの案内人', 'the neighborhood guide') };
   const placeName = placeNames[place];
-  next = remember(next, words(`${placeName.ja}に「${topic.ja}」の話をした。また、会いに行こう。`, `Talked about “${topic.en}” with ${placeName.en}. Let’s visit again.`));
-  return { state: changeCompanion(state, next), dialogue: dialogue(state, 'town', [greeting, intro, ...scripts[place][variation], pet(ROOM_TOPICS[(companion.outings*53+NPC_IDS.indexOf(place)*31)%ROOM_TOPICS.length].opening.ja, ROOM_TOPICS[(companion.outings*53+NPC_IDS.indexOf(place)*31)%ROOM_TOPICS.length].opening.en,'think'), signature[state.character]], place) };
+  const townSceneId = 'town-'+place+'-'+variation;
+  next = {...next, dialogueHistory:learned?recordScene(companion.dialogueHistory,learned):withRecent(companion.dialogueHistory,townSceneId)};
+  next = remember(next, learned ? words(placeName.ja+'と おぼえた ことばで おはなしした。', 'Chatted using remembered words with '+placeName.en+'.') : words(placeName.ja+'と おはなしした。また、あいに いこう。','Chatted with '+placeName.en+'. Let’s visit again.'));
+  const lines=learned?[greeting,...learned.lines,signature[state.character]]:[greeting,intro,...scripts[place][variation],signature[state.character]];
+  return { state: changeCompanion(state, next), dialogue: {...dialogue(state, 'town',lines,place),chatId:learned?.id||townSceneId,...(learned?{learnedWordIds:learned.wordIds}:{})} };
 }
 
 export const characterName = (state: LifeState): Localized => CHARACTERS.find(character => character.id === state.character)!.name;
@@ -410,7 +419,7 @@ const replyChoices = [
 export function respondToDialogue(state:LifeState, previous:Dialogue, choice:ReplyId):Interaction {
  const c=currentCompanion(state); const last=previous.lines.find(l=>l.speaker==='pet');
  const scene=COZY_CHATS.find(chat=>chat.id===previous.chatId&&chat.hero===state.character);
- const phrase=scene?.replies[choice] || CASUAL_REPLIES[state.character][choice];
+ const phrase=previous.replies?.[choice] || scene?.replies[choice] || CASUAL_REPLIES[state.character][choice];
  const next=remember({...c,affinity:clamp(c.affinity+1,0,999)},last?.text||phrase);
  return {state:changeCompanion(state,next),dialogue:dialogue(state,'talk',[pet(phrase.ja,phrase.en,choice==='playful'?'dance':'happy')])};
 }

@@ -15,7 +15,7 @@ const browser=await chromium.launch({args:['--disable-gpu']});const errors=[];
 try{for(const [hero,en,width,height] of [['mugi',false,1280,800],['pico',false,390,844],['kohaku',true,844,390]]){
  const page=await browser.newPage({viewport:{width,height}});page.on('pageerror',e=>errors.push(e.message));
  const state=api.selectCharacter(api.freshState(),hero);state.started=true;state.companions[hero].affinity=60;
- await page.addInitScript(({state,key})=>{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('learning-rogue:kotoba-life:voice','off');const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /^webgl/.test(kind)?null:get.call(this,kind,...args);};},{state,key:api.SAVE_KEY});
+ await page.addInitScript(({state,key})=>{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem('learning-rogue:kotoba-life:voice','off');localStorage.setItem('learning-rogue:kotoba-life:auto','off');const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /^webgl/.test(kind)?null:get.call(this,kind,...args);};},{state,key:api.SAVE_KEY});
  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/math-rogue/tmp/kotoba-cozy-browser/index.html${en?'?en':''}`,{timeout:90000,waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:en?'Visit Kohaku':hero==='mugi'?'むぎに会いにいく':'ぴこに会いにいく',exact:true}).click();
  await page.getByRole('button',{name:en?'Chat':'おしゃべり',exact:true}).click();
