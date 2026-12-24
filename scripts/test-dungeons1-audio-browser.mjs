@@ -60,14 +60,18 @@ else root.render(params.has('hook')?<HookProbe/>:<Game languageMode="ENGLISH" on
     await page.waitForFunction(hero => window.__adventure.hero.id === hero && window.__game.player.x === 5 && !window.__adventure.blocksInput(), hero).catch(async e=>{console.log(await page.evaluate(()=>({state:window.__adventure.state,panel:window.__adventure.panel,player:window.__game.player})));throw e;});
     await page.evaluate(() => { window.__calls=[]; });
     for (let step = 0; step < 20; step++) {
+      // Enemy respawns belong to ordinary combat, not the empty-corridor walk test.
+      // Reset after loading/each turn and wait for the actual React state before issuing input.
+      await page.evaluate(()=>{const g=window.__game;g.setEnemies([]);g.setTraps([]);g.setFloorItems([]);g.setMap(Array.from({length:26},(_,y)=>Array.from({length:26},(_,x)=>x>0&&x<25&&y>0&&y<25?'FLOOR':'WALL')));});
+      await page.waitForFunction(()=>window.__game.enemies.length===0&&window.__game.map[5]?.[5]==='FLOOR'&&window.__game.map[5]?.[6]==='FLOOR');
       await page.evaluate(dx => { window.__voiceClock += 5000;window.__game.handleMoveInput(dx,0); }, step % 2 ? -1 : 1);
-      await page.waitForFunction(x => window.__game.player.x === x, step % 2 ? 5 : 6,{timeout:5000}).catch(async e=>{console.log('step',step,await page.evaluate(()=>({blocked:window.__adventure.blocksInput(),state:window.__adventure.state,panel:window.__adventure.panel,player:window.__game.player})));throw e;});
+      await page.waitForFunction(x => window.__game.player.x === x, step % 2 ? 5 : 6,{timeout:5000}).catch(async e=>{console.log('step',step,await page.evaluate(()=>({blocked:window.__adventure.blocksInput(),state:window.__adventure.state,panel:window.__adventure.panel,player:window.__game.player,enemies:window.__game.enemies,tile:window.__game.map[5]?.[6],calls:window.__calls})));throw e;});
     }
     assert.equal(await page.evaluate(() => window.__calls.filter(c=>c[0].includes('VoiceFile')).length), 0, hero + ': walking should be silent');
     await page.evaluate(() => {
       window.__game.setPlayer(p=>({...p,dir:{x:1,y:0}}));window.__game.setEnemies([{id:8801,type:'ENEMY',enemyType:'SLIME',x:6,y:5,char:'s',name:'Audio test slime',hp:1,maxHp:1,baseAttack:1,baseDefense:0,attack:1,defense:0,xp:1,dir:{x:0,y:1},status:{sleep:0,confused:0,frozen:0,blind:0,speed:0,poison:0}}]);window.__calls=[];window.__voiceClock+=5000;
     });
-    await page.waitForFunction(() => window.__game.enemies.length === 1&&window.__game.player.x===5&&window.__game.player.y===5&&window.__game.player.dir.x===1&&window.__game.player.dir.y===0&&!window.__adventure.blocksInput()&&!window.__game.menuOpen&&!window.__game.showMathChallenge);
+    await page.waitForFunction(() => window.__game.enemies.length === 1&&window.__game.enemies[0].id===8801&&window.__game.enemies[0].x===6&&window.__game.enemies[0].y===5&&window.__game.player.x===5&&window.__game.player.y===5&&window.__game.player.dir.x===1&&window.__game.player.dir.y===0&&!window.__adventure.blocksInput()&&!window.__game.menuOpen&&!window.__game.showMathChallenge);
     await page.evaluate(() => window.__game.handleActionBtn());
     await page.waitForFunction(() => window.__calls.some(c=>c[0]==='playAttackEffectSound'),undefined,{timeout:15000}).catch(async e=>{console.error('Actual attack diagnosis',hero,await page.evaluate(()=>({calls:window.__calls,player:window.__game.player,enemies:window.__game.enemies,launch:window.__game.launch,math:window.__game.showMathChallenge,menu:window.__game.menuOpen,shop:window.__game.shopState,blocked:window.__adventure.blocksInput(),panel:window.__adventure.panel,place:window.__adventure.state.place,tile:window.__game.map[window.__game.player.y][window.__game.player.x],hidden:document.hidden})));throw e;});
     await page.waitForFunction(()=>!window.__game.enemies.some(e=>e.id===8801));
