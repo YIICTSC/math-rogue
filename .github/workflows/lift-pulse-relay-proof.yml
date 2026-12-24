@@ -1,0 +1,119 @@
+name: Lift Pulse Relay independent one-button mechanics and cabinet proof
+on:
+  push:
+    branches: ['codex/rush-lift-pulse-relay-159']
+    paths:
+      - '.github/workflows/lift-pulse-relay-proof.yml'
+      - 'vendor/learning-rogue-lift-pulse-relay/**'
+      - 'public/arcade/lift-pulse-relay/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-lift-pulse-relay.webp'
+      - 'src/mini-games/after-school-rush/pocket/lift-pulse-relay/**'
+      - 'scripts/build-lift-pulse-relay.sh'
+      - 'scripts/test-lift-pulse-relay-*.mjs'
+      - 'scripts/fixtures/lift-pulse-relay-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: lift-pulse-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-lift-pulse-relay
+            public/arcade/lift-pulse-relay
+            scripts/build-lift-pulse-relay.sh
+            scripts/test-lift-pulse-relay-native.mjs
+            scripts/fixtures/lift-pulse-relay-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned native/WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Pinned source evidence and exact independent rules
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/jaguile6/almost-pong/48dbd1049868bb46df37285a74da1eaaef6f8fd6
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/relay-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/relay-readme"
+          curl -fsSL --retry 2 "$src/Ball.cpp" -o "$RUNNER_TEMP/relay-ball-rules"
+          curl -fsSL --retry 2 "$src/Paddle.cpp" -o "$RUNNER_TEMP/relay-paddle-rules"
+          test "$(git hash-object "$RUNNER_TEMP/relay-license")" = 9765c034895c995a210b1597e021e8f2e73fdc3a
+          test "$(git hash-object "$RUNNER_TEMP/relay-readme")" = d5fc80ea4c72f27c6c230f68e5c59432456596e5
+          test "$(git hash-object "$RUNNER_TEMP/relay-ball-rules")" = 1ab045fe1b76d770177e78e9a5847548e2bac4c2
+          test "$(git hash-object "$RUNNER_TEMP/relay-paddle-rules")" = 114e0965901bdcc26728553f33709f1291dd3ed3
+          cmp "$RUNNER_TEMP/relay-license" public/arcade/lift-pulse-relay/COPYING.txt
+          grep -F 'No upstream code' public/arcade/lift-pulse-relay/SOURCE.txt
+          sh scripts/build-lift-pulse-relay.sh "$RUNNER_TEMP/relay.wasm"
+          sh scripts/build-lift-pulse-relay.sh "$RUNNER_TEMP/relay-repeat.wasm"
+          cmp "$RUNNER_TEMP/relay.wasm" "$RUNNER_TEMP/relay-repeat.wasm"
+          RELAY_NATIVE=1 sh scripts/build-lift-pulse-relay.sh "$RUNNER_TEMP/relay-native"
+          node scripts/test-lift-pulse-relay-native.mjs "$RUNNER_TEMP/relay-native" "$RUNNER_TEMP/relay.wasm"
+          if [ -f public/arcade/lift-pulse-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/relay.wasm" public/arcade/lift-pulse-relay/core.wasm
+          else
+            printf 'RELAY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/relay.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/relay.wasm"
+          git hash-object "$RUNNER_TEMP/relay.wasm"
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-lift-pulse-relay/
+            /public/arcade/lift-pulse-relay/
+            /public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-lift-pulse-relay.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript and shared compact cabinet dependencies
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/lift-pulse-relay/LiftPulseRelay.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real handheld gameplay, physical A input and actual LCD frame
+        run: |
+          set -euo pipefail
+          sh scripts/build-lift-pulse-relay.sh "$RUNNER_TEMP/relay-screen.wasm"
+          if [ -f public/arcade/lift-pulse-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/relay-screen.wasm" public/arcade/lift-pulse-relay/core.wasm
+          else
+            export RELAY_TEMP_WASM="$RUNNER_TEMP/relay-screen.wasm"
+          fi
+          node scripts/test-lift-pulse-relay-browser.mjs
+          thumb=relay-proof/gym--pocket-lift-pulse-relay.webp
+          test -s "$thumb"
+          if [ "$RELAY_ENGINE" = chromium ] && [ -f public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-lift-pulse-relay.webp ]; then
+            cmp "$thumb" public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-lift-pulse-relay.webp
+          fi
+          sha256sum "$thumb"
+        env:
+          RELAY_PROOF: relay-proof
+          RELAY_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lift-relay-${{ matrix.engine }}-real-cabinets
+          path: relay-proof
+          if-no-files-found: ignore
