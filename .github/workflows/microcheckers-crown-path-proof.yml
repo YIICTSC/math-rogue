@@ -1,0 +1,114 @@
+name: MicroCheckers Crown Path independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-microcheckers-crown-path-146']
+    paths:
+      - '.github/workflows/microcheckers-crown-path-proof.yml'
+      - 'vendor/learning-rogue-microcheckers-crown-path/**'
+      - 'public/arcade/microcheckers-crown-path/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-microcheckers-crown-path.webp'
+      - 'src/mini-games/after-school-rush/pocket/microcheckers-crown-path/**'
+      - 'scripts/build-microcheckers-crown-path.sh'
+      - 'scripts/test-microcheckers-crown-path-*.mjs'
+      - 'scripts/fixtures/microcheckers-crown-path-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: crown-path-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-microcheckers-crown-path
+            public/arcade/microcheckers-crown-path
+            scripts/build-microcheckers-crown-path.sh
+            scripts/test-microcheckers-crown-path-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify original author license, rules, byte-reproducible WASM and native trace
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/Jezzamonn/MicroCheckers/3bad8bd2249f2a0a2eecd764b0c96eccef3002a1
+          curl -fsSL --retry 2 "$url/LICENSE" -o "$RUNNER_TEMP/crown-license"
+          curl -fsSL --retry 2 "$url/README.md" -o "$RUNNER_TEMP/crown-readme"
+          curl -fsSL --retry 2 "$url/MicroCheckers.ino" -o "$RUNNER_TEMP/crown-rules"
+          test "$(git hash-object "$RUNNER_TEMP/crown-license")" = fe6fb0032a3f96d60016615070b0461a317cc223
+          test "$(git hash-object "$RUNNER_TEMP/crown-readme")" = d0ca6730216d90952a7a1f59a5754a5f7935c7bb
+          test "$(git hash-object "$RUNNER_TEMP/crown-rules")" = 5c5fd67d5ead7fed5ce1f1ef5fc5643f85f13b88
+          cmp "$RUNNER_TEMP/crown-license" public/arcade/microcheckers-crown-path/COPYING.txt
+          sh scripts/build-microcheckers-crown-path.sh "$RUNNER_TEMP/crown.wasm"
+          sh scripts/build-microcheckers-crown-path.sh "$RUNNER_TEMP/crown-repeat.wasm"
+          cmp "$RUNNER_TEMP/crown.wasm" "$RUNNER_TEMP/crown-repeat.wasm"
+          CROWN_NATIVE=1 sh scripts/build-microcheckers-crown-path.sh "$RUNNER_TEMP/crown-native"
+          node scripts/test-microcheckers-crown-path-native.mjs "$RUNNER_TEMP/crown.wasm" "$RUNNER_TEMP/crown-native"
+          if [ -f public/arcade/microcheckers-crown-path/core.wasm ]; then
+            cmp "$RUNNER_TEMP/crown.wasm" public/arcade/microcheckers-crown-path/core.wasm
+          else
+            printf 'CROWN_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/crown.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/crown.wasm"
+          git hash-object "$RUNNER_TEMP/crown.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            vendor/learning-rogue-microcheckers-crown-path
+            public/arcade/microcheckers-crown-path
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/microcheckers-crown-path/MicroCheckersCrownPath.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Real cabinet, five viewport sizes, saved full CPU match and actual gameplay thumbnail
+        shell: bash
+        env:
+          CROWN_ENGINE: ${{ matrix.engine }}
+          CROWN_PROOF: crown-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-microcheckers-crown-path.sh "$RUNNER_TEMP/crown-browser.wasm"
+          if [ -f public/arcade/microcheckers-crown-path/core.wasm ]; then
+            cmp "$RUNNER_TEMP/crown-browser.wasm" public/arcade/microcheckers-crown-path/core.wasm
+          else
+            export CROWN_TEMP_WASM="$RUNNER_TEMP/crown-browser.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-microcheckers-crown-path.webp
+          if [ -f "$thumb" ]; then export CROWN_VERIFY_THUMB=1; fi
+          node scripts/test-microcheckers-crown-path-browser.mjs
+          actual=crown-proof/lab--pocket-microcheckers-crown-path.webp
+          test -s "$actual"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$actual"; else printf 'CROWN_GAMEPLAY_WEBP=';base64 -w0 "$actual";printf '\n'; fi
+          sha256sum "$actual"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crown-path-real-${{ matrix.engine }}
+          path: crown-proof
+          if-no-files-found: ignore

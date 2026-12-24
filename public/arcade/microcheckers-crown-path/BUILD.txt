@@ -1,0 +1,13 @@
+MicroCheckers Crown Path — reproducible native and WASM build
+The independent rule core is vendor/learning-rogue-microcheckers-crown-path/crown.cpp.
+Build using Clang/LLD 19, C++17, freestanding wasm32 with a 128 KiB stack:
+  sh scripts/build-microcheckers-crown-path.sh public/arcade/microcheckers-crown-path/core.wasm
+  CROWN_NATIVE=1 sh scripts/build-microcheckers-crown-path.sh /tmp/crown-native
+  node scripts/test-microcheckers-crown-path-native.mjs public/arcade/microcheckers-crown-path/core.wasm /tmp/crown-native
+The GitHub Actions proof compiles twice and compares complete WASM bytes,
+checks the exact pinned MIT license and original code/document blobs,
+compares the complete 160-field native/WASM input traces, checks strict
+TypeScript, and plays the real rendered cabinet in Chromium and WebKit
+at five viewport sizes. The proof's gameplay WebP witness is captured from
+the live mandatory compound jump, before the terminal winning capture.
+No external ROM, art, sound or music is required by the build.
