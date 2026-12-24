@@ -136,10 +136,10 @@ DIRECTION={
 def load_plan():
     p=json.loads(PLAN.read_text('utf-8'))
     assert p['model']==MODEL and p['revision']==REVISION and p['upstream']==UPSTREAM and p['checkpointSHA256']==CHECKPOINT_SHA256 and p['steps']==40
-    assert len(p['enemies'])==20 and len(p['growth'])==44 and len([r for r in p['growth'] if r['reuse']])==3
+    assert len(p['enemies'])==0 and len(p['growth'])==44 and len([r for r in p['growth'] if r['reuse']])==3
     actors=p['enemies']+p['growth']
     assert all(not r['actor'].startswith('elementary-') for r in actors)
-    assert len({r['actor'] for r in actors})==64
+    assert len({r['actor'] for r in actors})==44
     for r in p['growth']:
         assert r['reference'] and re.fullmatch(r'[0-9a-f]{40}',r['referenceGitBlob'])
         assert set(r['lines'])=={'growth'}
@@ -234,7 +234,7 @@ def main():
     p.add_argument('--shard',type=int);p.add_argument('--upstream',type=Path);p.add_argument('--asr-python',type=Path);p.add_argument('--out',type=Path)
     args=p.parse_args()
     if args.qa_worker:return worker()
-    if args.plan:load_plan();print('20 new fictional enemy actors and 44 existing protagonists, 141 new distinct utterances; 3 reused voices and no elementary actors.');return
-    assert args.shard in range(12) and args.upstream and args.asr_python and args.out
+    if args.plan:load_plan();print('44 existing protagonists only, 41 new actor-matched growth utterances; 3 reused voices, no enemy or elementary actors.');return
+    assert args.shard in range(8) and args.upstream and args.asr_python and args.out
     return record(args)
 if __name__=='__main__':main()

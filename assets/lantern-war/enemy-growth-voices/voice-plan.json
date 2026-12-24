@@ -5,328 +5,7 @@
   "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
   "steps": 40,
   "base": "ccce627a5c869a17eb2cddb77ffd58177124beb4",
-  "enemies": [
-    {
-      "actor": "enemy-high-school-milestone-5",
-      "name": "再提出官レドゥン",
-      "kind": "enemy",
-      "caption": "成人男性を思わせる落ち着いた監督官。覆面の黒赤の演算投影体として、低めで端正な架空の声。",
-      "art": "sprites/endless-bosses/high-school/05-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "再提出だ！",
-        "skill": "未処理を回収する！",
-        "defense": "許可は出していない。",
-        "damage": "記録が、乱れる！",
-        "defeat": "再提出を認めよう。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-10",
-      "name": "三相試験体トライクス",
-      "kind": "enemy",
-      "caption": "女性的な青年型の三相実験体。感情を抑えた澄んだ中音域、機械のように正確だが日本語は自然。",
-      "art": "sprites/endless-bosses/high-school/10-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "試験、開始！",
-        "skill": "三相を同期！",
-        "defense": "試験相を固定。",
-        "damage": "誤差を検出！",
-        "defeat": "全試験、合格。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-15",
-      "name": "通知残響ネイヴ",
-      "kind": "enemy",
-      "caption": "女性的な黒衣の通知の精。冷静で淡々とした中低音、透明感のある自然な声。",
-      "art": "sprites/endless-bosses/high-school/15-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "通知を送る！",
-        "skill": "残響を解放！",
-        "defense": "応答を遮断。",
-        "damage": "音が、乱れる！",
-        "defeat": "通知、終了。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-20",
-      "name": "規約執行体ヴェルデック",
-      "kind": "enemy",
-      "caption": "男性的な重装の規約執行体。堂々とした低い声、規則を伝える監査役。",
-      "art": "sprites/endless-bosses/high-school/20-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "規約を執行！",
-        "skill": "規約の門、起動！",
-        "defense": "規約の盾だ。",
-        "damage": "規約に、ひびが！",
-        "defeat": "例外を認める。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-25",
-      "name": "化成炉主任カルブリス",
-      "kind": "enemy",
-      "caption": "男性的で頑丈な成人の炉主任、太く張りのある声、短く明快に指示する。",
-      "art": "sprites/endless-bosses/high-school/25-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "炉を高めろ！",
-        "skill": "触媒、全開！",
-        "defense": "耐熱装甲だ。",
-        "damage": "炉圧が落ちた！",
-        "defeat": "炉を停止する。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-35",
-      "name": "評定演算体モノメル",
-      "kind": "enemy",
-      "caption": "男性的な長身の演算体、知的で抑制された低中音、数値を読み上げる落ち着き。",
-      "art": "sprites/endless-bosses/high-school/35-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "評定を開始！",
-        "skill": "均衡演算、実行！",
-        "defense": "評定を保つ。",
-        "damage": "計算が崩れる！",
-        "defeat": "答えを認める。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-40",
-      "name": "白紙皇后アウレリア",
-      "kind": "enemy",
-      "caption": "成人女性的な白髪の皇后、気品と威厳のある中低音、毅然とした貫禄。",
-      "art": "sprites/endless-bosses/high-school/40-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "白紙に戻れ！",
-        "skill": "白紙の勅令！",
-        "defense": "規約は揺らがない。",
-        "damage": "王冠が、乱れた！",
-        "defeat": "判決を改める。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-45",
-      "name": "周波監査体オルト",
-      "kind": "enemy",
-      "caption": "男性的な敏捷な観測体。乾いた冷静な中音域で、鋭い短い声。",
-      "art": "sprites/endless-bosses/high-school/45-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "波形を刻む！",
-        "skill": "周波監査、開始！",
-        "defense": "波形で防ぐ。",
-        "damage": "波が途切れる！",
-        "defeat": "観測を終了する。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-milestone-50",
-      "name": "零号判定者ノクス・プライム",
-      "kind": "enemy",
-      "caption": "白い仮面に多翼の抽象投影体。性別を断定しない中低音、機械的な静けさの中に威厳を持つ架空の声。",
-      "art": "sprites/endless-bosses/high-school/50-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "判定を開始。",
-        "skill": "零号、反転！",
-        "defense": "判定不能。",
-        "damage": "演算に亀裂が！",
-        "defeat": "記録を開示する。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-5",
-      "name": "時相端末テンポラ",
-      "kind": "enemy",
-      "caption": "男性的な時計の投影術者。明瞭で冷静、やや低めの音色。",
-      "art": "sprites/endless-bosses/magic/05-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "時間を刻む！",
-        "skill": "時相、加速！",
-        "defense": "時間を固定。",
-        "damage": "時針が止まる！",
-        "defeat": "時を返そう。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-10",
-      "name": "封印監理体カテドラ",
-      "kind": "enemy",
-      "caption": "男性的な長身の封印術者。重厚で聡明な中低音、魔術儀礼の厳粛さ。",
-      "art": "sprites/endless-bosses/magic/10-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "封印をかける！",
-        "skill": "属性封印輪！",
-        "defense": "封印を守る。",
-        "damage": "封印が解ける！",
-        "defeat": "封印を解除する。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-15",
-      "name": "反照体ヴェイル",
-      "kind": "enemy",
-      "caption": "女性的な反射の魔術体。澄んで静かな中音域、いくつもの鏡に囲まれた神秘的な架空の声。",
-      "art": "sprites/endless-bosses/magic/15-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "光を返す！",
-        "skill": "鏡よ、反照！",
-        "defense": "反射の膜よ。",
-        "damage": "鏡が割れる！",
-        "defeat": "もう映せない。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-20",
-      "name": "三属性監督体プリズマ",
-      "kind": "enemy",
-      "caption": "女性的な紫青の結界術者。芯のある透明な中音、三属性を統べる威厳。",
-      "art": "sprites/endless-bosses/magic/20-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "光を分ける！",
-        "skill": "三色、結界！",
-        "defense": "結界を保つ。",
-        "damage": "色が乱れる！",
-        "defeat": "分光を止める。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-25",
-      "name": "星鍵収束体キーファ",
-      "kind": "enemy",
-      "caption": "星鍵を持つ長身の仮面術者。中低音で性別を断定しない架空の番人、端正な日本語。",
-      "art": "sprites/endless-bosses/magic/25-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "鍵を閉じる！",
-        "skill": "星鍵、収束！",
-        "defense": "鍵は渡さぬ。",
-        "damage": "鍵が外れた！",
-        "defeat": "道を開こう。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-30",
-      "name": "欠月炉エクリプサ",
-      "kind": "enemy",
-      "caption": "男性的な月と炉の投影術者。低めで落ち着いた声、熱と冷静さの対照がある。",
-      "art": "sprites/endless-bosses/magic/30-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "月を欠く！",
-        "skill": "欠月の相よ！",
-        "defense": "月影で守る。",
-        "damage": "光が漏れる！",
-        "defeat": "月を解き放つ。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-40",
-      "name": "軌道観測体オルビタ",
-      "kind": "enemy",
-      "caption": "女性的な星の観測者。なめらかな中音、星図を読むように静かに明快。",
-      "art": "sprites/endless-bosses/magic/40-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "軌道を回す！",
-        "skill": "三重軌道！",
-        "defense": "軌道を保つ。",
-        "damage": "軌道がずれる！",
-        "defeat": "観測は終わり。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-45",
-      "name": "変身残像体モルファ",
-      "kind": "enemy",
-      "caption": "男性的な流動する残像。若い成人型の軽く鋭い中音、幻影らしい余裕。",
-      "art": "sprites/endless-bosses/magic/45-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "形を変える！",
-        "skill": "残像、展開！",
-        "defense": "残像を重ねる。",
-        "damage": "輪郭が消える！",
-        "defeat": "姿を戻そう。"
-      }
-    },
-    {
-      "actor": "enemy-magic-milestone-50",
-      "name": "零号星核ノクス・オリジン",
-      "kind": "enemy",
-      "caption": "人の形をした星核の抽象存在。性別を断定せず、芯のある神秘的な中低音の創作声。",
-      "art": "sprites/endless-bosses/magic/50-idle.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "星核を起動。",
-        "skill": "零号星核、開放！",
-        "defense": "核は揺るがない。",
-        "damage": "星核が揺れる！",
-        "defeat": "原典を開示する。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-special-genzo",
-      "name": "ゲンゾー",
-      "kind": "enemy",
-      "caption": "完全オリジナルの架空の劇中人物。成人男性風の落ち着いた豊かな中低音、眼鏡の用心棒役。実在の人物の声を真似しない。",
-      "art": "enemy-illustrations/ゲンゾー.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "ここは通さんぞ！",
-        "skill": "本気でいくぞ！",
-        "defense": "まだまだ！",
-        "damage": "おっと、やるな！",
-        "defeat": "参った、君の勝ちだ。"
-      }
-    },
-    {
-      "actor": "enemy-high-school-special-genzo-vacation",
-      "name": "ゲンゾー（バカンス）",
-      "kind": "enemy",
-      "caption": "完全オリジナルの架空の年配男性風。白髪とひげ、陽気で元気な海辺の監督役。太い声で語尾が明瞭、実在人物の模倣はしない。",
-      "art": "sprites/high-school/vacation-bosses/genzo.webp",
-      "reference": null,
-      "reuse": false,
-      "lines": {
-        "attack": "そこは立入禁止だ！",
-        "skill": "全員、整列！",
-        "defense": "安全第一だ！",
-        "damage": "うわっ、書類が！",
-        "defeat": "よし、今日は合格だ！"
-      }
-    }
-  ],
+  "enemies": [],
   "growth": [
     {
       "actor": "aster",
@@ -904,135 +583,91 @@
   "shards": [
     {
       "id": 0,
-      "cost": 12,
+      "cost": 6,
       "actors": [
-        "enemy-high-school-milestone-5",
-        "enemy-magic-milestone-20",
-        "magic-ren",
-        "dungeons2-leon"
+        "aster",
+        "high-school-librarian",
+        "magic-madoka",
+        "magic-yamato",
+        "dungeons2-leon",
+        "end-ren"
       ]
     },
     {
       "id": 1,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-10",
-        "enemy-magic-milestone-25",
-        "magic-soma",
+        "lyra",
+        "high-school-chef",
+        "magic-koharu",
+        "magic-leon",
         "dungeons2-orion"
       ]
     },
     {
       "id": 2,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-15",
-        "enemy-magic-milestone-30",
-        "magic-minato",
+        "high-school-warrior",
+        "high-school-gardener",
+        "magic-mirai",
+        "magic-elliot",
         "dungeons2-leif"
       ]
     },
     {
       "id": 3,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-20",
-        "enemy-magic-milestone-40",
-        "magic-riku",
+        "high-school-caretaker",
+        "magic-akari",
+        "magic-sera",
+        "magic-sakuya",
         "mio"
       ]
     },
     {
       "id": 4,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-25",
-        "enemy-magic-milestone-45",
-        "magic-yamato",
+        "high-school-assassin",
+        "magic-shizuku",
+        "magic-ren",
+        "dungeons2-lyria",
         "sena"
       ]
     },
     {
       "id": 5,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-35",
-        "enemy-magic-milestone-50",
-        "magic-leon",
+        "high-school-mage",
+        "magic-hiyori",
+        "magic-soma",
+        "dungeons2-celis",
         "end-vesper"
       ]
     },
     {
       "id": 6,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-40",
-        "enemy-high-school-special-genzo",
-        "magic-elliot",
+        "high-school-dodgeball",
+        "magic-tsubasa",
+        "magic-minato",
+        "dungeons2-noctia",
         "end-sable"
       ]
     },
     {
       "id": 7,
-      "cost": 12,
+      "cost": 5,
       "actors": [
-        "enemy-high-school-milestone-45",
-        "enemy-high-school-special-genzo-vacation",
-        "magic-sakuya",
-        "end-hikari"
-      ]
-    },
-    {
-      "id": 8,
-      "cost": 12,
-      "actors": [
-        "enemy-high-school-milestone-50",
-        "aster",
-        "high-school-assassin",
-        "high-school-librarian",
-        "magic-shizuku",
-        "magic-madoka",
-        "dungeons2-lyria",
-        "end-ren"
-      ]
-    },
-    {
-      "id": 9,
-      "cost": 11,
-      "actors": [
-        "enemy-magic-milestone-5",
-        "lyra",
-        "high-school-mage",
-        "high-school-chef",
-        "magic-hiyori",
-        "magic-koharu",
-        "dungeons2-celis"
-      ]
-    },
-    {
-      "id": 10,
-      "cost": 11,
-      "actors": [
-        "enemy-magic-milestone-10",
-        "high-school-warrior",
-        "high-school-dodgeball",
-        "high-school-gardener",
-        "magic-tsubasa",
-        "magic-mirai",
-        "dungeons2-noctia"
-      ]
-    },
-    {
-      "id": 11,
-      "cost": 11,
-      "actors": [
-        "enemy-magic-milestone-15",
-        "high-school-caretaker",
         "high-school-bard",
-        "magic-akari",
         "magic-rei",
-        "magic-sera",
-        "dungeons2-aurene"
+        "magic-riku",
+        "dungeons2-aurene",
+        "end-hikari"
       ]
     }
   ]
