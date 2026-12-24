@@ -38,7 +38,7 @@ try{
  await server.listen();browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.LANTERN_CHROMIUM?{executablePath:process.env.LANTERN_CHROMIUM}:{})});const base='http://127.0.0.1:'+server.httpServer.address().port+'/__lantern';
  for(const mode of ['normal','vacation','unvoiced']){
   const page=await browser.newPage({viewport:{width:1280,height:800}});page.setDefaultTimeout(90000);
-  const errors=[],media=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(/\/sfx\/(?:enemy-voices(?:-vacation)?|lantern-war\/growth)\//.test(r.url()))media.push([r.url(),r.status()]);});
+  const errors=[],media=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(/\/sfx\/(?:enemy-voices(?:-vacation)?|lantern-war\/growth)\//.test(r.url()))media.push([r.url(),r.status(),r.request().headers()['range']||'',r.headers()['content-range']||'']);});
   await page.goto(base+'?case='+mode,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ready&&window.state);
   await page.locator('#unlock').click();
   // User actually confirms the real prediction modal and starts the same
@@ -66,7 +66,22 @@ try{
   const before=called.length;
   await page.getByRole('button',{name:'戦場へ戻る',exact:true}).click();await page.waitForTimeout(500);
   assert.equal(await page.evaluate(()=>window.calls.length),before,'No delayed voices after leaving combat results');
-  assert(media.every(([,status])=>[200,206].includes(status)));assert.deepEqual(errors,[]);
+  const actorMedia=called.filter(c=>c.path.startsWith('sfx/enemy-voices')||c.path.startsWith('sfx/lantern-war/growth/'));
+  assert(actorMedia.every(c=>c.ok===true),'Each actually selected enemy/growth clip completes decoded playback');
+  const fetched=new Set(media.filter(([,status])=>[200,206].includes(status)).map(([url])=>url));
+  for(const c of actorMedia)assert([...fetched].some(url=>url.includes(c.path)),c.path+' actual audio bytes fetched');
+  // WebKit can issue a cached revalidation or an EOF range probe after
+  // successful playback. A missing URL, network failure, unexpected range
+  // failure or uncached 304 is still fatal; require successful bytes above.
+  console.log(engine+' '+mode+' actual media '+JSON.stringify(media));
+  for(const [url,status,range,contentRange]of media){
+   if([200,206].includes(status))continue;
+   if(status===304&&fetched.has(url))continue;
+   const total=contentRange.match(/^bytes \*\/(\d+)$/)?.[1],start=range.match(/^bytes=(\d+)-/)?.[1];
+   if(status===416&&fetched.has(url)&&total&&start&&Number(start)>=Number(total))continue;
+   assert.fail('Unexpected audio HTTP '+status+' '+url+' range='+range+' content-range='+contentRange);
+  }
+  assert.deepEqual(errors,[]);
   console.log(engine+' actual '+mode+' rules events='+real.length+' media='+media.length+' resultVoices='+wanted.length);await page.close();
  }
  const page=await browser.newPage({viewport:{width:1280,height:800}});page.setDefaultTimeout(90000);
@@ -89,6 +104,12 @@ try{
   await training.waitForFunction(()=>window.calls.filter(c=>c.action==='growth-2'&&c.ok===true).length===2);
   const history=await training.evaluate(()=>window.calls);assert.equal(history.length,2);assert(history.every(c=>c.actor==='aster'&&c.active===1&&c.overlap===false));assert.equal(await training.evaluate(()=>window.state.xp.aster),245);
   await training.getByRole('button',{name:'世界地図へ戻る',exact:true}).click();await training.waitForTimeout(300);assert.equal(await training.evaluate(()=>window.calls.length),2);await training.close();
+  const change=await browser.newPage({viewport:{width:1280,height:800}});change.setDefaultTimeout(90000);
+  await change.goto(base+'?case=camp');await change.waitForFunction(()=>window.ready);await change.locator('#unlock').click();await change.getByRole('button',{name:'育成・鍛冶'}).click();
+  const trainAgain=change.getByRole('button',{name:'合同訓練 100G（経験値+50）',exact:true});await trainAgain.click();await trainAgain.click();await trainAgain.click();
+  await change.waitForFunction(()=>window.calls.some(c=>c.action==='growth-2'&&c.ok===null));
+  await change.getByRole('button',{name:'支援会話',exact:true}).click();await change.waitForTimeout(3000);
+  assert.equal(await change.evaluate(()=>window.calls.filter(c=>c.action==='growth-2').length),1,'changing from training tab cancels queued growth before support');await change.close();
  }
  console.log('PASS '+engine+' real battle prediction/start, normal and vacation exact decoded actor audio, unvoiced milestone, true result/optional growth playback, no overlap, real mute/exit.');
 }finally{await browser?.close();await server?.close();await fs.rm(entry,{force:true});}

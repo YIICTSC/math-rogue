@@ -1,0 +1,43 @@
+name: Lantern War real WebKit existing voice diagnostics
+on:
+  push:
+    branches: ['codex/lantern-war-voice-webkit-diagnostic']
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      LANTERN_EXPECT_GROWTH: 0
+      LANTERN_BROWSER: webkit
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/sfx/lantern-war
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+            public/sfx/dungeons2-voices
+            public/sfx/high-school-voices
+            public/sfx/magic-voices
+            public/sfx/star-tide
+            public/sprites/lantern-war
+            public/sprites/high-school
+            public/sprites/magic
+            public/sprites/endless-bosses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: node scripts/test-lantern-enemy-growth-browser.mjs
