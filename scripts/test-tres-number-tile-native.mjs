@@ -14,7 +14,7 @@ function snapshot(){
 }
 function begin(i,short=0,timed=0,seed=1502027){
  level=short?9:i;const b=level===8?endless(seed):boards[short?8:i];
- s={...start(b),age:0,left:short&&timed?540:-1,help:0};c.tm_begin(i,short,timed,seed);chunks.push('b '+i+' '+short+' '+timed+' '+seed);snapshot();
+ s={...start(b),age:0,left:short&&timed?540:-1,help:0};c.tm_begin(i,+short,+timed,seed);chunks.push('b '+i+' '+(+short)+' '+(+timed)+' '+seed);snapshot();
 }
 function press(k){const old=s;chunks.push('p '+k);c.tm_press(k);
  if(!s.phase){if(k===16)s={...s,help:s.help?0:1,event:3};else if(k===32)s={...s,help:0,event:4};else{
