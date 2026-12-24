@@ -55,10 +55,10 @@ for(let i=0;i<remote.length;i+=4){
  await Promise.all(remote.slice(i,i+4).map(async p=>{const row=indexed.get(p);const {buffer,mime}=await getBytes(p);assert.equal(buffer.subarray(0,4).toString(),'OggS',p);assert.equal(buffer.length,row.size,p);assert.equal(digest(buffer),row.sha256,p);assert(/ogg|octet-stream|audio\//i.test(mime??''),p+' mime '+mime);total+=buffer.length;}));
 }
 console.log('PASS live HTTPS',remote.length,'exact real OGG files',total,'bytes, 88 new and 4 representative old');
-const html=(await getBytes('')).buffer.toString('utf8');
-const entry=html.match(/<script\b[^>]*src=["']([^"']+\.js(?:\?[^"']*)?)["'][^>]*>/i)?.[1];
-assert(entry,'public app script entry');
-console.log('Public entry script',entry);
+const html=(await getBytes('')).buffer;
+console.log('Public document exact SHA',digest(html),'bytes',html.length);
+// Production deployment may minimize attribute quoting or use an inline
+// bootstrap. Verify the real loaded module in Chromium, not a regex guess.
 
 const v=await createServer({configFile:false,logLevel:'error',optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,watch:null,hmr:false}});
 const fixtures={};
@@ -116,6 +116,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(/\/LanternWar-[^/]+\.js/.test(r.url()))chunks.push([r.url(),r.status()]);if(expected.some(p=>r.url().includes(p)))voices.push([r.url(),r.status()]);});
   await page.goto(base+'?adminDebug=1',{waitUntil:'domcontentloaded'});
+  console.log('Actual document scripts',JSON.stringify(await page.locator('script[src]').evaluateAll(nodes=>nodes.map(s=>s.src))));
   await openRushLauncher(page);
   await page.locator('button[data-mini-game-id=LANTERN_WAR]').click();
   await chooseRushProblems(page);
