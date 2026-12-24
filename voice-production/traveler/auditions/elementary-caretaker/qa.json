@@ -1,0 +1,500 @@
+{
+  "speaker": "elementary-caretaker",
+  "text": "こわがらなくていいよ。ゆっくり近づけば、きっと仲良くなれるから。",
+  "caption": "小学生くらいの男の子。柔らかく丸い中音、素朴で温かい。慎重な思いやり、勇気を出すと芯が強い。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 5.68,
+  "seed": 70131195,
+  "asr_model": "medium",
+  "raw": {
+    "passed": false,
+    "transcript": "怖がらなくていいよ ゆっくり近づけばきっと仲良くなれるから",
+    "reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "expected_reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "exact": true,
+    "duration": 5.68,
+    "rms": 0.15309947729110718,
+    "peak": 0.893134355545044,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "怖",
+        "start": 0.0,
+        "end": 0.46,
+        "probability": 0.759733259677887
+      },
+      {
+        "text": "が",
+        "start": 0.46,
+        "end": 0.68,
+        "probability": 0.9978988170623779
+      },
+      {
+        "text": "ら",
+        "start": 0.68,
+        "end": 0.76,
+        "probability": 0.9979496598243713
+      },
+      {
+        "text": "なく",
+        "start": 0.76,
+        "end": 0.88,
+        "probability": 0.997505247592926
+      },
+      {
+        "text": "て",
+        "start": 0.88,
+        "end": 1.0,
+        "probability": 0.9987315535545349
+      },
+      {
+        "text": "いい",
+        "start": 1.0,
+        "end": 1.18,
+        "probability": 0.9362749457359314
+      },
+      {
+        "text": "よ",
+        "start": 1.18,
+        "end": 1.9,
+        "probability": 0.9947422742843628
+      },
+      {
+        "text": " ゆ",
+        "start": 2.14,
+        "end": 2.34,
+        "probability": 0.9957261085510254
+      },
+      {
+        "text": "っ",
+        "start": 2.34,
+        "end": 2.36,
+        "probability": 0.9997870326042175
+      },
+      {
+        "text": "く",
+        "start": 2.36,
+        "end": 2.44,
+        "probability": 0.9984080195426941
+      },
+      {
+        "text": "り",
+        "start": 2.44,
+        "end": 2.58,
+        "probability": 0.9997519850730896
+      },
+      {
+        "text": "近",
+        "start": 2.58,
+        "end": 2.82,
+        "probability": 0.9499569535255432
+      },
+      {
+        "text": "づ",
+        "start": 2.82,
+        "end": 2.94,
+        "probability": 0.974177896976471
+      },
+      {
+        "text": "け",
+        "start": 2.94,
+        "end": 3.06,
+        "probability": 0.998830258846283
+      },
+      {
+        "text": "ば",
+        "start": 3.06,
+        "end": 3.56,
+        "probability": 0.9922142624855042
+      },
+      {
+        "text": "き",
+        "start": 3.56,
+        "end": 3.86,
+        "probability": 0.7760704755783081
+      },
+      {
+        "text": "っと",
+        "start": 3.86,
+        "end": 4.14,
+        "probability": 0.997856080532074
+      },
+      {
+        "text": "仲",
+        "start": 4.14,
+        "end": 4.4,
+        "probability": 0.9728655815124512
+      },
+      {
+        "text": "良",
+        "start": 4.4,
+        "end": 4.54,
+        "probability": 0.9800220131874084
+      },
+      {
+        "text": "く",
+        "start": 4.54,
+        "end": 4.7,
+        "probability": 0.9998868703842163
+      },
+      {
+        "text": "な",
+        "start": 4.7,
+        "end": 4.8,
+        "probability": 0.9927108287811279
+      },
+      {
+        "text": "れる",
+        "start": 4.8,
+        "end": 4.96,
+        "probability": 0.9931220412254333
+      },
+      {
+        "text": "から",
+        "start": 4.96,
+        "end": 5.2,
+        "probability": 0.9874403476715088
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.417917,
+        "end": 1.984604
+      }
+    ],
+    "last_sound": 5.22,
+    "tail_after_asr": 0.019999999999999574
+  },
+  "ogg": {
+    "passed": false,
+    "transcript": "怖がらなくていいよ ゆっくり近づけばきっと仲良くなれるから",
+    "reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "expected_reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "exact": true,
+    "duration": 5.68,
+    "rms": 0.12404488027095795,
+    "peak": 0.7281097173690796,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "怖",
+        "start": 0.0,
+        "end": 0.46,
+        "probability": 0.6991897821426392
+      },
+      {
+        "text": "が",
+        "start": 0.46,
+        "end": 0.66,
+        "probability": 0.9985463619232178
+      },
+      {
+        "text": "ら",
+        "start": 0.66,
+        "end": 0.76,
+        "probability": 0.9977242350578308
+      },
+      {
+        "text": "なく",
+        "start": 0.76,
+        "end": 0.88,
+        "probability": 0.997782289981842
+      },
+      {
+        "text": "て",
+        "start": 0.88,
+        "end": 1.02,
+        "probability": 0.9986411929130554
+      },
+      {
+        "text": "いい",
+        "start": 1.02,
+        "end": 1.18,
+        "probability": 0.9318400621414185
+      },
+      {
+        "text": "よ",
+        "start": 1.18,
+        "end": 1.9,
+        "probability": 0.9918917417526245
+      },
+      {
+        "text": " ゆ",
+        "start": 2.14,
+        "end": 2.34,
+        "probability": 0.9960599541664124
+      },
+      {
+        "text": "っ",
+        "start": 2.34,
+        "end": 2.36,
+        "probability": 0.9997468590736389
+      },
+      {
+        "text": "く",
+        "start": 2.36,
+        "end": 2.44,
+        "probability": 0.9983835220336914
+      },
+      {
+        "text": "り",
+        "start": 2.44,
+        "end": 2.58,
+        "probability": 0.9997445940971375
+      },
+      {
+        "text": "近",
+        "start": 2.58,
+        "end": 2.82,
+        "probability": 0.9531084895133972
+      },
+      {
+        "text": "づ",
+        "start": 2.82,
+        "end": 2.94,
+        "probability": 0.978201687335968
+      },
+      {
+        "text": "け",
+        "start": 2.94,
+        "end": 3.06,
+        "probability": 0.998746395111084
+      },
+      {
+        "text": "ば",
+        "start": 3.06,
+        "end": 3.56,
+        "probability": 0.9909802079200745
+      },
+      {
+        "text": "き",
+        "start": 3.56,
+        "end": 3.86,
+        "probability": 0.7986028790473938
+      },
+      {
+        "text": "っと",
+        "start": 3.86,
+        "end": 4.14,
+        "probability": 0.9974554181098938
+      },
+      {
+        "text": "仲",
+        "start": 4.14,
+        "end": 4.4,
+        "probability": 0.9699743390083313
+      },
+      {
+        "text": "良",
+        "start": 4.4,
+        "end": 4.54,
+        "probability": 0.9820331931114197
+      },
+      {
+        "text": "く",
+        "start": 4.54,
+        "end": 4.7,
+        "probability": 0.9998881816864014
+      },
+      {
+        "text": "な",
+        "start": 4.7,
+        "end": 4.8,
+        "probability": 0.9923391342163086
+      },
+      {
+        "text": "れる",
+        "start": 4.8,
+        "end": 4.96,
+        "probability": 0.992413341999054
+      },
+      {
+        "text": "から",
+        "start": 4.96,
+        "end": 5.2,
+        "probability": 0.9830020070075989
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.422604,
+        "end": 1.98475
+      }
+    ],
+    "last_sound": 5.22,
+    "tail_after_asr": 0.019999999999999574
+  },
+  "mp3": {
+    "passed": false,
+    "transcript": "怖がらなくていいよ ゆっくり近づけばきっと仲良くなれるから",
+    "reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "expected_reading": "こわがらなくていいよゆっくりちかづけばきっとなかよくなれるから",
+    "exact": true,
+    "duration": 5.68,
+    "rms": 0.11787911504507065,
+    "peak": 0.6943719387054443,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "怖",
+        "start": 0.0,
+        "end": 0.46,
+        "probability": 0.7243314385414124
+      },
+      {
+        "text": "が",
+        "start": 0.46,
+        "end": 0.68,
+        "probability": 0.9983420372009277
+      },
+      {
+        "text": "ら",
+        "start": 0.68,
+        "end": 0.76,
+        "probability": 0.9978112578392029
+      },
+      {
+        "text": "なく",
+        "start": 0.76,
+        "end": 0.88,
+        "probability": 0.9981631636619568
+      },
+      {
+        "text": "て",
+        "start": 0.88,
+        "end": 1.02,
+        "probability": 0.9986899495124817
+      },
+      {
+        "text": "いい",
+        "start": 1.02,
+        "end": 1.18,
+        "probability": 0.9186031818389893
+      },
+      {
+        "text": "よ",
+        "start": 1.18,
+        "end": 1.9,
+        "probability": 0.9925185441970825
+      },
+      {
+        "text": " ゆ",
+        "start": 2.14,
+        "end": 2.34,
+        "probability": 0.9964184761047363
+      },
+      {
+        "text": "っ",
+        "start": 2.34,
+        "end": 2.36,
+        "probability": 0.9997754693031311
+      },
+      {
+        "text": "く",
+        "start": 2.36,
+        "end": 2.44,
+        "probability": 0.9983807802200317
+      },
+      {
+        "text": "り",
+        "start": 2.44,
+        "end": 2.58,
+        "probability": 0.9997385144233704
+      },
+      {
+        "text": "近",
+        "start": 2.58,
+        "end": 2.82,
+        "probability": 0.9544566869735718
+      },
+      {
+        "text": "づ",
+        "start": 2.82,
+        "end": 2.94,
+        "probability": 0.9777817726135254
+      },
+      {
+        "text": "け",
+        "start": 2.94,
+        "end": 3.06,
+        "probability": 0.9987773299217224
+      },
+      {
+        "text": "ば",
+        "start": 3.06,
+        "end": 3.56,
+        "probability": 0.9908620119094849
+      },
+      {
+        "text": "き",
+        "start": 3.56,
+        "end": 3.86,
+        "probability": 0.7918848991394043
+      },
+      {
+        "text": "っと",
+        "start": 3.86,
+        "end": 4.14,
+        "probability": 0.9978047013282776
+      },
+      {
+        "text": "仲",
+        "start": 4.14,
+        "end": 4.4,
+        "probability": 0.9784493744373322
+      },
+      {
+        "text": "良",
+        "start": 4.4,
+        "end": 4.54,
+        "probability": 0.9836506247520447
+      },
+      {
+        "text": "く",
+        "start": 4.54,
+        "end": 4.7,
+        "probability": 0.9999059438705444
+      },
+      {
+        "text": "な",
+        "start": 4.7,
+        "end": 4.8,
+        "probability": 0.9928845167160034
+      },
+      {
+        "text": "れる",
+        "start": 4.8,
+        "end": 4.96,
+        "probability": 0.9922749400138855
+      },
+      {
+        "text": "から",
+        "start": 4.96,
+        "end": 5.2,
+        "probability": 0.9836781024932861
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.413271,
+        "end": 1.984792
+      }
+    ],
+    "last_sound": 5.22,
+    "tail_after_asr": 0.019999999999999574
+  },
+  "sha256": {
+    "sample.ogg": "2e9f21d44deed0df631345f05c3461f86e839e9c1f75c8da727e3ee80aab4702",
+    "sample.mp3": "8fe0846e681428851c80b5112480d3b54a941913a5f7f23744cc65a8c0fd0756",
+    "reference.flac": "533b59ffbfd8f12856a26cf8a06ca677074232a6f77c39f4fb386398fb72754b"
+  },
+  "audition_review": {
+    "scope": "candidate reference for parent/user audition only",
+    "reason": "自然な句点（いいよ。／ゆっくり）",
+    "raw_ogg_mp3_text_exact": true,
+    "clipped_samples": false,
+    "max_tail_seconds": 0.019999999999999574,
+    "max_measured_sentence_pause": 0.572,
+    "strict_original_pass_flags_retained": true,
+    "human_hearing_claimed": false
+  }
+}

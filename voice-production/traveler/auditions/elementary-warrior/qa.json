@@ -1,0 +1,403 @@
+{
+  "speaker": "elementary-warrior",
+  "text": "道がなくても、みんなで進めば大丈夫！よーし、ぼくに任せて！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 5.52,
+  "seed": 29720933,
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "道がなくてもみんなで進めば大丈夫 よーし僕に任せて",
+    "reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "expected_reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "exact": true,
+    "duration": 5.52,
+    "rms": 0.13494731485843658,
+    "peak": 0.9911947846412659,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "道",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9094262719154358
+      },
+      {
+        "text": "が",
+        "start": 0.48,
+        "end": 0.68,
+        "probability": 0.9890706539154053
+      },
+      {
+        "text": "なく",
+        "start": 0.68,
+        "end": 0.82,
+        "probability": 0.9555755853652954
+      },
+      {
+        "text": "て",
+        "start": 0.82,
+        "end": 1.02,
+        "probability": 0.9968088269233704
+      },
+      {
+        "text": "も",
+        "start": 1.02,
+        "end": 1.58,
+        "probability": 0.9944486618041992
+      },
+      {
+        "text": "み",
+        "start": 1.58,
+        "end": 1.78,
+        "probability": 0.6838505268096924
+      },
+      {
+        "text": "んな",
+        "start": 1.78,
+        "end": 1.9,
+        "probability": 0.9967336654663086
+      },
+      {
+        "text": "で",
+        "start": 1.9,
+        "end": 2.1,
+        "probability": 0.7546800374984741
+      },
+      {
+        "text": "進",
+        "start": 2.1,
+        "end": 2.26,
+        "probability": 0.9828639030456543
+      },
+      {
+        "text": "め",
+        "start": 2.26,
+        "end": 2.38,
+        "probability": 0.9989834427833557
+      },
+      {
+        "text": "ば",
+        "start": 2.38,
+        "end": 2.52,
+        "probability": 0.9956837892532349
+      },
+      {
+        "text": "大丈夫",
+        "start": 2.52,
+        "end": 3.28,
+        "probability": 0.9762800335884094
+      },
+      {
+        "text": " よ",
+        "start": 3.28,
+        "end": 3.88,
+        "probability": 0.0874379500746727
+      },
+      {
+        "text": "ー",
+        "start": 3.88,
+        "end": 4.04,
+        "probability": 0.8544473052024841
+      },
+      {
+        "text": "し",
+        "start": 4.04,
+        "end": 4.34,
+        "probability": 0.986068606376648
+      },
+      {
+        "text": "僕",
+        "start": 4.34,
+        "end": 4.5,
+        "probability": 0.8012158870697021
+      },
+      {
+        "text": "に",
+        "start": 4.5,
+        "end": 4.64,
+        "probability": 0.9990692734718323
+      },
+      {
+        "text": "任",
+        "start": 4.64,
+        "end": 4.82,
+        "probability": 0.9409891963005066
+      },
+      {
+        "text": "せて",
+        "start": 4.82,
+        "end": 5.02,
+        "probability": 0.9889456629753113
+      }
+    ],
+    "gaps": [],
+    "last_sound": 5.16,
+    "tail_after_asr": 0.14000000000000057
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "道がなくてもみんなで進めば大丈夫 よーし僕に任せて",
+    "reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "expected_reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "exact": true,
+    "duration": 5.52,
+    "rms": 0.10869069397449493,
+    "peak": 0.7954941391944885,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "道",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9267503023147583
+      },
+      {
+        "text": "が",
+        "start": 0.48,
+        "end": 0.7,
+        "probability": 0.9903123378753662
+      },
+      {
+        "text": "なく",
+        "start": 0.7,
+        "end": 0.82,
+        "probability": 0.96440190076828
+      },
+      {
+        "text": "て",
+        "start": 0.82,
+        "end": 1.02,
+        "probability": 0.9967719912528992
+      },
+      {
+        "text": "も",
+        "start": 1.02,
+        "end": 1.58,
+        "probability": 0.9899001717567444
+      },
+      {
+        "text": "み",
+        "start": 1.58,
+        "end": 1.78,
+        "probability": 0.7432125806808472
+      },
+      {
+        "text": "んな",
+        "start": 1.78,
+        "end": 1.9,
+        "probability": 0.9962955117225647
+      },
+      {
+        "text": "で",
+        "start": 1.9,
+        "end": 2.08,
+        "probability": 0.7348148226737976
+      },
+      {
+        "text": "進",
+        "start": 2.08,
+        "end": 2.26,
+        "probability": 0.9772946834564209
+      },
+      {
+        "text": "め",
+        "start": 2.26,
+        "end": 2.38,
+        "probability": 0.9990142583847046
+      },
+      {
+        "text": "ば",
+        "start": 2.38,
+        "end": 2.54,
+        "probability": 0.9948503375053406
+      },
+      {
+        "text": "大丈夫",
+        "start": 2.54,
+        "end": 3.32,
+        "probability": 0.9782229661941528
+      },
+      {
+        "text": " よ",
+        "start": 3.32,
+        "end": 3.9,
+        "probability": 0.0831775888800621
+      },
+      {
+        "text": "ー",
+        "start": 3.9,
+        "end": 4.06,
+        "probability": 0.8620119690895081
+      },
+      {
+        "text": "し",
+        "start": 4.06,
+        "end": 4.34,
+        "probability": 0.9862080812454224
+      },
+      {
+        "text": "僕",
+        "start": 4.34,
+        "end": 4.5,
+        "probability": 0.8698552250862122
+      },
+      {
+        "text": "に",
+        "start": 4.5,
+        "end": 4.66,
+        "probability": 0.9990606904029846
+      },
+      {
+        "text": "任",
+        "start": 4.66,
+        "end": 4.82,
+        "probability": 0.9263967871665955
+      },
+      {
+        "text": "せて",
+        "start": 4.82,
+        "end": 5.02,
+        "probability": 0.9884355068206787
+      }
+    ],
+    "gaps": [],
+    "last_sound": 5.16,
+    "tail_after_asr": 0.14000000000000057
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "道がなくてもみんなで進めば大丈夫 よーし僕に任せて",
+    "reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "expected_reading": "みちがなくてもみんなですすめばだいじょうぶよーしぼくにまかせて",
+    "exact": true,
+    "duration": 5.52,
+    "rms": 0.10373041778802872,
+    "peak": 0.7565280199050903,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "道",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.8968935608863831
+      },
+      {
+        "text": "が",
+        "start": 0.48,
+        "end": 0.68,
+        "probability": 0.9889311194419861
+      },
+      {
+        "text": "なく",
+        "start": 0.68,
+        "end": 0.82,
+        "probability": 0.968207061290741
+      },
+      {
+        "text": "て",
+        "start": 0.82,
+        "end": 1.02,
+        "probability": 0.9965786337852478
+      },
+      {
+        "text": "も",
+        "start": 1.02,
+        "end": 1.58,
+        "probability": 0.9946475625038147
+      },
+      {
+        "text": "み",
+        "start": 1.58,
+        "end": 1.78,
+        "probability": 0.6945520639419556
+      },
+      {
+        "text": "んな",
+        "start": 1.78,
+        "end": 1.9,
+        "probability": 0.996690034866333
+      },
+      {
+        "text": "で",
+        "start": 1.9,
+        "end": 2.08,
+        "probability": 0.7541983127593994
+      },
+      {
+        "text": "進",
+        "start": 2.08,
+        "end": 2.24,
+        "probability": 0.9813170433044434
+      },
+      {
+        "text": "め",
+        "start": 2.24,
+        "end": 2.38,
+        "probability": 0.9989030361175537
+      },
+      {
+        "text": "ば",
+        "start": 2.38,
+        "end": 2.54,
+        "probability": 0.9955211877822876
+      },
+      {
+        "text": "大丈夫",
+        "start": 2.54,
+        "end": 3.32,
+        "probability": 0.9786868691444397
+      },
+      {
+        "text": " よ",
+        "start": 3.32,
+        "end": 3.88,
+        "probability": 0.09619071334600449
+      },
+      {
+        "text": "ー",
+        "start": 3.88,
+        "end": 4.04,
+        "probability": 0.87092524766922
+      },
+      {
+        "text": "し",
+        "start": 4.04,
+        "end": 4.34,
+        "probability": 0.985621988773346
+      },
+      {
+        "text": "僕",
+        "start": 4.34,
+        "end": 4.5,
+        "probability": 0.844165563583374
+      },
+      {
+        "text": "に",
+        "start": 4.5,
+        "end": 4.64,
+        "probability": 0.9991450309753418
+      },
+      {
+        "text": "任",
+        "start": 4.64,
+        "end": 4.82,
+        "probability": 0.9455701112747192
+      },
+      {
+        "text": "せて",
+        "start": 4.82,
+        "end": 5.02,
+        "probability": 0.989632248878479
+      }
+    ],
+    "gaps": [],
+    "last_sound": 5.16,
+    "tail_after_asr": 0.14000000000000057
+  },
+  "sha256": {
+    "sample.ogg": "deefd538c3f6a44cf730eea5a685a233f1fe144d88a22b53643dc9e66d8eafa1",
+    "sample.mp3": "49e09f910cb122593e195d2ef1f91eba86a575080eeaeb745c6db215e32ba0b1",
+    "reference.flac": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c"
+  }
+}

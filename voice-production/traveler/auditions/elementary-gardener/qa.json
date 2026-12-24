@@ -1,0 +1,536 @@
+{
+  "speaker": "elementary-gardener",
+  "text": "小さな芽も、毎日お水をあげれば大きくなるよ。いっしょに育てよう。",
+  "caption": "小学生の男の子。柔らかな中高音、素直でのんびり、穏やかな息。飼育委員より高めで伸びやか。勇気を出しても優しい声。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 5.21,
+  "seed": 420174999,
+  "asr_model": "medium",
+  "raw": {
+    "passed": false,
+    "transcript": "小さな芽も毎日お水をあげれば大きくなるよ一緒に育てよう",
+    "reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "expected_reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "exact": true,
+    "duration": 5.21,
+    "rms": 0.1448456197977066,
+    "peak": 0.8509083390235901,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "小",
+        "start": 0.0,
+        "end": 0.3,
+        "probability": 0.8960177898406982
+      },
+      {
+        "text": "さ",
+        "start": 0.3,
+        "end": 0.48,
+        "probability": 0.9828743934631348
+      },
+      {
+        "text": "な",
+        "start": 0.48,
+        "end": 0.58,
+        "probability": 0.9973118305206299
+      },
+      {
+        "text": "芽",
+        "start": 0.58,
+        "end": 0.72,
+        "probability": 0.7376228123903275
+      },
+      {
+        "text": "も",
+        "start": 0.72,
+        "end": 1.28,
+        "probability": 0.9914065599441528
+      },
+      {
+        "text": "毎",
+        "start": 1.28,
+        "end": 1.52,
+        "probability": 0.8888851404190063
+      },
+      {
+        "text": "日",
+        "start": 1.52,
+        "end": 1.74,
+        "probability": 0.9991263747215271
+      },
+      {
+        "text": "お",
+        "start": 1.74,
+        "end": 1.92,
+        "probability": 0.9420276284217834
+      },
+      {
+        "text": "水",
+        "start": 1.92,
+        "end": 2.08,
+        "probability": 0.9954303503036499
+      },
+      {
+        "text": "を",
+        "start": 2.08,
+        "end": 2.2,
+        "probability": 0.9891022443771362
+      },
+      {
+        "text": "あ",
+        "start": 2.2,
+        "end": 2.28,
+        "probability": 0.9149067401885986
+      },
+      {
+        "text": "げ",
+        "start": 2.28,
+        "end": 2.38,
+        "probability": 0.996254563331604
+      },
+      {
+        "text": "れ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.9799894690513611
+      },
+      {
+        "text": "ば",
+        "start": 2.5,
+        "end": 2.6,
+        "probability": 0.9970824122428894
+      },
+      {
+        "text": "大",
+        "start": 2.6,
+        "end": 2.8,
+        "probability": 0.8405600190162659
+      },
+      {
+        "text": "き",
+        "start": 2.8,
+        "end": 2.92,
+        "probability": 0.9992233514785767
+      },
+      {
+        "text": "く",
+        "start": 2.92,
+        "end": 3.04,
+        "probability": 0.9992727637290955
+      },
+      {
+        "text": "なる",
+        "start": 3.04,
+        "end": 3.18,
+        "probability": 0.9843161702156067
+      },
+      {
+        "text": "よ",
+        "start": 3.18,
+        "end": 3.92,
+        "probability": 0.9874657988548279
+      },
+      {
+        "text": "一",
+        "start": 3.92,
+        "end": 4.3,
+        "probability": 0.33673468232154846
+      },
+      {
+        "text": "緒",
+        "start": 4.3,
+        "end": 4.4,
+        "probability": 0.9995270669460297
+      },
+      {
+        "text": "に",
+        "start": 4.4,
+        "end": 4.52,
+        "probability": 0.997815728187561
+      },
+      {
+        "text": "育",
+        "start": 4.52,
+        "end": 4.8,
+        "probability": 0.9946767687797546
+      },
+      {
+        "text": "て",
+        "start": 4.8,
+        "end": 5.0,
+        "probability": 0.9994847774505615
+      },
+      {
+        "text": "よう",
+        "start": 5.0,
+        "end": 5.18,
+        "probability": 0.9768064022064209
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.450542,
+        "end": 4.032458
+      }
+    ],
+    "last_sound": 5.2,
+    "tail_after_asr": 0.020000000000000462
+  },
+  "ogg": {
+    "passed": false,
+    "transcript": "小さな芽も毎日お水をあげれば大きくなるよ一緒に育てよう",
+    "reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "expected_reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "exact": true,
+    "duration": 5.21,
+    "rms": 0.11744822561740875,
+    "peak": 0.6998693943023682,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "小",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.888276994228363
+      },
+      {
+        "text": "さ",
+        "start": 0.28,
+        "end": 0.48,
+        "probability": 0.9838920831680298
+      },
+      {
+        "text": "な",
+        "start": 0.48,
+        "end": 0.58,
+        "probability": 0.9972116351127625
+      },
+      {
+        "text": "芽",
+        "start": 0.58,
+        "end": 0.72,
+        "probability": 0.7063862681388855
+      },
+      {
+        "text": "も",
+        "start": 0.72,
+        "end": 1.28,
+        "probability": 0.9939393997192383
+      },
+      {
+        "text": "毎",
+        "start": 1.28,
+        "end": 1.52,
+        "probability": 0.86542809009552
+      },
+      {
+        "text": "日",
+        "start": 1.52,
+        "end": 1.74,
+        "probability": 0.9991387128829956
+      },
+      {
+        "text": "お",
+        "start": 1.74,
+        "end": 1.92,
+        "probability": 0.9459500312805176
+      },
+      {
+        "text": "水",
+        "start": 1.92,
+        "end": 2.08,
+        "probability": 0.9960803389549255
+      },
+      {
+        "text": "を",
+        "start": 2.08,
+        "end": 2.2,
+        "probability": 0.9912785887718201
+      },
+      {
+        "text": "あ",
+        "start": 2.2,
+        "end": 2.28,
+        "probability": 0.9134608507156372
+      },
+      {
+        "text": "げ",
+        "start": 2.28,
+        "end": 2.38,
+        "probability": 0.9965453743934631
+      },
+      {
+        "text": "れ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.984375536441803
+      },
+      {
+        "text": "ば",
+        "start": 2.5,
+        "end": 2.6,
+        "probability": 0.9977681636810303
+      },
+      {
+        "text": "大",
+        "start": 2.6,
+        "end": 2.8,
+        "probability": 0.8663803339004517
+      },
+      {
+        "text": "き",
+        "start": 2.8,
+        "end": 2.92,
+        "probability": 0.9994046688079834
+      },
+      {
+        "text": "く",
+        "start": 2.92,
+        "end": 3.04,
+        "probability": 0.9991568326950073
+      },
+      {
+        "text": "なる",
+        "start": 3.04,
+        "end": 3.18,
+        "probability": 0.9832188487052917
+      },
+      {
+        "text": "よ",
+        "start": 3.18,
+        "end": 3.94,
+        "probability": 0.9887596368789673
+      },
+      {
+        "text": "一",
+        "start": 3.94,
+        "end": 4.3,
+        "probability": 0.33295807242393494
+      },
+      {
+        "text": "緒",
+        "start": 4.3,
+        "end": 4.42,
+        "probability": 0.9995407462120056
+      },
+      {
+        "text": "に",
+        "start": 4.42,
+        "end": 4.52,
+        "probability": 0.9978824257850647
+      },
+      {
+        "text": "育",
+        "start": 4.52,
+        "end": 4.8,
+        "probability": 0.9951218068599701
+      },
+      {
+        "text": "て",
+        "start": 4.8,
+        "end": 5.0,
+        "probability": 0.9994520545005798
+      },
+      {
+        "text": "よう",
+        "start": 5.0,
+        "end": 5.18,
+        "probability": 0.9793301224708557
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.538562,
+        "end": 4.124583
+      }
+    ],
+    "last_sound": 5.2,
+    "tail_after_asr": 0.020000000000000462
+  },
+  "mp3": {
+    "passed": false,
+    "transcript": "小さな芽も毎日お水をあげれば大きくなるよ一緒に育てよう",
+    "reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "expected_reading": "ちいさなめもまいにちおみずをあげればおおきくなるよいっしょにそだてよう",
+    "exact": true,
+    "duration": 5.21,
+    "rms": 0.11180845648050308,
+    "peak": 0.6757198572158813,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "小",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.9138311147689819
+      },
+      {
+        "text": "さ",
+        "start": 0.28,
+        "end": 0.48,
+        "probability": 0.9862443804740906
+      },
+      {
+        "text": "な",
+        "start": 0.48,
+        "end": 0.58,
+        "probability": 0.9973763227462769
+      },
+      {
+        "text": "芽",
+        "start": 0.58,
+        "end": 0.72,
+        "probability": 0.7515981793403625
+      },
+      {
+        "text": "も",
+        "start": 0.72,
+        "end": 1.28,
+        "probability": 0.9936538934707642
+      },
+      {
+        "text": "毎",
+        "start": 1.28,
+        "end": 1.52,
+        "probability": 0.8827451467514038
+      },
+      {
+        "text": "日",
+        "start": 1.52,
+        "end": 1.74,
+        "probability": 0.9990755319595337
+      },
+      {
+        "text": "お",
+        "start": 1.74,
+        "end": 1.92,
+        "probability": 0.9468532204627991
+      },
+      {
+        "text": "水",
+        "start": 1.92,
+        "end": 2.08,
+        "probability": 0.9958140254020691
+      },
+      {
+        "text": "を",
+        "start": 2.08,
+        "end": 2.2,
+        "probability": 0.9897593259811401
+      },
+      {
+        "text": "あ",
+        "start": 2.2,
+        "end": 2.28,
+        "probability": 0.9163258671760559
+      },
+      {
+        "text": "げ",
+        "start": 2.28,
+        "end": 2.38,
+        "probability": 0.9963460564613342
+      },
+      {
+        "text": "れ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.977225124835968
+      },
+      {
+        "text": "ば",
+        "start": 2.5,
+        "end": 2.6,
+        "probability": 0.9970139265060425
+      },
+      {
+        "text": "大",
+        "start": 2.6,
+        "end": 2.8,
+        "probability": 0.8117503523826599
+      },
+      {
+        "text": "き",
+        "start": 2.8,
+        "end": 2.92,
+        "probability": 0.9990968704223633
+      },
+      {
+        "text": "く",
+        "start": 2.92,
+        "end": 3.04,
+        "probability": 0.9991739392280579
+      },
+      {
+        "text": "なる",
+        "start": 3.04,
+        "end": 3.18,
+        "probability": 0.9849261045455933
+      },
+      {
+        "text": "よ",
+        "start": 3.18,
+        "end": 3.92,
+        "probability": 0.9862804412841797
+      },
+      {
+        "text": "一",
+        "start": 3.92,
+        "end": 4.3,
+        "probability": 0.3082426190376282
+      },
+      {
+        "text": "緒",
+        "start": 4.3,
+        "end": 4.42,
+        "probability": 0.9995652139186859
+      },
+      {
+        "text": "に",
+        "start": 4.42,
+        "end": 4.54,
+        "probability": 0.9976678490638733
+      },
+      {
+        "text": "育",
+        "start": 4.54,
+        "end": 4.8,
+        "probability": 0.9941024482250214
+      },
+      {
+        "text": "て",
+        "start": 4.8,
+        "end": 5.0,
+        "probability": 0.9995183944702148
+      },
+      {
+        "text": "よう",
+        "start": 5.0,
+        "end": 5.18,
+        "probability": 0.980465829372406
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.448146,
+        "end": 4.034604
+      }
+    ],
+    "last_sound": 5.2,
+    "tail_after_asr": 0.020000000000000462
+  },
+  "sha256": {
+    "sample.ogg": "75cb2d81c6f1221f25dd214252c9046659854180a4dddd2f2ee9af01b619fbf1",
+    "sample.mp3": "ba7d48a1ef622ee9703f9436badefae5af9a33aed51f3751454a5f26b2431324",
+    "reference.flac": "3e9cd2288a895bb26f0f21dfb4c5cc9ec6517b282e943401e9c82c92673a9f52"
+  },
+  "audition_review": {
+    "scope": "candidate reference for parent/user audition only",
+    "reason": "自然な句点（なるよ。／いっしょに）",
+    "raw_ogg_mp3_text_exact": true,
+    "clipped_samples": false,
+    "max_tail_seconds": 0.020000000000000462,
+    "max_measured_sentence_pause": 0.586,
+    "strict_original_pass_flags_retained": true,
+    "human_hearing_claimed": false
+  }
+}

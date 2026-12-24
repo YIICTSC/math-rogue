@@ -1,0 +1,512 @@
+{
+  "speaker": "elementary-bard",
+  "text": "みなさーん、聞こえますか？放送委員です！今日も元気に、いってみましょう！",
+  "caption": "小学生の女の子。澄んだ中高音、明るく弾む発声、ハキハキした明瞭なアナウンス。幼児の尖った高音を避ける。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 6.91,
+  "seed": 325305657,
+  "asr_model": "medium",
+  "raw": {
+    "passed": false,
+    "transcript": "みなさーん、聞こえますか?放送委員です今日も元気に行ってみましょう",
+    "reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "expected_reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "exact": true,
+    "duration": 6.91,
+    "rms": 0.1275119036436081,
+    "peak": 0.8530784845352173,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.6450787782669067
+      },
+      {
+        "text": "な",
+        "start": 0.28,
+        "end": 0.44,
+        "probability": 0.9887627959251404
+      },
+      {
+        "text": "さ",
+        "start": 0.44,
+        "end": 0.68,
+        "probability": 0.8963484764099121
+      },
+      {
+        "text": "ーん、",
+        "start": 0.68,
+        "end": 1.06,
+        "probability": 0.7439614534378052
+      },
+      {
+        "text": "聞",
+        "start": 1.26,
+        "end": 1.34,
+        "probability": 0.6778619289398193
+      },
+      {
+        "text": "こ",
+        "start": 1.34,
+        "end": 1.42,
+        "probability": 0.9979901313781738
+      },
+      {
+        "text": "え",
+        "start": 1.42,
+        "end": 1.5,
+        "probability": 0.9976867437362671
+      },
+      {
+        "text": "ます",
+        "start": 1.5,
+        "end": 1.74,
+        "probability": 0.9989715814590454
+      },
+      {
+        "text": "か?",
+        "start": 1.74,
+        "end": 2.16,
+        "probability": 0.9990522265434265
+      },
+      {
+        "text": "放",
+        "start": 2.64,
+        "end": 2.88,
+        "probability": 0.8154090046882629
+      },
+      {
+        "text": "送",
+        "start": 2.88,
+        "end": 3.06,
+        "probability": 0.999473512172699
+      },
+      {
+        "text": "委",
+        "start": 3.06,
+        "end": 3.22,
+        "probability": 0.2914067208766937
+      },
+      {
+        "text": "員",
+        "start": 3.22,
+        "end": 3.38,
+        "probability": 0.999901533126831
+      },
+      {
+        "text": "です",
+        "start": 3.38,
+        "end": 4.0,
+        "probability": 0.9941776990890503
+      },
+      {
+        "text": "今日",
+        "start": 4.0,
+        "end": 4.54,
+        "probability": 0.22470887005329132
+      },
+      {
+        "text": "も",
+        "start": 4.54,
+        "end": 4.82,
+        "probability": 0.9977129697799683
+      },
+      {
+        "text": "元",
+        "start": 4.82,
+        "end": 5.18,
+        "probability": 0.9958695769309998
+      },
+      {
+        "text": "気",
+        "start": 5.18,
+        "end": 5.36,
+        "probability": 0.9999531507492065
+      },
+      {
+        "text": "に",
+        "start": 5.36,
+        "end": 5.9,
+        "probability": 0.9988721013069153
+      },
+      {
+        "text": "行",
+        "start": 5.9,
+        "end": 6.1,
+        "probability": 0.4082608222961426
+      },
+      {
+        "text": "って",
+        "start": 6.1,
+        "end": 6.24,
+        "probability": 0.9982380867004395
+      },
+      {
+        "text": "み",
+        "start": 6.24,
+        "end": 6.48,
+        "probability": 0.9973435997962952
+      },
+      {
+        "text": "ましょう",
+        "start": 6.48,
+        "end": 6.78,
+        "probability": 0.9865568280220032
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.954146,
+        "end": 2.507812
+      },
+      {
+        "start": 3.638521,
+        "end": 4.246792
+      }
+    ],
+    "last_sound": 6.84,
+    "tail_after_asr": 0.05999999999999961
+  },
+  "ogg": {
+    "passed": false,
+    "transcript": "みなさーん、聞こえますか?放送委員です今日も元気にいってみましょう",
+    "reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "expected_reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "exact": true,
+    "duration": 6.91,
+    "rms": 0.09729176014661789,
+    "peak": 0.6904364228248596,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.6312271952629089
+      },
+      {
+        "text": "な",
+        "start": 0.28,
+        "end": 0.44,
+        "probability": 0.9877869486808777
+      },
+      {
+        "text": "さ",
+        "start": 0.44,
+        "end": 0.68,
+        "probability": 0.8829375505447388
+      },
+      {
+        "text": "ーん、",
+        "start": 0.68,
+        "end": 1.04,
+        "probability": 0.7786808609962463
+      },
+      {
+        "text": "聞",
+        "start": 1.26,
+        "end": 1.34,
+        "probability": 0.6399948000907898
+      },
+      {
+        "text": "こ",
+        "start": 1.34,
+        "end": 1.42,
+        "probability": 0.998063862323761
+      },
+      {
+        "text": "え",
+        "start": 1.42,
+        "end": 1.5,
+        "probability": 0.9977941513061523
+      },
+      {
+        "text": "ます",
+        "start": 1.5,
+        "end": 1.74,
+        "probability": 0.9989309906959534
+      },
+      {
+        "text": "か?",
+        "start": 1.74,
+        "end": 2.14,
+        "probability": 0.9990481734275818
+      },
+      {
+        "text": "放",
+        "start": 2.6,
+        "end": 2.86,
+        "probability": 0.8405975699424744
+      },
+      {
+        "text": "送",
+        "start": 2.86,
+        "end": 3.04,
+        "probability": 0.9995019435882568
+      },
+      {
+        "text": "委",
+        "start": 3.04,
+        "end": 3.24,
+        "probability": 0.30232319235801697
+      },
+      {
+        "text": "員",
+        "start": 3.24,
+        "end": 3.38,
+        "probability": 0.9998693466186523
+      },
+      {
+        "text": "です",
+        "start": 3.38,
+        "end": 4.04,
+        "probability": 0.9949510097503662
+      },
+      {
+        "text": "今日",
+        "start": 4.04,
+        "end": 4.56,
+        "probability": 0.21222755312919617
+      },
+      {
+        "text": "も",
+        "start": 4.56,
+        "end": 4.82,
+        "probability": 0.9979948997497559
+      },
+      {
+        "text": "元",
+        "start": 4.82,
+        "end": 5.18,
+        "probability": 0.9960485100746155
+      },
+      {
+        "text": "気",
+        "start": 5.18,
+        "end": 5.36,
+        "probability": 0.9999639987945557
+      },
+      {
+        "text": "に",
+        "start": 5.36,
+        "end": 5.9,
+        "probability": 0.9988484382629395
+      },
+      {
+        "text": "い",
+        "start": 5.9,
+        "end": 6.08,
+        "probability": 0.5120939016342163
+      },
+      {
+        "text": "って",
+        "start": 6.08,
+        "end": 6.22,
+        "probability": 0.9987112283706665
+      },
+      {
+        "text": "み",
+        "start": 6.22,
+        "end": 6.5,
+        "probability": 0.9980683922767639
+      },
+      {
+        "text": "ましょう",
+        "start": 6.5,
+        "end": 6.78,
+        "probability": 0.9857133626937866
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.93975,
+        "end": 2.508146
+      },
+      {
+        "start": 3.727375,
+        "end": 4.337458
+      }
+    ],
+    "last_sound": 6.82,
+    "tail_after_asr": 0.040000000000000036
+  },
+  "mp3": {
+    "passed": false,
+    "transcript": "みなさーん、聞こえますか?放送委員です今日も元気に行ってみましょう",
+    "reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "expected_reading": "みなさーんきこえますかほうそういいんですきょうもげんきにいってみましょう",
+    "exact": true,
+    "duration": 6.91,
+    "rms": 0.09293026477098465,
+    "peak": 0.6222959756851196,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.6107496619224548
+      },
+      {
+        "text": "な",
+        "start": 0.28,
+        "end": 0.44,
+        "probability": 0.9890639185905457
+      },
+      {
+        "text": "さ",
+        "start": 0.44,
+        "end": 0.68,
+        "probability": 0.8973745703697205
+      },
+      {
+        "text": "ーん、",
+        "start": 0.68,
+        "end": 1.04,
+        "probability": 0.7784653306007385
+      },
+      {
+        "text": "聞",
+        "start": 1.26,
+        "end": 1.34,
+        "probability": 0.6869118213653564
+      },
+      {
+        "text": "こ",
+        "start": 1.34,
+        "end": 1.42,
+        "probability": 0.9981733560562134
+      },
+      {
+        "text": "え",
+        "start": 1.42,
+        "end": 1.5,
+        "probability": 0.9979298114776611
+      },
+      {
+        "text": "ます",
+        "start": 1.5,
+        "end": 1.74,
+        "probability": 0.9989763498306274
+      },
+      {
+        "text": "か?",
+        "start": 1.74,
+        "end": 2.14,
+        "probability": 0.9989975094795227
+      },
+      {
+        "text": "放",
+        "start": 2.64,
+        "end": 2.86,
+        "probability": 0.8489563465118408
+      },
+      {
+        "text": "送",
+        "start": 2.86,
+        "end": 3.06,
+        "probability": 0.9995467066764832
+      },
+      {
+        "text": "委",
+        "start": 3.06,
+        "end": 3.24,
+        "probability": 0.43893110752105713
+      },
+      {
+        "text": "員",
+        "start": 3.24,
+        "end": 3.38,
+        "probability": 0.9998551607131958
+      },
+      {
+        "text": "です",
+        "start": 3.38,
+        "end": 4.04,
+        "probability": 0.9952196478843689
+      },
+      {
+        "text": "今日",
+        "start": 4.04,
+        "end": 4.54,
+        "probability": 0.2365594059228897
+      },
+      {
+        "text": "も",
+        "start": 4.54,
+        "end": 4.82,
+        "probability": 0.9972561001777649
+      },
+      {
+        "text": "元",
+        "start": 4.82,
+        "end": 5.18,
+        "probability": 0.9967748522758484
+      },
+      {
+        "text": "気",
+        "start": 5.18,
+        "end": 5.34,
+        "probability": 0.9999604225158691
+      },
+      {
+        "text": "に",
+        "start": 5.34,
+        "end": 5.9,
+        "probability": 0.9989801049232483
+      },
+      {
+        "text": "行",
+        "start": 5.9,
+        "end": 6.1,
+        "probability": 0.39687466621398926
+      },
+      {
+        "text": "って",
+        "start": 6.1,
+        "end": 6.24,
+        "probability": 0.9981945157051086
+      },
+      {
+        "text": "み",
+        "start": 6.24,
+        "end": 6.48,
+        "probability": 0.9967820644378662
+      },
+      {
+        "text": "ましょう",
+        "start": 6.48,
+        "end": 6.78,
+        "probability": 0.9870747327804565
+      }
+    ],
+    "gaps": [
+      {
+        "start": 1.944229,
+        "end": 2.512021
+      },
+      {
+        "start": 3.637312,
+        "end": 4.247458
+      }
+    ],
+    "last_sound": 6.82,
+    "tail_after_asr": 0.040000000000000036
+  },
+  "sha256": {
+    "sample.ogg": "e9857dd854e8bc3a3b2efb2c457f2c7a5da20ba634b3b73937f61c3de77cf923",
+    "sample.mp3": "27cc92890561d53861d49e5ad96992671f6dcb7c9c88ade1ac72fd4bae092c1c",
+    "reference.flac": "1aa5c54c0c26033b5c4629382311ddabb295725ea28af4bd7c30544b68d40c46"
+  },
+  "audition_review": {
+    "scope": "candidate reference for parent/user audition only",
+    "reason": "疑問符と感嘆符の文境界（聞こえますか？／放送委員です！／今日も）",
+    "raw_ogg_mp3_text_exact": true,
+    "clipped_samples": false,
+    "max_tail_seconds": 0.05999999999999961,
+    "max_measured_sentence_pause": 0.61,
+    "strict_original_pass_flags_retained": true,
+    "human_hearing_claimed": false
+  }
+}

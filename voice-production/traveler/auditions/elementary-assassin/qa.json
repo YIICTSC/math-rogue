@@ -1,0 +1,392 @@
+{
+  "speaker": "elementary-assassin",
+  "text": "裏道を見つけた。ついてきて。……君なら、信じられる。",
+  "caption": "小学生高学年の男の子。少年らしい中低音、少し息を含む乾いた声。短く鋭く、口数が少ない。内に優しさ、大人の声ではない。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 4.6,
+  "seed": 1242949403,
+  "asr_model": "medium",
+  "raw": {
+    "passed": false,
+    "transcript": "裏道を見つけた、ついてきて。君なら信じられる。",
+    "reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "expected_reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "exact": true,
+    "duration": 4.6,
+    "rms": 0.14163827896118164,
+    "peak": 0.9299725294113159,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "裏",
+        "start": 0.0,
+        "end": 0.4,
+        "probability": 0.8676061928272247
+      },
+      {
+        "text": "道",
+        "start": 0.4,
+        "end": 0.58,
+        "probability": 0.9896805882453918
+      },
+      {
+        "text": "を",
+        "start": 0.58,
+        "end": 0.74,
+        "probability": 0.9908590912818909
+      },
+      {
+        "text": "見",
+        "start": 0.74,
+        "end": 0.86,
+        "probability": 0.976639449596405
+      },
+      {
+        "text": "つ",
+        "start": 0.86,
+        "end": 0.96,
+        "probability": 0.9982689619064331
+      },
+      {
+        "text": "け",
+        "start": 0.96,
+        "end": 1.06,
+        "probability": 0.9962434768676758
+      },
+      {
+        "text": "た、",
+        "start": 1.06,
+        "end": 1.42,
+        "probability": 0.9965793490409851
+      },
+      {
+        "text": "つ",
+        "start": 1.62,
+        "end": 1.66,
+        "probability": 0.9510257244110107
+      },
+      {
+        "text": "いて",
+        "start": 1.66,
+        "end": 1.8,
+        "probability": 0.996213972568512
+      },
+      {
+        "text": "き",
+        "start": 1.8,
+        "end": 1.92,
+        "probability": 0.6678625345230103
+      },
+      {
+        "text": "て。",
+        "start": 1.92,
+        "end": 2.5,
+        "probability": 0.9993010759353638
+      },
+      {
+        "text": "君",
+        "start": 3.0,
+        "end": 3.22,
+        "probability": 0.7493445873260498
+      },
+      {
+        "text": "なら",
+        "start": 3.22,
+        "end": 3.48,
+        "probability": 0.9849783778190613
+      },
+      {
+        "text": "信",
+        "start": 3.48,
+        "end": 3.82,
+        "probability": 0.9465914368629456
+      },
+      {
+        "text": "じ",
+        "start": 3.82,
+        "end": 3.98,
+        "probability": 0.9996901750564575
+      },
+      {
+        "text": "ら",
+        "start": 3.98,
+        "end": 4.1,
+        "probability": 0.9944722056388855
+      },
+      {
+        "text": "れる。",
+        "start": 4.1,
+        "end": 4.22,
+        "probability": 0.9941686391830444
+      }
+    ],
+    "gaps": [
+      {
+        "start": 2.020188,
+        "end": 2.932313
+      }
+    ],
+    "last_sound": 4.2,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": false,
+    "transcript": "裏道を見つけた、ついてきて。君なら信じられる。",
+    "reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "expected_reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "exact": true,
+    "duration": 4.6,
+    "rms": 0.13259054720401764,
+    "peak": 0.8520842790603638,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "裏",
+        "start": 0.0,
+        "end": 0.4,
+        "probability": 0.9006496965885162
+      },
+      {
+        "text": "道",
+        "start": 0.4,
+        "end": 0.58,
+        "probability": 0.9879328608512878
+      },
+      {
+        "text": "を",
+        "start": 0.58,
+        "end": 0.76,
+        "probability": 0.9953752160072327
+      },
+      {
+        "text": "見",
+        "start": 0.76,
+        "end": 0.86,
+        "probability": 0.9657833576202393
+      },
+      {
+        "text": "つ",
+        "start": 0.86,
+        "end": 0.96,
+        "probability": 0.9982519745826721
+      },
+      {
+        "text": "け",
+        "start": 0.96,
+        "end": 1.06,
+        "probability": 0.9963913559913635
+      },
+      {
+        "text": "た、",
+        "start": 1.06,
+        "end": 1.42,
+        "probability": 0.9975288510322571
+      },
+      {
+        "text": "つ",
+        "start": 1.62,
+        "end": 1.66,
+        "probability": 0.959868311882019
+      },
+      {
+        "text": "いて",
+        "start": 1.66,
+        "end": 1.8,
+        "probability": 0.9967466592788696
+      },
+      {
+        "text": "き",
+        "start": 1.8,
+        "end": 1.92,
+        "probability": 0.6505652070045471
+      },
+      {
+        "text": "て。",
+        "start": 1.92,
+        "end": 2.46,
+        "probability": 0.9994651675224304
+      },
+      {
+        "text": "君",
+        "start": 3.04,
+        "end": 3.22,
+        "probability": 0.7751589417457581
+      },
+      {
+        "text": "なら",
+        "start": 3.22,
+        "end": 3.48,
+        "probability": 0.9818373322486877
+      },
+      {
+        "text": "信",
+        "start": 3.48,
+        "end": 3.84,
+        "probability": 0.9615672826766968
+      },
+      {
+        "text": "じ",
+        "start": 3.84,
+        "end": 3.98,
+        "probability": 0.9995903372764587
+      },
+      {
+        "text": "ら",
+        "start": 3.98,
+        "end": 4.1,
+        "probability": 0.9948451519012451
+      },
+      {
+        "text": "れる。",
+        "start": 4.1,
+        "end": 4.22,
+        "probability": 0.9937832355499268
+      }
+    ],
+    "gaps": [
+      {
+        "start": 2.017812,
+        "end": 2.933583
+      }
+    ],
+    "last_sound": 4.2,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": false,
+    "transcript": "裏道を見つけた、ついてきて。君なら信じられる。",
+    "reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "expected_reading": "うらみちをみつけたついてきてくんならしんじられる",
+    "exact": true,
+    "duration": 4.6,
+    "rms": 0.12546397745609283,
+    "peak": 0.7955446839332581,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "裏",
+        "start": 0.0,
+        "end": 0.4,
+        "probability": 0.881752610206604
+      },
+      {
+        "text": "道",
+        "start": 0.4,
+        "end": 0.58,
+        "probability": 0.9895790219306946
+      },
+      {
+        "text": "を",
+        "start": 0.58,
+        "end": 0.74,
+        "probability": 0.9925204515457153
+      },
+      {
+        "text": "見",
+        "start": 0.74,
+        "end": 0.84,
+        "probability": 0.972844660282135
+      },
+      {
+        "text": "つ",
+        "start": 0.84,
+        "end": 0.96,
+        "probability": 0.9982982277870178
+      },
+      {
+        "text": "け",
+        "start": 0.96,
+        "end": 1.06,
+        "probability": 0.995415210723877
+      },
+      {
+        "text": "た、",
+        "start": 1.06,
+        "end": 1.4,
+        "probability": 0.9975534081459045
+      },
+      {
+        "text": "つ",
+        "start": 1.6,
+        "end": 1.66,
+        "probability": 0.9671633243560791
+      },
+      {
+        "text": "いて",
+        "start": 1.66,
+        "end": 1.8,
+        "probability": 0.997948944568634
+      },
+      {
+        "text": "き",
+        "start": 1.8,
+        "end": 1.92,
+        "probability": 0.7856355905532837
+      },
+      {
+        "text": "て。",
+        "start": 1.92,
+        "end": 2.56,
+        "probability": 0.9994760155677795
+      },
+      {
+        "text": "君",
+        "start": 3.1,
+        "end": 3.22,
+        "probability": 0.7321649193763733
+      },
+      {
+        "text": "なら",
+        "start": 3.22,
+        "end": 3.48,
+        "probability": 0.9836161732673645
+      },
+      {
+        "text": "信",
+        "start": 3.48,
+        "end": 3.82,
+        "probability": 0.9406653642654419
+      },
+      {
+        "text": "じ",
+        "start": 3.82,
+        "end": 3.98,
+        "probability": 0.9996234178543091
+      },
+      {
+        "text": "ら",
+        "start": 3.98,
+        "end": 4.1,
+        "probability": 0.9946883916854858
+      },
+      {
+        "text": "れる。",
+        "start": 4.1,
+        "end": 4.24,
+        "probability": 0.9942988157272339
+      }
+    ],
+    "gaps": [
+      {
+        "start": 2.017229,
+        "end": 2.932396
+      }
+    ],
+    "last_sound": 4.2,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "sample.ogg": "853b70a96b5adbff8a67b9ee1d92107049fca0541f1747f8449add2c25e90f4f",
+    "sample.mp3": "7231572e520e9a7ceb8a5b98e742bdbfc2e5bd15723abeb088f2c93f52c4e7a1",
+    "reference.flac": "64e480498e00e12aed3b295c8711a01068806e66d8577efc8ce3608d515be7f9"
+  },
+  "audition_review": {
+    "scope": "candidate reference for parent/user audition only",
+    "reason": "意図された省略記号（ついてきて。……君なら）",
+    "raw_ogg_mp3_text_exact": true,
+    "clipped_samples": false,
+    "max_tail_seconds": 0,
+    "max_measured_sentence_pause": 0.916,
+    "strict_original_pass_flags_retained": true,
+    "human_hearing_claimed": false
+  }
+}

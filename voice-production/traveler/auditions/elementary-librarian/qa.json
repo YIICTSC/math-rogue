@@ -1,0 +1,482 @@
+{
+  "speaker": "elementary-librarian",
+  "text": "この本の向こうに、まだ知らない世界があるんです。一緒に、読んでみませんか？",
+  "caption": "小学生高学年の女の子。透明な中音、落ち着いた丁寧な発音、少し内気で知的。戦闘では毅然と、放送委員より低めで静か。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 7.06,
+  "seed": 673120019,
+  "asr_model": "medium",
+  "raw": {
+    "passed": false,
+    "transcript": "この本の向こうにまだ知らない世界があるんです一緒に読んでみませんか?",
+    "reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "expected_reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "exact": true,
+    "duration": 7.06,
+    "rms": 0.1571791023015976,
+    "peak": 0.891150951385498,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "この",
+        "start": 0.0,
+        "end": 0.36,
+        "probability": 0.8362627625465393
+      },
+      {
+        "text": "本",
+        "start": 0.36,
+        "end": 0.58,
+        "probability": 0.994652271270752
+      },
+      {
+        "text": "の",
+        "start": 0.58,
+        "end": 0.86,
+        "probability": 0.997869610786438
+      },
+      {
+        "text": "向",
+        "start": 0.86,
+        "end": 1.08,
+        "probability": 0.9796168804168701
+      },
+      {
+        "text": "こう",
+        "start": 1.08,
+        "end": 1.24,
+        "probability": 0.9786484837532043
+      },
+      {
+        "text": "に",
+        "start": 1.24,
+        "end": 1.74,
+        "probability": 0.9928762912750244
+      },
+      {
+        "text": "まだ",
+        "start": 1.74,
+        "end": 2.06,
+        "probability": 0.545681357383728
+      },
+      {
+        "text": "知",
+        "start": 2.06,
+        "end": 2.3,
+        "probability": 0.9881373047828674
+      },
+      {
+        "text": "ら",
+        "start": 2.3,
+        "end": 2.42,
+        "probability": 0.9984673857688904
+      },
+      {
+        "text": "ない",
+        "start": 2.42,
+        "end": 2.54,
+        "probability": 0.9987267851829529
+      },
+      {
+        "text": "世界",
+        "start": 2.54,
+        "end": 2.92,
+        "probability": 0.9892848134040833
+      },
+      {
+        "text": "が",
+        "start": 2.92,
+        "end": 3.16,
+        "probability": 0.9897440075874329
+      },
+      {
+        "text": "ある",
+        "start": 3.16,
+        "end": 3.34,
+        "probability": 0.9895315170288086
+      },
+      {
+        "text": "んです",
+        "start": 3.34,
+        "end": 4.28,
+        "probability": 0.9898031949996948
+      },
+      {
+        "text": "一",
+        "start": 4.28,
+        "end": 4.96,
+        "probability": 0.2902199327945709
+      },
+      {
+        "text": "緒",
+        "start": 4.96,
+        "end": 5.1,
+        "probability": 0.9997582733631134
+      },
+      {
+        "text": "に",
+        "start": 5.1,
+        "end": 5.78,
+        "probability": 0.9982355833053589
+      },
+      {
+        "text": "読",
+        "start": 5.78,
+        "end": 5.96,
+        "probability": 0.9123210310935974
+      },
+      {
+        "text": "んで",
+        "start": 5.96,
+        "end": 6.18,
+        "probability": 0.9817352890968323
+      },
+      {
+        "text": "み",
+        "start": 6.18,
+        "end": 6.46,
+        "probability": 0.9969096779823303
+      },
+      {
+        "text": "ません",
+        "start": 6.46,
+        "end": 6.7,
+        "probability": 0.9784224033355713
+      },
+      {
+        "text": "か?",
+        "start": 6.7,
+        "end": 7.0,
+        "probability": 0.9982481002807617
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.62975,
+        "end": 4.664354
+      }
+    ],
+    "last_sound": 6.92,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": false,
+    "transcript": "この本の向こうにまだ知らない世界があるんです一緒に読んでみませんか",
+    "reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "expected_reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "exact": true,
+    "duration": 7.06,
+    "rms": 0.10499749332666397,
+    "peak": 0.6021498441696167,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "この",
+        "start": 0.0,
+        "end": 0.38,
+        "probability": 0.8384950757026672
+      },
+      {
+        "text": "本",
+        "start": 0.38,
+        "end": 0.6,
+        "probability": 0.9942757487297058
+      },
+      {
+        "text": "の",
+        "start": 0.6,
+        "end": 0.86,
+        "probability": 0.9975317716598511
+      },
+      {
+        "text": "向",
+        "start": 0.86,
+        "end": 1.08,
+        "probability": 0.9811865091323853
+      },
+      {
+        "text": "こう",
+        "start": 1.08,
+        "end": 1.24,
+        "probability": 0.9866629242897034
+      },
+      {
+        "text": "に",
+        "start": 1.24,
+        "end": 1.74,
+        "probability": 0.9915463328361511
+      },
+      {
+        "text": "まだ",
+        "start": 1.74,
+        "end": 2.06,
+        "probability": 0.5935494899749756
+      },
+      {
+        "text": "知",
+        "start": 2.06,
+        "end": 2.3,
+        "probability": 0.9862793684005737
+      },
+      {
+        "text": "ら",
+        "start": 2.3,
+        "end": 2.42,
+        "probability": 0.9987319111824036
+      },
+      {
+        "text": "ない",
+        "start": 2.42,
+        "end": 2.56,
+        "probability": 0.9986733198165894
+      },
+      {
+        "text": "世界",
+        "start": 2.56,
+        "end": 2.92,
+        "probability": 0.9864675402641296
+      },
+      {
+        "text": "が",
+        "start": 2.92,
+        "end": 3.16,
+        "probability": 0.985116720199585
+      },
+      {
+        "text": "ある",
+        "start": 3.16,
+        "end": 3.34,
+        "probability": 0.9866021871566772
+      },
+      {
+        "text": "んです",
+        "start": 3.34,
+        "end": 4.38,
+        "probability": 0.9855338335037231
+      },
+      {
+        "text": "一",
+        "start": 4.38,
+        "end": 4.96,
+        "probability": 0.21626850962638855
+      },
+      {
+        "text": "緒",
+        "start": 4.96,
+        "end": 5.1,
+        "probability": 0.9996896982192993
+      },
+      {
+        "text": "に",
+        "start": 5.1,
+        "end": 5.8,
+        "probability": 0.9977489113807678
+      },
+      {
+        "text": "読",
+        "start": 5.8,
+        "end": 5.96,
+        "probability": 0.9293142259120941
+      },
+      {
+        "text": "んで",
+        "start": 5.96,
+        "end": 6.18,
+        "probability": 0.9794431328773499
+      },
+      {
+        "text": "み",
+        "start": 6.18,
+        "end": 6.46,
+        "probability": 0.9962301850318909
+      },
+      {
+        "text": "ません",
+        "start": 6.46,
+        "end": 6.7,
+        "probability": 0.9760587215423584
+      },
+      {
+        "text": "か",
+        "start": 6.7,
+        "end": 6.98,
+        "probability": 0.9975773692131042
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.663625,
+        "end": 4.705479
+      }
+    ],
+    "last_sound": 6.9,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": false,
+    "transcript": "この本の向こうにまだ知らない世界があるんです 一緒に読んでみませんか",
+    "reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "expected_reading": "このほんのむこうにまだしらないせかいがあるんですいっしょによんでみませんか",
+    "exact": true,
+    "duration": 7.06,
+    "rms": 0.09912959486246109,
+    "peak": 0.5530586242675781,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "この",
+        "start": 0.0,
+        "end": 0.38,
+        "probability": 0.8312285542488098
+      },
+      {
+        "text": "本",
+        "start": 0.38,
+        "end": 0.6,
+        "probability": 0.9931086301803589
+      },
+      {
+        "text": "の",
+        "start": 0.6,
+        "end": 0.86,
+        "probability": 0.9968175888061523
+      },
+      {
+        "text": "向",
+        "start": 0.86,
+        "end": 1.08,
+        "probability": 0.9839915633201599
+      },
+      {
+        "text": "こう",
+        "start": 1.08,
+        "end": 1.24,
+        "probability": 0.9842662811279297
+      },
+      {
+        "text": "に",
+        "start": 1.24,
+        "end": 1.74,
+        "probability": 0.9920870661735535
+      },
+      {
+        "text": "まだ",
+        "start": 1.74,
+        "end": 2.06,
+        "probability": 0.6097711324691772
+      },
+      {
+        "text": "知",
+        "start": 2.06,
+        "end": 2.3,
+        "probability": 0.9868084788322449
+      },
+      {
+        "text": "ら",
+        "start": 2.3,
+        "end": 2.42,
+        "probability": 0.9988735318183899
+      },
+      {
+        "text": "ない",
+        "start": 2.42,
+        "end": 2.56,
+        "probability": 0.9984198808670044
+      },
+      {
+        "text": "世界",
+        "start": 2.56,
+        "end": 2.92,
+        "probability": 0.9850035309791565
+      },
+      {
+        "text": "が",
+        "start": 2.92,
+        "end": 3.16,
+        "probability": 0.9885193705558777
+      },
+      {
+        "text": "ある",
+        "start": 3.16,
+        "end": 3.34,
+        "probability": 0.9862035512924194
+      },
+      {
+        "text": "んです",
+        "start": 3.34,
+        "end": 4.28,
+        "probability": 0.9872970581054688
+      },
+      {
+        "text": " 一",
+        "start": 4.28,
+        "end": 4.96,
+        "probability": 0.5193115472793579
+      },
+      {
+        "text": "緒",
+        "start": 4.96,
+        "end": 5.1,
+        "probability": 0.999588131904602
+      },
+      {
+        "text": "に",
+        "start": 5.1,
+        "end": 5.8,
+        "probability": 0.999268114566803
+      },
+      {
+        "text": "読",
+        "start": 5.8,
+        "end": 5.96,
+        "probability": 0.9700561463832855
+      },
+      {
+        "text": "んで",
+        "start": 5.96,
+        "end": 6.18,
+        "probability": 0.9754959940910339
+      },
+      {
+        "text": "み",
+        "start": 6.18,
+        "end": 6.46,
+        "probability": 0.9973734617233276
+      },
+      {
+        "text": "ません",
+        "start": 6.46,
+        "end": 6.74,
+        "probability": 0.9882509112358093
+      },
+      {
+        "text": "か",
+        "start": 6.74,
+        "end": 6.98,
+        "probability": 0.9965749382972717
+      }
+    ],
+    "gaps": [
+      {
+        "start": 3.623687,
+        "end": 4.665729
+      }
+    ],
+    "last_sound": 6.9,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "sample.ogg": "c5b454f002271db98fa0c9548c4b031fea99dc5e17ad3ec0dcb950c5ed18af4c",
+    "sample.mp3": "59ec3faf5fbe403ca13adac2a61d570db9e7660f566f3eaed96f33352b1c25e7",
+    "reference.flac": "471a0fca8f0900d667c5f2b940414724f5c4674c88de3dd11e34d8c362698837"
+  },
+  "audition_review": {
+    "scope": "candidate reference for parent/user audition only",
+    "reason": "穏やかな文境界（あるんです。／一緒に）",
+    "raw_ogg_mp3_text_exact": true,
+    "clipped_samples": false,
+    "max_tail_seconds": 0,
+    "max_measured_sentence_pause": 1.042,
+    "strict_original_pass_flags_retained": true,
+    "human_hearing_claimed": false
+  }
+}

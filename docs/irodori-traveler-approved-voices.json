@@ -1,0 +1,48 @@
+{
+  "plan_sha256": "9654767a1ed7d76f707eadcf7ac2cfc52ce885a4ab44616558be231b0fb5cfcf",
+  "heroes": {
+    "elementary-warrior": {
+      "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+      "source_sha256": "49e09f910cb122593e195d2ef1f91eba86a575080eeaeb745c6db215e32ba0b1",
+      "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "道がなくても、みんなで進めば大丈夫！よーし、ぼくに任せて！",
+      "qualification": "strict"
+    },
+    "elementary-caretaker": {
+      "reference_sha256": "533b59ffbfd8f12856a26cf8a06ca677074232a6f77c39f4fb386398fb72754b",
+      "source_sha256": "8fe0846e681428851c80b5112480d3b54a941913a5f7f23744cc65a8c0fd0756",
+      "caption": "小学生くらいの男の子。柔らかく丸い中音、素朴で温かい。慎重な思いやり、勇気を出すと芯が強い。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "こわがらなくていいよ。ゆっくり近づけば、きっと仲良くなれるから。",
+      "qualification": "exact-sentence-pause-candidate"
+    },
+    "elementary-assassin": {
+      "reference_sha256": "64e480498e00e12aed3b295c8711a01068806e66d8577efc8ce3608d515be7f9",
+      "source_sha256": "7231572e520e9a7ceb8a5b98e742bdbfc2e5bd15723abeb088f2c93f52c4e7a1",
+      "caption": "小学生高学年の男の子。少年らしい中低音、少し息を含む乾いた声。短く鋭く、口数が少ない。内に優しさ、大人の声ではない。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "裏道を見つけた。ついてきて。……君なら、信じられる。",
+      "qualification": "exact-sentence-pause-candidate"
+    },
+    "elementary-bard": {
+      "reference_sha256": "1aa5c54c0c26033b5c4629382311ddabb295725ea28af4bd7c30544b68d40c46",
+      "source_sha256": "27cc92890561d53861d49e5ad96992671f6dcb7c9c88ade1ac72fd4bae092c1c",
+      "caption": "小学生の女の子。澄んだ中高音、明るく弾む発声、ハキハキした明瞭なアナウンス。幼児の尖った高音を避ける。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "みなさーん、聞こえますか？放送委員です！今日も元気に、いってみましょう！",
+      "qualification": "exact-sentence-pause-candidate"
+    },
+    "elementary-librarian": {
+      "reference_sha256": "471a0fca8f0900d667c5f2b940414724f5c4674c88de3dd11e34d8c362698837",
+      "source_sha256": "59ec3faf5fbe403ca13adac2a61d570db9e7660f566f3eaed96f33352b1c25e7",
+      "caption": "小学生高学年の女の子。透明な中音、落ち着いた丁寧な発音、少し内気で知的。戦闘では毅然と、放送委員より低めで静か。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "この本の向こうに、まだ知らない世界があるんです。一緒に、読んでみませんか？",
+      "qualification": "exact-sentence-pause-candidate"
+    },
+    "elementary-gardener": {
+      "reference_sha256": "3e9cd2288a895bb26f0f21dfb4c5cc9ec6517b282e943401e9c82c92673a9f52",
+      "source_sha256": "ba7d48a1ef622ee9703f9436badefae5af9a33aed51f3751454a5f26b2431324",
+      "caption": "小学生の男の子。柔らかな中高音、素直でのんびり、穏やかな息。飼育委員より高めで伸びやか。勇気を出しても優しい声。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "小さな芽も、毎日お水をあげれば大きくなるよ。いっしょに育てよう。",
+      "qualification": "exact-sentence-pause-candidate"
+    }
+  },
+  "review_scope": "parent-authorized candidate production; references from exact initial audition or natural punctuation-pause candidates; final review pending"
+}
