@@ -47,10 +47,11 @@ try{
   }
   await layout();const focus=()=>host.evaluate(el=>el.focus()),receipt=()=>page.evaluate(()=>window.proof);
   const point=async bit=>{const b=await host.locator('[data-relay-control="'+bit+'"]').boundingBox();return{x:b.x+b.width/2,y:b.y+b.height/2}};
-  const cdp=touch&&mobile&&engine==='chromium'?await page.context().newCDPSession(page):null;const touchA=cdp?{...await point(16),id:16}:null;let held=0;
+  const cdp=touch&&mobile&&engine==='chromium'?await page.context().newCDPSession(page):null,webkitTouch=touch&&mobile&&engine==='webkit';const touchA=cdp||webkitTouch?{...await point(16),id:16}:null;let held=0;
   async function set(mask){
    if(held===mask)return;
    if(cdp&&((held|mask)&~16)===0){if(held)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});if(mask)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touchA]});}
+   else if(webkitTouch&&((held|mask)&~16)===0){if(mask)await page.touchscreen.tap(touchA.x,touchA.y);}
    else {for(const bit of [1,2,4,8,16,32,64])if((held&bit)&&!(mask&bit))await page.keyboard.up(keys[bit]);for(const bit of [1,2,4,8,16,32,64])if(!(held&bit)&&(mask&bit))await page.keyboard.down(keys[bit]);}
    held=mask;
   }
@@ -89,11 +90,7 @@ try{
  for(const [w,h] of sizes){
   const x=await open(w,h,'?short&jikkuri',w<930);await x.focus();const before=await x.layout();
   if(w===390){await x.advance(45500);await x.page.locator('#cut').evaluate(b=>b.click());await x.advance(30);assert.equal(await x.n('started'),0);assert.equal(await x.n('status'),0);assert(await x.n('clock')>2700);await x.focus();}
-  if(w<930&&engine==='webkit'){
-   const p=await x.point(16);await x.page.touchscreen.tap(p.x,p.y);await x.reach(async()=>await x.n('started')===1,'actual WebKit A touch launches');
-   await x.advance(40);const old=await x.n('jumps');await x.page.touchscreen.tap(p.x,p.y);await x.reach(async()=>await x.n('jumps')>old,'actual WebKit touch raises sphere');await x.focus();
-  }
-  await x.play();assert.equal(await x.n('status'),1);assert.equal(await x.n('contacts'),4);
+  await x.play();assert.equal(await x.n('status'),1,'physical A path '+JSON.stringify(await x.state()));assert.equal(await x.n('contacts'),4);assert(await x.n('jumps')>0,'actual A inputs lift the ball throughout');
   const r=await x.receipt();assert.equal(r.unlock,1);assert.deepEqual(r.end,[true]);assert.equal(r.score.length,1);assert(r.score[0]>=400);assert.equal(r.audio,0);
   assert.equal(await x.page.evaluate(k=>localStorage.getItem(k),saveKey),null);
   const after=await x.layout();assert(Math.abs(before.y-after.y)<2,'LCD stable');assert.deepEqual(x.errors,[]);await x.page.close();
