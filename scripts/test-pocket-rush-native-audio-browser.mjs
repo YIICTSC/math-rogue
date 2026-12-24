@@ -35,6 +35,7 @@ import {batch137Modes} from './fixtures/rush-137-batch.mjs';
 import {batch141Modes} from './fixtures/rush-141-batch.mjs';
 import {batch145Modes} from './fixtures/rush-145-batch.mjs';
 import {batch149Modes,enterBatch149Full} from './fixtures/rush-149-batch.mjs';
+import {batch157Modes,enterBatch157Full} from './fixtures/rush-157-batch.mjs';
 import {batch153Modes,enterBatch153Full} from './fixtures/rush-153-batch.mjs';
 import {bracketDriver} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver} from './fixtures/word-window-archive-rush-driver.mjs';
@@ -814,6 +815,23 @@ try{
   await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
   const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach,page:p,touch:false});
   await enterBatch153Full(mode,nativeGame,cabinetHost,0);
+  const audioStart=(await native()).length,mediaStart=await p.evaluate(()=>window.rushMediaStarts);
+  const quiet=await state();assert.equal(quiet.bgm,0);assert.equal(quiet.mutedHtml,true);assert.equal(quiet.rushSources,0);
+  await mode.play(nativeGame,0);await nativeGame.want('phase',1);
+  assert.equal((await native()).length,audioStart,mode.titleDisplay+' has no new native oscillator');
+  assert.equal(await p.evaluate(()=>window.rushMediaStarts),mediaStart,mode.titleDisplay+' has no native or inherited media start');
+  const final=await state();assert.equal(final.bgm,0);assert.equal(final.mutedHtml,true);assert.equal(final.rushSources,0);
+  await back();await nothingLeaves(mode.titleDisplay+' stays silent when leaving');
+  assert((await state()).bgm>0,mode.titleDisplay+' restores the existing Rush shell track');
+  console.log('PASS '+mode.titleDisplay+': real completed play, intentional silence, no inherited track, Return restores music');
+ }
+ // Test the following four original cabins using actual completed full play, with no inherited or generated audio.
+ for(const mode of batch157Modes){
+  assert(mode.audioSilent);
+  await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+  await p.locator('[data-asr-library-entry="'+mode.id+'"]').click();
+  const cabinetHost=p.locator(mode.shell),nativeGame=mode.driver({host:cabinetHost,hold:holdSnow,advance:tick,reach,page:p,touch:false});
+  await enterBatch157Full(mode,nativeGame,cabinetHost,0);
   const audioStart=(await native()).length,mediaStart=await p.evaluate(()=>window.rushMediaStarts);
   const quiet=await state();assert.equal(quiet.bgm,0);assert.equal(quiet.mutedHtml,true);assert.equal(quiet.rushSources,0);
   await mode.play(nativeGame,0);await nativeGame.want('phase',1);

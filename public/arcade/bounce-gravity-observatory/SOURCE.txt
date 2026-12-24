@@ -1,0 +1,27 @@
+Learning Rogue: Bounce Gravity Observatory (バウンス反重力観測室)
+Independent original classroom arcade arrangement; not an upstream port.
+
+Inspiration: The Bounce: Arduboy Edition, Joshimuz (2016).
+Repository https://github.com/Joshimuz/TheBounceArduboy
+Pinned commit 2fcc65fffc3c3a213d8882aaa8ee7811fd738cdd
+README.md Git blob cba92f9fbd863aaa7144057fd58d02660d099fae
+LICENSE.txt Git blob 8aa26455d23acf904be3ed9dfb3a3efe3e49245a
+TheBounceArduboy/Player.cpp Git blob f31d45cf845f10d1124764b3b7f6f8cd2f3ecf73
+
+The LICENSE.txt above contains standard MIT wording with the original
+[year] [fullname] placeholders unfilled; COPYING.txt preserves it verbatim as
+historical evidence, not as a representation of a repaired copyright grant.
+The upstream Player.cpp header identifies Joshimuz 2016. The title/author and
+source URL are provided to respect the original. Given the unresolved
+copyright-notice placeholder, no upstream source code, ROM, levels, graphics,
+music, sounds, logos, or other substantial expressive assets are included.
+The independent implementation only references the general rules of a
+momentum-controlled elastic sphere, floor/wall rebounds, braking, wall-enabled
+jumping and reversed gravity. The alternating ordered contact seals, exit
+mechanic, heat zones, all geometry, fixed-point simulation, artwork, controls,
+new eight routes and trial boards are original Learning Rogue work.
+The game intentionally contains no audio rather than reconstructing the
+upstream soundtrack or sound effects.
+
+Independent source: vendor/learning-rogue-bounce-observatory/bounce.c
+UI: src/mini-games/after-school-rush/pocket/bounce-gravity-observatory/

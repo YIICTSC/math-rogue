@@ -54,6 +54,18 @@ export const pocketDistributions = [
   { core: 'arcade/bridge-builder-skyway/core.wasm', required: true, notices: [
     'arcade/bridge-builder-skyway/COPYING.txt', 'arcade/bridge-builder-skyway/SOURCE.txt', 'arcade/bridge-builder-skyway/BUILD.txt',
   ] },
+  { core: 'arcade/leword-vocabulary/core.wasm', required: true, notices: [
+    'arcade/leword-vocabulary/COPYING.txt', 'arcade/leword-vocabulary/SOURCE.txt', 'arcade/leword-vocabulary/BUILD.txt',
+  ]},
+  { core: 'arcade/tictaccurly-star-lines/core.wasm', required: true, notices: [
+    'arcade/tictaccurly-star-lines/COPYING.txt', 'arcade/tictaccurly-star-lines/SOURCE.txt', 'arcade/tictaccurly-star-lines/BUILD.txt',
+  ]},
+  { core: 'arcade/bounce-gravity-observatory/core.wasm', required: true, notices: [
+    'arcade/bounce-gravity-observatory/COPYING.txt', 'arcade/bounce-gravity-observatory/SOURCE.txt', 'arcade/bounce-gravity-observatory/BUILD.txt',
+  ]},
+  { core: 'arcade/crate-terrace-workshop/core.wasm', required: true, notices: [
+    'arcade/crate-terrace-workshop/COPYING.txt', 'arcade/crate-terrace-workshop/SOURCE.txt', 'arcade/crate-terrace-workshop/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

@@ -32,7 +32,8 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch153Modes.filter(m=>m.type===only):batch153Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const known=Object.values(EXPECTED_RUSH_SHELVES).flat();
+const later157=new Set(["lab/pocket-leword-vocabulary","lab/pocket-tictaccurly-star-lines","yard/pocket-bounce-gravity-observatory","lab/pocket-crate-terrace-workshop"]);
+const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later157.has(k));
 const newKeys=new Set(batch153Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));
 assert.equal(prior.length,149,'preserve every old entry in a configured archive');
@@ -63,7 +64,7 @@ try{
     localStorage.setItem(saveKey,JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(k=>k!==id&&k!=='roof/hopper-spire-pilot').map((k,i)=>[k,{best:prior.includes(k)?(11+i):0}]))}));
     localStorage.setItem(spireKey,JSON.stringify({encountered:true,best:73,v:1}));sessionStorage.setItem('rush-proof-seeded','1');
    }
-  },{ids:known,id:mode.id,saveKey,spireKey,prior});
+  },{ids:Object.values(EXPECTED_RUSH_SHELVES).flat(),id:mode.id,saveKey,spireKey,prior});
   await page.clock.install({time:new Date('2026-12-02T00:00:00Z')});await page.clock.pauseAt(new Date('2026-12-02T00:00:02Z'));
   await page.goto(base+P+'?lang='+(win?'HIRAGANA':'JAPANESE'),{waitUntil:'domcontentloaded',timeout:90_000});
   const tap=async loc=>touch?loc.tap():loc.click();

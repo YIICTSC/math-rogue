@@ -1,0 +1,9 @@
+LeWord: Vocabulary Lab — original Learning Rogue cabinet.
+Mechanical reference: LeWord, Press Play On Tape (catalog entry Puzzle/LeWord.hex).
+Repository: https://github.com/Press-Play-On-Tape/LeWord
+Pinned revision: 680f92c16937eb3c68a9c43178b6bbd4825520c1
+BSD-3-Clause verbatim license: LICENSE Git blob 09d493bf1fc257505c1336f3f87425568ab9da3c
+Scoped source evidence:
+LeWord_Game.ino f39fc62a81ec077edd52c35d267a264a41c3a52a
+LeWord_Utils.ino 1474d561dbdc99f3b3203da995acfb2058933bc5
+Read the five-letter, up-to-six-attempt mechanic and exact/misplaced/duplicate accounting only. No upstream word lists, art, ROM, levels, title screen, graphics, music, or sound effects copied. Original independently authored 9 small theme word banks in English and Japanese, original symbol keyboard, scoring, save behavior, 2:1 LCD, and three-attempt Rush trial. The six visible valid words (B from an empty entry) are our accessibility/learning adaptation. Source: vendor/learning-rogue-leword-vocabulary, src/mini-games/after-school-rush/pocket/leword-vocabulary. Intentionally silent; the shared game shell stops and restores its existing music.

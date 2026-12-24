@@ -1,0 +1,6 @@
+Original freestanding implementation. Run from repository root:
+sh scripts/build-leword-vocabulary.sh public/arcade/leword-vocabulary/core.wasm
+clang++-19 and lld-19, target wasm32, C++17, O2, no libc import. Exact rebuild and independent JavaScript letter-count oracle:
+LEWORD_NATIVE=1 sh scripts/build-leword-vocabulary.sh /tmp/leword-native
+node scripts/test-leword-vocabulary-native.mjs /tmp/leword-native public/arcade/leword-vocabulary/core.wasm
+The live cabinet is tested in Chromium and WebKit with scripts/test-leword-vocabulary-browser.mjs. Canonical thumbnail is the actual 128×64 LCD after one legitimate wrong guess in the short Japanese water/sky bank and two entered letters of the second guess, nearest-neighbor scaled to 256×128 lossless WebP. No ROM or upstream dictionary is part of this package.

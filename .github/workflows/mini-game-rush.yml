@@ -18,6 +18,7 @@ on:
       - 'scripts/fixtures/rush-145-batch.mjs'
       - 'scripts/fixtures/rush-149-batch.mjs'
       - 'scripts/fixtures/rush-153-batch.mjs'
+      - 'scripts/fixtures/rush-157-batch.mjs'
       - 'scripts/fixtures/tres-number-tile-driver.mjs'
       - 'scripts/fixtures/tres-number-tile-oracle.mjs'
       - 'scripts/fixtures/tres-number-tile-boards.json'
@@ -668,7 +669,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1012 real paths (168–169 each).
+        # The full modulo partition retains 1044 real paths (174 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

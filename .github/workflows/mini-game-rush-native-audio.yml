@@ -14,6 +14,7 @@ on:
       - 'scripts/fixtures/rush-145-batch.mjs'
       - 'scripts/fixtures/rush-149-batch.mjs'
       - 'scripts/fixtures/rush-153-batch.mjs'
+      - 'scripts/fixtures/rush-157-batch.mjs'
       - 'scripts/fixtures/tres-number-tile-driver.mjs'
       - 'scripts/fixtures/tres-number-tile-oracle.mjs'
       - 'scripts/fixtures/tres-number-tile-boards.json'

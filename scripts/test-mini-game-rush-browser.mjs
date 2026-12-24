@@ -143,6 +143,10 @@ const expected=[
  "yard/pocket-obs-pulse-reversal",
  "yard/pocket-bridge-builder-skyway",
  "yard/pocket-keykat-it-uptime-desk",
+ "lab/pocket-leword-vocabulary",
+ "lab/pocket-tictaccurly-star-lines",
+ "yard/pocket-bounce-gravity-observatory",
+ "lab/pocket-crate-terrace-workshop",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
