@@ -1,0 +1,117 @@
+name: Bounce Gravity Observatory independent mechanics and cabinet proof
+on:
+  push:
+    branches: ['codex/rush-bounce-gravity-observatory-156']
+    paths:
+      - '.github/workflows/bounce-gravity-observatory-proof.yml'
+      - 'vendor/learning-rogue-bounce-observatory/**'
+      - 'public/arcade/bounce-gravity-observatory/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bounce-gravity-observatory.webp'
+      - 'src/mini-games/after-school-rush/pocket/bounce-gravity-observatory/**'
+      - 'scripts/build-bounce-gravity-observatory.sh'
+      - 'scripts/test-bounce-gravity-*.mjs'
+      - 'scripts/fixtures/bounce-gravity-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: bounce-gravity-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-bounce-observatory
+            public/arcade/bounce-gravity-observatory
+            scripts/build-bounce-gravity-observatory.sh
+            scripts/test-bounce-gravity-native.mjs
+            scripts/fixtures/bounce-gravity-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned native/WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Pin evidence and prove exact independent native/WASM transitions
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Joshimuz/TheBounceArduboy/2fcc65fffc3c3a213d8882aaa8ee7811fd738cdd
+          curl -fsSL --retry 2 "$src/LICENSE.txt" -o "$RUNNER_TEMP/bounce-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/bounce-readme"
+          curl -fsSL --retry 2 "$src/TheBounceArduboy/Player.cpp" -o "$RUNNER_TEMP/bounce-rules"
+          test "$(git hash-object "$RUNNER_TEMP/bounce-license")" = 8aa26455d23acf904be3ed9dfb3a3efe3e49245a
+          test "$(git hash-object "$RUNNER_TEMP/bounce-readme")" = cba92f9fbd863aaa7144057fd58d02660d099fae
+          test "$(git hash-object "$RUNNER_TEMP/bounce-rules")" = f31d45cf845f10d1124764b3b7f6f8cd2f3ecf73
+          cmp "$RUNNER_TEMP/bounce-license" public/arcade/bounce-gravity-observatory/COPYING.txt
+          grep -F 'no upstream source code' public/arcade/bounce-gravity-observatory/SOURCE.txt
+          sh scripts/build-bounce-gravity-observatory.sh "$RUNNER_TEMP/bounce.wasm"
+          sh scripts/build-bounce-gravity-observatory.sh "$RUNNER_TEMP/bounce-repeat.wasm"
+          cmp "$RUNNER_TEMP/bounce.wasm" "$RUNNER_TEMP/bounce-repeat.wasm"
+          BOUNCE_NATIVE=1 sh scripts/build-bounce-gravity-observatory.sh "$RUNNER_TEMP/bounce-native"
+          node scripts/test-bounce-gravity-native.mjs "$RUNNER_TEMP/bounce-native" "$RUNNER_TEMP/bounce.wasm"
+          if [ -f public/arcade/bounce-gravity-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bounce.wasm" public/arcade/bounce-gravity-observatory/core.wasm
+          else
+            printf 'BOUNCE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/bounce.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/bounce.wasm"
+          git hash-object "$RUNNER_TEMP/bounce.wasm"
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-bounce-observatory/
+            /public/arcade/bounce-gravity-observatory/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bounce-gravity-observatory.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript and cabinet dependencies
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/bounce-gravity-observatory/BounceGravityObservatory.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual native cabinet, real controls, all viewport sizes and gameplay frame
+        run: |
+          set -euo pipefail
+          sh scripts/build-bounce-gravity-observatory.sh "$RUNNER_TEMP/bounce-screen.wasm"
+          if [ -f public/arcade/bounce-gravity-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bounce-screen.wasm" public/arcade/bounce-gravity-observatory/core.wasm
+          else
+            export BOUNCE_TEMP_WASM="$RUNNER_TEMP/bounce-screen.wasm"
+          fi
+          node scripts/test-bounce-gravity-browser.mjs
+          thumb=bounce-proof/yard--pocket-bounce-gravity-observatory.webp
+          test -s "$thumb"
+          if [ "$BOUNCE_ENGINE" = chromium ] && [ -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bounce-gravity-observatory.webp ]; then
+            cmp "$thumb" public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bounce-gravity-observatory.webp
+          fi
+          sha256sum "$thumb"
+        env:
+          BOUNCE_PROOF: bounce-proof
+          BOUNCE_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bounce-observatory-${{ matrix.engine }}-real-cabinets
+          path: bounce-proof
+          if-no-files-found: ignore
