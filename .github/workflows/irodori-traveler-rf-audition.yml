@@ -1,0 +1,95 @@
+name: Irodori RF original elementary traveler auditions
+on:
+  push:
+    branches: [voice/irodori-traveler-elementary-rf]
+    paths:
+      - '.github/workflows/irodori-traveler-rf-audition.yml'
+      - 'scripts/irodori-traveler-rf.py'
+      - 'docs/irodori-traveler-voice-plan.json'
+permissions:
+  contents: read
+concurrency:
+  group: irodori-traveler-original-elementary-auditions
+  cancel-in-progress: false
+jobs:
+  audition:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/irodori-traveler-elementary-rf'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2]
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/irodori-traveler-rf.py
+            docs/irodori-traveler-voice-plan.json
+          sparse-checkout-cone-mode: false
+      - name: Validate fictional speaker designs before rendering
+        run: python3 scripts/irodori-traveler-rf.py --plan
+      - name: Prepare the same pinned RF CPU and medium QA environment as enemy production
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+          python3 -m venv "$RUNNER_TEMP/asr"
+          "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Generate three fictional character sample anchors, raw and encoded QA
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-traveler-rf.py --shard "${{ matrix.shard }}" --upstream "$RUNNER_TEMP/irodori" --asr-python "$RUNNER_TEMP/asr/bin/python" --out audition
+      - name: Upload actual sample and QA artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traveler-audition-${{ matrix.shard }}
+          path: audition/
+          if-no-files-found: warn
+          retention-days: 7
+  collect:
+    if: always() && github.event.repository.private == false && github.ref == 'refs/heads/voice/irodori-traveler-elementary-rf'
+    needs: [audition]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            voice-production/traveler
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: traveler-audition-*
+          path: incoming
+      - name: Collect only qualified original voice samples and exact synthetic anchors
+        run: python3 scripts/irodori-traveler-rf.py --collect incoming --out voice-production/traveler/auditions
+      - name: Persist samples on isolated audition branch only (never main)
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git fetch --depth=1 origin refs/heads/voice/irodori-traveler-elementary-rf
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git add -- voice-production/traveler/auditions
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Persist original elementary audition anchors $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/voice/irodori-traveler-elementary-rf
+      - name: Complete audition requires all nine strictly qualified voices
+        run: python3 -c 'import json; l=json.load(open("voice-production/traveler/auditions/ledger.json")); assert len(l["accepted"])==9, l["missing"]'
