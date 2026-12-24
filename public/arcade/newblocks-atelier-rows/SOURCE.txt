@@ -1,0 +1,5 @@
+NewBlocksOnTheKid (New Blocks), Kevin Bates
+First-party public README reference: https://github.com/bateske/NewBlocksOnTheKid/tree/133fb6a27fbfe556d0ed301bd9274cd7cff77a39
+README.md exact Git blob 0c734e06bc37d1d31b5da8452f4fa54af6176893
+Upstream GPLv3 LICENSE exact Git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 (verbatim informational upstream license in COPYING.txt).
+FACTUAL RULES ONLY: five columns by ten rows; single blocks falling from randomly distributed horizontal starts; left/right; down, A or B drops a block; placed block +1, completed horizontal row +20; reaching the top loses. No upstream GPL source file was read, copied, linked or redistributed; no source algorithms, audiovisual materials, ROM or assets were used. Independently authored grid, scoring/state machine, hand-crafted challenge boards, original atelier ceramic imagery, new progression and validated local run save. The upstream license is provided for accurate provenance, not as a claim that GPL source is present here. No sound or music; original upstream audio was not accessed. Title attribution does not imply endorsement.

@@ -78,6 +78,18 @@ export const pocketDistributions = [
   { core: 'arcade/crystal-drift/core.wasm', required: true, notices: [
     'arcade/crystal-drift/COPYING.txt', 'arcade/crystal-drift/SOURCE.txt', 'arcade/crystal-drift/BUILD.txt',
   ]},
+  { core: 'arcade/prism-ball-lab/core.wasm', required: true, notices: [
+    'arcade/prism-ball-lab/COPYING.txt', 'arcade/prism-ball-lab/SOURCE.txt', 'arcade/prism-ball-lab/BUILD.txt',
+  ]},
+  { core: 'arcade/newblocks-atelier-rows/core.wasm', required: true, notices: [
+    'arcade/newblocks-atelier-rows/COPYING.txt', 'arcade/newblocks-atelier-rows/SOURCE.txt', 'arcade/newblocks-atelier-rows/BUILD.txt',
+  ]},
+  { core: 'arcade/seed-train-observatory/core.wasm', required: true, notices: [
+    'arcade/seed-train-observatory/COPYING.txt', 'arcade/seed-train-observatory/SOURCE.txt', 'arcade/seed-train-observatory/BUILD.txt',
+  ]},
+  { core: 'arcade/keyway-archive/core.wasm', required: true, notices: [
+    'arcade/keyway-archive/COPYING.txt', 'arcade/keyway-archive/SOURCE.txt', 'arcade/keyway-archive/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

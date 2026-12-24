@@ -1,0 +1,5 @@
+Build from project root with clang-19 and lld-19:
+sh scripts/build-newblocks-atelier-rows.sh core.wasm
+BLOCKS_NATIVE=1 sh scripts/build-newblocks-atelier-rows.sh blocks-native
+node scripts/test-newblocks-atelier-rows-native.mjs ./blocks-native ./core.wasm
+Source: vendor/learning-rogue-newblocks-atelier-rows/core.cpp. This is independent source, not built from the GPL project.

@@ -964,5 +964,29 @@
     "digest": "4900c147c03802ac3de888e158f0c59414b829e818ca91ec302c41e75d1d4d8c",
     "bytes": 1340,
     "evidence": "Actual short cave 11 native ticks into directional excavation; three of four crystals collected while stones and a roaming cave creature remain active."
+  },
+  "lab/pocket-prism-ball-lab": {
+    "file": "lab--pocket-prism-ball-lab.webp",
+    "digest": "7112eeeaa5b0cd87614bfe7a60adfd8a469cf76d0938d2c0d1826ddf54532660",
+    "bytes": 1088,
+    "evidence": "Actual full sixth board after five genuinely cleared rooms, age 6, four patterns, five remaining differently patterned crystals, real lock and switch layout."
+  },
+  "lab/pocket-newblocks-atelier-rows": {
+    "file": "lab--pocket-newblocks-atelier-rows.webp",
+    "digest": "c02a6f9b41001b8307c63f9663918c809fa95fe7fc21a41636e41b83f2e251aa",
+    "bytes": 3078,
+    "evidence": "Actual safe single-block drop, 1 placed and 1 point, next piece over remaining gap column 2, y=0 and real ghost landing y=9."
+  },
+  "yard/pocket-seed-train-observatory": {
+    "file": "yard--pocket-seed-train-observatory.webp",
+    "digest": "fe99ee2f6eaa6956837aa2e0672d0ddc0c33a2ebae9712782ab272d883476b9d",
+    "bytes": 1150,
+    "evidence": "Actual middle seed harvested into a pot and remaining train physically split into two heads, collected 1, remaining 3, age 12, 120 points."
+  },
+  "lab/pocket-keyway-archive": {
+    "file": "lab--pocket-keyway-archive.webp",
+    "digest": "a4bb714545b9818646ec31f4c775861756552ecd29dc2aaebf629d5e5c575c28",
+    "bytes": 1246,
+    "evidence": "Actual fourth archive after three legitimately completed routes, room 2, x110 y832, visited7, picked3, opened3, inventory0, uncollected key and locked door visible."
   }
 }

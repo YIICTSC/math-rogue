@@ -1,0 +1,9 @@
+Learning Rogue / Millipe: Seed-Train Observatory
+Independent integer C rules, reproducible clang-19 / lld-19 WASM.
+No upstream implementation or assets are used.
+
+sh scripts/build-seed-train-observatory.sh public/arcade/seed-train-observatory/core.wasm
+SEED_NATIVE=1 sh scripts/build-seed-train-observatory.sh /tmp/seed-native
+node scripts/test-seed-train-native.mjs /tmp/seed-native public/arcade/seed-train-observatory/core.wasm
+
+Exports: seed_begin, seed_tick, seed_get, memory. No imports. Silent.

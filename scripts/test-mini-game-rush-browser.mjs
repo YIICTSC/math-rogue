@@ -151,6 +151,10 @@ const expected=[
  "gym/pocket-lift-pulse-relay",
  "lab/pocket-nightlight-inspection",
  "lab/pocket-crystal-drift",
+ "lab/pocket-prism-ball-lab",
+ "lab/pocket-newblocks-atelier-rows",
+ "yard/pocket-seed-train-observatory",
+ "lab/pocket-keyway-archive",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

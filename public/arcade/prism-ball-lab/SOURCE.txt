@@ -1,0 +1,26 @@
+Diamonds: Prism Ball Lab / ダイヤモンズ 虹球実験室
+Learning Rogue original cabinet, inspired by the documented factual play rules of
+Diamonds on Arduboy (RedBug / kyuranGames, 2017). Distribution catalogue ID:
+Arcade/diamonds.hex; the catalogue calls the author redbug. Commit author RedBug:
+https://github.com/kyuranGames/diamonds/commit/8105b10bec29d8a856dee8ff4240c72eb8b357bd
+Pinned source: 8105b10bec29d8a856dee8ff4240c72eb8b357bd.
+Primary README: https://github.com/kyuranGames/diamonds/blob/8105b10bec29d8a856dee8ff4240c72eb8b357bd/README.md
+Git blob ba76addaac6abd2c09a80fde8bd435002947c02a
+Primary licence (MIT, copyright 2017 kyuranGames):
+https://github.com/kyuranGames/diamonds/blob/8105b10bec29d8a856dee8ff4240c72eb8b357bd/LICENSE
+Git blob 8443d8e8d4de6b531e699642f2cace26aef28d32
+Additional functional-rule evidence (no source imported):
+https://github.com/kyuranGames/diamonds/blob/8105b10bec29d8a856dee8ff4240c72eb8b357bd/src/game.cpp
+Git blob 90c7f157fb5c3dc2f6c475e7c462f0302f30b3ad, ball/control and contact rules around lines 264-523.
+Scope: independently authored left/right inertia for directly steering an
+automatically bouncing ball, selecting a pattern by contacting a switch,
+breaking only matching targets, and finishing via the seal after clearing
+the targets. Hazards consume a ball; new lab layouts, a switch for
+the initial pattern, scoring, finite starter room, eight original full rooms,
+all controls and rendering are Learning Rogue work.
+No upstream source code, binaries, ROM, layouts, sprites, font sheets, title
+branding, music or sound is shipped. The upstream README identifies separate
+Macintosh game ideas, graphics from an HP48 edition and a third-party song:
+none is reproduced, fetched as media, or used. COPYing notice is the exact
+reference licence, not a licence assertion for those third-party works or
+a claim of their authors' approval. The cabinet itself is silent.

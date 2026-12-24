@@ -1,0 +1,28 @@
+Learning Rogue: Millipe: Seed-Train Observatory (ミリピード 種子列の観測所)
+Independent classroom arcade interpretation using plant cultivation.
+
+Reference: Millipe (Arduboy), Thomas Buckland (Dreamer2345), 2018-2019.
+Repository https://github.com/Dreamer2345/Millipe
+Pinned commit cd30a3d471a3370441bc1be1ad0f72ae32892095
+LICENSE Git blob 90f5dd0364c8ca3d9bf184dd62fc331d6b7b83eb (MIT)
+README.md Git blob 42f754796fcf8a6c8bd180bcac66d28a7df71a3e
+Millipe/Centipede.cpp Git blob 1835b52fa0fcf225e5346ee323517e6eb3bd2f8c
+Millipe/Player.cpp Git blob d6add0e860cec1cedfee37867047534d76e1f945
+Millipe/Mushroom.cpp Git blob 649e7958e84f9ef54a9ac8979ca127771cf68a02
+
+The upstream README identifies Millipe as an Arduboy Centipede clone.
+The MIT notice in COPYING.txt is retained exactly as evidence for Millipe.
+It does not imply rights to the earlier arcade game's code, visual style,
+music, levels, characters, ROM, text, or particular expressive assets.
+No upstream source code, ROM, sprite, sound, music, level, art, logo, or
+branding is bundled. The new implementation references only the general
+mechanical facts of a linked procession with followers, direction reversal
+at obstacles, a middle collection that creates a new obstacle and splits
+the procession, and a tray-durability cost when a seed reaches the left.
+The setting, seed characters, all obstacle/pot layouts, light pulses, native
+integer simulation, scoring, waves and UI are original Learning Rogue work.
+The game intentionally contains no audio rather than reconstructing source
+music or effects.
+
+Independent source: vendor/learning-rogue-seed-train-observatory/observatory.c
+UI: src/mini-games/after-school-rush/pocket/seed-train-observatory/
