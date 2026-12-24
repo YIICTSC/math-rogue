@@ -9,10 +9,11 @@ export function keywayDriver({host,advance,hold,reach,tapControl}){
  const n=async k=>Number(await read(k));
  const want=(k,v)=>reach(async()=>String(await read(k))===String(v),'keyway '+k+'='+v);
  let finishing=false;
- async function until(test,name){await reach(async()=>{if(finishing&&await n('phase')===1)return true;if(await test())return true;assert.equal(await n('phase'),0,'unexpected terminal '+name);return false;},name);}
+ async function until(test,name){try{await reach(async()=>{if(finishing&&await n('phase')===1)return true;if(await test())return true;assert.equal(await n('phase'),0,'unexpected terminal '+name);return false;},name);}catch(err){throw Error(name+' at '+JSON.stringify(Object.fromEntries(await Promise.all(['level','room','x','y','ground','phase','age','inventory','picked','opened','map'].map(async k=>[k,await read(k)])))),{cause:err});}}
  async function press(mask){if(tapControl)await tapControl(mask);else{const release=await hold(keywayKeys[mask]);try{await advance(40);}finally{await release();}}await advance(70);}
  async function settle(){await until(async()=>await n('ground')===1,'actual landing');}
  async function walk(target){
+  if(finishing&&await n('phase')===1)return;
   const start=await n('x');if(start===target)return;
   const dir=start<target?R:L,release=await hold(keywayKeys[dir]);
   try{
@@ -29,13 +30,14 @@ export function keywayDriver({host,advance,hold,reach,tapControl}){
   }finally{await release();await advance(35);}
  }
  async function floor(){
-  await settle();if(await n('y')<FLOOR){
+  await settle();if(finishing&&await n('phase')===1)return;if(await n('y')<FLOOR){
    if(await n('y')===HIGH&&Math.abs(await n('x')-78)<=6)await walk(64);
+   if(finishing&&await n('phase')===1)return;
    await press(D);await until(async()=>await n('y')===FLOOR&&await n('ground')===1,'drop to floor');
   }
  }
  async function at(x,y){
-  await floor();await walk(x);
+  await floor();if(finishing&&await n('phase')===1)return;await walk(x);if(finishing&&await n('phase')===1)return;
   if(y*16!==FLOOR){await press(A);await until(async()=>await n('ground')===1&&await n('y')===y*16,'jump to surface '+y);}
  }
  const active=async()=>networks[await n('level')];

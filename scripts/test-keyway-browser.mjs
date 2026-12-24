@@ -102,7 +102,7 @@ try{
   await root.evaluate(e=>e.focus());await d.press(16);await d.want('scene','levels');await d.press(16);await d.want('stage',0);
   await d.lose();await d.press(16);await d.want('phase',0);await d.want('picked',0);await d.want('opened',0);
   for(let i=0;i<8;i++){
-   await d.want('stage',i);await d.collect();
+   console.log(engine+' full archive '+i);await d.want('stage',i);await d.collect();
    for(const next of networks[i].route){
     await d.pass(next);
     if(i===3&&next===2&&proof){
