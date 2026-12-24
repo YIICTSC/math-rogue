@@ -1,0 +1,87 @@
+name: LoveRush Heart Courier isolated proof
+on:
+  push:
+    branches: ['codex/rush-love-rush-heart-courier-148']
+    paths:
+      - '.github/workflows/love-rush-heart-courier-proof.yml'
+      - 'native-arcade/love-rush-heart-courier/**'
+      - 'public/arcade/love-rush-heart-courier/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-love-rush-heart-courier.webp'
+      - 'src/mini-games/after-school-rush/pocket/love-rush-heart-courier/**'
+      - 'scripts/build-love-rush-heart-courier.sh'
+      - 'scripts/test-heart-courier-*.mjs'
+      - 'scripts/fixtures/heart-courier-*'
+permissions:
+  contents: read
+concurrency:
+  group: rush-heart-courier-148-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-and-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify MIT code and separate noncommercial art notice; compare real traces
+        run: |
+          set -euo pipefail
+          remote=https://raw.githubusercontent.com/vampirics/LoveRush/993a2db547f0a5f36b971ba0846ad7030427dd47
+          curl -fsSL --retry 3 "$remote/LICENSE" -o "$RUNNER_TEMP/heart-license"
+          curl -fsSL --retry 3 "$remote/README.md" -o "$RUNNER_TEMP/heart-readme"
+          curl -fsSL --retry 3 "$remote/LoveRush/LoveRush.ino" -o "$RUNNER_TEMP/heart-rule"
+          curl -fsSL --retry 3 "$remote/images/BY-NC-SA.txt" -o "$RUNNER_TEMP/heart-art-license"
+          test "$(git hash-object "$RUNNER_TEMP/heart-license")" = d8efcb3c00d19e623d6f251674e18eae994c90fe
+          test "$(git hash-object "$RUNNER_TEMP/heart-readme")" = 4accf094c7f7c05b30c3d6329b716e8cbdc3882a
+          test "$(git hash-object "$RUNNER_TEMP/heart-rule")" = 9743a0062705c86bf3b73a53ae8ef81b91c2ce21
+          test "$(git hash-object "$RUNNER_TEMP/heart-art-license")" = e30f3363c54bc3a9d7e4b7b68c62593d6744c145
+          cmp "$RUNNER_TEMP/heart-license" public/arcade/love-rush-heart-courier/COPYING.txt
+          scripts/build-love-rush-heart-courier.sh "$RUNNER_TEMP/heart-1.wasm"
+          scripts/build-love-rush-heart-courier.sh "$RUNNER_TEMP/heart-2.wasm"
+          cmp "$RUNNER_TEMP/heart-1.wasm" "$RUNNER_TEMP/heart-2.wasm"
+          if [ -f public/arcade/love-rush-heart-courier/core.wasm ]; then cmp "$RUNNER_TEMP/heart-1.wasm" public/arcade/love-rush-heart-courier/core.wasm; else echo HEART_WASM_BASE64=$(base64 -w0 "$RUNNER_TEMP/heart-1.wasm"); fi
+          clang++-19 -std=c++17 -O2 -Wall -Wextra -Werror native-arcade/love-rush-heart-courier/core.cpp scripts/fixtures/heart-courier-native.cpp -o "$RUNNER_TEMP/heart"
+          node scripts/test-heart-courier-core.mjs "$RUNNER_TEMP/heart" "$RUNNER_TEMP/heart-1.wasm"
+          sha256sum "$RUNNER_TEMP/heart-1.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate strict TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/love-rush-heart-courier/LoveRushHeartCourier.tsx
+      - run: pnpm exec playwright install --with-deps "${{ matrix.engine }}"
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Rebuild exact native WASM for the browser
+        run: |
+          set -euo pipefail
+          scripts/build-love-rush-heart-courier.sh "$RUNNER_TEMP/heart-web.wasm"
+          if [ -f public/arcade/love-rush-heart-courier/core.wasm ]; then cmp "$RUNNER_TEMP/heart-web.wasm" public/arcade/love-rush-heart-courier/core.wasm; else cp "$RUNNER_TEMP/heart-web.wasm" public/arcade/love-rush-heart-courier/core.wasm; fi
+      - name: Play real flights and recapture the released scene
+        run: node scripts/test-heart-courier-browser.mjs
+        env:
+          HEART_ENGINE: ${{ matrix.engine }}
+          HEART_PROOF: heart-courier-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: heart-courier-${{ matrix.engine }}
+          path: heart-courier-proof
+          if-no-files-found: ignore

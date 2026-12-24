@@ -1,0 +1,17 @@
+LoveRush: Heart Courier / ラブラッシュ・ハート便
+Learning Rogue independent GAKURO POCKET game, mechanics reference only.
+
+Original Arduboy game LoveRush by Stephane Cote (vampirics).
+Verified pinned source:
+https://github.com/vampirics/LoveRush/tree/993a2db547f0a5f36b971ba0846ad7030427dd47
+MIT code notice: LICENSE blob d8efcb3c00d19e623d6f251674e18eae994c90fe (exact COPYING notice in COPYING.txt).
+README blob 4accf094c7f7c05b30c3d6329b716e8cbdc3882a.
+LoveRush/LoveRush.ino blob 9743a0062705c86bf3b73a53ae8ef81b91c2ce21.
+https://github.com/vampirics/LoveRush/blob/993a2db547f0a5f36b971ba0846ad7030427dd47/README.md
+README explicitly licenses graphics CC BY-NC-SA 4.0, not used.
+images/BY-NC-SA.txt blob e30f3363c54bc3a9d7e4b7b68c62593d6744c145.
+No source image, audio, melody, ROM, brand/logo, stage, sprites or source code are reused.
+Narrow mechanics only: collect hearts by contact, receive fuel and reward, after each 15 hearts gain a shield;
+light pulse mistakenly hitting heart loses points; clearing cloud yields points; cloud contact costs shield/charge.
+Independent five-lane world, deterministic patterns, fresh goals, progress and original drawn pixel graphics.
+Game is silent by design: no new music or sound effect assets; no original audio is loaded.

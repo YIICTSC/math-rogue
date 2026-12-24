@@ -1,0 +1,8 @@
+LoveRush: Heart Courier — original Learning Rogue implementation
+Native source: native-arcade/love-rush-heart-courier/core.cpp
+Rebuild: scripts/build-love-rush-heart-courier.sh /tmp/heart.wasm
+Toolchain: clang++-19 and wasm-ld-19, freestanding wasm32, no external imports.
+Native command: clang++-19 -std=c++17 -O2 -Wall -Wextra -Werror native-arcade/love-rush-heart-courier/core.cpp scripts/fixtures/heart-courier-native.cpp -o /tmp/heart-native
+Proof: node scripts/test-heart-courier-core.mjs /tmp/heart-native /tmp/heart.wasm
+Browser: HEART_ENGINE=chromium node scripts/test-heart-courier-browser.mjs (or webkit)
+The screenshot thumbnail is captured from an actual responsive browser cabinet. See SOURCE.txt for the separate MIT and noncommercial graphics terms.
