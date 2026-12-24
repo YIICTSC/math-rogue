@@ -1,0 +1,9 @@
+LATE (Little Arduboy Timekiller Endeavour), Bridge Builder mode
+Author: Владимир Борисов (Vladimir Borisov), core1024
+Distribution identity: Multi / LATE.hex — only Bridge Builder is referenced.
+Pinned first-party repository: https://github.com/core1024/LATE/tree/643440bf49257cf070cd54ab6e24e5e8122c7442
+MIT LICENSE at pin: 9f580bdd8628534f94d4689661f8a38b3f5211e2
+README.md: f3db4cce73a2f3ca99e1e7481a9820b33bc4b3e8
+game_bb.cpp: 9a5170062d732178f6861f969367c4d55e39d840
+Reference scope: hold to grow, release rotates a bridge, automatic travel; bridge tip must contact next platform; center tip awards bonus. The README acknowledges prior Stick Hero inspiration. No Stick Hero or other third-party code/character, expressive artwork, audio, layout, branding, or levels are copied. No other LATE mode is bundled. New Learning Rogue school courier, original platform geometry, display, and short/full run design. No upstream ROM/HEX or soundtrack is redistributed; upstream README explicitly notes no sound/music support.
+Standalone implementation authored for Learning Rogue. Preserve original MIT notice for provenance. See COPYING.txt.

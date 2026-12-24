@@ -139,6 +139,10 @@ const expected=[
  "yard/pocket-single-ennead-starcard",
  "yard/pocket-love-rush-heart-courier",
  "lab/pocket-cyber-symbol-grid",
+ "lab/pocket-tres-number-tile-merge",
+ "yard/pocket-obs-pulse-reversal",
+ "yard/pocket-bridge-builder-skyway",
+ "yard/pocket-keykat-it-uptime-desk",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

@@ -1,0 +1,14 @@
+Tres: Number Tile Merge / トレス・数札の合体工房
+Learning Rogue original number-tile cabinet.
+
+First-party rule reference: Tres, Casey Gold (cajogold), 2017.
+Repository: https://github.com/cajogold/tres
+Source revision: 8befbc9f536d2e0e8c61ae58d05e8f7840e1afdc
+Exact license: LICENSE Git blob e482a69f74bf63961f342c4ebc3e3b298523dc03 (MIT), reprinted verbatim as COPYING.txt.
+Rule evidence: tres/tileboard.h, Git blob 5b818a78cba44e9cfa12d525f5ec2227298a4c01.
+
+Only the abstract rule: one-square directional sweeps of a 4x4 board, complementary 1+2, equal tiles of value >=3, next tile enters a changed lane at its vacated far edge, and an actual board with no legal moves ends the attempt.
+
+Independent implementation: original C++ kernel, balanced deterministic preview deck, original fixed challenge layouts and endless deal sequence, all numeric LCD art, menus, fonts/geometry, save records, scores and fixtures. No upstream binary, ROM, font, sprite, animation, board distribution, soundtrack, sound effect, proprietary brand, or additional expression is included or fetched. Intentionally silent; no audio generation or audio reconstruction.
+
+Full original source in vendor/learning-rogue-tres-number-tile-merge and src/mini-games/after-school-rush/pocket/tres-number-tile-merge. Reproducible proof in scripts/test-tres-number-tile-native.mjs and scripts/test-tres-number-tile-browser.mjs.

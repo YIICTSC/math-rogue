@@ -155,4 +155,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-single-ennead-starcard": ["星札を取り合い、多数で勝とう。","Win the majority of starcards.","ほしふだを とりあい、おおいほうで かとう。"],
   "yard/pocket-love-rush-heart-courier": ["ハートを3つ集め、暗雲を1つ浄化しよう。","Collect 3 hearts; clear 1 cloud.","ハートを 3つ あつめ、くもを 1つ けそう。"],
   "lab/pocket-cyber-symbol-grid": ["符号の目標2つを完成させよう。","Complete both symbol sequences.","ふごうの もくひょうを 2つ そろえよう。"],
+  "lab/pocket-tres-number-tile-merge": ["数札を合わせて12を作ろう。","Merge tiles to make 12.","すうふだを あわせて 12を つくろう。"],
+  "yard/pocket-obs-pulse-reversal": ["光の信号を受信機に届けよう。","Send light to the receivers.","ひかりを うけとりきに とどけよう。"],
+  "yard/pocket-bridge-builder-skyway": ["橋を伸ばして、対岸に渡ろう。","Extend the bridge; cross the gap.","はしを のばして むこうへ わたろう。"],
+  "yard/pocket-keykat-it-uptime-desk": ["稼働率を保ち、故障した端末を直そう。","Keep terminals working; fix faults.","かどうりつを たもち、こわれた たんまつを なおそう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

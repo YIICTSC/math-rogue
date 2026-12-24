@@ -1,0 +1,9 @@
+.tres-number-tile-merge{width:min(100%,680px);display:grid;justify-items:center;margin-inline:auto;min-width:0;outline:none;color:#fff0bc;touch-action:none}
+.tres-number-tile-merge header{display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;padding:3px 6px;min-width:0}
+.tres-number-tile-merge h3{margin:0;font-size:clamp(12px,3vw,20px);font-weight:800;text-align:center;overflow-wrap:anywhere;flex:1}
+.tres-number-tile-merge header button,.tres-number-tile-merge figcaption button{min-height:36px;border-radius:7px;background:#223b44;color:#fff2c2;border:1px solid #78aba4}
+.tres-number-tile-merge figure{display:grid;align-content:start;justify-items:center;width:100%;margin:0;min-width:0}
+.tres-number-tile-merge figcaption{text-align:center;font-size:clamp(10px,2vw,13px);line-height:1.2;min-height:2.5em;padding:2px 4px}
+.tres-number-tile-merge footer{font-size:10px;line-height:1.15;text-align:center;padding:2px 3px;overflow-wrap:anywhere}.tres-number-tile-merge footer a{color:#c4f5df}
+.tres-number-tile-merge canvas{display:block;aspect-ratio:2/1;image-rendering:pixelated}
+@media(max-height:420px){.tres-number-tile-merge figcaption{font-size:10px;line-height:1.07;padding:1px 0;min-height:2.1em}.tres-number-tile-merge header{padding:0}.tres-number-tile-merge footer{padding:0;font-size:9px}}

@@ -54,6 +54,7 @@ import {batch137Modes,batch137Cases,playBatch137Short,assertBatch137Verdict,play
 import {batch141Modes,batch141Cases,playBatch141Short,assertBatch141Verdict,playBatch141Full} from './fixtures/rush-141-batch.mjs';
 import {batch145Modes,batch145Cases,playBatch145Short,assertBatch145Verdict,playBatch145Full} from './fixtures/rush-145-batch.mjs';
 import {batch149Modes,batch149Cases,playBatch149Short,assertBatch149Verdict,playBatch149Full} from './fixtures/rush-149-batch.mjs';
+import {batch153Modes,batch153Cases,playBatch153Short,assertBatch153Verdict,playBatch153Full} from './fixtures/rush-153-batch.mjs';
 import {bracketDriver,bracketSave,bracketKeys} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver,wordSave,wordKeys} from './fixtures/word-window-archive-rush-driver.mjs';
 import {wordRiddles} from './fixtures/word-window-riddles.mjs';
@@ -147,6 +148,7 @@ try {
   ...batch141Modes,
   ...batch145Modes,
   ...batch149Modes,
+  ...batch153Modes,
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
@@ -221,7 +223,7 @@ try {
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!batch149Modes.includes(mode)&&!batch145Modes.includes(mode)&&!batch141Modes.includes(mode)&&!batch137Modes.includes(mode)&&!batch133Modes.includes(mode)&&!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)&&!batch129Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!batch153Modes.includes(mode)&&!batch149Modes.includes(mode)&&!batch145Modes.includes(mode)&&!batch141Modes.includes(mode)&&!batch137Modes.includes(mode)&&!batch133Modes.includes(mode)&&!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)&&!batch129Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -527,6 +529,8 @@ try {
   assert.equal(pairs.length,948,'32 new real native paths join the unchanged 916');
   pairs.push(...batch149Cases());
   assert.equal(pairs.length,980,'32 new real native paths join the unchanged 948');
+  pairs.push(...batch153Cases());
+  assert.equal(pairs.length,1012,'32 new real native paths join the unchanged 980');
   const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly,shadowCase,wordCase,bracketCase,parcelCase,batchTest] of plan.cases){
@@ -546,6 +550,7 @@ try {
   const inBatch141=batch141Modes.includes(mode);
   const inBatch145=batch145Modes.includes(mode);
   const inBatch149=batch149Modes.includes(mode);
+  const inBatch153=batch153Modes.includes(mode);
   const hasBatchFixture=typeof mode.driver==='function'&&typeof mode.save==='string';
   if(batchTest)assert(hasBatchFixture,mode.type+' named scenario must provide a genuine input driver and full-game save key');
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -1518,6 +1523,8 @@ try {
    await playBatch117Short(batchArgs);
   }else if(inBatch121){
    await playBatch121Short(batchArgs);
+  }else if(inBatch153){
+   await playBatch153Short(batchArgs);
   }else if(inBatch149){
    await playBatch149Short(batchArgs);
   }else if(inBatch145){
@@ -2838,6 +2845,7 @@ try {
   if(inBatch137)await assertBatch137Verdict({...batchArgs,verdict});
   if(inBatch145)await assertBatch145Verdict({...batchArgs,verdict});
   if(inBatch149)await assertBatch149Verdict({...batchArgs,verdict});
+  if(inBatch153)await assertBatch153Verdict({...batchArgs,verdict});
   if(inBatch141)await assertBatch141Verdict({...batchArgs,verdict});
   if(mode.type==='starlitparcel'){
    const hit=parcelCase==='collision',outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
@@ -3598,6 +3606,9 @@ try {
    await playBatch117Full(batchArgs);
   }else if(inBatch121){
    await playBatch121Full(batchArgs);
+  }else if(inBatch153){
+   if(wins)await playBatch153Full(batchArgs);
+   else {assert(mode.discoverOnReady||(mode.discoverOnFirst&&batchTest==='first-cross-only'));assert.equal(await batchArgs.record(),null);}
   }else if(inBatch149){
    if(wins)await playBatch149Full(batchArgs);
    else {assert(mode.discoverOnReady);assert.equal(await batchArgs.record(),null);}

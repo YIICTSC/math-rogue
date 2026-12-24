@@ -17,6 +17,13 @@ on:
       - 'scripts/fixtures/rush-141-batch.mjs'
       - 'scripts/fixtures/rush-145-batch.mjs'
       - 'scripts/fixtures/rush-149-batch.mjs'
+      - 'scripts/fixtures/rush-153-batch.mjs'
+      - 'scripts/fixtures/tres-number-tile-driver.mjs'
+      - 'scripts/fixtures/tres-number-tile-oracle.mjs'
+      - 'scripts/fixtures/tres-number-tile-boards.json'
+      - 'scripts/fixtures/obs-pulse-reversal-rush-driver.mjs'
+      - 'scripts/fixtures/bridge-builder-skyway-driver.mjs'
+      - 'scripts/fixtures/keykat-it-uptime-desk-rush-driver.mjs'
       - 'scripts/fixtures/microcheckers-crown-path-rush-driver.mjs'
       - 'scripts/fixtures/single-ennead-starcard-driver.mjs'
       - 'scripts/fixtures/heart-courier-driver.mjs'
@@ -656,12 +663,12 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # Preserve each of the 163–164 real scenarios even when Playwright dependency installation stalls.
+    # Preserve each of the 168–169 real scenarios even when Playwright dependency installation stalls.
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 980 real paths (163–164 each).
+        # The full modulo partition retains 1012 real paths (168–169 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

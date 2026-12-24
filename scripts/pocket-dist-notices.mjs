@@ -45,6 +45,18 @@ export const pocketDistributions = [
   { core: 'arcade/cyber-symbol-grid/core.wasm', required: true, notices: [
     'arcade/cyber-symbol-grid/COPYING.txt', 'arcade/cyber-symbol-grid/SOURCE.txt', 'arcade/cyber-symbol-grid/BUILD.txt',
   ] },
+  { core: 'arcade/tres-number-tile-merge/core.wasm', required: true, notices: [
+    'arcade/tres-number-tile-merge/COPYING.txt', 'arcade/tres-number-tile-merge/SOURCE.txt', 'arcade/tres-number-tile-merge/BUILD.txt',
+  ] },
+  { core: 'arcade/obs-pulse-reversal/core.wasm', required: true, notices: [
+    'arcade/obs-pulse-reversal/COPYING.txt', 'arcade/obs-pulse-reversal/SOURCE.txt', 'arcade/obs-pulse-reversal/BUILD.txt',
+  ] },
+  { core: 'arcade/bridge-builder-skyway/core.wasm', required: true, notices: [
+    'arcade/bridge-builder-skyway/COPYING.txt', 'arcade/bridge-builder-skyway/SOURCE.txt', 'arcade/bridge-builder-skyway/BUILD.txt',
+  ] },
+  { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
+    'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
+  ] },
   { core: 'arcade/greenhouse-switch-carts/core.wasm', required: true, notices: [
     'arcade/greenhouse-switch-carts/COPYING.txt', 'arcade/greenhouse-switch-carts/SOURCE.txt', 'arcade/greenhouse-switch-carts/BUILD.txt',
   ] },

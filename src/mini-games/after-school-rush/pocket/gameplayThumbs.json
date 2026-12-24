@@ -892,5 +892,29 @@
     "digest": "291ef6daac09121e9de126dcb990f28516c211b2bf71e5137c2d2f11ef21cba1",
     "bytes": 2612,
     "evidence": "Real alternating row and column route: four inserted symbols, first exact goal complete (90/180), second target still unfinished."
+  },
+  "lab/pocket-tres-number-tile-merge": {
+    "file": "lab--pocket-tres-number-tile-merge.webp",
+    "digest": "c6067496c49bf513c1714bbf1d77a85e9a234545b3557c44d4c2b7d5839b9255",
+    "bytes": 1734,
+    "evidence": "After two real one-cell slides, the freshly entered edge tile and next number are visible while 12 is not yet made."
+  },
+  "yard/pocket-obs-pulse-reversal": {
+    "file": "yard--pocket-obs-pulse-reversal.webp",
+    "digest": "a5f12a857c1a16900428919a8347ba7b591c0a7557b6a959209fd260eaa5acd3",
+    "bytes": 656,
+    "evidence": "At true tick 135: 1/2 signals delivered, two in transit, moving mist panels and two visible receiver rings. Not terminal."
+  },
+  "yard/pocket-bridge-builder-skyway": {
+    "file": "yard--pocket-bridge-builder-skyway.webp",
+    "digest": "462202045eec82a2e768015ea861d21536a831f6c2469c3bdef34a7c2de11edc",
+    "bytes": 1864,
+    "evidence": "Actual frame 9 of a 24-pixel bridge rotation after a real A hold and release; central alignment, crossed 0, score 0, still moving."
+  },
+  "yard/pocket-keykat-it-uptime-desk": {
+    "file": "yard--pocket-keykat-it-uptime-desk.webp",
+    "digest": "9665608edf9005a0aa98d02caaae687e40f7c9a409a82a4d6862575a17812e9b",
+    "bytes": 848,
+    "evidence": "One faulty classroom terminal switched OFF with genuine D-pad/A inputs, another fault remains. Both online percentage and selected state visible before switching ON."
   }
 }

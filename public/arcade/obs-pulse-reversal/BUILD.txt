@@ -1,0 +1,18 @@
+OBS Pulse Reversal Courier independent native game
+Source: vendor/learning-rogue-obs-pulse-reversal/pulse.cpp
+Reference and license: SOURCE.txt and COPYING.txt
+Reproduce: sh scripts/build-obs-pulse-reversal.sh
+Native verification: PULSE_NATIVE=1 sh scripts/build-obs-pulse-reversal.sh /tmp/pulse-native
+LLVM compiler: Ubuntu clang 19, lld 19 (exact reproducibility asserted in official CI).
+The shipped core is a native WASM simulation, not an Arduboy ROM.
+Core receipt (official isolated proof at source commit 974570da6f97ecc220499ab152fb6606e72666df):
+core.wasm, 4384 bytes
+SHA-256 16467ccd9a0636618cb5786536519b7ea485ddf44360790956764d26201212f8
+Git blob 0776d6a09b7c9d7d4fb7983a4f5dbdc11e0258ae
+Native and WASM compare 18,665 operations over 92 fields each (including all
+8 actual full captures, the mirrored short route, true failures and refusal).
+Gameplay thumbnail: short route tick 135 with one signal delivered and both
+optical slots in transit; actual 128x64 LCD scaled to 256x128 by nearest
+neighbor and losslessly encoded. No fabricated screenshot or upstream art.
+SHA-256 a5f12a857c1a16900428919a8347ba7b591c0a7557b6a959209fd260eaa5acd3
+Capture proof: scripts/test-obs-pulse-reversal-browser.mjs

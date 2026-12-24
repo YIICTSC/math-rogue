@@ -52,7 +52,21 @@ const heart149Thumb={id:'yard/pocket-love-rush-heart-courier',mode:'short',shell
  input:[{keys:[],ms:2500,until:{attr:'data-heart-hearts',equals:'1'},after:0},
  ...['ArrowRight','ArrowRight','z'].map(key=>({keys:[key],ms:35,after:35})),
  {keys:[],ms:1200,until:{attr:'data-heart-clouds',equals:'1'},after:0},{keys:[],ms:800,until:{attr:'data-heart-age',equals:'78'},after:0}]};
+import {tresThumbRecipe} from './tres-number-tile-driver.mjs';
+import {pulseThumbRecipe as obsPulseThumbRecipe,pulseShortPath as obsThumbPath} from './obs-pulse-reversal-rush-driver.mjs';
+import {uptimeThumbRecipe} from './keykat-it-uptime-desk-rush-driver.mjs';
+// Canonical assets are captured by the isolated real native browser proofs.
+const optical153Thumb={...obsPulseThumbRecipe,mode:'short',
+ input:[...obsThumbPath.flatMap((age,i)=>[{keys:[],ms:(age-(i?obsThumbPath[i-1]:0))*1000/30,until:{attr:'data-pulse-age',equals:String(age)},after:0},{keys:['z'],ms:34,after:0}]),{keys:[],ms:125,until:{attr:'data-pulse-age',equals:'135'},after:0}]
+};
+const bridge153Thumb={id:'yard/pocket-bridge-builder-skyway',shell:'.skyway-bridge',mode:'short',initialMs:85,
+ ready:{attr:'data-bridge-scene',equals:'field'},phase:{attr:'data-bridge-status',values:['0']},
+ witness:{attr:'data-bridge-frame',values:['9']},
+ evidence:"Actual frame 9 of a 24-pixel bridge rotation after a real A hold and release; central alignment, crossed 0, score 0, still moving.",
+ input:[{keys:['z'],ms:2500,until:{attr:'data-bridge-length',equals:'24'},after:0},{keys:[],ms:600,until:{attr:'data-bridge-frame',equals:'9'},after:0}]
+};
 export const recentThumbRecipes=[
+ tresThumbRecipe,optical153Thumb,bridge153Thumb,uptimeThumbRecipe,
  crownThumbRecipe,starThumbRecipe,heart149Thumb,cyberThumbRecipe,
  tunnel145Thumb,skateThumbRecipe,shelfThumbRecipe,water145Thumb,
  sprint138Thumb,wordsThumbRecipe,clinicThumbRecipe,gear141Thumb,

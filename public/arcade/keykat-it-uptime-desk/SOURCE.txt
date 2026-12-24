@@ -1,0 +1,17 @@
+Learning Rogue: fictional classroom terminal care
+KeyKat IT: Uptime Desk / まなび端末の稼働デスク
+Original factual mechanic reference: keykat-it, pngwen.
+https://github.com/pngwen/keykat-it/tree/2ddac6fac89de14ee0df6f71e13177298c10a4fc
+Pinned original README (mechanical facts only, git blob 6d3173349a5d23aff8256c302a23422b1e364339):
+https://github.com/pngwen/keykat-it/blob/2ddac6fac89de14ee0df6f71e13177298c10a4fc/README.md
+Pinned original license notice (GNU GPL version 3, git blob 94a9ed024d3859793618152ea559a168bbcbb5e2):
+https://github.com/pngwen/keykat-it/blob/2ddac6fac89de14ee0df6f71e13177298c10a4fc/LICENSE
+The original project's authorship and GPL terms remain its own. No original
+source, ROM, visual expression, UI, assets, sounds, melodies, or level data were
+read or used. Only three factual mechanics from its public README were
+consulted: keep at least 25 percent of machines operative, power-cycle a broken
+machine off then on, faults increase over time. The independent Learning Rogue
+implementation's simulation, C/WASM, visuals, naming in Japanese, controls
+mapping, classroom terminals, save data and levels were separately authored.
+No new sound or copied audio is present. There is no GPL source distribution
+from upstream in this implementation.
