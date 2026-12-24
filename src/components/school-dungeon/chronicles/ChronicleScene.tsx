@@ -1,3 +1,4 @@
+import {isElementaryProtagonist} from '../../../three/protagonistCatalog';
 import {audioService} from '../../../services/audioService';
 import {hasEstablishedDungeonVoice} from '../student/battleVoicePolicy';
 import React from 'react';
@@ -7,7 +8,7 @@ import {chronicleHero} from './story';
 import {studentHero} from '../student/content';
 import './chronicles.css';
 export function ChronicleScene({scene,line,text,advance,choose,replay=false,onClose,closeLabel}:{scene:ReturnType<typeof chronicleScene>;line:number;text:(ja:string,en:string)=>string;advance:()=>void;choose:(branch:ChronicleBranch)=>void;replay?:boolean;onClose?:()=>void;closeLabel?:string}){
- React.useEffect(()=>{audioService.stopDungeonChronicleVoices(true);if(line===0&&scene.ending){if(!hasEstablishedDungeonVoice(scene.heroId))void audioService.playDungeonChronicleVoiceFile(scene.heroId,'ending-'+scene.branch);}return()=>audioService.stopDungeonChronicleVoices();},[scene.routeId,scene.heroId,scene.stage,scene.ending,scene.branch,line]);
+ React.useEffect(()=>{audioService.stopDungeonChronicleVoices(true);if(line===0&&scene.ending){if(!isElementaryProtagonist(scene.heroId)&&!hasEstablishedDungeonVoice(scene.heroId))void audioService.playDungeonChronicleVoiceFile(scene.heroId,'ending-'+scene.branch);}return()=>audioService.stopDungeonChronicleVoices();},[scene.routeId,scene.heroId,scene.stage,scene.ending,scene.branch,line]);
  const current=scene.lines[Math.min(line,scene.lines.length-1)],done=line>=scene.lines.length-1,hero=studentHero(scene.heroId),profile=chronicleHero(scene.heroId);
  const speaker=current.speaker[0]===scene.npc[0]?'right':current.speaker[0]===hero.name?'left':'narrator';
  const sequence:Reaction[][]=[['neutral','concern','concern','concern','resolve','neutral'],['concern','concern','concern','resolve','concern','resolve'],['neutral','concern','resolve','concern','resolve','resolve'],['neutral','concern','resolve','joy','joy','joy']];

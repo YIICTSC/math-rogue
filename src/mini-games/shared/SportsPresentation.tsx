@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {PROTAGONISTS} from '../../three/protagonistCatalog';
+import {PROTAGONISTS,isElementaryProtagonist} from '../../three/protagonistCatalog';
 import {assetUrl} from '../../utils/assetPaths';
 import {trans} from '../../utils/textUtils';
 import type {LanguageMode} from '../../types';
@@ -38,14 +38,14 @@ export default function SportsPresentation({sport,stream,events,actors,paused=fa
    if(e.kind==='referee'){cues.push({id:`referee/${sport}/${e.call}`,priority:1});continue;}
    const index=currentActors.current.findIndex(a=>a.id===e.actor),actor=currentActors.current[index];if(!actor)continue;
    const speaker=sportsSpeaker(actor.avatar,Math.max(0,index));
-   if(e.kind==='special'){if(sport==='golf'||!!viewerId&&actor.owner===viewerId)setCutin({key:`${stream}:${e.id}`,speaker,name:actor.name});else setCutin(null);cues.push({id:`${speaker}/${sport}/special`,priority:2});}
-   else cues.push({id:`${speaker}/${sport}/action`,priority:0});
+   if(e.kind==='special'){if(sport==='golf'||!!viewerId&&actor.owner===viewerId)setCutin({key:`${stream}:${e.id}`,speaker,name:actor.name});else setCutin(null);if(!isElementaryProtagonist(speaker))cues.push({id:`${speaker}/${sport}/special`,priority:2});}
+   else if(!isElementaryProtagonist(speaker))cues.push({id:`${speaker}/${sport}/action`,priority:0});
   }
   queue.current?.enqueue(cues);
  },[events,stream,sport,paused,focusActor,viewerId]);
  useEffect(()=>{
   if(!reaction||reactionCursor.current===reaction.key)return;reactionCursor.current=reaction.key;
-  if(!stream||paused||document.hidden||!(DUNGEON_CHRONICLE_VOICE_ACTORS as readonly string[]).includes(reaction.hero))return;
+  if(!stream||paused||document.hidden||isElementaryProtagonist(reaction.hero)||!(DUNGEON_CHRONICLE_VOICE_ACTORS as readonly string[]).includes(reaction.hero))return;
   const dash=/^(high-school|magic)-/.test(reaction.hero),kind=reaction.kind;
   const id=kind==='pickup'||kind==='equip'?`chronicle:${reaction.hero}:${kind}`:dash?`dash:${reaction.hero}:${kind==='cheer'?'upgrade':'damage'}`:`chronicle:${reaction.hero}:${kind==='cheer'?'equip':'heal'}`;
   // Reactions wait for the technique call and official judgment to finish.

@@ -2,7 +2,7 @@ import {specialArt} from './specialArt';
 import React,{useEffect,useRef,useState} from 'react';
 import {audioService} from '../../services/audioService';
 import {assetUrl} from '../../utils/assetPaths';
-import {PROTAGONISTS} from '../../three/protagonistCatalog';
+import {PROTAGONISTS,isElementaryProtagonist} from '../../three/protagonistCatalog';
 import {trans} from '../../utils/textUtils';
 import type {LanguageMode} from '../../types';
 import {AcademyBroadcastPlanner,AcademyBroadcastQueue} from './broadcast';
@@ -27,8 +27,8 @@ export default function AcademyPresentation({match,paused,languageMode}:{match:M
     if(event.at-(lastSpecial.current.get(actor.id)??-10)<1.4)continue;
     lastSpecial.current.set(actor.id,event.at);
     if(match.sport!=='festival'&&event.move)setCutin({hero:actor.hero,move:event.move,key:`${match.id}:${event.id}`});
-    queue.current?.enqueue({key:`athlete:${event.id}`,clips:[`${actor.hero}/${match.sport}/special`],priority:2,expiresAt:now+2500});
-   }else if(['hit','catch'].includes(event.kind)&&actor.id===match.selected&&performance.now()-lastRoutine.current>1500){lastRoutine.current=performance.now();queue.current?.enqueue({key:`athlete:${event.id}`,clips:[`${actor.hero}/${match.sport}/action`],priority:0,expiresAt:now+1200});}
+    if(!isElementaryProtagonist(actor.hero))queue.current?.enqueue({key:`athlete:${event.id}`,clips:[`${actor.hero}/${match.sport}/special`],priority:2,expiresAt:now+2500});
+   }else if(!isElementaryProtagonist(actor.hero)&&['hit','catch'].includes(event.kind)&&actor.id===match.selected&&performance.now()-lastRoutine.current>1500){lastRoutine.current=performance.now();queue.current?.enqueue({key:`athlete:${event.id}`,clips:[`${actor.hero}/${match.sport}/action`],priority:0,expiresAt:now+1200});}
   }
   for(const sequence of planner.current.sequences(match,events,now))queue.current?.enqueue(sequence);
  },[match.id,match.serial,paused]);

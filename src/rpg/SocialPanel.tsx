@@ -1,3 +1,4 @@
+import {isElementaryProtagonist,rpgProtagonist} from '../three/protagonistCatalog';
 import WordTeacher from './WordTeacher';
 import ConversationVoiceSettings from "./ConversationVoiceSettings";
 import { validConversationVoice } from "./conversationVoice";
@@ -69,7 +70,7 @@ export default function SocialPanel({
         <h2>主人公と交流</h2>
         <button onClick={onBuilder}>オリジナル主人公を作る</button>
         <p>{me.hero?.name || me.name}</p>
-        <ConversationVoiceSettings languageMode={languageMode} voice={memory.conversationVoice} onChange={conversationVoice => onMemory({ ...memory, conversationVoice })}/>
+        {isElementaryProtagonist(rpgProtagonist(me.profile,Boolean(me.hero)))?<p>{languageMode==='ENGLISH'?'This protagonist has no voice.':languageMode==='HIRAGANA'?'このしゅじんこうは ボイスなしです。':'この主人公はボイスなしです。'}</p>:<ConversationVoiceSettings languageMode={languageMode} voice={memory.conversationVoice} onChange={conversationVoice => onMemory({ ...memory, conversationVoice })}/>}
         <label>
           会話の性格
           <select

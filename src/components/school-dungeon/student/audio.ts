@@ -1,3 +1,4 @@
+import {isElementaryProtagonist} from '../../../three/protagonistCatalog';
 import type {TechniqueSpeechMode} from '../techniques/voiceParts';
 import {chronicleVoicePath} from '../chronicles/voices';
 import {dungeons1BattleVoice,dungeons2BattleVoice,mainBattleVoiceIdentity} from './battleVoicePolicy';
@@ -23,7 +24,7 @@ export function createStudentAudio(audio:AudioPort,now=()=>performance.now(),ran
  const effects=new Map<StudentAudioAction,number>();
  const previousD2=new Map<string,string>();
  return {playTechnique(heroId:string,techniqueId:string,mode:TechniqueSpeechMode='normal'){
-  if(!audio.playDungeons1TechniqueVoice||!audio.canPlayConversationVoice())return;
+  if(isElementaryProtagonist(heroId)||!audio.playDungeons1TechniqueVoice||!audio.canPlayConversationVoice())return;
   const key=heroId+':'+techniqueId;if(techniquePending&&activeTechnique===key)return;
   const generation=++techniqueGeneration;techniquePending=true;activeTechnique=key;lastVoice=now();
   try{void Promise.resolve(audio.playDungeons1TechniqueVoice(heroId,techniqueId,mode)).catch(()=>false).finally(()=>{if(generation===techniqueGeneration){techniquePending=false;activeTechnique='';}});}catch{if(generation===techniqueGeneration){techniquePending=false;activeTechnique='';}}
@@ -45,6 +46,8 @@ export function createStudentAudio(audio:AudioPort,now=()=>performance.now(),ran
   else if(action==='equip')audio.playStatusEffectSound('block');
   else if(action==='item')audio.playStatusEffectSound('buff');
   else audio.playBattleSound(action==='win'?'win':action==='defeat'?'lose':action==='stairs'?'jump':'select');
+  // Elementary protagonists have effects, but never speech (including saved/story actions).
+  if(isElementaryProtagonist(heroId))return;
   // No queued lines: an action that occurs during speech stays silent.
   if(pending||techniquePending||time-lastVoice<3200||!audio.canPlayConversationVoice())return;
   const chance=finish?1:chances[action]||0;

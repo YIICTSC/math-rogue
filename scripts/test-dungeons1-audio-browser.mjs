@@ -46,7 +46,7 @@ else root.render(params.has('hook')?<HookProbe/>:<Game languageMode="ENGLISH" on
   await page.waitForFunction(() => window.__calls.length > 0);
   assert.deepEqual(await page.evaluate(() => window.__calls), [['playStatusEffectSound', 'block']]);
   console.log('PASS hook: walking and cloned equipment are silent; real equipment SE remains');
-  for (const hero of ['high-school-warrior', 'magic-akari']) {
+  for (const hero of ['high-school-warrior', 'magic-akari','elementary-warrior']) {
   await page.goto(base);await page.getByRole('button', { name: 'New game', exact: true }).click();await page.getByRole('button', { name: 'Begin this journey', exact: true }).click();await page.locator('.d2-pixel-town').waitFor();await page.waitForFunction(() => window.__game && window.__adventure);
     await page.waitForTimeout(200);
     await page.evaluate(hero => {
@@ -68,20 +68,21 @@ else root.render(params.has('hook')?<HookProbe/>:<Game languageMode="ENGLISH" on
     });
     await page.waitForFunction(() => window.__game.enemies.length === 1);
     await page.evaluate(() => window.__game.handleActionBtn());
-    await page.waitForFunction(() => window.__calls.some(c=>c[0].includes('VoiceFile')));
+    await page.waitForFunction(() => window.__calls.some(c=>c[0]==='playAttackEffectSound'));
+    if(!hero.startsWith('elementary-'))await page.waitForFunction(()=>window.__calls.some(c=>c[0].includes('VoiceFile')));else await page.waitForTimeout(200);
     const voices = await page.evaluate(() => window.__calls.filter(c=>c[0].includes('VoiceFile')));
-    assert.deepEqual(voices, [hero.startsWith('magic-') ? ['playMagicVoiceFile','AKARI','spell-1'] : ['playHighSchoolVoiceFile','WARRIOR','finish-1']]);
+    assert.deepEqual(voices, hero.startsWith('elementary-')?[]:[hero.startsWith('magic-') ? ['playMagicVoiceFile','AKARI','spell-1'] : ['playHighSchoolVoiceFile','WARRIOR','finish-1']]);
     await page.screenshot({ path: `${out}/${hero}.png` });console.log('PASS real dungeon movement and finisher:', hero);
   }
   for (const hero of ['high-school-warrior', 'magic-akari', 'elementary-warrior', 'dungeons2-lyria']) {
     await page.goto(base + '?sceneHero=' + hero);await page.locator('.dialogue-chronicle').waitFor();
     await page.waitForTimeout(100);
     const voices = await page.evaluate(() => window.__calls.filter(c=>c[0].includes('VoiceFile')));
-    assert.equal(voices.length, hero.startsWith('high-school-') || hero.startsWith('magic-') || hero.startsWith('dungeons2-') ? 0 : 1);
+    assert.equal(voices.length, 0);
     assert(await page.locator('.conversation-script').innerText());
   }
   await page.goto(base + '?sceneHero=high-school-warrior&npc=1');await page.locator('.dialogue-chronicle').waitFor();await page.waitForTimeout(100);
   assert(!(await page.evaluate(() => window.__calls)).some(c=>c[1]?.startsWith('npc-')),'NPC dialogue remains silent');
   assert.deepEqual(errors, []);
-  console.log('PASS: real WARRIOR/AKARI dungeon walking is silent, kills use the main-battle bank, cloned equipment is silent, real equip SE remains, unreferenced hero endings are skipped, NPC dialogue is silent and elementary hero endings remain.');
+  console.log('PASS: real WARRIOR/AKARI dungeon walking is silent, kills use the main-battle bank, cloned equipment is silent, real equip SE remains, unreferenced hero endings are skipped, NPC dialogue is silent and elementary hero endings keep subtitles without speech.');
 } finally { await browser?.close();server?.httpServer?.closeAllConnections();await server?.close();await fs.rm(entry,{force:true}); }

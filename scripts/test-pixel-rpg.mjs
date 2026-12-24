@@ -57,9 +57,11 @@ try{
   assert(m.PROTAGONISTS.concat(m.ABYSS_HEROES).every(hero=>m.HEROES[hero.id]));
   const actorVoice=m.resolveBattleVoice('dungeons2-lyria','attack',()=>0);
   assert.deepEqual(actorVoice,{theme:'dungeons2',id:'lyria',file:'attack'});
-  const voices=m.HERO_LIST.map(hero=>m.resolveBattleVoice(hero.id,'attack',()=>0));
-  assert(voices.every(Boolean),'All 53 travelers have their own attack voice assigned');
-  assert.equal(new Set(voices.map(voice=>`${voice.theme}:${voice.id}`)).size,53);
+  const silent=m.HERO_LIST.filter(hero=>hero.id.startsWith('elementary-')),voiced=m.HERO_LIST.filter(hero=>!hero.id.startsWith('elementary-'));
+  assert.equal(silent.length,9);for(const hero of silent)for(const action of ['attack','skill','ultimate','damage','heal','win','defeat'])assert.equal(m.resolveBattleVoice(hero.id,action,()=>0),undefined);
+  const voices=voiced.map(hero=>m.resolveBattleVoice(hero.id,'attack',()=>0));
+  assert(voices.every(Boolean),'All 44 other travelers retain their own attack voice');
+  assert.equal(new Set(voices.map(voice=>`${voice.theme}:${voice.id}`)).size,44);
   const guests=m.HERO_LIST.filter(hero=>m.guestSpriteUrl(hero.id));
   assert.equal(guests.length,9);
   for(const {id} of guests)assert((await stat(`public/sprites/pixel-rpg/guests/${id}.webp`)).size>0);
