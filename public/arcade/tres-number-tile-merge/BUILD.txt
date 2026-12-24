@@ -1,0 +1,12 @@
+Reproducible Tres Number Tile Merge original kernel
+Toolchain: clang++-19, lld-19, C++17; WASM target wasm32, -Oz, -nostdlib, no entry or imports.
+From repository root:
+  node scripts/generate-tres-number-tile-board-header.mjs /tmp/boards.hpp
+  cmp /tmp/boards.hpp vendor/learning-rogue-tres-number-tile-merge/boards.hpp
+  sh scripts/build-tres-number-tile-merge.sh /tmp/tres.wasm
+  cmp /tmp/tres.wasm public/arcade/tres-number-tile-merge/core.wasm
+  TRES_NATIVE=1 sh scripts/build-tres-number-tile-merge.sh /tmp/tres-native
+  node scripts/test-tres-number-tile-native.mjs /tmp/tres-native /tmp/tres.wasm
+
+Exports: tm_begin, tm_press, tm_clock, tm_cut, tm_get.
+The native trace uses identical 48 observed fields per transition. Independent JS rules and search verify actual one-cell movement, legal merges, viable challenge solutions, real jam losses, preview entries, untouched invalid moves, terminal invariance, both timers, elapsed untimed play, and independent endless deals. Browser proof exercises real DOM keyboard/touch controls and captures actual 128x64 LCD pixels.
