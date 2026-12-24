@@ -20,7 +20,7 @@ function heldControls(o,keys,tag){
  async function set(mask){
   if(mask===current)return;const bits=Object.keys(keys).map(Number),off=bits.filter(b=>(current&b)&&!(mask&b)),on=bits.filter(b=>(mask&b)&&!(current&b));
   if(o.touch){cdp??=await o.page.context().newCDPSession(o.page);
-   if(off.length)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:mask?await Promise.all(off.map(point)):[]});
+   if(off.length){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:mask?await Promise.all(off.map(point)):[]});for(const bit of off)points.delete(bit);}
    if(on.length)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:await Promise.all(on.map(point))});
   }else{for(const b of off)await o.page.keyboard.up(keys[b]);for(const b of on)await o.page.keyboard.down(keys[b]);}
   current=mask;
@@ -127,7 +127,7 @@ export async function assertBatch157Verdict({mode,test,wins,driver:g,verdict,pag
  if(!wins)await noScore(record,saved,mode,reach,!!mode.discoverOnReady||mode.qualifiedTests.includes(test));else assert.equal(await record(),null);
 }
 export async function enterBatch157Full(mode,g,host,index){
- await g.want('scene','title');await host.focus();
+ await g.want('scene','title');await host.locator('['+mode.control+'="16"]:enabled').waitFor({timeout:30_000});await host.focus();
  if(mode.fullKind==='bounce'){if(index)await g.press(2);await g.want('selected',index);await g.press(16);await g.want('scene','field');await g.want('stage',index);return;}
  await g.press(16);
  if(mode.fullKind==='curly'){await g.want('scene','setup');while((await g.n('mode'))!==3)await g.press(8);await g.press(16);await g.want('scene','field');await g.want('mode',3);return;}
