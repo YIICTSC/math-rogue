@@ -1,0 +1,107 @@
+name: Seed Bounce Rescue independent arcade proof
+on:
+  push:
+    branches: ['codex/rush-seed-bounce-rescue-169']
+permissions:
+  contents: read
+concurrency:
+  group: seed-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-seed-bounce
+            public/arcade/seed-bounce-rescue
+            scripts/build-seed-bounce.sh
+            scripts/test-seed-bounce-core.mjs
+            scripts/fixtures/seed-bounce-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/Press-Play-On-Tape/FirePanic/700038d43205a6a757d2f4a35cee14b29684c787
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/seed-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/seed-readme"
+          test "$(git hash-object "$RUNNER_TEMP/seed-license")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/seed-readme")" = f5cd9d5cf3d4d851781d2bede81a277d9a6262b2
+          cmp "$RUNNER_TEMP/seed-license" public/arcade/seed-bounce-rescue/COPYING.txt
+          sh scripts/build-seed-bounce.sh "$RUNNER_TEMP/seed.wasm"
+          sh scripts/build-seed-bounce.sh "$RUNNER_TEMP/seed2.wasm"
+          cmp "$RUNNER_TEMP/seed.wasm" "$RUNNER_TEMP/seed2.wasm"
+          SEED_NATIVE=1 sh scripts/build-seed-bounce.sh "$RUNNER_TEMP/seed-native"
+          node scripts/test-seed-bounce-core.mjs "$RUNNER_TEMP/seed-native" "$RUNNER_TEMP/seed.wasm"
+          if [ -f public/arcade/seed-bounce-rescue/core.wasm ]; then
+            cmp "$RUNNER_TEMP/seed.wasm" public/arcade/seed-bounce-rescue/core.wasm
+          else
+            printf 'SEED_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/seed.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/seed.wasm"
+          git hash-object "$RUNNER_TEMP/seed.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-seed-bounce/
+            /public/arcade/seed-bounce-rescue/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-seed-bounce-rescue.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/seed-bounce-rescue/SeedBounceRescue.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 seed groups and actual carts, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-seed-bounce.sh "$RUNNER_TEMP/seed-screen.wasm"
+          if [ -f public/arcade/seed-bounce-rescue/core.wasm ]; then
+            cmp "$RUNNER_TEMP/seed-screen.wasm" public/arcade/seed-bounce-rescue/core.wasm
+          else
+            export SEED_TEMP_WASM="$RUNNER_TEMP/seed-screen.wasm"
+          fi
+          node scripts/test-seed-bounce-browser.mjs
+          if [ "$SEED_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-seed-bounce-rescue.webp
+            real=seed-proof/lab--pocket-seed-bounce-rescue.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'SEED_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          SEED_ENGINE: ${{ matrix.engine }}
+          SEED_PROOF: seed-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: seed-proof-${{ matrix.engine }}
+          path: seed-proof
+          if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.
