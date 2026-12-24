@@ -1,0 +1,141 @@
+name: Kotoba Life four ACE score proof
+on:
+  push:
+    branches: ['codex/kotoba-life-ace-score-20261224']
+    paths:
+      - '.github/workflows/kotoba-ace-proof.yml'
+      - 'src/mini-games/kotoba-life/**'
+      - 'scripts/**/*kotoba-ace*'
+      - 'public/bgm-new/kotoba-life/ace/**'
+      - 'public/web-audio/bgm-new/kotoba-life/ace/**'
+permissions:
+  contents: read
+concurrency:
+  group: kotoba-ace-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/kotoba-life/ace/
+            /public/web-audio/bgm-new/kotoba-life/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Project types and existing Kotoba life rules
+        run: |
+          pnpm exec tsc -p tsconfig.typecheck.json --noEmit
+          node scripts/test-kotoba-life.mjs
+      - name: Verify exact media, metadata, codec matching, Android and Web revisions
+        run: |
+          set -euo pipefail
+          command -v ffprobe >/dev/null || { sudo apt-get update -q && sudo apt-get install -y ffmpeg; }
+          cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/old-manifest.json"
+          cp src/generated/androidAssetPackVersions.ts "$RUNNER_TEMP/old-versions.ts"
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/kotoba-life/ace/
+          cmp "$RUNNER_TEMP/old-manifest.json" public/android-asset-pack-manifest.json
+          cmp "$RUNNER_TEMP/old-versions.ts" src/generated/androidAssetPackVersions.ts
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-kotoba-ace-assets.mjs
+  real-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: ogg
+            platform: web
+            performance: 'true'
+          - variant: fallback
+            platform: web
+            performance: 'true'
+          - variant: ios
+            platform: ios
+            performance: 'false'
+          - variant: android
+            platform: android
+            performance: 'false'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      KOTOBA_ACE_VARIANT: ${{ matrix.variant }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.performance }}
+      VITE_ANDROID_BUNDLED_ASSETS: 'false'
+      KOTOBA_ACE_QA_OUTPUT: ${{ runner.temp }}/kotoba-ace-${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/kotoba-life/ace/
+            /public/web-audio/bgm-new/kotoba-life/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/high-school/rest.mp3
+            /public/bgm/high-school/shop.mp3
+            /public/bgm/high-school/math.mp3
+            /public/bgm/rest.mp3
+            /public/bgm/shop.mp3
+            /public/bgm/math.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/high-school/rest.ogg
+            /public/web-audio/bgm/high-school/shop.ogg
+            /public/web-audio/bgm/high-school/math.ogg
+            /public/web-audio/bgm/rest.ogg
+            /public/web-audio/bgm/shop.ogg
+            /public/web-audio/bgm/math.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/sfx/quiz-show/
+            /public/web-audio/sfx/quiz-show/
+            /public/sprites/kotoba-life/
+            /public/sprites/mini-game-launcher/kotoba-life.webp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Decode all four tracks through normal mini-game UI and verify actual scene transitions
+        run: node scripts/test-kotoba-ace-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: kotoba-ace-${{ matrix.variant }}-failure
+          path: ${{ runner.temp }}/kotoba-ace-${{ matrix.variant }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7

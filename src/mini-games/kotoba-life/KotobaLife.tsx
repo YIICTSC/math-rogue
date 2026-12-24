@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Coffee, Heart, Ho
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import { assetUrl } from '../../utils/assetPaths';
-import { audioService } from '../../services/audioService';
+import { useKotobaMusic } from './kotobaMusic';
 import { CHARACTERS, ROOMS, NPCS, WORD_CATEGORIES, text, type CharacterId, type RoomId, type NpcId } from './data';
 import { MAX_ENERGY, loadState, saveState, selectCharacter, selectRoom, currentCompanion, initialDialogue, teachWord, talk, care, visitTown, rechargeEnergy, friendshipStage, bondStage, removeWord, respondToDialogue } from './model';
 import CompanionScene from './CompanionScene';
@@ -49,7 +49,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const [voiceEnabled, setVoiceEnabled] = useState(() => { try { return localStorage.getItem(VOICE_PREF_KEY) !== 'off'; } catch { return true; } });
   const dialogueElement = useRef<HTMLDivElement>(null);
   const [dialogueBottom, setDialogueBottom] = useState(270);
-  const music = useRef<ReturnType<typeof audioService.acquireBgmScene> | null>(null);
   const [reducedMotion, setReducedMotion] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const character = CHARACTERS.find(item => item.id === state.character)!;
   const room = ROOMS.find(item => item.id === state.room)!;
@@ -60,7 +59,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const voice = useKotobaVoice({ line, characterId: state.character, npcId: town, words: companion.words,
     enabled: entered && !panel && !quiz && !setup, voiceEnabled, languageMode,
     utteranceKey: `${dialogue.id}:${lineIndex}:${reactionKey}` });
-  const musicType = quiz ? 'math' : town ? 'shop' : 'rest';
+  useKotobaMusic({ entered, town: !!town, quiz });
 
   const commit = (next: LifeState) => {
     stateRef.current = next;
@@ -156,12 +155,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     setWordError(errors[result.status] || t('ことばを確認してね。', 'Please check that word.'));
   };
 
-  useEffect(() => {
-    const scope = audioService.acquireBgmScene('rest', { theme: 'high-school' }, 30);
-    music.current = scope;
-    return () => { scope(); music.current = null; };
-  }, []);
-  useEffect(() => { music.current?.update(musicType, { theme: 'high-school' }); }, [musicType]);
   useEffect(() => {
     const flush = () => { if (stateRef.current.started) saveState(stateRef.current); };
     window.addEventListener('pagehide', flush);
