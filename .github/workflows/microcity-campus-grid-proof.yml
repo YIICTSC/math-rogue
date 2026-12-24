@@ -1,0 +1,105 @@
+name: MicroCity Campus Grid cabinet proof
+on:
+  push:
+    branches: ['codex/rush-microcity-campus-grid-167']
+    paths:
+      - '.github/workflows/microcity-campus-grid-proof.yml'
+      - 'vendor/learning-rogue-microcity-campus-grid/**'
+      - 'src/mini-games/after-school-rush/pocket/microcity-campus-grid/**'
+      - 'public/arcade/microcity-campus-grid/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-microcity-campus-grid.webp'
+      - 'scripts/*microcity-campus-grid*'
+      - 'scripts/fixtures/*microcity-campus-grid*'
+permissions:
+  contents: read
+concurrency:
+  group: microcity-campus-grid-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-microcity-campus-grid
+            public/arcade/microcity-campus-grid
+            scripts/build-microcity-campus-grid.sh
+            scripts/test-microcity-campus-grid-native.mjs
+            scripts/fixtures/microcity-campus-grid-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check public README/license only, independent topology and budget plus reproducibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/jhhoward/MicroCity/ae265f1923e9ac9789df601bb438faa29b7ae339
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/city-license"
+          curl -fsSL --retry 2 "$src/readme.md" -o "$RUNNER_TEMP/city-readme"
+          test "$(git hash-object "$RUNNER_TEMP/city-license")" = 94a9ed024d3859793618152ea559a168bbcbb5e2
+          test "$(git hash-object "$RUNNER_TEMP/city-readme")" = abbdafb39f2d379e8658d2bd96fc7f76800baedf
+          cmp "$RUNNER_TEMP/city-license" public/arcade/microcity-campus-grid/COPYING.txt
+          sh scripts/build-microcity-campus-grid.sh "$RUNNER_TEMP/city1.wasm"
+          sh scripts/build-microcity-campus-grid.sh "$RUNNER_TEMP/city2.wasm"
+          cmp "$RUNNER_TEMP/city1.wasm" "$RUNNER_TEMP/city2.wasm"
+          CITY_NATIVE=1 sh scripts/build-microcity-campus-grid.sh "$RUNNER_TEMP/city-native"
+          node scripts/test-microcity-campus-grid-native.mjs "$RUNNER_TEMP/city-native" "$RUNNER_TEMP/city1.wasm"
+          if [ -f public/arcade/microcity-campus-grid/core.wasm ]; then
+            cmp "$RUNNER_TEMP/city1.wasm" public/arcade/microcity-campus-grid/core.wasm
+          else
+            printf 'CITY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/city1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/city1.wasm"
+          git hash-object "$RUNNER_TEMP/city1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-microcity-campus-grid
+            public/arcade/microcity-campus-grid
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/microcity-campus-grid/MicroCityCampusGrid.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play genuine district missions, power cuts, free mode and save resume
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-microcity-campus-grid.sh "$RUNNER_TEMP/city.wasm"
+          if [ -f public/arcade/microcity-campus-grid/core.wasm ]; then
+            cmp "$RUNNER_TEMP/city.wasm" public/arcade/microcity-campus-grid/core.wasm
+          else
+            export CITY_TEMP_WASM="$RUNNER_TEMP/city.wasm"
+          fi
+          node scripts/test-microcity-campus-grid-browser.mjs
+          sha256sum city-proof/lab--pocket-microcity-campus-grid.webp
+          git hash-object city-proof/lab--pocket-microcity-campus-grid.webp
+        env:
+          CITY_ENGINE: ${{ matrix.browser }}
+          CITY_PROOF: city-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: city-cabinet-${{ matrix.browser }}
+          path: city-proof
+          if-no-files-found: ignore

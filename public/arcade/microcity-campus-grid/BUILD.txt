@@ -1,0 +1,5 @@
+Reproduce from project root with clang-19 and lld-19:
+sh scripts/build-microcity-campus-grid.sh core.wasm
+CITY_NATIVE=1 sh scripts/build-microcity-campus-grid.sh city-native
+node scripts/test-microcity-campus-grid-native.mjs ./city-native ./core.wasm
+Independent source: vendor/learning-rogue-microcity-campus-grid/core.cpp. No original upstream source or game ROM is needed.

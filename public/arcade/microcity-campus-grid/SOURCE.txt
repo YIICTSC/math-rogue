@@ -1,0 +1,7 @@
+MicroCity v1.3, jhhoward (James Howard)
+Public first-party documentation pin https://github.com/jhhoward/MicroCity/tree/ae265f1923e9ac9789df601bb438faa29b7ae339
+GPLv3 upstream LICENSE Git 94a9ed024d3859793618152ea559a168bbcbb5e2 (verbatim informational upstream license in COPYING.txt)
+readme.md Git abbdafb39f2d379e8658d2bd96fc7f76800baedf
+Author release notes: https://github.com/jhhoward/MicroCity/releases (v1.3 release #34882115, v1.2 #21927824, v1.1 #9726544): publicly describe working power-grid connectivity and several sources, fire service, yearly budget and population.
+Official publisher feature: https://www.arduboy.com/blog/red-hot-fzsjc (city simulation, multiple building/terrain types, fire, preserving the city).
+Factual rules reference only. The upstream GPL game source was never read, copied, linked, built, or redistributed. No original ROM, city maps, screen graphics, music, sound or third-party expressive material used. Completely independently authored small campus grid, topological cable connectivity, powered residential growth, radius-limited fire protection, explicit fiscal review, new mission objectives, original pixel art, saved and replayed city choices. The upstream license is included for provenance only, not as a claim that upstream GPL source is included. No affiliation or endorsement implied. Silent adaptation.
