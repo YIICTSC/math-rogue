@@ -1,0 +1,16 @@
+Source: vendor/learning-rogue-dewdrop-colony/dew.c (independent original C11).
+Native: DEW_NATIVE=1 sh scripts/build-dewdrop-colony.sh /tmp/dew-native
+WASM: sh scripts/build-dewdrop-colony.sh /tmp/dew.wasm
+Reproducible build with clang-19 / lld-19, freestanding wasm32, no imports.
+The exact release core is checked against a second build.
+Run:
+ node scripts/test-dewdrop-core.mjs /tmp/dew-native /tmp/dew.wasm
+ DEW_ENGINE=chromium node scripts/test-dewdrop-browser.mjs
+ DEW_ENGINE=webkit node scripts/test-dewdrop-browser.mjs
+The native-only form omits the WASM arg and makes no WASM claim. Browser
+proof loads the real WASM through the original React cabinet, physical input,
+5 viewport sizes, genuine gameplay WebP, outcomes and full-mode progression.
+Both host-clock and untimed modes use the same actual mass-conserving simulation;
+there is no internal deadline. Real shrink-to-zero is a loss. No audio generation.
+SOURCE/COPYING document the reference boundary only; no upstream material is
+introduced into the product beyond the licence reference text.

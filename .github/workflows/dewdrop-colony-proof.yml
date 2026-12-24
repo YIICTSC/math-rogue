@@ -1,0 +1,110 @@
+name: Dewdrop Colony independent absorption and division proof
+on:
+  push:
+    branches: ['codex/rush-dewdrop-colony-166']
+permissions:
+  contents: read
+concurrency:
+  group: dew-colony-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-dewdrop-colony
+            public/arcade/dewdrop-colony
+            scripts/build-dewdrop-colony.sh
+            scripts/test-dewdrop-core.mjs
+            scripts/fixtures/dewdrop-colony-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual source, licence identity and native/WASM states
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/jmosk/orbs/2477e7defed8eb1e380c13087182b287434d9d5d
+          curl -fsSL --retry 2 "$u/Readme.md" -o "$RUNNER_TEMP/dew-readme"
+          test "$(git hash-object "$RUNNER_TEMP/dew-readme")" = 97942e42339fba044dcef17c356a314a2dbbe9a3
+          # Check the author notice's exact source blob from Git tree metadata;
+          # do not download or compile the original program.
+          curl -fsSL --retry 2 https://api.github.com/repos/jmosk/orbs/git/trees/976a5def0b4e695083649dd69b2b77b53c76cdf3 > "$RUNNER_TEMP/dew-tree.json"
+          node -e 'const j=require(process.argv[1]);if(!j.tree.some(x=>x.path==="Orbs.ino"&&x.sha==="84e43d0cac7cb68d1165c5b7f997699e6690afe9"))process.exit(1)' "$RUNNER_TEMP/dew-tree.json"
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/spdx/license-list-data/8ef412df51e71cd92dafdf837676973375627222/text/OSL-3.0.txt -o "$RUNNER_TEMP/dew-license"
+          test "$(git hash-object "$RUNNER_TEMP/dew-license")" = 2e8fa279538efc4d381c4e0ca7d7057c7c25798f
+          cmp "$RUNNER_TEMP/dew-license" public/arcade/dewdrop-colony/COPYING.txt
+          sh scripts/build-dewdrop-colony.sh "$RUNNER_TEMP/dew.wasm"
+          sh scripts/build-dewdrop-colony.sh "$RUNNER_TEMP/dew2.wasm"
+          cmp "$RUNNER_TEMP/dew.wasm" "$RUNNER_TEMP/dew2.wasm"
+          DEW_NATIVE=1 sh scripts/build-dewdrop-colony.sh "$RUNNER_TEMP/dew-native"
+          node scripts/test-dewdrop-core.mjs "$RUNNER_TEMP/dew-native" "$RUNNER_TEMP/dew.wasm"
+          if [ -f public/arcade/dewdrop-colony/core.wasm ]; then
+            cmp "$RUNNER_TEMP/dew.wasm" public/arcade/dewdrop-colony/core.wasm
+          else
+            printf 'DEW_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/dew.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/dew.wasm"
+          git hash-object "$RUNNER_TEMP/dew.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-dewdrop-colony/
+            /public/arcade/dewdrop-colony/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-dewdrop-colony.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/dewdrop-colony/DewdropColony.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet challenges and gameplay capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-dewdrop-colony.sh "$RUNNER_TEMP/dew-screen.wasm"
+          if [ -f public/arcade/dewdrop-colony/core.wasm ]; then
+            cmp "$RUNNER_TEMP/dew-screen.wasm" public/arcade/dewdrop-colony/core.wasm
+          else
+            export DEW_TEMP_WASM="$RUNNER_TEMP/dew-screen.wasm"
+          fi
+          node scripts/test-dewdrop-browser.mjs
+          if [ "$DEW_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-dewdrop-colony.webp
+            real=dew-proof/yard--pocket-dewdrop-colony.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'DEW_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          DEW_ENGINE: ${{ matrix.engine }}
+          DEW_PROOF: dew-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dew-proof-${{ matrix.engine }}
+          path: dew-proof
+          if-no-files-found: ignore
+# Isolated proof only. No deploy/main write.
