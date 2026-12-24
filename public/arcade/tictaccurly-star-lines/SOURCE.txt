@@ -1,0 +1,7 @@
+TicTacCurly, version 1.6
+Author: curlyc (Curly), Copyright 2017
+Pinned first-party source: https://github.com/curlyc/TicTacCurly/tree/9a5ffa170a4ce2c0fc875f616cf9edfc6ed19745
+MIT LICENSE: 27c25cfe3c6046c53d3f797833851fbea0ed74a6
+README.md: dd4ee4a85f495fb0210cb64cbbd64b311aa34618
+TicTacCurly.ino: 7dfce50ee15b70ea85be4903cf53f4edc826ed99
+Reference scope: alternate placing marks on a 3×3 board; three in any line wins; winner's opponent starts next round. Easy AI seeks own win; medium also blocks the opponent; hard in upstream noted unfinished. Our independent implementation uses full minimax for hard, original astronomy-themed board and marks, one-player and local two-player, reproducible trial variants and records. No original title art, bitmap tokens, graphics, layout, ROM or audio imported. Source has no sound playback calls; adaptation is silent. TicTacCurly title is historical source attribution. Preserve MIT text in COPYING.txt.

@@ -1,0 +1,107 @@
+name: TicTacCurly star lines cabinet proof
+on:
+  push:
+    branches: ['codex/rush-tictaccurly-star-lines-155']
+    paths:
+      - '.github/workflows/tictaccurly-star-lines-proof.yml'
+      - 'vendor/learning-rogue-tictaccurly-star-lines/**'
+      - 'src/mini-games/after-school-rush/pocket/tictaccurly-star-lines/**'
+      - 'public/arcade/tictaccurly-star-lines/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-tictaccurly-star-lines.webp'
+      - 'scripts/*tictaccurly-star-lines*'
+      - 'scripts/fixtures/*tictaccurly-star-lines*'
+permissions:
+  contents: read
+concurrency:
+  group: tictaccurly-star-lines-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-tictaccurly-star-lines
+            public/arcade/tictaccurly-star-lines
+            scripts/build-tictaccurly-star-lines.sh
+            scripts/test-tictaccurly-star-lines-native.mjs
+            scripts/fixtures/tictaccurly-star-lines-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned license, deterministic builds and independent rule/AI truth
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/curlyc/TicTacCurly/9a5ffa170a4ce2c0fc875f616cf9edfc6ed19745
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/curly-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/curly-readme"
+          curl -fsSL --retry 2 "$src/TicTacCurly.ino" -o "$RUNNER_TEMP/curly-rule"
+          test "$(git hash-object "$RUNNER_TEMP/curly-license")" = 27c25cfe3c6046c53d3f797833851fbea0ed74a6
+          test "$(git hash-object "$RUNNER_TEMP/curly-readme")" = dd4ee4a85f495fb0210cb64cbbd64b311aa34618
+          test "$(git hash-object "$RUNNER_TEMP/curly-rule")" = 7dfce50ee15b70ea85be4903cf53f4edc826ed99
+          cmp "$RUNNER_TEMP/curly-license" public/arcade/tictaccurly-star-lines/COPYING.txt
+          sh scripts/build-tictaccurly-star-lines.sh "$RUNNER_TEMP/curly1.wasm"
+          sh scripts/build-tictaccurly-star-lines.sh "$RUNNER_TEMP/curly2.wasm"
+          cmp "$RUNNER_TEMP/curly1.wasm" "$RUNNER_TEMP/curly2.wasm"
+          CURLY_NATIVE=1 sh scripts/build-tictaccurly-star-lines.sh "$RUNNER_TEMP/curly-native"
+          node scripts/test-tictaccurly-star-lines-native.mjs "$RUNNER_TEMP/curly-native" "$RUNNER_TEMP/curly1.wasm"
+          if [ -f public/arcade/tictaccurly-star-lines/core.wasm ]; then
+            cmp "$RUNNER_TEMP/curly1.wasm" public/arcade/tictaccurly-star-lines/core.wasm
+          else
+            printf 'CURLY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/curly1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/curly1.wasm"
+          git hash-object "$RUNNER_TEMP/curly1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-tictaccurly-star-lines
+            public/arcade/tictaccurly-star-lines
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/tictaccurly-star-lines/TicTacCurlyStarLines.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play real three-in-a-row matches at five cabinet dimensions
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-tictaccurly-star-lines.sh "$RUNNER_TEMP/curly.wasm"
+          if [ -f public/arcade/tictaccurly-star-lines/core.wasm ]; then
+            cmp "$RUNNER_TEMP/curly.wasm" public/arcade/tictaccurly-star-lines/core.wasm
+          else
+            export CURLY_TEMP_WASM="$RUNNER_TEMP/curly.wasm"
+          fi
+          node scripts/test-tictaccurly-star-lines-browser.mjs
+          sha256sum curly-proof/lab--pocket-tictaccurly-star-lines.webp
+          git hash-object curly-proof/lab--pocket-tictaccurly-star-lines.webp
+        env:
+          CURLY_ENGINE: ${{ matrix.browser }}
+          CURLY_PROOF: curly-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: curly-cabinet-${{ matrix.browser }}
+          path: curly-proof
+          if-no-files-found: ignore
