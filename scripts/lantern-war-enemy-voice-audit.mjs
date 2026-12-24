@@ -52,7 +52,7 @@ if(process.argv[2]==='portraits'){
    if(bytes.length!==m.size||actualSha!==m.sha256)manifestDrift.push({path:m.path,expectedSize:m.size,expectedSha:m.sha256,size:bytes.length,sha256:actualSha});
    assert.equal(bytes.subarray(0,4).toString(),'OggS');
    const p=spawnSync('ffmpeg',['-nostdin','-v','error','-i',path,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:8*1024*1024});
-   assert.equal(p.status,0,p.stderr.toString());
+   assert.ifError(p.error);assert.equal(p.status,0,p.stderr?.toString()??'ffmpeg failed');
    const samples=p.stdout.length/4,duration=samples/16000;
    assert(samples>=3200&&duration<=20,m.path+' duration '+duration);
    let power=0,peak=0,clipped=0,frameEnergy=0,active=[],frame=320;

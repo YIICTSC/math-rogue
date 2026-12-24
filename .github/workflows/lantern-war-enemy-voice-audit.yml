@@ -52,6 +52,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - if: matrix.kind == 'audio'
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Audit exact user-owned enemy source arts or existing audio
         run: node scripts/lantern-war-enemy-voice-audit.mjs ${{ matrix.kind }}
       - uses: actions/upload-artifact@v7
