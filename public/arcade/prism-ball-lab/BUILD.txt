@@ -1,0 +1,14 @@
+Source: vendor/learning-rogue-prism-ball/prism.c (new independent C11 rules).
+Native: PRISM_NATIVE=1 sh scripts/build-prism-ball-lab.sh /tmp/prism-native
+WASM: sh scripts/build-prism-ball-lab.sh /tmp/prism.wasm
+Reproducible build with clang-19 / lld-19, freestanding wasm32, no imports.
+The exact release core is checked against a second independent build.
+Run:
+  node scripts/test-prism-ball-core.mjs /tmp/prism-native /tmp/prism.wasm
+  PRISM_ENGINE=chromium node scripts/test-prism-ball-browser.mjs
+  PRISM_ENGINE=webkit node scripts/test-prism-ball-browser.mjs
+The browser proof uses the actual React cabinet, physical input events,
+the 128x64 LCD, full and trial rules, actual generated gameplay capture.
+SOURCE and COPYING identify the reference rules and licence; no upstream media or
+code is included. No generated sound or music. The host owns timed Rush mode;
+the native game has no deadline, and natural damage decides a loss.

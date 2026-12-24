@@ -1,0 +1,106 @@
+name: Prism Ball Lab isolated pattern and ball proof
+on:
+  push:
+    branches: ['codex/rush-prism-ball-lab-162']
+permissions:
+  contents: read
+concurrency:
+  group: prism-ball-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-prism-ball
+            public/arcade/prism-ball-lab
+            scripts/build-prism-ball-lab.sh
+            scripts/test-prism-ball-core.mjs
+            scripts/fixtures/prism-ball-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned credit and deterministic portable rules
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/kyuranGames/diamonds/8105b10bec29d8a856dee8ff4240c72eb8b357bd
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/prism-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/prism-readme"
+          test "$(git hash-object "$RUNNER_TEMP/prism-license")" = 8443d8e8d4de6b531e699642f2cace26aef28d32
+          test "$(git hash-object "$RUNNER_TEMP/prism-readme")" = ba76addaac6abd2c09a80fde8bd435002947c02a
+          cmp "$RUNNER_TEMP/prism-license" public/arcade/prism-ball-lab/COPYING.txt
+          sh scripts/build-prism-ball-lab.sh "$RUNNER_TEMP/prism.wasm"
+          sh scripts/build-prism-ball-lab.sh "$RUNNER_TEMP/prism2.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" "$RUNNER_TEMP/prism2.wasm"
+          PRISM_NATIVE=1 sh scripts/build-prism-ball-lab.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-ball-core.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+          if [ -f public/arcade/prism-ball-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-ball-lab/core.wasm
+          else
+            printf 'PRISM_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/prism.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/prism.wasm"
+          git hash-object "$RUNNER_TEMP/prism.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-prism-ball/
+            /public/arcade/prism-ball-lab/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-ball-lab.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/prism-ball-lab/PrismBallLab.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, 8 rooms, and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-prism-ball-lab.sh "$RUNNER_TEMP/prism-screen.wasm"
+          if [ -f public/arcade/prism-ball-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism-screen.wasm" public/arcade/prism-ball-lab/core.wasm
+          else
+            export PRISM_TEMP_WASM="$RUNNER_TEMP/prism-screen.wasm"
+          fi
+          node scripts/test-prism-ball-browser.mjs
+          if [ "$PRISM_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-ball-lab.webp
+            real=prism-proof/lab--pocket-prism-ball-lab.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'PRISM_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          PRISM_ENGINE: ${{ matrix.engine }}
+          PRISM_PROOF: prism-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prism-proof-${{ matrix.engine }}
+          path: prism-proof
+          if-no-files-found: ignore
+# Isolated proof branch only; no deployment.
