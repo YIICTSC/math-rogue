@@ -28,7 +28,7 @@ try{
  "const actor=unvoiced?'enemy-magic-milestone-5':'enemy-high-school-humanoid-2'+(vac?'-vacation':'');const e=warEnemy(actor);",
  "foe.members=[{...prototype,uid:'test-real-enemy',hero:actor,name:e.name,weapon:e.weapon,hp:26,maxHp:26,atk:8,def:4,speed:35}];",
  "for(const f of ally.members)Object.assign(f,{hp:100,maxHp:100,atk:80,def:30,speed:10});battle.squads=[ally,foe];battle.pending=[ally.id,foe.id];battle.paused=true;return s;}",
- "function App(){const [s,S]=useState(setup);window.state=s;window.expectedResult=()=>{const e=s.battle.encounter;if(!e)return [];const a=s.battle.squads.find(q=>q.id===e.ally);const lead=a.members.find(f=>e.final.some(v=>v.uid===f.uid&&v.hp>0))?.hero||a.members[0].hero;return selectResultVoiceCues(lead,e.winner,encounterRewards(s),()=>.99).map(c=>c.id);};",
+ "function App(){const [s,S]=useState(setup);window.state=s;window.expectedCombat=()=>{const e=s.battle?.encounter;if(!e)return [];const a=s.battle.squads.find(q=>q.id===e.ally);return e.events.flatMap((event,i)=>selectCombatVoiceCues(event,i,a.members)).map(c=>({id:c.id,path:c.path}));};window.expectedResult=()=>{const e=s.battle.encounter;if(!e)return [];const a=s.battle.squads.find(q=>q.id===e.ally);const lead=a.members.find(f=>e.final.some(v=>v.uid===f.uid&&v.hp>0))?.hero||a.members[0].hero;return selectResultVoiceCues(lead,e.winner,encounterRewards(s),()=>.99).map(c=>c.id);};",
  "const update=f=>S(prev=>{const next=clone(prev);f(next);return next;});",
  "return <><button id='unlock' style={{position:'fixed',right:0,top:0,zIndex:999999}} onClick={()=>{audio.init();audio.setVoiceVolume(1);if(audio.isMuted)audio.toggleMute();window.unlocked=true;}}>Enable voices</button><LanternVacation.Provider value={vac}><div className='lw-root'>{s.phase==='camp'?<Camp s={s} update={update}/>:s.phase==='field'?<div>Field</div>:<Battlefield s={s} update={update}/>}</div></LanternVacation.Provider></>;}",
  "Math.random=()=>.99;createRoot(document.getElementById('root')).render(<App/>);window.ready=true;"
@@ -45,7 +45,7 @@ try{
   // generated encounter route used by the shipped Battlefield.
   await page.getByRole('button',{name:'戦闘開始',exact:true}).click();
   await page.waitForFunction(()=>window.state.battle.encounter?.events?.length>0);
-  const real=await page.evaluate(()=>window.state.battle.encounter.events);
+  const real=await page.evaluate(()=>window.state.battle.encounter.events);const expectedCombat=await page.evaluate(()=>window.expectedCombat());
   const enemy=real.find(e=>e.actorHero.startsWith('enemy-')&&e.damage>0);assert(enemy,mode+' actual rules must produce enemy attack');
   const expectedEnemy=mode==='unvoiced'?null:await page.evaluate(({actor,action})=>window.voiceFor(actor,action),{actor:enemy.actorHero,action:enemy.skill?'skill':'attack'});
   if(expectedEnemy){
@@ -57,6 +57,8 @@ try{
   const wanted=await page.evaluate(()=>window.expectedResult());assert.equal(wanted.length,1+(expected===88?(mode==='vacation'?2:1):0));
   await page.waitForFunction(ids=>ids.every(id=>window.calls.some(c=>c.id===id&&c.ok===true)),wanted);
   const called=await page.evaluate(()=>window.calls);
+  console.log(engine+' '+mode+' actual calls '+JSON.stringify(called.map(({id,path,actor,action,ok,active})=>({id,path,actor,action,ok,active}))));
+  for(const c of expectedCombat)assert(called.some(v=>v.id===c.id&&v.ok===true),engine+' '+mode+' missing completed actual combat cue '+c.path);
   assert(called.every(c=>c.active===1&&c.overlap===false),'actual CombatStage never overlaps two speech promises');
   const order=wanted.map(id=>called.findIndex(c=>c.id===id));assert(order.every((x,i)=>i===0||x>order[i-1]),'win then growths in order');
   if(expected===88){const growth=called.filter(c=>c.action==='growth-2');assert.equal(growth.length,mode==='vacation'?2:1);assert(growth.every(c=>c.ok&&c.path.includes('/growth/')));assert.deepEqual(growth.map(c=>c.actor),mode==='vacation'?['aster','dungeons2-flora']:['aster']);}
@@ -77,6 +79,10 @@ try{
   for(const [url,status,range,contentRange]of media){
    if([200,206].includes(status))continue;
    if(status===304&&fetched.has(url))continue;
+   // WebKit also emits a provisional media response with status 0 before
+   // reporting the exact same response URL as 200. This is not a second HTTP
+   // failure and cannot satisfy the successful-byte/decoded-playback checks.
+   if(status===0&&fetched.has(url)&&!range&&!contentRange)continue;
    const total=contentRange.match(/^bytes \*\/(\d+)$/)?.[1],start=range.match(/^bytes=(\d+)-/)?.[1];
    if(status===416&&fetched.has(url)&&total&&start&&Number(start)>=Number(total))continue;
    assert.fail('Unexpected audio HTTP '+status+' '+url+' range='+range+' content-range='+contentRange);
