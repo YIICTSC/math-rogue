@@ -1,6 +1,6 @@
 import {HIGH_SCHOOL_ENEMY_VARIANTS,HIGH_SCHOOL_HUMANOID_ENEMY_VARIANTS,MAGIC_ENEMY_VARIANTS,MAGIC_HUMANOID_ENEMY_VARIANTS} from '../../data/visualThemes';
 import {ENDLESS_BOSSES} from '../../data/endlessMode';
-import type {Weapon} from './types';
+import type {Battle,Fighter,Weapon} from './types';
 
 export type EnemyArtAction='idle'|'attack'|'skill';
 export interface WarEnemy {
@@ -22,23 +22,54 @@ const groups=[
 ];
 // Interleave the four source catalogs so every chapter can show both worlds.
 const standard=Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.flatMap(g=>g[i]?[g[i]]:[])).flat();
-const specials=(vacation:boolean):WarEnemy[]=>['azuki','dodomedesu','genzo'].map((key,i)=>{
- const idle=vacation?`sprites/high-school/vacation-bosses/${key==='azuki'?'azuki-idle':key}.webp`:key==='azuki'?'sprites/high-school/azuki/idle.webp':`enemy-illustrations/${key==='genzo'?'ゲンゾー':'ドドメデス'}.webp`;
- const pose=(action:'pounce'|'howl')=>vacation?`sprites/high-school/vacation-bosses/azuki-${action}.webp`:`sprites/high-school/azuki/${action}.webp`;
- return {id:`enemy-high-school-special-${key}${vacation?'-vacation':''}`,name:['あずき','ドドメデス','ゲンゾー'][i],theme:'high-school',kind:'special',index:i,vacation,weapon:weapons[i],art:{idle,attack:key==='azuki'?pose('pounce'):idle,skill:key==='azuki'?pose('howl'):idle}};
-});
 const milestones:WarEnemy[]=ENDLESS_BOSSES.filter(b=>b.arc!=='elementary').map(b=>{
  const root=`sprites/endless-bosses/${b.arc}/${String(b.floor).padStart(2,'0')}`;
  return {id:`enemy-${b.arc}-milestone-${b.floor}`,name:b.name,theme:b.arc as WarEnemy['theme'],kind:'milestone',index:b.floor,vacation:false,weapon:weapons[Math.floor(b.floor/5)%6],art:{idle:root+'-idle.webp',attack:root+'-attack.webp',skill:root+'-skill.webp'}};
 });
-export const CAMPAIGN_ENEMIES:WarEnemy[]=[...standard,...specials(false),...milestones];
-export const VACATION_ENEMIES:WarEnemy[]=[...standard.map(e=>variant(e.theme,e.kind as 'monster'|'humanoid',{name:e.name,imageIndex:e.index},true)),...specials(true)];
+export const CAMPAIGN_ENEMIES:WarEnemy[]=[...standard,...milestones];
+export const VACATION_ENEMIES:WarEnemy[]=standard.map(e=>variant(e.theme,e.kind as 'monster'|'humanoid',{name:e.name,imageIndex:e.index},true));
 export const ENDLESS_ENEMIES:WarEnemy[]=[...CAMPAIGN_ENEMIES,...VACATION_ENEMIES];
 const registry=new Map(ENDLESS_ENEMIES.map(e=>[e.id,e]));
+// Only the three explicitly retired story cameos are redirected. The six
+// legacy IDs remain exactly the magic portraits they have always represented.
+const retiredSpecial=/^enemy-high-school-special-(azuki|dodomedesu|genzo)(-vacation)?$/;
+const replacementBySpecial={azuki:'monster-18',dodomedesu:'monster-13',genzo:'humanoid-2'} as const;
+const retiredNames:Record<string,string>={azuki:'あずき',dodomedesu:'ドドメデス',genzo:'ゲンゾー'};
+export function replacementForRetiredWarEnemy(id:string):WarEnemy|undefined{
+ const found=retiredSpecial.exec(id);if(!found)return undefined;
+ return registry.get('enemy-high-school-'+replacementBySpecial[found[1] as keyof typeof replacementBySpecial]+(found[2]||''));
+}
 export function warEnemy(id:string):WarEnemy|undefined{
- // Old saves retain the six original enemy IDs and their original artwork.
  const old=/^enemy-([0-5])$/.exec(id);
- return old?registry.get(`enemy-magic-humanoid-${old[1]}`):registry.get(id);
+ return old?registry.get(`enemy-magic-humanoid-${old[1]}`):replacementForRetiredWarEnemy(id)||registry.get(id);
+}
+/** Keep saved squads, HP, XP, AP/PP, positions, stats and the opaque UID
+ * bindings intact. Only obsolete enemy presentation IDs/names and their
+ * committed encounter actor references change. Other games are untouched. */
+export function migrateRetiredWarEnemies(battle:Battle|null|undefined){
+ if(!battle)return;
+ const renamed=new Map<string,string>();
+ function migrate(f:Fighter){
+  if(f.team!=='enemy')return;
+  const match=retiredSpecial.exec(f.hero),replacement=replacementForRetiredWarEnemy(f.hero);
+  if(!match||!replacement)return;
+  renamed.set(retiredNames[match[1]],replacement.name);
+  f.hero=replacement.id;f.name=replacement.name;
+ }
+ for(const squad of battle.squads||[]){
+  if(squad.team!=='enemy')continue;
+  for(const f of squad.members||[])migrate(f);
+  if(renamed.has(squad.name))squad.name=renamed.get(squad.name)!;
+ }
+ if(battle.encounter){
+  for(const f of battle.encounter.final||[])migrate(f);
+  for(const e of battle.encounter.events||[]){
+   const am=retiredSpecial.exec(e.actorHero),a=replacementForRetiredWarEnemy(e.actorHero),tm=retiredSpecial.exec(e.targetHero),t=replacementForRetiredWarEnemy(e.targetHero);
+   if(am&&a){e.name=e.name.replaceAll(retiredNames[am[1]],a.name);renamed.set(retiredNames[am[1]],a.name);e.actorHero=a.id;}
+   if(tm&&t){renamed.set(retiredNames[tm[1]],t.name);e.targetHero=t.id;}
+  }
+ }
+ for(const [from,to]of renamed){if(Array.isArray(battle.log))battle.log=battle.log.map(line=>typeof line==='string'?line.replaceAll(from,to):line);if(typeof battle.reason==='string')battle.reason=battle.reason.replaceAll(from,to);}
 }
 export function enemyArtSource(id:string,action:'ready'|'windup'|'attack'|'guard'|'hurt'|'ultimate'='ready'){
  return warEnemy(id)?.art[action==='ultimate'?'skill':action==='attack'||action==='windup'?'attack':'idle'];

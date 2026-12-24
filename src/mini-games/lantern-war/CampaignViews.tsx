@@ -5,7 +5,9 @@ import ExpeditionMap from './ExpeditionMap';
 import TranslatedUiTree from '../../components/TranslatedUiTree';
 import {useContext} from 'react';
 import {LanternLanguage} from './language';
-import React,{useLayoutEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {beginLanternBattleVoice,playLanternBattleCues,stopLanternVoice} from './voices';
+import {lanternWarGrowthVoice,type LanternPlaybackClip} from './enemyGrowthVoices';
 import {assetUrl} from '../../utils/assetPaths';
 import {HEROES,heroById,pairKey,WEAPONS} from './roster';
 import {CHAPTERS,OBJECTIVES,SUPPORTS,supportKey} from './story';
@@ -19,6 +21,40 @@ export function Camp({s,update}:{s:Campaign;update:Update}){
  const [plan,setPlan]=useState<FormationPlan>('balanced');
  const [tab,setTab]=useState('formation'),[selected,setSelected]=useState(s.hero as string),[squad,setSquad]=useState(0),[filter,setFilter]=useState('すべて'),[message,setMessage]=useState('');
  const panel=useRef<HTMLElement>(null);
+ const training=useRef({levels:new Map<string,number>(s.recruited.map(id=>[id,level(s,id)])),pending:[] as {key:string;clip:LanternPlaybackClip}[],generation:0,active:false,running:false});
+ useEffect(()=>{
+  const state=training.current;state.active=true;state.generation++;beginLanternBattleVoice();
+  const cancel=()=>{state.pending=[];state.generation++;state.running=false;stopLanternVoice();};
+  const hidden=()=>{if(document.hidden)cancel();};
+  window.addEventListener('learning-rogue:sports-voice-muted',cancel);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',hidden);
+  return()=>{state.active=false;cancel();window.removeEventListener('learning-rogue:sports-voice-muted',cancel);window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',hidden);};
+ },[]);
+ useEffect(()=>{
+  const state=training.current,previous=state.levels;
+  state.levels=new Map<string,number>(s.recruited.map(id=>[id,level(s,id)]));
+  // Loading/initial recruitment is not a level-up. Actual training XP may
+  // cross several levels in one render; queue each earned level exactly once.
+  for(const [id,next]of state.levels){const before=previous.get(id);if(before===undefined||!state.active)continue;
+   for(let lv=before+1;lv<=next;lv++){const clip=lanternWarGrowthVoice(id);if(clip)state.pending.push({key:'camp:'+id+':'+lv,clip});}
+  }
+  if(state.running||!state.pending.length)return;state.running=true;const generation=state.generation;
+  void(async()=>{
+   try{
+    while(state.active&&state.generation===generation&&state.pending.length){
+     const next=state.pending.shift()!;
+     await playLanternBattleCues([next.clip],next.key,()=>state.active&&state.generation===generation);
+    }
+   }finally{if(state.generation===generation)state.running=false;}
+  })();
+ },[s.xp,s.recruited]);
+
+ const selectCampTab=(next:string)=>{
+  if(tab==='forge'&&next!=='forge'){
+   const state=training.current;
+   if(state.running||state.pending.length){state.pending=[];state.generation++;state.running=false;stopLanternVoice();}
+  }
+  setTab(next);
+ };
  useLayoutEffect(()=>{if(panel.current)panel.current.scrollTop=0;},[tab]);
  const origins=['すべて','継界の王国','高校編','マジック編','ダンジョンズ2','星潮の航路'];
  const filtered=s.recruited.filter(id=>filter==='すべて'||heroById(id).origin===filter);
@@ -30,7 +66,7 @@ export function Camp({s,update}:{s:Campaign;update:Update}){
  const h=heroById(selected),lv=level(s,selected),rules=s.tactics[selected]||defaultHeroTactics(selected,lv);
  const editRule=(index:number,key:keyof Tactic,value:string)=>update(s=>{s.tactics[selected]=(s.tactics[selected]||defaultHeroTactics(selected,lv)).map((r,i)=>i===index?{...r,[key]:value}:r);});
  return <TranslatedUiTree mode={useContext(LanternLanguage)}><div className="lw-camp"><div className="lw-camp-banner"><small>BETWEEN THE BATTLES</small><h2>帰る灯のキャンプ</h2><p>武器を置いた後に、聞ける声がある。</p><div className="lw-camp-banner-actions"><Tutorial key={tab} topic={tab as GuideTopic}/><button onClick={()=>update(s=>{s.phase='field';})}>世界地図へ戻る</button></div></div>
- <nav className="lw-tabs" aria-label="キャンプのメニュー">{[['formation','部隊編成'],['tactics','作戦設定'],['bonds','支援会話'],['forge','育成・鍛冶'],['journal','旅の記録']].map(([id,name])=><button key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{name}</button>)}</nav>
+ <nav className="lw-tabs" aria-label="キャンプのメニュー">{[['formation','部隊編成'],['tactics','作戦設定'],['bonds','支援会話'],['forge','育成・鍛冶'],['journal','旅の記録']].map(([id,name])=><button key={id} aria-pressed={tab===id} onClick={()=>selectCampTab(id)}>{name}</button>)}</nav>
  <div className="lw-camp-body"><aside className="lw-roster">
  <label>出身世界<select value={filter} onChange={e=>changeFilter(e.target.value)}>{origins.map(v=><option key={v}>{v}</option>)}</select></label>
  <label className="lw-compact-roster">仲間<select value={filtered.includes(selected)?selected:''} onChange={e=>setSelected(e.target.value)} disabled={!filtered.length}>
