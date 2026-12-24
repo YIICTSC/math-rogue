@@ -11,7 +11,14 @@ function pulse(o){
 }
 function bridge(o){
  const g=bridgeDriver(o),read=k=>g.value(k==='phase'?'status':k),n=async k=>Number(await read(k)),want=(k,v)=>o.reach(async()=>String(await read(k))===String(v),'bridge '+k+'='+v);
- return {...g,read,n,want,advance:o.advance};
+ // Standalone gameplay can naturally settle for 1800 ms. Rush feedback
+ // advances automatically much sooner after an actual terminal crossing.
+ // Poll the genuine native result in small steps instead of skipping it.
+ async function crossing(length){const before=await g.n('crossed');await g.lay(length??await g.center());
+  await o.reach(async()=>await g.n('status')!==0||await g.n('crossed')>before,'actual bridge crossing result');
+  if(await g.n('status')===0)await g.wait('phase',0);
+ }
+ return {...g,read,n,want,crossing,advance:o.advance};
 }
 function uptime(o){
  const g=uptimeDriver(o),read=async k=>{const v=await g.read(k);if(k==='scene')return v==='select'?'levels':v;if(k==='stage')return String(Math.max(0,Number(v)-1));return v;},n=async k=>Number(await read(k)),want=(k,v)=>o.reach(async()=>String(await read(k))===String(v),'uptime '+k+'='+v);
