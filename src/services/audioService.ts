@@ -41,6 +41,8 @@ export type BgmPlaybackOptions = {
   mode?: 'NEW' | 'OLD' | 'STUDY';
   /** Use a specific themed track without changing the user's active theme. */
   theme?: BgmThemeId;
+  /** Optional game-specific song for the global NEW soundtrack setting. */
+  newModeAsset?: `bgm-new/${string}.mp3`;
 };
 
 declare const __APP_ASSET_VERSION__: string | undefined;
@@ -316,6 +318,7 @@ class AudioService {
   private bgmTheme: BgmThemeId = 'elementary';
   private currentBgmModeOverride: 'NEW' | 'OLD' | 'STUDY' | null = null;
   private currentBgmThemeOverride: BgmThemeId | null = null;
+  private currentBgmNewModeAsset: BgmPlaybackOptions['newModeAsset'] = undefined;
   private bgmVolume: number = 1;
   private bgmDuckMultiplier: number = 1;
   private bgmSilencers = new Set<symbol>();
@@ -707,10 +710,11 @@ class AudioService {
       if (!this.currentBgmType || !this.isPlayingBGM || this.playbackBgmMode(this.currentBgmModeOverride) === 'STUDY') return;
       const type = this.customBgmScene ?? this.currentBgmType;
       const loop = this.isLooping;
-      const options: BgmPlaybackOptions | undefined = this.currentBgmModeOverride || this.currentBgmThemeOverride
+      const options: BgmPlaybackOptions | undefined = this.currentBgmModeOverride || this.currentBgmThemeOverride || this.currentBgmNewModeAsset
           ? {
               mode: this.currentBgmModeOverride ?? undefined,
               theme: this.currentBgmThemeOverride ?? undefined,
+              newModeAsset: this.currentBgmNewModeAsset,
           }
           : undefined;
       this.stopBGM();
@@ -975,6 +979,7 @@ class AudioService {
       const options: BgmPlaybackOptions = {
           ...(this.currentBgmModeOverride ? { mode: this.currentBgmModeOverride } : {}),
           ...(this.currentBgmThemeOverride ? { theme: this.currentBgmThemeOverride } : {}),
+          ...(this.currentBgmNewModeAsset ? { newModeAsset: this.currentBgmNewModeAsset } : {}),
       };
       return {
           type: this.customBgmScene ?? this.currentBgmType,
@@ -1578,12 +1583,19 @@ class AudioService {
 
       const modeOverride = options?.mode ?? null;
       const themeOverride = options?.theme ?? null;
+      const newModeAsset = options?.newModeAsset;
+      // Scene overrides describe the legacy fallback. They never opt a player
+      // with the global OLD or STUDY setting into the dedicated soundtrack.
+      const dedicatedAsset = this.bgmMode === 'NEW' ? newModeAsset : undefined;
       if (
           this.isPlayingBGM
-          && (this.customBgmScene ?? this.currentBgmType) === type
           && this.isLooping === loop
-          && this.currentBgmModeOverride === modeOverride
-          && this.currentBgmThemeOverride === themeOverride
+          && this.currentBgmNewModeAsset === newModeAsset
+          && (dedicatedAsset || (
+              (this.customBgmScene ?? this.currentBgmType) === type
+              && this.currentBgmModeOverride === modeOverride
+              && this.currentBgmThemeOverride === themeOverride
+          ))
       ) return;
       this.init(); 
       this.stopBGM();
@@ -1591,6 +1603,7 @@ class AudioService {
       this.customBgmScene = creatorScene;
       this.currentBgmModeOverride = modeOverride;
       this.currentBgmThemeOverride = themeOverride;
+      this.currentBgmNewModeAsset = newModeAsset;
       this.isPlayingBGM = true;
       this.isBgmPaused = false;
       this.pausedForAppBackground = false;
@@ -1621,7 +1634,7 @@ class AudioService {
       }
 
       if (playbackMode === 'NEW' || playbackMode === 'OLD') {
-          await this.playMp3(type, loop, playbackGeneration, playbackMode, playbackTheme);
+          await this.playMp3(type, loop, playbackGeneration, playbackMode, playbackTheme, dedicatedAsset);
       } else {
           this.playOscillatorBGM(type);
       }
@@ -1699,8 +1712,8 @@ class AudioService {
       await this.playBGM(parsed.type as any, false);
   }
 
-  private supportsWebOpusAudio() {
-      if (!WEB_PERFORMANCE_MODE || typeof document === 'undefined') return false;
+  private supportsWebOpusAudio(dedicated = false) {
+      if ((!WEB_PERFORMANCE_MODE && !dedicated) || typeof document === 'undefined') return false;
       if (this.webOpusSupport !== null) return this.webOpusSupport;
       const audio = document.createElement('audio');
       this.webOpusSupport = audio.canPlayType(WEB_OPUS_AUDIO_MIME) !== '';
@@ -1722,14 +1735,15 @@ class AudioService {
       return `${bgmRoot}/${type}.mp3`;
   }
 
-  private getWebBgmPaths(assetPath: string): string[] {
+  private getWebBgmPaths(assetPath: string, dedicated = false): string[] {
       const mp3Path = versionBgmPath(assetUrl(assetPath));
-      if (!this.supportsWebOpusAudio()) return [mp3Path];
+      // iOS release cleanup removes the separate web-audio tree.
+      if ((dedicated && IS_IOS_BUILD) || !this.supportsWebOpusAudio(dedicated)) return [mp3Path];
       const opusPath = versionBgmPath(assetUrl(`web-audio/${assetPath.replace(/\.mp3$/i, '.ogg')}`));
       return [opusPath, mp3Path];
   }
 
-  private async playMp3(type: string, loop: boolean, playbackGeneration: number, mode: 'NEW' | 'OLD', theme: BgmThemeId) {
+  private async playMp3(type: string, loop: boolean, playbackGeneration: number, mode: 'NEW' | 'OLD', theme: BgmThemeId, dedicatedAsset?: BgmPlaybackOptions['newModeAsset']) {
       if (!this.ctx || !this.bgmGain) return;
       if (!this.isCurrentPlayback(type, playbackGeneration)) return;
       const bgmRoot = mode === 'NEW' ? 'bgm-new' : 'bgm';
@@ -1764,24 +1778,30 @@ class AudioService {
       const pixelTrack = type.startsWith('pixel-rpg-') ? type as PixelRpgTrack : undefined;
       const pixelAsset = pixelTrack && PIXEL_RPG_MUSIC[pixelTrack];
       const pixelFallback = pixelTrack && PIXEL_RPG_MUSIC_FALLBACKS[pixelTrack];
-      const playbackPaths = pixelAsset
+      const legacyPlaybackPaths = pixelAsset
           ? [...this.getWebBgmPaths(pixelAsset), ...(pixelFallback ? this.getWebBgmPaths(pixelFallback) : [])]
           : WEB_PERFORMANCE_MODE ? this.getWebBgmPaths(this.getCanonicalWebBgmAssetPath(bgmRoot, resolvedTheme, type)) : paths;
-      // Native iOS and the GitHub Pages build use the media element path first.
-      // It can start streaming before the whole MP3 has been fetched and decoded.
-      // Keep the Web Audio decoder as a fallback for unsupported or blocked media.
-      if ((IS_IOS_BUILD || WEB_PERFORMANCE_MODE) && await this.playHtmlAudioMp3(IS_IOS_BUILD && !pixelAsset ? paths : playbackPaths, loop, type, playbackGeneration)) return;
+      const dedicatedPaths = dedicatedAsset ? this.getWebBgmPaths(dedicatedAsset, true) : [];
+      const playbackPaths = [...dedicatedPaths, ...legacyPlaybackPaths];
+      // Stream long game-specific songs on desktop and Android as well as on
+      // iOS and Pages, so switching many scenes does not fill the decoded cache.
+      if (dedicatedAsset || IS_IOS_BUILD || WEB_PERFORMANCE_MODE) {
+          const htmlPaths = IS_IOS_BUILD && !pixelAsset ? [...dedicatedPaths, ...paths] : playbackPaths;
+          if (await this.playHtmlAudioMp3(htmlPaths, loop, type, playbackGeneration)) return;
+      }
       if (!this.isCurrentPlayback(type, playbackGeneration)) return;
       const cacheKey = `${mode}:${theme}:${type}`;
-      let buffer = this.audioBuffers[cacheKey];
+      const dedicatedCacheKey = dedicatedAsset ? `dedicated:${dedicatedAsset}` : cacheKey;
+      let buffer = this.audioBuffers[dedicatedCacheKey];
       if (!buffer) {
           for (const path of playbackPaths) {
+              if (dedicatedAsset && !this.isCurrentPlayback(type, playbackGeneration)) return;
               try {
                   const response = await fetch(path);
                   if (response.ok) {
                       const arrayBuffer = await response.arrayBuffer();
                       buffer = await this.ctx.decodeAudioData(arrayBuffer);
-                      this.audioBuffers[cacheKey] = buffer;
+                      this.audioBuffers[dedicatedPaths.includes(path) ? dedicatedCacheKey : cacheKey] = buffer;
                       break; 
                   }
               } catch (e) {}
@@ -1969,6 +1989,7 @@ class AudioService {
       this.customBgmScene = null;
       this.currentBgmModeOverride = null;
       this.currentBgmThemeOverride = null;
+      this.currentBgmNewModeAsset = undefined;
   }
 
   public pauseBGM(): Promise<void> {

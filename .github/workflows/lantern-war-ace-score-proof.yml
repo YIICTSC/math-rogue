@@ -1,0 +1,75 @@
+name: Lantern War dedicated soundtrack checks
+on:
+  push:
+    branches: ['codex/lantern-war-ace-bgm-20261224']
+    paths:
+      - '.github/workflows/lantern-war-ace-score-proof.yml'
+      - 'src/services/audioService.ts'
+      - 'src/mini-games/lantern-war/music*.ts'
+      - 'scripts/test-lantern-war-score-browser.mjs'
+      - 'public/bgm-new/lantern-war/ace/**'
+      - 'public/web-audio/bgm-new/lantern-war/ace/**'
+      - 'public/android-asset-pack-manifest.json'
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ['pages', 'ios', 'android', 'steam']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/sprites/lantern-war
+            public/bgm-new/lantern-war
+            public/bgm-new/magic/menu.mp3
+            public/bgm-new/high-school/battle.mp3
+            public/bgm/menu.mp3
+            public/bgm/game_over.mp3
+            public/bgm/rest.mp3
+            public/web-audio/bgm-new/lantern-war
+            public/android-asset-pack-manifest.json
+          sparse-checkout-cone-mode: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test real campaign views and decode every dedicated cue
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.mode }}" in
+            pages) export VITE_WEB_PERFORMANCE_MODE=true ;;
+            android) export VITE_APP_PLATFORM=android VITE_ANDROID_BUNDLED_ASSETS=true ;;
+            *) export VITE_APP_PLATFORM="${{ matrix.mode }}" ;;
+          esac
+          node scripts/test-lantern-war-score-browser.mjs
+  types:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
