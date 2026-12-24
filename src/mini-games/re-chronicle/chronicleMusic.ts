@@ -89,24 +89,66 @@ export function sceneMusic(
   return roomMusic[room];
 }
 
+// Seven game-owned ACE cues. A new cue is deliberately not assigned to every
+// room: underwater, wilderness, city, notebook and lesson retain their
+// original distinct library music. The legacy selector above is unchanged.
+export type ChronicleAceTheme='01-title'|'02-explore'|'03-guardian'|'04-final-boss'|'05-ending'|'06-bell-tower'|'07-library';
+export type ChronicleAceAsset=`bgm-new/re-chronicle/ace/${ChronicleAceTheme}.mp3`;
+const bellTowerRooms=new Set<RoomId>(['clocktower','echoBelfry','resonanceWalk','resonanceShaft','resonanceGallery','gustBellwell','arcMinute','turntableLoft']);
+const endingScenes=new Set<ChronicleMusicScene>(['credits','recruitment','reunion','echoLetter']);
+const endingRooms=new Set<RoomId>(['rememberedClassroom','bellHomeLanding']);
+function toAce(theme:ChronicleAceTheme):ChronicleAceAsset{return `bgm-new/re-chronicle/ace/${theme}.mp3`;}
+
+export function sceneAceMusic(
+  room?:RoomId,
+  boss?:string,
+  mode?:string,
+  detail:{scene?:ChronicleMusicScene;guardian?:ChronicleGuardianKind}={},
+):ChronicleAceAsset|undefined{
+  if(detail.scene)return endingScenes.has(detail.scene)?toAce('05-ending'):undefined;
+  if(!room)return toAce('01-title');
+  if(boss&&mode&&mode!=='dormant'&&mode!=='cleared')return toAce(boss==='lastBell'?'04-final-boss':'03-guardian');
+  if(detail.guardian)return toAce('03-guardian');
+  if(endingRooms.has(room))return toAce('05-ending');
+  if(bellTowerRooms.has(room))return toAce('06-bell-tower');
+  const cue=roomMusic[room];
+  if(cue==='dungeon_library')return toAce('07-library');
+  if(cue==='school_psyche'||cue==='pixel-rpg-world'||cue==='pixel-rpg-academy')return toAce('02-explore');
+  return undefined;
+}
+
 const playback = {mode:'NEW',theme:'elementary'} as const;
-type Playback = typeof playback;
+type Playback = typeof playback & {newModeAsset?:ChronicleAceAsset};
 type Lease = (()=>void)&{update:(cue:ChronicleTrack,options:Playback)=>void};
+type Selection = {cue:ChronicleTrack;asset?:ChronicleAceAsset};
 /** The mini-game owns one music scope for its entire mount. No child interlude owns
- * a lease that could restore an obsolete map theme after game exit. */
-export function createChronicleMusicSession(acquire:(cue:ChronicleTrack,options:Playback,priority:number)=>Lease) {
- let lease: Lease|undefined;
- let cue: ChronicleTrack|undefined;
+ * a lease that could restore an obsolete map theme after game exit. The old
+ * pinned library remains the fallback for non-NEW modes. When the same legacy
+ * cue continues across different ACE scenes while not in NEW, defer that
+ * metadata-only change until NEW is chosen; do not interrupt the old playhead. */
+export function createChronicleMusicSession(
+  acquire:(cue:ChronicleTrack,options:Playback,priority:number)=>Lease,
+  readMode:()=>string=()=> 'NEW',
+) {
+ let lease:Lease|undefined;
+ let requested:Selection|undefined;
+ let applied:Selection|undefined;
+ function refresh(){
+   if(!requested)return;
+   if(lease&&applied?.cue===requested.cue&&
+      (applied.asset===requested.asset||readMode()!=='NEW'))return;
+   const next=requested;
+   const options:Playback=next.asset?{...playback,newModeAsset:next.asset}:playback;
+   if(!lease)lease=acquire(next.cue,options,25);
+   else lease.update(next.cue,options);
+   applied=next;
+ }
  return {
-  set(next:ChronicleTrack) {
-   if(lease&&cue===next)return;
-   cue=next;
-   if(!lease)lease=acquire(next,playback,25);
-   else lease.update(next,playback);
-  },
+  set(next:ChronicleTrack,asset?:ChronicleAceAsset) {requested={cue:next,asset};refresh();},
+  refresh,
   dispose() {
    const owned=lease;
-   lease=undefined;cue=undefined;
+   lease=undefined;requested=undefined;applied=undefined;
    owned?.();
   },
  };

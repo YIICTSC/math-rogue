@@ -1,4 +1,4 @@
-import {createChronicleMusicSession,engagedChronicleGuardian,sceneMusic,type ChronicleGuardianKind,type ChronicleMusicScene} from './chronicleMusic';
+import {createChronicleMusicSession,engagedChronicleGuardian,sceneMusic,sceneAceMusic,type ChronicleGuardianKind,type ChronicleMusicScene} from './chronicleMusic';
 import { InkPress } from './FieldResearchDesk';
 import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
 import { ChronicleWaystation } from './ChronicleWaystation';
@@ -697,13 +697,22 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     meeting==='belfryRefrain'?'reunion':meeting==='notebook'?'notebook':
     hud?.room==='bellHomeLanding'&&hud.echoPhase?
       hud.finalEcho?.epilogue==='letter'?'echoLetter':hud.finalEcho?.epilogue==='quiet'?'echoQuiet':'echoRescue':undefined;
-  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode,{scene:musicStory,guardian:hud?.musicGuardian});
+  const musicDetail={scene:musicStory,guardian:hud?.musicGuardian};
+  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode,musicDetail);
+  const aceMusic=sceneAceMusic(hud?.room,hud?.bossType,hud?.bossMode,musicDetail);
   const musicSession=useRef<ReturnType<typeof createChronicleMusicSession>|undefined>(undefined);
   useEffect(()=>{
-    musicSession.current??=createChronicleMusicSession((cue,options,priority)=>audioService.acquireBgmScene(cue,options,priority));
-    musicSession.current.set(music);
-  },[music]);
-  useEffect(()=>()=>{musicSession.current?.dispose();musicSession.current=undefined;},[]);
+    musicSession.current??=createChronicleMusicSession((cue,options,priority)=>audioService.acquireBgmScene(cue,options,priority),()=>audioService.getBgmMode());
+    musicSession.current.set(music,aceMusic);
+  },[music,aceMusic]);
+  useEffect(()=>{
+    let active=true;
+    // Mode changes also reach this lease when the player's room is unchanged.
+    // Defer to the shared service's own settings transition, and never release
+    // the original owner or restart for volume/mute-only settings.
+    const unsubscribe=audioService.subscribeNativePocketAudioSettings(()=>queueMicrotask(()=>{if(active)musicSession.current?.refresh();}));
+    return ()=>{active=false;unsubscribe();musicSession.current?.dispose();musicSession.current=undefined;};
+  },[]);
   const [error,setError]=useState(false);
   const [viewWidth,setViewWidth]=useState(viewportWidth);
   const fullscreen=viewWidth!==PORTRAIT_WIDTH;

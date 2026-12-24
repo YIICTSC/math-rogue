@@ -1,0 +1,127 @@
+{
+  "model": "ACE-Step v1.5 XL",
+  "title": "知識の旅人と失われた世界",
+  "trackCount": 8,
+  "tracks": [
+    {
+      "arc": "knowledge-traveler",
+      "name": "01-title",
+      "title": "世界へ踏み出す朝",
+      "mp3": {
+        "path": "bgm-new/knowledge-traveler/ace/01-title.mp3",
+        "bytes": 4321152,
+        "sha256": "46e6529d1f2d86f975566de93d0724390def445f989a51d7f91e01fc77ce5ee3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/knowledge-traveler/ace/01-title.ogg",
+        "bytes": 2414016,
+        "sha256": "8a78712f97790ce5fe350b14321ccd65bc5ef3dc513a3a98b108d6d0ab4c737d"
+      }
+    },
+    {
+      "arc": "knowledge-traveler",
+      "name": "02-field",
+      "title": "風と草原の地図",
+      "mp3": {
+        "path": "bgm-new/knowledge-traveler/ace/02-field.mp3",
+        "bytes": 4321152,
+        "sha256": "ae418a6be71b0167f52587af977220aecabfb2c80a2c0d5d2197aace705f3b74"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/knowledge-traveler/ace/02-field.ogg",
+        "bytes": 2521399,
+        "sha256": "85d0b0817a5df04a231e5287b355ba10b3dc53e4ca461fe292fa49e22eb95645"
+      }
+    },
+    {
+      "arc": "knowledge-traveler",
+      "name": "03-battle",
+      "title": "勇気の一手",
+      "mp3": {
+        "path": "bgm-new/knowledge-traveler/ace/03-battle.mp3",
+        "bytes": 4321152,
+        "sha256": "6791672422840bae51e5ba6f5033e73c58857a091fb44124a2aab3a005e3507c"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/knowledge-traveler/ace/03-battle.ogg",
+        "bytes": 2282196,
+        "sha256": "2dcd480b974a34b0764aa693bd76e41624a8dcea4bd0636dbf8edce6a20e6ee4"
+      }
+    },
+    {
+      "arc": "knowledge-traveler",
+      "name": "04-ending",
+      "title": "学びの先にある景色",
+      "mp3": {
+        "path": "bgm-new/knowledge-traveler/ace/04-ending.mp3",
+        "bytes": 4321152,
+        "sha256": "fa4af605500440b2522c36d5a87cb41df1a272ab91bf925689801392793c8ee6"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/knowledge-traveler/ace/04-ending.ogg",
+        "bytes": 2421284,
+        "sha256": "60157d11f88a1c623e7f0eab3f286a5b3153aa5431bc50757eb7194038ca0378"
+      }
+    },
+    {
+      "arc": "lost-world",
+      "name": "01-title",
+      "title": "失われた記憶の地平",
+      "mp3": {
+        "path": "bgm-new/lost-world/ace/01-title.mp3",
+        "bytes": 4321152,
+        "sha256": "ede70a1bd4308986596e1b18b475bd5a15dfcdab5b26129c2090754925c893aa"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/lost-world/ace/01-title.ogg",
+        "bytes": 2509599,
+        "sha256": "54868da4ef267a5b3631bb0c9cc8d6a11fc1c5a6f7fa74b4d16df0c095a7ee8b"
+      }
+    },
+    {
+      "arc": "lost-world",
+      "name": "02-field",
+      "title": "忘れられた大地",
+      "mp3": {
+        "path": "bgm-new/lost-world/ace/02-field.mp3",
+        "bytes": 4321152,
+        "sha256": "ab504242211c3d13ddf6908f19076fb06173a331f50124eb2f1c5ae93a543c97"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/lost-world/ace/02-field.ogg",
+        "bytes": 2640664,
+        "sha256": "ac2bbeab641353810d72f81ec861afe16cb35f8b7de8e0c53b01f251c7e0ec1e"
+      }
+    },
+    {
+      "arc": "lost-world",
+      "name": "03-battle",
+      "title": "失われし光を求めて",
+      "mp3": {
+        "path": "bgm-new/lost-world/ace/03-battle.mp3",
+        "bytes": 4321152,
+        "sha256": "85ee60809eabe00accd6c1bab51689bf0bf8fff599a00cdcf962a1812ca51fd7"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/lost-world/ace/03-battle.ogg",
+        "bytes": 2191349,
+        "sha256": "63f941989d73c9f39ab38e97fbb87e851fbfbb8d2bd116ea086aa61afc6503aa"
+      }
+    },
+    {
+      "arc": "lost-world",
+      "name": "04-ending",
+      "title": "世界が息を吹き返す日",
+      "mp3": {
+        "path": "bgm-new/lost-world/ace/04-ending.mp3",
+        "bytes": 4321152,
+        "sha256": "250d29b112c5aed0e5f9cb4a37ab5d325e49b57f42ecbd2615dd560e3a1e0647"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/lost-world/ace/04-ending.ogg",
+        "bytes": 2426985,
+        "sha256": "3935d535370ca46e7c39a19ff4e67a11a72c41d794f54915edbed5a630632e8c"
+      }
+    }
+  ]
+}

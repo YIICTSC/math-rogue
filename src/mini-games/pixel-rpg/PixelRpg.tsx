@@ -1,5 +1,5 @@
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowUp, ArrowRight, ArrowDown, BookOpen, Compass, Flag, Map, Backpack, ShipWheel, Footprints, ChevronRight, Save, Swords, Shield, Gift } from 'lucide-react';
 import { GameMode, type AnswerMode, type AssignmentAnswerResult, type AssignmentReviewProblem, type LanguageMode } from '../../types';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -19,11 +19,11 @@ import { HEROES, HERO_LIST, ITEMS, JOBS, PASSIVES, type WorldOfOrigin } from './
 import { REGIONS, TITLE, VEHICLES, type Copy, type Service } from './campaign';
 import { guestSpriteUrl } from './guestArt';
 import { Journal, Lessons, SaveSlots, ServicePanel, type MenuTab } from './Menus';
-import type { PixelRpgTrack } from './music';
+import { pixelRpgDialogBeat, pixelRpgMusicFor, type PixelRpgMusicBeat } from './sceneMusic';
 import { FieldCanvas, Language, Meter, Panel, useWords } from './presentation';
 import { clearSlot, readSave, SAVE_SLOTS, writeSave, type Slot, type SlotData } from './save';
 import TravelerPortrait from './TravelerPortrait';
-import { WORLD_ID, area, headline, isAir, type Direction, type Landmark } from './world';
+import { WORLD_ID, area, headline, type Direction, type Landmark } from './world';
 import type { LocalMatchResult } from '../shared/localTableMatch';
 import './pixelRpg.css';
 
@@ -37,7 +37,7 @@ type Overlay =
   | {type:'journal';tab:MenuTab}
   | {type:'shop';service:Service;region:number}
   | {type:'house-invitation'|'house-match';house:string}
-  | {type:'dialog';scenes:Scene[];index:number;ending?:boolean}
+  | {type:'dialog';scenes:Scene[];index:number;ending?:boolean;musicBeat?:PixelRpgMusicBeat}
   | {type:'study';data:StudyState}
   | {type:'lesson'}
   | {type:'travel'}
@@ -139,37 +139,8 @@ function FieldView({state,dash,setDash,move,hold,stop,activate,open,travel,messa
   </section>;
 }
 
-function sceneMusic(state:Adventure|undefined,battle:Battle|undefined,overlay:Overlay|undefined,panel:TitlePanel):PixelRpgTrack{
-  if(overlay?.type==='dialog'){
-    if(overlay.ending)return 'pixel-rpg-ending';
-    if(overlay.scenes[0]?.speaker[1].startsWith('Prologue'))return 'pixel-rpg-opening';
-    if(overlay.scenes.some(s=>s.hero))return 'pixel-rpg-reunion';
-    if(state?.stage===5)return 'pixel-rpg-sorrow';
-    return 'pixel-rpg-main';
-  }
-  if(battle){
-    if(battle.outcome==='win')return 'pixel-rpg-victory';
-    if(battle.outcome==='loss')return 'pixel-rpg-defeat';
-    if(battle.encounter.boss)return battle.encounter.region>=5?'pixel-rpg-final':'pixel-rpg-boss';
-    return battle.encounter.variant===3||battle.encounter.hidden?'pixel-rpg-strong':'pixel-rpg-battle';
-  }
-  if(!state)return panel==='hero'?'pixel-rpg-main':'pixel-rpg-title';
-  if(overlay?.type==='journal'&&overlay.tab==='job'||overlay?.type==='shop'&&overlay.service==='guild')return 'pixel-rpg-job';
-  if(overlay?.type==='study'&&overlay.data.mode==='seal')return 'pixel-rpg-treasure';
-  if(state.vehicle==='submarine')return 'pixel-rpg-underwater';
-  if(isAir(state.vehicle))return 'pixel-rpg-airship';
-  if(state.vehicle!=='foot')return 'pixel-rpg-sea';
-  const a=area(state.map);
-  if(a.region===6||state.map===WORLD_ID&&currentRegion(state)===6)return 'pixel-rpg-post';
-  if(a.place==='world')return 'pixel-rpg-world';
-  if(a.place==='dungeon')return a.climate==='tide'?'pixel-rpg-underwater':a.climate==='sky'?'pixel-rpg-sky':'pixel-rpg-cave';
-  if(a.place==='wild')return a.climate==='sky'?'pixel-rpg-sky':'pixel-rpg-forest';
-  if(a.climate==='machine')return state.map.includes('/library')?'pixel-rpg-castle':'pixel-rpg-city';
-  if(a.climate==='crystal')return 'pixel-rpg-academy';
-  if(a.climate==='tide')return 'pixel-rpg-sea';
-  if(a.climate==='sky')return 'pixel-rpg-sky';
-  return 'pixel-rpg-village';
-}
+const subscribeBgmMode=(listener:()=>void)=>audioService.subscribeNativePocketAudioSettings(listener);
+const getBgmMode=()=>audioService.getBgmMode();
 
 function defaultModes(props:MiniGameComponentProps):string[]{
   return props.problemModePool?.length?[...props.problemModePool]:[props.problemMode??GameMode.ADDITION];
@@ -201,12 +172,15 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   const fieldInput=useRef<{key?:Direction;touch?:Direction;pad?:Direction;next:number;shift:boolean}>({next:0,shift:false});
   const questionCount=useRef(0);
   const answered=useRef(0);
-  const track=sceneMusic(state,battle,overlay,title);
+  const music=pixelRpgMusicFor(state,battle,overlay,title);
+  const bgmMode=useSyncExternalStore(subscribeBgmMode,getBgmMode,getBgmMode);
+  const musicAsset=bgmMode==='NEW'?music.options.newModeAsset:undefined;
+  const track=music.type;
   const house=overlay?.type==='house-invitation'||overlay?.type==='house-match'?area(overlay.house):undefined;
   const houseOwner=house?.points.find(point=>point.kind==='resident')?.npc;
   const houseGame=house?.houseGame;
   const victoryRewards=battle?.outcome==='win'&&state?settleVictory(state,battle).rewards:undefined;
-  const trackRef=useRef(track);trackRef.current=track;
+  const trackRef=useRef({track,musicAsset});trackRef.current={track,musicAsset};
   const audioScope=useRef<ReturnType<typeof audioService.acquireBgmScene>|undefined>(undefined);
 
   const present=useCallback((value:Overlay|undefined)=>{
@@ -297,7 +271,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     if(effect.type==='battle'){beginBattle(change.state,effect.encounter);return;}
     if(effect.type==='study'){void ask('seal',effect.landmark);return;}
     if(effect.type==='dialog'||effect.type==='ending'){
-      present({type:'dialog',index:0,scenes:effect.scenes,ending:effect.type==='ending'});save('auto');return;
+      present({type:'dialog',index:0,scenes:effect.scenes,ending:effect.type==='ending',musicBeat:effect.type==='dialog'?pixelRpgDialogBeat(s,change.state):undefined});save('auto');return;
     }
     if(effect.type==='house-invitation'){present(effect);return;}
     present({type:'shop',service:effect.service,region:effect.region});
@@ -417,10 +391,11 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     return()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);};
   },[]);
   useEffect(()=>{
-    audioScope.current=audioService.acquireBgmScene(trackRef.current,{},24);
+    const {track,musicAsset}=trackRef.current;
+    audioScope.current=audioService.acquireBgmScene(track,musicAsset?{newModeAsset:musicAsset}:{},24);
     return()=>{audioScope.current?.();audioScope.current=undefined;};
   },[]);
-  useEffect(()=>{audioScope.current?.update(track,{});},[track]);
+  useEffect(()=>{audioScope.current?.update(track,musicAsset?{newModeAsset:musicAsset}:{});},[track,musicAsset]);
   useEffect(()=>{
     const auto=window.setInterval(()=>{if(stateRef.current&&!battleRef.current&&performance.now()-saveAt.current>9500)save('auto');},10000);
     const background=()=>{if(!battleRef.current)save('auto');};
