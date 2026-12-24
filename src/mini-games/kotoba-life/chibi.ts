@@ -1,16 +1,18 @@
 import type { CharacterId, NpcId } from './data';
 
 type Cast = CharacterId | NpcId;
-// Model speed compensates for the pitch change introduced by Web Audio playback.
-export const cast: Record<Cast, ['mio' | 'yamato', number, number]> = {
-  mugi: ['yamato', .89, 1.06],
-  momo: ['mio', 1.08, 1.14],
-  sora: ['yamato', 1.12, 1.16],
-  kohaku: ['mio', .92, 1.04],
-  pico: ['mio', 1.05, .96],
-  bakery: ['mio', .98, 1],
-  florist: ['yamato', 1.02, 1],
-  station: ['yamato', .9, .94],
+// Web Audio raises pitch and tempo together. Compensate in the existing
+// synthesis call so each actor's pace stays independent of their register.
+type Profile = [voice: 'mio' | 'yamato', tempo: number, playbackRate: number];
+export const cast: Record<Cast, Profile> = {
+  mugi:    ['yamato', .80, 1.09],
+  momo:    ['mio',   1.12, 1.21],
+  sora:    ['yamato',1.18, 1.27],
+  kohaku:  ['mio',    .87, 1.06],
+  pico:    ['mio',   1.16,  .96],
+  bakery:  ['mio',    .95,  .85],
+  florist: ['yamato',1.03,  .97],
+  station: ['yamato', .86,  .82],
 };
 
 type Clip = {audio: Float32Array; sampleRate: number; rate: number};
