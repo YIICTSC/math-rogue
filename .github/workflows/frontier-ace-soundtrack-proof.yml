@@ -1,0 +1,71 @@
+name: Frontier soundtrack proof
+on:
+  push:
+    branches: ['codex/frontier-ace-soundtrack-proof']
+permissions:
+  contents: read
+jobs:
+  soundtrack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm-new/frontier/
+            /public/web-audio/bgm-new/frontier/
+            /public/sprites/school-adventure/frontier-title-wide.webp
+            /public/sprites/school-adventure/frontier-title-portrait.webp
+            /public/sprites/mini-game-launcher/school-trpg.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify original exported and converted soundtrack bytes
+        run: |
+          sha256sum --check <<'ASSETS'
+          fc9029704e7f105e880ee7b8040fb8dd0cc440d5f16db9dc397c93d6ded02aae  public/bgm-new/frontier/ace/01-title.mp3
+          d95da4dd63408097e9d8b6685b83cfa16358ec0b89c0d180dce80e716dc89541  public/bgm-new/frontier/ace/02-explore.mp3
+          c436de43688b12e46f9388d7dd56188ee4daa563550a2794ac122b3dccf9c897  public/bgm-new/frontier/ace/03-battle.mp3
+          900c1a13b0e0ad22d8949e56ec8ac0730280231291c0ac5ffc8e82382e1bed4a  public/bgm-new/frontier/ace/04-camp.mp3
+          b650a3e619bfae719e898c1538e9c1f3577fd3efc2cea2bc2a19cbab6ab8d980  public/bgm-new/frontier/ace/05-results.mp3
+          fb3bebd8e45388e2a22f47d4026e7e3ab8a3fb9db2fc36a06ea75a33cdfbe426  public/web-audio/bgm-new/frontier/ace/01-title.ogg
+          0c64782d1bc2712f569471300936f815df72f3ef75df75a5e7400d736abeba55  public/web-audio/bgm-new/frontier/ace/02-explore.ogg
+          ae086046fb303c070090c64d55279ef6f8ab9765bacbdb9ac8249d0336a51611  public/web-audio/bgm-new/frontier/ace/03-battle.ogg
+          7067d1494852fd3bf61e0392ad3993e789b3d207dc36145e05f82683a15de1ff  public/web-audio/bgm-new/frontier/ace/04-camp.ogg
+          d42393e2d6853ad5ba7ab6043cee8c525be26f8c5609fcdb1d5a2467aec3c202  public/web-audio/bgm-new/frontier/ace/05-results.ogg
+          ASSETS
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/frontier/ace/
+          node scripts/generate-web-asset-manifest.mjs
+          node - <<'CHECK'
+          const a=require('./public/android-asset-pack-manifest.json').packs['audio-common'].files;
+          const w=require('./public/web-asset-manifest.json').packs.common.files;
+          if(a.filter(x=>x.path.startsWith('bgm-new/frontier/ace/')).length!==5)throw Error('missing Android tracks');
+          if(w.filter(x=>x.path.includes('bgm-new/frontier/ace/')).length!==10)throw Error('missing Web tracks');
+          CHECK
+      - name: Play through Frontier and story UI
+        run: node scripts/test-frontier-bgm-browser.mjs
+        env:
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Typecheck project
+        run: pnpm exec tsc --noEmit --project tsconfig.typecheck.json
+        env:
+          NODE_OPTIONS: --max-old-space-size=6000
