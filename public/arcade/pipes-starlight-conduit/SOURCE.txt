@@ -1,0 +1,8 @@
+Pipes (LayingPipe), Simon Holmes (Press Play On Tape), 2017
+Distribution identity Puzzle / Pipes.hex.
+Pinned first-party repository https://github.com/Press-Play-On-Tape/LayingPipe/tree/c0102412e2ae79a20c8a8dd8b2561490b863a442
+BSD 3-Clause LICENSE 09d493bf1fc257505c1336f3f87425568ab9da3c
+README.md a9c53eecce9b44661768713f90fbed336111d968
+LayingPipe.ino 7bb185639ca04a4f6b46443acfc90f753c16a692
+Play.ino 8e2fc2168e7af9e6d96fe1c14955249ca1367513
+Narrow rules reference: select an endpoint with A, orthogonal step-by-step paths, reach its matching endpoint without crossing another pipe, backtrack; B clears active path. New original school astronomy conduit layouts, independently authored grid and six shape symbols, eight progressively larger stages, 8 short variants and new explicit fault-budget challenge. No original layouts, puzzle database, bitmap, ROM, logo, tunes or sound files incorporated. Silent adaptation (upstream tone implementation not copied). No endorsement is implied. Keep BSD notice unchanged in COPYING.txt.

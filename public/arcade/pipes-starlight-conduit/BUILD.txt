@@ -1,0 +1,5 @@
+Build from project root with clang-19 and lld-19.
+sh scripts/build-pipes-starlight-conduit.sh core.wasm
+PIPES_NATIVE=1 sh scripts/build-pipes-starlight-conduit.sh pipes-native
+node scripts/test-pipes-starlight-conduit-native.mjs ./pipes-native ./core.wasm
+Source: vendor/learning-rogue-pipes-starlight-conduit/core.cpp; no original image, puzzle, music or ROM is needed.

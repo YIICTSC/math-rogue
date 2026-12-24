@@ -1,0 +1,109 @@
+name: Pipes Starlight Conduit cabinet proof
+on:
+  push:
+    branches: ['codex/rush-pipes-starlight-conduit-158']
+    paths:
+      - '.github/workflows/pipes-starlight-conduit-proof.yml'
+      - 'vendor/learning-rogue-pipes-starlight-conduit/**'
+      - 'src/mini-games/after-school-rush/pocket/pipes-starlight-conduit/**'
+      - 'public/arcade/pipes-starlight-conduit/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-pipes-starlight-conduit.webp'
+      - 'scripts/*pipes-starlight-conduit*'
+      - 'scripts/fixtures/*pipes-starlight-conduit*'
+permissions:
+  contents: read
+concurrency:
+  group: pipes-starlight-conduit-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-pipes-starlight-conduit
+            public/arcade/pipes-starlight-conduit
+            scripts/build-pipes-starlight-conduit.sh
+            scripts/test-pipes-starlight-conduit-native.mjs
+            scripts/fixtures/pipes-starlight-conduit-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check exact rights, native graph rules and reproducible WASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/LayingPipe/c0102412e2ae79a20c8a8dd8b2561490b863a442
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/pipes-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/pipes-readme"
+          curl -fsSL --retry 2 "$src/LayingPipe.ino" -o "$RUNNER_TEMP/pipes-main"
+          curl -fsSL --retry 2 "$src/Play.ino" -o "$RUNNER_TEMP/pipes-rule"
+          test "$(git hash-object "$RUNNER_TEMP/pipes-license")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
+          test "$(git hash-object "$RUNNER_TEMP/pipes-readme")" = a9c53eecce9b44661768713f90fbed336111d968
+          test "$(git hash-object "$RUNNER_TEMP/pipes-main")" = 7bb185639ca04a4f6b46443acfc90f753c16a692
+          test "$(git hash-object "$RUNNER_TEMP/pipes-rule")" = 8e2fc2168e7af9e6d96fe1c14955249ca1367513
+          cmp "$RUNNER_TEMP/pipes-license" public/arcade/pipes-starlight-conduit/COPYING.txt
+          sh scripts/build-pipes-starlight-conduit.sh "$RUNNER_TEMP/pipes1.wasm"
+          sh scripts/build-pipes-starlight-conduit.sh "$RUNNER_TEMP/pipes2.wasm"
+          cmp "$RUNNER_TEMP/pipes1.wasm" "$RUNNER_TEMP/pipes2.wasm"
+          PIPES_NATIVE=1 sh scripts/build-pipes-starlight-conduit.sh "$RUNNER_TEMP/pipes-native"
+          node scripts/test-pipes-starlight-conduit-native.mjs "$RUNNER_TEMP/pipes-native" "$RUNNER_TEMP/pipes1.wasm"
+          if [ -f public/arcade/pipes-starlight-conduit/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pipes1.wasm" public/arcade/pipes-starlight-conduit/core.wasm
+          else
+            printf 'PIPES_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/pipes1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/pipes1.wasm"
+          git hash-object "$RUNNER_TEMP/pipes1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-pipes-starlight-conduit
+            public/arcade/pipes-starlight-conduit
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/pipes-starlight-conduit/PipesStarlightConduit.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play genuine non-crossing routes through 9×9 and resume
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-pipes-starlight-conduit.sh "$RUNNER_TEMP/pipes.wasm"
+          if [ -f public/arcade/pipes-starlight-conduit/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pipes.wasm" public/arcade/pipes-starlight-conduit/core.wasm
+          else
+            export PIPES_TEMP_WASM="$RUNNER_TEMP/pipes.wasm"
+          fi
+          node scripts/test-pipes-starlight-conduit-browser.mjs
+          sha256sum pipes-proof/lab--pocket-pipes-starlight-conduit.webp
+          git hash-object pipes-proof/lab--pocket-pipes-starlight-conduit.webp
+        env:
+          PIPES_ENGINE: ${{ matrix.browser }}
+          PIPES_PROOF: pipes-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pipes-cabinet-${{ matrix.browser }}
+          path: pipes-proof
+          if-no-files-found: ignore
