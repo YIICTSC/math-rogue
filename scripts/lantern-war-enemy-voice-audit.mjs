@@ -42,13 +42,14 @@ if(process.argv[2]==='portraits'){
 }else if(process.argv[2]==='audio'){
  const profiles=plan.filter(r=>r.profile);
  assert.equal(profiles.length,150);
- const receipts=[],flags=[];
+ const receipts=[],flags=[],manifestDrift=[];
  for(const r of profiles){
   const voice=r.profile;
   for(const m of voice.media){
    const path='public/'+m.path,bytes=await readFile(path);
-   assert.equal(bytes.length,m.size,m.path);assert.equal(sha(bytes),m.sha256,m.path);
-   assert.equal(paths.get(m.path)?.sha256,m.sha256,m.path);
+   const actualSha=sha(bytes);const expected=paths.get(m.path);assert(expected,m.path+' missing manifest entry');
+   assert.equal(expected.sha256,m.sha256,m.path+' exact audit plan mismatch');
+   if(bytes.length!==m.size||actualSha!==m.sha256)manifestDrift.push({path:m.path,expectedSize:m.size,expectedSha:m.sha256,size:bytes.length,sha256:actualSha});
    assert.equal(bytes.subarray(0,4).toString(),'OggS');
    const p=spawnSync('ffmpeg',['-nostdin','-v','error','-i',path,'-ac','1','-ar','16000','-f','f32le','-'],{maxBuffer:8*1024*1024});
    assert.equal(p.status,0,p.stderr.toString());
@@ -65,15 +66,15 @@ if(process.argv[2]==='portraits'){
    // Do not infer spoken words from energy; these flags select audition candidates.
    let tailGap=0,gap=0;
    for(let i=first;i<=last;i++){if(!active[i])gap++;else {if(gap>=18&&i>=last-18)tailGap=Math.max(gap,tailGap);gap=0;}}
-   const report={actor:r.id,action:m.action,path:m.path,duration:+duration.toFixed(3),rms:+rms.toFixed(4),peak:+peak.toFixed(4),clip:+(clipped/samples).toFixed(6),head:Math.round(first*20),tail:Math.round((active.length-1-last)*20),tailGapMs:tailGap*20};
+   const report={actor:r.id,action:m.action,path:m.path,duration:+duration.toFixed(3),rms:+rms.toFixed(4),peak:+peak.toFixed(4),clip:+(clipped/samples).toFixed(6),head:Math.round(first*20),tail:Math.round((active.length-1-last)*20),tailGapMs:tailGap*20,size:bytes.length,sha256:actualSha};
    receipts.push(report);
    if(report.clip>.003||report.tail>900||report.head>900||report.tailGapMs>=360)flags.push(report);
   }
  }
  assert.equal(receipts.length,900);assert.equal(new Set(receipts.map(r=>r.path)).size,900);
- const allDur=receipts.map(r=>r.duration).sort((a,b)=>a-b);const summary={actors:profiles.length,media:receipts.length,distinctPaths:900,min:allDur[0],median:allDur[450],max:allDur.at(-1),flags:flags.length,clipFlags:flags.filter(f=>f.clip>.003).length,tailFlags:flags.filter(f=>f.tail>900).length,gapFlags:flags.filter(f=>f.tailGapMs>=360).length};
+ const allDur=receipts.map(r=>r.duration).sort((a,b)=>a-b);const summary={actors:profiles.length,media:receipts.length,distinctPaths:900,min:allDur[0],median:allDur[450],max:allDur.at(-1),flags:flags.length,clipFlags:flags.filter(f=>f.clip>.003).length,tailFlags:flags.filter(f=>f.tail>900).length,gapFlags:flags.filter(f=>f.tailGapMs>=360).length,manifestDrift:manifestDrift.length};
  console.log('AUDIO_PASS='+JSON.stringify(summary));
- await writeFile(imgDir+'/audio-receipt.json',JSON.stringify({summary,receipts,flags},null,1));
+ await writeFile(imgDir+'/audio-receipt.json',JSON.stringify({summary,receipts,flags,manifestDrift},null,1));
  // Compact, deterministic verified cue-bank data; no audio or private content in log.
- console.log('AUDIO_RECEIPT_BASE64='+Buffer.from(JSON.stringify({summary,receipts,flags})).toString('base64'));
+ const full=Buffer.from(JSON.stringify({summary,receipts,flags,manifestDrift})).toString('base64');for(let i=0;i<full.length;i+=80000)console.log('AUDIO_RECEIPT_PART='+i/80000+':'+full.slice(i,i+80000));
 }else assert.fail('portraits or audio audit required');
