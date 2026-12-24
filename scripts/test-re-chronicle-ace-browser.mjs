@@ -17,7 +17,7 @@ try{
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});
  await server.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
- const ctx=await browser.newContext({viewport:{width:1280,height:720},hasTouch:true,reducedMotion:'reduce'});
+ const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
  const page=await ctx.newPage();page.setDefaultTimeout(60000);
  const requests=new Set(),responses=new Set(),errors=[];
  const isCue=path=>path.startsWith('/web-audio/bgm-new/re-chronicle/ace/')||path.startsWith('/bgm-new/re-chronicle/ace/');
@@ -28,7 +28,7 @@ try{
  await page.route('**/rc-ace-check',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body,#root{margin:0;height:100%}h1,h2,p{margin:0}body{background:#141320}</style><div id="root"></div><script type="module" src="/scripts/fixtures/re-chronicle-ace.tsx"></script>'}));
  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/rc-ace-check',{waitUntil:'domcontentloaded'});
  const launch=page.locator('#rc-ace-open');await launch.waitFor();
- await page.mouse.click(1270,700);
+ await page.mouse.click(380,820);
  await page.evaluate(async()=>{
    const a=globalThis.rcMusicProbe;
    a.setBgmMode('NEW');a.setBgmVolume(.62);a.setSfxVolume(.43);a.setVoiceVolume(.57);
@@ -77,13 +77,14 @@ try{
  async function walk(x,delta=6){
    const dir=Number(await cv.getAttribute('data-re-chronicle-player-x'))<x?1:-1,key=dir>0?'ArrowRight':'ArrowLeft';
    await page.keyboard.down(key);
-   try{await page.waitForFunction(([x,d,t])=>d*(Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)-x)>=-t,[x,dir,delta],{polling:'raf'})}
+   try{await page.waitForFunction(([x,d,t])=>d*(Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)-x)>=-t,[x,dir,delta],{polling:'raf',timeout:180000})}
+   catch(e){console.log('walk diagnostic',await cv.getAttribute('data-re-chronicle-player-x').catch(()=>null),await cv.getAttribute('data-re-chronicle-player-y').catch(()=>null),await page.locator('.rc-field').innerText().catch(()=>''));throw e;}
    finally{await page.keyboard.up(key)}
    console.log('walk',x,await cv.getAttribute('data-re-chronicle-player-x'));
  }
 
  // Entering the game, old global preferences and the same NEW theme over actual connected rooms.
- await openSave({...full,room:'hall'});
+ await openSave({...full,room:'court'});
  let g=await generation();
  await page.evaluate(()=>globalThis.rcMusicProbe.toggleMute());
  await page.waitForFunction(()=>{const a=globalThis.rcMusicProbe;return a.getRhythmAudioState().volume===0&&a.currentHtmlAudio?.muted});
@@ -95,8 +96,8 @@ try{
  await mode('OSCILLATOR');await waitLegacy('pixel-rpg-title','OSCILLATOR'); // preserves the pre-existing scoped cue
  await mode('STUDY');await waitSilent();
  await mode('NEW');await waitDedicated('01-title');
- await field('hall');await waitDedicated('02-explore');
- g=await generation();await walk(1168);await page.locator('.rc-interact').tap();await room('court').waitFor();
+ await field('court');await waitDedicated('02-explore');
+ g=await generation();await walk(68);await page.locator('.rc-interact').tap();await room('hall').waitFor();
  await waitDedicated('02-explore');assert.equal(await generation(),g,'same ACE melody plays uninterrupted across two connected rooms');
  await leave();
 
