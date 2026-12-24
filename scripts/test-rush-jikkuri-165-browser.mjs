@@ -9,9 +9,9 @@ import {EXPECTED_RUSH_SHELVES} from './fixtures/pocket-native-expectations.mjs';
 
 const expectedGoals={
   "prismball": [
-    "球の模様を変え、すべての結晶を消して出口を開こう。",
-    "Change patterns, clear crystals and open the final seal.",
-    "たまの もようを かえ、けっしょうを ぜんぶ けして でぐちを あけよう。"
+    "結晶をすべて消して出口へ。",
+    "Clear all crystals and reach the exit.",
+    "けっしょうを ぜんぶ けして、でぐちへ。"
   ],
   "newblocks": [
     "横一列をそろえよう。",
