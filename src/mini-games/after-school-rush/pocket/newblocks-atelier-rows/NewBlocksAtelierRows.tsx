@@ -35,7 +35,7 @@ export function NewBlocksAtelierRows({embedded=false,paused=false,palette='origi
  const trial=embedded&&!!onTrialEnd,locale=languageMode==='ENGLISH'?'en':languageMode==='HIRAGANA'?'kana':'ja',index=locale==='en'?1:locale==='kana'?2:0;
  const root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),invoke=useRef((_bit:number)=>{});
  const [loading,setLoading]=useState<'wait'|'ok'|'error'>('wait'),[retry,again]=useState(0),[hud,setHud]=useState<Hud>({scene:trial?'field':'title',status:0,reader:''});
- const live=useRef({paused,palette,locale,index,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore});live.current={paused,palette,locale,index,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore};
+ const live=useRef({paused,palette,locale:locale as 'ja'|'en'|'kana',index,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore});live.current={paused,palette,locale,index,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore};
  const t=(k:keyof typeof copy)=>copy[k][index];
  useEffect(()=>{
   const abort=new AbortController();let core:BlockCore|undefined,raf=0,last=0,acc=0,oldPad=0,qualified=false,ended=false,hudKey='',drawKey='',saveKey='',reported=0;
