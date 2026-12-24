@@ -20,7 +20,6 @@ jobs:
             /scripts/
             /build-tools/
             /public/android-asset-pack-manifest.json
-            /public/web-asset-manifest.json
             /public/bgm/menu.mp3
             /public/bgm-new/menu.mp3
             /public/web-audio/bgm/menu.ogg
@@ -53,8 +52,7 @@ jobs:
           62fa03c60e13dc35c6091fb8a0e74adcf9767b4404e5ac83c4f94884e0315cb1  public/web-audio/bgm-new/placement-tcg/ace/06-victory.ogg
           ASSETS
           node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/placement-tcg/ace/
-          node scripts/generate-web-asset-manifest.mjs --update-prefix bgm-new/placement-tcg/ace/
-          node scripts/generate-web-asset-manifest.mjs --update-prefix web-audio/bgm-new/placement-tcg/ace/
+          node scripts/generate-web-asset-manifest.mjs
           node - <<'CHECK'
           const a = require('./public/android-asset-pack-manifest.json').packs['audio-common'].files;
           const w = require('./public/web-asset-manifest.json').packs.common.files;
