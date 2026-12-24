@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium,webkit} from 'playwright';
 import sharp from 'sharp';
-import {starDriver,starSave,controls,shortWin,shortLoss,fullWin} from './fixtures/single-ennead-starcard-driver.mjs';
+import {starDriver,starSave,controls,shortWin,shortLoss,shortDraw,fullWin} from './fixtures/single-ennead-starcard-driver.mjs';
 const sub='/math-rogue/',root='arcade/single-ennead-starcard/',thumb='yard--pocket-single-ennead-starcard.webp',proof=process.env.STAR_PROOF,engine=process.env.STAR_ENGINE||'chromium';
 const src=[
  "import React,{useState,useRef,useLayoutEffect} from 'react';import {createRoot} from 'react-dom/client';",
@@ -94,10 +94,11 @@ try{
  }
  {
    const x=await open(844,390,'?short&jikkuri',true);await x.advance(43500);
-   await x.d.play(shortLoss);await x.d.wait('phase',2);assert.deepEqual(await x.receipt(),[0,[false],[],0]);
-   await x.page.close();console.log('PASS genuine endgame loss/draw after 43.5 seconds, no unlock');
+   await x.d.play(shortLoss);await x.d.wait('phase',2);assert((await x.d.n('player'))<(await x.d.n('rival')));assert.deepEqual(await x.receipt(),[0,[false],[],0]);
+   await x.page.close();console.log('PASS genuine endgame defeat after 43.5 seconds, no unlock');
  }
  {
+   const draw=await open(844,390,'?short&jikkuri',true);await draw.d.play(shortDraw);await draw.d.wait('phase',2);await draw.d.wait('player',5);await draw.d.wait('rival',5);assert.deepEqual(await draw.receipt(),[0,[false],[],0]);await draw.page.close();
    const x=await open(320,568,'?short',true);await x.advance(16400);await x.d.wait('phase',3);assert.deepEqual(await x.receipt(),[0,[],[],0]);await x.page.close();
    const y=await open(844,390,'?short',true);await y.d.play(shortWin);await y.d.wait('phase',1);await y.page.close();
    console.log('PASS ordinary host timed expiry and real short win before 16 seconds');

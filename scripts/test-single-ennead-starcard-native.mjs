@@ -61,6 +61,8 @@ for(let k=0;k<9;k++){
  }
  run('b',k,0);run('t',0,1);assert.equal(val(0),3);assert.equal(val(10),0);
 }
+run('b',8,1);for(const [id,pos] of matches[8].draw)move(id,pos);assert.equal(val(5),5);assert.equal(val(6),5);assert.equal(val(0),2);assert.equal(val(10),0);
+run('b',8,1);for(const [id,pos] of matches[8].lose)move(id,pos);assert(val(5)<val(6));
 run('b',8,1);run('t',16,0);run('t',1,0);const bad=state();run('t',16,0);
  assert.equal(val(14),1);assert.equal(val(7),bad[7]);assert.equal(val(8),bad[8]);run('t',32,0);assert.equal(val(2),0);
 // Deterministic independent random legal sequences exercise alternative hands, edges and both result outcomes.

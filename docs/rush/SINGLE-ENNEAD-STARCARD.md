@@ -35,7 +35,7 @@ characters, artwork, branding, card names, values or music are incorporated.
 - Use the native cabinet, pass actual Jikkuri as untimedTrial, callback win
   only after a strict majority. No BGM/SFX.
 - Short legal winner: zero-based card/cell [[3,2],[4,5]]; true failure:
-  [[3,8],[4,2]]. Full level one: [[0,0],[1,6],[2,3],[3,2],[4,8]].
+  [[4,5],[3,8]] (4:6), and draw [[3,5],[4,8]] (5:5). Full level one: [[0,0],[1,6],[2,3],[3,2],[4,8]].
 - Last three empty positions start at cells 2,5,8. Remaining hand is cards 3,4.
 - WASM, SOURCE, BUILD, COPYING and actual gameplay thumb are the five
   public files. Fixture starThumbRecipe captures the first real choice and
