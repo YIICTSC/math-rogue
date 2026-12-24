@@ -7,7 +7,7 @@ import {unreadActions,missionActions,rememberAction,type ActionTutorial} from '.
 import ActionTutorialDialog from './ActionTutorialDialog';
 import EquipmentBar from './EquipmentBar';
 import {audioService} from '../../services/audioService';
-import {useVrBgm,createRunAudio,cue} from './audio';
+import {useVrTrainingBgm,createRunAudio,cue} from './audio';
 import Quiz from './Quiz';
 import type {KartLesson} from '../gakuro-kart/learning';
 import type {KartAvatar} from '../gakuro-kart/avatar';
@@ -36,7 +36,7 @@ export default function GakuroGear({ onBack, languageMode, lesson, avatar, onCon
   const tutorialRef=useRef(false);tutorialRef.current=tutorials.length>0;
   const finishTutorial=()=>{if(tutorials[0])rememberAction(tutorials[0]);clearInput();setTutorials(list=>list.slice(1));};
   const [hud, setHud] = useState<Run>(() => createRun(mission));
-  useVrBgm(!playing?'lobby':hud.status==='playing'?'training':lesson&&!quizDone?'quiz':hud.status==='clear'?'clear':'fail',mission.id);
+  useVrTrainingBgm(!playing?'lobby':hud.status==='playing'?'training':lesson&&!quizDone?'quiz':hud.status==='clear'?'clear':'fail',mission.id,30,editing?'02-lobby':undefined);
   const sceneRef=useRef<ReturnType<typeof createScene>|null>(null);
   useEffect(()=>{if(avatar)sceneRef.current?.setAvatar(avatar);},[avatar]);
   const host = useRef<HTMLDivElement>(null), live = useRef<Run | null>(null), pauseRef = useRef(false);

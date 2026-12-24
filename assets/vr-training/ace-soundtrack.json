@@ -1,0 +1,118 @@
+{
+  "model": "ACE-Step v1.5 XL",
+  "trackCount": 8,
+  "tracks": [
+    {
+      "name": "01-title",
+      "scene": "仮想訓練への入口",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/01-title.mp3",
+        "bytes": 4321152,
+        "sha256": "da652239dbdb8b15a0165c7f72f766e9b18db726155e5519f3b8d0d7717a347e"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/01-title.ogg",
+        "bytes": 2450643,
+        "sha256": "7b32971ec30230e47325feeec41051ad35a92341e016180e0247ac26e0d5b079"
+      }
+    },
+    {
+      "name": "02-lobby",
+      "scene": "装備・ロビー",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/02-lobby.mp3",
+        "bytes": 4321152,
+        "sha256": "43072da80212d11a660cdc093313eefb4e5fad79c7c6f583bd70b47e51fcb65a"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/02-lobby.ogg",
+        "bytes": 2321805,
+        "sha256": "a0704291744834932cba26756448b1f2beb28979e60c404d820807a58fc9cade"
+      }
+    },
+    {
+      "name": "03-stealth",
+      "scene": "架空ステルス訓練",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/03-stealth.mp3",
+        "bytes": 4321152,
+        "sha256": "baae6e1b70335b7eb68cfc47c96762e15006bb9fe99091b4cbeba3d4f8b485c4"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/03-stealth.ogg",
+        "bytes": 2538901,
+        "sha256": "f194e35d0f83e7e2c14b69995956555483c1f85ce13cda6f0151f9e05c97e071"
+      }
+    },
+    {
+      "name": "04-advanced",
+      "scene": "高難度訓練",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/04-advanced.mp3",
+        "bytes": 4321152,
+        "sha256": "0d1d96d78eb738354d2e71be7a588ebcbfd1a416dc1e791d119c2db9b0702275"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/04-advanced.ogg",
+        "bytes": 2103412,
+        "sha256": "1103e9f5f4f6735dfb341b06b4802f6734c6607760b0ff73ec4e35b9c05e47c6"
+      }
+    },
+    {
+      "name": "05-survival",
+      "scene": "サバイバル",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/05-survival.mp3",
+        "bytes": 4321152,
+        "sha256": "d0c76ccd625a561b120c90a0115c64e059f57bf0ff19f258b2a90c24eb9a5b97"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/05-survival.ogg",
+        "bytes": 2251193,
+        "sha256": "425657adff6f4463d71896751b48aa9176eaff646beaacbdf66426de0ccb6eae"
+      }
+    },
+    {
+      "name": "06-study",
+      "scene": "学習",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/06-study.mp3",
+        "bytes": 4321152,
+        "sha256": "3fb64375a2cfc4ac590d76427ae7d8289a73a551ad0ac06afe93283c65484c94"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/06-study.ogg",
+        "bytes": 2472211,
+        "sha256": "9f2f0b3f97a155da6257f56088adf5c6569903a3771867b7611198f4eef38123"
+      }
+    },
+    {
+      "name": "07-success",
+      "scene": "成功",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/07-success.mp3",
+        "bytes": 4321152,
+        "sha256": "8a410651c89e1c4bc5984c9c910d8feceb302fcec7c11c283afedbe9b22b7a94"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/07-success.ogg",
+        "bytes": 2252115,
+        "sha256": "e034d281451427b0767fed755e3b14f5109d4379978933d93e20a520ab4347c3"
+      }
+    },
+    {
+      "name": "08-retry",
+      "scene": "再挑戦",
+      "mp3": {
+        "path": "bgm-new/vr-training/ace/08-retry.mp3",
+        "bytes": 4321152,
+        "sha256": "490bdef550a6aeb10d4b99945e6723d319026a99fa405af2bd89aa3080ef5078"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/vr-training/ace/08-retry.ogg",
+        "bytes": 2343154,
+        "sha256": "0f115dd0caed9ad849c6fd9c60f70dcd13595b50a8074896cee81ca72b710c99"
+      }
+    }
+  ]
+}

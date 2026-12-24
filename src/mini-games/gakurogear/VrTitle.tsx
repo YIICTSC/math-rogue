@@ -10,7 +10,8 @@ import BombGame from './BombGame';
 import {BOMB_MAPS} from './bombEngine';
 import {vrServerUrl} from './network';
 import type {OnlineTransport} from '../../services/onlineTransport';
-import {useVrBgm,cue} from './audio';
+import {useVrTrainingBgm,cue} from './audio';
+import {vrTitleCue} from './trainingMusic';
 import {audioService} from '../../services/audioService';
 import React,{lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {clearMissionInvite,secretMissionCode} from '../secret-mission/invite';
@@ -45,7 +46,7 @@ export default function VrTitle(props:MiniGameComponentProps){const language=pro
  const generation=useRef(0);
  const [entry,setEntry]=useState<'title'|'lesson'|'solo'|'soloSetup'|'soloBattle'|'online'|'setup'|'join'>('title'),[intent,setIntent]=useState<'solo'|'soloBattle'|'create'|'join'|'edit'>('solo');
  const [transport,setTransport]=useState<OnlineTransport>(()=>inviteCode?roomAddress(inviteCode,vrServerUrl()?'server':'host').transport:vrServerUrl()?'server':'host'),[botCount,setBotCount]=useState(3),[bombMap,setBombMap]=useState(0),[stageTier,setStageTier]=useState(0),[mode,setMode]=useState<OnlineMode>('coop'),[mission,setMission]=useState(1),[limit,setLimit]=useState(300),[name,setName]=useState(inviteCode?'':'Player'),[code,setCode]=useState(inviteCode),[lesson,setLesson]=useState<KartLesson|null>(null),[world,setWorld]=useState<OnlineWorld|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[avatar,setAvatar]=useState(loadVrAvatar),[editing,setEditing]=useState(false);
- useVrBgm(editing?'avatar':entry==='lesson'?'lesson':entry==='online'?'lobby':'title',mission,20);
+ useVrTrainingBgm(editing?'avatar':entry==='lesson'?'lesson':entry==='online'?'lobby':'title',mission,20,vrTitleCue(entry,editing,Boolean(inviteCode&&!world),world&&{mode:world.mode,phase:world.phase,hasWinner:world.winner.length>0}));
  const room=useRef<VrRoom|null>(null);useEffect(()=>{room.current?.pauseSoloEditor(editing);},[editing]);useEffect(()=>()=>{generation.current++;room.current?.close();},[]);
  const leave=()=>{generation.current++;setEditing(false);room.current?.close();room.current=null;setWorld(null);setEntry('title');setError('');setBusy(false);};
  useSessionResultExit('vr', leave);

@@ -38,6 +38,7 @@ import type { FinishReason, Report } from './simulation';
 import RouteSchool from './RouteSchool';
 import CombatSchool from './CombatSchool';
 import { useFlightMusic } from './music';
+import { mainFlightMusic } from './musicScenes';
 import FlightDeck from './FlightDeck';
 import './flight-school.css';
 
@@ -145,26 +146,7 @@ export default function FlightSchool({
   );
   const offset = useRef(0);
   const chosen = DISCIPLINES.find((d) => d.id === craft)!;
-  const flightTracks = {
-    parachute: 'paper_plane_vacation',
-    glider: 'star_tide_sky',
-    jetpack: 'paper_plane_battle',
-    plane: 'map',
-  } as const;
-  const track =
-    stage === 'flight'
-      ? flightTracks[lesson.aircraft]
-      : stage === 'quiz'
-        ? 'math'
-        : stage === 'result' && report?.medal
-          ? 'victory'
-          : 'rest';
-  useFlightMusic(
-    track,
-    track === 'map' || track === 'math' || stage === 'hangar' || stage === 'log'
-      ? 'high-school'
-      : 'elementary',
-  );
+  useFlightMusic(mainFlightMusic(stage,lesson.aircraft,Boolean(report?.medal)));
   useEffect(() => {
     void audioService.preloadFlightSounds();
   }, []);

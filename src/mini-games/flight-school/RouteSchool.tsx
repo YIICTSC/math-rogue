@@ -23,6 +23,7 @@ import type { Report } from './simulation';
 import type { RouteImages } from './routeScene';
 import FlightDeck from './FlightDeck';
 import { useFlightMusic } from './music';
+import { routeFlightMusic } from './musicScenes';
 
 function readScore(key: string) {
   try {
@@ -85,17 +86,7 @@ export default function RouteSchool({
     Math.hypot(center(from).x - center(to).x, center(from).z - center(to).z) / 1000,
   );
   const name = (code: string) => localize(PORT_NAMES[code], language);
-  useFlightMusic(
-    stage === 'quiz'
-      ? 'math'
-      : stage === 'flight'
-        ? 'map'
-        : stage === 'result' && report?.medal
-          ? 'victory'
-          : 'rest',
-    stage === 'result' ? 'elementary' : 'high-school',
-    30,
-  );
+  useFlightMusic(routeFlightMusic(stage,Boolean(report?.medal)),30);
   function back() {
     request.current++;
     exit();

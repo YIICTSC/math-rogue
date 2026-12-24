@@ -11,7 +11,7 @@ import VrRadar,{participantNumber} from './VrRadar';
 import VrBrief from './VrBrief';
 import VrSpectator,{useVrSpectator} from './VrSpectator';
 import EquipmentBar from './EquipmentBar';
-import {useVrBgm,createRunAudio,cue} from './audio';
+import {useVrTrainingBgm,createRunAudio,cue} from './audio';
 import React, {useEffect,useRef,useState} from 'react';
 import {createScene,type ViewMode} from './scene';
 import {VrRoom} from './network';
@@ -22,7 +22,7 @@ import Quiz from './Quiz';
 const baseTargets=(w:OnlineWorld)=>MISSIONS[w.missionId-1].targets;
 export default function OnlineGame({room,world,onBack,en,onConfigure,editing=false}:{room:VrRoom;world:OnlineWorld;onBack:()=>void;en:boolean;onConfigure?:()=>void;editing?:boolean}) {
   const editingRef=useRef(editing);editingRef.current=editing;
-  useVrBgm(world.phase==='result'?'clear':world.mode==='royale'?'royale':'training',world.missionId,30);
+  useVrTrainingBgm(world.phase==='result'?'clear':world.mode==='royale'?'royale':'training',world.missionId,30,editing?'02-lobby':world.phase==='result'&&!world.winner.length?'08-retry':undefined);
   const host=useRef<HTMLDivElement>(null),latest=useRef(world);latest.current=world;
   const isRoyale=world.mode==='royale',initialMode:ViewMode=isRoyale?'third':'overhead';
   const [mode,setMode]=useState<ViewMode>(initialMode),[overview,setOverview]=useState(false),view=useRef({mode:initialMode as ViewMode,yaw:world.players[room.selfId]?.run.player.angle??Math.PI,overview:false});
