@@ -5,7 +5,18 @@ import {usePocketNativeAudio} from '../nativeAudio';
 import {loadWordCore,readWordCore,type WordCore} from './wordCore';
 import {paintWordRoom,type Palette,type Scene} from './wordDraw';
 import {WordSound} from './wordSound';
-import decks from '../../../../../vendor/learning-rogue-word-specimens/decks.json';
+// Localised presentation names only; gameplay racks and the checked dictionary stay in the WASM build source.
+const deckTitles = [
+  ["なつの くだもの","Stone collection"],
+  ["まどの そら","Fruit basket"],
+  ["おとの へや","Cloud notes"],
+  ["こうえん","Garden notes"],
+  ["ゆきの ひ","Flower bed"],
+  ["はたけの めぐみ","Planet journal"],
+  ["かたちの ノート","Branch case"],
+  ["あめあがり","Cotton drawer"],
+  ["はじめの ふだ","First tray"],
+] as const;
 import './word-specimens.css';
 
 export type WordDeviceSlots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
@@ -131,7 +142,7 @@ export function WordSpecimens({embedded=false,paused=false,palette='original',la
     needsPaint=false;
     const view=s.scene==='field'?readWordCore(engine):undefined;
     paintWordRoom(ctx,{english:en,palette,scene:s.scene,stage:s.stage,open:saved.open,best:saved.best,
-     pause:s.pause,feedback:s.feedback,deckTitle:decks[s.stage][en?'en':'ja'].title,view});
+     pause:s.pause,feedback:s.feedback,deckTitle:deckTitles[s.stage][en?1:0],view});
     const d=root.current?.dataset;
     if(d){
       d.wordsScene=s.scene;d.wordsStage=String(s.stage);d.wordsOpen=String(saved.open);d.wordsLanguage=en?'en':'ja';d.wordsPalette=palette;

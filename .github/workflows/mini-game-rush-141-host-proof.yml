@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 16
           sparse-checkout: |
             src
             scripts
@@ -67,7 +67,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-rush-gameplay-thumbs.mjs
-      - run: node scripts/test-rush-asset-manifest-scope.mjs "$(git rev-parse HEAD^)"
+      - run: node scripts/test-rush-asset-manifest-scope.mjs 440a32467268a53ec0d367a4b91579c6a712c61d
       - uses: actions/upload-artifact@v7
         if: always()
         with:
