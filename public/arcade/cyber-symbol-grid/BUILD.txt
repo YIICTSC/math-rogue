@@ -1,0 +1,17 @@
+Original freestanding C++17 kernel and deterministic authored symbol boards.
+Generator: scripts/generate-cyber-symbol-grid.mjs
+  node scripts/generate-cyber-symbol-grid.mjs /tmp/boards.json /tmp/boards.hpp
+  cmp /tmp/boards.json scripts/fixtures/cyber-symbol-boards.json
+  cmp /tmp/boards.hpp vendor/learning-rogue-cyber-symbol-grid/boards.hpp
+Build: Ubuntu 24.04, clang++-19 / lld-19, no upstream runtime libraries.
+  sh scripts/build-cyber-symbol-grid.sh /tmp/cyber.wasm
+  CYBER_NATIVE=1 sh scripts/build-cyber-symbol-grid.sh /tmp/cyber-native
+  node scripts/test-cyber-symbol-native.mjs /tmp/cyber-native /tmp/cyber.wasm
+  cmp /tmp/cyber.wasm public/arcade/cyber-symbol-grid/core.wasm
+Browser: Node 22, pnpm 11.19.0, Playwright Chromium and WebKit; font Noto CJK.
+  node scripts/test-cyber-symbol-browser.mjs
+  CYBER_ENGINE=webkit node scripts/test-cyber-symbol-browser.mjs
+The actual thumbnail is the LCD after the first of two goal patterns has
+physically appeared and four buffer slots have been chosen in the short grid,
+with no victory granted. Pixel-nearest 2x lossless WebP captured in Chromium.
+No music or sound assets.

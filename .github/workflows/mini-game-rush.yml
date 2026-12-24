@@ -16,6 +16,12 @@ on:
       - 'scripts/fixtures/rush-title-navigation.mjs'
       - 'scripts/fixtures/rush-141-batch.mjs'
       - 'scripts/fixtures/rush-145-batch.mjs'
+      - 'scripts/fixtures/rush-149-batch.mjs'
+      - 'scripts/fixtures/microcheckers-crown-path-rush-driver.mjs'
+      - 'scripts/fixtures/single-ennead-starcard-driver.mjs'
+      - 'scripts/fixtures/heart-courier-driver.mjs'
+      - 'scripts/fixtures/cyber-grid-driver.mjs'
+      - 'scripts/fixtures/cyber-symbol-boards.json'
       - 'scripts/fixtures/wind-tunnel-driver.mjs'
       - 'scripts/fixtures/wall-glow-skating-rush-driver.mjs'
       - 'scripts/fixtures/display-shelf-rush-driver.mjs'
@@ -650,12 +656,12 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # Preserve all 158 real scenarios even when Playwright dependency installation stalls.
+    # Preserve each of the 163–164 real scenarios even when Playwright dependency installation stalls.
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 948 real paths (158 each).
+        # The full modulo partition retains 980 real paths (163–164 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

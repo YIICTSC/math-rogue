@@ -1,0 +1,13 @@
+Single Ennead: Starcard Court / シングル・エネアド 星札の盤
+Independent Learning Rogue classroom card game.
+Rules reference: Single Ennead by Jay Chan (Corruptio).
+https://github.com/justecorruptio/single_ennead/tree/b93c5e8faba09b4d185b2db6d92fe1d5b469f4d1
+MIT LICENSE exact blob bac4b0326c3db2adaa370647c5bd45b72a39e531 retained verbatim.
+README blob 5b6658246a7cd5bd51e360f61382f19e7580c1fe.
+game.cpp blob 9d90ea71fd1127e3427435d9320d1d7e61529d58, rules.h blob ef5298cbc9b2ac39c5585829ad5fe90e971a64e0.
+Referenced only: take turns on a 3x3 grid with five cards each, compare
+opposing adjacent edges, count board and remaining hand; two optional edge
+comparison variants. No implementation or card table from the reference was
+copied. All card numbers, symbols, deck arrangements, UI and AI heuristic are
+original. No other franchise's card names, characters, branding, artwork,
+music, assets, ROM, wager, ownership transfer, currency or purchase appear.

@@ -1,0 +1,11 @@
+.starcard-court{width:min(100%,680px);display:grid;justify-items:center;margin-inline:auto;min-width:0;outline:none;color:#fff0bb}
+.starcard-court header{display:flex;align-items:center;justify-content:space-between;width:min(100%,680px);gap:.4rem;padding:3px 6px}
+.starcard-court h3{margin:0;font-size:clamp(13px,3vw,21px);font-weight:800;min-width:0}
+.starcard-court header button,.starcard-court .star-load button{height:44px;border-radius:7px;background:#223b44;color:#fff2c2;border:1px solid #78aba4}
+.starcard-court figure{display:grid;justify-items:center;width:100%;margin:0;min-width:0}
+.starcard-court figcaption{text-align:center;font-size:clamp(10px,2vw,13px);line-height:1.2;min-height:4.8em;padding:2px 4px}
+.starcard-court footer{font-size:10px;text-align:center;padding:1px 3px;overflow-wrap:anywhere}.starcard-court footer a{color:#c4f5df}
+.starcard-court .star-load{text-align:center}
+.starcard-court .star-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-height:420px){.starcard-court figcaption{font-size:10px;padding:2px 0}.starcard-court header{padding:0}.starcard-court header button{height:36px}}
+.starcard-court .star-rule{display:block;color:#d2f5e1;font-weight:700}

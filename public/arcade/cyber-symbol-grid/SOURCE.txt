@@ -1,0 +1,24 @@
+CyberHack: Symbol Grid Workshop / サイバーコード・放課後の符号盤
+Learning Rogue · original fictional classroom pattern puzzle.
+
+Concept source only: Cyberhack (Arduboy), Filmote / Press Play On Tape.
+https://github.com/Press-Play-On-Tape/Cyberhack/tree/e42db4f3b74f2c22ff3b816020426e30c6c4f243
+BSD 3-Clause license retained byte-for-byte in COPYING.txt, exact upstream Git blob
+09d493bf1fc257505c1336f3f87425568ab9da3c, including the original copyright line.
+
+Narrow pinned rule evidence:
+Cyberhack/Cyberhack_Hack.ino (movement, A selection, B objective mode) 52036ac3504740cc0d2f8ccba3faf83cd5c3e0a9
+Cyberhack/src/entities/Grid.h (first row, then alternate axes and mark used cells) 68435e306a102d4d917365b87c12c380f2dac723
+Cyberhack/src/entities/Objective.h (length-dependent value) 075179d2ef533fe9ad6def9839176b35df13a1fb
+Cyberhack/src/entities/Objectives.h (overlap concept) a5f8b83f81af63ae146b415ba8f1d85848f09cd2
+Cyberhack/Cyberhack_Render.ino (contiguous match scoring) 87eb78ec7c12370cec43fb6a85b40b23a30bf625
+
+Referenced only the abstract alternation, finite ordered buffer, non-reuse and
+contiguous pattern-scoring rules. The C++ kernel, deterministic constructive
+boards, classroom marks, HUD, kana/English text, CSS, interface, and tests
+are original. No upstream source code, grids, branding art, story, city,
+stealth, sprites, ROM, melodies, audio, or other game data is shipped.
+This is a silent, offline fictional symbol game. There is no actual network,
+identity, account, password, authentication, file access, programmable
+command, cybersecurity exercise or executable input in the mechanics.
+The original creator acknowledgment is attribution only, not endorsement.

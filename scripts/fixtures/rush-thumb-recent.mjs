@@ -43,7 +43,17 @@ const water145Thumb={id:"lab/pocket-waterlab-pulse-line",mode:'short',shell:'.wa
  input:water145Plan.slice(0,water145Capture+1).map(x=>({keys:[({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[x.k]],ms:39,after:46}))};
 
 // Explicit active-catalog capture recipes, curated input only (no state injection).
+import {crownThumbRecipe} from './microcheckers-crown-path-rush-driver.mjs';
+import {starThumbRecipe} from './single-ennead-starcard-driver.mjs';
+import {cyberThumbRecipe} from './cyber-grid-driver.mjs';
+const heart149Thumb={id:'yard/pocket-love-rush-heart-courier',mode:'short',shell:'.love-rush-heart-courier',initialMs:30,
+ ready:{attr:'data-heart-scene',equals:'field'},phase:{attr:'data-heart-phase',values:['0']},
+ witness:{attr:'data-heart-clouds',values:['1']},evidence:"Actual flight at frame 78, one heart recovered, one dark cloud cleared, 15 points without victory.",
+ input:[{keys:[],ms:2500,until:{attr:'data-heart-hearts',equals:'1'},after:0},
+ ...['ArrowRight','ArrowRight','z'].map(key=>({keys:[key],ms:35,after:35})),
+ {keys:[],ms:1200,until:{attr:'data-heart-clouds',equals:'1'},after:0},{keys:[],ms:800,until:{attr:'data-heart-age',equals:'78'},after:0}]};
 export const recentThumbRecipes=[
+ crownThumbRecipe,starThumbRecipe,heart149Thumb,cyberThumbRecipe,
  tunnel145Thumb,skateThumbRecipe,shelfThumbRecipe,water145Thumb,
  sprint138Thumb,wordsThumbRecipe,clinicThumbRecipe,gear141Thumb,
  washiThumbRecipe,

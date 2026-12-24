@@ -33,6 +33,18 @@ export const pocketDistributions = [
   { core: 'arcade/waterlab-pulse-line/core.wasm', required: true, notices: [
     'arcade/waterlab-pulse-line/COPYING.txt', 'arcade/waterlab-pulse-line/SOURCE.txt', 'arcade/waterlab-pulse-line/BUILD.txt',
   ] },
+  { core: 'arcade/microcheckers-crown-path/core.wasm', required: true, notices: [
+    'arcade/microcheckers-crown-path/COPYING.txt', 'arcade/microcheckers-crown-path/SOURCE.txt', 'arcade/microcheckers-crown-path/BUILD.txt',
+  ] },
+  { core: 'arcade/single-ennead-starcard/core.wasm', required: true, notices: [
+    'arcade/single-ennead-starcard/COPYING.txt', 'arcade/single-ennead-starcard/SOURCE.txt', 'arcade/single-ennead-starcard/BUILD.txt',
+  ] },
+  { core: 'arcade/love-rush-heart-courier/core.wasm', required: true, notices: [
+    'arcade/love-rush-heart-courier/COPYING.txt', 'arcade/love-rush-heart-courier/SOURCE.txt', 'arcade/love-rush-heart-courier/BUILD.txt',
+  ] },
+  { core: 'arcade/cyber-symbol-grid/core.wasm', required: true, notices: [
+    'arcade/cyber-symbol-grid/COPYING.txt', 'arcade/cyber-symbol-grid/SOURCE.txt', 'arcade/cyber-symbol-grid/BUILD.txt',
+  ] },
   { core: 'arcade/greenhouse-switch-carts/core.wasm', required: true, notices: [
     'arcade/greenhouse-switch-carts/COPYING.txt', 'arcade/greenhouse-switch-carts/SOURCE.txt', 'arcade/greenhouse-switch-carts/BUILD.txt',
   ] },
