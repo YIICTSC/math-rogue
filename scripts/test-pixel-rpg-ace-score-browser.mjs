@@ -73,15 +73,16 @@ try{
   try{
    await p.waitForFunction(async suffix=>{const{audioService:a}=await import('/src/services/audioService.ts');const x=a.currentHtmlAudio;
     const playing=[...new Set(window.__pixelMedia)].filter(y=>!y.paused&&!y.muted&&y.readyState>=2&&/\/bgm(?:-new)?\//.test(y.currentSrc));
-    return x&&x.readyState>=2&&x.currentTime>0&&!x.paused&&!x.muted&&x.loop&&new URL(x.currentSrc).pathname.endsWith('/'+suffix)&&playing.length===1&&playing[0]===x;
+    return x&&x.readyState>=2&&x.currentTime>.18&&!x.paused&&!x.muted&&x.loop&&new URL(x.currentSrc).pathname.endsWith('/'+suffix)&&playing.length===1&&playing[0]===x;
    },expected,{timeout:30_000});
   }catch(e){console.error('Missing audible episode',expected,await active(),await service(),requests.slice(-8),errors);throw e;}
   assert.equal((await service()).options?.newModeAsset,pathFor(arc,cue));
   played.add(arc+'/'+cue);
   console.log('PLAY',platform,expected);
  }
- async function remember(){await p.evaluate(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');window.__priorPixelMedia=a.currentHtmlAudio;});}
- async function same(){return p.evaluate(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');return !!a.currentHtmlAudio&&window.__priorPixelMedia===a.currentHtmlAudio;});}
+ async function remember(){// Allow the global gesture-unlock retry from a preceding screen transition to settle before testing continuity.
+ await p.waitForTimeout(450);await p.evaluate(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');window.__priorPixelMedia=a.currentHtmlAudio;});}
+ async function same(){await p.waitForTimeout(250);const report=await p.evaluate(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');const old=window.__priorPixelMedia,x=a.currentHtmlAudio;return {same:!!x&&old===x,previous:old?.currentSrc,current:x?.currentSrc,time:x?.currentTime,context:a.ctx?.state,playbackGeneration:a.playbackGeneration};});if(!report.same)console.error('Unexpected media replacement',report);return report.same;}
  async function welcome(){
   await dismissWebPlayLimitNotice(p);
   for(const name of ['あとで','後で','ランキングに参加しない','あとで決める']){
@@ -172,7 +173,7 @@ try{
  if(web||ios){
   await p.waitForFunction(async()=>{const{audioService:a}=await import('/src/services/audioService.ts');return !!a.currentHtmlAudio&&(a.currentHtmlAudio.currentSrc.includes('/bgm/rest.mp3')||a.currentHtmlAudio.currentSrc.includes('/web-audio/bgm/rest.ogg'))&&!a.currentHtmlAudio.paused;});await remember();
   await checkpoint(5);await sleep(200);assert(await same(),'The shared previous OLD village cue continues across chapter boundary');
- }
+ }else await checkpoint(5);
  await audio('mode','NEW');await episode(L,'02-field');
  // Use actual Journal -> save and return -> games, rather than directly unmounting the view.
  await p.keyboard.press('x');await p.locator('.pr-journal-tabs').waitFor();await btn('記録').click();await btn('タイトルへ戻る').click();await btn('記録して戻る').click();await episode(K,'01-title');
