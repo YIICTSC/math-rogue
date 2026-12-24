@@ -1,0 +1,155 @@
+name: ACE140 combined actual Monsters technique effects
+on:
+  push:
+    branches: ['codex/ace140-monsters-sfx-integrated-20261224']
+    paths:
+      - '.github/workflows/ace140-monsters-move-sfx-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: monsters-move-sfx-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
+            /docs/gakuro-monsters/sfx/
+            /public/sfx/gakuro-monsters/
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/monsters/ace/
+            /public/web-audio/bgm-new/monsters/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Project types and original sound/owner regression
+        run: |
+          pnpm exec tsc -p tsconfig.typecheck.json --noEmit
+          node --test scripts/test-gakuro-monsters-move-sfx.mjs src/mini-games/gakuro-monsters/monstersAudio.test.mjs src/mini-games/gakuro-monsters/monstersCreatureAudio.test.mjs src/mini-games/gakuro-monsters/swapAndEndTurn.test.mjs
+      - name: Validate exact media, tags, Android and Web manifest
+        run: |
+          set -euo pipefail
+          command -v ffprobe >/dev/null || { sudo apt-get update -q && sudo apt-get install -y ffmpeg; }
+          cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/old-manifest.json"
+          cp src/generated/androidAssetPackVersions.ts "$RUNNER_TEMP/old-versions.ts"
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/monsters/ace/
+          node scripts/generate-android-asset-manifest.mjs --update-prefix sfx/gakuro-monsters/hit/
+          cmp "$RUNNER_TEMP/old-manifest.json" public/android-asset-pack-manifest.json
+          cmp "$RUNNER_TEMP/old-versions.ts" src/generated/androidAssetPackVersions.ts
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-gakuro-monsters-ace-assets.mjs
+          test "$(git hash-object public/android-asset-pack-manifest.json)" = e1653703fb62bb1cc5911170387fcd4c3728efa0
+          node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';const m=JSON.parse(fs.readFileSync('public/android-asset-pack-manifest.json'));const files=Object.values(m.packs).flatMap(x=>x.files);assert.equal(files.filter(x=>x.path.startsWith('bgm-new/')&&x.path.includes('/ace/')).length,140);assert.equal(files.filter(x=>x.path.startsWith('sfx/gakuro-monsters/hit/')).length,22);assert.equal(m.contentVersion,'38b80c5a9ae7af6d');assert.equal(m.packs['visual-elementary'].version,'945a31f52f4cd03a');console.log('All 140 original score recordings, 22 pre-existing elemental effects and Rush149 visual manifest verified')"
+          test "$(find public/sfx/gakuro-monsters/hit -name '*.mp3' | wc -l)" -eq 22
+          for cue in public/sfx/gakuro-monsters/hit/*.mp3; do ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$cue" | grep -qx mp3; done
+  real-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: web
+            platform: web
+            performance: 'true'
+          - variant: ios
+            platform: ios
+            performance: 'false'
+          - variant: ios-backup
+            platform: ios
+            performance: 'false'
+          - variant: android-backup
+            platform: android
+            performance: 'false'
+          - variant: steam
+            platform: steam
+            performance: 'false'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      MONSTER_MOVE_VARIANT: ${{ matrix.variant }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.performance }}
+      VITE_ANDROID_BUNDLED_ASSETS: 'false'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+      MONSTER_MOVE_QA_OUTPUT: tmp/monsters-move-sfx-${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/monsters/ace/
+            /public/web-audio/bgm-new/monsters/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/map.mp3
+            /public/bgm/math.mp3
+            /public/bgm/school_psyche.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/map.mp3
+            /public/bgm-new/math.mp3
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/map.ogg
+            /public/web-audio/bgm/math.ogg
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/map.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/sfx/gakuro-monsters/
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/sfx/quiz-show/
+            /public/web-audio/sfx/gakuro-monsters/
+            /public/web-audio/sfx/quiz-show/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-titles/gakuro-monsters.webp
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.png
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.webp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Actual battle controls, output levels and recorded fallback
+        run: node scripts/test-gakuro-monsters-move-sfx-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: monsters-move-sfx-${{ matrix.variant }}-failure
+          path: tmp/monsters-move-sfx-${{ matrix.variant }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7
