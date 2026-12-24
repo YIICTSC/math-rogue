@@ -1,0 +1,12 @@
+From the Learning Rogue repository root, use clang++-19 and wasm-ld-19 (LLVM 19.1.7):
+ scripts/build-waterlab-pulse-line.sh public/arcade/waterlab-pulse-line/core.wasm
+ scripts/build-waterlab-pulse-line.sh /tmp/waterlab-repeat.wasm
+ cmp /tmp/waterlab-repeat.wasm public/arcade/waterlab-pulse-line/core.wasm
+
+WASM32 freestanding C++17, no imports, original deterministic grid.
+Source: native-arcade/waterlab-pulse-line/core.cpp
+Exports pulse_begin, pulse_tick and pulse_get.
+
+Checked-in core SHA256 80a5c613a01ecfa5f26340fabf7b8531fa2f287dcc4dc64a58f5624e544a3803 (4014 B).
+Independent state/spec/native proof: scripts/test-waterlab-pulse-core.mjs
+Genuine browser play, screenshot, and save/mute proof: scripts/test-waterlab-pulse-browser.mjs

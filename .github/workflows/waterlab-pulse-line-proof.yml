@@ -1,0 +1,83 @@
+name: Water Lab Pulse Line isolated proof
+on:
+  push:
+    branches: ['codex/rush-waterlab-pulse-line-145']
+    paths:
+      - '.github/workflows/waterlab-pulse-line-proof.yml'
+      - 'native-arcade/waterlab-pulse-line/**'
+      - 'public/arcade/waterlab-pulse-line/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-waterlab-pulse-line.webp'
+      - 'src/mini-games/after-school-rush/pocket/waterlab-pulse-line/**'
+      - 'scripts/build-waterlab-pulse-line.sh'
+      - 'scripts/test-waterlab-pulse-*.mjs'
+      - 'scripts/fixtures/waterlab-*'
+permissions:
+  contents: read
+concurrency:
+  group: rush-waterlab-145-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-and-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify scoped provenance and compare native and WASM fluid steps
+        run: |
+          set -euo pipefail
+          remote=https://raw.githubusercontent.com/Glitsch3n/arduboy-game-collection/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac
+          curl -fsSL --retry 3 "$remote/LICENSE" -o "$RUNNER_TEMP/pipe-license"
+          curl -fsSL --retry 3 "$remote/README.md" -o "$RUNNER_TEMP/pipe-readme"
+          curl -fsSL --retry 3 "$remote/PipeBoy/Player.cpp" -o "$RUNNER_TEMP/pipe-supply"
+          curl -fsSL --retry 3 "$remote/PipeBoy/TileMap.cpp" -o "$RUNNER_TEMP/pipe-flow"
+          test "$(git hash-object "$RUNNER_TEMP/pipe-license")" = a3010921c90c3407da82f951e7d03e496419dd69
+          test "$(git hash-object "$RUNNER_TEMP/pipe-readme")" = ff1ff435b91fd29cd84d56fa21f02fc9e312ea40
+          test "$(git hash-object "$RUNNER_TEMP/pipe-supply")" = af80c18bcb01b8f1525aaf26fa9bf08e191bcfde
+          test "$(git hash-object "$RUNNER_TEMP/pipe-flow")" = 07769d1d613c6c4b3dff9bac02dc02900e4299bf
+          cmp "$RUNNER_TEMP/pipe-license" public/arcade/waterlab-pulse-line/COPYING.txt
+          scripts/build-waterlab-pulse-line.sh "$RUNNER_TEMP/pulse-1.wasm"
+          scripts/build-waterlab-pulse-line.sh "$RUNNER_TEMP/pulse-2.wasm"
+          cmp "$RUNNER_TEMP/pulse-1.wasm" "$RUNNER_TEMP/pulse-2.wasm"
+          cmp "$RUNNER_TEMP/pulse-1.wasm" public/arcade/waterlab-pulse-line/core.wasm
+          clang++-19 -std=c++17 -O2 -Wall -Wextra -Werror native-arcade/waterlab-pulse-line/core.cpp scripts/fixtures/waterlab-pulse-native.cpp -o "$RUNNER_TEMP/pulse"
+          node scripts/test-waterlab-pulse-core.mjs "$RUNNER_TEMP/pulse" "$RUNNER_TEMP/pulse-1.wasm"
+          sha256sum "$RUNNER_TEMP/pulse-1.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate strict TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/waterlab-pulse-line/WaterLabPulseLine.tsx
+      - run: pnpm exec playwright install --with-deps "${{ matrix.engine }}"
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Play genuine pipe routes and recapture the released filter scene
+        run: node scripts/test-waterlab-pulse-browser.mjs
+        env:
+          PULSE_ENGINE: ${{ matrix.engine }}
+          PULSE_PROOF: waterlab-pulse-proof
+          PULSE_VERIFY_CAPTURE_BYTES: ${{ matrix.engine == 'chromium' && '1' || '0' }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: waterlab-pulse-${{ matrix.engine }}
+          path: waterlab-pulse-proof
+          if-no-files-found: ignore
