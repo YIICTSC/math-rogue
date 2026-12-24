@@ -1,0 +1,132 @@
+name: RE CHRONICLE ACE scene soundtrack
+on:
+  push:
+    branches: [main, 'codex/ace-rechronicle-soundtrack-1224']
+    paths:
+      - 'src/mini-games/re-chronicle/chronicleMusic.ts'
+      - 'src/mini-games/re-chronicle/ReChronicle.tsx'
+      - 'src/services/audioService.ts'
+      - 'public/bgm-new/re-chronicle/ace/**'
+      - 'public/web-audio/bgm-new/re-chronicle/ace/**'
+      - 'scripts/test-re-chronicle-music.mjs'
+      - 'scripts/test-re-chronicle-ace-*.mjs'
+      - 'scripts/fixtures/re-chronicle-ace.tsx'
+      - '.github/workflows/ace-rechronicle-soundtrack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rechronicle-ace-soundtrack-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/re-chronicle/ace/
+            /public/web-audio/bgm-new/re-chronicle/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-re-chronicle-music.mjs
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/re-chronicle/ace/
+      - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Verify exact clean sources, codecs and asset-pack placement
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node scripts/test-re-chronicle-ace-assets.mjs
+  real-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: web-ogg
+            platform: web
+            web: 'true'
+            fallback: '0'
+          - profile: web-mp3-fallback
+            platform: web
+            web: 'true'
+            fallback: '1'
+          - profile: android-ogg
+            platform: android
+            web: 'false'
+            fallback: '0'
+          - profile: steam-ogg
+            platform: steam
+            web: 'false'
+            fallback: '0'
+          - profile: ios-mp3
+            platform: ios
+            web: 'false'
+            fallback: '0'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      RC_ACE_FORCE_MP3: ${{ matrix.fallback }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/re-chronicle/ace/
+            /public/web-audio/bgm-new/re-chronicle/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/map.mp3
+            /public/bgm/mid_boss.mp3
+            /public/bgm/final_boss.mp3
+            /public/bgm/reward.mp3
+            /public/bgm/dungeon_music.mp3
+            /public/bgm-new/star-tide/reward.mp3
+            /public/bgm-new/school_psyche.mp3
+            /public/bgm-new/dungeon_science.mp3
+            /public/bgm-new/dungeon_library.mp3
+            /public/bgm-new/dungeon_boss.mp3
+            /public/bgm-new/dungeon_music.mp3
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/sprites/mini-game-titles/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --experimental-strip-types scripts/test-re-chronicle-ace-browser.mjs
