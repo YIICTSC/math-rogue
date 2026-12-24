@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import {chromium,webkit} from 'playwright';
 import sharp from 'sharp';
-import {boards,solve,driver,cyberKeys,cyberSave} from './fixtures/cyber-grid-driver.mjs';
+import {boards,solve,driver,cyberKeys,cyberSave,cyberThumbInputs} from './fixtures/cyber-grid-driver.mjs';
 const work=await mkdtemp(join(tmpdir(),'cyber-grid-browser-')),out=join(work,'runner.mjs'),proof=process.env.QA_OUTPUT;
 const sub='/math-rogue/',basePublic='public/arcade/cyber-symbol-grid/';
 const testEntry=[
@@ -85,7 +85,7 @@ try{
  }
  // Real LCD sample: target 1 completed, no second reward; actual buffer has first four symbols.
  {
-  const a=await open(844,390,'?short&host');await a.g.route(short.witness.slice(0,4));await a.g.want('phase',0);await a.g.want('count',4);await a.g.want('mask',1);await a.g.want('matched',90);
+  const a=await open(844,390,'?short&host');for(const bit of cyberThumbInputs)await a.g.press(bit);await a.g.want('phase',0);await a.g.want('count',4);await a.g.want('mask',1);await a.g.want('matched',90);
   await a.g.want('buffer',short.witness.slice(0,4).map(i=>short.cells[i]).join('')+'00');
   const png=await a.png();const image=await sharp(png).resize(256,128,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
   const meta=await sharp(image).metadata();assert.equal(meta.width,256);assert.equal(meta.height,128);

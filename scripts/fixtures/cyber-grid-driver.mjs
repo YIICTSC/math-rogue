@@ -2,6 +2,13 @@ import {readFileSync} from 'node:fs';
 export const boards=JSON.parse(readFileSync(new URL('./cyber-symbol-boards.json',import.meta.url),'utf8'));
 export const cyberKeys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x',64:'Escape'};
 export const cyberSave='learning-rogue:cyber-symbol-grid:v1';
+export const cyberId='lab/pocket-cyber-symbol-grid';
+export const cyberThumbInputs=[2,16,8,8,8,16,2,2,2,16,4,4,4,16];
+export const cyberThumbRecipe={id:cyberId,mode:'short',shell:'.cyber-symbol-grid',initialMs:40,
+ ready:{attr:'data-cyber-scene',equals:'field'},phase:{attr:'data-cyber-phase',values:['0']},
+ witness:{attr:'data-cyber-mask',values:['1']},
+ evidence:'Real alternating row and column route: four inserted symbols, first exact goal complete (90/180), second target still unfinished.',
+ input:cyberThumbInputs.map(k=>({keys:[cyberKeys[k]],ms:25,after:20}))};
 // The independent verifier searches alternatives without relying on the constructive witness.
 export function matches(board,seq){
  const done=board.goals.map(g=>seq.some((_,from)=>from+g.length<=seq.length&&g.every((v,j)=>seq[from+j]===v)));
