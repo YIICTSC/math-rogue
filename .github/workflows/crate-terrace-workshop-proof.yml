@@ -102,3 +102,5 @@ jobs:
           name: terrace-proof-${{ matrix.engine }}
           path: terrace-proof
           if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.
