@@ -25,8 +25,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            src
-            scripts
+            /*
+            !/*/
+            /src/
+            /scripts/
             public/sprites/lantern-war
             public/bgm-new/lantern-war
             public/bgm-new/magic/menu.mp3
