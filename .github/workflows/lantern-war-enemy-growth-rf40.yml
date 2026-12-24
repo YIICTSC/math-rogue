@@ -1,7 +1,7 @@
-name: Lantern War qualified Irodori RF40 complementary growth voices
+name: Lantern War qualified Irodori RF40 11 qualified speech retakes B
 on:
   push:
-    branches: ['voice/lantern-war-growth-rf40-second']
+    branches: ['voice/lantern-war-growth-rf40-retake-b']
     paths:
       - '.github/workflows/lantern-war-enemy-growth-rf40.yml'
       - 'scripts/irodori-lantern-war-enemy-growth-rf.py'
@@ -9,18 +9,18 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: lantern-war-growth-rf40-second
+  group: lantern-war-growth-rf40-retake-b
   cancel-in-progress: true
 jobs:
   render:
-    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/lantern-war-growth-rf40-second'
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/lantern-war-growth-rf40-retake-b'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        shard: [0,1,2,3,4,5,6,7]
+        shard: [0,1,2,3]
     env:
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
@@ -56,13 +56,13 @@ jobs:
           (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
           python3 -m venv "$RUNNER_TEMP/asr"
           "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
-      - name: Generate only the 47 approved complementary actor-specific growth lines and qualify every clip
+      - name: Generate only the 11 failed-only/voice-register actor-specific growth retakes and qualify every clip
         run: |
           "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-lantern-war-enemy-growth-rf.py --shard "${{ matrix.shard }}" --upstream "$RUNNER_TEMP/irodori" --asr-python "$RUNNER_TEMP/asr/bin/python" --out speech
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lantern-war-growth-second-shard-${{ matrix.shard }}
+          name: lantern-war-growth-retake-b-shard-${{ matrix.shard }}
           path: speech/
           if-no-files-found: warn
           retention-days: 7

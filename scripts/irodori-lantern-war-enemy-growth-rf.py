@@ -137,16 +137,17 @@ DIRECTION={
 def load_plan():
     p=json.loads(PLAN.read_text('utf-8'))
     assert p['model']==MODEL and p['revision']==REVISION and p['upstream']==UPSTREAM and p['checkpointSHA256']==CHECKPOINT_SHA256 and p['steps']==40
-    assert len(p['enemies'])==0 and len(p['growth'])==44 and len([r for r in p['growth'] if r['reuse']])==0
+    assert len(p['enemies'])==0 and len(p['growth'])==11 and len([r for r in p['growth'] if r['reuse']])==0
     actors=p['enemies']+p['growth']
     assert all(not r['actor'].startswith('elementary-') for r in actors)
-    assert len({r['actor'] for r in actors})==44
+    assert len({r['actor'] for r in actors})==11
     for r in p['growth']:
         assert r['reference'] and re.fullmatch(r'[0-9a-f]{40}',r['referenceGitBlob'])
-        assert set(r['lines']) in ({'growth-2'},{'growth-1','growth-2'})
+        assert set(r['lines']) in ({'growth-1'},{'growth-2'})
         assert not r['reference'].startswith('public/sfx/elementary')
     for r in p['enemies']:
         assert not r['reference'] and set(r['lines'])=={'attack','skill','defense','damage','defeat'}
+    assert sum(len(r['lines']) for r in p['growth'])==11
     assert sorted(a for s in p['shards'] for a in s['actors'])==sorted(r['actor'] for r in actors if not r['reuse'])
     return p
 def valid_pitch(a,b):
@@ -192,11 +193,11 @@ def record(args):
                     attempt=out/'attempts'/name;attempt.mkdir(parents=True,exist_ok=True)
                     wav=attempt/'raw.wav';ogg=attempt/'clip.ogg'
                     caption=r['caption']+'。'+DIRECTION[action]+('。参照と同じ声質・高さ・年齢感を維持する。' if ref else '。')+COMMON
-                    entry=dict(actor=actor,action=action,text=text,caption=caption,seconds=secs,seed=seed(name),reference=r['reference'],reference_git_blob=r.get('referenceGitBlob'),reference_sha256=sha(ref) if ref else None,reference_pitch=ref_qa.get('pitch') if ref_qa else None)
+                    entry=dict(actor=actor,action=action,text=text,caption=caption,seconds=secs,seed=seed('retake-B-'+name),reference=r['reference'],reference_git_blob=r.get('referenceGitBlob'),reference_sha256=sha(ref) if ref else None,reference_pitch=ref_qa.get('pitch') if ref_qa else None)
                     try:
                         print('GENERATING',actor,action,k,secs,flush=True)
                         req=SamplingRequest(text=text,caption=caption,no_ref=ref is None,ref_wav=str(ref) if ref else None,seconds=secs,num_steps=40,
-                            cfg_scale_text=3.0,cfg_scale_caption=3.0,cfg_scale_speaker=5.0 if ref else 0.0,cfg_guidance_mode='independent',
+                            cfg_scale_text=3.0,cfg_scale_caption=3.0,cfg_scale_speaker=(6.0 if actor=='sena' else 5.0) if ref else 0.0,cfg_guidance_mode='independent',
                             seed=entry['seed'],trim_tail=True,context_kv_cache=True)
                         z=runtime.synthesize(req,log_fn=None);save_wav(wav,z.audio,z.sample_rate)
                         raw=inspect(wav,text,secs);entry['raw']=raw
@@ -205,6 +206,7 @@ def record(args):
                         run(['ffmpeg','-v','error','-y','-i',str(wav),'-map_metadata','-1','-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','48000','-c:a','libvorbis','-q:a','5',str(ogg)])
                         checked=inspect(ogg,text,secs);entry['ogg']=checked
                         pitch_ok=checked.get('pitch',{}).get('frames',0)>=4 and (not ref_qa or valid_pitch(ref_qa['pitch'],checked.get('pitch',{})))
+                        if actor=='sena':pitch_ok=pitch_ok and .78<=checked.get('pitch',{}).get('hz',0)/max(ref_qa['pitch']['hz'],1)<=1.23
                         entry['register_ok']=pitch_ok
                         if checked.get('passed') and pitch_ok:
                             path=actor_out/(action+'.ogg');path.write_bytes(ogg.read_bytes())
@@ -235,7 +237,7 @@ def main():
     p.add_argument('--shard',type=int);p.add_argument('--upstream',type=Path);p.add_argument('--asr-python',type=Path);p.add_argument('--out',type=Path)
     args=p.parse_args()
     if args.qa_worker:return worker()
-    if args.plan:load_plan();print('44 existing protagonists only, 47 complementary actor-matched growth lines, no enemy or elementary actors.');return
-    assert args.shard in range(8) and args.upstream and args.asr_python and args.out
+    if args.plan:load_plan();print('11 existing protagonists only, 11 failed/voice-register actor-matched growth retakes, no enemy or elementary actors.');return
+    assert args.shard in range(4) and args.upstream and args.asr_python and args.out
     return record(args)
 if __name__=='__main__':main()
