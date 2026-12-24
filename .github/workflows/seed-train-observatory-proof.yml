@@ -1,0 +1,121 @@
+name: Seed Train Observatory independent linked-train and native cabinet proof
+on:
+  push:
+    branches: ['codex/rush-seed-train-observatory-164']
+    paths:
+      - '.github/workflows/seed-train-observatory-proof.yml'
+      - 'vendor/learning-rogue-seed-train-observatory/**'
+      - 'public/arcade/seed-train-observatory/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-seed-train-observatory.webp'
+      - 'src/mini-games/after-school-rush/pocket/seed-train-observatory/**'
+      - 'scripts/build-seed-train-observatory.sh'
+      - 'scripts/test-seed-train-*.mjs'
+      - 'scripts/fixtures/seed-train-observatory-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: seed-train-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-seed-train-observatory
+            public/arcade/seed-train-observatory
+            scripts/build-seed-train-observatory.sh
+            scripts/test-seed-train-native.mjs
+            scripts/fixtures/seed-train-observatory-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned native/WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Pin provenance and verify exact independent linked-train rules
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Dreamer2345/Millipe/cd30a3d471a3370441bc1be1ad0f72ae32892095
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/seed-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/seed-readme"
+          curl -fsSL --retry 2 "$src/Millipe/Centipede.cpp" -o "$RUNNER_TEMP/seed-train-facts"
+          curl -fsSL --retry 2 "$src/Millipe/Player.cpp" -o "$RUNNER_TEMP/seed-player-facts"
+          curl -fsSL --retry 2 "$src/Millipe/Mushroom.cpp" -o "$RUNNER_TEMP/seed-obstacle-facts"
+          test "$(git hash-object "$RUNNER_TEMP/seed-license")" = 90f5dd0364c8ca3d9bf184dd62fc331d6b7b83eb
+          test "$(git hash-object "$RUNNER_TEMP/seed-readme")" = 42f754796fcf8a6c8bd180bcac66d28a7df71a3e
+          test "$(git hash-object "$RUNNER_TEMP/seed-train-facts")" = 1835b52fa0fcf225e5346ee323517e6eb3bd2f8c
+          test "$(git hash-object "$RUNNER_TEMP/seed-player-facts")" = d6add0e860cec1cedfee37867047534d76e1f945
+          test "$(git hash-object "$RUNNER_TEMP/seed-obstacle-facts")" = 649e7958e84f9ef54a9ac8979ca127771cf68a02
+          cmp "$RUNNER_TEMP/seed-license" public/arcade/seed-train-observatory/COPYING.txt
+          grep -F 'No upstream source code' public/arcade/seed-train-observatory/SOURCE.txt
+          sh scripts/build-seed-train-observatory.sh "$RUNNER_TEMP/seed.wasm"
+          sh scripts/build-seed-train-observatory.sh "$RUNNER_TEMP/seed-repeat.wasm"
+          cmp "$RUNNER_TEMP/seed.wasm" "$RUNNER_TEMP/seed-repeat.wasm"
+          SEED_NATIVE=1 sh scripts/build-seed-train-observatory.sh "$RUNNER_TEMP/seed-native"
+          node scripts/test-seed-train-native.mjs "$RUNNER_TEMP/seed-native" "$RUNNER_TEMP/seed.wasm"
+          if [ -f public/arcade/seed-train-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/seed.wasm" public/arcade/seed-train-observatory/core.wasm
+          else
+            printf 'SEED_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/seed.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/seed.wasm"
+          git hash-object "$RUNNER_TEMP/seed.wasm"
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-seed-train-observatory/
+            /public/arcade/seed-train-observatory/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-seed-train-observatory.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript and shared handheld dependencies
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/seed-train-observatory/SeedTrainObservatory.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real native cabinet, physical recovery and middle split frame
+        run: |
+          set -euo pipefail
+          sh scripts/build-seed-train-observatory.sh "$RUNNER_TEMP/seed-screen.wasm"
+          if [ -f public/arcade/seed-train-observatory/core.wasm ]; then
+            cmp "$RUNNER_TEMP/seed-screen.wasm" public/arcade/seed-train-observatory/core.wasm
+          else
+            export SEED_TEMP_WASM="$RUNNER_TEMP/seed-screen.wasm"
+          fi
+          node scripts/test-seed-train-browser.mjs
+          thumb=seed-proof/yard--pocket-seed-train-observatory.webp
+          test -s "$thumb"
+          if [ "$SEED_ENGINE" = chromium ] && [ -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-seed-train-observatory.webp ]; then
+            cmp "$thumb" public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-seed-train-observatory.webp
+          fi
+          sha256sum "$thumb"
+        env:
+          SEED_PROOF: seed-proof
+          SEED_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: seed-train-${{ matrix.engine }}-actual-cabinets
+          path: seed-proof
+          if-no-files-found: ignore
