@@ -1,7 +1,7 @@
 name: Crane relic checks
 on:
   push:
-    branches: [main, 'codex/crane-relics*']
+    branches: [main, 'codex/crane-relics*', 'codex/crane-relic-result-copy-layout-1224']
     paths:
       - 'src/mini-games/crane-game/**'
       - 'src/components/MapRelicInventory.tsx'

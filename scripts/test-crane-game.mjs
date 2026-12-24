@@ -97,7 +97,18 @@ try {
   const { NodeType } = await server.ssrLoadModule('/src/types.ts');
   const { RELIC_LIBRARY } = await server.ssrLoadModule('/src/constants.ts');
   assert.equal(CRANE_PRIZES.length, 90);
-  const { CRANE_EXPANSION_ROWS, CRANE_EXPANSION_CAPS } = await server.ssrLoadModule('/src/mini-games/crane-game/craneExpansionCatalog.ts');
+  const { CRANE_EXPANSION_ROWS, CRANE_EXPANSION_CAPS, getCraneExpansionEffectCopy } = await server.ssrLoadModule('/src/mini-games/crane-game/craneExpansionCatalog.ts');
+  for (const [, , , , turn, stat, condition, amount] of CRANE_EXPANSION_ROWS) {
+    const copy = getCraneExpansionEffectCopy({turn, stat, condition}, amount);
+    for (const label of Object.values(copy)) {
+      assert(!/同効果合計|あわせて \+|together: up to/.test(label), 'cap is internal, not player-facing');
+      assert(label.includes('+' + amount), 'individual effect amount remains visible');
+    }
+    if (stat === 'artifact') {
+      assert(copy.ja.includes('キラキラ') && copy.hira.includes('キラキラ'));
+      assert(copy.en.includes('Artifact'));
+    }
+  }
   assert.equal(CRANE_EXPANSION_ROWS.length,72);
   assert.equal(CRANE_PRIZES.filter(prize=>prize.permanentEffect.expansion).length,72);
   assert.equal(engine.selectCraneCabinetPrizes().length,6);
