@@ -29,3 +29,13 @@
 .dungeon-landscape-dpad-panel .dungeon-dpad-label {
   visibility: hidden;
 }
+
+.dungeon-auto {
+  position:absolute; z-index:6; width:46px; height:44px; border-radius:50%;
+  background:#18252e; border:1px solid #89b1bb; color:#ecffff;
+  font:bold 11px sans-serif; touch-action:manipulation;
+}
+.dungeon-auto[aria-pressed=true] { color:#122222; background:#9deade; box-shadow:0 0 0 3px #d2fff955 }
+.dungeon-auto:disabled { opacity:.5 }
+.dungeon-landscape-dpad .dungeon-auto { bottom:calc(100% + 10px); right:0 }
+.dungeon-portrait-dpad .dungeon-auto { top:10px; left:calc(100% + 6px) }

@@ -1,3 +1,4 @@
+import {placeTerrain} from './terrain';
 import type {AdventureMode,AdventureState,SchoolBase} from './adventure';
 export const EXPEDITIONS=[
  {id:'FINAL_EXAM',ja:'風来道場・最終試練',en:'Wanderer Final Trial',floors:99,biome:'cycle',color:'#d8b4fa',tier:5,series:1,desc:'持ち込みなし・未識別・99階。拾った道具と操作の知恵だけで挑む。',english:'No carry-ins. Unidentified supplies, stronger foes and 99 floors.'},
@@ -32,10 +33,11 @@ export function decorateExpedition(s:AdventureState,map:string[][],enemies:any[]
  const occupied=new Set([...enemies,...items,...traps].map(v=>key(v.x,v.y)));
  s.terrain={};s.events={};s.weather=['mirror','abyss'].includes(biome)?'FOG':biome==='storm'?'WIND':'CLEAR';s.night=['mirror','abyss','void','stars'].includes(biome);
  const candidates=queue.filter(([x,y])=>map[y][x]==='FLOOR'&&!protectedCells.has(key(x,y))&&!occupied.has(key(x,y)));
- for(const [x,y]of candidates){const n=(x*17+y*29+s.floor*11)%19;if(biome==='ice'&&y%3===0||biome==='water'&&x%4===0)s.terrain[key(x,y)]=biome==='ice'?'ICE':'WATER';else if(biome==='forest'&&n<3)s.terrain[key(x,y)]='CRACK';else if(biome==='void'&&n===0)s.terrain[key(x,y)]='HOLE';}
+ const feature=biome==='ice'?'ICE':biome==='water'?'WATER':biome==='void'?'HOLE':biome==='forest'?'CRACK':null;
+ if(feature)placeTerrain(map,{x:px,y:py},s.terrain,candidates.map(([x,y])=>({x,y})),Array(map.length>=36?5:3).fill(feature));
  // Never leave an old trap on the guaranteed route.
  for(let i=traps.length-1;i>=0;i--)if(protectedCells.has(key(traps[i].x,traps[i].y)))traps.splice(i,1);
- for(const [i,[x,y]]of candidates.slice(0,biome==='fire'||biome==='void'||biome==='clock'?5:2).entries()){
+ for(const [i,[x,y]]of candidates.filter(([x,y])=>!s.terrain[key(x,y)]).slice(0,biome==='fire'||biome==='void'||biome==='clock'?5:2).entries()){
   if(['fire','void','clock'].includes(biome))traps.push({id:Date.now()+i,type:'TRAP',x,y,name:biome==='void'?'転移わな':'仕掛けわな',trapType:biome==='fire'?'BOMB':biome==='void'?'WARP':'SLEEP',visible:true,status:{}});
  }
  const types:Record<string,string>={forest:'MANDRAKE',ice:'GOLEM',water:'MAGE',fire:'DRAGON',mirror:'SLIME',clock:'THIEF',storm:'MAGE',abyss:'GHOST',void:'MAGE',chronicle:'DRAIN',stars:'MAGE',dragon:'DRAGON'};

@@ -257,17 +257,21 @@ export function DungeonInventoryMenu(p: Props) {
         </>}
         {(!classic || synth.active) && !shop && <h3>{t(synth.active ? heading : '持ち物')}</h3>}
         <div className="item-menu-grid dungeon-inventory-grid">
-          {rows.map((item, i) => <InspectSlot key={item.id || item.type}
+          {rows.map((item, i) => {
+            const diff = !blank && known(item) ? p.switchDiff(item) : null;
+            return <InspectSlot key={item.id || item.type}
             className={`item-menu-slot${blocked(i) ? ' dungeon-slot-unavailable' : ''}`}
-            data-menu-row data-menu-item={i} aria-label={name(item)} aria-pressed={!selectedSlot && (blank ? p.blankIndex : selectedIndex) === i}
+            data-menu-row data-menu-item={i} aria-label={diff ? name(item) + " " + diff : name(item)} aria-pressed={!selectedSlot && (blank ? p.blankIndex : selectedIndex) === i}
             onFocus={() => inspect(i)} onInspect={() => {
               inspect(i);
               focusButton(buttons(`[data-menu-item="${i}"]`)[0]);
             }}>
             {!classic && <SchoolSupplyIcon type={known(item) ? item.type : 'UNKNOWN'} size={38}/>}
-            <span className="item-menu-label">{name(item)}</span>
+            <span className="item-menu-label dungeon-item-name"><span>{name(item)}</span>
+              {diff && <b className="dungeon-item-diff" data-sign={diff[0]}>{diff}</b>}
+            </span>
             <small className="item-menu-count">{itemCount(item)}</small>
-          </InspectSlot>)}
+          </InspectSlot>;})}
           {!rows.length && <p className="dungeon-pouch-empty">{!classic && <Backpack size={30}/>} {t(empty)}</p>}
         </div>
       </section>

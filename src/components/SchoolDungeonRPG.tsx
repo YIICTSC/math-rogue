@@ -1,3 +1,5 @@
+import {getEquipmentSwitchDiffLabel} from './school-dungeon/equipmentDelta';
+import {useAutoMove} from './school-dungeon/AutoMove';
 import { useRecentMiniGameGameplay } from './recentMiniGameLaunch';
 import {weaponAttackArea, weaponTargets} from './school-dungeon/dungeons1/weaponArea';
 import {debugRewardsUnlocked} from '../point-exchange/debug';
@@ -28,7 +30,7 @@ import { storageService } from '../services/storageService';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode, MiniGameDebugPreview } from '../types';
 import SchoolAdventurePanel from './school-dungeon/SchoolAdventurePanel';
 import { useSchoolAdventure } from './school-dungeon/useSchoolAdventure';
-import { ADVENTURE_ITEMS, equipmentHas, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
+import { ADVENTURE_ITEMS, equipmentHas, hasTrapVision, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
 import { EXTRA_SCHOOL_DUNGEON_ITEMS } from '../data/schoolDungeonExtraItems';
 import MiniGameProblemChallenge from './MiniGameProblemChallenge';
 import { assetUrl } from '../utils/assetPaths';
@@ -203,25 +205,7 @@ interface EquipmentSlots {
   accessory: Item | null;
 }
 
-const getEquipmentSlotForItem = (item: Item): keyof EquipmentSlots | null => {
-  if (item.category === 'WEAPON') return 'weapon';
-  if (item.category === 'ARMOR') return 'armor';
-  if (item.category === 'RANGED') return 'ranged';
-  if (item.category === 'ACCESSORY') return 'accessory';
-  return null;
-};
 
-const getEquipmentPowerValue = (item: Item | null | undefined): number => {
-  if (!item) return 0;
-  return (item.power || 0) + (item.plus || 0);
-};
-
-const getEquipmentSwitchDiffLabel = (item: Item, equipment?: EquipmentSlots): string | null => {
-  const slot = getEquipmentSlotForItem(item);
-  if (!slot) return null;
-  const diff = getEquipmentPowerValue(item) - getEquipmentPowerValue(equipment?.[slot]);
-  return diff === 0 ? '±0' : diff > 0 ? `+${diff}` : `${diff}`;
-};
 
 interface Entity {
   id: number;
@@ -2596,6 +2580,16 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
   const handleTouchStart = (item: Item) => { longPressTimer.current = setTimeout(() => { setInspectedItem(item); }, 500); };
   const handleTouchEnd = () => { if (longPressTimer.current) clearTimeout(longPressTimer.current); };
 
+  const autoMoveButton = useAutoMove({
+    adventure, player, hp:player.hp, map, enemies, traps, items:floorItems, move:movePlayer,
+    log:message=>addLog(message),
+    known:(x,y)=>Boolean(floorMapRevealed || visitedMap[y]?.[x]),
+    trapSight:hasTrapVision(player),
+    blocked:launch!=='PLAY'||gameOver||gameClear||showMathChallenge||menuOpen||shopState.active||
+      showMap||showStatus||showHelp||facingOnly||isFastForwarding||
+      player.status.confused>0||player.status.sleep>0||player.status.frozen>0||player.status.blind>0,
+  });
+
   const handleMoveInput = (dx: 0|1|-1, dy: 0|1|-1) => {
       if (shopState.active || menuOpen) {
           menuInput.current?.move(dx, dy);
@@ -2701,7 +2695,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
       const startY = adventure.state.scene !== undefined ? 1 : player.y - Math.floor(VIEW_H/2);
 
       const hasSight = equipmentHas(player.equipment?.accessory, 'RING_SIGHT');
-      const hasTrapSight = (equipmentHas(player.equipment?.accessory, 'RING_TRAP')) || (player.status.trapSight && player.status.trapSight > 0);
+      const hasTrapSight = hasTrapVision(player);
 
       for (let y = 0; y < VIEW_H; y++) {
           for (let x = 0; x < VIEW_W; x++) {
@@ -3161,6 +3155,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
                 <div className="absolute bottom-2 left-2 w-10 h-10 bg-[#2a2a2a] rounded-bl-xl border-b border-l border-[#333] active:bg-[#111] cursor-pointer z-0" onClick={() => handleMoveInput(-1, 1)}></div>
                 <div className="absolute bottom-2 right-2 w-10 h-10 bg-[#2a2a2a] rounded-br-xl border-b border-r border-[#333] active:bg-[#111] cursor-pointer z-0" onClick={() => handleMoveInput(1, 1)}></div>
                 
+                {autoMoveButton}
                 <FacingButton active={facingOnly} onToggle={()=>setFacingOnly(v=>!v)} text={adventure.text}/>
                 <div className="absolute w-10 h-10 bg-[#2a2a2a] rounded-full z-20 shadow-inner"></div>
             </div>
@@ -3209,7 +3204,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
                                     const isRevealed = floorMapRevealed || (visitedMap[y] && visitedMap[y][x]);
                                     const isPlayer = x === player.x && y === player.y;
                                     const hasSight = equipmentHas(player.equipment?.accessory, 'RING_SIGHT');
-                                    const hasTrapSight = (equipmentHas(player.equipment?.accessory, 'RING_TRAP')) || (player.status.trapSight && player.status.trapSight > 0);
+                                    const hasTrapSight = hasTrapVision(player);
                                     const hasItem = floorItems.some(i => i.x===x && i.y===y);
                                     const hasEnemy = enemies.some(e => e.x===x && e.y===y);
                                     
@@ -3393,6 +3388,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
                 <div className="absolute top-0 right-0 w-10 h-10 bg-[#333] rounded-tr-xl border-t border-r border-[#444] active:bg-[#222] cursor-pointer z-0" onClick={() => handleMoveInput(1, -1)}></div>
                 <div className="absolute bottom-0 left-0 w-10 h-10 bg-[#333] rounded-bl-xl border-b border-l border-[#444] active:bg-[#222] cursor-pointer z-0" onClick={() => handleMoveInput(-1, 1)}></div>
                 <div className="absolute bottom-0 right-0 w-10 h-10 bg-[#333] rounded-br-xl border-b border-r border-[#444] active:bg-[#222] cursor-pointer z-0" onClick={() => handleMoveInput(1, 1)}></div>
+                {autoMoveButton}
                 <FacingButton active={facingOnly} onToggle={()=>setFacingOnly(v=>!v)} text={adventure.text}/>
                 <div className="absolute w-8 h-8 bg-[#2a2a2a] rounded-full z-20 shadow-inner"></div>
             </div>

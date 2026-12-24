@@ -161,3 +161,10 @@
   .dungeon-pouch-classic > header h2 { font-size: 13px; }
   .dungeon-pouch-classic .dungeon-pouch-tools button { padding: 2px 4px; font-size: 10px; }
 }
+
+.dungeon-item-name { display:flex; align-items:center; justify-content:center; gap:3px }
+.dungeon-pouch-classic .dungeon-item-name { justify-content:flex-start }
+.dungeon-item-name > span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.dungeon-item-diff { flex:none; font-variant-numeric:tabular-nums; padding:0 2px; background:#142027; border-radius:3px; color:#e2e8ed }
+.dungeon-item-diff[data-sign="+"] { color:#95ffc0 }
+.dungeon-item-diff[data-sign="-"] { color:#ffaea1 }

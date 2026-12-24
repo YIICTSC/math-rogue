@@ -1,3 +1,4 @@
+import {placeTerrain} from './terrain';
 import type {MartialProgress,WeaponKind} from './dungeons1/mastery';
 import type {ChronicleRun,ChronicleRecord} from './chronicles/story';
 import {EXPEDITIONS,expedition,expeditionRequirement,type ExpeditionId} from './expeditions';
@@ -57,6 +58,9 @@ export const ADVENTURE_ITEMS:Record<string,Omit<SchoolItem,'id'>>={
 export function newAdventure(mode:AdventureMode='STORY'):AdventureState {return {version:1,mode,floor:0,floorTurns:0,terrain:{},debt:0,alarm:false,companion:null,pouch:[],events:{},swallowed:{},rescueTarget:1,puzzle:0,puzzleTurns:0,rescued:false,sealedTurns:0,returned:false};}
 export function newBase():SchoolBase{return {version:1,warehouse:[],bank:0,visits:0,clears:{},rescue:null,story:0};}
 export function cloneItem<T>(item:T):T{return JSON.parse(JSON.stringify(item));}
+export function hasTrapVision(player:{equipment?:{accessory?:SchoolItem|null};status?:{trapSight?:number}}){
+ return equipmentHas(player.equipment?.accessory,'RING_TRAP')||(player.status?.trapSight??0)>0;
+}
 export function equipmentHas(item:SchoolItem|null|undefined,trait:string):boolean{return Boolean(item&&(item.type===trait||item.marks?.includes(trait)));}
 export function mergeEquipment(base:SchoolItem,material:SchoolItem):SchoolItem {
  if(base.category!==material.category||!['WEAPON','ARMOR'].includes(base.category))throw Error('Different equipment categories');
@@ -81,13 +85,16 @@ export function decorateFloor(state:AdventureState,map:string[][],px:number,py:n
  for(let y=1;y<map.length-1;y++)for(let x=1;x<map[y].length-1;x++){
   if(map[y][x]!=='FLOOR'||occupied.has(positionKey(x,y))||Math.abs(px-x)+Math.abs(py-y)<4)continue;
   if(map.slice(Math.max(0,y-1),y+2).some(row=>row.slice(Math.max(0,x-1),x+2).includes('STAIRS')))continue;
-  // Only decorate wide rooms. Keep their perimeter and center paths clear.
+  // Only decorate wide rooms. Keep a dry perimeter for detours.
   if([-1,0,1].every(dy=>[-1,0,1].every(dx=>map[y+dy]?.[x+dx]==='FLOOR')))cells.push({x,y});
  }
- for(const c of cells.filter(()=>random()<0.04).slice(0,12))state.terrain[positionKey(c.x,c.y)]=(['WATER','ICE','HOLE'] as Terrain[])[Math.floor(random()*3)];
- const exits: string[]=[];for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++)if(map[y][x]==='STAIRS')exits.push(positionKey(x,y));
- const exitsReachable=()=>{const todo=[[px,py]],seen=new Set([positionKey(px,py)]);for(const [x,y] of todo)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=positionKey(nx,ny);if(map[ny]?.[nx]&&map[ny][nx]!=='WALL'&&!['WATER','HOLE'].includes(state.terrain[key])&&!seen.has(key)){seen.add(key);todo.push([nx,ny]);}}return exits.every(key=>seen.has(key));};
- for(const [key,terrain] of Object.entries(state.terrain)){if(exitsReachable())break;if(terrain==='WATER'||terrain==='HOLE')delete state.terrain[key];}
+ if(!state.town && state.scene===undefined && state.mode!=='PUZZLE' && !expedition(state.mode)){
+  const theme=floor%2?'WATER':'ICE';
+  const plan:('WATER'|'ICE'|'HOLE')[]=[theme,theme==='ICE'?'WATER':'ICE'];
+  if(floor>=6) plan.push('HOLE');
+  if(map.length>=36) plan.push(theme);
+  placeTerrain(map,{x:px,y:py},state.terrain,cells,plan,random);
+ }
  // A wall beside a reachable cell can conceal a cache without altering the connected floor.
  for(const c of cells){const wall=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:c.x+dx*2,y:c.y+dy*2})).find(p=>map[p.y]?.[p.x]==='WALL');if(wall){state.terrain[positionKey(wall.x,wall.y)]='SECRET';break;}}
  if(state.companion){const start=[[0,1],[0,-1],[-1,0],[1,0]].map(([dx,dy])=>({x:px+dx,y:py+dy})).find(p=>map[p.y]?.[p.x]==='FLOOR'&&!occupied.has(positionKey(p.x,p.y)));Object.assign(state.companion,start||{x:px,y:py});state.companion.direction=0;state.companion.moving=false;}

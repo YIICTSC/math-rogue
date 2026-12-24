@@ -32,6 +32,19 @@ export function WandererTown({adventure:a,onTitle}:{adventure:SchoolAdventure;on
  const x=a.state.townX??2,unit=38,worldWidth=(a.state.place==='HOME'?56:84)*unit,offset=Math.min(Math.max(x*unit-width*.36,0),Math.max(0,worldWidth-width));
  const nearest=[...buildings].sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).find(v=>Math.abs(v.x-x)<=2);
  useEffect(()=>{if(!viewport.current)return;const observer=new ResizeObserver(entries=>setWidth(entries[0].contentRect.width));observer.observe(viewport.current);return()=>observer.disconnect();},[]);
+ // A manual input or auto move supersedes a previously tapped building.
+ useEffect(()=>{
+  if(target===null)return;
+  const cancel=()=>setTarget(null);
+  window.addEventListener('pointerdown',cancel,true);
+  window.addEventListener('keydown',cancel,true);
+  window.addEventListener('blur',cancel);
+  return ()=>{
+   window.removeEventListener('pointerdown',cancel,true);
+   window.removeEventListener('keydown',cancel,true);
+   window.removeEventListener('blur',cancel);
+  };
+ },[target]);
  useEffect(()=>{if(a.panel){setTarget(null);return;}if(target===null)return;const timer=setInterval(()=>{const current=a.state.townX??2;if(Math.abs(target-current)<=1){setTarget(null);const building=buildings.find(v=>v.x===target);if(building)a.enterTown(building.kind);}else a.moveTown(Math.sign(target-current));},90);return()=>clearInterval(timer);},[target,a.panel,a.revision]);
  return <section className={`wanderer-town town-in-board d2-pixel-town`} style={{inset:a.series===2?0:'53px 0 0'}} aria-label={l('街道の町','Roadside town')}><div className="town-board-toolbar"><strong>{a.state.place==='HOME'?l('はじまりの町','Firstlight Town'):l('旅人の中継町','Wayfarer relay town')}</strong><button onClick={onTitle}>{l('セーブしてタイトルへ','Save and title')}</button></div>
  <div className="wanderer-town-view" ref={viewport}><div className="town-mountains" style={{backgroundImage:`url(${d2ArtPath('town-backdrop')})`}}/><div className="town-world" style={{width:worldWidth,transform:`translateX(${-offset}px)`}}><div className="town-road"/>{buildings.map((v,index)=><button key={v.kind} className={`town-building ${v.npc?'town-npc':''} ${v.kind==='GATE'?'town-gate':''}`} style={{left:v.x*unit,'--house-color':['#8b583e','#375c55','#7f4646','#566b82'][index%4]} as React.CSSProperties} aria-label={l(v.name,v.en)} data-town-actor={v.actorId} onClick={()=>setTarget(v.x)}>{v.actorId?v.portrait?<img className="town-event-portrait" src={assetUrl(v.portrait)} alt=""/>:v.kind==='STORY_GUIDE'?<div className="town-event-portrait"><ReactionPortrait actor={{id:v.actorId,name:l(v.name,v.en)}}/></div>:<TravelerSprite id={v.actorId}/>:<><i className="town-facade" style={{backgroundImage:`url(${d2ArtPath('buildings')})`,backgroundSize:'400% 200%',backgroundPosition:`${(D2_BUILDINGS[v.kind]||0)%4*100/3}% ${Math.floor((D2_BUILDINGS[v.kind]||0)/4)*100}%`}}/><i className="town-roof"/><i className="town-window"/><i className="town-door"/></>}<span>{l(v.name,v.en)}</span></button>)}<div className={`town-walker ${target!==null?'walking':''}`} style={{left:x*unit-30}}><TravelerSprite animated id={a.hero.id} direction={a.townDirection} transformed={Boolean(a.state.transformed)}/></div></div></div>

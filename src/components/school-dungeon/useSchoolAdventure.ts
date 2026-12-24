@@ -1,3 +1,4 @@
+import {slideAcrossIce} from './terrain';
 import { abilityFootprint, preloadAttackArt, type AttackFootprint } from './dungeons1/martialEffects';
 import {syncOptionalNpcs,isConversationNpc} from './chronicles/optionalNpcs';
 import {drawChronicleNpc,loadChronicleNpc} from './chronicles/npcArt';
@@ -22,7 +23,7 @@ import {EXTRA_ITEM_SPRITES,EXTRA_ITEMS,EXTRA_ENEMIES,TOWN_SERVICES,journeyLayout
 import {drawExpansionSprite,drawScenery,drawCompanionSprite,drawSchoolSprite,loadSchoolSprites,SCHOOL_ITEM_SPRITES,SCHOOL_ACTOR_SPRITES} from './sprites';
 import {trans} from '../../utils/textUtils';
 import {useEffect,useRef,useState} from 'react';
-import {removeFloorFacilities,ADVENTURE_ITEMS,companionDirection,companionStep,cloneItem,decorateFloor,equipmentHas,evolveEnemy,goalFloor,mergeEquipment,MODES,modeUnlocked,modeRequirement,newAdventure,newBase,positionKey,puzzleLayout,putInContainer, type AdventureMode,type AdventureState,type SchoolBase,type SchoolItem} from './adventure';
+import {removeFloorFacilities,ADVENTURE_ITEMS,companionDirection,companionStep,cloneItem,decorateFloor,equipmentHas,hasTrapVision,evolveEnemy,goalFloor,mergeEquipment,MODES,modeUnlocked,modeRequirement,newAdventure,newBase,positionKey,puzzleLayout,putInContainer, type AdventureMode,type AdventureState,type SchoolBase,type SchoolItem} from './adventure';
 export interface AdventureBridge {
  umbrellaEffect?:(effect:UmbrellaEffect)=>void;revealMap?:()=>void;awardXp?:(amount:number)=>void;abilityEffect?:(x:number,y:number,color:string,footprint?:AttackFootprint)=>void;abilityAudio?:(effect:string,finish:boolean,abilityName?:string)=>void;bossVictory?:()=>void;
  game:1|2; actionBlocked?:boolean;suspended?:boolean;known:(item:any)=>boolean;stairs:()=>void; debug?:boolean; language:string; map:string[][]; player:any; inventory:any[]; enemies:any[]; traps:any[]; floorItems:any[];floor:number;belly:number;gameOver:boolean;gameClear:boolean;
@@ -194,7 +195,7 @@ export function useSchoolAdventure(bridge:AdventureBridge){
   if(s.town&&TOWN_SERVICES.some(v=>v.x===x&&v.y===y)){ctx.setPlayer((p:any)=>({...p,dir:{x:dx,y:dy}}));setPanel('FACILITY_'+TOWN_SERVICES.find(v=>v.x===x&&v.y===y)!.kind);return false;}
   if(terrain==='WATER'&&!equipmentHas(ctx.player.equipment?.accessory,'FLOAT_MARK')){say('水路です。浮き輪バッジで渡れます。','A waterway. Wear a float badge to cross.');return false;}
   if(terrain==='HOLE'){const damage=studentDamage(8,Boolean(s.transformed));ctx.setPlayer((p:any)=>({...p,hp:Math.max(1,p.hp-damage)}));say('床の穴から次の階へ落ちた！','You fell through a hole to the next floor!');if(canDescend())ctx.descend(ctx.floor+1);return false;}
-  if(terrain==='ICE')say('つるつる床！1マス先まで滑るので足元に注意。','Slippery floor! Watch the next tile as you slide.');
+  if(terrain==='ICE')say('氷の上は端までひと滑り！','Glide to the end of the ice!');
   return true;
  };
  const onPickup=(item:SchoolItem)=>{delete item.shopOwner;base.current.codex=[...new Set([...(base.current.codex||[]),item.type])];persist();};
@@ -269,7 +270,7 @@ export function useSchoolAdventure(bridge:AdventureBridge){
   if(!enterMutation())return;const bag=b.current.inventory.find(i=>i.id===container);if(!bag)return;consume(bag);b.current.setFloorItems((a:any[])=>[...a,...(bag.contents||[]).map((item:any)=>({...emptyEntity(b.current.player.x,b.current.player.y),name:item.name,itemData:item}))]);setPanel(null);b.current.turn();};
  const trapAction=(place=false)=>{if(panelRef.current||dojoRef.current||b.current.actionBlocked||b.current.suspended||b.current.gameOver||b.current.gameClear||state.current.place!=='DUNGEON'||!enterMutation())return;const ctx=b.current,s=state.current,x=ctx.player.x+ctx.player.dir.x,y=ctx.player.y+ctx.player.dir.y;if(ctx.map[y]?.[x]==='WALL'||!ctx.map[y]?.[x])return;
   if(place){if(ctx.map[y]?.[x]!=='FLOOR'||Object.keys(s.events).includes(positionKey(x,y))||ctx.player.x===x&&ctx.player.y===y||ctx.enemies.some(e=>e.x===x&&e.y===y)||ctx.floorItems.some(e=>e.x===x&&e.y===y)){say('罠は正面の空いた床に置けます。','Place traps on an empty floor tile ahead.');return;}if(!s.pouch.length||ctx.traps.some(t=>t.x===x&&t.y===y)){say('置ける罠がありません。','No trap can be placed here.');return;}const type=s.pouch.shift()!;ctx.setTraps((a:any[])=>[...a,{...emptyEntity(x,y),type:'TRAP',trapType:type,name:'工作わな',visible:true,schoolPlaced:true}]);}
-  else {const trap=ctx.traps.find(t=>t.x===x&&t.y===y&&t.visible);if(!trap){say('正面に見えている罠がありません。','No visible trap ahead.');return;}if(s.pouch.length>=8){say('罠袋は8個までです。','The trap pouch holds eight traps.');return;}s.pouch.push(trap.trapType);ctx.setTraps((a:any[])=>a.filter(t=>t.id!==trap.id));}ctx.turn();refresh();
+  else {const trap=ctx.traps.find(t=>t.x===x&&t.y===y&&(t.visible||hasTrapVision(ctx.player)));if(!trap){say('正面に見えている罠がありません。','No visible trap ahead.');return;}if(s.pouch.length>=8){say('罠袋は8個までです。','The trap pouch holds eight traps.');return;}s.pouch.push(trap.trapType);ctx.setTraps((a:any[])=>a.filter(t=>t.id!==trap.id));}ctx.turn();refresh();
  };
  const interact=(selectedKey?:string,spendTurn=true)=>{
   const ctx=b.current,s=state.current;const keys=[positionKey(ctx.player.x,ctx.player.y),positionKey(ctx.player.x+ctx.player.dir.x,ctx.player.y+ctx.player.dir.y)];const k=selectedKey&&s.events[selectedKey]&&!s.events[selectedKey].done?selectedKey:keys.find(key=>s.events[key]&&!s.events[key].done);
@@ -525,9 +526,11 @@ export function useSchoolAdventure(bridge:AdventureBridge){
   openContainer,
   resume:()=>{if(chronicleReplay){setChronicleReplay(null);setPanel(chronicleReplayReturn.current);return;}if(!dojoRef.current)(state.current as any).departed=true;setPanel(null);refresh();},
   slide:(x:number,y:number,dx:number,dy:number)=>{
-   const ctx=b.current,s=state.current,nx=x+dx,ny=y+dy;
-   if(s.terrain[positionKey(x,y)]==='ICE'&&ctx.map[ny]?.[nx]&&ctx.map[ny][nx]!=='WALL'&&!ctx.enemies.some(e=>e.x===nx&&e.y===ny)&&!['HOLE','WATER'].includes(s.terrain[positionKey(nx,ny)])&&(dx===0||dy===0||(ctx.map[y]?.[nx]!=='WALL'&&ctx.map[ny]?.[x]!=='WALL')))return {x:nx,y:ny};
-   return {x,y};
+   const ctx=b.current,s=state.current;
+   const occupied=(x:number,y:number)=>ctx.enemies.some(e=>e.x===x&&e.y===y);
+   if(occupied(x,y))return {x,y};
+   return slideAcrossIce(ctx.map,s.terrain,x,y,dx,dy,(nx,ny)=>
+    occupied(nx,ny)||Boolean(s.events[positionKey(nx,ny)]&&!s.events[positionKey(nx,ny)].done));
   },
   enemyCanMove:(enemy:any,x:number,y:number)=>!['WATER','HOLE'].includes(state.current.terrain[positionKey(x,y)])||['GHOST','FLOATING','BAT','DRAGON'].includes(enemy.enemyType),
   takeLegacyItem:(item:SchoolItem)=>{if(base.current.rescue){base.current.rescue.items=base.current.rescue.items.filter(i=>i.id!==item.id);persist();}},
