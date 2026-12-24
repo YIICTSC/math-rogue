@@ -1,0 +1,123 @@
+name: Metadata-free ACE score rollout proof
+on:
+  push:
+    branches: ['codex/ace-score-lantern-tcg-release-proof']
+permissions:
+  contents: read
+jobs:
+  soundtrack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/bgm/game_over.mp3
+            /public/bgm/rest.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/magic/menu.mp3
+            /public/bgm-new/high-school/battle.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/placement-tcg/
+            /public/web-audio/bgm-new/placement-tcg/
+            /public/bgm-new/lantern-war/
+            /public/web-audio/bgm-new/lantern-war/
+            /public/sprites/lantern-war/
+            /public/sprites/backgrounds/mini-games/learning-tcg.png
+            /public/sprites/mini-game-launcher/learning-tcg.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify both scored games in the original project
+        env:
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: |
+          set -euo pipefail
+          sha256sum --check <<'ASSETS'
+          b42e8c4f98c16bdedd1b037ba81c3079377d0cb4991959ae74ab1a924ff3f94c  public/bgm-new/lantern-war/ace/01-title.mp3
+          c07bd11a23f1ed8a034879144df9e263be9c4088db9da7d1166fdda1e500f1e9  public/bgm-new/lantern-war/ace/02-field.mp3
+          da61fc0518802c0340bd9007c11b6fee9485b31ee5a69589dbb5fd80a91c459c  public/bgm-new/lantern-war/ace/03-camp.mp3
+          8790d13a83a2a151e42344f420c09dc95a5c07cf1b6c3c6bcae01f2fb57656b9  public/bgm-new/lantern-war/ace/04-story.mp3
+          2560f89d83c9373bd50dbba0a82036d708a09bfbb72a799f1a167db0242477c3  public/bgm-new/lantern-war/ace/05-support.mp3
+          27b16d0f9a3623b563e0d9928481c6b898c68387dbaa575957b2f052db615951  public/bgm-new/lantern-war/ace/06-battle-early.mp3
+          c8ad67dd951ad840a805453a4800ebed53a03899b059a4f840d4aefd66bc6d00  public/bgm-new/lantern-war/ace/07-battle-mid.mp3
+          193445893b42a6c5f88cd360373eddbddda36338329dfea43b8bc38696f2f0de  public/bgm-new/lantern-war/ace/08-battle-late.mp3
+          60c9d12ead6d8220a00b2b760f54a4dbeb67896199a378bf01b61fa9d69161af  public/bgm-new/lantern-war/ace/09-boss.mp3
+          2a07089075840ec6fd060b67d8e96858fed79eae1314af3307498346e24b5bf7  public/bgm-new/lantern-war/ace/10-final-boss.mp3
+          791e81e3b2bec8006f40f3a674aec9986b70580f57ace7dc5104e8368a9dcbb7  public/bgm-new/lantern-war/ace/11-victory.mp3
+          7675bed56ff0f1403d0ab78343e948c6e04106e5654163e4f6d8b72abd3f2e4f  public/bgm-new/lantern-war/ace/12-defeat.mp3
+          665e00749d2ae9825bb89bb13966cd8851b86801a4a71f269696c49d1091a42c  public/bgm-new/lantern-war/ace/13-study.mp3
+          3b6feaec0b6f7ed6a4cc7e3e50d6badeb15c878ab4fe24352bc62fd1ce4674e5  public/bgm-new/lantern-war/ace/14-ending.mp3
+          1011ff4d22cfa17e4a5da6808271f7c8d979aadab19bb6ab92b87e88021b6a8f  public/bgm-new/placement-tcg/ace/01-title.mp3
+          95075fe03998f9c820b6b0bfb1b08e65296dcc45c94ce8f31a59d5d729f524ad  public/bgm-new/placement-tcg/ace/02-deck.mp3
+          6cd6d58c06ca49047033d9e98141e507682a8f312f9933bd5c69d1e6a797abed  public/bgm-new/placement-tcg/ace/03-battle.mp3
+          da1064905b0f2afb0a3bb0ed8cf3d5fe4a745b1b678eb5f95cf7df30db7611d2  public/bgm-new/placement-tcg/ace/04-boss.mp3
+          7226e2a5e86d33299cd66ac0df9c0d3d3f70c91fdb2c7875efbd52e402c0386c  public/bgm-new/placement-tcg/ace/05-reward.mp3
+          e6f4181aa1f8bf1c8d7cb95408a7196afa3fd4968514c2aa1b6ac05d2d1af99f  public/bgm-new/placement-tcg/ace/06-victory.mp3
+          4b6b42f37c847696095cd6a1663886a6b1efb52d722eb00295e65a6c0b83ff3f  public/web-audio/bgm-new/lantern-war/ace/01-title.ogg
+          71ce738f50935786736291506e1995eaf62bb4a95f2d7c10d682731de75f5c8b  public/web-audio/bgm-new/lantern-war/ace/02-field.ogg
+          2ba7a6cc0297d423ab7a4a92657e0ae8b53add30ebb56be8b5f358670c118f23  public/web-audio/bgm-new/lantern-war/ace/03-camp.ogg
+          79f2781bc21b2edabfb82a6461f77fded2ebb041da53c76e65e72a9c6b2ca7a0  public/web-audio/bgm-new/lantern-war/ace/04-story.ogg
+          c1026f0c009166f22766393bbc31ef8c1deca46c627237bfa731e4c83b6a46d1  public/web-audio/bgm-new/lantern-war/ace/05-support.ogg
+          158ac94b356c5d8e1254dc96907c8cb71425e0a5c8f5f32b4a756616895e8c2e  public/web-audio/bgm-new/lantern-war/ace/06-battle-early.ogg
+          8b68016d2f0fb532f4e444d1ac935207081e38a07bca756c754126d5f1febfcd  public/web-audio/bgm-new/lantern-war/ace/07-battle-mid.ogg
+          60c2df2a4d5e2edda1b7fe9931a307a0ec227f6ea88c34b0bc797678cf4aa12b  public/web-audio/bgm-new/lantern-war/ace/08-battle-late.ogg
+          fea05ff884cbe6a561c5945180be5540828377fab200a3d2fa94373b4252ab30  public/web-audio/bgm-new/lantern-war/ace/09-boss.ogg
+          f6671a02e59b458bc41c166cd962713dcb7e705b3107c371da618e11aaec6983  public/web-audio/bgm-new/lantern-war/ace/10-final-boss.ogg
+          5880c40c10b44bcdb8ffc4ed9c9d629d7a8c78071761876097ea1e2f6cc20e3f  public/web-audio/bgm-new/lantern-war/ace/11-victory.ogg
+          95aada7ea062ea5cb54179e42b81b745a234569cd4d5d1a72f81ad1badbb8e4a  public/web-audio/bgm-new/lantern-war/ace/12-defeat.ogg
+          9d37917fd154597a5cc829f2790c9066d89561d1a5f6099ed936a4f802b84744  public/web-audio/bgm-new/lantern-war/ace/13-study.ogg
+          84658b0fba6345133e08d1a8363b969816f47ed6a55fa319da35ad7da8d80f32  public/web-audio/bgm-new/lantern-war/ace/14-ending.ogg
+          29d0991a5067a2c6687d657728603f38e6cc51612f0a006f251e3ecc9ca9ab4c  public/web-audio/bgm-new/placement-tcg/ace/01-title.ogg
+          9a1e69de46d6ea84821d97b80c9da9d0e5a6d510dd0546c68b7c4050c507f16d  public/web-audio/bgm-new/placement-tcg/ace/02-deck.ogg
+          bb6bf2c5e7c01a6aea14ac84752a2990816370fc6dd9e3b91b1a0ece08025c39  public/web-audio/bgm-new/placement-tcg/ace/03-battle.ogg
+          f6c026aa988c9cd61da3e7c5c1e067ffd2d7da451dfc8709b3169d7e3520ae50  public/web-audio/bgm-new/placement-tcg/ace/04-boss.ogg
+          3044fcd8ba106a089121619e90757b2c61b9ec12de4b220927b89d26259a5706  public/web-audio/bgm-new/placement-tcg/ace/05-reward.ogg
+          570af0b9b0c7b9f74b1221170680cf238a66462a4fc506dceb844b82a6ead816  public/web-audio/bgm-new/placement-tcg/ace/06-victory.ogg
+          ASSETS
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/lantern-war/ace/
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/placement-tcg/ace/
+          git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+          node scripts/generate-web-asset-manifest.mjs
+          node - <<'CHECK'
+          const p = require('./public/web-asset-manifest.json').packs.common.files;
+          if (p.filter(x=>x.path.includes('bgm-new/lantern-war/ace/')).length !== 28) throw Error('Lantern web score files missing');
+          if (p.filter(x=>x.path.includes('bgm-new/placement-tcg/ace/')).length !== 12) throw Error('TCG web score files missing');
+          CHECK
+          node scripts/test-lantern-war-score-browser.mjs
+          node scripts/test-placement-tcg-bgm-browser.mjs
+  types:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
