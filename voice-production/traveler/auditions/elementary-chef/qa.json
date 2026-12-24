@@ -1,0 +1,403 @@
+{
+  "speaker": "elementary-chef",
+  "text": "お腹すいた？だいじょうぶ！みんなのお皿、いっぱいにしてあげるよ。",
+  "caption": "小学生の男の子。明るい丸い中高音、温かく親しみやすい。世話好きでおおらか、料理の話は弾む。飼育委員より朗らかで少し速い。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 4.44,
+  "seed": 799379884,
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "お腹すいた?大丈夫!みんなのお皿、いっぱいにしてあげるよ!",
+    "reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "expected_reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "exact": true,
+    "duration": 4.44,
+    "rms": 0.14881597459316254,
+    "peak": 0.8645809292793274,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "お",
+        "start": 0.0,
+        "end": 0.24,
+        "probability": 0.9126836657524109
+      },
+      {
+        "text": "腹",
+        "start": 0.24,
+        "end": 0.46,
+        "probability": 0.82737997174263
+      },
+      {
+        "text": "す",
+        "start": 0.46,
+        "end": 0.6,
+        "probability": 0.7703964114189148
+      },
+      {
+        "text": "いた?",
+        "start": 0.6,
+        "end": 0.86,
+        "probability": 0.999075174331665
+      },
+      {
+        "text": "大丈夫!",
+        "start": 1.38,
+        "end": 1.62,
+        "probability": 0.9012094140052795
+      },
+      {
+        "text": "み",
+        "start": 2.34,
+        "end": 2.4,
+        "probability": 0.677150547504425
+      },
+      {
+        "text": "んな",
+        "start": 2.4,
+        "end": 2.56,
+        "probability": 0.9943511486053467
+      },
+      {
+        "text": "の",
+        "start": 2.56,
+        "end": 2.68,
+        "probability": 0.9977511763572693
+      },
+      {
+        "text": "お",
+        "start": 2.68,
+        "end": 2.8,
+        "probability": 0.992616593837738
+      },
+      {
+        "text": "皿、",
+        "start": 2.8,
+        "end": 3.08,
+        "probability": 0.998216837644577
+      },
+      {
+        "text": "い",
+        "start": 3.34,
+        "end": 3.44,
+        "probability": 0.8582608699798584
+      },
+      {
+        "text": "っぱ",
+        "start": 3.44,
+        "end": 3.54,
+        "probability": 0.9972193241119385
+      },
+      {
+        "text": "い",
+        "start": 3.54,
+        "end": 3.66,
+        "probability": 0.9885202050209045
+      },
+      {
+        "text": "に",
+        "start": 3.66,
+        "end": 3.74,
+        "probability": 0.996329128742218
+      },
+      {
+        "text": "して",
+        "start": 3.74,
+        "end": 3.92,
+        "probability": 0.9951659440994263
+      },
+      {
+        "text": "あ",
+        "start": 3.92,
+        "end": 4.04,
+        "probability": 0.9963294863700867
+      },
+      {
+        "text": "げ",
+        "start": 4.04,
+        "end": 4.12,
+        "probability": 0.9999234676361084
+      },
+      {
+        "text": "る",
+        "start": 4.12,
+        "end": 4.24,
+        "probability": 0.9983906745910645
+      },
+      {
+        "text": "よ!",
+        "start": 4.24,
+        "end": 4.36,
+        "probability": 0.9985648989677429
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.36,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "お腹すいた?大丈夫!みんなのお皿、いっぱいにしてあげるよ!",
+    "reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "expected_reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "exact": true,
+    "duration": 4.44,
+    "rms": 0.12971992790699005,
+    "peak": 0.751115083694458,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "お",
+        "start": 0.0,
+        "end": 0.24,
+        "probability": 0.9090344309806824
+      },
+      {
+        "text": "腹",
+        "start": 0.24,
+        "end": 0.48,
+        "probability": 0.8258821368217468
+      },
+      {
+        "text": "す",
+        "start": 0.48,
+        "end": 0.6,
+        "probability": 0.7620955109596252
+      },
+      {
+        "text": "いた?",
+        "start": 0.6,
+        "end": 0.88,
+        "probability": 0.9990071654319763
+      },
+      {
+        "text": "大丈夫!",
+        "start": 1.38,
+        "end": 1.62,
+        "probability": 0.8833503127098083
+      },
+      {
+        "text": "み",
+        "start": 2.32,
+        "end": 2.4,
+        "probability": 0.6295656561851501
+      },
+      {
+        "text": "んな",
+        "start": 2.4,
+        "end": 2.56,
+        "probability": 0.9920029640197754
+      },
+      {
+        "text": "の",
+        "start": 2.56,
+        "end": 2.68,
+        "probability": 0.9972890615463257
+      },
+      {
+        "text": "お",
+        "start": 2.68,
+        "end": 2.8,
+        "probability": 0.9915310144424438
+      },
+      {
+        "text": "皿、",
+        "start": 2.8,
+        "end": 3.1,
+        "probability": 0.9980897605419159
+      },
+      {
+        "text": "い",
+        "start": 3.34,
+        "end": 3.44,
+        "probability": 0.8472113609313965
+      },
+      {
+        "text": "っぱ",
+        "start": 3.44,
+        "end": 3.54,
+        "probability": 0.9976813793182373
+      },
+      {
+        "text": "い",
+        "start": 3.54,
+        "end": 3.66,
+        "probability": 0.9904187321662903
+      },
+      {
+        "text": "に",
+        "start": 3.66,
+        "end": 3.74,
+        "probability": 0.9966815114021301
+      },
+      {
+        "text": "して",
+        "start": 3.74,
+        "end": 3.92,
+        "probability": 0.9958582520484924
+      },
+      {
+        "text": "あ",
+        "start": 3.92,
+        "end": 4.04,
+        "probability": 0.9963446259498596
+      },
+      {
+        "text": "げ",
+        "start": 4.04,
+        "end": 4.12,
+        "probability": 0.9999215602874756
+      },
+      {
+        "text": "る",
+        "start": 4.12,
+        "end": 4.24,
+        "probability": 0.9981999397277832
+      },
+      {
+        "text": "よ!",
+        "start": 4.24,
+        "end": 4.34,
+        "probability": 0.998650848865509
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.34,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "お腹すいた?大丈夫!みんなのお皿、いっぱいにしてあげるよ!",
+    "reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "expected_reading": "おはらすいただいじょうぶみんなのおさらいっぱいにしてあげるよ",
+    "exact": true,
+    "duration": 4.44,
+    "rms": 0.12347163259983063,
+    "peak": 0.7208141088485718,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "お",
+        "start": 0.0,
+        "end": 0.24,
+        "probability": 0.8904507756233215
+      },
+      {
+        "text": "腹",
+        "start": 0.24,
+        "end": 0.46,
+        "probability": 0.8256829380989075
+      },
+      {
+        "text": "す",
+        "start": 0.46,
+        "end": 0.6,
+        "probability": 0.7380588054656982
+      },
+      {
+        "text": "いた?",
+        "start": 0.6,
+        "end": 0.88,
+        "probability": 0.9990185499191284
+      },
+      {
+        "text": "大丈夫!",
+        "start": 1.38,
+        "end": 1.62,
+        "probability": 0.8936805725097656
+      },
+      {
+        "text": "み",
+        "start": 2.34,
+        "end": 2.4,
+        "probability": 0.6916387677192688
+      },
+      {
+        "text": "んな",
+        "start": 2.4,
+        "end": 2.56,
+        "probability": 0.9944295883178711
+      },
+      {
+        "text": "の",
+        "start": 2.56,
+        "end": 2.68,
+        "probability": 0.9972153902053833
+      },
+      {
+        "text": "お",
+        "start": 2.68,
+        "end": 2.8,
+        "probability": 0.9908849596977234
+      },
+      {
+        "text": "皿、",
+        "start": 2.8,
+        "end": 3.08,
+        "probability": 0.9982408881187439
+      },
+      {
+        "text": "い",
+        "start": 3.34,
+        "end": 3.44,
+        "probability": 0.8462412357330322
+      },
+      {
+        "text": "っぱ",
+        "start": 3.44,
+        "end": 3.54,
+        "probability": 0.9975501894950867
+      },
+      {
+        "text": "い",
+        "start": 3.54,
+        "end": 3.66,
+        "probability": 0.9910292625427246
+      },
+      {
+        "text": "に",
+        "start": 3.66,
+        "end": 3.74,
+        "probability": 0.9966094493865967
+      },
+      {
+        "text": "して",
+        "start": 3.74,
+        "end": 3.92,
+        "probability": 0.9962561130523682
+      },
+      {
+        "text": "あ",
+        "start": 3.92,
+        "end": 4.04,
+        "probability": 0.9966243505477905
+      },
+      {
+        "text": "げ",
+        "start": 4.04,
+        "end": 4.12,
+        "probability": 0.9999188184738159
+      },
+      {
+        "text": "る",
+        "start": 4.12,
+        "end": 4.24,
+        "probability": 0.9984685778617859
+      },
+      {
+        "text": "よ!",
+        "start": 4.24,
+        "end": 4.36,
+        "probability": 0.998806357383728
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.34,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "sample.ogg": "fa848c703bc8203a99dc00848c142e6e278202e4df72738194d7258473935c60",
+    "sample.mp3": "bba0ffeac9f0c2bd983a877c06e38a602a44de57d7ccc1621f2d13758f46734a",
+    "reference.flac": "2aa19a15b0561a8017f7349b0b29b1775209ecce6fb2877790d75371428e65a4"
+  }
+}
