@@ -3,3 +3,11 @@ Build: sh scripts/build-seed-bounce.sh public/arcade/seed-bounce-rescue/core.was
 Native: SEED_NATIVE=1 sh scripts/build-seed-bounce.sh /tmp/seed-native
 Proof: node scripts/test-seed-bounce-core.mjs /tmp/seed-native public/arcade/seed-bounce-rescue/core.wasm
 clang-19/lld-19 wasm32 -Oz no libc. No upstream executable dependency.
+core.wasm: 3208 bytes
+SHA256 c96a4d15f2ce0989e733f1f1e33d1bb96f45f6963a2c01d45517a3dcff900867
+Git blob d267a103b805ab29c3a6280100939ff56e2ee6d8
+Gameplay WebP: public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-seed-bounce-rescue.webp, lossless 256x128, 914 bytes
+SHA256 d12bff2e320fe932cfed7cf7714033071119edc934a7fb1008241433d40b38c0
+Git blob 471f956c4e23169290e79945b92600f60ef3c6dc
+Captured from Chromium real group 1 relay age70, two airborne seeds, two contacts, zero delivered, before win. No mock image.
+Reproduce with scripts/test-seed-bounce-browser.mjs; CI checks byte equality with the packaged native core and actual gameplay capture.
