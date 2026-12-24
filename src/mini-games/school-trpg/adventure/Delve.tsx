@@ -400,6 +400,7 @@ function DungeonScene({
 export default function DelveView({
   state: s,
   cue,
+  onCampViewChange,
   send,
   t,
   declare,
@@ -408,6 +409,7 @@ export default function DelveView({
 }: {
   state: Adventure;
   cue?: BattleCue | null;
+  onCampViewChange: (open: boolean) => void;
   send: Send;
   t: Local;
   declare: () => void;
@@ -430,6 +432,11 @@ export default function DelveView({
   const [introSeen, setIntroSeen] = useState(readCombatIntro);
   const combatOpen = !!battle;
   const ending = Boolean(cue?.ending);
+  const campView = sheet === 'supplies' && !combatOpen && !ending;
+  useEffect(() => {
+    onCampViewChange(campView);
+    return () => onCampViewChange(false);
+  }, [campView, onCampViewChange]);
   const animating = Boolean(cue?.alliesAct);
   const tutorial = combatOpen && (!introSeen || sheet === 'tutorial') && !ending && !modalOpen;
   const blocked = modalOpen || sheet !== null || tutorial || (combatOpen && !introSeen) || ending || animating;

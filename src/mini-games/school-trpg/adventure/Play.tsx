@@ -24,7 +24,7 @@ import type {
   LanguageMode,
 } from '../../../types';
 import AdventureProblemSheet from '../../shared/AdventureProblemSheet';
-import { audioService } from '../../../services/audioService';
+import type { FrontierBgmScene } from '../frontierSoundtrack';
 import {
   AFFIXES,
   CALLINGS,
@@ -60,6 +60,7 @@ import { art, DiceResult, Portrait, type Local, type Send } from './ui';
 export interface PlayProps {
   state: Adventure;
   battleCue?: BattleCue | null;
+  onMusicScene: (scene: FrontierBgmScene) => void;
   send: Send;
   t: Local;
   language: LanguageMode;
@@ -606,6 +607,7 @@ export default function AdventurePlay(props: PlayProps) {
   const {
     state: s,
     battleCue,
+    onMusicScene,
     t,
     send,
     back,
@@ -623,13 +625,23 @@ export default function AdventurePlay(props: PlayProps) {
   const [fieldView, setFieldView] = useState<FieldView>('sites');
   const [declare, setDeclare] = useState(false);
   const [lesson, setLesson] = useState(false);
+  const [fieldCamp, setFieldCamp] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [stats, setStats] = useState<string | null>(null);
   const ending = battleCue?.ending;
   const fallen = s.fallenAt !== null && !ending;
   const delving = Boolean(s.delve || ending);
-  const bgm = lesson ? 'math' : s.delve?.encounter || ending ? 'battle' : delving ? 'dungeon_library' : 'map';
-  useEffect(() => audioService.acquireBgmScene(bgm, undefined, 24), [bgm]);
+  const frontierGuide = tab === 'journal' && journalView === 'frontier';
+  const showingEnding = frontierGuide && fieldView === 'sites' && !!s.frontier.ending
+    && Object.values(s.frontier.chapters).filter(Boolean).length === 6;
+  // Battle outro animations keep their battle music, then reveal results only
+  // on the corresponding completed/dropped journey screen.
+  const bgm: FrontierBgmScene = lesson ? 'study' : s.delve?.encounter && !fallen || ending ? 'battle'
+    : fallen ? delving ? 'resultDelve' : 'resultTown'
+    : delving ? fieldCamp ? 'fieldCamp' : 'delve'
+    : showingEnding ? 'resultTown'
+    : tab === 'life' || frontierGuide && fieldView === 'camp' ? 'townCamp' : 'town';
+  useEffect(() => onMusicScene(bgm), [bgm, onMusicScene]);
   const latest = s.journal[0];
   const recentCheck = s.journal.slice(0, 3).find((entry) => entry.check)?.check;
   const main = useRef<HTMLDivElement>(null);
@@ -686,6 +698,7 @@ export default function AdventurePlay(props: PlayProps) {
           <DelveView
             state={ending ?? s}
             cue={battleCue}
+            onCampViewChange={setFieldCamp}
             t={t}
             send={send}
             declare={openDeclaration}
