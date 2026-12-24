@@ -167,7 +167,7 @@ export const RUSH_OBJECTIVES = {
   "gym/pocket-lift-pulse-relay": ["浮かぶ球を左右の受け台に4回当てよう。","Hit the moving rails four times.","うかぶ たまを ひだり・みぎの だいに 4かい あてよう。"],
   "lab/pocket-nightlight-inspection": ["すべての照明を消そう。","Switch off every light.","すべての あかりを けそう。"],
   "lab/pocket-crystal-drift": ["落石をかわし、結晶をすべて集めよう。","Dodge falling stones and collect every crystal.","おちる いしを よけ、けっしょうを ぜんぶ あつめよう。"],
-  "lab/pocket-prism-ball-lab": ["球の模様を変え、すべての結晶を消して出口を開こう。","Change the ball's pattern, clear the crystals and open the final seal.","たまの もようを かえ、けっしょうを ぜんぶ けして でぐちを あけよう。"],
+  "lab/pocket-prism-ball-lab": ["球の模様を変え、すべての結晶を消して出口を開こう。","Change patterns, clear crystals and open the final seal.","たまの もようを かえ、けっしょうを ぜんぶ けして でぐちを あけよう。"],
   "lab/pocket-newblocks-atelier-rows": ["横一列をそろえよう。","Clear one complete horizontal row.","よこ1れつを そろえよう。"],
   "yard/pocket-seed-train-observatory": ["種子列を分けて、すべての種を回収しよう。","Split the seed train and recover every seed.","れつを わけて たねを ぜんぶ あつめよう。"],
   "lab/pocket-keyway-archive": ["鍵を集め、出口を探そう。","Find the exit through the linked rooms.","かぎを あつめ、でぐちを さがそう。"],

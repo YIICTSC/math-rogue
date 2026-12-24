@@ -14,12 +14,13 @@ try {
  import {createRoot} from 'react-dom/client';
  import Rush from './src/mini-games/after-school-rush/AfterSchoolRush';
  import {pocketRound} from './src/mini-games/after-school-rush/pocket/genreCatalog';
+ import {NATURAL_RUSH_SEED_LIMIT} from './scripts/fixtures/pocket-native-expectations.mjs';
  import './src/styles.css';
  const first='yard/pocket-cloudgarden';
  Object.assign(window,{__w3Find:(id:string)=>{
   // Match the larger natural suite's search window as the licensed catalog grows.
   // We still select a genuine unmodified Cloud Garden → target rotation only.
-  for(let seed=0;seed<65_536;seed++)if(pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)return seed;
+  for(let seed=0;seed<NATURAL_RUSH_SEED_LIMIT;seed++)if(pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)return seed;
  }});
  createRoot(document.getElementById('root')).render(<Rush onBack={()=>{document.body.dataset.back='yes';}}/>);`,{flag:'wx'});
  wroteFixture=true;

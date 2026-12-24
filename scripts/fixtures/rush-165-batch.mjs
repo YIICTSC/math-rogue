@@ -19,7 +19,16 @@ function blocks(o){const d=blocksDriver(o),read=k=>d.value(k==='phase'?'status':
    await o.advance(Math.min(250,Math.max(17,(target-await n('age'))*1000/60)));}await want('phase',0);
  }
  async function qualify(){const x=await n('x');await d.moveTo(x===4?3:x+1);await d.moveTo(await safeColumn());}
- return {...d,read,n,want,wholeRows,safeColumn,lateSafe,qualify};
+ async function lateWin(){await want('phase',0);
+  // A genuine tall column can obstruct side movement below row zero.
+  // Finish the current safely steered tile, then cross at the new spawn.
+  if(await n('y')>0){
+   const column=await n('x');assert.notEqual(column,await n('gap'));assert.notEqual(column,await n('danger'));assert(await n('ghost')>0);
+   await d.drop(column,8);await want('phase',0);await want('y',0);
+  }
+  await d.win();
+ }
+ return {...d,read,n,want,wholeRows,safeColumn,lateSafe,qualify,lateWin};
 }
 function heldControls(o,keys,tag){
  let current=0,cdp,points=new Map();
@@ -59,7 +68,7 @@ const hosted=async g=>{await g.want('left',-1);await g.want('untimed',1);};
 export const batch165Modes=[
  {...basic('prism-ball-lab','prism'),id:'lab/pocket-prism-ball-lab',type:'prismball',titleName:'Diamonds',author:'RedBug / kyuranGames',titleDisplay:'Diamonds: Prism Ball Lab',keys:prismKeys,driver:prism,save:prismSave,cut:'cut',discoverOnReady:true,shortMs:25_000,lateMs:48_000,fullKind:'prism',
   trials:['idle','b-only','up-only','partial-loss','left-loss','host-clock'],nativeFails:['partial-loss','left-loss'],qualifiedTests:[],
-  ready:async g=>{await g.want('phase',0);await g.want('stage',8);assert(await g.n('remaining')>0);await g.want('cleared',0);},
+  ready:async g=>{await g.want('phase',0);await g.want('stage',8);await g.want('cleared',0);assert(await g.n('remaining')>0);},
   quiet:hosted,ordinaryQuiet:hosted,lateHold:g=>g.waitTicks(1200),
   play:g=>g.win(),fail:async(g,t)=>{if(t==='partial-loss'){await g.partial();await g.want('phase',0);}await g.lose();},progress:g=>g.press(32),
   negative:async(g,k)=>{if(k==='b-only')await g.press(32);else if(k==='up-only')await g.press(4);await g.want('phase',0);await g.want('cleared',0);}
@@ -67,7 +76,7 @@ export const batch165Modes=[
  {...basic('newblocks-atelier-rows','blocks'),id:'lab/pocket-newblocks-atelier-rows',type:'newblocks',titleName:'NewBlocksOnTheKid',author:'Kevin Bates',titleDisplay:'New Blocks: Atelier Rows',keys:blocksKeys,driver:blocks,save:blocksSave,cut:'cut',shortMs:18_000,lateMs:43_500,fullKind:'blocks',fullPhase:0,
   trials:['topout-a','topout-b','topout-down','safe-drop','safe-steer','host-clock'],nativeFails:['topout-a','topout-b','topout-down'],qualifiedTests:['topout-a','topout-b','topout-down','safe-drop','safe-steer','host-clock'],
   ready:async g=>{await g.want('phase',0);await g.want('placed',0);await g.want('lines',0);},
-  quiet:hosted,ordinaryQuiet:async g=>{await g.want('left',-1);await g.want('untimed',0);},lateHold:g=>g.lateSafe(43500),
+  quiet:hosted,ordinaryQuiet:async g=>{await g.want('left',-1);await g.want('untimed',0);},lateHold:g=>g.lateSafe(43500),lateWin:g=>g.lateWin(),
   play:(g,i)=>i===8?g.win():g.wholeRows(),
   fail:async(g,t)=>{const btn=t==='topout-b'?32:t==='topout-down'?8:16;await g.drop(await g.n('danger'),btn);await g.want('phase',2);},
   progress:g=>g.press(4),
