@@ -11,6 +11,7 @@ import { MISSIONS, scoreSortie } from './combat';
 import { newPatrol } from './patrol';
 import { PilotPicker, RadioCaption, type FlightCrew } from './FlightRadio';
 import { useFlightMusic } from './music';
+import { trainingFlightMusic } from './musicScenes';
 import { FLIGHT_COMBAT_LOG_KEY } from './logbook';
 import { ADVANCED_ROUTES, ROUTES, PORT_NAMES, makeRouteLesson } from './routes';
 import { loadRouteImages } from './routeImages';
@@ -81,17 +82,7 @@ export default function CombatSchool({
   );
   const sortie = flight?.patrol.sortie;
   const passed = landing?.reason === 'landed' && sortie?.finished === 'clear';
-  useFlightMusic(
-    stage === 'play'
-      ? 'paper_plane_battle'
-      : stage === 'quiz'
-        ? 'math'
-        : stage === 'result' && passed
-          ? 'victory'
-          : 'paper_plane_setup',
-    'elementary',
-    30,
-  );
+  useFlightMusic(trainingFlightMusic(stage,passed),30);
   async function fly() {
     radio.stop();
     audioService.init();
