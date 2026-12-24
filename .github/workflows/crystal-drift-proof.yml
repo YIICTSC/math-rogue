@@ -1,0 +1,107 @@
+name: Crystal Drift independent cave proof
+on:
+  push:
+    branches: ['codex/rush-crystal-drift-161']
+permissions:
+  contents: read
+concurrency:
+  group: crystal-drift-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-crystal-drift
+            public/arcade/crystal-drift
+            scripts/build-crystal-drift.sh
+            scripts/test-crystal-drift-core.mjs
+            scripts/fixtures/crystal-drift-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/FrankVanDeVen/Tiny-Dash/30131ce4f2e751d4e92a3ec5530403fe39291479
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/drift-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/drift-readme"
+          test "$(git hash-object "$RUNNER_TEMP/drift-license")" = d411c1e28af4f33193a82d4ae3a325a55540c405
+          test "$(git hash-object "$RUNNER_TEMP/drift-readme")" = 7488bcf55d7c06a3b5624e690eb38a6b404f9e44
+          cmp "$RUNNER_TEMP/drift-license" public/arcade/crystal-drift/COPYING.txt
+          sh scripts/build-crystal-drift.sh "$RUNNER_TEMP/drift.wasm"
+          sh scripts/build-crystal-drift.sh "$RUNNER_TEMP/drift2.wasm"
+          cmp "$RUNNER_TEMP/drift.wasm" "$RUNNER_TEMP/drift2.wasm"
+          DRIFT_NATIVE=1 sh scripts/build-crystal-drift.sh "$RUNNER_TEMP/drift-native"
+          node scripts/test-crystal-drift-core.mjs "$RUNNER_TEMP/drift-native" "$RUNNER_TEMP/drift.wasm"
+          if [ -f public/arcade/crystal-drift/core.wasm ]; then
+            cmp "$RUNNER_TEMP/drift.wasm" public/arcade/crystal-drift/core.wasm
+          else
+            printf 'DRIFT_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/drift.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/drift.wasm"
+          git hash-object "$RUNNER_TEMP/drift.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-crystal-drift/
+            /public/arcade/crystal-drift/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-crystal-drift.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/crystal-drift/CrystalDriftSurvey.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 caves, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-crystal-drift.sh "$RUNNER_TEMP/drift-screen.wasm"
+          if [ -f public/arcade/crystal-drift/core.wasm ]; then
+            cmp "$RUNNER_TEMP/drift-screen.wasm" public/arcade/crystal-drift/core.wasm
+          else
+            export DRIFT_TEMP_WASM="$RUNNER_TEMP/drift-screen.wasm"
+          fi
+          node scripts/test-crystal-drift-browser.mjs
+          if [ "$DRIFT_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-crystal-drift.webp
+            real=drift-proof/lab--pocket-crystal-drift.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'DRIFT_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          DRIFT_ENGINE: ${{ matrix.engine }}
+          DRIFT_PROOF: drift-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: drift-proof-${{ matrix.engine }}
+          path: drift-proof
+          if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.

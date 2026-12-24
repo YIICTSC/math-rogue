@@ -1,0 +1,8 @@
+Learning Rogue: Crystal Drift Survey (結晶洞の探査便)
+Mechanics reference only: Tiny Dash by Frank van de Ven (Arduboy).
+https://github.com/FrankVanDeVen/Tiny-Dash/tree/30131ce4f2e751d4e92a3ec5530403fe39291479
+Pinned README.md Git blob 7488bcf55d7c06a3b5624e690eb38a6b404f9e44
+Pinned LICENSE Git blob d411c1e28af4f33193a82d4ae3a325a55540c405
+The repository declares MIT, copyright (c) 2023 FrankVanDeVen. Its README explicitly identifies the Boulder Dash ancestor; the source is not a license to third-party games.
+Only factual mechanics in the README were referenced: directional digging, collecting every crystal, falling crystals and stones, roaming creature hazards, and A retry / B information.
+No upstream game implementation, map, graphics, ROM, branding, sound, music, or other Boulder Dash material was read, downloaded, copied or recreated. All nine original cave layouts, deterministic physics, art, code, UI and controls are independently authored for Learning Rogue. No audio assets were used.
