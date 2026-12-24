@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: crate-terrace-proof-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   core:
     runs-on: ubuntu-24.04
