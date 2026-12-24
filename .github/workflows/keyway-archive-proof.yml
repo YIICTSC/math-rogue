@@ -1,0 +1,108 @@
+name: Keyway Archive independent platform puzzle proof
+on:
+  push:
+    branches: ['codex/rush-keyway-archive-165']
+permissions:
+  contents: read
+concurrency:
+  group: keyway-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-keyway
+            public/arcade/keyway-archive
+            scripts/build-keyway-archive.sh
+            scripts/test-keyway-core.mjs
+            scripts/fixtures/keyway-archive-networks.mjs
+            scripts/fixtures/keyway-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/andylatham82/TheCrawl/0f63eebb9bae2103557e9250a6fe43dd27ba89fb
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/keyway-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/keyway-readme"
+          test "$(git hash-object "$RUNNER_TEMP/keyway-license")" = dc3eae0f5b91b9930be267dd2d9243f70842a9f1
+          test "$(git hash-object "$RUNNER_TEMP/keyway-readme")" = 621d5a0b269ed341c7bb549fa93a252a7f08429d
+          cmp "$RUNNER_TEMP/keyway-license" public/arcade/keyway-archive/COPYING.txt
+          sh scripts/build-keyway-archive.sh "$RUNNER_TEMP/keyway.wasm"
+          sh scripts/build-keyway-archive.sh "$RUNNER_TEMP/keyway2.wasm"
+          cmp "$RUNNER_TEMP/keyway.wasm" "$RUNNER_TEMP/keyway2.wasm"
+          KEYWAY_NATIVE=1 sh scripts/build-keyway-archive.sh "$RUNNER_TEMP/keyway-native"
+          node scripts/test-keyway-core.mjs "$RUNNER_TEMP/keyway-native" "$RUNNER_TEMP/keyway.wasm"
+          if [ -f public/arcade/keyway-archive/core.wasm ]; then
+            cmp "$RUNNER_TEMP/keyway.wasm" public/arcade/keyway-archive/core.wasm
+          else
+            printf 'KEYWAY_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/keyway.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/keyway.wasm"
+          git hash-object "$RUNNER_TEMP/keyway.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-keyway/
+            /public/arcade/keyway-archive/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-keyway-archive.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/keyway-archive/KeywayArchive.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 linked archives, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-keyway-archive.sh "$RUNNER_TEMP/keyway-screen.wasm"
+          if [ -f public/arcade/keyway-archive/core.wasm ]; then
+            cmp "$RUNNER_TEMP/keyway-screen.wasm" public/arcade/keyway-archive/core.wasm
+          else
+            export KEYWAY_TEMP_WASM="$RUNNER_TEMP/keyway-screen.wasm"
+          fi
+          node scripts/test-keyway-browser.mjs
+          if [ "$KEYWAY_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-keyway-archive.webp
+            real=keyway-proof/lab--pocket-keyway-archive.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'KEYWAY_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          KEYWAY_ENGINE: ${{ matrix.engine }}
+          KEYWAY_PROOF: keyway-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: keyway-proof-${{ matrix.engine }}
+          path: keyway-proof
+          if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.

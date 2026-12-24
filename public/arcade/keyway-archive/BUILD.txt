@@ -1,0 +1,5 @@
+Original core: vendor/learning-rogue-keyway/keyway.c
+Build: sh scripts/build-keyway-archive.sh public/arcade/keyway-archive/core.wasm
+Native: KEYWAY_NATIVE=1 sh scripts/build-keyway-archive.sh /tmp/keyway-native
+Proof: node scripts/test-keyway-core.mjs /tmp/keyway-native public/arcade/keyway-archive/core.wasm
+clang-19/lld-19 wasm32 -Oz, no libc. No upstream implementation or asset dependency.

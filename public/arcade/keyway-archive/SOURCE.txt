@@ -1,0 +1,7 @@
+Learning Rogue: The Crawl: Keyway Archive / ザ・クロール 鍵道の書庫
+Mechanics reference: TheCrawl, Andy Latham.
+https://github.com/andylatham82/TheCrawl/tree/0f63eebb9bae2103557e9250a6fe43dd27ba89fb
+Pinned README.md Git blob 621d5a0b269ed341c7bb549fa93a252a7f08429d.
+Pinned LICENSE Git blob dc3eae0f5b91b9930be267dd2d9243f70842a9f1. MIT covers software code only; it explicitly excludes copyrighted characters, sprites, tiles, design and art. COPYING.txt retains exact original notice.
+README identifies a dungeon-crawling platformer. Abstract reference rules: lateral motion and jump, acquire keys, consume a key on opening a locked door, permanent bidirectional unlocked passage and key pickup state.
+No original code, levels, characters, art, sprites, tiles, design layouts, sound, music, ROM/HEX or protected assets were downloaded or copied for this independent implementation. Original linked library rooms, one-way platforms, resource search proving truly impossible exits, artwork and input. Not endorsed by upstream author.
