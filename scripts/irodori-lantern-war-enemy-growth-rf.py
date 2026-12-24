@@ -137,16 +137,17 @@ DIRECTION={
 def load_plan():
     p=json.loads(PLAN.read_text('utf-8'))
     assert p['model']==MODEL and p['revision']==REVISION and p['upstream']==UPSTREAM and p['checkpointSHA256']==CHECKPOINT_SHA256 and p['steps']==40
-    assert len(p['enemies'])==0 and len(p['growth'])==44 and len([r for r in p['growth'] if r['reuse']])==0
+    assert len(p['enemies'])==0 and len(p['growth'])==8 and len([r for r in p['growth'] if r['reuse']])==0
     actors=p['enemies']+p['growth']
     assert all(not r['actor'].startswith('elementary-') for r in actors)
-    assert len({r['actor'] for r in actors})==44
+    assert len({r['actor'] for r in actors})==8
     for r in p['growth']:
         assert r['reference'] and re.fullmatch(r'[0-9a-f]{40}',r['referenceGitBlob'])
-        assert set(r['lines']) in ({'growth-2'},{'growth-1','growth-2'})
+        assert set(r['lines']) in ({'growth-1'},{'growth-2'},{'growth-1','growth-2'})
         assert not r['reference'].startswith('public/sfx/elementary')
     for r in p['enemies']:
         assert not r['reference'] and set(r['lines'])=={'attack','skill','defense','damage','defeat'}
+    assert sum(len(r['lines']) for r in p['growth'])==9
     assert sorted(a for s in p['shards'] for a in s['actors'])==sorted(r['actor'] for r in actors if not r['reuse'])
     return p
 def valid_pitch(a,b):
@@ -192,7 +193,7 @@ def record(args):
                     attempt=out/'attempts'/name;attempt.mkdir(parents=True,exist_ok=True)
                     wav=attempt/'raw.wav';ogg=attempt/'clip.ogg'
                     caption=r['caption']+'。'+DIRECTION[action]+('。参照と同じ声質・高さ・年齢感を維持する。' if ref else '。')+COMMON
-                    entry=dict(actor=actor,action=action,text=text,caption=caption,seconds=secs,seed=seed(name),reference=r['reference'],reference_git_blob=r.get('referenceGitBlob'),reference_sha256=sha(ref) if ref else None,reference_pitch=ref_qa.get('pitch') if ref_qa else None)
+                    entry=dict(actor=actor,action=action,text=text,caption=caption,seconds=secs,seed=seed('retake-A-'+name),reference=r['reference'],reference_git_blob=r.get('referenceGitBlob'),reference_sha256=sha(ref) if ref else None,reference_pitch=ref_qa.get('pitch') if ref_qa else None)
                     try:
                         print('GENERATING',actor,action,k,secs,flush=True)
                         req=SamplingRequest(text=text,caption=caption,no_ref=ref is None,ref_wav=str(ref) if ref else None,seconds=secs,num_steps=40,
@@ -235,7 +236,7 @@ def main():
     p.add_argument('--shard',type=int);p.add_argument('--upstream',type=Path);p.add_argument('--asr-python',type=Path);p.add_argument('--out',type=Path)
     args=p.parse_args()
     if args.qa_worker:return worker()
-    if args.plan:load_plan();print('44 existing protagonists only, 47 complementary actor-matched growth lines, no enemy or elementary actors.');return
-    assert args.shard in range(8) and args.upstream and args.asr_python and args.out
+    if args.plan:load_plan();print('8 already existing protagonists only, 9 failed actor-matched growth retakes, no enemy or elementary actors.');return
+    assert args.shard in range(3) and args.upstream and args.asr_python and args.out
     return record(args)
 if __name__=='__main__':main()
