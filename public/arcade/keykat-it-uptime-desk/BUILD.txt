@@ -1,0 +1,11 @@
+Independent native and WebAssembly engine inputs:
+vendor/learning-rogue-keykat-it-uptime-desk/uptime.c
+vendor/learning-rogue-keykat-it-uptime-desk/trace.c
+scripts/build-keykat-it-uptime-desk.sh
+Rebuild with clang-19 / lld-19:
+sh scripts/build-keykat-it-uptime-desk.sh
+UPTIME_NATIVE=1 sh scripts/build-keykat-it-uptime-desk.sh /tmp/uptime-native
+node scripts/test-keykat-it-uptime-desk-native.mjs public/arcade/keykat-it-uptime-desk/core.wasm /tmp/uptime-native
+The native trace covers all 56 exported fields, every real repair transition,
+all eight stage clears, failure below 25 percent, and external termination.
+No upstream code or asset is required to build or play this work.

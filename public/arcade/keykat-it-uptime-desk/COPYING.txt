@@ -1,0 +1,9 @@
+Learning Rogue independent implementation rights notice
+The independently authored simulation, graphics, tests and UI distributed
+here are Learning Rogue project code and artwork under the repository's
+applicable terms; no source or representational asset from keykat-it is
+included. The upstream project is separately distributed by pngwen under
+GNU GPL version 3, as identified by its pinned license:
+https://github.com/pngwen/keykat-it/blob/2ddac6fac89de14ee0df6f71e13177298c10a4fc/LICENSE
+No claim is made to the upstream project's copyrights, license or name.
+See SOURCE.txt for the narrow factual reference and the exact provenance.

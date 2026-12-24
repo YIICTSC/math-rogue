@@ -1,0 +1,113 @@
+name: KeyKat IT Uptime Desk independent mechanic and cabinet proof
+on:
+  push:
+    branches: ['codex/rush-keykat-it-uptime-desk-153']
+    paths:
+      - '.github/workflows/keykat-it-uptime-desk-proof.yml'
+      - 'vendor/learning-rogue-keykat-it-uptime-desk/**'
+      - 'public/arcade/keykat-it-uptime-desk/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-keykat-it-uptime-desk.webp'
+      - 'src/mini-games/after-school-rush/pocket/keykat-it-uptime-desk/**'
+      - 'scripts/build-keykat-it-uptime-desk.sh'
+      - 'scripts/test-keykat-it-uptime-desk-*.mjs'
+      - 'scripts/fixtures/keykat-it-uptime-desk-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: uptime-desk-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-keykat-it-uptime-desk
+            public/arcade/keykat-it-uptime-desk
+            scripts/build-keykat-it-uptime-desk.sh
+            scripts/test-keykat-it-uptime-desk-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify only pinned public README and license evidence; reproducible native/WASM independent proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=https://raw.githubusercontent.com/pngwen/keykat-it/2ddac6fac89de14ee0df6f71e13177298c10a4fc
+          curl -fsSL --retry 2 "$ref/LICENSE" -o "$RUNNER_TEMP/uptime-reference-license"
+          curl -fsSL --retry 2 "$ref/README.md" -o "$RUNNER_TEMP/uptime-reference-readme"
+          test "$(git hash-object "$RUNNER_TEMP/uptime-reference-license")" = 94a9ed024d3859793618152ea559a168bbcbb5e2
+          test "$(git hash-object "$RUNNER_TEMP/uptime-reference-readme")" = 6d3173349a5d23aff8256c302a23422b1e364339
+          grep -F '25% of the computers' "$RUNNER_TEMP/uptime-reference-readme"
+          grep -F 'No original' public/arcade/keykat-it-uptime-desk/SOURCE.txt
+          sh scripts/build-keykat-it-uptime-desk.sh "$RUNNER_TEMP/uptime.wasm"
+          sh scripts/build-keykat-it-uptime-desk.sh "$RUNNER_TEMP/uptime-repeat.wasm"
+          cmp "$RUNNER_TEMP/uptime.wasm" "$RUNNER_TEMP/uptime-repeat.wasm"
+          UPTIME_NATIVE=1 CC=clang-19 sh scripts/build-keykat-it-uptime-desk.sh "$RUNNER_TEMP/uptime-native"
+          node scripts/test-keykat-it-uptime-desk-native.mjs "$RUNNER_TEMP/uptime.wasm" "$RUNNER_TEMP/uptime-native"
+          if [ -f public/arcade/keykat-it-uptime-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/uptime.wasm" public/arcade/keykat-it-uptime-desk/core.wasm
+          else
+            printf 'UPTIME_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/uptime.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/uptime.wasm"
+          git hash-object "$RUNNER_TEMP/uptime.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            vendor/learning-rogue-keykat-it-uptime-desk
+            public/arcade/keykat-it-uptime-desk
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/keykat-it-uptime-desk/KeykatItUptimeDesk.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Actual D-pad and A/B recovery, five layouts, saved full shift and gameplay screenshot
+        shell: bash
+        env:
+          UPTIME_ENGINE: ${{ matrix.engine }}
+          UPTIME_PROOF: uptime-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-keykat-it-uptime-desk.sh "$RUNNER_TEMP/uptime-browser.wasm"
+          if [ -f public/arcade/keykat-it-uptime-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/uptime-browser.wasm" public/arcade/keykat-it-uptime-desk/core.wasm
+          else
+            export UPTIME_TEMP_WASM="$RUNNER_TEMP/uptime-browser.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-keykat-it-uptime-desk.webp
+          if [ -f "$thumb" ]; then export UPTIME_VERIFY_THUMB=1; fi
+          node scripts/test-keykat-it-uptime-desk-browser.mjs
+          actual=uptime-proof/yard--pocket-keykat-it-uptime-desk.webp
+          test -s "$actual"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$actual"; else printf 'UPTIME_GAMEPLAY_WEBP=';base64 -w0 "$actual";printf '\n'; fi
+          sha256sum "$actual"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: uptime-desk-real-${{ matrix.engine }}
+          path: uptime-proof
+          if-no-files-found: ignore
