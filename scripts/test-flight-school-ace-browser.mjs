@@ -66,7 +66,24 @@ try{
    console.log('real BGM',cue,await page.evaluate(()=>new URL(globalThis.flightAceProbe.currentHtmlAudio.currentSrc).pathname));
  }
  await waitLegacy('menu');const initial=await state();
- await open.click();await stage('hangar').waitFor();await dedicated('01-title');
+ // The illustrated cover is a real user-visible entry, not the direct hangar.
+ // A non-flight cover still inherits host music exactly as before.
+ const other=page.locator('[data-gamepad-initial-scope="illustrated-chess"]');
+ await page.locator('#chess-cover-open').click();await other.waitFor();await waitLegacy('menu');
+ assert.deepEqual(await state(),initial,'unrelated illustrated cover leaves host selection unchanged');
+ await b('Back to games',other).click();await open.waitFor();await waitLegacy('menu');
+ const cover=page.locator('[data-gamepad-initial-scope="illustrated-flight-school"]');
+ await open.click();await cover.waitFor();await dedicated('01-title');
+ await setMode('OLD');await waitLegacy('paper_plane_setup','OLD');
+ await setMode('OSCILLATOR');await waitLegacy('paper_plane_setup','OSCILLATOR');
+ await setMode('STUDY');await waitSilent();
+ await setMode('NEW');await dedicated('01-title');
+ await b('Back to games',cover).click();await open.waitFor();await waitLegacy('menu');
+ assert.deepEqual(await state(),initial,'cover-only exit restores the exact host selection');
+ await open.click();await cover.waitFor();await dedicated('01-title');
+ const coverGeneration=await generation();
+ await b('Start',cover).click();await stage('hangar').waitFor();await dedicated('01-title');
+ assert.equal(await generation(),coverGeneration,'illustrated cover and hangar keep the same NEW playhead');
  const g0=await generation();
  await b('Flight logbook').click();await stage('log').waitFor();await dedicated('01-title');
  assert.equal(await generation(),g0,'hangar/log share uninterrupted theme');
@@ -147,5 +164,5 @@ try{
    else assert(responses.has(ogg),'real OGG '+cue);
  }
  assert.deepEqual(shader,[]);assert.deepEqual(errors,[]);
- console.log('PASS real title/log, all six true addition quizzes, four standard aircraft and a real route/fictional training entry, two seeded report outcomes rendered, nested scene restoration, global audio modes/mute/levels, 8 streamed cues, existing SFX callbacks. '+(process.env.VITE_APP_PLATFORM??'web')+' '+(ios||forceMp3?'MP3':'OGG'));
+ console.log('PASS actual illustrated flight cover, unaffected chess cover, OLD/STUDY/OSC and exit on cover, uninterrupted cover-to-hangar, real title/log, all six true addition quizzes, four standard aircraft and a real route/fictional training entry, two seeded report outcomes rendered, nested scene restoration, global audio modes/mute/levels, 8 streamed cues, existing SFX callbacks. '+(process.env.VITE_APP_PLATFORM??'web')+' '+(ios||forceMp3?'MP3':'OGG'));
 }finally{await browser?.close();await server?.close()}

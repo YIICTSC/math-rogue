@@ -24,9 +24,71 @@ const screen = (page, id) => page.locator('[data-gakuro-monsters="'+id+'"]')
 const button = (page, name, scope=page) => scope.getByRole('button',{name,exact:typeof name==='string'}).first()
 const stored = page => page.evaluate(k=>localStorage.getItem(k), key)
 const toggleState = value => value===null?null:JSON.parse(value)
-let vite, server, browser, serverLog=''
+let vite, server, browser, guestBrowser, serverLog=''
 let host,guest
 const players=[]
+// Inspect the real service and decoded media without modifying either. The two
+// test profiles are isolated; BGM choices never enter the match packets.
+const prepareAudio=async a=>a.page.evaluate(async()=>{window.qaOnlineAudio??=(await import('/src/services/audioService.ts')).audioService})
+const audio=async(a,method,args=[])=>{await prepareAudio(a);return a.page.evaluate(async({method,args})=>await window.qaOnlineAudio[method](...args),{method,args})}
+async function score(a,cue){
+ await prepareAudio(a)
+ await a.page.waitForFunction(cue=>{
+  const b=window.qaOnlineAudio
+  const h=b.currentHtmlAudio,p=b.getCurrentBgmPlayback()
+  const path=h?.currentSrc?new URL(h.currentSrc).pathname:''
+  return p?.options?.newModeAsset==='bgm-new/monsters/ace/'+cue+'.mp3'&&p.loop&&b.getBgmMode()==='NEW'&&
+   h?.readyState>=2&&!h.paused&&!h.muted&&h.duration>100&&h.currentTime>0&&
+   path.includes('/bgm-new/monsters/ace/'+cue+'.')&&b.activeBgmHtmlAudios.size===1&&!b.foregroundRecoveryPromise&&!document.hidden
+ },cue,{timeout:45000})
+}
+async function legacy(a,mode){
+ await prepareAudio(a)
+ await a.page.waitForFunction(mode=>{
+  const b=window.qaOnlineAudio
+  const p=b.getCurrentBgmPlayback(),h=b.currentHtmlAudio
+  if(b.getBgmMode()!==mode||p?.type!=='menu'||p.options?.newModeAsset)return false
+  if(mode==='STUDY')return !b.currentSource&&!b.currentHtmlAudio&&!b.timerID
+  return Boolean(b.currentSource?.buffer||(h?.readyState>=2&&!h.paused&&!h.muted&&h.currentSrc.includes('/bgm/menu.')))
+ },mode,{timeout:30000})
+}
+async function remember(a){
+ await prepareAudio(a)
+ // Snapshot inside the synchronous ready predicate. A pending media-element
+ // decode has the same playback generation, but no runnable playhead yet.
+ await a.page.waitForFunction(()=>{
+  const b=window.qaOnlineAudio,h=b.currentHtmlAudio,source=h??b.currentSource
+  if(b.foregroundRecoveryPromise||document.hidden||b.ctx?.state!=='running'||
+    !(h?.readyState>=2&&!h.paused&&!h.muted&&h.currentTime>0||!h&&b.currentSource?.buffer))return false
+  window.qaScoreBefore={generation:b.playbackGeneration,source,at:h?.currentTime??0,
+    lifecycle:b.appLifecycleGeneration,url:h?.currentSrc??'',mode:b.getBgmMode()}
+  return true
+ })
+}
+async function continuous(a){
+ const receipt=await a.page.evaluate(()=>{
+  const b=window.qaOnlineAudio
+  const old=window.qaScoreBefore,h=b.currentHtmlAudio
+  return {before:old.generation,after:b.playbackGeneration,sameSource:old.source===(h??b.currentSource),
+    beforeAt:old.at,afterAt:h?.currentTime??0,duration:h?.duration??0,beforeUrl:old.url,afterUrl:h?.currentSrc??'',
+    beforeLifecycle:old.lifecycle,afterLifecycle:b.appLifecycleGeneration,documentHidden:document.hidden,
+    beforeMode:old.mode,afterMode:b.getBgmMode(),recovery:!!b.foregroundRecoveryPromise,paused:h?.paused,
+    samePlayhead:!h||(h.currentTime+.05>=old.at||h.duration-old.at<2)}
+ })
+ assert(receipt.before===receipt.after&&receipt.sameSource&&receipt.samePlayhead,
+  'a turn/revision/legacy scene with the same song must not restart it: seat='+a.seat+' '+JSON.stringify(receipt))
+}
+async function muteRoundTrip(a){
+ const before=await audio(a,'getBgmVolume')
+ await remember(a)
+ await audio(a,'setBgmVolume',[0])
+ await a.page.waitForFunction(()=>window.qaOnlineAudio.currentHtmlAudio?.muted)
+ await audio(a,'setBgmVolume',[.57]);await score(a,'04-rival')
+ await audio(a,'toggleMute')
+ await a.page.waitForFunction(async()=>{const {audioService:b}=await import('/src/services/audioService.ts');return b.currentHtmlAudio?.muted})
+ await audio(a,'toggleMute');await score(a,'04-rival')
+ await continuous(a);await audio(a,'setBgmVolume',[before])
+}
 
 async function waitFor(description, fn, timeout=25000){
   const end=Date.now()+timeout
@@ -65,7 +127,9 @@ async function begin(a,appURL){
   await screen(page,'title').waitFor({timeout:25000})
 }
 async function buildPlayer(seat,appURL,viewport){
-  const context = await browser.newContext({viewport,locale:'ja-JP',serviceWorkers:'block',hasTouch:seat===1,isMobile:seat===1})
+  // Different Chromium processes represent two independent devices, not two
+  // tabs whose focus changes can legitimately trigger app foreground recovery.
+  const context = await (seat===0?browser:guestBrowser).newContext({viewport,locale:'ja-JP',serviceWorkers:'block',hasTouch:seat===1,isMobile:seat===1})
   // Do not fetch any third-party service during the disposable match proof.
   await context.route('**/*',route=>{
     const address=new URL(route.request().url())
@@ -91,6 +155,7 @@ async function buildPlayer(seat,appURL,viewport){
       }})
     }
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
+    localStorage.setItem('pixel_spire_bgm_mode_v1','NEW')
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
@@ -130,6 +195,12 @@ async function buildPlayer(seat,appURL,viewport){
   await begin(a,appURL)
   await control(page,'entry').click()
   await mode(page,'entry').waitFor()
+  await score(a,'01-title')
+  const decisions=await page.evaluate(async()=>{
+    const {onlineBattleAceCue:m}=await import('/src/mini-games/gakuro-monsters/MonstersOnlineBattle.tsx')
+    return [m(undefined),m({phase:'playing',seat:0,winner:null}),m({phase:'finished',seat:0,winner:null}),m({phase:'finished',seat:0,winner:0}),m({phase:'finished',seat:1,winner:0})]
+  })
+  assert.deepEqual(decisions,[undefined,'04-rival','01-title','22-victory','23-defeat'],'draw is neutral, neither win nor loss music')
   const party=await page.locator('[data-monsters-online-partner]').allTextContents()
   assert.equal(party.length,drafts[seat].species.length,(await mode(page,'entry').innerText()))
   for(const [i,xp] of drafts[seat].xp.entries())assert(party[i].includes('Lv. '+(1+xp/10)))
@@ -193,10 +264,12 @@ try{
     return fetch(wsBase+'/health').then(r=>r.json()).then(body=>!!body.features?.monstersBattle).catch(()=>false)
   },12000)
   }
-  browser=await chromium.launch({
+  const launchOptions={
     executablePath:process.env.CHROMIUM_PATH||undefined,
-    args:['--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-webgl'],
-  })
+    args:['--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-webgl','--autoplay-policy=no-user-gesture-required','--mute-audio'],
+  }
+  browser=await chromium.launch(launchOptions)
+  guestBrowser=await chromium.launch(launchOptions)
   host=await buildPlayer(0,launchURL.href,{width:1280,height:800})
   guest=await buildPlayer(1,launchURL.href,{width:568,height:320})
   if(!p2p)await host.page.locator('[data-monsters-online-transport="server"]').click()
@@ -220,6 +293,11 @@ try{
   await control(guest.page,'ready').tap()
   await control(host.page,'start').click()
   await Promise.all([mode(host.page,'battle').waitFor(),mode(guest.page,'battle').waitFor()])
+  await Promise.all([score(host,'04-rival'),score(guest,'04-rival')])
+  await muteRoundTrip(host)
+  await audio(guest,'setBgmMode',['STUDY']);await legacy(guest,'STUDY')
+  await audio(guest,'setBgmMode',['NEW']);await score(guest,'04-rival')
+  await Promise.all([remember(host),remember(guest)])
   const [started]=await consensus('start visible on both sides',(left,right)=>left.phase==='playing'&&right.phase==='playing'&&left.turn===0)
   for(const a of [host,guest]){
     const opposing=1-a.seat
@@ -236,6 +314,7 @@ try{
   const [afterAttack]=await consensus('real attack changes guest HP and is replicated',
     left=>left.revision>started.revision&&active(left,1).hp<active(started,1).hp)
   assert(afterAttack.log.length>started.log.length)
+  await Promise.all([continuous(host),continuous(guest)])
   await Promise.all([snapshot(host,'online-match-host'),snapshot(guest,'online-match-guest')])
   if(afterAttack.turn===0){
     await control(host.page,'pass').click()
@@ -285,6 +364,12 @@ try{
   await rivalActive(host).locator('xpath=self::*[@data-monsters-online-active="spark"]').waitFor()
   await selfActive(guest).locator('xpath=self::*[@data-monsters-online-active="spark"]').waitFor()
   assert.match(await control(guest.page,'turn').innerText(),/あなたの番/)
+  await Promise.all([continuous(host),continuous(guest)])
+  // OLD and the existing oscillator-mode legacy selection both retain menu.
+  // Finishing the actual match must not restart that same old source.
+  await audio(host,'setBgmMode',['OLD']);await legacy(host,'OLD')
+  await audio(guest,'setBgmMode',['OSCILLATOR']);await legacy(guest,'OSCILLATOR')
+  await Promise.all([remember(host),remember(guest)])
   await control(guest.page,'forfeit').tap()
   await control(guest.page,'confirm-forfeit').tap()
   await Promise.all([mode(host.page,'result').waitFor(),mode(guest.page,'result').waitFor()])
@@ -293,10 +378,18 @@ try{
   assert.equal(result.winner,0)
   assert.match(await control(host.page,'result').innerText(),/勝利/)
   assert.match(await control(guest.page,'result').innerText(),/敗北/)
+  await legacy(host,'OLD');await legacy(guest,'OSCILLATOR')
+  await Promise.all([continuous(host),continuous(guest)])
+  await Promise.all([audio(host,'setBgmMode',['NEW']),audio(guest,'setBgmMode',['NEW'])])
+  await Promise.all([score(host,'22-victory'),score(guest,'23-defeat')])
   await snapshot(host,'online-match-result')
   for(const a of [host,guest]){
     assert.equal(await stored(a.page),a.before,'Battle result must not modify adventure progress')
     assert.deepEqual(a.errors,[])
+  }
+  for(const side of [host,guest]){
+    await button(side.page,'‹ 戻る',mode(side.page,'result')).click()
+    await screen(side.page,'title').waitFor();await score(side,'01-title')
   }
   // Start a separate room from the same two untouched adventure saves. Only
   // the host selects a rule; the guest receives it from the real room server.
@@ -329,6 +422,7 @@ try{
   await control(guest.page,'ready').tap()
   await control(host.page,'start').click()
   await Promise.all([mode(host.page,'battle').waitFor(),mode(guest.page,'battle').waitFor()])
+  await Promise.all([score(host,'04-rival'),score(guest,'04-rival')])
   const [fair]=await consensus('host rule brings every monster to the same battle level',left=>left.phase==='playing')
   assert(fair.players.every(player=>player.team.every(mon=>mon.level===10)))
   assert(fair.players[0].team[0].maxHp<started.players[0].team[0].maxHp)
@@ -345,8 +439,9 @@ try{
    assert.equal(guest.opened.length,0,'PeerJS signaling was used, not the authoritative WebSocket endpoint')
    await host.context.close()
    await guest.page.getByRole('alert').filter({hasText:/ホスト(が退出|通信が切断)/}).waitFor({timeout:28000})
+   await mode(guest.page,'entry').waitFor();await score(guest,'01-title')
   }
-  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result → second room with equalized levels; no save mutations')
+  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result → second room with equalized levels; no save mutations; real score title/rival/win/loss on both, global modes, mute, uninterrupted turns/legacy result, parent title restore, neutral draw')
 }catch(error){
   for(const a of players) {
     await snapshot(a,'online-match-failure-'+a.seat).catch(()=>{})
@@ -355,6 +450,7 @@ try{
   console.error('Loopback match server log:',serverLog)
   throw error
 }finally{
+  await guestBrowser?.close()
   await browser?.close()
   await vite?.close()
   signaling?.kill()

@@ -1,9 +1,10 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime'
 import {onlineServerUrl} from '../../services/dedicatedConnection'
 import {createHostRoomCode,normalizeRoomInput,roomAddress,type OnlineTransport} from '../../services/onlineTransport'
 import {MonstersHostSocket} from './monstersHostSocket'
 import {playMonsterMove,stopMonsterMoveAudio,unlockMonsterMoveAudio} from './monsterMoveAudio'
+import {openMonstersAudio,type MonstersAceCue} from './monstersAudio'
 import type {BattleMove,BattleView,OnlineCard,Seat,TeamMember} from './onlineBattleEngine'
 import {name,species} from './biology'
 import Stage from './MonstersStage3D'
@@ -55,10 +56,26 @@ function readState(p:any):BattleView|undefined{
  if(p.pendingReplacement!=null&&!isSeat(p.pendingReplacement))return
  return {...p,pendingReplacement:p.pendingReplacement??null}
 }
+/** Select only the already-shipped NEW score. Online legacy music remains menu. */
+export function onlineBattleAceCue(state:Pick<BattleView,'phase'|'seat'|'winner'>|undefined):MonstersAceCue|undefined{
+ if(!state)return undefined
+ if(state.phase==='playing')return '04-rival'
+ if(state.winner===null)return '01-title'
+ return state.winner===state.seat?'22-victory':'23-defeat'
+}
+
 export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,onAdventure,onTitle}:Props){
  const [selected,setSelected]=useState(()=>team.slice(0,3).map((_,i)=>i))
  const chosenTeam=selected.flatMap(i=>team[i]?[team[i]]:[])
  const [view,setView]=useState<View>({kind:'entry'})
+ const musicCue=onlineBattleAceCue(view.kind==='battle'?view.state:undefined)
+ const musicOwner=useRef<ReturnType<typeof openMonstersAudio>|null>(null)
+ useLayoutEffect(()=>{
+  if(!musicCue){musicOwner.current?.close();musicOwner.current=null;return;}
+  if(musicOwner.current)musicOwner.current.update('menu',musicCue)
+  else musicOwner.current=openMonstersAudio('menu',musicCue)
+ },[musicCue])
+ useLayoutEffect(()=>()=>{musicOwner.current?.close();musicOwner.current=null;},[])
  const [hostRule,setHostRule]=useState<LevelRule>('trained')
  const [roomRule,setRoomRule]=useState<LevelRule>('trained')
  const [code,setCode]=useState(''),[notice,setNotice]=useState(''),[pending,setPending]=useState(false)
