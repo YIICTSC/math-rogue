@@ -1,0 +1,83 @@
+name: Gakuro Monsters two-player technique audio proof
+on:
+  push:
+    branches: ['codex/monsters-move-sfx-online-proof-20261224']
+permissions:
+  contents: read
+jobs:
+  two-player:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ['0','1']
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_MONSTERS_HOST: ${{ matrix.host }}
+      VITE_APP_PLATFORM: web
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_ANDROID_BUNDLED_ASSETS: 'false'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+      QA_OUTPUT: tmp/monsters-online-audio-${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/monsters/ace/
+            /public/web-audio/bgm-new/monsters/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/map.mp3
+            /public/bgm/math.mp3
+            /public/bgm/school_psyche.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/map.mp3
+            /public/bgm-new/math.mp3
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/map.ogg
+            /public/web-audio/bgm/math.ogg
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/map.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/sfx/gakuro-monsters/
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/sfx/quiz-show/
+            /public/web-audio/sfx/gakuro-monsters/
+            /public/web-audio/sfx/quiz-show/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-titles/gakuro-monsters.webp
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.png
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.webp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run server:build
+      - name: Actual two-player battle sound output
+        run: node scripts/test-gakuro-monsters-move-sfx-online-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: monsters-online-audio-${{ matrix.host }}-failure
+          path: tmp/monsters-online-audio-${{ matrix.host }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7
