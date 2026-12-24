@@ -1,0 +1,104 @@
+name: Crate Terrace Workshop independent puzzle proof
+on:
+  push:
+    branches: ['codex/rush-crate-terrace-workshop-157']
+permissions:
+  contents: read
+concurrency:
+  group: crate-terrace-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-crate-terrace
+            public/arcade/crate-terrace-workshop
+            scripts/build-crate-terrace.sh
+            scripts/test-crate-terrace-core.mjs
+            scripts/fixtures/crate-terrace-workshop-levels.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/briansm-github/Crates3D/75735474d325c6f609af5d7da6a4b12a676af8d9
+          curl -fsSL --retry 2 "$u/LICENCE" -o "$RUNNER_TEMP/terrace-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/terrace-readme"
+          test "$(git hash-object "$RUNNER_TEMP/terrace-license")" = 59b5980c610a11e2ba874d40ec6953c0841aa285
+          test "$(git hash-object "$RUNNER_TEMP/terrace-readme")" = 3b6c43ef3a1bbaee5c6bb32fba974b070ee232b1
+          cmp "$RUNNER_TEMP/terrace-license" public/arcade/crate-terrace-workshop/COPYING.txt
+          sh scripts/build-crate-terrace.sh "$RUNNER_TEMP/terrace.wasm"
+          sh scripts/build-crate-terrace.sh "$RUNNER_TEMP/terrace2.wasm"
+          cmp "$RUNNER_TEMP/terrace.wasm" "$RUNNER_TEMP/terrace2.wasm"
+          TERRACE_NATIVE=1 sh scripts/build-crate-terrace.sh "$RUNNER_TEMP/terrace-native"
+          node scripts/test-crate-terrace-core.mjs "$RUNNER_TEMP/terrace-native" "$RUNNER_TEMP/terrace.wasm"
+          if [ -f public/arcade/crate-terrace-workshop/core.wasm ]; then
+            cmp "$RUNNER_TEMP/terrace.wasm" public/arcade/crate-terrace-workshop/core.wasm
+          else
+            printf 'TERRACE_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/terrace.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/terrace.wasm"
+          git hash-object "$RUNNER_TEMP/terrace.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /public/arcade/crate-terrace-workshop/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-crate-terrace-workshop.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/crate-terrace-workshop/CrateTerraceWorkshop.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 rooms, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-crate-terrace.sh "$RUNNER_TEMP/terrace-screen.wasm"
+          if [ -f public/arcade/crate-terrace-workshop/core.wasm ]; then
+            cmp "$RUNNER_TEMP/terrace-screen.wasm" public/arcade/crate-terrace-workshop/core.wasm
+          else
+            export TERRACE_TEMP_WASM="$RUNNER_TEMP/terrace-screen.wasm"
+          fi
+          node scripts/test-crate-terrace-browser.mjs
+          if [ "$TERRACE_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-crate-terrace-workshop.webp
+            real=terrace-proof/lab--pocket-crate-terrace-workshop.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'TERRACE_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          TERRACE_ENGINE: ${{ matrix.engine }}
+          TERRACE_PROOF: terrace-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: terrace-proof-${{ matrix.engine }}
+          path: terrace-proof
+          if-no-files-found: ignore

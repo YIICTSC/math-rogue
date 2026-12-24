@@ -1,0 +1,9 @@
+Learning Rogue: Crates 3D – Terrace Workshop (立体工房の箱運び)
+Mechanics reference only: Crates3D by Brian (briansm-github), documented Arduboy port.
+https://github.com/briansm-github/Crates3D/tree/75735474d325c6f609af5d7da6a4b12a676af8d9
+Pinned README.md Git blob 3b6c43ef3a1bbaee5c6bb32fba974b070ee232b1
+Pinned LICENCE Git blob 59b5980c610a11e2ba874d40ec6953c0841aa285
+The repository declares MIT, copyright (c) 2016 fuopy. Its README explicitly attributes the TI83 ancestor 'Crates 3D' and links https://www.ticalc.org/archives/files/fileinfo/214/21464.html .
+Only the README's factual mechanics were referenced: directional movement; quarter-turn viewpoint; pushing with B and a direction; matching blocks.
+No upstream source implementation, level data, ROM, graphics, text assets, music, effects, or other TI83 material was copied or downloaded. Upstream license is evidence about that repository, not a claim of rights to the TI83 ancestor.
+Original Learning Rogue independent implementation, boards, height traversal/drop constraint, marked crate goals, reverse-reachability dead squares, pixel isometric artwork and UI. Silent game.

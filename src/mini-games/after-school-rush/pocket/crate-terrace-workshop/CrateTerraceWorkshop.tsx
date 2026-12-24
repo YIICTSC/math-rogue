@@ -1,0 +1,164 @@
+import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
+import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
+import {focusPocketCabinet} from '../focusPocketCabinet';
+import {openTerrace,readTerrace,type TerraceCore,type TerracePalette,type TerraceScene,type TerraceState} from './terraceCore';
+import {drawTerrace} from './terraceDraw';
+import './crate-terrace-workshop.css';
+const L=1,R=2,U=4,D=8,A=16,B=32,MENU=64;
+const SAVE='learning-rogue:crate-terrace-workshop:v1';
+const base=import.meta.env.BASE_URL+'arcade/crate-terrace-workshop/';
+const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D,a:L,d:R,w:U,s:D,z:A,x:B,Enter:A,' ':A,Escape:MENU};
+const copy={
+ title:['立体工房の箱運び','Crates 3D: Terrace Workshop','りったいこうぼうの はこはこび'],
+ cover:['段差を読んで、同じしるしへ箱を運ぼう。','Bring each crate to its matching terrace marker.','だんさを みて、おなじ しるしへ はこを はこぼう。'],
+ choose:['十字で工房を選び、Aで開始。','Choose a terrace with the D-pad, then A.','じゅうじで ばしょを えらび、Aで はじめる。'],
+ guide:['十字で移動。Aで視点を90°回転。Bを押しながら十字で箱を押す。箱は同じ高さか一段下へ。','D-pad: move. A: rotate 90°. Hold B + direction to push level/down one step.','じゅうじで いどう。Aで むきを かえる。Bを おしながら じゅうじで はこを おす。おなじ たかさか、ひとつ したへ。'],
+ win:['運搬完了！ Aで次の工房、Bで工房一覧。','Delivered! A: next terrace, B: choose.','はこはこび クリア！ Aで つぎへ、Bで えらぶ。'],
+ shortwin:['すべての箱を届けた！','All crates delivered!','はこを ぜんぶ とどけた！'],
+ lose:['箱が印へ戻れない場所に落ちた。','A crate cannot reach its matching marker.','はこが しるしへ いけない ばしょに はいった。'],
+ retry:['Aでやり直し、Bで工房一覧。','A: retry, B: choose terrace.','Aで やりなおす。Bで ばしょを えらぶ。'],
+ pause:['一時停止。Aで再開、Bで工房一覧。','Paused. A: resume, B: choose.','おやすみ。Aで つづける、Bで えらぶ。'],
+ all:['全8工房クリア！','All eight terraces complete!','ぜんぶで 8つ クリア！'],
+ time:['時間切れ','Time over','じかんぎれ'],
+ wait:['工房を読み込み中…','Loading terraces…','こうぼうを よみこみちゅう…'],
+ error:['工房を読み込めなかった','Could not load terraces','こうぼうを よみこめなかった'],
+ reload:['再読み込み','Reload','もういちど よむ'],
+ back:['戻る','Back','もどる'],
+ left:['左','Left','ひだり'],right:['右','Right','みぎ'],up:['上','Up','うえ'],down:['下','Down','した'],
+ lcd:['立体工房の液晶','Terrace Workshop LCD','りったいこうぼうの がめん'],
+ source:['出典','Source','しゅってん'],
+ build:['ビルド','Build','ビルド'],
+ menu:['MENU','MENU','MENU']
+} as const;
+export type CrateTerraceSlots={lcd:ReactNode;directions:readonly[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
+type Props={embedded?:boolean;paused?:boolean;palette?:TerracePalette;languageMode?:string;coreUrl?:string;hostOwnsDeadline?:boolean;hostTimedOut?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onBack?:()=>void;onScore?:(n:number)=>void;renderDevice?:(p:CrateTerraceSlots)=>ReactNode};
+type Machine={core?:TerraceCore;scene:TerraceScene;stage:number;open:number;best:number;pause:boolean;ended:boolean};
+const initial=(short:boolean):Machine=>({scene:short?'field':'title',stage:0,open:1,best:0,pause:false,ended:false});
+function gamepad(){
+ const p=Array.from(navigator.getGamepads?.()??[]).find(x=>x?.connected);if(!p)return 0;
+ const d=(i:number)=>p.buttons[i]?.pressed;
+ return ((d(14)||(p.axes[0]??0)<-.55)?L:0)|((d(15)||(p.axes[0]??0)>.55)?R:0)|
+ ((d(12)||(p.axes[1]??0)<-.55)?U:0)|((d(13)||(p.axes[1]??0)>.55)?D:0)|(d(0)?A:0)|(d(1)?B:0)|(d(9)?MENU:0);
+}
+export function CrateTerraceWorkshop({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostOwnsDeadline=false,hostTimedOut=false,onPlayable,onTrialEnd,onBack,onScore,renderDevice}:Props){
+ const short=embedded&&!!onTrialEnd;
+ const root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null),machine=useRef<Machine>(initial(short));
+ const current=useRef({paused,hostTimedOut,hostOwnsDeadline,onPlayable,onTrialEnd,onScore});
+ current.current={paused,hostTimedOut,hostOwnsDeadline,onPlayable,onTrialEnd,onScore};
+ const input=useRef({keys:new Map<string,number>(),touch:new Map<number,number>(),pad:0,blockPad:true,lastPointer:-1000,latch:false});
+ const [status,setStatus]=useState<'wait'|'ok'|'error'>('wait'),[attempt,setAttempt]=useState(0),[revision,refresh]=useState(0),[latched,setLatched]=useState(false);
+ const redraw=()=>refresh(n=>n+1),m=machine.current;
+ const canAct=()=>!!machine.current.core&&!current.current.paused&&!current.current.hostTimedOut&&!document.hidden;
+ const held=()=>Array.from(input.current.keys.values()).concat(Array.from(input.current.touch.values())).reduce((a,b)=>a|b,input.current.pad|(input.current.latch?B:0));
+ function clear(){
+  const i=input.current;i.keys.clear();i.touch.clear();i.pad=0;i.blockPad=true;i.latch=false;setLatched(false);
+ }
+ function begin(){
+  const v=machine.current;if(!v.core)return;
+  v.scene='field';v.pause=false;v.ended=false;v.core.terrace_begin(v.stage,+short,+current.current.hostOwnsDeadline);
+  clear();redraw();
+ }
+ function action(edge:number,buttons:number){
+  const v=machine.current,c=v.core,o=current.current;if(!c||!canAct()||v.ended&&short)return;
+  if(v.scene==='title'){if(edge&A){v.stage=v.open-1;v.scene='levels';redraw();}return;}
+  if(v.scene==='levels'){
+   if(edge&(L|U))v.stage=Math.max(0,v.stage-1);
+   else if(edge&(R|D))v.stage=Math.min(v.open-1,v.stage+1);
+   else if(edge&A){begin();return;}
+   else if(edge&B)v.scene='title';
+   redraw();return;
+  }
+  if(v.scene==='complete'){if(edge&(A|B)){v.stage=v.open-1;v.scene='levels';redraw();}return;}
+  const phase=c.terrace_get(0);
+  if(!short&&!phase&&edge===MENU){v.pause=!v.pause;clear();redraw();return;}
+  if(v.pause){if(edge&A){v.pause=false;clear();redraw();}else if(edge&B){v.scene='levels';v.pause=false;clear();redraw();}return;}
+  if(phase){
+   if(!short&&edge===B){v.scene='levels';clear();redraw();}
+   else if(!short&&edge===A){if(phase===1&&v.stage===7){v.scene='complete';redraw();}else{if(phase===1)v.stage++;begin();}}
+   return;
+  }
+  const outcome=c.terrace_step((edge&31)|((buttons&B)&&(edge&15)?B:0));
+  redraw();
+  if(!outcome)return;
+  clear();
+  if(short){
+   v.ended=true;if(outcome===1)o.onScore?.(c.terrace_get(13));o.onTrialEnd?.(outcome===1);
+  }else if(outcome===1){
+   v.open=Math.max(v.open,Math.min(8,v.stage+2));v.best=Math.max(v.best,c.terrace_get(13));
+   try{localStorage.setItem(SAVE,JSON.stringify({open:v.open,best:v.best}));}catch{}
+   o.onScore?.(c.terrace_get(13));
+  }
+ }
+ const actionRef=useRef(action);actionRef.current=action;
+ useEffect(()=>{
+  const abort=new AbortController();let frame=0;machine.current=initial(short);setStatus('wait');clear();
+  const blur=()=>clear();window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
+  void openTerrace(coreUrl??base+'core.wasm',abort.signal).then(core=>{
+   if(abort.signal.aborted)return;
+   const v=machine.current;v.core=core;
+   if(short){core.terrace_begin(0,1,+current.current.hostOwnsDeadline);}
+   else try{const record=JSON.parse(localStorage.getItem(SAVE)??'{}');if(Number.isInteger(record.open)&&record.open>=1&&record.open<=8)v.open=record.open;if(Number.isInteger(record.best)&&record.best>=0&&record.best<=300)v.best=record.best;}catch{}
+   setStatus('ok');redraw();
+   if(!root.current?.contains(document.activeElement))focusPocketCabinet(root.current);
+   function poll(){
+    if(abort.signal.aborted)return;
+    const i=input.current,o=current.current,p=gamepad();
+    if(o.paused||o.hostTimedOut||document.hidden){if(i.pad)i.blockPad=true;i.pad=0;}
+    else{
+     if(!p)i.blockPad=false;
+     if(!i.blockPad){const edge=p&~i.pad;i.pad=p;
+      // At most one intentional direction event per sample.
+      if(edge)actionRef.current(edge&15?edge&15:edge&A?A:edge&B?B:edge&MENU?MENU:0,held());
+     }
+    }
+    frame=requestAnimationFrame(poll);
+   }
+   frame=requestAnimationFrame(poll);
+  }).catch(()=>{if(!abort.signal.aborted)setStatus('error');});
+  return()=>{abort.abort();cancelAnimationFrame(frame);machine.current.core=undefined;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
+ },[coreUrl,short,attempt]);
+ useEffect(()=>{if(paused||hostTimedOut)clear();},[paused,hostTimedOut]);
+ const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
+ const t=(k:keyof typeof copy)=>copy[k][lang];
+ const state=m.core&&m.scene==='field'?readTerrace(m.core):undefined;
+ const phase=hostTimedOut&&short?3:state?.phase??0;
+ const caption=status==='wait'?'wait':status==='error'?'error':m.scene==='title'?'cover':m.scene==='levels'?'choose':m.scene==='complete'?'all':phase===3?'time':m.pause?'pause':phase===1?short?'shortwin':'win':phase===2?'lose':'guide';
+ const discovered=useRef(false);
+ useLayoutEffect(()=>{
+  if(status!=='ok')return;
+  const context=lcd.current?.getContext('2d');if(!context)return;
+  drawTerrace(context,m.scene,state,short?8:m.stage,m.open,m.best,lang,palette,m.pause,!!(short&&hostTimedOut));
+  if(short&&!discovered.current&&state&&!hostTimedOut){discovered.current=true;current.current.onPlayable?.();}
+ },[revision,status,palette,lang,hostTimedOut,short,m.scene,m.stage,m.open,m.best,m.pause,state?.actions,state?.phase]);
+ function keyboard(e:KeyboardEvent<HTMLElement>,down:boolean){
+  const k=keys[e.key.length===1?e.key.toLowerCase():e.key];
+  if(!k||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||embedded&&k===MENU||((e.key===' '||e.key==='Enter')&&e.target instanceof HTMLButtonElement))return;
+  e.preventDefault();const i=input.current;
+  if(!down){i.keys.delete(e.code);return;}
+  if(e.repeat||i.keys.has(e.code)||!canAct())return;
+  i.keys.set(e.code,k);action(k,held());
+ }
+ function pointer(e:ReactPointerEvent<HTMLButtonElement>,k:number){
+  if(!canAct()||e.button!==0)return;
+  e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const i=input.current;i.touch.set(e.pointerId,k);i.lastPointer=performance.now();root.current?.focus({preventScroll:true});action(k,held());
+ }
+ function lift(e:ReactPointerEvent<HTMLButtonElement>){input.current.touch.delete(e.pointerId);input.current.lastPointer=performance.now();}
+ const btn=(k:number,label:string)=><button key={k} type="button" data-terrace-control={k} className={k===MENU?'arduboy-case-reset':'arduboy-control'}
+  aria-label={label} aria-pressed={k===B?latched:undefined} disabled={status!=='ok'||paused||hostTimedOut} onPointerDown={e=>pointer(e,k)} onPointerUp={lift} onPointerCancel={lift} onLostPointerCapture={lift}
+  onClick={e=>{if(e.detail||!canAct()||performance.now()-input.current.lastPointer<=350)return;
+   if(k===B&&machine.current.scene==='field'&&!machine.current.pause&&!machine.current.core?.terrace_get(0)){input.current.latch=!input.current.latch;setLatched(input.current.latch);}
+   else action(k,held());
+  }}>{k>=A?label:undefined}</button>;
+ const slots:CrateTerraceSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t('lcd')} data-terrace-lang={lang}/>,
+  directions:[btn(U,t('up')),btn(L,t('left')),btn(D,t('down')),btn(R,t('right'))],actions:[btn(A,'A'),btn(B,'B')],menu:!embedded&&m.scene==='field'&&!phase?btn(MENU,t('menu')):undefined,native:true,compact:embedded};
+ const data=Object.fromEntries(Object.entries({...state,floor:state?.floor.join(','),scene:m.scene,stage:short?8:m.stage,open:m.open,best:m.best,pause:+m.pause,cut:+(short&&hostTimedOut),phase}).map(([k,v])=>['data-terrace-'+k,String(v)]));
+ return <section {...data} className="crate-terrace-workshop arduboy-device" ref={root} tabIndex={0} lang={lang===1?'en':'ja'} aria-label={t('title')}
+  onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear();}}>
+  {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t('back')}</button>}<h1>{t('title')}</h1></header>}
+  <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>{t(caption)}{!short&&phase===2?' '+t('retry'):''}</figcaption></figure>
+  <span className="terrace-reader" aria-live="polite">{t(caption)}</span>
+  {status==='error'&&<button type="button" onClick={()=>{discovered.current=false;setAttempt(n=>n+1);}}>{t('reload')}</button>}
+  {!embedded&&<footer>Brian (briansm-github) · Crates3D / TI83 · <a href={base+'SOURCE.txt'}>{t('source')}</a> · <a href={base+'COPYING.txt'}>MIT (reference)</a> · <a href={base+'BUILD.txt'}>{t('build')}</a></footer>}
+ </section>;
+}
+export default CrateTerraceWorkshop;
