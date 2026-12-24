@@ -107,10 +107,14 @@ try {
   assert(await game.isVisible(),'Star Tide must be found in normal selector: '+(await p.locator('body').innerText()).slice(0,1200));
   assert.equal(await game.getAttribute('data-mini-game-locked'),null,'4000-solved requirement is met');
   await game.click();
-  const start=button('この条件で開始');
-  for(let i=0;i<8;i++){await welcome();if(await start.isVisible())break;await p.waitForTimeout(160);}
-  if(!await start.isEnabled())await button(/1ケタのたし算/).first().click();
-  await start.click();
+  const start=button('この条件で開始'),summary=p.locator('.mode-selection-summary');
+  for(let i=0;i<8;i++){await welcome();if(await summary.isVisible())break;await p.waitForTimeout(160);}
+  await summary.waitFor();
+  // On a fresh profile this button is actually labelled "単元を選択してください"
+  // until a unit is chosen. Do not wait on the absent enabled label.
+  if(!await start.isVisible())await button(/1[けケ桁][たタ]?のたし算/).first().click();
+  await start.waitFor();
+  assert(await start.isEnabled());await start.click();
   await p.locator('.st-title').waitFor();
   await audio('mode','NEW');await audio('unlock');
  }
