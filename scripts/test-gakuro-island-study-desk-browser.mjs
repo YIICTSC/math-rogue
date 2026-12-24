@@ -59,15 +59,16 @@ try{
    const initial=await read();
    const hallEntry=page.locator('[data-island-door-entry=hall]').filter({hasText:'工作台を開く'});
    await hallEntry.click();
-   // The public interaction moves the player onto the actual doorway, rather than opening a remote panel.
-   const atWorkshop=await read();
-   assert.deepEqual(atWorkshop.position,{x:initial.position.x,z:initial.position.z-1});
+   // The public interaction moves the live player to the real entrance; autosave is asynchronous.
+   const atWorkshop={x:initial.position.x,z:initial.position.z-1};
+   await page.locator('[data-island-phase=field][data-island-position="'+atWorkshop.x+','+atWorkshop.z+'"]').waitFor({state:'attached'});
+   await page.getByRole('dialog',{name:'工作台'}).waitFor();
    await page.locator('[data-island-service=craft]').click();
    const recipe=page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'学習机'});
    await recipe.getByRole('button',{name:'作る',exact:true}).click();
    const crafted=await read();
    assert.equal(crafted.inventory.studyDesk,1);assert.equal(crafted.inventory.wood,0);assert.equal(crafted.inventory.stone,0);
-   assert.equal(crafted.coins,initial.coins);
+   assert.equal(crafted.coins,initial.coins);assert.deepEqual(crafted.position,atWorkshop,'craft saves the actual doorway position');
    if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
    await b('閉じる').click();
    const route=await page.evaluate(async()=>{
