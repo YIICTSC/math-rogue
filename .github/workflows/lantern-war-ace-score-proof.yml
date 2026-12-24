@@ -66,6 +66,7 @@ jobs:
           sparse-checkout: |
             src
             scripts
+            build-tools
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:

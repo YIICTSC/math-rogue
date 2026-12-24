@@ -57,7 +57,7 @@ try {
       },configureServer(s){
         s.middlewares.use(urlSegment,async (_req,res)=>{
           res.setHeader('Content-Type','text/html');
-          res.end(await s.transformIndexHtml(urlSegment,'<!doctype html><html lang="ja"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="'+base+entry+'"></script></body></html>'));
+          res.end(await s.transformIndexHtml(urlSegment,'<!doctype html><html lang="ja"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/'+entry+'"></script></body></html>'));
         });
       }
     }],
@@ -68,7 +68,7 @@ try {
     : await chromium.launch({args:['--autoplay-policy=no-user-gesture-required'],executablePath:process.env.CHROMIUM_PATH||undefined});
   const page=await browser.newPage({viewport:{width:1280,height:860}});
   const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  page.on('pageerror',error=>{errors.push(error.message);console.error(error.message);});
   page.setDefaultTimeout(25000);
   await page.addInitScript(()=>{
     window.lanternScoreMedia=[];
@@ -95,6 +95,7 @@ try {
     assert.equal(unique,1,'one unpaused BGM source');
     seen.add(key);
   };
+  await page.waitForFunction(()=>typeof window.lanternScoreUnit==='function');
   const chapterMap=await page.evaluate(()=>window.lanternScoreUnit());
   assert.deepEqual(chapterMap.map(p=>p.slice(bgmPath.length,-4)),[
     '06-battle-early','06-battle-early','06-battle-early','06-battle-early','09-boss','06-battle-early',
