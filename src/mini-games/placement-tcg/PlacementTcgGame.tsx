@@ -9,6 +9,7 @@ import { assetUrl } from '../../utils/assetPaths';
 import { getPlacementTcgIllustrationPaths } from './placementTcgIllustrationPaths';
 import { trans } from '../../utils/textUtils';
 import { getPlacementDestinations, type PlacementDestination } from './placementTcgTargets';
+import { usePlacementTcgBgm } from './placementTcgBgm';
 import './placementTcgTargets.css';
 import { audioService } from '../../services/audioService';
 import { storageService } from '../../services/storageService';
@@ -561,14 +562,17 @@ const DuelBoard: React.FC<{
   </div>
 );
 
+type StartManager = 'DECK' | 'COLLECTION' | null;
+
 const StartOverlay: React.FC<{
   savedRun: PlacementRun | null;
   languageMode?: LanguageMode;
   onStart: (continueSaved: boolean, edition?: PlacementTcgEdition, endless?:boolean) => void;
   onBack: () => void;
-}> = ({ savedRun, languageMode, onStart, onBack }) => {
+  manager: StartManager;
+  setManager: (manager: StartManager) => void;
+}> = ({ savedRun, languageMode, onStart, onBack, manager, setManager }) => {
   const [edition, setEdition] = useState<PlacementTcgEdition>('ELEMENTARY');
-  const [manager, setManager] = useState<'DECK' | 'COLLECTION' | null>(null);
   const [collection, setCollection] = useState<PlacementTcgCollection>(() => loadPlacementTcgCollection());
   const [workingDeck, setWorkingDeck] = useState<string[]>(() => [...collection.decks.ELEMENTARY]);
   const [deckNotice, setDeckNotice] = useState('');
@@ -759,9 +763,9 @@ const RewardOverlay: React.FC<{
   languageMode?: LanguageMode;
   onClaim: () => void;
   onContinue: (deck: string[]) => boolean;
-  resumeDeckBuilder?: boolean;
-}> = ({ choices, runDeck, languageMode, onClaim, onContinue, resumeDeckBuilder }) => {
-  const [phase, setPhase] = useState<RewardPackPhase>(resumeDeckBuilder ? 'DECK' : 'SEALED');
+  phase: RewardPackPhase;
+  setPhase: (phase: RewardPackPhase) => void;
+}> = ({ choices, runDeck, languageMode, onClaim, onContinue, phase, setPhase }) => {
   const [revealedCount, setRevealedCount] = useState(0);
   const [workingDeck, setWorkingDeck] = useState<string[]>(() => [...runDeck]);
   const [deckNotice, setDeckNotice] = useState('');
@@ -998,6 +1002,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
   const [savedRunAtOpen] = useState<PlacementRun | null>(() => loadPlacementRun());
   const [run, setRun] = useState<PlacementRun | null>(null);
   const [battle, setBattle] = useState<PlacementBattle | null>(null);
+  const [manager, setManager] = useState<StartManager>(null);
   useRecentMiniGameGameplay(Boolean(battle));
   const endless = run ?? savedRunAtOpen;
   const completedFloor = endless?.mode === 'ENDLESS'
@@ -1042,6 +1047,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
   const [showRules, setShowRules] = useState(false);
   const [notice, setNotice] = useState('');
   const [rewardChoices, setRewardChoices] = useState<string[]>([]);
+  const [rewardPhase, setRewardPhase] = useState<RewardPackPhase>('SEALED');
   const [rewardAdvanceRun, setRewardAdvanceRun] = useState<PlacementRun | null>(null);
   const [complete, setComplete] = useState(false);
   const [showMissionQuiz, setShowMissionQuiz] = useState(false);
@@ -1077,19 +1083,15 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     markPlacementCardsDiscovered(visibleIds);
   }, [battle?.player.hand, battle?.player.lanes, battle?.cpu.lanes, battle?.lastAction, rewardChoices]);
 
-  const placementBgmType = !run || !battle
-    ? 'menu'
+  usePlacementTcgBgm(!run || !battle
+    ? manager === 'DECK' ? 'TITLE_DECK' : 'TITLE'
     : complete
-      ? 'victory'
+      ? 'VICTORY'
       : rewardChoices.length > 0
-        ? 'reward'
+        ? rewardPhase === 'DECK' ? 'REWARD_DECK' : 'REWARD'
         : run.mode === 'GAUNTLET' && run.battleIndex === 9
-          ? 'boss'
-          : 'battle';
-
-  useEffect(() => {
-    void audioService.playBGM(placementBgmType);
-  }, [placementBgmType]);
+          ? 'BOSS'
+          : 'BATTLE');
 
   const opponent: PlacementTcgOpponent | null = useMemo(
     () => run ? getCurrentOpponent(run) : null,
@@ -1202,6 +1204,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     seenWinnerRef.current = null;
     setSelectedHandIndex(null);
     setRewardChoices([]);
+    setRewardPhase('SEALED');
     setRewardAdvanceRun(null);
     setComplete(false);
     setFinisherCard(null);
@@ -1214,6 +1217,7 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     beginBattle(endless&&debugRewardsUnlocked()?{...nextRun,mode:'ENDLESS',battleIndex:10,endlessFloor:1}:nextRun);
     if (continueSaved && nextRun.pendingRewardCardIds?.length) {
       setRewardChoices([...nextRun.pendingRewardCardIds]);
+      if (nextRun.pendingRewardStage === 'DECK') setRewardPhase('DECK');
       setRewardAdvanceRun(nextRun.pendingRewardStage === 'DECK' ? nextRun : null);
       setShowMissionQuiz(nextRun.pendingRewardStage === 'QUIZ');
     }
@@ -1298,7 +1302,8 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
     return (
     <main className="placement-tcg-shell is-start">
         <div className="placement-tcg-bg" style={{ backgroundImage: 'url("' + assetUrl('sprites/backgrounds/mini-games/learning-tcg.png') + '")' }} />
-        <StartOverlay savedRun={savedRunAtOpen} languageMode={languageMode} onStart={startRun} onBack={onBack} />
+        <StartOverlay savedRun={savedRunAtOpen} languageMode={languageMode} onStart={startRun} onBack={onBack}
+          manager={manager} setManager={setManager} />
       </main>
     );
   }
@@ -1490,7 +1495,8 @@ const PlacementTcgGame: React.FC<PlacementTcgGameProps> = ({ onBack, onFinish, l
           languageMode={languageMode}
           onClaim={claimRewardPack}
           onContinue={continueWithRewardDeck}
-          resumeDeckBuilder={rewardAdvanceRun?.pendingRewardStage === 'DECK'}
+          phase={rewardPhase}
+          setPhase={setRewardPhase}
         />
       )}
       {showMissionQuiz && (
