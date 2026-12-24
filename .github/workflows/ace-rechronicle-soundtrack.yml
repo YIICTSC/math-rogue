@@ -36,6 +36,7 @@ jobs:
             /server/
             /scripts/
             /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
             /public/android-asset-pack-manifest.json
             /public/bgm-new/re-chronicle/ace/
             /public/web-audio/bgm-new/re-chronicle/ace/
@@ -101,6 +102,7 @@ jobs:
             /server/
             /scripts/
             /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
             /public/bgm-new/re-chronicle/ace/
             /public/web-audio/bgm-new/re-chronicle/ace/
             /public/bgm/menu.mp3
