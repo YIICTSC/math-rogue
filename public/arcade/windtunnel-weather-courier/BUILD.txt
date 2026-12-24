@@ -1,0 +1,13 @@
+From the Learning Rogue repo root, use clang++-19 and wasm-ld-19 (LLVM 19.1.7):
+  scripts/build-windtunnel-weather-courier.sh public/arcade/windtunnel-weather-courier/core.wasm
+  scripts/build-windtunnel-weather-courier.sh /tmp/wind-tunnel-repeat.wasm
+  cmp /tmp/wind-tunnel-repeat.wasm public/arcade/windtunnel-weather-courier/core.wasm
+Target wasm32; C++17, freestanding, O2, no imports, no external data.
+Source: native-arcade/windtunnel-weather-courier/core.cpp
+Exports: tunnel_begin / tunnel_tick / tunnel_get / tunnel_wall.
+Runtime: 30 Hz integer Q8 flight with retained momentum.
+
+Checked-in WebAssembly: 4658 B
+SHA256: 4b113b5e281b5b632c2633e3404724a005b8f8d3e724bc76701677217d9582c8
+Use scripts/test-wind-tunnel-core.mjs and scripts/test-wind-tunnel-browser.mjs
+for independent physics, browser controls, and a genuine captured gameplay frame.

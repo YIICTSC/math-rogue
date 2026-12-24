@@ -1,0 +1,20 @@
+Water Lab Pulse Line / 水質実験のパルス水路
+Learning Rogue · GAKURO POCKET original reimplementation
+
+Mechanics reference: Pipe Boy, Glitsch3n, Arduboy, MIT.
+https://github.com/Glitsch3n/arduboy-game-collection/tree/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac/PipeBoy
+The publisher's top-level license is MIT:
+https://github.com/Glitsch3n/arduboy-game-collection/blob/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac/LICENSE
+COPYING.txt is the exact upstream notice (blob a3010921c90c3407da82f951e7d03e496419dd69).
+
+Scope: pipe building with an incoming part queue and water advancing into the
+next linked tile. See the original author's README and the equivalent concepts in
+Player.cpp (lines 82–174) and TileMap.cpp (lines 36–145).
+https://github.com/Glitsch3n/arduboy-game-collection/blob/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac/README.md
+https://github.com/Glitsch3n/arduboy-game-collection/blob/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac/PipeBoy/Player.cpp#L82-L174
+https://github.com/Glitsch3n/arduboy-game-collection/blob/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac/PipeBoy/TileMap.cpp#L36-L145
+
+Our original authored courses, manual pulse timing, pressure seals, sample checks,
+filter saturation, code, rendering and synthesized sounds are independent. No
+upstream code, ROM, stage, level geometry, recipes, pixels, audio, original brand,
+or multiplayer implementation is bundled, downloaded in the client, or reused.

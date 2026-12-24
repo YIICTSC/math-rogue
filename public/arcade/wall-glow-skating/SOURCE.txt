@@ -1,0 +1,9 @@
+ひかるかべスケート / Wall-Glow Skating
+Learning Rogue original controls, rule implementation, levels, scenery, sprites and audio.
+Reference: Omega Chase by Karl P. Williams, MIT license, concept only.
+https://github.com/Karl-Williams/OmegaChase/blob/64bc7d38d21fe6684a147554b4b46b043fe6be4f/README.md
+https://github.com/Karl-Williams/OmegaChase/blob/64bc7d38d21fe6684a147554b4b46b043fe6be4f/Omega_chase_V_1_0.ino#L749-L785
+Original README.md Git blob 82de037283d916fa1732dcab5af4f01861a33a67.
+Original gameplay source Git blob 8fd3c5218522292b8ea16356c7acd161dfb1235b.
+COPYING.txt is the exact pinned MIT Git blob 384436d1f6b15ecb53f9dc1461ff67030e102c07.
+Only the general idea that an inertial player physically rebounds at a barrier which briefly lights up was consulted. We do not copy source, ROM, firing, enemies, sprites, branding, stages, score, audio or any material from Omega Chase or Omega Race. This original school sports game rewards rebounds at marked walls and a precise return stop, not combat.

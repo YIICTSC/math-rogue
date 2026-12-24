@@ -147,4 +147,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-word-specimens": ["ちがう長さのことばを2つ作ろう。","Make two words of different lengths.","ちがう ながさの ことばを ふたつ つくろう。"],
   "yard/pocket-komorebi-clinic": ["必要なケアをして、みんなを休憩所へ送り出そう。","Help each guest get some rest.","あった てあてで、みんなを やすませよう。"],
   "yard/pocket-gear-rescue": ["修復光を2回届けよう。","Land two repair pulses.","しゅうりの ひかりを 2かい とどけよう。"],
+  "yard/pocket-windtunnel-weather-courier": ["測風リングを2つ通って出口へ。","Fly through both rings and exit.","リングを 2つ とおって でぐちへ。"],
+  "gym/pocket-wall-glow-skating": ["順番に壁を光らせ、中央のマットで止まろう。","Light the walls; stop on the mat.","じゅんに かべを ひからせ、まんなかで とまろう。"],
+  "lab/pocket-display-shelf": ["見本と同じならびを見つけよう。","Match the sample's ornament order.","みほんと おなじ ならびを みつけよう。"],
+  "lab/pocket-waterlab-pulse-line": ["ろ過した水を検定容器へ届けよう。","Filter water into the test flask.","きれいな みずを びんへ とどけよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

@@ -26,8 +26,25 @@ const gear141Thumb={
  {keys:[],ms:4500,until:{attr:'data-gear-phase',equals:'2'},after:65}]
 };
 
+import {skateThumbRecipe} from './wall-glow-skating-rush-driver.mjs';
+import {shelfThumbRecipe} from './display-shelf-rush-driver.mjs';
+import {coursePlan as pulsePlan} from './waterlab-pulse-driver.mjs';
+// Physical pilot commands from the exact reference kernel, not a framebuffer render or injected score.
+const tunnelRuns=Array.from([5,10,15,10,5,5],(n,i)=>({mask:i%2?0:32,n}));
+const tunnel145Thumb={id:"yard/pocket-windtunnel-weather-courier",mode:'short',shell:'.windtunnel-weather-courier',initialMs:30,
+ ready:{attr:'data-tunnel-scene',equals:'field'},phase:{attr:'data-tunnel-phase',values:['0']},
+ witness:{attr:'data-tunnel-passed',values:['1']},evidence:"A genuine first ring centre crossing at frame 50 (passed 1, mask 1, shields 3); the glider remains in the moving tunnel.",
+ input:tunnelRuns.map(x=>({keys:x.mask?['x']:[],ms:x.n*1000/30,after:0}))};
+const water145Plan=pulsePlan(8);
+const water145Capture=water145Plan.findIndex(x=>x.k===32&&x.w?.head===13);
+const water145Thumb={id:"lab/pocket-waterlab-pulse-line",mode:'short',shell:'.waterlab-pulse-line',initialMs:40,
+ ready:{attr:'data-pulse-scene',equals:'field'},phase:{attr:'data-pulse-phase',values:['0']},
+ witness:{attr:'data-pulse-valved',values:['1']},evidence:"Actual flowing water at head 13 after the filter purge and the directed valve; distance 5, filtered and valved flags set, flask not yet reached.",
+ input:water145Plan.slice(0,water145Capture+1).map(x=>({keys:[({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[x.k]],ms:39,after:46}))};
+
 // Explicit active-catalog capture recipes, curated input only (no state injection).
 export const recentThumbRecipes=[
+ tunnel145Thumb,skateThumbRecipe,shelfThumbRecipe,water145Thumb,
  sprint138Thumb,wordsThumbRecipe,clinicThumbRecipe,gear141Thumb,
  washiThumbRecipe,
  {"id":"lab/pocket-fan-door-conservatory","mode":"short","shell":".fan-door-conservatory","evidence":"Actual counterclockwise movement is crossing the checked quarter-turn. The protected swept cell is highlighted and seedlings are live on the board.","initialMs":100,"ready":{"attr":"data-fan-ready","equals":"yes"},"phase":{"attr":"data-fan-phase","values":["0"]},"witness":{"attr":"data-fan-active","values":["0"]},"input":[{"keys":["ArrowRight"],"ms":35,"after":55},{"keys":["x"],"ms":35,"after":32}]},

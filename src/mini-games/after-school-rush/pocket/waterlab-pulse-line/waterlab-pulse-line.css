@@ -1,0 +1,14 @@
+.waterlab-pulse-line{display:grid;justify-items:center;min-width:0;width:100%;outline:none}
+.waterlab-pulse-line header{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,680px);padding:4px 8px}
+.waterlab-pulse-line h1{margin:0;font-size:clamp(14px,3vw,21px)}
+.waterlab-pulse-line figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
+.waterlab-pulse-line figcaption{min-height:1.25rem;text-align:center;padding:2px 4px;font-size:12px}
+.waterlab-pulse-line canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.waterlab-pulse-line footer{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 4px;font-size:10px}
+.waterlab-pulse-line .pulse-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+/* At 4:3 miniature landscape keep the physical 44px keys and reclaim the case gutters for the LCD. */
+@media (orientation:landscape) and (max-width:439px) {
+ .waterlab-pulse-line [data-pocket-native][data-pocket-compact] .arduboy-console{padding-inline:6px;--case-gap:4px;}
+}
+.waterlab-pulse-line header button{min-width:44px;min-height:44px;max-width:46%;overflow-wrap:anywhere}

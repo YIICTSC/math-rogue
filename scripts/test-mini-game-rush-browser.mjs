@@ -131,6 +131,10 @@ const expected=[
  "lab/pocket-word-specimens",
  "yard/pocket-komorebi-clinic",
  "yard/pocket-gear-rescue",
+ "yard/pocket-windtunnel-weather-courier",
+ "gym/pocket-wall-glow-skating",
+ "lab/pocket-display-shelf",
+ "lab/pocket-waterlab-pulse-line",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

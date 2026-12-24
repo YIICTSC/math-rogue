@@ -1,0 +1,4 @@
+Clang/LLD 19.1.7 and Python 3; reproducible freestanding WASM, no imports.
+sh scripts/build-display-shelf.sh public/arcade/display-shelf/core.wasm
+SHELF_NATIVE=1 sh scripts/build-display-shelf.sh /tmp/display-shelf-native
+node scripts/test-display-shelf-native.mjs

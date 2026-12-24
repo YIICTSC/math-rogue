@@ -844,5 +844,29 @@
     "digest": "5639cce6f7859c62b11c57b892df5edf03320b5863946763cd4e201a61fac325",
     "bytes": 608,
     "evidence": "First robot opens its physical repair receiver during an actual stage, before a pulse is counted."
+  },
+  "yard/pocket-windtunnel-weather-courier": {
+    "file": "yard--pocket-windtunnel-weather-courier.webp",
+    "digest": "78ea1fe9a4cddde77b126b2980271d248506eda1fbcd49b88b65bc6e1375c16d",
+    "bytes": 1494,
+    "evidence": "A genuine first ring centre crossing at frame 50 (passed 1, mask 1, shields 3); the glider remains in the moving tunnel."
+  },
+  "gym/pocket-wall-glow-skating": {
+    "file": "gym--pocket-wall-glow-skating.webp",
+    "digest": "e3bf9866f3857dafe125b0c91d2183905f2cc96ce2247ef85515ec45afd65341",
+    "bytes": 494,
+    "evidence": "First wall impact at right, actual body x121/y33 with leftward rebound velocity, first pad lit; center-stop victory not awarded."
+  },
+  "lab/pocket-display-shelf": {
+    "file": "lab--pocket-display-shelf.webp",
+    "digest": "b450e79f8997094aab3fad63ce35ebb5f88d5d8dd64316651d3a9d8e39cffce9",
+    "bytes": 2748,
+    "evidence": "One genuine comparison reports both exact and displaced matches, and another draft is on the real LCD."
+  },
+  "lab/pocket-waterlab-pulse-line": {
+    "file": "lab--pocket-waterlab-pulse-line.webp",
+    "digest": "17c0cb942c165a2c243670f2d093813b1901a068864f4a8e8a49cebe65db4968",
+    "bytes": 1686,
+    "evidence": "Actual flowing water at head 13 after the filter purge and the directed valve; distance 5, filtered and valved flags set, flask not yet reached."
   }
 }
