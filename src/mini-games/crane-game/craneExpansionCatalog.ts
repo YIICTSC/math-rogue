@@ -108,16 +108,15 @@ const stats: Record<CraneExpansionStat, Copy> = {
   regen: { ja: 'じわじわ回復', hira: 'じわじわ かいふく', en: 'Regeneration' },
   metallicize: { ja: '金属化', hira: 'きんぞくか', en: 'Metallicize' },
   thorns: { ja: 'トゲトゲ', hira: 'トゲトゲ', en: 'Thorns' },
-  artifact: { ja: 'アーティファクト', hira: 'アーティファクト', en: 'Artifact' },
+  artifact: { ja: 'キラキラ', hira: 'キラキラ', en: 'Artifact' },
 };
 
 export function getCraneExpansionEffectCopy(perk: CraneExpansionPerk, amount: number): Copy {
   const gate = gates[perk.condition];
   const stat = stats[perk.stat];
-  const cap = CRANE_EXPANSION_CAPS[perk.stat];
   return {
-    ja: `${gate.ja}の${perk.turn}ターン目の開始時に${stat.ja}+${amount}（新景品の同効果合計は最大+${cap}）。`,
-    hira: `${gate.hira}の ${perk.turn}ターンめの はじめに ${stat.hira}+${amount}（あたらしい けいひんの おなじ こうかは あわせて +${cap}まで）。`,
-    en: `${gate.en}on turn ${perk.turn} start: +${amount} ${stat.en} (new crane prizes together: up to +${cap}).`,
+    ja: `${gate.ja}の${perk.turn}ターン目の開始時に${stat.ja}+${amount}。`,
+    hira: `${gate.hira}の ${perk.turn}ターンめの はじめに ${stat.hira}+${amount}。`,
+    en: `${gate.en}on turn ${perk.turn} start: +${amount} ${stat.en}.`,
   };
 }

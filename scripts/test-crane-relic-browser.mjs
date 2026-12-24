@@ -47,6 +47,29 @@ const server = await createServer({
     name: 'real-crane-adventure-fixture',
     enforce: 'pre',
     transform(code, id) {
+      if (id.replaceAll('\\', '/').endsWith('/src/mini-games/crane-game/CraneGame.tsx')) {
+        const anchor = '  const isHoldingPrize = Boolean(';
+        assert(code.includes(anchor), 'Crane result fixture insertion point changed');
+        return code.replace(anchor, `
+          // Test-only large cumulative replay result, rendered by the real game component.
+          (window as any).__craneLayoutQA = (count: number, win: boolean) => {
+            const keep = activePrizes[0]?.id;
+            const all = CRANE_PRIZES.map(prize => prize.id);
+            const ids = count === all.length ? all : all.filter(id => id !== keep).slice(0,count);
+            const prior = win ? ids.slice(0,-1) : ids;
+            const delivered = win ? ids.slice(-1) : [];
+            securedInEventRef.current = new Set(ids);
+            deliveredPrizeIdsRef.current = new Set(delivered);
+            bonusPrizeIdsRef.current = new Set();
+            setBonusPrizeIds([]);
+            setEarlierPrizeIds(prior);
+            setDeliveredPrizeIds(delivered);
+            setCaught(null);
+            setDropReason('MISSED');
+            setPhase('RESULT');
+          };
+        ` + anchor);
+      }
       if (!id.replaceAll('\\', '/').endsWith('/src/App.tsx')) return;
       assert(code.includes(marker), 'App render insertion point has not changed');
       return 'import { CRANE_RELICS as qaCraneRelics } from "./mini-games/crane-game/craneRelics";\n'
@@ -317,6 +340,55 @@ try {
   assert.match(await page.locator('body').innerText(), /エリート戦・ボス戦の開始時、ブロック\+8/);
   assert.equal(await page.locator('[data-compendium-relic="CRANE_PRIZE:rescue-frost"]').count(),0);
   if (output) await page.screenshot({path:join(output,'compendium-detail.png')});
+  // Cumulative 1, 2, 10 and 90-prize scenarios: use the same real result view
+  // as actual physics attempts above, without waiting through 90 manual captures.
+  await start(null);
+  for (const count of [1,2,10,90]) {
+    for (const win of [true,false]) {
+      await page.evaluate(({count,win})=>window.__craneLayoutQA(count,win),{count,win});
+      await result.waitFor();
+      await page.waitForFunction(({count,win})=>{
+        const d=document.querySelector('dialog.crane-relic-result[open]');
+        return d?.dataset.outcome===(win?'win':'lose') && d.querySelectorAll('[data-crane-result-prize]').length===count;
+      },{count,win});
+      for (const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]) {
+        await page.setViewportSize({width,height});
+        const geometry=await result.evaluate((d)=>{
+          const content=d.querySelector('.crane-relic-result-content');
+          content.scrollTop=0;
+          const before=content.getBoundingClientRect();
+          const box=d.getBoundingClientRect();
+          const header=d.querySelector('.crane-relic-result-header').getBoundingClientRect();
+          const info=d.querySelector('.crane-relic-result-replay-info').getBoundingClientRect();
+          const buttons=[...d.querySelectorAll('.crane-relic-result-actions button')].map(b=>{
+            const r=b.getBoundingClientRect();
+            return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};
+          });
+          const overflow=content.scrollHeight-content.clientHeight;
+          content.scrollTop=content.scrollHeight;
+          const last=d.querySelector('.crane-relic-result-list li:last-child').getBoundingClientRect();
+          const buttonsAfter=[...d.querySelectorAll('.crane-relic-result-actions button')].map(b=>b.getBoundingClientRect().top);
+          return {top:box.top,bottom:box.bottom,left:box.left,right:box.right,header:header.top,
+            infoBottom:info.bottom,contentHeight:before.height,contentTop:before.top,contentBottom:before.bottom,
+            overflow,scrolled:content.scrollTop,lastBottom:last.bottom,buttons,buttonsAfter,
+            horizontal:content.scrollWidth-content.clientWidth,dialogScroll:d.scrollHeight-d.clientHeight};
+        });
+        const label=`${count}/${win?'win':'miss'} ${width}x${height}`;
+        assert(geometry.top>=-1 && geometry.bottom<=height+1 && geometry.left>=-1 && geometry.right<=width+1,label+': dialog fits');
+        assert(geometry.header>=geometry.top-1 && geometry.contentHeight>0 && geometry.infoBottom<=geometry.bottom+1,label+': header, body and info visible');
+        assert(geometry.horizontal<=1 && geometry.dialogScroll<=1,label+': only result content scrolls vertically');
+        assert(geometry.buttons.every(b=>b.height>=44 && b.top>=geometry.top && b.bottom<=geometry.bottom+1 && b.left>=geometry.left && b.right<=geometry.right+1),label+': actions remain inside');
+        assert.deepEqual(geometry.buttonsAfter,geometry.buttons.map(b=>b.top),label+': footer is fixed while scrolling');
+        if(count<90) assert.equal(geometry.buttons.length,2,label+': replay and claim');
+        else {
+          assert.equal(geometry.buttons.length,1,label+': all prizes secured');
+          assert(geometry.overflow>0 && geometry.scrolled>0 && geometry.lastBottom<=geometry.contentBottom+1,label+': last prize reachable');
+        }
+        if(output && count===90) await page.screenshot({path:join(output,`cumulative-${win?'win':'miss'}-${width}x${height}.png`)});
+      }
+    }
+  }
+  console.log('Cumulative 1/2/10/90 result fixtures: both outcomes, five viewports, real scroll and fixed actions.');
   assert.deepEqual(errors,[]);
   console.log('Crane real browser run: 0/89/90 owned, paid win/miss retries, chapter rotation, real new held sprite, reload and Continue, legacy isolation, practice, map relics and encyclopedia, mobile and desktop modal proof.');
 } catch(error) {
