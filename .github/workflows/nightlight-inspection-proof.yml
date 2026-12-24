@@ -1,0 +1,107 @@
+name: Nightlight Inspection independent puzzle proof
+on:
+  push:
+    branches: ['codex/rush-nightlight-inspection-160']
+permissions:
+  contents: read
+concurrency:
+  group: nightlight-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-nightlight
+            public/arcade/nightlight-inspection
+            scripts/build-nightlight.sh
+            scripts/test-nightlight-core.mjs
+            scripts/fixtures/nightlight-solver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/kmkroski/ArduboyLiteOut/75a4e63b109559a7c979f6dd811d6974ab0665af
+          curl -fsSL --retry 2 "$u/LICENSE.md" -o "$RUNNER_TEMP/nightlight-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/nightlight-readme"
+          test "$(git hash-object "$RUNNER_TEMP/nightlight-license")" = cf1ab25da0349f84a3fdd40032f0ce99db813b8b
+          test "$(git hash-object "$RUNNER_TEMP/nightlight-readme")" = 746ee85d8b7cbf8ce5809924fecdb1757bc110ef
+          cmp "$RUNNER_TEMP/nightlight-license" public/arcade/nightlight-inspection/COPYING.txt
+          sh scripts/build-nightlight.sh "$RUNNER_TEMP/nightlight.wasm"
+          sh scripts/build-nightlight.sh "$RUNNER_TEMP/nightlight2.wasm"
+          cmp "$RUNNER_TEMP/nightlight.wasm" "$RUNNER_TEMP/nightlight2.wasm"
+          NIGHTLIGHT_NATIVE=1 sh scripts/build-nightlight.sh "$RUNNER_TEMP/nightlight-native"
+          node scripts/test-nightlight-core.mjs "$RUNNER_TEMP/nightlight-native" "$RUNNER_TEMP/nightlight.wasm"
+          if [ -f public/arcade/nightlight-inspection/core.wasm ]; then
+            cmp "$RUNNER_TEMP/nightlight.wasm" public/arcade/nightlight-inspection/core.wasm
+          else
+            printf 'NIGHTLIGHT_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/nightlight.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/nightlight.wasm"
+          git hash-object "$RUNNER_TEMP/nightlight.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-nightlight/
+            /public/arcade/nightlight-inspection/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-nightlight-inspection.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/nightlight-inspection/NightlightInspection.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 seeded levels, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-nightlight.sh "$RUNNER_TEMP/nightlight-screen.wasm"
+          if [ -f public/arcade/nightlight-inspection/core.wasm ]; then
+            cmp "$RUNNER_TEMP/nightlight-screen.wasm" public/arcade/nightlight-inspection/core.wasm
+          else
+            export NIGHTLIGHT_TEMP_WASM="$RUNNER_TEMP/nightlight-screen.wasm"
+          fi
+          node scripts/test-nightlight-browser.mjs
+          if [ "$NIGHTLIGHT_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-nightlight-inspection.webp
+            real=nightlight-proof/lab--pocket-nightlight-inspection.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'NIGHTLIGHT_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          NIGHTLIGHT_ENGINE: ${{ matrix.engine }}
+          NIGHTLIGHT_PROOF: nightlight-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nightlight-proof-${{ matrix.engine }}
+          path: nightlight-proof
+          if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.
