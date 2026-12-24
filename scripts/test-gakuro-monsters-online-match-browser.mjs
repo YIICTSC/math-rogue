@@ -24,7 +24,7 @@ const screen = (page, id) => page.locator('[data-gakuro-monsters="'+id+'"]')
 const button = (page, name, scope=page) => scope.getByRole('button',{name,exact:typeof name==='string'}).first()
 const stored = page => page.evaluate(k=>localStorage.getItem(k), key)
 const toggleState = value => value===null?null:JSON.parse(value)
-let vite, server, browser, serverLog=''
+let vite, server, browser, guestBrowser, serverLog=''
 let host,guest
 const players=[]
 // Inspect the real service and decoded media without modifying either. The two
@@ -40,7 +40,7 @@ async function score(a,cue){
   const path=h?.currentSrc?new URL(h.currentSrc).pathname:''
   return p?.options?.newModeAsset==='bgm-new/monsters/ace/'+cue+'.mp3'&&p.loop&&b.getBgmMode()==='NEW'&&
    h?.readyState>=2&&!h.paused&&!h.muted&&h.duration>100&&h.currentTime>0&&
-   path.includes('/bgm-new/monsters/ace/'+cue+'.')&&b.activeBgmHtmlAudios.size===1
+   path.includes('/bgm-new/monsters/ace/'+cue+'.')&&b.activeBgmHtmlAudios.size===1&&!b.foregroundRecoveryPromise&&!document.hidden
  },cue,{timeout:45000})
 }
 async function legacy(a,mode){
@@ -53,18 +53,24 @@ async function legacy(a,mode){
  },mode,{timeout:30000})
 }
 async function remember(a){
+ await a.page.waitForFunction(async()=>{const {audioService:b}=await import('/src/services/audioService.ts');return !b.foregroundRecoveryPromise&&!document.hidden&&b.ctx?.state==='running'})
  await a.page.evaluate(async()=>{
   const {audioService:b}=await import('/src/services/audioService.ts')
-  window.qaScoreBefore={generation:b.playbackGeneration,source:b.currentHtmlAudio??b.currentSource,at:b.currentHtmlAudio?.currentTime??0}
+  window.qaScoreBefore={generation:b.playbackGeneration,source:b.currentHtmlAudio??b.currentSource,at:b.currentHtmlAudio?.currentTime??0,lifecycle:b.appLifecycleGeneration,url:b.currentHtmlAudio?.currentSrc??'',mode:b.getBgmMode()}
  })
 }
 async function continuous(a){
- assert(await a.page.evaluate(async()=>{
+ const receipt=await a.page.evaluate(async()=>{
   const {audioService:b}=await import('/src/services/audioService.ts')
   const old=window.qaScoreBefore,h=b.currentHtmlAudio
-  return old.generation===b.playbackGeneration&&old.source===(h??b.currentSource)&&
-     (!h||(h.currentTime>=old.at||h.duration-old.at<2))
- }), 'a turn/revision/legacy scene with the same song must not restart it')
+  return {before:old.generation,after:b.playbackGeneration,sameSource:old.source===(h??b.currentSource),
+    beforeAt:old.at,afterAt:h?.currentTime??0,duration:h?.duration??0,beforeUrl:old.url,afterUrl:h?.currentSrc??'',
+    beforeLifecycle:old.lifecycle,afterLifecycle:b.appLifecycleGeneration,documentHidden:document.hidden,
+    beforeMode:old.mode,afterMode:b.getBgmMode(),recovery:!!b.foregroundRecoveryPromise,paused:h?.paused,
+    samePlayhead:!h||(h.currentTime+.05>=old.at||h.duration-old.at<2)}
+ })
+ assert(receipt.before===receipt.after&&receipt.sameSource&&receipt.samePlayhead,
+  'a turn/revision/legacy scene with the same song must not restart it: seat='+a.seat+' '+JSON.stringify(receipt))
 }
 async function muteRoundTrip(a){
  const before=await audio(a,'getBgmVolume')
@@ -115,7 +121,9 @@ async function begin(a,appURL){
   await screen(page,'title').waitFor({timeout:25000})
 }
 async function buildPlayer(seat,appURL,viewport){
-  const context = await browser.newContext({viewport,locale:'ja-JP',serviceWorkers:'block',hasTouch:seat===1,isMobile:seat===1})
+  // Different Chromium processes represent two independent devices, not two
+  // tabs whose focus changes can legitimately trigger app foreground recovery.
+  const context = await (seat===0?browser:guestBrowser).newContext({viewport,locale:'ja-JP',serviceWorkers:'block',hasTouch:seat===1,isMobile:seat===1})
   // Do not fetch any third-party service during the disposable match proof.
   await context.route('**/*',route=>{
     const address=new URL(route.request().url())
@@ -250,10 +258,12 @@ try{
     return fetch(wsBase+'/health').then(r=>r.json()).then(body=>!!body.features?.monstersBattle).catch(()=>false)
   },12000)
   }
-  browser=await chromium.launch({
+  const launchOptions={
     executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-webgl','--autoplay-policy=no-user-gesture-required','--mute-audio'],
-  })
+  }
+  browser=await chromium.launch(launchOptions)
+  guestBrowser=await chromium.launch(launchOptions)
   host=await buildPlayer(0,launchURL.href,{width:1280,height:800})
   guest=await buildPlayer(1,launchURL.href,{width:568,height:320})
   if(!p2p)await host.page.locator('[data-monsters-online-transport="server"]').click()
@@ -434,6 +444,7 @@ try{
   console.error('Loopback match server log:',serverLog)
   throw error
 }finally{
+  await guestBrowser?.close()
   await browser?.close()
   await vite?.close()
   signaling?.kill()
