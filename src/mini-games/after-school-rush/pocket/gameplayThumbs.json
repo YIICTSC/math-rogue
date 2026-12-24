@@ -868,5 +868,29 @@
     "digest": "17c0cb942c165a2c243670f2d093813b1901a068864f4a8e8a49cebe65db4968",
     "bytes": 1686,
     "evidence": "Actual flowing water at head 13 after the filter purge and the directed valve; distance 5, filtered and valved flags set, flask not yet reached."
+  },
+  "lab/pocket-microcheckers-crown-path": {
+    "file": "lab--pocket-microcheckers-crown-path.webp",
+    "digest": "ce15b53b4b319f74f7629cf1a739d0af1b853ab4d9c2932cdece0193b7d9f376",
+    "bytes": 592,
+    "evidence": "Actual fifth-turn first forced jump: black crown on cell 21 has captured the adjacent white, chain must continue to 35; terminal not awarded."
+  },
+  "yard/pocket-single-ennead-starcard": {
+    "file": "yard--pocket-single-ennead-starcard.webp",
+    "digest": "e7c5d205678e7449bd894f77f92efab2289c52bc5a9a7db29f832b55e1349309",
+    "bytes": 2332,
+    "evidence": "One real player placement and the rival’s actual response leave one empty space and a visible edge comparison."
+  },
+  "yard/pocket-love-rush-heart-courier": {
+    "file": "yard--pocket-love-rush-heart-courier.webp",
+    "digest": "98a0a5340812af5ef9dcd64d68015150612f3c4aea4b0511fc16eb84cd6f540c",
+    "bytes": 2796,
+    "evidence": "Actual flight at frame 78, one heart recovered, one dark cloud cleared, 15 points without victory."
+  },
+  "lab/pocket-cyber-symbol-grid": {
+    "file": "lab--pocket-cyber-symbol-grid.webp",
+    "digest": "291ef6daac09121e9de126dcb990f28516c211b2bf71e5137c2d2f11ef21cba1",
+    "bytes": 2612,
+    "evidence": "Real alternating row and column route: four inserted symbols, first exact goal complete (90/180), second target still unfinished."
   }
 }

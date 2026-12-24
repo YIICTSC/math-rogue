@@ -135,6 +135,10 @@ const expected=[
  "gym/pocket-wall-glow-skating",
  "lab/pocket-display-shelf",
  "lab/pocket-waterlab-pulse-line",
+ "lab/pocket-microcheckers-crown-path",
+ "yard/pocket-single-ennead-starcard",
+ "yard/pocket-love-rush-heart-courier",
+ "lab/pocket-cyber-symbol-grid",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

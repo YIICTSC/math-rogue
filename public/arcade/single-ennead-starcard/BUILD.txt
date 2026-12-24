@@ -1,0 +1,6 @@
+Freestanding WebAssembly, no imports. Clang/LLD 19.
+sh scripts/build-single-ennead-starcard.sh public/arcade/single-ennead-starcard/core.wasm
+STAR_NATIVE=1 sh scripts/build-single-ennead-starcard.sh /tmp/starcard-native
+node scripts/test-single-ennead-starcard-native.mjs /tmp/starcard-native public/arcade/single-ennead-starcard/core.wasm
+Packaged WASM: 4173 bytes, SHA-256 cf42a633def0b89039be8f2b072151cfee8ca37055e70fead8d38b1fc81411fd.
+Authentic 256x128 WebP: 2332 bytes, SHA-256 e7c5d205678e7449bd894f77f92efab2289c52bc5a9a7db29f832b55e1349309.

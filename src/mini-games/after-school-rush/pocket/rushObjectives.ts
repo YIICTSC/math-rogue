@@ -151,4 +151,8 @@ export const RUSH_OBJECTIVES = {
   "gym/pocket-wall-glow-skating": ["順番に壁を光らせ、中央のマットで止まろう。","Light the walls; stop on the mat.","じゅんに かべを ひからせ、まんなかで とまろう。"],
   "lab/pocket-display-shelf": ["見本と同じならびを見つけよう。","Match the sample's ornament order.","みほんと おなじ ならびを みつけよう。"],
   "lab/pocket-waterlab-pulse-line": ["ろ過した水を検定容器へ届けよう。","Filter water into the test flask.","きれいな みずを びんへ とどけよう。"],
+  "lab/pocket-microcheckers-crown-path": ["相手の駒を取り、勝利しよう。","Capture opposing pieces and win.","あいての こまを とって、かとう。"],
+  "yard/pocket-single-ennead-starcard": ["星札を取り合い、多数で勝とう。","Win the majority of starcards.","ほしふだを とりあい、おおいほうで かとう。"],
+  "yard/pocket-love-rush-heart-courier": ["ハートを3つ集め、暗雲を1つ浄化しよう。","Collect 3 hearts; clear 1 cloud.","ハートを 3つ あつめ、くもを 1つ けそう。"],
+  "lab/pocket-cyber-symbol-grid": ["符号の目標2つを完成させよう。","Complete both symbol sequences.","ふごうの もくひょうを 2つ そろえよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

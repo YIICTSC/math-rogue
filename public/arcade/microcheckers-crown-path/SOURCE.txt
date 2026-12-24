@@ -1,0 +1,34 @@
+Learning Rogue: MicroCheckers Crown Path
+Japanese title: マイクロチェッカー・王冠の小径
+
+Rule reference: MicroCheckers (Jez Swanson / Jezzamon).
+Original Arduboy catalogue path: Puzzle/MicroCheckers.hex (metadata only).
+Original project: https://github.com/Jezzamonn/MicroCheckers
+Author announcement: https://community.arduboy.com/t/microcheckers-multiplayer-checkers/1763
+Pinned commit: 3bad8bd2249f2a0a2eecd764b0c96eccef3002a1
+Pinned tree: de448470e3bab64dbae914c7b17fcd6f96debd31
+LICENSE (MIT; exact author notice delivered as COPYING.txt):
+https://raw.githubusercontent.com/Jezzamonn/MicroCheckers/3bad8bd2249f2a0a2eecd764b0c96eccef3002a1/LICENSE
+Git blob: fe6fb0032a3f96d60016615070b0461a317cc223
+README.md: https://github.com/Jezzamonn/MicroCheckers/blob/3bad8bd2249f2a0a2eecd764b0c96eccef3002a1/README.md
+Git blob: d0ca6730216d90952a7a1f59a5754a5f7935c7bb
+Rule reference MicroCheckers.ino: https://github.com/Jezzamonn/MicroCheckers/blob/3bad8bd2249f2a0a2eecd764b0c96eccef3002a1/MicroCheckers.ino
+Git blob: 5c5fd67d5ead7fed5ce1f1ef5fc5643f85f13b88
+
+Scope: narrow portable rule reconstruction only: ordinary men move and capture
+forward, kings move/capture either direction, forced capture, continued jumps
+with the chosen piece, and promotion at the far edge ends that turn. B selects
+the piece and destination; A cancels an uncommitted selection. The native
+original has pass-and-play and does not have an end-game screen. This cabinet
+adds authentic terminal positions, draw adjudication, a deterministic legal
+CPU and three entirely new tactical endgames. Full play starts a standard
+12-v-12 board, has two CPU settings and local pass-and-play. No board or
+artwork is copied from the original program.
+
+The display, LCD glyph additions, theme, title, UI, tactical positions,
+rendering and match records belong to this Learning Rogue adaptation.
+No original ROM, bitmap, branding, sound, musical notes, third-party audio,
+Arduino library, platform code, or copyrighted character material is shipped.
+The cabinet is intentionally silent; it generates no new audio.
+The actual full rule implementation and verification driver are in
+vendor/learning-rogue-microcheckers-crown-path/ and scripts/.
