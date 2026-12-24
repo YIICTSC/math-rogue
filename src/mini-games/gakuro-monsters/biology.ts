@@ -986,6 +986,9 @@ function deal(s:Save,id:Id,school?:School,seed?:number){
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
 export type Battle=ReturnType<typeof encounter>
+// Transient return value from an actually resolved card. Automatic switching
+// may clear the HUD's battle presentation before the caller can play audio.
+export type ResolvedBattleMove={serial:number;fieldMove:FieldMoveCue;cardName:string;actualDeltas:Deltas}
 const frostFee=(m:Move,a:Side)=>m.type===CardType.ATTACK&&a.freeze?1:0
 export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally(b))
 export const ally=(b:Battle)=>b.allies[b.active]
@@ -1014,9 +1017,10 @@ export function swap(b:Battle,index:number){
  switchTo(b,index);b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
  return true
 }
-export function swapAndEndTurn(s:Save,b:Battle,index:number){
+export function swapAndEndTurn(s:Save,b:Battle,index:number,onMove?:(move:ResolvedBattleMove)=>void){
  if(!swap(b,index))return false
- endTurn(s,b)
+ const move=endTurn(s,b)
+ if(move)onMove?.(move)
  return true
 }
 const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草',光:'虫',菌:'水'}
@@ -1123,7 +1127,7 @@ function readyBreath(source:Side){
  source.cards[5]=move('古竜の究極ブレス',2,20,0,{breath:true,element:'炎',exhaust:true})
  source.hand.unshift(5)
 }
-function play(b:Battle,s:Save,source:Side,target:Side,index:number){
+function play(b:Battle,s:Save,source:Side,target:Side,index:number):ResolvedBattleMove{
  const m=source.cards[source.hand[index]],player=source!==b.foe
  const {cargo,signal,raw:damage,loss,heal,block,seed,fruit,guardSpent,weak,ratio,counter,charge,discharge,generated,chain,burn,recoil,freeze,frostCost,frostLoss,summon,combo,mirage,dodged,mana,awakened,breath}=predict(b,s,source,target,index)
  const strong=ratio>1
@@ -1177,6 +1181,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(dodged)b.log+=' 幻影−'+dodged
  if(awakened)b.log='共鳴覚醒！ 次は炎のブレス'
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
+ return {serial:b.serial,fieldMove:b.fieldMove,cardName:b.cardName,actualDeltas:b.actualDeltas}
 }
 function check(b:Battle){
  if((b.mikagami||b.cellar||b.shore||b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
@@ -1196,9 +1201,10 @@ export function playCard(s:Save,b:Battle,index:number){
  if(b.outcome||!m||cost(m,b)>b.energy)return
  if(b.shore?.round===1&&b.shore.lead===s.squad[b.active]&&(a.hand[index]===4||a.hand[index]===5))b.shore.played=true
  if(b.lesson&&b.lesson.index===s.squad[b.active])b.lesson.played=true
- b.energy-=cost(m,b);play(b,s,a,b.foe,index)
+ b.energy-=cost(m,b);const resolved=play(b,s,a,b.foe,index)
  b.played++;if(m.type===CardType.ATTACK)b.attacks++
  check(b)
+ return resolved
 }
 function tick(a:Side,id:Id){
  a.hp=Math.max(0,a.hp-a.venom-(a.burn>0?2:0));a.burn=Math.max(0,a.burn-1);a.venom=Math.max(0,a.venom-1);a.guard=id==='basalt'?Math.min(16,a.guard):0;a.counter=0
@@ -1211,7 +1217,7 @@ export function endTurn(s:Save,b:Battle){
  b.fieldMove=undefined
  tick(b.foe,b.id);check(b)
  if(b.outcome)return
- play(b,s,b.foe,a,0)
+ const resolved=play(b,s,b.foe,a,0)
  b.foe.freeze=0
  if(!b.actualDeltas?.generated&&b.foe.hand.length<5)draw(b.foe,1)
  b.foe.weak=Math.max(0,b.foe.weak-1)
@@ -1224,6 +1230,7 @@ export function endTurn(s:Save,b:Battle){
  b.turn++;b.played=0;b.attacks=0;b.energy=3;b.swapped=false
  check(b)
  if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
+ return resolved
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
  if(inaccessibleStudy(s,b.id))return

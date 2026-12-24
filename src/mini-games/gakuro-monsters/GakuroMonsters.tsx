@@ -971,12 +971,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
-  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const serial=r.serial;bio.playCard(d,r,i);creatureAudio.resolvedMove(r,serial,active.id,bio.neutral(n))})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
+  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const move=bio.playCard(d,r,i);creatureAudio.resolvedMove(move,active.id,bio.neutral(n))})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
   <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,weak:hit.weak,description:resource(m,hit)})}</small></button>
  })}</div>
  <div className="gm-actions gm-battle-actions">
  <div className="gm-battle-turn-row">
- <button className="gm-cta" onClick={()=>act((d,r)=>{const serial=r.serial,neutral=bio.neutral(r.foe.hand[0]);bio.endTurn(d,r);creatureAudio.resolvedMove(r,serial,b.id,neutral)})}>{t('ターン終了','End turn')}</button>
+ <button className="gm-cta" onClick={()=>act((d,r)=>{const neutral=bio.neutral(r.foe.hand[0]),move=bio.endTurn(d,r);creatureAudio.resolvedMove(move,b.id,neutral)})}>{t('ターン終了','End turn')}</button>
  {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act((d,r)=>{const serial=r.serial;bio.castNet(d,r);if(r.serial!==serial&&!r.outcome)creatureAudio.battleAction('net')})}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15);creatureAudio.battleAction('heal')})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
  </div>
@@ -992,11 +992,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   const hint=f.enabled?t('交代するとターン終了','Ends your turn')+' · '+prediction:
    f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
   return <button key={j} data-switch-preview={j} title={hint||undefined} aria-label={t('交代：','Swap: ')+f.name+(hint?' · '+hint:'')} disabled={!f.enabled} onClick={()=>act((d,r)=>{
-   const serial=r.serial,neutral=bio.neutral(r.foe.hand[0])
-   if(!bio.swapAndEndTurn(d,r,j))return
+   const neutral=bio.neutral(r.foe.hand[0])
+   let resolved:bio.ResolvedBattleMove|undefined
+   if(!bio.swapAndEndTurn(d,r,j,move=>{resolved=move}))return
    // The resolver executes synchronously; reject accidental double taps as it animates.
    switchInputUntil.current=performance.now()+320
-   if(r.fieldMove&&r.serial!==serial)creatureAudio.resolvedMove(r,serial,b.id,neutral)
+   if(resolved)creatureAudio.resolvedMove(resolved,b.id,neutral)
    else if(!r.outcome)creatureAudio.battleAction('swap')
   })}>
    <span className="gm-swap-art" aria-hidden="true"><MonsterBadge id={partner.id} variant={f.variant}/></span>

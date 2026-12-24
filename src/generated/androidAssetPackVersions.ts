@@ -3,7 +3,7 @@ export const ANDROID_ASSET_PACK_VERSIONS = {
   "visual-elementary": "945a31f52f4cd03a",
   "visual-high-school": "4a533b1b351c8863",
   "visual-magic": "f57986935146fed3",
-  "audio-common": "308acb486e0fb14d",
+  "audio-common": "dd8c0b5687dc7fc6",
   "audio-high-school": "a39d6e4b7100dc7a",
   "audio-magic": "194da70bea7c9f42"
 } as const;
