@@ -1,0 +1,78 @@
+name: Display Shelf Studio physical cabinet proof
+on:
+  push:
+    branches: ['codex/rush-display-shelf-144']
+    paths:
+      - '.github/workflows/display-shelf-proof.yml'
+      - 'vendor/learning-rogue-display-shelf/**'
+      - 'src/mini-games/after-school-rush/pocket/display-shelf/**'
+      - 'public/arcade/display-shelf/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-display-shelf.webp'
+      - 'scripts/*display-shelf*'
+      - 'scripts/fixtures/*display-shelf*'
+permissions:
+  contents: read
+concurrency:
+  group: display-shelf-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-display-shelf
+            public/arcade/display-shelf
+            scripts/build-display-shelf.sh
+            scripts/test-display-shelf-native.mjs
+            scripts/fixtures/display-shelf-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check exact source notice and independent multiset simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/FrankVanDeVen/mastermind/7d23b74cd8e779923f783da16aab6dbd6b55a575
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/shelf-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/shelf-readme"
+          curl -fsSL --retry 2 "$src/mastermind.ino" -o "$RUNNER_TEMP/shelf-rule"
+          test "$(git hash-object "$RUNNER_TEMP/shelf-license")" = d411c1e28af4f33193a82d4ae3a325a55540c405
+          test "$(git hash-object "$RUNNER_TEMP/shelf-readme")" = 4ea6a8eabb738afff8a2faf21338c130dc255865
+          test "$(git hash-object "$RUNNER_TEMP/shelf-rule")" = f7906966c4522dce6a21b1bb09d8ea83e8a52090
+          cmp "$RUNNER_TEMP/shelf-license" public/arcade/display-shelf/COPYING.txt
+          node scripts/test-display-shelf-native.mjs
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/display-shelf/DisplayShelf.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-display-shelf-browser.mjs
+        env:
+          SHELF_ENGINE: ${{ matrix.browser }}
+          SHELF_PROOF: shelf-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shelf-cabinet-${{ matrix.browser }}
+          path: shelf-proof
+          if-no-files-found: ignore

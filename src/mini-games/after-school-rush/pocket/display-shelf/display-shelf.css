@@ -1,0 +1,11 @@
+.display-shelf{width:min(100%,680px);display:grid;justify-items:center;margin-inline:auto;min-width:0;outline:none;color:#fff0bb}
+.display-shelf header{display:flex;align-items:center;justify-content:space-between;width:min(100%,680px);gap:.4rem;padding:3px 6px}
+.display-shelf h3{margin:0;font-size:clamp(14px,3vw,21px);font-weight:800}
+.display-shelf header button,.display-shelf .shelf-loading button{height:44px;border-radius:7px;background:#223b44;color:#fff2c2;border:1px solid #78aba4}
+.display-shelf figure{display:grid;justify-items:center;width:100%;margin:0;min-width:0}
+.display-shelf figcaption{text-align:center;font-size:clamp(10px,2vw,13px);line-height:1.26;min-height:1.3em;padding:2px 4px}
+.display-shelf footer{font-size:10px;text-align:center;padding:1px 3px;overflow-wrap:anywhere}.display-shelf footer a{color:#c4f5df}
+.display-shelf .shelf-loading{text-align:center}
+@media(max-height:420px){.display-shelf figcaption{font-size:10px;padding:2px 0}.display-shelf header{padding:0}.display-shelf header button{height:36px}}
+
+.display-shelf .shelf-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
