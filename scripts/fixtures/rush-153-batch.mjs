@@ -26,7 +26,12 @@ function uptime(o){
   for(let i=0;i<140&&await g.n('phase')===0;i++){const state=await g.read('state'),fault=[...state].findIndex(z=>z==='1');if(fault>=0)await g.repair(fault);else await o.advance(250);}
   await want('phase',1);assert((await n('unique'))>=3);assert((await n('age'))>=390);
  }
- return {...g,read,n,want,full,advance:o.advance};
+ // The natural blackout ends this real shift at about 45 s. Observe it
+ // before the Jikkuri host's brief feedback advances to the next view.
+ async function lose(){const age=await g.n('age');if(age<1290)await o.advance(Math.floor((1290-age)*1000/30));
+  await want('phase',2);await want('active',1);
+ }
+ return {...g,read,n,want,full,lose,advance:o.advance};
 }
 const quiet=async g=>{await g.want('untimed',1);await g.want('left',-1);};
 const ordinary=async g=>{await g.want('untimed',0);await g.want('left',-1);};
