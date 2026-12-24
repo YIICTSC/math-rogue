@@ -15,7 +15,7 @@ const copy={
  trial:['十字で場所を選び、Aで星を置く。月より先に縦・横・ななめに3つをそろえよう。','D-pad selects; A places a star. Make three in a row, column or diagonal before the moons.','じゅうじで ばしょを えらび、Aで ほしを おく。つきより さきに たて・よこ・ななめに 3つ。'],
  start:['Aで対局選択へ。Bで戻る。','A: Select a match. B: Back.','Aで たいきょくを えらぶ。Bで もどる。'],
  setup:['上下で難易度またはふたり対戦を選び、Aで決定。','Up/down chooses a difficulty or local 2 players. A starts.','うえ・したで むずかしさ、ふたり たいせんを えらぶ。Aで けってい。'],
- result:['Aでもう一局。勝った側と反対が次の先手。Bで対局選択。','A: Play again. The losing side starts next; on a draw the starter alternates. B: Match modes.','Aで もういちど。まけた ほうが つぎの せんて。Bで たいきょくを えらぶ。'],
+ result:['Aでもう一局。負けた側が次の先手。引き分けなら交代。Bで選択。','A: Play again. The losing side starts next; on a draw the starter alternates. B: Match modes.','Aで もういちど。まけた ほうが せんて。ひきわけは こうたい。Bで えらぶ。'],
  pause:['一時停止。AかBで再開。','Paused. A or B resumes.','いちじていし。AかBで さいかい。'],
  star:['星の番','Star turn','ほしの ばん'],moon:['月の番','Moon turn','つきの ばん'],cpu:['相手の番','CPU turn','あいての ばん'],
  win:['星の勝ち','Star wins','ほしの かち'],loss:['月の勝ち','Moon wins','つきの かち'],draw:['引き分け','Draw','ひきわけ'],time:['時間切れ','Time over','じかんぎれ'],
