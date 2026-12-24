@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 
 const server = await createServer({
   configFile: './vite.config.ts',
@@ -24,6 +25,7 @@ const episode = (p, cue) => p.waitForFunction(
   {timeout: 20_000},
 );
 async function welcome(p) {
+  await dismissWebPlayLimitNotice(p);
   for (const name of ['あとで', '後で', 'ランキングに参加しない', 'あとで決める']) {
     const b = p.getByText(name, {exact: true}).filter({visible: true}).first();
     if (await b.isVisible()) await b.click({timeout: 1200}).catch(() => {});
@@ -33,11 +35,16 @@ async function toCover(p) {
   await p.goto(origin, {waitUntil: 'domcontentloaded', timeout: 90_000});
   const menu = p.getByRole('button', {name: 'ミニゲーム', exact: true});
   await menu.waitFor({timeout: 80_000});
-  for (let i = 0; i < 6; i++) {
+  const game = p.locator('button[data-mini-game-id=LEARNING_TCG]');
+  for (let i = 0; i < 8; i++) {
     await welcome(p);
-    if (await menu.click({timeout: 2400}).then(() => true, () => false)) break;
+    if (await game.isVisible()) break;
+    await menu.click({timeout: 2400}).catch(() => {});
+    if (await game.waitFor({timeout: 1700}).then(() => true, () => false)) break;
   }
-  await p.locator('button[data-mini-game-id=LEARNING_TCG]').click();
+  assert(await game.isVisible(), 'TCG not found in the real selector: ' + (await p.locator('body').innerText()).slice(0, 1200));
+  assert.equal(await game.getAttribute('data-mini-game-locked'), null, 'seven-clear fixture must unlock the actual game');
+  await game.click();
   const launch = p.getByRole('button', {name: 'この条件で開始', exact: true});
   for (let i = 0; i < 8; i++) {
     await welcome(p);
