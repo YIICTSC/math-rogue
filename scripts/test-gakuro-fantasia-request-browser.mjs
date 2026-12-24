@@ -47,16 +47,16 @@ try{
    const button=name=>page.getByRole('button',{name,exact:true});
    const click=loc=>touch?loc.tap():loc.click();
    const cdp=touch?await context.newCDPSession(page):null;
-   const drive=async(direction,until)=>{
+   const drive=async(direction,until,condition)=>{
     if(cdp){
      const box=await page.locator('.gf-stick').boundingBox();assert(box);
      const dx=direction==='a'?-1:direction==='d'?1:0,dy=direction==='w'?-1:direction==='s'?1:0;
      const x=box.x+box.width*(.5+dx*.35),y=box.y+box.height*(.5+dy*.35);
      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-     try{await page.waitForFunction(until);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+     try{await page.waitForFunction(until,condition);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
     }else{
      await canvas.focus();await page.keyboard.down(direction);
-     try{await page.waitForFunction(until);}finally{await page.keyboard.up(direction);}
+     try{await page.waitForFunction(until,condition);}finally{await page.keyboard.up(direction);}
     }
    };
    const open=async target=>{
@@ -131,10 +131,55 @@ try{
    assert.equal(await dialog.locator('[data-fantasia-request-action]').count(),0);
    if(process.env.FANTASIA_REQUEST_SHOTS)await page.screenshot({path:join(output,'request-done-'+lang+'.png')});
    await close();await resume('completed',true);
-   await open('resident');await dialog.getByText(done,{exact:true}).waitFor();
-   assert.equal(await dialog.locator('[data-fantasia-request-action]').count(),0,'cannot report a completed request again');
+   // Once reported, the old quest NPC interaction intentionally becomes a
+   // normal living resident. Check the actual permanent completion HUD and
+   // use the live resident dialogue, including after a real reload.
+   const completedSave=await data();
+   assert.equal(completedSave.villageRequest,'completed','completion survives reopening the save');
+   await objective('completed').waitFor();
+   const doneHeading={ja:'依頼完了',en:'Request complete',hi:'おねがいを たっせいしたよ'}[lang];
+   assert.equal((await objective('completed').locator('strong').innerText()).trim(),doneHeading);
+   await interact('resident').waitFor({state:'detached'});
+   assert.equal(await page.locator('[data-fantasia-request-action]').count(),0,'a completed quest never offers another report');
+   const mina=page.locator('[data-living-nearby="mina"]');
+   // Mina returns to her real clock-driven route on completion. If she is
+   // no longer at the old static quest marker, walk towards her actual
+   // current position through the existing keyboard/touch controls.
+   for(let turn=0;turn<8&&!await mina.isVisible();turn++){
+    const pos=await page.evaluate(async key=>{
+     const {livingPoses}=await import('/src/mini-games/gakuro-fantasia/fantasiaLivingRoutes.ts');
+     const {initialLivingWorld}=await import('/src/mini-games/gakuro-fantasia/fantasiaLivingWorld.ts');
+     const v=document.querySelector('.gf-world').dataset;
+     const player={x:Number(v.fantasiaX),z:Number(v.fantasiaZ),yaw:Number(v.fantasiaYaw)};
+     const saved=JSON.parse(localStorage.getItem(key));
+     const actor=livingPoses(saved.campaign?.living??initialLivingWorld(),Number(v.fantasiaTime),player).find(x=>x.id==='mina');
+     return {x:player.x,z:player.z,tx:actor?.x,tz:actor?.z,task:actor?.task};
+    },saveKey);
+    assert(pos.task&&pos.task!=='sleep'&&Number.isFinite(pos.tx)&&Number.isFinite(pos.tz),'Mina has an available live field route');
+    const dx=pos.tx-pos.x,dz=pos.tz-pos.z,axis=Math.abs(dx)>=Math.abs(dz)?'X':'Z';
+    const delta=axis==='X'?dx:dz;
+    if(Math.abs(delta)<.5){await page.waitForTimeout(150);continue;}
+    const direction=axis==='X'?(delta>0?'d':'a'):(delta>0?'s':'w');
+    const sign=Math.sign(delta),goal=(axis==='X'?pos.tx:pos.tz)-sign*.55;
+    await drive(direction,({axis,sign,goal})=>{
+     const target=document.querySelector('[data-living-nearby="mina"]');
+     return !!target?.getClientRects().length||
+      sign*(Number(document.querySelector('.gf-world').dataset['fantasia'+axis])-goal)>=0;
+    },{axis,sign,goal});
+   }
+   await mina.waitFor();
+   await click(mina);
+   const livingDialog=page.locator('[data-living-dialog="mina"]');
+   await livingDialog.waitFor();
+   assert.equal(await dialog.count(),0,'normal living dialogue must not reopen the old quest');
+   assert.equal(await page.locator('[data-fantasia-request-action]').count(),0,'cannot report a completed request again');
+   await click(livingDialog.locator('[data-living-action="close"]'));
+   await livingDialog.waitFor({state:'detached'});
+   await objective('completed').waitFor();
+   assert.equal((await data()).villageRequest,'completed');
+   assert.deepEqual((await data()).campaign?.inventory,completedSave.campaign?.inventory,'opening and closing ordinary conversation cannot award the quest twice');
    if(!touch){
-    await close();await click(page.locator('[data-fantasia-exit]'));
+    await click(page.locator('[data-fantasia-exit]'));
     await click(page.locator('[data-fantasia-start]'));await click(button('新しく始める'));
     await canvas.waitFor();assert.equal(await page.locator('[data-fantasia-objective]').count(),0);
     await drive('w',()=>Number(document.querySelector('.gf-world').dataset.fantasiaZ)<18.4);

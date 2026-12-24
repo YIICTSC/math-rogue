@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
+import {dismissWebPlayLimitNotice} from './fixtures/web-play-limit-notice.mjs';
 
 const origin=process.env.APP_URL||'http://127.0.0.1:4197/';
 const output=process.env.QA_OUTPUT||'/tmp/gakuro-fantasia-qa';
@@ -27,6 +28,7 @@ async function profile(page,url){
    await startup.waitFor({state:'hidden',timeout:2000}).catch(()=>{});
    continue;
   }
+  await dismissWebPlayLimitNotice(page);
   if(await visible(student)){
    const grade=student.locator('[data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]');
    await grade.click({timeout:5000});
