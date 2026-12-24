@@ -66,6 +66,7 @@ export function drawDrift(c:CanvasRenderingContext2D,scene:DriftScene,s:DriftSta
  if(s.phase||pause||cut){
   const title=cut?choose('時間切れ','TIME OVER','じかんぎれ'):pause?choose('一時停止','PAUSE','おやすみ'):s.phase===1?choose('探査完了！','SURVEY CLEAR!','たんさ クリア！'):s.reason===1?choose('落下に注意！','FALLING OBJECT','おちる いし！'):choose('生物に注意！','CRAWLER HIT','むしに ちゅうい！');
   rect(16,19,96,30,bg);rect(16,19,96,1,stone);rect(16,48,96,1,stone);text(24,24,title,9);
-  text(24,38,s.phase===1?choose('記録','SCORE','きろく')+' '+s.score:choose('A もう一度','A RETRY','A もういちど'),7,gem);
+  const detail=cut||stage===8&&s.phase===2?choose('探査終了','SURVEY ENDED','たんさ おわり'):pause?choose('A 再開','A RESUME','A つづき'):s.phase===1?choose('記録','SCORE','きろく')+' '+s.score:choose('A もう一度','A RETRY','A もういちど');
+  text(24,38,detail,7,gem);
  }
 }
