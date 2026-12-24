@@ -45,12 +45,13 @@ export function useMonstersCreatureAudio(inactive:boolean){
   if(action==='heal')playMonsterMove({name:'回復薬',kind:'heal',element:'草',outcome:{heal:1}},undefined,()=>enabled.current)
   else playMonsterMove({name:action==='net'?'捕獲網':'仲間交代',kind:'normal',element:'plain'},undefined,()=>enabled.current)
  },[])
- const resolvedMove=useCallback((battle:bio.Battle,oldSerial:number,id:bio.Id,neutral=false)=>{
-  // Only the synchronous resolver may issue a sound. Selecting/re-rendering/reloading never calls this.
-  const move=battle.fieldMove
-  if(battle.serial===oldSerial||!move||!battle.cardName||!battle.actualDeltas)return
+ const resolvedMove=useCallback((receipt:bio.ResolvedBattleMove|undefined,id:bio.Id,neutral=false)=>{
+  // A receipt is returned only by the synchronous resolver, including an
+  // attack that forced a party switch and cleared the presentation fields.
+  if(!receipt)return
+  const move=receipt.fieldMove
   unlockMonsterMoveAudio()
-  playMonsterMove({name:battle.cardName,kind:move.kind,outcome:battle.actualDeltas,element:neutral?'plain':move.element??bio.species[id][1]},undefined,()=>enabled.current)
+  playMonsterMove({name:receipt.cardName,kind:move.kind,outcome:receipt.actualDeltas,element:neutral?'plain':move.element??bio.species[id][1]},undefined,()=>enabled.current)
   if(move.kind==='burst'&&move.damaging)cry(id)
  },[cry])
  // Legacy relay callers that have no result receipt retain their old one-shot audio.

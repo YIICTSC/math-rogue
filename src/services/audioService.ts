@@ -2415,24 +2415,39 @@ class AudioService {
       });
   }
 
-  /** Preserve original move/weakness cues even when mobile WebKit's
-   * AudioContext is suspended while native media is healthy. */
-  public playGakuroMonstersSynth(samples:()=>Float32Array<ArrayBuffer>|undefined,sampleRate:number,stillActive:()=>boolean) {
+  /** Preload the already-packaged elemental and effect recordings at a battle
+   * gesture. Cached buffers/load promises keep repeated gestures cheap. */
+  public preloadGakuroMonstersMoveSounds() {
+      this.init();
+      if (!this.ctx) return;
+      const names = ['flame','tide','leaf','wing','light','spore','stone','spark','frost','arcane','plain']
+          .flatMap(element => ['normal','burst'].map(kind => `gakuro-monsters/hit/${element}-${kind}`));
+      names.push('attack-effects/critical','attack-effects/drain','attack-effects/poison','status-effects/block','status-effects/heal');
+      for (const name of names) {
+          void this.loadSfxBuffer(name, [assetUrl(`sfx/${name}.mp3`)]);
+      }
+  }
+
+  /** Preserve the existing distinct move cues. A rejected Blob, slow native
+   * start or unavailable context must not silently discard the move: use its
+   * already-recorded elemental/effect fallback on the same scoped SFX bus. */
+  public playGakuroMonstersSynth(samples:()=>Float32Array<ArrayBuffer>|undefined,sampleRate:number,stillActive:()=>boolean,backup?:string) {
       if (!this.canPlaySfx() || !stillActive() || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) return;
       const name = 'gakuro-monsters/move-synth';
       const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
       this.sfxPlaybackGenerations.set(name, generation);
       const lifecycle = this.appLifecycleGeneration;
-      const deadline = performance.now() + 450;
+      const requestedLevel = this.sfxVolume;
+      const deadline = performance.now() + 800;
       const canStart = () => stillActive() && this.canPlaySfx()
           && this.appLifecycleGeneration === lifecycle && this.sfxPlaybackGenerations.get(name) === generation
+          && this.sfxVolume === requestedLevel
           && performance.now() < deadline;
-      let rendered: Float32Array<ArrayBuffer> | undefined;
-      try { rendered = samples(); } catch { return; }
-      if (!rendered || !rendered.length || rendered.length > sampleRate) return;
-      const pcm = rendered;
+      const validBackup = backup && (/^gakuro-monsters\/hit\/(flame|tide|leaf|wing|light|spore|stone|spark|frost|arcane|plain)-(normal|burst)$/.test(backup)
+          || ['attack-effects/critical','attack-effects/drain','attack-effects/poison','status-effects/block','status-effects/heal'].includes(backup));
+      let pcm: Float32Array<ArrayBuffer> | undefined;
       const bufferSource = () => {
-          if (!this.ctx || !canStart() || this.ctx.state !== 'running') return false;
+          if (!pcm || !this.ctx || !canStart() || this.ctx.state !== 'running') return false;
           try {
               const buffer = this.ctx.createBuffer(1, pcm.length, sampleRate);
               buffer.getChannelData(0).set(pcm);
@@ -2442,23 +2457,45 @@ class AudioService {
       const tryWebAudio = () => {
           if (canStart()) this.runSfxWhenReady(bufferSource, Math.max(0, deadline - performance.now()));
       };
+      const playBackup = () => {
+          if (!canStart()) return;
+          if (!validBackup || !backup) { tryWebAudio(); return; }
+          const paths = [assetUrl(`sfx/${backup}.mp3`)];
+          const loaded = this.ctx ? this.loadSfxBuffer(backup, paths) : Promise.resolve(null);
+          // Do not pretend a native play() call was audible: retain a genuine
+          // decoded fallback via the controlled bus if native playback fails.
+          void this.playHtmlSfx(name, paths, 700, false, generation, deadline, .91,
+              canStart, Math.max(1, Math.min(300, deadline - performance.now())))
+              .then(async played => {
+                  if (played || !canStart()) return;
+                  const buffer = await loaded;
+                  if (!canStart()) return;
+                  this.runSfxWhenReady(() => {
+                      if (!canStart()) return;
+                      if (!buffer || !this.startSfxSource(name, buffer, 700, false, .91)) bufferSource();
+                  }, Math.max(0, deadline - performance.now()));
+              }).catch(tryWebAudio);
+      };
+      try { pcm = samples(); } catch { playBackup(); return; }
+      if (!pcm || !pcm.length || pcm.length > sampleRate) { playBackup(); return; }
       const mobileApple = typeof navigator !== 'undefined' && (
           /iPhone|iPad|iPod/i.test(navigator.userAgent)
           || (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1)
       );
       if (!IS_IOS_BUILD && !mobileApple && !this.foregroundRecoveryPromise && bufferSource()) return;
-      const bakedLevel = this.sfxVolume;
+      const bakedLevel = requestedLevel;
       let url: string;
       try {
           const wav = createShortPcmWave(pcm, sampleRate, bakedLevel * .91 * MASTER_PLAYBACK_GAIN);
           url = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}));
-      } catch { tryWebAudio(); return; }
-      // Invoke play() in the card tap rather than waiting for context recovery
-      // to consume the gesture and the short presentation window.
+      } catch { playBackup(); return; }
+      // Invoke play() in the actual card tap. If the browser rejects the
+      // transient media URL, immediately attempt the existing recorded file.
+      // Both routes share generation, foreground, owner and user SFX level.
       void this.playHtmlSfx(name, [url], 700, false, generation, deadline, 1,
-          () => stillActive() && bakedLevel === this.sfxVolume, 160, bakedLevel)
-          .then(played => { if (!played) tryWebAudio(); })
-          .catch(tryWebAudio)
+          () => stillActive() && bakedLevel === this.sfxVolume, 220, bakedLevel)
+          .then(played => { if (!played) playBackup(); })
+          .catch(playBackup)
           .finally(() => URL.revokeObjectURL(url));
   }
 
