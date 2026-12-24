@@ -30,6 +30,8 @@ try {
     if(r.ok()&&r.url().includes('/sprites/pixel-rpg/battle-'))battleArt.add(r.url().split('/').at(-1));
   });
   await page.addInitScript(()=>{
+    // This long legacy gameplay regression explicitly validates the OLD score.
+    localStorage.setItem('pixel_spire_bgm_mode_v1','OLD');
     Object.defineProperty(navigator,'getGamepads',{value:()=>window.__pixelTestPad?[window.__pixelTestPad]:[]});
   });
   const button=(names)=>page.getByRole('button',{name:names,exact:true}).filter({visible:true});
@@ -574,7 +576,7 @@ try {
   for(const track of ['menu','rest','battle','boss','victory','game_over']){
     assert(musicRequests.has(`bgm/${track}.mp3`),`Missing old elementary track ${track}; requested ${[...musicRequests]}`);
   }
-  assert(![...musicRequests].some(path=>path.startsWith('bgm-new/pixel-rpg/')));
+  assert(![...musicRequests].some(path=>path.startsWith('bgm-new/pixel-rpg/')||path.startsWith('bgm-new/knowledge-traveler/ace/')||path.startsWith('bgm-new/lost-world/ace/')));
   assert.deepEqual(errors,[]);
   console.log(`PASS real mini-game entry, hero selection, movement on keyboard/touch/pad, party joins, job/palette change, study, targeting, boss victory and defeat, audio, both save paths, and all three house CPU duel families with persisted first-win rewards. Screenshots: ${output}`);
 }catch(error){
