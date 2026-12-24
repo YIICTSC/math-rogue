@@ -1,4 +1,5 @@
 import IllustratedMiniGameEntry from '../mini-games/shared/IllustratedMiniGameEntry';
+import { PlacementTcgBgmScope } from '../mini-games/placement-tcg/placementTcgBgm';
 
 import React from 'react';
 import { deferredScreen } from '../utils/deferredScreen';
@@ -172,7 +173,7 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
         );
     }
 
-    return (
+    const entry = (
         <IllustratedMiniGameEntry key={screen} screen={screen} languageMode={languageMode} onBack={onBack}
           bypass={!!debugPreview || isUiPreview || craneEventMode}>
         <React.Suspense fallback={null}><Component
@@ -197,6 +198,10 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             eventMode={craneEventMode}
         /></React.Suspense></IllustratedMiniGameEntry>
     );
+    // The TCG keeps one BGM scope across the illustrated cover and its own title.
+    return screen === GameScreen.MINI_GAME_LEARNING_TCG
+        ? <PlacementTcgBgmScope>{entry}</PlacementTcgBgmScope>
+        : entry;
 };
 
 export default MiniGameRouter;
