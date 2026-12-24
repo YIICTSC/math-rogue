@@ -57,7 +57,7 @@ try{
   const wanted=await page.evaluate(()=>window.expectedResult());assert.equal(wanted.length,1+(expected===88?(mode==='vacation'?2:1):0));
   await page.waitForFunction(ids=>ids.every(id=>window.calls.some(c=>c.id===id&&c.ok===true)),wanted);
   const called=await page.evaluate(()=>window.calls);
-  console.log(engine+' '+mode+' actual calls '+JSON.stringify(called.map(({id,path,actor,action,ok,active})=>({id,path,actor,action,ok,active}))));
+  console.log(engine+' '+mode+' actual calls '+JSON.stringify(called.map(({id,path,actor,action,ok,active,start,end})=>({id,path,actor,action,ok,active,start,end}))));
   for(const c of expectedCombat)assert(called.some(v=>v.id===c.id&&v.ok===true),engine+' '+mode+' missing completed actual combat cue '+c.path);
   assert(called.every(c=>c.active===1&&c.overlap===false),'actual CombatStage never overlaps two speech promises');
   const order=wanted.map(id=>called.findIndex(c=>c.id===id));assert(order.every((x,i)=>i===0||x>order[i-1]),'win then growths in order');

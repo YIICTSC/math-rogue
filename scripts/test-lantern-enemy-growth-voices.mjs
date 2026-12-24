@@ -129,6 +129,9 @@ const result=V.playLanternResultCues(resultCues,'result');for(let i=0;i<resultCu
 const before=calls.length;assert.equal(await V.playLanternResultCues(resultCues,'result'),false);assert.equal(calls.length,before);
 const interrupted=V.playLanternResultCues(resultCues,'next-result');assert.equal(pending.length,1);enabled=false;window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));globalThis.__voiceTransport.stopLanternWarVoices();enabled=true;assert.equal(await interrupted,false);assert.equal(calls.length,before+1,'muted queue does not resume after unmute');
 const closing=V.playLanternResultCues(resultCues,'close-result');V.stopLanternVoice();assert.equal(await closing,false);assert.equal(calls.length,before+2,'leaving screen cancels later growth');
+const skipped=V.playLanternBattleCues([clipA,clipB],'skipped-event');assert.equal(pending.length,1);
+const skipResult=V.playLanternResultCues([clipD],'skip-result');assert.equal(pending.length,0,'old transport stopped before result');
+assert.equal(await skipped,false);await settle();assert.equal(pending.length,1);assert.equal(calls.at(-1).id,clipD.id);pending.shift()(true);assert.equal(await skipResult,true);
 assert(calls.every(c=>c.overlap===false));assert(stops>2);
 console.log('PASS ordered real-completion queue, multiple distinct growths, result dedupe, speed contention, mute then unmute, exit cancellation; no overlap.');
 

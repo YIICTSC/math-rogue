@@ -65,12 +65,19 @@ function CombatStage({s,update}:{s:Campaign;update:Update}){
    if(speed!==1||!clipList.length){advanceOnce();return;}
    // Normal speed keeps the real animation minimum and waits for the real
    // voice sequence. A slow/missing asset cannot block game progression.
-   const bounded=Math.max(1200,clipList.reduce((sum,c)=>sum+c.duration*1000+3000,0)+1500-1600);
+   const bounded=Math.max(1200,clipList.reduce((sum,c)=>sum+c.duration*1000+5000,0)+2500-1600);
    // Each cold clip can consume a native start timeout before WebAudio
    // fallback, especially in Safari. Keep the per-clip startup allowance;
    // if an asset truly stalls, cancel its playback generation before the
    // next battle event so it cannot suppress or impersonate that actor.
-   voiceBound=window.setTimeout(()=>{if(active&&!advanced){stopLanternVoice();advanceOnce();}},bounded);
+   voiceBound=window.setTimeout(()=>{if(active&&!advanced){
+    stopLanternVoice();
+    // Resolve the cancelled transport before the next event when possible.
+    // A genuine network stall is still bounded and cannot freeze progression.
+    let grace:number|undefined;
+    const release=new Promise<void>(done=>{grace=window.setTimeout(done,3000);});
+    void Promise.race([voiceDone,release]).then(()=>{if(grace!==undefined)window.clearTimeout(grace);advanceOnce();},()=>{if(grace!==undefined)window.clearTimeout(grace);advanceOnce();});
+   }},bounded);
    void voiceDone.then(advanceOnce,advanceOnce);
   },1600/speed);
   return()=>{active=false;clearInterval(timer);window.clearTimeout(advance);if(voiceBound!==undefined)window.clearTimeout(voiceBound);};
