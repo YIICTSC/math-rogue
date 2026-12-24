@@ -112,7 +112,13 @@ try {
   await summary.waitFor();
   // On a fresh profile this button is actually labelled "単元を選択してください"
   // until a unit is chosen. Do not wait on the absent enabled label.
-  if(!await start.isVisible())await button(/1[けケ桁][たタ]?のたし算/).first().click();
+  if(!await start.isVisible()){
+   const unitPanel=p.locator('.mode-selection-units');
+   console.log('Actual selectable units:',(await unitPanel.innerText()).slice(0,700));
+   const addition=unitPanel.getByRole('button',{name:/あわせていくつ|1[けケ桁][たタ]?のたし算/}).filter({visible:true}).first();
+   const unit=await addition.isVisible()?addition:unitPanel.locator('button.group:visible').first();
+   await unit.click();
+  }
   await start.waitFor();
   assert(await start.isEnabled());await start.click();
   await p.locator('.st-title').waitFor();
