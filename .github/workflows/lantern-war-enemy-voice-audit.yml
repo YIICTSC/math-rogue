@@ -1,0 +1,62 @@
+name: Lantern War enemy exact artwork and media audit
+on:
+  push:
+    branches: ['codex/lantern-war-enemy-voice-audit']
+    paths:
+      - '.github/workflows/lantern-war-enemy-voice-audit.yml'
+      - 'scripts/lantern-war-enemy-voice-audit.mjs'
+      - 'scripts/fixtures/lantern-war-enemy-audit-plan.json'
+permissions:
+  contents: read
+concurrency:
+  group: lantern-war-enemy-voice-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [portraits, audio]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/lantern-war-enemy-voice-audit.mjs
+            scripts/fixtures/lantern-war-enemy-audit-plan.json
+            build-tools
+            public/android-asset-pack-manifest.json
+            public/sprites/high-school/enemies
+            public/sprites/high-school/humanoid-enemies
+            public/sprites/high-school/vacation-enemies
+            public/sprites/high-school/vacation-humanoid-enemies
+            public/sprites/high-school/vacation-bosses
+            public/sprites/high-school/azuki
+            public/sprites/magic/enemies
+            public/sprites/magic/humanoid-enemies
+            public/sprites/magic/vacation-enemies
+            public/sprites/magic/vacation-humanoid-enemies
+            public/sprites/magic/vacation-bosses
+            public/sprites/endless-bosses/high-school
+            public/sprites/endless-bosses/magic
+            public/enemy-illustrations
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Audit exact user-owned enemy source arts or existing audio
+        run: node scripts/lantern-war-enemy-voice-audit.mjs ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-enemy-audit-${{ matrix.kind }}
+          path: lantern-enemy-audit
+          if-no-files-found: error
