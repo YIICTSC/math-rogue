@@ -61,7 +61,7 @@ export function drawTerrace(c:CanvasRenderingContext2D,scene:TerraceScene,s:Terr
  const cells=Array.from({length:n*n},(_,i)=>{
   let u=i%n,v=Math.floor(i/n);
   for(let j=0;j<r;j++){const t=u;u=n-1-v;v=t}
-  const z=s.floor[i];return {i,u,v,z,x:64+(u-v)*9,y:22+(u+v)*3-z*4};
+  const z=s.floor[i];return {i,u,v,z,x:64+(u-v)*9,y:19+(u+v)*3-z*4};
  }).filter(t=>t.z>=0).sort((a,b)=>a.u+a.v-b.u-b.v||a.u-b.u);
  for(const {i,x,y,z} of cells){
   tile(x,y,z);
@@ -73,7 +73,7 @@ export function drawTerrace(c:CanvasRenderingContext2D,scene:TerraceScene,s:Terr
  }
  // In-view orientation indicator. The four axes rotate with the camera, not with the crate.
  num('NESW'[r],2,34,'left',8);
- label('push',64,57,'center');
+ label('push',64,56,'center',6);
  const overlay=cut?'time':pause?'pause':s.phase===1?'win':s.phase===2?'blocked':null;
  if(overlay){rect(6,23,116,18,ink.shadow);c.strokeStyle=ink.accent;c.strokeRect(6.5,23.5,115,17);label(overlay,64,28,'center',9);}
 }

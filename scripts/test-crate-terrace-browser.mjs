@@ -88,6 +88,7 @@ try{
    await root.evaluate(e=>e.focus());
    await d.route(boards[8].win.slice(4),[1]);await d.want('phase',1);
   }else await d.win(8);
+  const after=await lcd.boundingBox();assert.ok(after&&Math.abs(after.y-g.y)<1&&Math.abs(after.x-g.x)<1&&Math.abs(after.width-g.width)<1,'LCD stable across feedback at '+w);
   assert.deepEqual((await proofState(page)).ends,[true]);assert.equal((await proofState(page)).found,1);assert.equal((await proofState(page)).audio,0);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),terraceSave),null);
   if(proof&&(w===390||w===844))await page.screenshot({path:join(proof,'terrace-'+engine+'-'+w+'.png')});

@@ -51,7 +51,7 @@ export function CrateTerraceWorkshop({embedded=false,paused=false,palette='origi
  const canAct=()=>!!machine.current.core&&!current.current.paused&&!current.current.hostTimedOut&&!document.hidden;
  const held=()=>Array.from(input.current.keys.values()).concat(Array.from(input.current.touch.values())).reduce((a,b)=>a|b,input.current.pad|(input.current.latch?B:0));
  function clear(){
-  const i=input.current;i.keys.clear();i.touch.clear();i.pad=0;i.blockPad=true;i.latch=false;setLatched(false);
+  const hadB=!!(held()&B),i=input.current;i.keys.clear();i.touch.clear();i.pad=0;i.blockPad=true;i.latch=false;setLatched(false);if(hadB)redraw();
  }
  function begin(){
   const v=machine.current;if(!v.core)return;
@@ -106,7 +106,7 @@ export function CrateTerraceWorkshop({embedded=false,paused=false,palette='origi
     if(o.paused||o.hostTimedOut||document.hidden){if(i.pad)i.blockPad=true;i.pad=0;}
     else{
      if(!p)i.blockPad=false;
-     if(!i.blockPad){const edge=p&~i.pad;i.pad=p;
+     if(!i.blockPad){const old=i.pad,edge=p&~old;i.pad=p;if((old&B)&&!(p&B))redraw();
       // At most one intentional direction event per sample.
       if(edge)actionRef.current(edge&15?edge&15:edge&A?A:edge&B?B:edge&MENU?MENU:0,held());
      }
@@ -134,7 +134,7 @@ export function CrateTerraceWorkshop({embedded=false,paused=false,palette='origi
   const k=keys[e.key.length===1?e.key.toLowerCase():e.key];
   if(!k||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||embedded&&k===MENU||((e.key===' '||e.key==='Enter')&&e.target instanceof HTMLButtonElement))return;
   e.preventDefault();const i=input.current;
-  if(!down){i.keys.delete(e.code);return;}
+  if(!down){i.keys.delete(e.code);if(k===B)redraw();return;}
   if(e.repeat||i.keys.has(e.code)||!canAct())return;
   i.keys.set(e.code,k);action(k,held());
  }
@@ -142,9 +142,9 @@ export function CrateTerraceWorkshop({embedded=false,paused=false,palette='origi
   if(!canAct()||e.button!==0)return;
   e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const i=input.current;i.touch.set(e.pointerId,k);i.lastPointer=performance.now();root.current?.focus({preventScroll:true});action(k,held());
  }
- function lift(e:ReactPointerEvent<HTMLButtonElement>){input.current.touch.delete(e.pointerId);input.current.lastPointer=performance.now();}
+ function lift(e:ReactPointerEvent<HTMLButtonElement>){const k=input.current.touch.get(e.pointerId);input.current.touch.delete(e.pointerId);input.current.lastPointer=performance.now();if(k===B)redraw();}
  const btn=(k:number,label:string)=><button key={k} type="button" data-terrace-control={k} className={k===MENU?'arduboy-case-reset':'arduboy-control'}
-  aria-label={label} aria-pressed={k===B?latched:undefined} disabled={status!=='ok'||paused||hostTimedOut} onPointerDown={e=>pointer(e,k)} onPointerUp={lift} onPointerCancel={lift} onLostPointerCapture={lift}
+  aria-label={label} data-held={k===B&&!!(held()&B)||undefined} aria-pressed={k===B?latched:undefined} disabled={status!=='ok'||paused||hostTimedOut} onPointerDown={e=>pointer(e,k)} onPointerUp={lift} onPointerCancel={lift} onLostPointerCapture={lift}
   onClick={e=>{if(e.detail||!canAct()||performance.now()-input.current.lastPointer<=350)return;
    if(k===B&&machine.current.scene==='field'&&!machine.current.pause&&!machine.current.core?.terrace_get(0)){input.current.latch=!input.current.latch;setLatched(input.current.latch);}
    else action(k,held());
