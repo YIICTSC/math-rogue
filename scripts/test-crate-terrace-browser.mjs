@@ -49,12 +49,20 @@ try{
   await root.locator('[data-terrace-control="16"]:enabled').waitFor({timeout:12000});
   const advance=ms=>page.clock.runFor(ms),hold=async key=>{await page.keyboard.down(key);return()=>page.keyboard.up(key);};
   const reach=async(f,name)=>{for(let i=0;i<80;i++){if(await f())return;await advance(17);}throw Error(name+' missing');};
-  const tapControl=touch?mask=>root.locator('[data-terrace-control="'+mask+'"]').tap({timeout:3000}):undefined;
+  const tapControl=touch?async mask=>{
+   const button=root.locator('[data-terrace-control="'+mask+'"]'),box=await button.boundingBox();
+   assert.ok(box&&await button.isVisible()&&await button.isEnabled(),'visible enabled real control '+mask);
+   // Clock is deliberately paused for deterministic long waits. WebKit locator
+   // actionability otherwise waits forever for its two animation frames.
+   if(engine==='webkit')await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+   else await button.tap({timeout:3000});
+  }:undefined;
   const d=terraceDriver({host:root,advance,hold,reach,tapControl});
   return {page,root,advance,hold,d,errors};
  }
  const proofState=p=>p.evaluate(()=>window.terraceProof);
  for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[1280,800]]){
+  console.log(engine+' viewport '+w+'x'+h);
   const {page,root,advance,d,hold,errors}=await harness(w,h,'?short&host');
   let lcd=root.locator('canvas'),g=await lcd.boundingBox();assert.ok(g&&Math.abs(g.width/g.height-2)<.06,'2:1 LCD '+w);
   assert.equal(await lcd.getAttribute('width'),'128');assert.equal(await lcd.getAttribute('height'),'64');assert.equal(await lcd.getAttribute('data-terrace-lang'),'2');
