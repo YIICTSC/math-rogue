@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { dismissWebPlayLimitNotice } from './fixtures/web-play-limit-notice.mjs';
 
 const origin=process.env.APP_URL||'http://127.0.0.1:4197/';
 assert(['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname),'Use an anonymous local app, never a live service');
@@ -17,6 +18,7 @@ const b=(p,name)=>p.getByRole('button',{name,exact:true});
 const pSel='.placement-tcg-board-half.player .placement-tcg-lane';
 const save='learning_rogue_placement_tcg_run_v2';
 async function dismiss(p) {
+ await dismissWebPlayLimitNotice(p);
  for (const name of ['あとで','後で','ランキングに参加しない','あとで決める']) {
   const ctl=p.getByText(name,{exact:true}).filter({visible:true}).first();
   if(await ctl.isVisible())await ctl.click({timeout:1200}).catch(()=>{});
@@ -26,11 +28,16 @@ async function openRoute(p){
  await p.goto(origin,{waitUntil:'domcontentloaded',timeout:90_000});
  const menu=b(p,'ミニゲーム');
  await menu.waitFor({timeout:70_000});
- for(let i=0;i<6;i++){
+ const game=p.locator('button[data-mini-game-id=LEARNING_TCG]');
+ for(let i=0;i<8;i++){
    await dismiss(p);
-   if(await menu.click({timeout:2200}).then(()=>true,()=>false))break;
+   if(await game.isVisible())break;
+   await menu.click({timeout:2400}).catch(()=>{});
+   if(await game.waitFor({timeout:1700}).then(()=>true,()=>false))break;
  }
- await p.locator('button[data-mini-game-id=LEARNING_TCG]').click();
+ assert(await game.isVisible(),'TCG not found in the real selector: '+(await p.locator('body').innerText()).slice(0,1200));
+ assert.equal(await game.getAttribute('data-mini-game-locked'),null,'Seven-clear fixture must unlock the actual game');
+ await game.click();
  const mode=b(p,'この条件で開始');
  for(let i=0;i<8;i++){await dismiss(p);if(await mode.isVisible())break;await p.waitForTimeout(160);}
  if(!await mode.isEnabled())await p.getByRole('button',{name:/1ケタのたし算/}).first().click();
