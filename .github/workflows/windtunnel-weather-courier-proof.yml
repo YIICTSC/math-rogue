@@ -1,0 +1,83 @@
+name: Wind-Tunnel Weather Courier isolated proof
+on:
+  push:
+    branches: ['codex/rush-windtunnel-weather-courier-142']
+    paths:
+      - '.github/workflows/windtunnel-weather-courier-proof.yml'
+      - 'native-arcade/windtunnel-weather-courier/**'
+      - 'public/arcade/windtunnel-weather-courier/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-windtunnel-weather-courier.webp'
+      - 'src/mini-games/after-school-rush/pocket/windtunnel-weather-courier/**'
+      - 'scripts/build-windtunnel-weather-courier.sh'
+      - 'scripts/test-wind-tunnel-*.mjs'
+      - 'scripts/fixtures/wind-tunnel-*'
+permissions:
+  contents: read
+concurrency:
+  group: rush-windtunnel-142-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-and-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check the reference and compare the original native and WASM flights
+        run: |
+          set -euo pipefail
+          remote=https://raw.githubusercontent.com/BHSPitMonkey/Helii-Arduboy/decfbc3e4fac8d7e162129947f1b13749cc8ef73
+          curl -fsSL --retry 3 "$remote/LICENSE" -o "$RUNNER_TEMP/helii-license"
+          curl -fsSL --retry 3 "$remote/README.md" -o "$RUNNER_TEMP/helii-readme"
+          curl -fsSL --retry 3 "$remote/Player.cpp" -o "$RUNNER_TEMP/helii-physics"
+          curl -fsSL --retry 3 "$remote/CaveManager.cpp" -o "$RUNNER_TEMP/helii-walls"
+          test "$(git hash-object "$RUNNER_TEMP/helii-license")" = 6bfcfa5b5350f063eabbdb8dcdfdc78245ab983b
+          test "$(git hash-object "$RUNNER_TEMP/helii-readme")" = a7930199a1228243539eb71d9e890aa8bf0b7c73
+          test "$(git hash-object "$RUNNER_TEMP/helii-physics")" = 7bc9df5ee9d5dce18f56741f75e2ac5b02c50e07
+          test "$(git hash-object "$RUNNER_TEMP/helii-walls")" = 10ad9b9d8e992f5b0fd90a5fa6304c4db0458cb8
+          cmp "$RUNNER_TEMP/helii-license" public/arcade/windtunnel-weather-courier/COPYING.txt
+          scripts/build-windtunnel-weather-courier.sh "$RUNNER_TEMP/tunnel-1.wasm"
+          scripts/build-windtunnel-weather-courier.sh "$RUNNER_TEMP/tunnel-2.wasm"
+          cmp "$RUNNER_TEMP/tunnel-1.wasm" "$RUNNER_TEMP/tunnel-2.wasm"
+          cmp "$RUNNER_TEMP/tunnel-1.wasm" public/arcade/windtunnel-weather-courier/core.wasm
+          clang++-19 -std=c++17 -O2 -Wall -Wextra -Werror native-arcade/windtunnel-weather-courier/core.cpp scripts/fixtures/wind-tunnel-native.cpp -o "$RUNNER_TEMP/tunnel"
+          node scripts/test-wind-tunnel-core.mjs "$RUNNER_TEMP/tunnel" "$RUNNER_TEMP/tunnel-1.wasm"
+          sha256sum "$RUNNER_TEMP/tunnel-1.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate strict runtime TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/windtunnel-weather-courier/WindtunnelWeatherCourier.tsx
+      - run: pnpm exec playwright install --with-deps "${{ matrix.engine }}"
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Play actual flights, save progress, and recapture the released ring scene
+        run: node scripts/test-wind-tunnel-browser.mjs
+        env:
+          TUNNEL_ENGINE: ${{ matrix.engine }}
+          TUNNEL_PROOF: wind-tunnel-proof
+          TUNNEL_VERIFY_CAPTURE_BYTES: ${{ matrix.engine == 'chromium' && '1' || '0' }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wind-tunnel-${{ matrix.engine }}-cabinet
+          path: wind-tunnel-proof
+          if-no-files-found: ignore
