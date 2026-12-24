@@ -13,5 +13,5 @@ export function useStarMusic(w:World,page:StarMusicContext['page'],question:bool
  const scope=useRef<ReturnType<typeof audioService.acquireBgmScene>|null>(null),latest=useRef(candidate);
  const song=page==='journal'&&!journalFromEnding?latest.current:candidate;latest.current=song;
  useEffect(()=>{const s=latest.current;scope.current=audioService.acquireBgmScene(s.type,s.options,30);return()=>{scope.current?.();scope.current=null;};},[]);
- useEffect(()=>{scope.current?.update(song.type,song.options);},[song.type,song.options.mode,song.options.theme]);
+ useEffect(()=>{scope.current?.update(song.type,song.options);},[song.type,song.options.mode,song.options.theme,song.options.newModeAsset]);
 }

@@ -1,0 +1,87 @@
+name: Star Tide 36-region soundtrack preliminary proof
+on:
+  push:
+    branches: ['codex/star-tide-ace-region-proof']
+permissions:
+  contents: read
+jobs:
+  actual-region-playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/star-tide/
+            /public/sprites/mini-game-launcher/star-tide.webp
+            /public/sfx/star-tide/
+            /public/bgm-new/star-tide/
+            /public/web-audio/bgm-new/star-tide/
+            /public/bgm-new/dungeon_library.mp3
+            /public/web-audio/bgm-new/dungeon_library.ogg
+            /public/bgm-new/dungeon_music.mp3
+            /public/web-audio/bgm-new/dungeon_music.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm-new/dungeon_science.mp3
+            /public/web-audio/bgm-new/dungeon_science.ogg
+            /public/bgm-new/high-school/event.mp3
+            /public/web-audio/bgm-new/high-school/event.ogg
+            /public/bgm-new/high-school/menu.mp3
+            /public/web-audio/bgm-new/high-school/menu.ogg
+            /public/bgm-new/magic-female/event.mp3
+            /public/web-audio/bgm-new/magic-female/event.ogg
+            /public/bgm-new/magic-female/math.mp3
+            /public/web-audio/bgm-new/magic-female/math.ogg
+            /public/bgm-new/magic-female/relic_select.mp3
+            /public/web-audio/bgm-new/magic-female/relic_select.ogg
+            /public/bgm-new/magic-female/victory.mp3
+            /public/web-audio/bgm-new/magic-female/victory.ogg
+            /public/bgm-new/magic-male/event.mp3
+            /public/web-audio/bgm-new/magic-male/event.ogg
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/high-school/event.mp3
+            /public/web-audio/bgm/high-school/event.ogg
+            /public/bgm/magic-male/event.mp3
+            /public/web-audio/bgm/magic-male/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-star-tide-region-proof.mjs
+        env:
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
