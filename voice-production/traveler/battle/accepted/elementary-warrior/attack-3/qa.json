@@ -1,0 +1,117 @@
+{
+  "speaker": "elementary-warrior",
+  "clip": "attack-3",
+  "action": "attack",
+  "text": "そこだ！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。短く明瞭な攻撃アクション。台詞が先。鋭い立ち上がり、語尾は止める。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.35,
+  "seed": 193626076,
+  "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "そこだ!",
+    "reading": "そこだ",
+    "expected_reading": "そこだ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.12501512467861176,
+    "peak": 0.782193124294281,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "そ",
+        "start": 0.0,
+        "end": 0.58,
+        "probability": 0.9604763388633728
+      },
+      {
+        "text": "こ",
+        "start": 0.58,
+        "end": 0.74,
+        "probability": 0.997806966304779
+      },
+      {
+        "text": "だ!",
+        "start": 0.74,
+        "end": 0.94,
+        "probability": 0.9741562008857727
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.9400000000000001,
+    "tail_after_asr": 1.1102230246251565e-16
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "そこだ!",
+    "reading": "そこだ",
+    "expected_reading": "そこだ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.09252026677131653,
+    "peak": 0.5655878782272339,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "そ",
+        "start": 0.0,
+        "end": 0.58,
+        "probability": 0.9672468900680542
+      },
+      {
+        "text": "こ",
+        "start": 0.58,
+        "end": 0.76,
+        "probability": 0.9976593255996704
+      },
+      {
+        "text": "だ!",
+        "start": 0.76,
+        "end": 0.94,
+        "probability": 0.9840756058692932
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.92,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "そこだ!",
+    "reading": "そこだ",
+    "expected_reading": "そこだ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.0885162204504013,
+    "peak": 0.552804708480835,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "そ",
+        "start": 0.0,
+        "end": 0.58,
+        "probability": 0.9583007097244263
+      },
+      {
+        "text": "こ",
+        "start": 0.58,
+        "end": 0.76,
+        "probability": 0.9974755644798279
+      },
+      {
+        "text": "だ!",
+        "start": 0.76,
+        "end": 0.96,
+        "probability": 0.9807714819908142
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.92,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "d90c3b3e4109508e71f4316080a58b51a9ba599dd1ec6ca443ebabc63b2f2b52",
+    "clip.mp3": "e62bc877b543f5099e0bc1c28a12ad637f50e92c0f1b6d01a520cc27c5cf5d44"
+  }
+}

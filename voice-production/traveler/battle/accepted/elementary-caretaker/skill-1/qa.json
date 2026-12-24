@@ -1,0 +1,135 @@
+{
+  "speaker": "elementary-caretaker",
+  "clip": "skill-1",
+  "action": "skill",
+  "text": "ほかくネット！",
+  "caption": "小学生くらいの男の子。柔らかく丸い中音、素朴で温かい。慎重な思いやり、勇気を出すと芯が強い。。技の発動。子どものキャラクター本来の声を保ち、言葉を明瞭に。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.52,
+  "seed": 1616620608,
+  "reference_sha256": "533b59ffbfd8f12856a26cf8a06ca677074232a6f77c39f4fb386398fb72754b",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "捕獲ネット",
+    "reading": "ほかくねっと",
+    "expected_reading": "ほかくねっと",
+    "exact": true,
+    "duration": 1.52,
+    "rms": 0.14650166034698486,
+    "peak": 0.9171098470687866,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "捕",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9289745390415192
+      },
+      {
+        "text": "獲",
+        "start": 0.48,
+        "end": 0.7,
+        "probability": 0.991570383310318
+      },
+      {
+        "text": "ネ",
+        "start": 0.7,
+        "end": 0.94,
+        "probability": 0.9237425625324249
+      },
+      {
+        "text": "ット",
+        "start": 0.94,
+        "end": 1.14,
+        "probability": 0.9991951584815979
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.06,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "捕獲ネット",
+    "reading": "ほかくねっと",
+    "expected_reading": "ほかくねっと",
+    "exact": true,
+    "duration": 1.52,
+    "rms": 0.11129125207662582,
+    "peak": 0.6933786869049072,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "捕",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9369719922542572
+      },
+      {
+        "text": "獲",
+        "start": 0.48,
+        "end": 0.7,
+        "probability": 0.9905769526958466
+      },
+      {
+        "text": "ネ",
+        "start": 0.7,
+        "end": 0.94,
+        "probability": 0.91544109582901
+      },
+      {
+        "text": "ット",
+        "start": 0.94,
+        "end": 1.12,
+        "probability": 0.9991616010665894
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.06,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "捕獲ネット",
+    "reading": "ほかくねっと",
+    "expected_reading": "ほかくねっと",
+    "exact": true,
+    "duration": 1.52,
+    "rms": 0.10593824833631516,
+    "peak": 0.6617931127548218,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "捕",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9271307289600372
+      },
+      {
+        "text": "獲",
+        "start": 0.48,
+        "end": 0.7,
+        "probability": 0.9911609888076782
+      },
+      {
+        "text": "ネ",
+        "start": 0.7,
+        "end": 0.94,
+        "probability": 0.9171420335769653
+      },
+      {
+        "text": "ット",
+        "start": 0.94,
+        "end": 1.14,
+        "probability": 0.9992594122886658
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.06,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "376edca198b6b788f074deb2978464ddb59fbd2e6c77726e3624c42d9908505e",
+    "clip.mp3": "64e5d35dbc1a7715c7f4ca1c26bb2560b8c49463afbae0779232ac5dffd3f828"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "speaker": "elementary-warrior",
+  "clip": "skill-1",
+  "action": "skill",
+  "text": "とつげきだ！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。技の発動。子どものキャラクター本来の声を保ち、言葉を明瞭に。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.38,
+  "seed": 917363906,
+  "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "突撃だ!",
+    "reading": "とつげきだ",
+    "expected_reading": "とつげきだ",
+    "exact": true,
+    "duration": 1.38,
+    "rms": 0.12692169845104218,
+    "peak": 0.9698084592819214,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "突",
+        "start": 0.0,
+        "end": 0.52,
+        "probability": 0.9243040084838867
+      },
+      {
+        "text": "撃",
+        "start": 0.52,
+        "end": 0.76,
+        "probability": 0.9985150396823883
+      },
+      {
+        "text": "だ!",
+        "start": 0.76,
+        "end": 1.04,
+        "probability": 0.9810413718223572
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.96,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "突撃だ!",
+    "reading": "とつげきだ",
+    "expected_reading": "とつげきだ",
+    "exact": true,
+    "duration": 1.38,
+    "rms": 0.0928386002779007,
+    "peak": 0.7302783131599426,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "突",
+        "start": 0.0,
+        "end": 0.52,
+        "probability": 0.9078406095504761
+      },
+      {
+        "text": "撃",
+        "start": 0.52,
+        "end": 0.74,
+        "probability": 0.998604953289032
+      },
+      {
+        "text": "だ!",
+        "start": 0.74,
+        "end": 1.04,
+        "probability": 0.9775075316429138
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.96,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "突撃だ!",
+    "reading": "とつげきだ",
+    "expected_reading": "とつげきだ",
+    "exact": true,
+    "duration": 1.38,
+    "rms": 0.08887239545583725,
+    "peak": 0.6823493838310242,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "突",
+        "start": 0.0,
+        "end": 0.52,
+        "probability": 0.9263604283332825
+      },
+      {
+        "text": "撃",
+        "start": 0.52,
+        "end": 0.76,
+        "probability": 0.9985867440700531
+      },
+      {
+        "text": "だ!",
+        "start": 0.76,
+        "end": 1.04,
+        "probability": 0.9808351993560791
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.96,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "be83be36adc95f05c11cf0f7b977da01427cd571410a8afad77af22cb8a22dcc",
+    "clip.mp3": "d689f25c6f3305a48ac04d0449efe9086a4393b9e5b249e48a8282cbd3bb2255"
+  }
+}

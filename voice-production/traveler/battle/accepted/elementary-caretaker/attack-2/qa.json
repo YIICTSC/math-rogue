@@ -1,0 +1,99 @@
+{
+  "speaker": "elementary-caretaker",
+  "clip": "attack-2",
+  "action": "attack",
+  "text": "それっ！",
+  "caption": "小学生くらいの男の子。柔らかく丸い中音、素朴で温かい。慎重な思いやり、勇気を出すと芯が強い。。短く明瞭な攻撃アクション。台詞が先。鋭い立ち上がり、語尾は止める。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.35,
+  "seed": 1537622969,
+  "reference_sha256": "533b59ffbfd8f12856a26cf8a06ca677074232a6f77c39f4fb386398fb72754b",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "それっ!",
+    "reading": "それっ",
+    "expected_reading": "それっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.11318142712116241,
+    "peak": 0.7207119464874268,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "それ",
+        "start": 0.0,
+        "end": 0.68,
+        "probability": 0.4984385371208191
+      },
+      {
+        "text": "っ!",
+        "start": 0.68,
+        "end": 1.1,
+        "probability": 0.7190731763839722
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.78,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "それっ!",
+    "reading": "それっ",
+    "expected_reading": "それっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.08711577206850052,
+    "peak": 0.5668725967407227,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "それ",
+        "start": 0.0,
+        "end": 0.68,
+        "probability": 0.5321705937385559
+      },
+      {
+        "text": "っ!",
+        "start": 0.68,
+        "end": 1.1,
+        "probability": 0.7520931363105774
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.78,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "それっ!",
+    "reading": "それっ",
+    "expected_reading": "それっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.08276733756065369,
+    "peak": 0.5283827185630798,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "それ",
+        "start": 0.0,
+        "end": 0.68,
+        "probability": 0.48121604323387146
+      },
+      {
+        "text": "っ!",
+        "start": 0.68,
+        "end": 1.1,
+        "probability": 0.7152878046035767
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.78,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "d8389a8886f6629612c5ebc36b7012935341437e9e1c18a8678af2c8444698e9",
+    "clip.mp3": "4e5d441690bac17e6f3f90cdc8b6aa43c0ca23a57c0773300b14ae172d6494aa"
+  }
+}

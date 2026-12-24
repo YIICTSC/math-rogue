@@ -1,0 +1,189 @@
+{
+  "speaker": "elementary-warrior",
+  "clip": "skill-2",
+  "action": "skill",
+  "text": "ランドセルアタック！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。技の発動。子どものキャラクター本来の声を保ち、言葉を明瞭に。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.94,
+  "seed": 914987901,
+  "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "ランドセルアタック",
+    "reading": "らんどせるあたっく",
+    "expected_reading": "らんどせるあたっく",
+    "exact": true,
+    "duration": 1.94,
+    "rms": 0.13952966034412384,
+    "peak": 0.9703521728515625,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "ラ",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.9002322554588318
+      },
+      {
+        "text": "ンド",
+        "start": 0.54,
+        "end": 0.72,
+        "probability": 0.9974949359893799
+      },
+      {
+        "text": "セ",
+        "start": 0.72,
+        "end": 0.84,
+        "probability": 0.9341379404067993
+      },
+      {
+        "text": "ル",
+        "start": 0.84,
+        "end": 0.98,
+        "probability": 0.996757447719574
+      },
+      {
+        "text": "ア",
+        "start": 0.98,
+        "end": 1.18,
+        "probability": 0.9604980945587158
+      },
+      {
+        "text": "タ",
+        "start": 1.18,
+        "end": 1.36,
+        "probability": 0.9959663152694702
+      },
+      {
+        "text": "ック",
+        "start": 1.36,
+        "end": 1.56,
+        "probability": 0.9946244359016418
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.52,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "ランドセルアタック",
+    "reading": "らんどせるあたっく",
+    "expected_reading": "らんどせるあたっく",
+    "exact": true,
+    "duration": 1.94,
+    "rms": 0.09978212416172028,
+    "peak": 0.7023147940635681,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "ラ",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.892515242099762
+      },
+      {
+        "text": "ンド",
+        "start": 0.54,
+        "end": 0.72,
+        "probability": 0.9972752928733826
+      },
+      {
+        "text": "セ",
+        "start": 0.72,
+        "end": 0.84,
+        "probability": 0.9488722681999207
+      },
+      {
+        "text": "ル",
+        "start": 0.84,
+        "end": 0.98,
+        "probability": 0.9967993497848511
+      },
+      {
+        "text": "ア",
+        "start": 0.98,
+        "end": 1.18,
+        "probability": 0.9578247666358948
+      },
+      {
+        "text": "タ",
+        "start": 1.18,
+        "end": 1.36,
+        "probability": 0.9958815574645996
+      },
+      {
+        "text": "ック",
+        "start": 1.36,
+        "end": 1.56,
+        "probability": 0.995161235332489
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.52,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "ランドセルアタック",
+    "reading": "らんどせるあたっく",
+    "expected_reading": "らんどせるあたっく",
+    "exact": true,
+    "duration": 1.94,
+    "rms": 0.09536392241716385,
+    "peak": 0.6620485186576843,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "ラ",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.9043052792549133
+      },
+      {
+        "text": "ンド",
+        "start": 0.54,
+        "end": 0.72,
+        "probability": 0.9970941543579102
+      },
+      {
+        "text": "セ",
+        "start": 0.72,
+        "end": 0.84,
+        "probability": 0.9356450438499451
+      },
+      {
+        "text": "ル",
+        "start": 0.84,
+        "end": 0.98,
+        "probability": 0.996551513671875
+      },
+      {
+        "text": "ア",
+        "start": 0.98,
+        "end": 1.18,
+        "probability": 0.9546346664428711
+      },
+      {
+        "text": "タ",
+        "start": 1.18,
+        "end": 1.36,
+        "probability": 0.995895266532898
+      },
+      {
+        "text": "ック",
+        "start": 1.36,
+        "end": 1.56,
+        "probability": 0.995527446269989
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.52,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "ca8d4ae9cc79f97ef050e3925605aa30b83ee36f4bda93c8dbc1d0d126f8f9ca",
+    "clip.mp3": "c30959227930cc4a4a1a471c9837898b5944ad409f2ecdcb5d6fb46fc1a64874"
+  }
+}

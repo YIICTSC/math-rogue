@@ -1,0 +1,117 @@
+{
+  "speaker": "elementary-warrior",
+  "clip": "attack-2",
+  "action": "attack",
+  "text": "えいっ！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。短く明瞭な攻撃アクション。台詞が先。鋭い立ち上がり、語尾は止める。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.35,
+  "seed": 74665202,
+  "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "えいっ!",
+    "reading": "えいっ",
+    "expected_reading": "えいっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.0966423973441124,
+    "peak": 0.5693700313568115,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "え",
+        "start": 0.0,
+        "end": 0.7,
+        "probability": 0.4362802505493164
+      },
+      {
+        "text": "い",
+        "start": 0.7,
+        "end": 0.94,
+        "probability": 0.4892617464065552
+      },
+      {
+        "text": "っ!",
+        "start": 0.94,
+        "end": 1.1,
+        "probability": 0.626416027545929
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.92,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "えいっ!",
+    "reading": "えいっ",
+    "expected_reading": "えいっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.07543962448835373,
+    "peak": 0.42756837606430054,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "え",
+        "start": 0.0,
+        "end": 0.68,
+        "probability": 0.41003966331481934
+      },
+      {
+        "text": "い",
+        "start": 0.68,
+        "end": 0.96,
+        "probability": 0.457106351852417
+      },
+      {
+        "text": "っ!",
+        "start": 0.96,
+        "end": 1.1,
+        "probability": 0.5379184484481812
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.9,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "えいっ!",
+    "reading": "えいっ",
+    "expected_reading": "えいっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.07204192876815796,
+    "peak": 0.42481958866119385,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "え",
+        "start": 0.0,
+        "end": 0.7,
+        "probability": 0.38488712906837463
+      },
+      {
+        "text": "い",
+        "start": 0.7,
+        "end": 0.94,
+        "probability": 0.5209980010986328
+      },
+      {
+        "text": "っ!",
+        "start": 0.94,
+        "end": 1.1,
+        "probability": 0.5709724426269531
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.88,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "2498ca1da3efeea751ab3e50c0e10699aa99ea0acb1507d939b75f88d19702ca",
+    "clip.mp3": "a058a24fce651c4d8202d8e6596549aab1260541dfaa0ca6e5fada41b8ffcd3f"
+  }
+}

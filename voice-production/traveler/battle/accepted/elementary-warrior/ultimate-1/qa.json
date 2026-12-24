@@ -1,0 +1,297 @@
+{
+  "speaker": "elementary-warrior",
+  "clip": "ultimate-1",
+  "action": "ultimate",
+  "text": "みんなの力で、思いっきりいくぞ！",
+  "caption": "小学生くらいの男の子。明るい中高音、自然な少年の声、快活でまっすぐ、勢い。幼児のように高すぎない。。とっておきの技。自信と勢い、声を張る場合も自然な発声。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 2.92,
+  "seed": 1856450492,
+  "reference_sha256": "ed5e906af74b111b6902c50f48f420d76ba39f6433f765982ff56d3b5352cc1c",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "みんなの力で思いっきり行くぞ",
+    "reading": "みんなのちからでおもいっきりいくぞ",
+    "expected_reading": "みんなのちからでおもいっきりいくぞ",
+    "exact": true,
+    "duration": 2.92,
+    "rms": 0.14444512128829956,
+    "peak": 0.961695671081543,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9076467156410217
+      },
+      {
+        "text": "んな",
+        "start": 0.48,
+        "end": 0.62,
+        "probability": 0.9797596335411072
+      },
+      {
+        "text": "の",
+        "start": 0.62,
+        "end": 0.78,
+        "probability": 0.9921740293502808
+      },
+      {
+        "text": "力",
+        "start": 0.78,
+        "end": 0.96,
+        "probability": 0.9757804870605469
+      },
+      {
+        "text": "で",
+        "start": 0.96,
+        "end": 1.62,
+        "probability": 0.9831516742706299
+      },
+      {
+        "text": "思",
+        "start": 1.62,
+        "end": 1.82,
+        "probability": 0.8145829439163208
+      },
+      {
+        "text": "い",
+        "start": 1.82,
+        "end": 1.98,
+        "probability": 0.9874241948127747
+      },
+      {
+        "text": "っ",
+        "start": 1.98,
+        "end": 2.02,
+        "probability": 0.9833691716194153
+      },
+      {
+        "text": "き",
+        "start": 2.02,
+        "end": 2.08,
+        "probability": 0.9524235129356384
+      },
+      {
+        "text": "り",
+        "start": 2.08,
+        "end": 2.16,
+        "probability": 0.9997221827507019
+      },
+      {
+        "text": "行",
+        "start": 2.16,
+        "end": 2.24,
+        "probability": 0.633654773235321
+      },
+      {
+        "text": "く",
+        "start": 2.24,
+        "end": 2.38,
+        "probability": 0.9982911944389343
+      },
+      {
+        "text": "ぞ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.9962729215621948
+      }
+    ],
+    "gaps": [],
+    "last_sound": 2.48,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "みんなの力で思いっきり行くぞ",
+    "reading": "みんなのちからでおもいっきりいくぞ",
+    "expected_reading": "みんなのちからでおもいっきりいくぞ",
+    "exact": true,
+    "duration": 2.92,
+    "rms": 0.10587476938962936,
+    "peak": 0.699032723903656,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9000232219696045
+      },
+      {
+        "text": "んな",
+        "start": 0.48,
+        "end": 0.64,
+        "probability": 0.9792987108230591
+      },
+      {
+        "text": "の",
+        "start": 0.64,
+        "end": 0.78,
+        "probability": 0.9931926131248474
+      },
+      {
+        "text": "力",
+        "start": 0.78,
+        "end": 0.96,
+        "probability": 0.9781920313835144
+      },
+      {
+        "text": "で",
+        "start": 0.96,
+        "end": 1.62,
+        "probability": 0.9851144552230835
+      },
+      {
+        "text": "思",
+        "start": 1.62,
+        "end": 1.82,
+        "probability": 0.83400958776474
+      },
+      {
+        "text": "い",
+        "start": 1.82,
+        "end": 1.98,
+        "probability": 0.9887155890464783
+      },
+      {
+        "text": "っ",
+        "start": 1.98,
+        "end": 2.04,
+        "probability": 0.9870713353157043
+      },
+      {
+        "text": "き",
+        "start": 2.04,
+        "end": 2.08,
+        "probability": 0.9574005007743835
+      },
+      {
+        "text": "り",
+        "start": 2.08,
+        "end": 2.16,
+        "probability": 0.9997544884681702
+      },
+      {
+        "text": "行",
+        "start": 2.16,
+        "end": 2.24,
+        "probability": 0.572833240032196
+      },
+      {
+        "text": "く",
+        "start": 2.24,
+        "end": 2.38,
+        "probability": 0.998066246509552
+      },
+      {
+        "text": "ぞ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.9961202144622803
+      }
+    ],
+    "gaps": [],
+    "last_sound": 2.46,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "みんなの力で思いっきり行くぞ",
+    "reading": "みんなのちからでおもいっきりいくぞ",
+    "expected_reading": "みんなのちからでおもいっきりいくぞ",
+    "exact": true,
+    "duration": 2.92,
+    "rms": 0.10072392225265503,
+    "peak": 0.6752715706825256,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "み",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.9151199460029602
+      },
+      {
+        "text": "んな",
+        "start": 0.48,
+        "end": 0.64,
+        "probability": 0.9751410484313965
+      },
+      {
+        "text": "の",
+        "start": 0.64,
+        "end": 0.78,
+        "probability": 0.9915114045143127
+      },
+      {
+        "text": "力",
+        "start": 0.78,
+        "end": 0.96,
+        "probability": 0.9820851683616638
+      },
+      {
+        "text": "で",
+        "start": 0.96,
+        "end": 1.62,
+        "probability": 0.9815784692764282
+      },
+      {
+        "text": "思",
+        "start": 1.62,
+        "end": 1.82,
+        "probability": 0.8167738318443298
+      },
+      {
+        "text": "い",
+        "start": 1.82,
+        "end": 1.98,
+        "probability": 0.991373598575592
+      },
+      {
+        "text": "っ",
+        "start": 1.98,
+        "end": 2.04,
+        "probability": 0.9809649586677551
+      },
+      {
+        "text": "き",
+        "start": 2.04,
+        "end": 2.08,
+        "probability": 0.9471322298049927
+      },
+      {
+        "text": "り",
+        "start": 2.08,
+        "end": 2.16,
+        "probability": 0.9997161030769348
+      },
+      {
+        "text": "行",
+        "start": 2.16,
+        "end": 2.24,
+        "probability": 0.5652382969856262
+      },
+      {
+        "text": "く",
+        "start": 2.24,
+        "end": 2.38,
+        "probability": 0.9982165694236755
+      },
+      {
+        "text": "ぞ",
+        "start": 2.38,
+        "end": 2.5,
+        "probability": 0.9960243701934814
+      }
+    ],
+    "gaps": [],
+    "last_sound": 2.46,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "8d7ff763a4b8388affc99cc6c73328f9147c640c95be0d048698930e2e2dba9c",
+    "clip.mp3": "759281a4ffaa12dbb9f62a87ca7aaf79888c25a22792bd31e7dd41b57ad7a282"
+  }
+}

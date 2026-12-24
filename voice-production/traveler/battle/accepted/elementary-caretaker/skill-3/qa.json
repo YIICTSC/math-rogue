@@ -1,0 +1,153 @@
+{
+  "speaker": "elementary-caretaker",
+  "clip": "skill-3",
+  "action": "skill",
+  "text": "逃がさないよ！",
+  "caption": "小学生くらいの男の子。柔らかく丸い中音、素朴で温かい。慎重な思いやり、勇気を出すと芯が強い。。技の発動。子どものキャラクター本来の声を保ち、言葉を明瞭に。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.66,
+  "seed": 74340090,
+  "reference_sha256": "533b59ffbfd8f12856a26cf8a06ca677074232a6f77c39f4fb386398fb72754b",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "逃がさないよ",
+    "reading": "にがさないよ",
+    "expected_reading": "にがさないよ",
+    "exact": true,
+    "duration": 1.66,
+    "rms": 0.13663822412490845,
+    "peak": 0.7820284366607666,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "逃",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.970302551984787
+      },
+      {
+        "text": "が",
+        "start": 0.54,
+        "end": 0.7,
+        "probability": 0.9393200278282166
+      },
+      {
+        "text": "さ",
+        "start": 0.7,
+        "end": 0.82,
+        "probability": 0.9959641695022583
+      },
+      {
+        "text": "ない",
+        "start": 0.82,
+        "end": 0.96,
+        "probability": 0.9965110421180725
+      },
+      {
+        "text": "よ",
+        "start": 0.96,
+        "end": 1.24,
+        "probability": 0.9339592456817627
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.24,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "逃がさないよ",
+    "reading": "にがさないよ",
+    "expected_reading": "にがさないよ",
+    "exact": true,
+    "duration": 1.66,
+    "rms": 0.10705696791410446,
+    "peak": 0.5928770303726196,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "逃",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.9611302614212036
+      },
+      {
+        "text": "が",
+        "start": 0.54,
+        "end": 0.7,
+        "probability": 0.9379817247390747
+      },
+      {
+        "text": "さ",
+        "start": 0.7,
+        "end": 0.82,
+        "probability": 0.9952131509780884
+      },
+      {
+        "text": "ない",
+        "start": 0.82,
+        "end": 0.96,
+        "probability": 0.996631920337677
+      },
+      {
+        "text": "よ",
+        "start": 0.96,
+        "end": 1.24,
+        "probability": 0.9148449897766113
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.24,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "逃がさないよ",
+    "reading": "にがさないよ",
+    "expected_reading": "にがさないよ",
+    "exact": true,
+    "duration": 1.66,
+    "rms": 0.10143648087978363,
+    "peak": 0.5657747983932495,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "逃",
+        "start": 0.0,
+        "end": 0.54,
+        "probability": 0.9684005677700043
+      },
+      {
+        "text": "が",
+        "start": 0.54,
+        "end": 0.7,
+        "probability": 0.9281094670295715
+      },
+      {
+        "text": "さ",
+        "start": 0.7,
+        "end": 0.82,
+        "probability": 0.9959390163421631
+      },
+      {
+        "text": "ない",
+        "start": 0.82,
+        "end": 0.96,
+        "probability": 0.9961179494857788
+      },
+      {
+        "text": "よ",
+        "start": 0.96,
+        "end": 1.24,
+        "probability": 0.9092448949813843
+      }
+    ],
+    "gaps": [],
+    "last_sound": 1.24,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "e47c5779c470e013982f1551e5a5bf9087c32b9e3a9b72af01cd7078defc99a0",
+    "clip.mp3": "37c3876919ebafab7852902e3b355f9d982a71a199e93c05d522e02d3c44beae"
+  }
+}

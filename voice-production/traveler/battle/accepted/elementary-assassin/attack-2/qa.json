@@ -1,0 +1,99 @@
+{
+  "speaker": "elementary-assassin",
+  "clip": "attack-2",
+  "action": "attack",
+  "text": "はっ！",
+  "caption": "小学生高学年の男の子。少年らしい中低音、少し息を含む乾いた声。短く鋭く、口数が少ない。内に優しさ、大人の声ではない。。短く明瞭な攻撃アクション。台詞が先。鋭い立ち上がり、語尾は止める。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 1.35,
+  "seed": 235067679,
+  "reference_sha256": "64e480498e00e12aed3b295c8711a01068806e66d8577efc8ce3608d515be7f9",
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "はっ!",
+    "reading": "はっ",
+    "expected_reading": "はっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.10342350602149963,
+    "peak": 0.9981586933135986,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "は",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.5984005928039551
+      },
+      {
+        "text": "っ!",
+        "start": 0.48,
+        "end": 0.94,
+        "probability": 0.8801358342170715
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.8,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "はっ",
+    "reading": "はっ",
+    "expected_reading": "はっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.07114177197217941,
+    "peak": 0.7079882621765137,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "は",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.6344276666641235
+      },
+      {
+        "text": "っ",
+        "start": 0.48,
+        "end": 1.02,
+        "probability": 0.873081386089325
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.68,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "はっ",
+    "reading": "はっ",
+    "expected_reading": "はっ",
+    "exact": true,
+    "duration": 1.35,
+    "rms": 0.0682930052280426,
+    "peak": 0.6582902669906616,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "は",
+        "start": 0.0,
+        "end": 0.48,
+        "probability": 0.6581189632415771
+      },
+      {
+        "text": "っ",
+        "start": 0.48,
+        "end": 0.94,
+        "probability": 0.8906046748161316
+      }
+    ],
+    "gaps": [],
+    "last_sound": 0.68,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "clip.ogg": "011a47d1b4c352ab5293d197fae082e98064b48a76a27f7103b4b5df619e078a",
+    "clip.mp3": "4cbb7fdd750ae03a77a7123a6d3ce5d9fd00b84a31e8b4e355d794b3956ba475"
+  }
+}
