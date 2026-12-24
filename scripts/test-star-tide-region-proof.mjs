@@ -49,16 +49,16 @@ if(platform!=='web')process.env.VITE_PAID_EDITION='true';
 const prefix='/bgm-new/star-tide/ace/';
 const server=await createServer({configFile:'./vite.config.ts',cacheDir:'node_modules/.vite-star-tide-score-'+platform,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true},plugins:[{name:'star-tide-test-checkpoint',enforce:'pre',transform(code,id){
  if(!id.endsWith('/star-tide/StarTide.tsx'))return;
- const anchor=' const view=useRef(page);';
- assert(code.includes(anchor),'Actual Star Tide source checkpoint');
- return code.replace(anchor,' (window as any).__starMusicGame={w,setPage,setQuestion,refresh};'+anchor);
+ const anchor=/const\s+view\s*=\s*(?:React\.)?useRef\(\s*page\s*\)\s*;/;
+ assert(anchor.test(code),'Actual Star Tide source checkpoint');
+ return code.replace(anchor,match=>'globalThis.__starMusicGame={w,setPage,setQuestion,refresh};'+match);
 }}]});
 let browser;
 try {
  await server.listen();
  const origin=server.resolvedUrls.local[0],errors=[],requests=[];
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||process.env.CHROME_BINARY_FOR_TESTS||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required','--mute-audio']});
- const context=await browser.newContext({viewport:platform==='ios'?{width:390,height:844}:{width:1280,height:800},hasTouch:platform==='ios',isMobile:platform==='ios'});
+ const context=await browser.newContext({locale:'ja-JP',viewport:platform==='ios'?{width:390,height:844}:{width:1280,height:800},hasTouch:platform==='ios',isMobile:platform==='ios'});
  let rejectedExt='';
  await context.route(/^https?:\/\//,route=>{
   const url=new URL(route.request().url());if(url.origin!==new URL(origin).origin)return route.abort();
@@ -71,6 +71,7 @@ try {
   localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
   localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
   localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+  localStorage.setItem('pixel_spire_problem_set_view_v1','standard');
   window.__starMedia=[];const play=HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play=function(...args){const source=this.currentSrc||this.src;if(source)window.__starMedia.push({media:this,source});return play.apply(this,args);};
  });
