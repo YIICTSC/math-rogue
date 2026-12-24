@@ -1,0 +1,4 @@
+Freestanding WebAssembly, no imports. Clang/LLD 19.
+sh scripts/build-single-ennead-starcard.sh public/arcade/single-ennead-starcard/core.wasm
+STAR_NATIVE=1 sh scripts/build-single-ennead-starcard.sh /tmp/starcard-native
+node scripts/test-single-ennead-starcard-native.mjs /tmp/starcard-native public/arcade/single-ennead-starcard/core.wasm

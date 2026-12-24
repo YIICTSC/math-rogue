@@ -1,0 +1,103 @@
+name: Single Ennead Starcard Court cabinet proof
+on:
+  push:
+    branches: ['codex/rush-single-ennead-starcard-147']
+    paths:
+      - '.github/workflows/single-ennead-starcard-proof.yml'
+      - 'vendor/learning-rogue-single-ennead-starcard/**'
+      - 'src/mini-games/after-school-rush/pocket/single-ennead-starcard/**'
+      - 'public/arcade/single-ennead-starcard/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-single-ennead-starcard.webp'
+      - 'scripts/*single-ennead-starcard*'
+      - 'scripts/fixtures/*single-ennead-starcard*'
+permissions:
+  contents: read
+concurrency:
+  group: single-ennead-starcard-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-single-ennead-starcard
+            public/arcade/single-ennead-starcard
+            scripts/build-single-ennead-starcard.sh
+            scripts/test-single-ennead-starcard-native.mjs
+            scripts/fixtures/single-ennead-starcard-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check pinned rights, reproducible native/WASM and independent rule tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/justecorruptio/single_ennead/b93c5e8faba09b4d185b2db6d92fe1d5b469f4d1
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/star-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/star-readme"
+          curl -fsSL --retry 2 "$src/game.cpp" -o "$RUNNER_TEMP/star-rule"
+          curl -fsSL --retry 2 "$src/rules.h" -o "$RUNNER_TEMP/star-rules"
+          test "$(git hash-object "$RUNNER_TEMP/star-license")" = bac4b0326c3db2adaa370647c5bd45b72a39e531
+          test "$(git hash-object "$RUNNER_TEMP/star-readme")" = 5b6658246a7cd5bd51e360f61382f19e7580c1fe
+          test "$(git hash-object "$RUNNER_TEMP/star-rule")" = 9d90ea71fd1127e3427435d9320d1d7e61529d58
+          test "$(git hash-object "$RUNNER_TEMP/star-rules")" = ef5298cbc9b2ac39c5585829ad5fe90e971a64e0
+          cmp "$RUNNER_TEMP/star-license" public/arcade/single-ennead-starcard/COPYING.txt
+          sh scripts/build-single-ennead-starcard.sh "$RUNNER_TEMP/star1.wasm"
+          sh scripts/build-single-ennead-starcard.sh "$RUNNER_TEMP/star2.wasm"
+          cmp "$RUNNER_TEMP/star1.wasm" "$RUNNER_TEMP/star2.wasm"
+          STAR_NATIVE=1 sh scripts/build-single-ennead-starcard.sh "$RUNNER_TEMP/star-native"
+          node scripts/test-single-ennead-starcard-native.mjs "$RUNNER_TEMP/star-native" "$RUNNER_TEMP/star1.wasm"
+          if [ -f public/arcade/single-ennead-starcard/core.wasm ]; then
+            cmp "$RUNNER_TEMP/star1.wasm" public/arcade/single-ennead-starcard/core.wasm
+          else
+            printf 'STARCARD_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/star1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/star1.wasm"
+          git hash-object "$RUNNER_TEMP/star1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/single-ennead-starcard/StarcardCourt.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play actual cabinet at five viewport sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-single-ennead-starcard.sh "$RUNNER_TEMP/stars.wasm"
+          if [ -f public/arcade/single-ennead-starcard/core.wasm ]; then
+            cmp "$RUNNER_TEMP/stars.wasm" public/arcade/single-ennead-starcard/core.wasm
+          else
+            export STAR_TEMP_WASM="$RUNNER_TEMP/stars.wasm"
+          fi
+          node scripts/test-single-ennead-starcard-browser.mjs
+          sha256sum star-proof/yard--pocket-single-ennead-starcard.webp
+          git hash-object star-proof/yard--pocket-single-ennead-starcard.webp
+        env:
+          STAR_ENGINE: ${{ matrix.browser }}
+          STAR_PROOF: star-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-cabinet-${{ matrix.browser }}
+          path: star-proof
+          if-no-files-found: ignore
