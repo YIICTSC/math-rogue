@@ -83,7 +83,6 @@ jobs:
       VITE_APP_PLATFORM: ${{ matrix.platform }}
       VITE_WEB_PERFORMANCE_MODE: ${{ matrix.performance }}
       VITE_ANDROID_BUNDLED_ASSETS: 'false'
-      KOTOBA_ACE_QA_OUTPUT: ${{ runner.temp }}/kotoba-ace-${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -131,7 +130,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Decode all four tracks through normal mini-game UI and verify actual scene transitions
-        run: node scripts/test-kotoba-ace-browser.mjs
+        run: KOTOBA_ACE_QA_OUTPUT="$RUNNER_TEMP/kotoba-ace-${{ matrix.variant }}" node scripts/test-kotoba-ace-browser.mjs
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
