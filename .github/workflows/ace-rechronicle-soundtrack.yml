@@ -1,0 +1,174 @@
+name: Combined ACE soundtrack proof - RE CHRONICLE
+on:
+  push:
+    branches: ['codex/ace-rechronicle-pixel-integration-1224']
+    paths:
+      - 'src/mini-games/re-chronicle/chronicleMusic.ts'
+      - 'src/mini-games/re-chronicle/ReChronicle.tsx'
+      - 'src/services/audioService.ts'
+      - 'public/bgm-new/re-chronicle/ace/**'
+      - 'public/web-audio/bgm-new/re-chronicle/ace/**'
+      - 'scripts/test-re-chronicle-music.mjs'
+      - 'scripts/test-re-chronicle-ace-*.mjs'
+      - 'scripts/fixtures/re-chronicle-ace.tsx'
+      - '.github/workflows/ace-rechronicle-soundtrack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rechronicle-ace-soundtrack-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/re-chronicle/ace/
+            /public/web-audio/bgm-new/re-chronicle/ace/
+            /public/bgm-new/knowledge-traveler/ace/
+            /public/web-audio/bgm-new/knowledge-traveler/ace/
+            /public/bgm-new/lost-world/ace/
+            /public/web-audio/bgm-new/lost-world/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-re-chronicle-music.mjs
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/re-chronicle/ace/
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/knowledge-traveler/ace/
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/lost-world/ace/
+      - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Verify exact clean sources, codecs and asset-pack placement
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node scripts/test-re-chronicle-ace-assets.mjs
+      - name: Verify all 30 approved combined recording bytes
+        run: |
+          sha256sum -c <<'EOF'
+          86133eb0fb8c7ba22b4fb7562388af028c4c735aeec26d0eb431b97c51806cdf  public/bgm-new/re-chronicle/ace/01-title.mp3
+          9ad5bf1ce839b1fa3a16be98d997c9b2ccf5565f50ba688465a4545ab20a1ac2  public/bgm-new/re-chronicle/ace/02-explore.mp3
+          cff58b9b702d0fb91897b6bcb37a44f83db1f76e9dcf71f4188590e7dab6f4fe  public/bgm-new/re-chronicle/ace/03-guardian.mp3
+          8d7531a78e622ed7ebb5c390fd6f8eca628ed9d61e900ca3c5a56b956de6ea08  public/bgm-new/re-chronicle/ace/04-final-boss.mp3
+          8b041de9ae6c792db5fde4cb5054c910ebdfa41b32be79bd7add65c468bf208f  public/bgm-new/re-chronicle/ace/05-ending.mp3
+          8b30db370c63e04a742d52884ac01b314f0cb287da13627eb33e926a6a2722ab  public/bgm-new/re-chronicle/ace/06-bell-tower.mp3
+          1c3373797bcb9e77e60595f880f37173f90be915eb42dc115771d3124fb17561  public/bgm-new/re-chronicle/ace/07-library.mp3
+          e40f3da2086fcb625be87df769e7bfd43dbf99f6d0ee01d39f45825a64620c39  public/web-audio/bgm-new/re-chronicle/ace/01-title.ogg
+          a790419a5ec2d8e97b62d5add5d415e19adf2c7a21d666ad662bb12a4add8585  public/web-audio/bgm-new/re-chronicle/ace/02-explore.ogg
+          c13ddacc9127c3c7ba2c5c4cffe7cac78773e9bc9c6b6d00b90df2d4cdb9afcc  public/web-audio/bgm-new/re-chronicle/ace/03-guardian.ogg
+          8ce02409fcea49466698ad59e98fc05840d89d841f072f69a34f44d210291245  public/web-audio/bgm-new/re-chronicle/ace/04-final-boss.ogg
+          769dcc518d34b1d39298d08607cfe3a8630fad60e71520977826c27a6263a13b  public/web-audio/bgm-new/re-chronicle/ace/05-ending.ogg
+          3c56855f100c9b1122f73ba894895513d86875644500fafd3d26e1b8547bb437  public/web-audio/bgm-new/re-chronicle/ace/06-bell-tower.ogg
+          54a040ffcab52c6d5ff651c0f029136c2bbaf549afa6e7ff0858700649209d69  public/web-audio/bgm-new/re-chronicle/ace/07-library.ogg
+          46e6529d1f2d86f975566de93d0724390def445f989a51d7f91e01fc77ce5ee3  public/bgm-new/knowledge-traveler/ace/01-title.mp3
+          ae418a6be71b0167f52587af977220aecabfb2c80a2c0d5d2197aace705f3b74  public/bgm-new/knowledge-traveler/ace/02-field.mp3
+          6791672422840bae51e5ba6f5033e73c58857a091fb44124a2aab3a005e3507c  public/bgm-new/knowledge-traveler/ace/03-battle.mp3
+          fa4af605500440b2522c36d5a87cb41df1a272ab91bf925689801392793c8ee6  public/bgm-new/knowledge-traveler/ace/04-ending.mp3
+          8a78712f97790ce5fe350b14321ccd65bc5ef3dc513a3a98b108d6d0ab4c737d  public/web-audio/bgm-new/knowledge-traveler/ace/01-title.ogg
+          85d0b0817a5df04a231e5287b355ba10b3dc53e4ca461fe292fa49e22eb95645  public/web-audio/bgm-new/knowledge-traveler/ace/02-field.ogg
+          2dcd480b974a34b0764aa693bd76e41624a8dcea4bd0636dbf8edce6a20e6ee4  public/web-audio/bgm-new/knowledge-traveler/ace/03-battle.ogg
+          60157d11f88a1c623e7f0eab3f286a5b3153aa5431bc50757eb7194038ca0378  public/web-audio/bgm-new/knowledge-traveler/ace/04-ending.ogg
+          ede70a1bd4308986596e1b18b475bd5a15dfcdab5b26129c2090754925c893aa  public/bgm-new/lost-world/ace/01-title.mp3
+          ab504242211c3d13ddf6908f19076fb06173a331f50124eb2f1c5ae93a543c97  public/bgm-new/lost-world/ace/02-field.mp3
+          85ee60809eabe00accd6c1bab51689bf0bf8fff599a00cdcf962a1812ca51fd7  public/bgm-new/lost-world/ace/03-battle.mp3
+          250d29b112c5aed0e5f9cb4a37ab5d325e49b57f42ecbd2615dd560e3a1e0647  public/bgm-new/lost-world/ace/04-ending.mp3
+          54868da4ef267a5b3631bb0c9cc8d6a11fc1c5a6f7fa74b4d16df0c095a7ee8b  public/web-audio/bgm-new/lost-world/ace/01-title.ogg
+          ac2bbeab641353810d72f81ec861afe16cb35f8b7de8e0c53b01f251c7e0ec1e  public/web-audio/bgm-new/lost-world/ace/02-field.ogg
+          63f941989d73c9f39ab38e97fbb87e851fbfbb8d2bd116ea086aa61afc6503aa  public/web-audio/bgm-new/lost-world/ace/03-battle.ogg
+          3935d535370ca46e7c39a19ff4e67a11a72c41d794f54915edbed5a630632e8c  public/web-audio/bgm-new/lost-world/ace/04-ending.ogg
+          EOF
+  real-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: web-ogg
+            platform: web
+            web: 'true'
+            fallback: '0'
+          - profile: web-mp3-fallback
+            platform: web
+            web: 'true'
+            fallback: '1'
+          - profile: android-ogg
+            platform: android
+            web: 'false'
+            fallback: '0'
+          - profile: steam-ogg
+            platform: steam
+            web: 'false'
+            fallback: '0'
+          - profile: ios-mp3
+            platform: ios
+            web: 'false'
+            fallback: '0'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      RC_ACE_FORCE_MP3: ${{ matrix.fallback }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /.agents/skills/pixelcore/assets/engine/
+            /public/bgm-new/re-chronicle/ace/
+            /public/web-audio/bgm-new/re-chronicle/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/map.mp3
+            /public/bgm/mid_boss.mp3
+            /public/bgm/final_boss.mp3
+            /public/bgm/reward.mp3
+            /public/bgm/dungeon_music.mp3
+            /public/bgm-new/star-tide/reward.mp3
+            /public/bgm-new/school_psyche.mp3
+            /public/bgm-new/dungeon_science.mp3
+            /public/bgm-new/dungeon_library.mp3
+            /public/bgm-new/dungeon_boss.mp3
+            /public/bgm-new/dungeon_music.mp3
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/sprites/mini-game-titles/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node --experimental-strip-types scripts/test-re-chronicle-ace-browser.mjs
