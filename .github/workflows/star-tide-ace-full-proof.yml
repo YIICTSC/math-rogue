@@ -1,0 +1,283 @@
+name: Star Tide complete 52-scene ACE soundtrack proof
+on:
+  push:
+    branches: ['codex/star-tide-ace-full-proof']
+permissions:
+  contents: read
+jobs:
+  media-and-distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/star-tide/
+            /public/sprites/mini-game-launcher/star-tide.webp
+            /public/sfx/star-tide/
+            /public/bgm-new/star-tide/
+            /public/web-audio/bgm-new/star-tide/
+            /public/bgm-new/dungeon_library.mp3
+            /public/web-audio/bgm-new/dungeon_library.ogg
+            /public/bgm-new/dungeon_music.mp3
+            /public/web-audio/bgm-new/dungeon_music.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm-new/dungeon_science.mp3
+            /public/web-audio/bgm-new/dungeon_science.ogg
+            /public/bgm-new/high-school/event.mp3
+            /public/web-audio/bgm-new/high-school/event.ogg
+            /public/bgm-new/high-school/menu.mp3
+            /public/web-audio/bgm-new/high-school/menu.ogg
+            /public/bgm-new/magic-female/event.mp3
+            /public/web-audio/bgm-new/magic-female/event.ogg
+            /public/bgm-new/magic-female/math.mp3
+            /public/web-audio/bgm-new/magic-female/math.ogg
+            /public/bgm-new/magic-female/relic_select.mp3
+            /public/web-audio/bgm-new/magic-female/relic_select.ogg
+            /public/bgm-new/magic-female/victory.mp3
+            /public/web-audio/bgm-new/magic-female/victory.ogg
+            /public/bgm-new/magic-male/event.mp3
+            /public/web-audio/bgm-new/magic-male/event.ogg
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/high-school/event.mp3
+            /public/web-audio/bgm/high-school/event.ogg
+            /public/bgm/magic-male/event.mp3
+            /public/web-audio/bgm/magic-male/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /assets/star-tide/
+            /public/android-asset-pack-manifest.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Proof-only workflow and previous catalogue isolation
+        run: |
+          set -euo pipefail
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/star-tide-ace-full-proof.yml'
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const before = JSON.parse(execFileSync('git',['show','HEAD^^:public/android-asset-pack-manifest.json'],{maxBuffer:20*1024*1024}));
+          const after = JSON.parse(fs.readFileSync('public/android-asset-pack-manifest.json','utf8'));
+          for (const [id,oldPack] of Object.entries(before.packs)) {
+            assert.deepEqual(after.packs[id].files.filter(f=>!f.path.startsWith('bgm-new/star-tide/ace/')),oldPack.files);
+          }
+          const changed=execFileSync('git',['diff','--name-only','HEAD^^','HEAD^'],{encoding:'utf8'}).trim().split('\n');
+          const allowed=['src/mini-games/star-tide/music.ts','src/mini-games/star-tide/useStarMusic.ts','scripts/test-star-tide-music.mjs','scripts/helpers/star-tide-soundtrack-cases.mjs','scripts/test-star-tide-soundtrack-assets.mjs','assets/star-tide/ace-soundtrack.json','public/android-asset-pack-manifest.json','src/generated/androidAssetPackVersions.ts'];
+          assert(changed.every(p=>allowed.includes(p)||p.startsWith('public/bgm-new/star-tide/ace/')||p.startsWith('public/web-audio/bgm-new/star-tide/ace/')));
+          assert.equal(changed.filter(p=>p.startsWith('public/bgm-new/star-tide/ace/')).length,52);
+          assert.equal(changed.filter(p=>p.startsWith('public/web-audio/bgm-new/star-tide/ace/')).length,52);
+          JS
+      - name: Verify regenerated Android pack and generated Web paths
+        run: |
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/star-tide/ace/
+          git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+          node scripts/verify-android-asset-manifest.mjs
+          node scripts/generate-web-asset-manifest.mjs
+      - name: Exact SHA, codec and entire decode of all 104 actual audio files
+        run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+          node scripts/test-star-tide-soundtrack-assets.mjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web,ios,steam,android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/star-tide/
+            /public/sprites/mini-game-launcher/star-tide.webp
+            /public/sfx/star-tide/
+            /public/bgm-new/star-tide/
+            /public/web-audio/bgm-new/star-tide/
+            /public/bgm-new/dungeon_library.mp3
+            /public/web-audio/bgm-new/dungeon_library.ogg
+            /public/bgm-new/dungeon_music.mp3
+            /public/web-audio/bgm-new/dungeon_music.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm-new/dungeon_science.mp3
+            /public/web-audio/bgm-new/dungeon_science.ogg
+            /public/bgm-new/high-school/event.mp3
+            /public/web-audio/bgm-new/high-school/event.ogg
+            /public/bgm-new/high-school/menu.mp3
+            /public/web-audio/bgm-new/high-school/menu.ogg
+            /public/bgm-new/magic-female/event.mp3
+            /public/web-audio/bgm-new/magic-female/event.ogg
+            /public/bgm-new/magic-female/math.mp3
+            /public/web-audio/bgm-new/magic-female/math.ogg
+            /public/bgm-new/magic-female/relic_select.mp3
+            /public/web-audio/bgm-new/magic-female/relic_select.ogg
+            /public/bgm-new/magic-female/victory.mp3
+            /public/web-audio/bgm-new/magic-female/victory.ogg
+            /public/bgm-new/magic-male/event.mp3
+            /public/web-audio/bgm-new/magic-male/event.ogg
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/high-school/event.mp3
+            /public/web-audio/bgm/high-school/event.ogg
+            /public/bgm/magic-male/event.mp3
+            /public/web-audio/bgm/magic-male/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /assets/star-tide/
+            /public/android-asset-pack-manifest.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Actual unlocked game route and real decoded soundtrack
+        run: node scripts/test-star-tide-music.mjs
+        env:
+          VITE_APP_PLATFORM: ${{ matrix.platform }}
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+  gameplay-and-typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/star-tide/
+            /public/sprites/mini-game-launcher/star-tide.webp
+            /public/sfx/star-tide/
+            /public/bgm-new/star-tide/
+            /public/web-audio/bgm-new/star-tide/
+            /public/bgm-new/dungeon_library.mp3
+            /public/web-audio/bgm-new/dungeon_library.ogg
+            /public/bgm-new/dungeon_music.mp3
+            /public/web-audio/bgm-new/dungeon_music.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm-new/dungeon_science.mp3
+            /public/web-audio/bgm-new/dungeon_science.ogg
+            /public/bgm-new/high-school/event.mp3
+            /public/web-audio/bgm-new/high-school/event.ogg
+            /public/bgm-new/high-school/menu.mp3
+            /public/web-audio/bgm-new/high-school/menu.ogg
+            /public/bgm-new/magic-female/event.mp3
+            /public/web-audio/bgm-new/magic-female/event.ogg
+            /public/bgm-new/magic-female/math.mp3
+            /public/web-audio/bgm-new/magic-female/math.ogg
+            /public/bgm-new/magic-female/relic_select.mp3
+            /public/web-audio/bgm-new/magic-female/relic_select.ogg
+            /public/bgm-new/magic-female/victory.mp3
+            /public/web-audio/bgm-new/magic-female/victory.ogg
+            /public/bgm-new/magic-male/event.mp3
+            /public/web-audio/bgm-new/magic-male/event.ogg
+            /public/bgm-new/school_psyche.mp3
+            /public/web-audio/bgm-new/school_psyche.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/high-school/event.mp3
+            /public/web-audio/bgm/high-school/event.ogg
+            /public/bgm/magic-male/event.mp3
+            /public/web-audio/bgm/magic-male/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /assets/star-tide/
+            /public/android-asset-pack-manifest.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Existing scenario, map, combat, puzzles, learning and save regressions
+        run: |
+          node scripts/generate-web-asset-manifest.mjs
+          for name in test-star-tide test-star-tide-campaign test-star-tide-study test-star-tide-sky test-star-tide-actions test-star-tide-arpg test-star-tide-wild test-star-tide-polish test-star-tide-controls; do node "scripts/$name.mjs"; done
+      - run: node scripts/test-star-tide-music.mjs --routing-only
+      - run: NODE_OPTIONS=--max-old-space-size=6000 pnpm exec tsc --noEmit --project tsconfig.typecheck.json
