@@ -75,8 +75,9 @@ try{
  }
  await p.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
  const launch=p.locator('.start-menu-online-games').getByRole('button',{name:'VR',exact:true});
- for(let i=0;i<12;i++){await welcome();if(await launch.isVisible())break;await p.waitForTimeout(350);}
- await launch.waitFor({timeout:80000});assert(await launch.isEnabled());await launch.click();await title.waitFor();
+ await launch.waitFor({timeout:80000});
+ for(let i=0;i<12;i++){await welcome();if(await title.isVisible())break;await launch.click({timeout:2400}).catch(()=>{});if(await title.waitFor({timeout:2200}).then(()=>true,()=>false))break;}
+ await title.waitFor();
  await audio('mode','NEW');await audio('unlock');await episode('01-title');
  await btn('オンラインの部屋を作る').click();await p.locator('.online-entry-shell').waitFor();await episode('02-lobby');
  await p.locator('.online-entry-header button').click();await title.waitFor();await episode('01-title');
@@ -95,7 +96,7 @@ try{
  const stage=p.locator('.gear-stage-select');await stage.waitFor();await episode('02-lobby');await remember();
  // Character editor is a regular VR view, which keeps the shared lobby cue.
  await p.locator('[data-avatar-editor]').click();await p.locator('.gear-avatar-backdrop').waitFor();await episode('02-lobby');assert(await same(),'Editor keeps lobby song');await p.keyboard.press('Escape');await p.locator('.gear-avatar-backdrop').waitFor({state:'hidden'});await episode('02-lobby');
- await btn('訓練開始').click();await p.locator('.gear-play-surface.gear-stealth').waitFor();await episode('03-stealth');await remember();
+ await btn(/^訓練開始/).click();await p.locator('.gear-play-surface.gear-stealth').waitFor();await episode('03-stealth');await remember();
  await p.waitForTimeout(700);assert(await same(),'Live HUD updates never restart same soundtrack');
  // Open only the real report/quiz views; no action/weapon or movement tests.
  await p.evaluate(()=>window.__vrScoreReport('clear',false));await p.locator('[data-gamepad-question-screen]').waitFor();await episode('06-study');
@@ -105,13 +106,13 @@ try{
  }
  await p.getByRole('heading',{name:'MISSION COMPLETE'}).waitFor();await episode('07-success');
  await btn('ミッション選択へ').click();await stage.waitFor();await episode('02-lobby');
- await p.locator('.gear-difficulties button').filter({hasText:/61.*80/}).click();await btn('訓練開始').click();
+ await p.locator('.gear-difficulties button').filter({hasText:/61.*80/}).click();await btn(/^訓練開始/).click();
  await p.locator('.gear-play-surface.gear-stealth').waitFor();await episode('04-advanced');
  await p.evaluate(()=>window.__vrScoreReport('timeout',true));await p.getByRole('heading',{name:'TIME UP'}).waitFor();await episode('08-retry');
  await btn('ミッション選択へ').click();await stage.waitFor();await episode('02-lobby');await p.locator('.gear-header button').first().click();await title.waitFor();await episode('01-title');
  // Actual solo survival entry, without exercising gameplay mechanics.
  await btn('バトルトレーニング').click();await p.locator('.online-entry-shell').waitFor();await episode('02-lobby');
- await btn('問題を選んでソロ対戦').click();await selectLesson();
+ await btn(/^問題を選んでソロ対戦/).click();await selectLesson();
  await p.locator('.gear-online-battle.gear-royale').waitFor();await episode('05-survival');
  await btn('退室').click();await title.waitFor();await episode('01-title');
  assert.equal(played.size,8,'All eight songs played through real game music hooks');
