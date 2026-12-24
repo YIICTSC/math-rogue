@@ -1,0 +1,116 @@
+name: Lantern Shelter independent greenhouse and native cabinet proof
+on:
+  push:
+    branches: ['codex/rush-lantern-shelter-168']
+    paths:
+      - '.github/workflows/lantern-shelter-proof.yml'
+      - 'vendor/learning-rogue-lantern-shelter/**'
+      - 'public/arcade/lantern-shelter/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-shelter.webp'
+      - 'src/mini-games/after-school-rush/pocket/lantern-shelter/**'
+      - 'scripts/build-lantern-shelter.sh'
+      - 'scripts/test-lantern-shelter-*.mjs'
+      - 'scripts/fixtures/lantern-shelter-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: lantern-shelter-cabinet-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-lantern-shelter
+            public/arcade/lantern-shelter
+            scripts/build-lantern-shelter.sh
+            scripts/test-lantern-shelter-native.mjs
+            scripts/fixtures/lantern-shelter-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned native/WASM compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned provenance and exact independent greenhouse game
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/epbarger/night-raid/36e7fa0048d39e93d0c093e8ad0a6a55020681fe
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/lantern-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/lantern-readme"
+          test "$(git hash-object "$RUNNER_TEMP/lantern-license")" = d6953a849529907a9fc58cd1fcd599abb2207efa
+          test "$(git hash-object "$RUNNER_TEMP/lantern-readme")" = 94c5c4a452ce4432688708852ef3470a9e652751
+          cmp "$RUNNER_TEMP/lantern-license" public/arcade/lantern-shelter/COPYING.txt
+          grep -F 'No upstream source' public/arcade/lantern-shelter/SOURCE.txt
+          sh scripts/build-lantern-shelter.sh "$RUNNER_TEMP/lantern.wasm"
+          sh scripts/build-lantern-shelter.sh "$RUNNER_TEMP/lantern-repeat.wasm"
+          cmp "$RUNNER_TEMP/lantern.wasm" "$RUNNER_TEMP/lantern-repeat.wasm"
+          LANTERN_NATIVE=1 sh scripts/build-lantern-shelter.sh "$RUNNER_TEMP/lantern-native"
+          node scripts/test-lantern-shelter-native.mjs "$RUNNER_TEMP/lantern-native" "$RUNNER_TEMP/lantern.wasm"
+          if [ -f public/arcade/lantern-shelter/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lantern.wasm" public/arcade/lantern-shelter/core.wasm
+          else
+            printf 'LANTERN_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/lantern.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/lantern.wasm"
+          git hash-object "$RUNNER_TEMP/lantern.wasm"
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-lantern-shelter/
+            /public/arcade/lantern-shelter/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-shelter.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Strict TypeScript and native cabinet dependencies
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/lantern-shelter/LanternShelter.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet controls, light-slot behavior and actual gameplay frame
+        run: |
+          set -euo pipefail
+          sh scripts/build-lantern-shelter.sh "$RUNNER_TEMP/lantern-screen.wasm"
+          if [ -f public/arcade/lantern-shelter/core.wasm ]; then
+            cmp "$RUNNER_TEMP/lantern-screen.wasm" public/arcade/lantern-shelter/core.wasm
+          else
+            export LANTERN_TEMP_WASM="$RUNNER_TEMP/lantern-screen.wasm"
+          fi
+          node scripts/test-lantern-shelter-browser.mjs
+          thumb=lantern-proof/yard--pocket-lantern-shelter.webp
+          test -s "$thumb"
+          if [ "$LANTERN_ENGINE" = chromium ] && [ -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-shelter.webp ]; then
+            cmp "$thumb" public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-shelter.webp
+          fi
+          sha256sum "$thumb"
+        env:
+          LANTERN_PROOF: lantern-proof
+          LANTERN_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lantern-shelter-${{ matrix.engine }}-real-cabinets
+          path: lantern-proof
+          if-no-files-found: ignore
