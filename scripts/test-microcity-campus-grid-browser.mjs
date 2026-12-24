@@ -57,7 +57,7 @@ try{
   if(proof){await writeFile(join(proof,thumb),shot);await x.page.screenshot({path:join(proof,'real-campus-grid-connected.png')});}
   if(engine==='chromium'){const old=await readFile('public/sprites/after-school-rush/gameplay-thumbs/'+thumb).catch(e=>{if(e.code!=='ENOENT')throw e});if(old)assert.deepEqual(shot,old,'genuine canonical campus LCD');else console.log('CITY_WEBP_BASE64='+shot.toString('base64'));}
   for(const lang of ['en','ja','kana']){await x.page.locator('#lang').evaluate(b=>b.click());await x.d.wait('language',lang);assert.equal(await x.d.value('kind'),board);assert.equal(await x.d.value('powered'),power);assert.equal(await x.d.value('burn'),fire);}
-  await x.page.locator('#color').evaluate(b=>b.click());await x.d.wait('palette','original');assert.match(await x.host.locator('figcaption').textContent(),/しょうぼう/);
+  await x.page.locator('#color').evaluate(b=>b.click());await x.d.wait('palette','original');const kanaGuide=await x.host.locator('figcaption').textContent();assert.match(kanaGuide,/しょうぼう/);assert.match(kanaGuide,/8にん/);assert.doesNotMatch(kanaGuide,/[一-龯々]/u);
   await x.page.close();console.log('PASS real powered network and fire station LCD, three languages and monochrome unchanged');
  }
  let variant=0;

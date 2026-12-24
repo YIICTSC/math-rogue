@@ -14,7 +14,7 @@ const copy={
  start:['Aで街区選択。Bで戻る。','A selects a district. B returns.','Aで がいくを えらぶ。Bで もどる。'],
  select:['十字で街区か自由開発、Aで開始。途中の街区は続きから。','Choose a district or free development; A starts or resumes.','じゅうじで がいくか じゆうか、Aで はじめる。つづきも あそべる。'],
  full:['十字で場所、Bで道具変更、Aで建設または年度更新。発電所から電線で住宅へ。給電した消防で学校を守り、人口目標を達成。','D-pad places cursor; B cycles tools, A builds or ends the year. Link homes to power; a powered fire station protects the school. Meet population and yearly goals.','じゅうじで ばしょ、Bで どうぐ、Aで たてる/ねんど。でんせんで いえを つなぎ、しょうぼうで がっこうを まもる。じんこうを ふやそう。'],
- trial:['Bで電線・消防・住宅・撤去・年度を切替、Aで実行。発電所から住宅2軒と消防・学校を給電。学校を守り人口8人に。','B cycles wire, fire station, home, clear and year; A acts. Power two homes, the fire station and school. Protect the school and grow to 8 residents.','Bで でんせん・しょうぼう・いえ・かたづけ・ねんど、Aで けってい。2つの いえと しょうぼう・がっこうを つなぐ。8人に ふやそう。'],
+ trial:['Bで電線・消防・住宅・撤去・年度を切替、Aで実行。発電所から住宅2軒と消防・学校を給電。学校を守り人口8人に。','B cycles wire, fire station, home, clear and year; A acts. Power two homes, the fire station and school. Protect the school and grow to 8 residents.','Bで でんせん・しょうぼう・いえ・かたづけ・ねんど、Aで けってい。2つの いえと しょうぼう・がっこうを つなぐ。8にんに ふやそう。'],
  win:['街区完成！ Aで次、Bで街区選択。','District complete! A next; B selects.','がいくが できた！ Aで つぎ、Bで えらぶ。'],
  loss:['街区が目標を達成できなかった。Aでもう一度、Bで選択。','The campus target was missed. A retries; B selects.','もくひょうに とどかなかった。Aで もういちど、Bで えらぶ。'],
  pop:['人口','Population','じんこう'],funds:['予算','Funds','おかね'],year:['年度','Year','ねんど'],school:['学校','School','がっこう'],
