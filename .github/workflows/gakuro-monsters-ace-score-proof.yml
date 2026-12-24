@@ -4,6 +4,8 @@ on:
     branches: ['codex/gakuro-monsters-ace-score-20261224']
     paths:
       - '.github/workflows/gakuro-monsters-ace-score-proof.yml'
+      - 'scripts/test-gakuro-monsters-ace-browser.mjs'
+      - 'scripts/fixtures/gakuro-monsters-ace.tsx'
 permissions:
   contents: read
 concurrency:
