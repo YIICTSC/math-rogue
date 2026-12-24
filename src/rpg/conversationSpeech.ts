@@ -33,6 +33,10 @@ export function conversationSpeechSupported() {
 }
 
 function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>, config: ConversationVoice, signal?: AbortSignal): Promise<boolean> {
+  return playConversationSamples(() => ({audio: renderResidentVoice(moras, config), sampleRate: 22050, rate: 1}), signal);
+}
+
+export function playConversationSamples(render: () => {audio: Float32Array; sampleRate: number; rate: number}, signal?: AbortSignal): Promise<boolean> {
   return new Promise(resolve => {
     if (signal?.aborted) { resolve(false); return; }
     let source: AudioBufferSourceNode | undefined;
@@ -61,10 +65,10 @@ function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>
         if (ctx.state !== 'running' && !await resumeGameAudio(ctx)) { cancel(); return; }
         if (ended) return;
         if (!audioService.canPlayConversationVoice()) { cancel(); return; }
-        const samples = renderResidentVoice(moras, config);
-        const buffer = ctx.createBuffer(1, samples.length, 22050);
+        const {audio: samples, sampleRate, rate} = render();
+        const buffer = ctx.createBuffer(1, samples.length, sampleRate);
         buffer.getChannelData(0).set(samples);
-        source = ctx.createBufferSource(); source.buffer = buffer;
+        source = ctx.createBufferSource(); source.buffer = buffer; source.playbackRate.value = rate;
         gain = ctx.createGain(); gain.gain.value = Math.min(1, audioService.getVoiceVolume());
         source.connect(gain); gain.connect(ctx.destination);
         source.onended = () => finish(true);
@@ -73,7 +77,7 @@ function speakOriginal(moras: NonNullable<ReturnType<typeof residentVoiceMoras>>
           else gain?.gain.setTargetAtTime(Math.min(1, audioService.getVoiceVolume()), ctx.currentTime, .02);
         }, 60);
         clearTimeout(timeout);
-        timeout = setTimeout(cancel, buffer.duration * 1000 + 2000);
+        timeout = setTimeout(cancel, buffer.duration / rate * 1000 + 2000);
         source.start();
       })().catch(cancel);
     } catch { cancel(); }

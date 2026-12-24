@@ -1,0 +1,5 @@
+Kotoba Life — Apache 2.0 (see LICENSE). Runtime files from simulacra-inc/chibi-runtime npm chibi-runtime@0.4.0 (TTS and Yomi only). Models and dictionary by simulacra-inc, checked against js/catalog.mjs:
+https://huggingface.co/simulacra-inc/chibi-tts/resolve/f1d97065f3bd87586e2af41aef24e9acc8569c95/chibi-runtime/chibi-tts-int4.gguf
+https://huggingface.co/simulacra-inc/chibi-yomi/resolve/d76d99c3c193db5bdd3086cb1723e80fb70749fd/chibi-runtime/chibi-yomi-int4.gguf
+https://huggingface.co/simulacra-inc/chibi-yomi/resolve/d76d99c3c193db5bdd3086cb1723e80fb70749fd/words.tsv
+Local changes: js/tts.mjs and js/yomi.mjs use wasm/ instead of dist/ for the runtime path.
