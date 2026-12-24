@@ -1,0 +1,223 @@
+name: Frontier and Island exact release with current UI regressions
+on:
+  push:
+    branches: ['codex/ace-frontier-island-final-proof']
+permissions:
+  contents: read
+concurrency:
+  group: frontier-island-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/island/ace/
+            /public/web-audio/bgm-new/island/ace/
+            /public/bgm-new/frontier/ace/
+            /public/web-audio/bgm-new/frontier/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-gakuro-island-bgm-scopes.mjs
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/frontier/ace/
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/island/ace/
+      - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Install audio inspection tooling
+        run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: node scripts/test-island-ace-assets.mjs
+  real-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [ogg, mp3-fallback, ios-mp3]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      CIVIC_FALLBACK: '1'
+      ISLAND_ACE_FORCE_MP3: ${{ matrix.profile == 'mp3-fallback' && '1' || '0' }}
+      VITE_APP_PLATFORM: ${{ matrix.profile == 'ios-mp3' && 'ios' || 'web' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/island/ace/
+            /public/web-audio/bgm-new/island/ace/
+            /public/bgm/rest.mp3
+            /public/bgm/dungeon_library.mp3
+            /public/bgm/menu.mp3
+            /public/bgm/math.mp3
+            /public/bgm-new/rest.mp3
+            /public/bgm-new/dungeon_library.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/sprites/mini-game-titles/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-island-museum-music-browser.mjs
+  frontier-player:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm-new/frontier/
+            /public/web-audio/bgm-new/frontier/
+            /public/sprites/school-adventure/frontier-title-wide.webp
+            /public/sprites/school-adventure/frontier-title-portrait.webp
+            /public/sprites/mini-game-launcher/school-trpg.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify original exported and converted soundtrack bytes
+        run: |
+          sha256sum --check <<'ASSETS'
+          fc9029704e7f105e880ee7b8040fb8dd0cc440d5f16db9dc397c93d6ded02aae  public/bgm-new/frontier/ace/01-title.mp3
+          d95da4dd63408097e9d8b6685b83cfa16358ec0b89c0d180dce80e716dc89541  public/bgm-new/frontier/ace/02-explore.mp3
+          c436de43688b12e46f9388d7dd56188ee4daa563550a2794ac122b3dccf9c897  public/bgm-new/frontier/ace/03-battle.mp3
+          900c1a13b0e0ad22d8949e56ec8ac0730280231291c0ac5ffc8e82382e1bed4a  public/bgm-new/frontier/ace/04-camp.mp3
+          b650a3e619bfae719e898c1538e9c1f3577fd3efc2cea2bc2a19cbab6ab8d980  public/bgm-new/frontier/ace/05-results.mp3
+          fb3bebd8e45388e2a22f47d4026e7e3ab8a3fb9db2fc36a06ea75a33cdfbe426  public/web-audio/bgm-new/frontier/ace/01-title.ogg
+          0c64782d1bc2712f569471300936f815df72f3ef75df75a5e7400d736abeba55  public/web-audio/bgm-new/frontier/ace/02-explore.ogg
+          ae086046fb303c070090c64d55279ef6f8ab9765bacbdb9ac8249d0336a51611  public/web-audio/bgm-new/frontier/ace/03-battle.ogg
+          7067d1494852fd3bf61e0392ad3993e789b3d207dc36145e05f82683a15de1ff  public/web-audio/bgm-new/frontier/ace/04-camp.ogg
+          d42393e2d6853ad5ba7ab6043cee8c525be26f8c5609fcdb1d5a2467aec3c202  public/web-audio/bgm-new/frontier/ace/05-results.ogg
+          ASSETS
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/frontier/ace/
+          node scripts/generate-web-asset-manifest.mjs
+          node - <<'CHECK'
+          const a=require('./public/android-asset-pack-manifest.json').packs['audio-common'].files;
+          const w=require('./public/web-asset-manifest.json').packs.common.files;
+          if(a.filter(x=>x.path.startsWith('bgm-new/frontier/ace/')).length!==5)throw Error('missing Android tracks');
+          if(w.filter(x=>x.path.includes('bgm-new/frontier/ace/')).length!==10)throw Error('missing Web tracks');
+          CHECK
+      - name: Play through Frontier and story UI
+        run: node scripts/test-frontier-bgm-browser.mjs
+        env:
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+  waterline-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/bgm-new/island/ace
+            public/web-audio/bgm-new/island/ace
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-phase-eight" ISLAND_SOAK_RENDER=map ISLAND_SOAK_MINUTES=0 node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-combined-recovery
+          path: |
+            ${{ runner.temp }}/island-phase-eight/*.png
+            ${{ runner.temp }}/island-phase-eight/*.json
+          if-no-files-found: ignore
+  tcg-browser-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify placement through the main menu
+        shell: bash
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort >/tmp/gakuro-tcg-vite.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for n in {1..40}; do
+            if curl --fail --silent http://127.0.0.1:4197/ >/dev/null; then break; fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then cat /tmp/gakuro-tcg-vite.log; exit 1; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4197/ >/dev/null
+          APP_URL=http://127.0.0.1:4197/ node scripts/test-placement-tcg-targets-browser.mjs
+          APP_URL=http://127.0.0.1:4197/ node scripts/test-placement-tcg-mobile-log-browser.mjs
