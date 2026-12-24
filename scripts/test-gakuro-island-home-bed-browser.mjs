@@ -39,8 +39,12 @@ try{
   await page.evaluate(async({mode,level,legacy})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
    const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
-   const world=e.getIsland(state.seed),hall=world.entities.find(x=>x.id==='hall');
-   state.position=mode==='normal'?world.tiles.find(x=>Math.abs(x.x-hall.x)+Math.abs(x.z-hall.z)<=1&&e.canWalk(world,x)):h.homeEntrance(state);
+   const traversal=await import('/src/mini-games/gakuro-island/islandBridgeTopology.ts');
+   const world=traversal.getIslandTraversal(state),hall=world.entities.find(x=>x.id==='hall');
+   // Stand on the public-facing side of the actual workshop doorway.
+   const hallDoor={x:hall.x,z:hall.z+1},hallApproach={x:hallDoor.x,z:hallDoor.z+1};
+   if(!e.canWalk(world,hallDoor)||!e.canWalk(world,hallApproach))throw Error('Expected a walkable workshop approach');
+   state.position=mode==='normal'?hallApproach:h.homeEntrance(state);
    state.homeLevel=level;state.inventory.wood=4;state.inventory.stone=1;state.inventory.bed=1;state.energy=13;
    state.homeFurnishings=legacy;
    const record=JSON.parse(e.writeIslandSave(state));
@@ -61,7 +65,11 @@ try{
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
   await choose();
   if(mode==='normal'){
-   await b('工作台を開く').click();
+   const initial=await read();
+   const hallEntry=page.locator('[data-island-door-entry=hall]').filter({hasText:'工作台を開く'});
+   await hallEntry.click();
+   const atWorkshop=await read();
+   assert.deepEqual(atWorkshop.position,{x:initial.position.x,z:initial.position.z-1},'public workshop interaction uses the actual doorway');
    const workbench=page.getByRole('dialog',{name:'工作台'});
    assert.equal(await workbench.locator('[data-island-recipe=bed]').count(),0,'Craft actions are hidden until their category opens');
    await workbench.getByRole('button',{name:'道具をつくる',exact:true}).click();
@@ -87,10 +95,11 @@ try{
    await b('閉じる').click();
    const path=await page.evaluate(async()=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
-    const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),world=e.getIsland(state.seed),goal=h.homeEntrance(state);
+    const traversal=await import('/src/mini-games/gakuro-island/islandBridgeTopology.ts'),doorway=await import('/src/mini-games/gakuro-island/islandDoorway.ts');
+    const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),world=traversal.getIslandTraversal(state),goal=h.homeEntrance(state);
     const q=[[state.position,[]]],seen=new Set([state.position.x+','+state.position.z]);
     for(const [p,keys] of q){
-     if(Math.abs(p.x-goal.x)+Math.abs(p.z-goal.z)<=1)return keys;
+     if(doorway.nearbyIslandDoors([{key:'home',point:goal}],p,n=>e.canWalk(world,n)).length)return keys;
      for(const [dx,dz,key] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
       const n={x:p.x+dx,z:p.z+dz},id=n.x+','+n.z;
       if(!seen.has(id)&&e.canWalk(world,n)){seen.add(id);q.push([n,[...keys,key]]);}
