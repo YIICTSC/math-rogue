@@ -15,6 +15,12 @@ on:
       - 'scripts/fixtures/rush-native-audio.tsx'
       - 'scripts/fixtures/rush-title-navigation.mjs'
       - 'scripts/fixtures/rush-141-batch.mjs'
+      - 'scripts/fixtures/rush-145-batch.mjs'
+      - 'scripts/fixtures/wind-tunnel-driver.mjs'
+      - 'scripts/fixtures/wall-glow-skating-rush-driver.mjs'
+      - 'scripts/fixtures/display-shelf-rush-driver.mjs'
+      - 'scripts/fixtures/waterlab-pulse-driver.mjs'
+      - 'scripts/fixtures/waterlab-courses.json'
       - 'scripts/fixtures/skybridge-sprint-driver.mjs'
       - 'scripts/fixtures/word-specimens-rush-driver.mjs'
       - 'scripts/fixtures/komorebi-clinic-rush-driver.mjs'
@@ -648,7 +654,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 916 real paths (153/153/153/153/152/152).
+        # The full modulo partition retains 948 real paths (158 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

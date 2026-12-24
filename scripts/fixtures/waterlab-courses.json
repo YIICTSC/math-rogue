@@ -1,0 +1,890 @@
+[
+ {
+  "board": "...#.#.#..#..F.....#.#.....S.......G....#.#.#",
+  "queue": "-d|b---cva-b",
+  "route": [
+   27,
+   28,
+   29,
+   20,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   25,
+   34,
+   35
+  ],
+  "placements": [
+   {
+    "at": 28,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 29,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 20,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 11,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 12,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 13,
+    "filter": "F"
+   },
+   {
+    "at": 14,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 15,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 25,
+    "put": "v",
+    "decoyBefore": false
+   },
+   {
+    "at": 34,
+    "put": "a",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 13,
+  "valve": 25,
+  "decoyIndex": null
+ },
+ {
+  "board": "#.#.#.#.#S...#...G#.f.............#..#.#.#.#.",
+  "queue": "-ca->-d|b--b",
+  "route": [
+   9,
+   10,
+   11,
+   20,
+   29,
+   30,
+   31,
+   32,
+   33,
+   24,
+   15,
+   16,
+   17
+  ],
+  "placements": [
+   {
+    "at": 10,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 11,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 20,
+    "filter": "f"
+   },
+   {
+    "at": 29,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 30,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 31,
+    "put": ">",
+    "decoyBefore": false
+   },
+   {
+    "at": 32,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 33,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 24,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 15,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 20,
+  "valve": 31,
+  "decoyIndex": null
+ },
+ {
+  "board": "...................f....#.#..#.#...GS.#.#.#..",
+  "queue": "d||b---cv|a---b",
+  "route": [
+   36,
+   37,
+   28,
+   19,
+   10,
+   1,
+   2,
+   3,
+   4,
+   5,
+   14,
+   23,
+   32,
+   33,
+   34,
+   35
+  ],
+  "placements": [
+   {
+    "at": 37,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 28,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 19,
+    "filter": "f"
+   },
+   {
+    "at": 10,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 1,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 2,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 3,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 4,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 5,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 14,
+    "put": "v",
+    "decoyBefore": false
+   },
+   {
+    "at": 23,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 32,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 33,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 34,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 19,
+  "valve": 14,
+  "decoyIndex": null
+ },
+ {
+  "board": "#.#......#........S....#f#..#.#.#.#..#.#.#..G",
+  "queue": "--d^b--c||a--b",
+  "route": [
+   18,
+   19,
+   20,
+   21,
+   12,
+   3,
+   4,
+   5,
+   6,
+   15,
+   24,
+   33,
+   42,
+   43,
+   44
+  ],
+  "placements": [
+   {
+    "at": 19,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 20,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 21,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 12,
+    "put": "^",
+    "decoyBefore": false
+   },
+   {
+    "at": 3,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 4,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 5,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 6,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 15,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 24,
+    "filter": "f"
+   },
+   {
+    "at": 33,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 42,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 43,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 24,
+  "valve": 12,
+  "decoyIndex": null
+ },
+ {
+  "board": ".#.#.........F...#....#.#.G#.....#.#S........",
+  "queue": "---dc><-a|b----ca-b",
+  "route": [
+   36,
+   37,
+   38,
+   39,
+   40,
+   31,
+   30,
+   29,
+   28,
+   19,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   25,
+   26
+  ],
+  "placements": [
+   {
+    "at": 37,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 38,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 39,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 40,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 31,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 30,
+    "put": "<",
+    "decoyBefore": true
+   },
+   {
+    "at": 29,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 28,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 19,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 10,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 11,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 12,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 13,
+    "filter": "F"
+   },
+   {
+    "at": 14,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 15,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 25,
+    "put": "a",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 13,
+  "valve": 30,
+  "decoyIndex": 5
+ },
+ {
+  "board": "S.......G..#.#...##...#.f..#.#.............#.",
+  "queue": "--c|d><b|a----d||b--b",
+  "route": [
+   0,
+   1,
+   2,
+   3,
+   12,
+   21,
+   20,
+   19,
+   28,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   33,
+   24,
+   15,
+   6,
+   7,
+   8
+  ],
+  "placements": [
+   {
+    "at": 1,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 2,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 3,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 12,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 21,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 20,
+    "put": "<",
+    "decoyBefore": true
+   },
+   {
+    "at": 19,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 28,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 37,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 38,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 39,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 40,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 41,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 42,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 33,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 24,
+    "filter": "f"
+   },
+   {
+    "at": 15,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 6,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 7,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 24,
+  "valve": 20,
+  "decoyIndex": 5
+ },
+ {
+  "board": "...............#.G..#.f.#.#S.#...#..#.#......",
+  "queue": "d||b--c||a--dv^|b-b",
+  "route": [
+   27,
+   28,
+   19,
+   10,
+   1,
+   2,
+   3,
+   4,
+   13,
+   22,
+   31,
+   40,
+   41,
+   42,
+   43,
+   34,
+   25,
+   16,
+   17
+  ],
+  "placements": [
+   {
+    "at": 28,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 19,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 10,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 1,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 2,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 3,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 4,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 13,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 22,
+    "filter": "f"
+   },
+   {
+    "at": 31,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 40,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 41,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 42,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 43,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 34,
+    "put": "^",
+    "decoyBefore": true
+   },
+   {
+    "at": 25,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "b",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 22,
+  "valve": 34,
+  "decoyIndex": 13
+ },
+ {
+  "board": ".#.......S..#.#....#...F.........#.#..#.....G",
+  "queue": "-db----c|d><-b|a-----b",
+  "route": [
+   9,
+   10,
+   11,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   16,
+   25,
+   24,
+   23,
+   22,
+   21,
+   30,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44
+  ],
+  "placements": [
+   {
+    "at": 10,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 11,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 2,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 3,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 4,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 5,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 6,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 7,
+    "put": "c",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 25,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 24,
+    "put": "<",
+    "decoyBefore": true
+   },
+   {
+    "at": 23,
+    "filter": "F"
+   },
+   {
+    "at": 22,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 21,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 30,
+    "put": "|",
+    "decoyBefore": false
+   },
+   {
+    "at": 39,
+    "put": "a",
+    "decoyBefore": false
+   },
+   {
+    "at": 40,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 41,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 42,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 43,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 23,
+  "valve": 24,
+  "decoyIndex": 10
+ },
+ {
+  "board": "#.#.#.#..#..F....GS......#....#.#.#..#.#.#.#.",
+  "queue": "-db>----b",
+  "route": [
+   18,
+   19,
+   20,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "placements": [
+   {
+    "at": 19,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 20,
+    "put": "d",
+    "decoyBefore": false
+   },
+   {
+    "at": 11,
+    "put": "b",
+    "decoyBefore": false
+   },
+   {
+    "at": 12,
+    "filter": "F"
+   },
+   {
+    "at": 13,
+    "put": ">",
+    "decoyBefore": false
+   },
+   {
+    "at": 14,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 15,
+    "put": "-",
+    "decoyBefore": false
+   },
+   {
+    "at": 16,
+    "put": "-",
+    "decoyBefore": false
+   }
+  ],
+  "filter": 12,
+  "valve": 13,
+  "decoyIndex": null
+ }
+]

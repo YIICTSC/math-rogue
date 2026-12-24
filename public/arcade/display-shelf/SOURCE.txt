@@ -1,0 +1,14 @@
+Display Shelf Studio / 図工室・かざり棚
+Independent Learning Rogue game with newly authored classroom shelves.
+Arduboy rules reference: Mastermind by Frank van de Ven.
+https://github.com/FrankVanDeVen/mastermind/tree/7d23b74cd8e779923f783da16aab6dbd6b55a575
+MIT LICENSE exact blob d411c1e28af4f33193a82d4ae3a325a55540c405, retained verbatim.
+README.md exact blob 4ea6a8eabb738afff8a2faf21338c130dc255865.
+Only the abstract pair of unordered totals (same mark in same place, and same
+mark in a different place) was referenced, not its implementation.
+https://github.com/FrankVanDeVen/mastermind/blob/7d23b74cd8e779923f783da16aab6dbd6b55a575/mastermind.ino#L62-L77
+Exact rule file blob f7906966c4522dce6a21b1bb09d8ea83e8a52090.
+No original program code, product branding, theme, boards, random pattern
+generator, images, sound, ROM, or third-party board game assets are included.
+The fixed clue rows, tray progression, repeatable ornament quantities, row
+historical review, presentation and class materials are original.

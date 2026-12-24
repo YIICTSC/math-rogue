@@ -21,6 +21,18 @@ export const pocketDistributions = [
   { core: 'arcade/gear-rescue/core.wasm', required: true, notices: [
     'arcade/gear-rescue/COPYING.txt', 'arcade/gear-rescue/SOURCE.txt', 'arcade/gear-rescue/BUILD.txt',
   ] },
+  { core: 'arcade/windtunnel-weather-courier/core.wasm', required: true, notices: [
+    'arcade/windtunnel-weather-courier/COPYING.txt', 'arcade/windtunnel-weather-courier/SOURCE.txt', 'arcade/windtunnel-weather-courier/BUILD.txt',
+  ] },
+  { core: 'arcade/wall-glow-skating/core.wasm', required: true, notices: [
+    'arcade/wall-glow-skating/COPYING.txt', 'arcade/wall-glow-skating/SOURCE.txt', 'arcade/wall-glow-skating/BUILD.txt',
+  ] },
+  { core: 'arcade/display-shelf/core.wasm', required: true, notices: [
+    'arcade/display-shelf/COPYING.txt', 'arcade/display-shelf/SOURCE.txt', 'arcade/display-shelf/BUILD.txt',
+  ] },
+  { core: 'arcade/waterlab-pulse-line/core.wasm', required: true, notices: [
+    'arcade/waterlab-pulse-line/COPYING.txt', 'arcade/waterlab-pulse-line/SOURCE.txt', 'arcade/waterlab-pulse-line/BUILD.txt',
+  ] },
   { core: 'arcade/greenhouse-switch-carts/core.wasm', required: true, notices: [
     'arcade/greenhouse-switch-carts/COPYING.txt', 'arcade/greenhouse-switch-carts/SOURCE.txt', 'arcade/greenhouse-switch-carts/BUILD.txt',
   ] },

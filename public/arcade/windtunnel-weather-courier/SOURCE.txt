@@ -1,0 +1,19 @@
+Wind-Tunnel Weather Courier / 風洞の測風便
+Learning Rogue · GAKURO POCKET original reimplementation
+
+Mechanics reference: Helii (Arduboy), Stephen Eisenhauer / BHSPitMonkey, MIT.
+https://github.com/BHSPitMonkey/Helii-Arduboy/tree/decfbc3e4fac8d7e162129947f1b13749cc8ef73
+The original creator's README identifies the Wii, then 3DS, then Arduboy history.
+https://github.com/BHSPitMonkey/Helii-Arduboy/blob/decfbc3e4fac8d7e162129947f1b13749cc8ef73/README.md
+MIT notice: COPYING.txt, exact upstream LICENSE git blob 6bfcfa5b5350f063eabbdb8dcdfdc78245ab983b.
+
+Scope: side-scrolling passage with continuous upward thrust, gravity/inertia on release,
+and ceiling/floor contacts. These abstract rules are referenced directly in
+Player.cpp at lines 76–98 and CaveManager.cpp at lines 55–73:
+https://github.com/BHSPitMonkey/Helii-Arduboy/blob/decfbc3e4fac8d7e162129947f1b13749cc8ef73/Player.cpp#L76-L98
+https://github.com/BHSPitMonkey/Helii-Arduboy/blob/decfbc3e4fac8d7e162129947f1b13749cc8ef73/CaveManager.cpp#L55-L73
+
+Learning Rogue's surveying rings, precision scoring, trim charge, airflow profiles,
+course geometry, art, native/C++ engine, front end, generated sound and data are original.
+No upstream program text, ROM/machine code, media, art, layout, level geometry, or
+branding is bundled or loaded. Catalog title and author are credited, not game assets.

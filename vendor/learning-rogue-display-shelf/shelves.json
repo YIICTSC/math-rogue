@@ -1,0 +1,323 @@
+[
+  {
+    "sockets": 3,
+    "shapes": 4,
+    "repeats": false,
+    "limit": 4,
+    "target": [
+      2,
+      4,
+      1
+    ],
+    "probes": [
+      [
+        1,
+        4,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "count": 2,
+    "notes": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  },
+  {
+    "sockets": 3,
+    "shapes": 5,
+    "repeats": false,
+    "limit": 5,
+    "target": [
+      5,
+      2,
+      4
+    ],
+    "probes": [
+      [
+        1,
+        2,
+        5
+      ],
+      [
+        1,
+        3,
+        2
+      ]
+    ],
+    "count": 3,
+    "notes": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "sockets": 3,
+    "shapes": 5,
+    "repeats": true,
+    "limit": 5,
+    "target": [
+      4,
+      2,
+      4
+    ],
+    "probes": [
+      [
+        1,
+        4,
+        4
+      ],
+      [
+        2,
+        3,
+        5
+      ]
+    ],
+    "count": 8,
+    "notes": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "sockets": 4,
+    "shapes": 5,
+    "repeats": false,
+    "limit": 6,
+    "target": [
+      1,
+      4,
+      2,
+      3
+    ],
+    "probes": [
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ]
+    ],
+    "count": 6,
+    "notes": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  {
+    "sockets": 4,
+    "shapes": 6,
+    "repeats": false,
+    "limit": 7,
+    "target": [
+      5,
+      3,
+      2,
+      6
+    ],
+    "probes": [
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "count": 9,
+    "notes": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  },
+  {
+    "sockets": 4,
+    "shapes": 5,
+    "repeats": true,
+    "limit": 7,
+    "target": [
+      2,
+      1,
+      1,
+      5
+    ],
+    "probes": [
+      [
+        1,
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "count": 21,
+    "notes": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ]
+  },
+  {
+    "sockets": 4,
+    "shapes": 6,
+    "repeats": true,
+    "limit": 8,
+    "target": [
+      5,
+      2,
+      6,
+      5
+    ],
+    "probes": [
+      [
+        1,
+        1,
+        2,
+        5
+      ],
+      [
+        1,
+        1,
+        1,
+        6
+      ]
+    ],
+    "count": 30,
+    "notes": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "sockets": 4,
+    "shapes": 6,
+    "repeats": true,
+    "limit": 8,
+    "target": [
+      6,
+      1,
+      6,
+      2
+    ],
+    "probes": [
+      [
+        1,
+        1,
+        1,
+        6
+      ],
+      [
+        1,
+        1,
+        3,
+        1
+      ]
+    ],
+    "count": 42,
+    "notes": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  {
+    "sockets": 3,
+    "shapes": 5,
+    "repeats": false,
+    "limit": 4,
+    "target": [
+      3,
+      1,
+      4
+    ],
+    "probes": [
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "count": 2,
+    "notes": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ]
+  }
+]
