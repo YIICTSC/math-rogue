@@ -1,0 +1,93 @@
+name: Wall-Glow Skating confined license and real rebounds
+on:
+  push:
+    branches: [codex/rush-wall-glow-skating-143]
+permissions:
+  contents: read
+concurrency:
+  group: wall-glow-skating-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            vendor/learning-rogue-wall-glow-skating
+            public/arcade/wall-glow-skating
+            scripts/build-wall-glow-skating.sh
+            scripts/test-wall-glow-skating-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Pinned source, precise license, reproducible WASM, actual native skating transitions
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/Karl-Williams/OmegaChase/64bc7d38d21fe6684a147554b4b46b043fe6be4f
+          curl -fsSL --retry 2 "$base/LICENSE" -o "$RUNNER_TEMP/skate-license"
+          curl -fsSL --retry 2 "$base/Omega_chase_V_1_0.ino" -o "$RUNNER_TEMP/skate-reference"
+          test "$(git hash-object "$RUNNER_TEMP/skate-license")" = 384436d1f6b15ecb53f9dc1461ff67030e102c07
+          test "$(git hash-object "$RUNNER_TEMP/skate-reference")" = 8fd3c5218522292b8ea16356c7acd161dfb1235b
+          cmp "$RUNNER_TEMP/skate-license" public/arcade/wall-glow-skating/COPYING.txt
+          sh scripts/build-wall-glow-skating.sh "$RUNNER_TEMP/skate.wasm"
+          sh scripts/build-wall-glow-skating.sh "$RUNNER_TEMP/skate-again.wasm"
+          cmp "$RUNNER_TEMP/skate.wasm" "$RUNNER_TEMP/skate-again.wasm"
+          cmp "$RUNNER_TEMP/skate.wasm" public/arcade/wall-glow-skating/core.wasm
+          SKATE_NATIVE=1 sh scripts/build-wall-glow-skating.sh "$RUNNER_TEMP/skate-native"
+          node scripts/test-wall-glow-skating-native.mjs "$RUNNER_TEMP/skate.wasm" "$RUNNER_TEMP/skate-native"
+  browser:
+    name: Real skating play (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      SKATE_ENGINE: ${{ matrix.engine }}
+      SKATE_PROOF: skate-browser-proof
+      SKATE_VERIFY_THUMB: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            src/vite-env.d.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/after-school-rush/pocket/lcdKana.ts
+            src/mini-games/after-school-rush/pocket/wall-glow-skating
+            public/arcade/wall-glow-skating
+            public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-wall-glow-skating.webp
+            scripts/fixtures/wall-glow-skating-rush-driver.mjs
+            scripts/test-wall-glow-skating-browser.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Strict types, genuine physical body rebounds and mat stop, previously captured LCD, deadlines and audio
+        run: |
+          pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/wall-glow-skating/WallGlowSkating.tsx
+          node scripts/test-wall-glow-skating-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wall-glow-skating-${{ matrix.engine }}-proof
+          path: skate-browser-proof/
+          if-no-files-found: ignore

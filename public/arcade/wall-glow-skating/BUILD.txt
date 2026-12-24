@@ -1,0 +1,8 @@
+Wall-Glow Skating reproducible core and gameplay proof
+Source: vendor/learning-rogue-wall-glow-skating/skate.cpp and trace.cpp
+Toolchain: LLVM clang++ 19.1.7 / lld 19.1.7, no C++ standard library shipped.
+WASM: sh scripts/build-wall-glow-skating.sh
+Native: SKATE_NATIVE=1 sh scripts/build-wall-glow-skating.sh /tmp/skate-native
+Compare: node scripts/test-wall-glow-skating-native.mjs public/arcade/wall-glow-skating/core.wasm /tmp/skate-native
+Browse: node scripts/test-wall-glow-skating-browser.mjs with Playwright/Sharp and project dependencies.
+The image is a screenshot of the live LCD after the skater's first right-boundary rebound, before stopping or earning any score.
