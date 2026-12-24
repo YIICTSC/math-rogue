@@ -60,7 +60,8 @@ function App(){const [w,sw]=useState(initial),[active,sa]=useState(true),[v,sv]=
   await p.waitForFunction(()=>document.getElementById('caption').textContent==='');
   assert.equal(await p.evaluate(()=>window.calls.length),nativeCallsBeforeNpc);
   await p.evaluate(()=>{window.longSpeech=true;window.setWorld({...window.w,social:{talks:[...window.w.social.talks,{id:'blocked',at:Date.now(),people:['a','b'],lines:[{speaker:'b',text:'停止を確認。'},{speaker:'a',text:'停止後は読まない。'}]}]}});});await p.waitForFunction(()=>window.calls.some(c=>c.text==='停止を確認。'));await p.evaluate(()=>window.setActive(false));await p.waitForTimeout(150);const n=await p.evaluate(()=>window.calls.length);await p.evaluate(()=>window.setActive(true));await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>window.calls.length),n);
-  await p.goto('http://127.0.0.1:5221/__voice?lang=ENGLISH');await p.getByRole('button',{name:'Preview voice',exact:true}).waitFor();await p.getByRole('button',{name:'Preview voice',exact:true}).click();await p.waitForFunction(()=>window.calls.some(c=>c.lang==='en-US'));await p.goto('http://127.0.0.1:5221/__voice?integration');await p.getByRole('button',{name:'冒険をはじめる',exact:true}).click();
+  await p.goto('http://127.0.0.1:5221/__voice?lang=ENGLISH');await p.getByRole('button',{name:'Preview voice',exact:true}).waitFor();await p.getByRole('button',{name:'Preview voice',exact:true}).click();await p.waitForFunction(()=>window.calls.some(c=>c.lang==='en-US'));await p.goto('http://127.0.0.1:5221/__voice?integration');// Solo intent now enters practice automatically; wait for the real world snapshot.
+
   await p.waitForFunction(()=>{const v=window.fullSnapshot?.world.players.local.memory?.conversationVoice;return v?.pitch===1.2&&v?.style==='bouncy';});
   await p.locator('#switchHero').click();await p.waitForFunction(()=>{const v=window.fullSnapshot?.world.players.local.memory?.conversationVoice;return v?.pitch===1.15&&v?.style==='warm';});
   await p.locator('#switchHero').click();await p.waitForFunction(()=>window.fullSnapshot?.world.players.local.memory?.conversationVoice?.pitch===1.2);
@@ -72,8 +73,12 @@ function App(){const [w,sw]=useState(initial),[active,sa]=useState(true),[v,sv]=
     return [a.pitch,b.pitch,loadConversationVoice('original-hero:magic:REN').pitch];
   });assert.deepEqual(migration,[.66,.85,.66]);
   await p.evaluate(async()=>{const {saveConversationVoice,DEFAULT_CONVERSATION_VOICE}=await import('/src/rpg/conversationVoice.ts');saveConversationVoice('elementary:WARRIOR',{...DEFAULT_CONVERSATION_VOICE,pitch:1.5});saveConversationVoice('elementary:CARETAKER',{...DEFAULT_CONVERSATION_VOICE,pitch:.6});});
-  await p.goto('http://127.0.0.1:5221/__voice?integration');await p.getByRole('button',{name:'冒険をはじめる',exact:true}).click();await p.waitForFunction(()=>window.fullSnapshot?.world.players.local.memory?.conversationVoice?.pitch===1.5);
+  await p.goto('http://127.0.0.1:5221/__voice?integration');// Solo intent now enters practice automatically; wait for the real world snapshot.
+await p.waitForFunction(()=>window.fullSnapshot?.world.players.local.memory?.conversationVoice?.pitch===1.5);
   await p.locator('#switchHero').click();await p.waitForFunction(()=>window.fullSnapshot?.world.players.local.memory?.conversationVoice?.pitch===.6);await p.locator('#switchHero').click();await p.waitForFunction(()=>window.fullSnapshot?.world.players.local.memory?.conversationVoice?.pitch===1.5);
+  await p.goto('http://127.0.0.1:5221/__voice');await p.locator('#unlock').click();
+  await p.evaluate(()=>window.setWorld({...window.w,players:{...window.w.players,a:{...window.w.players.a,profile:{character:'WARRIOR',visualTheme:'elementary'}},b:{...window.w.players.b,profile:{character:'WARRIOR',visualTheme:'high-school'}}},social:{talks:[...window.w.social.talks,{id:'child-and-other',at:Date.now(),people:['a','b'],lines:[{speaker:'a',text:'この字幕は残す。'},{speaker:'b',text:'高校生は話す。'}]}]}}));
+  await p.waitForFunction(()=>document.getElementById('caption').textContent==='この字幕は残す。');await p.waitForFunction(()=>window.calls.some(c=>c.text==='高校生は話す。'));assert(!await p.evaluate(()=>window.calls.some(c=>c.text==='この字幕は残す。')),'Existing enabled custom voice preference cannot make an elementary protagonist speak');
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Conversation voices passed: server bounds, per-hero storage, phrase rhythm, per-speaker pitch/rate/timbre, translated controls, preview, gesture unlock, history deduplication, volume/mute cancellation and no replay after blocking. Device speech mocked; NPC kana uses the original Web Audio character engine.');
 } finally {await browser?.close();await vite?.close();await fs.rm(file,{force:true});}

@@ -1,3 +1,4 @@
+import {isElementaryProtagonist} from '../three/protagonistCatalog';
 import type {IslandActionCue} from '../mini-games/gakuro-island/islandActionFeedback';
 import { PIXEL_RPG_MUSIC, PIXEL_RPG_MUSIC_FALLBACKS, type PixelRpgTrack } from '../mini-games/pixel-rpg/music';
 import { tableMaterialNames, nextMaterialTake, TABLE_MATERIAL_GAIN, materialFallback, type TableMaterial } from './traditionalTableSound';
@@ -2808,7 +2809,7 @@ class AudioService {
       this.stopLanternWarVoices();const ticket=this.theaterVoiceRequest;
       const {default:catalog}=await import('../point-exchange/voiceCatalog');
       const clip=catalog.find(c=>c.id===id);
-      if(ticket!==this.theaterVoiceRequest||!clip||!this.canPlayConversationVoice())return false;
+      if(ticket!==this.theaterVoiceRequest||!clip||isElementaryProtagonist(clip.actor)||!this.canPlayConversationVoice())return false;
       this.init();if(!this.ctx||!this.sfxGain||this.isMuted)return false;
       const name='lantern-war-voice-'+id,generation=(this.sfxPlaybackGenerations.get(name)??0)+1;
       this.sfxPlaybackGenerations.set(name,generation);
@@ -2842,7 +2843,7 @@ class AudioService {
 
   public async playAcademySportsVoiceFile(id:string){
       if(!Object.hasOwn(ACADEMY_VOICES,id)||!this.canPlayConversationVoice())return false;
-      const clip=ACADEMY_VOICES[id];this.init();if(!this.ctx||!this.sfxGain||this.isMuted)return false;
+      const clip=ACADEMY_VOICES[id];if(isElementaryProtagonist(clip.actor))return false;this.init();if(!this.ctx||!this.sfxGain||this.isMuted)return false;
       const name=`sports-voice-academy-${id}`,generation=(this.sfxPlaybackGenerations.get(name)??0)+1;
       this.sfxPlaybackGenerations.set(name,generation);
       return this.playVoiceFile(name,[versionBgmPath(assetUrl(clip.path))],clip.duration*1000+350,false,generation,true);
@@ -2882,6 +2883,7 @@ class AudioService {
   /** Dedicated protagonist-specific technique calls, using the normal voice volume and stop lifecycle. */
   private dungeonTechniqueSequence=0;
   public async playDungeons1TechniqueVoice(heroId:string,techniqueId:string,mode:TechniqueSpeechMode='normal'){
+      if(isElementaryProtagonist(heroId))return false;
       const parts=techniqueVoiceParts(dungeonTechniqueKey(heroId,techniqueId),mode);
       if(!parts.length||!this.canPlayConversationVoice())return false;
       this.init();if(!this.ctx||!this.sfxGain||this.isMuted)return false;

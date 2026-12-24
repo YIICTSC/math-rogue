@@ -1,3 +1,4 @@
+import {isElementaryProtagonist,rpgProtagonist} from '../three/protagonistCatalog';
 import { residentVoiceMoras } from './residentVoiceSynth';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { World } from './engine';
@@ -40,7 +41,9 @@ export default function useConversationVoice(world: World | null, selfId: string
         const config = speaker?.memory?.conversationVoice || latest.current?.town?.customResidents?.find(r=>r.id===item.speaker)?.voice || (speaker
           ? defaultHeroVoice(speaker.hero?.voice.theme ?? speaker.profile?.visualTheme ?? 'elementary', speaker.hero?.voice.heroId ?? speaker.profile?.character ?? '')
           : resident ? defaultResidentVoice(item.speaker, resident.personality) : DEFAULT_CONVERSATION_VOICE);
-        if ((speaker || latest.current?.town?.people[item.speaker]) && config.enabled) {
+        // Respect the actual selected character, not the room theme, gender, or saved voice preset.
+        const silent = speaker && isElementaryProtagonist(rpgProtagonist(speaker.profile,Boolean(speaker.hero)));
+        if (!silent && (speaker || latest.current?.town?.people[item.speaker]) && config.enabled) {
           const readable = item.speech || item.hiragana || socialLineText(item, language);
           const kana = config.engine !== 'device' ? [item.speech, item.hiragana].find(text => text && residentVoiceMoras(text)) : undefined;
           const completed = await speakConversation(language === 'ENGLISH' ? socialLineText(item, language) : kana || readable, config, language);

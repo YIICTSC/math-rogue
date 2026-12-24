@@ -36,6 +36,25 @@ try{
   await page.getByRole('button',{name:'停止',exact:true}).click();
   await page.getByLabel('収録セリフを検索',{exact:true}).fill('');
  }
+ // Older saved stories may still refer to the original elementary recording IDs.
+ const child=catalog.find(c=>c.actor==='elementary-warrior'&&c.source==='ダンジョンズ必殺技');assert(child);
+ await page.getByLabel('話す人物',{exact:true}).selectOption(child.actor);
+ await page.getByText('この主人公はボイスなしです。字幕のみ再生します。',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('ゲーム内の収録セリフ',{exact:true}).count(),0);
+ const old={id:'elementary-saved-story',name:'既存作品',background:'',left:child.actor,right:'aster',vacation:false,lines:[{actor:child.actor,side:'left',mood:'neutral',text:child.text||'この字幕は残す。',voice:child.id,pause:0}]};
+ const legacy={format:'learning-rogue-theater',version:1,project:old};
+ await page.locator('input[type=file]').setInputFiles({name:'old-voice.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
+ await page.getByText('読み込みました。保存すると作品集に追加されます',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('字幕を編集',{exact:true}).inputValue(),old.lines[0].text);
+ const before=await page.evaluate(()=>window.__pointVoiceResults.length);
+ await page.getByRole('button',{name:'この行を試聴',exact:true}).click();await page.waitForTimeout(350);
+ assert.equal(await page.evaluate(()=>window.__pointVoiceResults.length),before,'Legacy elementary voice is not dispatched');
+ await page.getByRole('button',{name:'停止',exact:true}).click();
+ await page.getByRole('button',{name:'作品を保存',exact:true}).click();
+ await page.waitForFunction(async id=>(await import('/src/point-exchange/store.ts')).readPoints().projects.some(p=>p.lines[0]?.voice===id),child.id);
+ const muted=await page.evaluate(async id=>{const{audioService:a}=await import('/src/services/audioService.ts');return await a.playTheaterVoiceFile(id);},child.id);assert.equal(muted,false);
+ await page.getByLabel('話す人物',{exact:true}).selectOption(cases.at(-1).actor);await page.getByLabel('ボイスのゲーム',{exact:true}).selectOption('継界戦記');await page.getByLabel('ゲーム内の収録セリフ',{exact:true}).selectOption(cases.at(-1).id);
+ console.log('PASS saved elementary voice references and subtitles preserved, no preview dispatched, other actors retain real recordings.');
  await page.getByLabel('作品名',{exact:true}).fill('戦記の追加ボイス');await page.getByRole('button',{name:'作品を保存',exact:true}).click();await page.getByText('作品を保存しました',{exact:true}).waitFor();
  await page.waitForFunction(async id=>(await import('/src/point-exchange/store.ts')).readPoints().draft?.lines[0].voice===id,cases.at(-1).id);
  await page.setViewportSize({width:390,height:844});await page.getByLabel('ゲーム内の収録セリフ',{exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:output+'/banter-selected-390.png'});

@@ -57,9 +57,11 @@ try{
   assert(m.PROTAGONISTS.concat(m.ABYSS_HEROES).every(hero=>m.HEROES[hero.id]));
   const actorVoice=m.resolveBattleVoice('dungeons2-lyria','attack',()=>0);
   assert.deepEqual(actorVoice,{theme:'dungeons2',id:'lyria',file:'attack'});
-  const voices=m.HERO_LIST.map(hero=>m.resolveBattleVoice(hero.id,'attack',()=>0));
-  assert(voices.every(Boolean),'All 53 travelers have their own attack voice assigned');
-  assert.equal(new Set(voices.map(voice=>`${voice.theme}:${voice.id}`)).size,53);
+  const silent=m.HERO_LIST.filter(hero=>hero.id.startsWith('elementary-')),voiced=m.HERO_LIST.filter(hero=>!hero.id.startsWith('elementary-'));
+  assert.equal(silent.length,9);for(const hero of silent)for(const action of ['attack','skill','ultimate','damage','heal','win','defeat'])assert.equal(m.resolveBattleVoice(hero.id,action,()=>0),undefined);
+  const voices=voiced.map(hero=>m.resolveBattleVoice(hero.id,'attack',()=>0));
+  assert(voices.every(Boolean),'All 44 other travelers retain their own attack voice');
+  assert.equal(new Set(voices.map(voice=>`${voice.theme}:${voice.id}`)).size,44);
   const guests=m.HERO_LIST.filter(hero=>m.guestSpriteUrl(hero.id));
   assert.equal(guests.length,9);
   for(const {id} of guests)assert((await stat(`public/sprites/pixel-rpg/guests/${id}.webp`)).size>0);
@@ -89,7 +91,7 @@ try{
   assert.equal(m.cursorTarget(targetBattle,roaming.leader,'self',second.id),roaming.leader);
   second.hp=0;
   assert.equal(m.cursorTarget(targetBattle,roaming.leader,'foe',second.id),first.id);
-  console.log('PASS 53 distinct voice identities, nine guest sprites, 88 local residents, and cursor targeting');
+  console.log('PASS 44 retained voice identities, nine intentionally silent elementary heroes, nine guest sprites, 88 local residents, and cursor targeting');
   const action=(art,from='hero',to='foe',element='steel',value)=>({id:1,art,from,to,element,value});
   assert.equal(m.battleActionForActor([action('blade')],'hero'),'attack');
   assert.equal(m.battleActionForActor([action('critical','hero','foe','fire')],'hero'),'skill');

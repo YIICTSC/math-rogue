@@ -1,0 +1,66 @@
+name: Elementary protagonists silent across games
+on:
+  push:
+    branches: ['codex/elementary-protagonists-silent']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: |
+          node scripts/test-dungeons-chronicle-audio.mjs
+          node scripts/test-dungeons1-technique-audio.mjs
+          node scripts/test-dungeons1-audio-policy.mjs
+          node scripts/test-dungeons2-voices.mjs
+          node scripts/test-pixel-rpg.mjs
+          node scripts/test-sports-performances.mjs
+          node scripts/test-academy-broadcast.mjs
+          node scripts/test-theater-voices.mjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [dungeon, sports, academy, rpg, theater, traveler-chromium, traveler-webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          if [ "${{ matrix.suite }}" = "traveler-webkit" ]; then
+            pnpm exec playwright install --with-deps webkit
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+          echo "CHROMIUM_PATH=$(node --input-type=module -e 'import {chromium} from "playwright"; process.stdout.write(chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Existing real game regression and elementary silence
+        run: |
+          case "${{ matrix.suite }}" in
+            dungeon) node scripts/test-dungeons1-audio-browser.mjs && node scripts/test-dungeons1-technique-audio-browser.mjs ;;
+            sports) node scripts/test-sports-performances-browser.mjs ;;
+            academy) node scripts/academy-sports/test-commentary-browser.mjs --routing-only ;;
+            rpg) node scripts/test-rpg-conversation-voice.mjs ;;
+            theater) node scripts/test-theater-banter-browser.mjs ;;
+            traveler-chromium) node scripts/test-elementary-traveler-browser.mjs ;;
+            traveler-webkit) MUTE_ENGINE=webkit node scripts/test-elementary-traveler-browser.mjs ;;
+          esac

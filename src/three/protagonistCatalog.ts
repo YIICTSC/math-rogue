@@ -143,6 +143,8 @@ export const PROTAGONISTS = [
 ] as const;
 export type ProtagonistId = typeof PROTAGONISTS[number]['id'];
 export function isProtagonistId(value: unknown): value is ProtagonistId {return typeof value==='string' && PROTAGONISTS.some(p=>p.id===value);}
+/** Canonical nine elementary protagonists are intentionally unvoiced, across all game modes. */
+export function isElementaryProtagonist(value:unknown):boolean {return isProtagonistId(value)&&value.startsWith('elementary-');}
 export function rpgProtagonist(profile?: {character:string;visualTheme?:string;magicProtagonistId?:string;appearanceMode?:string;image?:string}, custom=false):ProtagonistId|undefined {
  if(!profile||custom||(profile.image?.startsWith('data:image/')&&!profile.image.startsWith('data:image/svg+xml'))||profile.appearanceMode==='VACATION'||profile.character.startsWith('RPG_ENEMY:'))return;
  const id=(profile.visualTheme==='magic'?'magic-'+(profile.magicProtagonistId||({WARRIOR:'AKARI',CARETAKER:'SHIZUKU',ASSASSIN:'HIYORI',MAGE:'TSUBASA',DODGEBALL:'REI',BARD:'MADOKA',LIBRARIAN:'KOHARU',CHEF:'MIRAI',GARDENER:'SERA'} as Record<string,string>)[profile.character]||'AKARI').toLowerCase():(profile.visualTheme||'elementary')+'-'+profile.character.toLowerCase());

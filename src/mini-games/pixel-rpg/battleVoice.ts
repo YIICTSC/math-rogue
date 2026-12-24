@@ -1,3 +1,4 @@
+import {isElementaryProtagonist} from '../../three/protagonistCatalog';
 import { chronicleVoicePath } from '../../components/school-dungeon/chronicles/voices';
 import { dungeons1BattleVoice, dungeons2BattleVoice } from '../../components/school-dungeon/student/battleVoicePolicy';
 import { audioService } from '../../services/audioService';
@@ -8,7 +9,7 @@ type Action = 'attack' | 'skill' | 'ultimate' | 'damage' | 'heal' | 'win' | 'def
 
 export function resolveBattleVoice(id: string, action: Action, random = Math.random) {
   const hero = HEROES[id];
-  if (!hero) return;
+  if (!hero || isElementaryProtagonist(id)) return;
   if (id.startsWith('dungeons2-')) {
     return dungeons2BattleVoice(id, action === 'skill' ? 'attack' : action, action === 'win', random, hero.limit.name[1]);
   }
