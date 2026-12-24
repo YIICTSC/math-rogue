@@ -20,7 +20,7 @@ const expectedGoals={
   ],
   "komorebiclinic": [
     "必要なケアをして、みんなを休憩所へ送り出そう。",
-    "Give each guest the right care and get them to rest.",
+    "Help each guest get some rest.",
     "あった てあてで、みんなを やすませよう。"
   ],
   "gearrescue": [
