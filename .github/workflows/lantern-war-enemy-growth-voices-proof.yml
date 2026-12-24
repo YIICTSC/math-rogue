@@ -1,0 +1,112 @@
+name: Lantern War exact enemy identities and serialized growth voices
+on:
+  push:
+    branches: ['codex/lantern-war-enemy-growth-voices']
+    paths:
+      - '.github/workflows/lantern-war-enemy-growth-voices-proof.yml'
+      - 'src/mini-games/lantern-war/**'
+      - 'src/services/audioService.ts'
+      - 'scripts/test-lantern-enemy-growth-*.mjs'
+      - 'scripts/test-lantern-enemies.mjs'
+      - 'public/sfx/lantern-war/growth/**'
+permissions:
+  contents: read
+concurrency:
+  group: lantern-war-enemy-growth-product-proof
+  cancel-in-progress: false
+env:
+  LANTERN_EXPECT_GROWTH: 0
+jobs:
+  types:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            build-tools
+            scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+  routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            docs/irodori-enemy-release-580.json
+            docs/irodori-enemy-release-320.json
+            docs/irodori-enemy-retakes-11-20261217.json
+            assets/lantern-war
+            public/android-asset-pack-manifest.json
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+            public/sfx/lantern-war
+            public/sfx/dungeons2-voices
+            public/sfx/star-tide
+            public/sprites/high-school
+            public/sprites/magic
+            public/sprites/endless-bosses
+            public/sprites/lantern-war
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: node scripts/test-lantern-enemies.mjs
+      - run: node scripts/test-lantern-enemy-growth-voices.mjs
+      - run: node scripts/test-lantern-war-voice-controls.mjs
+      - run: node scripts/test-lantern-cross-game-voices.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/sfx
+            public/sprites/lantern-war
+            public/sprites/high-school
+            public/sprites/magic
+            public/sprites/endless-bosses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual prediction, enemy attacks, victory and growth queues
+        run: node scripts/test-lantern-enemy-growth-browser.mjs
+        env:
+          LANTERN_BROWSER: ${{ matrix.engine }}

@@ -2,7 +2,7 @@ import {validBanterProgress,validBanterMission} from './banter';
 import {validVoyageSite} from './voyage';
 import {migrateEndlessIdentity} from './endlessRoster';
 import {checkEndless,tickEndless,claimEndless} from './endless';
-import {campaignEnemy,warEnemy} from './enemyRoster';
+import {campaignEnemy,warEnemy,migrateRetiredWarEnemies} from './enemyRoster';
 import{PERSONAL_TECHNIQUES}from'./techniques';
 import {repairDeployments} from './deployment';
 import{connectedBattleTerrain}from'./battleTerrain';
@@ -34,7 +34,7 @@ export function loadCampaign():Campaign|null{
  const ids=s.formations.flatMap((f:any)=>f.slots?.filter(Boolean)||[]);
  if(s.formations.length!==3||s.formations.some((f:any)=>f.slots?.length!==6)||ids.length!==new Set(ids).size||!ids.includes(s.hero)||ids.some((id:string)=>!s.recruited.includes(id))||s.recruited.some((id:string)=>!HEROES.some(h=>h.id===id)))return null;
  if(['battle','result'].includes(s.phase)&&(!s.battle||!Array.isArray(s.battle.squads)||s.battle.map?.length!==10||s.battle.map.some((row:any)=>!Array.isArray(row)||row.length!==12||row.some((t:string)=>!TERRAIN_INFO[t]))))return null;
- if(s.storyKind==='side'&&!FIELD_QUESTS.some(q=>q.id===s.fieldQuest)){s.phase='field';s.storyKind='intro';s.fieldQuest=undefined;}s.fieldCompleted=Array.isArray(s.fieldCompleted)?s.fieldCompleted.filter((id:string)=>FIELD_QUESTS.some(q=>q.id===id)):[];if(s.battle){if(!s.battle.endless)s.battle.map=connectedBattleTerrain(s.battle.map);s.battle.paused=true;repairDeployments(s.battle);}if(s.checkpoint?.map&&!s.checkpoint.endless)s.checkpoint.map=connectedBattleTerrain(s.checkpoint.map);if(s.checkpoint)repairDeployments(s.checkpoint);s.encountersSinceStudy=Number.isInteger(s.encountersSinceStudy)&&s.encountersSinceStudy>=0?s.encountersSinceStudy%3:0;return migrateEndlessIdentity(s);
+ if(s.storyKind==='side'&&!FIELD_QUESTS.some(q=>q.id===s.fieldQuest)){s.phase='field';s.storyKind='intro';s.fieldQuest=undefined;}s.fieldCompleted=Array.isArray(s.fieldCompleted)?s.fieldCompleted.filter((id:string)=>FIELD_QUESTS.some(q=>q.id===id)):[];if(s.battle){migrateRetiredWarEnemies(s.battle);if(!s.battle.endless)s.battle.map=connectedBattleTerrain(s.battle.map);s.battle.paused=true;repairDeployments(s.battle);}if(s.checkpoint?.map&&!s.checkpoint.endless)s.checkpoint.map=connectedBattleTerrain(s.checkpoint.map);if(s.checkpoint){migrateRetiredWarEnemies(s.checkpoint);repairDeployments(s.checkpoint);};s.encountersSinceStudy=Number.isInteger(s.encountersSinceStudy)&&s.encountersSinceStudy>=0?s.encountersSinceStudy%3:0;return migrateEndlessIdentity(s);
  }catch{return null;}
 }
 export function recruitFor(s:Campaign,chapter:number){

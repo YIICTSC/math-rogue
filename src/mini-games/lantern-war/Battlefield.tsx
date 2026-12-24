@@ -2,7 +2,8 @@ import {voyageBackground} from './voyage';
 import {LanternVacation} from './vacationArt';
 import {ENDLESS_OBJECTIVES,interactEndless} from './endless';
 import {warEnemy} from './enemyRoster';
-import {battleVoice,stopLanternVoice,beginLanternBattleVoice}from'./voices';
+import {playLanternBattleCues,playLanternResultCues,stopLanternVoice,beginLanternBattleVoice}from'./voices';
+import {selectCombatVoiceCues,selectResultVoiceCues} from './combatVoicePlan';
 import TranslatedUiTree from '../../components/TranslatedUiTree';
 import {useContext} from 'react';
 import {LanternLanguage} from './language';
@@ -15,7 +16,7 @@ import {MapArt,BattleArt,cutin,EndlessCutin} from './art';
 import {MapScenery,battleBackground} from './MapScenery';
 import GroundedArmy from './GroundedArmy';
 import {heroById,WEAPONS} from './roster';
-import {CHAPTERS,OBJECTIVES,TERRAIN_INFO,SUPPORTS} from './story';
+import {CHAPTERS,OBJECTIVES,TERRAIN_INFO} from './story';
 import {orderMove,restSquad,braveSkill,useItem,living,pathTo,encounterPreview,startEncounter,finishEncounter,encounterRewards} from './engine';
 import type {Campaign,Squad} from './types';
 export type Update=(f:(s:Campaign)=>unknown)=>void;
@@ -49,7 +50,27 @@ function CombatStage({s,update}:{s:Campaign;update:Update}){
  const vacation=useContext(LanternVacation);
  const e=s.battle!.encounter!,[speed,setSpeed]=useState(1),[age,setAge]=useState(0),event=e.events[e.index],finished=e.index>=e.events.length;
  const a=s.battle!.squads.find(q=>q.id===e.ally)!,z=s.battle!.squads.find(q=>q.id===e.enemy)!,rewards=encounterRewards(s);
- useEffect(()=>{setAge(0);if(finished)return;const start=performance.now(),timer=setInterval(()=>setAge((performance.now()-start)*speed),50);const advance=setTimeout(()=>update(s=>{if(s.battle?.encounter)s.battle.encounter.index++;}),1600/speed);return()=>{clearInterval(timer);clearTimeout(advance);};},[e.index,speed,finished]);
+ // The same mounted encounter owns the entire voice lane.
+ useEffect(()=>{beginLanternBattleVoice();return stopLanternVoice;},[]);
+ useEffect(()=>{
+  setAge(0);if(finished||!event)return;
+  let active=true,advanced=false,voiceBound:number|undefined;
+  const start=performance.now(),timer=setInterval(()=>setAge((performance.now()-start)*speed),50);
+  const key=`${s.chapter}:${s.battle!.time}:${e.ally}:${e.enemy}:${e.index}`;
+  const cues=selectCombatVoiceCues(event,e.index,a.members);
+  const clipList=speed===1?cues:cues.slice(0,1);
+  const voiceDone=playLanternBattleCues(clipList,key,()=>active);
+  const advanceOnce=()=>{if(!active||advanced)return;advanced=true;if(voiceBound!==undefined)window.clearTimeout(voiceBound);update(next=>{const encounter=next.battle?.encounter;if(encounter&&encounter.index===e.index)encounter.index++;});};
+  const advance=window.setTimeout(()=>{
+   if(speed!==1||!clipList.length){advanceOnce();return;}
+   // Normal speed keeps the real animation minimum and waits for the real
+   // voice sequence. A slow/missing asset cannot block game progression.
+   const bounded=Math.max(1200,clipList.reduce((sum,c)=>sum+c.duration*1000,0)+1800-1600);
+   voiceBound=window.setTimeout(advanceOnce,bounded);
+   void voiceDone.then(advanceOnce,advanceOnce);
+  },1600/speed);
+  return()=>{active=false;clearInterval(timer);window.clearTimeout(advance);if(voiceBound!==undefined)window.clearTimeout(voiceBound);};
+ },[e.index,speed,finished]);
  const actor=event?.actorHero||a.members[0].hero,target=event?.targetHero||z.members[0].hero;
  const sounded=useRef<number>(-1);
  const soundEvent=useRef(e.index);
@@ -61,24 +82,15 @@ function CombatStage({s,update}:{s:Campaign;update:Update}){
   const cue=battleSound(event,weapon);
   if('attack' in cue)audioService.playAttackEffectSound(cue.attack);else audioService.playStatusEffectSound(cue.status);
  },[age,e.index,finished,event,a,z]);
- useEffect(()=>{beginLanternBattleVoice();return stopLanternVoice;},[]);
  useEffect(()=>{
- const key=`${s.chapter}:${s.battle!.time}:${e.ally}:${e.enemy}:${e.index}`;
- if(finished){
+  if(!finished)return;
+  const key=`${s.chapter}:${s.battle!.time}:${e.ally}:${e.enemy}:result`;
   const lead=a.members.find(f=>e.final.some(v=>v.uid===f.uid&&v.hp>0))?.hero||a.members[0].hero;
-  battleVoice(lead,e.winner==='ally'?'win':'defeat',key);
-  // Reuse each character's existing grateful recovery line for their growth reaction.
-  const timers=rewards.filter(r=>r.next>r.old).map((r,i)=>setTimeout(()=>{battleVoice(r.hero,'heal',key+':growth:'+r.hero);audioService.playAttackEffectSound('finisher');},1200+i*1100));
-  return()=>timers.forEach(clearTimeout);
- }
- if(!event)return;
- const reaction=eventReaction(event);
- if(event.actorHero.startsWith('enemy-')){if(reaction==='hurt')battleVoice(event.targetHero,event.hp<=0?'defeat':'damage',key);return;}
- const lead=a.members.find(f=>f.hp>0&&SUPPORTS.some(p=>p.a===actor&&p.b===f.hero||p.b===actor&&p.a===f.hero))?.hero||a.members.find(f=>f.hero!==actor)?.hero;
- if(event.passive&&event.name.startsWith('援護'))battleVoice(actor,'support',key,lead);
- else if(reaction==='heal')battleVoice(event.targetHero,'heal',key);
- else if(reaction==='buff'&&!event.skill)battleVoice(actor,'support',key,lead);
- else if(reaction!=='neutral')battleVoice(actor,event.skill?(event.name===heroById(actor).skill?'ultimate':'technique'):'attack',key,undefined,event.name);
+  let active=true;
+  // No generic finisher SE or healing line at level-up. Finish the actual
+  // victory/defeat voice, then speak each leveled-up hero's independent take.
+  void playLanternResultCues(selectResultVoiceCues(lead,e.winner,rewards),key,()=>active);
+  return()=>{active=false;stopLanternVoice();};
  },[e.index,finished]);
 
  const c=cutin(actor,event?.name);
