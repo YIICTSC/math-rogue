@@ -1,0 +1,7 @@
+# Symbol Grid Workshop (#149)
+- Classroom fictional marks only; no real hacking/credential/network/file actions.
+- First selection must be top row. A adds the highlighted symbol to a buffer and marks that cell unavailable. Then alternate column, row, column; invalid axis/reselect never adds symbols. B shows goals, up/down reviews, B returns.
+- Target patterns count only exact contiguous subsequences of the actual ordered buffer. Each pattern can score only once; 2-symbol=50, 3=90, 4=140. Clear reaching target; spare slots and stage give a clear-only bonus. Exhausted capacity or a legal dead end is intrinsic loss.
+- Short course: 5×5, five symbols, six buffer positions, two three-symbol goals worth 180, 26-second standalone timing; embedded host-owned deadline and Jikkuri untimed are separate. Ten full original boards from 5×5 to 6×6, capacities 5–8, two or three goals, persistent score/unlocked next board only for real full clear.
+- Native and WASM exports are ordinary selection, clock, cutoff and visible-state reads. No original source implementation or upstream data, no original images/audio/ROM. The source and COPYING files document concept and exact BSD notice.
+- Separate CI proves board generation byte match, independent exhaustive alternating-path success/failure, per-field native/WASM transitions, Chromium and WebKit real touch/keyboard on five sizes, true clock/late clear, full save, Japanese/English LCD, palette, no generated audio, and authentic game-frame image. Individual candidate only; shared catalog/main untouched.
