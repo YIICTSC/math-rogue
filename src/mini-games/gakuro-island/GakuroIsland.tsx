@@ -204,7 +204,7 @@ import {Ship,ArrowLeft,BookOpen,Coins,Bone,Bug,Compass,Coffee,CookingPot,Fish,La
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
-import {createIslandBgmScopes} from './islandBgmScopes';
+import {createIslandBgmScopes,islandBgmNight} from './islandBgmScopes';
 import {PAD,useGameplayGamepad} from '../../hooks/useGameplayGamepad';
 import IslandScene from './IslandScene';
 import type {IslandActionCue,IslandReward} from './islandActionFeedback';
@@ -2703,7 +2703,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  },[stopResidentVoice]);
  const islandBgm=useMemo(()=>createIslandBgmScopes((track,options,priority)=>audioService.acquireBgmScene(track,options,priority)),[]);
  const museumStudyMusic=panel==='museum'&&study!==0;
- useEffect(()=>{islandBgm.update(sound,panel,museumStudyMusic);},[islandBgm,sound,panel,museumStudyMusic]);
+ const islandNightMusic=islandBgmNight(conditions?.hour??12);
+ const islandFacilityMusic=panel!==null&&(INTERIOR_PANELS.has(panel)||isWorkshopSubpanel(panel)||panel==='creativeStudio');
+ useEffect(()=>{islandBgm.update(sound,panel,museumStudyMusic,{phase,night:islandNightMusic,facility:islandFacilityMusic});},
+   [islandBgm,sound,panel,museumStudyMusic,phase,islandNightMusic,islandFacilityMusic]);
  useEffect(()=>()=>islandBgm.dispose(),[islandBgm]);
  useEffect(()=>{
    if(phase!=='field')return;

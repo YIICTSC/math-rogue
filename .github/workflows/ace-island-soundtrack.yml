@@ -1,0 +1,100 @@
+name: Island ACE scene soundtrack
+on:
+  push:
+    branches: [main, 'codex/ace-island-soundtrack-1224']
+    paths:
+      - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
+      - 'src/mini-games/gakuro-island/islandBgmScopes.ts'
+      - 'src/services/audioService.ts'
+      - 'public/bgm-new/island/ace/**'
+      - 'public/web-audio/bgm-new/island/ace/**'
+      - 'scripts/test-gakuro-island-bgm-scopes.mjs'
+      - 'scripts/test-gakuro-island-museum-music-browser.mjs'
+      - 'scripts/test-island-ace-assets.mjs'
+      - '.github/workflows/ace-island-soundtrack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-ace-soundtrack-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  types-and-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/bgm-new/island/ace/
+            /public/web-audio/bgm-new/island/ace/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-gakuro-island-bgm-scopes.mjs
+      - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/island/ace/
+      - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - run: node scripts/test-island-ace-assets.mjs
+  real-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [ogg, mp3-fallback, ios-mp3]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      CIVIC_FALLBACK: '1'
+      ISLAND_ACE_FORCE_MP3: ${{ matrix.profile == 'mp3-fallback' && '1' || '0' }}
+      VITE_APP_PLATFORM: ${{ matrix.profile == 'ios-mp3' && 'ios' || 'web' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/island/ace/
+            /public/web-audio/bgm-new/island/ace/
+            /public/bgm/rest.mp3
+            /public/bgm/dungeon_library.mp3
+            /public/bgm/menu.mp3
+            /public/bgm/math.mp3
+            /public/bgm-new/rest.mp3
+            /public/bgm-new/dungeon_library.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/math.mp3
+            /public/sprites/mini-game-titles/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-island-museum-music-browser.mjs
