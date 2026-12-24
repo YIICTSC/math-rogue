@@ -13,9 +13,10 @@ permissions:
   contents: read
 concurrency:
   group: lantern-war-enemy-growth-product-proof
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   LANTERN_EXPECT_GROWTH: 0
+  NODE_OPTIONS: --max-old-space-size=6144
 jobs:
   types:
     runs-on: ubuntu-24.04

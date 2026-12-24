@@ -15,6 +15,8 @@ export function selectCombatVoiceCues(event:CombatEvent,index:number,allies:read
  const actor=event.actorHero,target=event.targetHero,reaction=eventReaction(event);
  const actorEnemy=isEnemy(actor),targetEnemy=isEnemy(target);
  let primary:LanternPlaybackClip|undefined,secondary:LanternPlaybackClip|undefined;
+ if(actor===target&&event.damage>0){return distinct([actorEnemy?lanternWarEnemyVoice(actor,event.hp<=0?'defeat':'damage'):battleVoiceClip(actor,event.hp<=0?'defeat':'damage')]);}
+ if(event.passive&&event.name==='波及する光'){return event.hp<=0?distinct([targetEnemy?lanternWarEnemyVoice(target,'defeat'):battleVoiceClip(target,'defeat')]):[];}
  if(actorEnemy){
   if(reaction!=='neutral'){
    const action:WarEnemyVoiceAction=event.skill||reaction==='heal'?'skill':reaction==='buff'?'defense':'attack';

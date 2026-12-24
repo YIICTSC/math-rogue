@@ -106,7 +106,7 @@ try{
 const calls=[],pending=[];let enabled=true,stops=0;
 globalThis.__voiceTransport={canPlayConversationVoice:()=>enabled,stopLanternWarVoices:()=>{stops++;for(const done of pending.splice(0))done(true);},playLanternWarVoiceFile:(id,overlap)=>{calls.push({id,overlap});return new Promise(done=>pending.push(done));}};
 globalThis.window=new EventTarget();globalThis.document=new EventTarget();
-const out=await build({entryPoints:['src/mini-games/lantern-war/voices.ts'],bundle:true,platform:'node',format:'esm',write:false,plugins:[{name:'voice-transport-fixture',setup(b){b.onResolve({filter:/services\/audioService$/},()=>({path:'voice-transport',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const audioService=globalThis.__voiceTransport;'}));}}]});
+const out=await build({entryPoints:['src/mini-games/lantern-war/voices.ts'],bundle:true,platform:'node',format:'esm',write:false,define:{'import.meta.env':JSON.stringify({BASE_URL:'/',VITE_APP_PLATFORM:''})},plugins:[{name:'voice-transport-fixture',setup(b){b.onResolve({filter:/services\/audioService$/},()=>({path:'voice-transport',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const audioService=globalThis.__voiceTransport;'}));}}]});
 const V=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const settle=()=>new Promise(r=>setImmediate(r));
 V.beginLanternBattleVoice();
