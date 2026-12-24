@@ -35,6 +35,7 @@ async function context(){
  await c.route(/^https?:\/\//,async route=>{
   const url=new URL(route.request().url())
   if(url.origin!==new URL(origin).origin)return route.abort()
+  if(packed&&url.pathname.includes('/bgm-new/monsters/ace/')&&url.pathname.endsWith('.ogg'))return route.abort('failed')
   if(packed&&url.pathname.startsWith('/_qa-android/audio-common/')){
    const file=packMap.get(url.pathname.split('/').at(-1))
    if(!file)return route.fulfill({status:404})
@@ -246,7 +247,7 @@ async function run(){
   }
   if(backup)assert([...responses].some(path=>/\/sfx\/(?:gakuro-monsters\/hit|attack-effects|status-effects)\//.test(path)||fallbackNames.has(path)),'recorded MP3 successful HTTP response')
   assert.deepEqual(errors,[])
- }catch(error){console.log('MOVE SFX FAILURE',variant,error.message,await p.locator('body').innerText().catch(()=>''),await p.evaluate(()=>window.__moveAudio?.events).catch(()=>[]),errors);await p.screenshot({path:join(output,'failure.png')}).catch(()=>{});throw error}
+ }catch(error){console.log('MOVE SFX FAILURE',variant,error.message,await p.locator('body').innerText().catch(()=>''),await p.evaluate(()=>({events:window.__moveAudio?.events,bgm:window.__moveAudio?.bgm.map(({media,url})=>({url,paused:media.paused,muted:media.muted,time:media.currentTime}))})).catch(()=>[]),errors);await p.screenshot({path:join(output,'failure.png')}).catch(()=>{});throw error}
  finally{await c.close()}
 }
 try{
