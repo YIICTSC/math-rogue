@@ -76,7 +76,10 @@ import {
   type TrpgReward,
 } from './schoolTrpgTypes';
 
+import type { FrontierBgmScene } from './frontierSoundtrack';
+
 interface SchoolTrpgGameProps {
+  onMusicScene: (scene: FrontierBgmScene) => void;
   onBack: () => void;
   onFinish?: (result: 'WIN' | 'LOSE') => void;
   isUiPreview?: boolean;
@@ -761,6 +764,7 @@ const StartScreen: React.FC<{
 
 const SchoolTrpgGame = ({
   onBack,
+  onMusicScene,
   onFinish,
   isUiPreview,
   problemMode,
@@ -790,24 +794,14 @@ const SchoolTrpgGame = ({
     if (!isUiPreview) recordMiniGameScore('school_trpg_endings', endingCount);
   }, [endingCount, isUiPreview]);
 
-  useEffect(() => {
-    if (!state) {
-      void audioService.playBGM('menu');
-      return;
-    }
-    const bgm = state.phase === 'MAP'
-      ? 'map'
-      : state.phase === 'COMBAT'
-        ? 'battle'
-        : state.phase === 'QUESTION'
-          ? 'math'
-          : state.phase === 'REWARD'
-            ? 'reward'
-            : state.phase === 'ENDING'
-              ? state.combat?.result === 'LOSE' ? 'game_over' : 'victory'
-              : 'event';
-    void audioService.playBGM(bgm);
-  }, [state?.phase, state?.combat?.result]);
+  const bgm: FrontierBgmScene = !state ? 'storyTitle'
+    : state.phase === 'MAP' ? 'storyMap'
+    : state.phase === 'COMBAT' ? 'storyBattle'
+    : state.phase === 'QUESTION' ? 'storyStudy'
+    : state.phase === 'REWARD' ? 'storyReward'
+    : state.phase === 'ENDING' ? state.combat?.result === 'LOSE' ? 'storyDefeat' : 'storyVictory'
+    : state.phase === 'RESULT' ? 'storyResult' : 'storyEvent';
+  useEffect(() => onMusicScene(bgm), [bgm, onMusicScene]);
 
   useEffect(() => () => {
     if (cueTimer.current !== null) window.clearTimeout(cueTimer.current);

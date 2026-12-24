@@ -4,6 +4,7 @@ import { audioService } from '../../services/audioService';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import { loadSchoolTrpgCampaign } from './schoolTrpgSave';
 import FrontierTitleScreen from './FrontierTitleScreen';
+import { useFrontierSoundtrack, type FrontierBgmScene } from './frontierSoundtrack';
 import { useBattleSound } from './adventure/BattleEffects';
 import { battleTiming, finalBattleFrame, type BattleCue, type BattleEvent } from './adventure/battleFeedback';
 import Creator from './adventure/Creator';
@@ -33,6 +34,8 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
   const [mode, setMode] = useState<'title' | 'create' | 'play' | 'story'>('title');
   const [slots, setSlots] = useState(loadAdventures);
   const [campaign, setCampaign] = useState<Adventure | null>(null);
+  const [adventureMusic, setAdventureMusic] = useState<FrontierBgmScene>('town');
+  const [storyMusic, setStoryMusic] = useState<FrontierBgmScene>('storyTitle');
   useRecentMiniGameGameplay(mode === 'play' && Boolean(campaign));
   const [battleCue, setBattleCue] = useState<BattleCue | null>(null);
   const [saveResult, setSaveResult] = useState<SaveResult>('saved');
@@ -41,10 +44,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
   const savedRevision = useRef<number | null>(null);
   const [hasStory, setHasStory] = useState(() => Boolean(loadSchoolTrpgCampaign()));
 
-  useEffect(() => {
-    if (mode === 'title' || mode === 'create')
-      return audioService.acquireBgmScene('menu', undefined, 20);
-  }, [mode]);
+  useFrontierSoundtrack(mode === 'play' ? adventureMusic : mode === 'story' ? storyMusic : 'title');
   useBattleSound(battleCue);
   useEffect(() => {
     if (!battleCue) return;
@@ -104,6 +104,9 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
   function open(slot: Adventure, saved: boolean) {
     current.current = slot;
     setCampaign(slot);
+    setAdventureMusic(slot.fallenAt !== null
+      ? slot.delve ? 'resultDelve' : 'resultTown'
+      : slot.delve?.encounter ? 'battle' : slot.delve ? 'delve' : 'town');
     savedRevision.current = saved ? slot.revision : null;
     if (saved) setSaveResult('saved');
     else persist(slot);
@@ -127,7 +130,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
           </div>
         }
       >
-        <LegacyCampaign {...props} onBack={goToTitle} />
+        <LegacyCampaign {...props} onBack={goToTitle} onMusicScene={setStoryMusic} />
       </React.Suspense>
     );
   }
@@ -145,6 +148,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
         <AdventurePlay
           state={campaign}
           battleCue={battleCue}
+          onMusicScene={setAdventureMusic}
           send={send}
           t={t}
           language={languageMode}
@@ -166,7 +170,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
           hasStory={hasStory}
           back={onBack}
           create={() => setMode('create')}
-          story={() => setMode('story')}
+          story={() => { setStoryMusic('storyTitle'); setMode('story'); }}
           resume={(slot) => open(slot, true)}
           remove={(id) => {
             if (!deleteAdventure(id)) return false;
