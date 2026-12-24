@@ -1,0 +1,1039 @@
+{
+  "model": "Aratako/Irodori-TTS-v4.1-Small",
+  "revision": "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b",
+  "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
+  "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
+  "steps": 40,
+  "base": "ccce627a5c869a17eb2cddb77ffd58177124beb4",
+  "enemies": [
+    {
+      "actor": "enemy-high-school-milestone-5",
+      "name": "再提出官レドゥン",
+      "kind": "enemy",
+      "caption": "成人男性を思わせる落ち着いた監督官。覆面の黒赤の演算投影体として、低めで端正な架空の声。",
+      "art": "sprites/endless-bosses/high-school/05-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "再提出だ！",
+        "skill": "未処理を回収する！",
+        "defense": "許可は出していない。",
+        "damage": "記録が、乱れる！",
+        "defeat": "再提出を認めよう。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-10",
+      "name": "三相試験体トライクス",
+      "kind": "enemy",
+      "caption": "女性的な青年型の三相実験体。感情を抑えた澄んだ中音域、機械のように正確だが日本語は自然。",
+      "art": "sprites/endless-bosses/high-school/10-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "試験、開始！",
+        "skill": "三相を同期！",
+        "defense": "試験相を固定。",
+        "damage": "誤差を検出！",
+        "defeat": "全試験、合格。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-15",
+      "name": "通知残響ネイヴ",
+      "kind": "enemy",
+      "caption": "女性的な黒衣の通知の精。冷静で淡々とした中低音、透明感のある自然な声。",
+      "art": "sprites/endless-bosses/high-school/15-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "通知を送る！",
+        "skill": "残響を解放！",
+        "defense": "応答を遮断。",
+        "damage": "音が、乱れる！",
+        "defeat": "通知、終了。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-20",
+      "name": "規約執行体ヴェルデック",
+      "kind": "enemy",
+      "caption": "男性的な重装の規約執行体。堂々とした低い声、規則を伝える監査役。",
+      "art": "sprites/endless-bosses/high-school/20-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "規約を執行！",
+        "skill": "規約の門、起動！",
+        "defense": "規約の盾だ。",
+        "damage": "規約に、ひびが！",
+        "defeat": "例外を認める。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-25",
+      "name": "化成炉主任カルブリス",
+      "kind": "enemy",
+      "caption": "男性的で頑丈な成人の炉主任、太く張りのある声、短く明快に指示する。",
+      "art": "sprites/endless-bosses/high-school/25-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "炉を高めろ！",
+        "skill": "触媒、全開！",
+        "defense": "耐熱装甲だ。",
+        "damage": "炉圧が落ちた！",
+        "defeat": "炉を停止する。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-35",
+      "name": "評定演算体モノメル",
+      "kind": "enemy",
+      "caption": "男性的な長身の演算体、知的で抑制された低中音、数値を読み上げる落ち着き。",
+      "art": "sprites/endless-bosses/high-school/35-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "評定を開始！",
+        "skill": "均衡演算、実行！",
+        "defense": "評定を保つ。",
+        "damage": "計算が崩れる！",
+        "defeat": "答えを認める。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-40",
+      "name": "白紙皇后アウレリア",
+      "kind": "enemy",
+      "caption": "成人女性的な白髪の皇后、気品と威厳のある中低音、毅然とした貫禄。",
+      "art": "sprites/endless-bosses/high-school/40-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "白紙に戻れ！",
+        "skill": "白紙の勅令！",
+        "defense": "規約は揺らがない。",
+        "damage": "王冠が、乱れた！",
+        "defeat": "判決を改める。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-45",
+      "name": "周波監査体オルト",
+      "kind": "enemy",
+      "caption": "男性的な敏捷な観測体。乾いた冷静な中音域で、鋭い短い声。",
+      "art": "sprites/endless-bosses/high-school/45-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "波形を刻む！",
+        "skill": "周波監査、開始！",
+        "defense": "波形で防ぐ。",
+        "damage": "波が途切れる！",
+        "defeat": "観測を終了する。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-milestone-50",
+      "name": "零号判定者ノクス・プライム",
+      "kind": "enemy",
+      "caption": "白い仮面に多翼の抽象投影体。性別を断定しない中低音、機械的な静けさの中に威厳を持つ架空の声。",
+      "art": "sprites/endless-bosses/high-school/50-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "判定を開始。",
+        "skill": "零号、反転！",
+        "defense": "判定不能。",
+        "damage": "演算に亀裂が！",
+        "defeat": "記録を開示する。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-5",
+      "name": "時相端末テンポラ",
+      "kind": "enemy",
+      "caption": "男性的な時計の投影術者。明瞭で冷静、やや低めの音色。",
+      "art": "sprites/endless-bosses/magic/05-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "時間を刻む！",
+        "skill": "時相、加速！",
+        "defense": "時間を固定。",
+        "damage": "時針が止まる！",
+        "defeat": "時を返そう。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-10",
+      "name": "封印監理体カテドラ",
+      "kind": "enemy",
+      "caption": "男性的な長身の封印術者。重厚で聡明な中低音、魔術儀礼の厳粛さ。",
+      "art": "sprites/endless-bosses/magic/10-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "封印をかける！",
+        "skill": "属性封印輪！",
+        "defense": "封印を守る。",
+        "damage": "封印が解ける！",
+        "defeat": "封印を解除する。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-15",
+      "name": "反照体ヴェイル",
+      "kind": "enemy",
+      "caption": "女性的な反射の魔術体。澄んで静かな中音域、いくつもの鏡に囲まれた神秘的な架空の声。",
+      "art": "sprites/endless-bosses/magic/15-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "光を返す！",
+        "skill": "鏡よ、反照！",
+        "defense": "反射の膜よ。",
+        "damage": "鏡が割れる！",
+        "defeat": "もう映せない。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-20",
+      "name": "三属性監督体プリズマ",
+      "kind": "enemy",
+      "caption": "女性的な紫青の結界術者。芯のある透明な中音、三属性を統べる威厳。",
+      "art": "sprites/endless-bosses/magic/20-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "光を分ける！",
+        "skill": "三色、結界！",
+        "defense": "結界を保つ。",
+        "damage": "色が乱れる！",
+        "defeat": "分光を止める。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-25",
+      "name": "星鍵収束体キーファ",
+      "kind": "enemy",
+      "caption": "星鍵を持つ長身の仮面術者。中低音で性別を断定しない架空の番人、端正な日本語。",
+      "art": "sprites/endless-bosses/magic/25-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "鍵を閉じる！",
+        "skill": "星鍵、収束！",
+        "defense": "鍵は渡さぬ。",
+        "damage": "鍵が外れた！",
+        "defeat": "道を開こう。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-30",
+      "name": "欠月炉エクリプサ",
+      "kind": "enemy",
+      "caption": "男性的な月と炉の投影術者。低めで落ち着いた声、熱と冷静さの対照がある。",
+      "art": "sprites/endless-bosses/magic/30-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "月を欠く！",
+        "skill": "欠月の相よ！",
+        "defense": "月影で守る。",
+        "damage": "光が漏れる！",
+        "defeat": "月を解き放つ。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-40",
+      "name": "軌道観測体オルビタ",
+      "kind": "enemy",
+      "caption": "女性的な星の観測者。なめらかな中音、星図を読むように静かに明快。",
+      "art": "sprites/endless-bosses/magic/40-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "軌道を回す！",
+        "skill": "三重軌道！",
+        "defense": "軌道を保つ。",
+        "damage": "軌道がずれる！",
+        "defeat": "観測は終わり。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-45",
+      "name": "変身残像体モルファ",
+      "kind": "enemy",
+      "caption": "男性的な流動する残像。若い成人型の軽く鋭い中音、幻影らしい余裕。",
+      "art": "sprites/endless-bosses/magic/45-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "形を変える！",
+        "skill": "残像、展開！",
+        "defense": "残像を重ねる。",
+        "damage": "輪郭が消える！",
+        "defeat": "姿を戻そう。"
+      }
+    },
+    {
+      "actor": "enemy-magic-milestone-50",
+      "name": "零号星核ノクス・オリジン",
+      "kind": "enemy",
+      "caption": "人の形をした星核の抽象存在。性別を断定せず、芯のある神秘的な中低音の創作声。",
+      "art": "sprites/endless-bosses/magic/50-idle.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "星核を起動。",
+        "skill": "零号星核、開放！",
+        "defense": "核は揺るがない。",
+        "damage": "星核が揺れる！",
+        "defeat": "原典を開示する。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-special-genzo",
+      "name": "ゲンゾー",
+      "kind": "enemy",
+      "caption": "完全オリジナルの架空の劇中人物。成人男性風の落ち着いた豊かな中低音、眼鏡の用心棒役。実在の人物の声を真似しない。",
+      "art": "enemy-illustrations/ゲンゾー.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "ここは通さんぞ！",
+        "skill": "本気でいくぞ！",
+        "defense": "まだまだ！",
+        "damage": "おっと、やるな！",
+        "defeat": "参った、君の勝ちだ。"
+      }
+    },
+    {
+      "actor": "enemy-high-school-special-genzo-vacation",
+      "name": "ゲンゾー（バカンス）",
+      "kind": "enemy",
+      "caption": "完全オリジナルの架空の年配男性風。白髪とひげ、陽気で元気な海辺の監督役。太い声で語尾が明瞭、実在人物の模倣はしない。",
+      "art": "sprites/high-school/vacation-bosses/genzo.webp",
+      "reference": null,
+      "reuse": false,
+      "lines": {
+        "attack": "そこは立入禁止だ！",
+        "skill": "全員、整列！",
+        "defense": "安全第一だ！",
+        "damage": "うわっ、書類が！",
+        "defeat": "よし、今日は合格だ！"
+      }
+    }
+  ],
+  "growth": [
+    {
+      "actor": "aster",
+      "name": "アステル",
+      "kind": "growth",
+      "caption": "青年男性。まっすぐで誠実な星灯の剣士、笑顔を含む落ち着いた達成の喜び。",
+      "reference": "public/sfx/lantern-war/aster/314a3db6bfa6b0970380.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "また一歩、強くなれた！"
+      },
+      "path": "sfx/lantern-war/growth/aster.ogg",
+      "referenceGitBlob": "26772cfff41c312c72ed23f30706d46247f8aa6a"
+    },
+    {
+      "actor": "lyra",
+      "name": "リュラ",
+      "kind": "growth",
+      "caption": "若い女性。凛とした明るさと優しい決意、星灯の継承者。",
+      "reference": "public/sfx/lantern-war/lyra/0686831fdc50257027fa.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "この力で、もっと守れる！"
+      },
+      "path": "sfx/lantern-war/growth/lyra.ogg",
+      "referenceGitBlob": "5c3367e78e2eb3ff6f722f9728a7428afff6d53f"
+    },
+    {
+      "actor": "high-school-warrior",
+      "name": "反逆の高校生",
+      "kind": "growth",
+      "caption": "反逆の高校生。率直で芯が強い、前へ進む決意。",
+      "reference": "public/sfx/high-school-voices/WARRIOR/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よし、まだ強くなれる！"
+      },
+      "path": "sfx/lantern-war/growth/high-school-warrior.ogg",
+      "referenceGitBlob": "f6b5985a60f39c4545984c218c352b19778987f4"
+    },
+    {
+      "actor": "high-school-caretaker",
+      "name": "生物部の先輩",
+      "kind": "growth",
+      "caption": "生物部の先輩。優しく穏やかな達成感。",
+      "reference": "public/sfx/high-school-voices/CARETAKER/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "もっと命を守れそうだ。"
+      },
+      "path": "sfx/lantern-war/growth/high-school-caretaker.ogg",
+      "referenceGitBlob": "9c007d6f24bd362dd3cbfa0e22cf3ef178f3a15c"
+    },
+    {
+      "actor": "high-school-assassin",
+      "name": "謎めく転入生",
+      "kind": "growth",
+      "caption": "謎めく転入生。静かに自信を深める。",
+      "reference": "public/sfx/high-school-voices/ASSASSIN/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "腕が、上がったな。"
+      },
+      "path": "sfx/lantern-war/growth/high-school-assassin.ogg",
+      "referenceGitBlob": "3cfdc14e481ad2803a0dfd7dc8ab8f51b351ec8e"
+    },
+    {
+      "actor": "high-school-mage",
+      "name": "化学研究会長",
+      "kind": "growth",
+      "caption": "化学研究会長。理知的な喜び。",
+      "reference": "public/sfx/high-school-voices/MAGE/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "新しい力、実証できた！"
+      },
+      "path": "sfx/lantern-war/growth/high-school-mage.ogg",
+      "referenceGitBlob": "e7e775e809871de926ca861f27744d64554b817b"
+    },
+    {
+      "actor": "high-school-dodgeball",
+      "name": "バスケ部エース",
+      "kind": "growth",
+      "caption": "バスケ部エース。軽快で熱いスポーツ選手。",
+      "reference": "public/sfx/high-school-voices/DODGEBALL/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よしっ、次はもっといける！"
+      },
+      "path": "sfx/lantern-war/growth/high-school-dodgeball.ogg",
+      "referenceGitBlob": "5993613198006c9b8abd0f9650c7165d1064b64b"
+    },
+    {
+      "actor": "high-school-bard",
+      "name": "放送部ディレクター",
+      "kind": "growth",
+      "caption": "放送部ディレクター。明快で楽しげな伝え手。",
+      "reference": "public/sfx/high-school-voices/BARD/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "成長の瞬間、届いたね！"
+      },
+      "path": "sfx/lantern-war/growth/high-school-bard.ogg",
+      "referenceGitBlob": "6a17b7ce3d3d06b6b97257a497df57c2731d0113"
+    },
+    {
+      "actor": "high-school-librarian",
+      "name": "文芸部書記",
+      "kind": "growth",
+      "caption": "文芸部書記。静かで知的な喜び。",
+      "reference": "public/sfx/high-school-voices/LIBRARIAN/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "一ページ、進めたね。"
+      },
+      "path": "sfx/lantern-war/growth/high-school-librarian.ogg",
+      "referenceGitBlob": "ca18a25c4935d8bf5d9bb149ac646a0ca4ac067a"
+    },
+    {
+      "actor": "high-school-chef",
+      "name": "学食の料理長",
+      "kind": "growth",
+      "caption": "学食の料理長。頼もしく快活。",
+      "reference": "public/sfx/high-school-voices/CHEF/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よし、腕が上がったぞ！"
+      },
+      "path": "sfx/lantern-war/growth/high-school-chef.ogg",
+      "referenceGitBlob": "d6358af939f7e46afe7558c9beaef229a52e4955"
+    },
+    {
+      "actor": "high-school-gardener",
+      "name": "園芸部部長",
+      "kind": "growth",
+      "caption": "園芸部部長。柔らかな前向きさ。",
+      "reference": "public/sfx/high-school-voices/GARDENER/finish-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "少しずつ、力は育つね。"
+      },
+      "path": "sfx/lantern-war/growth/high-school-gardener.ogg",
+      "referenceGitBlob": "86d12498d293ba2b1ce3f4408a66a4eb78fe20c9"
+    },
+    {
+      "actor": "magic-akari",
+      "name": "星宮あかり",
+      "kind": "growth",
+      "caption": "若い女性。仲間を鼓舞する前向きな星の魔法騎士。",
+      "reference": "public/sfx/magic-voices/AKARI/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "星の力、また輝いたね！"
+      },
+      "path": "sfx/lantern-war/growth/magic-akari.ogg",
+      "referenceGitBlob": "3dae82fefd2d1be101c9173aa9c7a0f1d82186cd"
+    },
+    {
+      "actor": "magic-shizuku",
+      "name": "水城しずく",
+      "kind": "growth",
+      "caption": "若い女性。冷静で論理的な月の騎士。",
+      "reference": "public/sfx/magic-voices/SHIZUKU/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "確かな成長ね。"
+      },
+      "path": "sfx/lantern-war/growth/magic-shizuku.ogg",
+      "referenceGitBlob": "57760f8a4c0f72c708d1925b9c6d7b68e725f557"
+    },
+    {
+      "actor": "magic-hiyori",
+      "name": "花咲ひより",
+      "kind": "growth",
+      "caption": "若い女性。温かく包容力のある命花の癒術師。",
+      "reference": "public/sfx/magic-voices/HIYORI/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "もっと、みんなを癒やせる。"
+      },
+      "path": "sfx/lantern-war/growth/magic-hiyori.ogg",
+      "referenceGitBlob": "6156efaca1267661bca55d21cc5f1d7399a61836"
+    },
+    {
+      "actor": "magic-tsubasa",
+      "name": "火神つばさ",
+      "kind": "growth",
+      "caption": "若い女性。率直で勝負好き、炎の戦士。",
+      "reference": "public/sfx/magic-voices/TSUBASA/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よしっ、もっと強くなる！"
+      },
+      "path": "sfx/lantern-war/growth/magic-tsubasa.ogg",
+      "referenceGitBlob": "b91496c2bc98f82dfe206c00be26bba47e68a400"
+    },
+    {
+      "actor": "magic-rei",
+      "name": "黒羽れい",
+      "kind": "growth",
+      "caption": "若い女性。凛として厳格、静かな喜び。",
+      "reference": "public/sfx/magic-voices/REI/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "修練の成果ね。"
+      },
+      "path": "sfx/lantern-war/growth/magic-rei.ogg",
+      "referenceGitBlob": "ad3e06963d165952ac773c6191daf06b1f896a6a"
+    },
+    {
+      "actor": "magic-madoka",
+      "name": "翠川まどか",
+      "kind": "growth",
+      "caption": "若い女性。内気で研究熱心、嬉しい驚き。",
+      "reference": "public/sfx/magic-voices/MADOKA/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "できた、新しい力です！"
+      },
+      "path": "sfx/lantern-war/growth/magic-madoka.ogg",
+      "referenceGitBlob": "781402ea92f37f60ffe621a7d95f3d3441b5218a"
+    },
+    {
+      "actor": "magic-koharu",
+      "name": "風森こはる",
+      "kind": "growth",
+      "caption": "若い女性。穏やかで決断力のある守り手。",
+      "reference": "public/sfx/magic-voices/KOHARU/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "風と一緒に、成長したよ。"
+      },
+      "path": "sfx/lantern-war/growth/magic-koharu.ogg",
+      "referenceGitBlob": "e86d6555f0892eb72a83ab13fd45afdeff34e40d"
+    },
+    {
+      "actor": "magic-mirai",
+      "name": "紫藤みらい",
+      "kind": "growth",
+      "caption": "若い女性。華やかで表現豊かな舞台魔術師。",
+      "reference": "public/sfx/magic-voices/MIRAI/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "次は、もっと輝ける！"
+      },
+      "path": "sfx/lantern-war/growth/magic-mirai.ogg",
+      "referenceGitBlob": "9fc51dfae211df4df6114b03973a829fbf516e72"
+    },
+    {
+      "actor": "magic-sera",
+      "name": "白峰セラ",
+      "kind": "growth",
+      "caption": "若い女性。素直で希望を失わない光術師。",
+      "reference": "public/sfx/magic-voices/SERA/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "また一つ、希望が増えた！"
+      },
+      "path": "sfx/lantern-war/growth/magic-sera.ogg",
+      "referenceGitBlob": "18d1adb8ef288709e3b7235cba0d5c44d8eef746"
+    },
+    {
+      "actor": "magic-ren",
+      "name": "朝霧 蓮",
+      "kind": "growth",
+      "caption": "若い男性。世話焼きで誠実な守護騎士。",
+      "reference": "public/sfx/magic-voices/REN/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よし、もっと支えられる。"
+      },
+      "path": "sfx/lantern-war/growth/magic-ren.ogg",
+      "referenceGitBlob": "80cdf150e38ee644f166ca2c80593c56508416e2"
+    },
+    {
+      "actor": "magic-soma",
+      "name": "御影 颯真",
+      "kind": "growth",
+      "caption": "若い男性。責任感のある冷静な生徒会長。",
+      "reference": "public/sfx/magic-voices/SOMA/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "努力の結果だ。次へ行こう。"
+      },
+      "path": "sfx/lantern-war/growth/magic-soma.ogg",
+      "referenceGitBlob": "cf1b12cdc484ff07815a92d15a6b06d1ecb9018b"
+    },
+    {
+      "actor": "magic-minato",
+      "name": "白石 湊",
+      "kind": "growth",
+      "caption": "若い男性。素直な努力家、喜びを隠さない。",
+      "reference": "public/sfx/magic-voices/MINATO/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "僕も、力がつきました！"
+      },
+      "path": "sfx/lantern-war/growth/magic-minato.ogg",
+      "referenceGitBlob": "bec68636d511217bd4411a7566c0388b9f9b5cb9"
+    },
+    {
+      "actor": "magic-riku",
+      "name": "天音 理玖",
+      "kind": "growth",
+      "caption": "若い男性。飄々とした洞察力。",
+      "reference": "public/sfx/magic-voices/RIKU/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "ふふ、少し先が見えたね。"
+      },
+      "path": "sfx/lantern-war/growth/magic-riku.ogg",
+      "referenceGitBlob": "a0015644c00e441fae354c6ec6a3b18a212cc280"
+    },
+    {
+      "actor": "magic-yamato",
+      "name": "黒瀬 大和",
+      "kind": "growth",
+      "caption": "若い男性。口は悪いが仲間思い。",
+      "reference": "public/sfx/magic-voices/YAMATO/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "へっ、腕が上がったぜ！"
+      },
+      "path": "sfx/lantern-war/growth/magic-yamato.ogg",
+      "referenceGitBlob": "83b4380c2555a6c7b5087d7ec64f5f64c9b79ee8"
+    },
+    {
+      "actor": "magic-leon",
+      "name": "神代 レオン",
+      "kind": "growth",
+      "caption": "若い男性。勇ましく落ち着いた騎士。",
+      "reference": "public/sfx/magic-voices/LEON/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "また強くなったな。"
+      },
+      "path": "sfx/lantern-war/growth/magic-leon.ogg",
+      "referenceGitBlob": "1bf9f71960049932c2b9a9fc5b3a7dc2db4d18f5"
+    },
+    {
+      "actor": "magic-elliot",
+      "name": "エリオット・ノクス",
+      "kind": "growth",
+      "caption": "若い男性。端正で落ち着いた知性。",
+      "reference": "public/sfx/magic-voices/ELLIOT/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "新たな力、悪くない。"
+      },
+      "path": "sfx/lantern-war/growth/magic-elliot.ogg",
+      "referenceGitBlob": "f77a9ea2cc3d76759cb601fdacc05e00a01790c2"
+    },
+    {
+      "actor": "magic-sakuya",
+      "name": "九条 朔夜",
+      "kind": "growth",
+      "caption": "若い男性。物静かで誠実な決意。",
+      "reference": "public/sfx/magic-voices/SAKUYA/spell-1.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "修練を重ねた甲斐があった。"
+      },
+      "path": "sfx/lantern-war/growth/magic-sakuya.ogg",
+      "referenceGitBlob": "947aad3538176cecfe115b2e28ee3f8eb5e3c9f4"
+    },
+    {
+      "actor": "dungeons2-lyria",
+      "name": "リリア",
+      "kind": "growth",
+      "caption": "若い女性。澄んだ中高音、凛として芯が強い声。誠実で勇敢な剣士、端正で歯切れのよい日本語。",
+      "reference": "public/sfx/dungeons2-voices/lyria/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "この星の力、もっと磨こう！"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-lyria.ogg",
+      "referenceGitBlob": "7e5138b9a7603089457159e0ccbabd17e1d77a40"
+    },
+    {
+      "actor": "dungeons2-celis",
+      "name": "セリス",
+      "kind": "growth",
+      "caption": "若い女性。静かで涼やかな中音域、やわらかい息遣いと落ち着いた抑揚。氷の魔導士、クールだが仲間への優しさがある。明瞭な日本語。",
+      "reference": "public/sfx/dungeons2-voices/celis/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "少し、強くなれたわ。"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-celis.ogg",
+      "referenceGitBlob": "81612b186ac046ae25f4c8e48b61d044516e5bf0"
+    },
+    {
+      "actor": "dungeons2-flora",
+      "name": "フローラ",
+      "kind": "growth",
+      "caption": "若い女性。明るく軽やかな高音、元気でよく通る声。親しみやすく弾むリズム、森の弓使いらしい快活さ。かわいらしいが幼すぎない。",
+      "reference": "public/sfx/dungeons2-voices/flora/finish-alt-1.ogg",
+      "reuse": true,
+      "lines": {
+        "growth": "ねっ、うまくいったでしょ！"
+      },
+      "path": "sfx/dungeons2-voices/flora/finish-alt-1.ogg",
+      "referenceGitBlob": "5bc0c6051a3c8cc2c95739ec25eb48f9e1c988be"
+    },
+    {
+      "actor": "dungeons2-noctia",
+      "name": "ノクティア",
+      "kind": "growth",
+      "caption": "若い女性。やや低めの中音、息を含んだ艶やかな響き。気だるさの中に余裕と自信がある、ミステリアスな月の魔女。小声にしすぎず明瞭に話す。",
+      "reference": "public/sfx/dungeons2-voices/noctia/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "ふふ、新たな力ね。"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-noctia.ogg",
+      "referenceGitBlob": "3b64f1aaa2e062c2ab6acc4c7a13b56da6209c00"
+    },
+    {
+      "actor": "dungeons2-aurene",
+      "name": "オーレネ",
+      "kind": "growth",
+      "caption": "若い女性。温かみのある丸い中高音、穏やかで包み込む声。丁寧で優しい聖職者だが、戦う時には力強い意志がある。伸びやかで明瞭な声。",
+      "reference": "public/sfx/dungeons2-voices/aurene/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "この成長を、守る力に。"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-aurene.ogg",
+      "referenceGitBlob": "d077961c49c3444d2419339d90e142bb55020f4f"
+    },
+    {
+      "actor": "dungeons2-ignis",
+      "name": "イグニス",
+      "kind": "growth",
+      "caption": "若い男性。明るく張りのある中高音のテノール。少し粗く熱のある声、まっすぐで元気な勇者。自信のある笑みと強い語尾、歯切れよい日本語。",
+      "reference": "public/sfx/dungeons2-voices/ignis/finish-alt-1.ogg",
+      "reuse": true,
+      "lines": {
+        "growth": "この調子で、突き進むぞ！"
+      },
+      "path": "sfx/dungeons2-voices/ignis/finish-alt-1.ogg",
+      "referenceGitBlob": "92533ad9cf7da1723d70378eb37ef8ac515c4285"
+    },
+    {
+      "actor": "dungeons2-leon",
+      "name": "レオン",
+      "kind": "growth",
+      "caption": "成人に近い若い男性。低く豊かなバリトン、胸に響く堂々とした声。落ち着いた威厳と誠実さ、頼れる聖騎士。ゆっくりすぎず、はっきり力強く。",
+      "reference": "public/sfx/dungeons2-voices/leon/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "誓いを果たす力が増した。"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-leon.ogg",
+      "referenceGitBlob": "22618013dc9a297c9c9e5ada7c56f159de34d5b7"
+    },
+    {
+      "actor": "dungeons2-orion",
+      "name": "オリオン",
+      "kind": "growth",
+      "caption": "若い男性。やや低い細身の声、乾いた息を少し含む落ち着いた響き。寡黙で冷静な魔剣士、抑えた抑揚だが決め台詞は鋭い。ささやき過ぎず明瞭。",
+      "reference": "public/sfx/dungeons2-voices/orion/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "腕が上がった。次へ行くぞ。"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-orion.ogg",
+      "referenceGitBlob": "ac76b1ff2bf6b27e3e0eba5fd2d22802abf591f2"
+    },
+    {
+      "actor": "dungeons2-leif",
+      "name": "リーフ",
+      "kind": "growth",
+      "caption": "若い男性。軽やかで少し高めの明るい声、笑顔の聞こえる素直なテノール。快活な森の弓使い、軽快なテンポと親しみやすい語尾。芯があり、弱々しくしない。",
+      "reference": "public/sfx/dungeons2-voices/leif/finish.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "よし、もっと上手くなった！"
+      },
+      "path": "sfx/lantern-war/growth/dungeons2-leif.ogg",
+      "referenceGitBlob": "d8d108b187eb0b50697d7b01c303613e20b94f06"
+    },
+    {
+      "actor": "nagi",
+      "name": "ナギ",
+      "kind": "growth",
+      "caption": "若い女性、明るい航海士の学びの喜び。",
+      "reference": "public/sfx/star-tide/action-solved-1.ogg",
+      "reuse": true,
+      "lines": {
+        "growth": "そういう仕組みなんだ！"
+      },
+      "path": "sfx/star-tide/action-solved-1.ogg",
+      "referenceGitBlob": "fb5bb52151cdaa64910d8115249840af585abb2d"
+    },
+    {
+      "actor": "mio",
+      "name": "ミオ",
+      "kind": "growth",
+      "caption": "若い女性。柔らかな好奇心、森の道案内の達成感。",
+      "reference": "public/sfx/lantern-war/battle/mio/win.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "もっと上手に、導けるよ！"
+      },
+      "path": "sfx/lantern-war/growth/mio.ogg",
+      "referenceGitBlob": "d03c042e6623e8014eb65bf4bc33acc73dfd7b3a"
+    },
+    {
+      "actor": "sena",
+      "name": "セナ",
+      "kind": "growth",
+      "caption": "若い女性。落ち着いた機械の修理工、頼もしい喜び。",
+      "reference": "public/sfx/lantern-war/battle/sena/win.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "また一つ、腕が上がったわ！"
+      },
+      "path": "sfx/lantern-war/growth/sena.ogg",
+      "referenceGitBlob": "0d6772d559bb6cf172931dff5b0453c9c6bbec5b"
+    },
+    {
+      "actor": "end-vesper",
+      "name": "ヴェスパー",
+      "kind": "growth",
+      "caption": "日本語の成人女性。20代後半から30代前半の落ち着いた中低音。銀髪、黒金の鎧と赤い外套を着た歴戦の女将軍。凛とした芯と胸の響き。幼い少女声ではない。威厳があり、贖罪と守る決意を秘めた自然な演技。明瞭な標準語。",
+      "reference": "assets/lantern-war/endless/references/end-vesper.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "守る力が、また増した。"
+      },
+      "path": "sfx/lantern-war/growth/end-vesper.ogg",
+      "referenceGitBlob": "e27f086d8af32f8a5f0535bf1c3b4122dff064eb"
+    },
+    {
+      "actor": "end-sable",
+      "name": "セーブル",
+      "kind": "growth",
+      "caption": "日本語の成人男性。20代後半から30代の低めの声。黒髪、緑の外套をまとった寡黙な狙撃手。息を漏らしすぎず、静かな確信と仲間への温かさを感じる、明瞭で自然な標準語。幼い少年声や極端な老人声ではない。",
+      "reference": "assets/lantern-war/endless/references/end-sable.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "腕が上がったな。"
+      },
+      "path": "sfx/lantern-war/growth/end-sable.ogg",
+      "referenceGitBlob": "70972c63ae7e00edb16c7d814f16c7c9045c4770"
+    },
+    {
+      "actor": "end-hikari",
+      "name": "ミレア",
+      "kind": "growth",
+      "caption": "日本語の成人女性。20代前半の、澄んだ中音域。珊瑚色の長い髪、花飾りをつけた海辺の灯台守ミレア。人懐っこい温かさと、灯を守る時の芯の強さ。子どもっぽすぎない、明瞭で自然な標準語。既存のあかりとは別人として設計する。",
+      "reference": "assets/lantern-war/endless/references/end-hikari.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "灯が、もっと明るくなったね！"
+      },
+      "path": "sfx/lantern-war/growth/end-hikari.ogg",
+      "referenceGitBlob": "598f9ef2a73119a7be507698dc67daee273050af"
+    },
+    {
+      "actor": "end-ren",
+      "name": "カイ",
+      "kind": "growth",
+      "caption": "日本語の成人男性。20代半ばの穏やかな中低音。黒髪に白と青の海辺の装束をまとい、日傘を旗にする守護者カイ。柔らかい口調の奥に揺るがぬ決意。既存のレンとは別人として設計し、幼い少年声ではなく温かく明瞭な声。",
+      "reference": "assets/lantern-war/endless/references/end-ren.ogg",
+      "reuse": false,
+      "lines": {
+        "growth": "もっと広く、守れるね。"
+      },
+      "path": "sfx/lantern-war/growth/end-ren.ogg",
+      "referenceGitBlob": "c66f0e27e747edea798bbda39816ed5c2a485eb3"
+    }
+  ],
+  "shards": [
+    {
+      "id": 0,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-5",
+        "enemy-magic-milestone-20",
+        "magic-ren",
+        "dungeons2-leon"
+      ]
+    },
+    {
+      "id": 1,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-10",
+        "enemy-magic-milestone-25",
+        "magic-soma",
+        "dungeons2-orion"
+      ]
+    },
+    {
+      "id": 2,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-15",
+        "enemy-magic-milestone-30",
+        "magic-minato",
+        "dungeons2-leif"
+      ]
+    },
+    {
+      "id": 3,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-20",
+        "enemy-magic-milestone-40",
+        "magic-riku",
+        "mio"
+      ]
+    },
+    {
+      "id": 4,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-25",
+        "enemy-magic-milestone-45",
+        "magic-yamato",
+        "sena"
+      ]
+    },
+    {
+      "id": 5,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-35",
+        "enemy-magic-milestone-50",
+        "magic-leon",
+        "end-vesper"
+      ]
+    },
+    {
+      "id": 6,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-40",
+        "enemy-high-school-special-genzo",
+        "magic-elliot",
+        "end-sable"
+      ]
+    },
+    {
+      "id": 7,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-45",
+        "enemy-high-school-special-genzo-vacation",
+        "magic-sakuya",
+        "end-hikari"
+      ]
+    },
+    {
+      "id": 8,
+      "cost": 12,
+      "actors": [
+        "enemy-high-school-milestone-50",
+        "aster",
+        "high-school-assassin",
+        "high-school-librarian",
+        "magic-shizuku",
+        "magic-madoka",
+        "dungeons2-lyria",
+        "end-ren"
+      ]
+    },
+    {
+      "id": 9,
+      "cost": 11,
+      "actors": [
+        "enemy-magic-milestone-5",
+        "lyra",
+        "high-school-mage",
+        "high-school-chef",
+        "magic-hiyori",
+        "magic-koharu",
+        "dungeons2-celis"
+      ]
+    },
+    {
+      "id": 10,
+      "cost": 11,
+      "actors": [
+        "enemy-magic-milestone-10",
+        "high-school-warrior",
+        "high-school-dodgeball",
+        "high-school-gardener",
+        "magic-tsubasa",
+        "magic-mirai",
+        "dungeons2-noctia"
+      ]
+    },
+    {
+      "id": 11,
+      "cost": 11,
+      "actors": [
+        "enemy-magic-milestone-15",
+        "high-school-caretaker",
+        "high-school-bard",
+        "magic-akari",
+        "magic-rei",
+        "magic-sera",
+        "dungeons2-aurene"
+      ]
+    }
+  ]
+}
