@@ -1,0 +1,114 @@
+name: LeWord Vocabulary Lab original cabinet proof
+on:
+  push:
+    branches: ['codex/rush-leword-vocabulary-154']
+    paths:
+      - '.github/workflows/leword-vocabulary-proof.yml'
+      - 'vendor/learning-rogue-leword-vocabulary/**'
+      - 'src/mini-games/after-school-rush/pocket/leword-vocabulary/**'
+      - 'public/arcade/leword-vocabulary/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-leword-vocabulary.webp'
+      - 'scripts/*leword-vocabulary*'
+      - 'scripts/fixtures/leword-*'
+      - 'docs/rush/LEWORD-VOCABULARY-LAB.md'
+permissions:
+  contents: read
+concurrency:
+  group: leword-vocabulary-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-leword-vocabulary
+            public/arcade/leword-vocabulary
+            scripts/build-leword-vocabulary.sh
+            scripts/test-leword-vocabulary-native.mjs
+            scripts/fixtures/leword-vocabulary-driver.mjs
+            scripts/fixtures/leword-vocabulary-words.json
+            scripts/fixtures/leword-vocabulary-native.cpp
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify the exact first-party rule evidence and license; never fetch upstream media
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/LeWord/680f92c16937eb3c68a9c43178b6bbd4825520c1
+          check() { curl -fsSL --retry 2 "$src/$1" -o "$RUNNER_TEMP/$2"; test "$(git hash-object "$RUNNER_TEMP/$2")" = "$3"; }
+          check LICENSE leword-license 09d493bf1fc257505c1336f3f87425568ab9da3c
+          check LeWord_Game.ino leword-game f39fc62a81ec077edd52c35d267a264a41c3a52a
+          check LeWord_Utils.ino leword-rule 1474d561dbdc99f3b3203da995acfb2058933bc5
+          cmp "$RUNNER_TEMP/leword-license" public/arcade/leword-vocabulary/COPYING.txt
+      - name: Rebuild the original lexical engine twice and compare native/WASM/independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-leword-vocabulary.sh "$RUNNER_TEMP/leword.wasm"
+          sh scripts/build-leword-vocabulary.sh "$RUNNER_TEMP/leword-repeat.wasm"
+          cmp "$RUNNER_TEMP/leword.wasm" "$RUNNER_TEMP/leword-repeat.wasm"
+          LEWORD_NATIVE=1 sh scripts/build-leword-vocabulary.sh "$RUNNER_TEMP/leword-native"
+          node scripts/test-leword-vocabulary-native.mjs "$RUNNER_TEMP/leword-native" "$RUNNER_TEMP/leword.wasm"
+          if test -f public/arcade/leword-vocabulary/core.wasm; then cmp "$RUNNER_TEMP/leword.wasm" public/arcade/leword-vocabulary/core.wasm;else printf 'LEWORD_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/leword.wasm"; printf '\n';fi
+          sha256sum "$RUNNER_TEMP/leword.wasm"
+          git hash-object "$RUNNER_TEMP/leword.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts/fixtures/leword-vocabulary-driver.mjs
+            scripts/fixtures/leword-vocabulary-words.json
+            scripts/test-leword-vocabulary-browser.mjs
+            scripts/build-leword-vocabulary.sh
+            vendor/learning-rogue-leword-vocabulary
+            public/arcade/leword-vocabulary
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/leword-vocabulary/LewordVocabulary.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play the actual lexical puzzle and capture a genuine marked guess
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-leword-vocabulary.sh "$RUNNER_TEMP/leword-browser.wasm"
+          if test -f public/arcade/leword-vocabulary/core.wasm; then cmp "$RUNNER_TEMP/leword-browser.wasm" public/arcade/leword-vocabulary/core.wasm;else export LEWORD_TEMP_WASM="$RUNNER_TEMP/leword-browser.wasm";fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-leword-vocabulary.webp
+          if test "$LEWORD_ENGINE" = chromium && test -f "$thumb";then export LEWORD_VERIFY_THUMB=1;fi
+          node scripts/test-leword-vocabulary-browser.mjs
+          if test "$LEWORD_ENGINE" = chromium;then
+            picture="$QA_OUTPUT/lab--pocket-leword-vocabulary.webp"
+            test -s "$picture";sha256sum "$picture";git hash-object "$picture"
+            if test -f "$thumb";then cmp "$picture" "$thumb";else printf 'LEWORD_WEBP_BASE64=';base64 -w0 "$picture";printf '\n';fi
+          fi
+        env:
+          LEWORD_ENGINE: ${{ matrix.browser }}
+          QA_OUTPUT: leword-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: leword-tiles-${{ matrix.browser }}-real-cabinets
+          path: leword-proof
+          if-no-files-found: ignore
