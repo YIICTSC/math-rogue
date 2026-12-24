@@ -1,0 +1,682 @@
+{
+  "model": "ACE-Step v1.5 XL",
+  "trackCount": 52,
+  "tracks": [
+    {
+      "name": "01-title",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/01-title.mp3",
+        "bytes": 4321152,
+        "sha256": "3bf96c53f3d1aaba64a50d0ce86e7c6b6f08cbee9c8a2c3e98563452846545e2"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/01-title.ogg",
+        "bytes": 2476883,
+        "sha256": "a0303d34f27ebf0dfa6aa393a3324c72f4b85e44258e6f7966aed699d69391e4"
+      }
+    },
+    {
+      "name": "02-prologue",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/02-prologue.mp3",
+        "bytes": 4321152,
+        "sha256": "e95812940166db5bde959dd771ebb4757e913a1349348d1325cbc7b2a3886f63"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/02-prologue.ogg",
+        "bytes": 2269744,
+        "sha256": "7950fdafd428b3c19cc57129d0095a76dfbb549207f1ae5ca4a8bbac2b0d7206"
+      }
+    },
+    {
+      "name": "03-departure",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/03-departure.mp3",
+        "bytes": 4321152,
+        "sha256": "46e6aeceef861c50ff065c1c8ffc9a82ea6425c7e816dab22ee910c8d60301a6"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/03-departure.ogg",
+        "bytes": 2451663,
+        "sha256": "490bdb4b4087e26d73d16b870767e9f26966c81abb16889f9711d46b893005fd"
+      }
+    },
+    {
+      "name": "04-sky",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/04-sky.mp3",
+        "bytes": 4321152,
+        "sha256": "15f1d7e93190dd65efff9f29cc76d2aadd8a475761c33bc371a9323460116391"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/04-sky.ogg",
+        "bytes": 2508331,
+        "sha256": "3a6270ed35474cb1c2cee34cd6337f83a7ba678f08946fdbafd27d0aa0cc24e2"
+      }
+    },
+    {
+      "name": "05-camp",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/05-camp.mp3",
+        "bytes": 4321152,
+        "sha256": "4453e8a1583a33570791a4aaccc9b290641f462949e3cfe17c64f0c2ce7ec9e6"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/05-camp.ogg",
+        "bytes": 2470176,
+        "sha256": "2e7425ee649752762b8a67517ef8baf5c9ddcb72e65ece09ba2d2fe2baf5d45f"
+      }
+    },
+    {
+      "name": "06-study",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/06-study.mp3",
+        "bytes": 4321152,
+        "sha256": "091982b3e49a2d3a6127f56bea07ee406cae1f23013cec8c3b72360006dd32a3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/06-study.ogg",
+        "bytes": 2466352,
+        "sha256": "9a627e8d6ef1e5c4c416d56d74de0a30d096f43348f2becf07c26634f81c1a48"
+      }
+    },
+    {
+      "name": "07-victory",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/07-victory.mp3",
+        "bytes": 4321152,
+        "sha256": "01ae823e8619d430c492278a34f33abd3f6cf3264cf34b0bb44245b063da60c3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/07-victory.ogg",
+        "bytes": 2522101,
+        "sha256": "c16d1944af155d35361a78ae4a487defc0cf8d1b056506634ffd8f26ca907877"
+      }
+    },
+    {
+      "name": "08-ending",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/08-ending.mp3",
+        "bytes": 4321152,
+        "sha256": "f15c3f43fb5e4d7bcf92f535b769e0db51d9d272d5ff83b3b6f26b862b7a6632"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/08-ending.ogg",
+        "bytes": 2407227,
+        "sha256": "a88ca31e6d2a086a9667502ee01b583730f76b18b74e6a2741235d7de82a8a68"
+      }
+    },
+    {
+      "name": "09-community-ending",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/09-community-ending.mp3",
+        "bytes": 4321152,
+        "sha256": "3290a126ed1cadc989e0ce88e1566cfb46fd7d13349b0d2442ec288f73934a48"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/09-community-ending.ogg",
+        "bytes": 2347240,
+        "sha256": "92eb72af8668efa1656d2dfccf682d4c2b9a924465c2d0705b0225f971e2e95f"
+      }
+    },
+    {
+      "name": "10-final-boss",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/10-final-boss.mp3",
+        "bytes": 4321152,
+        "sha256": "5b7f22a63e1ab7e976fddb38387dee6f8585b6dc79e2f303646ccee0db4cc92b"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/10-final-boss.ogg",
+        "bytes": 2242169,
+        "sha256": "c7502394a2563174e0a928aad7707f3aaa8761a7338a3ce7fe9ff427332b8c7b"
+      }
+    },
+    {
+      "name": "11-battle-early",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/11-battle-early.mp3",
+        "bytes": 4321152,
+        "sha256": "ea516265f517397453d43b1bd9057da03bac3e11cdba88b5c1c00ba59d6881aa"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/11-battle-early.ogg",
+        "bytes": 2319605,
+        "sha256": "3c13781b503c9b28ab90b7948e3e68a38ca9e75e076e4e43f85a20723e49bdd3"
+      }
+    },
+    {
+      "name": "12-battle-mid",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/12-battle-mid.mp3",
+        "bytes": 4321152,
+        "sha256": "ef00feacc0df4f14ceb6d3acf6df9e666258bda101fcf892b04f16b46f37eca3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/12-battle-mid.ogg",
+        "bytes": 2154514,
+        "sha256": "9b9baca8195226bcd0f8d59bab6a73f18665f900a5f419ec6486c8773ba32bc7"
+      }
+    },
+    {
+      "name": "13-battle-late",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/13-battle-late.mp3",
+        "bytes": 4321152,
+        "sha256": "49b1b962e83aa7faa4ad3c9b522a3c12fedeb56a17191c4c2e9a6ea4234c1392"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/13-battle-late.ogg",
+        "bytes": 2292053,
+        "sha256": "d6c21309bde6e4605cc8cc466220b8b4e9a68ce3c88e5fe87397f87fed173981"
+      }
+    },
+    {
+      "name": "14-boss-early",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/14-boss-early.mp3",
+        "bytes": 4321152,
+        "sha256": "05448127971e499e3a24d62b0b3f161f2f64b0677cbcdc8ec7463ed5439cd7ac"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/14-boss-early.ogg",
+        "bytes": 2365217,
+        "sha256": "10e2f7c51db6c06a05a0d55a9092c20ac767dd16a02e16d53575d0e2dcc63d07"
+      }
+    },
+    {
+      "name": "15-boss-mid",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/15-boss-mid.mp3",
+        "bytes": 4321152,
+        "sha256": "7b0e91b6ada1d374fed2400d0dcd27e8748beffc86729bcf1fca9bca046772c3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/15-boss-mid.ogg",
+        "bytes": 2230076,
+        "sha256": "10669769abc6eda3c8bca051b8a4c4f70abf9fca6727e1c7b527ac1956cda71f"
+      }
+    },
+    {
+      "name": "16-boss-late",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/16-boss-late.mp3",
+        "bytes": 4321152,
+        "sha256": "7aac0b129700613e5a599c6fa4cc6ad3b6502de8dad255f47ade8470ee16a1ab"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/16-boss-late.ogg",
+        "bytes": 2159476,
+        "sha256": "38f833b4d8e353aede76e75b085850cfb36a43968b0705ac4e1c5aadaa514bca"
+      }
+    },
+    {
+      "name": "17-field-01",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/17-field-01.mp3",
+        "bytes": 4321152,
+        "sha256": "48472894f14b7b0480e1ca6be580a405bbf540042ba3ea06517aa67e41e020ea"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/17-field-01.ogg",
+        "bytes": 2479201,
+        "sha256": "7431bf6607097f99cd6cda030704feeafec87616c11197958efaf14db31c1b6b"
+      }
+    },
+    {
+      "name": "18-field-02",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/18-field-02.mp3",
+        "bytes": 4321152,
+        "sha256": "fdc2bd8dcafd2df8d04d10aad92249bd6d2030b32ba6bb1e834911834d9ffa5e"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/18-field-02.ogg",
+        "bytes": 2405088,
+        "sha256": "ed15991fb853b7b5bb9104e349ad9778259f74503828de34cd5803fd0dce1dbc"
+      }
+    },
+    {
+      "name": "19-field-03",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/19-field-03.mp3",
+        "bytes": 4321152,
+        "sha256": "8e1ac57ce0fea11aa05558aa92323ff0a2581db15f194d019caae85eec91423d"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/19-field-03.ogg",
+        "bytes": 2641676,
+        "sha256": "f3094d8356d1aacf57acffc4ba926b8a42ee128e3f0136fad2bf91f38ed4fc54"
+      }
+    },
+    {
+      "name": "20-field-04",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/20-field-04.mp3",
+        "bytes": 4321152,
+        "sha256": "2445c577e123c9c8b5e5533e5d14293a2cf2870347e675507d45e21d744ceee9"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/20-field-04.ogg",
+        "bytes": 2366210,
+        "sha256": "de5bd4b716b13f1d980959825a5fdf3c549ab8ea80aac61cbe48c1910780c6b6"
+      }
+    },
+    {
+      "name": "21-field-05",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/21-field-05.mp3",
+        "bytes": 4321152,
+        "sha256": "454ae7acc5415de755bb01be813ae5c0fc9eff58d2ee6d66ed77c6453767842f"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/21-field-05.ogg",
+        "bytes": 2485998,
+        "sha256": "d667751e2fd5d8b1a6015a7ae32acce9448206bf91de10f07d167b21b510d1a7"
+      }
+    },
+    {
+      "name": "22-field-06",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/22-field-06.mp3",
+        "bytes": 4321152,
+        "sha256": "bb39e14f63a00c6972a0178fb83148407dc01fd01cab2a886d0ef03276009373"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/22-field-06.ogg",
+        "bytes": 2390894,
+        "sha256": "10e18ada24697ce29e119ecc7a74c0800f88d624139593caf1bf2831e96f506d"
+      }
+    },
+    {
+      "name": "23-field-07",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/23-field-07.mp3",
+        "bytes": 4321152,
+        "sha256": "e4559618c824fa48ed0b8edca9fd095b820397bea30d2526b4838cf7f31ca8bd"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/23-field-07.ogg",
+        "bytes": 2440141,
+        "sha256": "3db3cfc321476ae79762eac620fc032dc90628a700593114495a0c1a2e1c261d"
+      }
+    },
+    {
+      "name": "24-field-08",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/24-field-08.mp3",
+        "bytes": 4321152,
+        "sha256": "154cc60a6e78a4de2964665ef967a9d79caf2789d1747d93ea8a69b521ad3b70"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/24-field-08.ogg",
+        "bytes": 2376326,
+        "sha256": "ae04ef2ccabc0e688eca170b90724cca94dd67bb94bc5b735617de03b8e7991d"
+      }
+    },
+    {
+      "name": "25-field-09",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/25-field-09.mp3",
+        "bytes": 4321152,
+        "sha256": "00dc4d20986be7c3bfaa9c483773c5f223f4dad6a4bb26005dc73175189090e7"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/25-field-09.ogg",
+        "bytes": 2389191,
+        "sha256": "64319a0bf03637d738cd3e4412f7211940c76f621b3da4cf2978270444a91e8a"
+      }
+    },
+    {
+      "name": "26-field-10",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/26-field-10.mp3",
+        "bytes": 4321152,
+        "sha256": "67bb3e12656bd405225978287f3e82af6c94ac96d7be22ffa8531ce1a41d6c82"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/26-field-10.ogg",
+        "bytes": 2570756,
+        "sha256": "73d0e597becb11f73b9c9e1277b62dc6fac6971cd5c06dd23d203159e0fefd39"
+      }
+    },
+    {
+      "name": "27-field-11",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/27-field-11.mp3",
+        "bytes": 4321152,
+        "sha256": "3db0aaa064fd0b4a7e94927c7b7ac0cdbfdd66e477b5298af8cf5567b7b8c402"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/27-field-11.ogg",
+        "bytes": 2444734,
+        "sha256": "ec76f36331a5a9cea039023363f98938cb2227a214590158930c12d4ac363649"
+      }
+    },
+    {
+      "name": "28-field-12",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/28-field-12.mp3",
+        "bytes": 4321152,
+        "sha256": "32009094d7a0c323025de9307c0bd4b8d039184cb5cb68947cc32c0119a9d9c2"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/28-field-12.ogg",
+        "bytes": 2441265,
+        "sha256": "8465a39b4cb5289b69175ecf52f4506e5b8d5c8a8ae50919cf19c6c8fd0f280f"
+      }
+    },
+    {
+      "name": "29-dungeon-01",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/29-dungeon-01.mp3",
+        "bytes": 4321152,
+        "sha256": "801b896f0c45a267245b36e7ca37c9245bdf3c142d36ca44ee39055f698b3e76"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/29-dungeon-01.ogg",
+        "bytes": 2429436,
+        "sha256": "ad23912c7ddca61269e78cfc5c030e697f32327a636046b3b58663d5ae07a7a7"
+      }
+    },
+    {
+      "name": "30-dungeon-02",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/30-dungeon-02.mp3",
+        "bytes": 4321152,
+        "sha256": "40cc80ed71d894a317435757d1dcab36134fb2dba559353b15815717c7e1380c"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/30-dungeon-02.ogg",
+        "bytes": 2420668,
+        "sha256": "b5ee412ac59c5a7046110d9d6a937b21947014830cb92daa409caa4fe48adffd"
+      }
+    },
+    {
+      "name": "31-dungeon-03",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/31-dungeon-03.mp3",
+        "bytes": 4321152,
+        "sha256": "96ddb4fc36c414057d2b1df057846f32c66d0449bcbf459e63dc4180b896b775"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/31-dungeon-03.ogg",
+        "bytes": 2423087,
+        "sha256": "31b78c53bda794ee91b5fceee25e2245eda37b8d41b8c5d1a7eb667d32bb4709"
+      }
+    },
+    {
+      "name": "32-dungeon-04",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/32-dungeon-04.mp3",
+        "bytes": 4321152,
+        "sha256": "e80f6a1174dde4c28936d3c815157bc12f31710dcd8ccffd3230efadb60d1c0c"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/32-dungeon-04.ogg",
+        "bytes": 2219296,
+        "sha256": "9f69e93651db74fc9d6ac1a6cd471d066101b8668efc3c5da4b6572230b096b0"
+      }
+    },
+    {
+      "name": "33-dungeon-05",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/33-dungeon-05.mp3",
+        "bytes": 4321152,
+        "sha256": "e34e491a4f2453069166d43de6138dc2f1384b7484b06725f677ea6c91434f3e"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/33-dungeon-05.ogg",
+        "bytes": 2415857,
+        "sha256": "b0e5055450d44893dffe21b5b733fbba0bfe30c815ca072dcc902d9f4ba59749"
+      }
+    },
+    {
+      "name": "34-dungeon-06",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/34-dungeon-06.mp3",
+        "bytes": 4321152,
+        "sha256": "87f21562527ec29f4c7cb0c04bb3af495c1910c931cb73a4afac651c869075f9"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/34-dungeon-06.ogg",
+        "bytes": 2184639,
+        "sha256": "f95fd6d68f80940abccd3c37859b8107b50a63eaed0c5b901b7952d1b8f70eb4"
+      }
+    },
+    {
+      "name": "35-dungeon-07",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/35-dungeon-07.mp3",
+        "bytes": 4321152,
+        "sha256": "01429f56d45a5f097031f9972b9728933b787cf7d0820cbb585c068bccabf9cd"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/35-dungeon-07.ogg",
+        "bytes": 2236903,
+        "sha256": "55df3fc326228cf6a28c3c3e3ae5a2f4890a10c651a82f0ef3c1d17e5b476ca1"
+      }
+    },
+    {
+      "name": "36-dungeon-08",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/36-dungeon-08.mp3",
+        "bytes": 4321152,
+        "sha256": "b407c5a25930b1489fe45f4ef5df889dc856ba6caf1fcc67214cd2ae86295d50"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/36-dungeon-08.ogg",
+        "bytes": 2394233,
+        "sha256": "3d0dfa04a958730c743b62573434661a1fff508f39ded6eeac735593399da50f"
+      }
+    },
+    {
+      "name": "37-dungeon-09",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/37-dungeon-09.mp3",
+        "bytes": 4321152,
+        "sha256": "98def582f4c3cda2bdf51c94785612d54adee7e6fe37ccb5dbb4f4348cdd0a46"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/37-dungeon-09.ogg",
+        "bytes": 2377920,
+        "sha256": "eac73941c519b04c59ad45efe1e91e566d64b30fcb4dc079fd7ae1c365e409b9"
+      }
+    },
+    {
+      "name": "38-dungeon-10",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/38-dungeon-10.mp3",
+        "bytes": 4321152,
+        "sha256": "8bf823b3615ffdd15d0ccbb00435c8cc0a47a07df77ef38be17eb4ffb9f7cbe3"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/38-dungeon-10.ogg",
+        "bytes": 2456898,
+        "sha256": "2afdfe6d6f864291e72ffb066af87fba3b14e479bc8279ee62c6742151438003"
+      }
+    },
+    {
+      "name": "39-dungeon-11",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/39-dungeon-11.mp3",
+        "bytes": 4321152,
+        "sha256": "9bed4db16b35366a5632d8fca16b4be31440203949f85b47f9ced1dde1482fda"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/39-dungeon-11.ogg",
+        "bytes": 2350328,
+        "sha256": "a14247cb0403436787228ed22d2a45e44d91387b87012a51b4026f241e2a5565"
+      }
+    },
+    {
+      "name": "40-dungeon-12",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/40-dungeon-12.mp3",
+        "bytes": 4321152,
+        "sha256": "c1a074def075effa3bf0c233c9c612dc3d0f9f933f748c4887d215127cf90e99"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/40-dungeon-12.ogg",
+        "bytes": 2478639,
+        "sha256": "f20b24206017754a7789e0293cbfd110031e2040c06d7a2c6aa31c8df57007ce"
+      }
+    },
+    {
+      "name": "41-story-01",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/41-story-01.mp3",
+        "bytes": 4321152,
+        "sha256": "3e287cef4db1ae1e229ac3091c0a901f231f2ac9808f268afa05aa3c5cb1c229"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/41-story-01.ogg",
+        "bytes": 2444609,
+        "sha256": "0bcf1f82141921074df643418debfe76b9d4ae4f23b703cfc44eaec2e90b7887"
+      }
+    },
+    {
+      "name": "42-story-02",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/42-story-02.mp3",
+        "bytes": 4321152,
+        "sha256": "98c344226d4d20ae4fd444cf74cb8cdbd9bed0047217c53b76aa493509af4a50"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/42-story-02.ogg",
+        "bytes": 2588816,
+        "sha256": "4487522097f78309255d06c91bb0e61e21ab27e04ff5b55dd8fa54ef589f7152"
+      }
+    },
+    {
+      "name": "43-story-03",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/43-story-03.mp3",
+        "bytes": 4321152,
+        "sha256": "1f2ba81011df511aa545b48c5a2b6732bd9c5260d0626944b7f883736b77b791"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/43-story-03.ogg",
+        "bytes": 2474061,
+        "sha256": "9b0ae62e39fc4c890ceb9f709510330dc0701966d0d5ebe05f1fff3c7e6201a5"
+      }
+    },
+    {
+      "name": "44-story-04",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/44-story-04.mp3",
+        "bytes": 4321152,
+        "sha256": "35f0c1ffe9ff8436a907f22f345ee7c2437994106ef6a368752bc886d72d9128"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/44-story-04.ogg",
+        "bytes": 2296785,
+        "sha256": "91b8f53ffbf062c4629b11a518bd4acaa12dccc05bba065886e0170afab7d961"
+      }
+    },
+    {
+      "name": "45-story-05",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/45-story-05.mp3",
+        "bytes": 4321152,
+        "sha256": "576f52067527fedbf029dbff0009e555be127f2550de82381a506f96b080824b"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/45-story-05.ogg",
+        "bytes": 2348484,
+        "sha256": "c3a61707538753e937943873c9e1b8a4968faafd89aa01b7f4a2b362150675d6"
+      }
+    },
+    {
+      "name": "46-story-06",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/46-story-06.mp3",
+        "bytes": 4321152,
+        "sha256": "04a50777f90536fbca393a74a3912e461a56642b5d3f6885bb01a1197140fce7"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/46-story-06.ogg",
+        "bytes": 2534465,
+        "sha256": "f8bcb7367c50bd2d505555eb2afdd8f589d9cfb4a332c49a61a458da6cf99b3f"
+      }
+    },
+    {
+      "name": "47-story-07",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/47-story-07.mp3",
+        "bytes": 4321152,
+        "sha256": "58fc6741c0be7380ca395defd5a3b76c1cdf9f06ee4d3092cbb9b4466cfb839a"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/47-story-07.ogg",
+        "bytes": 2461697,
+        "sha256": "1ef6c40c36d67157f1442ee56cd6d5aaa07f18560c345aa382c4a4ac1bb0cb9a"
+      }
+    },
+    {
+      "name": "48-story-08",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/48-story-08.mp3",
+        "bytes": 4321152,
+        "sha256": "d3191f3dc3aa5904fa608820981f591d5bbc533257ea408ab954284c6d034174"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/48-story-08.ogg",
+        "bytes": 2466842,
+        "sha256": "0ff9f326ce49d378d7b0d96ca5a3b8857e14f4226b876575e4159793fc605365"
+      }
+    },
+    {
+      "name": "49-story-09",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/49-story-09.mp3",
+        "bytes": 4321152,
+        "sha256": "992e850f949cd084c1705134eba01ea45d033b9646eb4f644ea299240aee77f8"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/49-story-09.ogg",
+        "bytes": 2491635,
+        "sha256": "e3e83f809d1e4ac52b4268d0ea8b6f33a5cc3149dea14976bccedea880803a7d"
+      }
+    },
+    {
+      "name": "50-story-10",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/50-story-10.mp3",
+        "bytes": 4321152,
+        "sha256": "6e04385fe70ca72ed729c67c08d5af7a61bfdc3e307968eaf8e52cd4d88b90a2"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/50-story-10.ogg",
+        "bytes": 2409549,
+        "sha256": "dd28324f6f55989d448613733e8eab98ead7dd2faffe9e5f170a996770133a95"
+      }
+    },
+    {
+      "name": "51-story-11",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/51-story-11.mp3",
+        "bytes": 4321152,
+        "sha256": "43523a2dd389a30847a7bf79f68c73e39a9986390365469389b145bb49ceb7c8"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/51-story-11.ogg",
+        "bytes": 2441510,
+        "sha256": "d61df94a8e48e1293b09d6b70ab1b14c6bfa46b405b31c2db4a75af21138804b"
+      }
+    },
+    {
+      "name": "52-story-12",
+      "mp3": {
+        "path": "bgm-new/star-tide/ace/52-story-12.mp3",
+        "bytes": 4321152,
+        "sha256": "3eb024a5c1684d244c346cc484357839f00a20efdf4a4adb99426e729784b19a"
+      },
+      "ogg": {
+        "path": "web-audio/bgm-new/star-tide/ace/52-story-12.ogg",
+        "bytes": 2372456,
+        "sha256": "ac1e79a8127667b65bbe8db66980a3f037fcdbc24f975d34bed5d023cedc1c27"
+      }
+    }
+  ]
+}
