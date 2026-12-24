@@ -1,0 +1,200 @@
+name: Existing ACE scene wiring follow-up proof
+on:
+  push:
+    branches: ['codex/ace-scene-wiring-followup-20261224']
+    paths:
+      - '.github/workflows/ace-scene-wiring-followup-proof.yml'
+      - 'src/mini-games/shared/IllustratedMiniGameEntry.tsx'
+      - 'src/mini-games/gakuro-monsters/MonstersOnlineBattle.tsx'
+      - 'scripts/fixtures/flight-school-ace.tsx'
+      - 'scripts/test-flight-school-ace-browser.mjs'
+      - 'scripts/test-gakuro-monsters-online-match-browser.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: ace-scene-wiring-followup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  types-and-original-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/sprites/flight-school/pilots/
+            /public/sfx/flight-radio/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-flight-school-music.mjs
+      - run: node scripts/test-flight-school.mjs
+      - run: node --test src/mini-games/gakuro-monsters/monstersAudio.test.mjs
+  flight-real-cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: web-ogg
+            platform: web
+            web: 'true'
+            fallback: '0'
+          - profile: web-mp3-fallback
+            platform: web
+            web: 'true'
+            fallback: '1'
+          - profile: android-ogg
+            platform: android
+            web: 'false'
+            fallback: '0'
+          - profile: steam-ogg
+            platform: steam
+            web: 'false'
+            fallback: '0'
+          - profile: ios-mp3
+            platform: ios
+            web: 'false'
+            fallback: '0'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      FLIGHT_ACE_FORCE_MP3: ${{ matrix.fallback }}
+      VITE_APP_PLATFORM: ${{ matrix.platform }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/flight-school/ace/
+            /public/web-audio/bgm-new/flight-school/ace/
+            /public/bgm-new/menu.mp3
+            /public/bgm/menu.mp3
+            /public/bgm/high-school/rest.mp3
+            /public/bgm/paper_plane_vacation.mp3
+            /public/bgm/paper_plane_setup.mp3
+            /public/bgm-new/high-school/rest.mp3
+            /public/bgm-new/high-school/math.mp3
+            /public/bgm-new/high-school/map.mp3
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/bgm-new/paper_plane_vacation.mp3
+            /public/bgm-new/paper_plane_battle.mp3
+            /public/bgm-new/paper_plane_setup.mp3
+            /public/bgm-new/victory.mp3
+            /public/bgm-new/rest.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/web-audio/bgm/paper_plane_setup.ogg
+            /public/sprites/mini-game-titles/flight-school*
+            /public/sprites/mini-game-titles/chess*
+            /public/sprites/flight-school/pilots/
+            /public/sprites/flight-school/routes/kix-ukb.webp
+            /public/sprites/flight-school/routes/kix.webp
+            /public/sprites/flight-school/routes/ukb.webp
+            /public/sfx/flight-radio/
+            /public/sfx/flight-school/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Actual cover, uninterrupted title-to-hangar, old modes and full existing flight regression
+        run: node scripts/test-flight-school-ace-browser.mjs
+  monsters-two-real-clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - transport: authoritative-server
+            p2p: '0'
+          - transport: peer-host
+            p2p: '1'
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_MONSTERS_HOST: ${{ matrix.p2p }}
+      VITE_APP_PLATFORM: web
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /server/
+            /scripts/
+            /build-tools/
+            /public/bgm-new/monsters/ace/
+            /public/web-audio/bgm-new/monsters/ace/
+            /public/bgm/menu.mp3
+            /public/bgm/map.mp3
+            /public/bgm/school_psyche.mp3
+            /public/bgm-new/menu.mp3
+            /public/bgm-new/map.mp3
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm/map.ogg
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/web-audio/bgm-new/map.ogg
+            /public/web-audio/bgm-new/math.ogg
+            /public/sfx/gakuro-monsters/
+            /public/sfx/quiz-show/
+            /public/web-audio/sfx/gakuro-monsters/
+            /public/web-audio/sfx/quiz-show/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-titles/gakuro-monsters.webp
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.png
+            /public/sprites/backgrounds/mini-games/badges/gakuro-monsters.webp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.p2p == '0'
+        run: pnpm run server:build
+      - name: Existing authoritative two-page match, actual score, old modes and parent restoration
+        run: QA_OUTPUT="$RUNNER_TEMP/monsters-online-score-${{ matrix.transport }}" node scripts/test-gakuro-monsters-online-match-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: monsters-online-score-${{ matrix.transport }}-failure
+          path: ${{ runner.temp }}/monsters-online-score-${{ matrix.transport }}/*.png
+          if-no-files-found: ignore
+          retention-days: 7

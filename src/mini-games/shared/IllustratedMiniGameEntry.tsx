@@ -1,5 +1,5 @@
 import { audioService } from '../../services/audioService';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GameScreen, type LanguageMode } from '../../types';
 import ResponsiveTitleArt, { type MiniGameTitleArt } from './ResponsiveTitleArt';
 import './illustratedEntry.css';
@@ -20,12 +20,33 @@ export default function IllustratedMiniGameEntry({ screen, languageMode = 'JAPAN
 }) {
   const [entered, setEntered] = useState(false);
   const entry = entries[screen];
-  const flightTitle = entry?.art === 'flight-school' && !entered && !bypass;
+  const flightEntry = entry?.art === 'flight-school' && !bypass;
+  const flightCover = useRef<{ release: ReturnType<typeof audioService.acquireBgmScene>; closing: boolean } | null>(null);
   useEffect(() => {
-    if (!flightTitle) return;
-    void audioService.preloadFlightSounds();
-    return audioService.acquireBgmScene('paper_plane_setup', {theme:'elementary'}, 25);
-  }, [flightTitle]);
+    if (!flightEntry) return;
+    if (!flightCover.current) {
+      void audioService.preloadFlightSounds();
+      // The menu's 01-title and the hangar's 01-title are the very same source.
+      // Keep the cover owner underneath the flight view (whose priority is 25)
+      // so entering it cannot momentarily restore the host's music.
+      flightCover.current = { release: audioService.acquireBgmScene('paper_plane_setup', {
+        theme: 'elementary', newModeAsset: 'bgm-new/flight-school/ace/01-title.mp3'
+      }, 24), closing: false };
+    }
+    const owner = flightCover.current;
+    owner.closing = false;
+    return () => {
+      owner.closing = true;
+      // Dispose after nested flight scopes and coalesce the StrictMode probe.
+      // The cover keeps the original host snapshot, not a now-stale flight song.
+      queueMicrotask(() => {
+        if (owner.closing && flightCover.current === owner) {
+          flightCover.current = null;
+          owner.release();
+        }
+      });
+    };
+  }, [flightEntry]);
   if (!entry || entered || bypass) return <>{children}</>;
   const index = languageMode === 'ENGLISH' ? 1 : languageMode === 'HIRAGANA' ? 2 : 0;
   return <section className="illustrated-mini-entry" data-gamepad-navigation-root
