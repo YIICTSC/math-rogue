@@ -18,9 +18,13 @@ const browser = await chromium.launch({
 const adventureKey = 'learning_rogue_school_trpg_adventure_v1';
 const dedicated = '/bgm-new/frontier/ace/';
 const episode = (p, cue) => p.waitForFunction(
-  ({name, prefix}) => window.__frontierMedia.some(record => record.source.includes(prefix + name)
-    && record.media.currentSrc === record.source && !record.media.paused && !record.media.muted
-    && record.media.currentTime > 0 && record.media.readyState >= 2),
+  ({name, prefix}) => {
+    const active = [...new Set(window.__frontierMedia
+      .filter(({media, source}) => /\/bgm(?:-new)?\//.test(source) && media.currentSrc === source
+        && !media.paused && !media.muted && media.readyState >= 2)
+      .map(({media}) => media))];
+    return active.length === 1 && active[0].currentSrc.includes(prefix + name) && active[0].currentTime > 0;
+  },
   {name: cue, prefix: dedicated},
   {timeout: 20_000},
 );
@@ -241,6 +245,8 @@ try {
   await p.locator('.sa-dungeon-scene[data-combat=true]').waitFor();
   await episode(p,'03-battle.ogg');
   console.log('PASS normal entry, title/creator, explore, town/rest/field camp, global modes and real ruin encounter');
+  if (await button(p,'戦闘を始める').isVisible()) await click(p,'戦闘を始める');
+  if (await button(p,'一時停止').isVisible()) await click(p,'一時停止');
   await p.locator('.sa-top.sa-status button').first().click();
   await p.locator('.sa-frontier-title').waitFor();
   await episode(p,'01-title.ogg');
