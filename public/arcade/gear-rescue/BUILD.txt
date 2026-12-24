@@ -1,0 +1,13 @@
+Learning Rogue — Gear Rescue Workshop, deterministic 60 Hz simulation
+Requirements: clang++ 19 and wasm-ld 19; C++17 compiler and Node.js 22 for tests.
+Build from repository root:
+  bash scripts/build-gear-rescue.sh public/arcade/gear-rescue/core.wasm
+  bash scripts/build-gear-rescue.sh /tmp/gear-repeat.wasm
+  cmp public/arcade/gear-rescue/core.wasm /tmp/gear-repeat.wasm
+  GEAR_NATIVE=1 bash scripts/build-gear-rescue.sh /tmp/gear-native
+  node scripts/test-gear-rescue-native.mjs /tmp/gear-native /tmp/gear-repeat.wasm
+The WebAssembly artifact has no runtime imports: the browser uses the same
+gear_begin/tick/get ABI and full native state trace as the test harness.
+A recorded Chromium play-test frame creates the 2:1 gameplay thumbnail.
+Playwright tests launch the real game component with the existing handheld
+shell on both browser engines; no fake canvas, ROM, or emulator is required.

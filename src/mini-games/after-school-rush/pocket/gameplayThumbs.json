@@ -820,5 +820,29 @@
     "digest": "1fd3d6f1bdcd2ff7bd567e4cb21e18fef330668dffe2b03911599d2b7e7f50f3",
     "bytes": 2656,
     "evidence": "First physical rail-link exchange: the two cart positions have interchanged and neither seed tray is parked yet."
+  },
+  "yard/pocket-skybridge-sort-sprint": {
+    "file": "yard--pocket-skybridge-sort-sprint.webp",
+    "digest": "fff6a9cb6e108ad00b9cd1fc3a0d844afb3176f295a60fea8fe28dfc6980d333",
+    "bytes": 3038,
+    "evidence": "First parcel scanner truly accepted the right locomotive pace and route; moving bridge and live score are visible."
+  },
+  "lab/pocket-word-specimens": {
+    "file": "lab--pocket-word-specimens.webp",
+    "digest": "60b5c0f99c311383a82cd9f4b77253899f17b87afcb9691f4664ecfd072f6423",
+    "bytes": 2224,
+    "evidence": "Two-letter specimen submitted; cards reused immediately to start another word."
+  },
+  "yard/pocket-komorebi-clinic": {
+    "file": "yard--pocket-komorebi-clinic.webp",
+    "digest": "4e7a587b2503d564ea6cf68334b0f4992f63f59552005226852cf913f38fa897",
+    "bytes": 736,
+    "evidence": "First guest at x39, water selected, player beside the water symbol with a partially filled care bar before any answer or reward."
+  },
+  "yard/pocket-gear-rescue": {
+    "file": "yard--pocket-gear-rescue.webp",
+    "digest": "5639cce6f7859c62b11c57b892df5edf03320b5863946763cd4e201a61fac325",
+    "bytes": 608,
+    "evidence": "First robot opens its physical repair receiver during an actual stage, before a pulse is counted."
   }
 }

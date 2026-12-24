@@ -9,6 +9,18 @@ export const pocketDistributions = [
   { core: 'arcade/cloud-height-control/core.wasm', required: true, notices: [
     'arcade/cloud-height-control/COPYING.txt', 'arcade/cloud-height-control/SOURCE.txt', 'arcade/cloud-height-control/BUILD.txt',
   ] },
+  { core: 'arcade/skybridge-sort-sprint/core.wasm', required: true, notices: [
+    'arcade/skybridge-sort-sprint/COPYING.txt', 'arcade/skybridge-sort-sprint/SOURCE.txt', 'arcade/skybridge-sort-sprint/BUILD.txt',
+  ] },
+  { core: 'arcade/word-specimens/core.wasm', required: true, notices: [
+    'arcade/word-specimens/COPYING.txt', 'arcade/word-specimens/SOURCE.txt', 'arcade/word-specimens/BUILD.txt',
+  ] },
+  { core: 'arcade/komorebi-clinic/core.wasm', required: true, notices: [
+    'arcade/komorebi-clinic/COPYING.txt', 'arcade/komorebi-clinic/SOURCE.txt', 'arcade/komorebi-clinic/BUILD.txt',
+  ] },
+  { core: 'arcade/gear-rescue/core.wasm', required: true, notices: [
+    'arcade/gear-rescue/COPYING.txt', 'arcade/gear-rescue/SOURCE.txt', 'arcade/gear-rescue/BUILD.txt',
+  ] },
   { core: 'arcade/greenhouse-switch-carts/core.wasm', required: true, notices: [
     'arcade/greenhouse-switch-carts/COPYING.txt', 'arcade/greenhouse-switch-carts/SOURCE.txt', 'arcade/greenhouse-switch-carts/BUILD.txt',
   ] },

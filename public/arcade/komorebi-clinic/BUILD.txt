@@ -1,0 +1,8 @@
+Komorebi Clinic reproducible core and playback
+Source: vendor/learning-rogue-komorebi-clinic/clinic.cpp and trace.cpp
+Build compiler LLVM/clang++ 19.1.7 and lld 19.1.7; script builds without the C/C++ standard library.
+WASM build: sh scripts/build-komorebi-clinic.sh
+Native: CLINIC_NATIVE=1 sh scripts/build-komorebi-clinic.sh /tmp/clinic-native
+Proof: node scripts/test-komorebi-clinic-native.mjs public/arcade/komorebi-clinic/core.wasm /tmp/clinic-native
+WASM is the only game simulation. Pocket UI draws its exported state.
+Browser: node scripts/test-komorebi-clinic-browser.mjs with its project dependencies.

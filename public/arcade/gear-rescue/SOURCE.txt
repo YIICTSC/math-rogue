@@ -1,0 +1,23 @@
+Gear Rescue Workshop / テクノ工房のギア救助
+A new Learning Rogue game with narrow mechanical inspiration from TechnoMonkey
+by Zachariah Falgout (RetrobitCoder), not a copied game or an emulated ROM.
+Upstream permalink: https://github.com/RetrobitCoder/TechnoMonkey/tree/266686b1c30150b1d6fd55c68ce86249689b7fd0
+The author states MIT in README.md and LICENSE.txt. COPYING.txt
+contains the exact original MIT notice for that revision.
+Original ROM, binary data, art, title/banner, character/enemy designs, story,
+screen map, geometry, timing tables, Arduino libraries, fonts and audio excluded.
+Only the side-view challenge selection and run/jump/aim cadence were used as
+mechanical references. All source used by this new game is authored separately.
+In the upstream file TechnoMonkey.ino: initial five freely selectable, sixth
+unlocks after all five; a left/right navigable map, B enters, B jumps, A acts.
+Reference blob IDs:
+LICENSE.txt       909e0ec034dfd6f564dc363e658c22e0114c92a9
+README.md         8c7e1c2e57299550547d8ec6fd054e0eeddbf914
+TechnoMonkey.ino  202a124cbd93e7fe343d0041444a3116e12f1ae7
+Player.cpp        8b8c95bff696eb326eee2d080cd143becba69075
+Bear.cpp          bb5528f1e851b7a2f1f8ab6974ad553d86fc708c
+Vulture.cpp       ec0a4e8dbd05a2c952855052c4f395248815d362
+Source of the shipped engine: YIICTSC/math-rogue/vendor/learning-rogue-gear-rescue/core.cpp
+Source of presentation: YIICTSC/math-rogue/src/mini-games/after-school-rush/pocket/gear-rescue/
+Build/reproducibility instructions: BUILD.txt and scripts/build-gear-rescue.sh.
+The source title and author are credited, not endorsements.

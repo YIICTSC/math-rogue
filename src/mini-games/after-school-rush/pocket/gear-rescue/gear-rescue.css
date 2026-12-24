@@ -1,0 +1,12 @@
+.gear-rescue{display:grid;justify-items:center;width:100%;min-width:0;outline:none;--gear-panel:#17253a;--gear-link:#99efcc}
+.gear-rescue header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:min(100%,680px);padding:4px 8px}
+.gear-rescue header button{min-height:44px}
+.gear-rescue h1{margin:0;font-size:clamp(13px,3vw,20px)}
+.gear-rescue figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
+.gear-rescue figcaption{box-sizing:border-box;min-height:2.4rem;text-align:center;padding:2px 5px;font-size:12px;line-height:1.24}
+.gear-rescue[data-gear-scene="map"] figcaption{min-height:3.65rem}
+.gear-rescue figcaption small{display:block;font-size:10px;line-height:1.15;opacity:.85}
+.gear-rescue canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.gear-rescue .gear-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.gear-rescue footer{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:2px 5px;font-size:10px}
+.gear-rescue footer a{color:var(--gear-link)}

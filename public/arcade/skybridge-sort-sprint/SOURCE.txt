@@ -1,0 +1,14 @@
+Skybridge Sort Sprint / 空橋の仕分け便
+Original Learning Rogue cabinet, source cited for its abstract play rule only.
+
+Primary Arduboy source: Street Racer by marggines, catalog Racing/StreetRacer.hex (not used).
+Pinned commit: https://github.com/marggines/Street-Racer/tree/84e86e6ef0c3f2a150bf0df6c9abe7f2050d2b02
+Commercially permissive MIT license, exact LICENSE Git e3e4ef7b17d321dd2ab8dd58507b14e3f353524d.
+First-party README, Git 135e77ba502b346b503c57522f74b44fe06dfaa1.
+Narrow idea: incremental throttle and brake with upper track/pace scoring advantage, coast or low lower-track speed penalty.
+Fixed StreetRacer/StreetRacer.ino, Git 711c7245e01720d7765fc0579024d89723357380:
+https://github.com/marggines/Street-Racer/blob/84e86e6ef0c3f2a150bf0df6c9abe7f2050d2b02/StreetRacer/StreetRacer.ino#L1250-L1288
+https://github.com/marggines/Street-Racer/blob/84e86e6ef0c3f2a150bf0df6c9abe7f2050d2b02/StreetRacer/StreetRacer.ino#L1324-L1344
+
+All source code, courses, skybridge layout, parcel speed-range stamps, visuals, UI, scoring amounts, and synthesis in this cabinet are independently created.
+No upstream ROM, program, assets, sound, level, car sprites, brand or music is included. Exact license text is included as a provenance courtesy.

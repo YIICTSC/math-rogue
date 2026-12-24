@@ -9,8 +9,26 @@ import {wingThumbRecipe} from './paperwing-rush-driver.mjs';
 import {washiThumbRecipe} from './washi-crease-courier-rush-driver.mjs';
 import {heightThumbRecipe} from './cloud-height-rush-driver.mjs';
 import {cartsThumbRecipe} from './greenhouse-switch-carts-driver.mjs';
+import {wordsThumbRecipe} from './word-specimens-rush-driver.mjs';
+import {clinicThumbRecipe} from './komorebi-clinic-rush-driver.mjs';
+const sprint138Thumb={
+ id:"yard/pocket-skybridge-sort-sprint",mode:'short',shell:'.skybridge-sort-sprint',initialMs:40,
+ ready:{attr:'data-sprint-scene',equals:'field'},phase:{attr:'data-sprint-phase',values:['0']},
+ witness:{attr:'data-sprint-stamps',values:['1']},evidence:"First parcel scanner truly accepted the right locomotive pace and route; moving bridge and live score are visible.",
+ input:[...['ArrowUp','ArrowLeft','z','z','z'].map(key=>({keys:[key],ms:42,after:36})),
+ {keys:[],ms:3750,until:{attr:'data-sprint-stamps',equals:'1'},after:0}]
+};
+const gear141Thumb={
+ id:"yard/pocket-gear-rescue",mode:'short',shell:'.gear-rescue',initialMs:20,
+ ready:{attr:'data-gear-scene',equals:'field'},phase:{attr:'data-gear-outcome',values:['0']},
+ witness:{attr:'data-gear-phase',values:['2']},evidence:"First robot opens its physical repair receiver during an actual stage, before a pulse is counted.",
+ input:[{keys:['ArrowRight'],ms:360,after:0},
+ {keys:[],ms:4500,until:{attr:'data-gear-phase',equals:'2'},after:65}]
+};
+
 // Explicit active-catalog capture recipes, curated input only (no state injection).
 export const recentThumbRecipes=[
+ sprint138Thumb,wordsThumbRecipe,clinicThumbRecipe,gear141Thumb,
  washiThumbRecipe,
  {"id":"lab/pocket-fan-door-conservatory","mode":"short","shell":".fan-door-conservatory","evidence":"Actual counterclockwise movement is crossing the checked quarter-turn. The protected swept cell is highlighted and seedlings are live on the board.","initialMs":100,"ready":{"attr":"data-fan-ready","equals":"yes"},"phase":{"attr":"data-fan-phase","values":["0"]},"witness":{"attr":"data-fan-active","values":["0"]},"input":[{"keys":["ArrowRight"],"ms":35,"after":55},{"keys":["x"],"ms":35,"after":32}]},
  heightThumbRecipe,

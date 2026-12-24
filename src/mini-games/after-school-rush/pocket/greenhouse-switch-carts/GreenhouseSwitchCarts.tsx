@@ -184,7 +184,7 @@ export function GreenhouseSwitchCarts({embedded=false,paused=false,palette='orig
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}<figcaption>{t(caption)}{!short&&view.phase===2&&(' '+t('hit'))}</figcaption></figure>
   <div className="carts-reader" aria-live="polite">{t(caption)}{view.scene==='field'&&(!short&&view.phase===2?' '+t('hit'):'')}</div>
   {load==='error'&&<button type="button" onClick={()=>setAttempt(i=>i+1)}>{t('retry')}</button>}
-  {!embedded&&<footer>OBONO · Cartss Sweep · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">Apache-2.0</a> · <a href={assets+'SOURCE.txt'}>{t('source')}</a> · <a href={assets+'BUILD.txt'}>{t('build')}</a></footer>}
+  {!embedded&&<footer>Revlis64 · Creapawn · <a href={assets+'COPYING.txt'} target="_blank" rel="noreferrer">Apache-2.0</a> · <a href={assets+'SOURCE.txt'}>{t('source')}</a> · <a href={assets+'BUILD.txt'}>{t('build')}</a></footer>}
  </section>;
 }
 export default GreenhouseSwitchCarts;

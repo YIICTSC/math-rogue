@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=137;
+export const EXPECTED_RUSH_COUNT=141;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -16,6 +16,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-pulse-rail-observatory',
     'yard/pocket-beatstamp-workshop',
     'lab/pocket-cloud-height-control',
+    'yard/pocket-gear-rescue',
   ]),
   care:Object.freeze([
     'yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box',
@@ -27,6 +28,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-star-lantern-escort',
     'yard/pocket-icicle-tray-keeper',
     'yard/pocket-water-stop-hatches',
+    'yard/pocket-komorebi-clinic',
   ]),
   explore:Object.freeze([
     'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher',
@@ -69,11 +71,13 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'lab/pocket-washi-crease-courier',
     'lab/pocket-fan-door-conservatory',
     'yard/pocket-greenhouse-switch-carts',
+    'lab/pocket-word-specimens',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',
     'yard/pocket-dawn-gear-courier','yard/pocket-forkline-rally',
     'yard/pocket-chalk-drift-relay',
+    'yard/pocket-skybridge-sort-sprint',
   ]),
   sports:Object.freeze([
     'gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey','gym/pocket-moonlight-mini-putt',

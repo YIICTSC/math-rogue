@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {batch141Modes} from './fixtures/rush-141-batch.mjs';
 import {batch137Modes} from './fixtures/rush-137-batch.mjs';
 import {EXPECTED_RUSH_SHELVES} from './fixtures/pocket-native-expectations.mjs';
 
@@ -32,7 +33,8 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch137Modes.filter(m=>m.type===only):batch137Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const known=Object.values(EXPECTED_RUSH_SHELVES).flat();
+const added=new Set(batch141Modes.map(m=>m.id));
+const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(id=>!added.has(id));
 const newKeys=new Set(batch137Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));
 assert.equal(prior.length,133,'preserve every old entry in a configured archive');

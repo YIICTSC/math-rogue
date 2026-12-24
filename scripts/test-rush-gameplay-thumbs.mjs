@@ -29,7 +29,7 @@ for(const [index,key] of keys.entries()){
  const digest=createHash('sha256').update(bytes).digest('hex');
  assert.equal(record.digest,digest);assert(!digests.has(digest),'distinct LCD frame '+key);digests.add(digest);
  const dimensions=await sharp(bytes).metadata();
- assert(dimensions.format==='webp'&&dimensions.height*2===dimensions.width&&[224,256].includes(dimensions.width),'2:1 gameplay frame '+key);
+ assert(dimensions.format==='webp'&&dimensions.height*2===dimensions.width&&(key==='yard/pocket-gear-rescue'?dimensions.width===384:[224,256].includes(dimensions.width)),'2:1 gameplay frame '+key);
  if(process.env.RUSH_THUMB_PROOF_OUTPUT){
   const cols=6,tileW=174,tileH=104;
   montages.push({input:await sharp(bytes).resize(168,84,{kernel:'nearest'}).png().toBuffer(),left:index%cols*tileW+3,top:Math.floor(index/cols)*tileH+4});
