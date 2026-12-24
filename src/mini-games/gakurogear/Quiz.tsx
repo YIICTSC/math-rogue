@@ -1,5 +1,5 @@
 import { recordMiniGameUnitProgress } from '../../services/miniGameUnitProgress';
-import {useVrBgm,cue} from './audio';
+import {useVrTrainingBgm,cue} from './audio';
 import React, { useEffect, useRef, useState } from 'react';
 import type { KartLesson } from '../gakuro-kart/learning';
 import MathText from '../../components/MathText';
@@ -7,7 +7,7 @@ import QuestionListenButton from '../../components/QuestionListenButton';
 import { drawProblemVisual } from '../../utils/drawProblemVisual';
 import { storageService } from '../../services/storageService';
 export default function Quiz({lesson, onComplete, onAnswer, en=false}: {lesson:KartLesson;onComplete:()=>void;onAnswer?:(choice:number)=>void;en?:boolean}) {
-  useVrBgm('quiz',1,50);
+  useVrTrainingBgm('quiz',1,50);
   const [answers,setAnswers]=useState<number[]>([]),[feedback,setFeedback]=useState(false); const locked=useRef(false),canvas=useRef<HTMLCanvasElement>(null),started=useRef(performance.now());
   const index=Math.min(answers.length,2),q=lesson.questions[index];
   const display=feedback?lesson.questions[Math.max(0,answers.length-1)]:q;
