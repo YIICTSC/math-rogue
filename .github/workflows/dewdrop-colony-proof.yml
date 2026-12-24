@@ -33,8 +33,13 @@ jobs:
           test "$(git hash-object "$RUNNER_TEMP/dew-readme")" = 97942e42339fba044dcef17c356a314a2dbbe9a3
           # Check the author notice's exact source blob from Git tree metadata;
           # do not download or compile the original program.
-          curl -fsSL --retry 2 https://api.github.com/repos/jmosk/orbs/git/trees/976a5def0b4e695083649dd69b2b77b53c76cdf3 > "$RUNNER_TEMP/dew-tree.json"
-          node -e 'const j=require(process.argv[1]);if(!j.tree.some(x=>x.path==="Orbs.ino"&&x.sha==="84e43d0cac7cb68d1165c5b7f997699e6690afe9"))process.exit(1)' "$RUNNER_TEMP/dew-tree.json"
+          # Public Git protocol v2 tree-only fetch avoids the shared runner's
+          # unauthenticated REST rate limit and keeps every original blob out.
+          git init -q "$RUNNER_TEMP/dew-origin"
+          git -C "$RUNNER_TEMP/dew-origin" -c protocol.version=2 fetch --filter=blob:none --depth=1 --no-tags https://github.com/jmosk/orbs.git 2477e7defed8eb1e380c13087182b287434d9d5d
+          test "$(git -C "$RUNNER_TEMP/dew-origin" rev-parse FETCH_HEAD)" = 2477e7defed8eb1e380c13087182b287434d9d5d
+          test "$(git -C "$RUNNER_TEMP/dew-origin" rev-parse 'FETCH_HEAD^{tree}')" = 976a5def0b4e695083649dd69b2b77b53c76cdf3
+          test "$(git -C "$RUNNER_TEMP/dew-origin" ls-tree FETCH_HEAD Orbs.ino | awk '{print $3}')" = 84e43d0cac7cb68d1165c5b7f997699e6690afe9
           curl -fsSL --retry 2 https://raw.githubusercontent.com/spdx/license-list-data/8ef412df51e71cd92dafdf837676973375627222/text/OSL-3.0.txt -o "$RUNNER_TEMP/dew-license"
           test "$(git hash-object "$RUNNER_TEMP/dew-license")" = 2e8fa279538efc4d381c4e0ca7d7057c7c25798f
           cmp "$RUNNER_TEMP/dew-license" public/arcade/dewdrop-colony/COPYING.txt
