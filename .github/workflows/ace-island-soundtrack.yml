@@ -52,6 +52,8 @@ jobs:
       - run: node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/island/ace/
       - run: git diff --exit-code -- public/android-asset-pack-manifest.json src/generated/androidAssetPackVersions.ts
       - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Install audio inspection tooling
+        run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: node scripts/test-island-ace-assets.mjs
   real-player:
     runs-on: ubuntu-latest
