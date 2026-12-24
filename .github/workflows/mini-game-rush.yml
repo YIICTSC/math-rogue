@@ -650,7 +650,8 @@ jobs:
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Preserve all 158 real scenarios even when Playwright dependency installation stalls.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
