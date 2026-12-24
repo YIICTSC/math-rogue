@@ -1,0 +1,439 @@
+{
+  "speaker": "elementary-mage",
+  "text": "仮説はぴったりだ。さあ、実験開始！今回はきっと、うまくいくぞ！",
+  "caption": "小学生高学年くらいの男の子。中音、明瞭な子音で少し理屈っぽい抑揚、好奇心。熱中すると早口で得意げ、大人の研究者の低音は避ける。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+  "seconds": 4.95,
+  "seed": 1452328159,
+  "asr_model": "medium",
+  "raw": {
+    "passed": true,
+    "transcript": "仮説はぴったりださあ、実験開始!今回はきっと、うまくいくぞ!",
+    "reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "expected_reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "exact": true,
+    "duration": 4.95,
+    "rms": 0.1297503560781479,
+    "peak": 0.9234492182731628,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "仮",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.9277607202529907
+      },
+      {
+        "text": "説",
+        "start": 0.28,
+        "end": 0.48,
+        "probability": 0.9533801972866058
+      },
+      {
+        "text": "は",
+        "start": 0.48,
+        "end": 0.68,
+        "probability": 0.9659774303436279
+      },
+      {
+        "text": "ぴ",
+        "start": 0.68,
+        "end": 0.84,
+        "probability": 0.9070608019828796
+      },
+      {
+        "text": "った",
+        "start": 0.84,
+        "end": 0.94,
+        "probability": 0.9983969330787659
+      },
+      {
+        "text": "り",
+        "start": 0.94,
+        "end": 1.04,
+        "probability": 0.9999361038208008
+      },
+      {
+        "text": "だ",
+        "start": 1.04,
+        "end": 1.52,
+        "probability": 0.995416522026062
+      },
+      {
+        "text": "さ",
+        "start": 1.52,
+        "end": 1.86,
+        "probability": 0.35496985912323
+      },
+      {
+        "text": "あ、",
+        "start": 1.86,
+        "end": 2.06,
+        "probability": 0.7327434420585632
+      },
+      {
+        "text": "実",
+        "start": 2.2,
+        "end": 2.24,
+        "probability": 0.9898058772087097
+      },
+      {
+        "text": "験",
+        "start": 2.24,
+        "end": 2.44,
+        "probability": 0.991542398929596
+      },
+      {
+        "text": "開始!",
+        "start": 2.44,
+        "end": 2.92,
+        "probability": 0.9626938700675964
+      },
+      {
+        "text": "今回",
+        "start": 3.36,
+        "end": 3.52,
+        "probability": 0.9144494533538818
+      },
+      {
+        "text": "は",
+        "start": 3.52,
+        "end": 3.7,
+        "probability": 0.9952988028526306
+      },
+      {
+        "text": "き",
+        "start": 3.7,
+        "end": 3.82,
+        "probability": 0.985049307346344
+      },
+      {
+        "text": "っと、",
+        "start": 3.82,
+        "end": 4.14,
+        "probability": 0.9993755221366882
+      },
+      {
+        "text": "う",
+        "start": 4.26,
+        "end": 4.34,
+        "probability": 0.7930294275283813
+      },
+      {
+        "text": "ま",
+        "start": 4.34,
+        "end": 4.46,
+        "probability": 0.9948728680610657
+      },
+      {
+        "text": "く",
+        "start": 4.46,
+        "end": 4.6,
+        "probability": 0.9992009997367859
+      },
+      {
+        "text": "いく",
+        "start": 4.6,
+        "end": 4.74,
+        "probability": 0.8814922571182251
+      },
+      {
+        "text": "ぞ!",
+        "start": 4.74,
+        "end": 4.92,
+        "probability": 0.9983293414115906
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.88,
+    "tail_after_asr": 0
+  },
+  "ogg": {
+    "passed": true,
+    "transcript": "仮説はぴったりださあ実験開始 今回はきっとうまくいくぞ",
+    "reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "expected_reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "exact": true,
+    "duration": 4.95,
+    "rms": 0.11203489452600479,
+    "peak": 0.7541181445121765,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "仮",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.9218319952487946
+      },
+      {
+        "text": "説",
+        "start": 0.28,
+        "end": 0.48,
+        "probability": 0.9552111029624939
+      },
+      {
+        "text": "は",
+        "start": 0.48,
+        "end": 0.68,
+        "probability": 0.9627036452293396
+      },
+      {
+        "text": "ぴ",
+        "start": 0.68,
+        "end": 0.84,
+        "probability": 0.8926554620265961
+      },
+      {
+        "text": "った",
+        "start": 0.84,
+        "end": 0.94,
+        "probability": 0.9985284805297852
+      },
+      {
+        "text": "り",
+        "start": 0.94,
+        "end": 1.04,
+        "probability": 0.9999363422393799
+      },
+      {
+        "text": "だ",
+        "start": 1.04,
+        "end": 1.52,
+        "probability": 0.9952577948570251
+      },
+      {
+        "text": "さ",
+        "start": 1.52,
+        "end": 1.86,
+        "probability": 0.33630895614624023
+      },
+      {
+        "text": "あ",
+        "start": 1.86,
+        "end": 2.06,
+        "probability": 0.77006995677948
+      },
+      {
+        "text": "実",
+        "start": 2.06,
+        "end": 2.24,
+        "probability": 0.7324658632278442
+      },
+      {
+        "text": "験",
+        "start": 2.24,
+        "end": 2.44,
+        "probability": 0.9930270612239838
+      },
+      {
+        "text": "開始",
+        "start": 2.44,
+        "end": 3.04,
+        "probability": 0.9765378832817078
+      },
+      {
+        "text": " 今回",
+        "start": 3.44,
+        "end": 3.52,
+        "probability": 0.9945535659790039
+      },
+      {
+        "text": "は",
+        "start": 3.52,
+        "end": 3.7,
+        "probability": 0.9900521636009216
+      },
+      {
+        "text": "き",
+        "start": 3.7,
+        "end": 3.84,
+        "probability": 0.995042085647583
+      },
+      {
+        "text": "っと",
+        "start": 3.84,
+        "end": 4.14,
+        "probability": 0.9985530972480774
+      },
+      {
+        "text": "う",
+        "start": 4.14,
+        "end": 4.34,
+        "probability": 0.7874244451522827
+      },
+      {
+        "text": "ま",
+        "start": 4.34,
+        "end": 4.46,
+        "probability": 0.9963003396987915
+      },
+      {
+        "text": "く",
+        "start": 4.46,
+        "end": 4.6,
+        "probability": 0.9981808662414551
+      },
+      {
+        "text": "いく",
+        "start": 4.6,
+        "end": 4.74,
+        "probability": 0.8015946745872498
+      },
+      {
+        "text": "ぞ",
+        "start": 4.74,
+        "end": 4.92,
+        "probability": 0.9977805018424988
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.88,
+    "tail_after_asr": 0
+  },
+  "mp3": {
+    "passed": true,
+    "transcript": "仮説はぴったりださあ、実験開始!今回はきっと、うまくいくぞ!",
+    "reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "expected_reading": "かせつはぴったりださあじっけんかいしこんかいはきっとうまくいくぞ",
+    "exact": true,
+    "duration": 4.95,
+    "rms": 0.10769783705472946,
+    "peak": 0.7688441872596741,
+    "clip_fraction": 0.0,
+    "words": [
+      {
+        "text": "仮",
+        "start": 0.0,
+        "end": 0.28,
+        "probability": 0.9390021860599518
+      },
+      {
+        "text": "説",
+        "start": 0.28,
+        "end": 0.48,
+        "probability": 0.9612700939178467
+      },
+      {
+        "text": "は",
+        "start": 0.48,
+        "end": 0.68,
+        "probability": 0.9687633514404297
+      },
+      {
+        "text": "ぴ",
+        "start": 0.68,
+        "end": 0.84,
+        "probability": 0.9011388123035431
+      },
+      {
+        "text": "った",
+        "start": 0.84,
+        "end": 0.94,
+        "probability": 0.9986680746078491
+      },
+      {
+        "text": "り",
+        "start": 0.94,
+        "end": 1.04,
+        "probability": 0.9999340772628784
+      },
+      {
+        "text": "だ",
+        "start": 1.04,
+        "end": 1.54,
+        "probability": 0.9947375655174255
+      },
+      {
+        "text": "さ",
+        "start": 1.54,
+        "end": 1.86,
+        "probability": 0.33416226506233215
+      },
+      {
+        "text": "あ、",
+        "start": 1.86,
+        "end": 2.06,
+        "probability": 0.7556701898574829
+      },
+      {
+        "text": "実",
+        "start": 2.2,
+        "end": 2.24,
+        "probability": 0.9907061457633972
+      },
+      {
+        "text": "験",
+        "start": 2.24,
+        "end": 2.44,
+        "probability": 0.9928461313247681
+      },
+      {
+        "text": "開始!",
+        "start": 2.44,
+        "end": 2.94,
+        "probability": 0.9624617695808411
+      },
+      {
+        "text": "今回",
+        "start": 3.38,
+        "end": 3.52,
+        "probability": 0.9328768849372864
+      },
+      {
+        "text": "は",
+        "start": 3.52,
+        "end": 3.7,
+        "probability": 0.9948660135269165
+      },
+      {
+        "text": "き",
+        "start": 3.7,
+        "end": 3.84,
+        "probability": 0.9864002466201782
+      },
+      {
+        "text": "っと、",
+        "start": 3.84,
+        "end": 4.14,
+        "probability": 0.9993618130683899
+      },
+      {
+        "text": "う",
+        "start": 4.26,
+        "end": 4.34,
+        "probability": 0.7787007093429565
+      },
+      {
+        "text": "ま",
+        "start": 4.34,
+        "end": 4.46,
+        "probability": 0.9938883185386658
+      },
+      {
+        "text": "く",
+        "start": 4.46,
+        "end": 4.6,
+        "probability": 0.9993488192558289
+      },
+      {
+        "text": "いく",
+        "start": 4.6,
+        "end": 4.74,
+        "probability": 0.8696986436843872
+      },
+      {
+        "text": "ぞ!",
+        "start": 4.74,
+        "end": 4.92,
+        "probability": 0.9983073472976685
+      }
+    ],
+    "gaps": [],
+    "last_sound": 4.88,
+    "tail_after_asr": 0
+  },
+  "sha256": {
+    "sample.ogg": "6cb6fb6f06537aa89c68e367188dd70693bf1fb4cbc90a21019b5208e38a3aae",
+    "sample.mp3": "4efab2971f46bc20ac83b77dee974e35bc3050a920905a15bccbaaa83508fbfc",
+    "reference.flac": "cc05e97d3d2a5890b04a888e167dfcc0f121afa123b8568390949a0d470aeb43"
+  }
+}

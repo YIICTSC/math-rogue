@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "9654767a1ed7d76f707eadcf7ac2cfc52ce885a4ab44616558be231b0fb5cfcf",
+  "heroes": {
+    "elementary-chef": {
+      "reference_sha256": "2aa19a15b0561a8017f7349b0b29b1775209ecce6fb2877790d75371428e65a4",
+      "source_sha256": "bba0ffeac9f0c2bd983a877c06e38a602a44de57d7ccc1621f2d13758f46734a",
+      "caption": "小学生の男の子。明るい丸い中高音、温かく親しみやすい。世話好きでおおらか、料理の話は弾む。飼育委員より朗らかで少し速い。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "お腹すいた？だいじょうぶ！みんなのお皿、いっぱいにしてあげるよ。"
+    },
+    "elementary-mage": {
+      "reference_sha256": "cc05e97d3d2a5890b04a888e167dfcc0f121afa123b8568390949a0d470aeb43",
+      "source_sha256": "4efab2971f46bc20ac83b77dee974e35bc3050a920905a15bccbaaa83508fbfc",
+      "caption": "小学生高学年くらいの男の子。中音、明瞭な子音で少し理屈っぽい抑揚、好奇心。熱中すると早口で得意げ、大人の研究者の低音は避ける。。完全オリジナルのゲームキャラクターボイス。台詞だけを日本語で自然に発声する。語尾は明瞭に言い切る。余分な言葉、うめき声、ため息、息継ぎ後の声は足さない。BGM、残響、効果音なし。",
+      "sample": "仮説はぴったりだ。さあ、実験開始！今回はきっと、うまくいくぞ！"
+    }
+  },
+  "review_scope": "strict RF audition QA, candidate battle generation only"
+}
