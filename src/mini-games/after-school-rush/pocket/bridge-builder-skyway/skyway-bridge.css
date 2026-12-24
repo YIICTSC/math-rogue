@@ -1,0 +1,10 @@
+.skyway-bridge{width:min(100%,680px);display:grid;justify-items:center;margin-inline:auto;min-width:0;outline:none;color:#fff1bc}
+.skyway-bridge header{display:flex;align-items:center;justify-content:space-between;width:min(100%,680px);gap:.4rem;padding:3px 6px}
+.skyway-bridge h3{margin:0;font-size:clamp(12px,2.6vw,19px);line-height:1.1;font-weight:800;min-width:0}
+.skyway-bridge header button,.skyway-bridge .bridge-load button{min-height:44px;border-radius:7px;background:#223b44;color:#fff2c2;border:1px solid #78aba4}
+.skyway-bridge figure{display:grid;justify-items:center;width:100%;margin:0;min-width:0}
+.skyway-bridge figcaption{text-align:center;font-size:clamp(10px,2vw,13px);line-height:1.15;min-height:3.4em;padding:2px 4px}
+.skyway-bridge footer{font-size:10px;text-align:center;padding:1px 3px;overflow-wrap:anywhere}.skyway-bridge footer a{color:#c4f5df}
+.skyway-bridge .bridge-load{text-align:center}
+.skyway-bridge .bridge-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-height:420px){.skyway-bridge figcaption{font-size:10px;padding:2px 0;min-height:2.6em}.skyway-bridge header{padding:0}.skyway-bridge h3{font-size:12px}}

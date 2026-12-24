@@ -1,0 +1,107 @@
+name: LATE Bridge Builder Skyway cabinet proof
+on:
+  push:
+    branches: ['codex/rush-bridge-builder-skyway-152']
+    paths:
+      - '.github/workflows/bridge-builder-skyway-proof.yml'
+      - 'vendor/learning-rogue-bridge-builder-skyway/**'
+      - 'src/mini-games/after-school-rush/pocket/bridge-builder-skyway/**'
+      - 'public/arcade/bridge-builder-skyway/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bridge-builder-skyway.webp'
+      - 'scripts/*bridge-builder-skyway*'
+      - 'scripts/fixtures/*bridge-builder-skyway*'
+permissions:
+  contents: read
+concurrency:
+  group: bridge-builder-skyway-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-bridge-builder-skyway
+            public/arcade/bridge-builder-skyway
+            scripts/build-bridge-builder-skyway.sh
+            scripts/test-bridge-builder-skyway-native.mjs
+            scripts/fixtures/bridge-builder-skyway-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Check pinned rights, reproducible native/WASM and independent rule tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/core1024/LATE/643440bf49257cf070cd54ab6e24e5e8122c7442
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/bridge-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/bridge-readme"
+          curl -fsSL --retry 2 "$src/game_bb.cpp" -o "$RUNNER_TEMP/bridge-rule"
+          test "$(git hash-object "$RUNNER_TEMP/bridge-license")" = 9f580bdd8628534f94d4689661f8a38b3f5211e2
+          test "$(git hash-object "$RUNNER_TEMP/bridge-readme")" = f3db4cce73a2f3ca99e1e7481a9820b33bc4b3e8
+          test "$(git hash-object "$RUNNER_TEMP/bridge-rule")" = 9a5170062d732178f6861f969367c4d55e39d840
+          cmp "$RUNNER_TEMP/bridge-license" public/arcade/bridge-builder-skyway/COPYING.txt
+          sh scripts/build-bridge-builder-skyway.sh "$RUNNER_TEMP/bridge1.wasm"
+          sh scripts/build-bridge-builder-skyway.sh "$RUNNER_TEMP/bridge2.wasm"
+          cmp "$RUNNER_TEMP/bridge1.wasm" "$RUNNER_TEMP/bridge2.wasm"
+          BRIDGE_NATIVE=1 sh scripts/build-bridge-builder-skyway.sh "$RUNNER_TEMP/bridge-native"
+          node scripts/test-bridge-builder-skyway-native.mjs "$RUNNER_TEMP/bridge-native" "$RUNNER_TEMP/bridge1.wasm"
+          if [ -f public/arcade/bridge-builder-skyway/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bridge1.wasm" public/arcade/bridge-builder-skyway/core.wasm
+          else
+            printf 'SKYWAY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/bridge1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/bridge1.wasm"
+          git hash-object "$RUNNER_TEMP/bridge1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-bridge-builder-skyway
+            public/arcade/bridge-builder-skyway
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/bridge-builder-skyway/SkywayBridge.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play actual cabinet at five viewport sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-bridge-builder-skyway.sh "$RUNNER_TEMP/bridges.wasm"
+          if [ -f public/arcade/bridge-builder-skyway/core.wasm ]; then
+            cmp "$RUNNER_TEMP/bridges.wasm" public/arcade/bridge-builder-skyway/core.wasm
+          else
+            export BRIDGE_TEMP_WASM="$RUNNER_TEMP/bridges.wasm"
+          fi
+          node scripts/test-bridge-builder-skyway-browser.mjs
+          sha256sum bridge-proof/yard--pocket-bridge-builder-skyway.webp
+          git hash-object bridge-proof/yard--pocket-bridge-builder-skyway.webp
+        env:
+          BRIDGE_ENGINE: ${{ matrix.browser }}
+          BRIDGE_PROOF: bridge-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bridge-cabinet-${{ matrix.browser }}
+          path: bridge-proof
+          if-no-files-found: ignore
