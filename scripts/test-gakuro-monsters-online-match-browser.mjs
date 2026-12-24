@@ -29,13 +29,12 @@ let host,guest
 const players=[]
 // Inspect the real service and decoded media without modifying either. The two
 // test profiles are isolated; BGM choices never enter the match packets.
-const audio=async(a,method,args=[])=>a.page.evaluate(async({method,args})=>{
- const {audioService}=await import('/src/services/audioService.ts')
- return await audioService[method](...args)
-},{method,args})
+const prepareAudio=async a=>a.page.evaluate(async()=>{window.qaOnlineAudio??=(await import('/src/services/audioService.ts')).audioService})
+const audio=async(a,method,args=[])=>{await prepareAudio(a);return a.page.evaluate(async({method,args})=>await window.qaOnlineAudio[method](...args),{method,args})}
 async function score(a,cue){
- await a.page.waitForFunction(async cue=>{
-  const {audioService:b}=await import('/src/services/audioService.ts')
+ await prepareAudio(a)
+ await a.page.waitForFunction(cue=>{
+  const b=window.qaOnlineAudio
   const h=b.currentHtmlAudio,p=b.getCurrentBgmPlayback()
   const path=h?.currentSrc?new URL(h.currentSrc).pathname:''
   return p?.options?.newModeAsset==='bgm-new/monsters/ace/'+cue+'.mp3'&&p.loop&&b.getBgmMode()==='NEW'&&
@@ -44,8 +43,9 @@ async function score(a,cue){
  },cue,{timeout:45000})
 }
 async function legacy(a,mode){
- await a.page.waitForFunction(async mode=>{
-  const {audioService:b}=await import('/src/services/audioService.ts')
+ await prepareAudio(a)
+ await a.page.waitForFunction(mode=>{
+  const b=window.qaOnlineAudio
   const p=b.getCurrentBgmPlayback(),h=b.currentHtmlAudio
   if(b.getBgmMode()!==mode||p?.type!=='menu'||p.options?.newModeAsset)return false
   if(mode==='STUDY')return !b.currentSource&&!b.currentHtmlAudio&&!b.timerID
@@ -53,15 +53,21 @@ async function legacy(a,mode){
  },mode,{timeout:30000})
 }
 async function remember(a){
- await a.page.waitForFunction(async()=>{const {audioService:b}=await import('/src/services/audioService.ts');return !b.foregroundRecoveryPromise&&!document.hidden&&b.ctx?.state==='running'})
- await a.page.evaluate(async()=>{
-  const {audioService:b}=await import('/src/services/audioService.ts')
-  window.qaScoreBefore={generation:b.playbackGeneration,source:b.currentHtmlAudio??b.currentSource,at:b.currentHtmlAudio?.currentTime??0,lifecycle:b.appLifecycleGeneration,url:b.currentHtmlAudio?.currentSrc??'',mode:b.getBgmMode()}
+ await prepareAudio(a)
+ // Snapshot inside the synchronous ready predicate. A pending media-element
+ // decode has the same playback generation, but no runnable playhead yet.
+ await a.page.waitForFunction(()=>{
+  const b=window.qaOnlineAudio,h=b.currentHtmlAudio,source=h??b.currentSource
+  if(b.foregroundRecoveryPromise||document.hidden||b.ctx?.state!=='running'||
+    !(h?.readyState>=2&&!h.paused&&!h.muted&&h.currentTime>0||!h&&b.currentSource?.buffer))return false
+  window.qaScoreBefore={generation:b.playbackGeneration,source,at:h?.currentTime??0,
+    lifecycle:b.appLifecycleGeneration,url:h?.currentSrc??'',mode:b.getBgmMode()}
+  return true
  })
 }
 async function continuous(a){
- const receipt=await a.page.evaluate(async()=>{
-  const {audioService:b}=await import('/src/services/audioService.ts')
+ const receipt=await a.page.evaluate(()=>{
+  const b=window.qaOnlineAudio
   const old=window.qaScoreBefore,h=b.currentHtmlAudio
   return {before:old.generation,after:b.playbackGeneration,sameSource:old.source===(h??b.currentSource),
     beforeAt:old.at,afterAt:h?.currentTime??0,duration:h?.duration??0,beforeUrl:old.url,afterUrl:h?.currentSrc??'',
@@ -76,7 +82,7 @@ async function muteRoundTrip(a){
  const before=await audio(a,'getBgmVolume')
  await remember(a)
  await audio(a,'setBgmVolume',[0])
- await a.page.waitForFunction(async()=>{const {audioService:b}=await import('/src/services/audioService.ts');return b.currentHtmlAudio?.muted})
+ await a.page.waitForFunction(()=>window.qaOnlineAudio.currentHtmlAudio?.muted)
  await audio(a,'setBgmVolume',[.57]);await score(a,'04-rival')
  await audio(a,'toggleMute')
  await a.page.waitForFunction(async()=>{const {audioService:b}=await import('/src/services/audioService.ts');return b.currentHtmlAudio?.muted})
