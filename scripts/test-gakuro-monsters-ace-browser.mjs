@@ -305,7 +305,10 @@ async function realUi(){
   // An entirely new valid school save: actual observation and net catch.
   const bio=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
   await stage(p,bio.start('ember'))
-  await p.locator('[data-field-action=observe]').click();await screen(p,'observe').waitFor()
+  // The first interaction can expose the hidden creature, the second opens
+  // its observation. Keep the normal discovery gate rather than bypass it.
+  for(let n=0;n<3&&await screen(p,'field').count();n++)await p.locator('[data-field-action=observe]').click()
+  await screen(p,'observe').waitFor()
   await episode(p,'05-school')
   await click(p,'葉の下から見守る');await click(p,'網を構える');await screen(p,'net').waitFor()
   await click(p,'昆虫網');await click(p,'静かに一歩')
