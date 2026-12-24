@@ -1,0 +1,7 @@
+OBS Pulse Reversal Courier independent native game
+Source: vendor/learning-rogue-obs-pulse-reversal/pulse.cpp
+Reference and license: SOURCE.txt and COPYING.txt
+Reproduce: sh scripts/build-obs-pulse-reversal.sh
+Native verification: PULSE_NATIVE=1 sh scripts/build-obs-pulse-reversal.sh /tmp/pulse-native
+LLVM compiler: Ubuntu clang 19, lld 19 (exact reproducibility asserted in official CI).
+The shipped core is a native WASM simulation, not an Arduboy ROM.

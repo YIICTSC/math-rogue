@@ -1,0 +1,20 @@
+OBS: Pulse Reversal Courier / OBS・反転光便
+Reference: OBS (One Button Shooter), Press Play On Tape
+Distribution record: Shooter/OBS.hex (Arduboy catalogue), not included.
+Pinned author code: https://github.com/Press-Play-On-Tape/OBS/tree/5279ced2173f8bfa0199672fea6174d59ccd31d0
+License: BSD-3-Clause https://github.com/Press-Play-On-Tape/OBS/blob/5279ced2173f8bfa0199672fea6174d59ccd31d0/LICENSE
+License Git blob: 09d493bf1fc257505c1336f3f87425568ab9da3c (COPYING.txt verbatim).
+Specific rule evidence: https://github.com/Press-Play-On-Tape/OBS/blob/5279ced2173f8bfa0199672fea6174d59ccd31d0/OBS_Game.ino
+Git blob: 5e5b3092cfce2e1d13711879a159df7951734d92.
+Only the factual coupled-input idea was consulted: an available signal slot
+permits one press to reverse automatic vertical motion and emit at the same
+time. No free slot means neither action. At a boundary the motion stops.
+Our original optical measuring game contains no weapons or real equipment
+instructions. Two optical pulses can be in transit, receivers accept a light
+measurement, and harmless mist can absorb light or reduce integrity. Eight
+new fictional calibration routes, target timing, dimensions, art, palette,
+language, save/score rules and all implementation are independently authored.
+No original source statements, compiled ROM/HEX, music, sounds, game art,
+characters, logos, maps, sprites, numerical values or third-party assets
+are copied, embedded, fetched or distributed. No endorsement or affiliation.
+There is no new audio in this independent cabinet; the host owns audio.

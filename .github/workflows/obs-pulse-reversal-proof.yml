@@ -1,0 +1,113 @@
+name: OBS Pulse Reversal Courier independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-obs-pulse-reversal-151']
+    paths:
+      - '.github/workflows/obs-pulse-reversal-proof.yml'
+      - 'vendor/learning-rogue-obs-pulse-reversal/**'
+      - 'public/arcade/obs-pulse-reversal/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-obs-pulse-reversal.webp'
+      - 'src/mini-games/after-school-rush/pocket/obs-pulse-reversal/**'
+      - 'scripts/build-obs-pulse-reversal.sh'
+      - 'scripts/test-obs-pulse-reversal-*.mjs'
+      - 'scripts/fixtures/obs-pulse-reversal-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: obs-pulse-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-obs-pulse-reversal
+            public/arcade/obs-pulse-reversal
+            scripts/build-obs-pulse-reversal.sh
+            scripts/test-obs-pulse-reversal-native.mjs
+            scripts/fixtures/obs-pulse-reversal-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify original author license, rules, byte-reproducible WASM and native trace
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/Press-Play-On-Tape/OBS/5279ced2173f8bfa0199672fea6174d59ccd31d0
+          curl -fsSL --retry 2 "$url/LICENSE" -o "$RUNNER_TEMP/pulse-license"
+          curl -fsSL --retry 2 "$url/OBS_Game.ino" -o "$RUNNER_TEMP/pulse-rules"
+          test "$(git hash-object "$RUNNER_TEMP/pulse-license")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
+          test "$(git hash-object "$RUNNER_TEMP/pulse-rules")" = 5e5b3092cfce2e1d13711879a159df7951734d92
+          cmp "$RUNNER_TEMP/pulse-license" public/arcade/obs-pulse-reversal/COPYING.txt
+          sh scripts/build-obs-pulse-reversal.sh "$RUNNER_TEMP/pulse.wasm"
+          sh scripts/build-obs-pulse-reversal.sh "$RUNNER_TEMP/pulse-repeat.wasm"
+          cmp "$RUNNER_TEMP/pulse.wasm" "$RUNNER_TEMP/pulse-repeat.wasm"
+          PULSE_NATIVE=1 sh scripts/build-obs-pulse-reversal.sh "$RUNNER_TEMP/pulse-native"
+          node scripts/test-obs-pulse-reversal-native.mjs "$RUNNER_TEMP/pulse.wasm" "$RUNNER_TEMP/pulse-native"
+          if [ -f public/arcade/obs-pulse-reversal/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pulse.wasm" public/arcade/obs-pulse-reversal/core.wasm
+          else
+            printf 'PULSE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/pulse.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/pulse.wasm"
+          git hash-object "$RUNNER_TEMP/pulse.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            vendor/learning-rogue-obs-pulse-reversal
+            public/arcade/obs-pulse-reversal
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/obs-pulse-reversal/ObsPulseReversal.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Real cabinet, five viewport sizes, all eight saved full courses and actual gameplay thumbnail
+        shell: bash
+        env:
+          PULSE_ENGINE: ${{ matrix.engine }}
+          PULSE_PROOF: pulse-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-obs-pulse-reversal.sh "$RUNNER_TEMP/pulse-browser.wasm"
+          if [ -f public/arcade/obs-pulse-reversal/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pulse-browser.wasm" public/arcade/obs-pulse-reversal/core.wasm
+          else
+            export PULSE_TEMP_WASM="$RUNNER_TEMP/pulse-browser.wasm"
+          fi
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-obs-pulse-reversal.webp
+          if [ -f "$thumb" ]; then export PULSE_VERIFY_THUMB=1; fi
+          node scripts/test-obs-pulse-reversal-browser.mjs
+          actual=pulse-proof/yard--pocket-obs-pulse-reversal.webp
+          test -s "$actual"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$actual"; else printf 'PULSE_GAMEPLAY_WEBP=';base64 -w0 "$actual";printf '\n'; fi
+          sha256sum "$actual"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: obs-pulse-real-${{ matrix.engine }}
+          path: pulse-proof
+          if-no-files-found: ignore
