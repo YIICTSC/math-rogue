@@ -103,15 +103,18 @@ try{
  }
  await page.close();
  if(expected===88){
+  // First-time camp/each topic deliberately opens its existing tutorial.
+  // Dismiss it through the real user-visible button; do not bypass the modal.
+  async function closeCampGuide(p){const guide=p.locator('.lw-guide');await guide.waitFor({state:'visible'});await guide.getByRole('button',{name:'あとで読む',exact:true}).click();await guide.waitFor({state:'hidden'});}
   const training=await browser.newPage({viewport:{width:1280,height:800}});training.setDefaultTimeout(90000);
-  await training.goto(base+'?case=camp');await training.waitForFunction(()=>window.ready);await training.locator('#unlock').click();await training.getByRole('button',{name:'育成・鍛冶'}).click();
+  await training.goto(base+'?case=camp');await training.waitForFunction(()=>window.ready);await training.locator('#unlock').click();await closeCampGuide(training);await training.getByRole('button',{name:'育成・鍛冶'}).click();await closeCampGuide(training);
   const btn=training.getByRole('button',{name:'合同訓練 100G（経験値+50）',exact:true});
   await btn.click();await btn.click();await btn.click();
   await training.waitForFunction(()=>window.calls.filter(c=>c.action==='growth-2'&&c.ok===true).length===2);
   const history=await training.evaluate(()=>window.calls);assert.equal(history.length,2);assert(history.every(c=>c.actor==='aster'&&c.active===1&&c.overlap===false));assert.equal(await training.evaluate(()=>window.state.xp.aster),245);
   await training.getByRole('button',{name:'世界地図へ戻る',exact:true}).click();await training.waitForTimeout(300);assert.equal(await training.evaluate(()=>window.calls.length),2);await training.close();
   const change=await browser.newPage({viewport:{width:1280,height:800}});change.setDefaultTimeout(90000);
-  await change.goto(base+'?case=camp');await change.waitForFunction(()=>window.ready);await change.locator('#unlock').click();await change.getByRole('button',{name:'育成・鍛冶'}).click();
+  await change.goto(base+'?case=camp');await change.waitForFunction(()=>window.ready);await change.locator('#unlock').click();await closeCampGuide(change);await change.getByRole('button',{name:'育成・鍛冶'}).click();await closeCampGuide(change);
   const trainAgain=change.getByRole('button',{name:'合同訓練 100G（経験値+50）',exact:true});await trainAgain.click();await trainAgain.click();await trainAgain.click();
   await change.waitForFunction(()=>window.calls.some(c=>c.action==='growth-2'&&c.ok===null));
   await change.getByRole('button',{name:'支援会話',exact:true}).click();await change.waitForTimeout(3000);
