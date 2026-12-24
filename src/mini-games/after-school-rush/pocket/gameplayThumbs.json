@@ -916,5 +916,29 @@
     "digest": "9665608edf9005a0aa98d02caaae687e40f7c9a409a82a4d6862575a17812e9b",
     "bytes": 848,
     "evidence": "One faulty classroom terminal switched OFF with genuine D-pad/A inputs, another fault remains. Both online percentage and selected state visible before switching ON."
+  },
+  "lab/pocket-leword-vocabulary": {
+    "file": "lab--pocket-leword-vocabulary.webp",
+    "digest": "ae883ea72aa56d18535d024add9846fe57b79efa91f1845684618382900cfd23",
+    "bytes": 3142,
+    "evidence": "Actual water/sky word guess was scored as two exact, one misplaced and two absent glyphs; the next two letters were entered, no victory yet."
+  },
+  "lab/pocket-tictaccurly-star-lines": {
+    "file": "lab--pocket-tictaccurly-star-lines.webp",
+    "digest": "5c6a11e98250a23327a83c908c58d8f431f502e3fab5652b1a83d4e072ab745b",
+    "bytes": 1966,
+    "evidence": "Real short variant 0 defensive star at cell 2 and actual rival moon at cell 1, board 121020201; cursor selects the winning fork at 5 without placing it."
+  },
+  "yard/pocket-bounce-gravity-observatory": {
+    "file": "yard--pocket-bounce-gravity-observatory.webp",
+    "digest": "949005f49301eb47aeb99fc6b3d412fd8df4464784bffec4a5682a16f1f8a589",
+    "bytes": 1128,
+    "evidence": "At real physics frame 32 in short variant 0, the first gravity-facing mark was contacted and the ball now rises under reversed gravity, on an unfinished route."
+  },
+  "lab/pocket-crate-terrace-workshop": {
+    "file": "lab--pocket-crate-terrace-workshop.webp",
+    "digest": "0785d2a0f059e13a8daa060c6f2290d529c4b1e336e6dba94932fa9367e1f6ea",
+    "bytes": 3398,
+    "evidence": "Actual full terrace 4 after the first six legal moves with B-held crate pushes and 90-degree view rotation; two matching crate goals remain in the live board."
   }
 }

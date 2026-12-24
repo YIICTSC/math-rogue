@@ -1,0 +1,10 @@
+Learning Rogue / Bounce Gravity Observatory
+Compiled from independently authored fixed-point C source with clang-19 and lld-19.
+Native/WASM share the same simulation, no third-party source or assets.
+
+sh scripts/build-bounce-gravity-observatory.sh public/arcade/bounce-gravity-observatory/core.wasm
+BOUNCE_NATIVE=1 sh scripts/build-bounce-gravity-observatory.sh /tmp/bounce-native
+node scripts/test-bounce-gravity-native.mjs /tmp/bounce-native public/arcade/bounce-gravity-observatory/core.wasm
+
+Production exports: bounce_begin, bounce_tick, bounce_get and memory.
+No runtime imports, no audio, no external requests beyond this core.

@@ -1,0 +1,10 @@
+Original C core: vendor/learning-rogue-crate-terrace/terrace.c
+Build: sh scripts/build-crate-terrace.sh public/arcade/crate-terrace-workshop/core.wasm
+Toolchain: clang-19 / lld-19, wasm32, -Oz, no libc. Native: TERRACE_NATIVE=1 sh scripts/build-crate-terrace.sh /tmp/terrace-native
+Proof: node scripts/test-crate-terrace-core.mjs /tmp/terrace-native public/arcade/crate-terrace-workshop/core.wasm
+No upstream code or media dependencies. Original board layouts and independent solver witnesses: scripts/fixtures/crate-terrace-workshop-levels.mjs
+The upstream MIT notice is recorded in COPYING.txt as provenance evidence only.
+
+Official Chromium real-screen capture: fourth terrace, after six genuine moves with a quarter-turn viewpoint, two marked crates; LCD 128x64 enlarged nearest-neighbor to lossless WebP 256x128.
+core.wasm: 2700 bytes; SHA-256 84c94fea940d4f333a72af23a300e20017e723374b8e98dee7a59a8fc1aff25e
+gameplay thumbnail: 3398 bytes; SHA-256 0785d2a0f059e13a8daa060c6f2290d529c4b1e336e6dba94932fa9367e1f6ea

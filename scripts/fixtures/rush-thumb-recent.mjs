@@ -65,7 +65,508 @@ const bridge153Thumb={id:'yard/pocket-bridge-builder-skyway',shell:'.skyway-brid
  evidence:"Actual frame 9 of a 24-pixel bridge rotation after a real A hold and release; central alignment, crossed 0, score 0, still moving.",
  input:[{keys:['z'],ms:2500,until:{attr:'data-bridge-length',equals:'24'},after:0},{keys:[],ms:600,until:{attr:'data-bridge-frame',equals:'9'},after:0}]
 };
+// Authenticated LCD records from the four isolated native-browser proofs. The terrace witness is the full fourth board, after legitimate prior unlocks.
+const later157Thumbs=[
+ {
+  "id": "lab/pocket-leword-vocabulary",
+  "mode": "short",
+  "shell": ".leword-vocabulary",
+  "initialMs": 70,
+  "ready": {
+   "attr": "data-leword-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-leword-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-leword-len",
+   "values": [
+    "2"
+   ]
+  },
+  "evidence": "Actual water/sky word guess was scored as two exact, one misplaced and two absent glyphs; the next two letters were entered, no victory yet.",
+  "input": [
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 40,
+    "after": 30
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 40,
+    "after": 30
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-tictaccurly-star-lines",
+  "mode": "short",
+  "shell": ".tictaccurly-star-lines",
+  "initialMs": 70,
+  "ready": {
+   "attr": "data-curly-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-curly-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-curly-board",
+   "values": [
+    "121020201"
+   ]
+  },
+  "evidence": "Real short variant 0 defensive star at cell 2 and actual rival moon at cell 1, board 121020201; cursor selects the winning fork at 5 without placing it.",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [],
+    "ms": 800,
+    "until": {
+     "attr": "data-curly-moves",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   }
+  ]
+ },
+ {
+  "id": "yard/pocket-bounce-gravity-observatory",
+  "mode": "short",
+  "shell": ".bounce-gravity-observatory",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-bounce-scene",
+   "equals": "board"
+  },
+  "phase": {
+   "attr": "data-bounce-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-bounce-gravity",
+   "values": [
+    "-1"
+   ]
+  },
+  "evidence": "At real physics frame 32 in short variant 0, the first gravity-facing mark was contacted and the ball now rises under reversed gravity, on an unfinished route.",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 204,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "11"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 70,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "14"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 104,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "19"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 37,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "20"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 120,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "26"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 70,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "29"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 37,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "30"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 54,
+    "until": {
+     "attr": "data-bounce-age",
+     "equals": "32"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-crate-terrace-workshop",
+  "mode": "full",
+  "shell": ".crate-terrace-workshop",
+  "initialMs": 70,
+  "ready": {
+   "attr": "data-terrace-stage",
+   "equals": "3"
+  },
+  "phase": {
+   "attr": "data-terrace-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-terrace-rotation",
+   "values": [
+    "1"
+   ]
+  },
+  "evidence": "Actual full terrace 4 after the first six legal moves with B-held crate pushes and 90-degree view rotation; two matching crate goals remain in the live board.",
+  "input": [
+   {
+    "keys": [
+     "x",
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x",
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   }
+  ]
+ }
+];
 export const recentThumbRecipes=[
+ ...later157Thumbs,
  tresThumbRecipe,optical153Thumb,bridge153Thumb,uptimeThumbRecipe,
  crownThumbRecipe,starThumbRecipe,heart149Thumb,cyberThumbRecipe,
  tunnel145Thumb,skateThumbRecipe,shelfThumbRecipe,water145Thumb,

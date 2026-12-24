@@ -1,0 +1,6 @@
+Reproduce the standalone game core in the project root:
+sudo apt-get install clang-19 lld-19
+sh scripts/build-tictaccurly-star-lines.sh core.wasm
+CURLY_NATIVE=1 sh scripts/build-tictaccurly-star-lines.sh curly-native
+node scripts/test-tictaccurly-star-lines-native.mjs ./curly-native ./core.wasm
+Source: vendor/learning-rogue-tictaccurly-star-lines/core.cpp. No original ROM or music is needed.
