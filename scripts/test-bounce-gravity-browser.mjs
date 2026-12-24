@@ -112,7 +112,7 @@ try{
   if(w===390){await x.advance(45500);await x.page.locator('#cut').evaluate(b=>b.click());await x.advance(30);assert.equal(await x.n('status'),0);await x.focus();}
   // WebKit runs real touch tap on mobile viewport, then held keyboard steering;
   // Chromium uses actual multi-pointer down/hold/release throughout.
-  if(w<930&&engine==='webkit'){const p=await x.point(2);const old=await x.n('x');await x.page.touchscreen.tap(p.x,p.y);await x.advance(20);assert(await x.n('age')>0);assert(await x.n('x')>old||await x.n('vx')>0);await x.focus();}
+  if(w<930&&engine==='webkit'){const p=await x.point(2);const old=await x.n('x'),age=await x.n('age');await x.page.touchscreen.tap(p.x,p.y);await x.reach(async()=>await x.n('age')>age,'physical WebKit tap advances native tick');assert(await x.n('x')>old||await x.n('vx')>0,'physical WebKit tap must affect actual sphere '+JSON.stringify(await x.state()));await x.focus();}
   await x.play();assert.equal(await x.n('status'),1);assert.equal(await x.n('phase'),3);
   const receipt=await x.receipt();assert.equal(receipt.unlock,1);assert.deepEqual(receipt.end,[true]);assert.equal(receipt.score.length,1);assert.equal(receipt.audio,0);
   assert.equal(await x.page.evaluate(k=>localStorage.getItem(k),saveKey),null,'short mode no full save');
