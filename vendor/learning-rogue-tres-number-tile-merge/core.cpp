@@ -1,4 +1,10 @@
 #include "boards.hpp"
+#if defined(__wasm__)
+// The freestanding WASM compiler may lower fixed-array initialization to copies.
+// Local byte loops keep the module import-free without a libc dependency.
+extern "C" __attribute__((noinline)) void* memcpy(void* dst,const void* src,__SIZE_TYPE__ n){auto* d=static_cast<volatile unsigned char*>(dst);auto* s=static_cast<const volatile unsigned char*>(src);for(__SIZE_TYPE__ i=0;i<n;i++)d[i]=s[i];return dst;}
+extern "C" __attribute__((noinline)) void* memset(void* dst,int v,__SIZE_TYPE__ n){auto* d=static_cast<volatile unsigned char*>(dst);for(__SIZE_TYPE__ i=0;i<n;i++)d[i]=static_cast<unsigned char>(v);return dst;}
+#endif
 namespace {
 constexpr int N=16, MAX_RANK=15, SHORT_FRAMES=18*30;
 int tiles[N],phase,level,age,target,moves,spawn,last,mergeMask,event,left,help,index,lastSpawn;
