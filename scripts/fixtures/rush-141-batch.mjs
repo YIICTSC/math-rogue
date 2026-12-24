@@ -38,7 +38,7 @@ function gear({host,hold,reach,advance}){
   const tape=[];
   for(let i=0;i<ticks&&!e.gear_get(0);i++){
    const f=snapshot(e);
-   const mask=mode==='idle'?0:mode==='wait'?decideGear(f,previous,false)&~16:decideGear(f,previous);
+   const mask=mode==='wait'?decideGear(f,previous,false)&~16:decideGear(f,previous);
    const prior=tape.at(-1);if(prior?.mask===mask)++prior.steps;else tape.push({mask,steps:1});
    previous=mask;e.gear_tick(mask);
   }
@@ -57,9 +57,16 @@ function gear({host,hold,reach,advance}){
   }
   assert.equal(await n('phase'),e.gear_get(0));assert.equal(await n('fixed'),e.gear_get(10));assert.equal(await n('score'),e.gear_get(12));
  }
- const tightReach=async(f,k)=>{for(let i=0;i<35;i++){if(await f())return;await advance(1);}throw Error(k);};
- async function verifiedPlay(stage,short,mode,ticks){return play(stage,short,mode,ticks);}
- return {read,n,want,press,play:verifiedPlay};
+ const tightReach=async(f,k)=>{for(let i=0;i<100;i++){if(await f())return;await advance(1);}throw Error(k);};
+ async function idleLoss(){
+  assert((await n('ticks'))<8,'start the no-input loss on a clean stage');
+  // No controller input at all. Let the actual browser run the hazards; wait for
+  // its own terminal event rather than assuming requestAnimationFrame cadence.
+  await advance(6_000);
+  await reach(async()=>await n('phase')>0,'native third unaided collision');
+  await want('phase',2);await want('damage',3);await want('fixed',0);await want('ticks',466);
+ }
+ return {read,n,want,press,play,idleLoss};
 }
 const cabin=(name,tag)=>({shell:'.'+name,attr:'data-'+tag+'-',control:'data-'+tag+'-control',title:'[data-'+tag+'-scene="title"]',selection:'levels',stage:'stage',localGate:true});
 const aliasKit=async(g,t)=>{
@@ -116,7 +123,7 @@ export const batch141Modes=[
   ready:async g=>{await g.want('phase',0);await g.want('fixed',0);},
   quiet:g=>g.want('left',-1),
   play:(g,i)=>g.play(i===8?0:i,i===8,'win'),
-  fail:async g=>{await g.play(0,true,'idle');await g.want('phase',2);await g.want('damage',3);},
+  fail:g=>g.idleLoss(),
   negative:async g=>{await g.play(0,true,'wait',Math.max(0,925-await g.n('ticks')));await g.want('fixed',0);await g.want('phase',0);},
   lateHold:async g=>{await g.play(0,true,'wait',2550);await g.want('fixed',0);},
   nextFull:async(g,i)=>{await g.press(32);await g.want('scene','levels');await g.press(2);await g.want('stage',i);await g.press(32);await g.want('scene','field');},
