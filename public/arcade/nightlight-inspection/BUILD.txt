@@ -3,3 +3,7 @@ Build: sh scripts/build-nightlight.sh public/arcade/nightlight-inspection/core.w
 Native: NIGHTLIGHT_NATIVE=1 sh scripts/build-nightlight.sh /tmp/nightlight-native
 Proof: node scripts/test-nightlight-core.mjs /tmp/nightlight-native public/arcade/nightlight-inspection/core.wasm
 clang-19/lld-19 wasm32 -Oz, no libc. No upstream executable content or source dependency. COPYING.txt preserves pinned upstream public-domain declaration as provenance evidence.
+
+Real Chromium capture: fourth seeded difficulty (serial 4), after two correct switches, B preview active. Native 128x64 LCD pixels enlarged nearest-neighbor to lossless WebP 256x128.
+core.wasm: 1717 bytes; SHA-256 16981c9d2d66f85067b638c63d74f85d35f34950522d4f4035c2c84c2575e29b
+gameplay thumbnail: 1390 bytes; SHA-256 135164886701d1ce2429befcd6a300471afd02d867e5e091aaca0b9f2c2d2ea1
