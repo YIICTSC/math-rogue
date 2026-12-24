@@ -565,7 +565,802 @@ const later157Thumbs=[
   ]
  }
 ];
+const later161Thumbs=[
+ {
+  "id": "lab/pocket-pipes-starlight-conduit",
+  "shell": ".pipes-starlight-conduit",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 80,
+  "ready": {
+   "attr": "data-pipe-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-pipe-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-pipe-laid",
+   "values": [
+    "9"
+   ]
+  },
+  "evidence": "Actual valid first pair connected, second shape-coded path partially drawn through cell 23, connected 1 / active 2 / laid 9, before victory.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   }
+  ]
+ },
+ {
+  "id": "gym/pocket-lift-pulse-relay",
+  "shell": ".lift-pulse-relay",
+  "mode": "short",
+  "seed": 1,
+  "language": "HIRAGANA",
+  "initialMs": 50,
+  "ready": {
+   "attr": "data-relay-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-relay-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-relay-age",
+   "values": [
+    "42"
+   ]
+  },
+  "evidence": "Actual left receiver contact already counted once (120 points), sphere travels right; 13 active ticks after return, age 42. Single-button lift.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 100,
+    "until": {
+     "attr": "data-relay-started",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 1000,
+    "until": {
+     "attr": "data-relay-age",
+     "equals": "15"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 100,
+    "until": {
+     "attr": "data-relay-age",
+     "equals": "16"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 1000,
+    "until": {
+     "attr": "data-relay-age",
+     "equals": "42"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-nightlight-inspection",
+  "shell": ".nightlight-inspection",
+  "mode": "full",
+  "language": "HIRAGANA",
+  "initialMs": 80,
+  "ready": {
+   "attr": "data-nightlight-scene",
+   "equals": "title"
+  },
+  "phase": {
+   "attr": "data-nightlight-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-nightlight-preview",
+   "values": [
+    "1"
+   ]
+  },
+  "evidence": "Actual fourth full level after three earlier solved boards. Seed 4, moves 2, cursor 8, remaining cross preview visible, still playing.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 34,
+    "after": 34
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-crystal-drift",
+  "shell": ".crystal-drift",
+  "mode": "short",
+  "language": "HIRAGANA",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-drift-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-drift-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-drift-collected",
+   "values": [
+    "3"
+   ]
+  },
+  "evidence": "Actual short cave 11 native ticks into directional excavation; three of four crystals collected while stones and a roaming cave creature remain active.",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "3"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "5"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "7"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "10"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-drift-ticks",
+     "equals": "11"
+    },
+    "after": 0
+   }
+  ]
+ }
+];
 export const recentThumbRecipes=[
+ ...later161Thumbs,
  ...later157Thumbs,
  tresThumbRecipe,optical153Thumb,bridge153Thumb,uptimeThumbRecipe,
  crownThumbRecipe,starThumbRecipe,heart149Thumb,cyberThumbRecipe,

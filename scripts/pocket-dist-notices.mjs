@@ -66,6 +66,18 @@ export const pocketDistributions = [
   { core: 'arcade/crate-terrace-workshop/core.wasm', required: true, notices: [
     'arcade/crate-terrace-workshop/COPYING.txt', 'arcade/crate-terrace-workshop/SOURCE.txt', 'arcade/crate-terrace-workshop/BUILD.txt',
   ]},
+  { core: 'arcade/pipes-starlight-conduit/core.wasm', required: true, notices: [
+    'arcade/pipes-starlight-conduit/COPYING.txt', 'arcade/pipes-starlight-conduit/SOURCE.txt', 'arcade/pipes-starlight-conduit/BUILD.txt',
+  ]},
+  { core: 'arcade/lift-pulse-relay/core.wasm', required: true, notices: [
+    'arcade/lift-pulse-relay/COPYING.txt', 'arcade/lift-pulse-relay/SOURCE.txt', 'arcade/lift-pulse-relay/BUILD.txt',
+  ]},
+  { core: 'arcade/nightlight-inspection/core.wasm', required: true, notices: [
+    'arcade/nightlight-inspection/COPYING.txt', 'arcade/nightlight-inspection/SOURCE.txt', 'arcade/nightlight-inspection/BUILD.txt',
+  ]},
+  { core: 'arcade/crystal-drift/core.wasm', required: true, notices: [
+    'arcade/crystal-drift/COPYING.txt', 'arcade/crystal-drift/SOURCE.txt', 'arcade/crystal-drift/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

@@ -35,7 +35,7 @@ const fixture=[
  "const status={id:null,ends:[],ready:0,entries:[],failure:null,open:null};",
  "Object.assign(window,{__rushCapture:status});",
  "const onPlayable=()=>status.ready++;const onTrialEnd=result=>status.ends.push(result);",
- "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);const mount=createRoot(document.getElementById('root'));let serial=0;status.open=({id,mode,language})=>{const embedded=mode!=='full', languageMode=language??'JAPANESE';localStorage.clear();sessionStorage.clear();status.id=id;status.ends=[];status.ready=0;mount.render(<div className='asr-root' data-rush-capture-id={id} key={++serial}><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} palette='pocket' seed={1} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);};}).catch(error=>{status.failure=String(error);console.error(error);});"
+ "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);const mount=createRoot(document.getElementById('root'));let serial=0;status.open=({id,mode,language,seed=1})=>{const embedded=mode!=='full', languageMode=language??'JAPANESE';localStorage.clear();sessionStorage.clear();status.id=id;status.ends=[];status.ready=0;mount.render(<div className='asr-root' data-rush-capture-id={id} key={++serial}><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);};}).catch(error=>{status.failure=String(error);console.error(error);});"
 ].join('\n');
 try{
  await writeFile(entry,fixture,{flag:'wx'});
@@ -71,7 +71,7 @@ try{
   running=r.id;errors=[];
   try{
    assert(registered.includes(r.id),'active title in live registry '+r.id);
-   await p.evaluate(({id,mode,language})=>window.__rushCapture.open({id,mode,language}),r);
+   await p.evaluate(({id,mode,language,seed})=>window.__rushCapture.open({id,mode,language,seed}),r);
    const mount=p.locator('[data-rush-capture-id="'+r.id+'"]');
    for(let attempt=0;attempt<40&&!await mount.count();attempt++){await p.clock.runFor(25);await new Promise(r=>setTimeout(r,5));}
    assert(await mount.count(),'fresh real cabinet did not mount '+r.id);

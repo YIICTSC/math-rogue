@@ -163,4 +163,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-tictaccurly-star-lines": ["先に印を3つそろえよう。","Make three marks in a row before the rival.","さきに しるしを 3つ そろえよう。"],
   "yard/pocket-bounce-gravity-observatory": ["床と天井の印を踏んで出口へ。","Land on alternating seals and exit.","ゆかと てんじょうの しるしを ふんで でぐちへ。"],
   "lab/pocket-crate-terrace-workshop": ["同じしるしへ箱を運ぼう。","Deliver the crates to their matching markers.","おなじ しるしへ はこを はこぼう。"],
+  "lab/pocket-pipes-starlight-conduit": ["同じ印を、交差せずにつなごう。","Connect matching marks without crossing.","おなじ しるしを まじえず つなごう。"],
+  "gym/pocket-lift-pulse-relay": ["浮かぶ球を左右の受け台に4回当てよう。","Hit the moving rails four times.","うかぶ たまを ひだり・みぎの だいに 4かい あてよう。"],
+  "lab/pocket-nightlight-inspection": ["すべての照明を消そう。","Switch off every light.","すべての あかりを けそう。"],
+  "lab/pocket-crystal-drift": ["落石をかわし、結晶をすべて集めよう。","Dodge falling stones and collect every crystal.","おちる いしを よけ、けっしょうを ぜんぶ あつめよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

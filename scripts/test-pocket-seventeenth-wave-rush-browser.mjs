@@ -55,6 +55,7 @@ import {batch141Modes,batch141Cases,playBatch141Short,assertBatch141Verdict,play
 import {batch145Modes,batch145Cases,playBatch145Short,assertBatch145Verdict,playBatch145Full} from './fixtures/rush-145-batch.mjs';
 import {batch149Modes,batch149Cases,playBatch149Short,assertBatch149Verdict,playBatch149Full} from './fixtures/rush-149-batch.mjs';
 import {batch157Modes,batch157Cases,playBatch157Short,assertBatch157Verdict,playBatch157Full} from './fixtures/rush-157-batch.mjs';
+import {batch161Modes,batch161Cases,playBatch161Short,assertBatch161Verdict,playBatch161Full} from './fixtures/rush-161-batch.mjs';
 import {batch153Modes,batch153Cases,playBatch153Short,assertBatch153Verdict,playBatch153Full} from './fixtures/rush-153-batch.mjs';
 import {bracketDriver,bracketSave,bracketKeys} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver,wordSave,wordKeys} from './fixtures/word-window-archive-rush-driver.mjs';
@@ -151,6 +152,7 @@ try {
   ...batch149Modes,
   ...batch153Modes,
   ...batch157Modes,
+  ...batch161Modes,
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
@@ -534,6 +536,8 @@ try {
   pairs.push(...batch153Cases());
   pairs.push(...batch157Cases());
   assert.equal(pairs.length,1044,'32 new real native paths join the unchanged 1012');
+  pairs.push(...batch161Cases());
+  assert.equal(pairs.length,1076,'32 new real native paths join the unchanged 1044');
   const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly,shadowCase,wordCase,bracketCase,parcelCase,batchTest] of plan.cases){
@@ -555,6 +559,7 @@ try {
   const inBatch149=batch149Modes.includes(mode);
   const inBatch153=batch153Modes.includes(mode);
   const inBatch157=batch157Modes.includes(mode);
+  const inBatch161=batch161Modes.includes(mode);
   const hasBatchFixture=typeof mode.driver==='function'&&typeof mode.save==='string';
   if(batchTest)assert(hasBatchFixture,mode.type+' named scenario must provide a genuine input driver and full-game save key');
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -1527,6 +1532,8 @@ try {
    await playBatch117Short(batchArgs);
   }else if(inBatch121){
    await playBatch121Short(batchArgs);
+  }else if(inBatch161){
+   await playBatch161Short(batchArgs);
   }else if(inBatch157){
    await playBatch157Short(batchArgs);
   }else if(inBatch153){
@@ -2853,6 +2860,7 @@ try {
   if(inBatch149)await assertBatch149Verdict({...batchArgs,verdict});
   if(inBatch153)await assertBatch153Verdict({...batchArgs,verdict});
   if(inBatch157)await assertBatch157Verdict({...batchArgs,verdict});
+  if(inBatch161)await assertBatch161Verdict({...batchArgs,verdict});
   if(inBatch141)await assertBatch141Verdict({...batchArgs,verdict});
   if(mode.type==='starlitparcel'){
    const hit=parcelCase==='collision',outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
@@ -3613,6 +3621,8 @@ try {
    await playBatch117Full(batchArgs);
   }else if(inBatch121){
    await playBatch121Full(batchArgs);
+  }else if(inBatch161){
+   if(wins)await playBatch161Full(batchArgs);
   }else if(inBatch157){
    if(wins)await playBatch157Full(batchArgs);
    else {assert(mode.discoverOnReady||mode.qualifiedTests.includes(batchTest));assert.equal(await batchArgs.record(),null);}

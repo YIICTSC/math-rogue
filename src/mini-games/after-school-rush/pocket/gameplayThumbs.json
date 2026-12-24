@@ -940,5 +940,29 @@
     "digest": "0785d2a0f059e13a8daa060c6f2290d529c4b1e336e6dba94932fa9367e1f6ea",
     "bytes": 3398,
     "evidence": "Actual full terrace 4 after the first six legal moves with B-held crate pushes and 90-degree view rotation; two matching crate goals remain in the live board."
+  },
+  "lab/pocket-pipes-starlight-conduit": {
+    "file": "lab--pocket-pipes-starlight-conduit.webp",
+    "digest": "bb2fca1700ad6878e2bdb4c5c0716e55ff01fbf2bc166b7400b0cc75a8a31483",
+    "bytes": 1780,
+    "evidence": "Actual valid first pair connected, second shape-coded path partially drawn through cell 23, connected 1 / active 2 / laid 9, before victory."
+  },
+  "gym/pocket-lift-pulse-relay": {
+    "file": "gym--pocket-lift-pulse-relay.webp",
+    "digest": "01121c5a291ffdd95d193fea6bb5fe8ea4ff90e92dd4e5a68824c47d828c6004",
+    "bytes": 1214,
+    "evidence": "Actual left receiver contact already counted once (120 points), sphere travels right; 13 active ticks after return, age 42. Single-button lift."
+  },
+  "lab/pocket-nightlight-inspection": {
+    "file": "lab--pocket-nightlight-inspection.webp",
+    "digest": "135164886701d1ce2429befcd6a300471afd02d867e5e091aaca0b9f2c2d2ea1",
+    "bytes": 1390,
+    "evidence": "Actual fourth full level after three earlier solved boards. Seed 4, moves 2, cursor 8, remaining cross preview visible, still playing."
+  },
+  "lab/pocket-crystal-drift": {
+    "file": "lab--pocket-crystal-drift.webp",
+    "digest": "4900c147c03802ac3de888e158f0c59414b829e818ca91ec302c41e75d1d4d8c",
+    "bytes": 1340,
+    "evidence": "Actual short cave 11 native ticks into directional excavation; three of four crystals collected while stones and a roaming cave creature remain active."
   }
 }

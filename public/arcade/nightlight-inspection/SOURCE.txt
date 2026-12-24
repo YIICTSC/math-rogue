@@ -1,0 +1,6 @@
+Learning Rogue: Nightlight Inspection (夜間照明点検)
+Mechanics reference: ArduboyLiteOut (Lite Out), Kevin/KMK (kmkroski).
+https://github.com/kmkroski/ArduboyLiteOut/tree/75a4e63b109559a7c979f6dd811d6974ab0665af
+Pinned README.md blob 746ee85d8b7cbf8ce5809924fecdb1757bc110ef; LICENSE.md blob cf1ab25da0349f84a3fdd40032f0ce99db813b8b (Unlicense). Pinned implementation reference identifier LiteOut.ino blob 9770a32222e3e083ee587956f26221effa336ecb.
+README identifies a lights-out-style game. The abstract reference mechanics are fixed orthogonal cross inversion on a 5x5 board, all lights off, and solvable generation. Only those factual mechanics and provenance were used; no original implementation or board data was copied.
+Independent Learning Rogue C core, seeded exact-minimum solvable generation (row-chasing), staged move budgets, single fixed cross, B local preview only, new school nighttime artwork and controls. No source game code, ROM/HEX, title branding, graphics, music or sound shipped. This is not the existing Komorebi Shadow Press silhouette / two-stencil mechanism.

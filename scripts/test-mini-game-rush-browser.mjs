@@ -147,6 +147,10 @@ const expected=[
  "lab/pocket-tictaccurly-star-lines",
  "yard/pocket-bounce-gravity-observatory",
  "lab/pocket-crate-terrace-workshop",
+ "lab/pocket-pipes-starlight-conduit",
+ "gym/pocket-lift-pulse-relay",
+ "lab/pocket-nightlight-inspection",
+ "lab/pocket-crystal-drift",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

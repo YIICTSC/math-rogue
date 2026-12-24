@@ -1,0 +1,30 @@
+Learning Rogue: Lift Pulse Relay (浮力パルス往復リレー)
+An independently written classroom arcade arrangement.
+
+Original concept: Almost Pong by Thomas Palef (Lessmilk), web game 2022.
+Creator's website https://www.lessmilk.com/
+Creator's launch explanation https://news.ycombinator.com/item?id=30517626
+The original's code, audio, art, expression and assets are not used here.
+Its distribution rights are not inferred from a separate port's license.
+
+Arduboy mechanical reference: almost-pong by jaguile6.
+Repository https://github.com/jaguile6/almost-pong
+Pinned commit 48dbd1049868bb46df37285a74da1eaaef6f8fd6
+README.md Git blob d5fc80ea4c72f27c6c230f68e5c59432456596e5
+LICENSE Git blob 9765c034895c995a210b1597e021e8f2e73fdc3a (MIT, copyright 2022 jaguile6)
+Ball.cpp Git blob 1ab045fe1b76d770177e78e9a5847548e2bac4c2
+Paddle.cpp Git blob 114e0965901bdcc26728553f33709f1291dd3ed3
+
+README identifies the Arduboy repository as a port of Almost Pong. COPYING.txt
+retains the port's exact MIT license as source evidence; this is not a claim
+that the original game's materials, code or particular expression are
+relicensed by the port. No upstream code, ROM, art, board layout, sound,
+music, text, logo or branding is distributed. Only the general action facts
+of autonomous horizontal travel, gravity, a single lift input and alternating
+moving receiver contacts are referenced. The receiver route sequences,
+fixed-point physics constants, score format, all eight courses, short trials,
+visuals, UI and implementation are independently created for Learning Rogue.
+The arrangement is intentionally silent to avoid reconstructing source audio.
+
+Independent source: vendor/learning-rogue-lift-pulse-relay/relay.c
+UI: src/mini-games/after-school-rush/pocket/lift-pulse-relay/

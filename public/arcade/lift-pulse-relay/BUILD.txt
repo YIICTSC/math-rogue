@@ -1,0 +1,9 @@
+Learning Rogue / Lift Pulse Relay
+Independent fixed-point C implementation, reproducible clang-19 / lld-19 WASM.
+Native and web builds use the same rules with no upstream source or music.
+
+sh scripts/build-lift-pulse-relay.sh public/arcade/lift-pulse-relay/core.wasm
+RELAY_NATIVE=1 sh scripts/build-lift-pulse-relay.sh /tmp/relay-native
+node scripts/test-lift-pulse-relay-native.mjs /tmp/relay-native public/arcade/lift-pulse-relay/core.wasm
+
+Exports: relay_begin, relay_tick, relay_get, memory. No runtime imports.
