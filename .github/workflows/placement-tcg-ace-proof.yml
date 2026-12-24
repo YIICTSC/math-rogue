@@ -1,0 +1,68 @@
+name: Placement TCG soundtrack proof
+on:
+  push:
+    branches: ['codex/placement-tcg-ace-proof']
+permissions:
+  contents: read
+jobs:
+  soundtrack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/web-asset-manifest.json
+            /public/bgm/menu.mp3
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/placement-tcg/
+            /public/web-audio/bgm-new/placement-tcg/
+            /public/sprites/backgrounds/mini-games/learning-tcg.png
+            /public/sprites/mini-game-launcher/learning-tcg.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Confirm exact soundtrack bytes and asset pack registration
+        run: |
+          sha256sum --check <<'ASSETS'
+          da914f8bdcbc5e1752c85c9d2eec48e2e26c8b06c6ff145f8b4969ed6d48aba2  public/bgm-new/placement-tcg/ace/01-title.mp3
+          07b5a1563a999ca91bf35737ec1adcd2937257433189eb3f0096d7ae5b656709  public/bgm-new/placement-tcg/ace/02-deck.mp3
+          e2996d05b8ff4b0b7c9e03c40a7519e3072c8cdac133a74eaa8564d291208722  public/bgm-new/placement-tcg/ace/03-battle.mp3
+          804a44fb5d2626196a3448c9301c9a6776fb97d72db36484e5bf649ce68cd559  public/bgm-new/placement-tcg/ace/04-boss.mp3
+          f9e3d879ef6994c37d75a1f83d2fe4cc3666829351a561e3d26004e48ce73986  public/bgm-new/placement-tcg/ace/05-reward.mp3
+          09f6c3e1bda2c4681285beb97bb1f95ae594d957e01fb6371f9095d5bc2ad526  public/bgm-new/placement-tcg/ace/06-victory.mp3
+          f7e21b9d2eff06eb11b15444770317f634afdfab527af0e0fb7ba65d959c1c1f  public/web-audio/bgm-new/placement-tcg/ace/01-title.ogg
+          5f51e219bd2c6e4bede7230aaad3cce07756de5533621f0294342ca893f77df7  public/web-audio/bgm-new/placement-tcg/ace/02-deck.ogg
+          dfec09f97de9e2e17e723b2aed8cbfc6afbb14cd2695c83815d09ec5821b61fa  public/web-audio/bgm-new/placement-tcg/ace/03-battle.ogg
+          39da5cbd613852cc39a386ab416727b9b4c52b55347d87bdcd3143c9b455fb10  public/web-audio/bgm-new/placement-tcg/ace/04-boss.ogg
+          3af1b9a4df4dde8c4452e4f43fd3a4219837d20bbf7496da9e99489f7ac00e62  public/web-audio/bgm-new/placement-tcg/ace/05-reward.ogg
+          62fa03c60e13dc35c6091fb8a0e74adcf9767b4404e5ac83c4f94884e0315cb1  public/web-audio/bgm-new/placement-tcg/ace/06-victory.ogg
+          ASSETS
+          node scripts/generate-android-asset-manifest.mjs --update-prefix bgm-new/placement-tcg/ace/
+          node scripts/generate-web-asset-manifest.mjs --update-prefix bgm-new/placement-tcg/ace/
+          node scripts/generate-web-asset-manifest.mjs --update-prefix web-audio/bgm-new/placement-tcg/ace/
+          node - <<'CHECK'
+          const a = require('./public/android-asset-pack-manifest.json').packs['audio-common'].files;
+          const w = require('./public/web-asset-manifest.json').packs.common.files;
+          if (a.filter(x => x.path.startsWith('bgm-new/placement-tcg/ace/')).length !== 6) throw Error('missing Android tracks');
+          if (w.filter(x => x.path.includes('bgm-new/placement-tcg/ace/')).length !== 12) throw Error('missing Web tracks');
+          CHECK
+      - name: Run browser playback through the normal TCG entry
+        run: node scripts/test-placement-tcg-bgm-browser.mjs
+        env:
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
