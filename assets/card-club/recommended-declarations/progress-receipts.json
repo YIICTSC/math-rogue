@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 2617,
+  "acceptedCount": 2622,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -20950,6 +20950,46 @@
       "duration": 1.54,
       "tail": 0,
       "ratio": 1.208067642641472
+    },
+    "magic-shizuku/cc-99-declare": {
+      "sha256": "ac787dc242429f3b07db85277142104cf1fe5852ada9a281c2ebe0a5bf42feea",
+      "bytes": 29823,
+      "text": "申告した数を公開！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.021276595744681
+    },
+    "magic-shizuku/cc-nolo": {
+      "sha256": "a0c9341a35c813ca4d0aa294fcefd0e574a0335eb14ae8f684bf5b1acabb6a89",
+      "bytes": 29823,
+      "text": "一つも勝たない契約！",
+      "duration": 2.42,
+      "tail": 0.020000000000000018,
+      "ratio": 0.8571428571428572
+    },
+    "magic-shizuku/cc-schwarz": {
+      "sha256": "d849c0e0eba503ce27b10cd57eea7bdea69a351f8671a5d9e484970aeacde23d",
+      "bytes": 21986,
+      "text": "全部取って勝つ！",
+      "duration": 1.759125,
+      "tail": 0,
+      "ratio": 0.9143686502177069
+    },
+    "magic-shizuku/cc-tout": {
+      "sha256": "4eff64ab72f7a5f44031afb66c39b84629b0ea4510058e39532698eb90964e20",
+      "bytes": 26688,
+      "text": "九回全部取る！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.979591836734694
+    },
+    "magic-madoka/cc-bete": {
+      "sha256": "dd30d7d90f0a78b69ad266e6f32189b6c3c99dfccf74d9f7f7ec718205cd7607",
+      "bytes": 16344,
+      "text": "ここで降ります！",
+      "duration": 1.302875,
+      "tail": 0.36,
+      "ratio": 1.0192307692307692
     }
   },
   "receipts": {
@@ -24577,15 +24617,39 @@
         "planSHA256": "5599cc0bedfd64f090e377de3183ff77455f8e9816632ebd7bd4717e4f18d8d4",
         "shard": 0,
         "acceptedKeys": []
+      },
+      {
+        "artifactId": 17844111445,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-p-s1",
+        "runId": 51773927350,
+        "headSHA": "9273c62b9e26eb9786a39f5420f39a033e98d16e",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-p",
+        "zipSHA256": "007a24239d726b72e6c5f8904826690d94e191f3c151cf25a0a93aad0eada50d",
+        "planSHA256": "f60bc5eea4759a88a06a6bb69c4c8fd55238e7976e2d026932887d1f78d332c5",
+        "shard": 1,
+        "acceptedKeys": [
+          "magic-shizuku/cc-99-declare",
+          "magic-shizuku/cc-nolo",
+          "magic-shizuku/cc-schwarz",
+          "magic-shizuku/cc-tout"
+        ]
+      },
+      {
+        "artifactId": 17844270712,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-p-s0",
+        "runId": 51773927350,
+        "headSHA": "9273c62b9e26eb9786a39f5420f39a033e98d16e",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-p",
+        "zipSHA256": "a375edb69ed3f5d57750bc50fa569bb6aa5cab5a52bae2b272c1c947c98818e1",
+        "planSHA256": "f60bc5eea4759a88a06a6bb69c4c8fd55238e7976e2d026932887d1f78d332c5",
+        "shard": 0,
+        "acceptedKeys": [
+          "magic-madoka/cc-bete"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
-    "magic-madoka/cc-bete",
-    "magic-shizuku/cc-99-declare",
-    "magic-shizuku/cc-nolo",
-    "magic-shizuku/cc-schwarz",
-    "magic-shizuku/cc-tout",
     "magic-soma/cc-99-declare",
     "magic-soma/cc-abundance",
     "magic-soma/cc-grand-tourne",
@@ -27260,7 +27324,20 @@
       "magic-soma/cc-grand-tourne",
       "magic-soma/cc-prop"
     ],
-    "completed": [],
+    "completed": [
+      {
+        "artifactId": 17844111445,
+        "shard": 1,
+        "qualified": 4,
+        "missing": []
+      },
+      {
+        "artifactId": 17844270712,
+        "shard": 0,
+        "qualified": 1,
+        "missing": []
+      }
+    ],
     "runId": 51773927350
   }
 }
