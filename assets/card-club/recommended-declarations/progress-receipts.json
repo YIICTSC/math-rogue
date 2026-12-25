@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 336,
+  "acceptedCount": 355,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -2702,10 +2702,162 @@
       "duration": 1.79,
       "tail": 0,
       "ratio": 0.8181818181818182
+    },
+    "high-school-caretaker/cc-cuatro": {
+      "sha256": "58de4a9e3cd3dd4ef53586193bbcdfc808de972bc0fe93dcd0a813189a6c7b9f",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.905363475177305
+    },
+    "high-school-chef/cc-bet": {
+      "sha256": "c7fd99ed6ab9fa6d36f831817c78778e307f2671e38e01579e12e813dcc11686",
+      "bytes": 35466,
+      "text": "点を出して勝負します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.3333333333333333
+    },
+    "high-school-chef/cc-caida": {
+      "sha256": "e5068792f089703d5d84dbd62dfa48134ded28904f700b3618808c0a33475117",
+      "bytes": 35466,
+      "text": "直前の札を取りました！",
+      "duration": 2.89,
+      "tail": 0.38000000000000034,
+      "ratio": 0.9846153846153847
+    },
+    "high-school-chef/cc-cuatro": {
+      "sha256": "d5e4beca31d9350ee3f501ccf9946410459127d4d4801f4439261fafb0537cff",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0.18000000000000016,
+      "ratio": 1.0491803278688523
+    },
+    "high-school-dodgeball/cc-bet": {
+      "sha256": "6f6f0d3250efb8fe259da23fc01fbe7c5e4d649d95ed24ab11588f6d4bb226c3",
+      "bytes": 35466,
+      "text": "点を出して勝負します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.3489906320095
+    },
+    "high-school-dodgeball/cc-caida": {
+      "sha256": "3a7ba520922d1ddde93760e6a1ddde96a049c544db6850bbbca15aa0bceedf94",
+      "bytes": 35466,
+      "text": "直前の札を取りました！",
+      "duration": 2.89,
+      "tail": 0.2799999999999998,
+      "ratio": 1.1531694112339272
+    },
+    "high-school-dodgeball/cc-cuatro": {
+      "sha256": "c696573c9fdba4a990d13edd454e3991b574bce7611a2d9257ed6d704fc03f41",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0.21999999999999997,
+      "ratio": 1.117132867132867
+    },
+    "high-school-gardener/cc-bet": {
+      "sha256": "6307d9c570d4353c80f602180bfefe3e4541b93477b7cf84f18d3e9bfdf5ddb0",
+      "bytes": 35466,
+      "text": "点を出して勝負します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.4360914105594957
+    },
+    "high-school-gardener/cc-cuatro": {
+      "sha256": "341786a348942c0a37c398f5725f3b21336f1465349dd1b9b43ea52cd69ca763",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0.26000000000000023,
+      "ratio": 1.1249382716049383
+    },
+    "high-school-warrior/cc-caida": {
+      "sha256": "7000d5fc31c2673e394a07bf8100537ce1bc3f0d1571102bc4aec89a43ec758d",
+      "bytes": 42675,
+      "text": "直前の札を取りました！",
+      "duration": 3.5,
+      "tail": 0,
+      "ratio": 0.781818181818182
+    },
+    "high-school-warrior/cc-cuatro": {
+      "sha256": "727c5a587b98ff6cd8170e96feff5225f68a49a2b045cc3c0afbd8a75a0022b6",
+      "bytes": 26688,
+      "text": "四枚そろった！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 0.728813559322034
+    },
+    "high-school-warrior/cc-hint": {
+      "sha256": "6714b8db881f6d1afc3076ab6b3e41010d6ddde668c9cc9f6edbac7d0c08d751",
+      "bytes": 20733,
+      "text": "ヒントだ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.728813559322034
+    },
+    "magic-akari/cc-bet": {
+      "sha256": "ea0f2381d74b06d211f5ecc5f085d5b9f64ff23fb87de81911109da7a5cabbe0",
+      "bytes": 35466,
+      "text": "点を出して勝負します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 0.846815834767642
+    },
+    "magic-akari/cc-caida": {
+      "sha256": "8344ba35050045071f44aec8a3506fc099483743e13530e8112758fc6bde22e2",
+      "bytes": 23240,
+      "text": "カイーダで二点！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.754435925520263
+    },
+    "magic-akari/cc-cuatro": {
+      "sha256": "298a1c650d14aaf07d97223c444938260124cdb94ad74d360b979daea2d006bc",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0.06000000000000005,
+      "ratio": 0.8828505511407331
+    },
+    "magic-elliot/cc-cuatro": {
+      "sha256": "a5d9106017c72eab24713d4a9e810dbba04aa36481ab4b9fcdcfbfe48b6d1bd1",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1.0105263157894735
+    },
+    "magic-elliot/cc-redouble": {
+      "sha256": "bf56550d2e6dca54bfd193a491e2579cecd6ddb046687d92f7787f411ae819da",
+      "bytes": 32017,
+      "text": "さらに倍にします！",
+      "duration": 2.59,
+      "tail": 0,
+      "ratio": 1.0052083333333333
+    },
+    "magic-hiyori/cc-bet": {
+      "sha256": "5ee0d02870648366de30f7f20b41dee280fc0c92f26983823ad1ba7936d35d31",
+      "bytes": 35466,
+      "text": "点を出して勝負します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.1111111111111112
+    },
+    "magic-hiyori/cc-cuatro": {
+      "sha256": "6880ba0fec56d4328461335a69762ac86c1bdd20ff6d1069b7b9be0dee8ddb6f",
+      "bytes": 21673,
+      "text": "四枚そろった！",
+      "duration": 1.75,
+      "tail": 0.040000000000000036,
+      "ratio": 1
     }
   },
   "receipts": {
-    "generationPlanSHA256": "5fdd4fe99ec54fa7f1bc663779574f11160b3fad4cfd729f2d268337c27b24c7",
+    "generationPlanSHA256": "e8ab63c4cd1c4f35c492230ccc4b1cae8caf10dfbcb215cd3def834fac39d361",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -3138,6 +3290,37 @@
           "magic-rei/cc-small-slam",
           "magic-rei/cc-straight"
         ]
+      },
+      {
+        "artifactId": 17828914833,
+        "artifactName": "card-club-recommended-qualified-b01-retake-a-s0",
+        "runId": 51730964007,
+        "headSHA": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch01-retake-a",
+        "zipSHA256": "2be2df80eb47c4143ee882c7c936b18a83906fe759e3b44b5b373c8cd1495399",
+        "planSHA256": "a87e3a9496c8310abe36eaca0d36b2cc09a639696aecc98d24d9e44faad867a7",
+        "shard": 0,
+        "acceptedKeys": [
+          "high-school-caretaker/cc-cuatro",
+          "high-school-chef/cc-bet",
+          "high-school-chef/cc-caida",
+          "high-school-chef/cc-cuatro",
+          "high-school-dodgeball/cc-bet",
+          "high-school-dodgeball/cc-caida",
+          "high-school-dodgeball/cc-cuatro",
+          "high-school-gardener/cc-bet",
+          "high-school-gardener/cc-cuatro",
+          "high-school-warrior/cc-caida",
+          "high-school-warrior/cc-cuatro",
+          "high-school-warrior/cc-hint",
+          "magic-akari/cc-bet",
+          "magic-akari/cc-caida",
+          "magic-akari/cc-cuatro",
+          "magic-elliot/cc-cuatro",
+          "magic-elliot/cc-redouble",
+          "magic-hiyori/cc-bet",
+          "magic-hiyori/cc-cuatro"
+        ]
       }
     ]
   },
@@ -3150,16 +3333,7 @@
     "high-school-bard/cc-caida",
     "high-school-bard/cc-cuatro",
     "high-school-caretaker/cc-bet",
-    "high-school-caretaker/cc-cuatro",
-    "high-school-chef/cc-bet",
-    "high-school-chef/cc-caida",
-    "high-school-chef/cc-cuatro",
-    "high-school-dodgeball/cc-bet",
-    "high-school-dodgeball/cc-caida",
-    "high-school-dodgeball/cc-cuatro",
-    "high-school-gardener/cc-bet",
     "high-school-gardener/cc-caida",
-    "high-school-gardener/cc-cuatro",
     "high-school-librarian/cc-bet",
     "high-school-librarian/cc-cuatro",
     "high-school-librarian/cc-limpia",
@@ -3167,17 +3341,7 @@
     "high-school-mage/cc-caida",
     "high-school-mage/cc-cuatro",
     "high-school-warrior/cc-bet",
-    "high-school-warrior/cc-caida",
-    "high-school-warrior/cc-cuatro",
-    "high-school-warrior/cc-hint",
-    "magic-akari/cc-bet",
-    "magic-akari/cc-caida",
-    "magic-akari/cc-cuatro",
     "magic-elliot/cc-caida",
-    "magic-elliot/cc-cuatro",
-    "magic-elliot/cc-redouble",
-    "magic-hiyori/cc-bet",
-    "magic-hiyori/cc-cuatro",
     "magic-mirai/cc-bet",
     "magic-mirai/cc-cuatro",
     "magic-rei/cc-caida",
@@ -3214,7 +3378,17 @@
       "magic-elliot/cc-redouble",
       "magic-hiyori/cc-bet",
       "magic-hiyori/cc-cuatro"
-    ]
+    ],
+    "completed": {
+      "artifactId": 17828914833,
+      "qualified": 19,
+      "missing": [
+        "high-school-caretaker/cc-bet",
+        "high-school-gardener/cc-caida",
+        "high-school-warrior/cc-bet",
+        "magic-elliot/cc-caida"
+      ]
+    }
   },
   "preparedBatches": {
     "02": {
@@ -3407,7 +3581,7 @@
       "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
       "head": "5d984a7c454f9920f0012547ead022898de14feb",
       "tree": "d8cda4f721706bb0c5cd8426258c3628a24259e1",
-      "runId": null,
+      "runId": 51737150971,
       "shards": [
         2,
         3,
@@ -3426,33 +3600,13 @@
       "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab"
     }
   ],
-  "pendingAdditionalRetake": [
-    "high-school-assassin/cc-bet",
-    "high-school-assassin/cc-caida",
-    "high-school-assassin/cc-cuatro",
-    "high-school-assassin/cc-redouble",
-    "high-school-bard/cc-bet",
-    "high-school-bard/cc-caida",
-    "high-school-bard/cc-cuatro",
-    "high-school-librarian/cc-bet",
-    "high-school-librarian/cc-cuatro",
-    "high-school-librarian/cc-limpia",
-    "high-school-mage/cc-bet",
-    "high-school-mage/cc-caida",
-    "high-school-mage/cc-cuatro",
-    "magic-mirai/cc-bet",
-    "magic-mirai/cc-cuatro",
-    "magic-rei/cc-caida",
-    "magic-rei/cc-cuatro",
-    "magic-rei/cc-open-misere",
-    "magic-rei/cc-redouble"
-  ],
+  "pendingAdditionalRetake": [],
   "retake01b": {
-    "head": "bbcdc97161e690042293ef220ae3a4238e062576",
-    "tree": "7ecec3cc9752eb03a0c4fb3b76d5bead9ced5088",
+    "head": "48f2df37d77003fd7e1a2b5e0fb22712660db1c6",
+    "tree": "94075e635c8ea6c7f7b81ae0bd7c2838277fbca1",
     "branch": "voice/card-club-recommended-declarations-rf40-batch01-retake-b",
-    "runId": null,
-    "planSHA256": "d963c11ac8a0ba5f86d3fb5b0b6c14ffb3b68bd44c2afb0372bc9be000631327",
+    "runId": 51737317723,
+    "planSHA256": "ff8402aa336c1a4c002e8d7a017c2d3073dbec2c4f4ebaabfdfa8150cb5684a1",
     "identities": [
       "high-school-assassin/cc-bet",
       "high-school-assassin/cc-caida",
@@ -3461,12 +3615,16 @@
       "high-school-bard/cc-bet",
       "high-school-bard/cc-caida",
       "high-school-bard/cc-cuatro",
+      "high-school-caretaker/cc-bet",
+      "high-school-gardener/cc-caida",
       "high-school-librarian/cc-bet",
       "high-school-librarian/cc-cuatro",
       "high-school-librarian/cc-limpia",
       "high-school-mage/cc-bet",
       "high-school-mage/cc-caida",
       "high-school-mage/cc-cuatro",
+      "high-school-warrior/cc-bet",
+      "magic-elliot/cc-caida",
       "magic-mirai/cc-bet",
       "magic-mirai/cc-cuatro",
       "magic-rei/cc-caida",

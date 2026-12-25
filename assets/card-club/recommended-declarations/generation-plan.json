@@ -770,7 +770,10 @@
       "カイーダです！",
       "カイーダで二点！",
       "カイーダ、直前の札を取った！",
-      "直前の札を取りました！"
+      "直前の札を取りました！",
+      "今出た札を取った！",
+      "直前の札で二点！",
+      "直前の札を取った！"
     ],
     "cc-limpia": [
       "リンピア！",
@@ -801,7 +804,10 @@
       "ベットです！",
       "ポーカー、ベットで勝負！",
       "ここはベットで勝負します！",
-      "点を出して勝負します！"
+      "点を出して勝負します！",
+      "点を出します！",
+      "先に点を出す！",
+      "点を出して勝負だ！"
     ],
     "cc-raise": [
       "レイズ！",
@@ -1247,11 +1253,11 @@
     },
     {
       "batch": "01b",
-      "head": "bbcdc97161e690042293ef220ae3a4238e062576",
-      "tree": "7ecec3cc9752eb03a0c4fb3b76d5bead9ced5088",
+      "head": "48f2df37d77003fd7e1a2b5e0fb22712660db1c6",
+      "tree": "94075e635c8ea6c7f7b81ae0bd7c2838277fbca1",
       "branch": "voice/card-club-recommended-declarations-rf40-batch01-retake-b",
-      "runId": null,
-      "planSHA256": "d963c11ac8a0ba5f86d3fb5b0b6c14ffb3b68bd44c2afb0372bc9be000631327",
+      "runId": 51737317723,
+      "planSHA256": "ff8402aa336c1a4c002e8d7a017c2d3073dbec2c4f4ebaabfdfa8150cb5684a1",
       "identities": [
         "high-school-assassin/cc-bet",
         "high-school-assassin/cc-caida",
@@ -1260,12 +1266,16 @@
         "high-school-bard/cc-bet",
         "high-school-bard/cc-caida",
         "high-school-bard/cc-cuatro",
+        "high-school-caretaker/cc-bet",
+        "high-school-gardener/cc-caida",
         "high-school-librarian/cc-bet",
         "high-school-librarian/cc-cuatro",
         "high-school-librarian/cc-limpia",
         "high-school-mage/cc-bet",
         "high-school-mage/cc-caida",
         "high-school-mage/cc-cuatro",
+        "high-school-warrior/cc-bet",
+        "magic-elliot/cc-caida",
         "magic-mirai/cc-bet",
         "magic-mirai/cc-cuatro",
         "magic-rei/cc-caida",
@@ -1384,7 +1394,7 @@
       "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
       "head": "5d984a7c454f9920f0012547ead022898de14feb",
       "tree": "d8cda4f721706bb0c5cd8426258c3628a24259e1",
-      "runId": null,
+      "runId": 51737150971,
       "shards": [
         2,
         3,
