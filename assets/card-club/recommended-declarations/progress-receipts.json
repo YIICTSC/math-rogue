@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 1846,
+  "acceptedCount": 2025,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -14782,10 +14782,1442 @@
       "duration": 1.65,
       "tail": 0,
       "ratio": 1.130520266182698
+    },
+    "magic-sakuya/cc-forty-hundred": {
+      "sha256": "4fa2f87337400f155688435e5c4831d303b3b945eda038e551e4cbafaa040935",
+      "bytes": 29823,
+      "text": "四十、百の契約です！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.1686746987951806
+    },
+    "magic-sakuya/cc-twenty-hundred": {
+      "sha256": "59e7856b531ce381bcbd01f63babbf1fc0c9c329d739416b2857b47647e90e95",
+      "bytes": 29823,
+      "text": "二十、百の契約です！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.0898876404494382
+    },
+    "magic-sakuya/cc-ulti": {
+      "sha256": "49b282478e4be4af48eef86988f1bac99c5e9f907056eca8b57d0d88a793fff5",
+      "bytes": 34525,
+      "text": "ウルティ、最後の切り札七！",
+      "duration": 2.81,
+      "tail": 0.08000000000000007,
+      "ratio": 1.3108108108108107
+    },
+    "magic-sakuya/cc-durchmars": {
+      "sha256": "1359c0a089ccb15ed6c64290d1b4ff3855e9983e0728fd9346643f185c9015a8",
+      "bytes": 28256,
+      "text": "ドゥルフマルシュ、全勝！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.0543478260869565
+    },
+    "magic-sakuya/cc-betli": {
+      "sha256": "ae233ef7deea9ae48e8a41241855087a6814b6bb6495c0b337bd7091c1a4c3d5",
+      "bytes": 26688,
+      "text": "ベトリ、全敗を狙う！",
+      "duration": 2.15,
+      "tail": 0.020000000000000018,
+      "ratio": 1.2278481012658227
+    },
+    "magic-sakuya/cc-minor": {
+      "sha256": "07090d069667867238b6097540dbde6adda7eda97a2aceef51009cee9155303d",
+      "bytes": 29823,
+      "text": "マイナー契約で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.0718559218559218
+    },
+    "magic-sakuya/cc-concede": {
+      "sha256": "64b90cadec03b53ba1b905d84c4899c2135eef3e982c48d1563c990a2b107170",
+      "bytes": 20733,
+      "text": "降参します！",
+      "duration": 1.65,
+      "tail": 0.040000000000000036,
+      "ratio": 1.102272727272727
+    },
+    "magic-sakuya/cc-capot": {
+      "sha256": "1a2ab9ab03d47e806e9caf01a032706cc59325ea1b9a14e85c0d2c5571aa67a0",
+      "bytes": 21673,
+      "text": "カポ、全トリック！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.9897959183673468
+    },
+    "magic-sakuya/cc-surcoinche": {
+      "sha256": "38cc46b01801029c8194e2d5355a86828f8478561da008c1c281c115df5bd899",
+      "bytes": 23240,
+      "text": "シュルクワンシュ！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.9897959183673468
+    },
+    "magic-sakuya/cc-belote": {
+      "sha256": "e7fa7abd1cc2e38018ceb6aaa4511738c994b202237f90cf17e3c0f82c79a08b",
+      "bytes": 28256,
+      "text": "ブロットを宣言します！",
+      "duration": 2.28,
+      "tail": 0.08000000000000007,
+      "ratio": 1.2597402597402596
+    },
+    "magic-sakuya/cc-rebelote": {
+      "sha256": "98cb36549f791a94df5103944422bcc5b4cf9e31a109d8bc75336b431530a588",
+      "bytes": 23240,
+      "text": "ルブロット、完成！",
+      "duration": 1.88,
+      "tail": 0.18000000000000016,
+      "ratio": 1.356709702660407
+    },
+    "magic-sakuya/cc-ruten": {
+      "sha256": "502f65e3b180c56f8f14e8ed2b01db625418594f68eb2e2cc9b86bb505a98497",
+      "bytes": 23240,
+      "text": "ルーテンで挑戦！",
+      "duration": 1.88,
+      "tail": 0.040000000000000036,
+      "ratio": 0.9150943396226415
+    },
+    "magic-sakuya/cc-durch": {
+      "sha256": "1c82bf323b422e9a2ffad0b7c5b77a9fb23c243b6a00f97f7172bcac1b33b842",
+      "bytes": 29823,
+      "text": "ドゥルヒで全勝を狙う！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.9948979591836735
+    },
+    "magic-sakuya/cc-kieker": {
+      "sha256": "9e6373cf961670b6cf4b86b062d363e43b4c7dad87b6f26ff9eaac56345dfd17",
+      "bytes": 25435,
+      "text": "キーカーの契約で！",
+      "duration": 2.04,
+      "tail": 0,
+      "ratio": 1.043010752688172
+    },
+    "magic-sakuya/cc-siebener-fips": {
+      "sha256": "463c3415692155cb551f50aec84b4720359ca80d7a36d11e0371367206b819bf",
+      "bytes": 38287,
+      "text": "ジーベナー・フィプスを公開！",
+      "duration": 3.13,
+      "tail": 0,
+      "ratio": 0.9897959183673468
+    },
+    "magic-sakuya/cc-six": {
+      "sha256": "f9c389e91afd0a8764d9a3f687f5078d6676b82e9304ed4ffb75aaf758e817ab",
+      "bytes": 25121,
+      "text": "シックス契約で！",
+      "duration": 2.02,
+      "tail": 0.06000000000000005,
+      "ratio": 1.276315789473684
+    },
+    "magic-sakuya/cc-seven": {
+      "sha256": "83ef49334419e26cc9730b3963bcfe94f956e1778396eccafa29a9371e8944a0",
+      "bytes": 23240,
+      "text": "セブン契約で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.3287671232876712
+    },
+    "magic-sakuya/cc-eight": {
+      "sha256": "a7c39f4aab0f2a36bc948dea2c0c2ef6e6e6769ac9ca9fb438a1d20864ab08c6",
+      "bytes": 23240,
+      "text": "エイト契約で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.2125
+    },
+    "magic-sakuya/cc-nine": {
+      "sha256": "1104674fac24cd67bff608df1da8a78482c7e2403a98d17aff799cc3bd81d9c2",
+      "bytes": 23240,
+      "text": "ナイン契約で！",
+      "duration": 1.88,
+      "tail": 0.32000000000000006,
+      "ratio": 1.4057971014492754
+    },
+    "magic-sakuya/cc-gask": {
+      "sha256": "0988b8544fb06d8f3926dd655aec81a97a1f5d30bfe98267beb2be2b82cee996",
+      "bytes": 28256,
+      "text": "ガスク契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.102272727272727
+    },
+    "magic-sakuya/cc-gok": {
+      "sha256": "3c07b67ace52916af61ea07a02fea19d364a10ec30a6fc0f6e44681cebb9ff8b",
+      "bytes": 21673,
+      "text": "ククの契約で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.97
+    },
+    "magic-sakuya/cc-kop-misere": {
+      "sha256": "4e6c98f2511b77d0deffba4360ebe459bc18c50f3519c20fb672317ba3b2b810",
+      "bytes": 16030,
+      "text": "コプミゼール！",
+      "duration": 1.28,
+      "tail": 0.24,
+      "ratio": 1.3108108108108107
+    },
+    "magic-sera/cc-forty-hundred": {
+      "sha256": "be8de6f4ffce84cb61f30e878ba5c903fcb5dab1cbb8fbb9a37e621ea7068b7a",
+      "bytes": 35466,
+      "text": "四十、百を宣言します！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.065217391304348
+    },
+    "magic-sera/cc-twenty-hundred": {
+      "sha256": "9600cffba7cc85a99bc405cfb5d93080ee75220cb6ad06af9f5aa318ec105b19",
+      "bytes": 29823,
+      "text": "二十、百の契約です！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.1666666666666667
+    },
+    "magic-sera/cc-ulti": {
+      "sha256": "7376a6df9a3862438c76c4ff8e7d8fb69153a1a3d26d37e019ca32c00b16d52e",
+      "bytes": 34525,
+      "text": "ウルティ、最後の切り札七！",
+      "duration": 2.81,
+      "tail": 0.06000000000000005,
+      "ratio": 1
+    },
+    "magic-sera/cc-durchmars": {
+      "sha256": "f78eb770d0a738bf0b18ac799bf400d430fea32f5d6ba93b975c4d734ff76c0d",
+      "bytes": 34525,
+      "text": "ドゥルフマルシュ、全勝！",
+      "duration": 2.81,
+      "tail": 0.3200000000000003,
+      "ratio": 1.0888888888888888
+    },
+    "magic-sera/cc-betli": {
+      "sha256": "50bd13dab14bfe656d5b02c24a59e28252c0a8f3a7b271c2d98d0f226804bde2",
+      "bytes": 31704,
+      "text": "ベトリ契約で勝負！",
+      "duration": 2.58,
+      "tail": 0,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-minor": {
+      "sha256": "cc7e4545dcccef4b47f930cb13b2811b15b16ca83db89b8196588d921394a203",
+      "bytes": 36406,
+      "text": "マイナー契約で勝負！",
+      "duration": 2.97,
+      "tail": 0,
+      "ratio": 0.875
+    },
+    "magic-sera/cc-concede": {
+      "sha256": "12216a562dd304ae14ab9b1d65f58d047ed9031e2b68d1f29464ed842ec90435",
+      "bytes": 20733,
+      "text": "降参します！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-capot": {
+      "sha256": "bc6067ca558b33089365c2a7941611f8f4e1d368ce12420f45b9b2db8e5031c8",
+      "bytes": 26375,
+      "text": "カポで全トリック！",
+      "duration": 2.13,
+      "tail": 0.06000000000000005,
+      "ratio": 1.1531007751937985
+    },
+    "magic-sera/cc-coinche": {
+      "sha256": "162bb9b930ed5610d52250574a797cc19ade2a59c00764d50970b5e9fba47a60",
+      "bytes": 20733,
+      "text": "クワンシュ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.2257661038148844
+    },
+    "magic-sera/cc-surcoinche": {
+      "sha256": "f05c307ad7e27f91e2f8f205766ddb64e2f4dd52c18d43d84966dfb39f896288",
+      "bytes": 33585,
+      "text": "さらに倍、四倍にします！",
+      "duration": 2.74,
+      "tail": 0.040000000000000036,
+      "ratio": 1.0208333333333333
+    },
+    "magic-sera/cc-belote": {
+      "sha256": "f66c06483b3a6eeb539a14c01b462f67d02e2f2c81231237ad7a7d9c0e5b2454",
+      "bytes": 21046,
+      "text": "ブロットを宣言します！",
+      "duration": 1.68,
+      "tail": 0,
+      "ratio": 0.9703921568627452
+    },
+    "magic-sera/cc-rebelote": {
+      "sha256": "61d2589288d23d28d17435b91f5658502ac19717dbac2a99e146325d31df718c",
+      "bytes": 23240,
+      "text": "ルブロット、完成！",
+      "duration": 1.88,
+      "tail": 0.18000000000000016,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-ruten": {
+      "sha256": "9c435a98d9dda01e27e26f81333dcf369615296e98f930ddb85f05e5dbcc1015",
+      "bytes": 23240,
+      "text": "ルーテンで挑戦！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.98
+    },
+    "magic-sera/cc-durch": {
+      "sha256": "9ba9d4422474afe77c76341064f2cf52aa0d17d912374f2dd3108314c5dec1be",
+      "bytes": 37346,
+      "text": "五トリック全勝に挑戦！",
+      "duration": 3.04,
+      "tail": 0,
+      "ratio": 1.225
+    },
+    "magic-sera/cc-kieker": {
+      "sha256": "c3b76a7f951b3b0361cc50ce7314c82596959690cb50bca2e5758737840e5395",
+      "bytes": 25121,
+      "text": "キーカーの契約で！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.225
+    },
+    "magic-sera/cc-siebener-fips": {
+      "sha256": "27e97448a0c55e181257a33ebda4b08702931b20d30c521dbc49ce798a51855d",
+      "bytes": 31390,
+      "text": "ジーベナー・フィプスを公開！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.8448275862068967
+    },
+    "magic-sera/cc-six": {
+      "sha256": "3426468e361d3ad166df9b2fc753237a19e98075170b8330152b0ce72eee243b",
+      "bytes": 20733,
+      "text": "シックス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.0425531914893618
+    },
+    "magic-sera/cc-seven": {
+      "sha256": "8f741c0ea806ecd82f755bfb7d29d10032ace7f836ba1ea1ed61f9e8de7b5b45",
+      "bytes": 20733,
+      "text": "セブン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8997641509433962
+    },
+    "magic-sera/cc-eight": {
+      "sha256": "078a2502e9cff57c5607734ad602dcd37a874cde0aaba6023ac63bd11273b117",
+      "bytes": 20733,
+      "text": "エイト！",
+      "duration": 1.65,
+      "tail": 0.019999999999999907,
+      "ratio": 1.102376137512639
+    },
+    "magic-sera/cc-nine": {
+      "sha256": "f35eedc352f54de1b8024ae010b274b016a00d4d717915cea1369feb50f2e807",
+      "bytes": 20733,
+      "text": "ナイン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.2564102564102566
+    },
+    "magic-sera/cc-gask": {
+      "sha256": "f4abe2cf1e2d74eb21578a083187924fb59a416f2d25ed5af3896f4c733ccd67",
+      "bytes": 28256,
+      "text": "ガスク契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.9074074074074074
+    },
+    "magic-sera/cc-gok": {
+      "sha256": "c05ef9eee0de2e969f7bfd86ec2f9ad9b798187fcd3b73c2335d1385a8f31f00",
+      "bytes": 21673,
+      "text": "ククの契約で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1.182267441860465
+    },
+    "magic-sera/cc-kop-misere": {
+      "sha256": "b34e570cf6c951157c0b60f73780760dee740cbc42b8ffad732efba70dd8ed5e",
+      "bytes": 20733,
+      "text": "コプミゼール！",
+      "duration": 1.65,
+      "tail": 0.19999999999999996,
+      "ratio": 0.9074074074074074
+    },
+    "magic-koharu/cc-99-declare": {
+      "sha256": "b245329700c2613cd5616071f28014a0d05b48ff8defdf9c6400125aa94216f0",
+      "bytes": 28569,
+      "text": "公開宣言、三十点！",
+      "duration": 2.3,
+      "tail": 0,
+      "ratio": 1.1246141975308641
+    },
+    "magic-koharu/cc-99-revelation": {
+      "sha256": "5f4a07b1b8d508aeeb9b43fd1267ed8f78821e94222f5580bd9b488b2ce12fd5",
+      "bytes": 27942,
+      "text": "全手札を公開します！",
+      "duration": 2.26,
+      "tail": 0.040000000000000036,
+      "ratio": 0.870669056152927
+    },
+    "magic-koharu/cc-game": {
+      "sha256": "3c469e4ec8f4273e6aa84e8d2621aa79064605a42402e03cc2964f1b1fe54aa7",
+      "bytes": 10075,
+      "text": "ゲーム！",
+      "duration": 0.76,
+      "tail": 0,
+      "ratio": 1.0185185185185186
+    },
+    "magic-koharu/cc-solo": {
+      "sha256": "aba593ddd35dbe9e678373433e6f47f92c63987fc4447b67a94babb3b02815fd",
+      "bytes": 13209,
+      "text": "ソロ！",
+      "duration": 1.02,
+      "tail": 0,
+      "ratio": 1.285273368606702
+    },
+    "magic-koharu/cc-pure-nolo": {
+      "sha256": "5ecd937939fdfd503a8aa04bc7389595d03b259cd077fd65bde7591921682aee",
+      "bytes": 20733,
+      "text": "ピュア・ノロ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.0796296296296295
+    },
+    "magic-koharu/cc-self": {
+      "sha256": "709769de0d8bce8934af5585a689d4216325373b99e251559693080c0bef320a",
+      "bytes": 23240,
+      "text": "セルフ、同じ値で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.0185185185185186
+    },
+    "magic-koharu/cc-bete": {
+      "sha256": "1c5f51e7322c943c0d2e0ea695f3128ef0e04a629f16a935f0bd3b99631a12f5",
+      "bytes": 26375,
+      "text": "ベートで降ります！",
+      "duration": 2.13,
+      "tail": 0,
+      "ratio": 0.9228277810247418
+    },
+    "magic-koharu/cc-prop": {
+      "sha256": "3eee3b51e2789777f741b422f4ab7454d4be8d82d9cf9157eb19cf7801179c23",
+      "bytes": 26688,
+      "text": "プロップ、提案します！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.9996570644718792
+    },
+    "magic-koharu/cc-cop": {
+      "sha256": "e6053d592878a79162653f0d0a28abadc8f46a300b920c7034cc60c85ca20a40",
+      "bytes": 8821,
+      "text": "コップ！",
+      "duration": 0.66,
+      "tail": 0,
+      "ratio": 0.9639550264550264
+    },
+    "magic-koharu/cc-abundance": {
+      "sha256": "b58d670483c069e75282d145d0f074eb3e5fac7a5b1541bec2ac7bf5e0bf788e",
+      "bytes": 20733,
+      "text": "アバンダンス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8849423193685487
+    },
+    "magic-koharu/cc-abundance-trump": {
+      "sha256": "1463cfd19ffa23cb796f172ba47d951f1fc0660a29c9ab5212bd3c35f602c423",
+      "bytes": 31390,
+      "text": "切り札付きアバンダンス！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 1.0796296296296295
+    },
+    "magic-koharu/cc-abundance-declared": {
+      "sha256": "35280da6c3348c1cebaba633724390303d5c6536a73024e654a6415256383ade",
+      "bytes": 28256,
+      "text": "アバンダンス・デクレアドで！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.101662887377173
+    },
+    "magic-koharu/cc-hold": {
+      "sha256": "24c607a83633f30c89d9d0f7d0f438dff18c8b12e7d775775dd45c1ed5c27765",
+      "bytes": 11015,
+      "text": "ホールド！",
+      "duration": 0.84,
+      "tail": 0,
+      "ratio": 0.9149403640929065
+    },
+    "magic-koharu/cc-hand": {
+      "sha256": "770094f1440f11040ea8ef886647273a5111336e7ffddd5ceb97d6001428bc9a",
+      "bytes": 20733,
+      "text": "ハンド！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.2132201646090535
+    },
+    "magic-koharu/cc-grand": {
+      "sha256": "59da4f9232af03730e763f4a47e3ff8f579cf658417708dc31275a91d5cdc6bb",
+      "bytes": 28256,
+      "text": "グラン契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.1735104669887277
+    },
+    "magic-koharu/cc-schneider": {
+      "sha256": "42fe76754c4a0d1d03d9fd4bf7dc0d96c8969760779b0f51a733a9e5d94b1b46",
+      "bytes": 34525,
+      "text": "シュナイダーを狙います！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 0.8849423193685487
+    },
+    "magic-koharu/cc-schwarz": {
+      "sha256": "1f42ee4a794eb36111a06381622ff7dff9d6768bd1597bfedf0cd9fc55cdd243",
+      "bytes": 30137,
+      "text": "全トリックを宣言！",
+      "duration": 2.4304375,
+      "tail": 0,
+      "ratio": 0.8996913580246914
+    },
+    "magic-koharu/cc-open": {
+      "sha256": "f68ef17ea36ee00902b3dc292db14f79edcf65f955405be358da6bfca86bf9d3",
+      "bytes": 20733,
+      "text": "オープン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9639550264550264
+    },
+    "magic-koharu/cc-parti": {
+      "sha256": "ffe8283070d6fa2309faa70dd7d5709cd3de4d2c62f8da58de44a180ad14952d",
+      "bytes": 20106,
+      "text": "基本ゲームで勝負！",
+      "duration": 1.6,
+      "tail": 0,
+      "ratio": 1.0185185185185186
+    },
+    "magic-leon/cc-99-revelation": {
+      "sha256": "cb604444e1f4e0d871621ea7584f8be5465bea3433aa1f4aeb19884888f9ab37",
+      "bytes": 36093,
+      "text": "レベレーション、全手札公開！",
+      "duration": 2.95,
+      "tail": 0,
+      "ratio": 1.0071428571428571
+    },
+    "magic-leon/cc-game": {
+      "sha256": "23ecd6e42f0bb9c94931622747ab80695694a4fa4e4f758c9f0117b800ad1770",
+      "bytes": 20733,
+      "text": "ゲーム！",
+      "duration": 1.65,
+      "tail": 0.06000000000000005,
+      "ratio": 1.0441176470588234
+    },
+    "magic-leon/cc-tourne": {
+      "sha256": "175ca39fb3daa25ac4b7be1f7288eb6c22eb70b11cbe6f90cd6fdd3d14beaa5b",
+      "bytes": 36406,
+      "text": "トゥルネ契約で勝負！",
+      "duration": 2.97,
+      "tail": 0,
+      "ratio": 1.2678571428571428
+    },
+    "magic-leon/cc-nolo": {
+      "sha256": "ed342e764b62e478d5c753de9d9908c5c1e1799c96a757bca19df5f7c7adae55",
+      "bytes": 29823,
+      "text": "ノロで全敗を目指す！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1
+    },
+    "magic-leon/cc-grand-tourne": {
+      "sha256": "91fc9c38fb795c54ca5278f53de2eb3a5d14a6cf61c3e6f56ee40db667341b5a",
+      "bytes": 21673,
+      "text": "グラン・トゥルネ！",
+      "duration": 1.74,
+      "tail": 0,
+      "ratio": 0.9727852852852852
+    },
+    "magic-leon/cc-solo": {
+      "sha256": "a0948160b5d9527aaecca63b83ddd2f15ecaa861da7d596abf529077795780e8",
+      "bytes": 28569,
+      "text": "ソロ契約で勝負！",
+      "duration": 2.31,
+      "tail": 0,
+      "ratio": 0.9466666666666667
+    },
+    "magic-leon/cc-pure-nolo": {
+      "sha256": "81660b6c394fa57e7d569fcafe9650a57e10a510d429b7c5a33577a8f3f24384",
+      "bytes": 25121,
+      "text": "ピュア・ノロで勝負！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.2678571428571428
+    },
+    "magic-leon/cc-open-nolo": {
+      "sha256": "ae62c007505502688d5cdf1232efd12fbc9405169718e7a3eb90b3cc2f8c218f",
+      "bytes": 26688,
+      "text": "オープン・ノロで勝負！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.163934426229508
+    },
+    "magic-leon/cc-self": {
+      "sha256": "322ea503d7621f30cad806b07bf42f62e8761129301f5006f92268b6f02898dd",
+      "bytes": 23240,
+      "text": "セルフ、同じ値で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.0757575757575757
+    },
+    "magic-leon/cc-tout": {
+      "sha256": "d57f30f246d449cc00210344de8d10e2a92e4431298086340d4aa516f85f6736",
+      "bytes": 33585,
+      "text": "全九トリックに挑戦！",
+      "duration": 2.74,
+      "tail": 0,
+      "ratio": 1.2678571428571428
+    },
+    "magic-leon/cc-bete": {
+      "sha256": "51c5d96df3f55b45bcedce52e0a19fd22a0920d660d4155f94e16aa05cd6f803",
+      "bytes": 31390,
+      "text": "ベートで降りることにします！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.922077922077922
+    },
+    "magic-leon/cc-prop": {
+      "sha256": "2d90d242b250c2a0f44564f1f4a1f1f3c76bff86d11466e382c018f563a87b0e",
+      "bytes": 26688,
+      "text": "プロップ、提案します！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.2033898305084745
+    },
+    "magic-leon/cc-cop": {
+      "sha256": "04776d5dd540ffdd1e6da2895700cb3c6639fc671c6c12d65662b437e152a0ca",
+      "bytes": 20733,
+      "text": "コップ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9793569254185691
+    },
+    "magic-leon/cc-abundance": {
+      "sha256": "3118ff87f996b8fc8d51cf59008fe1052e34b21b1c62cd70d5ad057306e6d838",
+      "bytes": 20733,
+      "text": "アバンダンス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.1833333333333333
+    },
+    "magic-leon/cc-abundance-trump": {
+      "sha256": "72186615872fd724ce6ec5b48859c055f2397ec5d84e3ba55199bfb3738e6f7b",
+      "bytes": 31390,
+      "text": "切り札付きアバンダンス！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 1
+    },
+    "magic-leon/cc-abundance-declared": {
+      "sha256": "227dbd406d339d94c8116f6eeb5c015e71fb1bb142f992c87cb86be2ae56c254",
+      "bytes": 28256,
+      "text": "アバンダンス・デクレアドで！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.1451612903225805
+    },
+    "magic-leon/cc-hold": {
+      "sha256": "fd78eabc25453cefa908871f21b56c3dc3502a15d3329166508fd4a0328799e0",
+      "bytes": 20733,
+      "text": "ホールド！",
+      "duration": 1.65,
+      "tail": 0.08000000000000007,
+      "ratio": 1.42
+    },
+    "magic-leon/cc-hand": {
+      "sha256": "55eb6d781d53b6e8b1ad466b65d9a7f19cf392f0dc6f32f1809aedf0e0e7618c",
+      "bytes": 20733,
+      "text": "ハンド！",
+      "duration": 1.65,
+      "tail": 0.020000000000000018,
+      "ratio": 1.2678571428571428
+    },
+    "magic-leon/cc-grand": {
+      "sha256": "9bb318f362b91ff07f548a41c440511be9cd2eb60f0a23d1ce0442cac39aee50",
+      "bytes": 28256,
+      "text": "グラン契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.193361581920904
+    },
+    "magic-leon/cc-null": {
+      "sha256": "c3801f495ecb2f789ef7c6067c9a410af58c27ee7fe8832cfb35f0b43edcd178",
+      "bytes": 25121,
+      "text": "ヌル、全敗を狙う！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.9726027397260273
+    },
+    "magic-leon/cc-schneider": {
+      "sha256": "ef3af4cb3e088d8dda25bcd60afaa6098eccf5b5513d6e81e7b21e5faa1cdcc0",
+      "bytes": 28256,
+      "text": "シュナイダーを狙います！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.9726027397260273
+    },
+    "magic-leon/cc-schwarz": {
+      "sha256": "96d151f0ea7cd7354c58dbdc57af34bc700231afbfec8974801639d286d6adce",
+      "bytes": 30137,
+      "text": "全トリックを宣言！",
+      "duration": 2.4304375,
+      "tail": 0.020000000000000018,
+      "ratio": 1.0142857142857142
+    },
+    "magic-leon/cc-open": {
+      "sha256": "41140cc2c0448e307102e6b4a8f4d1254b9311352275b1fe807b93a9759f3bdc",
+      "bytes": 20733,
+      "text": "オープン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.0289855072463767
+    },
+    "magic-leon/cc-parti": {
+      "sha256": "7586f7780ac62b6a632a2060f9a15cdec512143e215c1c682e9c1133918308c1",
+      "bytes": 28256,
+      "text": "基本ゲームで勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.0757575757575757
+    },
+    "magic-ren/cc-vira": {
+      "sha256": "f0c66a004fbaf01e58cef070cc49281b138ff2eacadf8250cdd227e4920d739a",
+      "bytes": 26688,
+      "text": "ビラ契約で全勝！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 1.0137890278735349
+    },
+    "magic-ren/cc-petite-misere": {
+      "sha256": "24edeeba2091952e3630c11ec7e07e7c0170ae7feda2f2b379dda567b4f2d326",
+      "bytes": 26688,
+      "text": "プチ・ミゼールで全敗！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.9657909657909658
+    },
+    "magic-ren/cc-grande-misere": {
+      "sha256": "177ead88a0b25cda367e4c450e49007aac595a66f97dade755be79196c6c376d",
+      "bytes": 28256,
+      "text": "グラン・ミゼールで全敗！",
+      "duration": 2.28,
+      "tail": 0.06000000000000005,
+      "ratio": 1.2538338854128328
+    },
+    "magic-ren/cc-ouvert": {
+      "sha256": "d7bbaf4ac6a4e3652607efd8d771e3937d76b3d98824da5e3f3ab3c94d512106",
+      "bytes": 30137,
+      "text": "ウベアで勝負します！",
+      "duration": 2.4304375,
+      "tail": 0,
+      "ratio": 0.9281627463445645
+    },
+    "magic-ren/cc-royal": {
+      "sha256": "680afca13deb9a026f10a4b875beb8e6530cd8c3731a4ce47caebe5171fed0ee",
+      "bytes": 29823,
+      "text": "ロイヤル契約で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.8030172075115896
+    },
+    "magic-ren/cc-preference": {
+      "sha256": "99856d677cbd3706eabc3681f5ab7e60e8ce83c09fbfc634518e54f1ac946659",
+      "bytes": 28256,
+      "text": "プレファレンス指定で！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.899010799327255
+    },
+    "magic-ren/cc-colour": {
+      "sha256": "e92a8e89206060bfb4472c7ae85f848c293b0fee3a00d9ec3386ef2553f9c66c",
+      "bytes": 21673,
+      "text": "カラー指定で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1.4282504329526275
+    },
+    "magic-ren/cc-pick-blind": {
+      "sha256": "63b0cccc298a31dfd721cd0ce29da3989d31a8a3e8c39b82ca26cdc8ef6f22ba",
+      "bytes": 26688,
+      "text": "ブラインドを取ります！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.979020979020979
+    },
+    "magic-ren/cc-bianca": {
+      "sha256": "971250c5dfecbd70d8dd9dee3a2c9fbbd78071da24b4f47e4f9f569c41c99a8a",
+      "bytes": 35466,
+      "text": "絵札もエースもありません！",
+      "duration": 2.89,
+      "tail": 0.020000000000000018,
+      "ratio": 1.099515868746638
+    },
+    "magic-ren/cc-blanche": {
+      "sha256": "0bfb4379024981720200debdbaec31dd40853cf032239c1dc974f8b6afa8ea8b",
+      "bytes": 25121,
+      "text": "ブランシュを公開！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.191142191142191
+    },
+    "magic-ren/cc-tierce": {
+      "sha256": "1bffe37f4c6da7de7d7ec8acfb65d3803731c0b4f30dcf7765376b43c2799b73",
+      "bytes": 31390,
+      "text": "ティエルス、三枚の連番！",
+      "duration": 2.55,
+      "tail": 0.020000000000000018,
+      "ratio": 1.201236616490854
+    },
+    "magic-ren/cc-quarte": {
+      "sha256": "b46e9fbb419bb2654d3fc801b651ee999e76469938a1925653ac82a6d92d6f3b",
+      "bytes": 28256,
+      "text": "カルト、四枚の連番！",
+      "duration": 2.28,
+      "tail": 0.020000000000000018,
+      "ratio": 1.1166958041958042
+    },
+    "magic-ren/cc-quinte": {
+      "sha256": "c8ccdb679c3acdb36a5f5fe98cf4d3892fff5cd087bac284355e19504a057003",
+      "bytes": 35466,
+      "text": "五枚の連番を宣言！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.1344211344211343
+    },
+    "magic-ren/cc-carre": {
+      "sha256": "a6f6a87a8a97bc9246550f4f228d3a88061b3a315b5306bc6de60b06e3782ef8",
+      "bytes": 28256,
+      "text": "カレ、同じランク四枚！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.099515868746638
+    },
+    "magic-ren/cc-botifarra": {
+      "sha256": "d61f008a8a5e06ff743ae6d30ec808c6d08c435416c9b9c8027a1629cf9beff7",
+      "bytes": 31390,
+      "text": "ボティファーラ、切り札なし！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.8458110516934046
+    },
+    "magic-ren/cc-sant-vicens": {
+      "sha256": "1847c111afea002fa0abda7aed8a87de7a1ca3001adbfef3335a710d47c04249",
+      "bytes": 26688,
+      "text": "サン・ビセンス、さらに倍！",
+      "duration": 2.15,
+      "tail": 0.020000000000000018,
+      "ratio": 1.191473155907721
+    },
+    "magic-ren/cc-mizerka": {
+      "sha256": "b63acef02db4ee07f56bcc7f5d4d0e84c77a2a213deaf6ea7210dc652d0ebe0b",
+      "bytes": 28569,
+      "text": "ミゼルカ契約で！",
+      "duration": 2.32,
+      "tail": 0,
+      "ratio": 0.9529137529137529
+    },
+    "magic-ren/cc-carte-blanche": {
+      "sha256": "05d6728336784d3825162c52c30ebec59dfe9b6b46e68646666fb25b350eab52",
+      "bytes": 34525,
+      "text": "カルト・ブランシュ、白札宣言！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 1.232216059802267
+    },
+    "magic-ren/cc-point": {
+      "sha256": "2b421c20b0ecd634046190d2810e347c239e9dfd213fda1d8bdd5ff448c07c65",
+      "bytes": 20733,
+      "text": "ポイント！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.2762237762237763
+    },
+    "magic-ren/cc-sequence": {
+      "sha256": "9927459da82420b74baca0eea8abdc4e089d3521a3e403a9cdcdb81ff2df3902",
+      "bytes": 31390,
+      "text": "シークエンス、連番宣言！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 1.2762237762237763
+    },
+    "magic-ren/cc-set": {
+      "sha256": "65efbdbf95873e233029a9e244cf965cd8a81ac56f343b9d449709c78881c6ec",
+      "bytes": 23240,
+      "text": "同じランクの組！",
+      "duration": 1.88,
+      "tail": 0.020000000000000018,
+      "ratio": 0.8121424030514939
+    },
+    "magic-ren/cc-pique": {
+      "sha256": "9c6f51fb53fc1c13b3672f8435dda706511a20c1a4233d3b8dca53f3a7f25f58",
+      "bytes": 21673,
+      "text": "ピックで加点！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.8508158508158509
+    },
+    "magic-ren/cc-repique": {
+      "sha256": "3be97bf27c7fae9620813d814b405d32bb8223041ccd3ba9ed33bec71d1ea5dc",
+      "bytes": 20733,
+      "text": "ルピック！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.1524208505632654
+    },
+    "magic-ren/cc-contract-open": {
+      "sha256": "04aac5bafb36cd4c6ed2a0a3327d8082fc64ea0ba57a0a4e67666d617306f719",
+      "bytes": 20733,
+      "text": "コントラクト！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.2762237762237763
+    },
+    "magic-riku/cc-vira": {
+      "sha256": "36a7b476fc37317ffd8fee02970ecd2cfbafcd2d5f7f66de527dd2149dce42f7",
+      "bytes": 26688,
+      "text": "ビラ契約で全勝！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.12102289622361
+    },
+    "magic-riku/cc-petite-misere": {
+      "sha256": "41128913ccd4e4d5e91cc15302bc8809d32014790c929e40881ab9f2518a438e",
+      "bytes": 26688,
+      "text": "プチ・ミゼールで全敗！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 1.1607142857142858
+    },
+    "magic-riku/cc-grande-misere": {
+      "sha256": "498b4116874a7bfbde8bee5d0ca8ccca9bc5248482bca0e8780cf51aeb368c55",
+      "bytes": 21673,
+      "text": "グラン・ミゼール！",
+      "duration": 1.74,
+      "tail": 0,
+      "ratio": 1.3829787234042552
+    },
+    "magic-riku/cc-royal": {
+      "sha256": "e7a6772254eb55b41aecdf43c545762e4a0ff48473e435a95c61aeb34be30818",
+      "bytes": 29823,
+      "text": "ロイヤル契約で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.9489556692242114
+    },
+    "magic-riku/cc-preference": {
+      "sha256": "4dfea708c95973dff3f6d1e11fa74d141969275cbbabb26c3d3340a57477faf0",
+      "bytes": 28256,
+      "text": "プレファレンス指定で！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.9558823529411764
+    },
+    "magic-riku/cc-colour": {
+      "sha256": "06b997a1fd66802b59f211ef6412921bba50f0c9a7f25bca0b3eb29589767928",
+      "bytes": 21673,
+      "text": "カラー指定で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1.4130434782608696
+    },
+    "magic-riku/cc-pick-blind": {
+      "sha256": "0eb42e16ad5ede66befd5608884868d2d5d86ce9d74f1e38410b91e6d14ec505",
+      "bytes": 26688,
+      "text": "ブラインドを取ります！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.9420289855072463
+    },
+    "magic-riku/cc-bianca": {
+      "sha256": "765ad658cfa9d30163b96f2cae655f712db4c365b156fd110d3d305f60b37efa",
+      "bytes": 35466,
+      "text": "絵札もエースもありません！",
+      "duration": 2.89,
+      "tail": 0.08000000000000007,
+      "ratio": 1.015625
+    },
+    "magic-riku/cc-blanche": {
+      "sha256": "69ca3c8675df2f285b727f033657a39c90307617fb412d1cce82a734abff1825",
+      "bytes": 25121,
+      "text": "ブランシュを公開！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.9489556692242114
+    },
+    "magic-riku/cc-tierce": {
+      "sha256": "c0413a0065863d88531b990028cc14e5bfaadb5d44d7f4eba5381c4181e29f26",
+      "bytes": 31390,
+      "text": "ティエルス、三枚の連番！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.8126269729645257
+    },
+    "magic-riku/cc-quarte": {
+      "sha256": "9f98dabcfc71ac6b7b3f635faf5d670d15c85f9572560c47c7a84aaecb5b437a",
+      "bytes": 28256,
+      "text": "カルト、四枚の連番！",
+      "duration": 2.28,
+      "tail": 0.020000000000000018,
+      "ratio": 0.9285714285714286
+    },
+    "magic-riku/cc-quinte": {
+      "sha256": "31eed104fff7c252ae9e4e7910ddea094959626e2ff729c0ef8d92db348fb897",
+      "bytes": 35466,
+      "text": "五枚の連番を宣言！",
+      "duration": 2.89,
+      "tail": 0.06000000000000005,
+      "ratio": 1.0483870967741935
+    },
+    "magic-riku/cc-carre": {
+      "sha256": "96cbe72c62e405d7a9989bc9731bc733345d72af7546c55df0bd861d60fc9df1",
+      "bytes": 28256,
+      "text": "カレ、同じランク四枚！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.0078125
+    },
+    "magic-riku/cc-botifarra": {
+      "sha256": "76361ed109a3f274fb512c6a9ea3ec4e3bc83adcf8e76fb6891e1a0b67e75d76",
+      "bytes": 31390,
+      "text": "ボティファーラ、切り札なし！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.9848484848484849
+    },
+    "magic-riku/cc-sant-vicens": {
+      "sha256": "7ec1a08c721e6e01311198789bde9752b80a884d79f75dbd7ac9d9da64f220c1",
+      "bytes": 26688,
+      "text": "サン・ビセンス、さらに倍！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 0.9420289855072463
+    },
+    "magic-riku/cc-mizerka": {
+      "sha256": "286b141030382f7f4b964408683d0c32895947efa5cea7cd33413a13334b3549",
+      "bytes": 28569,
+      "text": "ミゼルカ契約で！",
+      "duration": 2.32,
+      "tail": 0,
+      "ratio": 0.9848484848484849
+    },
+    "magic-riku/cc-carte-blanche": {
+      "sha256": "f8f792546915a6133bc8b52b3ee4bf5b5f0fb38a0ed7a3ef6735d0d0d5239168",
+      "bytes": 34525,
+      "text": "カルト・ブランシュ、白札宣言！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 1.0836343428730202
+    },
+    "magic-riku/cc-point": {
+      "sha256": "5ead8575a88c13a044bbb72da44ded541c7b2a8e490d7b80ba8946ac2eb605b4",
+      "bytes": 20733,
+      "text": "ポイント！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9848484848484849
+    },
+    "magic-riku/cc-sequence": {
+      "sha256": "865feb6a3584dd9697443ad7329785d3d6cdd6edc4ddd1ad3da18ecc316840cf",
+      "bytes": 31390,
+      "text": "シークエンス、連番宣言！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 1.2037037037037037
+    },
+    "magic-riku/cc-set": {
+      "sha256": "e264f9e3f8363f5b670a210e424a6c39ed86f0fb34454c037ca2c05c0916e2cd",
+      "bytes": 28569,
+      "text": "同じランクの組！",
+      "duration": 2.32,
+      "tail": 0.08000000000000007,
+      "ratio": 0.7647058823529412
+    },
+    "magic-riku/cc-pique": {
+      "sha256": "20e08e6cfa98d5bb9b4ec5cbb5ca43da6a1b3216ed4b662c2ab481d8fea51b5d",
+      "bytes": 21673,
+      "text": "ピックで加点！",
+      "duration": 1.75,
+      "tail": 0.020000000000000018,
+      "ratio": 0.9701492537313433
+    },
+    "magic-riku/cc-contract-open": {
+      "sha256": "6f8040027fc8947a3a75839a8b2311da60086e8839217cd272097cd3ba030b2f",
+      "bytes": 20733,
+      "text": "コントラクト！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.3829787234042552
+    },
+    "magic-sakuya/cc-vira": {
+      "sha256": "b7c4a42ce90db2d8755346ae69579394703972cfc3d9c7692e37f9443ebd0148",
+      "bytes": 26688,
+      "text": "ビラ契約で全勝！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.8818181818181818
+    },
+    "magic-sakuya/cc-petite-misere": {
+      "sha256": "fe5f04d5d266b989b37afe8f11cb493cc21efaea9abe83a52565e45ebcd49b99",
+      "bytes": 26688,
+      "text": "プチ・ミゼールで全敗！",
+      "duration": 2.15,
+      "tail": 2.220446049250313e-16,
+      "ratio": 1.0319148936170213
+    },
+    "magic-sakuya/cc-grande-misere": {
+      "sha256": "b44b91045b6c31f0052d6e6999a5989bfd0c74df528f46e2c3bb51420f249181",
+      "bytes": 28256,
+      "text": "グラン・ミゼールで全敗！",
+      "duration": 2.28,
+      "tail": 0.06000000000000005,
+      "ratio": 1.2597402597402596
+    },
+    "magic-sakuya/cc-royal": {
+      "sha256": "f219b471eb9917d4e131920fdc88fc59f5470ccb9625376b57a13a99528ebb5a",
+      "bytes": 29823,
+      "text": "ロイヤル契約で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.114942528735632
+    },
+    "magic-sakuya/cc-preference": {
+      "sha256": "2ea9bc87b3ee5edfbb400f03ced3ae01913501f6dd58d98d7cdb2ff8130b30c3",
+      "bytes": 21359,
+      "text": "プレファレンス指定で！",
+      "duration": 1.72,
+      "tail": 0,
+      "ratio": 1.2050154320987652
+    },
+    "magic-sakuya/cc-colour": {
+      "sha256": "08ba2c3a53126dd71c7207b611769d8df862cd8a6f42adc7c492226f35701b6a",
+      "bytes": 19165,
+      "text": "カラー指定で！",
+      "duration": 1.54,
+      "tail": 0,
+      "ratio": 1.1686746987951806
+    },
+    "magic-sakuya/cc-pick-blind": {
+      "sha256": "0612d62c2bd7d5a119770cec48d58a16722fa65ae960bdc2c5282db38d113bad",
+      "bytes": 26688,
+      "text": "ブラインドを取ります！",
+      "duration": 2.15,
+      "tail": 0.2200000000000002,
+      "ratio": 1.1975308641975309
+    },
+    "magic-sakuya/cc-bianca": {
+      "sha256": "ad50bdd1013aa9bd2a6af9b7261ae042fad45a1b50eaceee8641a10ca52e2de0",
+      "bytes": 23240,
+      "text": "ビアンカを公開！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.2435897435897436
+    },
+    "magic-sakuya/cc-blanche": {
+      "sha256": "b16bf477d14487bd078a007b1b0637480e7a44f4976b2de58b8f5be0c5ad61d6",
+      "bytes": 25121,
+      "text": "ブランシュを公開！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.2278481012658227
+    },
+    "magic-sakuya/cc-tierce": {
+      "sha256": "a69783711e4acc3bcab2d8b62382c78e49ed1b9ca7d0e71705de44d2ce5de20a",
+      "bytes": 21673,
+      "text": "ティエルス！",
+      "duration": 1.73,
+      "tail": 0,
+      "ratio": 1.426470588235294
+    },
+    "magic-sakuya/cc-quarte": {
+      "sha256": "da7f3a0ddf47b3ccf8b213a5ece86b06633170abd24f8783431683e8bd8147ab",
+      "bytes": 35466,
+      "text": "四枚の連番を宣言！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.1829268292682926
+    },
+    "magic-sakuya/cc-quinte": {
+      "sha256": "af82e2e48c614a86b1ad5f1d245995bd1de4c9299760a128358b5651507efc2c",
+      "bytes": 35466,
+      "text": "五枚の連番を宣言！",
+      "duration": 2.89,
+      "tail": 0.5,
+      "ratio": 1.2125
+    },
+    "magic-sakuya/cc-carre": {
+      "sha256": "3dbda38743f364958c7aa1454c0cc01384a52f9fe8fcc9bed1e1267249ce981c",
+      "bytes": 28256,
+      "text": "カレ、同じランク四枚！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.0319148936170213
+    },
+    "magic-sakuya/cc-botifarra": {
+      "sha256": "47aa7407fd8393c16827aeb461d58f5ef72eb1de776320989fc16d1e5b9f6d44",
+      "bytes": 38287,
+      "text": "ボティファーラ、切り札なし！",
+      "duration": 3.13,
+      "tail": 0,
+      "ratio": 1.0718559218559218
+    },
+    "magic-sakuya/cc-sant-vicens": {
+      "sha256": "41c3e283795694d3196c74414ad174376c554756dc9acd6d19871fee69c4bd8b",
+      "bytes": 26688,
+      "text": "サン・ビセンス、さらに倍！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.276315789473684
+    },
+    "magic-sakuya/cc-carte-blanche": {
+      "sha256": "2ab8ea2324c902fc099156b9ac70b0b40ad1ea6190f607cafc0589ddbe872b19",
+      "bytes": 23240,
+      "text": "カルト・ブランシュ！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.0777777777777777
+    },
+    "magic-sakuya/cc-point": {
+      "sha256": "aad208e892d451ab2d479cbc02f4ddc14e910810bc99a4765fde0b5882515788",
+      "bytes": 20733,
+      "text": "ポイント！",
+      "duration": 1.65,
+      "tail": 0.039999999999999925,
+      "ratio": 1.0319148936170213
+    },
+    "magic-sakuya/cc-sequence": {
+      "sha256": "24dd78a582781e7df7720c00a35fe6f60f99ec25635af9a5f2bf7edd592b56c7",
+      "bytes": 20733,
+      "text": "シークエンス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.4696969696969697
+    },
+    "magic-sakuya/cc-set": {
+      "sha256": "4ffbb6af05808c9117579a81d3e8861220ce14a64ee97a7a7a37592d48221d9f",
+      "bytes": 23240,
+      "text": "同じランクの組！",
+      "duration": 1.88,
+      "tail": 0.040000000000000036,
+      "ratio": 0.9797979797979797
+    },
+    "magic-sakuya/cc-pique": {
+      "sha256": "644a3c4288ed9924984afb7c32c4c710d0833a51a7f5444da7dca3df63115947",
+      "bytes": 26688,
+      "text": "ピックで加点！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.276315789473684
+    },
+    "magic-sakuya/cc-repique": {
+      "sha256": "ea9e9d90903f0908413df0bfcbf71aece20fe818d90b670725eed057e74c2654",
+      "bytes": 23240,
+      "text": "ルピックで加点！",
+      "duration": 1.88,
+      "tail": 0.4600000000000002,
+      "ratio": 1.2435897435897436
+    },
+    "magic-sakuya/cc-contract-open": {
+      "sha256": "277e8a5fd8c683428977448f9310bf6cb7df6f1cdae72127fccad9a9d6df0713",
+      "bytes": 30137,
+      "text": "契約を公開します！",
+      "duration": 2.45,
+      "tail": 0.06000000000000005,
+      "ratio": 1.2125
+    },
+    "magic-sera/cc-vira": {
+      "sha256": "a8d2ba0adbefb97a6d8ca5368ffa6df0e7b7a5005d6c7d294fdff649e0e1836b",
+      "bytes": 26688,
+      "text": "ビラ契約で全勝！",
+      "duration": 2.15,
+      "tail": 0.1200000000000001,
+      "ratio": 1.1666666666666667
+    },
+    "magic-sera/cc-petite-misere": {
+      "sha256": "5a17485fe27eeceb9e678b0978ff1864a910419b176b1afcfa782e28137cc08b",
+      "bytes": 26688,
+      "text": "プチ・ミゼールで全敗！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.065217391304348
+    },
+    "magic-sera/cc-grande-misere": {
+      "sha256": "4630dba6c82ecd436479293d38e0b237ea5b0aca7b362112cf8abcf3ec82e7a8",
+      "bytes": 34525,
+      "text": "グラン・ミゼールで全敗！",
+      "duration": 2.81,
+      "tail": 0.020000000000000018,
+      "ratio": 0.99
+    },
+    "magic-sera/cc-ouvert": {
+      "sha256": "6b1674dc5b49450d4d9bd1ca716496c4666e5a51f15eef4440cdfa8b7173a204",
+      "bytes": 30137,
+      "text": "ウベアで勝負します！",
+      "duration": 2.4304375,
+      "tail": 0,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-royal": {
+      "sha256": "a549b81ebd7d380f85e20dab935937b88fe41910702a055f700cd503e67ce1f4",
+      "bytes": 29823,
+      "text": "ロイヤル契約で勝負！",
+      "duration": 2.42,
+      "tail": 0.040000000000000036,
+      "ratio": 1
+    },
+    "magic-sera/cc-preference": {
+      "sha256": "4c0fcd19e497bbb7b1d7b570b7d6102e2ac98bfa10b1cc8cd1bb0a4e4058b957",
+      "bytes": 25748,
+      "text": "プレファレンス！",
+      "duration": 2.07,
+      "tail": 0,
+      "ratio": 1.0104166666666667
+    },
+    "magic-sera/cc-colour": {
+      "sha256": "a64457ab99249fcb53b866c70c2ee6066940b028591707478efb5cbe021495d1",
+      "bytes": 21673,
+      "text": "カラー指定で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1.065217391304348
+    },
+    "magic-sera/cc-pick-blind": {
+      "sha256": "8d0a267f6a05364840d86850dbf39dc31cf6c3eb39e1eacb68dad09b69d867e9",
+      "bytes": 35466,
+      "text": "ブラインドを取って勝負！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 1.1395348837209303
+    },
+    "magic-sera/cc-blanche": {
+      "sha256": "d14563e2a70fa6b3448e64a06ff2ac0742e8e94bd1456f28e1297ee2bf3c871e",
+      "bytes": 28256,
+      "text": "絵札がありません！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.8305084745762713
+    },
+    "magic-sera/cc-tierce": {
+      "sha256": "278844dd784b62ef1291a991978bd1c446e4a61f16179ca5a54ef6cc753e723c",
+      "bytes": 20733,
+      "text": "ティエルス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8673245614035089
+    },
+    "magic-sera/cc-quarte": {
+      "sha256": "6c4232bb467fb1ba09ca534e94a8fc249c81e91f267bf2b4b8126b0de0b60001",
+      "bytes": 28256,
+      "text": "カルト、四枚の連番！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 1.2894736842105263
+    },
+    "magic-sera/cc-quinte": {
+      "sha256": "5d953c0afa096ccb6b99dac4e0ce9decb6f1a049945ed6fff2a7e7ee5f48b867",
+      "bytes": 20733,
+      "text": "カント！",
+      "duration": 1.65,
+      "tail": 0.040000000000000036,
+      "ratio": 1.3243243243243243
+    },
+    "magic-sera/cc-carre": {
+      "sha256": "c86dd040b0d411e8bc5852ef3a4b754ebfe57f77480e5db4c18031ea2aea4539",
+      "bytes": 34525,
+      "text": "カレ、同じランク四枚！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 1.1395348837209303
+    },
+    "magic-sera/cc-botifarra": {
+      "sha256": "40c453724ea214cd2353d1334b868b0e82f183c0d5f824fe224b2a0377b947c1",
+      "bytes": 44870,
+      "text": "切り札なしのボティファーラ！",
+      "duration": 3.68,
+      "tail": 0,
+      "ratio": 0.98
+    },
+    "magic-sera/cc-sant-vicens": {
+      "sha256": "28a250aef51d6a6e2b8561c04f4038b11f3bf9701abf95f296afe85c590eb606",
+      "bytes": 26688,
+      "text": "サン・ビセンス、さらに倍！",
+      "duration": 2.15,
+      "tail": 0.020000000000000018,
+      "ratio": 1.1136363636363635
+    },
+    "magic-sera/cc-mizerka": {
+      "sha256": "dc9410304da69ba708d67c19327e2b9e0ac4b9aa6a9f964f05e1751254268fd1",
+      "bytes": 31704,
+      "text": "ミゼルカで勝負します！",
+      "duration": 2.58,
+      "tail": 0,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-carte-blanche": {
+      "sha256": "09c1597be7670be9e8b8f3aa1175d673078e7dc74e5378c8d08914cc78426edc",
+      "bytes": 42362,
+      "text": "カルト・ブランシュ、白札宣言！",
+      "duration": 3.46,
+      "tail": 0,
+      "ratio": 1
+    },
+    "magic-sera/cc-point": {
+      "sha256": "5d8b97afbfe6b76d40be3ec19e020b22f36d37eaa69d7ddb6ade38b3500dc5b9",
+      "bytes": 20733,
+      "text": "ポイント！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.890909090909091
+    },
+    "magic-sera/cc-sequence": {
+      "sha256": "71bc4fecb3cbe50a762d204c59ae2b9496fa9f646139913315eec37eb63eb405",
+      "bytes": 31390,
+      "text": "シークエンス、連番宣言！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 1.0208333333333333
+    },
+    "magic-sera/cc-set": {
+      "sha256": "8b55151ec01c4c30a72d51119d007896837724bcb6d4a53bd08beb8c2ab30fc3",
+      "bytes": 23240,
+      "text": "同じランクの組！",
+      "duration": 1.88,
+      "tail": 0.020000000000000018,
+      "ratio": 1.065217391304348
+    },
+    "magic-sera/cc-pique": {
+      "sha256": "ef6e7e8e62fd1021a666b6ff272c828422e8a7c1f2679e33185aa0412c63ae17",
+      "bytes": 21673,
+      "text": "ピックで加点！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.9607843137254903
+    },
+    "magic-sera/cc-repique": {
+      "sha256": "cb8545608c27f4672f8477190b4f7adc4856792c9f3717b2974774c6adbca8f3",
+      "bytes": 23240,
+      "text": "ルピックで加点！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.1951219512195121
+    },
+    "magic-sera/cc-contract-open": {
+      "sha256": "621e9a4a993429e465bfb9118725a7ef0fd2717a964d9b52ebefc4519573c23d",
+      "bytes": 20733,
+      "text": "コントラクト！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.1136363636363635
     }
   },
   "receipts": {
-    "generationPlanSHA256": "a8122ff4bc09e6fa80f81ce7eaaacdd6a91862f841e62073efef5436ffa19a6f",
+    "generationPlanSHA256": "954cf5680cfb12addaab509a4e398c6f045d9cd0b26a888fae1c3a6e1c8374a9",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -17196,6 +18628,233 @@
           "magic-riku/cc-twenty-hundred",
           "magic-riku/cc-ulti"
         ]
+      },
+      {
+        "artifactId": 17835203289,
+        "artifactName": "card-club-recommended-qualified-b03-rest-s10",
+        "runId": 51735903842,
+        "headSHA": "bace1ed4553faa2704e43c93b721b81ba6d42033",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch03-rest",
+        "zipSHA256": "b858b7b3741557cfd6d345812157fabf758993eda234aea7f7e45d8312880d94",
+        "planSHA256": "95f2b526d038aebd465a79880de1f8b6d28bdfa0c438faa45ca99d8ea3105652",
+        "shard": 10,
+        "acceptedKeys": [
+          "magic-sakuya/cc-belote",
+          "magic-sakuya/cc-betli",
+          "magic-sakuya/cc-capot",
+          "magic-sakuya/cc-concede",
+          "magic-sakuya/cc-durch",
+          "magic-sakuya/cc-durchmars",
+          "magic-sakuya/cc-eight",
+          "magic-sakuya/cc-forty-hundred",
+          "magic-sakuya/cc-gask",
+          "magic-sakuya/cc-gok",
+          "magic-sakuya/cc-kieker",
+          "magic-sakuya/cc-kop-misere",
+          "magic-sakuya/cc-minor",
+          "magic-sakuya/cc-nine",
+          "magic-sakuya/cc-rebelote",
+          "magic-sakuya/cc-ruten",
+          "magic-sakuya/cc-seven",
+          "magic-sakuya/cc-siebener-fips",
+          "magic-sakuya/cc-six",
+          "magic-sakuya/cc-surcoinche",
+          "magic-sakuya/cc-twenty-hundred",
+          "magic-sakuya/cc-ulti",
+          "magic-sera/cc-belote",
+          "magic-sera/cc-betli",
+          "magic-sera/cc-capot",
+          "magic-sera/cc-coinche",
+          "magic-sera/cc-concede",
+          "magic-sera/cc-durch",
+          "magic-sera/cc-durchmars",
+          "magic-sera/cc-eight",
+          "magic-sera/cc-forty-hundred",
+          "magic-sera/cc-gask",
+          "magic-sera/cc-gok",
+          "magic-sera/cc-kieker",
+          "magic-sera/cc-kop-misere",
+          "magic-sera/cc-minor",
+          "magic-sera/cc-nine",
+          "magic-sera/cc-rebelote",
+          "magic-sera/cc-ruten",
+          "magic-sera/cc-seven",
+          "magic-sera/cc-siebener-fips",
+          "magic-sera/cc-six",
+          "magic-sera/cc-surcoinche",
+          "magic-sera/cc-twenty-hundred",
+          "magic-sera/cc-ulti"
+        ]
+      },
+      {
+        "artifactId": 17836192531,
+        "artifactName": "card-club-recommended-qualified-b02-s6",
+        "runId": 51731601182,
+        "headSHA": "ced135c18ef250abce4e77235a022ba34b39c19b",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch02",
+        "zipSHA256": "c28bbca2a94a9822c787ca5178d04759d6819d4f6a1057579c1b8bd728418bb3",
+        "planSHA256": "deab8e2e7876d266e7268f3b60ebaa35141d401cd7c63f28ad4e4a2e668194de",
+        "shard": 6,
+        "acceptedKeys": [
+          "magic-koharu/cc-99-declare",
+          "magic-koharu/cc-99-revelation",
+          "magic-koharu/cc-abundance",
+          "magic-koharu/cc-abundance-declared",
+          "magic-koharu/cc-abundance-trump",
+          "magic-koharu/cc-bete",
+          "magic-koharu/cc-cop",
+          "magic-koharu/cc-game",
+          "magic-koharu/cc-grand",
+          "magic-koharu/cc-hand",
+          "magic-koharu/cc-hold",
+          "magic-koharu/cc-open",
+          "magic-koharu/cc-parti",
+          "magic-koharu/cc-prop",
+          "magic-koharu/cc-pure-nolo",
+          "magic-koharu/cc-schneider",
+          "magic-koharu/cc-schwarz",
+          "magic-koharu/cc-self",
+          "magic-koharu/cc-solo",
+          "magic-leon/cc-99-revelation",
+          "magic-leon/cc-abundance",
+          "magic-leon/cc-abundance-declared",
+          "magic-leon/cc-abundance-trump",
+          "magic-leon/cc-bete",
+          "magic-leon/cc-cop",
+          "magic-leon/cc-game",
+          "magic-leon/cc-grand",
+          "magic-leon/cc-grand-tourne",
+          "magic-leon/cc-hand",
+          "magic-leon/cc-hold",
+          "magic-leon/cc-nolo",
+          "magic-leon/cc-null",
+          "magic-leon/cc-open",
+          "magic-leon/cc-open-nolo",
+          "magic-leon/cc-parti",
+          "magic-leon/cc-prop",
+          "magic-leon/cc-pure-nolo",
+          "magic-leon/cc-schneider",
+          "magic-leon/cc-schwarz",
+          "magic-leon/cc-self",
+          "magic-leon/cc-solo",
+          "magic-leon/cc-tourne",
+          "magic-leon/cc-tout"
+        ]
+      },
+      {
+        "artifactId": 17835747527,
+        "artifactName": "card-club-recommended-qualified-b04-rest-s9",
+        "runId": 51737150971,
+        "headSHA": "5d984a7c454f9920f0012547ead022898de14feb",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
+        "zipSHA256": "65a6a82aab2ef9f0b51fbd180ef4ea6d8012e0449f2cf38b18fc4a28ec73b5ca",
+        "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab",
+        "shard": 9,
+        "acceptedKeys": [
+          "magic-ren/cc-bianca",
+          "magic-ren/cc-blanche",
+          "magic-ren/cc-botifarra",
+          "magic-ren/cc-carre",
+          "magic-ren/cc-carte-blanche",
+          "magic-ren/cc-colour",
+          "magic-ren/cc-contract-open",
+          "magic-ren/cc-grande-misere",
+          "magic-ren/cc-mizerka",
+          "magic-ren/cc-ouvert",
+          "magic-ren/cc-petite-misere",
+          "magic-ren/cc-pick-blind",
+          "magic-ren/cc-pique",
+          "magic-ren/cc-point",
+          "magic-ren/cc-preference",
+          "magic-ren/cc-quarte",
+          "magic-ren/cc-quinte",
+          "magic-ren/cc-repique",
+          "magic-ren/cc-royal",
+          "magic-ren/cc-sant-vicens",
+          "magic-ren/cc-sequence",
+          "magic-ren/cc-set",
+          "magic-ren/cc-tierce",
+          "magic-ren/cc-vira",
+          "magic-riku/cc-bianca",
+          "magic-riku/cc-blanche",
+          "magic-riku/cc-botifarra",
+          "magic-riku/cc-carre",
+          "magic-riku/cc-carte-blanche",
+          "magic-riku/cc-colour",
+          "magic-riku/cc-contract-open",
+          "magic-riku/cc-grande-misere",
+          "magic-riku/cc-mizerka",
+          "magic-riku/cc-petite-misere",
+          "magic-riku/cc-pick-blind",
+          "magic-riku/cc-pique",
+          "magic-riku/cc-point",
+          "magic-riku/cc-preference",
+          "magic-riku/cc-quarte",
+          "magic-riku/cc-quinte",
+          "magic-riku/cc-royal",
+          "magic-riku/cc-sant-vicens",
+          "magic-riku/cc-sequence",
+          "magic-riku/cc-set",
+          "magic-riku/cc-tierce",
+          "magic-riku/cc-vira"
+        ]
+      },
+      {
+        "artifactId": 17835667410,
+        "artifactName": "card-club-recommended-qualified-b04-rest-s10",
+        "runId": 51737150971,
+        "headSHA": "5d984a7c454f9920f0012547ead022898de14feb",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
+        "zipSHA256": "e18bea1b95381cded90df4d98c45232be67e4950e03924685bc068b4a4a49746",
+        "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab",
+        "shard": 10,
+        "acceptedKeys": [
+          "magic-sakuya/cc-bianca",
+          "magic-sakuya/cc-blanche",
+          "magic-sakuya/cc-botifarra",
+          "magic-sakuya/cc-carre",
+          "magic-sakuya/cc-carte-blanche",
+          "magic-sakuya/cc-colour",
+          "magic-sakuya/cc-contract-open",
+          "magic-sakuya/cc-grande-misere",
+          "magic-sakuya/cc-petite-misere",
+          "magic-sakuya/cc-pick-blind",
+          "magic-sakuya/cc-pique",
+          "magic-sakuya/cc-point",
+          "magic-sakuya/cc-preference",
+          "magic-sakuya/cc-quarte",
+          "magic-sakuya/cc-quinte",
+          "magic-sakuya/cc-repique",
+          "magic-sakuya/cc-royal",
+          "magic-sakuya/cc-sant-vicens",
+          "magic-sakuya/cc-sequence",
+          "magic-sakuya/cc-set",
+          "magic-sakuya/cc-tierce",
+          "magic-sakuya/cc-vira",
+          "magic-sera/cc-blanche",
+          "magic-sera/cc-botifarra",
+          "magic-sera/cc-carre",
+          "magic-sera/cc-carte-blanche",
+          "magic-sera/cc-colour",
+          "magic-sera/cc-contract-open",
+          "magic-sera/cc-grande-misere",
+          "magic-sera/cc-mizerka",
+          "magic-sera/cc-ouvert",
+          "magic-sera/cc-petite-misere",
+          "magic-sera/cc-pick-blind",
+          "magic-sera/cc-pique",
+          "magic-sera/cc-point",
+          "magic-sera/cc-preference",
+          "magic-sera/cc-quarte",
+          "magic-sera/cc-quinte",
+          "magic-sera/cc-repique",
+          "magic-sera/cc-royal",
+          "magic-sera/cc-sant-vicens",
+          "magic-sera/cc-sequence",
+          "magic-sera/cc-set",
+          "magic-sera/cc-tierce",
+          "magic-sera/cc-vira"
+        ]
       }
     ]
   },
@@ -17244,14 +18903,21 @@
     "magic-koharu/cc-botifarra",
     "magic-koharu/cc-carte-blanche",
     "magic-koharu/cc-forty-hundred",
+    "magic-koharu/cc-grand-tourne",
+    "magic-koharu/cc-nolo",
+    "magic-koharu/cc-null",
+    "magic-koharu/cc-open-nolo",
     "magic-koharu/cc-quinte",
     "magic-koharu/cc-royal",
     "magic-koharu/cc-sant-vicens",
     "magic-koharu/cc-surcoinche",
+    "magic-koharu/cc-tourne",
+    "magic-koharu/cc-tout",
     "magic-koharu/cc-tringel",
     "magic-koharu/cc-twenty-hundred",
     "magic-koharu/cc-vingel",
     "magic-koharu/cc-vira",
+    "magic-leon/cc-99-declare",
     "magic-leon/cc-ouvert",
     "magic-leon/cc-tringel",
     "magic-leon/cc-vingel",
@@ -17286,8 +18952,18 @@
     "magic-rei/cc-vingel",
     "magic-ren/cc-tringel",
     "magic-ren/cc-vingel",
+    "magic-riku/cc-ouvert",
+    "magic-riku/cc-repique",
     "magic-riku/cc-tringel",
-    "magic-riku/cc-vingel"
+    "magic-riku/cc-vingel",
+    "magic-sakuya/cc-coinche",
+    "magic-sakuya/cc-mizerka",
+    "magic-sakuya/cc-ouvert",
+    "magic-sakuya/cc-tringel",
+    "magic-sakuya/cc-vingel",
+    "magic-sera/cc-bianca",
+    "magic-sera/cc-tringel",
+    "magic-sera/cc-vingel"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -19571,6 +21247,32 @@
       "magic-ren/cc-vingel",
       "magic-riku/cc-tringel",
       "magic-riku/cc-vingel"
+    ]
+  },
+  "retakeI": {
+    "head": "48b30740fbd62ee779abdad663033aefdfd610eb",
+    "tree": "e6bc54b9cd177d88c06b3e8e82c896555d0969c2",
+    "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-i",
+    "runId": 51754380556,
+    "planSHA256": "9da3a1753928f86a71b92bfc2a8cb17ac8f6fe7e355a84081fe356673461a392",
+    "identities": [
+      "magic-koharu/cc-grand-tourne",
+      "magic-koharu/cc-nolo",
+      "magic-koharu/cc-null",
+      "magic-koharu/cc-open-nolo",
+      "magic-koharu/cc-tourne",
+      "magic-koharu/cc-tout",
+      "magic-leon/cc-99-declare",
+      "magic-riku/cc-ouvert",
+      "magic-riku/cc-repique",
+      "magic-sakuya/cc-coinche",
+      "magic-sakuya/cc-mizerka",
+      "magic-sakuya/cc-ouvert",
+      "magic-sakuya/cc-tringel",
+      "magic-sakuya/cc-vingel",
+      "magic-sera/cc-bianca",
+      "magic-sera/cc-tringel",
+      "magic-sera/cc-vingel"
     ]
   }
 }

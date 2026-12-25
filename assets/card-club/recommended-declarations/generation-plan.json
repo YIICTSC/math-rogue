@@ -263,7 +263,10 @@
       "ノロを宣言！",
       "ノロです！",
       "ノロで全敗を目指す！",
-      "ノロ契約で勝負！"
+      "ノロ契約で勝負！",
+      "一勝もしない契約！",
+      "全敗を狙います！",
+      "一つも勝たない契約！"
     ],
     "cc-grand-tourne": [
       "グラン・トゥルネ！",
@@ -294,7 +297,10 @@
       "オープン・ノロを宣言！",
       "オープン・ノロです！",
       "オープン・ノロで勝負！",
-      "公開ノロの契約で！"
+      "公開ノロの契約で！",
+      "手札公開で全敗！",
+      "手札を見せて全敗！",
+      "公開して全敗を狙う！"
     ],
     "cc-self": [
       "セルフ！",
@@ -1752,6 +1758,34 @@
         "magic-ren/cc-vingel",
         "magic-riku/cc-tringel",
         "magic-riku/cc-vingel"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-i",
+      "head": "48b30740fbd62ee779abdad663033aefdfd610eb",
+      "tree": "e6bc54b9cd177d88c06b3e8e82c896555d0969c2",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-i",
+      "runId": 51754380556,
+      "planSHA256": "9da3a1753928f86a71b92bfc2a8cb17ac8f6fe7e355a84081fe356673461a392",
+      "identities": [
+        "magic-koharu/cc-grand-tourne",
+        "magic-koharu/cc-nolo",
+        "magic-koharu/cc-null",
+        "magic-koharu/cc-open-nolo",
+        "magic-koharu/cc-tourne",
+        "magic-koharu/cc-tout",
+        "magic-leon/cc-99-declare",
+        "magic-riku/cc-ouvert",
+        "magic-riku/cc-repique",
+        "magic-sakuya/cc-coinche",
+        "magic-sakuya/cc-mizerka",
+        "magic-sakuya/cc-ouvert",
+        "magic-sakuya/cc-tringel",
+        "magic-sakuya/cc-vingel",
+        "magic-sera/cc-bianca",
+        "magic-sera/cc-tringel",
+        "magic-sera/cc-vingel"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
