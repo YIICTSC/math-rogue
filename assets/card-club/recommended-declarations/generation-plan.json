@@ -212,7 +212,10 @@
     "cc-open-misere": [
       "オープン・ミゼール！",
       "オープン・ミゼールを宣言！",
-      "オープン・ミゼールです！"
+      "オープン・ミゼールです！",
+      "公開ミゼールで勝負します！",
+      "手札公開で全敗を宣言！",
+      "札を公開して全敗を狙う！"
     ],
     "cc-redouble": [
       "リダブル！",
@@ -772,7 +775,10 @@
     "cc-limpia": [
       "リンピア！",
       "リンピアを宣言！",
-      "リンピアです！"
+      "リンピアです！",
+      "リンピア、場を空にした！",
+      "リンピアで二点！",
+      "場の札を全部取りました！"
     ],
     "cc-bomb": [
       "爆弾！",
@@ -1238,6 +1244,36 @@
         "magic-hiyori/cc-cuatro"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "01b",
+      "head": "bbcdc97161e690042293ef220ae3a4238e062576",
+      "tree": "7ecec3cc9752eb03a0c4fb3b76d5bead9ced5088",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch01-retake-b",
+      "runId": null,
+      "planSHA256": "d963c11ac8a0ba5f86d3fb5b0b6c14ffb3b68bd44c2afb0372bc9be000631327",
+      "identities": [
+        "high-school-assassin/cc-bet",
+        "high-school-assassin/cc-caida",
+        "high-school-assassin/cc-cuatro",
+        "high-school-assassin/cc-redouble",
+        "high-school-bard/cc-bet",
+        "high-school-bard/cc-caida",
+        "high-school-bard/cc-cuatro",
+        "high-school-librarian/cc-bet",
+        "high-school-librarian/cc-cuatro",
+        "high-school-librarian/cc-limpia",
+        "high-school-mage/cc-bet",
+        "high-school-mage/cc-caida",
+        "high-school-mage/cc-cuatro",
+        "magic-mirai/cc-bet",
+        "magic-mirai/cc-cuatro",
+        "magic-rei/cc-caida",
+        "magic-rei/cc-cuatro",
+        "magic-rei/cc-open-misere",
+        "magic-rei/cc-redouble"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
   ],
   "contextualUnstartedBatches": [
@@ -1311,7 +1347,7 @@
       "branch": "voice/card-club-recommended-declarations-rf40-batch03-rest",
       "head": "bace1ed4553faa2704e43c93b721b81ba6d42033",
       "tree": "8b9f88e31fcdd078c22500f927f5561fa7c26d6b",
-      "runId": null,
+      "runId": 51735903842,
       "shards": [
         2,
         3,
