@@ -3,7 +3,7 @@ import {createServer} from 'vite';
 
 const server=await createServer({optimizeDeps:{noDiscovery:true},configFile:'./vite.config.ts',server:{middlewareMode:true},appType:'custom'});
 try{
- const {recommendedTrickDefinitions:defs,recommendedTrickRules:rules,cancellationWinner}=await server.ssrLoadModule('/src/mini-games/card-club/recommendedTrickGames.ts');
+ const {recommendedTrickDefinitions:defs,recommendedTrickRules:rules,cancellationWinner,viraContracts}=await server.ssrLoadModule('/src/mini-games/card-club/recommendedTrickGames.ts');
  const {createClubGame,legalActions,applyAction,viewFor,cpuAction}=await server.ssrLoadModule('/src/mini-games/card-club/engine.ts');
  const {ClubSession,CARD_CLUB_HEROES}=await server.ssrLoadModule('/src/mini-games/card-club/session.ts');
  const {rank,suit,multiPack}=await server.ssrLoadModule('/src/mini-games/card-club/cards.ts');
@@ -21,7 +21,7 @@ try{
    const table=s.game==='belote'?s.table:[];
    return [...s.stock,...s.discard,...table,...s.trick.map(t=>t.card),...s.players.flatMap(p=>[...p.hand,...p.taken]),...(s.game==='mizerka'?hidden.talon:s.game==='99'?hidden.selections.flat():s.game==='fipsen'?hidden.skat:[])];
  };
- const deckSize={fipsen:25,sheepshead:32,spady:36,belote:32,mittlere:36,botifarra:48,cansellation:104,'99':36,mizerka:52};
+ const deckSize={fipsen:25,sheepshead:32,spady:36,belote:32,mittlere:36,botifarra:48,cansellation:104,'99':36,mizerka:52,vira:52};
  const verify=(s)=>{
    const cs=physicalCards(s);
    assert.equal(cs.length,deckSize[s.game],s.game+' card conservation at '+s.extra.step);
@@ -35,7 +35,7 @@ try{
     if(i!==s.turn)assert(!v.extra.recommendedView?.rows?.some(r=>r.label[1]==='Selected'),s.game+' private unfinished selection leaked');
    }
  };
- assert.equal(defs.length,9);assert.deepEqual(new Set(defs.map(d=>d.id)),new Set(Object.keys(deckSize)));
+ assert.equal(defs.length,10);assert.deepEqual(new Set(defs.map(d=>d.id)),new Set(Object.keys(deckSize)));
  let games=0,commands=0,deals=0;
  for(const d of defs){assert.equal(definition(d.id).id,d.id);assert(rules[d.id]);
   for(const n of d.players)for(const seed of [1,15,77,231,921]){
@@ -48,6 +48,7 @@ try{
       if(s.game==='botifarra'){assert.equal(s.extra.points[0]+s.extra.points[1],72);assert.equal(s.players[0].score,s.players[2].score);assert.equal(s.players[1].score,s.players[3].score);}
       if(s.game==='spady'){assert.equal(s.extra.points[0]+s.extra.points[1],78);assert.equal(s.players[0].score+s.players[1].score,0);}
       if(s.game==='belote'&&s.extra.recommended.taker>=0)assert.equal(s.extra.points[0]+s.extra.points[1],162);
+      if(s.game==='vira')assert.equal(s.players.reduce((x,p)=>x+p.score,0)+s.pool,0,'Vira virtual pool conservation');
       if(s.game==='99')assert.equal(s.players.reduce((q,p)=>q+p.tricks,0),9);
       deals++;
     }
@@ -107,6 +108,47 @@ try{
  {const s=state('fipsen',4),first=s.turn;move(s,{type:'bid',value:2,index:0});const second=s.turn;move(s,{type:'bid',value:2,index:1});assert.equal(s.turn,first);move(s,{type:'bid',value:2,index:1});assert.equal(s.turn,second);take(s,'pass');take(s,'pass');take(s,'pass');assert.equal(s.extra.step,'trump');assert.equal(s.turn,first);assert.equal(s.players[first].hand.length,5);}
  // Locate a real Kieker, then verify the five-card discard flow.
  {let s;for(let seed=1;seed<2000;seed++){const x=state('fipsen',4,seed);if(legalActions(x,x.turn).some(a=>a.type==='bid'&&a.value===6)){s=x;break;}}assert(s);const i=s.turn;move(s,{type:'bid',value:6,index:0});take(s,'pass');take(s,'pass');take(s,'pass');assert.equal(s.extra.step,'discard');assert.equal(s.players[i].hand.length,10);select(s,5);assert.equal(s.players[i].hand.length,5);assert.equal(s.extra.step,'trump');}
+
+ // Vira: all 40 Stockholm contracts, all permissible gaze/shortening alternatives,
+ // actual hand lengths, real exchanges and surrender settlements (no mock outcomes).
+ assert.deepEqual(viraContracts.map(x=>x.id),Array.from({length:40},(_,i)=>i+1));
+ let viraHands=0,secondExchanges=0,royalViews=0,surrenders=0;
+ function viraFixture(contract,{mis=false,reexchange=false,level=0,surrender=false}={}){
+  const s=state('vira',3,151+contract.id),decl=s.turn;move(s,{type:'bid',value:contract.id,index:level});take(s,'pass');take(s,'pass');
+  if(s.extra.step==='viraUpgrade')take(s,'accept');
+  let didSecond=false,entered=false,prePlay=[];
+  for(let k=0;k<300&&s.phase!=='round'&&s.phase!=='result';k++){
+    verify(s);const r=s.extra.recommended,stage=s.extra.step;assert.equal(s.players.reduce((n,p)=>n+p.score,0)+s.pool,0);
+    if(stage==='viraTrump'){
+      const valid=legalActions(s,s.turn);if(r.offered.length)assert(valid.every(a=>r.offered.some(c=>suit(c)===a.suit)));
+      if(level===2)assert(valid.every(a=>a.suit===r.preference));if(level===1)assert(valid.every(a=>[r.preference,r.secondPref].includes(a.suit)));
+      move(s,valid[0]);continue;
+    }
+    if(stage==='viraSelect'){
+      if(r.kind==='defender'&&contract.id===38){assert(viewFor(s,decl).extra.recommendedView.rows.every(row=>!row.label[1].includes('fellow defender')));assert(viewFor(s,s.turn).extra.recommendedView.rows.some(row=>row.label[1].includes('fellow defender')));royalViews++;}
+      const count=r.kind==='draw'||r.kind==='defender'?Math.min(r.max,Math.max(r.min,1)):r.min;select(s,count);continue;
+    }
+    if(stage==='viraGaskDecision'){if(surrender){take(s,'pass');surrenders++;continue;}if(mis)move(s,{type:'bid',value:0});else take(s,'continue');continue;}
+    if(stage==='viraDecision'){
+      if(reexchange&&!didSecond&&legalActions(s,s.turn).some(a=>a.type==='exchange')){take(s,'exchange');didSecond=true;secondExchanges++;continue;}
+      if(surrender){take(s,'pass');surrenders++;continue;}
+      take(s,'continue');continue;
+    }
+    assert.equal(stage,'play');if(!entered){entered=true;prePlay=s.players.map(p=>p.hand.length);if(r.open!==0)assert(viewFor(s,(decl+1)%3).extra.recommendedView.rows.some(x=>x.label[1]==='Declarer open hand'));}
+    move(s,cpuAction(viewFor(s,s.turn)));
+  }
+  assert.equal(s.phase,'round');verify(s);assert.equal(s.players.reduce((n,p)=>n+p.score,0)+s.pool,0);
+  if(!surrender){assert(entered);assert.equal(prePlay[decl],13-(mis?[2,1,0,1,0][contract.n]:contract.short));assert.equal(s.players[decl].hand.length,0);for(let i=0;i<3;i++)if(i!==decl)assert.equal(s.players[i].hand.length,13-prePlay[decl]);}
+  else assert(!entered);
+  if(reexchange)assert(didSecond,contract.title[1]+' missing second exchange');
+  viraHands++;
+ }
+ for(const c of viraContracts){viraFixture(c);if(c.kind==='gask'&&c.n<=4)viraFixture(c,{mis:true});if(c.again)viraFixture(c,{reexchange:true});if(['draw','turn','gok','solo','mis','kop','gask','vira'].includes(c.kind))viraFixture(c,{surrender:true});if(['draw','solo','vira','gask'].includes(c.kind))viraFixture(c,{level:2});}
+ assert(viraHands>90&&secondExchanges>=10&&royalViews>0&&surrenders===40);
+ // Equal hold by earlier seat outranks later bidder; forehand cannot pass initially.
+ {const s=state('vira'),first=s.turn;assert(!legalActions(s,first).some(a=>a.type==='pass'));move(s,{type:'bid',value:1,index:0});const second=s.turn;move(s,{type:'bid',value:1,index:1});take(s,'pass');assert.equal(s.turn,first);move(s,{type:'bid',value:1,index:1});take(s,'pass');assert.equal(s.extra.recommended.bidder,first);assert.equal(s.extra.recommended.level,1);assert.equal(s.extra.step,'viraTrump');}
+ console.log('vira-contract-proof',JSON.stringify({viraHands,secondExchanges,royalViews,surrenders}));
+
  // Session transport: seat identity, stale revision and private packets for every registered table.
  for(const d of defs){const n=d.defaultPlayers,packets=new Map,ss=new ClubSession('p0','123456',(id,p)=>packets.set(id,p));inputs(n).forEach(p=>assert(ss.join(p)));assert(ss.configure(d.id,n));assert(ss.start(77));const s=ss.state;const who=s.turn,a=cpuAction(viewFor(s,who)),revision=s.revision;assert(a);assert.equal(ss.command('p'+((who+1)%n),a,revision),false);assert(ss.command('p'+who,a,revision));assert.equal(ss.command('p'+who,a,revision),false);for(const p of packets.values()){assert.equal(p.phase,'game');assert(!Object.hasOwn(p.view,'recommendedMatch'));assert(!Object.hasOwn(p.view.extra,'recommended'));}}
  console.log('recommended-trick',JSON.stringify({games,commands,deals,fixtures:14,sessionTables:defs.length}));

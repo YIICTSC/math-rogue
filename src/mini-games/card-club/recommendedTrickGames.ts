@@ -310,8 +310,147 @@ const fipsen:RuleExtension={start:fipStart,nextDealer(s){return state<Fip>(s).re
  return chooseTrick(v,v.self===v.extra.claimant);
 },recommendedView(s,i){const r=state<Fip>(s),rows:ExtraView['rows']=[];if(s.extra.step==='discard'&&s.turn===i)rows.push(selectedRow(r.selected));if(r.kieker&&s.extra.step==='discard'&&i===(r.bidder+1)%s.players.length)rows.push({label:C('キーカーの確認札','Kieker proof'),cards:r.proof});return {phase:s.extra.step==='auction'?C('トリック数と追加宣言','Auction tricks and bonuses'):s.extra.step==='handDecision'?C('スカートを使う？','Use skat?'):s.extra.step==='discard'?C('捨てる札を選ぶ','Select discards'):s.extra.step==='trump'?C('切札を選ぶ','Choose trump'):s.extra.step==='continue'?C('全勝に挑戦する？','Continue for Durch?'):C('契約の勝数を取る','Make the contract'),rows,notes:[{label:C('宣言者','Bidder'),value:seat(s,r.bidder)},{label:C('現在の契約','Contract'),value:r.bid===6?'Kieker':String(r.bid)+' '+fipNames(r.flags)},{label:C('得点倍率','Multiplier'),value:'×'+2**bits(r.flags)},{label:C('完了ディール','Completed deals'),value:String(match(s,{deals:0}).deals)+'/'+(s.players.length*2)}],actionLabels:labels(s,i,fipActions,a=>{if(a.type==='reveal')return C('4枚の7＋Aを公開：30点','Reveal four sevens + ace: 30');if(a.type==='bid'){const n=a.value===6?'Kieker':String(a.value)+' '+fipNames(a.index??0);const hold=fipStrength(a.value!,a.index??0)===fipStrength(r.bid,r.flags);return C((hold?'ホールド ':'')+n,(hold?'Hold ':'')+n);}if(a.type==='pass')return C('パス','Pass');if(s.extra.step==='handDecision')return a.type==='exchange'?C('スカートを取る','Take skat'):C('ハンド宣言','Hand');if(s.extra.step==='discard')return selectionLabel(a,r.selected,C('捨て札を確定','Bury discards'));if(a.type==='trump')return contractNames[a.suit!];if(a.type==='continue')return C('ドゥルヒ：全勝に挑戦','Durch: try all five');if(a.type==='accept')return C('契約達成で終了','Stop with contract made');return C(cardLabel(a.cards![0]),cardLabel(a.cards![0]));})};}};
 
+
+ // Vira (Sweden), full 40 Stockholm Vira Society contracts (1998/1999 table):
+ // https://www.pagat.com/boston/vira.html and https://gamefarm.jp/rule/vira.html .
+ // Digital table: three players, two dealer circuits, integer fictional pinnar;
+ // no stakes, buying, cash or external communication. Source rules only.
+type VK='draw'|'turn'|'gask'|'gok'|'kop'|'solo'|'vira'|'mis';
+type VContract={id:number;title:Copy;kind:VK;n:number;target:number;short:number;open:0|1|2;pay:readonly number[];again:readonly number[]|null;peer:readonly number[]};
+const basicV=[8,-8,-16],basicAgain=[0,-24,-40],heavyV=[8,-16,-32],heavyAgain=[0,-48,-80];
+const vc=(id:number,ja:string,en:string,kind:VK,n:number,target:number,peer:readonly number[],pay:readonly number[]=basicV,again:readonly number[]|null=null,short=0,open:0|1|2=0):VContract=>({id,title:C(ja,en),kind,n,target,short,open,pay,again,peer});
+export const viraContracts:VContract[]=[
+vc(1,'シックス','Begär 6','draw',0,6,[0,0,1],basicV,basicAgain),
+vc(2,'トゥルネ6','Turné 6','turn',1,6,[0,0,1],basicV,basicAgain),
+vc(3,'セブン','7-spel','draw',0,7,[0,0,1],basicV,basicAgain),
+vc(4,'ビンイェル6','Vingel 6','turn',2,6,[0,1,1],heavyV,heavyAgain),
+vc(5,'ガスク0','Gask 0','gask',0,7,[0,0,1]),
+vc(6,'クク','Gök','gok',0,0,[0,0,0],heavyV,null,0,1),
+vc(7,'トゥルネ7','Turné 7','turn',1,7,[0,1,1],basicV,basicAgain),
+vc(8,'コプミゼール1','Köpmisär 1','kop',1,0,[0,0,0],basicV,basicAgain,2),
+vc(9,'ガスク1','Gask 1','gask',1,8,[0,0,1]),
+vc(10,'エイト','8-spel','draw',0,8,[0,1,1],basicV,basicAgain),
+vc(11,'ビンイェル7','Vingel 7','turn',2,7,[1,1,3],heavyV,heavyAgain),
+vc(12,'トゥルネ8','Turné 8','turn',1,8,[1,1,3],[16,-8,-16],basicAgain),
+vc(13,'コプミゼール2','Köpmisär 2','kop',2,0,[0,0,0],basicV,basicAgain,1),
+vc(14,'ガスク2','Gask 2','gask',2,9,[0,1,1]),
+vc(15,'ソロ6','Solo 6','solo',0,6,[0,1,1]),
+vc(16,'ビンイェル8','Vingel 8','turn',2,8,[1,3,5],[16,-16,-32],heavyAgain),
+vc(17,'コプミゼール3','Köpmisär 3','kop',3,0,[0,0,0],basicV,basicAgain,1),
+vc(18,'ガスク3','Gask 3','gask',3,10,[0,1,2]),
+vc(19,'ナイン','9-spel','draw',0,9,[1,1,3],basicV,basicAgain),
+vc(20,'コプミゼール4','Köpmisär 4','kop',4,0,[1,1,1],basicV,basicAgain,1),
+vc(21,'ガスク4','Gask 4','gask',4,11,[1,1,3]),
+vc(22,'トリンイェル9','Tringel 9','turn',3,9,[3,5,11],[24,-24,-48],[8,-72,-120]),
+vc(23,'コプミゼール5','Köpmisär 5','kop',5,0,[1,1,1],basicV,basicAgain,1),
+vc(24,'ガスク6','Gask 6','gask',6,12,[1,2,4]),
+vc(25,'ソロ7','Solo 7','solo',0,7,[0,1,2]),
+vc(26,'コプミゼール6','Köpmisär 6','kop',6,0,[1,1,1],basicV,basicAgain,1),
+vc(27,'ガスク5','Gask 5','gask',5,12,[1,3,5]),
+vc(28,'ソロ8','Solo 8','solo',0,8,[1,2,4]),
+vc(29,'ビラ','Vira','vira',0,13,[2,4,8]),
+vc(30,'ソロ・プチ・ミゼール','Solo petite misär','mis',0,0,[2,2,2],basicV,null,1),
+vc(31,'ソロ9','Solo 9','solo',0,9,[2,4,8]),
+vc(32,'ソロ・グラン・ミゼール','Solo grande misär','mis',0,0,[4,4,4]),
+vc(33,'ソロ10','Solo 10','solo',0,10,[4,8,16]),
+vc(34,'プチ・ミゼール・ウベア','Solo petite ouverte','mis',0,0,[8,8,8],basicV,null,1,1),
+vc(35,'プチ・ミゼール・ロイヤル','Solo petite royale','mis',0,0,[16,16,16],basicV,null,1,2),
+vc(36,'ソロ11','Solo 11','solo',0,11,[8,16,32]),
+vc(37,'グラン・ミゼール・ウベア','Solo grande ouverte','mis',0,0,[24,24,24],basicV,null,0,1),
+vc(38,'グラン・ミゼール・ロイヤル','Solo grande royale','mis',0,0,[32,32,32],basicV,null,0,2),
+vc(39,'ソロ12','Solo 12','solo',0,12,[16,32,64]),
+vc(40,'ソロ・ビラ','Solo Vira','solo',0,13,[32,64,128]),
+];
+type VM={pool:number;nextPack:number[]};
+type VS={preference:number;secondPref:number;bid:number;level:number;bidder:number;active:boolean[];gokPenalties:boolean[];selected:number[];ownDiscards:number[][];kind:string;min:number;max:number;exchange:number;open:0|1|2;shown:boolean;mis:boolean;target:number;short:number;trumpThen:string;offered:number[];defenseIndex:number;settled:boolean};
+const vRule=(r:VS)=>viraContracts[r.bid-1];
+const vSuitContract=(c:VContract)=>['draw','solo','vira','gask'].includes(c.kind);
+const vStrength=(id:number,level:number)=>id*3+level;
+function vLowGuards(h:number[]){const groups=[[2],[4,3],[6,5,4],[6,5,3],[8,7,6,5],[8,7,6,4],[8,7,6,3],[8,7,5,4],[8,7,5,3]];return [0,1,2,3].filter(s=>groups.some(g=>g.every(r=>h.some(c=>suit(c)===s&&rank(c)===r)))).length;}
+function viraStart(s:ClubState){
+ const m=match<VM>(s,{pool:0,nextPack:[]});if(s.round===0||m.pool===0){s.players.forEach(p=>p.score-=8);m.pool+=24;}
+ m.nextPack=shuffled(multiPack(1,0),s.seed+9137+s.round*8191);s.pool=m.pool;const preference=suit(m.nextPack.at(-1)!);
+ setState<VS>(s,{preference,secondPref:3-preference,bid:0,level:0,bidder:-1,active:[true,true,true],gokPenalties:[false,false,false],selected:[],ownDiscards:[[],[],[]],kind:'',min:0,max:0,exchange:0,open:0,shown:false,mis:false,target:0,short:0,trumpThen:'',offered:[],defenseIndex:0,settled:false});
+ for(const count of [3,3,3,4])for(const i of order(s))s.players[i].hand.push(...s.stock.splice(s.stock.length-count).reverse());steps(s,'viraAuction',nextSeat(s,s.dealer));
+}
+function vNextStock(s:ClubState){const a=match<VM>(s,{pool:0,nextPack:[]}).nextPack;const cut=1+((s.seed+s.round*31)>>>0)%51;return [...a.slice(cut),...a.slice(0,cut)];}
+function vTrumpActions(r:VS){const st=r.offered.length?[...new Set(r.offered.map(suit))]:r.level===2?[r.preference]:r.level===1?[r.preference,r.secondPref]:[0,1,2,3];return st.map(suit=>({type:'trump' as const,suit}));}
+function vActions(s:ClubState):Action[]{const r=state<VS>(s),i=s.turn;
+ if(s.extra.step==='viraAuction'){const strength=vStrength(r.bid,r.level),priority=order(s),canHold=r.bidder>=0&&priority.indexOf(i)<priority.indexOf(r.bidder);const as:Action[]=r.bid?[{type:'pass'}]:[];
+  for(const c of viraContracts)for(let l=0;l<=(vSuitContract(c)?2:0);l++){if(vStrength(c.id,l)>strength||canHold&&vStrength(c.id,l)===strength)as.push({type:'bid',value:c.id,index:l});}return as;}
+ if(s.extra.step==='viraUpgrade'){const kind=vRule(r).kind;return [{type:'accept'},...viraContracts.filter(c=>c.id>r.bid&&c.kind===kind).map(c=>({type:'bid' as const,value:c.id,index:r.level}))];}
+ if(s.extra.step==='viraTrump')return vTrumpActions(r);
+ if(s.extra.step==='viraSelect')return selectActions(s,r.selected,r.min,r.max);
+ if(s.extra.step==='viraGaskDecision')return [{type:'continue'},{type:'pass'},...(r.level===0&&vRule(r).n<=4?[{type:'bid' as const,value:0}]:[])];
+ if(s.extra.step==='viraDecision'){const c=vRule(r),minimum=c.kind==='turn'?c.n+1:c.kind==='kop'?c.n:1;return [{type:'continue'},{type:'pass'},...(r.exchange===1&&c.again&&s.stock.length>=minimum?[{type:'exchange' as const}]:[])];}
+ return play(follow(s.players[i].hand,s.trick));
+}
+function vSelection(s:ClubState,r:VS,i:number,kind:string,min:number,max:number){r.selected=[];r.kind=kind;r.min=min;r.max=max;steps(s,'viraSelect',i);}
+function vChoice(s:ClubState,r:VS,then:string,offered:number[]=[]){r.trumpThen=then;r.offered=offered;steps(s,'viraTrump',r.bidder);}
+function vPeer(r:VS,trump:number){const c=vRule(r);return c.peer[trump===r.preference||trump<0&&!r.mis&&r.level===2?2:trump===r.secondPref||trump<0&&!r.mis&&r.level===1?1:0];}
+function vTransfer(s:ClubState,r:VS,amount:number){s.players.forEach((p,i)=>{p.score+=i===r.bidder?2*amount:-amount;});}
+function vPool(s:ClubState,r:VS,amount:number){const m=match<VM>(s,{pool:0,nextPack:[]});while(amount>m.pool){s.players.forEach(p=>p.score-=8);m.pool+=24;}s.players[r.bidder].score+=amount;m.pool-=amount;s.pool=m.pool;}
+function vSettle(s:ClubState,r:VS,outcome:number){
+ if(r.settled)return;r.settled=true;const c=vRule(r);const pay=r.exchange===2&&c.again?c.again:c.pay;vPool(s,r,pay[outcome]);vTransfer(s,r,vPeer(r,s.trump)*(outcome===0?1:-1));
+ if(c.kind==='gok'&&outcome===0){const m=match<VM>(s,{pool:0,nextPack:[]});r.gokPenalties.forEach((p,i)=>{if(p){s.players[i].score-=8;m.pool+=8;}});s.pool=m.pool;}
+ if(s.round+1>=6){const m=match<VM>(s,{pool:0,nextPack:[]}),share=Math.floor(m.pool/3),remainder=m.pool-share*3;s.players.forEach(p=>p.score+=share);const loser=s.players.findIndex(p=>p.score===Math.min(...s.players.map(p=>p.score)));s.players[loser].score+=remainder;m.pool=0;s.pool=0;finish(s);}else roundOver(s);
+}
+function vPrepare(s:ClubState,r:VS){const c=vRule(r);r.target=c.target;r.mis=c.target===0;r.open=c.open;r.short=c.short;s.extra.claimant=r.bidder;s.trump=-1;
+ if(c.kind==='draw'){vChoice(s,r,'draw');return;}
+ if(c.kind==='turn'){vChoice(s,r,'draw',s.stock.slice(-c.n).reverse());return;}
+ if(c.kind==='kop'){vSelection(s,r,r.bidder,'draw',c.n,c.n);return;}
+ if(c.kind==='solo'){vChoice(s,r,'decision');return;}
+ if(c.kind==='mis'){steps(s,'viraDecision',r.bidder);return;}
+ if(c.kind==='gask'){vSelection(s,r,r.bidder,'gaskInitial',13-c.n,13-c.n);return;}
+ s.players[r.bidder].hand=sorted([...s.players[r.bidder].hand,...s.stock]);s.stock=[];vSelection(s,r,r.bidder,'allTrim',13,13);
+}
+function vChooseContract(s:ClubState,r:VS){const c=vRule(r);if(['solo','gask','kop'].includes(c.kind)&&viraContracts.some(x=>x.id>r.bid&&x.kind===c.kind)){steps(s,'viraUpgrade',r.bidder);return;}vPrepare(s,r);}
+function vDraw(s:ClubState,r:VS,second=false){const c=vRule(r);r.exchange=second?2:1;const min=c.kind==='turn'?c.n:c.kind==='kop'?c.n:second?1:0,max=c.kind==='kop'?c.n:Math.min(13,s.stock.length);vSelection(s,r,r.bidder,'draw',min,max);}
+function vDefense(s:ClubState,r:VS){
+ if(r.open===2)r.shown=true;
+ if(!s.stock.length||r.defenseIndex===2){r.shown=r.open!==0;beginPlay(s);return;}
+ const i=(r.bidder+r.defenseIndex+1)%3;vSelection(s,r,i,'defender',0,Math.min(13,s.stock.length));
+}
+function vPlayOrShorten(s:ClubState,r:VS){if(r.short>0){vSelection(s,r,r.bidder,'shorten',r.short,r.short);return;}vDefense(s,r);}
+function vDiscard(s:ClubState,r:VS,i:number){const n=r.selected.length;removeCards(s,i,r.selected);s.discard.push(...r.selected);r.ownDiscards[i].push(...r.selected);r.selected=[];return n;}
+function vApply(s:ClubState,a:Action){const r=state<VS>(s),i=s.turn;
+ if(s.extra.step==='viraAuction'){
+  if(a.type==='pass'){r.active[i]=false;if(r.bid===6)r.gokPenalties[i]=vLowGuards(s.players[i].hand)<((i-r.bidder+3)%3===1?2:1);if(r.active.filter(Boolean).length===1){vChooseContract(s,r);return;}}
+  else{r.bid=a.value!;r.level=a.index??0;r.bidder=i;r.gokPenalties=[false,false,false];}
+  for(let k=1;k<=3;k++){const n=(i+k)%3;if(r.active[n]){s.turn=n;return;}}return;
+ }
+ if(s.extra.step==='viraUpgrade'){if(a.type==='bid')r.bid=a.value!;vPrepare(s,r);return;}
+ if(s.extra.step==='viraTrump'){s.trump=a.suit!;r.offered=[];if(r.trumpThen==='draw')vDraw(s,r,r.exchange===2);else if(r.trumpThen==='play')vPlayOrShorten(s,r);else steps(s,'viraDecision',r.bidder);return;}
+ if(s.extra.step==='viraSelect'){if(a.type==='discard'){toggle(r.selected,a.cards![0]);return;}const kind=r.kind,n=vDiscard(s,r,i);
+   if(kind==='gaskInitial'){s.players[i].hand=sorted([...s.players[i].hand,...s.stock]);s.stock=[];const trim=vRule(r).n;vSelection(s,r,i,'gaskTrim',trim,trim);return;}
+   if(kind==='gaskTrim'){r.exchange=1;steps(s,'viraGaskDecision',i);return;}
+   if(kind==='allTrim'){r.exchange=1;if(vRule(r).kind==='vira')vChoice(s,r,'decision');else steps(s,'viraDecision',i);return;}
+   if(kind==='shorten'){vDefense(s,r);return;}
+   if(kind==='draw'||kind==='defender'){s.players[i].hand=sorted([...s.players[i].hand,...s.stock.splice(s.stock.length-n).reverse()]);if(kind==='draw'){if(!r.exchange)r.exchange=1;steps(s,'viraDecision',r.bidder);}else{r.defenseIndex++;vDefense(s,r);}return;}
+ }
+ if(s.extra.step==='viraGaskDecision'){if(a.type==='pass'){vSettle(s,r,1);return;}if(a.type==='bid'){const n=vRule(r).n;r.mis=true;r.target=0;r.short=[2,1,0,1,0][n];r.open=n>=3?1:0;s.trump=-1;vPlayOrShorten(s,r);return;}vChoice(s,r,'play');return;}
+ if(s.extra.step==='viraDecision'){const c=vRule(r);if(a.type==='pass'){vSettle(s,r,['solo','mis'].includes(c.kind)?2:1);return;}if(a.type==='exchange'){vTransfer(s,r,-vPeer(r,s.trump));r.exchange=2;if(c.kind==='turn')vChoice(s,r,'draw',s.stock.slice(-c.n).reverse());else vDraw(s,r,true);return;}vPlayOrShorten(s,r);return;}
+ trickPlay(s,a,t=>winner(t,s.trump),()=>{if(s.players[r.bidder].hand.length!==0)return;const n=s.players[r.bidder].tricks,miss=r.mis?n:Math.max(0,r.target-n);vSettle(s,r,miss===0?0:miss===1?1:2);});
+}
+const vira:RuleExtension={start:viraStart,nextStock:vNextStock,actions:vActions,apply:vApply,cpu(v){
+ if(v.extra.step==='viraAuction'){const as=v.actions.filter(a=>a.type==='bid');const h=ownHand(v),strong=h.filter(c=>high(c)>=12).length;if(v.actions.some(a=>a.type==='pass')&&strong<6)return v.actions.find(a=>a.type==='pass');return as.find(a=>[1,3,10].includes(a.value??0)&&a.index===0)??v.actions.find(a=>a.type==='pass')??as[0];}
+ if(v.extra.step==='viraUpgrade')return v.actions.find(a=>a.type==='accept');
+ if(v.extra.step==='viraTrump'){const h=ownHand(v);return [...v.actions].sort((a,b)=>h.reduce((n,c)=>n+(suit(c)===b.suit?high(c):0),0)-h.reduce((n,c)=>n+(suit(c)===a.suit?high(c):0),0))[0];}
+ if(v.extra.step==='viraSelect'){const selected=ownSelection(v),accept=v.actions.find(a=>a.type==='accept');const mis=view(v)?.notes?.find(n=>n.label[1]==='Target')?.value==='0';const opts=v.actions.filter(a=>a.type==='discard'&&!selected.includes(a.cards![0]));if(accept){const kind=view(v)?.notes?.find(n=>n.label[1]==='Selection')?.value;if((kind==='draw'||kind==='defender')&&selected.length<3){const useful=opts.filter(a=>mis?high(a.cards![0])>=12:high(a.cards![0])<=4&&suit(a.cards![0])!==v.trump);if(useful.length)return mis?highAction(useful):low(useful);}return accept;}return mis?highAction(opts):low(opts);}
+ if(v.extra.step==='viraDecision'||v.extra.step==='viraGaskDecision')return v.actions.find(a=>a.type==='continue');
+ const target=Number(view(v)?.notes?.find(n=>n.label[1]==='Target')?.value??6),declarer=v.extra.claimant===v.self;return chooseTrick(v,declarer?target>0:target===0?false:true);
+},recommendedView(s,i){const r=state<VS>(s),c=r.bid?vRule(r):undefined,rows:ExtraView['rows']=[];
+ if(s.extra.step==='viraSelect'&&i===s.turn)rows.push(selectedRow(r.selected));
+ if(s.extra.step!=='play'&&i>=0&&r.ownDiscards[i]?.length)rows.push({label:C('自分の捨て札','Your discards'),cards:[...r.ownDiscards[i]]});
+ if(r.offered.length)rows.push({label:C('公開タロン札','Turned talon cards'),cards:[...r.offered]});
+ if(r.shown&&r.bidder!==i)rows.push({label:C('公開宣言者の手札','Declarer open hand'),cards:[...s.players[r.bidder].hand]});
+ if(c?.id===38&&r.shown&&i>=0&&i!==r.bidder){const other=[0,1,2].find(k=>k!==r.bidder&&k!==i)!;rows.push({label:C('ロイヤル：味方の公開札','Royal: fellow defender hand'),cards:[...s.players[other].hand]});}
+ return {phase:s.extra.step==='viraAuction'?C('40契約の競り','Forty-contract auction'):s.extra.step==='viraUpgrade'?C('契約を確定／上げる','Keep or raise contract'):s.extra.step==='viraTrump'?C('切札を選ぶ','Select trump'):s.extra.step==='viraSelect'?C('交換・捨て札の選択','Select cards'):s.extra.step==='viraDecision'||s.extra.step==='viraGaskDecision'?C('続ける・再交換・降伏','Play, exchange again or surrender'):C('契約の達成','Make the contract'),rows,notes:[{label:C('プレファレンス','Preference'),value:sname(r.preference)},{label:C('セカンド','Second preference'),value:sname(r.secondPref)},{label:C('契約','Contract'),value:c?String(c.id)+' '+c.title[0]+(r.level===2?' Pref':r.level===1?' Colour':''):'—'},{label:C('宣言者','Declarer'),value:seat(s,r.bidder)},{label:C('目標勝数','Target'),value:String(r.target)},{label:C('切札','Trump'),value:sname(s.trump)},{label:C('プール','Pool'),value:String(s.pool)},{label:C('選択枚数','Select count'),value:s.extra.step==='viraSelect'?r.min+'–'+r.max:'—'},{label:C('選択工程','Selection'),value:s.extra.step==='viraSelect'?r.kind:'—'}],actionLabels:labels(s,i,vActions,a=>{if(a.type==='discard')return selectionLabel(a,r.selected);if(a.type==='bid'){if(s.extra.step==='viraGaskDecision')return C('ミゼールに変更（全敗）','Switch to misär');const c=viraContracts[a.value!-1];const hold=s.extra.step==='viraAuction'&&vStrength(a.value!,a.index??0)===vStrength(r.bid,r.level);const su=a.index===2?' Pref':a.index===1?' Colour':'';return C((hold?'ホールド ':'')+c.title[0]+su,(hold?'Hold ':'')+c.title[1]+su);}if(a.type==='trump')return contractNames[a.suit!];if(a.type==='pass')return s.extra.step==='viraAuction'?C('パス','Pass'):C('降伏','Surrender');if(a.type==='exchange')return C('再交換','Exchange again');if(a.type==='continue')return C('プレイ開始','Play contract');if(a.type==='accept')return s.extra.step==='viraUpgrade'?C('この契約にする','Keep contract'):C('選んだ札で決定','Confirm cards');return C(cardLabel(a.cards![0]),cardLabel(a.cards![0]));})};}};
+
 const def=(id:GameId,players:number[],family:string,rule:string,englishRule:string):ClubGameDefinition=>({id,players,defaultPlayers:players[0],family,rule,englishRule});
 export const recommendedTrickDefinitions:ClubGameDefinition[]=[
+ def('vira',[3],'TRICK','スウェーデンの3人戦。13枚配札・タロン13枚。40契約の競り（カラー／プレファレンスとホールド）、契約ごとの交換・再交換・降伏・公開ミゼール。トリック数の過不足で成功・単負け・コディユ、仮想点のプールと互いの点で精算。親2巡、最後にプールを分配する卓。','Three-player Stockholm Vira: 13-card hands and talon. All 40 contracts, colour/preference and holds, exchanges, second exchanges, surrender and open misär. Make the target, fail by one, or codille; fictional pool and opponent points are settled. Two dealer circuits, then divide the pool.'),
+
  def('fipsen',[3,4],'TRICK','プリスドルフ式。25枚から5枚ずつ。2〜5トリックの競り勝ち、ホールド、ハンド・ルーテン・ドゥルヒで倍率増加。スカート交換、特殊なキーカー、4枚の7＋Aの30点。契約成功は得点、失敗は倍の失点。親2巡の卓。','Prisdorf rules, 25-card pack and five cards each. Duel auction with hold and Hand, Ruten, Durch multipliers. Skat exchange, Kieker, and the four sevens plus ace Fips. Successful contracts gain points, failure costs twice. Two scored dealer circuits.'),
  def('belote',[4],'TRICK','フランスの4人組戦。32枚。5枚配札と候補札で切札を競り、8枚に追加配札。シークエンス・カレ・ブロットの手役。切札J・9が強く、フォローと切札の規則あり。切札決定側は相手より多得点が必要。全勝はカポット。1000点先取。','French partnership Belote. 32 cards; choose the turn-up suit or another suit on the second pass, then complete eight-card hands. Sequences, squares, and Belote-Rebelote declare. Trump J and 9 outrank all. Taking team must beat the opponents; all tricks earn capot. First to 1000.'),
 
@@ -323,5 +462,5 @@ export const recommendedTrickDefinitions:ClubGameDefinition[]=[
  def('99',[3],'TRICK','3人36枚・12枚ずつ。秘密札3枚（♣3・♦0・♥2・♠1）で残り9トリックの正確な勝数を宣言。公開宣言や全公開で追加30/60点の機会。的中人数によって次の切札が決まります。先に100点獲得を目指す1ゲーム。','Three players and 36 cards. Set aside three cards to encode an exact target (clubs 3, diamonds 0, hearts 2, spades 1) for the remaining nine tricks. A declaration or full reveal may earn a 30/60 premium. Subsequent trump depends on successful bids. One game to 100.'),
  def('cansellation',[5,6,7,8],'TRICK','なかよし村版。2組104枚を配り、2枚、次に1枚を右へ渡します。同じリードスート・ランクの札が相殺。残らなければ捨札の同ランクを相殺し最高札、全相殺ならリード者。♥−1、♠Q−13、罰札0の人が52点と繰越を分配。残り札は最終勝者が獲得。親1巡。','Nakayoshi-mura variant: two decks, pass two then one card right. Cancel duplicate lead ranks; if none survive, cancel matching off-suit ranks and take the highest survivor; all cancel means leader wins. Hearts cost 1, spade queens 13. Clean players share 52 plus carryover; last winner takes kitty. One dealer circuit.'),
 ];
-export const recommendedTrickRules:Partial<Record<GameId,RuleExtension>>={mizerka:miz,mittlere,'99':nn,cansellation:cancellation,sheepshead:sheep,botifarra,spady,belote,fipsen};
+export const recommendedTrickRules:Partial<Record<GameId,RuleExtension>>={mizerka:miz,mittlere,'99':nn,cansellation:cancellation,sheepshead:sheep,botifarra,spady,belote,fipsen,vira};
 
