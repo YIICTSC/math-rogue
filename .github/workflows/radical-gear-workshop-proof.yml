@@ -37,9 +37,7 @@ jobs:
           sh scripts/build-radical-gear.sh "$RUNNER_TEMP/core.wasm"
           sh scripts/build-radical-gear.sh "$RUNNER_TEMP/repeat.wasm"
           cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
-          printf 'RADICAL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\n'
-          sha256sum "$RUNNER_TEMP/core.wasm"
-          git hash-object "$RUNNER_TEMP/core.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" public/arcade/radical-gear-workshop/core.wasm
           RADICAL_NATIVE=1 sh scripts/build-radical-gear.sh "$RUNNER_TEMP/radical-native"
           node scripts/test-radical-native.mjs "$RUNNER_TEMP/radical-native" "$RUNNER_TEMP/core.wasm"
   browser:
@@ -64,16 +62,11 @@ jobs:
       - name: Real cabinet operation and screenshot
         run: |
           set -eu
-          sh scripts/build-radical-gear.sh
-          sha256sum public/arcade/radical-gear-workshop/core.wasm
-          git hash-object public/arcade/radical-gear-workshop/core.wasm
+          sh scripts/build-radical-gear.sh "$RUNNER_TEMP/core.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" public/arcade/radical-gear-workshop/core.wasm
           node scripts/test-radical-browser.mjs
           test -s radical-proof/yard--pocket-radical-gear-workshop.webp
-          if [ "${{ matrix.engine }}" = chromium ]; then
-            printf 'RADICAL_THUMB_WEBP_BASE64='; base64 -w0 radical-proof/yard--pocket-radical-gear-workshop.webp; printf '\n'
-            sha256sum radical-proof/yard--pocket-radical-gear-workshop.webp
-            git hash-object radical-proof/yard--pocket-radical-gear-workshop.webp
-          fi
+          if [ "${{ matrix.engine }}" = chromium ]; then cmp radical-proof/yard--pocket-radical-gear-workshop.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-radical-gear-workshop.webp; fi
         env:
           RADICAL_ENGINE: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v7
