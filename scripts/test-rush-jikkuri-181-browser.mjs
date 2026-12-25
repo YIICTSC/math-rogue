@@ -21,7 +21,7 @@ const expectedGoals={
   "observatoryballoon": [
     "空気をため、観測気球を目標の高さまで飛ばそう。",
     "Fill the balloon and reach the observation altitude.",
-    "くうきを ためて、ききゅうを もくひょうの たかさまで とばそう。"
+    "ききゅうを もくひょうの たかさへ。"
   ],
   "panfishobservation": [
     "動きと深さを合わせて、水生標本を観察しよう。",

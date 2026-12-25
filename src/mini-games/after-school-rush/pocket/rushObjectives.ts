@@ -185,6 +185,6 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-shape-rotation-atelier": ["見本と同じ向きにそろえよう。","Rotate every part to match the model.","みほんと おなじ むきに しよう。"],
   "lab/pocket-star-sigil-atelier": ["図形を重ねて見本と同じ星紋を描こう。","Layer shapes to match the model.","かたちを かさねて みほんと おなじ もように。"],
   "lab/pocket-size-matters-area-studio": ["マスの数を見て、正しい面積を見つけよう。","Count filled cells to compare real areas.","ぬってある マスを かぞえよう。"],
-  "roof/pocket-observatory-balloon": ["空気をため、観測気球を目標の高さまで飛ばそう。","Fill the balloon and reach the observation altitude.","くうきを ためて、ききゅうを もくひょうの たかさまで とばそう。"],
+  "roof/pocket-observatory-balloon": ["空気をため、観測気球を目標の高さまで飛ばそう。","Fill the balloon and reach the observation altitude.","ききゅうを もくひょうの たかさへ。"],
   "lab/pocket-panfish-observation-tank": ["動きと深さを合わせて、水生標本を観察しよう。","Match motion and depth to record aquatic life.","うごきと ふかさを あわせて かんさつしよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;
