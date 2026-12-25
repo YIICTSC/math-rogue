@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 2573,
+  "acceptedCount": 2575,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -20598,10 +20598,26 @@
       "duration": 1.88,
       "tail": 0,
       "ratio": 0.9464285714285714
+    },
+    "magic-yamato/cc-grand-tourne": {
+      "sha256": "27fefd1456be7e1fa068b4394cd32c6c07334b5387ad36e2246f10d9ecce68b2",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.08000000000000007,
+      "ratio": 0.8135593220338984
+    },
+    "magic-tsubasa/cc-grand-tourne": {
+      "sha256": "e0e4965a5a2872f3cca7b34ae16899f7ba545feaf843adcb502b5ca7dcbb7690",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.10000000000000009,
+      "ratio": 0.7838235294117647
     }
   },
   "receipts": {
-    "generationPlanSHA256": "a26f062730efa44920921125c4d49013b16080113ad5246f1ead2ffca7eda7ae",
+    "generationPlanSHA256": "0370f1b85d2972cbde1397b56afcb7af316240c5855fb34fc57ce8e4e2fdd95a",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -24123,13 +24139,48 @@
           "magic-madoka/cc-prop",
           "magic-madoka/cc-tourne"
         ]
+      },
+      {
+        "artifactId": 17842346363,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-n-s2",
+        "runId": 51769253171,
+        "headSHA": "a0b59c795456a2d646bfb32b165da31db0581c1d",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-n",
+        "zipSHA256": "f02b5e321451186cbe4b94567d1d40e12c633c44fa02be81a3c72dcf97a42634",
+        "planSHA256": "190d02f9fe571af193bc3446203b68ce288ca3f71e5486d674d32e739a5f9c23",
+        "shard": 2,
+        "acceptedKeys": [
+          "magic-yamato/cc-grand-tourne"
+        ]
+      },
+      {
+        "artifactId": 17842850061,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-n-s0",
+        "runId": 51769253171,
+        "headSHA": "a0b59c795456a2d646bfb32b165da31db0581c1d",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-n",
+        "zipSHA256": "a169f52cc3c75923be4846c4eeaa48846c645e22aed1e6e98d5a9ec26b6102dc",
+        "planSHA256": "190d02f9fe571af193bc3446203b68ce288ca3f71e5486d674d32e739a5f9c23",
+        "shard": 0,
+        "acceptedKeys": []
+      },
+      {
+        "artifactId": 17841224782,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-n-s1",
+        "runId": 51769253171,
+        "headSHA": "a0b59c795456a2d646bfb32b165da31db0581c1d",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-n",
+        "zipSHA256": "6fb276dddea0e53b71b949eaeb57ff9d7426d757502bff41b9d30115dcd15197",
+        "planSHA256": "190d02f9fe571af193bc3446203b68ce288ca3f71e5486d674d32e739a5f9c23",
+        "shard": 1,
+        "acceptedKeys": [
+          "magic-tsubasa/cc-grand-tourne"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
-    "magic-madoka/cc-bete",
-    "magic-tsubasa/cc-grand-tourne",
-    "magic-yamato/cc-grand-tourne"
+    "magic-madoka/cc-bete"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -26740,7 +26791,39 @@
       "magic-tsubasa/cc-grand-tourne",
       "magic-yamato/cc-grand-tourne"
     ],
-    "completed": [],
+    "completed": [
+      {
+        "artifactId": 17842346363,
+        "shard": 2,
+        "qualified": 1,
+        "missing": []
+      },
+      {
+        "artifactId": 17842850061,
+        "shard": 0,
+        "qualified": 0,
+        "missing": [
+          "magic-madoka/cc-bete"
+        ]
+      },
+      {
+        "artifactId": 17841224782,
+        "shard": 1,
+        "qualified": 1,
+        "missing": []
+      }
+    ],
     "runId": 51769253171
+  },
+  "retakeO": {
+    "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-o",
+    "head": "9056ca95f677fe19c77520d9aa249d7246726c1e",
+    "tree": "f6585a108c1502b0a85a7048e01c3f3a5a3fa078",
+    "planSHA256": "5599cc0bedfd64f090e377de3183ff77455f8e9816632ebd7bd4717e4f18d8d4",
+    "identities": [
+      "magic-madoka/cc-bete"
+    ],
+    "completed": [],
+    "runId": 51772917998
   }
 }

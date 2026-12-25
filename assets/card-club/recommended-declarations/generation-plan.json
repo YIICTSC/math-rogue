@@ -345,7 +345,10 @@
       "ベートです！",
       "ここで降ります！",
       "ここで降参します！",
-      "この契約を降ります！"
+      "この契約を降ります！",
+      "降ります！",
+      "降参です！",
+      "降りるね！"
     ],
     "cc-prop": [
       "プロップ！",
@@ -1997,6 +2000,18 @@
         "magic-yamato/cc-grand-tourne"
       ],
       "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
+    },
+    {
+      "batch": "cross-wave-retake-o",
+      "head": "9056ca95f677fe19c77520d9aa249d7246726c1e",
+      "tree": "f6585a108c1502b0a85a7048e01c3f3a5a3fa078",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-o",
+      "runId": 51772917998,
+      "planSHA256": "5599cc0bedfd64f090e377de3183ff77455f8e9816632ebd7bd4717e4f18d8d4",
+      "identities": [
+        "magic-madoka/cc-bete"
+      ],
+      "numeralPolicy": "same exact integer counters only; concise Japanese contract-concession meaning; fixed same-character references"
     }
   ],
   "contextualUnstartedBatches": [
