@@ -74,10 +74,16 @@ export async function runContractChecks(api) {
    assert.equal(g(s).bidder,f);assert(s.extra.indicator>=0);assert.equal(g(s).stage,'exchange');assert(!pick(s,'continue'));
    const picked=s.extra.indicator;say(s,'discard');say(s,'continue');assert(s.players[f].hand.includes(picked));privacy(s);physical(s);
  });
+ check('Hombre Grand Tourné requires both black aces even when holding a self bid',()=>{
+   const s=make('hombre',3),fore=s.turn,middle=(fore+s.players.length-1)%s.players.length;
+   const f=s.players[fore].hand.filter(c=>c!==card(0,1)&&c!==card(3,1));s.players[fore].hand=f;
+   s.players[middle].hand=[card(0,1),card(3,1),card(2,13)];say(s,'bid',a=>a.value===0);say(s,'bid',a=>a.value===4);
+   assert.equal(s.turn,fore);assert(!pick(s,'accept'));assert(viewFor(s,fore).extra.recommendedView.rows.some(row=>row.cards.length===2&&row.cards.includes(card(0,1))&&row.cards.includes(card(3,1))));
+ });
  check('Hombre black ace and manille protection and forced lower matador',()=>{
-   const s=make('hombre',3);g(s).bid=0;forceActor(s,0,0,0,[{player:1,card:card(0,7)}],[card(3,1),card(2,10)]);
+   const s=make('hombre',3);g(s).bid=0;forceActor(s,0,0,0,[{player:1,card:card(0,7)}],[card(3,1),card(2,6)]);
    assert.equal(legalActions(s).length,2);
-   forceActor(s,0,0,0,[{player:1,card:card(0,2)}],[card(0,1),card(2,10)]);assert.deepEqual(legalActions(s).map(a=>a.cards[0]),[card(0,1)]);
+   forceActor(s,0,0,0,[{player:1,card:card(0,2)}],[card(0,1),card(2,6)]);assert.deepEqual(legalActions(s).map(a=>a.cards[0]),[card(0,1)]);
  });
  check('Solo Whist four passes, Prop/Cop temporary partnership, exposed misère',()=>{
    const s=make('solow',4);for(let i=0;i<4;i++)say(s,'pass');assert.equal(s.phase,'round');assert(s.players.every(p=>p.score===0));act(s,{type:'next'});

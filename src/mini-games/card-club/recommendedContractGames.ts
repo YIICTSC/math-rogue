@@ -320,7 +320,7 @@ function actionsHombre(s:ClubState):Action[]{
   const d=g(s);
   if(d.stage==='auction'){
     const a:Action[]=[{type:'pass'},...hombreBids.filter(b=>b.order>(d.bid<0?-1:hb(d.bid).order)&&allowedHb(s,b)).map(bidAction)];
-    if(d.bid>=0&&d.bidder!==s.turn&&d.order.indexOf(s.turn)<d.order.indexOf(d.bidder))a.push({type:'accept'});
+    if(d.bid>=0&&d.bidder!==s.turn&&d.order.indexOf(s.turn)<d.order.indexOf(d.bidder)&&allowedHb(s,hb(d.bid)))a.push({type:'accept'});
     return a;
   }
   if(d.stage==='hombreChoose'){
@@ -692,10 +692,10 @@ function settleUlti(s:ClubState){
       else if(t.kind==='ulti'){success=!!ourSeven&&winSeven;val=success?score*mult:-score*mult-score;}
       else if(t.kind==='betli'){success=tricks===0;val=(success?1:-1)*score*mult;}
       else {success=tricks===10;val=(success?1:-1)*score*mult;}
-      delta+=val;if(enemySeat===active(s).filter(x=>x!==p)[0])log.push(t.label[0]+' '+(val>=0?'+':'')+val);
+      delta+=val;log.push(s.players[enemySeat].name+' '+t.label[0]+' '+(val>=0?'+':'')+val);
     });
-    if(!nt&&!bidUlti&&lastSeven)delta+=(ourSeven?1:-1)*(winSeven?2*f:-4*f);
-    if(!nt&&!sweep&&!simple&&(tricks===0||tricks===10))delta+=(tricks===10?1:-1)*3*f;
+    if(!nt&&!bidUlti&&lastSeven){const bonus=(ourSeven?1:-1)*(winSeven?2*f:-4*f);delta+=bonus;log.push(s.players[enemySeat].name+' サイレント・ウルティ / Silent ulti '+bonus);}
+    if(!nt&&!sweep&&!simple&&(tricks===0||tricks===10)){const bonus=(tricks===10?1:-1)*3*f;delta+=bonus;log.push(s.players[enemySeat].name+' 全取り / Unbid sweep '+bonus);}
     s.players[enemySeat].score-=delta;return delta;
   });
   s.players[p].score+=total(scores);d.quote=log.join(' · ')+' / '+total(scores);
