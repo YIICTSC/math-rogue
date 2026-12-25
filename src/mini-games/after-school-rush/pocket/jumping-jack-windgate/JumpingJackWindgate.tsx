@@ -36,7 +36,7 @@ function gamepad(){const p=Array.from(navigator.getGamepads?.()??[]).find(v=>v?.
 type Hud={scene:Scene;status:number;reader:string};
 export function JumpingJackWindgate({embedded=false,paused=false,palette='original',languageMode='JAPANESE',coreUrl,hostTimedOut=false,untimedTrial=false,trialVariant=0,onPlayable,onTrialEnd,onBack,onScore,renderDevice}:Props){
  const trial=embedded&&!!onTrialEnd,locale=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
- const input=useRef({keys:new Map<string,number>(),touch:new Map<number,number>(),pulse:0}),invoke=useRef((_bit:number)=>false),flush=useRef(()=>{});
+ const input=useRef({keys:new Map<string,number>(),touch:new Map<number,number>(),pulse:0}),invoke=useRef<(bit:number)=>boolean>((_bit:number)=>false),flush=useRef(()=>{});
  const [loading,setLoading]=useState<'wait'|'ok'|'error'>('wait'),[retry,again]=useState(0),[hud,setHud]=useState<Hud>({scene:trial?'field':'title',status:0,reader:''});
  const live=useRef({paused,palette,locale,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore});live.current={paused,palette,locale,hostTimedOut,untimedTrial,onPlayable,onTrialEnd,onBack,onScore};
  const t=(k:keyof typeof copy)=>copy[k][locale];
