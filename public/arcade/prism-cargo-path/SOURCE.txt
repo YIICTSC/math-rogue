@@ -1,0 +1,7 @@
+Learning Rogue: Prism Cargo Path (光台の水路工房)
+Mechanics reference: LaserTank Arduboy FX port, Peter Brown.
+https://github.com/tiberiusbrown/arduboy_lasertank/tree/77b223c6ad3662397e9e0ad790e266d2631ef1cc
+Pinned LICENSE Git blob 5ba81ec5af6b25d1b1eec959a7615ce0cf7e7bb1, MIT copyright (c) 2025 Peter Brown.
+Pinned credits src/credits.abc Git blob 295b5b82e0dd1b6c2483344c9200adc82f161317 identifies original game author Jim Kindley, JEK Software and Arduboy FX port author Peter Brown.
+Pinned factual-rule references identified by exact tree metadata: src/help.abc 561df0d2369f6d62ed977eb56d8f75feede143e2 and src/moving.abc 573ae382c5d9d116b88ba33585cd3cd1bd9c9032. The only reference facts are movement, a light path moving blocks, a block entering water making a bridge, a reflected light path, and reaching the goal.
+The MIT license identifies the port repository; no rights to the original Jim Kindley game or its assets are claimed. No upstream gameplay implementation, level layouts, art, ROM, sound, music, brand presentation or other original game assets were acquired, read, copied or used. Original Learning Rogue independent code, nine entirely new levels, peaceful light-workshop theme, path-preview action, window tiles, visual design and UI. Silent.

@@ -1,0 +1,114 @@
+name: Prism Cargo Path independent puzzle proof
+on:
+  push:
+    branches: ['codex/rush-prism-cargo-path-171']
+permissions:
+  contents: read
+concurrency:
+  group: prism-cargo-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-prism-cargo
+            public/arcade/prism-cargo-path
+            scripts/build-prism-cargo.sh
+            scripts/test-prism-cargo-core.mjs
+            scripts/fixtures/prism-cargo-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned attribution metadata and reproduce native and WASM
+        run: |
+          set -euo pipefail
+          pin=77b223c6ad3662397e9e0ad790e266d2631ef1cc
+          curl -fsSL --retry 2 "https://api.github.com/repos/tiberiusbrown/arduboy_lasertank/git/trees/$pin?recursive=1" -o "$RUNNER_TEMP/prism-tree.json"
+          python - "$RUNNER_TEMP/prism-tree.json" <<'PY'
+          import json,sys
+          tree=json.load(open(sys.argv[1]))
+          assert not tree['truncated']
+          index={x['path']:x['sha'] for x in tree['tree']}
+          expected={'LICENSE':'5ba81ec5af6b25d1b1eec959a7615ce0cf7e7bb1','src/credits.abc':'295b5b82e0dd1b6c2483344c9200adc82f161317','src/help.abc':'561df0d2369f6d62ed977eb56d8f75feede143e2','src/moving.abc':'573ae382c5d9d116b88ba33585cd3cd1bd9c9032'}
+          assert all(index[k]==v for k,v in expected.items()),expected
+          print('Pinned license, credits and narrow factual-rule document metadata verified; no gameplay source or assets retrieved.')
+          PY
+          curl -fsSL --retry 2 "https://raw.githubusercontent.com/tiberiusbrown/arduboy_lasertank/$pin/LICENSE" -o "$RUNNER_TEMP/prism-license"
+          test "$(git hash-object "$RUNNER_TEMP/prism-license")" = 5ba81ec5af6b25d1b1eec959a7615ce0cf7e7bb1
+          cmp "$RUNNER_TEMP/prism-license" public/arcade/prism-cargo-path/COPYING.txt
+          sh scripts/build-prism-cargo.sh "$RUNNER_TEMP/prism.wasm"
+          sh scripts/build-prism-cargo.sh "$RUNNER_TEMP/prism2.wasm"
+          cmp "$RUNNER_TEMP/prism.wasm" "$RUNNER_TEMP/prism2.wasm"
+          PRISM_NATIVE=1 sh scripts/build-prism-cargo.sh "$RUNNER_TEMP/prism-native"
+          node scripts/test-prism-cargo-core.mjs "$RUNNER_TEMP/prism-native" "$RUNNER_TEMP/prism.wasm"
+          if [ -f public/arcade/prism-cargo-path/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-cargo-path/core.wasm
+          else
+            printf 'PRISM_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/prism.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/prism.wasm"
+          git hash-object "$RUNNER_TEMP/prism.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-prism-cargo/
+            /public/arcade/prism-cargo-path/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-cargo-path.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/prism-cargo-path/PrismCargoPath.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify real control layouts, true 8-course progression, reflection and bridges
+        run: |
+          set -euo pipefail
+          sh scripts/build-prism-cargo.sh "$RUNNER_TEMP/prism-screen.wasm"
+          if [ -f public/arcade/prism-cargo-path/core.wasm ]; then
+            cmp "$RUNNER_TEMP/prism-screen.wasm" public/arcade/prism-cargo-path/core.wasm
+          else
+            export PRISM_TEMP_WASM="$RUNNER_TEMP/prism-screen.wasm"
+          fi
+          node scripts/test-prism-cargo-browser.mjs
+          if [ "$PRISM_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-cargo-path.webp
+            real=prism-proof/lab--pocket-prism-cargo-path.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'PRISM_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          PRISM_ENGINE: ${{ matrix.engine }}
+          PRISM_PROOF: prism-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prism-proof-${{ matrix.engine }}
+          path: prism-proof
+          if-no-files-found: ignore
+# Isolated proof; no deployment or main mutation.
