@@ -1,0 +1,107 @@
+name: Sky Harvest independent arcade proof
+on:
+  push:
+    branches: ['codex/rush-sky-harvest-172']
+permissions:
+  contents: read
+concurrency:
+  group: harvest-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-sky-harvest
+            public/arcade/sky-harvest
+            scripts/build-sky-harvest.sh
+            scripts/test-sky-harvest-core.mjs
+            scripts/fixtures/sky-harvest-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance only and reproducible native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/Thesola10/Pyoro/edc9d63244e92946596c67f7af476eb10145055d
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/harvest-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/harvest-readme"
+          test "$(git hash-object "$RUNNER_TEMP/harvest-license")" = 94a9ed024d3859793618152ea559a168bbcbb5e2
+          test "$(git hash-object "$RUNNER_TEMP/harvest-readme")" = 96e1140e7ae700c4a4d5db9968b32bb40b45db3d
+          cmp "$RUNNER_TEMP/harvest-license" public/arcade/sky-harvest/COPYING.txt
+          sh scripts/build-sky-harvest.sh "$RUNNER_TEMP/harvest.wasm"
+          sh scripts/build-sky-harvest.sh "$RUNNER_TEMP/harvest2.wasm"
+          cmp "$RUNNER_TEMP/harvest.wasm" "$RUNNER_TEMP/harvest2.wasm"
+          HARVEST_NATIVE=1 sh scripts/build-sky-harvest.sh "$RUNNER_TEMP/harvest-native"
+          node scripts/test-sky-harvest-core.mjs "$RUNNER_TEMP/harvest-native" "$RUNNER_TEMP/harvest.wasm"
+          if [ -f public/arcade/sky-harvest/core.wasm ]; then
+            cmp "$RUNNER_TEMP/harvest.wasm" public/arcade/sky-harvest/core.wasm
+          else
+            printf 'HARVEST_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/harvest.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/harvest.wasm"
+          git hash-object "$RUNNER_TEMP/harvest.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-sky-harvest/
+            /public/arcade/sky-harvest/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-sky-harvest.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/sky-harvest/SkyHarvest.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify actual cabinet controls, landscapes, 8 harvest quotas, panel damage and height scoring, outcomes and capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-sky-harvest.sh "$RUNNER_TEMP/harvest-screen.wasm"
+          if [ -f public/arcade/sky-harvest/core.wasm ]; then
+            cmp "$RUNNER_TEMP/harvest-screen.wasm" public/arcade/sky-harvest/core.wasm
+          else
+            export HARVEST_TEMP_WASM="$RUNNER_TEMP/harvest-screen.wasm"
+          fi
+          node scripts/test-sky-harvest-browser.mjs
+          if [ "$HARVEST_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-sky-harvest.webp
+            real=harvest-proof/yard--pocket-sky-harvest.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'HARVEST_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          HARVEST_ENGINE: ${{ matrix.engine }}
+          HARVEST_PROOF: harvest-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: harvest-proof-${{ matrix.engine }}
+          path: harvest-proof
+          if-no-files-found: ignore
+
+# Isolated proof, no deployment or main mutation.
