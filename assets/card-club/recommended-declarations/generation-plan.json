@@ -247,7 +247,10 @@
       "トゥルネを宣言！",
       "トゥルネです！",
       "トゥルネ契約で勝負！",
-      "トゥルネで競ります！"
+      "トゥルネで競ります！",
+      "一枚めくって切札を決める！",
+      "一枚めくる契約！",
+      "札をめくって切札を決める！"
     ],
     "cc-nolo": [
       "ノロ！",
@@ -299,7 +302,10 @@
       "トゥを宣言！",
       "トゥで挑戦！",
       "トゥで全勝に挑戦！",
-      "全九トリックに挑戦！"
+      "全九トリックに挑戦！",
+      "九回全部勝つ！",
+      "九トリック全勝に挑戦！",
+      "残りも全部取る！"
     ],
     "cc-bete": [
       "ベートで降ります！",
@@ -340,7 +346,10 @@
       "アバンダンス・デクレアドを宣言！",
       "アバンダンス・デクレアドです！",
       "アバンダンス・デクレアドで！",
-      "十三トリック全勝を宣言！"
+      "十三トリック全勝を宣言！",
+      "十三回全部勝つ！",
+      "十三トリック全部取る！",
+      "全部のトリックを取る！"
     ],
     "cc-hold": [
       "ホールド！",
@@ -382,7 +391,10 @@
       "シュヴァルツを宣言！",
       "シュヴァルツです！",
       "シュヴァルツ、全勝宣言！",
-      "全トリックを宣言！"
+      "全トリックを宣言！",
+      "全部取って勝つ！",
+      "全トリック取ります！",
+      "全勝を宣言！"
     ],
     "cc-open": [
       "オープン！",
@@ -431,7 +443,10 @@
       "ベトリを宣言！",
       "ベトリです！",
       "ベトリ、全敗を狙う！",
-      "ベトリ契約で勝負！"
+      "ベトリ契約で勝負！",
+      "全敗を狙います！",
+      "一勝もしない契約！",
+      "一つも勝たない契約！"
     ],
     "cc-minor": [
       "マイナー！",
@@ -475,7 +490,10 @@
       "シュルクワンシュを宣言！",
       "シュルクワンシュです！",
       "シュルクワンシュ、四倍！",
-      "さらに倍、四倍にします！"
+      "さらに倍、四倍にします！",
+      "四倍で勝負！",
+      "点を四倍にします！",
+      "さらに倍にします！"
     ],
     "cc-belote": [
       "ブロット！",
@@ -489,7 +507,10 @@
       "ルブロットを宣言！",
       "ルブロットです！",
       "ルブロット、完成！",
-      "ルブロットです、組が完成！"
+      "ルブロットです、組が完成！",
+      "切札のペアが完成！",
+      "切札の組がそろった！",
+      "二枚の組が完成！"
     ],
     "cc-ruten": [
       "ルーテン！",
@@ -552,7 +573,10 @@
       "ビンイェルを宣言！",
       "ビンイェルです！",
       "ビンイェル契約で！",
-      "ビンイェルで競ります！"
+      "ビンイェルで競ります！",
+      "二枚めくる契約！",
+      "二枚から切札を選ぶ！",
+      "二枚の切札候補で勝負！"
     ],
     "cc-gask": [
       "ガスク！",
@@ -580,7 +604,10 @@
       "トリンイェルを宣言！",
       "トリンイェルです！",
       "トリンイェル契約で！",
-      "トリンイェルで競ります！"
+      "トリンイェルで競ります！",
+      "三枚めくる契約！",
+      "三枚から切札を選ぶ！",
+      "三枚の切札候補で勝負！"
     ],
     "cc-vira": [
       "ビラ！",
@@ -594,7 +621,10 @@
       "プチ・ミゼールを宣言！",
       "プチ・ミゼールです！",
       "プチ・ミゼールで全敗！",
-      "プチ・ミゼールの契約で！"
+      "プチ・ミゼールの契約で！",
+      "一枚減らして全敗を狙う！",
+      "一枚減らしの全敗契約！",
+      "札を一枚減らして全敗！"
     ],
     "cc-grande-misere": [
       "グラン・ミゼール！",
@@ -749,7 +779,10 @@
     "cc-call": [
       "コール！",
       "コールします！",
-      "コールです！"
+      "コールです！",
+      "ここはコールします！",
+      "コールでいこう！",
+      "コールをお願いします！"
     ],
     "cc-contract-open": [
       "コントラクト！",
@@ -759,7 +792,10 @@
     "cc-canasta": [
       "カナスタ！",
       "カナスタ完成！",
-      "カナスタです！"
+      "カナスタです！",
+      "七枚の組が完成！",
+      "七枚そろった！",
+      "七枚組が完成です！"
     ],
     "cc-ronda": [
       "ロンダ！",
@@ -861,7 +897,10 @@
     "cc-rule-mismatch": [
       "規則に合っていません！",
       "規則に合っていない！",
-      "ルールに合っていません！"
+      "ルールに合っていません！",
+      "ルールとは違う！",
+      "規則と違います！",
+      "ルールに合わない！"
     ],
     "cc-hint": [
       "ヒントを出します！",
@@ -1291,6 +1330,59 @@
         "magic-rei/cc-cuatro",
         "magic-rei/cc-open-misere",
         "magic-rei/cc-redouble"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-c",
+      "head": "a22eb036c26896475bbe58c97ae8890b09d8ca13",
+      "tree": "6a5652f9144e6257f18dceb5ceefa7ab03cdd136",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-c",
+      "runId": 51742316981,
+      "planSHA256": "745093a6f9f3e54ce5f35293b5cd8f57c2e757a6a3e85e7d2abff5dad442e662",
+      "identities": [
+        "high-school-assassin/cc-grand-tourne",
+        "high-school-assassin/cc-petite-misere",
+        "high-school-assassin/cc-tourne",
+        "high-school-assassin/cc-tout",
+        "high-school-bard/cc-grand-tourne",
+        "high-school-caretaker/cc-grand-tourne",
+        "high-school-caretaker/cc-ouvert",
+        "high-school-caretaker/cc-repique",
+        "high-school-caretaker/cc-surcoinche",
+        "high-school-caretaker/cc-tringel",
+        "high-school-caretaker/cc-vingel",
+        "high-school-chef/cc-betli",
+        "high-school-chef/cc-grand-tourne",
+        "high-school-chef/cc-ouvert",
+        "high-school-chef/cc-rebelote",
+        "high-school-chef/cc-repique",
+        "high-school-chef/cc-tringel",
+        "high-school-chef/cc-vingel",
+        "high-school-dodgeball/cc-grand-tourne",
+        "high-school-gardener/cc-abundance-declared",
+        "high-school-gardener/cc-grand-tourne",
+        "high-school-gardener/cc-schwarz",
+        "magic-koharu/cc-bet",
+        "magic-koharu/cc-canasta",
+        "magic-koharu/cc-cuatro",
+        "magic-koharu/cc-open-misere",
+        "magic-koharu/cc-redouble",
+        "magic-koharu/cc-rule-mismatch",
+        "magic-leon/cc-caida",
+        "magic-leon/cc-cuatro",
+        "magic-ren/cc-bet",
+        "magic-ren/cc-cuatro",
+        "magic-riku/cc-bet",
+        "magic-riku/cc-call",
+        "magic-riku/cc-cuatro",
+        "magic-sakuya/cc-cuatro",
+        "magic-sera/cc-bet",
+        "magic-sera/cc-caida",
+        "magic-sera/cc-cuatro",
+        "magic-tsubasa/cc-bet",
+        "magic-tsubasa/cc-cuatro",
+        "magic-yamato/cc-cuatro"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
