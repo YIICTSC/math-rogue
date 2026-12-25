@@ -1,0 +1,17 @@
+Learning Rogue independent area measurement workshop
+Size Matters: Area Studio / サイズマターズ 面積図工室
+Original factual mechanic reference: Size Matters, jaychugstein, Arduboy.
+https://github.com/jaychugstein/Size-Matters/tree/da004e79b593f0be32784505352437fe9b058619
+Pinned original README (mechanical facts only; Git blob 0cb5f626d4bde568b25f945c7d7cc3b491099c30):
+https://github.com/jaychugstein/Size-Matters/blob/da004e79b593f0be32784505352437fe9b058619/README.md
+Author's public page: https://jaychugstein.itch.io/size-matters
+Pinned MIT license (Git blob bd1560bca414c4fea38f5817508f22d29cd35d53):
+https://github.com/jaychugstein/Size-Matters/blob/da004e79b593f0be32784505352437fe9b058619/LICENSE
+The reference is limited to mathematical rules: count occupied cells rather
+than bounding rectangles; compare two areas; find a straight equal-area cut;
+choose two equally sized shapes among three. No original source, sales ROM,
+artwork, levels, text, sounds, music, branding design or expressive assets
+have been used. This original C/WASM implementation independently designs
+its connected cell figures, ring and hole diagrams, difficulty progression,
+three-mode sequence, feedback, score, device controls and display.
+The included MIT text identifies upstream reference provenance only.

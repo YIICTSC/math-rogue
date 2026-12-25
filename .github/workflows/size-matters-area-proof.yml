@@ -1,0 +1,103 @@
+name: Size Matters Area Studio independent pocket proof
+on:
+  push:
+    branches: ['codex/rush-size-matters-area-179']
+permissions:
+  contents: read
+concurrency:
+  group: area-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-size-matters-area
+            public/arcade/size-matters-area-studio
+            scripts/build-size-matters-area.sh
+            scripts/test-size-matters-area-core.mjs
+            scripts/fixtures/size-matters-area-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/jaychugstein/Size-Matters/da004e79b593f0be32784505352437fe9b058619
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/area-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/area-readme"
+          test "$(git hash-object "$RUNNER_TEMP/area-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/area-readme")" = 0cb5f626d4bde568b25f945c7d7cc3b491099c30
+          cmp "$RUNNER_TEMP/area-license" public/arcade/size-matters-area-studio/COPYING.txt
+          grep -F 0cb5f626d4bde568b25f945c7d7cc3b491099c30 public/arcade/size-matters-area-studio/SOURCE.txt
+          sh scripts/build-size-matters-area.sh "$RUNNER_TEMP/area.wasm"
+          sh scripts/build-size-matters-area.sh "$RUNNER_TEMP/area-repeat.wasm"
+          cmp "$RUNNER_TEMP/area.wasm" "$RUNNER_TEMP/area-repeat.wasm"
+          SIZE_NATIVE=1 sh scripts/build-size-matters-area.sh "$RUNNER_TEMP/area-native"
+          node scripts/test-size-matters-area-core.mjs "$RUNNER_TEMP/area-native" "$RUNNER_TEMP/area.wasm"
+          if [ -f public/arcade/size-matters-area-studio/core.wasm ]; then
+            cmp "$RUNNER_TEMP/area.wasm" public/arcade/size-matters-area-studio/core.wasm
+          else
+            printf 'SIZE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/area.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/area.wasm"
+          git hash-object "$RUNNER_TEMP/area.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-size-matters-area/
+            /public/arcade/size-matters-area-studio/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-size-matters-area-studio.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/size-matters-area-studio/SizeMattersArea.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Genuine pocket controls, actual cell-area rules, eight full studios and live gameplay capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-size-matters-area.sh "$RUNNER_TEMP/area-screen.wasm"
+          if [ -f public/arcade/size-matters-area-studio/core.wasm ]; then cmp "$RUNNER_TEMP/area-screen.wasm" public/arcade/size-matters-area-studio/core.wasm; else export SIZE_TEMP_WASM="$RUNNER_TEMP/area-screen.wasm"; fi
+          node scripts/test-size-matters-area-browser.mjs
+          if [ "$SIZE_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-size-matters-area-studio.webp
+            real=area-proof/lab--pocket-size-matters-area-studio.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'SIZE_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          SIZE_ENGINE: ${{ matrix.engine }}
+          SIZE_PROOF: area-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: area-proof-${{ matrix.engine }}
+          path: area-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.

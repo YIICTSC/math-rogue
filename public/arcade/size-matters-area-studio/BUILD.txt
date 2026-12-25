@@ -1,0 +1,8 @@
+Independent native / WebAssembly simulation:
+vendor/learning-rogue-size-matters-area/area.c
+scripts/build-size-matters-area.sh
+Rebuild with clang-19 / lld-19:
+sh scripts/build-size-matters-area.sh
+SIZE_NATIVE=1 sh scripts/build-size-matters-area.sh /tmp/area-native
+node scripts/test-size-matters-area-core.mjs /tmp/area-native public/arcade/size-matters-area-studio/core.wasm
+No upstream source or asset is needed to build or play the workshop.

@@ -1,0 +1,9 @@
+.size-matters-area-studio{display:grid;justify-items:center;min-width:0;width:100%;outline:none}
+.size-matters-area-studio header{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,680px);padding:4px 8px}
+.size-matters-area-studio h1{margin:0;font-size:clamp(14px,3vw,21px)}
+.size-matters-area-studio figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
+.size-matters-area-studio figcaption{height:48px;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;font-size:clamp(10px,2.5vw,12px);line-height:1.15}
+.size-matters-area-studio canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.size-matters-area-studio button{touch-action:none}
+.size-matters-area-studio footer{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 4px;font-size:10px}
+.size-matters-area-studio .area-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
