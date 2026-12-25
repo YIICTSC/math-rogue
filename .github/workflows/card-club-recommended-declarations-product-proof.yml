@@ -1,0 +1,80 @@
+name: Card Club complete recommended declaration speech
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-product-proof']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-recommended-declarations-product-proof
+  cancel-in-progress: false
+jobs:
+  rules-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+      - run: pnpm run typecheck
+      - run: node scripts/verify-card-club-recommended-assets.mjs
+      - run: pnpm run test:table-declarations
+      - run: pnpm run test:card-club
+  browser-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-card-club-browser.mjs --recommended-declaration-voices
+        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}"}
+      - run: node scripts/test-card-club-browser.mjs --declaration-voices
+        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}"}
+  peers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-card-club-browser.mjs --lobby --recommended-declaration-network
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        platform: [web, steam, android]
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.platform == 'web'
+        run: |
+          pnpm run build
+          VERIFY_WEB_MANIFEST=1 node scripts/verify-card-club-recommended-assets.mjs
+      - if: matrix.platform == 'steam'
+        run: pnpm run build:steam
+      - if: matrix.platform == 'android'
+        run: pnpm run build:android
+      - run: node scripts/verify-card-club-recommended-dist-voices.mjs ${{ matrix.platform }}
