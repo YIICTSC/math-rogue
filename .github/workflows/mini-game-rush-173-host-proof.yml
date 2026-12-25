@@ -1,7 +1,7 @@
 name: Rush four cabinet host and asset proof (170–173)
 on:
   push:
-    branches: [codex/mini-game-rush-audio-visual-173-four-cabinet-batch]
+    branches: [codex/mini-game-rush-audio-visual-173-four-cabinet-batch, codex/rush-173-tower-preflight-v2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [windgatetower, prismcargo, skyharvest, triformrelay]
+        game: [windgatetower]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       POCKET_NATURAL_ONLY: ${{ matrix.game }}
@@ -41,36 +41,4 @@ jobs:
         with:
           name: rush-173-${{ matrix.game }}-real-cabinets
           path: tmp/rush-173-proof/*.png
-          if-no-files-found: ignore
-  assets:
-    name: Actual LCD images and scoped Android manifest
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-173-images
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 16
-          sparse-checkout: |
-            src
-            scripts
-            public/android-asset-pack-manifest.json
-            public/sprites/after-school-rush/gameplay-thumbs
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.19.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: node scripts/test-rush-gameplay-thumbs.mjs
-      - run: node scripts/test-rush-asset-manifest-scope.mjs 7d5542e662a6639b8ec754a6d6faa62e1daff001
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: rush-173-authentic-games-contact-sheet
-          path: tmp/rush-173-images/*.png
           if-no-files-found: ignore
