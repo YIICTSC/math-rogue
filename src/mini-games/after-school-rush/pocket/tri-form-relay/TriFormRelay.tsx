@@ -9,10 +9,10 @@ const SAVE='learning-rogue:tri-form-relay:v1',base=import.meta.env.BASE_URL+'arc
 const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D,a:L,d:R,w:U,s:D,z:A,x:B,Enter:A,' ':A,Escape:MENU};
 const copy={
  title:['三形態ロボの採集便','Tri-Form Relay','さんけいたい ロボの さいしゅうびん'],
- cover:['形を変え、門と採集品をすべて通過しよう。','Change form, collect every parcel and pass every gate.','かたちを かえ、しなものを あつめて でぐちへ。'],
+ cover:['形を変え、品を集めて門を抜けよう。','Change form, collect parcels, pass gates.','かたちを かえ、ひろって もんを ぬけよう。'],
  choose:['十字でコースを選び、Aで開始。Bで案内。','Choose a route with the D-pad, A to start, B for guide.','じゅうじで えらぶ。Aで はじめる、Bで あんない。'],
  info:['四角は低い門、ばねは高い足場、翼は長い谷。','Roll fits low gates, Spring reaches high ledges, Sail crosses long gaps.','しかくは ひくい もん、ばねは たかい あしば、つばさは ながい たに。'],
- guide:['左右で移動、A/上でジャンプ、Bで四角→ばね→翼。下で滑空を止める。同じ形の品と門をすべて通り出口へ。','Left/right move, A/up jump, B changes Roll → Spring → Sail. Down ends a glide. Match every parcel and gate.','さゆうで いどう、A/うえで とぶ、Bで かたちを かえる。したで かっくうを とめる。同じ かたちの もんと しなものへ。'],
+ guide:['左右移動、A/上でジャンプ、Bで変形。四角は低い門、ばねは高い足場、翼は長い谷。下で急降下。全品と門をそろえ出口へ。','Left/right move, A/up jump, B morph. Roll: low gate; Spring: high ledge; Sail: long gap. Down dives. Collect all and exit.','さゆう いどう、A/うえ とぶ、B へんけい。しかくは ひくいもん、ばねは たかいあしば、つばさは ながいたに。したで おりる。ぜんぶ あつめよう。'],
  win:['採集完了！ Aで次のコース、Bで一覧。','Relay clear! A: next route; B: list.','さいしゅう クリア！ Aで つぎ、Bで えらぶ。'],
  shortwin:['三つの形で採集便を届けた！','Delivered with all three forms!','3つの かたちで とどけた！'],
  lose:['谷に落ちてしまった。翼で長い谷を越えよう。','Fell into the gap. Use Sail for long crossings.','たにに おちた。つばさで こえよう。'],
