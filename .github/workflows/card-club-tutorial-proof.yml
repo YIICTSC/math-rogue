@@ -1,0 +1,112 @@
+name: Card Club recommended conversation tutorial proof
+on:
+  push:
+    branches: ['codex/card-club-recommended-tutorials-39']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: card-club-tutorial-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  data-and-types:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/android-asset-pack-manifest.json
+            /public/sprites/card-club/tutorial/
+            /public/kotoba-chibi/
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-card-club-tutorial-data.mjs
+      - name: Scoped Android pack and protected sound trees
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:public/sfx/table-declarations)" = 80df6635aeb9d9d273bcc2999a23b17a49f19
+          test "$(git rev-parse HEAD:public/sfx/card-club-recommended-declarations)" = 6a055b0442f9274aa5b64fd8bb89678bca62f114
+          test "$(git rev-parse HEAD:public/kotoba-chibi)" = 1f5c5609f001443669bf6d4b715d84986e92ca3a
+          cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/manifest-before.json"
+          cp src/generated/androidAssetPackVersions.ts "$RUNNER_TEMP/versions-before.ts"
+          node scripts/generate-android-asset-manifest.mjs --update-prefix sprites/card-club/tutorial/
+          cmp public/android-asset-pack-manifest.json "$RUNNER_TEMP/manifest-before.json"
+          cmp src/generated/androidAssetPackVersions.ts "$RUNNER_TEMP/versions-before.ts"
+      - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+  actual-gameplay-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: node scripts/test-card-club-practice-save.mjs
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+  ui-and-voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/kotoba-chibi/
+            /public/sprites/card-club/
+            /public/sprites/mini-game-titles/
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Real normal recommended entry, seven scenes, all cards, quiz, legacy rules and chibi Web Audio
+        run: node scripts/test-card-club-tutorial-browser.mjs
+        env:
+          TUTORIAL_BROWSER: ${{ matrix.browser }}
+          TUTORIAL_PROOF: tutorial-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-club-conversation-${{ matrix.browser }}
+          path: tutorial-proof
+          if-no-files-found: ignore
