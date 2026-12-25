@@ -1,0 +1,72 @@
+name: Card Club four-table preflight
+on:
+  push:
+    branches: ['codex/card-club-recommended-preflight']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-recommended-combined-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NODE_OPTIONS: --max-old-space-size=8192
+jobs:
+  public-game-entry:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: chromium
+            engine: chromium
+            online: '0'
+          - target: real-peer
+            engine: chromium
+            online: '1'
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /assets/card-club/
+            /public/sprites/card-club/
+            /public/sprites/after-school-poker/portraits/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/fonts/
+            /public/ui/
+            /public/sfx/card-club-voices/
+            /public/sfx/table-declarations/
+            /public/sfx/card-game/
+            /public/sfx/high-school-voices/
+            /public/sfx/magic-voices/
+            /public/android-asset-pack-manifest.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/test-recommended-card-club-browser.mjs
+        env:
+          CARD_RECOMMENDED_ENGINE: ${{ matrix.engine }}
+          CARD_RECOMMENDED_ONLINE: ${{ matrix.online }}
+          CARD_RECOMMENDED_PROOF: build/recommended-card-club-ui
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: recommended-card-club-${{ matrix.target }}
+          path: |
+            build/recommended-card-club-ui/*.png
+            build/recommended-card-club-ui/receipt.json
+          if-no-files-found: warn

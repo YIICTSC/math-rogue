@@ -55,6 +55,17 @@ try{
  const expel=bootEle(),ex=expel.extra.recommended,exp=expel.turn;ex.main=Array.from({length:40},(_,i)=>card(3,i%2));ex.main[39]=card(3,0);expel.players[exp].hand=[card(4),card(7,3)];act(expel,{type:'play',cards:[card(4)]});assert(expel.players[exp].out);
  const scored=bootEle(),sd=scored.extra.recommended,first=scored.turn,prophet=(first+1)%4,otherSeat=(first+2)%4;sd.main=[card(3,0)];sd.prophet=prophet;sd.wasProphet[prophet]=true;sd.prophetBefore=3;sd.prophetBonus=4;
  scored.players[first].hand=[card(4,1)];scored.players[prophet].hand=[card(10),card(11),card(12),card(13),card(1)];scored.players[otherSeat].hand=[2,3,4,5,6,7,8];act(scored,{type:'play',cards:[card(4,1)]});assert.equal(scored.turn,prophet);act(scored,{type:'accept'});assert.equal(scored.phase,'round');assert.equal(scored.players[first].score,11);assert.equal(scored.players[prophet].score,7);assert.equal(scored.players[scored.dealer].score,6);
+ // A nearly exhausted stock with an actual rejected string introduces a
+ // fresh pack. Preserve each prior physical card in the checkpoint history.
+ const refill=bootEle(),rf=refill.extra.recommended,rfp=refill.turn;
+ const baseColour=c=>Math.floor((c%54)/13)===0||Math.floor((c%54)/13)===3;
+ const wrongRefill=refill.players[rfp].hand.find(c=>baseColour(c)===baseColour(rf.main[0]));
+ assert(wrongRefill!==undefined,'checkpoint has an actually rejected card');
+ rf.sides.push({after:1,cards:refill.stock.splice(0,refill.stock.length-4)});
+ act(refill,{type:'play',cards:[wrongRefill]});
+ assert.equal(rf.packs,3);assert.equal(refill.players[rfp].hand.length,13);
+ const rfPhysical=[...refill.stock,...refill.discard,...refill.table,...refill.players.flatMap(p=>p.hand),...rf.main,...rf.sides.flatMap(t=>t.cards)];
+ assert.equal(rfPhysical.length,156);assert.equal(new Set(rfPhysical).size,156);
  // Match CPU, physical inventory and private view conservation through all seats.
  let matches=0,commands=0,prophecies=0,maxPacks=0;
  for(const id of ['doudizhu','eleusis'])for(const n of definition(id).players)for(const seed of [1,19,42]){

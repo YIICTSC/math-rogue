@@ -758,6 +758,6 @@
 .cc-recommended-cards{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0;}
 .card-club .cc-recommended-cards .cc-card{width:clamp(25px,4.5vmin,45px);height:clamp(38px,6.7vmin,67px);font-size:.82em;flex:none;}
 .card-club .cc-recommended-cards .cc-card:has(:is(b)){transform:none;}
-.cc-recommended-action-pages{display:flex;justify-content:center;gap:12px;align-items:center;position:relative;}
-.cc-recommended-action-pages button{min-width:44px;min-height:35px;}
+.card-club .cc-recommended-page-control{min-width:44px;min-height:44px;color:#f9db94;font-size:.78em;}
+.card-club .cc-recommended-cards .cc-card:enabled{width:clamp(44px,5vmin,56px);height:clamp(62px,7vmin,80px);}
 @media(max-width:600px){.cc-recommended-filter button{max-width:100%;}.cc-recommended-filter p{font-size:.73rem;}}

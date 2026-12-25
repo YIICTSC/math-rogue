@@ -46,7 +46,7 @@ export function ClubSeats({ view, l, unit, seated = false }: SeatsProps) {
                 <span>
                   {l('得点', 'Score')} {view.game === 'golf' ? -player.score : player.score}
                   {['99add', 'schwimmen', 'rantergo', 'petrangola'].includes(view.game) && ` · ♥${player.lives}`}
-                  {isTrick && ` · ${player.tricks}/${player.bid ?? '—'}`}
+                  {isTrick && (view.extra.recommendedView ? ` · ${l('獲得', 'Won')} ${player.tricks}` : ` · ${player.tricks}/${player.bid ?? '—'}`)}
                 </span>
               )}
             </div>
