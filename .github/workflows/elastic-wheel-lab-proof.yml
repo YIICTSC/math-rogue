@@ -1,0 +1,84 @@
+name: Elastic Wheel Lab isolated proof
+on:
+  push:
+    branches: ['codex/rush-elastic-wheel-lab-182']
+    paths:
+      - '.github/workflows/elastic-wheel-lab-proof.yml'
+      - 'vendor/learning-rogue-elastic-wheel/**'
+      - 'public/arcade/elastic-wheel-lab/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-elastic-wheel-lab.webp'
+      - 'src/mini-games/after-school-rush/pocket/elastic-wheel-lab/**'
+      - 'scripts/build-elastic-wheel.sh'
+      - 'scripts/test-elastic-wheel-*.mjs'
+      - 'scripts/fixtures/elastic-wheel-lab-driver.mjs'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact license and factual README, native/WASM reproducibility
+        run: |
+          set -eu
+          src=https://raw.githubusercontent.com/jaychugstein/Tire-Tester/929922d0c6168e15cc3ffba841e3e8402cfd7698
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/wheel-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/wheel-readme"
+          test "$(git hash-object "$RUNNER_TEMP/wheel-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/wheel-readme")" = 85600f1a4dedb934ef7ee3bf96664fd38c7dd5fc
+          cmp "$RUNNER_TEMP/wheel-license" public/arcade/elastic-wheel-lab/COPYING.txt
+          sh scripts/build-elastic-wheel.sh "$RUNNER_TEMP/core.wasm"
+          sh scripts/build-elastic-wheel.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
+          if [ -f public/arcade/elastic-wheel-lab/core.wasm ]; then cmp "$RUNNER_TEMP/core.wasm" public/arcade/elastic-wheel-lab/core.wasm; else printf 'WHEEL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\\n'; fi
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          WHEEL_NATIVE=1 sh scripts/build-elastic-wheel.sh "$RUNNER_TEMP/wheel-native"
+          node scripts/test-elastic-wheel-native.mjs "$RUNNER_TEMP/wheel-native" "$RUNNER_TEMP/core.wasm"
+  browser:
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/elastic-wheel-lab/ElasticWheelLab.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet operation and screenshot
+        run: |
+          set -eu
+          sh scripts/build-elastic-wheel.sh "$RUNNER_TEMP/core.wasm"
+          if [ -f public/arcade/elastic-wheel-lab/core.wasm ]; then cmp "$RUNNER_TEMP/core.wasm" public/arcade/elastic-wheel-lab/core.wasm; else printf 'WHEEL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\\n'; fi
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          WHEEL_TEMP_WASM="$RUNNER_TEMP/core.wasm" node scripts/test-elastic-wheel-browser.mjs
+          test -s wheel-proof/yard--pocket-elastic-wheel-lab.webp
+          if [ "${{ matrix.engine }}" = chromium ]; then
+            if [ -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-elastic-wheel-lab.webp ]; then cmp wheel-proof/yard--pocket-elastic-wheel-lab.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-elastic-wheel-lab.webp; else printf 'WHEEL_GAMEPLAY_WEBP='; base64 -w0 wheel-proof/yard--pocket-elastic-wheel-lab.webp; printf '\\n'; fi
+            sha256sum wheel-proof/yard--pocket-elastic-wheel-lab.webp
+          fi
+        env:
+          WHEEL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: elastic-wheel-${{ matrix.engine }}-proof
+          path: wheel-proof
+          if-no-files-found: ignore
