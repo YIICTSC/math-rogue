@@ -1,0 +1,9 @@
+Learning Rogue independent implementation rights notice
+The independently authored simulation, graphics, tests and user interface
+distributed here are Learning Rogue project code and artwork under the
+repository's applicable terms. No upstream Alignment source or expressional
+assets are included. The upstream project is separately distributed by
+schneiderik under GNU GPL version 3:
+https://github.com/schneiderik/alignment/blob/79a00cf14dc43734710e9cf1946b097f548c0ed1/LICENSE
+No claim is made to upstream copyrights, names or trademarks.
+See SOURCE.txt for the narrow factual reference and exact provenance.

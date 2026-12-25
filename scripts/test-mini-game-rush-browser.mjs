@@ -163,6 +163,10 @@ const expected=[
  "lab/pocket-prism-cargo-path",
  "yard/pocket-sky-harvest",
  "yard/pocket-tri-form-relay",
+ "yard/pocket-banana-reaper-orchard-bell",
+ "yard/pocket-radical-gear-workshop",
+ "lab/pocket-alignment-twinstone",
+ "lab/pocket-shape-rotation-atelier",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

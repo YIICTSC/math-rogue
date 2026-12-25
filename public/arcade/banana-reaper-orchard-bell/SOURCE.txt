@@ -1,0 +1,9 @@
+Banana Reaper: Orchard Bell / バナナリーパー 実りの鐘
+Original rule reference: BananaReaper, poevoid, April 2025 Banana-themed Arduboy jam.
+Repository: https://github.com/poevoid/BananaReaper
+Pinned reference: d61cfa6cf607b419118cf783c5582b0dd3719838
+Public README: https://github.com/poevoid/BananaReaper/blob/d61cfa6cf607b419118cf783c5582b0dd3719838/README.md
+README git blob: eae5048d11d688940664a6291d81515cb7d25117
+Upstream license: GPLv3, https://github.com/poevoid/BananaReaper/blob/d61cfa6cf607b419118cf783c5582b0dd3719838/LICENSE
+LICENSE git blob: f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+Learning Rogue consulted only the README's factual rule: harvest when ripe to gain points; premature harvest loses points. This cabinet is a new independently developed game with original source, art, UI, fields, score targets, labels and no sound. No upstream code, compiled ROM, graphics, music, sound or level data was read, copied or distributed. COPYING.txt is the referenced upstream license text, not a claim that the separate implementation contains upstream source.
