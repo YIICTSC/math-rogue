@@ -1,0 +1,91 @@
+name: Star Sigil Atelier isolated proof
+on:
+  push:
+    branches: ['codex/rush-star-sigil-atelier-178']
+    paths:
+      - '.github/workflows/star-sigil-atelier-proof.yml'
+      - 'vendor/learning-rogue-star-sigil/**'
+      - 'public/arcade/star-sigil-atelier/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-star-sigil-atelier.webp'
+      - 'src/mini-games/after-school-rush/pocket/star-sigil-atelier/**'
+      - 'scripts/build-star-sigil.sh'
+      - 'scripts/test-star-sigil-*.mjs'
+      - 'scripts/fixtures/star-sigil-atelier-driver.mjs'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-star-sigil
+            public/arcade/star-sigil-atelier
+            scripts/build-star-sigil.sh
+            scripts/test-star-sigil-native.mjs
+            scripts/fixtures/star-sigil-atelier-driver.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact license and factual README, native/WASM reproducibility
+        run: |
+          set -eu
+          src=https://raw.githubusercontent.com/inajob/arduboy-apprentice-wizard/a3f3a1d95deb3d4caf559e84969288499a23241f
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/star-sigil-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/star-sigil-readme"
+          test "$(git hash-object "$RUNNER_TEMP/star-sigil-license")" = b895c1b5133175040da62d2c5d75a7a5d8e90922
+          test "$(git hash-object "$RUNNER_TEMP/star-sigil-readme")" = a442652e3151b4cc3c6e4bbe12c6964a7a270c46
+          cmp "$RUNNER_TEMP/star-sigil-license" public/arcade/star-sigil-atelier/COPYING.txt
+          sh scripts/build-star-sigil.sh "$RUNNER_TEMP/core.wasm"
+          sh scripts/build-star-sigil.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
+          printf 'SIGIL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\n'
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          SIGIL_NATIVE=1 sh scripts/build-star-sigil.sh "$RUNNER_TEMP/star-sigil-native"
+          node scripts/test-star-sigil-native.mjs "$RUNNER_TEMP/star-sigil-native" "$RUNNER_TEMP/core.wasm"
+  browser:
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/star-sigil-atelier/StarSigilAtelier.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet operation and screenshot
+        run: |
+          set -eu
+          sh scripts/build-star-sigil.sh
+          sha256sum public/arcade/star-sigil-atelier/core.wasm
+          git hash-object public/arcade/star-sigil-atelier/core.wasm
+          node scripts/test-star-sigil-browser.mjs
+          test -s sigil-proof/lab--pocket-star-sigil-atelier.webp
+          if [ "${{ matrix.engine }}" = chromium ]; then
+            printf 'SIGIL_THUMB_WEBP_BASE64='; base64 -w0 sigil-proof/lab--pocket-star-sigil-atelier.webp; printf '\n'
+            sha256sum sigil-proof/lab--pocket-star-sigil-atelier.webp
+            git hash-object sigil-proof/lab--pocket-star-sigil-atelier.webp
+          fi
+        env:
+          SIGIL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-sigil-${{ matrix.engine }}-proof
+          path: sigil-proof
+          if-no-files-found: ignore
