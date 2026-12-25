@@ -1,0 +1,11 @@
+Symmetry Ring Workshop / 輪紋の対称連鎖 (independent Learning Rogue educational craft puzzle)
+
+Factual rule reference: Ben Schraeder's separately named Attaboy, a nonofficial Arduboy adaptation.
+Pinned public repository: https://github.com/schraederbr/Atomas-Arduboy/tree/34ad5d2b049fa546c87f65a63bec1b6178b79396
+Pinned LICENSE Git blob 78cbcc2cb3054d633be869e3e51b48664879714f (MIT, Ben Schraeder 2023; exact COPYING.txt).
+Pinned README.md Git blob 0c00f3773e07804127aa3b2c3c9a133231de5c1e. It acknowledges the separate mobile game Atomas by Sirnic Interactive. That commercial original is not covered by the port MIT license, and no permissive original license is claimed.
+Original publisher first-party public factual rule description: https://sirnic.com/atomas/ ; https://play.google.com/store/apps/details?id=com.sirnic.atomas
+
+Only the narrowly factual, general ideas of a circular sequence, selected-position insertion, opposite equal-pair reduction, rearrangement and capacity loss inspired this original paper-craft puzzle. The user selects a gap and inserts patterned paper or an independent ribbon. Equal flanks around the ribbon fold into the next printed rank; further folds require precisely the newly formed rank on both sides. A single physical pocket stores, swaps and reinserts a paper tab, with finite action budget and authored completion conditions for actual crafted rank, chain length, total folds, ring size, reused pocket, swaps and wrapped folds. All geometric layouts, ranking rules, visual paper tickets, number/shape cues, names, scoring, capacities, stages, interface, and source code are newly made.
+
+No original commercial or port source code, original element data or progression, branding/theme, text, levels, UI art, music, audio, ROM, game distributions, fonts, imagery, or sprites were read, downloaded or reproduced. No chemical theme or periodic table is present. Intentionally silent. The MIT license is exact port provenance only.
