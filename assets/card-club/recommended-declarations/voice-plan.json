@@ -4,63 +4,48 @@
   "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
   "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
   "steps": 40,
-  "seed": "cardclub-first-audition",
-  "phase": "Non-public qualified audition only, no main or user playback changes.",
+  "seed": "cardclub-recommended-rf40-production-cross-wave-retake-n",
+  "phase": "Cross-wave retake-n: 3 missing actual public declarations only; preserve 2573 accepted clips and last initial shard. Bete means host-validated concession of the chosen contract, not an auction pass.",
   "actors": [
     {
-      "id": "high-school-warrior",
-      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
-      "reference": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
-      "referenceGitBlob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
-      "referenceSHA256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
+      "id": "magic-madoka",
+      "caption": "女性高校生の魔法主人公。声質、音高、年齢感は参照の本人と同じ。友人に短い一言を自然な速さで一息で言い切る。途中でためらわず、明瞭な日本語。BGMと効果音なし。",
+      "reference": "public/sfx/magic-voices/MADOKA/attack-1.ogg",
+      "referenceGitBlob": "3257e5c28aa4b5ad4a735aa0bedd8c62a379748c",
+      "referenceSHA256": "c1fbd1bf012ab8a30f0d99137dfe842b0b5cdc72104492bb8035e4ee0e4d65be",
       "lines": {
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
-        ],
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-bete": [
+          "ここで降ります！",
+          "ここで降参します！",
+          "この契約を降ります！"
         ]
       }
     },
     {
-      "id": "magic-akari",
-      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
-      "reference": "public/sfx/magic-voices/AKARI/attack-1.ogg",
-      "referenceGitBlob": "585c78761dd8140e9050ee62feceaafea7e999f8",
-      "referenceSHA256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
+      "id": "magic-tsubasa",
+      "caption": "高校生の女性魔法主人公。熱血で率直な明るい中高音。短い言葉を勢いよく届け、仲間を鼓舞する場面ではまっすぐ熱く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照本人の声と音高で、すばやく一息で明瞭な宣言。語尾に余計な発声は付けない。",
+      "reference": "public/sfx/magic-voices/TSUBASA/attack-1.ogg",
+      "referenceGitBlob": "7cd299bbfb8191c8d0295e60a1512c77740f07ea",
+      "referenceSHA256": "fbb08c9e06735bc9407b593ffd982d58db493f727d153e6f9c1a4e7660713b87",
       "lines": {
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
-        ],
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-grand-tourne": [
+          "黒いエース二枚の契約！",
+          "黒のエース二枚で勝負！",
+          "黒エース二枚の契約！"
         ]
       }
     },
     {
-      "id": "magic-rei",
-      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
-      "reference": "public/sfx/magic-voices/REI/attack-1.ogg",
-      "referenceGitBlob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
-      "referenceSHA256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
+      "id": "magic-yamato",
+      "caption": "高校生の男性魔法主人公。ぶっきらぼうで熱い低めの声。乱暴な語尾の奥に情の厚さを持ち、守る台詞は腹から強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照本人の声と音高で、すばやく一息で明瞭な宣言。語尾に余計な発声は付けない。",
+      "reference": "public/sfx/magic-voices/YAMATO/attack-1.ogg",
+      "referenceGitBlob": "cf812ca1d5037df1d0575daa6c8bfcd5f32759a7",
+      "referenceSHA256": "3a756a80587a8df302f326c80b22731f74eb838b4b1dc5289c4ce3e2de6b7967",
       "lines": {
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
-        ],
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-grand-tourne": [
+          "黒いエース二枚の契約！",
+          "黒のエース二枚で勝負！",
+          "黒エース二枚の契約！"
         ]
       }
     }
@@ -69,9 +54,19 @@
     {
       "id": 0,
       "actors": [
-        "high-school-warrior",
-        "magic-akari",
-        "magic-rei"
+        "magic-madoka"
+      ]
+    },
+    {
+      "id": 1,
+      "actors": [
+        "magic-tsubasa"
+      ]
+    },
+    {
+      "id": 2,
+      "actors": [
+        "magic-yamato"
       ]
     }
   ]
