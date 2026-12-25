@@ -32,3 +32,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: node scripts/test-recommended-table-games.mjs
+      - run: node scripts/test-recommended-table-dou-eleusis.mjs
