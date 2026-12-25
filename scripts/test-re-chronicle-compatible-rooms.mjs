@@ -23,25 +23,81 @@ try{
   const {loadHeroSprites}=await import('/src/mini-games/re-chronicle/renderHeroes.js');
   const {createChronicle,ROOMS,VIEW_HEIGHT,VIEW_WIDTH,stepChronicle,neutralInput}=await import('/src/mini-games/re-chronicle/simulation.ts');
   const {newChronicleProgress,ROOM_IDS,ALL_ROOM_IDS}=await import('/src/mini-games/re-chronicle/save.ts');
+  // Reproduce the observed Windows failure deterministically: accelerated
+  // tile uploads can become blank after GL initialization fails, without a
+  // thrown 2D error. Record the requested backing mode and suppress only
+  // non-CPU tile uploads in this isolated no-WebGL test.
+  const options=new WeakMap(),tileData=new WeakMap(),roomTiles=new Set();
+  const get=HTMLCanvasElement.prototype.getContext,put=CanvasRenderingContext2D.prototype.putImageData,draw=CanvasRenderingContext2D.prototype.drawImage;
+  let uploads=0,dropped=0,matched=0;
+  HTMLCanvasElement.prototype.getContext=function(type,opts,...rest){
+    const ctx=get.call(this,type,opts,...rest);
+    if(type==='2d'&&ctx&&!options.has(this))options.set(this,opts??{});
+    return ctx;
+  };
+  CanvasRenderingContext2D.prototype.putImageData=function(image,...args){
+    if(new Error().stack?.includes('bakeLayer')){
+      uploads++;tileData.set(this.canvas,image);roomTiles.add(this.canvas);
+      if(options.get(this.canvas)?.willReadFrequently!==true){dropped++;return;}
+    }
+    return put.call(this,image,...args);
+  };
+  CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+    draw.call(this,src,...args);
+    const image=tileData.get(src);
+    if(!image||!this.canvas.classList.contains('rc-compatibility')||args.length!==2)return;
+    const [dx,dy]=args,loX=Math.max(0,-dx),hiX=Math.min(image.width,this.canvas.width-dx),loY=Math.max(0,-dy),hiY=Math.min(image.height,this.canvas.height-dy);
+    // Opaque baked pixels must physically reach the visible playfield.
+    for(let y=loY;y<hiY;y++)for(let x=loX;x<hiX;x++){
+      const i=(y*image.width+x)*4;if(image.data[i+3]!==255)continue;
+      const pixel=this.getImageData(x+dx,y+dy,1,1).data;
+      if([0,1,2,3].some(k=>Math.abs(pixel[k]-image.data[i+k])>1))
+        throw Error('Baked static layer failed to reach actual canvas pixel');
+      matched++;return;
+    }
+  };
   const art=await loadHeroSprites(),canvas=document.querySelector('#stage');
   canvas.width=VIEW_WIDTH;canvas.height=VIEW_HEIGHT;
   const school=openSchool(canvas,null,false,art,VIEW_WIDTH);
-  const proofs=[];
+  const proofs=[];let restored=false;
   try{
    for(const room of ALL_ROOM_IDS){
     const progress={...newChronicleProgress(),room,cleared:true,leap:true,akariJoined:true,renJoined:true,hero:'ronin'};
     const game=createChronicle(progress,VIEW_WIDTH,false);
-    school.draw(game,true);
-    const layer=document.querySelector('.rc-compatibility'),ctx=layer.getContext('2d'),image=ctx.getImageData(0,0,layer.width,layer.height),colors=new Set();
+    const geometry=ROOMS[room],floor=geometry.floorSegments?.[0]??[0,geometry.width];
+    game.camera=Math.max(0,Math.min(geometry.width-VIEW_WIDTH,floor[0]));
+    game.cameraY=Math.max(0,Math.min((geometry.height??VIEW_HEIGHT)-VIEW_HEIGHT,geometry.floor-300));
+    const previousMatched=matched,previousUploads=uploads;
+    roomTiles.clear();school.draw(game,true);
+    if(uploads<=previousUploads||matched<=previousMatched)throw Error(room+' no visible static tiles actually drawn');
+    if(dropped)throw Error(room+' used GPU-backed static tiles after fallback');
+    const layer=document.querySelector('.rc-compatibility');
+    if(options.get(layer)?.willReadFrequently!==true)throw Error('Fallback output is not CPU-backed');
+    if(room==='hall'){
+      const ctx=layer.getContext('2d'),pixel=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
+      const anchors=[[260,254],[260,257],[395,166],[395,169],[400,300],[400,310]];
+      const initial=anchors.map(([x,y])=>pixel(x,y));
+      if(initial[0][0]<170||initial[2][0]<170||initial[4][0]<160||initial[5][0]>125)
+        throw Error('First room two platforms/floor missing: '+JSON.stringify(initial));
+      const touched=[...roomTiles];
+      if(!touched.length)throw Error('No layer tiles recorded');
+      for(const tile of touched)tile.getContext('2d').clearRect(0,0,tile.width,tile.height);
+      touched[0].dispatchEvent(new Event('contextrestored'));
+      school.draw(game,true);
+      const next=anchors.map(([x,y])=>pixel(x,y));
+      if(JSON.stringify(initial)!==JSON.stringify(next))throw Error('Static terrain not rebaked after 2D restoration');
+      restored=true;
+    }
+    const ctx=layer.getContext('2d'),image=ctx.getImageData(0,0,layer.width,layer.height),colors=new Set();
     for(let i=0;i<image.data.length;i+=4*29)colors.add((image.data[i]<<16)|(image.data[i+1]<<8)|image.data[i+2]);
     if(colors.size<10)throw Error(room+' failed to present authored scenery');
     if(!document.querySelector('.rc-illustrations'))throw Error(room+' missing actual hero sheet overlay');
     proofs.push([room,colors.size,game.progress.room]); 
     if(room==='hall'||room==='cavern'||room==='gravityGallery'||room===ALL_ROOM_IDS.at(-1))document.body.dataset.lastRoom=room;
    }
-   return {main:ROOM_IDS.length,all:ALL_ROOM_IDS.length,rooms:proofs,mode:canvas.dataset.rcRenderer};
+   return {main:ROOM_IDS.length,all:ALL_ROOM_IDS.length,rooms:proofs,mode:canvas.dataset.rcRenderer,uploads,dropped,matched,restored};
   }finally{school.dispose();if(document.querySelector('.rc-compatibility')||document.querySelector('.rc-illustrations'))throw Error('compatibility renderer leaks its overlays');}
  });
  assert.equal(data.main,100);assert.equal(data.all,data.rooms.length);assert.equal(data.mode,'canvas2d');assert.deepEqual(errors,[]);
- assert(data.rooms.every(([room,colors,actual])=>room===actual&&colors>=10));console.log('PASS same PixelCore bakes / actual hero layers / Canvas compatibility for all rooms',JSON.stringify(data));
+ assert(data.rooms.every(([room,colors,actual])=>room===actual&&colors>=10));assert.ok(data.restored);assert.equal(data.dropped,0);assert.ok(data.matched>=data.all);console.log('PASS same PixelCore bakes / actual hero layers / Canvas compatibility for all rooms',JSON.stringify(data));
 }finally{await browser?.close();server.kill('SIGTERM');}

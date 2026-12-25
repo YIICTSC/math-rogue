@@ -30,29 +30,27 @@
 .rc-controls .rc-emblem--jump {min-width:59px;min-height:55px;}
 .rc-controls .rc-emblem--jump .rc-action-icon {width:32px!important;height:32px!important;}
 .rc-controls .rc-emblem--attack {min-width:52px;min-height:49px;}
-@media (pointer:coarse), (max-width:850px) {
-  .rc-controls {display:grid;grid-template-columns:minmax(122px,1fr) auto minmax(130px,1fr);
-    align-items:center;gap:4px;justify-content:initial;overflow:visible;}
-  .rc-controls .rc-directions {
-    justify-self:start;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,29px);
-    gap:3px 0;align-items:center;z-index:1;
-  }
-  .rc-controls .rc-directions::after {content:"";grid-area:2/2;width:23px;height:23px;justify-self:center;
-    border:1px solid #6b6687;border-radius:6px;transform:rotate(45deg);background:#232035;pointer-events:none;}
-  .rc-controls .rc-direction--up {grid-area:1/2;transform:translateY(-2px);}
-  .rc-controls .rc-direction--left {grid-area:2/1;}
-  .rc-controls .rc-direction--right {grid-area:2/3;}
-  .rc-controls .rc-direction--down {grid-area:3/2;transform:translateY(2px);}
-  .rc-controls .rc-control-group {
-    justify-self:end;display:grid;grid-template-columns:44px 49px 58px;grid-template-rows:44px 44px;
-    align-items:center;justify-items:center;gap:3px;
-  }
-  .rc-controls .rc-emblem--dash {grid-area:1/1;}
-  .rc-controls .rc-emblem--cast {grid-area:2/1;}
-  .rc-controls .rc-emblem--attack {grid-area:1/2/3/3;}
-  .rc-controls .rc-emblem--jump {grid-area:1/3/3/4;min-width:58px;min-height:58px;}
-  .rc-controls .rc-context {min-width:0;}
+.rc-controls {display:grid;grid-template-columns:minmax(122px,1fr) auto minmax(130px,1fr);
+  align-items:center;gap:4px;justify-content:initial;overflow:visible;}
+.rc-controls .rc-directions {
+  justify-self:start;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,29px);
+  gap:3px 0;align-items:center;z-index:1;
 }
+.rc-controls .rc-directions::after {content:"";grid-area:2/2;width:23px;height:23px;justify-self:center;
+  border:1px solid #6b6687;border-radius:6px;transform:rotate(45deg);background:#232035;pointer-events:none;}
+.rc-controls .rc-direction--up {grid-area:1/2;transform:translateY(-2px);}
+.rc-controls .rc-direction--left {grid-area:2/1;}
+.rc-controls .rc-direction--right {grid-area:2/3;}
+.rc-controls .rc-direction--down {grid-area:3/2;transform:translateY(2px);}
+.rc-controls .rc-control-group {
+  justify-self:end;display:grid;grid-template-columns:44px 49px 58px;grid-template-rows:44px 44px;
+  align-items:center;justify-items:center;gap:3px;
+}
+.rc-controls .rc-emblem--dash {grid-area:1/1;}
+.rc-controls .rc-emblem--cast {grid-area:2/1;}
+.rc-controls .rc-emblem--attack {grid-area:1/2/3/3;}
+.rc-controls .rc-emblem--jump {grid-area:1/3/3/4;min-width:58px;min-height:58px;}
+.rc-controls .rc-context {min-width:0;}
 @media (orientation:portrait) {
   .rc-controls {padding:3px 0 max(5px,env(safe-area-inset-bottom))!important;grid-template-columns:1fr 1fr;}
   .rc-controls .rc-context {grid-area:1/1/2/3;min-height:0;}
@@ -100,13 +98,45 @@
 /* The switch belongs to the action pad beside Cast, not the spell-guide MP meter.
    Keep the three original columns anchored and reserve a real hit target on either hand. */
 .rc-controls button.rc-emblem--swap {--seal-mid:#5a413b;--seal-edge:#edbb82;}
-@media (pointer:coarse), (max-width:850px) {
-  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) {
-    grid-template-columns:44px 44px 49px 58px;
+.rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) {
+  grid-template-columns:44px 44px 49px 58px;
+}
+.rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--dash {grid-area:1/2;}
+.rc-field[data-fullscreen] .rc-actions .rc-emblem--swap {grid-area:2/1;}
+.rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--cast {grid-area:2/2;}
+.rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--attack {grid-area:1/3/3/4;}
+.rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--jump {grid-area:1/4/3/5;}
+
+/* Match the phone's cross and diamond pads on desktop as well. Fine-pointer
+   landscape displays can afford slightly larger targets without changing the
+   mobile sizes or keyboard/gamepad bindings. */
+@media (pointer:fine) and (orientation:landscape) and (min-width:851px) {
+  .rc-field .rc-controls {--rc-pc-pad:clamp(44px,6.2vh,58px);}
+  .rc-controls .rc-directions {
+    grid-template-columns:repeat(3,var(--rc-pc-pad));
+    grid-template-rows:repeat(3,calc(var(--rc-pc-pad)*.66));
   }
-  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--dash {grid-area:1/2;}
-  .rc-field[data-fullscreen] .rc-actions .rc-emblem--swap {grid-area:2/1;}
-  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--cast {grid-area:2/2;}
-  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--attack {grid-area:1/3/3/4;}
-  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--jump {grid-area:1/4/3/5;}
+  .rc-controls button.rc-direction {width:var(--rc-pc-pad);height:var(--rc-pc-pad);}
+  .rc-controls .rc-directions::after {width:calc(var(--rc-pc-pad)*.52);height:calc(var(--rc-pc-pad)*.52);}
+  .rc-controls .rc-control-group {
+    grid-template-columns:var(--rc-pc-pad) calc(var(--rc-pc-pad)*1.12) calc(var(--rc-pc-pad)*1.32);
+    grid-template-rows:repeat(2,var(--rc-pc-pad));
+  }
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) {
+    grid-template-columns:var(--rc-pc-pad) var(--rc-pc-pad) calc(var(--rc-pc-pad)*1.12) calc(var(--rc-pc-pad)*1.32);
+  }
+  .re-chronicle .rc-controls .rc-control-group button.rc-emblem {
+    inline-size:var(--rc-pc-pad);block-size:var(--rc-pc-pad);
+    min-inline-size:var(--rc-pc-pad);min-block-size:var(--rc-pc-pad);
+  }
+  .re-chronicle .rc-controls .rc-control-group button.rc-emblem--attack {
+    inline-size:calc(var(--rc-pc-pad)*1.10);block-size:calc(var(--rc-pc-pad)*1.14);
+    min-inline-size:calc(var(--rc-pc-pad)*1.10);min-block-size:calc(var(--rc-pc-pad)*1.14);
+  }
+  .re-chronicle .rc-controls .rc-control-group button.rc-emblem--jump {
+    inline-size:calc(var(--rc-pc-pad)*1.32);block-size:calc(var(--rc-pc-pad)*1.32);
+    min-inline-size:calc(var(--rc-pc-pad)*1.32);min-block-size:calc(var(--rc-pc-pad)*1.32);
+  }
+  .rc-controls .rc-action-icon {width:calc(var(--rc-pc-pad)*.59)!important;height:calc(var(--rc-pc-pad)*.59)!important;}
+  .rc-controls .rc-emblem--jump .rc-action-icon {width:calc(var(--rc-pc-pad)*.73)!important;height:calc(var(--rc-pc-pad)*.73)!important;}
 }

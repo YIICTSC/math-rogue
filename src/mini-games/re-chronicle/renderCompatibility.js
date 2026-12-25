@@ -25,7 +25,7 @@ const pointList=p=>typeof p[0]==='number'?Array.from({length:p.length>>1},(_,i)=
 // PixelCore albedo alpha is the occluder, NOT transparency. Depth 0 is empty.
 // Convert real baked layers to bounded tiles on first use of each room. This
 // preserves windows, cutouts, original shapes and parallax without GPU reads.
-function bakeLayer(layer,env){
+function bakeLayer(layer,env,onRestore){
   const tiles=[],{width,height,albedo,aux}=layer;
   const far=layer.z>.65,ambient=env.ambient?.[far?'far':'near']??[.3,.3,.3];
   const sky=env.sun?.color??[1,1,1],sun=env.sun?.dir??[-.4,.85];
@@ -49,8 +49,13 @@ function bakeLayer(layer,env){
     }
     if(!visible)continue;
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Compatibility layer canvas unavailable');
-    ctx.putImageData(image,0,0);tiles.push({x,y,w,h,canvas});
+    // A failed GL program/context can invalidate accelerated 2D tile backing
+    // on ANGLE/D3D11 without throwing when drawImage reads the tile. Keep the
+    // baked terrain on a software-backed 2D surface instead.
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Compatibility layer canvas unavailable');
+    ctx.putImageData(image,0,0);
+    canvas.addEventListener('contextrestored',onRestore);
+    tiles.push({x,y,w,h,canvas});
   }
   return {layer,tiles};
 }
@@ -114,11 +119,27 @@ function primitives(queue,fx=false){
 }
 export function createChronicleCompatibilityRenderer(canvas,{width,height}){
   canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas 2D is unavailable');
+  // Keep both the destination and its static layer tiles CPU-backed. This
+  // avoids sharing the failed GPU backing while the dynamic frame recovers.
+  const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});if(!ctx)throw Error('Canvas 2D is unavailable');
   ctx.imageSmoothingEnabled=false;
-  let camera={x:0,y:0},env={},layers=[],disposed=false;
+  let camera={x:0,y:0},env={},layers=[],sourceLayers=[],disposed=false,needsRebake=false;
   const shapes=[],lights=[],batch=primitives(shapes),fx=primitives(shapes,true);
-  function clearLayers(){for(const {tiles} of layers)for(const t of tiles){t.canvas.width=0;t.canvas.height=0;}layers=[];}
+  // A 2D context restoration also invalidates its stored bitmap. Rebuild
+  // from the already-authored PixelCore layer bytes on the next frame,
+  // never from a possibly emptied backing surface.
+  function onRestore(){if(!disposed){needsRebake=true;ctx.imageSmoothingEnabled=false;}}
+  canvas.addEventListener('contextrestored',onRestore);
+  function clearLayers(){
+    for(const {tiles} of layers)for(const t of tiles){
+      t.canvas.removeEventListener('contextrestored',onRestore);
+      t.canvas.width=0;t.canvas.height=0;
+    }
+    layers=[];
+  }
+  function rebake(){
+    clearLayers();layers=sourceLayers.map(l=>bakeLayer(l,env,onRestore));needsRebake=false;
+  }
   function drawLayer({layer,tiles}){
     const [px=1,py=1]=layer.parallax??[1,1],x=position(camera.x,px,layer.x||0),y=position(camera.y,py,layer.y||0);
     for(const t of tiles)if(x+t.x+t.w>0&&x+t.x<width&&y+t.y+t.h>0&&y+t.y<height)ctx.drawImage(t.canvas,x+t.x,y+t.y);
@@ -128,8 +149,8 @@ export function createChronicleCompatibilityRenderer(canvas,{width,height}){
     // GPU-only quality and LUT controls don't change the simulation or art.
     setAutoQuality(){},preloadPalette(){},
     setEnvironment(next){env=next??{};},
-    setLayers(next){clearLayers();layers=next.map(l=>bakeLayer(l,env));},
-    begin(next){if(disposed)return;camera=next;shapes.length=0;lights.length=0;batch.reset();fx.reset();},
+    setLayers(next){sourceLayers=next;rebake();},
+    begin(next){if(disposed)return;if(needsRebake)rebake();camera=next;shapes.length=0;lights.length=0;batch.reset();fx.reset();},
     addLight(light){if(light.radius>0&&light.x+light.radius>camera.x&&light.x-light.radius<camera.x+width&&light.y+light.radius>camera.y&&light.y-light.radius<camera.y+height)lights.push(light);},
     end(){
       if(disposed)return;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -159,6 +180,6 @@ export function createChronicleCompatibilityRenderer(canvas,{width,height}){
       const target=output.getContext('2d');if(!target)return canvas.toDataURL();
       target.imageSmoothingEnabled=false;target.drawImage(canvas,0,0,output.width,output.height);return output.toDataURL();
     },
-    dispose(){disposed=true;clearLayers();shapes.length=0;lights.length=0;canvas.width=canvas.height=0;},
+    dispose(){disposed=true;canvas.removeEventListener('contextrestored',onRestore);clearLayers();sourceLayers=[];shapes.length=0;lights.length=0;canvas.width=canvas.height=0;},
   };
 }
