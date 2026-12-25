@@ -50,7 +50,8 @@ try {
   async function boot(screen='MINI_GAME_SELECT'){
     await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.bringToFront();
     const menu=page.locator('.start-menu-root').getByRole('button',{name:/^(ミニゲーム|Mini.?games)$/i});
-    await menu.waitFor({timeout:90000});
+    await menu.waitFor({timeout:90000});await page.locator('#startup-status').waitFor({state:'hidden',timeout:90000});
+    const notice=page.locator('#web-play-limit-title');if(await notice.isVisible()){await notice.locator('..').getByRole('button').click();await notice.waitFor({state:'hidden'});}
     const letter=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
     if(await letter.isVisible())await letter.click();
     const prompt=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');

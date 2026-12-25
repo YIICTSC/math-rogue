@@ -6,16 +6,16 @@ import {createServer} from 'vite';
 import {chromium,webkit} from 'playwright';
 const output=process.env.TRAVELER_ATLAS_PROOF||await mkdtemp(join(tmpdir(),'traveler-atlas-'));
 await mkdir(output,{recursive:true});
-const engine=process.env.TRAVELER_ATLAS_ENGINE==='webkit'?'webkit':'chromium';
+const engine=process.env.TRAVELER_ATLAS_ENGINE==='webkit'?'webkit':'chromium',direct=process.env.TRAVELER_ATLAS_DIRECT==='1';
 const server=await createServer({
  cacheDir:join(output,'vite'),logLevel:'error',
  define:{'import.meta.env.VITE_ENABLE_DEBUG_FEATURES':'"true"','import.meta.env.VITE_ONLINE_SERVER_URL':'""','import.meta.env.VITE_WEB_PRELOAD_ENABLED':'"false"','import.meta.env.VITE_WEB_PERFORMANCE_MODE':'"true"'},
- optimizeDeps:{entries:['index.html']},server:{port:0,host:'127.0.0.1',hmr:false,watch:null},
+ optimizeDeps:direct?{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']}:{entries:['index.html']},server:{port:0,host:'127.0.0.1',hmr:false,watch:null},
  plugins:[{name:'isolated-traveler-atlas-checkpoints',enforce:'pre',transform(code,id){
    if(!id.endsWith('/pixel-rpg/PixelRpg.tsx'))return;
    const anchor='return <><main className="pixel-rpg"';
    assert(code.includes(anchor));return code.replace(anchor,'globalThis.__atlasProof={begin,state};'+anchor);
- }}]
+ },configureServer(s){if(direct)s.middlewares.use('/traveler-atlas-route',async(_,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/traveler-atlas-route',`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}</style><div id="root"></div><script type="module">\nimport React from 'react';import{createRoot}from'react-dom/client';import Router from '/src/components/MiniGameRouter.tsx';import{GameMode,GameScreen}from'/src/types.ts';import '/src/styles.css';import{audioService}from'/src/services/audioService.ts';audioService.setBgmMode('STUDY');createRoot(document.getElementById('root')).render(React.createElement(Router,{screen:GameScreen.MINI_GAME_PIXEL_RPG,problemMode:GameMode.ADDITION,languageMode:'JAPANESE',unlockProgress:{totalMathCorrect:7000,mainClearCount:1},onBack:()=>{}}));\n</script>`));});}}]
 });
 let browser,page;const errors=[];
 try{
@@ -47,9 +47,11 @@ try{
  async function choose(g,k){await group(g).click();await tab(k).click();assert.equal(await page.locator('[data-pr-journal]').getAttribute('data-pr-tab'),k);}
  const close=async()=>{await page.locator('.pr-journal-window [data-pr-close]').click();await page.locator('[data-pr-journal]').waitFor({state:'hidden'});};
  // Real application launcher, normal problem selection, title, hero and save slot.
+ if(direct){await page.goto(base+'/traveler-atlas-route',{waitUntil:'domcontentloaded'});}else{
  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
  const menu=page.locator('.start-menu-root').getByRole('button',{name:/^(ミニゲーム|Mini.?games)$/i});
- await menu.waitFor({timeout:90000});
+ await menu.waitFor({timeout:90000});await page.locator('#startup-status').waitFor({state:'hidden',timeout:90000});
+ const notice=page.locator('#web-play-limit-title');if(await notice.isVisible()){await notice.locator('..').getByRole('button').click();await notice.waitFor({state:'hidden'});}
  const letter=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
  if(await letter.isVisible())await letter.click();
  const profile=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');if(await profile.count())await profile.locator('button').last().click();
@@ -61,6 +63,8 @@ try{
  const addition=modeSelect.getByRole('button',{name:/2.Digit Addition|[２2]ケタ.*たし/i}).first();
  if(!await addition.isVisible())await modeSelect.locator('.mode-category-button').filter({hasText:/^(Arithmetic|計算|けいさん)$/i}).first().click();
  await addition.click();if(await modeSelect.isVisible())await modeSelect.getByRole('button',{name:/この条件で開始|このじょうけんで|Start with/i}).click();
+
+ }
  await page.locator('.pr-title h1').waitFor({timeout:75000});await button(/^(新しく冒険する|New adventure)$/).click();
  await button(/^(この旅人で進む|Continue with this traveler)$/).click();
  await page.locator('.pr-save-list article').first().getByRole('button').click();await finishDialog();
