@@ -30,7 +30,7 @@ import { storageService } from '../services/storageService';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode, MiniGameDebugPreview } from '../types';
 import SchoolAdventurePanel from './school-dungeon/SchoolAdventurePanel';
 import { useSchoolAdventure } from './school-dungeon/useSchoolAdventure';
-import { ADVENTURE_ITEMS, equipmentHas, hasTrapVision, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
+import { ADVENTURE_ITEMS, canMelee, equipmentHas, hasTrapVision, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
 import { EXTRA_SCHOOL_DUNGEON_ITEMS } from '../data/schoolDungeonExtraItems';
 import MiniGameProblemChallenge from './MiniGameProblemChallenge';
 import { assetUrl } from '../utils/assetPaths';
@@ -1357,6 +1357,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
 };
 
   const gainXp = (amount: number) => {
+      adventure.shareXp(amount);
       let nextXp = player.xp + amount;
       let nextLv = level;
       let nextMaxHp = player.maxHp;
@@ -1459,7 +1460,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
               attempts++;
               const rx = Math.floor(Math.random() * MAP_W);
               const ry = Math.floor(Math.random() * MAP_H);
-              if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry) && (rx !== px || ry !== py)) {
+              if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry) && (rx !== px || ry !== py)) {
                   setEnemies(prev => [...prev, spawnEnemy(rx, ry, floor)]);
                   break;
               }
@@ -1467,11 +1468,14 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
       }
 
       // Compute Dijkstra Map for enemy pathfinding
+      const allyHits = new Set<number>();
       const dMap = computeDijkstraMap(map, px, py);
 
       setEnemies(prevEnemies => {
           const nextEnemies: Entity[] = [];
           const occupied = new Set<string>();
+          const ally=adventure.state.companion;
+          if(ally && ally.hp>0) occupied.add(ally.x+','+ally.y);
           occupied.add(`${px},${py}`);
           const attackingEnemyIds: number[] = [];
 
@@ -1518,7 +1522,19 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
                   moved = true; 
               } 
               // Standard Pathfinding (Dijkstra) after noticing the player.
-              else if (hasNoticedPlayer) {
+              else if (canMelee(map,e,{x:px,y:py})) {
+                  // Melee can reach the same diagonals as the player's action button.
+                  tx = px; ty = py;
+              } else if (ally && ally.hp>0 && canMelee(map,e,ally)) {
+                  if(!allyHits.has(e.id)){
+                      allyHits.add(e.id);
+                      adventure.hitFriend(e);
+                  }
+                  occupied.add(e.x+','+e.y);
+                  nextEnemies.push({...e,offset:{x:(ally.x-e.x)*6,y:(ally.y-e.y)*6}});
+                  attackingEnemyIds.push(e.id);
+                  continue;
+              } else if (hasNoticedPlayer) {
                   const neighbors = [
                       {x:e.x, y:e.y-1}, {x:e.x, y:e.y+1}, {x:e.x-1, y:e.y}, {x:e.x+1, y:e.y},
                       {x:e.x-1, y:e.y-1}, {x:e.x+1, y:e.y-1}, {x:e.x-1, y:e.y+1}, {x:e.x+1, y:e.y+1}
@@ -1754,6 +1770,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
       const tx = player.x + player.dir.x;
       const ty = player.y + player.dir.y;
       const target = enemies.find(e => e.x === tx && e.y === ty);
+      if (target && !canMelee(map,player,target)) return;
       if (target) { 
           if (target.enemyType === 'SHOPKEEPER') {
               addLog("「へいらっしゃい！何にする？」", currentTheme.colors.C2);
@@ -1808,7 +1825,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
           while (attempts < 20) {
               attempts++;
               const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H);
-              if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry)) {
+              if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry)) {
                   setPlayer(p => ({ ...p, x: rx, y: ry }));
                   break;
               }
@@ -1841,7 +1858,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
                   attempts++;
                   const rx = player.x + Math.floor(Math.random()*5 - 2);
                   const ry = player.y + Math.floor(Math.random()*5 - 2);
-                  if (rx>=0 && rx<MAP_W && ry>=0 && ry<MAP_H && map[ry][rx] === 'FLOOR' && !enemies.find(e=>e.x===rx&&e.y===ry)) {
+                  if (rx>=0 && rx<MAP_W && ry>=0 && ry<MAP_H && map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e=>e.x===rx&&e.y===ry)) {
                       newEnemies.push(spawnEnemy(rx, ry, floor));
                       break;
                   }
@@ -2480,7 +2497,7 @@ const SchoolDungeonRPG: React.FC<SchoolDungeonRPGProps> = ({ onBack, problemMode
               while (attempts < 20) {
                   attempts++;
                   const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H);
-                  if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry)) {
+                  if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry)) {
                       setPlayer(p => ({ ...p, x: rx, y: ry }));
                       addLog("ワープした！"); addVisualEffect('FLASH', 0, 0); break;
                   }

@@ -1,4 +1,4 @@
-import {idleSourceFacing} from './idleFacing';
+import {idleSourceFacing,mirrorIdle} from './idleFacing';
 import {drawD1HeroAction,loadD1HeroArt} from '../dungeons1/drawHero';
 import {drawD2HeroAction,loadD2HeroActions} from '../dungeons2/heroActions';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -14,6 +14,9 @@ export function drawStudentSprite(ctx:CanvasRenderingContext2D,id:string,dir:{x:
  if(!abyss&&drawD1HeroAction(ctx,id,image,facing,x,y,size,transformed,smooth))return true;
  const sourceFacing=idleSourceFacing(id,facing),w=image.naturalWidth/4,h=image.naturalHeight/2;
  ctx.save();ctx.imageSmoothingEnabled=smooth;
- ctx.drawImage(image,sourceFacing%4*w,Math.floor(sourceFacing/4)*h,w,h,x,y,size,size);
+ if(mirrorIdle(id,facing)){ctx.translate(2*x+size,0);ctx.scale(-1,1);}
+ // The lower edge of these two base sheets contains a fragment of another pose.
+ const trim=!transformed && sourceFacing===5 && (id==='dungeons2-lyria'||id==='dungeons2-noctia') ? 18 : 0;
+ ctx.drawImage(image,sourceFacing%4*w,Math.floor(sourceFacing/4)*h,w,h-trim,x,y,size,size*(h-trim)/h);
  ctx.restore();return true;
 }

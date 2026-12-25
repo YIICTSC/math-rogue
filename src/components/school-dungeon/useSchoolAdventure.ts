@@ -1,3 +1,5 @@
+import {createStudentAudio} from './student/audio';
+import {audioService} from '../../services/audioService';
 import {slideAcrossIce} from './terrain';
 import { abilityFootprint, preloadAttackArt, type AttackFootprint } from './dungeons1/martialEffects';
 import {syncOptionalNpcs,isConversationNpc} from './chronicles/optionalNpcs';
@@ -23,7 +25,7 @@ import {EXTRA_ITEM_SPRITES,EXTRA_ITEMS,EXTRA_ENEMIES,TOWN_SERVICES,journeyLayout
 import {drawExpansionSprite,drawScenery,drawCompanionSprite,drawSchoolSprite,loadSchoolSprites,SCHOOL_ITEM_SPRITES,SCHOOL_ACTOR_SPRITES} from './sprites';
 import {trans} from '../../utils/textUtils';
 import {useEffect,useRef,useState} from 'react';
-import {removeFloorFacilities,ADVENTURE_ITEMS,companionDirection,companionStep,cloneItem,decorateFloor,equipmentHas,hasTrapVision,evolveEnemy,goalFloor,mergeEquipment,MODES,modeUnlocked,modeRequirement,newAdventure,newBase,positionKey,puzzleLayout,putInContainer, type AdventureMode,type AdventureState,type SchoolBase,type SchoolItem} from './adventure';
+import {removeFloorFacilities,ADVENTURE_ITEMS,canMelee,companionDirection,companionStep,cloneItem,decorateFloor,equipmentHas,hasTrapVision,evolveEnemy,goalFloor,mergeEquipment,MODES,modeUnlocked,modeRequirement,newAdventure,newBase,positionKey,puzzleLayout,putInContainer, type AdventureMode,type AdventureState,type SchoolBase,type SchoolItem} from './adventure';
 export interface AdventureBridge {
  umbrellaEffect?:(effect:UmbrellaEffect)=>void;revealMap?:()=>void;awardXp?:(amount:number)=>void;abilityEffect?:(x:number,y:number,color:string,footprint?:AttackFootprint)=>void;abilityAudio?:(effect:string,finish:boolean,abilityName?:string)=>void;bossVictory?:()=>void;
  game:1|2; actionBlocked?:boolean;suspended?:boolean;known:(item:any)=>boolean;stairs:()=>void; debug?:boolean; language:string; map:string[][]; player:any; inventory:any[]; enemies:any[]; traps:any[]; floorItems:any[];floor:number;belly:number;gameOver:boolean;gameClear:boolean;
@@ -289,10 +291,41 @@ export function useSchoolAdventure(bridge:AdventureBridge){
   for(const [owner,items] of Object.entries(s.swallowed))if(!live.has(owner)){const old=lastEnemies.current.find(e=>String(e.id)===owner);ctx.setFloorItems((a:any[])=>[...a,...items.map(item=>({...emptyEntity(old?.x??ctx.player.x,old?.y??ctx.player.y),name:item.name,itemData:item}))]);delete s.swallowed[owner];}
   lastEnemies.current=cloneItem(enemies);
  };
+ const friendAudio=useRef<ReturnType<typeof createStudentAudio>|null>(null);
+ const friendCue=(id:string,levelUp=false)=>{
+  if(typeof document==='undefined'||document.hidden)return;
+  friendAudio.current??=createStudentAudio(audioService,undefined,undefined,b.current.game===1?'dungeons1':'dungeons2');
+  friendAudio.current.play(id,levelUp?'win':'attack');
+ };
+ const shareXp=(amount:number)=>{
+  const f=state.current.companion;
+  if(!f||f.hp<=0||!Number.isFinite(amount)||amount<=0)return;
+  f.xp+=amount;
+  if(f.xp<10*f.level)return;
+  while(f.xp>=10*f.level){f.xp-=10*f.level;f.level++;}
+  f.hp=40+5*f.level;
+  say(f.name+' が Lv.'+f.level+' に成長！','Companion reached Lv.'+f.level+'!');
+  audioService.playSound('buff');
+  if(f.heroId)friendCue(f.heroId,true);
+ };
+ const friendAt=(x:number,y:number)=>{
+  const f=state.current.companion;
+  return !!f&&f.hp>0&&x===f.x&&y===f.y;
+ };
+ const hitFriend=(e:{attack:number})=>{
+  const f=state.current.companion;
+  if(!f||f.hp<=0)return;
+  const damage=Math.max(1,Math.floor(e.attack/3)-Math.floor(f.level/3));
+  f.hp=Math.max(0,f.hp-damage);
+  say(f.name+' に '+damage+' ダメージ！','Companion took '+damage+' damage!');
+  if(!f.hp)say('同級生は安全な場所へ避難した。保健室で再合流できます。','Your classmate retreated. Reunite at a facility.');
+ };
  const tick=(px:number,py:number)=>{
   const ctx=b.current,s=state.current;if(s.scene===undefined){s.floorTurns++;s.puzzleTurns++;if(s.sealedTurns>0)s.sealedTurns--;}
   if(s.mode==='CLOCKWORK'&&s.floorTurns>=100){say('時計塔の鐘！この探索は終了です。','The clocktower bell ends this expedition.');ctx.setGameOver(true);return;}
-  recoverLoot(ctx.enemies);
+  // Attacks publish survivors through recoverLoot before React commits the new
+  // enemy array. Target that snapshot so a defeated enemy cannot be hit again.
+  const survivors=lastEnemies.current;
   const eventKey=positionKey(px,py),event=s.events[eventKey];let recovery:{belly:number}|undefined;if(event&&!event.done&&!isConversationNpc(event)){if(event.kind==='PICNIC')recovery={belly:100};interact(eventKey,false);}
   if(s.scene===undefined&&[150,220,280].includes(s.floorTurns))say('下校チャイム！長居すると見回りが来ます。','School bell! Leave before the monitors arrive.');
   if(s.scene===undefined&&s.floorTurns===280){ctx.setEnemies((a:any[])=>[...a,...a.filter(e=>e.enemyType!=='SHOPKEEPER').slice(0,2).map(e=>({...e,id:Date.now()+Math.random(),name:'放課後の見回り',schoolKind:'MONITOR',attack:e.attack+12,hp:e.maxHp*2,maxHp:e.maxHp*2}))]);}
@@ -306,17 +339,33 @@ export function useSchoolAdventure(bridge:AdventureBridge){
   const friend=s.companion;
   if(friend&&friend.hp>0){
    friend.moving=false;
-   if(friend.order==='FOLLOW'){
-    const step=companionStep(friend,px,py,ctx.map,s.terrain,ctx.enemies);
+   const distance=(e:{x:number;y:number})=>Math.max(Math.abs(e.x-friend.x),Math.abs(e.y-friend.y));
+   const foes=survivors.filter(e=>e.hp>0&&e.enemyType!=='SHOPKEEPER');
+   const adjacent=()=>foes.find(e=>canMelee(ctx.map,friend,e));
+   if(friend.order==='FOLLOW'&&!adjacent()){
+    const foe=foes.find(e=>distance(e)===2&&Math.max(Math.abs(e.x-px),Math.abs(e.y-py))<=3);
+    const step=companionStep(friend,foe?.x??px,foe?.y??py,ctx.map,s.terrain,foe?[...survivors,{x:px,y:py}]:survivors);
     if(step){friend.direction=companionDirection(step.x-friend.x,step.y-friend.y);friend.walkFrame=((friend.walkFrame||0)+1)%2;friend.moving=true;Object.assign(friend,step);}
     else if(px!==friend.x||py!==friend.y)friend.direction=companionDirection(px-friend.x,py-friend.y);
    }
-
-   const near=ctx.enemies.find(e=>e.enemyType!=='SHOPKEEPER'&&Math.max(Math.abs(e.x-friend.x),Math.abs(e.y-friend.y))<=1);
-   if(near){friend.attackVisualAt=Date.now();friend.direction=companionDirection(near.x-friend.x,near.y-friend.y);const damage=friend.role==='GUARD'?5+friend.level*2:2+friend.level;ctx.setEnemies((a:any[])=>a.map(e=>e.id===near.id?{...e,hp:Math.max(1,e.hp-damage)}:e));friend.hp-=Math.max(1,Math.floor(near.attack/3));friend.xp++;if(friend.xp>=friend.level*12){friend.xp=0;friend.level++;friend.hp=40+friend.level*5;say('同級生が成長した！','Your classmate leveled up!');}}
+   const near=adjacent();
+   if(near){
+    friend.attackVisualAt=Date.now();
+    friend.direction=companionDirection(near.x-friend.x,near.y-friend.y);
+    const power=friend.role==='GUARD'?5+friend.level*2:2+friend.level;
+    // Final boss blows are handled by the player's victory sequence.
+    const damage=Math.min(power,near.hp-(near.enemyType==='BOSS'?1:0));
+    ctx.setEnemies((a:any[])=>a.map(e=>e.id===near.id?{...e,hp:Math.max(e.enemyType==='BOSS'?1:0,e.hp-damage)}:e).filter(e=>e.hp>0));
+    say(friend.name+' の攻撃！ '+damage+' ダメージ！','Companion attacks for '+damage+'!');
+    if(damage===near.hp){
+     say(friend.name+' が '+near.name+' を倒した！','Companion defeated an enemy!');
+     ctx.awardXp?.(near.xp||0);
+    }
+    if(damage>0)shareXp(2);
+    if(friend.heroId)friendCue(friend.heroId);
+   }
    if(friend.role==='HEAL'&&s.floorTurns%8===0&&Math.max(Math.abs(friend.x-px),Math.abs(friend.y-py))<=2)ctx.setPlayer((p:any)=>({...p,hp:Math.min(p.maxHp,p.hp+5+friend.level)}));
    if(friend.role==='FETCH'&&s.floorTurns%3===0&&ctx.inventory.length<20){const loot=ctx.floorItems.find(e=>e.itemData&&!e.itemData.shopOwner&&Math.max(Math.abs(e.x-friend.x),Math.abs(e.y-friend.y))<=1);if(loot){updateInventory((a:any[])=>[...a,loot.itemData]);ctx.setFloorItems((a:any[])=>a.filter(e=>e.id!==loot.id));say('同級生が道具を届けてくれた。','Your classmate delivered a supply.');}}
-   if(friend.hp<=0)say('同級生は安全な場所へ避難した。保健室で再合流できます。','Your classmate retreated. Reunite at a facility.');
   }
   refresh();
   return recovery;
@@ -519,7 +568,7 @@ export function useSchoolAdventure(bridge:AdventureBridge){
  },[bridge.floor,bridge.map,bridge.suspended,bridge.actionBlocked,bridge.gameOver,bridge.gameClear,revision,panel]);
  useEffect(()=>{const s=state.current;if(s.place!=='DUNGEON'||s.returned||dojoRef.current||b.current.suspended||b.current.gameOver||b.current.gameClear||!b.current.map.length)return;ensureChronicle();loadChronicleNpc(s.mode);loadStudentSprite(classmateFor(activeHero().id).id);if(syncOptionalNpcs(s,b.current.map,b.current.player,[...b.current.enemies,...b.current.floorItems,...b.current.traps],goalFloor(s),personalStories(activeHero().id)))persist();},[bridge.floor,bridge.map,bridge.gameClear,bridge.suspended,revision,panel]);
 
- return {known:(item:any)=>b.current.known(item),openChronicleEnding,townBuildings:townEncounterBuildings(),chronicleScene:chronicleReplay||(state.current.chronicle?.pending?buildChronicleScene(state.current.chronicle,activeHero().name,b.current.game,state.current.chronicle.pending.stage):null),chronicleLine:chronicleReplay?chronicleReplayLine:state.current.chronicle?.pending?.line||0,chronicleIsReplay:Boolean(chronicleReplay),chronicleAdvance,chronicleChoose,replayChronicle,series:bridge.game,expedition:getExpedition(state.current.mode),isMystery:state.current.mode==='FINAL_EXAM'||state.current.mode==='MYSTERY'||getExpedition(state.current.mode)?.biome==='archive',abilityBlocked:Boolean(b.current.actionBlocked||b.current.suspended||b.current.gameOver||b.current.gameClear||abilityPending.current),ability:studentAbility(activeHero().id),abilityText:abilityDescription(studentAbility(activeHero().id),b.current.language==='ENGLISH'),abilities:abyssHero(activeHero().id)?.skills||[studentAbility(activeHero().id)],unlockedHeroes:unlockedAbyssHeroes(base.current.dungeons2Clears),abilityRemainingFor:abilityRemaining,abilityRemaining:abilityRemaining(),activateAbility,activateSignatureCard:(cardId:string)=>signatureHero(cardId)?.id===activeHero().id&&activateAbility(0,true),abilityBurst,incomingDamage,routeEnding:routeEpilogue(state.current.mode),sellSupply,equipSupply,newJourney,townDirection,townControl,moveTown,enterTown,departRoute,leaveRelay,townKey,storeSupply,withdrawSupply,townLines:(kind:string)=>townDialogue(kind,activeHero().id,Object.keys(base.current.clears).length,state.current.place==='HOME',Boolean(state.current.friendRecruited)),townStock:[...Object.values(TRAINING_WEAPONS),...Object.values(EXTRA_ITEMS),ADVENTURE_ITEMS.FOOD_ONIGIRI||b.current.catalog.FOOD_ONIGIRI,ADVENTURE_ITEMS.SUPPLY_RETURN,...studentGear(activeHero().id,Math.max(1,state.current.floor))].filter(Boolean),state:state.current,hero:activeHero(),magicForm:magicForm(activeHero().id),transform:()=>{if(dojoRef.current||panelRef.current||b.current.gameOver||b.current.gameClear||state.current.transformed||!magicForm(activeHero().id)||!enterMutation())return;state.current.transformed=true;loadStudentSprite(activeHero().id,true);say('変身！与えるダメージと受けるダメージが2倍。次の階で解除。','Transformed! Deal and take double damage until the next floor.');b.current.turn();refresh();},damage:(amount:number)=>studentDamage(Math.floor(amount*(state.current.abilityFloor===state.current.floor&&(state.current.abilityPowerUntil||0)>state.current.floorTurns?1.4:1)),Boolean(state.current.transformed&&!dojoRef.current&&magicForm(activeHero().id))),selectedHero:studentHero(base.current.selectedHero),setHero,journalActs:personalStories(activeHero().id),storyAct:storyIndex===null?null:storyIndex===-1?companionStory():personalStories(activeHero().id)[storyIndex],storyLine,advanceStory,openStory,studentShop:studentGear(activeHero().id,Math.max(1,state.current.floor)),drawHero:(ctx:CanvasRenderingContext2D,entity:any,x:number,y:number,size:number)=>drawStudentSprite(ctx,activeHero().id,entity.dir||{x:0,y:1},x,y,size,Boolean(state.current.transformed&&!dojoRef.current)),dojoRun,beginDojo,exitDojo,dojoStep,dojoAction,dojoMenu,dojoKey,drawDojo,isDojoActive:()=>Boolean(dojoRef.current),base:base.current,revision,panel,setPanel,container,message,text,start,begin,setupInventory,prepareFloor,restore,snapshot,saveCommitted,canDescend,beforeMove,onPickup,canEquip,canUnequip,beforeUse,combine,dig,containerPut,containerTake,breakContainer,trapAction,interact,interactNearby,modeUnlocked:(mode:AdventureMode)=>modeUnlocked(base.current,mode),modeRequirement,tick,recoverLoot,returnHome,drawTerrain,drawCompanion,drawBackdrop,drawTile,safeTurn,dojoComplete,townAction,visibleTile,claimMilestone,sceneTitle,catalog:bridge.catalog,
+ return {known:(item:any)=>b.current.known(item),friendAt,hitFriend,shareXp,openChronicleEnding,townBuildings:townEncounterBuildings(),chronicleScene:chronicleReplay||(state.current.chronicle?.pending?buildChronicleScene(state.current.chronicle,activeHero().name,b.current.game,state.current.chronicle.pending.stage):null),chronicleLine:chronicleReplay?chronicleReplayLine:state.current.chronicle?.pending?.line||0,chronicleIsReplay:Boolean(chronicleReplay),chronicleAdvance,chronicleChoose,replayChronicle,series:bridge.game,expedition:getExpedition(state.current.mode),isMystery:state.current.mode==='FINAL_EXAM'||state.current.mode==='MYSTERY'||getExpedition(state.current.mode)?.biome==='archive',abilityBlocked:Boolean(b.current.actionBlocked||b.current.suspended||b.current.gameOver||b.current.gameClear||abilityPending.current),ability:studentAbility(activeHero().id),abilityText:abilityDescription(studentAbility(activeHero().id),b.current.language==='ENGLISH'),abilities:abyssHero(activeHero().id)?.skills||[studentAbility(activeHero().id)],unlockedHeroes:unlockedAbyssHeroes(base.current.dungeons2Clears),abilityRemainingFor:abilityRemaining,abilityRemaining:abilityRemaining(),activateAbility,activateSignatureCard:(cardId:string)=>signatureHero(cardId)?.id===activeHero().id&&activateAbility(0,true),abilityBurst,incomingDamage,routeEnding:routeEpilogue(state.current.mode),sellSupply,equipSupply,newJourney,townDirection,townControl,moveTown,enterTown,departRoute,leaveRelay,townKey,storeSupply,withdrawSupply,townLines:(kind:string)=>townDialogue(kind,activeHero().id,Object.keys(base.current.clears).length,state.current.place==='HOME',Boolean(state.current.friendRecruited)),townStock:[...Object.values(TRAINING_WEAPONS),...Object.values(EXTRA_ITEMS),ADVENTURE_ITEMS.FOOD_ONIGIRI||b.current.catalog.FOOD_ONIGIRI,ADVENTURE_ITEMS.SUPPLY_RETURN,...studentGear(activeHero().id,Math.max(1,state.current.floor))].filter(Boolean),state:state.current,hero:activeHero(),magicForm:magicForm(activeHero().id),transform:()=>{if(dojoRef.current||panelRef.current||b.current.gameOver||b.current.gameClear||state.current.transformed||!magicForm(activeHero().id)||!enterMutation())return;state.current.transformed=true;loadStudentSprite(activeHero().id,true);say('変身！与えるダメージと受けるダメージが2倍。次の階で解除。','Transformed! Deal and take double damage until the next floor.');b.current.turn();refresh();},damage:(amount:number)=>studentDamage(Math.floor(amount*(state.current.abilityFloor===state.current.floor&&(state.current.abilityPowerUntil||0)>state.current.floorTurns?1.4:1)),Boolean(state.current.transformed&&!dojoRef.current&&magicForm(activeHero().id))),selectedHero:studentHero(base.current.selectedHero),setHero,journalActs:personalStories(activeHero().id),storyAct:storyIndex===null?null:storyIndex===-1?companionStory():personalStories(activeHero().id)[storyIndex],storyLine,advanceStory,openStory,studentShop:studentGear(activeHero().id,Math.max(1,state.current.floor)),drawHero:(ctx:CanvasRenderingContext2D,entity:any,x:number,y:number,size:number)=>drawStudentSprite(ctx,activeHero().id,entity.dir||{x:0,y:1},x,y,size,Boolean(state.current.transformed&&!dojoRef.current)),dojoRun,beginDojo,exitDojo,dojoStep,dojoAction,dojoMenu,dojoKey,drawDojo,isDojoActive:()=>Boolean(dojoRef.current),base:base.current,revision,panel,setPanel,container,message,text,start,begin,setupInventory,prepareFloor,restore,snapshot,saveCommitted,canDescend,beforeMove,onPickup,canEquip,canUnequip,beforeUse,combine,dig,containerPut,containerTake,breakContainer,trapAction,interact,interactNearby,modeUnlocked:(mode:AdventureMode)=>modeUnlocked(base.current,mode),modeRequirement,tick,recoverLoot,returnHome,drawTerrain,drawCompanion,drawBackdrop,drawTile,safeTurn,dojoComplete,townAction,visibleTile,claimMilestone,sceneTitle,catalog:bridge.catalog,
   drawTrap:(ctx:CanvasRenderingContext2D,trap:any,x:number,y:number,size:number)=>(drawD2GroundFeature(ctx,'TRAP',x,y,size))||((trap.schoolPlaced||state.current.mode==='TRAPS')&&drawSchoolSprite(ctx,'items',12,x,y,size)),
   drawItem:(ctx:CanvasRenderingContext2D,item:any,x:number,y:number,size:number)=>drawItemArt(ctx,item?.type,x,y,size)||(EXTRA_ITEM_SPRITES[item?.type]!==undefined?drawExpansionSprite(ctx,EXTRA_ITEM_SPRITES[item.type],x,y,size):SCHOOL_ITEM_SPRITES[item?.type]!==undefined&&drawSchoolSprite(ctx,'items',SCHOOL_ITEM_SPRITES[item.type],x,y,size)),
   drawEnemy:(ctx:CanvasRenderingContext2D,enemy:any,x:number,y:number,size:number)=>(b.current.game===2&&drawD2Monster(ctx,enemy,x,y,size))||(EXTRA_ENEMIES[enemy?.schoolKind]?drawExpansionSprite(ctx,EXTRA_ENEMIES[enemy.schoolKind].sprite,x,y,size):SCHOOL_ACTOR_SPRITES[enemy?.schoolKind]!==undefined&&drawSchoolSprite(ctx,'actors',SCHOOL_ACTOR_SPRITES[enemy.schoolKind],x,y,size)),

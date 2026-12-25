@@ -21,6 +21,7 @@ export function useAutoMove(options:Options) {
     const stop=()=>setRunning(false);
     if(disabled||document.hidden){stop();return;}
     const goal=town?townGoal(s.townX??2,a.townDirection.x,a.townBuildings):undefined;
+    const trail=new Set<string>();
     let previous='', count=0;
     const startHp=hp;
     const timer=window.setInterval(()=>{
@@ -36,7 +37,8 @@ export function useAutoMove(options:Options) {
         return;
       }
       if(adv.blocksInput()) return stop();
-      const step=nextStep({...o,terrain:state.terrain,events:state.events,facilities:state.town?TOWN_SERVICES:[]});
+      trail.add(here);
+      const step=nextStep({...o,trail,terrain:state.terrain,events:state.events,facilities:state.town?TOWN_SERVICES:[]});
       if(!step){
         o.log(adv.text('オート移動を停止。周囲を確認しよう。','Auto stopped. Check your surroundings.'));
         return stop();

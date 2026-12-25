@@ -120,6 +120,13 @@ export function puzzleLayout(width:number,height:number,index:number){
 }
 export function evolveEnemy(enemy:any){const rank=(enemy.schoolRank||1)+1;return {...enemy,schoolRank:rank,name:enemy.name.replace(/ ★\d+$/,'')+' ★'+rank,hp:enemy.maxHp+12,maxHp:enemy.maxHp+12,attack:enemy.attack+3,defense:enemy.defense+1,xp:enemy.xp+8};}
 
+// A doorway exposes one edge of a diagonal. Two solid corners seal it.
+export function canMelee(map:string[][],a:{x:number;y:number},b:{x:number;y:number}){
+ if(Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))!==1)return false;
+ const open=(x:number,y:number)=>!!map[y]?.[x]&&!['WALL','DOOR'].includes(map[y][x]);
+ return open(a.x,b.y)||open(b.x,a.y);
+}
+
 /** Eight-way direction order matches the companion atlas columns. */
 export function companionDirection(dx:number,dy:number):number {
  const x=Math.sign(dx),y=Math.sign(dy);

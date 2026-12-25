@@ -98,12 +98,12 @@
     "dungeons2": 1152
   },
   "rendererSha256": {
-    "src/components/school-dungeon/student/idleFacing.ts": "0214d5b8bffa610ca4b713ad6800db3739d8f1a79fe96f058f1d5c7e0f23ad54",
-    "src/components/school-dungeon/student/sprites.ts": "1499830a72e787a2683f947864572d97f139486ebc0fa4d24b796c70db38ff5d",
+    "src/components/school-dungeon/student/idleFacing.ts": "81c1d0c98a66a0479580d58cdd1d93132e414b346606a4db6ea85305f8e313ac",
+    "src/components/school-dungeon/student/sprites.ts": "01646738eb9733c615b3c694a97a2d431249136210f319d0d91cc6fddd8366d8",
     "src/components/school-dungeon/student/actionGeometry.ts": "c94f8af30f3b13738d911343d8cdec2796596ad19476e4c9a0ec07dcd2a55746",
     "src/components/school-dungeon/dungeons1/poseAtlas.ts": "ac3f44c3279676177f10f715aaca84ff865e4228a7ca24b4b60ff1079f530d2b",
-    "src/components/school-dungeon/dungeons1/drawHero.ts": "cff2bbb8add7f96639145ec0bbf3f4540bd5b72c049713ba1a731a9149db49bd",
-    "src/components/school-dungeon/dungeons2/heroActions.ts": "85e9eca33397c0584c9bdf8f93ffec1af20021d51685ab887243e2791ed7531d",
+    "src/components/school-dungeon/dungeons1/drawHero.ts": "e8bc6b60ecb835beec6a1ffad5b22549e89f9736d92018ae9a4da4a781571131",
+    "src/components/school-dungeon/dungeons2/heroActions.ts": "f04f23089648207df1a2584f6247cb0346cc399b323389154ad8e89896d6956f",
     "src/components/school-dungeon/dungeons2/directionPolicy.ts": "731d73b1d4f63da793590b46475778ee9c329ea4ae71cde11bc949845976f73a"
   },
   "directions": [
@@ -116,7 +116,7 @@
     "NE",
     "NW"
   ],
-  "review": "Manual review of all 70 idle forms and the 18 dedicated D2 action atlases. The D2 authored idle sheets store SW then SE; runtime remaps only these two idle cells. D1 idle and all action atlases retain logical direction order. D1 offensive actions use direction-aware poses from the original facing. D2 uses dedicated ImageGen animations for all eighteen forms; see dedicated-animations-build.json for all 2304 frame hashes and reviewed row mappings. No procedural D2 pose fallback.",
+  "review": "Manual review of all 70 idle forms and the 18 dedicated D2 action atlases. Lyria, Noctia and Orion mirror the southwest pose for southeast at rest. Other D2 idle cells keep logical order. D1 idle and all action atlases retain logical direction order. D1 offensive actions use direction-aware poses from the original facing. D2 uses dedicated ImageGen animations for all eighteen forms; see dedicated-animations-build.json for all 2304 frame hashes and reviewed row mappings. No procedural D2 pose fallback.",
   "forms": [
     {
       "series": 1,
@@ -3969,13 +3969,16 @@
     {
       "series": 2,
       "key": "lyria",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -3985,7 +3988,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4007,13 +4010,16 @@
     {
       "series": 2,
       "key": "lyria-transformed",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4023,7 +4029,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4050,8 +4056,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4060,8 +4066,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4088,8 +4094,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4098,8 +4104,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4126,8 +4132,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4136,8 +4142,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4164,8 +4170,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4174,8 +4180,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4197,13 +4203,16 @@
     {
       "series": 2,
       "key": "noctia",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4213,7 +4222,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4235,13 +4244,16 @@
     {
       "series": 2,
       "key": "noctia-transformed",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4251,7 +4263,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4278,8 +4290,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4288,8 +4300,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4316,8 +4328,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4326,8 +4338,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4354,8 +4366,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4364,8 +4376,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4392,8 +4404,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4402,8 +4414,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4430,8 +4442,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4440,8 +4452,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4468,8 +4480,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4478,8 +4490,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4501,13 +4513,16 @@
     {
       "series": 2,
       "key": "orion",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4517,7 +4532,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4539,13 +4554,16 @@
     {
       "series": 2,
       "key": "orion-transformed",
+      "mirroredIdle": [
+        "SE"
+      ],
       "idleSourceDirections": [
         "S",
         "N",
         "E",
         "W",
         "SW",
-        "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4555,7 +4573,7 @@
         2,
         3,
         5,
-        4,
+        5,
         6,
         7
       ],
@@ -4582,8 +4600,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4592,8 +4610,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],
@@ -4620,8 +4638,8 @@
         "N",
         "E",
         "W",
-        "SW",
         "SE",
+        "SW",
         "NE",
         "NW"
       ],
@@ -4630,8 +4648,8 @@
         1,
         2,
         3,
-        5,
         4,
+        5,
         6,
         7
       ],

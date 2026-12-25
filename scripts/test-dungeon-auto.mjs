@@ -3,10 +3,10 @@ import {build} from 'esbuild';
 
 const compiled = await build({stdin:{resolveDir:process.cwd(),contents:`
 export * from './src/components/school-dungeon/autoRoute';
-export {hasTrapVision} from './src/components/school-dungeon/adventure';
+export {canMelee,hasTrapVision} from './src/components/school-dungeon/adventure';
 export * from './src/components/school-dungeon/equipmentDelta';
 `},bundle:true,write:false,platform:'node',format:'esm'});
-const {hasTrapVision,nextStep,townGoal,getEquipmentSwitchDiffLabel:delta} =
+const {canMelee,hasTrapVision,nextStep,townGoal,getEquipmentSwitchDiffLabel:delta} =
   await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].contents).toString('base64'));
 
 const buildings=[{x:8},{x:2},{x:12}];
@@ -20,6 +20,10 @@ const player={x:1,y:1}, next={x:2,y:1};
 const route={player,map,known:()=>true,items:[],traps:[],trapSight:false,enemies:[],terrain:{},events:{}};
 const east={dx:1,dy:0,stop:false};
 assert.deepEqual(nextStep(route),east);
+// A newly revealed pickup behind the party must not cause a U-turn.
+const trail=new Set(['1,1','2,1']);
+assert.deepEqual(nextStep({...route,player:{x:3,y:1},items:[next],trail}),east);
+assert.equal(nextStep({...route,player:{x:3,y:1},map:[[],['WALL','FLOOR','FLOOR','FLOOR','WALL']],items:[next],trail}),null);
 assert.deepEqual(nextStep({...route,items:[next]}),{...east,stop:true});
 assert.deepEqual(nextStep({...route,player:{x:4,y:1}}),{...east,stop:true});
 assert.equal(nextStep({...route,enemies:[{x:3,y:3}]}),null);
@@ -42,3 +46,9 @@ assert.equal(hasTrapVision({status:{trapSight:1}}),true);
 assert.equal(hasTrapVision({status:{trapSight:0}}),false);
 assert.equal(hasTrapVision({equipment:{accessory:{type:'RING_TRAP'}}}),true);
 assert.equal(hasTrapVision({equipment:{accessory:{marks:['RING_TRAP']}}}),true);
+
+const doorway=[['FLOOR','WALL'],['FLOOR','FLOOR']];
+const a={x:0,y:0},b={x:1,y:1};
+assert.ok(canMelee(doorway,a,b)&&canMelee(doorway,b,a));
+doorway[1][0]='WALL';
+assert.ok(!canMelee(doorway,a,b)&&!canMelee(doorway,b,a));

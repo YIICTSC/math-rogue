@@ -33,7 +33,7 @@ import { storageService } from '../services/storageService';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode, MiniGameDebugPreview } from '../types';
 import SchoolAdventurePanel from './school-dungeon/SchoolAdventurePanel';
 import { useSchoolAdventure } from './school-dungeon/useSchoolAdventure';
-import { ADVENTURE_ITEMS, equipmentHas, hasTrapVision, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
+import { ADVENTURE_ITEMS, canMelee, equipmentHas, hasTrapVision, equipmentResonance, type SchoolItem } from './school-dungeon/adventure';
 import { EXTRA_SCHOOL_DUNGEON_ITEMS } from '../data/schoolDungeonExtraItems';
 import MiniGameProblemChallenge from './MiniGameProblemChallenge';
 import { assetUrl } from '../utils/assetPaths';
@@ -1219,7 +1219,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
       } else if (card.templateId === 'RAGE') { setPlayer(p => ({ ...p, status: { ...p.status, attackBuff: (p.status.attackBuff || 0) + card.power } })); msg = "攻撃力が上がった！"; audioService.playSound('buff'); used = true;
       } else if (card.templateId === 'INVINCIBLE') { setPlayer(p => ({ ...p, status: { ...p.status, defenseBuff: (p.status.defenseBuff || 0) + 999 } })); msg = "無敵状態になった！"; addVisualEffect('FLASH', 0, 0, { color: 'yellow', duration: 20 }); audioService.playSound('buff'); used = true;
       } else if (card.templateId === 'TELEPORT') {
-          let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry)) { addCardEffect('warp', player.x, player.y); setPlayer(p => ({ ...p, x: rx, y: ry })); addLog("ワープした！"); addCardEffect('warp', rx, ry); break; } }
+          let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry)) { addCardEffect('warp', player.x, player.y); setPlayer(p => ({ ...p, x: rx, y: ry })); addLog("ワープした！"); addCardEffect('warp', rx, ry); break; } }
           used = true;
       } else if (card.templateId === 'DISARM') {
           showCardArea(cardRectangle(player.x - 3, player.y - 3, 7, 7), 'thunder'); setEnemies(prev => prev.map(e => { if (Math.abs(e.x - player.x) <= 3 && Math.abs(e.y - player.y) <= 3) return { ...e, attack: Math.max(1, Math.floor(e.attack * 0.7)) }; return e; })); msg = "周囲の敵の攻撃力を下げた！"; used = true;
@@ -1420,6 +1420,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
   };
 
   const gainXp = (amount: number) => {
+      adventure.shareXp(amount);
       let nextXp = player.xp + amount; let nextLv = level; let nextMaxHp = player.maxHp; let nextAtk = player.baseAttack; const needed = nextLv * 10;
       if (nextXp >= needed) { nextXp -= needed; nextLv++; nextMaxHp += 5; nextAtk += 1; setPlayer(p => ({ ...p, hp: nextMaxHp, baseAttack: nextAtk, maxHp: nextMaxHp })); addLog(`レベルが${nextLv}に上がった！`); audioService.playSound('buff'); addVisualEffect('FLASH', 0, 0); addVisualEffect('TEXT', player.x, player.y, { value: 'LEVEL UP!', color: currentTheme.colors.C3 }); }
       setPlayer(p => ({ ...p, xp: nextXp })); setLevel(nextLv);
@@ -1459,13 +1460,16 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
           let attempts = 0;
           while (attempts < 5) {
               attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H);
-              if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry) && (rx !== px || ry !== py)) { setEnemies(prev => [...prev, spawnEnemy(rx, ry, floor)]); break; }
+              if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry) && (rx !== px || ry !== py)) { setEnemies(prev => [...prev, spawnEnemy(rx, ry, floor)]); break; }
           }
       }
+      const allyHits = new Set<number>();
       const dMap = computeDijkstraMap(map, px, py);
       setEnemies(prevEnemies => {
           if (player.status.speed > 0 && turnCounter.current % 2 !== 0) return prevEnemies;
-          const nextEnemies: Entity[] = []; const occupied = new Set<string>(); occupied.add(`${px},${py}`); const attackingEnemyIds: number[] = [];
+          const nextEnemies: Entity[] = []; const occupied = new Set<string>();
+          const ally=adventure.state.companion;
+          if(ally && ally.hp>0) occupied.add(ally.x+','+ally.y); occupied.add(`${px},${py}`); const attackingEnemyIds: number[] = [];
           for (const e of prevEnemies) {
               if (e.status.poison && e.status.poison > 0) { const poisonDmg = adventure.damage(5); const nhp = e.hp - poisonDmg; e.status.poison--; addVisualEffect('TEXT', e.x, e.y, { value: `${poisonDmg}`, color: 'purple' }); if (nhp <= 0) { gainXp(e.xp); continue; } e.hp = nhp; }
               if (e.enemyType === 'SHOPKEEPER') { occupied.add(`${e.x},${e.y}`); nextEnemies.push(e); continue; }
@@ -1479,7 +1483,19 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
               if (hasNoticedPlayer && e.enemyType === 'MAGE' && dist <= 4 && dist > 0 && Math.random() < 0.2) { addLog(`${e.name}の魔法！混乱した！`, "yellow"); setPlayer(p => ({ ...p, status: { ...p.status, confused: 5 } })); occupied.add(`${e.x},${e.y}`); nextEnemies.push(e); addVisualEffect('FLASH', px, py); continue; }
               let tx = e.x; let ty = e.y; let moved = false;
               if (e.status.confused > 0) { e.status.confused--; const dirs = [[0,1], [0,-1], [1,0], [-1,0]]; const r = dirs[Math.floor(Math.random()*4)]; tx = e.x + r[0]; ty = e.y + r[1]; moved = true; } 
-              else if (hasNoticedPlayer) {
+              else if (canMelee(map,e,{x:px,y:py})) {
+                  // Melee can reach the same diagonals as the player's action button.
+                  tx = px; ty = py;
+              } else if (ally && ally.hp>0 && canMelee(map,e,ally)) {
+                  if(!allyHits.has(e.id)){
+                      allyHits.add(e.id);
+                      adventure.hitFriend(e);
+                  }
+                  occupied.add(e.x+','+e.y);
+                  nextEnemies.push({...e,offset:{x:(ally.x-e.x)*6,y:(ally.y-e.y)*6}});
+                  attackingEnemyIds.push(e.id);
+                  continue;
+              } else if (hasNoticedPlayer) {
                   const neighbors = [{x:e.x, y:e.y-1}, {x:e.x, y:e.y+1}, {x:e.x-1, y:e.y}, {x:e.x+1, y:e.y}, {x:e.x-1, y:e.y-1}, {x:e.x+1, y:e.y-1}, {x:e.x-1, y:e.y+1}, {x:e.x+1, y:e.y+1}];
                   let bestDist = dMap[e.y][e.x]; let bestMove = null;
                   for (const n of neighbors) {
@@ -1568,6 +1584,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
       if (map[player.y][player.x] === 'STAIRS') {
            if (!adventure.canDescend()) return; addLog("階段を降りる..."); audioService.playSound('select'); setShowMathChallenge(true); return; }
       const tx = player.x + player.dir.x; const ty = player.y + player.dir.y; const target = enemies.find(e => e.x === tx && e.y === ty);
+      if (target && !canMelee(map,player,target)) return;
       if (target) { if (target.enemyType === 'SHOPKEEPER') { addLog("「へいらっしゃい！何にする？」", currentTheme.colors.C2); setShopState({ active: true, merchantId: target.id, mode: 'BUY' }); setSelectedItemIndex(0); audioService.playSound('select'); } else { attackEnemy(target); processTurn(player.x, player.y); } return; }
       if(map[ty]?.[tx]&&map[ty][tx]!=='WALL'&&equippedWeaponKind(player.equipment?.weapon)==='bow'){
           for(let distance=2;distance<=6;distance++){
@@ -1585,7 +1602,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
       if (t === 'BOMB') { addLog("爆発した！", "red"); addVisualEffect('EXPLOSION', player.x, player.y); let dmg = 20; if (equipmentHas(player.equipment?.armor, 'DISASTER_HOOD')) dmg = Math.floor(dmg / 2); dmg = adventure.incomingDamage(dmg); setPlayer(p => ({ ...p, hp: Math.max(0, p.hp - dmg) })); if (player.hp - dmg <= 0) { setGameOver(true); saveDungeonScore("Killed by Bomb Trap"); storageService.clearDungeonState2(); } }
       else if (t === 'SLEEP') { addLog("眠ってしまった...", "blue"); setPlayer(p => ({ ...p, status: { ...p.status, sleep: 5 } })); addVisualEffect('TEXT', player.x, player.y, { value: 'Zzz', color: 'blue' }); } 
       else if (t === 'POISON') { addLog("毒を受けた！", "purple"); setBelly(prev => Math.max(0, prev - 20)); } 
-      else if (t === 'WARP') { addLog("ワープした！", "yellow"); addVisualEffect('WARP', player.x, player.y); let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry)) { setPlayer(p => ({ ...p, x: rx, y: ry })); break; } } } 
+      else if (t === 'WARP') { addLog("ワープした！", "yellow"); addVisualEffect('WARP', player.x, player.y); let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry)) { setPlayer(p => ({ ...p, x: rx, y: ry })); break; } } }
       else if (t === 'RUST') {
           addLog("装備がサビてしまった！", "red");
           setPlayer(p => {
@@ -1596,7 +1613,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
           });
       } else if (t === 'SUMMON') {
           addLog("モンスターハウスだ！", "red"); addVisualEffect('FLASH', 0, 0, { color: 'red', duration: 10 }); const newEnemies = [];
-          for (let i=0; i<3; i++) { let attempts = 0; while (attempts < 10) { attempts++; const rx = player.x + Math.floor(Math.random()*5 - 2); const ry = player.y + Math.floor(Math.random()*5 - 2); if (rx>=0 && rx<MAP_W && ry>=0 && ry<MAP_H && map[ry][rx] === 'FLOOR' && !enemies.find(e=>e.x===rx&&e.y===ry)) { newEnemies.push(spawnEnemy(rx, ry, floor)); break; } } }
+          for (let i=0; i<3; i++) { let attempts = 0; while (attempts < 10) { attempts++; const rx = player.x + Math.floor(Math.random()*5 - 2); const ry = player.y + Math.floor(Math.random()*5 - 2); if (rx>=0 && rx<MAP_W && ry>=0 && ry<MAP_H && map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e=>e.x===rx&&e.y===ry)) { newEnemies.push(spawnEnemy(rx, ry, floor)); break; } } }
           setEnemies(prev => [...prev, ...newEnemies]);
       }
   };
@@ -1609,7 +1626,8 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
           if (identifiedTypes.has(item.type)) return item.name;
           return idMap[item.type] || item.name;
       })();
-      return languageMode==='ENGLISH'&&STUDENT_ITEM_DB[item.type]?STUDENT_ITEM_DB[item.type].en:tr(displayName);
+      const name=languageMode==='ENGLISH'&&TRAINING_WEAPONS[item.type]?TRAINING_WEAPONS[item.type].en:languageMode==='ENGLISH'&&STUDENT_ITEM_DB[item.type]?STUDENT_ITEM_DB[item.type].en:tr(displayName);
+      const kind=WEAPONS[equippedWeaponKind(item)];return item.category==='WEAPON'?`${name} [${adventure.text(kind.ja,kind.en)}]`:name;
   };
   const fireRangedWeapon = () => {
       if (adventure.dojoStep({type:'TOOL'})) return;
@@ -1818,7 +1836,7 @@ const SchoolDungeonRPG2: React.FC<SchoolDungeonRPG2Props> = ({ onBack, problemMo
               setEnemies(prev => prev.map(e => { const dist = Math.abs(e.x - player.x) + Math.abs(e.y - player.y); if (item.type === 'BOMB' && dist > 2) return e; const dmg = adventure.damage(item.value || 20); const nhp = e.hp - dmg; addVisualEffect('TEXT', e.x, e.y, {value: `${dmg}`, color:'yellow'}); if (nhp <= 0) { gainXp(e.xp); return { ...e, hp: 0, dead: true }; } return { ...e, hp: nhp }; }).filter(e => !e.dead));
               addLog(item.type === 'BOMB' ? "爆発した！" : "雷が落ちた！"); actionDone = true;
           } else if (item.type === 'SCROLL_SLEEP') { setEnemies(prev => prev.map(e => { addVisualEffect('TEXT', e.x, e.y, {value: 'Zzz', color:'blue'}); return { ...e, status: { ...e.status, sleep: 10 } }; })); addLog("魔物が眠りについた。"); addVisualEffect('FLASH', 0, 0); actionDone = true;
-          } else if (item.type === 'SCROLL_WARP') { let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !enemies.find(e => e.x === rx && e.y === ry)) { setPlayer(p => ({ ...p, x: rx, y: ry })); addLog("ワープした！"); addVisualEffect('FLASH', 0, 0); break; } } actionDone = true;
+          } else if (item.type === 'SCROLL_WARP') { let attempts = 0; while (attempts < 20) { attempts++; const rx = Math.floor(Math.random() * MAP_W); const ry = Math.floor(Math.random() * MAP_H); if (map[ry][rx] === 'FLOOR' && !adventure.friendAt(rx,ry) && !enemies.find(e => e.x === rx && e.y === ry)) { setPlayer(p => ({ ...p, x: rx, y: ry })); addLog("ワープした！"); addVisualEffect('FLASH', 0, 0); break; } } actionDone = true;
           } else if (item.type === 'SCROLL_CONFUSE') { setEnemies(prev => prev.map(e => ({ ...e, status: { ...e.status, confused: 10 } }))); addLog("魔物が混乱した！"); addVisualEffect('FLASH', 0, 0); actionDone = true;
           } else if (item.type === 'SCROLL_IDENTIFY') { setIdentifiedTypes(prev => { const next = new Set(prev); inventory.forEach(i => next.add(i.type)); return next; }); addLog("持ち物が識別された！"); addVisualEffect('FLASH', 0, 0); actionDone = true;
           } else if (item.type === 'SCROLL_UP_W') { if (player.equipment?.weapon) { const w = player.equipment.weapon; const newW = { ...w, plus: (w.plus || 0) + 1, name: w.name.split('+')[0] + '+' + ((w.plus || 0) + 1) }; setPlayer(p => ({ ...p, equipment: { ...p.equipment!, weapon: newW } })); addLog("武器が強化された！"); actionDone = true; } else addLog("武器を装備していない。"); 

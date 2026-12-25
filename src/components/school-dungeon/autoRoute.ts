@@ -1,5 +1,6 @@
 type Point = { x: number; y: number };
 type Route = {
+  trail?: ReadonlySet<string>;
   map: string[][]; player: Point; known: (x:number,y:number)=>boolean;
   enemies: (Point & { enemyType?: string })[];
   items: Point[]; traps: (Point & { visible?: boolean })[];
@@ -22,7 +23,7 @@ export function nextStep(r: Route) {
   for (const t of r.traps) if (t.visible || r.trapSight) blocked.add(key(t));
   for (const p of r.facilities ?? []) blocked.add(key(p));
   const goals = new Set(r.items.map(key));
-  const seen = new Set([key(player)]);
+  const seen = new Set([...(r.trail ?? []),key(player)]);
   type Step = {dx: -1|0|1; dy: -1|0|1; stop:boolean};
   const queue: (Point & {first?: Step})[] = [player];
   let frontier: Step | undefined;
