@@ -1,0 +1,8 @@
+Independent native / WebAssembly simulation:
+vendor/learning-rogue-panfish-observation/panfish.c
+scripts/build-panfish-observation.sh
+Rebuild with clang-19 / lld-19:
+sh scripts/build-panfish-observation.sh
+PANFISH_NATIVE=1 sh scripts/build-panfish-observation.sh /tmp/panfish-native
+node scripts/test-panfish-observation-core.mjs /tmp/panfish-native public/arcade/panfish-observation-tank/core.wasm
+No upstream source or assets are required to build or play this adaptation.

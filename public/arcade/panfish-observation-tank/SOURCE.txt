@@ -1,0 +1,17 @@
+Learning Rogue independent non-invasive underwater observation workshop
+Pocket Panfish: Underwater Observation Tank / ポケットパンフィッシュ 水底の観察室
+Original factual mechanic reference: Pocket Panfish, jaychugstein, Arduboy.
+https://github.com/jaychugstein/Pocket-Panfish/tree/b480510594227cb9dce37752d3cad1e3353ad4d6
+Pinned README (mechanical facts only; Git blob 857b707bc9e307e4d912f527ba6b6b3919db0b82):
+https://github.com/jaychugstein/Pocket-Panfish/blob/b480510594227cb9dce37752d3cad1e3353ad4d6/README.md
+Author's public page: https://jaychugstein.itch.io/pocket-panfish
+Pinned MIT license (Git blob bd1560bca414c4fea38f5817508f22d29cd35d53):
+https://github.com/jaychugstein/Pocket-Panfish/blob/b480510594227cb9dce37752d3cad1e3353ad4d6/LICENSE
+Only factual mechanics were consulted: moving a tether across and through
+water, depth-specific responses to distinct motion patterns, contact-based
+records, unique species completion, duplicates costing resources, and line
+obstacles causing finite loss. This original Learning Rogue adaptation uses
+a non-invasive observation light, fictional species silhouettes and
+different pond arrangements. No original code, commercial ROM, art,
+characters, level data, music, audio, text or branding expression is used.
+The included MIT text identifies upstream reference provenance only.

@@ -1,0 +1,103 @@
+name: Pocket Panfish Observation Tank independent pocket proof
+on:
+  push:
+    branches: ['codex/rush-panfish-observation-181']
+permissions:
+  contents: read
+concurrency:
+  group: panfish-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-panfish-observation
+            public/arcade/panfish-observation-tank
+            scripts/build-panfish-observation.sh
+            scripts/test-panfish-observation-core.mjs
+            scripts/fixtures/panfish-observation-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/jaychugstein/Pocket-Panfish/b480510594227cb9dce37752d3cad1e3353ad4d6
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/panfish-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/panfish-readme"
+          test "$(git hash-object "$RUNNER_TEMP/panfish-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/panfish-readme")" = 857b707bc9e307e4d912f527ba6b6b3919db0b82
+          cmp "$RUNNER_TEMP/panfish-license" public/arcade/panfish-observation-tank/COPYING.txt
+          grep -F 857b707bc9e307e4d912f527ba6b6b3919db0b82 public/arcade/panfish-observation-tank/SOURCE.txt
+          sh scripts/build-panfish-observation.sh "$RUNNER_TEMP/panfish.wasm"
+          sh scripts/build-panfish-observation.sh "$RUNNER_TEMP/panfish-repeat.wasm"
+          cmp "$RUNNER_TEMP/panfish.wasm" "$RUNNER_TEMP/panfish-repeat.wasm"
+          PANFISH_NATIVE=1 sh scripts/build-panfish-observation.sh "$RUNNER_TEMP/panfish-native"
+          node scripts/test-panfish-observation-core.mjs "$RUNNER_TEMP/panfish-native" "$RUNNER_TEMP/panfish.wasm"
+          if [ -f public/arcade/panfish-observation-tank/core.wasm ]; then
+            cmp "$RUNNER_TEMP/panfish.wasm" public/arcade/panfish-observation-tank/core.wasm
+          else
+            printf 'PANFISH_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/panfish.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/panfish.wasm"
+          git hash-object "$RUNNER_TEMP/panfish.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-panfish-observation/
+            /public/arcade/panfish-observation-tank/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-panfish-observation-tank.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/panfish-observation-tank/PanfishObservation.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Genuine pocket controls, real depth/motion and unique records, eight full tanks and live gameplay capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-panfish-observation.sh "$RUNNER_TEMP/panfish-screen.wasm"
+          if [ -f public/arcade/panfish-observation-tank/core.wasm ]; then cmp "$RUNNER_TEMP/panfish-screen.wasm" public/arcade/panfish-observation-tank/core.wasm; else export PANFISH_TEMP_WASM="$RUNNER_TEMP/panfish-screen.wasm"; fi
+          node scripts/test-panfish-observation-browser.mjs
+          if [ "$PANFISH_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-panfish-observation-tank.webp
+            real=panfish-proof/lab--pocket-panfish-observation-tank.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'PANFISH_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          PANFISH_ENGINE: ${{ matrix.engine }}
+          PANFISH_PROOF: panfish-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: panfish-proof-${{ matrix.engine }}
+          path: panfish-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
