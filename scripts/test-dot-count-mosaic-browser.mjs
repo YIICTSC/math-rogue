@@ -97,7 +97,13 @@ try{
  }
  {
   const {page,d,advance}=await harness(844,390,'?short&untimed');
-  await advance(47500);await d.lose();assert.deepEqual((await state(page)).ends,[false]);assert.equal((await state(page)).found,1);assert.equal(await d.n('errors'),3);assert.equal(await record(page),null);await page.close();
+  await d.press(32);await d.press(32);await d.press(2);await d.press(32);
+  await d.want('checks',0);await d.want('errors',0);assert.equal((await state(page)).found,0);
+  await advance(47500);await d.setTo(1);await d.press(32);await d.want('errors',1);await d.want('checks',1);
+  assert.equal((await state(page)).found,1);assert.deepEqual((await state(page)).ends,[]);
+  await d.press(32);await d.press(32);await d.want('errors',1);await d.want('checks',1);
+  await d.lose();assert.deepEqual((await state(page)).ends,[false]);assert.equal((await state(page)).found,1);
+  await d.want('errors',3);await d.want('checks',3);assert.deepEqual((await state(page)).scores,[]);assert.equal((await state(page)).audio,0);assert.equal(await record(page),null);await page.close();
  }
  {
   const {page,d}=await harness(844,390,'?short');
