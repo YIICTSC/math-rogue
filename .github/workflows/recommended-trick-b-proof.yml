@@ -1,0 +1,27 @@
+name: Recommended trick games B
+on:
+  push:
+    branches: ['codex/card-club-recommended-trick-b']
+    paths:
+      - 'src/mini-games/card-club/recommendedTrickGames.ts'
+      - 'scripts/test-recommended-trick-games.mjs'
+      - '.github/workflows/recommended-trick-b-proof.yml'
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-recommended-trick-games.mjs
+      - run: pnpm exec tsc --noEmit
+
