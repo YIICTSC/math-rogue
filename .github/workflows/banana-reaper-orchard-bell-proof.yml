@@ -1,0 +1,105 @@
+name: Banana Reaper Orchard Bell cabinet proof
+on:
+  push:
+    branches: ['codex/rush-banana-reaper-orchard-bell-174']
+    paths:
+      - '.github/workflows/banana-reaper-orchard-bell-proof.yml'
+      - 'vendor/learning-rogue-banana-reaper-orchard-bell/**'
+      - 'src/mini-games/after-school-rush/pocket/banana-reaper-orchard-bell/**'
+      - 'public/arcade/banana-reaper-orchard-bell/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-banana-reaper-orchard-bell.webp'
+      - 'scripts/*banana-reaper-orchard-bell*'
+      - 'scripts/fixtures/*banana-reaper-orchard-bell*'
+permissions:
+  contents: read
+concurrency:
+  group: orchard-reaper-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-banana-reaper-orchard-bell
+            public/arcade/banana-reaper-orchard-bell
+            scripts/build-banana-reaper-orchard-bell.sh
+            scripts/test-banana-reaper-orchard-bell-native.mjs
+            scripts/fixtures/banana-reaper-orchard-bell-thumb-receipt.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify README and license only, real maturity boundary and reproducible WASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/poevoid/BananaReaper/d61cfa6cf607b419118cf783c5582b0dd3719838
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/reaper-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/reaper-readme"
+          test "$(git hash-object "$RUNNER_TEMP/reaper-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/reaper-readme")" = eae5048d11d688940664a6291d81515cb7d25117
+          cmp "$RUNNER_TEMP/reaper-license" public/arcade/banana-reaper-orchard-bell/COPYING.txt
+          sh scripts/build-banana-reaper-orchard-bell.sh "$RUNNER_TEMP/reaper1.wasm"
+          sh scripts/build-banana-reaper-orchard-bell.sh "$RUNNER_TEMP/reaper2.wasm"
+          cmp "$RUNNER_TEMP/reaper1.wasm" "$RUNNER_TEMP/reaper2.wasm"
+          REAPER_NATIVE=1 sh scripts/build-banana-reaper-orchard-bell.sh "$RUNNER_TEMP/reaper-native"
+          node scripts/test-banana-reaper-orchard-bell-native.mjs "$RUNNER_TEMP/reaper-native" "$RUNNER_TEMP/reaper1.wasm"
+          if [ -f public/arcade/banana-reaper-orchard-bell/core.wasm ]; then
+            cmp "$RUNNER_TEMP/reaper1.wasm" public/arcade/banana-reaper-orchard-bell/core.wasm
+          else
+            printf 'REAPER_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/reaper1.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/reaper1.wasm"
+          git hash-object "$RUNNER_TEMP/reaper1.wasm"
+  playable:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            vendor/learning-rogue-banana-reaper-orchard-bell
+            public/arcade/banana-reaper-orchard-bell
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/banana-reaper-orchard-bell/BananaReaperOrchardBell.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play true short and full orchards; verify exact real gameplay pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh scripts/build-banana-reaper-orchard-bell.sh "$RUNNER_TEMP/reaper.wasm"
+          if [ -f public/arcade/banana-reaper-orchard-bell/core.wasm ]; then
+            cmp "$RUNNER_TEMP/reaper.wasm" public/arcade/banana-reaper-orchard-bell/core.wasm
+          else
+            export REAPER_TEMP_WASM="$RUNNER_TEMP/reaper.wasm"
+          fi
+          node scripts/test-banana-reaper-orchard-bell-browser.mjs
+          sha256sum reaper-proof/yard--pocket-banana-reaper-orchard-bell.webp
+          git hash-object reaper-proof/yard--pocket-banana-reaper-orchard-bell.webp
+        env:
+          REAPER_ENGINE: ${{ matrix.browser }}
+          REAPER_PROOF: reaper-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reaper-cabinet-${{ matrix.browser }}
+          path: reaper-proof
+          if-no-files-found: ignore
