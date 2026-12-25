@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 2473,
+  "acceptedCount": 2522,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -19798,10 +19798,402 @@
       "duration": 1.65,
       "tail": 0,
       "ratio": 0.7868852459016393
+    },
+    "magic-soma/cc-betli": {
+      "sha256": "f308df8fd1861cce5644576d33e3a65d35d98af4937cda06dec5e7d821e1d0da",
+      "bytes": 25121,
+      "text": "全敗を狙います！",
+      "duration": 2.02,
+      "tail": 0.3600000000000001,
+      "ratio": 1.0530229791031456
+    },
+    "magic-soma/cc-durchmars": {
+      "sha256": "4ff2589ed0882cce8c80f0247b643256c5bde3e05bdcdb598beca38b5ced875f",
+      "bytes": 29823,
+      "text": "全部のトリックを取る！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.9999293835181131
+    },
+    "magic-soma/cc-forty-hundred": {
+      "sha256": "839992273bece39f676c5c2486f6585fee18a9a2d8d72d0e676ff21a314c62ad",
+      "bytes": 40795,
+      "text": "四十点の組で百点を狙う！",
+      "duration": 3.32,
+      "tail": 0,
+      "ratio": 1.0916660242078482
+    },
+    "magic-soma/cc-surcoinche": {
+      "sha256": "4616df748608f672e635e52a27236ef1c098de57dee7bd22e5e6cb17eff7a8d5",
+      "bytes": 23240,
+      "text": "四倍で勝負！",
+      "duration": 1.88,
+      "tail": 0.4800000000000002,
+      "ratio": 1.4690320572673512
+    },
+    "magic-soma/cc-tringel": {
+      "sha256": "ad4ef1fa6dd5a0480c1c0449481d2382320c3f9a9df473215ad9e0af29d22f87",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 0.8622579466569236
+    },
+    "magic-soma/cc-ulti": {
+      "sha256": "117864dab41b2e6f3f6550888542bc90a066c9ce1dccbd2b282678e2f9125e8f",
+      "bytes": 26688,
+      "text": "最後の7で勝負！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.0084033613445378
+    },
+    "magic-soma/cc-vingel": {
+      "sha256": "b84853d262e3b34e0d5a446957ffa912dc44a59070fecf905e9d51b440da6931",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.08000000000000007,
+      "ratio": 1.3221288515406162
+    },
+    "high-school-warrior/cc-abundance-declared": {
+      "sha256": "a7c0e0e5c16cbab31345d10f915b465a8aa0aa0364bbbf3280978c7fd005369a",
+      "bytes": 29823,
+      "text": "全部のトリックを取る！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.7413793103448277
+    },
+    "high-school-warrior/cc-kieker": {
+      "sha256": "d64a50cbfd0b59146481828612220adb33eb81c5957240e9e526e624a237511e",
+      "bytes": 30450,
+      "text": "交換して全勝！",
+      "duration": 2.48,
+      "tail": 0.31999999999999984,
+      "ratio": 0.9148936170212766
+    },
+    "high-school-warrior/cc-kop-misere": {
+      "sha256": "2b80ae2150cb337a072c80f82eea619d74700636f132a39b636c4aac27dce33a",
+      "bytes": 34525,
+      "text": "交換後に一つも勝たない！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 0.7890572390572392
+    },
+    "high-school-warrior/cc-twenty-hundred": {
+      "sha256": "f32e364eda754c7ce2c3813929cddce2cfd1872c2873dd301df4d01c960fe1d0",
+      "bytes": 37660,
+      "text": "二十点から百点へ！",
+      "duration": 3.08,
+      "tail": 0,
+      "ratio": 0.8958333333333334
+    },
+    "high-school-warrior/cc-vingel": {
+      "sha256": "d195f58e43ff4a4e6eb883b469d33ae55727ee4002b59e5440b22f56d122b39a",
+      "bytes": 32644,
+      "text": "二枚めくる契約！",
+      "duration": 2.64,
+      "tail": 0.08000000000000007,
+      "ratio": 0.826923076923077
+    },
+    "magic-sera/cc-grand-tourne": {
+      "sha256": "ca55dd137ce299c3ec1035f7dc189e192b1ea3780817020eb80620bb04bd6e87",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.1399999999999999,
+      "ratio": 1.1136363636363635
+    },
+    "magic-sera/cc-schwarz": {
+      "sha256": "3a2e233d6acd2f79d4f6fe4e5fa43e6314199f488b263cf0702428c41b49ea37",
+      "bytes": 26688,
+      "text": "全部取って勝つ！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.1395348837209303
+    },
+    "magic-sera/cc-tout": {
+      "sha256": "fd36377878d04df649452f8cef52fd138dc982920fdec3c78dd69ec8c6f7ae70",
+      "bytes": 26688,
+      "text": "残りも全部取る！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.890909090909091
+    },
+    "magic-yamato/cc-botifarra": {
+      "sha256": "f5072770aba7f3a95536d0b287b87015f8333eaf17f4ba3f9ca0433f9e31718d",
+      "bytes": 32644,
+      "text": "切札なしの契約！",
+      "duration": 2.64,
+      "tail": 0.020000000000000018,
+      "ratio": 0.75
+    },
+    "magic-yamato/cc-coinche": {
+      "sha256": "a44e468d132ddcdbcfde8712f280a1190a57cac43a80de41430eb305dbc4d538",
+      "bytes": 24808,
+      "text": "倍で勝負！",
+      "duration": 1.99,
+      "tail": 0,
+      "ratio": 0.9230769230769231
+    },
+    "magic-yamato/cc-ouvert": {
+      "sha256": "b8b8b3e06a084d926531b8af30aaba023b67ec955387b5441b944fc61e6351fb",
+      "bytes": 29823,
+      "text": "手札公開で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.8348457350272233
+    },
+    "magic-yamato/cc-tringel": {
+      "sha256": "a1b3e1f6162ff5e37340fd180e36964db6cb877b8eb0a4a527b3ec18037769fa",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.08000000000000007,
+      "ratio": 0.8421052631578948
+    },
+    "magic-yamato/cc-vingel": {
+      "sha256": "25f4c211bad5a637a85fe3a6f8130bafb1c5bc6914bb9068f4e893c3dcc5adfd",
+      "bytes": 27629,
+      "text": "二枚をめくる！",
+      "duration": 2.24,
+      "tail": 0,
+      "ratio": 0.9415384615384614
+    },
+    "magic-elliot/cc-siebener-fips": {
+      "sha256": "e53eb94f9f3a7f968af7d2f27147e912ddaa06054a74a02d5e70e3846bec7dd3",
+      "bytes": 33585,
+      "text": "7の札とエースを公開！",
+      "duration": 2.74,
+      "tail": 0,
+      "ratio": 1.065934065934066
+    },
+    "magic-elliot/cc-vira": {
+      "sha256": "fa73ecfee5b81bde4cd864e6e8e862bd93f5e3c2288c6436c484a4c4b10cbca7",
+      "bytes": 26688,
+      "text": "ビラ契約で全勝！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.2435897435897436
+    },
+    "magic-mirai/cc-grand-tourne": {
+      "sha256": "519d4c101291cd18f68a2c53244674407513c9f828269550df65e3ebaf1a66e9",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.08000000000000007,
+      "ratio": 0.9607843137254903
+    },
+    "magic-shizuku/cc-betli": {
+      "sha256": "fd7dcab253673a6515c81203210431f72acfd74e039245f6730a7b5c6890bdc7",
+      "bytes": 25121,
+      "text": "全敗を狙います！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.142857142857143
+    },
+    "magic-shizuku/cc-coinche": {
+      "sha256": "0a17bbddc4281172dce3d97edee43ea9fe4624e1dad1e651d4ac366d452f2acf",
+      "bytes": 20733,
+      "text": "倍で勝負！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.055072463768116
+    },
+    "magic-shizuku/cc-forty-hundred": {
+      "sha256": "fed04f824a5b19884ade7b3fbd1deacc6547ad546e0a4d1a8ce9efd7784450bf",
+      "bytes": 32017,
+      "text": "四十点から百点へ！",
+      "duration": 2.59,
+      "tail": 0,
+      "ratio": 0.9411764705882354
+    },
+    "magic-shizuku/cc-surcoinche": {
+      "sha256": "541e216da47297e5be7b31599cc2bd95ee4b00e8618e9969e132df7439978c79",
+      "bytes": 23240,
+      "text": "四倍で勝負！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 1.021276595744681
+    },
+    "magic-shizuku/cc-tringel": {
+      "sha256": "8bc5831c7c68cbe937e01c925532c379131d5dcbacd6717d7ba616d7f8539d73",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 0.7868852459016393
+    },
+    "magic-shizuku/cc-twenty-hundred": {
+      "sha256": "75f2e8389a0f0226b091a10b0c442c4f66d99f44003d33e43f96895c7dded91b",
+      "bytes": 32017,
+      "text": "二十点から百点へ！",
+      "duration": 2.59,
+      "tail": 0,
+      "ratio": 0.9415384615384614
+    },
+    "magic-shizuku/cc-vingel": {
+      "sha256": "2cae7c2b3c0a2908793dbe7df9ce1de791cc7639b2590d062a8089b6392f1afe",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 0.9056603773584907
+    },
+    "magic-rei/cc-grand-tourne": {
+      "sha256": "492b869c6ece01f8eddddc471ada8cdea326c081ddf992c48f3e938e8567ea85",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.040000000000000036,
+      "ratio": 0.7297297297297297
+    },
+    "magic-rei/cc-solo": {
+      "sha256": "172c531ea1d0f77a821706f95b61eb7425ddcea5b3bd21fea5801f1b17b66a96",
+      "bytes": 26688,
+      "text": "ソロ契約で勝負！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 1.0188679245283019
+    },
+    "magic-tsubasa/cc-durchmars": {
+      "sha256": "683ebc704b441f439e898b13fb70fb32ed382462407d2d1b97ee1da35a7433f4",
+      "bytes": 29823,
+      "text": "全部のトリックを取る！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.8328125
+    },
+    "magic-tsubasa/cc-surcoinche": {
+      "sha256": "6486b40e41f1999d7e65b9a5f0c3bb3e75b34dfb3cf4c0924a8538fbc9280eb7",
+      "bytes": 23240,
+      "text": "四倍で勝負！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.6892241379310345
+    },
+    "magic-tsubasa/cc-tringel": {
+      "sha256": "3e6d6a607a951c9013d5e917c290db6604b35d8a4378eb39169ae034c550d28a",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.1200000000000001,
+      "ratio": 0.761497641509434
+    },
+    "magic-tsubasa/cc-vingel": {
+      "sha256": "ec9deab613a116a62e93dcafba7d6772080c1e28ca01b314bdda9f93db9e36ff",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.16000000000000014,
+      "ratio": 0.8158163265306122
+    },
+    "magic-sakuya/cc-99-declare": {
+      "sha256": "25005214cb9fa856744453715ce9d221d51edaeb252b60e84213951716735c8a",
+      "bytes": 29823,
+      "text": "申告した数を公開！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.1829268292682926
+    },
+    "magic-sakuya/cc-grand-tourne": {
+      "sha256": "0b761ef4d1115bef3faea0bfeecbe695fd94ae953f26d8ebd45574451c923da7",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.1200000000000001,
+      "ratio": 0.9948979591836735
+    },
+    "magic-sakuya/cc-tourne": {
+      "sha256": "c391a44e986a3d66534204f1967a12aee0916e3e297d67c79b9d8d2bf7fc2161",
+      "bytes": 26688,
+      "text": "一枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 1.1829268292682926
+    },
+    "magic-madoka/cc-99-declare": {
+      "sha256": "8f28b71581fd0d143e14151d8d519410a87fc7551b07a18f1a189b40c96be238",
+      "bytes": 29823,
+      "text": "申告した数を公開！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 1.2926829268292683
+    },
+    "magic-madoka/cc-cop": {
+      "sha256": "5907324c2c2ac26c97df24d1b1db0bd4d91a667aace78aa7b97be1e081366177",
+      "bytes": 25121,
+      "text": "提案を受けます！",
+      "duration": 2.02,
+      "tail": 0.54,
+      "ratio": 1.0392156862745099
+    },
+    "magic-madoka/cc-game": {
+      "sha256": "f994d9df21f9571bcda4024b0ec644811174cdfbcaf918b06ad381905ef986b6",
+      "bytes": 21673,
+      "text": "ゲーム契約で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 1
+    },
+    "magic-madoka/cc-grand-tourne": {
+      "sha256": "1d06f8dfab7520be9b19f7251d1d73b7992152448c572c9624f93a56fa877f51",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.06000000000000005,
+      "ratio": 0.828125
+    },
+    "magic-madoka/cc-null": {
+      "sha256": "987547d415a9e402e0394f119b96bd1100018731a579e7d7b121141a41c84c80",
+      "bytes": 25121,
+      "text": "全敗を狙います！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.0096153846153846
+    },
+    "magic-madoka/cc-open": {
+      "sha256": "c779b76a3d5ce7f05c1031e15fe9fe0ca1340590ddfa05b8c0ed8210abbec1ac",
+      "bytes": 26375,
+      "text": "オープン契約で！",
+      "duration": 2.13,
+      "tail": 0,
+      "ratio": 1.1041666666666665
+    },
+    "magic-madoka/cc-pure-nolo": {
+      "sha256": "94913bf664bb48ea07df4edf2da9186f10e0f8e5625b39a6d320e71625ee0b9b",
+      "bytes": 40168,
+      "text": "交換せずに全敗を狙う！",
+      "duration": 3.29,
+      "tail": 0.020000000000000462,
+      "ratio": 0.9137931034482759
+    },
+    "magic-madoka/cc-schwarz": {
+      "sha256": "75fb1889c6bc58049d991096a344da3c08198b6cf039e5a47bd6a53f5bfa3cb0",
+      "bytes": 28569,
+      "text": "全部取る宣言！",
+      "duration": 2.31,
+      "tail": 0,
+      "ratio": 0.8688524590163933
+    },
+    "magic-madoka/cc-self": {
+      "sha256": "5ec09e1f463ead9e1a9e781ad5220213727071631f2675bcd63821ab8062de14",
+      "bytes": 20733,
+      "text": "同じ値で！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.890819209039548
+    },
+    "magic-madoka/cc-tout": {
+      "sha256": "a44db109da0a192f3eeff92e73f19b37bd331ba15e5eeaa6b0d60e12b09d8a45",
+      "bytes": 32644,
+      "text": "残りも全部取る！",
+      "duration": 2.64,
+      "tail": 0.43999999999999995,
+      "ratio": 0.9814814814814814
     }
   },
   "receipts": {
-    "generationPlanSHA256": "abf5ecc4f6c775823c83ddc31d6e705bfd9a64ac0f50b8af171e8088940765e3",
+    "generationPlanSHA256": "0d2bf07d17d347f1b34b6580cd186b8690a507f5a54cc5e9fe22e8d58f5531fc",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -23115,63 +23507,135 @@
           "magic-yamato/cc-tierce",
           "magic-yamato/cc-vira"
         ]
+      },
+      {
+        "artifactId": 17839296872,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s1",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "1f1eb75b3fc12d4b27a16bf355eeb39fb0991b59fe36faf45c0659ee3f82170a",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 1,
+        "acceptedKeys": [
+          "magic-soma/cc-betli",
+          "magic-soma/cc-durchmars",
+          "magic-soma/cc-forty-hundred",
+          "magic-soma/cc-surcoinche",
+          "magic-soma/cc-tringel",
+          "magic-soma/cc-ulti",
+          "magic-soma/cc-vingel"
+        ]
+      },
+      {
+        "artifactId": 17840106869,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s3",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "d55e6737311dc6632fd38f1e36d06845a854a193285f09dfcffe390aa7bd0ce8",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 3,
+        "acceptedKeys": [
+          "high-school-warrior/cc-abundance-declared",
+          "high-school-warrior/cc-kieker",
+          "high-school-warrior/cc-kop-misere",
+          "high-school-warrior/cc-twenty-hundred",
+          "high-school-warrior/cc-vingel",
+          "magic-sera/cc-grand-tourne",
+          "magic-sera/cc-schwarz",
+          "magic-sera/cc-tout"
+        ]
+      },
+      {
+        "artifactId": 17838854146,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s4",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "3e613dfe49762c914d494b672bf3885aa9a353d3e64d4e937c609db0acd3a85b",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 4,
+        "acceptedKeys": [
+          "magic-elliot/cc-siebener-fips",
+          "magic-elliot/cc-vira",
+          "magic-mirai/cc-grand-tourne",
+          "magic-yamato/cc-botifarra",
+          "magic-yamato/cc-coinche",
+          "magic-yamato/cc-ouvert",
+          "magic-yamato/cc-tringel",
+          "magic-yamato/cc-vingel"
+        ]
+      },
+      {
+        "artifactId": 17840027292,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s2",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "8aa97fd4c037d65476b7c15bd3edd99f7ee31b8d5dadb5eef68a50934936fe0e",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 2,
+        "acceptedKeys": [
+          "magic-rei/cc-grand-tourne",
+          "magic-rei/cc-solo",
+          "magic-shizuku/cc-betli",
+          "magic-shizuku/cc-coinche",
+          "magic-shizuku/cc-forty-hundred",
+          "magic-shizuku/cc-surcoinche",
+          "magic-shizuku/cc-tringel",
+          "magic-shizuku/cc-twenty-hundred",
+          "magic-shizuku/cc-vingel"
+        ]
+      },
+      {
+        "artifactId": 17839716041,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s5",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "6c790383f8d1870aa6c9c0f81e27f7af2822d7fb244ae10490c00e4bb2071a9d",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 5,
+        "acceptedKeys": [
+          "magic-sakuya/cc-99-declare",
+          "magic-sakuya/cc-grand-tourne",
+          "magic-sakuya/cc-tourne",
+          "magic-tsubasa/cc-durchmars",
+          "magic-tsubasa/cc-surcoinche",
+          "magic-tsubasa/cc-tringel",
+          "magic-tsubasa/cc-vingel"
+        ]
+      },
+      {
+        "artifactId": 17840740575,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-l-s0",
+        "runId": 51761770920,
+        "headSHA": "f91c376800ed98acb20bf961656f9303c9233465",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+        "zipSHA256": "b24bfecab711c0c6a1c7c9edd5c7cd57616e23ab4834bcb8e96735e031cbe928",
+        "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+        "shard": 0,
+        "acceptedKeys": [
+          "magic-madoka/cc-99-declare",
+          "magic-madoka/cc-cop",
+          "magic-madoka/cc-game",
+          "magic-madoka/cc-grand-tourne",
+          "magic-madoka/cc-null",
+          "magic-madoka/cc-open",
+          "magic-madoka/cc-pure-nolo",
+          "magic-madoka/cc-schwarz",
+          "magic-madoka/cc-self",
+          "magic-madoka/cc-tout"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
-    "high-school-warrior/cc-abundance-declared",
-    "high-school-warrior/cc-kieker",
-    "high-school-warrior/cc-kop-misere",
-    "high-school-warrior/cc-twenty-hundred",
-    "high-school-warrior/cc-vingel",
-    "magic-elliot/cc-siebener-fips",
-    "magic-elliot/cc-vira",
-    "magic-madoka/cc-99-declare",
     "magic-madoka/cc-bete",
-    "magic-madoka/cc-cop",
-    "magic-madoka/cc-game",
-    "magic-madoka/cc-grand-tourne",
-    "magic-madoka/cc-null",
-    "magic-madoka/cc-open",
     "magic-madoka/cc-prop",
-    "magic-madoka/cc-pure-nolo",
-    "magic-madoka/cc-schwarz",
-    "magic-madoka/cc-self",
     "magic-madoka/cc-tourne",
-    "magic-madoka/cc-tout",
-    "magic-mirai/cc-grand-tourne",
-    "magic-rei/cc-grand-tourne",
-    "magic-rei/cc-solo",
-    "magic-sakuya/cc-99-declare",
-    "magic-sakuya/cc-grand-tourne",
-    "magic-sakuya/cc-tourne",
-    "magic-sera/cc-grand-tourne",
-    "magic-sera/cc-schwarz",
-    "magic-sera/cc-tout",
-    "magic-shizuku/cc-betli",
-    "magic-shizuku/cc-coinche",
-    "magic-shizuku/cc-forty-hundred",
-    "magic-shizuku/cc-surcoinche",
-    "magic-shizuku/cc-tringel",
-    "magic-shizuku/cc-twenty-hundred",
-    "magic-shizuku/cc-vingel",
-    "magic-soma/cc-betli",
-    "magic-soma/cc-coinche",
-    "magic-soma/cc-durchmars",
-    "magic-soma/cc-forty-hundred",
-    "magic-soma/cc-surcoinche",
-    "magic-soma/cc-tringel",
-    "magic-soma/cc-ulti",
-    "magic-soma/cc-vingel",
-    "magic-tsubasa/cc-durchmars",
-    "magic-tsubasa/cc-surcoinche",
-    "magic-tsubasa/cc-tringel",
-    "magic-tsubasa/cc-vingel",
-    "magic-yamato/cc-botifarra",
-    "magic-yamato/cc-coinche",
-    "magic-yamato/cc-ouvert",
-    "magic-yamato/cc-tringel",
-    "magic-yamato/cc-vingel"
+    "magic-soma/cc-coinche"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -25697,7 +26161,64 @@
       "magic-yamato/cc-tringel",
       "magic-yamato/cc-vingel"
     ],
-    "completed": [],
+    "completed": [
+      {
+        "artifactId": 17839296872,
+        "shard": 1,
+        "qualified": 7,
+        "missing": [
+          "magic-soma/cc-coinche"
+        ]
+      },
+      {
+        "artifactId": 17840106869,
+        "shard": 3,
+        "qualified": 8,
+        "missing": []
+      },
+      {
+        "artifactId": 17838854146,
+        "shard": 4,
+        "qualified": 8,
+        "missing": []
+      },
+      {
+        "artifactId": 17840027292,
+        "shard": 2,
+        "qualified": 9,
+        "missing": []
+      },
+      {
+        "artifactId": 17839716041,
+        "shard": 5,
+        "qualified": 7,
+        "missing": []
+      },
+      {
+        "artifactId": 17840740575,
+        "shard": 0,
+        "qualified": 10,
+        "missing": [
+          "magic-madoka/cc-bete",
+          "magic-madoka/cc-prop",
+          "magic-madoka/cc-tourne"
+        ]
+      }
+    ],
     "runId": 51761770920
+  },
+  "retakeM": {
+    "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-m",
+    "head": "4246afa0458f5c4c6286ad14b1c148f98771fec0",
+    "tree": "7b0e4560ee3f610d36493789ec0e1b084266351e",
+    "planSHA256": "c6eedfbc11e4256d42ec60bd8cac068a6a0b6dd8dfd24b723e8d4fc346c0b886",
+    "identities": [
+      "magic-madoka/cc-bete",
+      "magic-madoka/cc-prop",
+      "magic-madoka/cc-tourne",
+      "magic-soma/cc-coinche"
+    ],
+    "completed": [],
+    "runId": 51765495404
   }
 }

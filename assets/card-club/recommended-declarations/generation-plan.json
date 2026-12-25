@@ -262,7 +262,10 @@
       "札をめくって切札を決める！",
       "一枚めくるぞ！",
       "一枚めくって選ぶ！",
-      "一枚をめくります！"
+      "一枚をめくります！",
+      "一枚めくる！",
+      "一枚をめくる！",
+      "トゥルネ契約！"
     ],
     "cc-nolo": [
       "ノロ！",
@@ -337,7 +340,9 @@
       "ベートで降ります！",
       "ベートで降りる！",
       "ベートを選びます！",
-      "ベートで降りることにします！"
+      "ベートで降りることにします！",
+      "ベートで！",
+      "ベートです！"
     ],
     "cc-prop": [
       "プロップ！",
@@ -350,7 +355,9 @@
       "二人で八勝の契約！",
       "二人で八回勝つ！",
       "二人で八勝！",
-      "相棒と八回勝つ！"
+      "相棒と八回勝つ！",
+      "プロップを提案！",
+      "プロップで！"
     ],
     "cc-cop": [
       "コップ！",
@@ -575,7 +582,10 @@
       "クワンシュで倍にします！",
       "倍で勝負！",
       "点を倍にします！",
-      "点を二倍に！"
+      "点を二倍に！",
+      "二倍で勝負！",
+      "倍にする！",
+      "点数を倍に！"
     ],
     "cc-surcoinche": [
       "シュルクワンシュ！",
@@ -1953,6 +1963,21 @@
         "magic-yamato/cc-ouvert",
         "magic-yamato/cc-tringel",
         "magic-yamato/cc-vingel"
+      ],
+      "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
+    },
+    {
+      "batch": "cross-wave-retake-m",
+      "head": "4246afa0458f5c4c6286ad14b1c148f98771fec0",
+      "tree": "7b0e4560ee3f610d36493789ec0e1b084266351e",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-m",
+      "runId": 51765495404,
+      "planSHA256": "c6eedfbc11e4256d42ec60bd8cac068a6a0b6dd8dfd24b723e8d4fc346c0b886",
+      "identities": [
+        "magic-madoka/cc-bete",
+        "magic-madoka/cc-prop",
+        "magic-madoka/cc-tourne",
+        "magic-soma/cc-coinche"
       ],
       "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
     }
