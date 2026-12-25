@@ -1,0 +1,6 @@
+Learning Rogue: Fire Panic: Seed Bounce Rescue / ファイアパニック 木の実の跳ね橋
+Rules reference: FirePanic, Press Play On Tape / Simon Holmes.
+https://github.com/Press-Play-On-Tape/FirePanic/tree/700038d43205a6a757d2f4a35cee14b29684c787
+Pinned README.md blob f5cd9d5cf3d4d851781d2bede81a277d9a6262b2, LICENSE blob 71571dcf6371c49b06accff8f5e30c90a2d8c2c4 (BSD-3-Clause; COPYING.txt preserves original).
+README explicitly notes an ancestor Game & Watch game FIRE. No claim of rights to that ancestor's expression. Abstract mechanics only: concurrent airborne targets, three successive net contacts for each exit, three shared drops end play, a separate transport-cart segment. No upstream source, sprites, artwork, Game & Watch imagery, layout, musical material, sound effects, ROM/HEX or branding assets were copied or downloaded.
+Independent new school nature-lab setting: acorns and leaves, continuous three-lane physics, authentic basket receipt after three hits, original rough-bridge cargo loading/braking/unloading, shared drops, all original plots, palette and rules values. Unlike the existing energy-limited shape-selecting carousel (Acorn Loop), ordered gravity seals (Bounce Gravity Observatory), or return-paddle pass (Reflection Club), the same independently airborne seed must receive all three bounces before actual delivery. No audio. Not endorsed by upstream author.
