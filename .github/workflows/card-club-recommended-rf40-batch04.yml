@@ -1,4 +1,4 @@
-name: Card Club special declaration Irodori RF40 batch 04
+name: Card Club special declaration Irodori RF40 batch 04 early tranche
 on:
   push:
     branches: ['voice/card-club-recommended-declarations-rf40-batch04']
@@ -14,9 +14,9 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12]
+        shard: [0,1]
     env:
       OMP_NUM_THREADS: '4'
       MKL_NUM_THREADS: '4'
