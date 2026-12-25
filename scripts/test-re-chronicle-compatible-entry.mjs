@@ -106,7 +106,17 @@ try{
     await button(page,'つづきから').click();await ready.waitFor({state:'attached',timeout:90000});
     assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
     assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
-    await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title .rc-back').click();await tile.waitFor();
+    await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
+    if(config.noGL&&w===1280){
+      const beforePractice=await page.evaluate(k=>localStorage.getItem(k),key);
+      await button(page,'主人公と練習').click();await page.locator('.rc-gallery-practice button').filter({hasText:'反逆の高校生'}).click();
+      await ready.waitFor({state:'attached',timeout:90000});
+      await button(page,'もう一度').click();await page.waitForTimeout(200);
+      assert.equal(await page.locator('[data-rc-render-loading]').count(),0);
+      assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),beforePractice,'practice/retry never rewrites real adventure');
+      await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
+    }
+    await page.locator('.rc-title .rc-back').click();await tile.waitFor();
     assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
     console.log('PASS',label,mode,'movement',x0,x1,'normal entry, save, resume, cleanup, error-free');
    }catch(error){console.error('FAIL',label,errors,bad);await page.screenshot({path:out+'/'+label+'-failure.png'}).catch(()=>{});throw error;}

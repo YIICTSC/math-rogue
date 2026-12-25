@@ -790,7 +790,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const next=createChronicle(progress,viewWidth,!training,training);
     clearLessonUi();game.current=next;
     shown.current=getHud(next);
-    setHud(shown.current);setError(false);setRendererReady(false);setSaveError(!training&&!syncSave(next));
+    setHud(shown.current);setError(false);if(!playing)setRendererReady(false);setSaveError(!training&&!syncSave(next));
     // A previously queued quiz is an existing obligation, not another arrival.
     if(!training)beginLesson(next);
   };
