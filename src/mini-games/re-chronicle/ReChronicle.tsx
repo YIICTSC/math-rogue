@@ -464,6 +464,7 @@ const message = {
   dashLabel:['ダッシュ','ダッシュ','Dash'],riseLabel:['浮上','ふじょう','Swim up'],diveLabel:['潜る','もぐる','Dive'],
   controls: ['← → 移動　Z ジャンプ　X 攻撃　C ダッシュ　E 調べる','← → いどう　Z ジャンプ　X こうげき　C ダッシュ　E しらべる','← → Move · Z Jump · X Attack · C Dash · E Examine'],
   swapHint: ['Q 交代','Q こうたい','Q Switch hero'],
+  loadingField: ['冒険の画面を準備しています…','ぼうけんの がめんを じゅんびしています…','Preparing the adventure view…'],
   unavailable: ['この端末では描画を開始できませんでした。','この たんまつでは がめんを ひょうじ できませんでした。','The graphics renderer could not start on this device.'],
   unsaved: ['この端末では冒険を記録できませんでした。','この たんまつでは ぼうけんを きろくできませんでした。','This device could not save your adventure.'],
 } satisfies Record<string, Text>;
@@ -714,6 +715,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     return ()=>{active=false;unsubscribe();musicSession.current?.dispose();musicSession.current=undefined;};
   },[]);
   const [error,setError]=useState(false);
+  const [rendererReady,setRendererReady]=useState(false);
   const [viewWidth,setViewWidth]=useState(viewportWidth);
   const fullscreen=viewWidth!==PORTRAIT_WIDTH;
   useEffect(()=>{
@@ -788,7 +790,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const next=createChronicle(progress,viewWidth,!training,training);
     clearLessonUi();game.current=next;
     shown.current=getHud(next);
-    setHud(shown.current);setError(false);setSaveError(!training&&!syncSave(next));
+    setHud(shown.current);setError(false);setRendererReady(false);setSaveError(!training&&!syncSave(next));
     // A previously queued quiz is an existing obligation, not another arrival.
     if(!training)beginLesson(next);
   };
@@ -837,6 +839,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
 
   useEffect(()=>{
     if(!playing||!canvas.current)return;
+    setRendererReady(false);
+    let ready=false;
     const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduceMotion=motionPreference.matches;
     let stopped=false, frame=0, last=0, accumulator=0, lastDraw=-1;
@@ -974,6 +978,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           activeCanvas.dataset.reChroniclePlayerX=String(Math.round(current.player.x));
           activeCanvas.dataset.reChroniclePlayerY=String(Math.round(current.player.y));
           lastDraw=current.tick;
+          if(!ready){ready=true;setRendererReady(true);}
         }
         frame=requestAnimationFrame(draw);
       }catch(error){
@@ -1234,6 +1239,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <p role="status">{t(openingCopy)}</p>
           {prologue.step==='done'&&<button className="rc-primary" type="button" onClick={returnToTitle}>{t('prologueLeave')}</button>}
         </section>}
+        {!rendererReady&&!error&&<p className="rc-render-error" role="status" data-rc-render-loading>{t('loadingField')}</p>}
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {finisher&&!modal&&!error&&<FinisherCutIn cue={finisher.cue} key={finisher.cue.hero+':'+finisher.cue.tick}
           hero={t(finisher.cue.hero)} move={label(CHRONICLE_TECHNIQUES[finisher.cue.id].label,languageMode)}

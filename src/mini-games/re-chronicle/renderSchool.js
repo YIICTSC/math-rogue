@@ -1,3 +1,4 @@
+import {createChronicleCompatibilityRenderer} from './renderCompatibility.js';
 import {ECHO_TRAIL_ROOMS,isEchoRoute} from './echoTrail';
 import {buildEchoTrail,drawEchoTrail,echoTrailRamps,echoTrailEnvironment} from './renderEchoTrail';
 import {drawFinalEcho} from './renderFinalEcho';
@@ -482,15 +483,24 @@ function drawPassages(r, game, room){
   }
 }
 
-export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) {
+function openSchoolRenderer(canvas, panorama, motion, art, viewWidth, compatibility=false) {
   const ceiling=viewWidth===VIEW_WIDTH?'high':'med';
-  const renderer=createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
-  if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
-  renderer.preloadPalette(paletteNames.school);
+  const renderer=compatibility
+    ?createChronicleCompatibilityRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT})
+    :createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
+  let heroes;
   const baked=new Map(), mirror=upsideDownCharacterView(renderer);
-  const heroes=heroLayer(canvas,art,viewWidth,VIEW_HEIGHT);
+  try {
+    if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
+    renderer.preloadPalette(paletteNames.school);
+    heroes=heroLayer(canvas,art,viewWidth,VIEW_HEIGHT);
+  } catch(error) {
+    renderer.dispose();
+    throw error;
+  }
   let current;
   return {
+    get contextLost(){return renderer.contextLost;},
     draw(game,reducedPresentation=!motion){
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
@@ -682,3 +692,61 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
   };
 }
 
+
+/** A failed or lost GPU context must not leave an otherwise playable adventure
+ *  on a black screen. Use a fresh 2D canvas: a WebGL canvas cannot change its
+ *  context type once allocated. Simulation, input, rooms, voice and saves stay
+ *  with the caller. Keep the main canvas for accessibility and layout. */
+export function openSchool(canvas,panorama,motion,art,viewWidth=VIEW_WIDTH){
+  let school,alternate,mode='webgl2',disposed=false,slowFrames=0;
+  const previousVisibility=canvas.style.visibility;
+  const cleanup=()=>{
+    try{school?.dispose();}finally{school=undefined;}
+  };
+  const compatible=reason=>{
+    if(mode==='canvas2d')throw reason;
+    console.warn('[RE:CHRONICLE] GPU renderer unavailable; using compatible Canvas 2D view.',reason);
+    try{cleanup();}catch(error){console.warn('[RE:CHRONICLE] GPU cleanup failed',error);}
+    // If WebGL init reserved resources before failing, release only this
+    // game's failed context. Never affect other games or their canvases.
+    try{canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();}catch{/* optional */}
+    mode='canvas2d';alternate=document.createElement('canvas');
+    alternate.className='rc-compatibility';alternate.setAttribute('aria-hidden','true');
+    canvas.after(alternate);canvas.style.visibility='hidden';
+    try {
+      school=openSchoolRenderer(alternate,panorama,motion,art,viewWidth,true);
+      canvas.dataset.rcRenderer=mode;
+    }catch(error){
+      alternate.remove();alternate=undefined;canvas.style.visibility=previousVisibility;
+      throw error;
+    }
+  };
+  try{
+    school=openSchoolRenderer(canvas,panorama,motion,art,viewWidth,false);
+    canvas.dataset.rcRenderer=mode;
+  }catch(error){compatible(error);}
+  return {
+    draw(game,reducedPresentation=!motion){
+      if(disposed)return;
+      if(mode==='webgl2'&&school.contextLost)compatible(Error('WebGL context lost'));
+      const started=performance.now();
+      try{school.draw(game,reducedPresentation);}
+      catch(error){
+        if(mode!=='webgl2')throw error;
+        compatible(error);school.draw(game,reducedPresentation);
+      }
+      // Software WebGL implementations can technically initialize while
+      // requiring seconds for each frame. Sustained extreme slowness, not a
+      // single room bake, selects the playable view; normal GPU stays intact.
+      if(mode==='webgl2'){
+        slowFrames=performance.now()-started>900?slowFrames+1:0;
+        if(slowFrames>=3){compatible(Error('GPU draw repeatedly exceeded 900 ms'));school.draw(game,reducedPresentation);}
+      }
+    },
+    captureFrame(view,scale=1){return school.captureFrame(view,scale);},
+    dispose(){
+      if(disposed)return;disposed=true;
+      try{cleanup();}finally{alternate?.remove();canvas.style.visibility=previousVisibility;delete canvas.dataset.rcRenderer;}
+    },
+  };
+}

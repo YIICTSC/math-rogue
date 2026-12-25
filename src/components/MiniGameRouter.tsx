@@ -12,7 +12,16 @@ const InsideLine = deferredScreen(() => import('../mini-games/inside-line/Inside
 const StarRescue = deferredScreen(() => import('../mini-games/star-rescue/StarRescue'));
 const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
 const Windletter = deferredScreen(() => import('../mini-games/windletter/Windletter'));
-const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'));
+const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'), {
+    pending: ({ languageMode, onBack }) => (
+        <section className="h-full grid place-content-center gap-4 bg-slate-950 p-6 text-center text-slate-100" data-re-chronicle-loading>
+            <p role="status">{languageMode === 'ENGLISH' ? 'Loading RE:CHRONICLE…' : languageMode === 'HIRAGANA' ? 'リクロニクルを よみこんでいます…' : 'リクロニクルを読み込んでいます…'}</p>
+            <button type="button" className="rounded border border-slate-500 px-6 py-3" onClick={onBack}>
+                {languageMode === 'ENGLISH' ? 'Back to mini-games' : languageMode === 'HIRAGANA' ? 'ミニゲームに もどる' : 'ミニゲームに戻る'}
+            </button>
+        </section>
+    ),
+});
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
 const GakuroFantasia = deferredScreen(() => import('../mini-games/gakuro-fantasia/GakuroFantasia'));

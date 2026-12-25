@@ -336,3 +336,8 @@
   }
   .re-chronicle .rc-field:not([data-fullscreen]) .rc-context > * {pointer-events:auto;}
 }
+
+/* The compatibility surface shares the original canvas bounds; keep the
+   original in layout while its WebGL context is unavailable. */
+.rc-view canvas.rc-compatibility {position:absolute;inset:0;pointer-events:none;}
+.rc-field[data-fullscreen] .rc-view canvas.rc-compatibility {position:fixed;}

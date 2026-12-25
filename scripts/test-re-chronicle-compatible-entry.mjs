@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {stat,readFile,mkdir} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {chromium,webkit} from 'playwright';
+const out='tmp/re-chronicle-launch-proof';await mkdir(out,{recursive:true});
+const dist=resolve('dist');
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.wasm':'application/wasm','.woff2':'font/woff2','.ico':'image/x-icon'};
+const server=createServer(async(req,res)=>{
+ try{
+  const u=new URL(req.url,'http://localhost'),path=decodeURIComponent(u.pathname).replace(/^\/math-rogue(?=\/|$)/,'');
+  const file=resolve(dist,'.'+(path==='/'||path===''?'/index.html':path));if(file!==dist&&!file.startsWith(dist+sep))throw Error('bad path');
+  if(!(await stat(file)).isFile())throw Error('not file');
+  res.setHeader('Content-Type',types[extname(file)]??'application/octet-stream');
+  res.end(await readFile(file));
+ }catch{res.statusCode=404;res.end('Not found')}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const root='http://127.0.0.1:'+server.address().port+'/',origin=new URL(root).origin;
+const key='learning-rogue:re-chronicle:v1';
+const button=(p,name)=>p.getByRole('button',{name,exact:true});
+const engines=process.env.RE_ENGINE==='webkit'?[{engine:webkit,name:'webkit',args:[],sizes:[[390,844],[844,390]],noGL:true}]:[
+ {engine:chromium,name:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader'],sizes:[[1280,800]],noGL:false},
+ {engine:chromium,name:'chrome-no-webgl',args:['--disable-webgl','--disable-gpu'],sizes:[[1280,800],[390,844],[844,390]],noGL:true},
+];
+async function contextFor(browser,size,noGL,unlocks=6000){
+ const [width,height]=size,touch=width<1000;const context=await browser.newContext({viewport:{width,height},locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block',reducedMotion:'reduce'});
+ await context.route('**/*',r=>{const req=r.request(),u=new URL(req.url());return ['GET','HEAD'].includes(req.method())&&u.origin===origin&&!/\.(?:mp3|ogg|opus|wav|flac|m4a|mid|midi)$/i.test(u.pathname)&&!/\/(?:bgm|web-audio|kotoba-chibi)\//i.test(u.pathname)?r.continue():r.abort();});
+ await context.addInitScript(({unlocks,noGL})=>{
+  localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+  localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学6年生',name:'',schoolYear:2026,dailyAssignmentLanguageMode:'JAPANESE'}));
+  localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+  localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+  if(localStorage.getItem('pixel_spire_math_correct_count_v1')===null)localStorage.setItem('pixel_spire_math_correct_count_v1',String(unlocks));
+  localStorage.setItem('pixel_spire_app_settings_v1',JSON.stringify({bgmMode:'STUDY',bgmVolume:0,seVolume:0,voiceVolume:0}));
+  // WebKit's public browser may also expose WebGL through its machine. Force
+  // the same unsupported-driver case only in the explicit compatibility suite.
+  if(noGL){const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /^webgl/.test(type)?null:get.call(this,type,...args)};}
+ },{unlocks,noGL});
+ return context;
+}
+async function choose(p){
+ await p.getByRole('heading',{name:'モード選択',exact:true}).waitFor();
+ const standard=button(p,'通常問題へ');if(await standard.isVisible())await standard.click();
+ await button(p,'計算').click();await p.getByText('計算 / 1ケタのたし算',{exact:true}).waitFor();
+ await button(p,'この条件で開始').click();
+}
+async function openMenu(page,url){
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
+ await button(page,'ミニゲーム').waitFor({timeout:120000});await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+ const n=button(page,'わかった！');try{await n.waitFor({state:'visible',timeout:5000});await n.click();}catch(e){if(e.name!=='TimeoutError'||await n.isVisible())throw e;}
+ await button(page,'ミニゲーム').click();const tile=page.locator('[data-mini-game-id="RE_CHRONICLE"]');await tile.waitFor();
+ return tile;
+}
+try{
+ for(const config of engines){
+  const browser=await config.engine.launch({headless:true,args:config.args});
+  for(const size of config.sizes){
+   const [w,h]=size,label=config.name+'-'+w+'x'+h,url=w===390?root:root+'math-rogue/';
+   const context=await contextFor(browser,size,config.noGL);
+   const page=await context.newPage();page.setDefaultTimeout(45000);const errors=[],bad=[];
+   page.on('pageerror',error=>errors.push(error.stack||error.message));
+   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===origin&&/\/assets\/[^/]+\.(?:js|css|webp)$/.test(new URL(r.url()).pathname))bad.push([r.status(),r.url()]);});
+   try{
+    const tile=await openMenu(page,url);assert.equal(await tile.getAttribute('data-mini-game-locked'),null);
+    // A held real Vite lazy chunk shows an accessible loading state and can
+    // return to mini-games. The second attempt continues normal navigation.
+    if(config.noGL&&w===1280){
+      let release;const gate=new Promise(r=>release=r);const re=/\/ReChronicle-[\w-]+\.js(?:\?.*)?$/i;
+      const hold=async route=>{await gate;await route.continue().catch(()=>{});};
+      await page.route(re,hold);
+      try{await tile.click();await choose(page);const pending=page.locator('[data-re-chronicle-loading]');await pending.waitFor();
+        await pending.getByRole('button',{name:'ミニゲームに戻る',exact:true}).click();await tile.waitFor();
+      }finally{await page.unroute(re,hold);release();}
+    }
+    await tile.click();await choose(page);await page.locator('.rc-title').waitFor({timeout:90000});
+    await page.screenshot({path:out+'/'+label+'-title.png'});
+    await button(page,'はじめから').click();const field=page.locator('.rc-field');await field.waitFor();
+    const original=field.locator('canvas[data-rc-renderer]').first(),ready=field.locator('canvas[data-re-chronicle-player-x]').first();
+    await ready.waitFor({state:'attached',timeout:90000});assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
+    const mode=await original.getAttribute('data-rc-renderer');
+    assert.equal(mode,config.noGL?'canvas2d':'webgl2');
+    assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
+    const x0=Number(await ready.getAttribute('data-re-chronicle-player-x'));
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(x=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>x+6,x0,{timeout:20000});
+    await page.keyboard.up('ArrowRight');
+    const x1=Number(await ready.getAttribute('data-re-chronicle-player-x'));
+    if(config.noGL){
+      const canvas=field.locator('canvas.rc-compatibility');assert(await canvas.isVisible());
+      const colors=await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,set=new Set();for(let i=0;i<d.length;i+=4*13)set.add((d[i]<<16)|(d[i+1]<<8)|d[i+2]);return set.size;});
+      assert(colors>50,'actual room has chromatic geometry, not a placeholder');
+      assert(await field.locator('canvas.rc-illustrations').isVisible());
+      assert.equal(await field.locator('canvas.rc-compatibility').count(),1);
+    }else{
+      // Abrupt driver loss while playing must retain gameplay and the existing
+      // saved adventure. No new title or reconstructed state is used.
+      await original.evaluate(c=>{const ext=c.getContext('webgl2')?.getExtension('WEBGL_lose_context');if(!ext)throw Error('GPU loss extension absent');ext.loseContext();});
+      await page.waitForFunction(()=>document.querySelector('canvas[data-rc-renderer]')?.dataset.rcRenderer==='canvas2d',null,{timeout:30000});
+      const before=Number(await ready.getAttribute('data-re-chronicle-player-x'));assert(before>=x1);
+      await page.keyboard.down('ArrowRight');await page.waitForFunction(x=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>x+4,before,{timeout:20000});await page.keyboard.up('ArrowRight');
+    }
+    await page.screenshot({path:out+'/'+label+'-field.png'});
+    const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(save&&save.room==='hall');
+    await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
+    assert.equal(await page.locator('.rc-compatibility').count(),0);
+    await button(page,'つづきから').click();await ready.waitFor({state:'attached',timeout:90000});
+    assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
+    assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
+    await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title .rc-back').click();await tile.waitFor();
+    assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
+    console.log('PASS',label,mode,'movement',x0,x1,'normal entry, save, resume, cleanup, error-free');
+   }catch(error){console.error('FAIL',label,errors,bad);await page.screenshot({path:out+'/'+label+'-failure.png'}).catch(()=>{});throw error;}
+   finally{await context.close();}
+  }
+  if(!config.noGL){
+    const context=await contextFor(browser,[1280,800],false,5999);const p=await context.newPage();
+    const tile=await openMenu(p,root+'math-rogue/');assert.notEqual(await tile.getAttribute('data-mini-game-locked'),null,'5999 remains locked');await context.close();
+  }
+  await browser.close();
+ }
+}finally{server.close();}
