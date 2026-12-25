@@ -36,7 +36,7 @@ The 39 requested reference entries are a filter over real playable games, not du
 | 30 | スコポーネ (Scopone) | Existing (tag only) | [reference](https://gamefarm.jp/rule/scopone.html) |
 | 31 | クアレンタ (Cuarenta) | New rule | [reference](https://gamefarm.jp/rule/cuarenta.html) |
 | 32 | 大貧民・大富豪 (President) | Existing (tag only) | [reference](https://gamefarm.jp/rule/daihinmin.html) |
-| 33 | 闘地主 (闘地主) | New rule | [reference](https://gamefarm.jp/rule/doudizhu.html) |
+| 33 | 闘地主 (Dou Dizhu) | New rule | [reference](https://gamefarm.jp/rule/doudizhu.html) |
 | 34 | ニューマーケット (Newmarket) | New rule | [reference](https://gamefarm.jp/rule/newmarket.html) |
 | 35 | ポーカー (Poker) | New rule | [reference](https://gamefarm.jp/rule/poker.html) |
 | 36 | ポントゥーン (Pontoon) | Existing (tag only) | [reference](https://gamefarm.jp/rule/pontoon.html) |
