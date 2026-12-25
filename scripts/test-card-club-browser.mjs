@@ -464,7 +464,10 @@ try{
    if(!a||!window.engine.applyAction(s,i,a))throw Error('legal bet missing');session.publish();
   });
   await page.waitForFunction(()=>[...window.audioService.activeHtmlSfx.entries()].some(([n,v])=>n.includes('cc-bet')&&[...v].some(a=>!a.paused)),null,{timeout:25000});
-  await page.getByRole('button',{name:'クラブに戻る',exact:true}).click();
+  // The live CPU table uses the header Back button; Return to club exists only on a completed deal.
+  await page.locator('.cc-header').getByRole('button',{name:'戻る',exact:true}).click();
+  await page.locator('.cc-games').waitFor({state:'visible'});
+  await page.waitForFunction(()=>!document.querySelector('[data-club-game]')&&[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length===0,null,{timeout:3000});
   assert.equal(await page.evaluate(()=>[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length),0);
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(()=>[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length),0);
