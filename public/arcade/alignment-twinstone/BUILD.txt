@@ -1,0 +1,8 @@
+Independent native / WebAssembly simulation:
+vendor/learning-rogue-alignment-twinstone/alignment.c
+scripts/build-alignment-twinstone.sh
+Rebuild with clang-19 / lld-19:
+sh scripts/build-alignment-twinstone.sh
+ALIGNMENT_NATIVE=1 sh scripts/build-alignment-twinstone.sh /tmp/alignment-native
+node scripts/test-alignment-twinstone-core.mjs /tmp/alignment-native public/arcade/alignment-twinstone/core.wasm
+No original code or asset is required to build or play this work.

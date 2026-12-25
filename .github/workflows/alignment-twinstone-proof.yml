@@ -1,0 +1,103 @@
+name: Alignment Twinstone independent pocket proof
+on:
+  push:
+    branches: ['codex/rush-alignment-twinstone-176']
+permissions:
+  contents: read
+concurrency:
+  group: alignment-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-alignment-twinstone
+            public/arcade/alignment-twinstone
+            scripts/build-alignment-twinstone.sh
+            scripts/test-alignment-twinstone-core.mjs
+            scripts/fixtures/alignment-twinstone-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/schneiderik/alignment/79a00cf14dc43734710e9cf1946b097f548c0ed1
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/alignment-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/alignment-readme"
+          test "$(git hash-object "$RUNNER_TEMP/alignment-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/alignment-readme")" = d9afca1cdfd8b6d260b43e3c431fce59c276d838
+          grep -F 79a00cf14dc43734710e9cf1946b097f548c0ed1 public/arcade/alignment-twinstone/COPYING.txt
+          grep -F d9afca1cdfd8b6d260b43e3c431fce59c276d838 public/arcade/alignment-twinstone/SOURCE.txt
+          sh scripts/build-alignment-twinstone.sh "$RUNNER_TEMP/alignment.wasm"
+          sh scripts/build-alignment-twinstone.sh "$RUNNER_TEMP/alignment-repeat.wasm"
+          cmp "$RUNNER_TEMP/alignment.wasm" "$RUNNER_TEMP/alignment-repeat.wasm"
+          ALIGNMENT_NATIVE=1 sh scripts/build-alignment-twinstone.sh "$RUNNER_TEMP/alignment-native"
+          node scripts/test-alignment-twinstone-core.mjs "$RUNNER_TEMP/alignment-native" "$RUNNER_TEMP/alignment.wasm"
+          if [ -f public/arcade/alignment-twinstone/core.wasm ]; then
+            cmp "$RUNNER_TEMP/alignment.wasm" public/arcade/alignment-twinstone/core.wasm
+          else
+            printf 'ALIGNMENT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/alignment.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/alignment.wasm"
+          git hash-object "$RUNNER_TEMP/alignment.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-alignment-twinstone/
+            /public/arcade/alignment-twinstone/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-alignment-twinstone.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/alignment-twinstone/AlignmentTwinstone.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Genuine pocket controls, pair physics, eight full labs and live gameplay capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-alignment-twinstone.sh "$RUNNER_TEMP/alignment-screen.wasm"
+          if [ -f public/arcade/alignment-twinstone/core.wasm ]; then cmp "$RUNNER_TEMP/alignment-screen.wasm" public/arcade/alignment-twinstone/core.wasm; else export ALIGNMENT_TEMP_WASM="$RUNNER_TEMP/alignment-screen.wasm"; fi
+          node scripts/test-alignment-twinstone-browser.mjs
+          if [ "$ALIGNMENT_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-alignment-twinstone.webp
+            real=alignment-proof/lab--pocket-alignment-twinstone.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'ALIGNMENT_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          ALIGNMENT_ENGINE: ${{ matrix.engine }}
+          ALIGNMENT_PROOF: alignment-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: alignment-proof-${{ matrix.engine }}
+          path: alignment-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
