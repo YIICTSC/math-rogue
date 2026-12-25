@@ -1,0 +1,35 @@
+name: Card Club Dou Dizhu English title proof
+on:
+  push:
+    branches: ['codex/card-club-doudizhu-title']
+permissions:
+  contents: read
+jobs:
+  title-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /assets/card-club/
+            /public/sprites/card-club/
+            /public/sprites/after-school-poker/portraits/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: timeout 240s pnpm exec playwright install --with-deps chromium || timeout 240s pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-card-club-doudizhu-title.mjs
