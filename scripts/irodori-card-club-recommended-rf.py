@@ -33,8 +33,21 @@ def atomic_json(path, value):
     temp.replace(path)
 def seed(key):
     return int.from_bytes(hashlib.sha256(key.encode()).digest()[:4],'little')%2000000000
+def number_spelling(s):
+    """Exact bounded integer token spelling equivalence.
+    A digit value is never accepted for another, and no kana consonants,
+    vowels or elongation marks are relaxed (ベッド != ベット).
+    """
+    s=unicodedata.normalize('NFKC',s)
+    names='零一二三四五六七八九'
+    def kanji(m):
+        n=int(m.group(0))
+        if n==0:return names[0]
+        h,n=divmod(n,100);t,u=divmod(n,10)
+        return (('' if h==1 else names[h])+'百' if h else '')+(('' if t==1 else names[t])+'十' if t else '')+(names[u] if u else '')
+    return re.sub(r'(?<![0-9])[0-9]{1,3}(?![0-9])',kanji,s)
 def normalized(s):
-    return ''.join(c for c in unicodedata.normalize('NFKC',s) if unicodedata.category(c)[0] not in ('P','Z','S','C'))
+    return ''.join(c for c in number_spelling(s) if unicodedata.category(c)[0] not in ('P','Z','S','C'))
 def worker():
     # Matches the existing RF enemy pipeline's CPU medium, strict kana/exact transcription
     # and independently measured terminal activity. No reference audio library is used.
@@ -43,7 +56,7 @@ def worker():
     from pykakasi import kakasi
     kk=kakasi()
     def reading(s):
-        return normalized(''.join(x['hira'] for x in kk.convert(s)))
+        return normalized(''.join(x['hira'] for x in kk.convert(number_spelling(s))))
     def pitch(a):
         # Robust voiced-frame F0 proxy. This detects gross register changes;
         # speaker identity still relies on the exact reference and audition.
@@ -175,7 +188,7 @@ def render(args):
             actor_out=out/'accepted'/actor;actor_out.mkdir(parents=True,exist_ok=True)
             for key,variants in a['lines'].items():
                 identity=actor+'/'+key
-                for k,scale in enumerate((.88,1.02,.92,1.04,1.0,1.12)):
+                for k,scale in enumerate((.83,1.02,.89,1.06,.94,1.14)):
                     text=variants[min(k//2,len(variants)-1)]
                     name=actor+'-'+key+'-'+str(k);secs=budget(text,scale)
                     attempt=out/'attempts'/name;attempt.mkdir(parents=True,exist_ok=True)
