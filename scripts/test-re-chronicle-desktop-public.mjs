@@ -50,23 +50,30 @@ for(const {url,label,noGL} of cases){
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await enter();
   await page.screenshot({path:proof+'/'+label+'-title.png'});
-  phase='new-game';await button(page,'はじめから').click();const field=page.locator('.rc-field');await field.waitFor();
+  phase='new-game';const startedAt=Date.now();await button(page,'はじめから').click();const field=page.locator('.rc-field');await field.waitFor();
   const canvas=field.locator('canvas[data-re-chronicle-player-x]').first();
-  await canvas.waitFor({timeout:45000});assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
-  assert.equal(await page.locator('.rc-render-error').count(),0);
+  await canvas.waitFor({state:'attached',timeout:45000});assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
+  const mode=await canvas.getAttribute('data-rc-renderer'),reason=await canvas.getAttribute('data-rc-renderer-reason'),firstFrameMs=Date.now()-startedAt;
+  assert.equal(mode,'canvas2d');assert(firstFrameMs<25000,'first frame under 25 s after reproduced 45+ s stall');
+  if(noGL)assert.equal(reason,'initialization');else assert(['software','initialization'].includes(reason));
+  const compat=field.locator('canvas.rc-compatibility');assert(await compat.isVisible());
+  const colors=await compat.evaluate(c=>{let d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<d.length;i+=52)set.add((d[i]<<16)|(d[i+1]<<8)|d[i+2]);return set.size});assert(colors>50);
+  assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
   phase='keyboard';const x0=Number(await canvas.getAttribute('data-re-chronicle-player-x'));
   await page.keyboard.down('ArrowRight');await page.waitForFunction(x=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>x+5,x0,{timeout:20000});await page.keyboard.up('ArrowRight');
   const x1=Number(await canvas.getAttribute('data-re-chronicle-player-x'));assert(x1>x0,'actual player moves right');
-  await page.keyboard.press('ArrowUp');await page.waitForTimeout(150);
-  assert.equal(await page.locator('.rc-render-error').count(),0);
+  assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
+  let expectedRoom='hall';
+  if(!noGL){await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>=1142,null,{timeout:40000});await page.keyboard.up('ArrowRight');await page.keyboard.press('KeyE');await page.waitForFunction(()=>document.querySelector('.rc-field')?.dataset.reChronicleRoom==='court'&&Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)<200,null,{timeout:30000});expectedRoom='court';}
   await page.screenshot({path:proof+'/'+label+'-field.png'});
-  phase='save';const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(save,'new adventure is saved');
+  phase='save';const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(save&&save.room===expectedRoom,'actual arrival is saved');
   await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
-  await button(page,'つづきから').click();await canvas.waitFor({timeout:60000});
-  assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');assert.equal(await page.locator('.rc-render-error').count(),0);
+  await button(page,'つづきから').click();await canvas.waitFor({state:'attached',timeout:60000});
+  assert.equal(await field.getAttribute('data-re-chronicle-room'),expectedRoom);assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
   await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title .rc-back').click();
   await page.locator('[data-mini-game-id="RE_CHRONICLE"]').waitFor();phase='passed';
-  Object.assign(record,{x0,x1,saveRoom:save.room,success:true});
+  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
+  Object.assign(record,{mode,reason,firstFrameMs,colors,x0,x1,saveRoom:save.room,success:true});
  }catch(error){failures++;record.failure=String(error.stack||error);record.phase=phase;
   record.page=await page.locator('body').innerText().then(s=>s.slice(0,2500)).catch(()=>null);record.renderAlert=await page.locator('.rc-render-error').textContent({timeout:1000}).catch(()=>null);
   await page.screenshot({path:proof+'/'+label+'-failure.png'}).catch(()=>{});
@@ -74,5 +81,7 @@ for(const {url,label,noGL} of cases){
   console.log('RE_PUBLIC '+JSON.stringify(record));await context.close();await browser.close();}
 }
 await writeFile(proof+'/receipt.json',JSON.stringify(receipt,null,2));
-console.log('BASELINE failures',failures,'of',cases.length,'(before change; forced unavailable graphics case is intentionally included).');
-// The receipt distinguishes success, failure and exact failing phase for each case.
+assert.equal(failures,0,'Both deployed origins play in standard Chrome and with WebGL disabled.');
+const reChunks=receipt.map(r=>Object.entries(r.chunks).filter(([name])=>/^ReChronicle-/.test(name)).sort(([a],[b])=>a.localeCompare(b)));
+assert.deepEqual(reChunks[0].map(([name])=>name),['ReChronicle-CaEYYfDL.js','ReChronicle-CVlkDuiP.css'].sort((a,b)=>a.localeCompare(b)),'the public assets must be the exact names in official Pages build 51715661186');for(const chunks of reChunks.slice(1))assert.deepEqual(chunks,reChunks[0]);
+console.log('PASS both deployed origins, all 4 cases, exact RE JS/CSS bytes',JSON.stringify(reChunks[0]));
