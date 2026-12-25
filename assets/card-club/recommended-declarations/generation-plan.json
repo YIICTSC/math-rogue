@@ -256,7 +256,9 @@
       "トゥルネで競ります！",
       "一枚めくって切札を決める！",
       "一枚めくる契約！",
-      "札をめくって切札を決める！"
+      "札をめくって切札を決める！",
+      "一枚めくるぞ！",
+      "一枚めくって選ぶ！"
     ],
     "cc-nolo": [
       "ノロ！",
@@ -317,7 +319,8 @@
       "全九トリックに挑戦！",
       "九回全部勝つ！",
       "九トリック全勝に挑戦！",
-      "残りも全部取る！"
+      "残りも全部取る！",
+      "九回全部取る！"
     ],
     "cc-bete": [
       "ベートで降ります！",
@@ -333,7 +336,10 @@
       "二人で八トリックを提案！",
       "二人で八勝を狙う！",
       "相棒と八勝を狙う！",
-      "二人で八勝の契約！"
+      "二人で八勝の契約！",
+      "二人で八回勝つ！",
+      "二人で八勝！",
+      "相棒と八回勝つ！"
     ],
     "cc-cop": [
       "コップ！",
@@ -350,7 +356,9 @@
       "九トリック契約で！",
       "九回勝つ契約！",
       "九トリックを狙う！",
-      "九勝で勝負！"
+      "九勝で勝負！",
+      "九回勝ちます！",
+      "九回を取る契約！"
     ],
     "cc-abundance-trump": [
       "アバンダンス・イン・トランプ！",
@@ -360,7 +368,10 @@
       "アバンダンス・イン・トランプで！",
       "切札ありの九勝契約！",
       "切札で九回勝つ契約！",
-      "切札ありで九勝を狙う！"
+      "切札ありで九勝を狙う！",
+      "切り札付きで九回勝つ！",
+      "切り札あり九勝！",
+      "切り札で九回勝つ！"
     ],
     "cc-abundance-declared": [
       "アバンダンス・デクレアド！",
@@ -370,7 +381,9 @@
       "十三トリック全勝を宣言！",
       "十三回全部勝つ！",
       "十三トリック全部取る！",
-      "全部のトリックを取る！"
+      "全部のトリックを取る！",
+      "十三勝を宣言！",
+      "十三回全部取る！"
     ],
     "cc-hold": [
       "ホールド！",
@@ -421,7 +434,10 @@
       "全トリックを宣言！",
       "全部取って勝つ！",
       "全トリック取ります！",
-      "全勝を宣言！"
+      "全勝を宣言！",
+      "全部取る宣言！",
+      "全部取るぞ！",
+      "全トリック取る！"
     ],
     "cc-open": [
       "オープン！",
@@ -468,7 +484,10 @@
       "最後の切札七を狙う！",
       "最後は切り札の七で！",
       "最後はトランプの七で勝つ！",
-      "最後の七で勝負！"
+      "最後の七で勝負！",
+      "最後は切り札の7で！",
+      "最後の7で勝負！",
+      "切り札の7で最後を取る！"
     ],
     "cc-durchmars": [
       "ドゥルフマルシュ！",
@@ -593,7 +612,10 @@
       "キーカーで勝負します！",
       "交換して五回全部勝つ！",
       "交換して全勝を狙う！",
-      "五回全部取る契約！"
+      "五回全部取る契約！",
+      "交換して全勝！",
+      "五回全部勝つ！",
+      "交換して五勝を狙う！"
     ],
     "cc-siebener-fips": [
       "ジーベナー・フィプス！",
@@ -606,7 +628,9 @@
       "四枚の七とエースを公開！",
       "七とエースの役を公開！",
       "七の札とエースを公開！",
-      "七を四枚、エースも！"
+      "七を四枚、エースも！",
+      "4枚の7とエース！",
+      "七の札四枚とエース！"
     ],
     "cc-six": [
       "シックス！",
@@ -786,7 +810,10 @@
       "絵札もエースもありません！",
       "絵札もエースもなし！",
       "絵札もエースもない！",
-      "ビアンカの役を公開！"
+      "ビアンカの役を公開！",
+      "絵札とエースがゼロ！",
+      "絵札とエースはゼロ！",
+      "エースも絵札もなし！"
     ],
     "cc-blanche": [
       "ブランシュ！",
@@ -926,7 +953,10 @@
       "コールをお願いします！",
       "コールする！",
       "コールだ！",
-      "コールで宣言！"
+      "コールで宣言！",
+      "コールを選ぶ！",
+      "コールを選びます！",
+      "ここでコール！"
     ],
     "cc-contract-open": [
       "コントラクト！",
@@ -1788,6 +1818,33 @@
         "magic-sera/cc-vingel"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-j",
+      "head": "a44120b54a4f61f09a6bb92478f19dcdaac5bc10",
+      "tree": "5c82be5e166d98688d672faabb9e4422391ad0a3",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-j",
+      "runId": 51757936142,
+      "planSHA256": "9e94fd9aece9e1463c745fb91483fc59c0cdbcc67e3474b1baf28fcee50c9d87",
+      "identities": [
+        "high-school-warrior/cc-abundance-declared",
+        "high-school-warrior/cc-schwarz",
+        "high-school-warrior/cc-tourne",
+        "high-school-warrior/cc-tout",
+        "magic-akari/cc-abundance",
+        "magic-elliot/cc-abundance-trump",
+        "magic-elliot/cc-kieker",
+        "magic-elliot/cc-prop",
+        "magic-elliot/cc-siebener-fips",
+        "magic-koharu/cc-bianca",
+        "magic-koharu/cc-vira",
+        "magic-madoka/cc-call",
+        "magic-madoka/cc-preference",
+        "magic-madoka/cc-vira",
+        "magic-rei/cc-nine",
+        "magic-rei/cc-ulti"
+      ],
+      "numeralPolicy": "Exact identical integer value before explicit Japanese counters 枚/点/倍/トリック/回/勝/人 only. Six positive and six negative orthography checks passed; no phonetic ambiguity or other ASR relaxation."
     }
   ],
   "contextualUnstartedBatches": [
