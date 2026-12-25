@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 1606,
+  "acceptedCount": 1658,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -12862,10 +12862,426 @@
       "duration": 1.65,
       "tail": 0,
       "ratio": 1.392156862745098
+    },
+    "magic-elliot/cc-botifarra": {
+      "sha256": "43e9461f66d61df83cd9232382a8f06151ffd7015837822dfc9d804584c0b27c",
+      "bytes": 32644,
+      "text": "切札なしで勝負！",
+      "duration": 2.64,
+      "tail": 0,
+      "ratio": 1.0543478260869565
+    },
+    "magic-elliot/cc-colour": {
+      "sha256": "fd709ef947d0794011302d7e308d9ee0f2b1bfd448509c1f274ad678c7c6818f",
+      "bytes": 33585,
+      "text": "同色の切札で勝負！",
+      "duration": 2.73,
+      "tail": 0,
+      "ratio": 1.043010752688172
+    },
+    "magic-elliot/cc-ouvert": {
+      "sha256": "9381344a9ba840181be64c174cadf86f37d632cf3bf29a70deab2a90ea0566c9",
+      "bytes": 36406,
+      "text": "手札公開で勝負！",
+      "duration": 2.97,
+      "tail": 0.07999999999999963,
+      "ratio": 1.0319148936170213
+    },
+    "magic-elliot/cc-pique": {
+      "sha256": "faab5f175d36463ad8eb9722257cf6c69b4c4dd674919b99edd4c1b3c4d798cc",
+      "bytes": 25121,
+      "text": "三十点ボーナス！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 1.1279069767441858
+    },
+    "magic-minato/cc-forty-hundred": {
+      "sha256": "23301ee4202fa4c9957a2daa19b3008d4a37b1000da54c630b558735eecb3138",
+      "bytes": 37660,
+      "text": "四十点の組で百点を狙う！",
+      "duration": 3.08,
+      "tail": 0,
+      "ratio": 0.8035714285714286
+    },
+    "magic-minato/cc-tringel": {
+      "sha256": "609a2e8f2b58baea07957135cdf6b258eee7e2ffe8e1eede2d8635d543825e56",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 0.8823529411764707
+    },
+    "magic-minato/cc-twenty-hundred": {
+      "sha256": "7df19bdd3224c1202a354eaeb9035a3e165bc4445f29ad0d24e3bacb7ae4dadb",
+      "bytes": 37660,
+      "text": "二十点の組で百点を狙う！",
+      "duration": 3.08,
+      "tail": 0,
+      "ratio": 0.8257575757575759
+    },
+    "magic-minato/cc-vingel": {
+      "sha256": "f0c63bd6c1de80484332e4e4c1cc828ccad7b2f774eeddc700c41b1685c2d70b",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.040000000000000036,
+      "ratio": 1
+    },
+    "high-school-gardener/cc-coinche": {
+      "sha256": "4784fe1140030d636f59f8ff35c9ecbf2b40a921ec9517d85127b901cff35d49",
+      "bytes": 25121,
+      "text": "点を倍にします！",
+      "duration": 2.02,
+      "tail": 0.10000000000000009,
+      "ratio": 1.0226711560044894
+    },
+    "high-school-gardener/cc-tringel": {
+      "sha256": "1f7fff3d925c9edfea1bfbde69a7dbd18d8d6bd4692672a786907e1a53655518",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 0.9121121121121122
+    },
+    "high-school-gardener/cc-vingel": {
+      "sha256": "721185791fd83c15d696926396c9d2d0e75bfbb35f8424772a1049a1b96ad22c",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.16000000000000014,
+      "ratio": 0.8490436005625879
+    },
+    "high-school-dodgeball/cc-tringel": {
+      "sha256": "4285942572845eb98eb56d44143609e2f139a32f87b61a4d592321ef052c09df",
+      "bytes": 26688,
+      "text": "三枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.1200000000000001,
+      "ratio": 1.117132867132867
+    },
+    "high-school-dodgeball/cc-vingel": {
+      "sha256": "b8018958fbb077744521c613d2b32ae37c22ec67d68befa695a15b14bff65461",
+      "bytes": 26688,
+      "text": "二枚めくる契約！",
+      "duration": 2.15,
+      "tail": 0.15999999999999992,
+      "ratio": 0.8124602670057215
+    },
+    "high-school-warrior/cc-forty-hundred": {
+      "sha256": "8dba16af5e2c2777fe117bd87cd0115b6eeb4214ab46b7be362a75d2cf6b092d",
+      "bytes": 42675,
+      "text": "四十、百を宣言します！",
+      "duration": 3.5,
+      "tail": 0,
+      "ratio": 0.7166666666666668
+    },
+    "high-school-warrior/cc-ulti": {
+      "sha256": "e5d0ae9757ed6433e47f0d64be767655aba5aa5f5312b3638d1b07bcfa9a3ed3",
+      "bytes": 20733,
+      "text": "ウルティ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9555555555555556
+    },
+    "high-school-warrior/cc-durchmars": {
+      "sha256": "ef70ce8877b4f9fbdd64a827e49e9dbdadf022a988573b075cf537c42ee3ad18",
+      "bytes": 27629,
+      "text": "ドゥルフマルシュ！",
+      "duration": 2.24,
+      "tail": 0,
+      "ratio": 0.8350301659125189
+    },
+    "high-school-warrior/cc-minor": {
+      "sha256": "c95ccf646650a11f0d9fd8f64cec57a95414d9335aa96c6ce618d638e9ef95cf",
+      "bytes": 20733,
+      "text": "マイナー！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.023809523809524
+    },
+    "high-school-warrior/cc-concede": {
+      "sha256": "dff6fe7378407e6d194074a619ee45b826becc4a149457e803ad54049f99c932",
+      "bytes": 20733,
+      "text": "降参します！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.6880440348182283
+    },
+    "high-school-warrior/cc-capot": {
+      "sha256": "6e1ffaf59ed3016b6ac9b6bd5d33f65a5eac6389004abb43c2681e9877ace8d4",
+      "bytes": 20733,
+      "text": "カポ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8958333333333334
+    },
+    "high-school-warrior/cc-belote": {
+      "sha256": "0a33a0fb4ed68b5009afdb1455b4e1a8d3488ca9575c52bfddda650ae29367f0",
+      "bytes": 20733,
+      "text": "ブロット！",
+      "duration": 1.65,
+      "tail": 0.07999999999999996,
+      "ratio": 0.820909090909091
+    },
+    "high-school-warrior/cc-rebelote": {
+      "sha256": "919c6863bc4f7a231c44c2813637667801789ce676e8e0e6e0409005e66a6114",
+      "bytes": 23240,
+      "text": "ルブロット、完成！",
+      "duration": 1.88,
+      "tail": 0.1200000000000001,
+      "ratio": 0.7543859649122808
+    },
+    "high-school-warrior/cc-ruten": {
+      "sha256": "05fb85148e90d9791f9b6bfe67c7682ae0e961c02c1e03306e8dab7d8301fec4",
+      "bytes": 20733,
+      "text": "ルーテン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9772727272727273
+    },
+    "high-school-warrior/cc-durch": {
+      "sha256": "941fc65d80061f67feb856744fbea085acc51698ef63e8f4f71a29f6854d1d5b",
+      "bytes": 37346,
+      "text": "五トリック全勝に挑戦！",
+      "duration": 3.04,
+      "tail": 0,
+      "ratio": 0.6825396825396826
+    },
+    "high-school-warrior/cc-siebener-fips": {
+      "sha256": "0e7e0169e6378d51f221639d47b747fd71cec26a10339fd232a7f912564284ab",
+      "bytes": 29823,
+      "text": "ジーベナー・フィプス！",
+      "duration": 2.41,
+      "tail": 0.16000000000000014,
+      "ratio": 0.6825396825396826
+    },
+    "high-school-warrior/cc-six": {
+      "sha256": "4ff05e192056f94b7fc96adc2221c00dfd20d959ae9e63ae1a213ea668337cb5",
+      "bytes": 20733,
+      "text": "シックス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.7049180327868853
+    },
+    "high-school-warrior/cc-seven": {
+      "sha256": "e190ebc58db0d59b8a03c7bb7f2a16f77d946db083b113cbb068d53c544195ad",
+      "bytes": 20733,
+      "text": "セブン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9019067796610171
+    },
+    "high-school-warrior/cc-eight": {
+      "sha256": "61fef5ab384b6bd8e0232b348a4d26d5d251aa0a3162efd0e8842dfc354e69dd",
+      "bytes": 20733,
+      "text": "エイト！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.7820767195767198
+    },
+    "high-school-warrior/cc-nine": {
+      "sha256": "0df2624f91bb3b2359d30aa0ddce6c2aef06eab56e08ea97fbd633b4936e5357",
+      "bytes": 20733,
+      "text": "ナイン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8434615384615384
+    },
+    "high-school-warrior/cc-gask": {
+      "sha256": "ce26594f385c5fd425eb302554ed37505edee100259563d015afe2b79da600cc",
+      "bytes": 28256,
+      "text": "ガスク契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.7166666666666668
+    },
+    "high-school-warrior/cc-gok": {
+      "sha256": "49ceecd6aa292181879b5c74acbe5b046db23d4e1838202e2789527dead22e85",
+      "bytes": 34212,
+      "text": "ククで勝負します！",
+      "duration": 2.7700625,
+      "tail": 0,
+      "ratio": 0.6825396825396826
+    },
+    "magic-akari/cc-forty-hundred": {
+      "sha256": "8d84c553044b9375d5a83d8a83f4c37e59614981973cbf47f8f4c47ca5c05411",
+      "bytes": 29823,
+      "text": "四十、百の契約です！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.9430449069003285
+    },
+    "magic-akari/cc-twenty-hundred": {
+      "sha256": "3f940d45417592bb2cc699bea8482a6f992ed92e58b329aa9ac1b7f03a0a51cf",
+      "bytes": 21673,
+      "text": "にじゅう、ひゃく！",
+      "duration": 1.74,
+      "tail": 0.040000000000000036,
+      "ratio": 0.9020429544264013
+    },
+    "magic-akari/cc-ulti": {
+      "sha256": "b47acc943c16326cc2b503f3f85a493bfb831388aae25d9fa50c180c2bc1b0ef",
+      "bytes": 42362,
+      "text": "ウルティ、最後の切り札七！",
+      "duration": 3.46,
+      "tail": 0.10000000000000009,
+      "ratio": 0.8924467527835671
+    },
+    "magic-akari/cc-durchmars": {
+      "sha256": "45d9b2a61249066b41713b24bf25f08e714c2f0a730062f5e6184545dfa056b8",
+      "bytes": 23240,
+      "text": "ドゥルフマルシュ！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.8298795180722891
+    },
+    "magic-akari/cc-betli": {
+      "sha256": "0f8c48f4e2f8e111f52b200eca10818af3582e8945d5f8e0f1032fd7608e957a",
+      "bytes": 26688,
+      "text": "ベトリ、全敗を狙う！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.77565608345331
+    },
+    "magic-akari/cc-minor": {
+      "sha256": "ab95bd80d2bffa0009c68121109e5e391166c994e7b873c9f68a248345298cf4",
+      "bytes": 29823,
+      "text": "マイナー契約で勝負！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.8828505511407331
+    },
+    "magic-akari/cc-concede": {
+      "sha256": "74838dad5679242546ffc6a49f495531a778d9d86cf69a24ed5f6fdeb2b615df",
+      "bytes": 20733,
+      "text": "降参します！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.846815834767642
+    },
+    "magic-akari/cc-capot": {
+      "sha256": "6aa870360df2d8e4d065d9e668f0a95dea71fa91b253afbf7d8508f897115df7",
+      "bytes": 26375,
+      "text": "カポで全トリック！",
+      "duration": 2.13,
+      "tail": 0.040000000000000036,
+      "ratio": 0.8828505511407331
+    },
+    "magic-akari/cc-coinche": {
+      "sha256": "582b649b98e2e28ea52543ea8563a47d4d795bd6bb865553eebfb8625cb11b47",
+      "bytes": 31704,
+      "text": "クワンシュで倍にします！",
+      "duration": 2.58,
+      "tail": 0,
+      "ratio": 0.9430449069003285
+    },
+    "magic-akari/cc-belote": {
+      "sha256": "a8784ee706a1eec0ab8ba8203f993dc15bc897c65421d411afb506f1e330e009",
+      "bytes": 35466,
+      "text": "切り札のキングとクイーン！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 0.813607370659107
+    },
+    "magic-akari/cc-rebelote": {
+      "sha256": "2332cb0f56bfa052b51d3abdced29a367464a93351ed49830af680748b522e46",
+      "bytes": 23240,
+      "text": "ルブロット、完成！",
+      "duration": 1.88,
+      "tail": 0.16000000000000014,
+      "ratio": 0.8924467527835671
+    },
+    "magic-akari/cc-ruten": {
+      "sha256": "58eff73f87e04d89c504bb74fb83060b1dc52eb7cd7ab55689239f253e6df091",
+      "bytes": 23240,
+      "text": "ルーテンで挑戦！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.8298795180722891
+    },
+    "magic-akari/cc-durch": {
+      "sha256": "38a5d2a8b847dedfa8588def4e8c7cafd2eabafcaacad3504fa9448b85aa9e4a",
+      "bytes": 37346,
+      "text": "五トリック全勝に挑戦！",
+      "duration": 3.04,
+      "tail": 0,
+      "ratio": 0.8644578313253012
+    },
+    "magic-akari/cc-kieker": {
+      "sha256": "eb242d975eb5942f92be90f2889d1602ecf44d784cac706109718621a4c4509e",
+      "bytes": 25121,
+      "text": "キーカーの契約で！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.8471686746987951
+    },
+    "magic-akari/cc-siebener-fips": {
+      "sha256": "b1424c5b54aa6ad471c699ed2b649573b8287200be74929d821fd0ab797033a2",
+      "bytes": 25121,
+      "text": "ジーベナー・フィプス！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.7829052057285747
+    },
+    "magic-akari/cc-six": {
+      "sha256": "98183dba09a4a0964a004e2cb88514d0733e016f616da2f1c432062fdd8d8479",
+      "bytes": 20733,
+      "text": "シックス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8828505511407331
+    },
+    "magic-akari/cc-seven": {
+      "sha256": "a71e2f38fdae29ed1149e8dbf2a15e11138228f780502c156ce96cb3852dfd62",
+      "bytes": 20733,
+      "text": "セブン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.846815834767642
+    },
+    "magic-akari/cc-eight": {
+      "sha256": "e0cf4f1a80820f145cc10f1cb87d919198dfe0b5cf00e28cbdedfcf21eb01153",
+      "bytes": 20733,
+      "text": "エイト！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9220883534136546
+    },
+    "magic-akari/cc-nine": {
+      "sha256": "3ff8dbf0f8d3dbe9bb6949e21ae795a07a06bfe6edb3bc3879a65692127f2aad",
+      "bytes": 20733,
+      "text": "ナイン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.7979610750695088
+    },
+    "magic-akari/cc-gask": {
+      "sha256": "89cdc5aa9844f7f76beac5aca37603e12e050bee07c561ef1d2e370c63e7d08f",
+      "bytes": 28256,
+      "text": "ガスク契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.77565608345331
+    },
+    "magic-akari/cc-gok": {
+      "sha256": "ebc49ba6b6a5463647b4ab72dee9aa936fad6060403fa0f8e14a51cc48d81220",
+      "bytes": 21673,
+      "text": "ククの契約で！",
+      "duration": 1.75,
+      "tail": 0,
+      "ratio": 0.813607370659107
+    },
+    "magic-akari/cc-kop-misere": {
+      "sha256": "ca9bc453da717428955ed0627e61789dd62f74d3dcadd163b17460370b6b8d38",
+      "bytes": 23554,
+      "text": "コプミゼール！",
+      "duration": 1.9,
+      "tail": 0,
+      "ratio": 0.9220883534136546
     }
   },
   "receipts": {
-    "generationPlanSHA256": "c7b4ced4494f279be66f04496a139289628c4dc292c0da55374512b693dd82a2",
+    "generationPlanSHA256": "e1408a0499e95fe64b353a00b9fbb21afe6e54b7736a0150a80c88a49a3d6d47",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -14952,36 +15368,114 @@
           "magic-leon/cc-tierce",
           "magic-leon/cc-vira"
         ]
+      },
+      {
+        "artifactId": 17834228187,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-e-s1",
+        "runId": 51746640277,
+        "headSHA": "fc61a94edeaac2a84fbfa2eec1fb3d877d62c40e",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-e",
+        "zipSHA256": "462189a8f6ae93b49532d65bae49d216cccdf6c19610af4aa6dfe90101047133",
+        "planSHA256": "95b48e14c67c8133183b96df96274c1be061427914c735e5e40378aa0bdfac31",
+        "shard": 1,
+        "acceptedKeys": [
+          "high-school-dodgeball/cc-tringel",
+          "high-school-dodgeball/cc-vingel",
+          "high-school-gardener/cc-coinche",
+          "high-school-gardener/cc-tringel",
+          "high-school-gardener/cc-vingel",
+          "magic-elliot/cc-botifarra",
+          "magic-elliot/cc-colour",
+          "magic-elliot/cc-ouvert",
+          "magic-elliot/cc-pique",
+          "magic-minato/cc-forty-hundred",
+          "magic-minato/cc-tringel",
+          "magic-minato/cc-twenty-hundred",
+          "magic-minato/cc-vingel"
+        ]
+      },
+      {
+        "artifactId": 17834637532,
+        "artifactName": "card-club-recommended-qualified-b03-rest-s4",
+        "runId": 51735903842,
+        "headSHA": "bace1ed4553faa2704e43c93b721b81ba6d42033",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch03-rest",
+        "zipSHA256": "8b17549d9b02c0dedfa28405fa1e93df59ab86d23134613b5dcdd7713662a7bf",
+        "planSHA256": "95f2b526d038aebd465a79880de1f8b6d28bdfa0c438faa45ca99d8ea3105652",
+        "shard": 4,
+        "acceptedKeys": [
+          "high-school-warrior/cc-belote",
+          "high-school-warrior/cc-capot",
+          "high-school-warrior/cc-concede",
+          "high-school-warrior/cc-durch",
+          "high-school-warrior/cc-durchmars",
+          "high-school-warrior/cc-eight",
+          "high-school-warrior/cc-forty-hundred",
+          "high-school-warrior/cc-gask",
+          "high-school-warrior/cc-gok",
+          "high-school-warrior/cc-minor",
+          "high-school-warrior/cc-nine",
+          "high-school-warrior/cc-rebelote",
+          "high-school-warrior/cc-ruten",
+          "high-school-warrior/cc-seven",
+          "high-school-warrior/cc-siebener-fips",
+          "high-school-warrior/cc-six",
+          "high-school-warrior/cc-ulti",
+          "magic-akari/cc-belote",
+          "magic-akari/cc-betli",
+          "magic-akari/cc-capot",
+          "magic-akari/cc-coinche",
+          "magic-akari/cc-concede",
+          "magic-akari/cc-durch",
+          "magic-akari/cc-durchmars",
+          "magic-akari/cc-eight",
+          "magic-akari/cc-forty-hundred",
+          "magic-akari/cc-gask",
+          "magic-akari/cc-gok",
+          "magic-akari/cc-kieker",
+          "magic-akari/cc-kop-misere",
+          "magic-akari/cc-minor",
+          "magic-akari/cc-nine",
+          "magic-akari/cc-rebelote",
+          "magic-akari/cc-ruten",
+          "magic-akari/cc-seven",
+          "magic-akari/cc-siebener-fips",
+          "magic-akari/cc-six",
+          "magic-akari/cc-twenty-hundred",
+          "magic-akari/cc-ulti"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
-    "high-school-dodgeball/cc-tringel",
-    "high-school-dodgeball/cc-vingel",
-    "high-school-gardener/cc-coinche",
-    "high-school-gardener/cc-tringel",
-    "high-school-gardener/cc-vingel",
     "high-school-mage/cc-vira",
     "high-school-warrior/cc-abundance-declared",
+    "high-school-warrior/cc-betli",
+    "high-school-warrior/cc-coinche",
     "high-school-warrior/cc-grand-tourne",
+    "high-school-warrior/cc-kieker",
+    "high-school-warrior/cc-kop-misere",
     "high-school-warrior/cc-null",
     "high-school-warrior/cc-schneider",
     "high-school-warrior/cc-schwarz",
+    "high-school-warrior/cc-surcoinche",
     "high-school-warrior/cc-tourne",
     "high-school-warrior/cc-tout",
+    "high-school-warrior/cc-tringel",
+    "high-school-warrior/cc-twenty-hundred",
+    "high-school-warrior/cc-vingel",
     "magic-akari/cc-abundance",
     "magic-akari/cc-grand-tourne",
+    "magic-akari/cc-surcoinche",
+    "magic-akari/cc-tringel",
+    "magic-akari/cc-vingel",
     "magic-elliot/cc-99-declare",
     "magic-elliot/cc-abundance-declared",
     "magic-elliot/cc-abundance-trump",
-    "magic-elliot/cc-botifarra",
     "magic-elliot/cc-capot",
-    "magic-elliot/cc-colour",
     "magic-elliot/cc-forty-hundred",
     "magic-elliot/cc-grand-tourne",
     "magic-elliot/cc-kieker",
-    "magic-elliot/cc-ouvert",
-    "magic-elliot/cc-pique",
     "magic-elliot/cc-preference",
     "magic-elliot/cc-prop",
     "magic-elliot/cc-siebener-fips",
@@ -15033,11 +15527,7 @@
     "magic-madoka/cc-twenty-hundred",
     "magic-madoka/cc-ulti",
     "magic-madoka/cc-vingel",
-    "magic-madoka/cc-vira",
-    "magic-minato/cc-forty-hundred",
-    "magic-minato/cc-tringel",
-    "magic-minato/cc-twenty-hundred",
-    "magic-minato/cc-vingel"
+    "magic-madoka/cc-vira"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -17157,6 +17647,17 @@
       "magic-minato/cc-tringel",
       "magic-minato/cc-twenty-hundred",
       "magic-minato/cc-vingel"
+    ],
+    "completed": [
+      {
+        "artifactId": 17834228187,
+        "shard": 1,
+        "qualified": 13,
+        "missing": [
+          "magic-elliot/cc-preference",
+          "magic-elliot/cc-vira"
+        ]
+      }
     ]
   },
   "retakeF": {
@@ -17217,6 +17718,28 @@
       "magic-madoka/cc-sant-vicens",
       "magic-madoka/cc-tierce",
       "magic-madoka/cc-vira"
+    ]
+  },
+  "retakeG": {
+    "head": "9b7a8d4ed2d57e60e870741271f34422823e05d4",
+    "tree": "1bc7f5e6d10c89eb26f907a705ca731593565994",
+    "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-g",
+    "runId": 51750640033,
+    "planSHA256": "302a60225d7098902e04366f9422461de682953b219887a812502c5235366b5b",
+    "identities": [
+      "high-school-warrior/cc-betli",
+      "high-school-warrior/cc-coinche",
+      "high-school-warrior/cc-kieker",
+      "high-school-warrior/cc-kop-misere",
+      "high-school-warrior/cc-surcoinche",
+      "high-school-warrior/cc-tringel",
+      "high-school-warrior/cc-twenty-hundred",
+      "high-school-warrior/cc-vingel",
+      "magic-akari/cc-surcoinche",
+      "magic-akari/cc-tringel",
+      "magic-akari/cc-vingel",
+      "magic-elliot/cc-preference",
+      "magic-elliot/cc-vira"
     ]
   }
 }

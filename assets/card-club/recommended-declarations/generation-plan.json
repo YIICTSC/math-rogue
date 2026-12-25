@@ -682,7 +682,10 @@
       "ビラで全トリックを狙う！",
       "十三回全部勝つ！",
       "十三トリック全部取る！",
-      "全部のトリックを取ります！"
+      "全部のトリックを取ります！",
+      "十三勝を狙う！",
+      "十三回勝つ！",
+      "全部取る契約！"
     ],
     "cc-petite-misere": [
       "プチ・ミゼール！",
@@ -729,7 +732,10 @@
       "プレファレンス契約です！",
       "優先の切札で！",
       "優先の切札で勝負！",
-      "最優先の切札を選ぶ！"
+      "最優先の切札を選ぶ！",
+      "優先マークを選ぶ！",
+      "優先のマークで！",
+      "優先マークで勝負！"
     ],
     "cc-colour": [
       "カラー！",
@@ -1664,6 +1670,30 @@
         "magic-madoka/cc-sant-vicens",
         "magic-madoka/cc-tierce",
         "magic-madoka/cc-vira"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-g",
+      "head": "9b7a8d4ed2d57e60e870741271f34422823e05d4",
+      "tree": "1bc7f5e6d10c89eb26f907a705ca731593565994",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-g",
+      "runId": 51750640033,
+      "planSHA256": "302a60225d7098902e04366f9422461de682953b219887a812502c5235366b5b",
+      "identities": [
+        "high-school-warrior/cc-betli",
+        "high-school-warrior/cc-coinche",
+        "high-school-warrior/cc-kieker",
+        "high-school-warrior/cc-kop-misere",
+        "high-school-warrior/cc-surcoinche",
+        "high-school-warrior/cc-tringel",
+        "high-school-warrior/cc-twenty-hundred",
+        "high-school-warrior/cc-vingel",
+        "magic-akari/cc-surcoinche",
+        "magic-akari/cc-tringel",
+        "magic-akari/cc-vingel",
+        "magic-elliot/cc-preference",
+        "magic-elliot/cc-vira"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
