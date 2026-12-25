@@ -435,7 +435,7 @@ try{
   await page.waitForTimeout(250);
   assert.equal(await page.evaluate(()=>window.recommendedVoiceEvents.filter(v=>['cc-bet','cc-raise','cc-fold'].includes(v.event)).length),count,'Repeated public revision must not replay a voice');
   await page.evaluate(()=>window.audioService.setVoiceVolume(0));
-  await load('eleusis',3);
+  await load('eleusis',4); // Eleusis requires at least four actual players.
   const secret=await page.evaluate(()=>{
    const session=window.__club.room().session,s=session.state;
    if(s.extra.step!=='eleusisChoose')throw Error('wrong secret stage');
