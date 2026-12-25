@@ -1,0 +1,92 @@
+name: Card Club OGG preconversion 01 (approved sources only)
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-ogg-preconversion-01']
+    paths:
+      - 'assets/card-club/recommended-declarations/artifact-receipts.json'
+      - '.github/workflows/card-club-recommended-declarations-ogg-preconversion-01.yml'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: card-club-recommended-declarations-ogg-preconversion-01
+  cancel-in-progress: false
+jobs:
+  convert:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/card-club-recommended-declarations-ogg-preconversion-01'
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets/card-club/recommended-declarations
+            public/sfx/high-school-voices
+            public/sfx/magic-voices
+            scripts/assemble-card-club-recommended-rf.py
+      - name: Confirm exact source and download only pinned qualified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/voice/card-club-recommended-declarations-ogg-preconversion-01'
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir -p "$RUNNER_TEMP/card-voice-artifacts"
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          root=Path('assets/card-club/recommended-declarations')
+          receipt=json.loads((root/'artifact-receipts.json').read_text())
+          assert hashlib.sha256((root/'generation-plan.json').read_bytes()).hexdigest()==receipt['generationPlanSHA256']
+          repo=os.environ['GITHUB_REPOSITORY']
+          assert repo=='YIICTSC/math-rogue'
+          target=Path(os.environ['RUNNER_TEMP'])/'card-voice-artifacts'
+          for item in receipt['artifacts']:
+              ident=int(item['artifactId']);api=f'repos/{repo}/actions/artifacts/{ident}'
+              a=json.loads(subprocess.run(['gh','api',api],check=True,capture_output=True,text=True).stdout)
+              run=a['workflow_run']
+              assert not a['expired'] and a['id']==ident and a['name']==item['artifactName']
+              assert run['id']==item['runId'] and run['head_sha']==item['headSHA'] and run['head_branch']==item['branch']
+              assert a['digest']=='sha256:'+item['zipSHA256']
+              assert item['branch'].startswith('voice/card-club-recommended-declarations-rf40-')
+              dest=target/f'artifact-{ident}.zip'
+              with dest.open('wb') as f:subprocess.run(['gh','api',api+'/zip'],check=True,stdout=f)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
+              print('Verified official artifact',ident,item['artifactName'],len(item['acceptedKeys']))
+          PY
+      - name: Convert all 1606 approved source clips without synthesizing or modifying product
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep libvorbis >/dev/null
+          python3 scripts/assemble-card-club-recommended-rf.py \
+            --master assets/card-club/recommended-declarations/generation-plan.json \
+            --receipts assets/card-club/recommended-declarations/artifact-receipts.json \
+            --zip-dir "$RUNNER_TEMP/card-voice-artifacts" \
+            --verify-subset --preconvert-dir "$RUNNER_TEMP/preconverted"
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'preconverted'
+          d=json.loads((root/'preconversion-receipt.json').read_text())
+          r=json.loads(Path('assets/card-club/recommended-declarations/artifact-receipts.json').read_text())
+          expected={k for a in r['artifacts'] for k in a['acceptedKeys']}
+          assert len(expected)==sum(len(a['acceptedKeys']) for a in r['artifacts'])==d['count']==1606
+          assert set(d['clips'])==expected
+          found={str(p.relative_to(root/'ogg')).removesuffix('.ogg') for p in (root/'ogg').rglob('*.ogg')}
+          assert found==expected
+          assert len({e['sha256'] for e in d['clips'].values()})==1606
+          print('ALL 1606 SOURCE IDENTITIES AND OGG SHA VERIFIED',d['oggBytes'],d['sourceMP3Bytes'])
+          print('CONVERSION_RECEIPT_SHA256',hashlib.sha256((root/'preconversion-receipt.json').read_bytes()).hexdigest())
+          PY
+          test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: card-club-recommended-ogg-preconversion-01
+          path: ${{ runner.temp }}/preconverted
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
