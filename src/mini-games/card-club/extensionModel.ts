@@ -26,4 +26,8 @@ export interface RuleExtension {
   nextStock?:(s:ClubState)=>number[]|undefined;
   nextDealer?:(s:ClubState)=>number;
   recommendedView?:(s:ClubState,index:number)=>RecommendedView;
+  /** Optional recipient-aware hand visibility override, e.g. folded poker hands. */
+  recommendedHand?:(s:ClubState,viewer:number,seat:number)=>number[]|undefined;
+  /** A purely public-view selection preview. Host validate() still has final authority. */
+  selectionValid?:(v:ClubView,a:Action)=>boolean;
 }
