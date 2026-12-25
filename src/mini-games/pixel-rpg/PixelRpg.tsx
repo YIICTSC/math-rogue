@@ -14,6 +14,7 @@ import { GROUPS, applyStudy, climate, completeBattle, currentLandmark, currentRe
 import { heroSelectionIllustration, illustration, type Animation } from './art';
 import { createBattle, fighter, nextActingHero, studyBonus, victory, type Battle } from './battle';
 import { playTravelerBattleVoice } from './battleVoice';
+import { planTravelerBattleSfx, TRAVELER_BATTLE_SFX_ASSETS } from './battleSfx';
 import BattleScreen from './BattleScreen';
 import { HEROES, HERO_LIST, ITEMS, JOBS, PASSIVES, type WorldOfOrigin } from './catalog';
 import { REGIONS, TITLE, VEHICLES, type Copy, type Service } from './campaign';
@@ -164,6 +165,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   const [overlay,setOverlay]=useState<Overlay>(),overlayRef=useRef<Overlay|undefined>(undefined);
   const [returnOverlay,setReturnOverlay]=useState<Overlay>();
   const [animation,setAnimation]=useState<Animation>(),fxTimer=useRef(0),animationUntil=useRef(0);
+  const battleSfxRun=useRef(0),battleSfxTimers=useRef<number[]>([]);
   const [encounterIntro,setEncounterIntro]=useState<{duration:number;fight:Battle}>();
   const [message,setMessage]=useState<Copy>(),messageTimer=useRef(0);
   const [dash,setDash]=useState(false),[pressedShift,setPressedShift]=useState(false);
@@ -188,7 +190,14 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     fieldInput.current.key=undefined;fieldInput.current.touch=undefined;
   },[]);
   const changeState=useCallback((s:Adventure)=>{stateRef.current=s;setState(s);},[]);
+  const clearBattleSfx=useCallback(()=>{
+    ++battleSfxRun.current;
+    for(const timer of battleSfxTimers.current)window.clearTimeout(timer);
+    battleSfxTimers.current=[];
+    audioService.stopTravelerBattleEffects();
+  },[]);
   const changeBattle=(b:Battle|undefined)=>{
+    if(!b)clearBattleSfx();
     battleRef.current=b;setBattle(b);
   };
   const tell=(value:Copy)=>{
@@ -226,7 +235,8 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     setSaves(slotList());setTitle(undefined);setAnimation(undefined);changeBattle(undefined);present(undefined);setReturnOverlay(undefined);
   };
   const beginBattle=(s:Adventure,encounter:Encounter)=>{
-    setAnimation(undefined);window.clearTimeout(fxTimer.current);
+    setAnimation(undefined);window.clearTimeout(fxTimer.current);clearBattleSfx();
+    void audioService.preloadSfx(TRAVELER_BATTLE_SFX_ASSETS);
     present(undefined);setReturnOverlay(undefined);
     const fight=createBattle(s,encounter);
     const duration=s.settings.rateFx==='instant'?240:s.settings.rateFx==='quick'?400:680;
@@ -253,6 +263,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     const s=stateRef.current;if(!s)return;
     const nonce=++questionCount.current;
     answered.current=0;
+    if(mode==='battle')clearBattleSfx();
     if(mode==='review'||mode==='library')setReturnOverlay(overlayRef.current);
     const missed=mode==='review'?s.learned.missed[0]:undefined;
     present({type:'study',data:{mode,landmark,actor:heroId,nonce,review:missed?reviewEntry(missed):undefined}});
@@ -291,21 +302,31 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
       if(next.outcome==='win')audioService.playSound('win');
       if(next.outcome==='loss')audioService.playSound('lose');
     };
-    window.clearTimeout(fxTimer.current);
+    window.clearTimeout(fxTimer.current);clearBattleSfx();
     const at=performance.now(),animated=duration>0&&(next.pulses.length>0||defeated.length>0);
     animationUntil.current=animated?at+duration:0;
     if(animated){
       setAnimation({pulses:next.pulses,at,actors:next.comboActors??[],duration,cue:next.cue,
         defeated:defeated.map(enemy=>enemy.id),enemyOrder:[...before,...newEnemies].map(enemy=>enemy.id)});
       fxTimer.current=window.setTimeout(settle,duration);
-    }else settle();
+    }
     changeBattle(next);
     if(!next.outcome)setActor(id=>nextActingHero(next,id));
     const art=next.pulses[0]?.art;
-    if(!next.outcome||animated){
-      audioService.playSound(defeated.length&&animated||next.cue?.kind==='finale'||next.cue?.kind==='link'||art==='phase'||art==='summon'?'finisher_explosion':
-        art==='hit'?'damage':art==='block'?'block':art==='heal'?'buff':!art||art==='gesture'?'select':'attack');
+    const plan=planTravelerBattleSfx(b,next,animated?duration:0),run=battleSfxRun.current;
+    const stillActive=()=>run===battleSfxRun.current&&battleRef.current===next&&!document.hidden;
+    for(const cue of plan){
+      const play=()=>{
+        if(!stillActive())return;
+        audioService.playTravelerBattleEffect(cue,{volume:cue.volume,maxDurationMs:cue.maxDurationMs,
+          maxDelayMs:animated?Math.max(80,Math.min(240,duration-cue.at+40)):180,stillActive});
+      };
+      if(cue.at===0)play();else battleSfxTimers.current.push(window.setTimeout(play,cue.at));
     }
+    // Keep the ordinary selection feedback only for commands with no actual
+    // battle animation (e.g. discarding a blank card), not as a second hit.
+    if(!plan.length&&!next.outcome&&!next.pulses.length)audioService.playSound('select');
+    if(!animated)settle();
     const speaking=next.cue?.actor??voiceId;
     if(speaking&&(next.cue||art==='heal')){
       void playTravelerBattleVoice(speaking,next.cue?.kind==='finale'?'ultimate':next.outcome==='win'?'win':
@@ -398,11 +419,11 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   useEffect(()=>{audioScope.current?.update(track,musicAsset?{newModeAsset:musicAsset}:{});},[track,musicAsset]);
   useEffect(()=>{
     const auto=window.setInterval(()=>{if(stateRef.current&&!battleRef.current&&performance.now()-saveAt.current>9500)save('auto');},10000);
-    const background=()=>{if(!battleRef.current)save('auto');};
+    const background=()=>{clearBattleSfx();if(!battleRef.current)save('auto');};
     const onVisibility=()=>{if(document.hidden)background();};
     window.addEventListener('pagehide',background);document.addEventListener('visibilitychange',onVisibility);
-    return()=>{window.clearInterval(auto);window.clearTimeout(messageTimer.current);window.clearTimeout(fxTimer.current);window.removeEventListener('pagehide',background);document.removeEventListener('visibilitychange',onVisibility);};
-  },[save]);
+    return()=>{clearBattleSfx();window.clearInterval(auto);window.clearTimeout(messageTimer.current);window.clearTimeout(fxTimer.current);window.removeEventListener('pagehide',background);document.removeEventListener('visibilitychange',onVisibility);};
+  },[save,clearBattleSfx]);
   const canStart=(item:Slot)=>{setSlot(item);if(saves[item].length)setTitle('replace');else start(item);};
   const start=(item:Slot)=>{
     const seed=(Math.random()*2**32)>>>0;

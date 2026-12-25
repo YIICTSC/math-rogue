@@ -1,0 +1,186 @@
+name: Knowledge Traveler original battle recordings proof
+on:
+  push:
+    branches: ['codex/pixel-rpg-battle-sfx-20261225']
+    paths:
+      - '.github/workflows/pixel-rpg-battle-sfx-proof.yml'
+      - 'src/mini-games/pixel-rpg/**'
+      - 'src/services/audioService.ts'
+      - 'scripts/test-pixel-rpg-battle-sfx*'
+permissions:
+  contents: read
+concurrency:
+  group: traveler-battle-sfx-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  battle-routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/web-audio/sfx/attack-effects/
+            /public/web-audio/sfx/status-effects/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - name: Real combat engine effects, original recording pins and asset manifests
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-pixel-rpg-battle-sfx.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web, ios, android, steam]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/web-audio/sfx/attack-effects/
+            /public/web-audio/sfx/status-effects/
+            /public/sprites/pixel-rpg/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/sprites/backgrounds/mini-games/pixel-rpg*
+            /public/sprites/rpg/furniture/
+            /public/fonts/
+            /public/ui/
+            /public/card-illustrations/unknown-card.webp
+            /public/card-illustrations/えんぴつ攻撃.webp
+            /public/card-illustrations/ノートの盾.webp
+            /public/card-illustrations/上履きキック.webp
+            /public/bgm-new/knowledge-traveler/ace/
+            /public/web-audio/bgm-new/knowledge-traveler/ace/
+            /public/bgm-new/lost-world/ace/
+            /public/web-audio/bgm-new/lost-world/ace/
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm-new/event.mp3
+            /public/web-audio/bgm-new/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm-new/relic_select.mp3
+            /public/web-audio/bgm-new/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm-new/rest.mp3
+            /public/web-audio/bgm-new/rest.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm-new/battle.mp3
+            /public/web-audio/bgm-new/battle.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm-new/boss.mp3
+            /public/web-audio/bgm-new/boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm-new/victory.mp3
+            /public/web-audio/bgm-new/victory.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm-new/game_over.mp3
+            /public/web-audio/bgm-new/game_over.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm-new/mid_boss.mp3
+            /public/web-audio/bgm-new/mid_boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm-new/final_boss.mp3
+            /public/web-audio/bgm-new/final_boss.ogg
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Actual unlocked game UI and original effect playback
+        env:
+          VITE_APP_PLATFORM: ${{ matrix.platform }}
+          NODE_OPTIONS: --max-old-space-size=4096
+          TRAVELER_SFX_PROOF: traveler-sfx-proof
+        run: node scripts/test-pixel-rpg-battle-sfx-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-sfx-${{ matrix.platform }}
+          path: traveler-sfx-proof
+          if-no-files-found: ignore

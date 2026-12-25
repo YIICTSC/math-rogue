@@ -1,4 +1,6 @@
 import { REGIONS, type Copy } from './campaign';
+import { getAttackEffectKeyForCard } from '../../data/attackEffects';
+import type { AttackEffectKey } from '../../types';
 import { HEROES, JOBS, COMBOS, ITEMS, LINK_MAX, type Combo, type DeckCard, type Element, type ItemId, type Skill, type Target, type Technique } from './catalog';
 import { battleDeck, inRange, randomState, resolveParts, stats, type Adventure, type Encounter, type HeroState, type Win } from './adventure';
 
@@ -57,7 +59,7 @@ type Gauge = { energy:number; limit:number; nextDraw:number; nextEnergy:number; 
 export type PlayedCard = { id:number; value:DeckCard; temporary?:boolean; jam?:boolean };
 export type Fighter = Status & Gauge & { id:string; hp:number; max:number; hero:HeroState; hand:PlayedCard[]; draw:PlayedCard[]; discard:PlayedCard[] };
 export type Opponent = Status & { id:string; spec:Enemy; hp:number; max:number; ordinal:number; phase:number; intent:Intent; target:string; weakness:Element };
-export type Pulse = { id:number; from?:string; to:string; art:'blade'|'cast'|'block'|'heal'|'status'|'critical'|'summon'|'transform'|'phase'|'hit'|'victory'|'gesture'; element:Element; value?:number };
+export type Pulse = { id:number; from?:string; to:string; art:'blade'|'cast'|'block'|'heal'|'status'|'critical'|'summon'|'transform'|'phase'|'hit'|'victory'|'gesture'; element:Element; value?:number; weakPoint?:true; attackEffect?:AttackEffectKey; statusEffect?:'poison'|'weak'|'vulnerable'|'debuff'|'strength'|'buff' };
 export type ActionCue = { name:Copy; parts:Technique[]; actor:string; kind:'card'|'link'|'finale' };
 export type Battle = {
   encounter:Encounter; party:Fighter[]; enemies:Opponent[]; turn:number; link:number; spentStudy:boolean; outcome?:'win'|'loss'|'escape';
@@ -74,7 +76,7 @@ export const fighter = (b:Battle, id:string)=>b.party.find(p=>p.id===id&&p.hp>0)
 export const opponent = (b:Battle, id:string)=>b.enemies.find(e=>e.id===id&&e.hp>0);
 export const living = (b:Battle)=>b.enemies.filter(ALIVE);
 function tell(b:Battle,line:Copy){b.history=[line,...b.history].slice(0,12);}
-function animate(b:Battle,to:string,art:Pulse['art'],element:Element,from?:string,value?:number){b.pulses.push({id:++b.serial,from,to,art,element,value});}
+function animate(b:Battle,to:string,art:Pulse['art'],element:Element,from?:string,value?:number,detail:Pick<Pulse,'weakPoint'|'attackEffect'|'statusEffect'>={}){b.pulses.push({id:++b.serial,from,to,art,element,value,...detail});}
 function random(b: Battle){const [next,value]=randomState(b.rng);b.rng=next;return value;}
 function shuffled<T>(b:Battle,list:T[]){
   const values=list.slice();
@@ -239,7 +241,7 @@ function rawEnemyDamage(b:Battle,e:Opponent,amount:number){
   const absorbed=Math.min(e.block,amount);e.block-=absorbed;
   e.hp=Math.max(0,e.hp-amount+absorbed);
 }
-function damage(b:Battle,p:Fighter,e:Opponent,s:Skill,element:Element,rank:number){
+function damage(b:Battle,p:Fighter,e:Opponent,s:Skill,element:Element,rank:number,technique:Technique){
   const r=stats(p.hero),hero=HEROES[p.id],passive=hero.passive;
   const computedElement=element==='steel'&&JOBS[p.hero.job].style==='arcana'&&r.element?r.element:element;
   let base=(s.damage??0)+rank*2+(computedElement==='steel'?r.attack:r.magic)+p.power+p.focus;
@@ -252,7 +254,12 @@ function damage(b:Battle,p:Fighter,e:Opponent,s:Skill,element:Element,rank:numbe
   if(p.hero.rear&&computedElement==='steel'&&JOBS[p.hero.job].style!=='flow')base*=.88;
   if(p.weak>0)base*=.72;
   if(e.expose>0)base*=1.32;
-  if(e.weakness===computedElement)base*=1.3;
+  const weakPoint=e.weakness===computedElement;
+  // Borrow the original main-game card effect identity when its physical
+  // technique is ported as-is. An infused elemental hit follows its actual
+  // element instead; new job techniques distinguish palms and ranged blows.
+  const attackEffect=computedElement==='steel'?(technique.source?getAttackEffectKeyForCard(technique.source,s.repeats??1):p.hero.job==='monk'?'impact':JOBS[p.hero.job].style==='flow'?'projectile':'slash'):undefined;
+  if(weakPoint)base*=1.3;
   if(e.spec.boss&&!s.pierce&&b.enemies.some(ally=>ally.hp>0&&ally.spec.part))base*=.76;
   const critical=random(b)<(r.luck*.012+(p.focus>0?.22:0));
   if(critical)base*=1.5;
@@ -260,7 +267,7 @@ function damage(b:Battle,p:Fighter,e:Opponent,s:Skill,element:Element,rank:numbe
     const dealt=Math.max(1,Math.floor(base));
     const before=e.hp;
     if(s.pierce)e.hp=Math.max(0,e.hp-dealt);else rawEnemyDamage(b,e,dealt);
-    animate(b,e.id,s.summon?'summon':critical?'critical':computedElement==='steel'?'blade':'cast',computedElement,p.id,before-e.hp);
+    animate(b,e.id,s.summon?'summon':critical?'critical':computedElement==='steel'?'blade':'cast',computedElement,p.id,before-e.hp,{...(weakPoint&&before>e.hp?{weakPoint:true as const}:{}),...(attackEffect?{attackEffect}:{} )});
     if(e.reflect>0 && !s.pierce){
       const reflected=Math.min(12,e.reflect);
       p.hp=Math.max(0,p.hp-reflected);
@@ -283,11 +290,11 @@ function applyTechnique(b:Battle,p:Fighter,t:Technique,chosen:string,rank=0,infu
   const targets=t.target==='foes'?living(b):t.target==='foe'?[opponent(b,chosen)??living(b)[0]].filter(Boolean):[];
   const allies=t.target==='party'?b.party.filter(ALIVE):t.target==='ally'?[fighter(b,chosen)??p]:[p];
   for(const e of targets){
-    if(s.damage)damage(b,p,e,s,element,rank);
+    if(s.damage)damage(b,p,e,s,element,rank,t);
     if(s.poison)e.poison=Math.min(36,e.poison+s.poison+(HEROES[p.id].passive==='venom'?2:0));
     if(s.weak)e.weak=Math.min(5,e.weak+s.weak);
     if(s.expose)e.expose=Math.min(5,e.expose+s.expose);
-    if(!s.damage&&(s.weak||s.poison||s.expose))animate(b,e.id,'status',element,p.id);
+    if(!s.damage&&(s.weak||s.poison||s.expose))animate(b,e.id,'status',element,p.id,undefined,{statusEffect:s.poison?'poison':s.expose?'vulnerable':'weak'});
   }
   for(const ally of allies){
     if(s.block)addBlock(b,ally,s.block+rank*2,p);
@@ -315,7 +322,7 @@ function applyTechnique(b:Battle,p:Fighter,t:Technique,chosen:string,rank=0,infu
     if(last&&p.hand.length<7)p.hand.push({id:++b.serial,temporary:true,value:{...last.value}});
   }
   if(s.upgrade)p.hand=p.hand.map(card=>({...card,value:{...card.value,rank:Math.min(2,(card.value.rank??0)+1)}}));
-  if(s.transform){p.transformed=true;p.power=Math.min(18,p.power+2);animate(b,p.id,'transform',element,p.id);}
+  if(s.transform){p.transformed=true;p.power=Math.min(18,p.power+2);animate(b,p.id,'transform',element,p.id,undefined,{statusEffect:'strength'});}
   if(s.summon&&t.target==='foes')tell(b,['召喚が敵の陣形を襲った。','A summoning sweeps across the enemy formation.']);
   if(p.focus>0&&s.damage)p.focus=0;
   if(p.hp<=0)p.energy=0;
@@ -442,11 +449,11 @@ function actEnemy(b:Battle,e:Opponent){
   if(e.intent==='mirror'){e.reflect=6+e.spec.region;e.block+=3;animate(b,e.id,'block','ice');}
   if(e.intent==='venom'){
     hitParty(b,e,target,.52,'dark');target.poison=Math.min(16,target.poison+3+Math.floor(e.spec.region/2));
-    animate(b,target.id,'status','dark',e.id);
+    animate(b,target.id,'status','dark',e.id,undefined,{statusEffect:'poison'});
   }
-  if(e.intent==='seal'){target.sealed=1;target.weak=Math.max(target.weak,1);animate(b,target.id,'status','dark',e.id);}
+  if(e.intent==='seal'){target.sealed=1;target.weak=Math.max(target.weak,1);animate(b,target.id,'status','dark',e.id,undefined,{statusEffect:'weak'});}
   if(e.intent==='jam'){
-    target.draw.splice(1,0,{id:++b.serial,value:{key:'field-note'},jam:true,temporary:true});animate(b,target.id,'status','dark',e.id);
+    target.draw.splice(1,0,{id:++b.serial,value:{key:'field-note'},jam:true,temporary:true});animate(b,target.id,'status','dark',e.id,undefined,{statusEffect:'debuff'});
   }
   if(e.intent==='shift'){
     const index=elementCycle.indexOf(e.weakness);
@@ -466,7 +473,7 @@ function actEnemy(b:Battle,e:Opponent){
 function tickPoison(b:Battle,u:Fighter|Opponent){
   if(u.poison<=0||!ALIVE(u))return;
   const old=u.hp;u.hp=Math.max(0,u.hp-u.poison);u.poison=Math.max(0,u.poison-1);
-  animate(b,u.id,'status','dark',undefined,old-u.hp);
+  animate(b,u.id,'status','dark',undefined,old-u.hp,{statusEffect:'poison'});
 }
 export function endTurn(b:Battle):Battle {
   if(b.outcome)return b;
