@@ -1,4 +1,5 @@
 import { CORE_CHAMBERS, ENDING, FEATURES, PROLOGUE, REGIONS, VEHICLES, type Copy, type Vehicle } from './campaign';
+import { VISTAS, VISTA_FLAG } from './atlasDesign';
 import type { AssignmentReviewProblem } from '../../types';
 import { CARDS, GEAR, HEROES, HERO_LIST, ITEMS, JOBS, RELICS, starterDeck, type DeckCard, type Element, type EquipSlot, type ItemId, type RelicId, type Technique } from './catalog';
 import type { KartQuestion } from '../gakuro-kart/learning';
@@ -40,7 +41,7 @@ export type VictoryRewards = {
   loot: { name:Copy; quantity?:number }[];
 };
 const defaultSettings: Settings = { encounters:'random',rate:'normal',answer:'choice',quizHints:'turn',rateFx:'normal',reduceFx:false,read:true,modes:[] };
-const BOOK_SITES = [1,1,1,2,1,1,1];
+export const BOOK_SITES = [1,1,1,2,1,1,1] as const;
 const GROUPS = {
   elementary: ['小学生編','Elementary School'],
   'high-school': ['高校編','High School'],
@@ -150,6 +151,12 @@ const asIs = (state:Adventure,message?:Copy):Change=>({state,message});
 function scene(state:Adventure,scenes:Scene[],message?:Copy):Change{return {state,effect:{type:'dialog',scenes},message};}
 export function currentRegion(s: Adventure) { return s.map===WORLD_ID?regionAt(s.at):area(s.map).region; }
 export function climate(s:Adventure){return climateAt(area(s.map),s.at);}
+export function nextWorldGoal(s:Adventure): {region:number;site:number}|undefined {
+  if(s.stage>=REGIONS.length)return;
+  const region=s.stage;
+  return {region,site:s.flags.includes(`book-${region}`)?4:region===0&&!s.flags.includes('met-0')?0:BOOK_SITES[region]};
+}
+export function vistaSeen(s:Adventure,region:number){return s.flags.includes(VISTA_FLAG+region);}
 export function visible(s: Adventure, landmark: Landmark) {
   if(landmark.kind==='enemy') return !s.completed.includes(landmark.id) && s.repellent===0;
   if(landmark.kind==='trial'){
@@ -273,6 +280,11 @@ export function interact(s:Adventure, landmark=currentLandmark(s)):Change {
           {hero:second,speaker:HEROES[second].name,line:response}]);
       }
       return {state:next,sound:'select'};
+    }
+    case 'vista': {
+      const region=l.variant??-1, vista=VISTAS[region];
+      if(s.map!==WORLD_ID||!vista||region>s.stage)return asIs(s);
+      return {state:{...s,flags:got(s.flags,VISTA_FLAG+region)},message:vista.line};
     }
     case 'stairs': case 'door': return {state:enter(s,l.link!),sound:'select'};
     case 'exit': return {state:leave(s,l.link!),sound:'select'};
@@ -439,7 +451,7 @@ export function step(s:Adventure,direction:Direction,dash=false):Change {
   const chance=(s.settings.rate==='low'?.075:.145)*(dash?1.15:1);
   if(s.settings.encounters==='symbol'){
     // More wilderness than landmarks: eligible symbols are stable positions, not surprise spawns.
-    const symbol=a.id===WORLD_ID&&next.steps>=8&&noise(p.x,p.y,region)>.89&&!a.points.some(l=>distance(l,p)<2);
+    const symbol=a.id===WORLD_ID&&next.steps>=8&&noise(p.x,p.y,region)>.89&&!a.points.some(l=>l.kind!=='vista'&&distance(l,p)<2);
     const symbolId=`world:foe:${coordinate(p)}`;
     if(symbol&&!s.completed.includes(symbolId))return {state:next,effect:{type:'battle',encounter:{region,variant:Math.floor(value*4),key:symbolId}}};
     return {state:next};
@@ -460,7 +472,7 @@ function regionAtOrArea(s:Adventure){return s.map===WORLD_ID?regionAt(s.at):area
 export function worldSymbol(s:Adventure,p:Point) {
   return s.settings.encounters==='symbol'&&s.map===WORLD_ID&&s.steps>=8&&s.repellent===0&&regionAt(p)<=s.stage&&!weakFoesAvoided(s,regionAt(p))
     &&![Tile.Path,Tile.Sand,Tile.Bridge].includes(tileAt(area(s.map),p))&&canTravel(tileAt(area(s.map),p),'foot',true)
-    &&noise(p.x,p.y,regionAt(p))>.89&&!area(s.map).points.some(l=>distance(l,p)<2)&&!s.completed.includes(`world:foe:${coordinate(p)}`);
+    &&noise(p.x,p.y,regionAt(p))>.89&&!area(s.map).points.some(l=>l.kind!=='vista'&&distance(l,p)<2)&&!s.completed.includes(`world:foe:${coordinate(p)}`);
 }
 export function reviewEntry(q:MissedQuestion):AssignmentReviewProblem {
   if(!('correct' in q))return q;

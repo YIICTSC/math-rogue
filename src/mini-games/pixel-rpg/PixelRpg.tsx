@@ -10,7 +10,7 @@ import { abyssHero } from '../../components/school-dungeon/dungeons2/roster';
 import { isProtagonistId } from '../../components/school-dungeon/student/content';
 import { studentSpriteUrl } from '../../components/school-dungeon/student/sprites';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
-import { GROUPS, applyStudy, climate, completeBattle, currentLandmark, currentRegion, escape, grantHouseReward, houseRewardClaimed, interact, introScenes, maxHp, mount, newAdventure, recover, reviewEntry, step, type Adventure, type Change, type Encounter, type Scene, type Settings } from './adventure';
+import { GROUPS, applyStudy, climate, completeBattle, currentLandmark, currentRegion, escape, grantHouseReward, houseRewardClaimed, interact, introScenes, maxHp, mount, newAdventure, nextWorldGoal, recover, reviewEntry, step, type Adventure, type Change, type Encounter, type Scene, type Settings } from './adventure';
 import { heroSelectionIllustration, illustration, type Animation } from './art';
 import { createBattle, fighter, nextActingHero, studyBonus, victory, type Battle } from './battle';
 import { playTravelerBattleVoice } from './battleVoice';
@@ -106,10 +106,11 @@ function FieldView({state,dash,setDash,move,hold,stop,activate,open,travel,messa
   open:(tab:MenuTab)=>void;travel:()=>void;message?:Copy;covered:boolean;
 }){
   const {l,t}=useWords(),a=area(state.map),region=REGIONS[currentRegion(state)],point=currentLandmark(state), time=state.minutes%1440;
-  const objective=REGIONS[Math.min(state.stage,6)];
+  const goal=nextWorldGoal(state);
+  const objective=goal?REGIONS[goal.region].sites[goal.site]:undefined;
   const coord=state.map===WORLD_ID?`${state.at.x}E · ${state.at.y}S`:`X ${state.at.x} · Y ${state.at.y}`;
   const labels=t('場所','Location');
-  return <section className="pr-field" data-gamepad-live={covered?undefined:'pixel-rpg'} aria-label={t('フィールド','Field')} data-pr-map={state.map} data-pr-x={state.at.x} data-pr-y={state.at.y}>
+  return <section className="pr-field" data-gamepad-live={covered?undefined:'pixel-rpg'} aria-label={t('フィールド','Field')} data-pr-map={state.map} data-pr-world={state.map===WORLD_ID||undefined} data-pr-x={state.at.x} data-pr-y={state.at.y}>
     <FieldCanvas state={state} dash={dash}/>
     <header className="pr-field-head">
       <div className="pr-location" aria-label={labels}><span>{l(region.chapter)}</span><h1>{l(headline(a,state.at))}</h1>
@@ -117,7 +118,7 @@ function FieldView({state,dash,setDash,move,hold,stop,activate,open,travel,messa
       <div className="pr-field-top-actions"><button aria-label={t('世界地図','World map')} onClick={()=>open('map')}><Map size={19}/></button>
         <button onClick={()=>open('party')}><BookOpen size={19}/><span>{t('手帳','Journal')}</span></button></div>
     </header>
-    <div className="pr-objective"><Flag size={13}/><span>{state.stage>=7?t('忘却の裏庭を踏破 · 記憶の試練へ','Garden cleared · Try the Trial of Memory'):state.flags.includes(`book-${state.stage}`)?l(objective.sites[4].name):state.stage===0&&!state.flags.includes('met-0')?t('村の灯守に話しかける','Speak with the village Lamplighter'):l(objective.quest)}</span></div>
+    <div className="pr-objective"><Flag size={13}/><span>{objective?t('次の目的','Next')+' · '+l(objective.name):t('記憶の試練へ','Trial of Memory')}</span></div>
     <div className="pr-field-party">{state.party.map((id,index)=>{
       const h=state.heroes[id];
       return <button onClick={()=>open('party')} key={id} title={l(HEROES[id].name)} aria-label={l(HEROES[id].name)} className={index===0?'pr-leading':''}>

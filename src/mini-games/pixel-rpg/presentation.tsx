@@ -16,7 +16,7 @@ export function useWords(){
   return {i,l,t:(ja:string,en:string)=>l([ja,en]),language} as const;
 }
 
-export function Panel({heading,subtitle,close,children,wide=false}:{heading:string;subtitle?:string;close:()=>void;children:ReactNode;wide?:boolean}){
+export function Panel({heading,subtitle,close,children,wide=false,journal=false}:{heading:string;subtitle?:string;close:()=>void;children:ReactNode;wide?:boolean;journal?:boolean}){
   const {t}=useWords();
   const shell=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -26,11 +26,11 @@ export function Panel({heading,subtitle,close,children,wide=false}:{heading:stri
     return ()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};
   },[heading]);
   return <div className="pr-shade" onPointerDown={e=>{if(e.target===e.currentTarget)close();}}>
-    <section className={`pr-window ${wide?'pr-window-wide':''}`} ref={shell} role="dialog" aria-modal="true" aria-label={heading} data-gamepad-modal
+    <section className={`pr-window ${wide?'pr-window-wide':''} ${journal?'pr-journal-window':''}`} ref={shell} role="dialog" aria-modal="true" aria-label={heading} data-gamepad-modal
       onKeyDown={e=>{
         if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
         if(e.key!=='Tab')return;
-        const all=Array.from(shell.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]')??[]);
+        const all=Array.from(shell.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0);
         const first=all[0],last=all.at(-1);
         if(e.shiftKey&&document.activeElement===first&&last){e.preventDefault();last.focus();}
         if(!e.shiftKey&&document.activeElement===last&&first){e.preventDefault();first.focus();}
@@ -59,7 +59,7 @@ export function FieldCanvas({state,dash}:{state:Adventure;dash:boolean}){
       const baseHeight=Math.min(310,Math.max(ratio>2?86:115,Math.round(height/(ratio>2?2.25:2.35))));
       const room=area(data.current.state.map);
       const indoors=room.place==='indoors';
-      sceneHeight=indoors?Math.ceil(Math.max(baseHeight,room.height*16+22,(room.width*16+8)/ratio)):baseHeight;
+      sceneHeight=indoors?Math.ceil(Math.max(baseHeight,room.height*16+22,(room.width*16+8)/ratio)):room.place==='world'?Math.max(baseHeight,Math.min(420,Math.ceil(192/ratio))):baseHeight;
       sceneWidth=indoors?Math.round(sceneHeight*ratio):Math.min(720,Math.round(sceneHeight*ratio));
       const pixelRatio=Math.min(2,window.devicePixelRatio||1,2048/Math.max(width,height));
       canvas.width=Math.round(width*pixelRatio);canvas.height=Math.round(height*pixelRatio);

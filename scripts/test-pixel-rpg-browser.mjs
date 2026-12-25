@@ -117,9 +117,11 @@ try {
   const oldSprite=await page.locator('.pr-person img').getAttribute('src');
   await guardian.click();
   assert.notEqual(await page.locator('.pr-person img').getAttribute('src'),oldSprite,'The clothing illustration changes after a job switch');
+  await page.locator('[data-pr-journal-group="system"]').click();
   await button(/^(設定|Settings)$/).click();
   await page.locator('.pr-settings select').nth(0).selectOption('symbol');
   await page.locator('.pr-settings select').nth(2).selectOption('normal');
+  await page.locator('[data-pr-journal-group="system"]').click();
   await button(/^(記録|Save)$/).click();
   await page.locator('.pr-window .pr-primary').click();
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue:pixel-rpg:v1:1:manual')));
@@ -358,6 +360,7 @@ try {
   await shot('10-dungeon-rotor');
   await approachAndUse('feature');
   await key('x');
+  await page.locator('[data-pr-journal-group="system"]').click();
   await button(/^(記録|Save)$/).click();
   await page.locator('.pr-window .pr-primary').click();
   await dialog().locator('button[data-pr-close]').click();
@@ -457,6 +460,7 @@ try {
   assert.equal(cleared.stage,1);
   assert(cleared.licenses.includes('canoe'));
   await key('x');
+  await page.locator('[data-pr-journal-group="system"]').click();
   await button(/^(設定|Settings)$/).click();
   const languagePicker=page.locator('.pr-settings select').last();
   await languagePicker.selectOption('JAPANESE');

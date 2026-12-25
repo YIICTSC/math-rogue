@@ -5,10 +5,11 @@ import { drawGuestSprite } from './guestArt';
 import { drawStudentSprite } from '../../components/school-dungeon/student/sprites';
 import { assetUrl } from '../../utils/assetPaths';
 import { HEROES, JOBS, ELEMENT_COLOR, type Hero, type Job } from './catalog';
-import { type Climate } from './campaign';
+import { REGIONS, type Climate } from './campaign';
+import { drawBiomePlant, drawBiomeRock, drawGroundDetail, drawTownTrim, drawVista, drawWorldSite } from './atlasArt';
 import { TOWN_SHOPS } from './towns';
-import { activeTile, visible, worldSymbol, type Adventure } from './adventure';
-import { OFFSETS, Tile, WORLD_ID, area, climateAt, noise, same, tileAt, type Direction, type Landmark, type Point } from './world';
+import { activeTile, nextWorldGoal, visible, vistaSeen, worldSymbol, type Adventure } from './adventure';
+import { OFFSETS, Tile, WORLD_ID, area, areaSite, climateAt, distance, noise, same, tileAt, type Direction, type Landmark, type Point } from './world';
 import type { ActionCue, Battle, Enemy, Pulse } from './battle';
 import type { FurniturePiece, HouseGame } from './interiors';
 
@@ -194,14 +195,8 @@ function roomFurniture(c:Canvas,[id,,,tilesWide=1,tilesDeep=1]:FurniturePiece,x:
     box(c,'#654633',center+dx+2,top+4,1,1);
   }
 }
-function prop(c:Canvas,l:Landmark,x:number,y:number,p:Palette,t:number){
-  if(l.kind==='site'){
-    if(l.variant===0||l.variant===3)building(c,x,y+5,p,true,l.variant);
-    else if(l.variant===4){crag(c,x-7,y-7,p);polygon(c,INK,[x-6,y+6,x-4,y,x,y-4,x+4,y,x+6,y+6]);box(c,'#f2c985',x-1,y+3,2,1);}
-    else if(l.variant===1)tree(c,x-7,y-5,p,Math.floor(x),0);
-    else {box(c,p.stone,x-7,y-7,14,13);box(c,p.highlight,x-5,y-9,10,2);box(c,p.shade,x-3,y-4,6,10);}
-    return;
-  }
+function prop(c:Canvas,l:Landmark,x:number,y:number,p:Palette,t:number,climate:Climate='meadow'){
+  if(l.kind==='site'||l.kind==='vista')return;
   if(l.kind==='house-game')return;
   if(l.kind==='service'){
     ellipse(c,'#21192163',x,y+3,7,3);
@@ -212,6 +207,7 @@ function prop(c:Canvas,l:Landmark,x:number,y:number,p:Palette,t:number){
   }
   if(l.kind==='door'){
     building(c,x,y+7,p,false,l.variant);
+    drawTownTrim(c,p,climate,x,y+7,l.variant);
     if(l.service){
       const sign=TOWN_SHOPS.indexOf(l.service);
       if(!shopSignAtlas){shopSignAtlas=new Image();shopSignAtlas.src=assetUrl('sprites/pixel-rpg/town/signs.webp');}
@@ -427,7 +423,8 @@ export function fieldFrame(c:Canvas,s:Adventure,width:number,height:number,now:n
   const edgeX=Math.max(0,-Math.floor(centerX/16)-2),edgeY=Math.max(0,-Math.floor(centerY/16)-2);
   const endX=Math.min(a.width-1,Math.ceil((width-centerX)/16)+2),endY=Math.min(a.height-1,Math.ceil((height-centerY)/16)+2);
   const front:{y:number;draw:()=>void}[]=[];
-  const p=palettes[climateAt(a,s.at)], light=(s.minutes%1440)/60;
+  const currentClimate=climateAt(a,s.at),p=palettes[currentClimate], light=(s.minutes%1440)/60;
+  const goal=world?nextWorldGoal(s):undefined;
   box(c,dungeon||inside?'#172234':mix(p.water,INK,.6),0,0,width,height);
   for(let y=edgeY;y<=endY;y++)for(let x=edgeX;x<=endX;x++){
     const pos={x,y},u=x*16+centerX,v=y*16+centerY;
@@ -446,8 +443,15 @@ export function fieldFrame(c:Canvas,s:Adventure,width:number,height:number,now:n
       }
       c.globalAlpha=1;
     }
-    if(tile===Tile.Forest)front.push({y:v+12,draw:()=>tree(c,u,v+4,pal,variant,Math.floor(now/450+y)%3-1)});
-    if(tile===Tile.Rock||tile===Tile.Hill)front.push({y:v+14,draw:()=>crag(c,u,v,pal,tile===Tile.Rock)});
+    // Different climate silhouettes and small, nonblocking ground details. Tall
+    // plants/rocks still follow the original solid terrain, and hills remain
+    // visibly low enough to walk across. No scenery changes the movement grid.
+    if(tile===Tile.Forest)front.push({y:v+12,draw:()=>drawBiomePlant(c,pal,cl,u+8,v+12,variant,s.settings.reduceFx?0:Math.floor(now/450+y)%3-1)});
+    if(tile===Tile.Rock||tile===Tile.Hill)front.push({y:v+14,draw:()=>drawBiomeRock(c,pal,cl,u+8,v+12,tile===Tile.Rock,variant)});
+    if(!inside&&!dungeon&&[Tile.Grass,Tile.Flowers,Tile.Sand].includes(tile)
+      &&noise(x,y,157+REGIONS.findIndex(r=>r.climate===cl))>.86&&!a.points.some(l=>distance(l,pos)<=1)){
+      drawGroundDetail(c,pal,cl,u+8,v+9,variant);
+    }
     if(worldSymbol(s,pos))front.push({y:v+14,draw:()=>prop(c,{...pos,id:'symbol',label:['',''],kind:'enemy'},u+8,v+8,pal,now)});
   }
   for(const piece of a.furniture??[]){
@@ -467,7 +471,21 @@ export function fieldFrame(c:Canvas,s:Adventure,width:number,height:number,now:n
     const rock=l.kind==='rock'?s.rocks[a.id]??l:l;
     if(rock.x<edgeX||rock.x>endX||rock.y<edgeY||rock.y>endY)continue;
     const x=centerX+rock.x*16+8,y=centerY+rock.y*16+8;
-    front.push({y:y+7,draw:()=>prop(c,l,x,y,p,now)});
+    if(l.kind==='site'){
+      const info=l.link&&areaSite(l.link);
+      if(info){
+        const [region,site]=info,sitePalette=palettes[REGIONS[region].climate];
+        const locked=region>s.stage||site===4&&s.stage===region&&!s.flags.includes(`book-${region}`);
+        front.push({y:y+7,draw:()=>drawWorldSite(c,sitePalette,region,site,x,y,goal?.region===region&&goal.site===site,locked,s.visits.includes(l.link!),now,s.settings.reduceFx)});
+      }
+      continue;
+    }
+    if(l.kind==='vista'){
+      const region=l.variant??0;
+      front.push({y:y+7,draw:()=>drawVista(c,palettes[REGIONS[region].climate],region,x,y,vistaSeen(s,region))});
+      continue;
+    }
+    front.push({y:y+7,draw:()=>prop(c,l,x,y,p,now,a.climate)});
     if((l.kind==='door'||l.kind==='camp')&&!s.settings.reduceFx){
       for(let i=0;i<3;i++){
         const drift=(Math.floor(now/140)+i*5)%16;
@@ -512,7 +530,7 @@ export function fieldFrame(c:Canvas,s:Adventure,width:number,height:number,now:n
     box(c,light<5||light>=20?'#243467':'#c16b54',0,0,width,height);
     c.globalAlpha=1;
     if(!s.settings.reduceFx){
-      const weather=a.climate==='sky'||a.climate==='night'?1:Math.floor(s.minutes/470)%5;
+      const weather=currentClimate==='sky'||currentClimate==='night'?1:Math.floor(s.minutes/470)%5;
       for(let i=0;i<(weather===3?26:12);i++){
         const x=(noise(i,8,3)*width+now*(weather===3?.025:.008)+width)%width;
         const y=(noise(i,19,5)*height+(weather===3?now*.08:weather===1?now*.011:0))%height;
