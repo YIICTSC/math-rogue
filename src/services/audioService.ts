@@ -2711,15 +2711,19 @@ class AudioService {
       if (cached && this.ctx.state === 'running' && !this.foregroundRecoveryPromise
           && this.startSfxSource(lane, cached, duration, true, volume)) return;
       const paths = this.getSfxPlaybackPaths(asset);
+      const loading = this.loadSfxBuffer(asset, paths);
       void this.playHtmlSfx(lane, paths, duration, true, generation, deadline, volume, active, Math.max(1, deadline - performance.now()))
-          .then(played => {
+          .then(async played => {
               if (played || !active()) return;
+              // An iOS media element can reject volume assignment instantly,
+              // before the existing recording finishes decoding. Give that
+              // same recording the remainder of its bounded visual window.
+              const decoded = await loading;
+              if (!decoded || !active()) return;
               this.runSfxWhenReady(() => {
-                  const decoded = this.sfxBuffers[asset];
-                  if (active() && decoded) this.startSfxSource(lane, decoded, duration, true, volume);
+                  if (active()) this.startSfxSource(lane, decoded, duration, true, volume);
               }, Math.max(1, deadline - performance.now()));
           });
-      void this.loadSfxBuffer(asset, paths);
   }
 
   public stopTravelerBattleEffects() {

@@ -91,13 +91,13 @@ try{
   await p.evaluate(async names=>{const a=window.__fx.service;await a.preloadSfx(names);},names);
   await p.waitForFunction(names=>names.every(name=>window.__fx.service.sfxBuffers[name]?.duration>0),names);
  }
- async function prepare(key,{hp=180,weak,enemyIntent,block,limit,heroHp,rateFx,reduceFx}={}){
-  await p.evaluate(({key,hp,weak,enemyIntent,block,limit,heroHp,rateFx,reduceFx})=>{
-   const g=window.__travelerSfx,b=g.battle,p=b.party[0];const card={id:b.serial+1,value:{key}};
-   const next={...b,serial:card.id,party:[{...p,energy:5,actions:0,hand:[card],...(heroHp?{hp:Math.max(1,p.max-20)}:{}),...(limit?{limit}:{} )},...b.party.slice(1)],enemies:[{...b.enemies[0],hp,max:Math.max(hp,b.enemies[0].max),...(weak?{weakness:weak}:{}),...(enemyIntent?{intent:enemyIntent}:{}),...(block?{block}:{})},...b.enemies.slice(1)]};
+ async function prepare(key,{hp=180,weak,enemyIntent,block=0,playerBlock=0,limit,heroHp,rateFx,reduceFx}={}){
+  await p.evaluate(({key,hp,weak,enemyIntent,block,playerBlock,limit,heroHp,rateFx,reduceFx})=>{
+   const g=window.__travelerSfx,b=g.battle,p=b.party[0];const hand=[key,'DEFEND','field-note','opening','remedy'].map((key,i)=>({id:b.serial+1+i,value:{key}}));
+   const next={...b,serial:hand.at(-1).id,party:[{...p,energy:5,actions:0,block:playerBlock,hand,...(heroHp?{hp:Math.max(1,p.max-20)}:{}),...(limit?{limit}:{} )},...b.party.slice(1)],enemies:[{...b.enemies[0],hp,max:Math.max(hp,b.enemies[0].max),...(weak?{weakness:weak}:{}),...(enemyIntent?{intent:enemyIntent}:{}),block},...b.enemies.slice(1)]};
    if(rateFx||reduceFx!==undefined)g.changeState({...g.state,settings:{...g.state.settings,...(rateFx?{rateFx}:{}),...(reduceFx!==undefined?{reduceFx}:{})}});
    g.changeBattle(next);window.__fx.cues=[];window.__fx.played=[];window.__fx.generic=[];window.__fx.osc=[];window.__fx.voice=[];
-  },{key,hp,weak,enemyIntent,block,limit,heroHp,rateFx,reduceFx});
+  },{key,hp,weak,enemyIntent,block,playerBlock,limit,heroHp,rateFx,reduceFx});
   await p.locator('.pr-hand-card').first().waitFor();
  }
  const get=()=>p.evaluate(()=>({cues:window.__fx.cues,played:window.__fx.played,generic:window.__fx.generic,osc:window.__fx.osc,voice:window.__fx.voice}));
@@ -112,7 +112,7 @@ try{
    if(proof){await mkdir(proof,{recursive:true});const picture=await p.screenshot({path:join(proof,shot+'.jpg'),type:'jpeg',quality:77});console.log('TRAVELER_SCREEN_'+shot+'='+picture.toString('base64'));}}
   await actual(expect);await p.locator('.pr-play-cue').waitFor({state:'hidden'});await p.waitForTimeout(60);
   const receipt=await get();assert(receipt.cues.some(x=>asset(x.kind,x.effect)===expect));assert(!receipt.generic.some(x=>['attack','damage','finisher_explosion','buff','block'].includes(x.k)),'old generic sound must not double');
-  if(duplicate){const q=receipt.cues.filter(x=>asset(x.kind,x.effect)===expect);assert.equal(q.length,1);}
+  if(duplicate){const q=receipt.cues.filter(x=>asset(x.kind,x.effect)===expect);assert.equal(q.length,1);assert.equal(await p.evaluate(()=>window.__travelerSfx.battle.party[0].hand.length),4,'duplicate key during locked animation cannot consume next card');}
   assert.equal(await p.evaluate(()=>window.__fx.service.getCurrentBgmPlayback()?.type),bgm,'attack does not restart/change BGM scene');
   return receipt;
  }
@@ -125,6 +125,7 @@ try{
  const main=r.cues.find(x=>x.effect==='fire'),accent=r.cues.find(x=>x.effect==='critical');assert(main&&accent&&accent.reason==='weak-point'&&accent.at>main.at);assert(accent.time-main.time>=Math.max(0,accent.at-main.at-35)&&accent.time-main.time<accent.at-main.at+180,'timing relative to animation');
  await prepare('DEFEND');await card('status-effects/block');
  await prepare('remedy',{heroHp:true});await card('status-effects/heal');
+ await prepare('STRIKE',{enemyIntent:'attack',playerBlock:100});await p.getByRole('button',{name:/ターン終了/}).click();await actual('status-effects/block');await p.waitForTimeout(450);
  await prepare('STRIKE',{enemyIntent:'attack'});await p.getByRole('button',{name:/ターン終了/}).click();await actual('attack-effects/impact');await p.waitForTimeout(450);
  await prepare('STRIKE',{enemyIntent:'venom'});await p.getByRole('button',{name:/ターン終了/}).click();await actual('status-effects/poison');await p.waitForTimeout(450);
  // Elementary protagonist remains unvoiced. The existing voice service is

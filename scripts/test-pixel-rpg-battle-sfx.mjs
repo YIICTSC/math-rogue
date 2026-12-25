@@ -35,7 +35,7 @@ for(const id of ['STRIKE','IRON_WAVE','THUNDERCLAP','TWIN_STRIKE','POISON_STAB',
  assert(n.pulses.some(p=>p.attackEffect===raw),id+' retains original effect identity');const q=plan(b,n);assert(q.some(c=>c.reason==='pulse'&&(c.effect===(raw==='multihit'?'slash':raw)||c.effect==='critical')),id+' real original recording');
 }
 {
- const {b}=fight(hero);const n=card(b,'job:mage',{});
+ const {b}=fight(hero);b.enemies[0].weakness='fire';const n=card(b,'job:mage',{});
  assert(n.pulses.some(p=>p.weakPoint&&p.element==='fire'&&p.value>0));
  const q=plan(b,n);assert(q.some(x=>key(x)==='attack/fire'));assert(q.some(x=>key(x)==='attack/critical'&&x.reason==='weak-point'));
  assert(q.find(x=>x.reason==='weak-point').at>q.find(x=>key(x)==='attack/fire').at);
@@ -55,7 +55,7 @@ for(const intent of ['attack','charge','ward','venom','mirror','seal','summon','
  const expected={attack:'attack/impact',charge:'attack/impact',ward:'status/block',venom:'status/poison',mirror:'status/block',seal:'status/weak',summon:'attack/drain',shift:'attack/shockwave',jam:'status/debuff',heal:'status/heal'}[intent];assert(q.some(x=>key(x)===expected),intent+': '+q.map(key));
 }
 {
- const {b}=fight(hero,0,true);b.enemies[0].hp=Math.floor(b.enemies[0].max*.5)+1;
+ const {b}=fight(hero,0,true);b.enemies[0].hp=Math.floor(b.enemies[0].max*.5)+1;b.enemies[0].weakness='fire';
  const n=card(b,'job:mage',{});assert(n.pulses.some(x=>x.art==='phase'));assert(n.pulses.some(x=>x.weakPoint));assert(plan(b,n,390).some(x=>key(x)==='attack/shockwave'));
  const b2=fight(hero,0,false).b;b2.enemies[0].hp=1;const n2=card(b2,'STRIKE',{});assert.equal(n2.outcome,'win');assert(plan(b2,n2,580).some(x=>x.reason==='defeat'&&key(x)==='attack/explosion'));assert(plan(b2,n2,0).some(x=>x.reason==='pulse'));
  const b3=fight(hero).b;b3.enemies[0].poison=3;b3.party[0].poison=2;const n3=m.endTurn(b3);assert(n3.pulses.some(p=>p.art==='status'&&p.statusEffect==='poison'&&p.value>0));assert(plan(b3,n3).some(x=>key(x)==='status/poison'));
