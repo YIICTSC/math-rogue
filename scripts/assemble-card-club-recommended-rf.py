@@ -57,6 +57,27 @@ def check_metrics(q,expected_duration,identity):
     require(float(q['rms'])>.001 and float(q['clip_fraction'])<.001 and float(q['tail_after_asr'])<=.55,identity,'silence/clipping/tail failure')
     require(.25<=float(q['duration'])<=7.35,identity,'duration outside tested range')
     require(q.get('reading') and q.get('expected_reading') and q.get('transcript'),identity,'missing transcript')
+
+def validate_silence_cleanup(entry,identity):
+    # A corrective retake may shorten only objectively detected internal quiet
+    # intervals. The final raw and MP3 still must pass all of the original QA.
+    c=entry.get('internal_silence_cleanup')
+    if not c:return
+    o=c['source_qa'];require(o['exact'] and o['words'] and o['gaps'] and o['clip_fraction']<.001,identity,'source silence proof')
+    require(re.fullmatch(r'[0-9a-f]{64}',c['source_sha256']),identity,'source raw digest')
+    require((c['original_detect_db'],c['confirmed_detect_db'],c['boundary_retained_seconds'])==(-35,-40,.10),identity,'silence detection thresholds')
+    removed=[(x['start'],x['end']) for x in c['removed_intervals']]
+    retained=[(x['start'],x['end']) for x in c['retained_intervals']]
+    require(1<=len(removed)<=4 and len(retained)==len(removed)+1,identity,'silence interval count')
+    last=0.
+    for i,(a,b) in enumerate(removed):
+        require(b-a>=.15 and a>last and any(g['end']-g['start']>=.55 and a>=g['start']+.10-1e-7 and b<=g['end']-.10+1e-7 for g in o['gaps']),identity,'excised interval outside measured silence')
+        require(abs(retained[i][0]-last)<1e-7 and abs(retained[i][1]-a)<1e-7,identity,'retained interval mismatch')
+        last=b
+    require(abs(retained[-1][0]-last)<1e-7 and abs(retained[-1][1]-o['duration'])<1e-7,identity,'retained trailing segment')
+    require(abs(sum(b-a for a,b in removed)-c['removed_seconds'])<1e-6,identity,'silence amount')
+    require(entry['raw']['exact'] and entry['raw']['passed'] and not entry['raw']['gaps'] and entry['raw']['duration']<=o['duration']-c['removed_seconds']+.12,identity,'silence edited audio qualification')
+
 def read_preconverted(paths,work,selected,master):
     cache={}
     for path in paths:
@@ -115,6 +136,7 @@ def assemble(args):
                     require(entry['approved_model']==model[0] and entry['num_steps']==model[4] and entry['register_ok'] is True,identity,'wrong synthesis/register')
                     require(entry['path']==f'sfx/table-declarations/{identity}.mp3',identity,'wrong target destination')
                     check_metrics(entry['raw'],entry['duration'],identity);check_metrics(entry['mp3'],entry['duration'],identity)
+                    validate_silence_cleanup(entry,identity)
                     require(entry['duration']==entry['mp3']['duration'],identity,'duration receipt mismatch')
                     pitch=entry['mp3']['pitch'];rp=entry['reference_pitch']
                     require(min(pitch['frames'],rp['frames'])>=4 and .68<=pitch['hz']/rp['hz']<=1.47,identity,'pitch mismatch')

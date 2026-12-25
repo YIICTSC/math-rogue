@@ -10,3 +10,5 @@
 * `assets/card-club/recommended-declarations/generation-plan.json` は固定モデル・参照・語彙とバッチ構成。全音源と監査受領が揃うまで公開しない。
 
 * 生成時の元MP3は公式artifactとSHA256で保全する。製品は既存主人公音声と同じ Ogg/Vorbis（48 kHz、mono、q4）のみ配布し、生成元MP3を重複収録しない。変換前後のPCM相関・RMS・長さ・クリップ率、OGGヘッダー、タグ、ファイルSHA、Android/Webマニフェストを照合する。新OGGは専用 `sfx/card-club-recommended-declarations/` に配置し、Androidのホスト配信用マニフェストはこの階層の2,626新規行だけを追加する。旧 `sfx/table-declarations/` の2,314 MP3宣言と既存戦闘音声、再生経路は変更しない。旧MP3は既存Android install-time bundled mediaにも従来どおり収録し、4プラットフォームの出力で元Gitバイトとの一致を検査する。先行OGGの媒体は元の変換receipt/音源SHAを検証してから同一バイトのまま新専用パスへ配置する。Web Chromium/WebKit、iOS設定のWebKit、Web/iOS/Android/Steam用ビルドの実音源を検証する。実機の古いOSでの再生は物理端末で別確認が必要。
+
+* 最終欠損の再生成で、台詞完全一致の素材の内部無音だけを必要に応じて短縮する。-35 dB・0.55秒以上の無音の中央を、より厳しい-40 dBで再検出した区間のみに限定し、両端各0.10秒以上を保持する。元raw SHAと編集前検査・保持/切除区間を監査に記録し、編集後のraw/MP3は従来と同じASR・語尾・音量・声域・無音閾値を全て通す。既採用音源は編集しない。

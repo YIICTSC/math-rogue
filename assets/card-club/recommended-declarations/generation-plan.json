@@ -275,7 +275,8 @@
       "ノロ契約で勝負！",
       "一勝もしない契約！",
       "全敗を狙います！",
-      "一つも勝たない契約！"
+      "一つも勝たない契約！",
+      "勝たない契約です！"
     ],
     "cc-grand-tourne": [
       "グラン・トゥルネ！",
@@ -334,7 +335,8 @@
       "九回全部勝つ！",
       "九トリック全勝に挑戦！",
       "残りも全部取る！",
-      "九回全部取る！"
+      "九回全部取る！",
+      "全部のトリックを取る！"
     ],
     "cc-bete": [
       "ベートで降ります！",
@@ -383,7 +385,9 @@
       "九トリックを狙う！",
       "九勝で勝負！",
       "九回勝ちます！",
-      "九回を取る契約！"
+      "九回を取る契約！",
+      "九回の勝ちを狙う！",
+      "九回勝つ！"
     ],
     "cc-abundance-trump": [
       "アバンダンス・イン・トランプ！",
@@ -2012,6 +2016,27 @@
         "magic-madoka/cc-bete"
       ],
       "numeralPolicy": "same exact integer counters only; concise Japanese contract-concession meaning; fixed same-character references"
+    },
+    {
+      "batch": "cross-wave-retake-p",
+      "head": "9273c62b9e26eb9786a39f5420f39a033e98d16e",
+      "tree": "685a3f9b7eac8e6af3ab65e67567c25398d876b1",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-p",
+      "runId": 51773927350,
+      "planSHA256": "f60bc5eea4759a88a06a6bb69c4c8fd55238e7976e2d026932887d1f78d332c5",
+      "identities": [
+        "magic-madoka/cc-bete",
+        "magic-shizuku/cc-99-declare",
+        "magic-shizuku/cc-nolo",
+        "magic-shizuku/cc-schwarz",
+        "magic-shizuku/cc-tout",
+        "magic-soma/cc-99-declare",
+        "magic-soma/cc-abundance",
+        "magic-soma/cc-grand-tourne",
+        "magic-soma/cc-prop"
+      ],
+      "numeralPolicy": "same exact integer counters only; concise rule-equivalent phrase; fixed same-character references",
+      "internalSilencePolicy": "Exact-text raw only, -35dB >=0.55s inner gap independently confirmed -40dB, at least 0.10s each boundary retained; full strict ASR/raw/MP3/voice-register checks after edit; pre-edit SHA and interval receipt; never edit accepted assets."
     }
   ],
   "contextualUnstartedBatches": [
