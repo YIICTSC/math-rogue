@@ -1,7 +1,7 @@
 {
-  "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
+  "phase": "All 2626 distinct public declaration Irodori source clip identities verified; ready for final OGG packaging",
   "expected": 2626,
-  "acceptedCount": 2622,
+  "acceptedCount": 2626,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -20990,6 +20990,38 @@
       "duration": 1.302875,
       "tail": 0.36,
       "ratio": 1.0192307692307692
+    },
+    "magic-soma/cc-99-declare": {
+      "sha256": "36203c717b24d5c8f6e125d065b3c085e8f09b9e027e976a7aeaf1fc9d723da5",
+      "bytes": 25435,
+      "text": "申告した数を公開！",
+      "duration": 2.04,
+      "tail": 0.21999999999999997,
+      "ratio": 1.062424969987995
+    },
+    "magic-soma/cc-abundance": {
+      "sha256": "217d2d977f816843402f5c67757dddcbd4bb6d0f1304d8a36c9ad2f99ae0245f",
+      "bytes": 26688,
+      "text": "九回勝つ契約！",
+      "duration": 2.15,
+      "tail": 0.06000000000000005,
+      "ratio": 1.1609212502819517
+    },
+    "magic-soma/cc-grand-tourne": {
+      "sha256": "66ebbcbc12f1bb9a5fec24e81f450e3813b9eb319e4547990bc249ba3b3a4e92",
+      "bytes": 32958,
+      "text": "黒いエース二枚の契約！",
+      "duration": 2.68,
+      "tail": 0.040000000000000036,
+      "ratio": 1.0347095359883083
+    },
+    "magic-soma/cc-prop": {
+      "sha256": "544f630e2f23dd133ba36518162bc2055c95da93092d4fd419a2cf3fffe45f08",
+      "bytes": 21359,
+      "text": "二人で八回勝つ！",
+      "duration": 1.72,
+      "tail": 0,
+      "ratio": 1.062424969987995
     }
   },
   "receipts": {
@@ -24646,15 +24678,26 @@
         "acceptedKeys": [
           "magic-madoka/cc-bete"
         ]
+      },
+      {
+        "artifactId": 17844079574,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-p-s2",
+        "runId": 51773927350,
+        "headSHA": "9273c62b9e26eb9786a39f5420f39a033e98d16e",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-p",
+        "zipSHA256": "32fae0e67c3f9318776fa7cd9e4ebe3e4e50521b9066255897a0c9033460e32b",
+        "planSHA256": "f60bc5eea4759a88a06a6bb69c4c8fd55238e7976e2d026932887d1f78d332c5",
+        "shard": 2,
+        "acceptedKeys": [
+          "magic-soma/cc-99-declare",
+          "magic-soma/cc-abundance",
+          "magic-soma/cc-grand-tourne",
+          "magic-soma/cc-prop"
+        ]
       }
     ]
   },
-  "unqualifiedConfirmed": [
-    "magic-soma/cc-99-declare",
-    "magic-soma/cc-abundance",
-    "magic-soma/cc-grand-tourne",
-    "magic-soma/cc-prop"
-  ],
+  "unqualifiedConfirmed": [],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
     "tree": "4f653953f0a6eef37f41a63cbc7bcc56351a8089",
@@ -27336,8 +27379,24 @@
         "shard": 0,
         "qualified": 1,
         "missing": []
+      },
+      {
+        "artifactId": 17844079574,
+        "shard": 2,
+        "qualified": 4,
+        "missing": []
       }
     ],
     "runId": 51773927350
+  },
+  "finalAcceptance": {
+    "count": 2626,
+    "sourceMP3Bytes": 67706375,
+    "uniqueMediaSHA": 2626,
+    "artifactCount": 87,
+    "preconvertedReused": 1606,
+    "remainingToConvert": 1020,
+    "finalMissing": [],
+    "allAuditionBytesPreserved": true
   }
 }
