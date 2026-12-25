@@ -1,0 +1,11 @@
+# Shape Match: Rotation Atelier
+
+Independent Learning Rogue puzzle with fixed asymmetric parts, eight short variants and eight full boards. The visible target is a smaller image of the exact orientations; part positions never change. Select with the D-pad, A rotates counterclockwise, B clockwise. All parts match to win; exhausting the genuine move budget while mismatched loses. Efficient paths earn stars; the minimum is the sum of the shortest independent rotations. Selection, idle, conflicting inputs, pause or host timeout do not consume rotations. No native countdown. Short discovery is awarded only on the first actual rotation, not merely entering or selecting.
+
+Eight full courses use 4, 6 or 8 parts; each solved course unlocks the next, records its score/stars, and supports retry. The short trials have separate state and never save full records. Full key `learning-rogue:shape-rotation-atelier:v1` stores validated `{open,best,stars[8],scores[8]}`.
+
+Controls and LCD support Japanese, English and hiragana, with shape, pivot and selection outlines remaining meaningful without hue. The palette, 2:1 canvas, native D-pad/A/B, focus behavior and return use the existing PocketDeviceFrame. Intentionally silent; no asset or audio from upstream.
+
+Provenance is the factual README for darekbx/arduboy-match-the-shape at 9b74965bae3c1b4a00aa9c079bb5489ce351d5c0, pinned README 4f19fdb3dead156687d282aa698d47380ab90557 and unchanged upstream GPLv3 LICENSE f288702d2fa16d3cdf0035b15a9fcbc552cd88e7. No upstream source, images, original stages or ROM are used. Independent from free-moving tile mosaic, shadow stamp toggle, rolling die, floor-switching and form-change games.
+
+Proof: build native and WASM independently, compare against the functional JavaScript reference after every real input; then Playwright Chromium and WebKit drive actual native-cabinet controls in five sizes. Canonical thumbnail from short variant 0, kana/pocket, true real inputs R,B,D,L,B (cursor 2, moves 2, 2 of 4 matched, four rotations remaining), 128x64 physical LCD scaled 2x nearest-neighbor. No screenshot from imagined or upstream art. Host timeout (ordinary) affects only host result; untimed can finish after 47 seconds and still truly lose on exhausted moves.

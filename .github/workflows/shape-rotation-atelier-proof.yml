@@ -1,0 +1,103 @@
+name: Rotation Atelier independent fixed-part proof
+on:
+  push:
+    branches: ['codex/rush-shape-rotation-atelier-177']
+permissions:
+  contents: read
+concurrency:
+  group: shape-rotation-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-shape-rotation-atelier
+            public/arcade/shape-rotation-atelier
+            scripts/build-shape-rotation-atelier.sh
+            scripts/test-shape-rotation-atelier-core.mjs
+            scripts/fixtures/shape-rotation-atelier-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance and independent exact native/WASM trace
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/darekbx/arduboy-match-the-shape/9b74965bae3c1b4a00aa9c079bb5489ce351d5c0
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/shape-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/shape-readme"
+          test "$(git hash-object "$RUNNER_TEMP/shape-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/shape-readme")" = 4f19fdb3dead156687d282aa698d47380ab90557
+          cmp "$RUNNER_TEMP/shape-license" public/arcade/shape-rotation-atelier/COPYING.txt
+          sh scripts/build-shape-rotation-atelier.sh "$RUNNER_TEMP/shape.wasm"
+          sh scripts/build-shape-rotation-atelier.sh "$RUNNER_TEMP/shape2.wasm"
+          cmp "$RUNNER_TEMP/shape.wasm" "$RUNNER_TEMP/shape2.wasm"
+          SHAPE_NATIVE=1 sh scripts/build-shape-rotation-atelier.sh "$RUNNER_TEMP/shape-native"
+          node scripts/test-shape-rotation-atelier-core.mjs "$RUNNER_TEMP/shape-native" "$RUNNER_TEMP/shape.wasm"
+          if [ -f public/arcade/shape-rotation-atelier/core.wasm ]; then
+            cmp "$RUNNER_TEMP/shape.wasm" public/arcade/shape-rotation-atelier/core.wasm
+          else
+            printf 'SHAPE_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/shape.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/shape.wasm"
+          git hash-object "$RUNNER_TEMP/shape.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-shape-rotation-atelier/
+            /public/arcade/shape-rotation-atelier/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-shape-rotation-atelier.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/shape-rotation-atelier/ShapeRotationAtelier.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual fixed-part controls, five layouts, all short variants, full boards, authentic capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-shape-rotation-atelier.sh "$RUNNER_TEMP/shape-screen.wasm"
+          if [ -f public/arcade/shape-rotation-atelier/core.wasm ]; then
+            cmp "$RUNNER_TEMP/shape-screen.wasm" public/arcade/shape-rotation-atelier/core.wasm
+          else
+            export SHAPE_TEMP_WASM="$RUNNER_TEMP/shape-screen.wasm"
+          fi
+          node scripts/test-shape-rotation-atelier-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-shape-rotation-atelier.webp
+          real=shape-proof/lab--pocket-shape-rotation-atelier.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'SHAPE_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          SHAPE_ENGINE: ${{ matrix.engine }}
+          SHAPE_PROOF: shape-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shape-proof-${{ matrix.engine }}
+          path: shape-proof
+          if-no-files-found: ignore
