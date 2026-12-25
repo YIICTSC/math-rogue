@@ -22,10 +22,13 @@ import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime';
 import { cardLabel, rank, SUITS } from './cards';
 import { actionKey, type Action, type ClubEvent, type ClubView } from './model';
 import { CardClubRoom } from './network';
+import {clearPractice,readPractice,writePractice,type PracticeRecord} from './practiceSave';
 import './cardClub.css';
 import './seatedTable.css';
 import './heroPicker.css';
 import { GameChooser } from './GameChooser';
+import {RecommendedTable,recommendedText} from './RecommendedTable';
+import {recommendedExtensionFor} from './recommendedRegistry';
 import { CardFace } from './CardFace';
 import { GameTableExtras } from './GameTableExtras';
 import { ClassicTable } from './ClassicTable';
@@ -39,7 +42,7 @@ import { duelResult, type LocalTableMatch } from '../shared/localTableMatch';
 const DEFAULT_HERO='high-school-warrior';
 
 export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUiPreview,debugPreview}:Pick<MiniGameComponentProps,'onBack'|'languageMode'|'isUiPreview'|'debugPreview'>&{localMatch?:LocalTableMatch<GameId>}){
-  const [bullType,setBullType]=useState(-1);
+  const [bullType,setBullType]=useState(-1),[actionPage,setActionPage]=useState(0);
   const l=(jp:string,en:string)=>languageMode==='ENGLISH'?en:(languageMode==='HIRAGANA'&&CARD_CLUB_HIRAGANA[jp])||trans(jp,languageMode);
   const [inviteCode]=useState(()=>localMatch||OFFLINE_DISTRIBUTABLE?'':cardClubInviteCode(location.href));
   const [page,setPage]=useState<'title'|'hero'|'games'|'connect'|'host'|'join'>(()=>localMatch?'connect':inviteCode?'join':'title');
@@ -48,8 +51,12 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   const [game,setGame]=useState<GameId>(localMatch?.game??'whist'),[count,setCount]=useState(localMatch?2:4),[packet,setPacket]=useState<ClubPacket|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[rules,setRules]=useState(false),[selected,setSelected]=useState<number[]>([]);
   const [handOrder,setHandOrder]=useState<HandOrder>('dealt');
   const [code,setCode]=useState(inviteCode);
+  const canPersist=!localMatch&&!isUiPreview&&!debugPreview;
+  const [savedPractice,setSavedPractice]=useState<PracticeRecord>(()=>canPersist?readPractice():{status:'missing'});
+  const [practiceDialog,setPracticeDialog]=useState<'new'|'overwrite'|null>(null);
   const room=useRef<CardClubRoom|null>(null);
   const current=packet?.phase==='game'?packet.view:null;
+  const recommended=current?.extra.recommendedView;
   useRecentMiniGameGameplay(Boolean(current));
   const displayedHand=current?orderHand(current,handOrder):[];
   const usesHandCards=!!current&&!['war','beggar','speculation'].includes(current.game);
@@ -83,11 +90,16 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     return ()=>{const active=room.current;room.current=null;active?.finish();active?.close();};
   },[localMatch]);
   useEffect(()=>{if(!localMatch)void audioService.playBGM(current?'poker_play':'poker_shop');},[!!current,localMatch]);
-  useEffect(()=>{setSelected([]);},[current?.revision]);
+  useEffect(()=>{setSelected([]);setActionPage(0);},[current?.revision]);
+  useEffect(()=>{setActionPage(0);},[selected]);
   useEffect(()=>{
     if (!localMatch && !isUiPreview && !debugPreview && current?.phase === 'result' && current.winners.includes(current.self)
       && !['hostEnded', 'draw', 'repetition'].includes(current.resultReason)) recordCardClubWin(current.game);
   },[current,localMatch,isUiPreview,debugPreview]);
+  useEffect(()=>{
+    const id=room.current?.practiceCheckpointId;
+    if(canPersist&&current?.phase==='result'&&id&&clearPractice(id))setSavedPractice(readPractice());
+  },[current?.phase,canPersist]);
   const profile=()=>({name:name.trim().slice(0,32)||l('プレイヤー','Player'),hero});
   const remember=()=>{try{localStorage.setItem('card-club-hero',hero);localStorage.setItem('card-club-name',profile().name);}catch{}};
   const open=async(mode:'practice'|'create'|'join')=>{
@@ -112,6 +124,33 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       }
     }finally{if(room.current===client)setBusy(false);}
   };
+  const requestNewPractice=()=>{
+    if(canPersist){const record=readPractice();setSavedPractice(record);if(record.status!=='missing'){setPracticeDialog('new');return;}}
+    void open('practice');
+  };
+  const resumePractice=()=>{
+    if(!canPersist||busy||packet)return;
+    const saved=readPractice();setSavedPractice(saved);if(saved.status!=='ready')return;
+    void audioService.unlockAudio();setError('');room.current?.close();
+    const client=new CardClubRoom(next=>{if(room.current===client)setPacket(next);},message=>{if(room.current===client)setError(message?msg(message):'');});
+    room.current=client;
+    try{
+      if(!client.resumePractice(saved.snapshot))throw Error('invalid');
+      setGame(saved.snapshot.state.game);setCount(saved.snapshot.state.players.length);
+      setName(saved.snapshot.state.players[0].name);setHero(saved.snapshot.state.players[0].hero);
+    }catch{
+      room.current=null;client.close();setPacket(null);setError(l('保存したCPU戦を再開できません。新しい対戦は開始できます。','This saved CPU match cannot be resumed. You can start a new match.'));
+    }
+  };
+  const saveAndLeave=(overwrite=false)=>{
+    const active=room.current;
+    if(!canPersist||!active||active.code||!current||current.phase==='result')return;
+    const existing=readPractice();
+    if(!overwrite&&(existing.status==='invalid'||existing.status==='ready'&&existing.snapshot.id!==active.practiceCheckpointId)){setSavedPractice(existing);setPracticeDialog('overwrite');return;}
+    const snapshot=active.snapshotPractice();
+    if(!snapshot||!writePractice(snapshot)){setError(l('保存できませんでした。空き容量を確認してください。対戦は続けられます。','Unable to save this match. Check device storage. You can continue playing.'));return;}
+    room.current=null;active.close();setSavedPractice(readPractice());setPacket(null);setError('');setBusy(false);setRules(false);setSelected([]);setPage('title');
+  };
   const leave=()=>{
     if(localMatch){onBack();return;}
     const active=room.current;
@@ -133,6 +172,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     const cards=Array.isArray(input)?input:[input];
     if(cards.every(c=>old.includes(c)))return old.filter(c=>!cards.includes(c));
     const next=[...old.filter(c=>!cards.includes(c)),...cards];
+    if(recommended?.multiSelect)return next;
     if((['cassino','royalcassino'].includes(current?.game||'')))return next;
     if(current?.extra.step==='palaceSetup')return cards;
     if(current?.extra.step==='worldPass')return next.slice(-current.extra.classic!.contract);
@@ -143,6 +183,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     return ['rummy','ginrummy','daihinmin','shithead2'].includes(current?.game||'')?next:cards;
   });
   const actionLabel=(a:Action,v:ClubView)=>{
+    const special=v.extra.recommendedView?.actionLabels?.find(x=>x.key===actionKey(a));if(special)return recommendedText(special.label,l,languageMode==='HIRAGANA');
     const cards=(a.cards||[]).map(cardLabel).join(' + ');
     if(v.game==='pokerbull'&&a.type==='bid')return bullLabel(a.value!,languageMode==='ENGLISH');
     if(v.game==='yaniv'&&a.type==='knock')return l('ヤニブ！','Yaniv!');
@@ -228,10 +269,15 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   const eventLabel=(e:ClubEvent,v:ClubView)=>{
     const n=e.player===undefined?'':v.players[e.player]?.name||'';
     const names:Record<string,string>={scoreAce:l('Aの獲得','Aces'),scoreBig:l('ビッグカシノ','Big casino'),scoreLittle:l('リトルカシノ','Little casino'),scoreCards:l('獲得枚数最多','Most cards'),scoreSpades:l('スペード最多','Most spades'),scoreDiamonds:l('ダイヤ最多','Most diamonds'),scorePrime:l('プリミエラ','Primiera'),scoreSeven:l('ダイヤの7','Seven of diamonds'),answerYes:l('持っています','Yes, held'),answerNo:l('持っていません','No, not held'),gin:l('ジン','Gin'),knock:l('ノック','Knock'),raise:l('点数引上げ','Stake raised'),partnerHands:l('味方手札を確認','Partner hands shown'),pendingMarriage:l('マリッジ宣言（未加算）','Marriage declared (not credited)'),marriage:l('マリッジ宣言','Marriage declared'),king:l('切札K宣言','Trump king declared'),exchange:l('交換枚数','Cards exchanged'),burn:l('場を焼く','Pile burned'),contract:l('契約','Contract'),name:l('副官の指名札','Named partner card'),faceDiscard:l('捨てた絵札','Discarded counting card'),crib:l('クリブへ','To crib'),go:l('ゴー','Go'),close:l('クローズ','Closed'),buy:l('裏札を購入','Bought a hidden card'),defend:l('防御','Defended'),transfer:l('転送','Transferred'),take:l('場札を引き取る','Took attacks'),build:l('ビルド','Built'),swap:l('交換','Swapped'),stand:l('ストップ','Stood'),points:l('得点','Points'),double:l('倍増宣言','Doubled'),meld:l('組を公開','Melded'),layoff:l('付け札','Laid off'),discard:l('捨て札','Discarded'),goingOut:l('上がり得点','Going-out score'),blocked:l('配札は引き分け','Blocked deal: draw'),flip:l('めくった位置','Flipped position'),pair:l('ペア獲得','Pair captured'),snipped:l('プールへの支払い','Paid to pool'),move:l('列を移動','Moved a pile'),reveal:l('カード公開','Revealed'),deal:l('配札','Deal'),bid:l('宣言','Bid'),book:l('ブック完成','Book completed'),play:l('プレイ','Played'),trick:l('獲得','Won'),tie:l('同点・もう1枚','Tie: reveal again'),capture:l('場札獲得','Captured'),sweep:l('スコパ！','Sweep!'),pick:l('カードを引きました','Drew a card'),pass:l('パス','Passed'),draw:l('山札から引きました','Drew from stock'),ask:l('要求','Asked'),claim:l('宣言した枚数','Claimed cards'),bluff:l('嘘が見抜かれました','Bluff caught'),honest:l('正しい宣言でした','Truthful play'),life:l('残りライフ','Lives remaining'),total:l('累計','Total'),roundEnd:l('この配札の結果','Deal results'),finish:l('対戦終了','Match finished')};
-    return `${n} ${names[e.key]||e.key}${e.value!==undefined?` ${e.value}`:''}${e.card!==undefined?` ${cardLabel(e.card)}`:''}`;
+    if(v.game==='eleusis'){names.answerYes=l('規則に合う','Matches the rule');names.answerNo=l('規則に合わない','Does not match the rule');names.bid=l('予言者に就任','Became Prophet');names.challenge=l('予言の誤り','Incorrect prophecy');}
+    const internalContract=!!v.extra.recommendedView&&definition(v.game).family==='TRICK'&&['bid','contract','name'].includes(e.key);
+    return `${n} ${names[e.key]||e.key}${e.value!==undefined&&!internalContract?` ${e.value}`:''}${e.card!==undefined?` ${cardLabel(e.card)}`:''}`;
   };
   const visibleActions=[...new Map((current?.actions.filter(a=>(current.game!=='memory'||a.type!=='pick')&&(current.game!=='golf'||a.type!=='pick'&&a.type!=='swap')&&(!selected.length||current.game==='pokerbull'||current.game==='trumpcrew'||!['play','ask','exchange','discard','meld','layoff','knock','defend','transfer','swap','build','bid','take'].includes(a.type)||a.type==='take'&&!a.cards||a.type==='ask'&&selected.every(c=>rank(c)===a.value)||a.cards&&((['cassino','royalcassino'].includes(current.game))?selected.filter(c=>current.players[current.self].hand.includes(c)):selected).every(c=>a.cards!.includes(c))))||[]).map(a=>[actionKey(a),a])).values()];
 
+  const shownActions=visibleActions.filter(a=>current?.game!=='pokerbull'||a.type!=='bid'||bullType<0||BULL_CLAIMS[a.value!].type===bullType);
+  const pageSize=36, actionPages=recommended?Math.max(1,Math.ceil(shownActions.length/pageSize)):1, currentActionPage=Math.min(actionPage,actionPages-1);
+  const actionList=recommended?shownActions.slice(currentActionPage*pageSize,(currentActionPage+1)*pageSize):shownActions.slice(0,current?.game==='pokerbull'?400:180);
   const captureSelection:Action={type:'play',cards:current?[...selected.filter(c=>current.players[current.self].hand.includes(c)),...selected.filter(c=>!current.players[current.self].hand.includes(c))]:[]};
   const captureValid=!!current&&(['cassino','royalcassino'].includes(current.game))&&current.turn===current.self&&casinoCaptureValid(current,captureSelection);
 
@@ -247,10 +293,12 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <div className="cc-log-entries">{current.log.map((event, index) => <p key={index}>{eventLabel(event, current)}</p>)}</div>
     </details>
   );
-  const boardInfo = current && <>
+  const boardInfo = current && (recommended
+    ? <RecommendedTable view={recommended} l={l} hiragana={languageMode==='HIRAGANA'} select={selectCard} selected={selected} differentiateJoker={current.game==='doudizhu'} active={current.turn===current.self&&(current.phase==='play'||current.phase==='bid'||current.phase==='reaction')}/>
+    : <>
     <GameTableExtras view={current} l={l} send={send}/>
     <ClassicTable view={current} l={l} send={send} selected={selected} select={selectCard}/>
-  </>;
+  </>);
   return <main ref={tableRoot} className={`card-club cc-page-${current?'table':packet?'lobby':page}`} style={{'--cc-title':`url("${assetUrl('sprites/card-club/title.webp')}")`,'--cc-table':`url("${assetUrl('sprites/card-club/table.webp')}")`} as React.CSSProperties} data-gamepad-navigation-root data-mini-game-scope="card-club" data-club-game={current?.game}>
     <ScoreFeedback view={current} l={l}/>
     {!packet&&page==='title'&&<ResponsiveTitleArt game="card-club" className="cc-title-art" style={{objectPosition:'var(--cc-title-focus, center)'}}/>}
@@ -259,12 +307,15 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <span className="cc-brand">{l('トランプゲーム集','Card Club')}</span>
       {current&&<div className="cc-compact-title"><h1>{title(current.game)}</h1><small>{l('配札','Deal')} {current.round+1}{current.trump>=0?` · ${l('切札','Trump')} ${current.trump===4?l('ジャック4枚','Four jacks'):SUITS[current.trump]}`:''}</small></div>}
       {(packet||page==='connect')&&<button onClick={()=>setRules(true)}>{l('遊び方','Rules')}</button>}
+      {canPersist&&current&&!packet?.code&&current.phase!=='result'&&<button className="cc-save-practice" aria-label={l('中断して保存','Save and pause')} onClick={()=>saveAndLeave()}>{l('中断保存','Save')}</button>}
     </header>
     {error&&<div className="cc-notice" role="alert">{error}<button aria-label={l('閉じる','Close')} onClick={()=>setError('')}>×</button></div>}
     {!packet&&page==='title'&&<section className="cc-title-copy">
       <h1><em>{l('トランプゲーム集','Card Club')}</em></h1>
       <nav className="cc-title-modes" aria-label={l('遊び方を選ぶ','Choose how to play')}>
         <button className="cc-primary" onClick={()=>setPage('hero')}>{l('CPUと遊ぶ','Play with CPU')}</button>
+        {savedPractice.status==='ready'&&<button className="cc-resume-practice" onClick={resumePractice}><b>{l('保存したCPU戦を再開','Resume saved CPU match')}</b><small>{title(savedPractice.snapshot.state.game)} · {l('配札','Deal')} {savedPractice.snapshot.state.round+1}</small></button>}
+        {savedPractice.status==='invalid'&&<p className="cc-practice-warning" role="status">{l('以前の保存は読み込めません。新しい対戦は遊べます。','The earlier save is unreadable. You can start a new match.')}</p>}
         {!OFFLINE_DISTRIBUTABLE&&<>
           <button onClick={()=>setPage('host')}>{l('部屋を作る','Create room')}</button>
           <button onClick={()=>setPage('join')}>{l('招待に参加する','Join invitation')}</button>
@@ -288,7 +339,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <div className="cc-heading"><h1>{title(game)}</h1><Face hero={hero}/></div>
       <p>{l(definition(game).rule,definition(game).englishRule)}</p>
       <label>{l('プレイ人数（空席はCPU）','Seats (empty seats use CPU)')}<select value={count} onChange={e=>setCount(Number(e.target.value))}>{definition(game).players.map(n=><option key={n}>{n}</option>)}</select></label>
-      <button className="cc-primary" disabled={busy} onClick={()=>void open('practice')}>{l('CPUと遊ぶ','Play with CPU')}</button>
+      <button className="cc-primary" disabled={busy} onClick={requestNewPractice}>{l('CPUと遊ぶ','Play with CPU')}</button>
     </section>}
     {packet?.phase==='lobby'&&<ClubLobbyPanel packet={packet} host={host} english={languageMode==='ENGLISH'} l={l} title={title}
       onConfigure={(id,seats,options)=>room.current?.configure(id,seats,options)}
@@ -330,20 +381,26 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
             <RummyHand key={`${current.game}:${current.round}`} sorting={handToolbar} hand={displayedHand} selected={selected} select={selectCard} clearSelection={()=>setSelected([])} l={l}/>:
             <>
               {handToolbar}
-              <div className="cc-hand">{displayedHand.map(c=><CardFace key={c} card={c} selected={selected.includes(c)} onClick={()=>selectCard(c)}/>)}</div>
+              <div className="cc-hand">{displayedHand.map(c=><CardFace key={c} card={c} differentiateJoker={current.game==='doudizhu'} selected={selected.includes(c)} onClick={()=>selectCard(c)}/>)}</div>
             </>)}
           {current.turn===current.self&&<p className="cc-hand-hint">{l('カードを選ぶと、そのカードでできる操作を表示します。','Select a card to filter the actions you can take with it.')}</p>}
           {current.game==='pokerbull'&&<label>{l('宣言する役','Claim category')}<select value={bullType} onChange={e=>setBullType(Number(e.target.value))}><option value={-1}>{l('すべて','All')}</option>{[0,1,2,3,4,5,6].map(type=><option key={type} value={type}>{bullLabel(BULL_CLAIMS.findIndex(c=>c.type===type),languageMode==='ENGLISH').split(' ')[0]}</option>)}</select></label>}
           <div className="cc-actions">
+            {recommended&&current.turn===current.self&&actionPages>1&&<>
+              <button type="button" className="cc-recommended-page-control" aria-label={l('前の操作候補','Previous actions')} disabled={currentActionPage===0} onClick={()=>setActionPage(p=>Math.max(0,p-1))}>‹ {currentActionPage+1}/{actionPages}</button>
+              <button type="button" className="cc-recommended-page-control" aria-label={l('次の操作候補','Next actions')} disabled={currentActionPage+1>=actionPages} onClick={()=>setActionPage(p=>Math.min(actionPages-1,p+1))}>{currentActionPage+1}/{actionPages} ›</button>
+            </>}
+            {recommended&&current.turn===current.self&&recommended.selectionCommands?.map((cmd,i)=><button type="button" key={'selected-command-'+i} className="cc-primary" disabled={selected.length<cmd.min||selected.length>cmd.max||recommendedExtensionFor(current.game)?.selectionValid?.(current,{...cmd.action,cards:[...selected]})===false} onClick={()=>send({...cmd.action,cards:[...selected]} as Action)}>{recommendedText(cmd.label,l,languageMode==='HIRAGANA')} · {selected.length}</button>)}
             {(['cassino','royalcassino'].includes(current.game))&&current.turn===current.self&&captureValid&&(captureSelection.cards?.length??0)>1&&<button className="cc-primary" disabled={!captureValid} onClick={()=>send(captureSelection)}>{l('選んだ場札を獲得','Capture selection')}</button>}
             {(['cassino','royalcassino'].includes(current.game))&&current.turn===current.self&&[...new Set(current.players[current.self].hand.flatMap(card=>casinoValues(current,card)))].map(value=>({type:'build' as const,cards:captureSelection.cards,value})).filter(a=>casinoBuildValid(current,a)).map(a=><button key={`custom-build-${a.value}`} onClick={()=>send(a)}>{l('選択札でビルド','Build selection')} → {a.value}</button>)}
             {current.game==='doubt'&&current.phase==='play'&&current.turn===current.self&&selected.length>0?
               <button className="cc-primary" onClick={()=>send({type:'play',cards:selected})}>{l('このカードで宣言','Play these cards')} {current.claim} × {selected.length}</button>:
-              visibleActions.filter(a=>current.game!=='pokerbull'||a.type!=='bid'||bullType<0||BULL_CLAIMS[a.value!].type===bullType).slice(0,current.game==='pokerbull'?400:180).map(a=><button key={actionKey(a)} onClick={()=>send(a)}>{actionLabel(a,current)}</button>)}
+              actionList.map(a=><button key={actionKey(a)} onClick={()=>send(a)}>{actionLabel(a,current)}</button>)}
           </div>
         </div>}
       {(current.phase==='result'||current.phase==='round')&&<section className="cc-result"><h2>{current.resultReason==='draw'?l('引き分け','Draw'):current.resultReason==='repetition'?l('同じ状態が繰り返されたため引き分け','Repeated position: draw'):current.resultReason==='hostEnded'?l('ホストが対戦を終了しました','The host ended the match'):current.phase==='result'?current.winners.includes(current.self)?l('おめでとう！','Congratulations!'):l('対戦結果','Results'):l('今回の結果','Deal complete')}</h2><div className="cc-result-standings">{[...current.players].sort((a,b)=>b.score-a.score).map(p=><div key={p.id}><Face hero={p.hero}/><span>{p.name}</span><strong>{current.game==='golf'?-p.score:p.score}</strong></div>)}</div><div className="cc-result-actions">{host&&<button className="cc-primary" onClick={()=>current.phase==='round'?send({type:'next'}):room.current?.rematch()}>{current.phase==='round'?l('次の配札へ','Next deal'):l('別のゲームを選ぶ','Choose another game')}</button>}<button onClick={leave}>{packet?.code?l('部屋を出る','Leave room'):l('クラブに戻る','Return to club')}</button></div>{!host&&current.phase==='result'&&<p role="status">{l('ホストが次のゲームを選ぶとルームに戻ります。','When the host chooses another game, you will return to the room.')}</p>}</section>}
     </section>}
+    {practiceDialog&&<div className="cc-modal" role="dialog" aria-modal="true" aria-label={practiceDialog==='new'?l('新しいCPU戦','New CPU match'):l('保存の上書き','Replace saved match')} onKeyDown={e=>{if(e.key==='Escape')setPracticeDialog(null);}}><section className="cc-panel cc-practice-dialog"><h1>{practiceDialog==='new'?l('新しいCPU戦を始めますか？','Start a new CPU match?'):l('保存したCPU戦を上書きしますか？','Replace the saved CPU match?')}</h1><p>{practiceDialog==='new'?l('以前の保存は残ります。新しい対戦を保存する時に上書きを選べます。','The existing save is kept. You can choose whether to replace it when saving the new match.'):l('以前の保存を置き換え、今の対戦を中断します。','Replace the earlier save and pause the current match.')}</p><div><button autoFocus onClick={()=>setPracticeDialog(null)}>{l('キャンセル','Cancel')}</button><button className="cc-primary" onClick={()=>{const dialog=practiceDialog;setPracticeDialog(null);if(dialog==='new')void open('practice');else saveAndLeave(true);}}>{practiceDialog==='new'?l('新しく開始','Start new'):l('上書きして保存','Save and replace')}</button></div></section></div>}
     {rules&&<div className="cc-modal" role="dialog" aria-modal="true" aria-label={l('遊び方','Rules')}><section className="cc-panel"><button onClick={()=>setRules(false)}>{l('閉じる','Close')} ×</button><h1>{title(rulesGame)}</h1><p>{l(definition(rulesGame).rule,definition(rulesGame).englishRule)}</p>{!localMatch&&<p>{l('CPUの空席補充と、オンラインでの友達との対戦に対応。接続が切れた参加者の席はCPUが引き継ぎます。','Empty seats use CPU players. Play online with friends; disconnected guests are replaced by CPU players.')}</p>}<a href={referenceGame(rulesGame)?.source} target="_blank" rel="noreferrer">{l('参考ルール（ゲームファーム）','Reference rules (Gamefarm)')} ↗</a></section></div>}
   </main>;
 }

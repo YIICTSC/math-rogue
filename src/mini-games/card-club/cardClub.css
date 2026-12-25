@@ -740,3 +740,45 @@
   }
   .cc-page-table .cc-compact-title h1 { font-size: 14px; }
 }
+
+/* Recommended games are a visible, overlapping catalogue rather than a copy
+   of existing games. Preserve the current table chrome and native card art. */
+.cc-recommended-filter {display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:0 0 8px;}
+.cc-recommended-filter button {min-height:42px;padding:7px 12px;border:1px solid #e0b967;background:linear-gradient(#414c47,#253c3b);color:#ffdf9c;font-weight:800;border-radius:9px;}
+.cc-recommended-filter button[aria-pressed=true]{background:#e5c078;color:#283730;}
+.cc-recommended-filter p{margin:0;font-size:.82rem;color:inherit}
+.cc-recommended-table{min-width:0;display:grid;gap:5px;align-content:start;overflow-wrap:anywhere;}
+.cc-recommended-table dl{display:grid;gap:3px;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));}
+.cc-recommended-table dl div{padding:4px 6px;border:1px solid #acb4a75e;border-radius:5px;min-width:0;}
+.cc-recommended-table dt{font-size:.72em;opacity:.9;}
+.cc-recommended-table dd{font-size:.88em;font-weight:700;line-height:1.2;margin:1px 0;}
+.cc-recommended-rows{display:grid;gap:5px;min-width:0;}
+.cc-recommended-rows section{border:1px solid #acb4a75e;border-radius:5px;padding:5px;min-width:0;}
+.cc-recommended-rows h3{font-size:.82em;margin:0 0 4px;}
+.cc-recommended-cards{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0;}
+.card-club .cc-recommended-cards .cc-card{width:clamp(25px,4.5vmin,45px);height:clamp(38px,6.7vmin,67px);font-size:.82em;flex:none;}
+.card-club .cc-recommended-cards .cc-card:has(:is(b)){transform:none;}
+.card-club .cc-recommended-page-control{min-width:44px;min-height:44px;color:#f9db94;font-size:.78em;}
+.card-club .cc-recommended-cards .cc-card:enabled{width:clamp(44px,5vmin,56px);height:clamp(62px,7vmin,80px);}
+@media(max-width:600px){.cc-recommended-filter button{max-width:100%;}.cc-recommended-filter p{font-size:.73rem;}}
+
+.cc-resume-practice{display:grid;gap:3px;flex-basis:100%;min-width:0;line-height:1.2;background:#315956;border-color:#e2c78d;}
+.cc-resume-practice small{font-size:.75em;white-space:normal;overflow-wrap:anywhere;}
+.cc-practice-warning{flex-basis:100%;margin:0;padding:5px 8px;color:#ffe2bb;background:#593b2ae8;font-size:.75rem;border-radius:6px;}
+.cc-practice-dialog{width:min(100%,440px);display:grid;gap:10px;}
+.cc-practice-dialog h1,.cc-practice-dialog p{margin:0;}
+.cc-practice-dialog>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
+.cc-practice-dialog button,.cc-save-practice{min-height:44px;}
+@media(max-width:390px){.cc-page-table .cc-header:has(.cc-save-practice){gap:3px;}.cc-page-table .cc-header:has(.cc-save-practice)>button{padding-inline:6px;font-size:.78rem;}}
+
+/* Keep the expanded recommended catalogue inside mobile WebKit's intrinsic
+ * size calculations; names, long rules and native selects must shrink rather
+ * than extending the whole game list horizontally. */
+.cc-page-games>.cc-panel{width:100%;min-width:0;max-width:min(100%,1100px);}
+.cc-page-games .cc-heading h1,.cc-games,.cc-search-tools,.cc-search-tools label,.cc-search-summary{min-width:0;max-width:100%;}
+.cc-games>button{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+.cc-games>button>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.card-club .cc-search-tools select,.card-club .cc-search-tools input{min-width:0;max-width:100%;width:100%;text-overflow:ellipsis;}
+.cc-recommended-filter{min-width:0;max-width:100%;}
+.cc-recommended-filter>button,.cc-recommended-filter>p{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:600px){.cc-page-games .cc-games,.cc-lobby .cc-games{grid-template-columns:minmax(0,1fr);}.cc-page-games .cc-heading h1{overflow-wrap:anywhere;}}

@@ -1,9 +1,9 @@
 import React,{useLayoutEffect,useRef} from 'react';
-import { SUITS,cardLabel } from './cards';
+import { SUITS,cardLabel,isJoker,suit,cardFace } from './cards';
 import { audioService } from '../../services/audioService';
-export function CardFace({card,selected,onClick,label,showRank}:{card:number;selected?:boolean;onClick?:()=>void;label?:string;showRank?:boolean}){
-  const back=card<0,red=!back&&[1,2].includes(Math.floor(card/13));
-  const face=back?'?':cardLabel(card);
+export function CardFace({card,selected,onClick,label,showRank,differentiateJoker=false}:{card:number;selected?:boolean;onClick?:()=>void;label?:string;showRank?:boolean;differentiateJoker?:boolean}){
+  const back=card<0,red=!back&&(isJoker(card)?differentiateJoker&&cardFace(card)===53:[1,2].includes(suit(card)));
+  const face=back?'?':differentiateJoker&&isJoker(card)?(cardFace(card)===53?'JOKER R':'JOKER B'):cardLabel(card);
   const body=useRef<HTMLSpanElement|null>(null),previous=useRef(card);
   useLayoutEffect(()=>{
     const changed=previous.current>=0&&card>=0&&previous.current!==card;previous.current=card;
@@ -13,6 +13,6 @@ export function CardFace({card,selected,onClick,label,showRank}:{card:number;sel
     return ()=>animation.cancel();
   },[card]);
   return <button type="button" data-card={card} className={`cc-card ${back?'cc-back':''} ${red?'cc-red':''} ${selected?'cc-selected':''}`} onClick={onClick?()=>{audioService.playCardClubSound('select');onClick();}:undefined} disabled={!onClick} aria-pressed={onClick?!!selected:undefined} aria-label={label||face}>
-    <span ref={body} className="cc-card-body" aria-hidden="true"><span className="cc-card-front">{!back&&<><small>{face}</small><strong>{showRank&&card<52&&<b>{face.slice(1)}</b>}{card>=52?'★':SUITS[Math.floor(card/13)]}</strong><i>{face}</i></>}</span><span className="cc-card-reverse"><b>✦</b></span></span>
+    <span ref={body} className="cc-card-body" aria-hidden="true"><span className="cc-card-front">{!back&&<><small>{face}</small><strong>{showRank&&!isJoker(card)&&<b>{face.slice(1)}</b>}{isJoker(card)?'★':SUITS[suit(card)]}</strong><i>{face}</i></>}</span><span className="cc-card-reverse"><b>✦</b></span></span>
   </button>;
 }
