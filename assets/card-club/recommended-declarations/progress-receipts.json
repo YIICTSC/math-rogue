@@ -1,5 +1,5 @@
 {
-  "phase": "Generation ongoing; 195 approved identities. Retake-a of 23 rejected keys running. Context-qualified batch02–04 prepared only; no runs.",
+  "phase": "Generation ongoing; all four waves now started concurrently. 195 accepted; batch01 remaining and 23-key retake running; batch02 all 650, batch03 early100, batch04 early96 running/queued; remaining 03/04 disjoint shards await capacity.",
   "expected": 2626,
   "acceptedCount": 195,
   "accepted": {
@@ -1577,7 +1577,7 @@
     }
   },
   "receipts": {
-    "generationPlanSHA256": "9882ae3b327b80724071ee0c5bf8283eeefe5a19d3a6e4af32af9788e9c7b479",
+    "generationPlanSHA256": "20d54ec6964a91a06ff263e8682418d150c7b66c725ec9d554eb588576aa6f1d",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -1894,28 +1894,86 @@
   },
   "preparedBatches": {
     "02": {
-      "tree": "dce9f8bcdb92946a54439d3a97d460f9e3d22dc9",
-      "head": "6c9e14859a25a4e5cf42d537e9b2a590ebc38392",
+      "tree": "c089d07f131e9c3f09ec54907341d1ad9f461f63",
+      "head": "ced135c18ef250abce4e77235a022ba34b39c19b",
       "branch": "voice/card-club-recommended-declarations-rf40-batch02",
       "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
       "obsoleteUnstartedHead": "1d1e50118e06828198f56b21ba4d8d3560f75a8e",
-      "count": 650
+      "count": 650,
+      "contextPlanHead": "6c9e14859a25a4e5cf42d537e9b2a590ebc38392",
+      "maxParallel": 4
     },
     "03": {
-      "tree": "11716d5f704d11b18952cf0289e12df4c2b5abfa",
-      "head": "b4f86ff82750173fb6ca0b7f48ef8789905ad857",
+      "tree": "706d6603c6ce47e655c4eca7f9150c77a3e41158",
+      "head": "a15da2749030b00ffd95d5617b0433cbe571a1f5",
       "branch": "voice/card-club-recommended-declarations-rf40-batch03",
       "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
       "obsoleteUnstartedHead": "0f1910e8df85efb56da7eb6498c11198811b7f99",
-      "count": 650
+      "count": 100,
+      "contextPlanHead": "b4f86ff82750173fb6ca0b7f48ef8789905ad857",
+      "totalCount": 650,
+      "shards": [
+        0,
+        1
+      ],
+      "maxParallel": 2,
+      "rest": {
+        "head": "bace1ed4553faa2704e43c93b721b81ba6d42033",
+        "tree": "8b9f88e31fcdd078c22500f927f5561fa7c26d6b",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch03-rest",
+        "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
+        "count": 550,
+        "shards": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "maxParallel": 6
+      }
     },
     "04": {
-      "tree": "a2cdd35713dcd4c2ed64dfe574550c68ed5fb624",
-      "head": "c5c01f3feff107af9f3cfe9e7666dc45820f2745",
+      "tree": "4d2685c1be2103e254eaf0b3400ff888d5e7325f",
+      "head": "0986615397a55d464c152002d1b10e1fa197e3ee",
       "branch": "voice/card-club-recommended-declarations-rf40-batch04",
       "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
       "obsoleteUnstartedHead": "149b819d64b42322aa190800c416955f300fb282",
-      "count": 624
+      "count": 96,
+      "contextPlanHead": "c5c01f3feff107af9f3cfe9e7666dc45820f2745",
+      "totalCount": 624,
+      "shards": [
+        0,
+        1
+      ],
+      "maxParallel": 2,
+      "rest": {
+        "head": "5d984a7c454f9920f0012547ead022898de14feb",
+        "tree": "d8cda4f721706bb0c5cd8426258c3628a24259e1",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
+        "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
+        "count": 528,
+        "shards": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "maxParallel": 6
+      }
     }
   },
   "batch01": {
@@ -1942,5 +2000,106 @@
       "keys": 624,
       "blob": "dbfe45e68569db71b3f4b1e5ab3eeefca6cf80f6"
     }
-  }
+  },
+  "executionDispatches": [
+    {
+      "batch": "02",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch02",
+      "head": "ced135c18ef250abce4e77235a022ba34b39c19b",
+      "tree": "c089d07f131e9c3f09ec54907341d1ad9f461f63",
+      "runId": 51731601182,
+      "shards": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "identityCount": 650,
+      "maxParallel": 4,
+      "planSHA256": "deab8e2e7876d266e7268f3b60ebaa35141d401cd7c63f28ad4e4a2e668194de"
+    },
+    {
+      "batch": "03",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch03",
+      "head": "a15da2749030b00ffd95d5617b0433cbe571a1f5",
+      "tree": "706d6603c6ce47e655c4eca7f9150c77a3e41158",
+      "runId": 51731780189,
+      "shards": [
+        0,
+        1
+      ],
+      "identityCount": 100,
+      "maxParallel": 2,
+      "planSHA256": "95f2b526d038aebd465a79880de1f8b6d28bdfa0c438faa45ca99d8ea3105652"
+    },
+    {
+      "batch": "03",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch03-rest",
+      "head": "bace1ed4553faa2704e43c93b721b81ba6d42033",
+      "tree": "8b9f88e31fcdd078c22500f927f5561fa7c26d6b",
+      "runId": null,
+      "shards": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "identityCount": 550,
+      "maxParallel": 6,
+      "planSHA256": "95f2b526d038aebd465a79880de1f8b6d28bdfa0c438faa45ca99d8ea3105652"
+    },
+    {
+      "batch": "04",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch04",
+      "head": "0986615397a55d464c152002d1b10e1fa197e3ee",
+      "tree": "4d2685c1be2103e254eaf0b3400ff888d5e7325f",
+      "runId": 51731785458,
+      "shards": [
+        0,
+        1
+      ],
+      "identityCount": 96,
+      "maxParallel": 2,
+      "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab"
+    },
+    {
+      "batch": "04",
+      "branch": "voice/card-club-recommended-declarations-rf40-batch04-rest",
+      "head": "5d984a7c454f9920f0012547ead022898de14feb",
+      "tree": "d8cda4f721706bb0c5cd8426258c3628a24259e1",
+      "runId": null,
+      "shards": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "identityCount": 528,
+      "maxParallel": 6,
+      "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab"
+    }
+  ]
 }
