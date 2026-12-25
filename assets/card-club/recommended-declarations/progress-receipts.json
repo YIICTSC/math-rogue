@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 2523,
+  "acceptedCount": 2573,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -20198,10 +20198,410 @@
       "duration": 1.65,
       "tail": 0.020000000000000018,
       "ratio": 1.1032874688336873
+    },
+    "magic-tsubasa/cc-99-declare": {
+      "sha256": "52450988c54516510e0b3c33f18768949e506e2c6d6292feb791ccc1e73211ae",
+      "bytes": 42362,
+      "text": "デクラレーション、公開宣言！",
+      "duration": 3.46,
+      "tail": 0,
+      "ratio": 0.850531914893617
+    },
+    "magic-tsubasa/cc-99-revelation": {
+      "sha256": "25e4dd59e687dabbd04a6309f66a0057a0d05a8574e6ac6b4ad6ff8c575b8aab",
+      "bytes": 36093,
+      "text": "レベレーション、全手札公開！",
+      "duration": 2.95,
+      "tail": 0,
+      "ratio": 0.7995
+    },
+    "magic-tsubasa/cc-game": {
+      "sha256": "3c87ca3789402694cb68cb69f354f9c7c74e7d9a52d13afa7f06f0d4c3121096",
+      "bytes": 20733,
+      "text": "ゲーム！",
+      "duration": 1.65,
+      "tail": 0.19999999999999996,
+      "ratio": 0.7687499999999999
+    },
+    "magic-tsubasa/cc-tourne": {
+      "sha256": "86cc52664f766ff4813a22959733391bf34001393cea5a6e3d5227da13716129",
+      "bytes": 36406,
+      "text": "トゥルネ契約で勝負！",
+      "duration": 2.97,
+      "tail": 0,
+      "ratio": 0.7402777777777778
+    },
+    "magic-tsubasa/cc-nolo": {
+      "sha256": "649ff4a5c64f3d0df1a9bf46f47abbbdce16278e04001a0ab0055323ef7de71b",
+      "bytes": 29823,
+      "text": "ノロで全敗を目指す！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.8158163265306122
+    },
+    "magic-tsubasa/cc-solo": {
+      "sha256": "5cbf4bbc27ca65f951cd37ab79a38058801b9cbda56a98272ddcf5978b08582c",
+      "bytes": 20733,
+      "text": "ソロ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.9190869450317124
+    },
+    "magic-tsubasa/cc-pure-nolo": {
+      "sha256": "e46e8253f9825074bf3e61eb5d55eb9896b1d9c3fd881713b5c644698cae9672",
+      "bytes": 25121,
+      "text": "ピュア・ノロで勝負！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.9085227272727272
+    },
+    "magic-tsubasa/cc-open-nolo": {
+      "sha256": "a26489f060e00b2397d3dbfc9c5006eef24324a1791fc386132e41d26d68787f",
+      "bytes": 26688,
+      "text": "オープン・ノロで勝負！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.754245283018868
+    },
+    "magic-tsubasa/cc-self": {
+      "sha256": "4cd0ad681bc6185c905d9fd3967ccff56314ced25a6f0e05ea7342c3b4b404b5",
+      "bytes": 23240,
+      "text": "セルフ、同じ値で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.975
+    },
+    "magic-tsubasa/cc-tout": {
+      "sha256": "ad83ca14dc41a2bbba0e7cb11c1ee90ca1d538a61ba164403e3ed3463cf9afbe",
+      "bytes": 33585,
+      "text": "全九トリックに挑戦！",
+      "duration": 2.74,
+      "tail": 0.040000000000000036,
+      "ratio": 0.7687499999999999
+    },
+    "magic-tsubasa/cc-bete": {
+      "sha256": "ae2bd235b1b7ee91e17b4b3d419a4c43991e648ac9262da192d6f3717d3154a9",
+      "bytes": 31390,
+      "text": "ベートで降りることにします！",
+      "duration": 2.55,
+      "tail": 0.24,
+      "ratio": 0.8158163265306122
+    },
+    "magic-tsubasa/cc-prop": {
+      "sha256": "a4a6df6e2ae1656d3221cb2af5e98a15232ada160057b5f1da573f0e2f4455dc",
+      "bytes": 26688,
+      "text": "プロップ、提案します！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.7687499999999999
+    },
+    "magic-tsubasa/cc-cop": {
+      "sha256": "e54ce2c3f129ff4f5876fad22dfaf6de2eef1f1886c2a9e21a2ed98bd933e4de",
+      "bytes": 29823,
+      "text": "コップ、提案を受けます！",
+      "duration": 2.42,
+      "tail": 0,
+      "ratio": 0.850531914893617
+    },
+    "magic-tsubasa/cc-abundance": {
+      "sha256": "3e4661f61a1b0c74b508449d48b215ea24f98821ccc7be33e69670e669a5e711",
+      "bytes": 20733,
+      "text": "アバンダンス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8690217391304348
+    },
+    "magic-tsubasa/cc-abundance-trump": {
+      "sha256": "4a771f4d5f16181393df86c1fbdefe6ea91c25a0d53a644d229b69b6530e2577",
+      "bytes": 31390,
+      "text": "切り札付きアバンダンス！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.8328125
+    },
+    "magic-tsubasa/cc-abundance-declared": {
+      "sha256": "a4466b65ee6740d46f8df03ab811e3d76b07c35fd57e4f5ab372bf269dc3400e",
+      "bytes": 40795,
+      "text": "十三トリック全勝を宣言！",
+      "duration": 3.34,
+      "tail": 0.14000000000000012,
+      "ratio": 0.8984280303030302
+    },
+    "magic-tsubasa/cc-hold": {
+      "sha256": "bccbeaaa7c04e898bbc8e8fb507b8b8ee02a2f9a4409e8e1e6512728b66e7c78",
+      "bytes": 20733,
+      "text": "ホールド！",
+      "duration": 1.65,
+      "tail": 0.06000000000000005,
+      "ratio": 0.9296511627906976
+    },
+    "magic-tsubasa/cc-hand": {
+      "sha256": "79a316a400c93e71a73902910dd895f75ca404e108f6801f87c1c12d463e1c7b",
+      "bytes": 20733,
+      "text": "ハンド！",
+      "duration": 1.65,
+      "tail": 0.20000000000000007,
+      "ratio": 0.999375
+    },
+    "magic-tsubasa/cc-grand": {
+      "sha256": "61da88441e063bebb98bf63bf289e7559e4a16d0d7456df76e9275818101be38",
+      "bytes": 28256,
+      "text": "グラン契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.8883333333333333
+    },
+    "magic-tsubasa/cc-null": {
+      "sha256": "9c6d699e4efb6841cbf50432021eca887028a4c1a74db906facdee8b185e4321",
+      "bytes": 25121,
+      "text": "ヌル、全敗を狙う！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.7138392857142857
+    },
+    "magic-tsubasa/cc-schneider": {
+      "sha256": "19bd6e695cb71a185e18252fe6d7aab0f64592ee4a1093833864f9d05c6c5564",
+      "bytes": 28256,
+      "text": "シュナイダーを狙います！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.8328125
+    },
+    "magic-tsubasa/cc-schwarz": {
+      "sha256": "e9429e34a00319f95525224c8407346139d9f8517a562ca4641b28bfa903cd59",
+      "bytes": 30137,
+      "text": "全トリックを宣言！",
+      "duration": 2.4304375,
+      "tail": 0.08000000000000007,
+      "ratio": 0.8416722074468085
+    },
+    "magic-tsubasa/cc-open": {
+      "sha256": "1885281812dd507ef9665a4d46f3b4f12f69049f9f1e6d6bf533c22ed9ec2602",
+      "bytes": 20733,
+      "text": "オープン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8883333333333333
+    },
+    "magic-tsubasa/cc-parti": {
+      "sha256": "c197cb8b5f21d9a881b36740b2fa9e1d18c329e4d13b2d874d1dff03acb7a0f8",
+      "bytes": 28256,
+      "text": "基本ゲームで勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.850531914893617
+    },
+    "magic-yamato/cc-99-declare": {
+      "sha256": "b152c894ca4f9d6e04e41e8ca1180227bafb37f41a242608a5a5125564442542",
+      "bytes": 35466,
+      "text": "公開宣言、三十点！",
+      "duration": 2.89,
+      "tail": 0,
+      "ratio": 0.7272727272727274
+    },
+    "magic-yamato/cc-99-revelation": {
+      "sha256": "8eff666a9e10999e040b2d55cd270be469c533489be3540244edc92b7f222f33",
+      "bytes": 21673,
+      "text": "レベレーション！",
+      "duration": 1.74,
+      "tail": 0,
+      "ratio": 0.75
+    },
+    "magic-yamato/cc-game": {
+      "sha256": "d1da38f8b228685f61138c10658e1c2b598517ba5a184ae4c6cc80cdb6ace478",
+      "bytes": 20733,
+      "text": "ゲーム！",
+      "duration": 1.65,
+      "tail": 0.020000000000000018,
+      "ratio": 0.7741935483870969
+    },
+    "magic-yamato/cc-tourne": {
+      "sha256": "8d87a86d583177e990f8d8873d52e3e408700a8bf1bf9cfd98688bf4ed41672f",
+      "bytes": 20733,
+      "text": "トゥルネ！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.1162790697674418
+    },
+    "magic-yamato/cc-nolo": {
+      "sha256": "2804bdcc887b3abe840133ca663f06c1f66484c58bbaee8bc34e71418d2ecf10",
+      "bytes": 36406,
+      "text": "ノロで全敗を目指す！",
+      "duration": 2.97,
+      "tail": 0,
+      "ratio": 0.9056603773584907
+    },
+    "magic-yamato/cc-solo": {
+      "sha256": "686a88366c3b6b38c8b321a3af5bf711ab73d4e74b78233992f0c005b6f3a046",
+      "bytes": 34212,
+      "text": "ソロで挑戦します！",
+      "duration": 2.7700625,
+      "tail": 0,
+      "ratio": 0.75
+    },
+    "magic-yamato/cc-pure-nolo": {
+      "sha256": "6b5247855f0ac63e185c9952fa1c43a90196b0c94ccb8c9f3b9aad6c76a1706c",
+      "bytes": 25121,
+      "text": "ピュア・ノロで勝負！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.8000000000000002
+    },
+    "magic-yamato/cc-open-nolo": {
+      "sha256": "2015d836806ea90ecaa27e84302589bc4f3a5a6383d3b2c21355504e54bb135d",
+      "bytes": 26688,
+      "text": "オープン・ノロで勝負！",
+      "duration": 2.15,
+      "tail": 0,
+      "ratio": 0.7164179104477613
+    },
+    "magic-yamato/cc-self": {
+      "sha256": "5530629ef1acead9ad63f2de88a77eba43db6ebdb1bed2853070afa56da718aa",
+      "bytes": 23240,
+      "text": "セルフ、同じ値で！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.979591836734694
+    },
+    "magic-yamato/cc-tout": {
+      "sha256": "19d5d58981b9c1d56c004877f3eccb5210a88d3d383f175cc3fdc843cbaec8bd",
+      "bytes": 33585,
+      "text": "全九トリックに挑戦！",
+      "duration": 2.74,
+      "tail": 0,
+      "ratio": 0.8423645320197045
+    },
+    "magic-yamato/cc-bete": {
+      "sha256": "8205c86f6e25067a25cbc057ee5cebc5f038af475f4360b4d2f828804af46391",
+      "bytes": 31390,
+      "text": "ベートで降りることにします！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.75
+    },
+    "magic-yamato/cc-prop": {
+      "sha256": "b50d5b77fe53b18dcd20d35743c115fea968d2da9083f7e37e4e0bfc043e1185",
+      "bytes": 32644,
+      "text": "プロップ、提案します！",
+      "duration": 2.64,
+      "tail": 0,
+      "ratio": 0.8571428571428572
+    },
+    "magic-yamato/cc-cop": {
+      "sha256": "d11145b806816a099fa204110661e896dd958dc356c9f5ced14c188c6828ada0",
+      "bytes": 28256,
+      "text": "提案を受けます！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.7058823529411765
+    },
+    "magic-yamato/cc-abundance": {
+      "sha256": "4dc8bc770d0c8d7d2e08188f5b4e011ca05032adc3ca8cf1216685caeaea9b71",
+      "bytes": 20733,
+      "text": "アバンダンス！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 1.021276595744681
+    },
+    "magic-yamato/cc-abundance-trump": {
+      "sha256": "7591d2c2f0750e28b4f2b574e65a8f947881d55ac4e546290d02a36e9faae5d4",
+      "bytes": 31390,
+      "text": "切り札付きアバンダンス！",
+      "duration": 2.55,
+      "tail": 0,
+      "ratio": 0.8205727644652251
+    },
+    "magic-yamato/cc-abundance-declared": {
+      "sha256": "c5db489377e187656f4aa93b29e593900056d03446f9e91e777167984925540b",
+      "bytes": 34525,
+      "text": "アバンダンス・デクレアドで！",
+      "duration": 2.81,
+      "tail": 0,
+      "ratio": 0.8727272727272729
+    },
+    "magic-yamato/cc-hold": {
+      "sha256": "7ef8c254f9ebeab4577945dc8826b8d417496c0b02de6d884269859f3720da92",
+      "bytes": 20733,
+      "text": "ホールド！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8571428571428572
+    },
+    "magic-yamato/cc-hand": {
+      "sha256": "f1abc677f48b121fe1918ba1ded286b536a8347db12277735990bdf1ae7b9821",
+      "bytes": 20733,
+      "text": "ハンド！",
+      "duration": 1.65,
+      "tail": 0.020000000000000018,
+      "ratio": 1.0666666666666667
+    },
+    "magic-yamato/cc-grand": {
+      "sha256": "368178ba59493a9d10e33c1fcb5532321d5de91a6796262ae907160a4740d11f",
+      "bytes": 28256,
+      "text": "グラン契約で勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.7164179104477613
+    },
+    "magic-yamato/cc-null": {
+      "sha256": "d74e66835a25588c464c9e99c94559de9d650130cc3d8a845ecb55311c434c06",
+      "bytes": 25121,
+      "text": "ヌル、全敗を狙う！",
+      "duration": 2.02,
+      "tail": 0,
+      "ratio": 0.8000000000000002
+    },
+    "magic-yamato/cc-schneider": {
+      "sha256": "b7020d8172e9365d3c2bf2b9459e1acc11cf30fcbad623447dde3dd6e045a7aa",
+      "bytes": 28256,
+      "text": "シュナイダーを狙います！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.7058823529411765
+    },
+    "magic-yamato/cc-schwarz": {
+      "sha256": "8fc395228cc57c179b943951709b0f9298bcdfb39587d59a47369b3aaa23f78d",
+      "bytes": 30137,
+      "text": "全トリックを宣言！",
+      "duration": 2.4304375,
+      "tail": 0,
+      "ratio": 0.7058823529411765
+    },
+    "magic-yamato/cc-open": {
+      "sha256": "136e01420d661bb324e3a7f551bcf72161b93c1d6202410331bb61ddc04ecf1f",
+      "bytes": 20733,
+      "text": "オープン！",
+      "duration": 1.65,
+      "tail": 0,
+      "ratio": 0.8421052631578948
+    },
+    "magic-yamato/cc-parti": {
+      "sha256": "71b90bd9accd63f84a87f562a7ee44da260bd477dc4d037aa60de4f68d765a4e",
+      "bytes": 28256,
+      "text": "基本ゲームで勝負！",
+      "duration": 2.28,
+      "tail": 0,
+      "ratio": 0.8421052631578948
+    },
+    "magic-madoka/cc-prop": {
+      "sha256": "56f59bddf34299e0000ca2906f1b7edb1449d9f30df7c512f8d87bc94c100085",
+      "bytes": 23240,
+      "text": "プロップで！",
+      "duration": 1.86,
+      "tail": 0,
+      "ratio": 1
+    },
+    "magic-madoka/cc-tourne": {
+      "sha256": "c6b842abfe113d1f1b0b7d9527495b166c730c4d8f21127fe90e0d3919741ac6",
+      "bytes": 23240,
+      "text": "一枚をめくる！",
+      "duration": 1.88,
+      "tail": 0,
+      "ratio": 0.9464285714285714
     }
   },
   "receipts": {
-    "generationPlanSHA256": "0d2bf07d17d347f1b34b6580cd186b8690a507f5a54cc5e9fe22e8d58f5531fc",
+    "generationPlanSHA256": "a26f062730efa44920921125c4d49013b16080113ad5246f1ead2ffca7eda7ae",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -23649,13 +24049,87 @@
         "acceptedKeys": [
           "magic-soma/cc-coinche"
         ]
+      },
+      {
+        "artifactId": 17841438389,
+        "artifactName": "card-club-recommended-qualified-b02-s12",
+        "runId": 51731601182,
+        "headSHA": "ced135c18ef250abce4e77235a022ba34b39c19b",
+        "branch": "voice/card-club-recommended-declarations-rf40-batch02",
+        "zipSHA256": "0b221a87a0d344e4d9091f54ba330b677ee8cda226ab1f0663a340a131e7184d",
+        "planSHA256": "deab8e2e7876d266e7268f3b60ebaa35141d401cd7c63f28ad4e4a2e668194de",
+        "shard": 12,
+        "acceptedKeys": [
+          "magic-tsubasa/cc-99-declare",
+          "magic-tsubasa/cc-99-revelation",
+          "magic-tsubasa/cc-abundance",
+          "magic-tsubasa/cc-abundance-declared",
+          "magic-tsubasa/cc-abundance-trump",
+          "magic-tsubasa/cc-bete",
+          "magic-tsubasa/cc-cop",
+          "magic-tsubasa/cc-game",
+          "magic-tsubasa/cc-grand",
+          "magic-tsubasa/cc-hand",
+          "magic-tsubasa/cc-hold",
+          "magic-tsubasa/cc-nolo",
+          "magic-tsubasa/cc-null",
+          "magic-tsubasa/cc-open",
+          "magic-tsubasa/cc-open-nolo",
+          "magic-tsubasa/cc-parti",
+          "magic-tsubasa/cc-prop",
+          "magic-tsubasa/cc-pure-nolo",
+          "magic-tsubasa/cc-schneider",
+          "magic-tsubasa/cc-schwarz",
+          "magic-tsubasa/cc-self",
+          "magic-tsubasa/cc-solo",
+          "magic-tsubasa/cc-tourne",
+          "magic-tsubasa/cc-tout",
+          "magic-yamato/cc-99-declare",
+          "magic-yamato/cc-99-revelation",
+          "magic-yamato/cc-abundance",
+          "magic-yamato/cc-abundance-declared",
+          "magic-yamato/cc-abundance-trump",
+          "magic-yamato/cc-bete",
+          "magic-yamato/cc-cop",
+          "magic-yamato/cc-game",
+          "magic-yamato/cc-grand",
+          "magic-yamato/cc-hand",
+          "magic-yamato/cc-hold",
+          "magic-yamato/cc-nolo",
+          "magic-yamato/cc-null",
+          "magic-yamato/cc-open",
+          "magic-yamato/cc-open-nolo",
+          "magic-yamato/cc-parti",
+          "magic-yamato/cc-prop",
+          "magic-yamato/cc-pure-nolo",
+          "magic-yamato/cc-schneider",
+          "magic-yamato/cc-schwarz",
+          "magic-yamato/cc-self",
+          "magic-yamato/cc-solo",
+          "magic-yamato/cc-tourne",
+          "magic-yamato/cc-tout"
+        ]
+      },
+      {
+        "artifactId": 17839449957,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-m-s0",
+        "runId": 51765495404,
+        "headSHA": "4246afa0458f5c4c6286ad14b1c148f98771fec0",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-m",
+        "zipSHA256": "771c0840c0e652f4f8acdb71f29806e77b8fb5d0b095f201a4b08abffecd4a86",
+        "planSHA256": "c6eedfbc11e4256d42ec60bd8cac068a6a0b6dd8dfd24b723e8d4fc346c0b886",
+        "shard": 0,
+        "acceptedKeys": [
+          "magic-madoka/cc-prop",
+          "magic-madoka/cc-tourne"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
     "magic-madoka/cc-bete",
-    "magic-madoka/cc-prop",
-    "magic-madoka/cc-tourne"
+    "magic-tsubasa/cc-grand-tourne",
+    "magic-yamato/cc-grand-tourne"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -26244,8 +26718,29 @@
         "shard": 1,
         "qualified": 1,
         "missing": []
+      },
+      {
+        "artifactId": 17839449957,
+        "shard": 0,
+        "qualified": 2,
+        "missing": [
+          "magic-madoka/cc-bete"
+        ]
       }
     ],
     "runId": 51765495404
+  },
+  "retakeN": {
+    "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-n",
+    "head": "a0b59c795456a2d646bfb32b165da31db0581c1d",
+    "tree": "30574ab17af2f2e8e4d5da7d5438fd1cf611ff42",
+    "planSHA256": "190d02f9fe571af193bc3446203b68ce288ca3f71e5486d674d32e739a5f9c23",
+    "identities": [
+      "magic-madoka/cc-bete",
+      "magic-tsubasa/cc-grand-tourne",
+      "magic-yamato/cc-grand-tourne"
+    ],
+    "completed": [],
+    "runId": 51769253171
   }
 }

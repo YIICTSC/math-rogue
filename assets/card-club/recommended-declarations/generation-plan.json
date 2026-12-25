@@ -342,7 +342,10 @@
       "ベートを選びます！",
       "ベートで降りることにします！",
       "ベートで！",
-      "ベートです！"
+      "ベートです！",
+      "ここで降ります！",
+      "ここで降参します！",
+      "この契約を降ります！"
     ],
     "cc-prop": [
       "プロップ！",
@@ -1978,6 +1981,20 @@
         "magic-madoka/cc-prop",
         "magic-madoka/cc-tourne",
         "magic-soma/cc-coinche"
+      ],
+      "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
+    },
+    {
+      "batch": "cross-wave-retake-n",
+      "head": "a0b59c795456a2d646bfb32b165da31db0581c1d",
+      "tree": "30574ab17af2f2e8e4d5da7d5438fd1cf611ff42",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-n",
+      "runId": 51769253171,
+      "planSHA256": "190d02f9fe571af193bc3446203b68ce288ca3f71e5486d674d32e739a5f9c23",
+      "identities": [
+        "magic-madoka/cc-bete",
+        "magic-tsubasa/cc-grand-tourne",
+        "magic-yamato/cc-grand-tourne"
       ],
       "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
     }
