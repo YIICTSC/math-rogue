@@ -17,10 +17,10 @@ const server=await createServer({
    assert(code.includes(anchor));return code.replace(anchor,'globalThis.__atlasProof={begin,state};'+anchor);
  }}]
 });
-let browser;
+let browser,page;const errors=[];
 try{
  await server.listen();browser=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage']});
- const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
+ page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
  await page.addInitScript(()=>{localStorage.setItem('pixel_spire_bgm_mode_v1','STUDY');localStorage.setItem('pixel_spire_problem_set_view_v1','standard');});
  const base='http://127.0.0.1:'+server.httpServer.address().port;
  const field=()=>page.locator('.pr-field');
@@ -42,7 +42,7 @@ try{
  // Real application launcher, normal problem selection, title, hero and save slot.
  await page.goto(base+'/?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT',{waitUntil:'domcontentloaded'});
  const age=page.getByRole('button',{name:/^(Grade 6|小学6年生|しょうがく6ねんせい)$/}).first();
- await Promise.race([page.locator('.mini-game-select-panel:visible').waitFor({timeout:75000}),age.waitFor({timeout:75000}).then(()=>age.click())]);
+ await Promise.race([page.locator('.mini-launcher:visible').waitFor({timeout:75000}),age.waitFor({timeout:75000}).then(()=>age.click())]);
  const profile=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');if(await profile.count())await profile.locator('button').last().click();
  await page.locator('.mini-game-select-card').filter({hasText:/知識の旅人|Knowledge Travelers/}).click();
  const modeSelect=page.locator('.main-mode-selection-screen'),defer=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
@@ -107,7 +107,7 @@ try{
    const vehicle=vista?'foot':r===3&&s===4?'submarine':r>=4?c.REGIONS[r].required:'foot';
    const near=Object.entries(w.OFFSETS).map(([dir,off])=>({dir,pt:{x:point.x-off.x,y:point.y-off.y}})).find(p=>w.canTravel(w.tileAt(w.area(w.WORLD_ID),p.pt),vehicle,true)&&(vehicle!=='submarine'||w.isWater(w.tileAt(w.area(w.WORLD_ID),p.pt))));
    if(!near)throw Error('No real adjacent entrance');
-   const state={...start,stage:r,map:w.WORLD_ID,at:near.pt,trail:[near.pt],parent:[],direction:near.dir,vehicle,licenses:['foot','canoe','ship','submarine','airship','skyship'],flags:['met-0','book-'+r],repellent:64};
+   const state={...start,stage:r,map:w.WORLD_ID,at:near.pt,trail:[near.pt],parent:[],direction:near.dir,vehicle,licenses:['foot','canoe','ship','submarine','airship','skyship'],flags:['met-0','book-'+r,...(__atlasProof.state?.flags??[]).filter(f=>f.startsWith('world-vista:'))],repellent:64};
    __atlasProof.begin(state,1,false);
    return {near:near.pt,point:{x:point.x,y:point.y},key:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[near.dir],id:point.link??point.id,label:point.label};
   },{r,s,vista});
@@ -147,8 +147,12 @@ try{
   await openJournal();await choose('adventure','map');const a=page.locator('[data-pr-atlas]');await a.locator('select').selectOption(String(r));assert.equal(await a.locator('[data-pr-vista="'+r+'"]').count(),1);await close();
  }
  await openJournal();await choose('system','save');await page.locator('.pr-journal-detail .pr-primary').click();
- const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue:pixel-rpg:v1:1:manual')).state);assert(save.flags.includes('world-vista:6'));
+ const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('learning-rogue:pixel-rpg:v1:1:manual')).state);for(let r=0;r<7;r++)assert(save.flags.includes('world-vista:'+r),'all seven observations persisted together');
  await close();
  assert.deepEqual(errors,[]);
  console.log('PASS actual launcher, new adventure, 12 journal pages at 5 sizes, real chart click and all 35 site transitions and returns, all seven vista observations and manual save; '+engine);
+}catch(error){
+ console.error('Traveler diagnostic page errors:',errors);
+ if(page){console.error('Traveler diagnostic visible page:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,2300));await page.screenshot({path:join(output,engine+'-failure.png')}).catch(()=>{});}
+ throw error;
 }finally{await browser?.close();await server.close();}

@@ -47,7 +47,7 @@ try {
     await page.bringToFront();
     const age=page.getByRole('button',{name:/^(Grade 6|小学6年生|しょうがく6ねんせい)$/}).first();
     await Promise.race([
-      page.locator('.pixel-rpg:visible,.mini-game-select-panel:visible').waitFor({timeout:75000}),
+      page.locator('.pixel-rpg:visible,.mini-launcher:visible').waitFor({timeout:75000}),
       age.waitFor({timeout:75000}).then(()=>age.click()),
     ]);
     const prompt=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');
