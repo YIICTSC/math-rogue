@@ -3,9 +3,11 @@ import { TRADITIONAL_GAMES } from './traditionalCatalog';
 import { WORLD_GAMES } from './worldCatalog';
 import { POPULAR_GAMES } from './popularCatalog';
 import reference from './reference-catalog.json';
+import type {RecommendedGameId} from './recommendedModel';
+import {RECOMMENDED_GAME_DEFINITIONS} from './recommendedRegistry';
 
 export const REFERENCE_GAMES = reference.games;
-export type GameId = 'yaniv'|'mitch'|'royalcassino'|'trumpcrew'|'pokerbull'|'whist'|'spades'|'ohhell'|'oldmaid'|'fantan'|'crazyeight'|'gofish'|'authors'|'doubt'|'war'|'99add'|'scopa'|'scopone'|'blackjack'|'daihinmin'|'briscola'|'sueca'|'polignac'|'laus'|'kalter'|'gurka'|'spar'|'miseria'|'ciapano'|'heart2'|'memory'|'beggar'|'pishti'|'rummy'|'pitypat'|'snipsnupsnorem'|'kingsinthe'|'ginrummy'|'durak2'|'perevodnoy'|'golf'|'schwimmen'|'euchre2'|'euchre-uk'|'germanwhist'|'minnesotawhist'|'chinesewhist'|'knockout'|'nap'|'napoleon'|'cribbage'|'cassino'|'pontoon'|'66'|'schnapsen'|'ecarte'|'hokm'|'callbridge'|'sergent'|'blacklady'|'blackmaria'|'cangkul'|'getaway'|'shithead2'|'empatsatu'|'pitch'|'allfour'|'sedma'|'sedmice'|'rollingstone'|'rantergo'|'put'|'truc'|'guessit'|'speculation'|'suitmatch'|'petrangola'|'reddog';
+export type GameId = RecommendedGameId|'yaniv'|'mitch'|'royalcassino'|'trumpcrew'|'pokerbull'|'whist'|'spades'|'ohhell'|'oldmaid'|'fantan'|'crazyeight'|'gofish'|'authors'|'doubt'|'war'|'99add'|'scopa'|'scopone'|'blackjack'|'daihinmin'|'briscola'|'sueca'|'polignac'|'laus'|'kalter'|'gurka'|'spar'|'miseria'|'ciapano'|'heart2'|'memory'|'beggar'|'pishti'|'rummy'|'pitypat'|'snipsnupsnorem'|'kingsinthe'|'ginrummy'|'durak2'|'perevodnoy'|'golf'|'schwimmen'|'euchre2'|'euchre-uk'|'germanwhist'|'minnesotawhist'|'chinesewhist'|'knockout'|'nap'|'napoleon'|'cribbage'|'cassino'|'pontoon'|'66'|'schnapsen'|'ecarte'|'hokm'|'callbridge'|'sergent'|'blacklady'|'blackmaria'|'cangkul'|'getaway'|'shithead2'|'empatsatu'|'pitch'|'allfour'|'sedma'|'sedmice'|'rollingstone'|'rantergo'|'put'|'truc'|'guessit'|'speculation'|'suitmatch'|'petrangola'|'reddog';
 export interface ClubGameDefinition {
   id: GameId; players:number[]; defaultPlayers:number; family:string;
   rule:string; englishRule:string;
@@ -13,6 +15,7 @@ export interface ClubGameDefinition {
 // A title becomes playable only after its own rules and scoring are implemented.
 // Unimplemented index entries must never be routed to a generic substitute.
 export const CLUB_GAMES:ClubGameDefinition[] = [
+ ...RECOMMENDED_GAME_DEFINITIONS,
  {id:'yaniv',players:[2,3,4,5,6,7,8],defaultPlayers:4,family:'SHED',rule:'54枚・5枚配札。1枚、同数字の組、同スートの3枚以上の続き札を先に捨て、山札か直前の捨札の端から1枚取る。手番開始に合計5以下でヤニブ宣言。同点以下の相手がいると宣言者に30の追加罰点。累計100・200ちょうどは半減、200超で脱落。最後の1人が勝ち。',englishRule:'54 cards, five-card hands. Discard a card, rank set or suited run, then draw from stock or an end of the previous discard. Call Yaniv at five points or less. An equal/lower opponent adds 30 penalty. Exact 100/200 halves; over 200 eliminates. Last remaining wins.'},
  {id:'mitch',players:[2,3,4,5],defaultPlayers:4,family:'LAYOUT',rule:'5枚配札。引いてから同スートの自分の列へより低い札を出すか捨てる。Aは捨てて引き直し、3枚目のAからドロー停止。各スート最長列に4点、他の列は1枚−1。同数は末尾のランクが高い列が勝つ。3枚目のAまで列なしで手番経験ありは−10。親2巡の卓。',englishRule:'Draw then play to your own descending suit row or discard. Aces are replaced until the third ace stops draws. Longest row per suit wins four points; others lose one per card. Ties use the higher bottom rank. No row before the third ace costs ten if you have played. Two dealer circuits.'},
  {id:'royalcassino',players:[2,3,4],defaultPlayers:2,family:'CAPTURE',rule:'カシノの数値拡張。手札A=1または14、J=11、Q=12、K=13として合計取りとビルドが可能。場のAは1。その他はカシノ同様で21点を目指す。4人は向かい同士がチーム。',englishRule:'Casino with numeric pictures: held ace 1 or 14, jack 11, queen 12, king 13; table ace is one. Capture sums and build with these values. Standard Casino scoring to 21; four players partner opposite.'},

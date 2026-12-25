@@ -46,7 +46,7 @@ export function ClubSeats({ view, l, unit, seated = false }: SeatsProps) {
                 <span>
                   {l('得点', 'Score')} {view.game === 'golf' ? -player.score : player.score}
                   {['99add', 'schwimmen', 'rantergo', 'petrangola'].includes(view.game) && ` · ♥${player.lives}`}
-                  {isTrick && ` · ${player.tricks}/${player.bid ?? '—'}`}
+                  {isTrick && (view.extra.recommendedView ? ` · ${l('獲得', 'Won')} ${player.tricks}` : ` · ${player.tricks}/${player.bid ?? '—'}`)}
                 </span>
               )}
             </div>
@@ -59,6 +59,9 @@ export function ClubSeats({ view, l, unit, seated = false }: SeatsProps) {
 }
 
 function SharedCards({ view, l }: TableProps) {
+  if(view.game==='newmarket')return <div className="cc-center-pile cc-market-run" role="group" aria-label={l('ニューマーケットの場札','Newmarket run')}>
+    {view.table.length?view.table.map((card,index)=><CardFace key={card+':'+index} card={card} showRank/>):<span className="cc-table-state">{l('最初の札を選ぶ','Choose the opening card')}</span>}
+  </div>;
   if (view.game === 'fantan') {
     return (
       <div className="cc-fantan-table cc-table-cards">

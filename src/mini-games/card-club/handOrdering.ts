@@ -1,4 +1,4 @@
-import {high,rank,suit} from './cards';
+import {high,rank,suit,isJoker} from './cards';
 import {definition} from './catalog';
 import {CLASSIC_TRICKS,classicSuit,classicWeight} from './classicTricks';
 import {EXTENDED_TRICKS,effectiveSuit,trickStrength} from './extendedTricks';
@@ -17,7 +17,9 @@ export function handStrength(v:ClubView,card:number):number{
   const allSame=v.trick.length>0&&v.trick.every(t=>suit(t.card)===lead)&&suit(card)===lead;
   return classicWeight(v.game,card,v.trump,lead,allSame,first,!v.trick.length||v.trick[0]?.card===52);
  }
- if(card===52)return 10000;
+ const recommended=v.extra.recommendedView?.handStrength?.find(x=>x.card===card);
+ if(recommended)return recommended.strength;
+ if(isJoker(card))return 10000;
  if(EXTENDED_TRICKS.has(v.game))return trickStrength(v.game,card)+(effectiveSuit(v.game,card)===v.trump?100:0);
  if(v.game==='put'||v.game==='truc')return bluffStrength(v.game,card);
  if(v.game==='66'||v.game==='schnapsen')return marriageStrength(card)+(suit(card)===v.trump?100:0);

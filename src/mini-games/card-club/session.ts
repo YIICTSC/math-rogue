@@ -36,6 +36,13 @@ export class ClubSession {
     }
     this.state=createClubGame(this.game,players,seed,this.ladderOptions);this.publish();return true;
   }
+  /** Restore an already validated offline checkpoint with its original rule
+   * state, dealer, CPU seats, hidden cards and revision. Never for peer rooms. */
+  restorePractice(state:ClubState){
+    if(this.code||this.hostId!=='local'||this.state||this.members.length!==1||this.members[0].id!==this.hostId||state.players[0]?.id!==this.hostId||state.players.slice(1).some(p=>!p.cpu)||state.phase==='result')return false;
+    this.game=state.game;this.count=state.players.length;this.ladderOptions=ladderOptions(state.ladderOptions??{rounds:5});
+    this.state=state;this.publish();return true;
+  }
   command(id:string,action:Action,revision:number){
     const s=this.state;if(!s)return false;const player=s.players.findIndex(p=>p.id===id);
     if(player<0||s.players[player].cpu||s.revision!==revision)return false;
