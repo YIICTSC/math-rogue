@@ -1,0 +1,106 @@
+name: Tri-Form Relay independent platform proof
+on:
+  push:
+    branches: ['codex/rush-tri-form-relay-173']
+permissions:
+  contents: read
+concurrency:
+  group: triform-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-triform
+            public/arcade/tri-form-relay
+            scripts/build-triform.sh
+            scripts/test-triform-core.mjs
+            scripts/fixtures/tri-form-relay-routes.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README provenance and exact native/WASM proof
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/PMunch/MannBarSchwein-arduboy/37bb8c2de4d22e9b9c45b3098035db638479c54e
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/triform-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/triform-readme"
+          test "$(git hash-object "$RUNNER_TEMP/triform-license")" = 4ba6bd42bff6d4209a65b01786f93ae253c337b1
+          test "$(git hash-object "$RUNNER_TEMP/triform-readme")" = 57e6e090600d3f7b7b99ae32e7ed1909cb6c801d
+          cmp "$RUNNER_TEMP/triform-license" public/arcade/tri-form-relay/COPYING.txt
+          sh scripts/build-triform.sh "$RUNNER_TEMP/triform.wasm"
+          sh scripts/build-triform.sh "$RUNNER_TEMP/triform2.wasm"
+          cmp "$RUNNER_TEMP/triform.wasm" "$RUNNER_TEMP/triform2.wasm"
+          TRIFORM_NATIVE=1 sh scripts/build-triform.sh "$RUNNER_TEMP/triform-native"
+          node scripts/test-triform-core.mjs "$RUNNER_TEMP/triform-native" "$RUNNER_TEMP/triform.wasm"
+          if [ -f public/arcade/tri-form-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/triform.wasm" public/arcade/tri-form-relay/core.wasm
+          else
+            printf 'TRIFORM_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/triform.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/triform.wasm"
+          git hash-object "$RUNNER_TEMP/triform.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-triform/
+            /public/arcade/tri-form-relay/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-tri-form-relay.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/tri-form-relay/TriFormRelay.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Verify real controls, three physical forms, all routes, and live capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-triform.sh "$RUNNER_TEMP/triform-screen.wasm"
+          if [ -f public/arcade/tri-form-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/triform-screen.wasm" public/arcade/tri-form-relay/core.wasm
+          else
+            export TRIFORM_TEMP_WASM="$RUNNER_TEMP/triform-screen.wasm"
+          fi
+          node scripts/test-triform-browser.mjs
+          if [ "$TRIFORM_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-tri-form-relay.webp
+            real=triform-proof/yard--pocket-tri-form-relay.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'TRIFORM_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          TRIFORM_ENGINE: ${{ matrix.engine }}
+          TRIFORM_PROOF: triform-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: triform-proof-${{ matrix.engine }}
+          path: triform-proof
+          if-no-files-found: ignore
+# Isolated proof; no deployment or main mutation.
