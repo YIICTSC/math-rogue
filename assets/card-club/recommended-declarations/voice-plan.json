@@ -4,63 +4,98 @@
   "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
   "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
   "steps": 40,
-  "seed": "cardclub-first-audition",
-  "phase": "Non-public qualified audition only, no main or user playback changes.",
+  "seed": "cardclub-recommended-rf40-production-cross-wave-retake-g",
+  "phase": "Cross-wave retake-g: only 13 missing public declarations from completed artifacts; preserve all accepted clips and exclude active retake-e/f IDs.",
   "actors": [
     {
       "id": "high-school-warrior",
-      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
       "referenceGitBlob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
       "referenceSHA256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
       "lines": {
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-betli": [
+          "全敗を狙います！",
+          "一勝もしない契約！",
+          "一つも勝たない契約！"
         ],
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-coinche": [
+          "倍で勝負！",
+          "点を倍にします！",
+          "点を二倍に！"
+        ],
+        "cc-kieker": [
+          "交換して五回全部勝つ！",
+          "交換して全勝を狙う！",
+          "五回全部取る契約！"
+        ],
+        "cc-kop-misere": [
+          "交換して全敗を狙う！",
+          "交換後に一勝もしない！",
+          "交換して全敗の契約！"
+        ],
+        "cc-surcoinche": [
+          "四倍で勝負！",
+          "点を四倍にします！",
+          "さらに倍にします！"
+        ],
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-twenty-hundred": [
+          "二十点の組で百点を狙う！",
+          "二十点から百点へ！",
+          "二十点の組で百点契約！"
+        ],
+        "cc-vingel": [
+          "二枚めくる契約！",
+          "二枚から切札を選ぶ！",
+          "二枚の切札候補で勝負！"
         ]
       }
     },
     {
       "id": "magic-akari",
-      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/magic-voices/AKARI/attack-1.ogg",
       "referenceGitBlob": "585c78761dd8140e9050ee62feceaafea7e999f8",
       "referenceSHA256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
       "lines": {
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-surcoinche": [
+          "四倍で勝負！",
+          "点を四倍にします！",
+          "さらに倍にします！"
         ],
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚めくる契約！",
+          "二枚から切札を選ぶ！",
+          "二枚の切札候補で勝負！"
         ]
       }
     },
     {
-      "id": "magic-rei",
-      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
-      "reference": "public/sfx/magic-voices/REI/attack-1.ogg",
-      "referenceGitBlob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
-      "referenceSHA256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
+      "id": "magic-elliot",
+      "caption": "高校生の男性魔法主人公。礼儀正しく気品のある静かな中低音。星界の記録者らしい距離感と孤独を持ち、希望の台詞には柔らかな光を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/ELLIOT/attack-1.ogg",
+      "referenceGitBlob": "fbcaf580d3e696b45370d16f8302c42e694d4bf8",
+      "referenceSHA256": "a3675002b4c4903739fe80be955eff79bae53dcac9a1fa98f6cdb978fc9d12e7",
       "lines": {
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-preference": [
+          "優先マークを選ぶ！",
+          "優先のマークで！",
+          "優先マークで勝負！"
         ],
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-vira": [
+          "十三勝を狙う！",
+          "十三回勝つ！",
+          "全部取る契約！"
         ]
       }
     }
@@ -71,7 +106,7 @@
       "actors": [
         "high-school-warrior",
         "magic-akari",
-        "magic-rei"
+        "magic-elliot"
       ]
     }
   ]
