@@ -25,7 +25,7 @@ const copy={
  error:['渡り便を読み込めなかった','Could not load the swing relay','わたりびんを よみこめなかった'],
  reload:['再読み込み','Reload','もういちど よむ'],back:['戻る','Back','もどる'],
  left:['左','Left','ひだり'],right:['右','Right','みぎ'],up:['上','Up','うえ'],down:['下','Down','した'],
- lcd:['風紋の渡り便の液晶','Swing relay LCD','わたりびんの がめん'],source:['出典','Source','しゅってん'],build:['ビルド','Build','ビルド'],reference:['参考','reference','さんこう'],menu:['MENU','MENU','MENU'],
+ lcd:['風紋の渡り便の液晶','Swing relay LCD','わたりびんの がめん'],source:['出典','Source','しゅってん'],build:['ビルド','Build','ビルド'],reference:['参考','reference','さんこう'],originalLicense:['原典ライセンス','Original license','もとの ライセンス'],menu:['MENU','MENU','MENU'],
  transfers:['中継','Transfers','つなぎ'],distance:['距離','Distance','きょり'],guideState:['補助','Guide','あんない']
 } as const;
 export type SwingDeviceSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;native:true;compact:boolean};
@@ -139,7 +139,7 @@ export function SwingCloudRelay({embedded=false,paused=false,palette='original',
  <span className="swing-reader">{t(caption)}{state?' '+t('transfers')+' '+state.transfers+'/'+state.goal+'　'+t('distance')+' '+state.distance+'　'+t('guideState')+' '+(state.guide?'ON':'OFF'):''}</span>
  <span className="swing-reader" aria-live="polite">{phase>=2?t(caption):''}</span>
  {status==='error'&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>{t('reload')}</button>}
- {!embedded&&<footer>OBONO / ABA Games · Ball Tour · <a href={base+'SOURCE.txt'}>{t('source')}</a> · <a href={base+'COPYING.txt'}>MIT ({t('reference')})</a> · <a href={base+'BUILD.txt'}>{t('build')}</a></footer>}
+ {!embedded&&<footer>OBONO / ABA Games · Ball Tour · <a href={base+'SOURCE.txt'}>{t('source')}</a> · <a href={base+'COPYING.txt'}>MIT ({t('reference')})</a> · <a href={base+'ORIGINAL-LICENSE.txt'}>{t('originalLicense')}</a> · <a href={base+'BUILD.txt'}>{t('build')}</a></footer>}
  </section>;
 }
 export default SwingCloudRelay;
