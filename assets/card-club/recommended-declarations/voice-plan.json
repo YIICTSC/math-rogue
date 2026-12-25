@@ -4,63 +4,140 @@
   "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
   "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
   "steps": 40,
-  "seed": "cardclub-first-audition",
-  "phase": "Non-public qualified audition only, no main or user playback changes.",
+  "seed": "cardclub-recommended-rf40-production-cross-wave-retake-j",
+  "phase": "Cross-wave retake-j: only 16 missing public declarations from completed artifacts; preserve all accepted clips and exclude active retake-g/h IDs. Same exact integer spelling before explicit counts only; add 回/勝/人 counters.",
   "actors": [
     {
       "id": "high-school-warrior",
-      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。 戦闘時と同じ明瞭で張りのある声の高さ、発声は自然に。",
       "reference": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
       "referenceGitBlob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
       "referenceSHA256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
       "lines": {
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-abundance-declared": [
+          "十三勝を宣言！",
+          "十三回全部勝つ！",
+          "十三回全部取る！"
         ],
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-schwarz": [
+          "全部取る宣言！",
+          "全部取るぞ！",
+          "全トリック取る！"
+        ],
+        "cc-tourne": [
+          "一枚めくるぞ！",
+          "一枚めくって選ぶ！",
+          "一枚めくる契約！"
+        ],
+        "cc-tout": [
+          "九回全部勝つ！",
+          "残りも全部取る！",
+          "九回全部取る！"
         ]
       }
     },
     {
       "id": "magic-akari",
-      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/magic-voices/AKARI/attack-1.ogg",
       "referenceGitBlob": "585c78761dd8140e9050ee62feceaafea7e999f8",
       "referenceSHA256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
       "lines": {
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-abundance": [
+          "九回勝ちます！",
+          "九勝で勝負！",
+          "九回を取る契約！"
+        ]
+      }
+    },
+    {
+      "id": "magic-elliot",
+      "caption": "高校生の男性魔法主人公。礼儀正しく気品のある静かな中低音。星界の記録者らしい距離感と孤独を持ち、希望の台詞には柔らかな光を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/ELLIOT/attack-1.ogg",
+      "referenceGitBlob": "fbcaf580d3e696b45370d16f8302c42e694d4bf8",
+      "referenceSHA256": "a3675002b4c4903739fe80be955eff79bae53dcac9a1fa98f6cdb978fc9d12e7",
+      "lines": {
+        "cc-abundance-trump": [
+          "切り札付きで九回勝つ！",
+          "切り札あり九勝！",
+          "切り札で九回勝つ！"
         ],
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-kieker": [
+          "交換して全勝！",
+          "五回全部勝つ！",
+          "交換して五勝を狙う！"
+        ],
+        "cc-prop": [
+          "二人で八回勝つ！",
+          "二人で八勝！",
+          "相棒と八回勝つ！"
+        ],
+        "cc-siebener-fips": [
+          "七とエースの役を公開！",
+          "4枚の7とエース！",
+          "七の札四枚とエース！"
+        ]
+      }
+    },
+    {
+      "id": "magic-koharu",
+      "caption": "高校生の女性魔法主人公。穏やかで自然体の中音。風のように柔らかく話し、仲間を導く時は落ち着いた芯を見せる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/KOHARU/attack-1.ogg",
+      "referenceGitBlob": "abcba03366496923ec8d643e4957aaf9d267b501",
+      "referenceSHA256": "e5f3526a4bed6cbab9338cedffbe1c3106fa377c671ab0422dc918c902bd8b6b",
+      "lines": {
+        "cc-bianca": [
+          "絵札とエースがゼロ！",
+          "絵札とエースはゼロ！",
+          "エースも絵札もなし！"
+        ],
+        "cc-vira": [
+          "十三勝を狙う！",
+          "十三回全部勝つ！",
+          "全部取る契約！"
+        ]
+      }
+    },
+    {
+      "id": "magic-madoka",
+      "caption": "高校生の女性魔法主人公。内気で知的な若い中音。少し控えめだが研究への情熱があり、勇気を出す場面では声を一段明るくする。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/MADOKA/attack-1.ogg",
+      "referenceGitBlob": "3257e5c28aa4b5ad4a735aa0bedd8c62a379748c",
+      "referenceSHA256": "c1fbd1bf012ab8a30f0d99137dfe842b0b5cdc72104492bb8035e4ee0e4d65be",
+      "lines": {
+        "cc-call": [
+          "コールを選ぶ！",
+          "コールを選びます！",
+          "ここでコール！"
+        ],
+        "cc-preference": [
+          "優先マークを選ぶ！",
+          "優先のマークで！",
+          "優先マークで勝負！"
+        ],
+        "cc-vira": [
+          "十三勝を狙う！",
+          "十三回全部勝つ！",
+          "全部取る契約！"
         ]
       }
     },
     {
       "id": "magic-rei",
-      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/magic-voices/REI/attack-1.ogg",
       "referenceGitBlob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
       "referenceSHA256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
       "lines": {
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-nine": [
+          "九回勝ちます！",
+          "九回の勝ちを狙う！",
+          "九回は勝つ！"
         ],
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-ulti": [
+          "最後は切り札の7で！",
+          "最後の7で勝負！",
+          "切り札の7で最後を取る！"
         ]
       }
     }
@@ -70,7 +147,15 @@
       "id": 0,
       "actors": [
         "high-school-warrior",
-        "magic-akari",
+        "magic-madoka",
+        "magic-akari"
+      ]
+    },
+    {
+      "id": 1,
+      "actors": [
+        "magic-elliot",
+        "magic-koharu",
         "magic-rei"
       ]
     }
