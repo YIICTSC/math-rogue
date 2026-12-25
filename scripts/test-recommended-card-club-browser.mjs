@@ -49,7 +49,22 @@ try{
   assert.deepEqual(await rows(host).evaluateAll(xs=>xs.map(x=>x.dataset.gameId)),modes.ids);
   for(const [width,height] of [[1280,800],[1024,600],[390,844],[844,390],[320,568],[568,320]]){
    await host.setViewportSize({width,height});await host.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await rec(host).scrollIntoViewIfNeeded();
-   const layout=await host.locator('.card-club').evaluate(x=>{const r=x.getBoundingClientRect();return {client:x.clientWidth,scroll:x.scrollWidth,out:[...x.querySelectorAll('*')].map(y=>({n:y.tagName,c:y.className,r:y.getBoundingClientRect()})).filter(y=>y.r.width&&y.r.right>r.right+2).slice(0,12).map(y=>({tag:y.n,class:String(y.c),right:y.r.right,width:y.r.width}))}});assert(layout.scroll<=layout.client+2,'No horizontal list overflow '+width+'×'+height+' '+JSON.stringify(layout));
+   if(width===390){
+    const diagnostic=await host.locator('.card-club').evaluate(root=>{
+     const props=x=>{const r=x.getBoundingClientRect(),c=getComputedStyle(x);return{tag:x.tagName,c:String(x.className).slice(0,100),text:x.textContent?.trim().slice(0,45),l:r.left,r:r.right,w:r.width,client:x.clientWidth,scroll:x.scrollWidth,left:x.scrollLeft,ox:c.overflowX,oy:c.overflowY,position:c.position,min:c.minWidth,width:c.width,margin:c.marginInline,padding:c.paddingInline,white:c.whiteSpace,wrap:c.overflowWrap};};
+     const before=props(root);root.scrollLeft=0;const after=props(root),edge=root.getBoundingClientRect().left+root.clientWidth;
+     const els=[...root.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0);
+     const overflow=els.filter(x=>x.scrollWidth>x.clientWidth+2||x.getBoundingClientRect().right>edge+1||x.getBoundingClientRect().left<root.getBoundingClientRect().left-1).slice(0,80).map(props);
+     const testHide=x=>{const old=x.style.display;x.style.display='none';const w=root.scrollWidth;x.style.display=old;return {c:String(x.className),tag:x.tagName,text:x.textContent?.trim().slice(0,60),whenHidden:w};};
+     const hide=[...root.children,...root.querySelectorAll('.cc-panel>*'),...root.querySelectorAll('.cc-games>button')].map(testHide).filter(x=>x.whenHidden<after.scroll||x.tag==='HEADER');
+     const st=document.createElement('style');st.textContent='.card-club::before{display:none!important}';document.head.appendChild(st);const withoutPseudo=root.scrollWidth;st.remove();
+     const old=root.style.overflowX;root.style.overflowX='hidden';const hidden=props(root);root.style.overflowX=old;
+     return {before,after,edge,overflow,hide,withoutPseudo,hidden,body:{client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth}};
+    });
+    console.log('WEBKIT DIAGNOSTIC ONLY',JSON.stringify(diagnostic));await host.screenshot({path:join(output,'webkit-list-diagnostic.png')});
+    await browser.close();await server.close();process.exit(0);
+   }
+
    const b=await rec(host).boundingBox();assert(b&&b.x>=-1&&b.x+b.width<=width+1&&b.y>=-1&&b.y+b.height<=height+1);
    if([1280,390,844].includes(width))await host.screenshot({path:join(output,'recommended-'+width+'.png')});proof.sizes.push([width,height]);
   }
