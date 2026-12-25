@@ -246,7 +246,10 @@
       "ゲームを宣言！",
       "ゲームです！",
       "ゲーム契約で勝負！",
-      "ゲームを宣言します！"
+      "ゲームを宣言します！",
+      "ゲーム契約で！",
+      "ゲームを選びます！",
+      "ゲームで勝負！"
     ],
     "cc-tourne": [
       "トゥルネ！",
@@ -258,7 +261,8 @@
       "一枚めくる契約！",
       "札をめくって切札を決める！",
       "一枚めくるぞ！",
-      "一枚めくって選ぶ！"
+      "一枚めくって選ぶ！",
+      "一枚をめくります！"
     ],
     "cc-nolo": [
       "ノロ！",
@@ -278,21 +282,26 @@
       "グラン・トゥルネで勝負！",
       "黒いエース二枚の契約！",
       "黒のエース二枚で勝負！",
-      "グラン・トゥルネ、黒エース契約！"
+      "グラン・トゥルネ、黒エース契約！",
+      "黒エース二枚の契約！"
     ],
     "cc-solo": [
       "ソロ！",
       "ソロを宣言！",
       "ソロです！",
       "ソロ契約で勝負！",
-      "ソロで挑戦します！"
+      "ソロで挑戦します！",
+      "一人で勝負！",
+      "ソロを選びます！"
     ],
     "cc-pure-nolo": [
       "ピュア・ノロ！",
       "ピュア・ノロを宣言！",
       "ピュア・ノロです！",
       "ピュア・ノロで勝負！",
-      "交換なしのノロ契約！"
+      "交換なしのノロ契約！",
+      "交換せずに全敗を狙う！",
+      "交換なしで一つも勝たない！"
     ],
     "cc-open-nolo": [
       "オープン・ノロ！",
@@ -309,7 +318,9 @@
       "セルフを宣言！",
       "セルフです！",
       "セルフ、同じ値で！",
-      "同じ競り値で受けます！"
+      "同じ競り値で受けます！",
+      "同じ値で受けます！",
+      "同じ値で！"
     ],
     "cc-tout": [
       "トゥ！",
@@ -346,7 +357,8 @@
       "コップを宣言！",
       "コップです！",
       "コップ、提案を受けます！",
-      "提案を受けます！"
+      "提案を受けます！",
+      "提案を引き受けます！"
     ],
     "cc-abundance": [
       "アバンダンス！",
@@ -383,7 +395,8 @@
       "十三トリック全部取る！",
       "全部のトリックを取る！",
       "十三勝を宣言！",
-      "十三回全部取る！"
+      "十三回全部取る！",
+      "全勝の契約で！"
     ],
     "cc-hold": [
       "ホールド！",
@@ -444,7 +457,9 @@
       "オープンで！",
       "オープンです！",
       "オープン、公開契約！",
-      "公開契約でいきます！"
+      "公開契約でいきます！",
+      "公開で勝負！",
+      "オープン契約で！"
     ],
     "cc-parti": [
       "基本ゲーム！",
@@ -617,7 +632,9 @@
       "五回全部取る契約！",
       "交換して全勝！",
       "五回全部勝つ！",
-      "交換して五勝を狙う！"
+      "交換して五勝を狙う！",
+      "交換して全部勝つ！",
+      "交換で五回全部取る！"
     ],
     "cc-siebener-fips": [
       "ジーベナー・フィプス！",
@@ -635,7 +652,8 @@
       "七の札四枚とエース！",
       "ななとエースの役を公開！",
       "7の札とエースを公開！",
-      "7の札四枚とエース！"
+      "7の札四枚とエース！",
+      "ななが四枚とエース！"
     ],
     "cc-six": [
       "シックス！",
@@ -714,7 +732,8 @@
       "コプミゼールの契約で！",
       "交換して全敗を狙う！",
       "交換後に一勝もしない！",
-      "交換して全敗の契約！"
+      "交換して全敗の契約！",
+      "交換後に一つも勝たない！"
     ],
     "cc-tringel": [
       "トリンイェル！",
@@ -724,7 +743,9 @@
       "トリンイェルで競ります！",
       "三枚めくる契約！",
       "三枚から切札を選ぶ！",
-      "三枚の切札候補で勝負！"
+      "三枚の切札候補で勝負！",
+      "三枚をめくります！",
+      "三枚めくって選ぶ！"
     ],
     "cc-vira": [
       "ビラ！",
@@ -737,7 +758,8 @@
       "全部のトリックを取ります！",
       "十三勝を狙う！",
       "十三回勝つ！",
-      "全部取る契約！"
+      "全部取る契約！",
+      "全トリックを取る！"
     ],
     "cc-petite-misere": [
       "プチ・ミゼール！",
@@ -872,7 +894,8 @@
       "切り札なしのボティファーラ！",
       "切札なしで勝負！",
       "切札なしの契約！",
-      "切札なしでいきます！"
+      "切札なしでいきます！",
+      "切り札なしでいきます！"
     ],
     "cc-sant-vicens": [
       "サン・ビセンス！",
@@ -1868,6 +1891,70 @@
         "magic-soma/cc-quinte"
       ],
       "numeralPolicy": "Exact identical integer value before explicit Japanese counters 枚/点/倍/トリック/回/勝/人 only. Same QA; no phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-wave-retake-l",
+      "head": "f91c376800ed98acb20bf961656f9303c9233465",
+      "tree": "ba4639196fcc33151b7de8028732221fc50e2b88",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-l",
+      "runId": 51761770920,
+      "planSHA256": "76fc162f8e8f53db12b725d991da13baff4b71a13be3275f47f4b0403b856204",
+      "identities": [
+        "high-school-warrior/cc-abundance-declared",
+        "high-school-warrior/cc-kieker",
+        "high-school-warrior/cc-kop-misere",
+        "high-school-warrior/cc-twenty-hundred",
+        "high-school-warrior/cc-vingel",
+        "magic-elliot/cc-siebener-fips",
+        "magic-elliot/cc-vira",
+        "magic-madoka/cc-99-declare",
+        "magic-madoka/cc-bete",
+        "magic-madoka/cc-cop",
+        "magic-madoka/cc-game",
+        "magic-madoka/cc-grand-tourne",
+        "magic-madoka/cc-null",
+        "magic-madoka/cc-open",
+        "magic-madoka/cc-prop",
+        "magic-madoka/cc-pure-nolo",
+        "magic-madoka/cc-schwarz",
+        "magic-madoka/cc-self",
+        "magic-madoka/cc-tourne",
+        "magic-madoka/cc-tout",
+        "magic-mirai/cc-grand-tourne",
+        "magic-rei/cc-grand-tourne",
+        "magic-rei/cc-solo",
+        "magic-sakuya/cc-99-declare",
+        "magic-sakuya/cc-grand-tourne",
+        "magic-sakuya/cc-tourne",
+        "magic-sera/cc-grand-tourne",
+        "magic-sera/cc-schwarz",
+        "magic-sera/cc-tout",
+        "magic-shizuku/cc-betli",
+        "magic-shizuku/cc-coinche",
+        "magic-shizuku/cc-forty-hundred",
+        "magic-shizuku/cc-surcoinche",
+        "magic-shizuku/cc-tringel",
+        "magic-shizuku/cc-twenty-hundred",
+        "magic-shizuku/cc-vingel",
+        "magic-soma/cc-betli",
+        "magic-soma/cc-coinche",
+        "magic-soma/cc-durchmars",
+        "magic-soma/cc-forty-hundred",
+        "magic-soma/cc-surcoinche",
+        "magic-soma/cc-tringel",
+        "magic-soma/cc-ulti",
+        "magic-soma/cc-vingel",
+        "magic-tsubasa/cc-durchmars",
+        "magic-tsubasa/cc-surcoinche",
+        "magic-tsubasa/cc-tringel",
+        "magic-tsubasa/cc-vingel",
+        "magic-yamato/cc-botifarra",
+        "magic-yamato/cc-coinche",
+        "magic-yamato/cc-ouvert",
+        "magic-yamato/cc-tringel",
+        "magic-yamato/cc-vingel"
+      ],
+      "numeralPolicy": "same exact integer counters only; natural rule-equivalent text; fixed same-character references"
     }
   ],
   "contextualUnstartedBatches": [
