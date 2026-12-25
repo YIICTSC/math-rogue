@@ -1,0 +1,41 @@
+name: Verify deployed Card Club declaration speech (isolated public QA)
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-public-proof']
+    paths:
+      - '.github/workflows/card-club-recommended-public-proof.yml'
+      - 'scripts/test-card-club-public-release.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: card-club-recommended-public-proof
+  cancel-in-progress: false
+jobs:
+  public-qa:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/card-club-recommended-declarations-public-proof'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+      - uses: pnpm/action-setup@v4
+        with: {version: 11.19.0}
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play actual deployed sites using fresh isolated profiles and real legal UI actions
+        run: node scripts/test-card-club-public-release.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-club-public-release-proof
+          path: public-card-club-release-proof
+          if-no-files-found: ignore
+          retention-days: 7
