@@ -73,9 +73,18 @@ try{
    return values;
   };
   const launch=async()=>{await step(32);await want('running',1);await want('clock',0);};
-  const finish=async()=>{for(let guard=0;guard<50;guard++){
-   if(!await n('running'))return await state();await advance(1);
-  }throw Error('Batch never resolved');};
+  const finish=async()=>{
+   // Observe one atomic batch snapshot: WebKit can commit the terminal RAF
+   // between a separate running read and the next tick calculation. Every
+   // caller still verifies the actual chronological receiver or failure result.
+   for(let guard=0;guard<500;guard++){
+    const q=await state();
+    if(!q.running)return q;
+    assert.equal(q.phase,0,'active batch must be live');
+    assert(q.clock<=32,'active packet batch exceeded its real transit horizon');
+    await page.clock.runFor(17);
+   }throw Error('Batch never resolved');
+  };
   return {page,root,lcd,val,n,want,send,advance,step,stream,configure,launch,finish,state,errors};
  }
  const qa=p=>p.evaluate(()=>window.signalProof);
