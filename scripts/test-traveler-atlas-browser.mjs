@@ -21,7 +21,14 @@ let browser,page;const errors=[];
 try{
  await server.listen();browser=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage']});
  page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'ja-JP'});page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
- await page.addInitScript(()=>{localStorage.setItem('pixel_spire_bgm_mode_v1','STUDY');localStorage.setItem('pixel_spire_problem_set_view_v1','standard');});
+ await page.addInitScript(()=>{
+  // An anonymous, isolated QA profile with the real earned-count unlock. No
+  // debug-preview overlay and no actual user's storage/session is accessed.
+  localStorage.setItem('pixel_spire_bgm_mode_v1','STUDY');localStorage.setItem('pixel_spire_problem_set_view_v1','standard');
+  localStorage.setItem('pixel_spire_first_adventure_started_v1','true');localStorage.setItem('pixel_spire_math_correct_count_v1','7000');
+  localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+  localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学1年生',dailyAssignmentLanguageMode:'JAPANESE'}));
+ });
  const base='http://127.0.0.1:'+server.httpServer.address().port;
  const field=()=>page.locator('.pr-field');
  const button=names=>page.getByRole('button',{name:names,exact:true}).filter({visible:true});
@@ -40,11 +47,14 @@ try{
  async function choose(g,k){await group(g).click();await tab(k).click();assert.equal(await page.locator('[data-pr-journal]').getAttribute('data-pr-tab'),k);}
  const close=async()=>{await page.locator('.pr-journal-window [data-pr-close]').click();await page.locator('[data-pr-journal]').waitFor({state:'hidden'});};
  // Real application launcher, normal problem selection, title, hero and save slot.
- await page.goto(base+'/?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT',{waitUntil:'domcontentloaded'});
- const age=page.getByRole('button',{name:/^(Grade 6|小学6年生|しょうがく6ねんせい)$/}).first();
- await Promise.race([page.locator('.mini-launcher:visible').waitFor({timeout:75000}),age.waitFor({timeout:75000}).then(()=>age.click())]);
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+ const menu=page.locator('.start-menu-root').getByRole('button',{name:/^(ミニゲーム|Mini.?games)$/i});
+ await menu.waitFor({timeout:90000});
+ const letter=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
+ if(await letter.isVisible())await letter.click();
  const profile=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');if(await profile.count())await profile.locator('button').last().click();
- await page.locator('.mini-game-select-card').filter({hasText:/知識の旅人|Knowledge Travelers/}).click();
+ await menu.click();await page.locator('.mini-launcher').waitFor();
+ const entry=page.locator('[data-mini-game-id="PIXEL_RPG"]');assert.equal(await entry.getAttribute('data-mini-game-locked'),null);await entry.click();
  const modeSelect=page.locator('.main-mode-selection-screen'),defer=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
  await modeSelect.or(defer).first().waitFor();if(await defer.isVisible())await defer.click();await modeSelect.waitFor();
  const normal=modeSelect.getByRole('button',{name:/^(通常問題へ|Normal Problems)$/});if(await normal.isVisible())await normal.click();

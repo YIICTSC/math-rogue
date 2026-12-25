@@ -32,6 +32,11 @@ try {
   await page.addInitScript(()=>{
     // This long legacy gameplay regression explicitly validates the OLD score.
     localStorage.setItem('pixel_spire_bgm_mode_v1','OLD');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+    localStorage.setItem('pixel_spire_math_correct_count_v1','7000');
+    localStorage.setItem('pixel_spire_problem_set_view_v1','standard');
+    if(!localStorage.getItem('pixel_spire_language_mode_v1'))localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH');
+    if(!localStorage.getItem('pixel_spire_student_profile_v1'))localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'Grade 1',dailyAssignmentLanguageMode:'ENGLISH'}));
     Object.defineProperty(navigator,'getGamepads',{value:()=>window.__pixelTestPad?[window.__pixelTestPad]:[]});
   });
   const button=(names)=>page.getByRole('button',{name:names,exact:true}).filter({visible:true});
@@ -43,15 +48,24 @@ try {
   };
   const shot=(name)=>page.screenshot({path:join(output,name+'.png')});
   async function boot(screen='MINI_GAME_SELECT'){
-    await page.goto(base+'/?adminDebug=1&gamepadTestScreen='+screen,{waitUntil:'domcontentloaded'});
-    await page.bringToFront();
-    const age=page.getByRole('button',{name:/^(Grade 6|小学6年生|しょうがく6ねんせい)$/}).first();
-    await Promise.race([
-      page.locator('.pixel-rpg:visible,.mini-launcher:visible').waitFor({timeout:75000}),
-      age.waitFor({timeout:75000}).then(()=>age.click()),
-    ]);
+    await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.bringToFront();
+    const menu=page.locator('.start-menu-root').getByRole('button',{name:/^(ミニゲーム|Mini.?games)$/i});
+    await menu.waitFor({timeout:90000});
+    const letter=page.locator('.assignment-letter-actions').getByRole('button',{name:/あとで|Later/i});
+    if(await letter.isVisible())await letter.click();
     const prompt=page.locator('[data-gamepad-initial-scope=online-profile-register]:visible');
     if(await prompt.count())await prompt.locator('button').last().click();
+    await menu.click();await page.locator('.mini-launcher').waitFor();
+    if(screen==='MINI_GAME_PIXEL_RPG'){
+      await page.locator('[data-mini-game-id="PIXEL_RPG"]').click();
+      const mode=page.locator('.main-mode-selection-screen');
+      await mode.or(letter).first().waitFor();if(await letter.isVisible())await letter.click();await mode.waitFor();
+      const normal=mode.getByRole('button',{name:/^(通常問題へ|Normal Problems)$/});if(await normal.isVisible())await normal.click();
+      const addition=mode.getByRole('button',{name:/2.Digit Addition|[２2]ケタ.*たし/i}).first();
+      if(!await addition.isVisible())await mode.locator('.mode-category-button').filter({hasText:/^(Arithmetic|計算|けいさん)$/i}).first().click();
+      await addition.click();if(await mode.isVisible())await mode.getByRole('button',{name:/この条件で開始|このじょうけんで|Start with/i}).click();
+      await page.locator('.pr-title h1').waitFor({timeout:75000});
+    }
   }
   async function finishDialog(){
     for(let i=0;i<12&&await page.locator('.pr-story:visible').count();i++){
