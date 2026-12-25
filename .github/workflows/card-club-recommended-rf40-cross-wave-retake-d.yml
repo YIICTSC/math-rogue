@@ -1,0 +1,59 @@
+name: Card Club special declaration Irodori RF40 cross-wave retake d
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-rf40-cross-wave-retake-d']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-recommended-declarations-cross-wave-retake-d
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/card-club-recommended-declarations-rf40-cross-wave-retake-d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1]
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/irodori-card-club-recommended-rf.py
+            assets/card-club/recommended-declarations
+            public/sfx/high-school-voices
+            public/sfx/magic-voices
+      - name: Validate exact same-character battle references and approved dialogue scope
+        run: python3 scripts/irodori-card-club-recommended-rf.py --plan
+      - name: Prepare pinned official Irodori CPU and speech QA
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+          python3 -m venv "$RUNNER_TEMP/asr"
+          "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Retake only 39 missing actor-specific declarations; strict qualify
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-card-club-recommended-rf.py --shard ${{ matrix.shard }} --upstream "$RUNNER_TEMP/irodori" --asr-python "$RUNNER_TEMP/asr/bin/python" --out speech
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-club-recommended-qualified-cross-wave-retake-d-s${{ matrix.shard }}
+          path: |
+            speech/accepted/
+            speech/ledger.json
+          if-no-files-found: warn
+          retention-days: 7
+# User-authorized fictional-character speech only; no app deployment.
