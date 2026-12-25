@@ -1,7 +1,7 @@
 name: Rush four cabinet host and asset proof (170–173)
 on:
   push:
-    branches: [codex/mini-game-rush-audio-visual-173-four-cabinet-batch]
+    branches: [codex/mini-game-rush-audio-visual-173-four-cabinet-batch, codex/rush-173-integration-preflight]
   workflow_dispatch:
 permissions:
   contents: read
