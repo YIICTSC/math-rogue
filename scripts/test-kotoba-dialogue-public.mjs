@@ -13,7 +13,11 @@ const counter=p=>p.locator('.kl-dialogue-next>span').first().innerText();
 const save=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),saveKey);
 async function entry(p){
  // Real normal user route, not a debug or test-only entry.
- await btn(p,'ミニゲーム').waitFor({timeout:120000});await btn(p,'ミニゲーム').click();
+ await btn(p,'ミニゲーム').waitFor({timeout:120000});
+ await p.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+ // The real first-use web-time notice is an ordinary user-visible dialog.
+ const notice=btn(p,'わかった！');try{await notice.waitFor({state:'visible',timeout:5000});await notice.click();}catch(error){if(error.name!=='TimeoutError'||await notice.isVisible())throw error;}
+ await btn(p,'ミニゲーム').click();
  const tile=p.locator('[data-mini-game-id="KOTOBA_LIFE"]');await tile.waitFor({timeout:30000});assert.equal(await tile.getAttribute('data-mini-game-locked'),null);
  await tile.click();
  await p.getByRole('heading',{name:'モード選択',exact:true}).waitFor();
