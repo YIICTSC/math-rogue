@@ -1060,5 +1060,29 @@
     "digest": "e873a2156ea3d9dd5bce59c2f03b387446d2e2968a4026853622651a2071fa16",
     "bytes": 452,
     "evidence": "Actual short variant 0 after two rotations, moves 2, remaining 4, matched 2/4, cursor 2, target and active orientations still visibly different. Official Chromium/WebKit capture."
+  },
+  "lab/pocket-star-sigil-atelier": {
+    "file": "lab--pocket-star-sigil-atelier.webp",
+    "digest": "8c2715713767ef9cf45f16d2647194f0f785702d95ea62d050d22c6f4859a497",
+    "bytes": 2086,
+    "evidence": "Actual short field after first square-outline layer at (5,6), stamped=1; second size-3 rotated shape preview at (9,6), not yet stamped. Exact official canvas pixels."
+  },
+  "lab/pocket-size-matters-area-studio": {
+    "file": "lab--pocket-size-matters-area-studio.webp",
+    "digest": "6b2c770570bfdebbe9fb099083dcbb1327259aaf0aceee2aadcbf412aabf3fd0",
+    "bytes": 1300,
+    "evidence": "Actual short native tick 1, cursor 1 over area 9 against 8; no answer submitted, filled-cell shapes remain visible. Exact official canvas."
+  },
+  "roof/pocket-observatory-balloon": {
+    "file": "roof--pocket-observatory-balloon.webp",
+    "digest": "5030b820abf4479dc2a6d165eb5f8d7491e4254c03db3bad0915c61d63779106",
+    "bytes": 560,
+    "evidence": "Actual short variant 0, frame 54, phase 2 (compression), stroke 2, plate 432, air 3240, streak 2. Official 128×64 canvas captured losslessly at 2x."
+  },
+  "lab/pocket-panfish-observation-tank": {
+    "file": "lab--pocket-panfish-observation-tank.webp",
+    "digest": "e13c463be06e66d23ff333daa3c77b6e24b3ab46bc0645ea343aeee398dd1bca",
+    "bytes": 2068,
+    "evidence": "Actual short at native tick 4, x5 depth2, found=1 observed=1 and lastEvent=1, one further distinct species remaining, original monochrome palette. Official exact LCD."
   }
 }

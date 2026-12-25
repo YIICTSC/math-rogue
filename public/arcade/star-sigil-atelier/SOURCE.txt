@@ -1,0 +1,10 @@
+Star Sigil Atelier / 星紋の製図室
+
+Original independent Learning Rogue educational puzzle. 
+Inspiration credit: inajob (ina_ani), APPRENTICE WIZARD (2020, Arduboy Game Jam 5), MIT.
+https://github.com/inajob/arduboy-apprentice-wizard/tree/a3f3a1d95deb3d4caf559e84969288499a23241f
+Pinned LICENSE b895c1b5133175040da62d2c5d75a7a5d8e90922 (COPYING.txt)
+Pinned README.md a442652e3151b4cc3c6e4bbe12c6964a7a270c46
+First-party public rule explanation:
+https://inajob.hatenablog.jp/entry/release-apprentice-wizard (2020-08-23)
+Only the public factual idea of composing a target from independently selected, moved, rotated and scaled shapes is referenced. No original source, target layouts, design, code, art, fonts, sound, ROM, wording or implementation copied. New additive raster composition, finite ink budget, actual undo and eight newly authored geometry sets. Silent.

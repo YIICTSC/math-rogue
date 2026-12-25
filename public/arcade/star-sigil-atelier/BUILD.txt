@@ -1,0 +1,8 @@
+Independent C11 integer raster puzzle, 13x13 cells, 30Hz.
+From repository root:
+  sh scripts/build-star-sigil.sh
+  SIGIL_NATIVE=1 sh scripts/build-star-sigil.sh /tmp/sigil-native
+  node scripts/test-star-sigil-native.mjs /tmp/sigil-native public/arcade/star-sigil-atelier/core.wasm
+Pinned compiler for CI: clang/lld 19.1.7, --target=wasm32, -O2, no standard library.
+scripts/test-star-sigil-browser.mjs verifies the actual 2:1 pocket cabinet and captures a gameplay thumbnail from the canvas.
+All patterns and presentation are original. No upstream game files.

@@ -32,7 +32,7 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch161Modes.filter(m=>m.type===only):batch161Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const later165=new Set(["lab/pocket-prism-ball-lab","lab/pocket-newblocks-atelier-rows","yard/pocket-seed-train-observatory","lab/pocket-keyway-archive","yard/pocket-dewdrop-colony","lab/pocket-microcity-campus-grid","yard/pocket-lantern-shelter","lab/pocket-seed-bounce-rescue","roof/pocket-jumping-jack-windgate","lab/pocket-prism-cargo-path","yard/pocket-sky-harvest","yard/pocket-tri-form-relay","yard/pocket-banana-reaper-orchard-bell","yard/pocket-radical-gear-workshop","lab/pocket-alignment-twinstone","lab/pocket-shape-rotation-atelier"]);
+const later165=new Set(["lab/pocket-prism-ball-lab","lab/pocket-newblocks-atelier-rows","yard/pocket-seed-train-observatory","lab/pocket-keyway-archive","yard/pocket-dewdrop-colony","lab/pocket-microcity-campus-grid","yard/pocket-lantern-shelter","lab/pocket-seed-bounce-rescue","roof/pocket-jumping-jack-windgate","lab/pocket-prism-cargo-path","yard/pocket-sky-harvest","yard/pocket-tri-form-relay","yard/pocket-banana-reaper-orchard-bell","yard/pocket-radical-gear-workshop","lab/pocket-alignment-twinstone","lab/pocket-shape-rotation-atelier","lab/pocket-star-sigil-atelier","lab/pocket-size-matters-area-studio","roof/pocket-observatory-balloon","lab/pocket-panfish-observation-tank"]);
 const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later165.has(k));
 const newKeys=new Set(batch161Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));

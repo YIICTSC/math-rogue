@@ -3383,6 +3383,290 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "lab/pocket-star-sigil-atelier",
+ "shell": ".star-sigil-atelier",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 40,
+ "ready": {
+  "attr": "data-sigil-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-sigil-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short field after first square-outline layer at (5,6), stamped=1; second size-3 rotated shape preview at (9,6), not yet stamped. Exact official canvas pixels.",
+ "witness": {
+  "attr": "data-sigil-stamped",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-size-matters-area-studio",
+ "shell": ".size-matters-area-studio",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-area-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-area-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short native tick 1, cursor 1 over area 9 against 8; no answer submitted, filled-cell shapes remain visible. Exact official canvas.",
+ "witness": {
+  "attr": "data-area-cursor",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-area-ticks",
+    "equals": "1"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "roof/pocket-observatory-balloon",
+ "shell": ".observatory-balloon",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-balloon-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-balloon-phase",
+  "values": [
+   "2"
+  ]
+ },
+ "evidence": "Actual short variant 0, frame 54, phase 2 (compression), stroke 2, plate 432, air 3240, streak 2. Official 128×64 canvas captured losslessly at 2x.",
+ "witness": {
+  "attr": "data-balloon-plate",
+  "values": [
+   "432"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 60,
+   "until": {
+    "attr": "data-balloon-strokes",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 1500,
+   "until": {
+    "attr": "data-balloon-phase",
+    "equals": "0"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 60,
+   "until": {
+    "attr": "data-balloon-strokes",
+    "equals": "2"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 1500,
+   "until": {
+    "attr": "data-balloon-plate",
+    "equals": "432"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-panfish-observation-tank",
+ "shell": ".panfish-observation-tank",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-panfish-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-panfish-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short at native tick 4, x5 depth2, found=1 observed=1 and lastEvent=1, one further distinct species remaining, original monochrome palette. Official exact LCD.",
+ "witness": {
+  "attr": "data-panfish-found",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-panfish-ticks",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-panfish-ticks",
+    "equals": "2"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-panfish-ticks",
+    "equals": "3"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-panfish-ticks",
+    "equals": "4"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
  "id": "yard/pocket-banana-reaper-orchard-bell",
  "shell": ".banana-reaper-orchard-bell",
  "mode": "short",

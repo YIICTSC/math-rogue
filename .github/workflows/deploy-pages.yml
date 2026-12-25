@@ -105,6 +105,7 @@ on:
       - codex/mini-game-rush-audio-visual-169-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-173-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-177-four-cabinet-batch
+      - codex/mini-game-rush-audio-visual-181-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-82-cloud-notebook-codex
       - codex/mini-game-rush-audio-visual-82-ios-layout
       - codex/mini-game-rush-audio-visual-81-komorebi-shadow-press-codex
@@ -208,6 +209,34 @@ jobs:
 
       - name: Remove source assets from Pages artifact
         run: pnpm run cleanup:dist-assets
+
+      - name: Report cleaned Pages artifact size (informational only)
+        continue-on-error: true
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = 'dist';
+          const groups = new Map();
+          let files = 0, bytes = 0, skippedLinks = 0;
+          function walk(dir, parents = []) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full, [...parents, entry.name]);
+              else if (entry.isFile()) {
+                const size = fs.statSync(full).size;
+                const prefix = parents.slice(0, 2).join('/') || '(root)';
+                const group = groups.get(prefix) || { prefix, bytes: 0, files: 0 };
+                group.bytes += size; group.files++;
+                groups.set(prefix, group);
+                bytes += size; files++;
+              } else if (entry.isSymbolicLink()) skippedLinks++;
+            }
+          }
+          walk(root);
+          const top10 = [...groups.values()].sort((a, b) => b.bytes - a.bytes || a.prefix.localeCompare(b.prefix, 'en')).slice(0, 10);
+          console.log('PAGES_DIST_REPORT=' + JSON.stringify({ bytes, files, skippedLinks, top10 }));
+          NODE
 
       - name: Verify packaged Pocket notices and production subpath
         run: |

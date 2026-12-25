@@ -126,6 +126,18 @@ export const pocketDistributions = [
   { core: 'arcade/shape-rotation-atelier/core.wasm', required: true, notices: [
     'arcade/shape-rotation-atelier/COPYING.txt', 'arcade/shape-rotation-atelier/SOURCE.txt', 'arcade/shape-rotation-atelier/BUILD.txt',
   ]},
+  { core: 'arcade/star-sigil-atelier/core.wasm', required: true, notices: [
+    'arcade/star-sigil-atelier/COPYING.txt', 'arcade/star-sigil-atelier/SOURCE.txt', 'arcade/star-sigil-atelier/BUILD.txt',
+  ]},
+  { core: 'arcade/size-matters-area-studio/core.wasm', required: true, notices: [
+    'arcade/size-matters-area-studio/COPYING.txt', 'arcade/size-matters-area-studio/SOURCE.txt', 'arcade/size-matters-area-studio/BUILD.txt',
+  ]},
+  { core: 'arcade/observatory-balloon/core.wasm', required: true, notices: [
+    'arcade/observatory-balloon/COPYING.txt', 'arcade/observatory-balloon/SOURCE.txt', 'arcade/observatory-balloon/BUILD.txt',
+  ]},
+  { core: 'arcade/panfish-observation-tank/core.wasm', required: true, notices: [
+    'arcade/panfish-observation-tank/COPYING.txt', 'arcade/panfish-observation-tank/SOURCE.txt', 'arcade/panfish-observation-tank/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },
