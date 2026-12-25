@@ -1,0 +1,163 @@
+name: Assemble verified Irodori card declaration voices (isolated branch only)
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-aggregate']
+    paths:
+      - 'assets/card-club/recommended-declarations/artifact-receipts.json'
+      - 'assets/card-club/recommended-declarations/preconversion-receipts.json'
+      - '.github/workflows/card-club-recommended-declarations-aggregate.yml'
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: card-club-recommended-declarations-aggregate
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/voice/card-club-recommended-declarations-aggregate'
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+          sparse-checkout: |
+            assets/card-club/recommended-declarations
+            public/sfx/table-declarations
+            public/sfx/card-club-recommended-declarations
+            public/sfx/high-school-voices
+            public/sfx/magic-voices
+            public/android-asset-pack-manifest.json
+            src/data
+            src/generated/androidAssetPackVersions.ts
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Confirm exact source and download only pinned qualified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/voice/card-club-recommended-declarations-aggregate'
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git ls-remote --refs origin "$GITHUB_REF" | cut -f1)" = "$EXPECTED_HEAD"
+          mkdir -p "$RUNNER_TEMP/card-voice-artifacts"
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          root=Path('assets/card-club/recommended-declarations')
+          receipt=json.loads((root/'artifact-receipts.json').read_text())
+          assert hashlib.sha256((root/'generation-plan.json').read_bytes()).hexdigest()==receipt['generationPlanSHA256']
+          repo=os.environ['GITHUB_REPOSITORY']
+          assert repo=='YIICTSC/math-rogue'
+          target=Path(os.environ['RUNNER_TEMP'])/'card-voice-artifacts'
+          for item in receipt['artifacts']:
+              ident=int(item['artifactId']);api=f'repos/{repo}/actions/artifacts/{ident}'
+              a=json.loads(subprocess.run(['gh','api',api],check=True,capture_output=True,text=True).stdout)
+              run=a['workflow_run']
+              assert not a['expired'] and a['id']==ident and a['name']==item['artifactName']
+              assert run['id']==item['runId'] and run['head_sha']==item['headSHA'] and run['head_branch']==item['branch']
+              assert a['digest']=='sha256:'+item['zipSHA256']
+              assert item['branch'].startswith('voice/card-club-recommended-declarations-rf40-')
+              dest=target/f'artifact-{ident}.zip'
+              with dest.open('wb') as f:subprocess.run(['gh','api',api+'/zip'],check=True,stdout=f)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
+              print('Verified official artifact',ident,item['artifactName'],len(item['acceptedKeys']))
+          PY
+      - name: Obtain and validate prior official OGG conversion archive when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/card-voice-preconverted"
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess,zipfile
+          from pathlib import Path
+          base=Path('assets/card-club/recommended-declarations')
+          p=base/'preconversion-receipts.json'
+          if not p.is_file():raise SystemExit(0)
+          receipts=json.loads(p.read_text())['archives']
+          source=json.loads((base/'artifact-receipts.json').read_text())
+          sourcekeys={k for r in source['artifacts'] for k in r['acceptedKeys']}
+          seen=set();target=Path(os.environ['RUNNER_TEMP'])/'card-voice-preconverted'
+          for item in receipts:
+              ident=int(item['artifactId']);api=f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{ident}'
+              a=json.loads(subprocess.run(['gh','api',api],check=True,capture_output=True,text=True).stdout)
+              run=a['workflow_run']
+              assert not a['expired'] and a['id']==ident and a['name']==item['artifactName']
+              assert run['id']==item['runId'] and run['head_sha']==item['headSHA'] and run['head_branch']==item['branch']
+              assert item['branch'].startswith('voice/card-club-recommended-declarations-ogg-preconversion-')
+              assert a['digest']=='sha256:'+item['zipSHA256']
+              dest=target/f'preconverted-{ident}.zip'
+              with dest.open('wb') as f:subprocess.run(['gh','api',api+'/zip'],check=True,stdout=f)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
+              with zipfile.ZipFile(dest) as z:
+                  payload=z.read('preconversion-receipt.json');manifest=json.loads(payload)
+                  keys=set(manifest['clips'])
+                  assert hashlib.sha256(payload).hexdigest()==item['conversionReceiptSHA256']
+                  assert manifest['sourceGenerationPlanSHA256']==item['sourcePlanSHA256'] and manifest['artifactReceiptsSHA256']==item['sourceArtifactReceiptsSHA256']
+                  assert keys==set(item['acceptedKeys']) and len(keys)==item['sourceCount']==manifest['count']
+                  assert not seen.intersection(keys) and keys.issubset(sourcekeys)
+                  seen.update(keys)
+              print('Verified preconverted source archive',ident,'OGGs',len(keys))
+          PY
+      - name: Validate and convert all 2626 approved source clips to native Ogg/Vorbis
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          command -v ffprobe
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep libvorbis >/dev/null
+          cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/android-before.json"
+          reuse=()
+          while IFS= read -r -d '' f; do reuse+=(--preconverted-zip "$f"); done < <(find "$RUNNER_TEMP/card-voice-preconverted" -name '*.zip' -print0)
+          python3 scripts/assemble-card-club-recommended-rf.py \
+            --master assets/card-club/recommended-declarations/generation-plan.json \
+            --receipts assets/card-club/recommended-declarations/artifact-receipts.json \
+            --zip-dir "$RUNNER_TEMP/card-voice-artifacts" "${reuse[@]}"
+          node scripts/generate-android-asset-manifest.mjs --update-prefix sfx/card-club-recommended-declarations/
+          BEFORE_ANDROID_MANIFEST="$RUNNER_TEMP/android-before.json" node scripts/verify-card-club-recommended-assets.mjs
+      - name: Stage exact permitted new assets only and publish isolated branch
+        env:
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/voice/card-club-recommended-declarations-aggregate'
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git ls-remote --refs origin "$GITHUB_REF" | cut -f1)" = "$EXPECTED_HEAD"
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          audit=json.loads(Path('assets/card-club/recommended-declarations/accepted-voice-audit.json').read_text())
+          new_audio={'public/'+a['path'] for a in audit['clips'].values()}
+          assert len(new_audio)==2626 and all(x.startswith('public/sfx/card-club-recommended-declarations/') and x.endswith('.ogg') for x in new_audio)
+          additions=new_audio|{'src/data/recommendedDeclarationVoiceMs.json','assets/card-club/recommended-declarations/accepted-voice-audit.json'}
+          modifications={'public/android-asset-pack-manifest.json','src/generated/androidAssetPackVersions.ts'}
+          expected=additions|modifications
+          status=subprocess.check_output(['git','status','--porcelain=v1','-z','--untracked-files=all']).decode().split('\0')
+          actual={s[3:] for s in status if s}
+          assert actual==expected,sorted(actual^expected)
+          assert all((s.startswith('?? ') if s[3:] in additions else s.startswith(' M ')) for s in status if s)
+          subprocess.run(['git','add','--pathspec-from-file=-','--pathspec-file-nul'],input=('\0'.join(sorted(expected))+'\0').encode(),check=True)
+          raw=subprocess.check_output(['git','diff','--cached','--name-status','-z']).decode().strip('\0').split('\0')
+          rows=dict(zip(raw[1::2],raw[::2]))
+          assert rows=={p:'A' if p in additions else 'M' for p in expected}
+          print('Exact staging:',len(new_audio),'new audio files, two audit/duration files, and two pack metadata files')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Package all qualified Card Club Irodori declaration speech'
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_HEAD"
+          git push origin "HEAD:$GITHUB_REF"
+          test "$(git ls-remote --refs origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          mkdir -p "$RUNNER_TEMP/receipt"
+          git rev-parse HEAD > "$RUNNER_TEMP/receipt/head.txt"
+          git rev-parse HEAD^{tree} > "$RUNNER_TEMP/receipt/tree.txt"
+          git diff --name-status HEAD^ HEAD > "$RUNNER_TEMP/receipt/changes.txt"
+          sha256sum assets/card-club/recommended-declarations/accepted-voice-audit.json public/android-asset-pack-manifest.json > "$RUNNER_TEMP/receipt/checksums.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: card-club-recommended-aggregate-receipt
+          path: ${{ runner.temp }}/receipt
+          retention-days: 14

@@ -1,3 +1,4 @@
+import {declare} from '../shared/tableDeclarations';
 import {multiPack,shuffled,rank,suit,cardLabel,cardFace} from './cards';
 import {actionKey,type Action,type ClubState,type ClubView} from './model';
 import {removeCards,record,roundOver,finish} from './ruleHelpers';
@@ -121,6 +122,11 @@ function eleActions(s:ClubState):Action[]{
 }
 function eleSelection(hand:readonly number[],a:Action):boolean{return a.type==='play'&&Array.isArray(a.cards)&&a.cards.length>=1&&a.cards.length<=4&&new Set(a.cards).size===a.cards.length&&a.cards.every(c=>hand.includes(c))&&Object.keys(a).every(k=>k==='type'||k==='cards');}
 function eleApply(s:ClubState,a:Action){
+ // The secret rule selection (eleusisChoose) and rule contents are never voiced.
+ if(s.extra.step==='eleusisHint'&&a.type==='reveal')declare(s,s.turn,'cc-hint');
+ else if(s.extra.step==='eleusisAfter'&&a.type==='name'&&a.value===-1)declare(s,s.turn,'cc-prophet');
+ else if(s.extra.step==='eleusisPlay'&&a.type==='pass')declare(s,s.turn,'cc-no-play');
+ else if(s.extra.step==='eleusisPredict'&&(a.type==='accept'||a.type==='challenge'))declare(s,s.turn,a.type==='accept'?'cc-rule-match':'cc-rule-mismatch');
  const d=data(s),i=s.turn;
  if(s.extra.step==='eleusisChoose'){d.rule=a.value!;s.extra.step='eleusisHint';return;}
  if(s.extra.step==='eleusisHint'){d.hint=a.type==='reveal';d.main.push(...eleDraw(s,1));record(s,'reveal',s.dealer,undefined,d.main[0]);eleNext(s,s.dealer);return;}

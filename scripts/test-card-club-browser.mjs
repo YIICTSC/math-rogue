@@ -169,13 +169,42 @@ try{
    });
    assert.deepEqual(seats,{own:self,near:true,angle:((1-self+tabs.length)%tabs.length)*120});
   }
+  if(process.argv.includes('--recommended-declaration-network')){
+   await host.evaluate(()=>window.__club.room().finish());
+   await guest.getByText('When the host chooses another game',{exact:false}).waitFor();
+   await host.getByRole('button',{name:'Choose another game',exact:true}).click();
+   await Promise.all(tabs.map(t=>t.locator('.cc-lobby').waitFor()));
+   await host.evaluate(()=>window.__club.room().configure('poker',3));
+   await Promise.all(tabs.map(t=>t.waitForFunction(()=>window.__club.room().last.game==='poker')));
+   await host.getByRole('button',{name:'Start this table',exact:true}).click();
+   await Promise.all(tabs.map(t=>t.locator('[data-club-game=poker]').waitFor()));
+   const first=await host.evaluate(()=>window.__club.room().last.view.turn);
+   const hero=await host.evaluate(i=>window.__club.room().last.view.players[i].hero,first);
+   await tabs[first].getByRole('button',{name:/^Open .*pts/}).click();
+   for(const t of tabs){
+    await t.waitForFunction(hero=>window.turnVoices.some(v=>v.hero===hero&&v.event==='cc-bet'),hero);
+    assert.deepEqual(await t.evaluate(()=>window.turnVoices.filter(v=>v.event==='cc-bet')),[{hero,event:'cc-bet'}]);
+   }
+   const next=await host.evaluate(()=>window.__club.room().last.view.turn);
+   const secondHero=await host.evaluate(i=>window.__club.room().last.view.players[i].hero,next);
+   await tabs[next].getByRole('button',{name:/^Raise to .*pts/}).click();
+   for(const t of tabs){
+    await t.waitForFunction(hero=>window.turnVoices.some(v=>v.hero===hero&&v.event==='cc-raise'),secondHero);
+    assert.deepEqual(await t.evaluate(()=>window.turnVoices.filter(v=>v.event==='cc-raise')),[{hero:secondHero,event:'cc-raise'}]);
+    assert(await t.evaluate(()=>{const v=window.__club.room().last.view;return v.players.every((p,i)=>i===v.self||p.hand.length===0);}));
+   }
+   await host.evaluate(()=>window.__club.room().session.publish());
+   await host.waitForTimeout(250);
+   for(const t of tabs)assert.equal(await t.evaluate(()=>window.turnVoices.filter(v=>['cc-bet','cc-raise'].includes(v.event)).length),2);
+   console.log('PASS three real WebRTC participants receive exact public Poker declaration/actor once; peer hands remain hidden.');
+  }
   await third.getByRole('button',{name:'Leave room',exact:true}).click();
   await host.waitForFunction(()=>window.__club.room().last.view.players.find(p=>p.name.startsWith('Guest C'))?.cpu);
   assert.deepEqual(errors,[]);
   console.log('PASS: 3-browser WebRTC, host-first selection, URL/code entry, per-player table perspective, public play attribution, confirmed declarations, and switching games in the same room.');
   process.exitCode=0;
  }else{
- await page.goto('http://127.0.0.1:5243/__club'+((process.argv.includes('--voices')||process.argv.includes('--declaration-voices'))?'?voiceTest=1':''));await page.locator('.cc-title-copy').waitFor();
+ await page.goto('http://127.0.0.1:5243/__club'+((process.argv.includes('--voices')||process.argv.includes('--declaration-voices')||process.argv.includes('--recommended-declaration-voices'))?'?voiceTest=1':''));await page.locator('.cc-title-copy').waitFor();
  for(const [width,height] of [[1280,900],[390,844],[844,390]]) {
   await page.setViewportSize({width,height});
   await page.locator('.cc-title-art').evaluate(img=>img.decode());
@@ -362,6 +391,85 @@ try{
   await snapshot(`${dir}/seated-eights-844x390.png`);
   assert.deepEqual(errors,[]);
   console.log('PASS seated tables for 2–8 seats across five sizes, public trick/group placement and exact flight origin and rotation.');
+ }else if(process.argv.includes('--recommended-declaration-voices')){
+  const statuses=[];
+  page.on('response',r=>{if(r.url().includes('/sfx/card-club-recommended-declarations/'))statuses.push([new URL(r.url()).pathname,r.status()]);});
+  await page.evaluate(()=>{
+   window.recommendedVoiceEvents=[];
+   window.audioService.setSfxVolume(0);window.audioService.setVoiceVolume(0);
+   const play=window.audioService.playCardClubVoice.bind(window.audioService);
+   window.audioService.playCardClubVoice=async(hero,event)=>{
+    const played=await play(hero,event);window.recommendedVoiceEvents.push({hero,event,played});return played;
+   };
+  });
+  const awaitCall=async (hero,event,played=true)=>{
+   await page.waitForFunction(({hero,event,played})=>window.recommendedVoiceEvents.some(v=>v.hero===hero&&v.event===event&&v.played===played),{hero,event,played},{timeout:25000});
+   if(played)assert(statuses.some(([p,status])=>p.endsWith('/'+hero+'/'+event+'.ogg')&&(status===200||status===206)),hero+'/'+event+' actual OGG response');
+  };
+  await load('poker',4);
+  // Reach the local participant through legal check actions only. No prepared
+  // hands, role/contract injection or synthetic declaration history is used.
+  await mutate(s=>{while(s.turn!==0){const a=window.engine.legalActions(s).find(a=>a.type==='accept');if(!a||!window.engine.applyAction(s,s.turn,a))throw Error('legal check missing');}});
+  await page.getByRole('button',{name:/^ベット/}).first().waitFor();
+  const selfHero=await page.evaluate(()=>window.__club.room().session.state.players[0].hero);
+  await page.evaluate(()=>window.audioService.setVoiceVolume(.5));
+  await page.getByRole('button',{name:/^ベット/}).first().click();
+  await awaitCall(selfHero,'cc-bet');
+  // A real host action for a different seat: exact selected protagonist,
+  // not the local user's voice and not a replay of the previous revision.
+  const raiseHero=await page.evaluate(()=>{
+   const session=window.__club.room().session,s=session.state,i=s.turn,a=window.engine.legalActions(s).find(x=>x.type==='bid');
+   if(!a||!window.engine.applyAction(s,i,a))throw Error('legal raise missing');
+   session.publish();return s.players[i].hero;
+  });
+  await awaitCall(raiseHero,'cc-raise');
+  const foldHero=await page.evaluate(()=>{
+   const session=window.__club.room().session,s=session.state,i=s.turn,a=window.engine.legalActions(s).find(x=>x.type==='pass');
+   if(!a||!window.engine.applyAction(s,i,a))throw Error('legal fold missing');
+   session.publish();return s.players[i].hero;
+  });
+  await awaitCall(foldHero,'cc-fold');
+  const count=await page.evaluate(()=>window.recommendedVoiceEvents.filter(v=>['cc-bet','cc-raise','cc-fold'].includes(v.event)).length);
+  assert.equal(count,3);
+  await page.evaluate(()=>window.__club.room().session.publish());
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(()=>window.recommendedVoiceEvents.filter(v=>['cc-bet','cc-raise','cc-fold'].includes(v.event)).length),count,'Repeated public revision must not replay a voice');
+  await page.evaluate(()=>window.audioService.setVoiceVolume(0));
+  await load('eleusis',3);
+  const secret=await page.evaluate(()=>{
+   const session=window.__club.room().session,s=session.state;
+   if(s.extra.step!=='eleusisChoose')throw Error('wrong secret stage');
+   const revision=s.revision,actor=s.turn,a=window.engine.legalActions(s).find(x=>x.type==='name');
+   if(!a||!window.engine.applyAction(s,actor,a))throw Error('legal secret choice missing');
+   session.publish();return {calls:(s.declarations||[]).filter(d=>d.revision>revision),actor:s.turn,hero:s.players[s.turn].hero};
+  });
+  assert.deepEqual(secret.calls,[],'A secret rule must not produce a declaration');
+  await page.evaluate(()=>window.audioService.setVoiceVolume(.5));
+  await page.getByRole('button',{name:/種類のヒントを出す/}).click();
+  await awaitCall(secret.hero,'cc-hint');
+  await page.evaluate(()=>window.audioService.setVoiceVolume(0));
+  const silentHero=await page.evaluate(()=>{
+   const session=window.__club.room().session,s=session.state,i=s.turn,a=window.engine.legalActions(s).find(x=>x.type==='pass');
+   if(!a||!window.engine.applyAction(s,i,a))throw Error('legal no-play missing');
+   session.publish();return s.players[i].hero;
+  });
+  await awaitCall(silentHero,'cc-no-play',false);
+  assert.equal(await page.evaluate(()=>[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length),0);
+  await page.evaluate(()=>window.audioService.setVoiceVolume(.5));
+  await load('poker',4);
+  // A live playback is stopped when leaving; a queued old call must not
+  // start after the real game screen is closed.
+  await page.evaluate(()=>{
+   const session=window.__club.room().session,s=session.state,i=s.turn,a=window.engine.legalActions(s).find(x=>x.type==='bid');
+   if(!a||!window.engine.applyAction(s,i,a))throw Error('legal bet missing');session.publish();
+  });
+  await page.waitForFunction(()=>[...window.audioService.activeHtmlSfx.entries()].some(([n,v])=>n.includes('cc-bet')&&[...v].some(a=>!a.paused)),null,{timeout:25000});
+  await page.getByRole('button',{name:'クラブに戻る',exact:true}).click();
+  assert.equal(await page.evaluate(()=>[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length),0);
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>[...window.audioService.activeHtmlSfx.keys()].filter(n=>n.startsWith('card-club-voice-')).length),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS actual new-card declarations, three correct actors, no duplicate or secret rule voice, volume and leave stop.');
  }else if(process.argv.includes('--declaration-voices')){
   const statuses=[];
   page.on('response',r=>{

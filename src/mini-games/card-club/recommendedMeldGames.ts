@@ -1,3 +1,4 @@
+import {declare,type DeclarationLine} from '../shared/tableDeclarations';
 // Original implementations of factual game rules. References (not source code or text):
 // https://www.pagat.com/notrump/piquet.html
 // https://www.pagat.com/rummy/kaluki2.html
@@ -78,14 +79,14 @@ function pActions(s:ClubState):Action[]{
 }
 function pScore(s:ClubState,p:Piquet,i:number,n:number){
  if(!n)return;p.totals[i]+=n;s.extra.points[i]=p.totals[i];
- if(p.stage==='declare'&&p.totals[i]>=30&&!p.totals[1-i]&&!p.repique[i]){p.totals[i]+=60;p.repique[i]=true;record(s,'repique',i,60);}
- if(p.stage==='trick'&&i===p.elder&&p.totals[i]>=30&&!p.totals[1-i]&&!p.repique[i]&&!p.pique){p.totals[i]+=30;p.pique=true;record(s,'pique',i,30);}
+ if(p.stage==='declare'&&p.totals[i]>=30&&!p.totals[1-i]&&!p.repique[i]){p.totals[i]+=60;p.repique[i]=true;record(s,'repique',i,60);declare(s,i,'cc-repique');}
+ if(p.stage==='trick'&&i===p.elder&&p.totals[i]>=30&&!p.totals[1-i]&&!p.repique[i]&&!p.pique){p.totals[i]+=30;p.pique=true;record(s,'pique',i,30);declare(s,i,'cc-pique');}
  s.extra.points[i]=p.totals[i];
 }
 function pApply(s:ClubState,a:Action){
  const p=priv<Piquet>(s),i=s.turn,h=s.players[i].hand;
  if(p.stage==='white'){
-  if(a.type==='reveal'){p.white[i]=true;p.totals[i]+=10;p.revealed.push({owner:i,cards:[...h],category:-1});record(s,'carteBlanche',i,10);}
+  if(a.type==='reveal'){p.white[i]=true;p.totals[i]+=10;p.revealed.push({owner:i,cards:[...h],category:-1});record(s,'carteBlanche',i,10);declare(s,i,'cc-carte-blanche');}
   if(i===p.elder)turn(s,s.dealer);else {p.stage='exchange';s.extra.step='exchange';turn(s,p.elder);}return;
  }
  if(p.stage==='exchange'){
@@ -97,7 +98,7 @@ function pApply(s:ClubState,a:Action){
   p.decl[i][p.category]=a.type==='bid'?pDeclare(h,p.category):null;
   if(i===p.elder){turn(s,s.dealer);return;}
   const [x,y]=p.decl.map(ds=>ds[p.category]);const cmp=pCompare(x,y);
-  if(cmp!==0){const win=cmp>0?0:1,d=cmp>0?x:y;if(d){pScore(s,p,win,d.points);p.revealed.push({owner:win,cards:[...d.cards],category:p.category});record(s,'declaration',win,d.points);}}
+  if(cmp!==0){const win=cmp>0?0:1,d=cmp>0?x:y;if(d){declare(s,win,(['cc-point','cc-sequence','cc-set'] as const)[p.category]);pScore(s,p,win,d.points);p.revealed.push({owner:win,cards:[...d.cards],category:p.category});record(s,'declaration',win,d.points);}}
   if(++p.category>=3){p.stage='trick';s.extra.step='trick';turn(s,p.elder);}else turn(s,p.elder);return;
  }
  const c=a.cards![0];removeCards(s,i,[c]);s.trick.push({player:i,card:c});
@@ -106,7 +107,7 @@ function pApply(s:ClubState,a:Action){
  if(win===second.player)pScore(s,p,win,1);s.players[win].tricks++;s.players[win].taken.push(...s.trick.map(t=>t.card));s.lastTrick=[...s.trick];s.trick=[];
  if(!s.players.some(x=>x.hand.length)){
   // End-of-deal bonuses cannot trigger pique.
-  p.totals[win]++;for(let j=0;j<2;j++){const t=s.players[j].tricks;if(t>6)p.totals[j]+=t===12?40:10;s.players[j].score+=p.totals[j];s.extra.points[j]=p.totals[j];}
+  p.totals[win]++;for(let j=0;j<2;j++){const t=s.players[j].tricks;if(t>6)p.totals[j]+=t===12?40:10;if(t===12)declare(s,j,'cc-capot');s.players[j].score+=p.totals[j];s.extra.points[j]=p.totals[j];}
   const equal=s.players[0].score===s.players[1].score;
   if(s.round>=7||s.round>=5&&!equal){const best=winners(s);const low=Math.min(...s.players.map(x=>x.score)),highScore=Math.max(...s.players.map(x=>x.score));setMatch(s,{rubicon:equal?0:low<100?low+highScore+100:highScore-low+100});finish(s,best);}else roundOver(s);return;
  }
@@ -149,8 +150,8 @@ function cPoints(s:ClubState,i:number,n:number){if(n<=0)return false;addTeam(s,t
 function cApply(s:ClubState,a:Action){
  const d=priv<Cuarenta>(s),i=s.turn;
  if(d.stage==='announce'){
-  if(a.type==='bid'){const group=cGroup(s,i);if(group.length===4){record(s,'four',i,4);finish(s,s.players.flatMap((_,j)=>team(s,j)===team(s,i)?[j]:[]),'four');return;}
-   d.rondas[i]=group;if(s.players[i].score<30){record(s,'ronda',i,4);if(cPoints(s,i,4))return;}}
+  if(a.type==='bid'){const group=cGroup(s,i);if(group.length===4){record(s,'four',i,4);declare(s,i,'cc-cuatro');finish(s,s.players.flatMap((_,j)=>team(s,j)===team(s,i)?[j]:[]),'four');return;}
+   d.rondas[i]=group;if(s.players[i].score<30){record(s,'ronda',i,4);declare(s,i,'cc-ronda');if(cPoints(s,i,4))return;}}
   d.announced.push(i);if(d.announced.length===s.players.length){d.stage='capture';s.extra.step='capture';turn(s,d.leader);}else turn(s,nextSeat(s));return;
  }
  const [c,...taken]=a.cards!;removeCards(s,i,[c]);const fall=d.last>=0&&taken.includes(d.last)&&rank(d.last)===rank(c)&&team(s,d.lastPlayer)!==team(s,i);
@@ -159,6 +160,7 @@ function cApply(s:ClubState,a:Action){
   const clean=!s.table.length&&s.players[i].score<38;
   if(fall){record(s,'caida',i,2);if(d.rondas[d.lastPlayer]?.includes(d.last)&&s.players[i].score<30)d.rondaFalls.push({team:team(s,i),rank:rank(c)});}
   if(clean)record(s,'limpia',i,2);
+  const calls:DeclarationLine[]=[];if(fall)calls.push('cc-caida');if(clean)calls.push('cc-limpia');declare(s,i,...calls);
   if(cPoints(s,i,(fall?2:0)+(clean?2:0)))return;
   d.last=-1;d.lastPlayer=-1;
  }else{s.table.push(c);d.last=c;d.lastPlayer=i;}
@@ -345,7 +347,7 @@ function kValidate(s:ClubState,a:Action){if(s.extra.step!=='meld'||!own(s,a)||a.
 function kApply(s:ClubState,a:Action){
  const m=priv<MState>(s),e=s.extra,i=s.turn,h=s.players[i].hand;
  if(e.step==='call'){
-  if(a.type==='take'){m.caller=i;if(e.opened[m.resume])kGiveCall(s);else{e.step='call-respond';turn(s,m.resume);}return;}
+  if(a.type==='take'){declare(s,i,'cc-call');m.caller=i;if(e.opened[m.resume])kGiveCall(s);else{e.step='call-respond';turn(s,m.resume);}return;}
   if(m.queue.length)turn(s,m.queue.shift()!);else{e.step='draw';turn(s,m.resume);}return;
  }
  if(e.step==='call-respond'){if(a.type==='accept'){kGiveCall(s);return;} // own turn refuses and takes discard
@@ -355,7 +357,7 @@ function kApply(s:ClubState,a:Action){
   if(a.target===1&&s.discard.length)h.push(s.discard.pop()!);else if(!kStock(s,i))return;s.players[i].hand=sorted(h);setDiscard(s);e.step='meld';m.openedNow=false;m.draft=[];return;
  }
  if(a.type==='close'){m.draft=[];return;}
- if(a.type==='continue'){for(const g of m.draft){removeCards(s,i,g.cards);putGroup(s,g);}m.draft=[];e.opened[i]=true;m.openedNow=true;record(s,'contract',i,contracts[kMatch(s).contract][0]+contracts[kMatch(s).contract][1]);}
+ if(a.type==='continue'){for(const g of m.draft){removeCards(s,i,g.cards);putGroup(s,g);}m.draft=[];e.opened[i]=true;m.openedNow=true;record(s,'contract',i,contracts[kMatch(s).contract][0]+contracts[kMatch(s).contract][1]);declare(s,i,'cc-contract-open');}
  else if(a.type==='meld'){const g=groupFrom(a,h,'kaluki')!;if(!e.opened[i]){m.draft.push(g);return;}removeCards(s,i,g.cards);putGroup(s,g);}
  else if(a.type==='layoff'){const c=a.cards![0],g=a.value===0?jokerShift(m.meta[a.index!],c):extend(m.meta[a.index!],c,'kaluki',a.value!);removeCards(s,i,[c]);updateGroup(s,a.index!,g!);}
  else if(a.type==='discard'){const c=a.cards![0];removeCards(s,i,[c]);s.discard.push(c);setDiscard(s);record(s,'discard',i,undefined,c);}
@@ -589,6 +591,6 @@ function canCPU(v:ClubView){const a=v.actions,h=v.players[v.self].hand;if(v.extr
  if(open&&candidate)return [...a.filter(x=>x.type==='meld')].sort((x,y)=>(y.cards?.length??0)-(x.cards?.length??0))[0];
  return a.filter(x=>x.type==='discard').sort((x,y)=>keepValue(x.cards![0],h,'canasta')-keepValue(y.cards![0],h,'canasta')||cValue(y.cards![0])-cValue(x.cards![0]))[0]||a[0];
 }
-const canasta:RuleExtension={start:canStart,actions:canActions,apply:canApply,validate:canValidate,cpu:canCPU,recommendedView:canView};
+const canasta:RuleExtension={start:canStart,actions:canActions,apply(s,a){const i=s.turn,before=s.extra.melds.map(g=>g.cards.length);canApply(s,a);const count=s.extra.melds.reduce((n,g,j)=>n+Number(g.cards.length>=7&&(before[j]??0)<7),0);if(count)declare(s,i,...Array<DeclarationLine>(count).fill('cc-canasta'));},validate:canValidate,cpu:canCPU,recommendedView:canView};
 export const recommendedMeldRules:Partial<Record<GameId,RuleExtension>>={piquet,jamaicankaluki:jamaican,'500rummy':fiveHundred,canasta,cuarenta};
 

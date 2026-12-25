@@ -1,3 +1,4 @@
+import {declare,spokenNumber,spokenSuit,type DeclarationLine} from '../shared/tableDeclarations';
 import type { ClubGameDefinition, GameId } from './catalog';
 import type { Action, ClubState, ClubView } from './model';
 import type { RuleExtension } from './extensionModel';
@@ -774,8 +775,90 @@ function labelFor(s:ClubState,a:Action,bids:readonly Bid[]):Label{
   if(s.game==='ulti'&&a.type==='stand'&&d.stage==='ultiSurrender')return jp('降参（-2）','Concede (-2)');
   return actionName(s,a,bids);
 }
+
+/** Only accepted, publicly shown contract actions, using the real auction value,
+ * never the extension's internal action ID or hidden talon/discard selections. */
+function contractDeclaration(s:ClubState,a:Action){
+ const d=g(s),st=d.stage,i=s.turn,v=a.value;
+ const type=a.type;
+ const trump=(n:number):DeclarationLine[]=>n===-1?['cc-no-trump']:spokenSuit(n);
+ const termKind=(kind:Component):DeclarationLine=>({
+  game:'cc-parti',forty:'cc-forty-hundred',twenty:'cc-twenty-hundred',ulti:'cc-ulti',sweep:'cc-durchmars',betli:'cc-betli'
+ } as const)[kind];
+ let lines:DeclarationLine[]=[];
+ let actor=i;
+ switch(s.game){
+ case '500':
+  if(st==='auction'&&type==='bid'&&v!==undefined){
+   const b=bid500(v);
+   lines=b.id===25?['misere']:b.id===26?['cc-open-misere']:[...spokenNumber(b.goal),...trump(b.trump)];
+  }else if(st==='nominate') lines=type==='trump'?spokenSuit(a.suit):type==='pass'?['no-suit']:[];
+  break;
+ case 'bridge':
+  if(st==='auction'&&type==='bid'&&v!==undefined){
+   const b=bridgeBid(v),level=b.goal-6;
+   lines=[...spokenNumber(level),...trump(b.trump),...(level===6?['cc-small-slam' as const]:level===7?['cc-grand-slam' as const]:[])];
+  }else if(st==='auction'&&type==='double')lines=['double'];
+  else if(st==='auction'&&type==='challenge')lines=['cc-redouble'];
+  break;
+ case 'hombre':
+  if((st==='auction'||st==='hombreChoose')&&type==='bid'&&v!==undefined){
+   const calls:DeclarationLine[][]=[['cc-game'],['spade','cc-game'],['cc-tourne'],['cc-nolo'],['cc-grand-tourne'],['cc-solo'],['spade','cc-solo'],['cc-pure-nolo'],['cc-open-nolo']];
+   lines=calls[hb(v).id]??[];
+  }else if(st==='auction'&&type==='accept')lines=['cc-self'];
+  else if(st==='nominate'&&type==='trump')lines=spokenSuit(a.suit);
+  else if(st==='hombreAbandon'&&type==='stand')lines=['cc-bete'];
+  else if(st==='hombreStop'&&type==='continue')lines=['cc-tout'];
+  break;
+ case 'solow':
+  if((st==='auction'||st==='soloRaise')&&type==='bid'&&v!==undefined){
+   const calls:DeclarationLine[]=['cc-prop','cc-solo','misere','cc-abundance','cc-abundance-trump','cc-open-misere','cc-abundance-declared'];
+   lines=[calls[sb(v).id]];
+  }else if((st==='auction'||st==='soloAccept')&&type==='accept')lines=['cc-cop'];
+  else if(st==='nominate'&&type==='trump')lines=spokenSuit(a.suit);
+  break;
+ case 'skat2':
+  if((st==='skatOffer'||st==='skatLast')&&type==='bid')lines=spokenNumber(v);
+  else if(st==='skatHold'&&type==='accept')lines=['cc-hold',...spokenNumber(d.asked)];
+  else if(st==='skatChoose'&&type==='stand')lines=['cc-hand'];
+  else if(st==='skatDeclare'&&type==='bid'&&v!==undefined){
+   const b=sk(v);
+   lines=b.id>=20?['cc-null',...(b.open?['cc-open' as const]:[])]:[
+    ...(b.trump===4?['cc-grand' as const]:spokenSuit(b.trump)),
+    ...([[],['cc-schneider'],['cc-schwarz'],['cc-open']] as DeclarationLine[][])[b.id%4],
+   ];
+   if(d.hand)lines.push('cc-hand');
+  }
+  break;
+ case 'ulti':
+  if((st==='auction'||st==='ultiDeclare')&&type==='bid'&&v!==undefined){
+   const b=ub(v),prefix:DeclarationLine[]=b.trump===-2?['cc-minor']:b.name[0].startsWith('ハート ')?['heart']:b.trump===-1?['cc-no-trump']:[];
+   const parts=b.terms.filter(x=>b.terms.length===1||x.kind!=='game');
+   lines=[...prefix,...(b.open?['cc-open' as const]:[]),...parts.map(t=>termKind(t.kind))];
+  }else if(st==='nominate'&&type==='trump')lines=spokenSuit(a.suit);
+  else if(st==='ultiSurrender'&&type==='stand')lines=['cc-concede'];
+  else if(st==='ultiMarriage'&&type==='meld'&&v!==undefined)lines=['marriage',...spokenNumber(marriageValue(v,s.trump))];
+  else if((st==='ultiDouble'||st==='ultiRedouble')&&type==='double'&&v!==undefined&&a.target!==undefined){
+   const term=ub(d.bid).terms[v],m=d.multipliers[v][a.target]*2;
+   lines=[st==='ultiDouble'?'cc-kontra':'cc-rekontra',termKind(term.kind),...spokenNumber(m)];
+  }
+  break;
+ case 'coinche':
+  if(st==='auction'&&type==='bid'&&v!==undefined){const b=cb(v);lines=[...(b.goal===250?['cc-capot' as const]:spokenNumber(b.goal)),...spokenSuit(b.trump)];}
+  else if(st==='auction'&&type==='double')lines=['cc-coinche'];
+  else if(st==='coincheRaise'&&type==='challenge')lines=['cc-surcoinche'];
+  else if(st==='tricks'&&type==='play'&&a.cards?.length){
+   actor=d.actor;const c=a.cards[0],hand=d.originalHands[actor];
+   if(actor%2===d.bidder%2&&hand?.includes(card(s.trump,12))&&hand.includes(card(s.trump,13))&&suit(c)===s.trump&&[12,13].includes(r(c)))
+    lines=[d.declarations[actor]===0?'cc-belote':'cc-rebelote'];
+  }
+  break;
+ }
+ declare(s,actor,...lines);
+}
+
 function contractRule(startFn:(s:ClubState)=>void,actions:(s:ClubState)=>Action[],apply:(s:ClubState,a:Action)=>void,cpu:(v:ClubView)=>Action|undefined,bids:readonly Bid[],counterClockwise=false):RuleExtension{
-  return {start:startFn,actions,apply,cpu,recommendedView:(s,index)=>{
+  return {start:startFn,actions,apply(s,a){contractDeclaration(s,a);apply(s,a);},cpu,recommendedView:(s,index)=>{
     const v=view(s,index,bids,actions,(s,a)=>labelFor(s,a,bids)),d=g(s);
     const h=s.players[index]?.hand??[];
     v.handStrength=h.map(c=>({card:c,strength:(effective(s.game,c,s.trump,d.namedJoker)===s.trump?1000:100*effective(s.game,c,s.trump,d.namedJoker))+playedStrength(s.game,c,s.trump,d.namedJoker)}));
