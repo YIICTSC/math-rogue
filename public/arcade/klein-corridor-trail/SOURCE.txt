@@ -1,0 +1,8 @@
+Klein Corridor Trail / クライン回廊の星つなぎ
+Independent Learning Rogue handheld game (factual rule inspiration only).
+Original game: Nielk by Greyson Potter, gkpotter, a publicly released Arduboy game.
+https://github.com/gkpotter/Nielk
+Pinned original reference: d577698978e36a856979833b86ef2ff4f8621375
+README.md blob: ee196f51c766a2560cc4876b9acb4f96602e8bd7
+LICENSE blob: a247757dadbd7046ecaff256bbd5574963cd3c74 (MIT, copyright 2020 Greyson Potter; exact notice in COPYING.txt).
+Only the factual notion of growing-trail navigation on a Klein-bottle topology is referenced. This independently authored game uses original star courses, moving trail rules, mathematical edge identification, drawing, puzzles, timing and records. No original source code, art, ROM, levels, game sound, music or logos were read, copied, or used. The original title is listed only as provenance.

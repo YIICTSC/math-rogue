@@ -1,0 +1,84 @@
+name: Klein Corridor Trail isolated proof
+on:
+  push:
+    branches: ['codex/rush-klein-corridor-trail-186']
+    paths:
+      - '.github/workflows/klein-corridor-trail-proof.yml'
+      - 'vendor/learning-rogue-klein-corridor/**'
+      - 'public/arcade/klein-corridor-trail/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-klein-corridor-trail.webp'
+      - 'src/mini-games/after-school-rush/pocket/klein-corridor-trail/**'
+      - 'scripts/build-klein-corridor.sh'
+      - 'scripts/test-klein-corridor-*.mjs'
+      - 'scripts/fixtures/klein-corridor-driver.mjs'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact license and factual README, native/WASM reproducibility
+        run: |
+          set -eu
+          src=https://raw.githubusercontent.com/gkpotter/Nielk/d577698978e36a856979833b86ef2ff4f8621375
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/klein-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/klein-readme"
+          test "$(git hash-object "$RUNNER_TEMP/klein-license")" = a247757dadbd7046ecaff256bbd5574963cd3c74
+          test "$(git hash-object "$RUNNER_TEMP/klein-readme")" = ee196f51c766a2560cc4876b9acb4f96602e8bd7
+          cmp "$RUNNER_TEMP/klein-license" public/arcade/klein-corridor-trail/COPYING.txt
+          sh scripts/build-klein-corridor.sh "$RUNNER_TEMP/core.wasm"
+          sh scripts/build-klein-corridor.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
+          if [ -f public/arcade/klein-corridor-trail/core.wasm ]; then cmp "$RUNNER_TEMP/core.wasm" public/arcade/klein-corridor-trail/core.wasm; else printf 'KLEIN_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\\n'; fi
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          KLEIN_NATIVE=1 sh scripts/build-klein-corridor.sh "$RUNNER_TEMP/klein-native"
+          node scripts/test-klein-corridor-native.mjs "$RUNNER_TEMP/klein-native" "$RUNNER_TEMP/core.wasm"
+  browser:
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/klein-corridor-trail/KleinCorridorTrail.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet operation and screenshot
+        run: |
+          set -eu
+          sh scripts/build-klein-corridor.sh "$RUNNER_TEMP/core.wasm"
+          if [ -f public/arcade/klein-corridor-trail/core.wasm ]; then cmp "$RUNNER_TEMP/core.wasm" public/arcade/klein-corridor-trail/core.wasm; else printf 'KLEIN_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\\n'; fi
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          KLEIN_TEMP_WASM="$RUNNER_TEMP/core.wasm" node scripts/test-klein-corridor-browser.mjs
+          test -s klein-proof/yard--pocket-klein-corridor-trail.webp
+          if [ "${{ matrix.engine }}" = chromium ]; then
+            if [ -f public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-klein-corridor-trail.webp ]; then cmp klein-proof/yard--pocket-klein-corridor-trail.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-klein-corridor-trail.webp; else printf 'KLEIN_GAMEPLAY_WEBP='; base64 -w0 klein-proof/yard--pocket-klein-corridor-trail.webp; printf '\\n'; fi
+            sha256sum klein-proof/yard--pocket-klein-corridor-trail.webp
+          fi
+        env:
+          KLEIN_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: klein-corridor-${{ matrix.engine }}-proof
+          path: klein-proof
+          if-no-files-found: ignore
