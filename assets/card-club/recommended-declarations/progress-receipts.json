@@ -1,5 +1,5 @@
 {
-  "phase": "Generation ongoing; not product media or release. Never regenerate qualified identity.",
+  "phase": "Generation ongoing; 195 approved identities. Retake-a of 23 rejected keys running. Context-qualified batch02–04 prepared only; no runs.",
   "expected": 2626,
   "acceptedCount": 195,
   "accepted": {
@@ -1577,7 +1577,7 @@
     }
   },
   "receipts": {
-    "generationPlanSHA256": "09e4ba3bb45e3b417f6affb4c5e3f35dd530805fd0c45817252d2e28ebe84bcf",
+    "generationPlanSHA256": "9882ae3b327b80724071ee0c5bf8283eeefe5a19d3a6e4af32af9788e9c7b479",
     "artifacts": [
       {
         "artifactId": 17824275360,
@@ -1894,27 +1894,53 @@
   },
   "preparedBatches": {
     "02": {
-      "tree": "8509549bc05107ee2ae4d4effdb86fc854d53dc8",
-      "head": "1d1e50118e06828198f56b21ba4d8d3560f75a8e",
+      "tree": "dce9f8bcdb92946a54439d3a97d460f9e3d22dc9",
+      "head": "6c9e14859a25a4e5cf42d537e9b2a590ebc38392",
       "branch": "voice/card-club-recommended-declarations-rf40-batch02",
-      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564"
+      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
+      "obsoleteUnstartedHead": "1d1e50118e06828198f56b21ba4d8d3560f75a8e",
+      "count": 650
     },
     "03": {
-      "tree": "6f7ed20abc5b7d24f46a13f80cfe578011407fc4",
-      "head": "0f1910e8df85efb56da7eb6498c11198811b7f99",
+      "tree": "11716d5f704d11b18952cf0289e12df4c2b5abfa",
+      "head": "b4f86ff82750173fb6ca0b7f48ef8789905ad857",
       "branch": "voice/card-club-recommended-declarations-rf40-batch03",
-      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564"
+      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
+      "obsoleteUnstartedHead": "0f1910e8df85efb56da7eb6498c11198811b7f99",
+      "count": 650
     },
     "04": {
-      "tree": "f56fbd44f09c3361428024b367014a60c3b161f9",
-      "head": "149b819d64b42322aa190800c416955f300fb282",
+      "tree": "a2cdd35713dcd4c2ed64dfe574550c68ed5fb624",
+      "head": "c5c01f3feff107af9f3cfe9e7666dc45820f2745",
       "branch": "voice/card-club-recommended-declarations-rf40-batch04",
-      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564"
+      "parent": "3e42aaf5c0db22fc2a46167f62a5f34da59dd564",
+      "obsoleteUnstartedHead": "149b819d64b42322aa190800c416955f300fb282",
+      "count": 624
     }
   },
   "batch01": {
     "head": "0d2546338d0b846affc2ae3840968d4e10f5ac1f",
     "runId": 51722999113,
     "planSHA256": "9b8ff169062dd358aba788ac19c975a287141db947d489719279138bcc889993"
+  },
+  "contextualPlanReceipts": {
+    "02": {
+      "head": "6c9e14859a25a4e5cf42d537e9b2a590ebc38392",
+      "sha": "deab8e2e7876d266e7268f3b60ebaa35141d401cd7c63f28ad4e4a2e668194de",
+      "keys": 650,
+      "blob": "c2993b85ca24eb814ee94b86ea230162b74794b7"
+    },
+    "03": {
+      "head": "b4f86ff82750173fb6ca0b7f48ef8789905ad857",
+      "sha": "95f2b526d038aebd465a79880de1f8b6d28bdfa0c438faa45ca99d8ea3105652",
+      "keys": 650,
+      "blob": "e5f02a035c2f10ff1392cdc9902d33cb7e20c371"
+    },
+    "04": {
+      "head": "c5c01f3feff107af9f3cfe9e7666dc45820f2745",
+      "sha": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab",
+      "keys": 624,
+      "blob": "dbfe45e68569db71b3f4b1e5ab3eeefca6cf80f6"
+    }
   }
 }
