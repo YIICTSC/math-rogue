@@ -298,7 +298,18 @@
 }
 .rc-field[data-fullscreen] .rc-view > :is(canvas, .rc-companion-scene, .rc-mirror-scene, .rc-inkpress-art, .rc-survey-ink) {
   position:fixed; inset:0; width:100%; height:100%; z-index:-1;
-  object-fit:cover; pointer-events:none;
+  pointer-events:none;
+}
+/* The simulation caps the camera to the narrowest room. A wider browser
+   must not cover-crop the 360px world (including the floor and actors).
+   The main, fallback and illustration canvases share exactly the same
+   contained image rectangle; narrative art can still cover the frame. */
+.rc-field[data-fullscreen] .rc-view > canvas {
+  object-fit:contain;
+  object-position:center;
+}
+.rc-field[data-fullscreen] .rc-view > :is(.rc-companion-scene, .rc-mirror-scene, .rc-inkpress-art, .rc-survey-ink) {
+  object-fit:cover;
 }
 .rc-field[data-fullscreen] .rc-hud,
 .rc-field[data-fullscreen] .rc-keyboard {

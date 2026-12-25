@@ -1,0 +1,65 @@
+name: RE CHRONICLE PC terrain recovery and aligned controls proof
+on:
+  push:
+    branches: ['codex/re-chronicle-pc-terrain-controls']
+permissions:
+  contents: read
+jobs:
+  model-and-rooms:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run typecheck
+      - run: node scripts/test-re-chronicle.mjs
+      - run: node scripts/test-re-chronicle-compatible-rooms.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: re-chronicle-room-proof
+          path: tmp/re-chronicle-room-proof/
+          if-no-files-found: ignore
+  production-entry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Official build and English/TypeScript regression
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+          VITE_ISLAND_VISIT_PEER: '1'
+          VITE_ISLAND_VISIT_PEER_HOST: '0.peerjs.com'
+        run: pnpm run build
+      - name: Chrome and Edge branded engines, genuine WebGL loss, CPU terrain, cross controls, wide and zoom layouts
+        run: node scripts/test-re-chronicle-compatible-entry.mjs
+      - name: WebKit normal and no WebGL, portrait and landscape
+        run: RE_ENGINE=webkit node scripts/test-re-chronicle-compatible-entry.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: re-chronicle-real-entry
+          path: tmp/re-chronicle-launch-proof/
+          if-no-files-found: ignore
+# No deploy or other services are changed. Anonymous temporary game contexts only.
