@@ -1,0 +1,14 @@
+Swing Cloud Relay / ゆれる風紋の渡り便 (independent Learning Rogue adaptation)
+
+Factual rule inspiration: Ball Tour by Kenta Cho / ABA Games; Arduboy port by OBONO.
+OBONO's public release list: https://github.com/obono/crisp-game-lib-arduboy/tree/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+Pinned README.md Git blob 462a2cb1eac77fdddb64a14b08dead23622c03c2 lists Ball Tour separately from Pin Climb, Survivor and Paku Paku.
+Pinned LICENSE Git blob 4b0387f94bd7ed6d90c49615c1f21acb150fb8df (MIT, OBONO/ABA Games; exact COPYING.txt).
+Original creator's public list of distinct rule concepts: https://abagames.itch.io/crisp-games
+Original public game repository provenance: https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58
+Original LICENSE.txt Git blob f2f5ff8c0a45d37ec9c300848121cd36c99999d8 (MIT, ABA Games, exact ORIGINAL-LICENSE.txt).
+Original README.md Git blob 0342164a0a8d6001ab6e7d0c94c1a6122bb4536d. Separate docs/balltour tree f694b23239e65e77ff9d73b7b1cca58350510a2b (directory metadata only).
+
+The sole reference is the public factual idea of moving onward by releasing a swinging attachment at a favorable time. This original non-combat educational relay uses independent fixed-length oscillation, moving wind-station rings, actual free-flight momentum and gravitational acceleration, a physical ring intersection, and failure if the courier falls or passes beyond the station. The tether never lengthens, and there is no in-flight steering or automatic transport. The guide predicts a flight and does not control it. Eight original full courses and eight short variants, true terminal results and persistent score/stars/distance. Original pixel art and three LCD languages; intentionally silent.
+
+No original game code, source files, layouts, source trajectory constants, imagery, audio/music, fonts, characters, branding design, ROM, or commercial distribution were read, copied, or bundled. The exact MIT notices are source provenance only.

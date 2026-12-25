@@ -1,0 +1,9 @@
+Independent Learning Rogue Swing Cloud Relay core, C11, freestanding WebAssembly.
+Ubuntu 24.04 reference build: install clang-19 and lld-19; run
+  sh scripts/build-swing-cloud-relay.sh public/arcade/swing-cloud-relay/core.wasm
+  SWING_NATIVE=1 sh scripts/build-swing-cloud-relay.sh /tmp/swing-native
+  node scripts/test-swing-cloud-relay-native.mjs /tmp/swing-native public/arcade/swing-cloud-relay/core.wasm
+Exports swing_begin(level,trial,variant), swing_tick(edge), swing_get(index).
+No imported functions, sound libraries, original source, or media.
+The independent JS reference and real native/browser test drivers are under scripts/fixtures/.
+The actual browser LCD at 128x64 is expanded exactly 2x nearest to a lossless 256x128 WebP.

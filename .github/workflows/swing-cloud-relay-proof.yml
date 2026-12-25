@@ -1,0 +1,101 @@
+name: Swing Cloud Relay independent fixed-length swing and flight proof
+on:
+  push:
+    branches: ['codex/rush-swing-cloud-relay-185']
+permissions:
+  contents: read
+concurrency:
+  group: swing-cloud-relay-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-swing-cloud-relay
+            public/arcade/swing-cloud-relay
+            scripts/build-swing-cloud-relay.sh
+            scripts/test-swing-cloud-relay-native.mjs
+            scripts/fixtures/swing-cloud-relay-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual release list and exact native, WASM and independent reference geometry
+        run: |
+          set -euo pipefail
+          port=https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+          orig=https://raw.githubusercontent.com/abagames/crisp-game-lib-games/cfb39d2f988feb5918eb83697145b5a35adabf58
+          curl -fsSL --retry 2 "$port/LICENSE" -o "$RUNNER_TEMP/swing-port-license"
+          curl -fsSL --retry 2 "$port/README.md" -o "$RUNNER_TEMP/swing-port-readme"
+          curl -fsSL --retry 2 "$orig/LICENSE.txt" -o "$RUNNER_TEMP/swing-original-license"
+          curl -fsSL --retry 2 "$orig/README.md" -o "$RUNNER_TEMP/swing-original-readme"
+          test "$(git hash-object "$RUNNER_TEMP/swing-port-license")" = 4b0387f94bd7ed6d90c49615c1f21acb150fb8df
+          test "$(git hash-object "$RUNNER_TEMP/swing-port-readme")" = 462a2cb1eac77fdddb64a14b08dead23622c03c2
+          test "$(git hash-object "$RUNNER_TEMP/swing-original-license")" = f2f5ff8c0a45d37ec9c300848121cd36c99999d8
+          test "$(git hash-object "$RUNNER_TEMP/swing-original-readme")" = 0342164a0a8d6001ab6e7d0c94c1a6122bb4536d
+          cmp "$RUNNER_TEMP/swing-port-license" public/arcade/swing-cloud-relay/COPYING.txt
+          cmp "$RUNNER_TEMP/swing-original-license" public/arcade/swing-cloud-relay/ORIGINAL-LICENSE.txt
+          sh scripts/build-swing-cloud-relay.sh "$RUNNER_TEMP/swing.wasm"
+          sh scripts/build-swing-cloud-relay.sh "$RUNNER_TEMP/swing-repeat.wasm"
+          cmp "$RUNNER_TEMP/swing.wasm" "$RUNNER_TEMP/swing-repeat.wasm"
+          SWING_NATIVE=1 sh scripts/build-swing-cloud-relay.sh "$RUNNER_TEMP/swing-native"
+          node scripts/test-swing-cloud-relay-native.mjs "$RUNNER_TEMP/swing-native" "$RUNNER_TEMP/swing.wasm"
+          if [ -f public/arcade/swing-cloud-relay/core.wasm ]; then cmp "$RUNNER_TEMP/swing.wasm" public/arcade/swing-cloud-relay/core.wasm; else printf 'SWING_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/swing.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/swing.wasm"
+          git hash-object "$RUNNER_TEMP/swing.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-swing-cloud-relay/
+            /public/arcade/swing-cloud-relay/
+            /public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-swing-cloud-relay.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/swing-cloud-relay/SwingCloudRelay.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real fixed tether releases, moving-ring contact, true losses, late untimed clear, full save, exact LCD capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-swing-cloud-relay.sh "$RUNNER_TEMP/swing-screen.wasm"
+          if [ -f public/arcade/swing-cloud-relay/core.wasm ]; then cmp "$RUNNER_TEMP/swing-screen.wasm" public/arcade/swing-cloud-relay/core.wasm; else export SWING_TEMP_WASM="$RUNNER_TEMP/swing-screen.wasm";fi
+          node scripts/test-swing-cloud-relay-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-swing-cloud-relay.webp
+          real=swing-cloud-proof/roof--pocket-swing-cloud-relay.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'SWING_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          SWING_ENGINE: ${{ matrix.engine }}
+          SWING_PROOF: swing-cloud-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: swing-cloud-proof-${{ matrix.engine }}
+          path: swing-cloud-proof
+          if-no-files-found: ignore
