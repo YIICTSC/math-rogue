@@ -27,6 +27,7 @@ import './seatedTable.css';
 import './heroPicker.css';
 import { GameChooser } from './GameChooser';
 import {RecommendedTable,recommendedText} from './RecommendedTable';
+import {recommendedExtensionFor} from './recommendedRegistry';
 import { CardFace } from './CardFace';
 import { GameTableExtras } from './GameTableExtras';
 import { ClassicTable } from './ClassicTable';
@@ -256,7 +257,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     </details>
   );
   const boardInfo = current && (recommended
-    ? <RecommendedTable view={recommended} l={l} hiragana={languageMode==='HIRAGANA'} select={selectCard} selected={selected} active={current.turn===current.self&&(current.phase==='play'||current.phase==='bid'||current.phase==='reaction')}/>
+    ? <RecommendedTable view={recommended} l={l} hiragana={languageMode==='HIRAGANA'} select={selectCard} selected={selected} differentiateJoker={current.game==='doudizhu'} active={current.turn===current.self&&(current.phase==='play'||current.phase==='bid'||current.phase==='reaction')}/>
     : <>
     <GameTableExtras view={current} l={l} send={send}/>
     <ClassicTable view={current} l={l} send={send} selected={selected} select={selectCard}/>
@@ -340,7 +341,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
             <RummyHand key={`${current.game}:${current.round}`} sorting={handToolbar} hand={displayedHand} selected={selected} select={selectCard} clearSelection={()=>setSelected([])} l={l}/>:
             <>
               {handToolbar}
-              <div className="cc-hand">{displayedHand.map(c=><CardFace key={c} card={c} selected={selected.includes(c)} onClick={()=>selectCard(c)}/>)}</div>
+              <div className="cc-hand">{displayedHand.map(c=><CardFace key={c} card={c} differentiateJoker={current.game==='doudizhu'} selected={selected.includes(c)} onClick={()=>selectCard(c)}/>)}</div>
             </>)}
           {current.turn===current.self&&<p className="cc-hand-hint">{l('カードを選ぶと、そのカードでできる操作を表示します。','Select a card to filter the actions you can take with it.')}</p>}
           {current.game==='pokerbull'&&<label>{l('宣言する役','Claim category')}<select value={bullType} onChange={e=>setBullType(Number(e.target.value))}><option value={-1}>{l('すべて','All')}</option>{[0,1,2,3,4,5,6].map(type=><option key={type} value={type}>{bullLabel(BULL_CLAIMS.findIndex(c=>c.type===type),languageMode==='ENGLISH').split(' ')[0]}</option>)}</select></label>}
@@ -350,7 +351,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
             <button type="button" aria-label={l('次の操作候補','Next actions')} disabled={currentActionPage+1>=actionPages} onClick={()=>setActionPage(p=>Math.min(actionPages-1,p+1))}>›</button>
           </div>}
           <div className="cc-actions">
-            {recommended&&current.turn===current.self&&recommended.selectionCommands?.map((cmd,i)=><button type="button" key={'selected-command-'+i} className="cc-primary" disabled={selected.length<cmd.min||selected.length>cmd.max} onClick={()=>send({...cmd.action,cards:[...selected]} as Action)}>{recommendedText(cmd.label,l,languageMode==='HIRAGANA')} · {selected.length}</button>)}
+            {recommended&&current.turn===current.self&&recommended.selectionCommands?.map((cmd,i)=><button type="button" key={'selected-command-'+i} className="cc-primary" disabled={selected.length<cmd.min||selected.length>cmd.max||recommendedExtensionFor(current.game)?.selectionValid?.(current,{...cmd.action,cards:[...selected]})===false} onClick={()=>send({...cmd.action,cards:[...selected]} as Action)}>{recommendedText(cmd.label,l,languageMode==='HIRAGANA')} · {selected.length}</button>)}
             {(['cassino','royalcassino'].includes(current.game))&&current.turn===current.self&&captureValid&&(captureSelection.cards?.length??0)>1&&<button className="cc-primary" disabled={!captureValid} onClick={()=>send(captureSelection)}>{l('選んだ場札を獲得','Capture selection')}</button>}
             {(['cassino','royalcassino'].includes(current.game))&&current.turn===current.self&&[...new Set(current.players[current.self].hand.flatMap(card=>casinoValues(current,card)))].map(value=>({type:'build' as const,cards:captureSelection.cards,value})).filter(a=>casinoBuildValid(current,a)).map(a=><button key={`custom-build-${a.value}`} onClick={()=>send(a)}>{l('選択札でビルド','Build selection')} → {a.value}</button>)}
             {current.game==='doubt'&&current.phase==='play'&&current.turn===current.self&&selected.length>0?

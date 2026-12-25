@@ -1,9 +1,9 @@
 import React,{useLayoutEffect,useRef} from 'react';
-import { SUITS,cardLabel,isJoker,suit } from './cards';
+import { SUITS,cardLabel,isJoker,suit,cardFace } from './cards';
 import { audioService } from '../../services/audioService';
-export function CardFace({card,selected,onClick,label,showRank}:{card:number;selected?:boolean;onClick?:()=>void;label?:string;showRank?:boolean}){
-  const back=card<0,red=!back&&!isJoker(card)&&[1,2].includes(suit(card));
-  const face=back?'?':cardLabel(card);
+export function CardFace({card,selected,onClick,label,showRank,differentiateJoker=false}:{card:number;selected?:boolean;onClick?:()=>void;label?:string;showRank?:boolean;differentiateJoker?:boolean}){
+  const back=card<0,red=!back&&(isJoker(card)?differentiateJoker&&cardFace(card)===53:[1,2].includes(suit(card)));
+  const face=back?'?':differentiateJoker&&isJoker(card)?(cardFace(card)===53?'JOKER R':'JOKER B'):cardLabel(card);
   const body=useRef<HTMLSpanElement|null>(null),previous=useRef(card);
   useLayoutEffect(()=>{
     const changed=previous.current>=0&&card>=0&&previous.current!==card;previous.current=card;
