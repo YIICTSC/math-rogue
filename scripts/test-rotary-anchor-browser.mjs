@@ -73,8 +73,24 @@ try{
    const before=await state();assert.equal(before.hint,plan.hold);assert.equal(holdToReach(before),plan.hold);
    await hold();let split=0;
    if(beforeCapture){split=Math.min(8,plan.hold-1);assert(split>=3);await advance(split);const mid=await state();assert.equal(mid.mode,1);assert.equal(mid.anchor,s.anchor);assert.equal(mid.length,Math.min(39,7+split*2));await beforeCapture(mid);}
-   await advance(plan.hold-split);await release();const after=await state();assert.equal(after.anchor,s.anchor+1);assert.equal(after.lock,1);assert.equal(after.catches,after.anchor);assert.equal(after.catchDistance,dist({x:after.catchX,h:after.catchY},after.pins[after.anchor]));assert(after.catchDistance<=after.tolerance**2);assert(after.height>before.height);
-   return after;
+   // A real geometric contact, not a preselected frame count, ends the held gesture.
+   // WebKit can flush a RAF around the genuine key/pointer event just after
+   // host pause. Native parity verifies every exact tick; the UI additionally
+   // demands one actual higher-pin transfer inside the tight predicted window.
+   let contact;
+   for(let guard=0;guard<180;guard++){
+    const q=await state();
+    if(q.anchor===s.anchor+1){contact=q;break;}
+    assert.equal(q.anchor,s.anchor,'no skipped anchor');
+    assert.equal(q.phase,0,'not terminal without physical capture');
+    assert(q.ticks<=before.ticks+plan.hold+2,'capture outside predicted frame window');
+    await page.clock.runFor(17);
+   }
+   assert(contact,'a real higher-pin contact occurred');
+   assert(Math.abs(contact.ticks-before.ticks-plan.hold)<=2,'observed contact within 2 frames of independent trajectory');
+   assert.equal(contact.anchor,s.anchor+1);assert.equal(contact.lock,1);assert.equal(contact.catches,contact.anchor);
+   assert.equal(contact.catchDistance,dist({x:contact.catchX,h:contact.catchY},contact.pins[contact.anchor]));assert(contact.catchDistance<=contact.tolerance**2);assert(contact.height>before.height);
+   await release();return contact;
   };
   return {page,root,lcd,val,n,want,send,advance,hold,release,reach,state,errors};
  }
