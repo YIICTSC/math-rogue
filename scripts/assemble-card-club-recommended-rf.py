@@ -22,13 +22,17 @@ def metadata(path,entry):
     require(abs(float(f['duration'])-entry['duration'])<=.12,path,'decoded duration mismatch',f['duration'],entry['duration'])
     require(not (set((f.get('tags') or {}).keys())-{'encoder'}),path,'unexpected media tags')
     return (path.name,round(float(f['duration'])*1000))
-def transcode_ogg(path,entry):
+def transcode_ogg(path,entry,reuse=None):
     # Use the same native Ogg/Vorbis mono 48 kHz format as the existing school voices.
     # Retain exact source MP3 digest and text QA in the audit; only OGG ships.
     source_name,source_ms=metadata(path,entry)
     target=path.with_suffix('.ogg')
     cmd=['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-i',str(path),'-map','0:a:0','-vn','-map_metadata','-1','-map_metadata:s:a','-1','-fflags','+bitexact','-flags:a','+bitexact','-c:a','libvorbis','-q:a','4','-ar','48000','-ac','1','-f','ogg','-y',str(target)]
-    subprocess.run(cmd,check=True,capture_output=True)
+    if reuse:
+        cached,cached_record=reuse
+        require(file_sha(cached)==cached_record['sha256'],cached,'preconverted payload changed')
+        shutil.copyfile(cached,target)
+    else:subprocess.run(cmd,check=True,capture_output=True)
     probe=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,sample_rate,channels:stream_tags:format=format_name,duration,size:format_tags','-of','json',str(target)],check=True,capture_output=True,text=True).stdout)
     st=probe['streams'];f=probe['format']
     require(len(st)==1 and st[0]['codec_name']=='vorbis' and st[0]['sample_rate']=='48000' and st[0]['channels']==1 and f['format_name']=='ogg',target,'wrong OGG media')
@@ -46,12 +50,32 @@ def transcode_ogg(path,entry):
     require(correlation>=.92 and .9<=ratio<=1.1 and clip<.001,target,'lossy codec fidelity/level',correlation,ratio,clip)
     payload=target.read_bytes()
     require(payload[:4]==b'OggS' and len(payload)==int(f['size']),target,'OGG container/size failure')
+    if reuse:require(digest(payload)==cached_record['sha256'] and len(payload)==cached_record['bytes'],target,'preconverted bytes mismatch')
     return {'path':entry['path'].removesuffix('.mp3')+'.ogg','sha256':digest(payload),'bytes':len(payload),'decodedDurationMs':ogg_ms,'codec':'vorbis','sampleRate':48000,'channels':1,'pcmCorrelation':round(correlation,6),'rmsRatio':round(ratio,6),'clipFraction':round(clip,8),'sourceMP3':{'path':entry['path'],'sha256':entry['sha256'],'bytes':entry['bytes'],'decodedDurationMs':source_ms}}
 def check_metrics(q,expected_duration,identity):
     require(q.get('passed') is True and q.get('exact') is True and q.get('words') and not q.get('gaps'),identity,'ASR/words/gap failure')
     require(float(q['rms'])>.001 and float(q['clip_fraction'])<.001 and float(q['tail_after_asr'])<=.55,identity,'silence/clipping/tail failure')
     require(.25<=float(q['duration'])<=7.35,identity,'duration outside tested range')
     require(q.get('reading') and q.get('expected_reading') and q.get('transcript'),identity,'missing transcript')
+def read_preconverted(paths,work,selected,master):
+    cache={}
+    for path in paths:
+        require(path.is_file(),path,'missing verified preconversion archive')
+        with zipfile.ZipFile(path) as z:
+            members=z.namelist();require(len(members)==len(set(members)) and 'preconversion-receipt.json' in members,path,'invalid OGG archive')
+            receipt=json.loads(z.read('preconversion-receipt.json'));clips=receipt['clips']
+            require(receipt['model']==master['model'] and receipt['revision']==master['revision'] and receipt['checkpointSHA256']==master['checkpointSHA256'] and receipt['productCodec']=='ogg-vorbis-mono-48000-q4-bitexact',path,'preconversion model/codec mismatch')
+            require(receipt['count']==len(clips) and receipt['oggBytes']==sum(e['bytes'] for e in clips.values()),path,'preconversion size/count mismatch')
+            require(set(members)=={'preconversion-receipt.json',*(f'ogg/{k}.ogg' for k in clips)},path,'unexpected OGG archive member')
+            for k,e in clips.items():
+                require(k in selected and k not in cache,k,'unexpected or duplicate preconverted identity')
+                source=selected[k];ref=e['sourceMP3']
+                require((ref['sha256'],ref['bytes'],ref['path'])==(source['sha256'],source['bytes'],source['path']),k,'preconverted source MP3 mismatch')
+                require(e['path']==source['path'].removesuffix('.mp3')+'.ogg' and e['codec']=='vorbis' and e['sampleRate']==48000 and e['channels']==1,k,'wrong preconverted format')
+                b=z.read('ogg/'+k+'.ogg');require(b[:4]==b'OggS' and digest(b)==e['sha256'] and len(b)==e['bytes'],k,'preconverted OGG hash mismatch')
+                target=work/'preconverted'/(k+'.ogg');target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b);cache[k]=(target,e)
+    return cache
+
 def assemble(args):
     root=args.repo.resolve()
     master=json_file(args.master);receipts=json_file(args.receipts)
@@ -103,16 +127,26 @@ def assemble(args):
         missing=sorted(expected-set(selected))
         if args.verify_subset:require(not (set(selected)-expected),'unexpected partial clip')
         else:require(not missing and len(selected)==2626,'incomplete accepted audio: ',missing)
+        cache=read_preconverted(args.preconverted_zip,work,selected,master)
+        print('Verified prior official OGG files for reuse',len(cache),flush=True)
         results={}
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-            future={ex.submit(transcode_ogg,path,e):identity for identity,path,e in probes}
+            future={ex.submit(transcode_ogg,path,e,cache.get(identity)):identity for identity,path,e in probes}
             for f in concurrent.futures.as_completed(future):
                 identity=future[f];results[identity]=f.result()
                 if len(results)%100==0:print('Converted OGG',len(results),flush=True)
         require(len({r['sha256'] for r in results.values()})==len(results),'duplicate OGG payload')
         durations={k:v['decodedDurationMs'] for k,v in results.items()}
         print('Qualified source media',len(selected),'source bytes',sum(e['bytes'] for e in selected.values()),'OGG bytes',sum(e['bytes'] for e in results.values()),'missing',len(missing),'min/max OGG ms',min(durations.values(),default=0),max(durations.values(),default=0))
-        if args.verify_subset:return
+        if args.verify_subset:
+            if args.preconvert_dir:
+                target=args.preconvert_dir.resolve();target.mkdir(parents=True,exist_ok=True)
+                for identity,e in results.items():
+                    dst=target/'ogg'/(identity+'.ogg');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(work/(identity+'.ogg'),dst)
+                json_write(target/'preconversion-receipt.json',{'model':master['model'],'revision':master['revision'],'checkpointSHA256':master['checkpointSHA256'],'productCodec':'ogg-vorbis-mono-48000-q4-bitexact','count':len(results),'sourceMP3Bytes':sum(e['bytes'] for e in selected.values()),'oggBytes':sum(e['bytes'] for e in results.values()),'sourceGenerationPlanSHA256':file_sha(args.master),'artifactReceiptsSHA256':file_sha(args.receipts),'clips':{k:{**e,'originalArtifactId':source_mapping[k]} for k,e in results.items()}})
+                print('Official OGG subset ready',len(results),flush=True)
+            return
+        require(args.preconvert_dir is None,'preconversion output may only be used in subset mode')
         # Fail before writing any clip if an existing product path differs.
         # Source MP3s remain solely in the verified Irodori archives.
         for identity,e in results.items():
@@ -125,7 +159,7 @@ def assemble(args):
         json_write(root/'assets/card-club/recommended-declarations/accepted-voice-audit.json',{
           'model':master['model'],'revision':master['revision'],'upstream':master['upstream'],'checkpointSHA256':master['checkpointSHA256'],'numSteps':master['steps'],'actors':refs,
           'acceptance':'User approved all generated qualified audio on 2026-12-25 16:08 JST without further individual audition; convert directly to OGG.',
-          'productCodec':'ogg-vorbis-mono-48000-q4-bitexact','count':len(selected),'totalBytes':sum(e['bytes'] for e in results.values()),'sourceMP3Bytes':sum(e['bytes'] for e in selected.values()),
+          'productCodec':'ogg-vorbis-mono-48000-q4-bitexact','count':len(selected),'totalBytes':sum(e['bytes'] for e in results.values()),'sourceMP3Bytes':sum(e['bytes'] for e in selected.values()),'preconversionReusedCount':len(cache),
           'artifactReceipts':records,'clips':{k:{**v,**results[k],'artifactId':source_mapping[k]} for k,v in selected.items()}})
         print('All approved source MP3s verified and converted to Ogg/Vorbis; only OGG files shipped.')
 if __name__=='__main__':
@@ -135,4 +169,6 @@ if __name__=='__main__':
     p.add_argument('--receipts',type=Path,required=True)
     p.add_argument('--zip-dir',type=Path,required=True)
     p.add_argument('--verify-subset',action='store_true')
+    p.add_argument('--preconvert-dir',type=Path)
+    p.add_argument('--preconverted-zip',type=Path,action='append',default=[])
     assemble(p.parse_args())

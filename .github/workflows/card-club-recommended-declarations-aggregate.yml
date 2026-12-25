@@ -4,6 +4,7 @@ on:
     branches: ['voice/card-club-recommended-declarations-aggregate']
     paths:
       - 'assets/card-club/recommended-declarations/artifact-receipts.json'
+      - 'assets/card-club/recommended-declarations/preconversion-receipts.json'
       - '.github/workflows/card-club-recommended-declarations-aggregate.yml'
 permissions:
   actions: read
@@ -64,17 +65,56 @@ jobs:
               assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
               print('Verified official artifact',ident,item['artifactName'],len(item['acceptedKeys']))
           PY
+      - name: Obtain and validate prior official OGG conversion archive when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/card-voice-preconverted"
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess,zipfile
+          from pathlib import Path
+          base=Path('assets/card-club/recommended-declarations')
+          p=base/'preconversion-receipts.json'
+          if not p.is_file():raise SystemExit(0)
+          receipts=json.loads(p.read_text())['archives']
+          source=json.loads((base/'artifact-receipts.json').read_text())
+          sourcekeys={k for r in source['artifacts'] for k in r['acceptedKeys']}
+          seen=set();target=Path(os.environ['RUNNER_TEMP'])/'card-voice-preconverted'
+          for item in receipts:
+              ident=int(item['artifactId']);api=f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{ident}'
+              a=json.loads(subprocess.run(['gh','api',api],check=True,capture_output=True,text=True).stdout)
+              run=a['workflow_run']
+              assert not a['expired'] and a['id']==ident and a['name']==item['artifactName']
+              assert run['id']==item['runId'] and run['head_sha']==item['headSHA'] and run['head_branch']==item['branch']
+              assert item['branch'].startswith('voice/card-club-recommended-declarations-ogg-preconversion-')
+              assert a['digest']=='sha256:'+item['zipSHA256']
+              dest=target/f'preconverted-{ident}.zip'
+              with dest.open('wb') as f:subprocess.run(['gh','api',api+'/zip'],check=True,stdout=f)
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
+              with zipfile.ZipFile(dest) as z:
+                  payload=z.read('preconversion-receipt.json');manifest=json.loads(payload)
+                  keys=set(manifest['clips'])
+                  assert hashlib.sha256(payload).hexdigest()==item['conversionReceiptSHA256']
+                  assert manifest['sourceGenerationPlanSHA256']==item['sourcePlanSHA256'] and manifest['artifactReceiptsSHA256']==item['sourceArtifactReceiptsSHA256']
+                  assert keys==set(item['acceptedKeys']) and len(keys)==item['sourceCount']==manifest['count']
+                  assert not seen.intersection(keys) and keys.issubset(sourcekeys)
+                  seen.update(keys)
+              print('Verified preconverted source archive',ident,'OGGs',len(keys))
+          PY
       - name: Validate and convert all 2626 approved source clips to native Ogg/Vorbis
         run: |
           set -euo pipefail
-          command -v ffmpeg
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
           command -v ffprobe
           ffmpeg -hide_banner -encoders 2>/dev/null | grep libvorbis >/dev/null
           cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/android-before.json"
+          reuse=()
+          while IFS= read -r -d '' f; do reuse+=(--preconverted-zip "$f"); done < <(find "$RUNNER_TEMP/card-voice-preconverted" -name '*.zip' -print0)
           python3 scripts/assemble-card-club-recommended-rf.py \
             --master assets/card-club/recommended-declarations/generation-plan.json \
             --receipts assets/card-club/recommended-declarations/artifact-receipts.json \
-            --zip-dir "$RUNNER_TEMP/card-voice-artifacts"
+            --zip-dir "$RUNNER_TEMP/card-voice-artifacts" "${reuse[@]}"
           node scripts/generate-android-asset-manifest.mjs --update-prefix sfx/table-declarations/
           BEFORE_ANDROID_MANIFEST="$RUNNER_TEMP/android-before.json" node scripts/verify-card-club-recommended-assets.mjs
       - name: Stage exact permitted new assets only and publish isolated branch

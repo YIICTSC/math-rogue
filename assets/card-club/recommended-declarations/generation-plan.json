@@ -195,7 +195,10 @@
       "デクラレーションです！",
       "デクラレーションを宣言！",
       "デクラレーション、公開宣言！",
-      "公開宣言、三十点！"
+      "公開宣言、三十点！",
+      "申告した数を公開！",
+      "公開宣言します！",
+      "申告を公開します！"
     ],
     "cc-99-revelation": [
       "レベレーション！",
@@ -321,7 +324,10 @@
       "プロップを宣言！",
       "プロップです！",
       "プロップ、提案します！",
-      "二人で八トリックを提案！"
+      "二人で八トリックを提案！",
+      "二人で八勝を狙う！",
+      "相棒と八勝を狙う！",
+      "二人で八勝の契約！"
     ],
     "cc-cop": [
       "コップ！",
@@ -335,14 +341,20 @@
       "アバンダンスを宣言！",
       "アバンダンスです！",
       "アバンダンス、九トリック！",
-      "九トリック契約で！"
+      "九トリック契約で！",
+      "九回勝つ契約！",
+      "九トリックを狙う！",
+      "九勝で勝負！"
     ],
     "cc-abundance-trump": [
       "アバンダンス・イン・トランプ！",
       "アバンダンス・イン・トランプを宣言！",
       "アバンダンス・イン・トランプです！",
       "切り札付きアバンダンス！",
-      "アバンダンス・イン・トランプで！"
+      "アバンダンス・イン・トランプで！",
+      "切札ありの九勝契約！",
+      "切札で九回勝つ契約！",
+      "切札ありで九勝を狙う！"
     ],
     "cc-abundance-declared": [
       "アバンダンス・デクレアド！",
@@ -380,14 +392,20 @@
       "ヌルを宣言！",
       "ヌルです！",
       "ヌル、全敗を狙う！",
-      "ヌル契約で勝負！"
+      "ヌル契約で勝負！",
+      "一勝もしない契約！",
+      "一つも勝たない契約！",
+      "全敗を狙います！"
     ],
     "cc-schneider": [
       "シュナイダー！",
       "シュナイダーを宣言！",
       "シュナイダーです！",
       "シュナイダーを狙います！",
-      "九十点を宣言！"
+      "九十点を宣言！",
+      "九十点を狙う！",
+      "九十点で勝負！",
+      "九十点の契約！"
     ],
     "cc-schwarz": [
       "シュヴァルツ！",
@@ -698,7 +716,10 @@
       "ロイヤルを宣言！",
       "ロイヤルです！",
       "ロイヤル契約で勝負！",
-      "ロイヤルを宣言します！"
+      "ロイヤルを宣言します！",
+      "ロイヤル契約！",
+      "ロイヤルで勝負！",
+      "ロイヤルにします！"
     ],
     "cc-preference": [
       "プレファレンス！",
@@ -724,14 +745,19 @@
       "ブラインドを取ります！",
       "ブラインドを取る！",
       "ブラインドを取らせて！",
-      "ブラインドを取って勝負！"
+      "ブラインドを取って勝負！",
+      "伏せ札を取ります！",
+      "伏せ札を取る！"
     ],
     "cc-bianca": [
       "ビアンカ！",
       "ビアンカを宣言！",
       "ビアンカです！",
       "ビアンカを公開！",
-      "絵札もエースもありません！"
+      "絵札もエースもありません！",
+      "絵札もエースもなし！",
+      "絵札もエースもない！",
+      "ビアンカの役を公開！"
     ],
     "cc-blanche": [
       "ブランシュ！",
@@ -745,7 +771,10 @@
       "ティエルスを宣言！",
       "ティエルスです！",
       "ティエルス、三枚の連番！",
-      "三枚の連番を宣言！"
+      "三枚の連番を宣言！",
+      "三枚の連番！",
+      "三枚つづきの役！",
+      "三枚連続！"
     ],
     "cc-quarte": [
       "カルト！",
@@ -759,7 +788,10 @@
       "カントを宣言！",
       "カントです！",
       "カント、五枚の連番！",
-      "五枚の連番を宣言！"
+      "五枚の連番を宣言！",
+      "五枚の連番！",
+      "五枚つづきの役！",
+      "五枚連続！"
     ],
     "cc-carre": [
       "カレ！",
@@ -783,7 +815,10 @@
       "サン・ビセンスを宣言！",
       "サン・ビセンスです！",
       "サン・ビセンス、さらに倍！",
-      "サン・ビセンスで倍に！"
+      "サン・ビセンスで倍に！",
+      "八倍で勝負！",
+      "さらに倍の八倍！",
+      "もう一度倍に！"
     ],
     "cc-mizerka": [
       "ミゼルカ！",
@@ -800,14 +835,20 @@
       "カルト・ブランシュを宣言！",
       "カルト・ブランシュです！",
       "カルト・ブランシュ、白札宣言！",
-      "白札を宣言します！"
+      "白札を宣言します！",
+      "絵札がありません！",
+      "絵札なしを宣言！",
+      "絵札なしの役！"
     ],
     "cc-point": [
       "ポイント！",
       "ポイントを宣言！",
       "ポイントです！",
       "ポイントを宣言します！",
-      "ポイントの役を公開！"
+      "ポイントの役を公開！",
+      "ポイントを出します！",
+      "枚数の役を宣言！",
+      "同じマークの枚数で勝負！"
     ],
     "cc-sequence": [
       "シークエンス！",
@@ -847,12 +888,18 @@
       "コールです！",
       "ここはコールします！",
       "コールでいこう！",
-      "コールをお願いします！"
+      "コールをお願いします！",
+      "コールする！",
+      "コールだ！",
+      "コールで宣言！"
     ],
     "cc-contract-open": [
       "コントラクト！",
       "契約を公開します！",
-      "コントラクト公開！"
+      "コントラクト公開！",
+      "契約の組を公開！",
+      "組を公開します！",
+      "公開する契約です！"
     ],
     "cc-canasta": [
       "カナスタ！",
@@ -954,7 +1001,10 @@
       "フラッシュです！",
       "フラッシュ完成！",
       "同じマークの五枚！",
-      "五枚のマークがそろった！"
+      "五枚のマークがそろった！",
+      "同じマーク五枚！",
+      "同じマークを五枚！",
+      "同じマークがそろった！"
     ],
     "cc-prophet": [
       "予言者になります！",
@@ -1552,6 +1602,68 @@
         "magic-minato/cc-tringel",
         "magic-minato/cc-twenty-hundred",
         "magic-minato/cc-vingel"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-f",
+      "head": "47674b98ed4c56800a6bf503121186396abfab26",
+      "tree": "ce2c61eb675290a1f9a469ac52b26032eb521136",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-f",
+      "runId": 51750159495,
+      "planSHA256": "7c81492695370d025d396253aacfa079806cff4b70c1ac97e086f2d1bf80d15a",
+      "identities": [
+        "high-school-mage/cc-vira",
+        "high-school-warrior/cc-abundance-declared",
+        "high-school-warrior/cc-grand-tourne",
+        "high-school-warrior/cc-null",
+        "high-school-warrior/cc-schneider",
+        "high-school-warrior/cc-schwarz",
+        "high-school-warrior/cc-tourne",
+        "high-school-warrior/cc-tout",
+        "magic-akari/cc-abundance",
+        "magic-akari/cc-grand-tourne",
+        "magic-elliot/cc-99-declare",
+        "magic-elliot/cc-abundance-declared",
+        "magic-elliot/cc-abundance-trump",
+        "magic-elliot/cc-capot",
+        "magic-elliot/cc-forty-hundred",
+        "magic-elliot/cc-grand-tourne",
+        "magic-elliot/cc-kieker",
+        "magic-elliot/cc-prop",
+        "magic-elliot/cc-siebener-fips",
+        "magic-elliot/cc-surcoinche",
+        "magic-elliot/cc-tringel",
+        "magic-elliot/cc-vingel",
+        "magic-hiyori/cc-tringel",
+        "magic-hiyori/cc-vingel",
+        "magic-koharu/cc-bianca",
+        "magic-koharu/cc-botifarra",
+        "magic-koharu/cc-carte-blanche",
+        "magic-koharu/cc-forty-hundred",
+        "magic-koharu/cc-quinte",
+        "magic-koharu/cc-royal",
+        "magic-koharu/cc-sant-vicens",
+        "magic-koharu/cc-surcoinche",
+        "magic-koharu/cc-tringel",
+        "magic-koharu/cc-twenty-hundred",
+        "magic-koharu/cc-vingel",
+        "magic-koharu/cc-vira",
+        "magic-leon/cc-ouvert",
+        "magic-leon/cc-tringel",
+        "magic-leon/cc-vingel",
+        "magic-madoka/cc-botifarra",
+        "magic-madoka/cc-call",
+        "magic-madoka/cc-contract-open",
+        "magic-madoka/cc-flush",
+        "magic-madoka/cc-ouvert",
+        "magic-madoka/cc-pick-blind",
+        "magic-madoka/cc-point",
+        "magic-madoka/cc-preference",
+        "magic-madoka/cc-repique",
+        "magic-madoka/cc-sant-vicens",
+        "magic-madoka/cc-tierce",
+        "magic-madoka/cc-vira"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
