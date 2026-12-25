@@ -1,9 +1,14 @@
 import type { ClassicState } from './classicModel';
 import type { Action,ClubState,ClubView } from './model';
+import type {RecommendedView} from './recommendedModel';
 
 /** board, selections, cycle keys and classic layouts may contain private information. */
 export interface ExtensionState {
   classic:ClassicState|null;
+  /** Host-private, per-deal recommended-rule data. Never serialized in a view. */
+  recommended?:Record<string,unknown>;
+  /** Sanitized by the owning ruleset separately for each recipient. */
+  recommendedView?:RecommendedView;
   step:string; points:number[]; multiplier:number; firstLeader:number;
   indicator:number; opening:number; firstTrick:boolean;
   selections:number[][]; board:number[]; visible:number[]; memory:Record<number,number>;
@@ -20,4 +25,9 @@ export interface RuleExtension {
   validate?:(s:ClubState,a:Action)=>boolean;
   nextStock?:(s:ClubState)=>number[]|undefined;
   nextDealer?:(s:ClubState)=>number;
+  recommendedView?:(s:ClubState,index:number)=>RecommendedView;
+  /** Optional recipient-aware hand visibility override, e.g. folded poker hands. */
+  recommendedHand?:(s:ClubState,viewer:number,seat:number)=>number[]|undefined;
+  /** A purely public-view selection preview. Host validate() still has final authority. */
+  selectionValid?:(v:ClubView,a:Action)=>boolean;
 }
