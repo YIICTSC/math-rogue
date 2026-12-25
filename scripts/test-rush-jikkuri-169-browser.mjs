@@ -32,7 +32,7 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch169Modes.filter(m=>m.type===only):batch169Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const later173=new Set(["roof/pocket-jumping-jack-windgate","lab/pocket-prism-cargo-path","yard/pocket-sky-harvest","yard/pocket-tri-form-relay","yard/pocket-banana-reaper-orchard-bell","yard/pocket-radical-gear-workshop","lab/pocket-alignment-twinstone","lab/pocket-shape-rotation-atelier","lab/pocket-star-sigil-atelier","lab/pocket-size-matters-area-studio","roof/pocket-observatory-balloon","lab/pocket-panfish-observation-tank"]);
+const later173=new Set(["roof/pocket-jumping-jack-windgate","lab/pocket-prism-cargo-path","yard/pocket-sky-harvest","yard/pocket-tri-form-relay","yard/pocket-banana-reaper-orchard-bell","yard/pocket-radical-gear-workshop","lab/pocket-alignment-twinstone","lab/pocket-shape-rotation-atelier","lab/pocket-star-sigil-atelier","lab/pocket-size-matters-area-studio","roof/pocket-observatory-balloon","lab/pocket-panfish-observation-tank","yard/pocket-elastic-wheel-lab","roof/pocket-pin-climb-rotary-anchor","lab/pocket-dot-count-mosaic","roof/pocket-swing-cloud-relay"]);
 const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later173.has(k));
 const newKeys=new Set(batch169Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));

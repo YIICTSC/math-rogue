@@ -27,6 +27,13 @@ on:
       - 'scripts/fixtures/rush-173-batch.mjs'
       - 'scripts/fixtures/rush-177-batch.mjs'
       - 'scripts/fixtures/rush-181-batch.mjs'
+      - 'scripts/fixtures/rush-185-batch.mjs'
+      - 'scripts/fixtures/elastic-wheel-lab-driver.mjs'
+      - 'scripts/fixtures/rotary-anchor-driver.mjs'
+      - 'scripts/fixtures/dot-count-mosaic-driver.mjs'
+      - 'scripts/fixtures/dot-mosaic-puzzles.mjs'
+      - 'scripts/fixtures/swing-cloud-relay-driver.mjs'
+      - 'scripts/fixtures/swing-cloud-relay-reference.mjs'
       - 'scripts/fixtures/star-sigil-atelier-driver.mjs'
       - 'scripts/fixtures/size-matters-area-driver.mjs'
       - 'scripts/fixtures/observatory-balloon-driver.mjs'
@@ -712,7 +719,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1236 real paths (206 each).
+        # The full modulo partition retains 1268 real paths (211 or 212 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

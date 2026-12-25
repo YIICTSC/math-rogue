@@ -1,0 +1,7 @@
+Original Learning Rogue core, not upstream source:
+vendor/learning-rogue-rotary-anchor/rotary.c
+Reproducible wasm32: sh scripts/build-rotary-anchor.sh
+Official proof toolchain: Ubuntu clang-19 + lld-19, freestanding -Oz and
+--strip-all. Native: ROTARY_NATIVE=1 sh scripts/build-rotary-anchor.sh /tmp/rotary-native
+Native/WASM exact field and independent geometry proof:
+node scripts/test-rotary-anchor-core.mjs /tmp/rotary-native public/arcade/pin-climb-rotary-anchor/core.wasm

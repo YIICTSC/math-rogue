@@ -138,6 +138,18 @@ export const pocketDistributions = [
   { core: 'arcade/panfish-observation-tank/core.wasm', required: true, notices: [
     'arcade/panfish-observation-tank/COPYING.txt', 'arcade/panfish-observation-tank/SOURCE.txt', 'arcade/panfish-observation-tank/BUILD.txt',
   ]},
+  { core: 'arcade/elastic-wheel-lab/core.wasm', required: true, notices: [
+    'arcade/elastic-wheel-lab/COPYING.txt', 'arcade/elastic-wheel-lab/SOURCE.txt', 'arcade/elastic-wheel-lab/BUILD.txt',
+  ]},
+  { core: 'arcade/pin-climb-rotary-anchor/core.wasm', required: true, notices: [
+    'arcade/pin-climb-rotary-anchor/COPYING.txt', 'arcade/pin-climb-rotary-anchor/SOURCE.txt', 'arcade/pin-climb-rotary-anchor/BUILD.txt',
+  ]},
+  { core: 'arcade/dot-count-mosaic/core.wasm', required: true, notices: [
+    'arcade/dot-count-mosaic/COPYING.txt', 'arcade/dot-count-mosaic/SOURCE.txt', 'arcade/dot-count-mosaic/BUILD.txt',
+  ]},
+  { core: 'arcade/swing-cloud-relay/core.wasm', required: true, notices: [
+    'arcade/swing-cloud-relay/COPYING.txt', 'arcade/swing-cloud-relay/SOURCE.txt', 'arcade/swing-cloud-relay/BUILD.txt', 'arcade/swing-cloud-relay/ORIGINAL-LICENSE.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

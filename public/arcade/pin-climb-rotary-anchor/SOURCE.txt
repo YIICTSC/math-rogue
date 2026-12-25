@@ -1,0 +1,22 @@
+Pin Climb / Rotary Anchor Ascent
+Learning Rogue original, non-combat optical cable survey.
+
+Factual mechanic reference: Pin Climb by Kenta Cho (ABA Games), Arduboy port by
+OBONO. This title is an independent implementation of only the factual
+extend / touch another anchor / climb rule. No original code, ROM, source
+coordinates, constants, original graphics, levels, music, sounds or other
+assets were fetched or incorporated. The optical survey tower, anchor
+layouts, timing, physics, rule details, languages and LCD art are original.
+
+Arduboy reference:
+https://github.com/obono/crisp-game-lib-arduboy/tree/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+LICENSE blob 4b0387f94bd7ed6d90c49615c1f21acb150fb8df (MIT; exact COPYING.txt)
+README.md blob 462a2cb1eac77fdddb64a14b08dead23622c03c2
+Original author:
+https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58
+LICENSE.txt blob f2f5ff8c0a45d37ec9c300848121cd36c99999d8 (MIT)
+README.md blob 0342164a0a8d6001ab6e7d0c94c1a6122bb4536d
+https://abagames.itch.io/crisp-games
+References document separate released Pin Climb game and Arduboy port.
+Original code and expression remain with their respective owners; no source
+game media or audio is included. No sound is generated or played.

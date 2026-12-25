@@ -1,0 +1,8 @@
+Elastic Wheel Lab / 弾性輪のころがし実験
+Independent Learning Rogue handheld adaptation (rule reference only).
+Original game: Tire Tester by Jay Chugstein (jaychugstein), Arduboy FX / FX-C.
+https://github.com/jaychugstein/Tire-Tester
+Pinned original reference: 929922d0c6168e15cc3ffba841e3e8402cfd7698
+README.md blob: 85600f1a4dedb934ef7ee3bf96664fd38c7dd5fc
+LICENSE blob: bd1560bca414c4fea38f5817508f22d29cd35d53 (MIT; Copyright 2026 jaychugstein; exact notice in COPYING.txt).
+Only the factual setup/launch/passive traversal rule concept is referenced. New fictional wheel physics, materials and levels, two height markers, three attempts, original LCD illustrations and interface, and independent source. No original code, artwork, ROM, maps, music or effects were included. No real-world tire specifications or advice. The title is credited solely for provenance.

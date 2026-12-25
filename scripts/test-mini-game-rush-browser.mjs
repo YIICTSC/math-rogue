@@ -171,6 +171,10 @@ const expected=[
  "lab/pocket-size-matters-area-studio",
  "roof/pocket-observatory-balloon",
  "lab/pocket-panfish-observation-tank",
+ "yard/pocket-elastic-wheel-lab",
+ "roof/pocket-pin-climb-rotary-anchor",
+ "lab/pocket-dot-count-mosaic",
+ "roof/pocket-swing-cloud-relay",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

@@ -3383,6 +3383,298 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "yard/pocket-elastic-wheel-lab",
+ "shell": ".elastic-wheel-lab",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-wheel-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-wheel-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short with material 1, air 1, slope 1, charge 20; passive flight first crosses x>=60 px, first marker hit, active roll mode2. Native LCD canonical official pixels.",
+ "witness": {
+  "attr": "data-wheel-hits",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 34,
+   "after": 34
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 34,
+   "after": 34
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 34,
+   "after": 34
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 1600,
+   "until": {
+    "attr": "data-wheel-charge",
+    "equals": "20"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 1400,
+   "until": {
+    "attr": "data-wheel-run-ticks",
+    "equals": "14"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "roof/pocket-pin-climb-rotary-anchor",
+ "shell": ".pin-climb-rotary-anchor",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-rotary-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-rotary-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short tick65, anchor1, second reach length23 angle1, tip(30,54), height31 camera17; still active, kana original monochrome.",
+ "witness": {
+  "attr": "data-rotary-length",
+  "values": [
+   "23"
+  ]
+ },
+ "input": [
+  {
+   "keys": [],
+   "ms": 4500,
+   "until": {
+    "attr": "data-rotary-ticks",
+    "equals": "43"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 1600,
+   "until": {
+    "attr": "data-rotary-anchor",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 300,
+   "until": {
+    "attr": "data-rotary-ticks",
+    "equals": "57"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 900,
+   "until": {
+    "attr": "data-rotary-ticks",
+    "equals": "65"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-dot-count-mosaic",
+ "shell": ".dot-count-mosaic",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-mosaic-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-mosaic-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short kana pocket board25 after three genuine dot toggles, phase0, 4/6 local counts matched. Exact 128x64 nearest 2x official canvas.",
+ "witness": {
+  "attr": "data-mosaic-board",
+  "values": [
+   "25"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  }
+ ]
+},
+ {
+ "id": "roof/pocket-swing-cloud-relay",
+ "shell": ".swing-cloud-relay",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-swing-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-swing-phase",
+  "values": [
+   "1"
+  ]
+ },
+ "evidence": "Actual short seed0, tick58 phase1 flight5, releases1 transfers0, guide1, x8482/y7955/vx703/vy-61, kana pocket, real official canvas.",
+ "witness": {
+  "attr": "data-swing-flight",
+  "values": [
+   "5"
+  ]
+ },
+ "input": [
+  {
+   "keys": [],
+   "ms": 4200,
+   "until": {
+    "attr": "data-swing-ticks",
+    "equals": "53"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 160,
+   "until": {
+    "attr": "data-swing-releases",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 800,
+   "until": {
+    "attr": "data-swing-ticks",
+    "equals": "58"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
  "id": "lab/pocket-star-sigil-atelier",
  "shell": ".star-sigil-atelier",
  "mode": "short",

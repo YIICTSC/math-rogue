@@ -1084,5 +1084,29 @@
     "digest": "e13c463be06e66d23ff333daa3c77b6e24b3ab46bc0645ea343aeee398dd1bca",
     "bytes": 2068,
     "evidence": "Actual short at native tick 4, x5 depth2, found=1 observed=1 and lastEvent=1, one further distinct species remaining, original monochrome palette. Official exact LCD."
+  },
+  "yard/pocket-elastic-wheel-lab": {
+    "file": "yard--pocket-elastic-wheel-lab.webp",
+    "digest": "1b8cdebeba8a595d96e07337aa10a9d25ae0c5d3ae4b09ca06c5d59f5b2cc6e4",
+    "bytes": 1306,
+    "evidence": "Actual short with material 1, air 1, slope 1, charge 20; passive flight first crosses x>=60 px, first marker hit, active roll mode2. Native LCD canonical official pixels."
+  },
+  "roof/pocket-pin-climb-rotary-anchor": {
+    "file": "roof--pocket-pin-climb-rotary-anchor.webp",
+    "digest": "f493eeb0b2547e1fc601c5f848b86a5facd885b88f6a9431a2e13e80f40a7a2c",
+    "bytes": 1638,
+    "evidence": "Actual short tick65, anchor1, second reach length23 angle1, tip(30,54), height31 camera17; still active, kana original monochrome."
+  },
+  "lab/pocket-dot-count-mosaic": {
+    "file": "lab--pocket-dot-count-mosaic.webp",
+    "digest": "3f68346b8dd86e780ab7339aaaa56fd276a32203ba9e81b5a035e53ae3d38ea4",
+    "bytes": 1794,
+    "evidence": "Actual short kana pocket board25 after three genuine dot toggles, phase0, 4/6 local counts matched. Exact 128x64 nearest 2x official canvas."
+  },
+  "roof/pocket-swing-cloud-relay": {
+    "file": "roof--pocket-swing-cloud-relay.webp",
+    "digest": "cc0c62593b48b6184d4d478e0b001c5ab18cf2b3e2ef62c0940a51ad00d9570d",
+    "bytes": 560,
+    "evidence": "Actual short seed0, tick58 phase1 flight5, releases1 transfers0, guide1, x8482/y7955/vx703/vy-61, kana pocket, real official canvas."
   }
 }

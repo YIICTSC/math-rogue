@@ -32,7 +32,7 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch177Modes.filter(m=>m.type===only):batch177Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const later181=new Set(["lab/pocket-star-sigil-atelier","lab/pocket-size-matters-area-studio","roof/pocket-observatory-balloon","lab/pocket-panfish-observation-tank"]);
+const later181=new Set(["lab/pocket-star-sigil-atelier","lab/pocket-size-matters-area-studio","roof/pocket-observatory-balloon","lab/pocket-panfish-observation-tank","yard/pocket-elastic-wheel-lab","roof/pocket-pin-climb-rotary-anchor","lab/pocket-dot-count-mosaic","roof/pocket-swing-cloud-relay"]);
 const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later181.has(k));
 const newKeys=new Set(batch177Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));

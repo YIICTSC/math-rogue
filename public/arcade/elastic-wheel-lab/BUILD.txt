@@ -1,0 +1,9 @@
+Elastic Wheel Lab independent Learning Rogue cabinet
+Original rules reference: Tire Tester (MIT), see SOURCE.txt and COPYING.txt.
+Native deterministic simulator: vendor/learning-rogue-elastic-wheel/wheel.c
+Build WebAssembly: sh scripts/build-elastic-wheel.sh public/arcade/elastic-wheel-lab/core.wasm
+Compiler: clang-19 and lld-19, freestanding -O2; no imported functions, no external resources.
+Native proof: WHEEL_NATIVE=1 sh scripts/build-elastic-wheel.sh /tmp/wheel-native
+Verification: node scripts/test-elastic-wheel-native.mjs /tmp/wheel-native public/arcade/elastic-wheel-lab/core.wasm
+LCD proof: node scripts/test-elastic-wheel-browser.mjs
+No audio; all images are drawn from original product code.

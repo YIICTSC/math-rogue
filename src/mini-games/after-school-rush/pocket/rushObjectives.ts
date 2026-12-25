@@ -187,4 +187,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-size-matters-area-studio": ["マスの数を見て、正しい面積を見つけよう。","Count filled cells to compare real areas.","ぬってある マスを かぞえよう。"],
   "roof/pocket-observatory-balloon": ["空気をため、観測気球を目標の高さまで飛ばそう。","Fill the balloon and reach the observation altitude.","ききゅうを もくひょうの たかさへ。"],
   "lab/pocket-panfish-observation-tank": ["動きと深さを合わせて、水生標本を観察しよう。","Match motion and depth to record aquatic life.","うごきと ふかさを あわせて かんさつしよう。"],
+  "yard/pocket-elastic-wheel-lab": ["二つの観測点を通ってゴールしよう。","Pass both markers and reach the goal.","ふたつの しるしを とおって ゴール。"],
+  "roof/pocket-pin-climb-rotary-anchor": ["係留点を3つ乗り継ごう。","Reach three higher anchor points.","かなぐを 3つ つないで のぼろう。"],
+  "lab/pocket-dot-count-mosaic": ["四隅の点の数を合わせよう。","Match every local corner count.","よすみの てんの かずを あわせよう。"],
+  "roof/pocket-swing-cloud-relay": ["揺れる輪を2つ渡ろう。","Swing to two moving rings.","ゆれる わを 2つ わたろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;
