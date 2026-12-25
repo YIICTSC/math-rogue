@@ -1,0 +1,68 @@
+name: Chibi Japanese accent context proof
+on:
+  push:
+    branches: ['codex/chibi-accent-context-559']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chibi-accent-context-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    name: Exact pinned 559 layers and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-kotoba-life.mjs
+      - run: pnpm run typecheck
+  chromium:
+    name: Actual worker, eight cast and 39 Card guide entries
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-kotoba-chibi.mjs
+      - run: node scripts/test-card-club-tutorial-browser.mjs
+      - run: node scripts/test-kotoba-life-browser.mjs
+  webkit:
+    name: WebKit Card guide layouts and real worker voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: TUTORIAL_BROWSER=webkit node scripts/test-card-club-tutorial-browser.mjs

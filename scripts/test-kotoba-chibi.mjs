@@ -25,6 +25,18 @@ try {
       const {audio,sampleRate,rate} = clip;
       clips[actor] = [audio.length/sampleRate/rate,audio.reduce((p,x)=>Math.max(p,Math.abs(x)),0),rate];
     }
+    // Actual worker + original model: exact authored pair changes the downsteps,
+    // not the actor profile. An unmatched/learned reading is the identical fallback.
+    const kana='よるは、おとがちょっとやわらかいね。';
+    const ja='夜は、音がちょっとやわらかいね。';
+    const before=await speaker.render('mugi',kana,new AbortController().signal);
+    const after=await speaker.render('mugi',kana,new AbortController().signal,ja);
+    const unmatched=await speaker.render('mugi',kana,new AbortController().signal,'まったく違う文。');
+    if(!before||!after||!unmatched) throw Error('accent sample unavailable');
+    const eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+    if(eq(before.audio,after.audio)||!eq(before.audio,unmatched.audio)) throw Error('accent context or fallback incorrect');
+    if(before.rate!==after.rate||before.sampleRate!==after.sampleRate||!after.audio.every(Number.isFinite)) throw Error('accent changed voice rate or returned invalid audio');
+    console.log('Exact authored context changed actual PCM; unmatched context returned original PCM.');
     speaker.dispose();
     return clips;
   });

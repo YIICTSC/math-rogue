@@ -16,7 +16,7 @@ export function useKotobaVoice({line,characterId,npcId,words,enabled,voiceEnable
  const generation=useRef(0);const supported=conversationSpeechSupported();
  const reading=line?kotobaReading(line.text.ja,words):null;
  const unreadable=languageMode!=='ENGLISH'&&!!line&&line.speaker!=='narrator'&&(!reading||!residentVoiceMoras(reading));
- const key=JSON.stringify([utteranceKey,replayCount,revision,languageMode,characterId,npcId,reading,line?.text.en]);
+ const key=JSON.stringify([utteranceKey,replayCount,revision,languageMode,characterId,npcId,reading,line?.text.ja,line?.text.en]);
  const eligible=enabled&&visible&&voiceEnabled&&!!line&&line.speaker!=='narrator'&&!unreadable&&supported;
  // Count visibility events even if hide/show are batched in one React render.
  // A cancelled clip must never leave the same utterance pending forever.
@@ -33,7 +33,7 @@ export function useKotobaVoice({line,characterId,npcId,words,enabled,voiceEnable
   const play=async()=>{
     if(!config.enabled||!audioService.canPlayConversationVoice()) return false;
     if(languageMode==='ENGLISH') return speakConversation(line.text.en,config,languageMode);
-    const clip=await speaker.render(actor,reading!,signal);
+    const clip=await speaker.render(actor,reading!,signal,line.text.ja);
     if(signal.aborted) return false;
     if(clip) return playConversationSamples(()=>clip,signal);
     return speakConversation(reading!,config,languageMode);

@@ -6,7 +6,7 @@ import {tutorialHosts,type TutorialHostId} from './tutorialHosts';
 const KEY='learning-rogue:card-club-tutorial:voice:v1';
 export const primeTutorialVoice=()=>{unlockConversationSpeech('original');}
 type VoiceState='idle'|'preparing'|'speaking'|'unavailable'|'muted';
-export function useTutorialVoice(host:TutorialHostId,reading:string){
+export function useTutorialVoice(host:TutorialHostId,reading:string,context?:string){
  const [enabled,setEnabled]=useState(()=>{try{return localStorage.getItem(KEY)!=='0';}catch{return true;}});
  const [state,setState]=useState<VoiceState>('idle');
  const [replay,setReplay]=useState(0);
@@ -30,7 +30,7 @@ export function useTutorialVoice(host:TutorialHostId,reading:string){
   const run=async()=>{
    try{
     const engine=speaker.current??=new KotobaSpeaker();
-    const clip=await engine.render(info.actor,reading,signal);
+    const clip=await engine.render(info.actor,reading,signal,context);
     job.rendering=false;
     if(signal.aborted||active.current!==job)return;
     if(!clip||!clip.audio.length||!clip.sampleRate){setState('unavailable');return;}
@@ -44,7 +44,7 @@ export function useTutorialVoice(host:TutorialHostId,reading:string){
   };
   void run();
   return ()=>{clearInterval(watch);window.removeEventListener('learning-rogue:sports-voice-muted',cancelIfMuted);document.removeEventListener('visibilitychange',cancelIfMuted);if(active.current===job)stop();};
- },[host,reading,enabled,replay,stop]);
+ },[host,reading,context,enabled,replay,stop]);
  function toggle(){primeTutorialVoice();stop();setEnabled(old=>{const next=!old;try{localStorage.setItem(KEY,next?'1':'0');}catch{}return next;});}
  function replayLine(){primeTutorialVoice();stop();setReplay(x=>x+1);}
  return {enabled,state,toggle,replayLine,stop};

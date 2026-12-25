@@ -37,7 +37,7 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const spokenHost=kind==='quiz'&&answer!==null?pair[1]:selectedHost;
  const host=tutorialHosts[spokenHost];
  const line=kind==='quiz'?(answer===null?story.quiz.prompt:answer===story.quiz.correct?story.quiz.success:story.quiz.retry):withPersonality(selectedHost,kind,story[kind]);
- const voice=useTutorialVoice(spokenHost,line[2]);
+ const voice=useTutorialVoice(spokenHost,line[2],line[0]);
  const dialog=useRef<HTMLDialogElement>(null);
  const initial=useRef<HTMLButtonElement>(null);
  const scroll=useRef<HTMLDivElement>(null);

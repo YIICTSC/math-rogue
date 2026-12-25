@@ -27,7 +27,7 @@ export class KotobaSpeaker {
     this.worker = undefined;
   }
 
-  render(actor: Cast, text: string, signal: AbortSignal): Promise<Clip | null> {
+  render(actor: Cast, text: string, signal: AbortSignal, context?: string): Promise<Clip | null> {
     this.cancel?.();
     if (signal.aborted) return Promise.resolve(null);
     return new Promise(resolve => {
@@ -53,7 +53,7 @@ export class KotobaSpeaker {
           if (!data.audio?.length || !data.sampleRate) return this.dispose();
           finish({audio:data.audio, sampleRate:data.sampleRate, rate});
         };
-        worker.postMessage({id, text, voice, speed:tempo / rate});
+        worker.postMessage({id, text, voice, speed:tempo / rate, context});
       } catch {
         this.dispose();
       }
