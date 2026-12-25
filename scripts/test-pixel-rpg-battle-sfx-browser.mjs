@@ -76,6 +76,9 @@ try{
   const original=a.playTravelerBattleEffect.bind(a);a.playTravelerBattleEffect=(cue,options)=>{window.__fx.cues.push({...cue,time:performance.now()});return original(cue,options);};
   const generic=a.playSound.bind(a);a.playSound=(k)=>{window.__fx.generic.push({k,time:performance.now()});return generic(k);};
   for(const method of ['playDungeons2VoiceFile','playHighSchoolVoiceFile','playMagicVoiceFile','playLanternWarVoiceFile','playDungeonChronicleVoiceFile']){const play=a[method].bind(a);a[method]=(...args)=>{window.__fx.voice.push(method);return play(...args);};}
+  const {travelerCardArtPaths}=await import('/src/mini-games/pixel-rpg/CardArtwork.tsx');
+  const root='/card-illustrations/',name='ノートで防御.webp',nfd=root+encodeURIComponent(name.normalize('NFD'))+'?v=1',nfc=root+encodeURIComponent(name.normalize('NFC'))+'?v=1',unknown=root+'unknown-card.webp';
+  const paths=travelerCardArtPaths([nfd,nfc,unknown]);if(JSON.stringify(paths)!==JSON.stringify([nfc,nfd,unknown]))throw Error('Japanese artwork canonical candidate order/unknown fallback');
   a.setSfxVolume(1);a.setVoiceVolume(1);await a.unlockAudio();
  });
  async function begin(region,boss,profile='elementary',rateFx='normal',reduceFx=false){
@@ -107,8 +110,12 @@ try{
  }
  async function card(expect,{shot,duplicate=false}={}){
   const bgm=await p.evaluate(()=>window.__fx.service.getCurrentBgmPlayback()?.type);
+  if(shot&&web){
+   await p.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.pr-hand img.pr-card-art')];return imgs.length>=5&&imgs.every(x=>x.complete&&x.naturalWidth>0&&!x.currentSrc.includes('unknown-card'));},null,{timeout:12000});
+   console.log('ART ready',shot,await p.locator('.pr-hand img.pr-card-art').evaluateAll(xs=>xs.map(x=>decodeURIComponent(new URL(x.currentSrc).pathname))));
+  }
   await p.keyboard.press('1');if(duplicate)await p.keyboard.press('1');
-  if(shot&&web){const cue=p.locator('.pr-play-cue');await cue.waitFor({state:'visible'});const shown=await cue.innerText();assert(shown.trim());await p.waitForTimeout(35);
+  if(shot&&web){const cue=p.locator('.pr-play-cue');await cue.waitFor({state:'visible'});const shown=await cue.innerText();assert(shown.trim());await p.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.pr-play-cue img.pr-card-art')];return imgs.length>0&&imgs.every(x=>x.complete&&x.naturalWidth>0&&!x.currentSrc.includes('unknown-card'));},null,{timeout:3000});await p.waitForTimeout(35);
    if(proof){await mkdir(proof,{recursive:true});const picture=await p.screenshot({path:join(proof,shot+'.jpg'),type:'jpeg',quality:77});console.log('TRAVELER_SCREEN_'+shot+'='+picture.toString('base64'));}}
   await actual(expect);await p.locator('.pr-play-cue').waitFor({state:'hidden'});await p.waitForTimeout(60);
   const receipt=await get();assert(receipt.cues.some(x=>asset(x.kind,x.effect)===expect));assert(!receipt.generic.some(x=>['attack','damage','finisher_explosion','buff','block'].includes(x.k)),'old generic sound must not double');
