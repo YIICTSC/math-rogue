@@ -1,0 +1,103 @@
+name: Observatory Balloon independent pump and flight proof
+on:
+  push:
+    branches: ['codex/rush-observatory-balloon-180']
+permissions:
+  contents: read
+concurrency:
+  group: observatory-balloon-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-observatory-balloon
+            public/arcade/observatory-balloon
+            scripts/build-observatory-balloon.sh
+            scripts/test-observatory-balloon-core.mjs
+            scripts/fixtures/observatory-balloon-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README and exact independent C/WASM/JS physics
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/jaychugstein/Balloon-Babe/8d1fbc79aed87177261471c51d06a3a7856a58b8
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/balloon-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/balloon-readme"
+          test "$(git hash-object "$RUNNER_TEMP/balloon-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/balloon-readme")" = c88709b11e439591f93ebfab2c1451552b37246b
+          cmp "$RUNNER_TEMP/balloon-license" public/arcade/observatory-balloon/COPYING.txt
+          sh scripts/build-observatory-balloon.sh "$RUNNER_TEMP/balloon.wasm"
+          sh scripts/build-observatory-balloon.sh "$RUNNER_TEMP/balloon2.wasm"
+          cmp "$RUNNER_TEMP/balloon.wasm" "$RUNNER_TEMP/balloon2.wasm"
+          BALLOON_NATIVE=1 sh scripts/build-observatory-balloon.sh "$RUNNER_TEMP/balloon-native"
+          node scripts/test-observatory-balloon-core.mjs "$RUNNER_TEMP/balloon-native" "$RUNNER_TEMP/balloon.wasm"
+          if [ -f public/arcade/observatory-balloon/core.wasm ]; then
+            cmp "$RUNNER_TEMP/balloon.wasm" public/arcade/observatory-balloon/core.wasm
+          else
+            printf 'BALLOON_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/balloon.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/balloon.wasm"
+          git hash-object "$RUNNER_TEMP/balloon.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-observatory-balloon/
+            /public/arcade/observatory-balloon/
+            /public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-observatory-balloon.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/observatory-balloon/ObservatoryBalloon.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real pump timing, finite strokes, five cabinets, full observations, true capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-observatory-balloon.sh "$RUNNER_TEMP/balloon-screen.wasm"
+          if [ -f public/arcade/observatory-balloon/core.wasm ]; then
+            cmp "$RUNNER_TEMP/balloon-screen.wasm" public/arcade/observatory-balloon/core.wasm
+          else
+            export BALLOON_TEMP_WASM="$RUNNER_TEMP/balloon-screen.wasm"
+          fi
+          node scripts/test-observatory-balloon-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-observatory-balloon.webp
+          real=balloon-proof/roof--pocket-observatory-balloon.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'BALLOON_GAMEPLAY_WEBP='; base64 -w0 "$real"; printf '\n'; fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          BALLOON_ENGINE: ${{ matrix.engine }}
+          BALLOON_PROOF: balloon-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: balloon-proof-${{ matrix.engine }}
+          path: balloon-proof
+          if-no-files-found: ignore

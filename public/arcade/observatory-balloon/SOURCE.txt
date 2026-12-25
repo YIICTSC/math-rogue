@@ -1,0 +1,11 @@
+Observatory Balloon Workshop / 観測気球の空気工房 (Learning Rogue original adaptation)
+
+Factual inspiration: Balloon Babe by Jay Chugstein (jaychugstein), Arduboy FX.
+https://github.com/jaychugstein/Balloon-Babe/tree/8d1fbc79aed87177261471c51d06a3a7856a58b8
+Pinned README.md Git blob c88709b11e439591f93ebfab2c1451552b37246b.
+Pinned LICENSE Git blob bd1560bca414c4fea38f5817508f22d29cd35d53 (MIT, 2026 Jay Chugstein).
+COPYING.txt is the exact upstream license as reference attribution only.
+
+Only independently described game ideas from the public README were consulted: a timed jump onto a returning spring plate pumps air on compression, different jump heights allow different recovery, consecutive well-timed jumps increase air, and a released leaking balloon climbs to its measured highest point.
+
+This is a completely independent school observatory game, not an original game ROM, ported source, original character, assets or a copy of the original scoring or timer. A and B distinguish low and high jumps. It uses an original integer physics model, finite stroke count, eight independent full courses and eight short variants, actual altitude targets and true failure, and original pixel art and multilingual interface. No upstream source, music, ROM, images, fonts, commercial distributions, levels or gameplay code were read, downloaded, copied, or bundled. The game is intentionally silent.

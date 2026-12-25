@@ -1,0 +1,11 @@
+Build from this repository's own independently written source, not from the upstream game.
+
+  sh scripts/build-observatory-balloon.sh public/arcade/observatory-balloon/core.wasm
+
+Compiler: clang-19 / lld-19, target wasm32, -Oz, no standard library or entry.
+Exports: balloon_begin, balloon_tick, balloon_get; no WASM imports. Deterministic integer physics tick at 60Hz.
+Native trace build:
+  BALLOON_NATIVE=1 sh scripts/build-observatory-balloon.sh /tmp/balloon-native
+  node scripts/test-observatory-balloon-core.mjs /tmp/balloon-native public/arcade/observatory-balloon/core.wasm
+
+The independent JavaScript model and real C/WASM checks verify the state at every tick, finite strokes, full/partial plate recovery, timing and air conservation, derived leaking flight/apex and actual win/loss. Browser checks use the real GAKURO POCKET cabinet in five screen sizes and actual key/touch input; the 256x128 lossless WebP is the nearest-neighbor scaled actual 128x64 in-game capture. There is no native time limit; host Rush can cut off, Jikkuri remains untimed. Full mode records eight stages and authentic results; trial mode never commits that save. No audio.
