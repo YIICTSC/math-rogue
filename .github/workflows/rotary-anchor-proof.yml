@@ -1,0 +1,109 @@
+name: Pin Climb Rotary Anchor Ascent independent pocket proof
+on:
+  push:
+    branches: ['codex/rush-rotary-anchor-183']
+permissions:
+  contents: read
+concurrency:
+  group: rotary-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-rotary-anchor
+            public/arcade/pin-climb-rotary-anchor
+            scripts/build-rotary-anchor.sh
+            scripts/test-rotary-anchor-core.mjs
+            scripts/fixtures/rotary-anchor-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/rotary-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/rotary-readme"
+          test "$(git hash-object "$RUNNER_TEMP/rotary-license")" = 4b0387f94bd7ed6d90c49615c1f21acb150fb8df
+          test "$(git hash-object "$RUNNER_TEMP/rotary-readme")" = 462a2cb1eac77fdddb64a14b08dead23622c03c2
+          cmp "$RUNNER_TEMP/rotary-license" public/arcade/pin-climb-rotary-anchor/COPYING.txt
+          grep -F 462a2cb1eac77fdddb64a14b08dead23622c03c2 public/arcade/pin-climb-rotary-anchor/SOURCE.txt
+          v=https://raw.githubusercontent.com/abagames/crisp-game-lib-games/cfb39d2f988feb5918eb83697145b5a35adabf58
+          curl -fsSL --retry 2 "$v/LICENSE.txt" -o "$RUNNER_TEMP/rotary-origin-license"
+          curl -fsSL --retry 2 "$v/README.md" -o "$RUNNER_TEMP/rotary-origin-readme"
+          test "$(git hash-object "$RUNNER_TEMP/rotary-origin-license")" = f2f5ff8c0a45d37ec9c300848121cd36c99999d8
+          test "$(git hash-object "$RUNNER_TEMP/rotary-origin-readme")" = 0342164a0a8d6001ab6e7d0c94c1a6122bb4536d
+          grep -F f2f5ff8c0a45d37ec9c300848121cd36c99999d8 public/arcade/pin-climb-rotary-anchor/SOURCE.txt
+          sh scripts/build-rotary-anchor.sh "$RUNNER_TEMP/rotary.wasm"
+          sh scripts/build-rotary-anchor.sh "$RUNNER_TEMP/rotary-repeat.wasm"
+          cmp "$RUNNER_TEMP/rotary.wasm" "$RUNNER_TEMP/rotary-repeat.wasm"
+          ROTARY_NATIVE=1 sh scripts/build-rotary-anchor.sh "$RUNNER_TEMP/rotary-native"
+          node scripts/test-rotary-anchor-core.mjs "$RUNNER_TEMP/rotary-native" "$RUNNER_TEMP/rotary.wasm"
+          if [ -f public/arcade/pin-climb-rotary-anchor/core.wasm ]; then
+            cmp "$RUNNER_TEMP/rotary.wasm" public/arcade/pin-climb-rotary-anchor/core.wasm
+          else
+            printf 'ROTARY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/rotary.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/rotary.wasm"
+          git hash-object "$RUNNER_TEMP/rotary.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-rotary-anchor/
+            /public/arcade/pin-climb-rotary-anchor/
+            /public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-pin-climb-rotary-anchor.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/pin-climb-rotary-anchor/RotaryAnchorAscent.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Genuine held input, physical upper-anchor transfer and falling, eight towers and live exact gameplay capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-rotary-anchor.sh "$RUNNER_TEMP/rotary-screen.wasm"
+          if [ -f public/arcade/pin-climb-rotary-anchor/core.wasm ]; then cmp "$RUNNER_TEMP/rotary-screen.wasm" public/arcade/pin-climb-rotary-anchor/core.wasm; else export ROTARY_TEMP_WASM="$RUNNER_TEMP/rotary-screen.wasm"; fi
+          node scripts/test-rotary-anchor-browser.mjs
+          if [ "$ROTARY_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/roof--pocket-pin-climb-rotary-anchor.webp
+            real=rotary-proof/roof--pocket-pin-climb-rotary-anchor.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'ROTARY_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          ROTARY_ENGINE: ${{ matrix.engine }}
+          ROTARY_PROOF: rotary-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rotary-proof-${{ matrix.engine }}
+          path: rotary-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
