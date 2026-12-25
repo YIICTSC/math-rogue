@@ -8,7 +8,7 @@ try{
  const inputs=n=>Array.from({length:n},(_,i)=>({id:`p${i}`,name:`P${i}`,hero:'high-school-warrior',cpu:false}));
  const make=(g,n=2)=>createClubGame(g,inputs(n),42),act=(s,a)=>assert(applyAction(s,s.turn,a),`${s.game}/${s.extra.step} ${JSON.stringify(a)}`);
  let checks=0;const check=(name,fn)=>{try{fn();checks++;}catch(error){throw new Error(name,{cause:error});}};
- check('Every genre now has a playable game, while unavailable records remain internal',()=>{assert.equal(GENRES.length,17);assert(GENRES.every(g=>searchGames('',g,'available').length>0));assert.equal(searchGames('faro','','available').length,0);});
+ check('Every genre now has a playable game, while unavailable records remain internal',()=>{assert.equal(GENRES.length,18);assert(GENRES.every(g=>searchGames('',g,'available').length>0));assert.equal(searchGames('faro','','available').length,0);});
  check('Guess It hides the middle card and deals exactly six each',()=>{const s=make('guessit');assert(s.players.every(p=>p.hand.length===6));assert.equal(s.stock.length,0);assert.deepEqual(viewFor(s,0).extra.classic.hidden[0],[-1]);});
  check('Guess It asks truthfully, permits a bluff question, ends turn and bans repeat questions for both',()=>{const s=make('guessit'),i=s.turn,r=s.players[i].hand[0]+1;act(s,{type:'ask',value:r});assert.equal(s.turn,1-i);assert.equal(s.extra.classic.notes.at(-1).label,'answerNo');assert(!legalActions(s).some(a=>a.type==='ask'&&a.value===r));});
  check('A mistaken guess loses immediately; a correct guess wins',()=>{for(const correct of [false,true]){const s=make('guessit'),i=s.turn,r=s.extra.classic.hidden[0][0]+1;act(s,{type:'name',value:correct?r:r%13+1});assert.deepEqual(s.winners,[correct?i:1-i]);assert.equal(s.phase,'result');}});

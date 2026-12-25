@@ -1,8 +1,8 @@
 import { definition, type GameId } from './catalog';
 import type { ClubView, PublicPilePlay } from './model';
 
-const pileGames = new Set<GameId>(['daihinmin', 'crazyeight', 'pitypat', 'snipsnupsnorem', 'yaniv', 'shithead2']);
-const sharedBoards = new Set<GameId>(['fantan', 'durak2', 'perevodnoy']);
+const pileGames = new Set<GameId>(['daihinmin', 'crazyeight', 'pitypat', 'snipsnupsnorem', 'yaniv', 'shithead2', 'doudizhu']);
+const sharedBoards = new Set<GameId>(['fantan', 'durak2', 'perevodnoy', 'newmarket']);
 
 export function usesSeatedTable(game: GameId) {
   const { family } = definition(game);
