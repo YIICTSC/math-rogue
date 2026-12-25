@@ -1,7 +1,7 @@
 {
   "phase": "Generation ongoing; 290 qualified. 23 confirmed failures in retake-a, 13 further confirmed missing pending; all four batch waves active.",
   "expected": 2626,
-  "acceptedCount": 2522,
+  "acceptedCount": 2523,
   "accepted": {
     "high-school-warrior/cc-kontra": {
       "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
@@ -20190,6 +20190,14 @@
       "duration": 2.64,
       "tail": 0.43999999999999995,
       "ratio": 0.9814814814814814
+    },
+    "magic-soma/cc-coinche": {
+      "sha256": "041bf551102ac3258813eddc7ddce997f3f0af2241451db01f448701db237f23",
+      "bytes": 20733,
+      "text": "倍にする！",
+      "duration": 1.65,
+      "tail": 0.020000000000000018,
+      "ratio": 1.1032874688336873
     }
   },
   "receipts": {
@@ -23628,14 +23636,26 @@
           "magic-madoka/cc-self",
           "magic-madoka/cc-tout"
         ]
+      },
+      {
+        "artifactId": 17840447268,
+        "artifactName": "card-club-recommended-qualified-cross-wave-retake-m-s1",
+        "runId": 51765495404,
+        "headSHA": "4246afa0458f5c4c6286ad14b1c148f98771fec0",
+        "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-m",
+        "zipSHA256": "5be18a005c8b0b6e17b55c8d8ed980cf86468529128917fa5de246fa3ebbe778",
+        "planSHA256": "c6eedfbc11e4256d42ec60bd8cac068a6a0b6dd8dfd24b723e8d4fc346c0b886",
+        "shard": 1,
+        "acceptedKeys": [
+          "magic-soma/cc-coinche"
+        ]
       }
     ]
   },
   "unqualifiedConfirmed": [
     "magic-madoka/cc-bete",
     "magic-madoka/cc-prop",
-    "magic-madoka/cc-tourne",
-    "magic-soma/cc-coinche"
+    "magic-madoka/cc-tourne"
   ],
   "retake01a": {
     "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
@@ -26218,7 +26238,14 @@
       "magic-madoka/cc-tourne",
       "magic-soma/cc-coinche"
     ],
-    "completed": [],
+    "completed": [
+      {
+        "artifactId": 17840447268,
+        "shard": 1,
+        "qualified": 1,
+        "missing": []
+      }
+    ],
     "runId": 51765495404
   }
 }
