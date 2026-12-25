@@ -1,0 +1,573 @@
+name: Combined Knowledge Traveler atlas, journal, artwork and battle effect proof
+on:
+  push:
+    branches: ['codex/traveler-combined-proof-20261225']
+permissions:
+  contents: read
+concurrency:
+  group: traveler-combined-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/pixel-rpg/
+            /public/sprites/rpg/furniture/
+            /public/sprites/wandering-student/
+            /public/sprites/dungeons2/
+            /public/sprites/card-club/
+            /public/sprites/traditional-games/
+            /public/sfx/
+            /public/manifest.webmanifest
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/shop.mp3
+            /public/web-audio/bgm/shop.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_vacation.mp3
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/reward.mp3
+            /public/web-audio/bgm/reward.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/magic-female/map.mp3
+            /public/web-audio/bgm/magic-female/map.ogg
+            /public/bgm/magic-female/event.mp3
+            /public/web-audio/bgm/magic-female/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm-new/star-tide/map.mp3
+            /public/web-audio/bgm-new/star-tide/map.ogg
+            /public/bgm-new/magic-female/map.mp3
+            /public/web-audio/bgm-new/magic-female/map.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/star-tide/reward.mp3
+            /public/web-audio/bgm-new/star-tide/reward.ogg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-traveler-atlas.mjs
+      - run: pnpm run test:pixel-rpg
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/pixel-rpg/
+            /public/sprites/rpg/furniture/
+            /public/sprites/wandering-student/
+            /public/sprites/dungeons2/
+            /public/sprites/card-club/
+            /public/sprites/traditional-games/
+            /public/sfx/
+            /public/manifest.webmanifest
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/shop.mp3
+            /public/web-audio/bgm/shop.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_vacation.mp3
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/reward.mp3
+            /public/web-audio/bgm/reward.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/magic-female/map.mp3
+            /public/web-audio/bgm/magic-female/map.ogg
+            /public/bgm/magic-female/event.mp3
+            /public/web-audio/bgm/magic-female/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm-new/star-tide/map.mp3
+            /public/web-audio/bgm-new/star-tide/map.ogg
+            /public/bgm-new/magic-female/map.mp3
+            /public/web-audio/bgm-new/magic-female/map.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/star-tide/reward.mp3
+            /public/web-audio/bgm-new/star-tide/reward.ogg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Actual game entry, all 35 entrances, map/journal and screenshots
+        run: node scripts/test-traveler-atlas-browser.mjs
+        env:
+          TRAVELER_ATLAS_ENGINE: ${{ matrix.engine }}
+          TRAVELER_ATLAS_PROOF: traveler-atlas-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-atlas-${{ matrix.engine }}
+          path: traveler-atlas-proof/*.png
+          if-no-files-found: ignore
+  route-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/pixel-rpg/
+            /public/sprites/rpg/furniture/
+            /public/sprites/wandering-student/
+            /public/sprites/dungeons2/
+            /public/sprites/card-club/
+            /public/sprites/traditional-games/
+            /public/sfx/
+            /public/manifest.webmanifest
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/shop.mp3
+            /public/web-audio/bgm/shop.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_vacation.mp3
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/reward.mp3
+            /public/web-audio/bgm/reward.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/magic-female/map.mp3
+            /public/web-audio/bgm/magic-female/map.ogg
+            /public/bgm/magic-female/event.mp3
+            /public/web-audio/bgm/magic-female/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm-new/star-tide/map.mp3
+            /public/web-audio/bgm-new/star-tide/map.ogg
+            /public/bgm-new/magic-female/map.mp3
+            /public/web-audio/bgm-new/magic-female/map.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/star-tide/reward.mp3
+            /public/web-audio/bgm-new/star-tide/reward.ogg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Actual MiniGameRouter title, all entrances, map and journal
+        run: node scripts/test-traveler-atlas-browser.mjs
+        env:
+          TRAVELER_ATLAS_ENGINE: ${{ matrix.engine }}
+          TRAVELER_ATLAS_DIRECT: '1'
+          TRAVELER_ATLAS_PROOF: traveler-atlas-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-router-${{ matrix.engine }}
+          path: traveler-atlas-proof/*.png
+          if-no-files-found: ignore
+  legacy-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /public/sprites/pixel-rpg/
+            /public/sprites/rpg/furniture/
+            /public/sprites/wandering-student/
+            /public/sprites/dungeons2/
+            /public/sprites/card-club/
+            /public/sprites/traditional-games/
+            /public/sfx/
+            /public/card-illustrations/
+            /public/sprites/high-school/cards/
+            /public/sprites/magic/
+            /public/web-audio/sfx/
+            /public/bgm-new/knowledge-traveler/ace/
+            /public/web-audio/bgm-new/knowledge-traveler/ace/
+            /public/bgm-new/lost-world/ace/
+            /public/web-audio/bgm-new/lost-world/ace/
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm-new/event.mp3
+            /public/web-audio/bgm-new/event.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /public/bgm-new/battle.mp3
+            /public/web-audio/bgm-new/battle.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/manifest.webmanifest
+            /public/android-asset-pack-manifest.json
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm/shop.mp3
+            /public/web-audio/bgm/shop.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/paper_plane_vacation.mp3
+            /public/web-audio/bgm/paper_plane_vacation.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/reward.mp3
+            /public/web-audio/bgm/reward.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/magic-female/map.mp3
+            /public/web-audio/bgm/magic-female/map.ogg
+            /public/bgm/magic-female/event.mp3
+            /public/web-audio/bgm/magic-female/event.ogg
+            /public/bgm/magic-male/rest.mp3
+            /public/web-audio/bgm/magic-male/rest.ogg
+            /public/bgm-new/star-tide/map.mp3
+            /public/web-audio/bgm-new/star-tide/map.ogg
+            /public/bgm-new/magic-female/map.mp3
+            /public/web-audio/bgm-new/magic-female/map.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/star-tide/reward.mp3
+            /public/web-audio/bgm-new/star-tide/reward.ogg
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Existing Traveler end-to-end gameplay regression
+        run: |
+          export CHROMIUM_PATH="$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
+          node scripts/test-pixel-rpg-browser.mjs
+        env:
+          PIXEL_RPG_QA_DIR: legacy-traveler-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-legacy-regression
+          path: legacy-traveler-proof/*.png
+          if-no-files-found: ignore
+
+  battle-routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/web-audio/sfx/attack-effects/
+            /public/web-audio/sfx/status-effects/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - name: Real combat engine effects, original recording pins and asset manifests
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg
+          node scripts/generate-web-asset-manifest.mjs
+          node scripts/test-pixel-rpg-battle-sfx.mjs
+  battle-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web, ios, android, steam]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /scripts/
+            /build-tools/
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /index.html
+            /index.tsx
+            /island-visit.html
+            /island-visit.tsx
+            /tsconfig*
+            /vite.config.ts
+            /postcss.config.cjs
+            /tailwind.config.cjs
+            /capacitor.config.ts
+            /metadata.json
+            /public/android-asset-pack-manifest.json
+            /public/sfx/attack-effects/
+            /public/sfx/status-effects/
+            /public/web-audio/sfx/attack-effects/
+            /public/web-audio/sfx/status-effects/
+            /public/sprites/pixel-rpg/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/sprites/backgrounds/mini-games/pixel-rpg*
+            /public/sprites/rpg/furniture/
+            /public/fonts/
+            /public/ui/
+            /public/card-illustrations/unknown-card.webp
+            /public/card-illustrations/えんぴつ攻撃.webp
+            /public/card-illustrations/ノートで防御.webp
+            /public/card-illustrations/医薬のアロエ.webp
+            /public/card-illustrations/妖精 (星新一).webp
+            /public/card-illustrations/えんぴつ攻撃.webp
+            /public/card-illustrations/ノートで防御.webp
+            /public/card-illustrations/上履きキック.webp
+            /public/bgm-new/knowledge-traveler/ace/
+            /public/web-audio/bgm-new/knowledge-traveler/ace/
+            /public/bgm-new/lost-world/ace/
+            /public/web-audio/bgm-new/lost-world/ace/
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm-new/menu.mp3
+            /public/web-audio/bgm-new/menu.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm-new/event.mp3
+            /public/web-audio/bgm-new/event.ogg
+            /public/bgm/relic_select.mp3
+            /public/web-audio/bgm/relic_select.ogg
+            /public/bgm-new/relic_select.mp3
+            /public/web-audio/bgm-new/relic_select.ogg
+            /public/bgm/map.mp3
+            /public/web-audio/bgm/map.ogg
+            /public/bgm-new/map.mp3
+            /public/web-audio/bgm-new/map.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm-new/rest.mp3
+            /public/web-audio/bgm-new/rest.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm-new/battle.mp3
+            /public/web-audio/bgm-new/battle.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm-new/boss.mp3
+            /public/web-audio/bgm-new/boss.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm-new/victory.mp3
+            /public/web-audio/bgm-new/victory.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm-new/game_over.mp3
+            /public/web-audio/bgm-new/game_over.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm-new/dungeon_roof.mp3
+            /public/web-audio/bgm-new/dungeon_roof.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm-new/math.mp3
+            /public/web-audio/bgm-new/math.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm-new/mid_boss.mp3
+            /public/web-audio/bgm-new/mid_boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm-new/final_boss.mp3
+            /public/web-audio/bgm-new/final_boss.ogg
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: node scripts/generate-web-asset-manifest.mjs
+      - name: Actual unlocked game UI and original effect playback
+        env:
+          VITE_APP_PLATFORM: ${{ matrix.platform }}
+          NODE_OPTIONS: --max-old-space-size=4096
+          TRAVELER_SFX_PROOF: traveler-sfx-proof
+        run: node scripts/test-pixel-rpg-battle-sfx-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-sfx-${{ matrix.platform }}
+          path: traveler-sfx-proof
+          if-no-files-found: ignore
