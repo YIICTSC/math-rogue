@@ -740,3 +740,24 @@
   }
   .cc-page-table .cc-compact-title h1 { font-size: 14px; }
 }
+
+/* Recommended games are a visible, overlapping catalogue rather than a copy
+   of existing games. Preserve the current table chrome and native card art. */
+.cc-recommended-filter {display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:0 0 8px;}
+.cc-recommended-filter button {min-height:42px;padding:7px 12px;border:1px solid #e0b967;background:linear-gradient(#414c47,#253c3b);color:#ffdf9c;font-weight:800;border-radius:9px;}
+.cc-recommended-filter button[aria-pressed=true]{background:#e5c078;color:#283730;}
+.cc-recommended-filter p{margin:0;font-size:.82rem;color:inherit}
+.cc-recommended-table{min-width:0;display:grid;gap:5px;align-content:start;overflow-wrap:anywhere;}
+.cc-recommended-table dl{display:grid;gap:3px;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));}
+.cc-recommended-table dl div{padding:4px 6px;border:1px solid #acb4a75e;border-radius:5px;min-width:0;}
+.cc-recommended-table dt{font-size:.72em;opacity:.9;}
+.cc-recommended-table dd{font-size:.88em;font-weight:700;line-height:1.2;margin:1px 0;}
+.cc-recommended-rows{display:grid;gap:5px;min-width:0;}
+.cc-recommended-rows section{border:1px solid #acb4a75e;border-radius:5px;padding:5px;min-width:0;}
+.cc-recommended-rows h3{font-size:.82em;margin:0 0 4px;}
+.cc-recommended-cards{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0;}
+.card-club .cc-recommended-cards .cc-card{width:clamp(25px,4.5vmin,45px);height:clamp(38px,6.7vmin,67px);font-size:.82em;flex:none;}
+.card-club .cc-recommended-cards .cc-card:has(:is(b)){transform:none;}
+.cc-recommended-action-pages{display:flex;justify-content:center;gap:12px;align-items:center;position:relative;}
+.cc-recommended-action-pages button{min-width:44px;min-height:35px;}
+@media(max-width:600px){.cc-recommended-filter button{max-width:100%;}.cc-recommended-filter p{font-size:.73rem;}}

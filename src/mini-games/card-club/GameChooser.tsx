@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {definition,type GameId} from './catalog';
-import {GENRES,GENRE_LABELS,searchGames} from './discovery';
+import {GENRES,GENRE_LABELS,searchGames,genreMatches,RECOMMENDED_GENRE} from './discovery';
 
 export function GameChooser({english,l,onChoose,people,selected}:{
   english:boolean;l:(jp:string,en:string)=>string;onChoose:(id:GameId,seats?:number)=>void;people?:number;selected?:GameId;
@@ -13,7 +13,7 @@ export function GameChooser({english,l,onChoose,people,selected}:{
     seats:definition(g.id as GameId).players.filter(n=>n>=(people??0)),
   })).filter(g=>g.seats.length>0),[people]);
   const options=useMemo(()=>[...new Set(available.flatMap(g=>g.seats))].sort((a,b)=>a-b),[available]);
-  const counts=useMemo(()=>new Map(GENRES.map(g=>[g,available.filter(game=>game.category===g).length])),[available]);
+  const counts=useMemo(()=>new Map(GENRES.map(g=>[g,available.filter(game=>genreMatches(game.id,game.category,g)).length])),[available]);
   const activeSeats=seatCount!==undefined&&options.includes(seatCount)?seatCount:undefined;
   const activeGenre=counts.get(genre)?genre:'';
   const playable=useMemo(()=>{
@@ -28,6 +28,10 @@ export function GameChooser({english,l,onChoose,people,selected}:{
   },[available,query,activeGenre,activeSeats,sort]);
 
   return <>
+    <div className="cc-recommended-filter" role="group" aria-label={l('おすすめゲーム','Recommended games')}>
+      <button type="button" aria-pressed={activeGenre===RECOMMENDED_GENRE} onClick={()=>setGenre(activeGenre===RECOMMENDED_GENRE?'':RECOMMENDED_GENRE)}>{l('★ おすすめゲーム','★ Recommended games')} · {counts.get(RECOMMENDED_GENRE)??0}</button>
+      {activeGenre===RECOMMENDED_GENRE&&<p>{l('おすすめから選ぶ。人数・名前でも絞り込めます。','Choose a recommended game. You can also filter by seats or name.')}</p>}
+    </div>
     <div className="cc-search-tools">
       <label>{l('名前・ジャンルで検索','Search names or genres')}<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={l('例：神経衰弱、ポーカー、トリック','e.g. Memory, poker, trick')}/></label>
       <label>{l('ゲームのジャンル','Game genre')}<select value={activeGenre} onChange={e=>setGenre(e.target.value)}><option value="">{l('すべてのジャンル','All genres')}</option>{GENRES.filter(g=>(counts.get(g)||0)>0).map(g=><option key={g} value={g}>{english?GENRE_LABELS[g]:l(g,GENRE_LABELS[g])} · {counts.get(g)} {l('種が遊べます','available')}</option>)}</select></label>

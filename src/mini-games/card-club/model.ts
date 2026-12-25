@@ -20,8 +20,10 @@ export interface ClubState {
   whistHonors:number[];whistWins:number[];whistPoints:number[];
   ladder:LadderState|null;ladderOptions?:LadderOptions;
   extra:ExtensionState;
+  /** Host-private match data survives normal next-deal reset. */
+  recommendedMatch?:Record<string,unknown>;
 }
-export type ClubView=Omit<ClubState,'players'|'stock'|'discard'|'pending'>&{
+export type ClubView=Omit<ClubState,'players'|'stock'|'discard'|'pending'|'recommendedMatch'>&{
   players:(Omit<ClubPlayer,'hand'|'taken'>&{hand:number[];handCount:number;takenCount:number})[];
   stock:number;discard:number;pending:{player:number;count:number;rank:number}|null;
   self:number;actions:Action[];
