@@ -1,0 +1,103 @@
+name: Timed Signal Junction independent chronological cabinet proof
+on:
+  push:
+    branches: ['codex/rush-timed-signal-187']
+permissions:
+  contents: read
+concurrency:
+  group: signal-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-timed-signal
+            public/arcade/timed-signal-junction
+            scripts/build-timed-signal.sh
+            scripts/test-timed-signal-core.mjs
+            scripts/fixtures/timed-signal-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/MostlyBuilds/mostly-logic-arduboy/6b0313a5a8146f8c4799bb856eb40da7683f0cc7
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/signal-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/signal-readme"
+          test "$(git hash-object "$RUNNER_TEMP/signal-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/signal-readme")" = 291976237d8865d6c5f41972583f9b26d456050f
+          cmp "$RUNNER_TEMP/signal-license" public/arcade/timed-signal-junction/COPYING.txt
+          grep -F 291976237d8865d6c5f41972583f9b26d456050f public/arcade/timed-signal-junction/SOURCE.txt
+          sh scripts/build-timed-signal.sh "$RUNNER_TEMP/signal.wasm"
+          sh scripts/build-timed-signal.sh "$RUNNER_TEMP/signal-repeat.wasm"
+          cmp "$RUNNER_TEMP/signal.wasm" "$RUNNER_TEMP/signal-repeat.wasm"
+          SIGNAL_NATIVE=1 sh scripts/build-timed-signal.sh "$RUNNER_TEMP/signal-native"
+          node scripts/test-timed-signal-core.mjs "$RUNNER_TEMP/signal-native" "$RUNNER_TEMP/signal.wasm"
+          if [ -f public/arcade/timed-signal-junction/core.wasm ]; then
+            cmp "$RUNNER_TEMP/signal.wasm" public/arcade/timed-signal-junction/core.wasm
+          else
+            printf 'SIGNAL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/signal.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/signal.wasm"
+          git hash-object "$RUNNER_TEMP/signal.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-timed-signal/
+            /public/arcade/timed-signal-junction/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-timed-signal-junction.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/timed-signal-junction/TimedSignalJunction.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Genuine signal movement, split, temporal gate, actual chronology and eight live cabinet levels
+        run: |
+          set -euo pipefail
+          sh scripts/build-timed-signal.sh "$RUNNER_TEMP/signal-screen.wasm"
+          if [ -f public/arcade/timed-signal-junction/core.wasm ]; then cmp "$RUNNER_TEMP/signal-screen.wasm" public/arcade/timed-signal-junction/core.wasm; else export SIGNAL_TEMP_WASM="$RUNNER_TEMP/signal-screen.wasm"; fi
+          node scripts/test-timed-signal-browser.mjs
+          if [ "$SIGNAL_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-timed-signal-junction.webp
+            real=signal-proof/lab--pocket-timed-signal-junction.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'SIGNAL_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          SIGNAL_ENGINE: ${{ matrix.engine }}
+          SIGNAL_PROOF: signal-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: signal-proof-${{ matrix.engine }}
+          path: signal-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
