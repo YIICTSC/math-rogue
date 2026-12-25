@@ -338,6 +338,7 @@ class AudioService {
   private activeHtmlSfx: Map<string, Set<HTMLAudioElement>> = new Map();
   private htmlSfxStopTimers: WeakMap<HTMLAudioElement, number> = new WeakMap();
   private sfxPlaybackGenerations: Map<string, number> = new Map();
+  private travelerBattleEffectGeneration = 0;
   private magicEventVoiceSequenceId = 0;
   private currentSource: AudioBufferSourceNode | null = null;
   private currentHtmlAudio: HTMLAudioElement | null = null;
@@ -2679,6 +2680,60 @@ class AudioService {
       };
       this.playAttackEffectSound(element==='fire'?'fire':element==='shadow'?'drain':element==='slash'?'finisher':element==='thunder'?'lightning':element==='leaf'?'plant':element==='song'?'soundwave':'flash');
       this.runSfxWhenReady(accent);
+  }
+
+  /**
+   * Knowledge Traveler's battle visuals borrow the existing main-campaign
+   * recordings. Keep playback on an independent, cancellable SFX lane while
+   * reusing the already decoded original buffer and platform-specific paths.
+   * Missing or late recordings intentionally remain silent.
+   */
+  public playTravelerBattleEffect(
+      cue: {kind:'attack';effect:AttackEffectKey}|{kind:'status';effect:StatusEffectKey},
+      options: {volume:number;maxDurationMs:number;maxDelayMs:number;stillActive:()=>boolean},
+  ) {
+      if (!this.canPlaySfx() || !options.stillActive()) return;
+      this.init();
+      if (!this.ctx || !this.sfxGain) return;
+      const asset = `${cue.kind==='attack'?'attack-effects':'status-effects'}/${cue.effect}`;
+      const lane = `traveler-battle/${asset}`;
+      const scope = this.travelerBattleEffectGeneration, lifecycle = this.appLifecycleGeneration;
+      const deadline = performance.now() + Math.min(280, Math.max(1, options.maxDelayMs));
+      const duration = Math.min(1100, Math.max(80, options.maxDurationMs));
+      const volume = Math.min(1, Math.max(0, options.volume));
+      const generation = (this.sfxPlaybackGenerations.get(lane) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(lane, generation);
+      const active = () => options.stillActive() && this.canPlaySfx()
+          && scope === this.travelerBattleEffectGeneration && lifecycle === this.appLifecycleGeneration
+          && performance.now() < deadline;
+      if (!active()) return;
+      const cached = this.sfxBuffers[asset];
+      if (cached && this.ctx.state === 'running' && !this.foregroundRecoveryPromise
+          && this.startSfxSource(lane, cached, duration, true, volume)) return;
+      const paths = this.getSfxPlaybackPaths(asset);
+      const loading = this.loadSfxBuffer(asset, paths);
+      void this.playHtmlSfx(lane, paths, duration, true, generation, deadline, volume, active, Math.max(1, deadline - performance.now()))
+          .then(async played => {
+              if (played || !active()) return;
+              // An iOS media element can reject volume assignment instantly,
+              // before the existing recording finishes decoding. Give that
+              // same recording the remainder of its bounded visual window.
+              const decoded = await loading;
+              if (!decoded || !active()) return;
+              this.runSfxWhenReady(() => {
+                  if (active()) this.startSfxSource(lane, decoded, duration, true, volume);
+              }, Math.max(1, deadline - performance.now()));
+          });
+  }
+
+  public stopTravelerBattleEffects() {
+      ++this.travelerBattleEffectGeneration;
+      const names = new Set([...this.activeSfxSources.keys(), ...this.activeHtmlSfx.keys(),
+          ...this.sfxPlaybackGenerations.keys()]);
+      for (const name of names) if (name.startsWith('traveler-battle/')) {
+          this.sfxPlaybackGenerations.set(name, (this.sfxPlaybackGenerations.get(name) ?? 0) + 1);
+          this.stopActiveSfx(name);
+      }
   }
 
   public playAttackEffectSound(effect: AttackEffectKey, hitCount: number = 1) {

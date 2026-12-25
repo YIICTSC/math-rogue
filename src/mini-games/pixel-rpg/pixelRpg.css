@@ -532,3 +532,123 @@
 }
 
 .pr-hero-grid button img,.pr-job-preview,.pr-person img { object-fit: contain; }
+
+
+/* Traveler's journal: only one category's pages and one detail view at a time.
+   Original Learning Rogue palette, task-first hierarchy and a bounded scroll
+   region in every orientation. */
+.pr-journal-window { width:min(990px,100%);height:min(760px,100%); }
+.pr-journal-window>.pr-window-body { min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(6px,1.6vmin,14px); }
+.pr-journal { display:flex;flex-direction:column;gap:clamp(5px,1.2vmin,10px);height:100%;min-height:0;min-width:0; }
+.pr-journal-goal { display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px 10px;border-left:3px solid #dcb978;background:linear-gradient(105deg,#41514a,#263840); }
+.pr-journal-goal>svg { color:#e9cd96; }
+.pr-journal-goal>div { min-width:0; }
+.pr-journal-goal small,.pr-journal-goal b,.pr-journal-goal p { display:block; }
+.pr-journal-goal small { font-size:.7em;color:#d8cbb0;line-height:1.25; }
+.pr-journal-goal b { color:#ffe6b0;font:800 clamp(15px,2.3vw,21px)/1.24 var(--pr-serif);overflow-wrap:anywhere; }
+.pr-journal-goal p { color:#d7e0d3;font-size:.76em;line-height:1.3;margin-top:2px; }
+.pixel-rpg .pr-journal-goal button { min-height:40px;display:flex;align-items:center;gap:4px;padding:6px 9px; }
+.pr-journal-groups { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none; }
+.pixel-rpg .pr-journal-groups button { display:flex;justify-content:center;align-items:center;gap:6px;border-radius:2px;background:#172a33;border:1px solid #465e61;border-bottom:2px solid #465e61;color:#c5d2cd;padding:6px;min-width:0;min-height:42px;font-size:.84em;line-height:1.15; }
+.pr-journal-groups button svg,.pr-journal-tabs button svg { flex-shrink:0; }
+.pixel-rpg .pr-journal-groups button[aria-pressed=true] { border-color:#a59673;border-bottom-color:#f0d39a;background:linear-gradient(0deg,#354945,#23353c);color:#ffe8b6;box-shadow:none; }
+.pr-journal-layout { display:grid;grid-template-columns:minmax(112px,24%) minmax(0,1fr);gap:clamp(7px,1.8vmin,12px);min-height:0;flex:1;overflow:hidden; }
+.pr-journal-tabs { display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;align-self:stretch;padding:1px 6px 2px 0;border-right:1px solid #52635f; }
+.pixel-rpg .pr-journal-tabs button { display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:6px;min-width:0;min-height:42px;line-height:1.2;padding:7px 9px;background:#172b35;border-color:#384d53;border-radius:2px;color:#d0dcd4;font-size:.84em; }
+.pixel-rpg .pr-journal-tabs button[aria-pressed=true] { color:#ffe9bb;border-left:3px solid #e2bf81;background:linear-gradient(90deg,#46564b,#2b3c3e);border-top-color:#7d826c;border-bottom-color:#7d826c; }
+.pr-journal-detail { min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 3px 10px 0;scrollbar-color:#7d8878 #21343e; }
+.pr-journal-detail-title { display:block;color:var(--pr-gold-pale);font:800 clamp(15px,2.1vw,20px)/1.2 var(--pr-serif);border-bottom:1px solid #586c65;padding:5px 2px;margin:0 0 8px; }
+.pr-journal-detail .pr-member-select { margin-top:2px; }
+.pr-quest-focus { display:grid;gap:8px; }
+.pr-quest-rows { display:grid;gap:5px; }
+.pixel-rpg .pr-quest-rows button { display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:42px; }
+.pr-quest-rows button>span { min-width:0;overflow-wrap:anywhere; }
+.pr-quest-rows small { color:#d2cebd;font-size:.74em;white-space:nowrap; }
+.pixel-rpg .pr-quest-rows button[aria-pressed=true] { border-left:3px solid #e2bf81;background:#3b4d47;color:#ffe3aa; }
+.pr-quest-selected,.pr-atlas-site-detail { border-left:2px solid #b9a376;background:#1b3038;padding:9px 11px; }
+.pr-quest-selected small { color:#d9c99b; }
+.pr-quest-selected h3 { color:#f7e2b8;font:800 1.05em var(--pr-serif);margin:5px 0; }
+.pr-quest-selected p { color:#dce1d1;font-size:.9em;line-height:1.55;margin-top:6px; }
+.pr-atlas { min-width:0;display:grid;gap:7px; }
+.pr-atlas-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px; }
+.pr-atlas-toggle { display:flex;gap:4px;flex:none; }
+.pixel-rpg .pr-atlas-toolbar button { min-height:38px;padding:5px 8px;display:flex;align-items:center;gap:4px; }
+.pixel-rpg .pr-atlas-toggle button[aria-pressed=true] { color:#ffe9b8;border-color:#d6bc83;background:#40524d; }
+.pr-atlas-toolbar label { display:flex;align-items:center;gap:5px;flex:1;min-width:140px; }
+.pr-atlas-toolbar label>span { color:var(--pr-muted);font-size:.7em;white-space:nowrap; }
+.pr-atlas-toolbar select { flex:1;min-width:0;max-width:100%;min-height:38px; }
+.pr-atlas .pr-world-chart { width:min(100%,750px);height:auto;aspect-ratio:750/492;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;image-rendering:pixelated;border:1px solid #91a095;border-radius:2px; }
+.pr-atlas-legend,.pr-atlas-progress { display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center; }
+.pr-atlas-legend>span,.pr-atlas-progress>span { display:inline-flex;align-items:center;gap:4px;color:#d0dcd2;font-size:.74em; }
+.pr-atlas-progress { background:#1c3038;padding:7px;border-block:1px solid #60756c;justify-content:space-between; }
+.pr-atlas-progress b { color:#ffe4ab;font-size:1.1em; }
+.pr-atlas-symbol { display:inline-block;flex:none;width:13px;height:13px;background:#b4c8ae;border:1px solid #51665e; }
+.pr-atlas-symbol.town { clip-path:polygon(0 40%,50% 0,100% 40%,100% 100%,0 100%); }
+.pr-atlas-symbol.wild { clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#a8dab6; }
+.pr-atlas-symbol.sanctuary { box-shadow:inset 3px 0 #40544e,inset -3px 0 #40544e;background:#d4c6a2; }
+.pr-atlas-symbol.dungeon { clip-path:polygon(0 100%,10% 35%,50% 0,90% 35%,100% 100%);background:#cfb8d0; }
+.pr-atlas-site-panel>h3 { display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;color:var(--pr-gold-pale);font:800 1em var(--pr-serif); }
+.pr-atlas-site-panel>h3 small { color:var(--pr-muted);white-space:nowrap; }
+.pr-atlas-sites { list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pixel-rpg .pr-atlas-sites button { width:100%;display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:7px;min-height:44px;padding:5px 8px;background:#182d35;border-color:#4b6261; }
+.pr-atlas-sites button>span { flex:1;min-width:0; }
+.pr-atlas-sites b,.pr-atlas-sites small { display:block;overflow-wrap:anywhere;line-height:1.25; }
+.pr-atlas-sites b { font-size:.84em; }
+.pr-atlas-sites small { color:var(--pr-muted);font-size:.72em;margin-top:2px; }
+.pr-atlas-sites button>svg { flex:none;color:#d9c594; }
+.pixel-rpg .pr-atlas-sites button[aria-pressed=true] { border-color:#d6b982;background:#364d49; }
+.pr-atlas-site-detail { margin-top:7px; }
+.pr-atlas-site-detail b,.pr-atlas-vista b { color:var(--pr-gold-pale); }
+.pr-atlas-site-detail p { color:#d9e1d2;font-size:.86em;line-height:1.45;margin:4px 0; }
+.pr-atlas-site-detail>div { display:flex;flex-wrap:wrap;gap:7px;color:#dbd8c5;font-size:.76em; }
+.pr-atlas-site-detail>div span { display:inline-flex;align-items:center;gap:4px; }
+.pr-atlas-vista { display:flex;align-items:flex-start;gap:7px;background:#273d3e;border-left:2px solid #cdbb83;margin-top:7px;padding:7px;color:#e4dbbd; }
+.pr-atlas-vista svg { flex:none; }
+.pr-atlas-vista small { display:block;color:#d2dbd1;line-height:1.45;font-size:.78em;margin-top:3px; }
+.pr-atlas-hint { font-size:.78em;color:var(--pr-muted);margin-top:6px; }
+.pr-field[data-pr-world]::before { height:min(23%,135px);background:linear-gradient(#0d2025bb,#111d2b00); }
+.pr-field[data-pr-world]::after { height:min(25%,138px);background:linear-gradient(0deg,#101f248c,transparent); }
+@media(max-width:650px) and (orientation:portrait){
+ .pr-journal-window { height:100%; }
+ .pr-journal-groups button { flex-direction:column;gap:3px!important;font-size:.72em!important;min-height:45px!important;padding:4px!important; }
+ .pr-journal-layout { display:flex;flex-direction:column;gap:5px; }
+ .pr-journal-tabs { flex:none;padding:0;border-right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible; }
+ .pixel-rpg .pr-journal-tabs button { justify-content:center;min-height:38px;font-size:.78em;padding:4px;gap:4px; }
+ .pr-journal-tabs button[aria-pressed=true] { border-left-width:1px!important;border-bottom:2px solid #e2bf81; }
+ .pr-journal-detail { flex:1;padding-inline:0; }
+ .pr-atlas-sites { grid-template-columns:minmax(0,1fr); }
+ .pr-atlas-toolbar label { min-width:110px; }
+}
+@media(max-height:440px) and (orientation:landscape){
+ .pr-journal-window>header { padding:5px 10px; }
+ .pr-journal-goal { padding:4px 8px;gap:6px; }
+ .pr-journal-goal p { display:none; }
+ .pr-journal-goal>svg { width:15px;height:15px; }
+ .pixel-rpg .pr-journal-goal button { min-height:33px;padding:3px 7px; }
+ .pixel-rpg .pr-journal-groups button,.pixel-rpg .pr-journal-tabs button { min-height:35px;padding:4px 6px; }
+ .pr-journal-detail-title { margin-bottom:5px;padding-top:2px;font-size:.94em; }
+}
+
+/* Keep the whole map within the initial visible detail region. The information
+   below it still scrolls independently of the journal header and navigation. */
+@media(min-width:651px) and (min-height:441px), (orientation:landscape) and (min-height:441px){
+ .pr-atlas .pr-world-chart { width:min(100%,750px,calc((100dvh - 365px) * 1.52439)); }
+}
+@media(max-height:440px) and (orientation:landscape){
+ .pr-journal-window>header { padding:3px 10px; }
+ .pr-journal-window>header h2 { font-size:clamp(17px,4.8dvh,22px); }
+ .pr-journal-layout { grid-template-columns:minmax(94px,20%) minmax(0,1fr);gap:5px; }
+ .pr-journal-detail-title { font-size:.82em;margin-bottom:3px; }
+ .pr-atlas { grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-areas:"toolbar toolbar" "chart panel" "legend panel" "progress panel";gap:4px 7px;align-items:start; }
+ .pr-atlas-toolbar { grid-area:toolbar;gap:4px; }
+ .pr-atlas-toolbar label { min-width:0;gap:3px; }
+ .pr-atlas-toolbar label>span { display:none; }
+ .pixel-rpg .pr-atlas-toolbar button,.pr-atlas-toolbar select { min-height:30px;padding:4px 5px;font-size:.76em;line-height:1.2; }
+ .pr-atlas .pr-world-chart { grid-area:chart;width:min(100%,calc((100dvh - 230px)*1.52439)); }
+ .pr-atlas-legend { grid-area:legend;gap:4px 6px; }
+ .pr-atlas-progress { grid-area:progress;gap:3px 5px;padding:4px; }
+ .pr-atlas-site-panel { grid-area:panel;min-width:0; }
+ .pr-atlas-sites { grid-template-columns:minmax(0,1fr); }
+ .pixel-rpg .pr-atlas-sites button { min-height:42px;padding:4px 6px; }
+ .pr-atlas-site-panel>h3 { margin:0 0 4px;font-size:.85em; }
+}

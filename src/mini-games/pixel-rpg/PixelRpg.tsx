@@ -10,10 +10,11 @@ import { abyssHero } from '../../components/school-dungeon/dungeons2/roster';
 import { isProtagonistId } from '../../components/school-dungeon/student/content';
 import { studentSpriteUrl } from '../../components/school-dungeon/student/sprites';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
-import { GROUPS, applyStudy, climate, completeBattle, currentLandmark, currentRegion, escape, grantHouseReward, houseRewardClaimed, interact, introScenes, maxHp, mount, newAdventure, recover, reviewEntry, step, type Adventure, type Change, type Encounter, type Scene, type Settings } from './adventure';
+import { GROUPS, applyStudy, climate, completeBattle, currentLandmark, currentRegion, escape, grantHouseReward, houseRewardClaimed, interact, introScenes, maxHp, mount, newAdventure, nextWorldGoal, recover, reviewEntry, step, type Adventure, type Change, type Encounter, type Scene, type Settings } from './adventure';
 import { heroSelectionIllustration, illustration, type Animation } from './art';
 import { createBattle, fighter, nextActingHero, studyBonus, victory, type Battle } from './battle';
 import { playTravelerBattleVoice } from './battleVoice';
+import { planTravelerBattleSfx, TRAVELER_BATTLE_SFX_ASSETS } from './battleSfx';
 import BattleScreen from './BattleScreen';
 import { HEROES, HERO_LIST, ITEMS, JOBS, PASSIVES, type WorldOfOrigin } from './catalog';
 import { REGIONS, TITLE, VEHICLES, type Copy, type Service } from './campaign';
@@ -106,10 +107,11 @@ function FieldView({state,dash,setDash,move,hold,stop,activate,open,travel,messa
   open:(tab:MenuTab)=>void;travel:()=>void;message?:Copy;covered:boolean;
 }){
   const {l,t}=useWords(),a=area(state.map),region=REGIONS[currentRegion(state)],point=currentLandmark(state), time=state.minutes%1440;
-  const objective=REGIONS[Math.min(state.stage,6)];
+  const goal=nextWorldGoal(state);
+  const objective=goal?REGIONS[goal.region].sites[goal.site]:undefined;
   const coord=state.map===WORLD_ID?`${state.at.x}E · ${state.at.y}S`:`X ${state.at.x} · Y ${state.at.y}`;
   const labels=t('場所','Location');
-  return <section className="pr-field" data-gamepad-live={covered?undefined:'pixel-rpg'} aria-label={t('フィールド','Field')} data-pr-map={state.map} data-pr-x={state.at.x} data-pr-y={state.at.y}>
+  return <section className="pr-field" data-gamepad-live={covered?undefined:'pixel-rpg'} aria-label={t('フィールド','Field')} data-pr-map={state.map} data-pr-world={state.map===WORLD_ID||undefined} data-pr-x={state.at.x} data-pr-y={state.at.y}>
     <FieldCanvas state={state} dash={dash}/>
     <header className="pr-field-head">
       <div className="pr-location" aria-label={labels}><span>{l(region.chapter)}</span><h1>{l(headline(a,state.at))}</h1>
@@ -117,7 +119,7 @@ function FieldView({state,dash,setDash,move,hold,stop,activate,open,travel,messa
       <div className="pr-field-top-actions"><button aria-label={t('世界地図','World map')} onClick={()=>open('map')}><Map size={19}/></button>
         <button onClick={()=>open('party')}><BookOpen size={19}/><span>{t('手帳','Journal')}</span></button></div>
     </header>
-    <div className="pr-objective"><Flag size={13}/><span>{state.stage>=7?t('忘却の裏庭を踏破 · 記憶の試練へ','Garden cleared · Try the Trial of Memory'):state.flags.includes(`book-${state.stage}`)?l(objective.sites[4].name):state.stage===0&&!state.flags.includes('met-0')?t('村の灯守に話しかける','Speak with the village Lamplighter'):l(objective.quest)}</span></div>
+    <div className="pr-objective"><Flag size={13}/><span>{objective?t('次の目的','Next')+' · '+l(objective.name):t('記憶の試練へ','Trial of Memory')}</span></div>
     <div className="pr-field-party">{state.party.map((id,index)=>{
       const h=state.heroes[id];
       return <button onClick={()=>open('party')} key={id} title={l(HEROES[id].name)} aria-label={l(HEROES[id].name)} className={index===0?'pr-leading':''}>
@@ -164,6 +166,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   const [overlay,setOverlay]=useState<Overlay>(),overlayRef=useRef<Overlay|undefined>(undefined);
   const [returnOverlay,setReturnOverlay]=useState<Overlay>();
   const [animation,setAnimation]=useState<Animation>(),fxTimer=useRef(0),animationUntil=useRef(0);
+  const battleSfxRun=useRef(0),battleSfxTimers=useRef<number[]>([]);
   const [encounterIntro,setEncounterIntro]=useState<{duration:number;fight:Battle}>();
   const [message,setMessage]=useState<Copy>(),messageTimer=useRef(0);
   const [dash,setDash]=useState(false),[pressedShift,setPressedShift]=useState(false);
@@ -188,7 +191,14 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     fieldInput.current.key=undefined;fieldInput.current.touch=undefined;
   },[]);
   const changeState=useCallback((s:Adventure)=>{stateRef.current=s;setState(s);},[]);
+  const clearBattleSfx=useCallback(()=>{
+    ++battleSfxRun.current;
+    for(const timer of battleSfxTimers.current)window.clearTimeout(timer);
+    battleSfxTimers.current=[];
+    audioService.stopTravelerBattleEffects();
+  },[]);
   const changeBattle=(b:Battle|undefined)=>{
+    if(!b)clearBattleSfx();
     battleRef.current=b;setBattle(b);
   };
   const tell=(value:Copy)=>{
@@ -226,7 +236,8 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     setSaves(slotList());setTitle(undefined);setAnimation(undefined);changeBattle(undefined);present(undefined);setReturnOverlay(undefined);
   };
   const beginBattle=(s:Adventure,encounter:Encounter)=>{
-    setAnimation(undefined);window.clearTimeout(fxTimer.current);
+    setAnimation(undefined);window.clearTimeout(fxTimer.current);clearBattleSfx();
+    void audioService.preloadSfx(TRAVELER_BATTLE_SFX_ASSETS);
     present(undefined);setReturnOverlay(undefined);
     const fight=createBattle(s,encounter);
     const duration=s.settings.rateFx==='instant'?240:s.settings.rateFx==='quick'?400:680;
@@ -253,6 +264,7 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
     const s=stateRef.current;if(!s)return;
     const nonce=++questionCount.current;
     answered.current=0;
+    if(mode==='battle')clearBattleSfx();
     if(mode==='review'||mode==='library')setReturnOverlay(overlayRef.current);
     const missed=mode==='review'?s.learned.missed[0]:undefined;
     present({type:'study',data:{mode,landmark,actor:heroId,nonce,review:missed?reviewEntry(missed):undefined}});
@@ -291,21 +303,31 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
       if(next.outcome==='win')audioService.playSound('win');
       if(next.outcome==='loss')audioService.playSound('lose');
     };
-    window.clearTimeout(fxTimer.current);
+    window.clearTimeout(fxTimer.current);clearBattleSfx();
     const at=performance.now(),animated=duration>0&&(next.pulses.length>0||defeated.length>0);
     animationUntil.current=animated?at+duration:0;
     if(animated){
       setAnimation({pulses:next.pulses,at,actors:next.comboActors??[],duration,cue:next.cue,
         defeated:defeated.map(enemy=>enemy.id),enemyOrder:[...before,...newEnemies].map(enemy=>enemy.id)});
       fxTimer.current=window.setTimeout(settle,duration);
-    }else settle();
+    }
     changeBattle(next);
     if(!next.outcome)setActor(id=>nextActingHero(next,id));
     const art=next.pulses[0]?.art;
-    if(!next.outcome||animated){
-      audioService.playSound(defeated.length&&animated||next.cue?.kind==='finale'||next.cue?.kind==='link'||art==='phase'||art==='summon'?'finisher_explosion':
-        art==='hit'?'damage':art==='block'?'block':art==='heal'?'buff':!art||art==='gesture'?'select':'attack');
+    const plan=planTravelerBattleSfx(b,next,animated?duration:0),run=battleSfxRun.current;
+    const stillActive=()=>run===battleSfxRun.current&&battleRef.current===next&&!document.hidden;
+    for(const cue of plan){
+      const play=()=>{
+        if(!stillActive())return;
+        audioService.playTravelerBattleEffect(cue,{volume:cue.volume,maxDurationMs:cue.maxDurationMs,
+          maxDelayMs:animated?Math.max(80,Math.min(240,duration-cue.at+40)):180,stillActive});
+      };
+      if(cue.at===0)play();else battleSfxTimers.current.push(window.setTimeout(play,cue.at));
     }
+    // Keep the ordinary selection feedback only for commands with no actual
+    // battle animation (e.g. discarding a blank card), not as a second hit.
+    if(!plan.length&&!next.outcome&&!next.pulses.length)audioService.playSound('select');
+    if(!animated)settle();
     const speaking=next.cue?.actor??voiceId;
     if(speaking&&(next.cue||art==='heal')){
       void playTravelerBattleVoice(speaking,next.cue?.kind==='finale'?'ultimate':next.outcome==='win'?'win':
@@ -398,11 +420,11 @@ function PixelRpgRun(props:MiniGameComponentProps & {setLanguage:(language:Langu
   useEffect(()=>{audioScope.current?.update(track,musicAsset?{newModeAsset:musicAsset}:{});},[track,musicAsset]);
   useEffect(()=>{
     const auto=window.setInterval(()=>{if(stateRef.current&&!battleRef.current&&performance.now()-saveAt.current>9500)save('auto');},10000);
-    const background=()=>{if(!battleRef.current)save('auto');};
+    const background=()=>{clearBattleSfx();if(!battleRef.current)save('auto');};
     const onVisibility=()=>{if(document.hidden)background();};
     window.addEventListener('pagehide',background);document.addEventListener('visibilitychange',onVisibility);
-    return()=>{window.clearInterval(auto);window.clearTimeout(messageTimer.current);window.clearTimeout(fxTimer.current);window.removeEventListener('pagehide',background);document.removeEventListener('visibilitychange',onVisibility);};
-  },[save]);
+    return()=>{clearBattleSfx();window.clearInterval(auto);window.clearTimeout(messageTimer.current);window.clearTimeout(fxTimer.current);window.removeEventListener('pagehide',background);document.removeEventListener('visibilitychange',onVisibility);};
+  },[save,clearBattleSfx]);
   const canStart=(item:Slot)=>{setSlot(item);if(saves[item].length)setTitle('replace');else start(item);};
   const start=(item:Slot)=>{
     const seed=(Math.random()*2**32)>>>0;

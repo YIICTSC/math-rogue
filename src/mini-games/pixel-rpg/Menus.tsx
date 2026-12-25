@@ -5,14 +5,15 @@ import ModeSelectionScreen from '../../components/ModeSelectionScreen';
 import { storageService } from '../../services/storageService';
 import { trans } from '../../utils/textUtils';
 import { CARDS, CARD_LIST, COMBOS, ELEMENTS, GEAR, GEAR_LIST, HEROES, ITEMS, JOBS, JOB_LIST, PASSIVES, RELICS, SLOTS, type Element, type EquipSlot, type ItemId, type RelicId } from './catalog';
-import { REGIONS, SERVICES, VEHICLES, type Service } from './campaign';
-import { availableCards, canJob, changeJob, editDeck, equip, fieldItem, maxHp, partyCommand, purchase, questFlag, setRelic, stats, xpNext, type Adventure, type Change, type HeroState } from './adventure';
+import { REGIONS, SERVICES, type Service } from './campaign';
+import { availableCards, canJob, changeJob, editDeck, equip, fieldItem, maxHp, nextWorldGoal, partyCommand, purchase, questFlag, setRelic, stats, xpNext, type Adventure, type Change, type HeroState } from './adventure';
 import { elementLabel, FOES, inspect } from './battle';
 import { CardInfo } from './BattleScreen';
 import { illustration } from './art';
 import { Meter, Panel, useWords } from './presentation';
 import { SAVE_SLOTS, type Slot, type SlotData } from './save';
-import { Tile, WORLD_ID, area, isWater, sitePoint, tileAt } from './world';
+import { area } from './world';
+import { WorldAtlas } from './WorldAtlas';
 import TravelerPortrait from './TravelerPortrait';
 
 export type MenuTab='party'|'job'|'gear'|'deck'|'relics'|'pack'|'map'|'quests'|'index'|'study'|'save'|'settings';
@@ -141,44 +142,13 @@ function Pack({state,h,apply}:{state:Adventure;h:HeroState;apply:Apply}){
     <span><b>{l(ITEMS[id].name)}</b><small>{l(ITEMS[id].desc)}</small></span><span>×{state.items[id]}</span>
   </button>)}</div>;
 }
-function WorldMap({state}:{state:Adventure}){
-  const {t,l}=useWords(),ref=useRef<HTMLCanvasElement>(null);
-  useEffect(()=>{
-    const c=ref.current?.getContext('2d'),world=area(WORLD_ID);
-    if(!c)return;
-    c.imageSmoothingEnabled=false;
-    const light=['#a5d6ad','#c9bc85','#a9a4d1','#8bc4c1','#adc3d2','#bda2ae','#8a9ec3'];
-    for(let y=0;y<world.height;y++)for(let x=0;x<world.width;x++){
-      const tile=tileAt(world,{x,y});
-      c.fillStyle=isWater(tile)?tile===Tile.Deep?'#203049':tile===Tile.Sea?'#344963':'#446878':tile===Tile.Forest?'#345555':tile===Tile.Hill||tile===Tile.Rock?'#6f7880':tile===Tile.Path?'#d9bd8f':'#649579';
-      c.fillRect(x*3,y*3,3,3);
-    }
-    for(let n=0;n<REGIONS.length;n++){
-      const [x,y]=REGIONS[n].place;
-      c.fillStyle=n<=state.stage?light[n]:'#131e37';
-      c.beginPath();c.arc(x*3,y*3,9,0,Math.PI*2);c.fill();c.fillStyle=n<=state.stage?'#172732':'#9aacbe';c.font='bold 11px monospace';c.textAlign='center';c.fillText(String(n+1),x*3,y*3+4);
-    }
-    if(state.map===WORLD_ID){c.strokeStyle='#fff3a9';c.lineWidth=2;c.strokeRect(state.at.x*3-4,state.at.y*3-4,11,11);}
-  },[state.map,state.at.x,state.at.y,state.stage]);
-  const visible=REGIONS.flatMap((r,i)=>r.sites.map((_,s)=>`r${i}-s${s}-f0`)).filter(m=>state.visits.includes(m)).length;
-  return <>
-    <canvas ref={ref} width={375} height={246} className="pr-world-chart" aria-label={t('地域と現在地の地図','World regions and position')}/>
-    <p>{t('訪れた場所','Sites visited')} {visible}/35 · {Math.round(visible/35*100)}%</p>
-    <div className="pr-list">{REGIONS.map((r,i)=><details key={i} open={i===Math.min(state.stage,6)?true:undefined}><summary>{i+1}. {l(r.name)} · {i>state.stage?t('未到達','Locked'):l(VEHICLES[r.required])}</summary>
-      {r.sites.map((s,index)=>{
-        const {x,y}=sitePoint(i,index);
-        const visited=state.visits.includes(`r${i}-s${index}-f0`);
-        return <p key={index}>{l(s.name)} <small>{x}E · {y}S {visited?'✓':''}</small></p>;
-      })}</details>)}</div>
-  </>;
-}
 function QuestList({state}:{state:Adventure}){
   const {t,l}=useWords();
-  const main=Math.min(state.stage,6),r=REGIONS[main];
-  return <div className="pr-list">
-    <div className="pr-quest-lead"><strong>{l(r.chapter)}</strong><p>{state.stage>=7?t('番人の記憶試練に挑むか、未踏の場所を訪ねよう。','Take on the Trial of the Guardians or explore unvisited places.'):state.flags.includes(`book-${main}`)?t('見つけた記録を元に、最深部の番人を探す。','Use the record to find the guardian in the deepest site.'):l(r.quest)}</p>
-      <p>{l(r.rumor)}</p></div>
-    {REGIONS.slice(0,main+1).map((r,index)=><article key={index}><span><b>{l(r.keeper)}</b><small>{l(r.quest)}</small></span><span>{state.quests.includes(questFlag(index))?'✓':state.flags.includes(`book-${index}`)?t('報告可','Ready to report'):t('探索中','In progress')}</span></article>)}
+  const main=Math.min(state.stage,6),[chosen,choose]=useState(main),selected=Math.min(chosen,main),r=REGIONS[selected];
+  const status=(id:number)=>state.quests.includes(questFlag(id))?t('達成','Complete'):state.flags.includes('book-'+id)?t('報告可','Ready to report'):t('探索中','In progress');
+  return <div className="pr-quest-focus">
+    <div className="pr-quest-rows">{REGIONS.slice(0,main+1).map((region,i)=><button aria-pressed={selected===i} key={i} onClick={()=>choose(i)}><span>{l(region.chapter)}</span><small>{status(i)}</small></button>)}</div>
+    <article className="pr-quest-selected"><small>{status(selected)} · {l(r.keeper)}</small><h3>{l(r.chapter)}</h3><p>{l(r.quest)}</p><p>{l(r.rumor)}</p></article>
   </div>;
 }
 function Index({state}:{state:Adventure}){
@@ -236,16 +206,40 @@ export function SaveSlots({mode,data,onPick,onLoad,onPlus,selected}:{mode:'new'|
 }
 export function Journal({state,initial,apply,slot,onClose,onSave,onLesson,onReview,onExit}:{state:Adventure;initial:MenuTab;apply:Apply;slot:Slot;onClose:()=>void;onSave:()=>void;onLesson:()=>void;onReview:()=>void;onExit:()=>void}){
   const {t,l,language}=useWords();
-  const [tab,setTab]=useState(initial),[hero,setHero]=useState(state.party[0]);
+  const [tab,setTab]=useState(initial),[hero,setHero]=useState(state.party[0]),[atlasFocus,setAtlasFocus]=useState(0),detail=useRef<HTMLDivElement>(null);
   const h=state.heroes[hero]??state.heroes[state.party[0]];
   const tabs=[
     ['party',Users,t('隊列','Party')],['job',Shield,t('ジョブ','Jobs')],['gear',Gem,t('装備','Gear')],['deck',Puzzle,t('デッキ','Deck')],
     ['relics',Sparkles,t('レリック','Relics')],['pack',Backpack,t('道具','Items')],['map',Map,t('地図','World map')],['quests',Flag,t('依頼','Quests')],
     ['index',BookOpen,t('図鑑','Codex')],['study',ScrollText,t('学習','Learning')],['save',Save,t('記録','Save')],['settings',Settings2,t('設定','Settings')],
   ] as const;
+  const groups:{id:string;label:string;icon:typeof Flag;pages:MenuTab[]}[]=[
+    {id:'adventure',label:t('冒険','Adventure'),icon:Flag,pages:['quests','map','index']},
+    {id:'companions',label:t('仲間','Companions'),icon:Users,pages:['party','job','gear','deck','relics']},
+    {id:'learning',label:t('学び・道具','Study & items'),icon:BookOpen,pages:['study','pack']},
+    {id:'system',label:t('設定・記録','System'),icon:Settings2,pages:['save','settings']},
+  ];
+  const group=groups.find(g=>g.pages.includes(tab))??groups[0];
+  const current=tabs.find(([key])=>key===tab);
   const heroTab=['party','job','gear','deck','pack','relics'].includes(tab);
-  return <Panel wide heading={t('旅の手帳','Traveler’s journal')} subtitle={`${state.gold} G · ${state.party.length}/4`} close={onClose}>
-    <nav className="pr-tabs pr-journal-tabs" aria-label={t('手帳のページ','Journal pages')}>{tabs.map(([key,Icon,label])=><button aria-pressed={tab===key} key={key} onClick={()=>setTab(key)}><Icon size={15}/>{label}</button>)}</nav>
+  const goal=nextWorldGoal(state),goalRegion=goal?REGIONS[goal.region]:undefined;
+  const next=goal&&goalRegion?l(goalRegion.sites[goal.site].name):t('記憶の試練','Trial of Memory');
+  const goalNote=goal&&goalRegion?
+    goal.site===0&&goal.region===0?t('村の灯守に話しかける','Speak with the village Lamplighter'):
+    goal.site===4?t('奥に待つ番人を探す','Find the guardian in the deepest site'):l(goalRegion.quest):
+    t('未踏の地を訪ね、番人の記憶試練へ。','Explore unvisited places or try the Trial of Memory.');
+  useEffect(()=>{detail.current?.scrollTo({top:0});},[tab]);
+  return <Panel journal wide heading={t('旅の手帳','Traveler’s journal')} subtitle={state.gold+' G · '+state.party.length+'/4'} close={onClose}>
+    <div className="pr-journal" data-pr-journal data-pr-group={group.id} data-pr-tab={tab}>
+      <div className="pr-journal-goal">
+        <Flag size={20}/><div><small>{t('次の目的','Next objective')} · {t('核','Cores')} {Math.min(state.stage,7)}/7</small><b>{next}</b><p>{goalNote}</p></div>
+        <button onClick={()=>{setAtlasFocus(n=>n+1);setTab('map');}} aria-label={t('目的地の地図','Objective map')}><Map size={16}/><span>{t('地図','Map')}</span></button>
+      </div>
+      <nav className="pr-journal-groups" aria-label={t('手帳のカテゴリ','Journal categories')}>{groups.map(g=><button key={g.id} data-pr-journal-group={g.id} aria-pressed={g.id===group.id} onClick={()=>{if(group.id!==g.id)setTab(g.pages[0]);}}><g.icon size={17}/><span>{g.label}</span></button>)}</nav>
+      <div className="pr-journal-layout">
+        <nav className="pr-journal-tabs" aria-label={t('手帳のページ','Journal pages')}>{group.pages.map(key=>{const page=tabs.find(t=>t[0]===key)!;const Icon=page[1];return <button aria-pressed={tab===key} data-pr-journal-page={key} key={key} onClick={()=>setTab(key)}><Icon size={16}/><span>{page[2]}</span></button>;})}</nav>
+        <section className="pr-journal-detail" ref={detail} aria-label={current?.[2]}>
+          <h3 className="pr-journal-detail-title">{current?.[2]}</h3>
     {heroTab&&<label className="pr-select-label pr-member-select">{t('仲間','Companion')}<select value={h.id} onChange={e=>setHero(e.target.value)}>{Object.values(state.heroes).map(h=><option key={h.id} value={h.id}>{state.party.includes(h.id)?'◆ ':''}{l(HEROES[h.id].name)} · Lv. {h.level}</option>)}</select></label>}
     {tab==='party'&&<Party state={state} h={h} apply={apply}/>}
     {tab==='job'&&<JobMenu state={state} h={h} apply={apply}/>}
@@ -253,7 +247,7 @@ export function Journal({state,initial,apply,slot,onClose,onSave,onLesson,onRevi
     {tab==='deck'&&<DeckMenu key={h.id} state={state} h={h} apply={apply}/>}
     {tab==='relics'&&<RelicMenu state={state} h={h} apply={apply}/>}
     {tab==='pack'&&<Pack state={state} h={h} apply={apply}/>}
-    {tab==='map'&&<WorldMap state={state}/>}
+    {tab==='map'&&<WorldAtlas key={atlasFocus} state={state} focusGoal={atlasFocus>0}/>}
     {tab==='quests'&&<QuestList state={state}/>}
     {tab==='index'&&<Index state={state}/>}
     {tab==='study'&&<div className="pr-list"><article><span><b>{t('旅の中で答えた問題','Questions answered on the journey')}</b><small>{t('冒険の学習記録はこの記録枠に保存される。','Learning progress is saved in this adventure slot.')}</small></span><span>{state.learned.correct}/{state.learned.attempts}</span></article>
@@ -268,6 +262,9 @@ export function Journal({state,initial,apply,slot,onClose,onSave,onLesson,onRevi
       <button onClick={onExit}>{t('タイトルへ戻る','Return to title')}</button>
     </div>}
     {tab==='settings'&&<SettingsPanel state={state} apply={apply} onLesson={onLesson}/>}
+        </section>
+      </div>
+    </div>
   </Panel>;
 }
 

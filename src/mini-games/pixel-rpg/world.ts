@@ -1,4 +1,5 @@
 import { FEATURES, REGIONS, SERVICES, type Climate, type Copy, type Feature, type Service, type Vehicle } from './campaign';
+import { VISTAS } from './atlasDesign';
 import { DUNGEON_HEIGHT, DUNGEON_LAYOUTS, DUNGEON_WIDTH } from './dungeonLayouts';
 import { HOUSE_INTERIORS, SHOP_INTERIORS, type FurniturePiece, type HouseGame } from './interiors';
 import { TOWN_SHOPS, townProfile, type TownNpc } from './towns';
@@ -17,7 +18,7 @@ export function noise(x: number,y: number,seed = 0) {
 }
 
 export const enum Tile { Deep, Sea, Shallow, Sand, Grass, Flowers, Forest, Rock, Hill, Path, Wood, Stone, Wall, Cave, Bridge, Ice, Water, Trap, Void, Hidden, Carpet, Rotor, Waterfall }
-export type Kind = 'site' | 'door' | 'exit' | 'keeper' | 'resident' | 'recruit' | 'service' | 'chest' | 'seal' | 'feature' | 'gate' | 'stairs' | 'enemy' | 'boss' | 'shortcut' | 'rock' | 'plate' | 'secret' | 'trial' | 'camp' | 'sign' | 'house-game';
+export type Kind = 'site' | 'door' | 'exit' | 'keeper' | 'resident' | 'recruit' | 'service' | 'chest' | 'seal' | 'feature' | 'gate' | 'stairs' | 'enemy' | 'boss' | 'shortcut' | 'rock' | 'plate' | 'secret' | 'trial' | 'camp' | 'sign' | 'house-game' | 'vista';
 export type Landmark = Point & { id: string; label: Copy; kind: Kind; link?: string; destination?: Point; feature?: Feature; service?: Service; variant?: number; npc?: TownNpc; portrait?: string };
 export type Area = {
   id: string; region: number; name: Copy; climate: Climate; place: 'world'|'town'|'indoors'|'wild'|'dungeon';
@@ -108,6 +109,26 @@ function makeWorld(): Area {
   for(const [x,y] of [[17,12],[19,17],[19,18],[17,22],[42,16],[75,16],[77,59],[39,58]]) {
     if(tileAt(a,{x,y})===Tile.Path && (tileAt(a,{x:x-1,y})===Tile.Water||tileAt(a,{x:x+1,y})===Tile.Water)) stamp(a,{x,y},Tile.Bridge);
   }
+  // Optional observations use existing accessible ground: no changes to a saved
+  // coordinate, passability, progression gate or entry point. Avoid the established
+  // roads/sites so that the marker never intercepts a doorway or its approach.
+  REGIONS.forEach((region,r)=>{
+    const center={x:region.place[0],y:region.place[1]}, [dx,dy]=VISTAS[r].offset;
+    const desired={x:center.x+dx,y:center.y+dy};
+    const queue=[center],seen=new Set([coordinate(center)]);
+    for(let i=0;i<queue.length;i++)for(const offset of Object.values(OFFSETS)){
+      const p=add(queue[i],offset),key=coordinate(p);
+      if(seen.has(key)||regionAt(p)!==r||!canTravel(tileAt(a,p),'foot',true))continue;
+      seen.add(key);queue.push(p);
+    }
+    const candidates=queue.filter(p=>{
+      const tile=tileAt(a,p);
+      return [Tile.Grass,Tile.Flowers,Tile.Hill,Tile.Sand].includes(tile)
+        &&!a.points.some(l=>distance(l,p)<3);
+    }).sort((p,q)=>distance(p,desired)-distance(q,desired)||p.y-q.y||p.x-q.x);
+    const p=candidates[0];
+    if(p)thing(a,`vista-${r}`,'vista',p.x,p.y,VISTAS[r].name,{variant:r});
+  });
   return a;
 }
 
