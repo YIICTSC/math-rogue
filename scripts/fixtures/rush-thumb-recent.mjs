@@ -3382,6 +3382,294 @@ const later165Thumbs=[
  }
 ];
 export const recentThumbRecipes=[
+ {
+ "id": "yard/pocket-banana-reaper-orchard-bell",
+ "shell": ".banana-reaper-orchard-bell",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-reaper-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-reaper-status",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short variant 0 frame 110, two ripe bunches harvested for 6 points, cursor on a ripe plot, another still growing. Official Canvas captured through physical controls.",
+ "witness": {
+  "attr": "data-reaper-score",
+  "values": [
+   "6"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 180,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "2"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "3"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 180,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "4"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "5"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 2000,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "106"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 2000,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "107"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 2000,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "108"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 2000,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "109"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 2000,
+   "until": {
+    "attr": "data-reaper-age",
+    "equals": "110"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "yard/pocket-radical-gear-workshop",
+ "shell": ".radical-gear-workshop",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 40,
+ "ready": {
+  "attr": "data-radical-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-radical-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short play with gear 2 after a successful clutch-held shift, B powers the cart and the live speed, heat and track are visible. Official Chromium captured from real input.",
+ "witness": {
+  "attr": "data-radical-shifts",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z",
+    "ArrowUp"
+   ],
+   "ms": 600,
+   "until": {
+    "attr": "data-radical-shifts",
+    "equals": "1"
+   },
+   "after": 70
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 420,
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-alignment-twinstone",
+ "shell": ".alignment-twinstone",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-alignment-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-alignment-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short native tick 2, adjacent racks fully swapped, wave 0, incoming twin stones in lanes 1 and 2 before descent. Real Canvas captured with physical controls.",
+ "witness": {
+  "attr": "data-alignment-swaps",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-alignment-ticks",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 180,
+   "until": {
+    "attr": "data-alignment-ticks",
+    "equals": "2"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-shape-rotation-atelier",
+ "shell": ".shape-rotation-atelier",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 40,
+ "ready": {
+  "attr": "data-shape-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-shape-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short variant 0 after two rotations, moves 2, remaining 4, matched 2/4, cursor 2, target and active orientations still visibly different. Official Chromium/WebKit capture.",
+ "witness": {
+  "attr": "data-shape-matched",
+  "values": [
+   "2"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 40,
+   "after": 34
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 40,
+   "after": 34
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 40,
+   "after": 34
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 40,
+   "after": 34
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 40,
+   "after": 34
+  }
+ ]
+},
  ...later165Thumbs,
  ...later161Thumbs,
  ...later157Thumbs,

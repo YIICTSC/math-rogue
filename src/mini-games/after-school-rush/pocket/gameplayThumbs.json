@@ -1036,5 +1036,29 @@
     "digest": "23361bd04e04316b5b35bf3d72395a6dac4284ff50b19a042c5e05ea446801e9",
     "bytes": 930,
     "evidence": "Actual short native beat 14, wing form at x15/y1, two parcels collected and two gates passed, glide toward the genuine valley, phase 0."
+  },
+  "yard/pocket-banana-reaper-orchard-bell": {
+    "file": "yard--pocket-banana-reaper-orchard-bell.webp",
+    "digest": "4087f85ecd2e6bea566a828d1ffcaadf261fbcd96d2673aec89ad1fcd7bd2766",
+    "bytes": 654,
+    "evidence": "Actual short variant 0 frame 110, two ripe bunches harvested for 6 points, cursor on a ripe plot, another still growing. Official Canvas captured through physical controls."
+  },
+  "yard/pocket-radical-gear-workshop": {
+    "file": "yard--pocket-radical-gear-workshop.webp",
+    "digest": "660119d84f6a8d1603cbca5f49955860bd316c439ff6b0f6bc7e717cb9cd4469",
+    "bytes": 1768,
+    "evidence": "Actual short play with gear 2 after a successful clutch-held shift, B powers the cart and the live speed, heat and track are visible. Official Chromium captured from real input."
+  },
+  "lab/pocket-alignment-twinstone": {
+    "file": "lab--pocket-alignment-twinstone.webp",
+    "digest": "0a5bacfcd285fd5abb6795d2352a8dd9c76385f5f567538ce573941a054fab36",
+    "bytes": 1570,
+    "evidence": "Actual short native tick 2, adjacent racks fully swapped, wave 0, incoming twin stones in lanes 1 and 2 before descent. Real Canvas captured with physical controls."
+  },
+  "lab/pocket-shape-rotation-atelier": {
+    "file": "lab--pocket-shape-rotation-atelier.webp",
+    "digest": "e873a2156ea3d9dd5bce59c2f03b387446d2e2968a4026853622651a2071fa16",
+    "bytes": 452,
+    "evidence": "Actual short variant 0 after two rotations, moves 2, remaining 4, matched 2/4, cursor 2, target and active orientations still visibly different. Official Chromium/WebKit capture."
   }
 }

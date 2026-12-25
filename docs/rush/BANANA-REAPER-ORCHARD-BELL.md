@@ -1,0 +1,13 @@
+# Banana Reaper: Orchard Bell / バナナリーパー 実りの鐘
+This is an independent educational orchard cabinet for MiniGameRush, based solely on the publicly described rule in poevoid/BananaReaper at `d61cfa6cf607b419118cf783c5582b0dd3719838` (GPLv3). The upstream README's facts are just ripe harvesting increases score and premature harvesting decreases it. The new code is independent; no original code, ROM, visuals or audio were consulted or reproduced.
+
+## Cabinet
+Six trees use distinct growth states (rest, unripe, ripe, late). Shape, luminance, text and a progress bar distinguish each in both palettes; not color alone. D-pad selects the tree, A harvests, B toggles growth observation; MENU leaves a full orchard for the stage list. Ripe picks +3, premature picks −2; three premature picks genuinely lose. Overripe fruit expires without score and restarts its own growth; waiting does not create a hidden deadline. The short trial clears at at least five mature bunches and 15 points; one early penalty requires an extra ripe bunch. Full game has eight progressively narrower maturity windows and goals. In Jikkuri the host deadline is ignored but genuine success/early-pick failure remains. Normal Rush receives its cutoff from the host. No generated sound or music, no audio APIs.
+
+Full runs store exact deterministic input history (run-length-encoded frame masks), selected orchard, previous completed score records, progress unlock and best score under `learning-rogue:banana-reaper-orchard-bell:v1`. Independent 8-stage progression; a terminal loss does not overwrite prior stage records. Save draft is bounded to one million frames to prevent corrupt or abusive localStorage. Trial does not write progress saves. 
+
+## Provenance and proof
+- `SOURCE.txt` pins exact repository, README blob and license blob; `COPYING.txt` matches the upstream GPLv3 reference notice verbatim. No other upstream source has been fetched or copied.
+- `BUILD.txt` documents clang19 reproducible build and native/WASM parity test.
+- Browser proof reproduces actual touch or keys through shared PocketDeviceFrame, 2:1 LCD, all six controls >=44 px, five viewports, kana/Japanese/English bitmap and mono/color without mutating gameplay state; verifies normal/untimed short, genuine mistake failure, saved full progression, resume and back focus, no audio.
+- Thumbnail recipe uses actual deterministic native input at age 110 with six plot states, cursor 1, 6 points, 2 ripe and 0 early. Source draw logic uses pixel fills only in English; thumbnail is nearest-neighbor 256×128 lossless WebP. Browser proof compares all decoded RGBA pixels against the bundled thumbnail, independently of encoder implementation.

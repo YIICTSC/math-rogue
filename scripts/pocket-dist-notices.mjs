@@ -114,6 +114,18 @@ export const pocketDistributions = [
   { core: 'arcade/tri-form-relay/core.wasm', required: true, notices: [
     'arcade/tri-form-relay/COPYING.txt', 'arcade/tri-form-relay/SOURCE.txt', 'arcade/tri-form-relay/BUILD.txt',
   ]},
+  { core: 'arcade/banana-reaper-orchard-bell/core.wasm', required: true, notices: [
+    'arcade/banana-reaper-orchard-bell/COPYING.txt', 'arcade/banana-reaper-orchard-bell/SOURCE.txt', 'arcade/banana-reaper-orchard-bell/BUILD.txt',
+  ]},
+  { core: 'arcade/radical-gear-workshop/core.wasm', required: true, notices: [
+    'arcade/radical-gear-workshop/COPYING.txt', 'arcade/radical-gear-workshop/SOURCE.txt', 'arcade/radical-gear-workshop/BUILD.txt',
+  ]},
+  { core: 'arcade/alignment-twinstone/core.wasm', required: true, notices: [
+    'arcade/alignment-twinstone/COPYING.txt', 'arcade/alignment-twinstone/SOURCE.txt', 'arcade/alignment-twinstone/BUILD.txt',
+  ]},
+  { core: 'arcade/shape-rotation-atelier/core.wasm', required: true, notices: [
+    'arcade/shape-rotation-atelier/COPYING.txt', 'arcade/shape-rotation-atelier/SOURCE.txt', 'arcade/shape-rotation-atelier/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

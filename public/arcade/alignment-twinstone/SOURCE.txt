@@ -1,0 +1,16 @@
+Learning Rogue independent fictional learning laboratory puzzle
+Alignment: Twinstone Sorting Lab / アラインメント 双晶の仕分け室
+Original factual mechanic reference: Alignment, schneiderik, Arduboy.
+https://github.com/schneiderik/alignment/tree/79a00cf14dc43734710e9cf1946b097f548c0ed1
+Pinned README (mechanical facts only, git blob d9afca1cdfd8b6d260b43e3c431fce59c276d838):
+https://github.com/schneiderik/alignment/blob/79a00cf14dc43734710e9cf1946b097f548c0ed1/README.md
+Pinned upstream license notice (GNU GPL v3, git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7):
+https://github.com/schneiderik/alignment/blob/79a00cf14dc43734710e9cf1946b097f548c0ed1/LICENSE
+The original README acknowledges Yoshi and Puzzle Quest as inspirations.
+No expression, art, characters, code, ROM, levels, sounds, music, weapons,
+branding, enemy design or other upstream materials from these works were
+read or used. The factual reference is restricted to two falling items,
+swapping complete stacks, equal-pair removal, overflow clearing a stack
+and costing one of three integrity points. The Learning Rogue simulation,
+fixed puzzle streams, glyphs, interface, save format and laboratory setting
+are independently authored. No original source or media is distributed.

@@ -1,0 +1,7 @@
+Radical Gear Workshop / ラディカル・ギア工房
+
+Original new implementation for Learning Rogue. Credit: Catalin G. Manciu (NK0d3R), Radical Racing Rivalry (BSD-3-Clause).
+https://github.com/NK0d3R/radical_racing_rivalry/tree/fc72593c4c459682c18338d22a33940551b2f183
+Pinned license: 7ba684ca426e94f9723aaa85b64ad6529b77c93e (COPYING.txt).
+Pinned README: 81feecbabf5f09641e39e8e6f8236844d4c1ac74.
+Only the published factual concepts of clutch-held gear change, interrupted shifts, and heat generated from high engine rotation are used. No upstream source, figures, tracks, audio, ROM, text, or brand expression copied. All controls, fictional physics, scenes and art are newly designed. Silent. No real-world vehicle tuning guidance.

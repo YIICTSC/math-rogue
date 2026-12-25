@@ -1,0 +1,21 @@
+Shape Match: Rotation Atelier / かたち合わせの工作盤
+Learning Rogue independent adaptation, December 2026.
+
+Primary rules reference: Arduboy Match-The-Shape, darekbx
+https://github.com/darekbx/arduboy-match-the-shape/tree/9b74965bae3c1b4a00aa9c079bb5489ce351d5c0
+Pinned commit: 9b74965bae3c1b4a00aa9c079bb5489ce351d5c0
+README.md Git blob: 4f19fdb3dead156687d282aa698d47380ab90557
+LICENSE Git blob: f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 (GNU GPL v3)
+
+Only the publicly documented general rules were consulted: choose a fixed part,
+rotate to match a smaller target, and reward efficient moves. The original GPL
+source, artwork, screenshots, level layouts, audio, ROM and other assets were
+neither read nor copied or reused. The title, masks, deterministic solvable
+boards, input logic, bidirectional rotations, turn budget, star score, LCD,
+controls, localized presentation and save format are independently made for
+Learning Rogue. No original work is incorporated and no assertion is made that
+the upstream project's license applies to Learning Rogue's independent code.
+The upstream GPL license text is reproduced unchanged for provenance only.
+
+This cabinet is intentionally silent. It does not add music, play inherited
+tracks, or include external sound assets.
