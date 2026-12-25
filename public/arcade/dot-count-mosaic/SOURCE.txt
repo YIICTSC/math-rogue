@@ -1,0 +1,8 @@
+Dot-count Mosaic / 点紋の近傍推理
+Original, independently written Learning Rogue puzzle. The only reference is the public factual idea of choosing dots to meet local counts, from Dot Arduboy Edition (Sergei Petrov / SuperSolik, acknowledging OuzzGame's original iOS concept).
+The original iOS license is unverified. No original code, board, clue pattern, generator, art, UX, ROM, audio, names as branding, or protected expression was used. New independent local-count equations, three-check integrity, duplicate check prevention, authored boards, UI, artwork and scoring.
+Reference repository: https://github.com/SuperSolik/arduboy-games
+Commit: 523b23abb239f0e520a01073acc92cb24fb262b4
+README.md blob: 5231a3ec69ce29f7f8bb0bfcecba5d8e1d4af50d
+LICENSE blob: db81893c820226302f7bff3ae89a12f42fed21c4
+MIT notice is reproduced exactly for the reference repository; it does not establish the original iOS work's rights. This independent implementation uses no reference assets/code. Audio: no original or generated audio, silent.

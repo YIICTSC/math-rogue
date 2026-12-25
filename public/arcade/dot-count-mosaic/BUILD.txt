@@ -1,0 +1,5 @@
+Build from the project root; LLVM/Clang 19 with lld (Ubuntu 24.04 official proof).
+sh scripts/build-dot-count-mosaic.sh public/arcade/dot-count-mosaic/core.wasm
+MOSAIC_NATIVE=1 sh scripts/build-dot-count-mosaic.sh /tmp/mosaic-native
+node scripts/test-dot-count-mosaic-core.mjs /tmp/mosaic-native public/arcade/dot-count-mosaic/core.wasm
+The independent row-mask solver proves each of nine local-count systems has exactly one solution. Browser proof runs only actual inputs with the native WASM, tests all eight levels + short, real touch, three languages, untimed, true win/loss, persistence and silence; screenshot is actual 128x64 LCD, nearest 2x lossless WebP.

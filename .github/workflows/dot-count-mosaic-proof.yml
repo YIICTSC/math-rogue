@@ -1,0 +1,109 @@
+name: Dot-count Mosaic independent local-count and handheld proof
+on:
+  push:
+    branches: ['codex/rush-dot-count-mosaic-184']
+    paths:
+      - '.github/workflows/dot-count-mosaic-proof.yml'
+      - 'vendor/learning-rogue-dot-mosaic/**'
+      - 'src/mini-games/after-school-rush/pocket/dot-count-mosaic/**'
+      - 'public/arcade/dot-count-mosaic/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dot-count-mosaic.webp'
+      - 'scripts/build-dot-count-mosaic.sh'
+      - 'scripts/test-dot-count-mosaic-*.mjs'
+      - 'scripts/fixtures/dot-mosaic-puzzles.mjs'
+      - 'scripts/fixtures/dot-count-mosaic-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: dot-count-mosaic-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-dot-mosaic
+            public/arcade/dot-count-mosaic
+            scripts/build-dot-count-mosaic.sh
+            scripts/test-dot-count-mosaic-core.mjs
+            scripts/fixtures/dot-mosaic-puzzles.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify only pinned public rule description and notice
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/SuperSolik/arduboy-games/523b23abb239f0e520a01073acc92cb24fb262b4
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/mosaic-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/mosaic-readme"
+          test "$(git hash-object "$RUNNER_TEMP/mosaic-license")" = db81893c820226302f7bff3ae89a12f42fed21c4
+          test "$(git hash-object "$RUNNER_TEMP/mosaic-readme")" = 5231a3ec69ce29f7f8bb0bfcecba5d8e1d4af50d
+          cmp "$RUNNER_TEMP/mosaic-license" public/arcade/dot-count-mosaic/COPYING.txt
+      - name: Prove unique authored systems and exact native/WASM/oracle traces
+        run: |
+          set -euo pipefail
+          sh scripts/build-dot-count-mosaic.sh "$RUNNER_TEMP/mosaic.wasm"
+          sh scripts/build-dot-count-mosaic.sh "$RUNNER_TEMP/mosaic-repeat.wasm"
+          cmp "$RUNNER_TEMP/mosaic.wasm" "$RUNNER_TEMP/mosaic-repeat.wasm"
+          MOSAIC_NATIVE=1 sh scripts/build-dot-count-mosaic.sh "$RUNNER_TEMP/mosaic-native"
+          node scripts/test-dot-count-mosaic-core.mjs "$RUNNER_TEMP/mosaic-native" "$RUNNER_TEMP/mosaic.wasm"
+          if [ -f public/arcade/dot-count-mosaic/core.wasm ]; then
+            cmp "$RUNNER_TEMP/mosaic.wasm" public/arcade/dot-count-mosaic/core.wasm
+          else
+            printf 'MOSAIC_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/mosaic.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/mosaic.wasm"
+          git hash-object "$RUNNER_TEMP/mosaic.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/dot-count-mosaic/DotCountMosaic.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play real local-count mosaic and capture genuine LCD
+        env:
+          MOSAIC_ENGINE: ${{ matrix.engine }}
+          MOSAIC_PROOF: mosaic-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-dot-count-mosaic.sh "$RUNNER_TEMP/mosaic-screen.wasm"
+          if [ -f public/arcade/dot-count-mosaic/core.wasm ]; then
+            cmp "$RUNNER_TEMP/mosaic-screen.wasm" public/arcade/dot-count-mosaic/core.wasm
+          else
+            export MOSAIC_TEMP_WASM="$RUNNER_TEMP/mosaic-screen.wasm"
+          fi
+          node scripts/test-dot-count-mosaic-browser.mjs
+          proof=mosaic-proof/lab--pocket-dot-count-mosaic.webp
+          test -s "$proof"
+          sha256sum "$proof"
+          git hash-object "$proof"
+          if [ "$MOSAIC_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dot-count-mosaic.webp
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'MOSAIC_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mosaic-real-${{ matrix.engine }}
+          path: mosaic-proof
+          if-no-files-found: ignore
