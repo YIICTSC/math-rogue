@@ -1,3 +1,4 @@
+import {declare,spokenNumber,spokenRank,spokenSuit,type DeclarationLine} from '../shared/tableDeclarations';
 /**
  * Independent implementations of traditional games, using only published rules,
  * not third-party code, art or text. Sources for factual rule sets are linked
@@ -84,6 +85,7 @@ function mizStart(s:ClubState){const r:Miz={contract:-1,talon:[],selected:[],exc
 }
 function mizActions(s:ClubState):Action[]{const r=state<Miz>(s);if(s.extra.step==='contract')return contractNames.flatMap((_,value)=>match<MizMatch>(s,{used:[[],[],[]]}).used[s.turn].includes(value)?[]:[{type:'bid',value}]);if(s.extra.step==='talonExchange')return selectActions(s,r.selected,0,Math.min(13,s.stock.length));return play(follow(s.players[s.turn].hand,s.trick));}
 function mizApply(s:ClubState,a:Action){const r=state<Miz>(s),i=s.turn;if(s.extra.step==='contract'){
+ if(s.extra.step==='contract'&&a.type==='bid'&&a.value!==undefined)declare(s,s.turn,...(a.value===5?['cc-mizerka' as const]:a.value===4?['cc-no-trump' as const]:spokenSuit(a.value)));
   r.contract=a.value!;match<MizMatch>(s,{used:[[],[],[]]}).used[i].push(r.contract);s.trump=r.contract<4?r.contract:-1;
   for(let k=0;k<7;k++){dealCards(s,1);r.talon.push(s.stock.pop()!);}
   s.stock=r.talon;r.talon=[];s.players.forEach(p=>p.hand=sorted(p.hand));
@@ -124,7 +126,7 @@ const nnValue=(c:number)=>[3,0,2,1][suit(c)];
 const nnTotal=(cards:number[])=>cards.reduce((n,c)=>n+nnValue(c),0);
 function nnStart(s:ClubState){deck36(s);dealCards(s,12);const m=match(s,{trump:-1});s.trump=m.trump;setState<NN>(s,{selections:[[],[],[]],bids:[-1,-1,-1],selected:[],done:0,offers:[0,0,0],offerSeat:0,premiumSeat:-1,premium:0,openBids:[false,false,false]});steps(s,'secretBid',nextSeat(s,s.dealer));}
 function nnActions(s:ClubState):Action[]{const r=state<NN>(s);if(s.extra.step==='secretBid')return selectActions(s,r.selected,3,3);if(s.extra.step==='premium')return [{type:'pass'},{type:'bid',value:1},{type:'bid',value:2}];if(s.extra.step==='premiumRaise')return [{type:'pass'},{type:'bid',value:2}];return play(follow(s.players[s.turn].hand,s.trick));}
-function nnBegin(s:ClubState,r:NN){if(r.premiumSeat>=0){r.openBids[r.premiumSeat]=true;s.players[r.premiumSeat].bid=r.bids[r.premiumSeat];}beginPlay(s);}
+function nnBegin(s:ClubState,r:NN){if(r.premiumSeat>=0){r.openBids[r.premiumSeat]=true;s.players[r.premiumSeat].bid=r.bids[r.premiumSeat];declare(s,r.premiumSeat,r.premium===2?'cc-99-revelation':'cc-99-declare',...spokenNumber(r.bids[r.premiumSeat]));}beginPlay(s);}
 function nnApply(s:ClubState,a:Action){const r=state<NN>(s),i=s.turn;
 if(s.extra.step==='secretBid'){if(a.type==='discard'){toggle(r.selected,a.cards![0]);return;}r.selections[i]=[...r.selected];r.bids[i]=nnTotal(r.selected);removeCards(s,i,r.selected);r.selected=[];r.done++;if(r.done===3){steps(s,'premium',nextSeat(s,s.dealer));return;}s.turn=nextSeat(s);return;}
 if(s.extra.step==='premium'){r.offers[i]=a.value??0;r.offerSeat++;if(r.offerSeat<3){s.turn=nextSeat(s);return;}const o=order(s);const best=Math.max(...r.offers);r.premium=best;r.premiumSeat=best?o.find(k=>r.offers[k]===best)!:-1;const earlier=best===2?o.slice(0,o.indexOf(r.premiumSeat)).find(k=>r.offers[k]===1):undefined;if(earlier!==undefined){steps(s,'premiumRaise',earlier);return;}nnBegin(s,r);return;}
@@ -167,6 +169,7 @@ const sheepPower=(c:number)=>rank(c)===12?22-sheepSuitOrder.indexOf(suit(c)):ran
 function sheepStart(s:ClubState){deck32(s);dealCards(s,10);s.trump=1;setState<Sheep>(s,{picker:-1,pass:0,selected:[],least:false});steps(s,'pickBlind',nextSeat(s,s.dealer));}
 function sheepActions(s:ClubState):Action[]{const r=state<Sheep>(s);if(s.extra.step==='pickBlind')return [{type:'take'},{type:'pass'}];if(s.extra.step==='bury')return selectActions(s,r.selected,2,2);return play(follow(s.players[s.turn].hand,s.trick,sheepKind));}
 function sheepApply(s:ClubState,a:Action){const r=state<Sheep>(s),i=s.turn;
+ if(s.extra.step==='pickBlind'&&a.type==='take')declare(s,i,'cc-pick-blind');
 if(s.extra.step==='pickBlind'){if(a.type==='take'){r.picker=i;s.extra.claimant=i;s.players[i].hand=sorted([...s.players[i].hand,...s.stock]);s.stock=[];steps(s,'bury',i);return;}r.pass++;if(r.pass===3){r.least=true;beginPlay(s);return;}s.turn=nextSeat(s);return;}
 if(s.extra.step==='bury'){if(a.type==='discard'){toggle(r.selected,a.cards![0]);return;}removeCards(s,i,r.selected);s.players[i].taken.push(...r.selected);r.selected=[];beginPlay(s);return;}
 trickPlay(s,a,t=>winner(t,1,sheepPower,sheepKind),()=>{if(!off(s))return;const pts=s.players.map(p=>p.taken.reduce((n,c)=>n+cardPoints(c),0));s.extra.points=pts;
@@ -188,6 +191,8 @@ const lowest=(c:number)=>botPower(c)===Math.min(...h.filter(x=>suit(x)===suit(c)
 return play(eligible.filter(c=>beats.includes(c)||lowest(c)||(partner||s.trick.length===1&&!fs.length)&&botPoint(c)>0));
 }
 function botApply(s:ClubState,a:Action){const r=state<Bot>(s),i=s.turn;
+ if(s.extra.step==='trump'&&a.type==='trump')declare(s,i,...(a.suit===-1?['cc-botifarra' as const]:spokenSuit(a.suit)));
+ if(s.extra.step==='double'&&a.type==='double')declare(s,i,(['cc-kontra','cc-rekontra','cc-sant-vicens'] as const)[r.doubleLevel]);
 if(s.extra.step==='trump'){if(a.type==='pass'){r.delegate=true;s.turn=(i+2)%4;r.chooser=s.turn;return;}s.trump=a.suit!;s.extra.multiplier=s.trump<0?2:1;s.extra.claimant=r.chooser;steps(s,'double',nextSeat(s,i));return;}
 if(s.extra.step==='double'){if(a.type==='double'){r.doubleLevel++;r.pass=0;s.extra.multiplier*=2;if(r.doubleLevel===3){beginPlay(s);return;}s.turn=nextSeat(s,i);return;}r.pass++;if(r.pass===2){beginPlay(s);return;}s.turn=(i+2)%4;return;}
 trickPlay(s,a,t=>winner(t,s.trump,botPower),()=>{if(!off(s))return;const pts=[0,0];s.players.forEach((p,i)=>pts[i%2]+=p.taken.reduce((n,c)=>n+botPoint(c),0)+p.tricks);s.extra.points=s.players.map((_,i)=>pts[i%2]);const w=pts[0]>pts[1]?0:1;if(pts[w]>36)addTeam(s,w,(pts[w]-36)*s.extra.multiplier);teamEnd(s,101);});
@@ -206,7 +211,7 @@ function spActions(s:ClubState):Action[]{if(s.extra.step==='openingLead')return 
 function spHand(s:ClubState,i:number){return [...s.players[i].hand,...s.trick.filter(p=>p.player===i).map(p=>p.card)];}
 function spApply(s:ClubState,a:Action){const r=state<Spady>(s),i=s.turn;
 if(s.extra.step==='openingLead'){const c=a.cards![0];removeCards(s,i,[c]);s.trick=[{player:i,card:c}];record(s,'play',i,undefined,c);steps(s,'declare',i);return;}
-if(s.extra.step==='declare'){if(a.type==='meld'){const ms=spMeld(spHand(s,i));r.declared[i]=ms.reduce((n,m)=>n+m.points,0);r.declarations[i]=ms.map(m=>m.label);record(s,'meld',i,r.declared[i]);}r.declaredCount++;if(r.declaredCount===4){steps(s,'play',nextSeat(s,s.trick[0].player),'play');return;}s.turn=nextSeat(s);return;}
+if(s.extra.step==='declare'){if(a.type==='meld'){const ms=spMeld(spHand(s,i));r.declared[i]=ms.reduce((n,m)=>n+m.points,0);r.declarations[i]=ms.map(m=>m.label);const lines:DeclarationLine[]=[];for(const m of ms){if(m.label==='Bianca')lines.push('cc-bianca');else if(m.label==='Blanche')lines.push('cc-blanche');else{const r=[1,13,12,11,2].find(x=>m.label.startsWith(cardLabel(x-1).slice(1)+'×'));if(r!==undefined)lines.push(...spokenRank(r),m.label.endsWith('×4')?'four-kind':'three-kind');}}declare(s,i,...lines);record(s,'meld',i,r.declared[i]);}r.declaredCount++;if(r.declaredCount===4){steps(s,'play',nextSeat(s,s.trick[0].player),'play');return;}s.turn=nextSeat(s);return;}
 trickPlay(s,a,t=>winner(t,s.trump),w=>{r.trickNo++;if(rank(w.card)===2)r.twos.push({team:w.player%2,trick:r.trickNo});if(!off(s))return;
 const points=[0,0];s.players.forEach((p,k)=>points[k%2]+=p.taken.reduce((n,c)=>n+spPoint(c),0));points[w.player%2]+=6;s.extra.points=s.players.map((_,i)=>points[i%2]);const gains=[0,0],bonus=[0,0];if(points[0]!==points[1])bonus[points[0]>points[1]?0:1]+=10;
 const secondLast=r.twos.find(x=>x.trick===8),last=r.twos.find(x=>x.trick===9),doubleLast=secondLast&&last&&secondLast.team===last.team;
@@ -240,11 +245,12 @@ function belActions(s:ClubState):Action[]{const r=state<Bel>(s);if(s.extra.step=
 }
 function belResolveMelds(s:ClubState,r:Bel){const strengths=r.declarations.map(ms=>ms.length?Math.max(...ms.map(m=>m.strength)):0);const best=Math.max(...strengths);if(best>0){r.winningTeam=order(s).find(i=>strengths[i]===best)!%2;for(let i=0;i<4;i++)if(i%2===r.winningTeam)r.declPoints[i%2]+=r.declarations[i].reduce((n,m)=>n+m.points,0);}}
 function belApply(s:ClubState,a:Action){const r=state<Bel>(s),i=s.turn;
+ if(s.extra.step==='takeTrump'&&a.type==='trump')declare(s,i,...spokenSuit(a.suit));
  if(s.extra.step==='takeTrump'){if(a.type==='pass'){r.pass++;if(r.pass===8){roundOver(s);return;}s.turn=nextSeat(s);return;}r.taker=i;s.extra.claimant=i;s.trump=a.suit!;s.players[i].hand.push(r.candidate);s.table=[];
  for(const k of order(s))s.players[k].hand=sorted([...s.players[k].hand,...s.stock.splice(s.stock.length-(k===i?2:3)).reverse()]);
  r.marriage=s.players.map(p=>p.hand.some(c=>suit(c)===s.trump&&rank(c)===12)&&p.hand.some(c=>suit(c)===s.trump&&rank(c)===13));steps(s,'declare',nextSeat(s,s.dealer));return;}
- if(s.extra.step==='declare'){if(a.type==='meld')r.declarations[i]=belPlans(s.players[i].hand,s.trump)[a.index!]??[];r.declared[i]=true;steps(s,'play',i,'play');return;}
- const c=a.cards![0];r.played.push(c);if(r.marriage[i]&&suit(c)===s.trump&&[12,13].includes(rank(c))){r.married[i]++;record(s,'meld',i,r.married[i]===1?0:20,c);}
+ if(s.extra.step==='declare'){if(a.type==='meld'){const ms=belPlans(s.players[i].hand,s.trump)[a.index!]??[];r.declarations[i]=ms;const lines:DeclarationLine[]=[];for(const m of ms){if(m.name==='3-run')lines.push('cc-tierce');else if(m.name==='4-run')lines.push('cc-quarte');else if(m.name==='5-run')lines.push('cc-quinte');else if(m.name.endsWith('×4'))lines.push('cc-carre',...spokenRank(rank(m.cards[0])));}declare(s,i,...lines);}r.declared[i]=true;steps(s,'play',i,'play');return;}
+ const c=a.cards![0];r.played.push(c);if(r.marriage[i]&&suit(c)===s.trump&&[12,13].includes(rank(c))){r.married[i]++;declare(s,i,r.married[i]===1?'cc-belote':'cc-rebelote');record(s,'meld',i,r.married[i]===1?0:20,c);}
  const first=s.extra.firstTrick;
  trickPlay(s,a,t=>winner(t,s.trump,c=>belotePower(c,s.trump)),w=>{
    if(first)belResolveMelds(s,r);if(!off(s))return;
@@ -288,6 +294,13 @@ function fipWinner(s:ClubState,r:Fip){const i=r.bidder;s.extra.claimant=i;r.kiek
  if(r.flags&FH){steps(s,'trump',i);return;}steps(s,'handDecision',i);}
 function fipNextOpponent(s:ClubState,r:Fip){const next=order(s).find(k=>r.active[k]&&k!==r.holder);if(next===undefined)fipWinner(s,r);else s.turn=next;}
 function fipApply(s:ClubState,a:Action){const r=state<Fip>(s),i=s.turn;
+ const st=s.extra.step,lines:DeclarationLine[]=[];
+ if(a.type==='reveal'&&['auction','handDecision','discard','trump'].includes(st))lines.push('cc-siebener-fips');
+ else if(st==='auction'&&a.type==='bid'&&a.value!==undefined){const flags=a.index??0;if(fipStrength(a.value,flags)===fipStrength(r.bid,r.flags))lines.push('cc-hold');if(a.value===6)lines.push('cc-kieker');else{lines.push(...spokenNumber(a.value));if(flags&FH)lines.push('cc-hand');if(flags&FR)lines.push('cc-ruten');if(flags&FD)lines.push('cc-durch');}}
+ else if(st==='handDecision'&&a.type==='accept')lines.push('cc-hand');
+ else if(st==='trump'&&a.type==='trump')lines.push(...spokenSuit(a.suit));
+ else if(st==='continue'&&a.type==='continue')lines.push('cc-durch');
+ declare(s,i,...lines);
  if(a.type==='reveal'&&['auction','handDecision','discard','trump'].includes(s.extra.step)){s.table=[...s.players[i].hand.filter(c=>rank(c)===7),s.players[i].hand.find(c=>rank(c)===1)!];fipScore(s,30,i);return;}
  if(s.extra.step==='auction'){if(a.type==='pass'){r.active[i]=false;if(r.holder<0){const next=order(s).find(k=>r.active[k]);if(next===undefined){r.redeal=true;roundOver(s);}else s.turn=next;return;}
  if(r.holder===i)r.holder=r.bidder;
@@ -415,6 +428,23 @@ function vDefense(s:ClubState,r:VS){
 function vPlayOrShorten(s:ClubState,r:VS){if(r.short>0){vSelection(s,r,r.bidder,'shorten',r.short,r.short);return;}vDefense(s,r);}
 function vDiscard(s:ClubState,r:VS,i:number){const n=r.selected.length;removeCards(s,i,r.selected);s.discard.push(...r.selected);r.ownDiscards[i].push(...r.selected);r.selected=[];return n;}
 function vApply(s:ClubState,a:Action){const r=state<VS>(s),i=s.turn;
+ const st=s.extra.step,lines:DeclarationLine[]=[];
+ if((st==='viraAuction'||st==='viraUpgrade')&&a.type==='bid'&&a.value!==undefined){
+  const c=viraContracts[a.value-1],level=a.index??0;
+  if(st==='viraAuction'&&vStrength(c.id,level)===vStrength(r.bid,r.level))lines.push('cc-hold');
+  if(c.kind==='draw')lines.push(({6:'cc-six',7:'cc-seven',8:'cc-eight',9:'cc-nine'} as Record<number,DeclarationLine>)[c.target]);
+  else if(c.kind==='turn')lines.push(c.n===1?'cc-tourne':c.n===2?'cc-vingel':'cc-tringel',...spokenNumber(c.target));
+  else if(c.kind==='gask')lines.push('cc-gask',...spokenNumber(c.n));
+  else if(c.kind==='gok')lines.push('cc-gok');
+  else if(c.kind==='kop')lines.push('cc-kop-misere',...spokenNumber(c.n));
+  else if(c.kind==='solo')lines.push('cc-solo',...(c.id===40?['cc-vira' as const]:spokenNumber(c.target)));
+  else if(c.kind==='vira')lines.push('cc-vira');
+  else if(c.kind==='mis'){if(c.id===30||c.id===32)lines.push('cc-solo');lines.push([30,34,35].includes(c.id)?'cc-petite-misere':'cc-grande-misere');if(c.open===1)lines.push('cc-ouvert');if(c.open===2)lines.push('cc-royal');}
+  if(level===1)lines.push('cc-colour');else if(level===2)lines.push('cc-preference');
+ }else if(st==='viraTrump'&&a.type==='trump')lines.push(...spokenSuit(a.suit));
+ else if(st==='viraGaskDecision'&&a.type==='bid'&&a.value===0)lines.push('misere');
+ else if((st==='viraDecision'||st==='viraGaskDecision')&&a.type==='pass')lines.push('cc-concede');
+ declare(s,i,...lines);
  if(s.extra.step==='viraAuction'){
   if(a.type==='pass'){r.active[i]=false;if(r.bid===6)r.gokPenalties[i]=vLowGuards(s.players[i].hand)<((i-r.bidder+3)%3===1?2:1);if(r.active.filter(Boolean).length===1){vChooseContract(s,r);return;}}
   else{r.bid=a.value!;r.level=a.index??0;r.bidder=i;r.gokPenalties=[false,false,false];}

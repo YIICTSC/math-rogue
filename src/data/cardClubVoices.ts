@@ -1,4 +1,5 @@
 import declarationLines from './tableDeclarationLines.json';
+import recommendedLines from './recommendedDeclarationLines.json';
 import type { DeclarationLine } from '../mini-games/shared/tableDeclarations';
 
 export type CardClubVoiceEvent = 'start' | 'play' | 'win' | 'lose' | 'turn' | 'table-start' | DeclarationLine;
@@ -112,6 +113,8 @@ export const CARD_CLUB_VOICE_MS:Record<string,number>={
 export function cardClubVoice(hero:string,event:CardClubVoiceEvent){
  if(['turn','domino','bomb','five-shi','twenty','table-start'].includes(event)&&CARD_CLUB_VOICE_HEROES.some(id=>id===hero))
   return {path:`sfx/traditional-table-voices/${hero}/${event}.mp3`,maxDurationMs:4200};
+ if(Object.hasOwn(recommendedLines,event)&&CARD_CLUB_VOICE_HEROES.some(id=>id===hero))
+  return {path:`sfx/table-declarations/${hero}/${event}.mp3`,maxDurationMs:7800};
  if(Object.hasOwn(declarationLines,event)&&CARD_CLUB_VOICE_HEROES.some(id=>id===hero))
   return {path:`sfx/table-declarations/${hero}/${event}.mp3`,maxDurationMs:2600};
  const ms=CARD_CLUB_VOICE_MS[hero+'/'+event];return ms?{path:`sfx/card-club-voices/${hero}/${event}.ogg`,maxDurationMs:ms+500}:null;

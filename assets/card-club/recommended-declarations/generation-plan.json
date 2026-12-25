@@ -1,0 +1,1054 @@
+{
+  "model": "Aratako/Irodori-TTS-v4.1-Small",
+  "revision": "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b",
+  "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
+  "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
+  "steps": 40,
+  "scope": "26 user-owned high-school/magic fictional actors, 22 games with public declarations, no secret info. No elementary voice, music or effects generated.",
+  "actors": [
+    {
+      "id": "high-school-assassin",
+      "caption": "高校生の中性的な若いアニメ主人公。低めで静かな声。普段は抑制的で、秘密を抱えた距離感を出し、選択を語る場面だけ芯を強める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/ASSASSIN/attack-1.ogg",
+      "referenceGitBlob": "ab1953151163ae4f650effc1c34e4ad45f1c56ae",
+      "referenceSHA256": "fad893db92a01df59a7445801c2b22c7189f311dc2ca3effc63edc0ba1ee9dbd"
+    },
+    {
+      "id": "high-school-bard",
+      "caption": "高校生の女性アニメ主人公。明るく通る放送部の声。言葉を届ける表現力と軽快なリズムを持ち、感動場面では温かな余韻を残す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/BARD/attack-1.ogg",
+      "referenceGitBlob": "91d5ccafd0c4da1d7e0e5cda3ca548960005b60d",
+      "referenceSHA256": "7acd6c93097e81ad0776bdf1730dbc6a4af517e87b94bba62e0af6fbf5cb3ef4"
+    },
+    {
+      "id": "high-school-caretaker",
+      "caption": "高校生の女性アニメ主人公。落ち着いた柔らかい中音。生き物を見守る包容力と、静かな芯の強さを出す。安心させる台詞は穏やかに、決意は明瞭に。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/CARETAKER/attack-1.ogg",
+      "referenceGitBlob": "3c03ccff874d8ff54b7386f68faf752adae4238c",
+      "referenceSHA256": "c3d3ea0466536c9dc25e0e26b4e934a7816cf6756432c37798399f44167e543b"
+    },
+    {
+      "id": "high-school-chef",
+      "caption": "高校生の男子アニメ主人公。気さくで頼れる明るい中低音。料理長らしい面倒見のよさと勢いを持ち、冗談は親しみやすく、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/CHEF/attack-1.ogg",
+      "referenceGitBlob": "9ca533265cc95e95459921a442bfe0361288e576",
+      "referenceSHA256": "54a96916127215f0c3dcded978beb7c47218a2b7c26d6448795d7ed8f3bfffe0"
+    },
+    {
+      "id": "high-school-dodgeball",
+      "caption": "高校生の男子アニメ主人公。明るく前へ押し出す中高音。スポーツ選手らしい息の勢いと素早いテンポを持ち、仲間への声かけは熱く爽やかに。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/DODGEBALL/attack-1.ogg",
+      "referenceGitBlob": "be74c77c4e5bfb9dc7b72a880e3ad2d33f352321",
+      "referenceSHA256": "99c489ed9c77cf0775e3904c19ee1323b50eb005feb924e9a11e4a3802372aba"
+    },
+    {
+      "id": "high-school-gardener",
+      "caption": "高校生の女性アニメ主人公。穏やかで透明感のある中音。植物を育てるような優しさを保ち、未来を語る時は静かに力強く伸びる声。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/GARDENER/attack-1.ogg",
+      "referenceGitBlob": "4aa4f43c00fee55e9231bc805a69bacd7ed14cba",
+      "referenceSHA256": "debf1e7daee66da0f3e243ea3c70a268f218c9c36f2a9a76a7b78b3e3a797143"
+    },
+    {
+      "id": "high-school-librarian",
+      "caption": "高校生の女性アニメ主人公。知的で静かな中音。文芸部らしく言葉を丁寧に区切り、冷静さの中に好奇心と仲間への優しさを込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/LIBRARIAN/attack-1.ogg",
+      "referenceGitBlob": "17eba27d6b53ae9e8cc080aac3f73ebb52336da7",
+      "referenceSHA256": "755585379d4d3c6807c46001a49e48f850b41f536d735bc24176b3be01ff8042"
+    },
+    {
+      "id": "high-school-mage",
+      "caption": "高校生の女性アニメ主人公。研究者らしい明瞭な中音。観察と仮説を語る冷静さ、実験が成功した時の知的な高揚感を自然に出す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/MAGE/attack-1.ogg",
+      "referenceGitBlob": "f4c8e4802e116d08b0b5ec8bf643a9c19420f9a9",
+      "referenceSHA256": "4df5b17fa0de456082422001ae6d8eccf1f80fdb5927062d091326335be1bc71"
+    },
+    {
+      "id": "high-school-warrior",
+      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
+      "referenceGitBlob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
+      "referenceSHA256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06"
+    },
+    {
+      "id": "magic-akari",
+      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/AKARI/attack-1.ogg",
+      "referenceGitBlob": "585c78761dd8140e9050ee62feceaafea7e999f8",
+      "referenceSHA256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4"
+    },
+    {
+      "id": "magic-elliot",
+      "caption": "高校生の男性魔法主人公。礼儀正しく気品のある静かな中低音。星界の記録者らしい距離感と孤独を持ち、希望の台詞には柔らかな光を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/ELLIOT/attack-1.ogg",
+      "referenceGitBlob": "fbcaf580d3e696b45370d16f8302c42e694d4bf8",
+      "referenceSHA256": "a3675002b4c4903739fe80be955eff79bae53dcac9a1fa98f6cdb978fc9d12e7"
+    },
+    {
+      "id": "magic-hiyori",
+      "caption": "高校生の女性魔法主人公。柔らかく包み込む穏やかな中音。相手を安心させる温かさを持ち、守る決意は静かに強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/HIYORI/attack-1.ogg",
+      "referenceGitBlob": "a847c62e0d4615d32a55cde19f392e02c4f02503",
+      "referenceSHA256": "0b5ff4889cea2238e6d53f85d748ec3639faf018a9e38b97893c59cad9d8bbe2"
+    },
+    {
+      "id": "magic-koharu",
+      "caption": "高校生の女性魔法主人公。穏やかで自然体の中音。風のように柔らかく話し、仲間を導く時は落ち着いた芯を見せる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/KOHARU/attack-1.ogg",
+      "referenceGitBlob": "abcba03366496923ec8d643e4957aaf9d267b501",
+      "referenceSHA256": "e5f3526a4bed6cbab9338cedffbe1c3106fa377c671ab0422dc918c902bd8b6b"
+    },
+    {
+      "id": "magic-leon",
+      "caption": "高校生の男性魔法主人公。華やかで自信のある中高音。舞台役者のように響かせ、冗談は軽く、仲間への本音はまっすぐ輝かせる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/LEON/attack-1.ogg",
+      "referenceGitBlob": "1845e8bd86307f612dd7faa86d55a03a6ffc2da5",
+      "referenceSHA256": "662147ab2418685022c78c69b23c1b66992875a2eb5854074bf17cd50f628689"
+    },
+    {
+      "id": "magic-madoka",
+      "caption": "高校生の女性魔法主人公。内気で知的な若い中音。少し控えめだが研究への情熱があり、勇気を出す場面では声を一段明るくする。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/MADOKA/attack-1.ogg",
+      "referenceGitBlob": "3257e5c28aa4b5ad4a735aa0bedd8c62a379748c",
+      "referenceSHA256": "c1fbd1bf012ab8a30f0d99137dfe842b0b5cdc72104492bb8035e4ee0e4d65be"
+    },
+    {
+      "id": "magic-minato",
+      "caption": "高校生の男性魔法主人公。素直で努力家の若い中音。少し控えめな親しみやすさから始め、成長と決意の場面では前向きに声を張る。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/MINATO/attack-1.ogg",
+      "referenceGitBlob": "6fcddacb4b8c9c5eb014cb1de1fb1cc2a25b41f4",
+      "referenceSHA256": "47603d3eb3a8c71e511fd456fb37e2c1f99bdaa370988c83b7c7d2824d01798e"
+    },
+    {
+      "id": "magic-mirai",
+      "caption": "高校生の女性魔法主人公。華やかで表現力のある中高音。舞台のように明るく弾ませつつ、本音の場面では寂しさと温かさを自然に出す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/MIRAI/attack-1.ogg",
+      "referenceGitBlob": "32214e2bdf5e0019c4777dfbfccc39c632587ddc",
+      "referenceSHA256": "0e26a552ca0d93acff189fcab156d49a8ceb2a18078c2dd87cae113dcf47f6f1"
+    },
+    {
+      "id": "magic-rei",
+      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/REI/attack-1.ogg",
+      "referenceGitBlob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
+      "referenceSHA256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd"
+    },
+    {
+      "id": "magic-ren",
+      "caption": "高校生の男性魔法主人公。世話焼きで誠実な若い中低音。近い距離の親しみやすさを持ち、仲間を守る時は頼れる力強さを出す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/REN/attack-1.ogg",
+      "referenceGitBlob": "bf40f3ecca3e9c572682709650d1f3102fe06acb",
+      "referenceSHA256": "e4e436d327490e256e218da6d88ea63ab9ff8693a0c8bdde6654b08ebdbe51bd"
+    },
+    {
+      "id": "magic-riku",
+      "caption": "高校生の男性魔法主人公。飄々とした軽やかな中音。知的な余裕と遊び心を持ち、仲間を選ぶ場面では静かな本気を見せる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/RIKU/attack-1.ogg",
+      "referenceGitBlob": "dfc8467363412446beb0dea9584b6b3b8d042769",
+      "referenceSHA256": "abb3b9fce5b7bbb57bb7225606d631b6c6abd74f0c6f88b823f4f3d1a0169e70"
+    },
+    {
+      "id": "magic-sakuya",
+      "caption": "高校生の男性魔法主人公。冷たく抑えた低音。封印術師らしく言葉を重く区切り、過去を越える決意には隠れた熱と優しさを込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/SAKUYA/attack-1.ogg",
+      "referenceGitBlob": "afef84439e639fdf57da0d26876c92b369cfeb7d",
+      "referenceSHA256": "52ff57ffb3f6a15aa779b7a9d52e0c8327a78d804dc467f70dbe0f5c453de661"
+    },
+    {
+      "id": "magic-sera",
+      "caption": "高校生の女性魔法主人公。礼儀正しく透明感のある中高音。異世界の記録者らしい丁寧さと、希望を失わない素直な明るさを持つ。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/SERA/attack-1.ogg",
+      "referenceGitBlob": "5419a5eddb8b2e1e198c18a2cb07cc9b283fa882",
+      "referenceSHA256": "1e59b7944507b689bfdb01fbdf10932c284b60d85991f32e878aef3530ab2505"
+    },
+    {
+      "id": "magic-shizuku",
+      "caption": "高校生の女性魔法主人公。冷静で透明感のある中音。論理的に落ち着いて話し、感情が揺れる場面では抑えた優しさをにじませる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/SHIZUKU/attack-1.ogg",
+      "referenceGitBlob": "218992f3f3fcf9f14158274591774709139076e6",
+      "referenceSHA256": "db50015dfac5abe6a34f115d1cf3df68fef7710fd80e3e3391d396cd37473183"
+    },
+    {
+      "id": "magic-soma",
+      "caption": "高校生の男性魔法主人公。規律正しく知的な中低音。完璧主義らしく明瞭に区切り、感情を選ぶ場面では抑えた誠実さを込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/SOMA/attack-1.ogg",
+      "referenceGitBlob": "3e5d02f09076c6b741cd145f474723bf0a37e3e9",
+      "referenceSHA256": "e415bb02e85409748d5b7bc35ddbdc0b3434424caa5d5ad756bc38280978d039"
+    },
+    {
+      "id": "magic-tsubasa",
+      "caption": "高校生の女性魔法主人公。熱血で率直な明るい中高音。短い言葉を勢いよく届け、仲間を鼓舞する場面ではまっすぐ熱く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/TSUBASA/attack-1.ogg",
+      "referenceGitBlob": "7cd299bbfb8191c8d0295e60a1512c77740f07ea",
+      "referenceSHA256": "fbb08c9e06735bc9407b593ffd982d58db493f727d153e6f9c1a4e7660713b87"
+    },
+    {
+      "id": "magic-yamato",
+      "caption": "高校生の男性魔法主人公。ぶっきらぼうで熱い低めの声。乱暴な語尾の奥に情の厚さを持ち、守る台詞は腹から強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "reference": "public/sfx/magic-voices/YAMATO/attack-1.ogg",
+      "referenceGitBlob": "cf812ca1d5037df1d0575daa6c8bfcd5f32759a7",
+      "referenceSHA256": "3a756a80587a8df302f326c80b22731f74eb838b4b1dc5289c4ce3e2de6b7967"
+    }
+  ],
+  "phrases": {
+    "cc-99-declare": [
+      "デクラレーション！",
+      "デクラレーションです！",
+      "デクラレーションを宣言！"
+    ],
+    "cc-99-revelation": [
+      "レベレーション！",
+      "レベレーションです！",
+      "レベレーションを宣言！"
+    ],
+    "cc-no-trump": [
+      "ノートランプ！",
+      "ノートランプで！",
+      "ノートランプです！"
+    ],
+    "cc-open-misere": [
+      "オープン・ミゼール！",
+      "オープン・ミゼールを宣言！",
+      "オープン・ミゼールです！"
+    ],
+    "cc-redouble": [
+      "リダブル！",
+      "リダブルを宣言！",
+      "リダブルです！"
+    ],
+    "cc-small-slam": [
+      "スモールスラム！",
+      "スモールスラムを宣言！",
+      "スモールスラムです！"
+    ],
+    "cc-grand-slam": [
+      "グランドスラム！",
+      "グランドスラムを宣言！",
+      "グランドスラムです！"
+    ],
+    "cc-game": [
+      "ゲーム！",
+      "ゲームを宣言！",
+      "ゲームです！"
+    ],
+    "cc-tourne": [
+      "トゥルネ！",
+      "トゥルネを宣言！",
+      "トゥルネです！"
+    ],
+    "cc-nolo": [
+      "ノロ！",
+      "ノロを宣言！",
+      "ノロです！"
+    ],
+    "cc-grand-tourne": [
+      "グラン・トゥルネ！",
+      "グラン・トゥルネを宣言！",
+      "グラン・トゥルネです！"
+    ],
+    "cc-solo": [
+      "ソロ！",
+      "ソロを宣言！",
+      "ソロです！"
+    ],
+    "cc-pure-nolo": [
+      "ピュア・ノロ！",
+      "ピュア・ノロを宣言！",
+      "ピュア・ノロです！"
+    ],
+    "cc-open-nolo": [
+      "オープン・ノロ！",
+      "オープン・ノロを宣言！",
+      "オープン・ノロです！"
+    ],
+    "cc-self": [
+      "セルフ！",
+      "セルフを宣言！",
+      "セルフです！"
+    ],
+    "cc-tout": [
+      "トゥ！",
+      "トゥを宣言！",
+      "トゥで挑戦！"
+    ],
+    "cc-bete": [
+      "ベートで降ります！",
+      "ベートで降りる！",
+      "ベートを選びます！"
+    ],
+    "cc-prop": [
+      "プロップ！",
+      "プロップを宣言！",
+      "プロップです！"
+    ],
+    "cc-cop": [
+      "コップ！",
+      "コップを宣言！",
+      "コップです！"
+    ],
+    "cc-abundance": [
+      "アバンダンス！",
+      "アバンダンスを宣言！",
+      "アバンダンスです！"
+    ],
+    "cc-abundance-trump": [
+      "アバンダンス・イン・トランプ！",
+      "アバンダンス・イン・トランプを宣言！",
+      "アバンダンス・イン・トランプです！"
+    ],
+    "cc-abundance-declared": [
+      "アバンダンス・デクレアド！",
+      "アバンダンス・デクレアドを宣言！",
+      "アバンダンス・デクレアドです！"
+    ],
+    "cc-hold": [
+      "ホールド！",
+      "ホールドします！",
+      "ホールドです！"
+    ],
+    "cc-hand": [
+      "ハンド！",
+      "ハンドを宣言！",
+      "ハンドです！"
+    ],
+    "cc-grand": [
+      "グラン！",
+      "グランを宣言！",
+      "グランです！"
+    ],
+    "cc-null": [
+      "ヌル！",
+      "ヌルを宣言！",
+      "ヌルです！"
+    ],
+    "cc-schneider": [
+      "シュナイダー！",
+      "シュナイダーを宣言！",
+      "シュナイダーです！"
+    ],
+    "cc-schwarz": [
+      "シュヴァルツ！",
+      "シュヴァルツを宣言！",
+      "シュヴァルツです！"
+    ],
+    "cc-open": [
+      "オープン！",
+      "オープンで！",
+      "オープンです！"
+    ],
+    "cc-parti": [
+      "基本ゲーム！",
+      "基本ゲームを宣言！",
+      "基本ゲームです！"
+    ],
+    "cc-forty-hundred": [
+      "よんじゅう、ひゃく！",
+      "よんじゅうひゃくを宣言！",
+      "よんじゅう、ひゃくです！"
+    ],
+    "cc-twenty-hundred": [
+      "にじゅう、ひゃく！",
+      "にじゅうひゃくを宣言！",
+      "にじゅう、ひゃくです！"
+    ],
+    "cc-ulti": [
+      "ウルティ！",
+      "ウルティを宣言！",
+      "ウルティです！"
+    ],
+    "cc-durchmars": [
+      "ドゥルフマルシュ！",
+      "ドゥルフマルシュを宣言！",
+      "ドゥルフマルシュです！"
+    ],
+    "cc-betli": [
+      "ベトリ！",
+      "ベトリを宣言！",
+      "ベトリです！"
+    ],
+    "cc-minor": [
+      "マイナー！",
+      "マイナーを宣言！",
+      "マイナーです！"
+    ],
+    "cc-kontra": [
+      "コントラ！",
+      "コントラを宣言！",
+      "コントラです！"
+    ],
+    "cc-rekontra": [
+      "レコントラ！",
+      "レコントラを宣言！",
+      "レコントラです！"
+    ],
+    "cc-concede": [
+      "降参します！",
+      "ここで降参します！",
+      "降参です！"
+    ],
+    "cc-capot": [
+      "カポ！",
+      "カポを宣言！",
+      "カポです！"
+    ],
+    "cc-coinche": [
+      "クワンシュ！",
+      "クワンシュを宣言！",
+      "クワンシュです！"
+    ],
+    "cc-surcoinche": [
+      "シュルクワンシュ！",
+      "シュルクワンシュを宣言！",
+      "シュルクワンシュです！"
+    ],
+    "cc-belote": [
+      "ブロット！",
+      "ブロットを宣言！",
+      "ブロットです！"
+    ],
+    "cc-rebelote": [
+      "ルブロット！",
+      "ルブロットを宣言！",
+      "ルブロットです！"
+    ],
+    "cc-ruten": [
+      "ルーテン！",
+      "ルーテンを宣言！",
+      "ルーテンです！"
+    ],
+    "cc-durch": [
+      "ドゥルヒ！",
+      "ドゥルヒを宣言！",
+      "ドゥルヒです！"
+    ],
+    "cc-kieker": [
+      "キーカー！",
+      "キーカーを宣言！",
+      "キーカーです！"
+    ],
+    "cc-siebener-fips": [
+      "ジーベナー・フィプス！",
+      "ジーベナー・フィプスを宣言！",
+      "ジーベナー・フィプスです！"
+    ],
+    "cc-six": [
+      "シックス！",
+      "シックスを宣言！",
+      "シックスです！"
+    ],
+    "cc-seven": [
+      "セブン！",
+      "セブンを宣言！",
+      "セブンです！"
+    ],
+    "cc-eight": [
+      "エイト！",
+      "エイトを宣言！",
+      "エイトです！"
+    ],
+    "cc-nine": [
+      "ナイン！",
+      "ナインを宣言！",
+      "ナインです！"
+    ],
+    "cc-vingel": [
+      "ビンイェル！",
+      "ビンイェルを宣言！",
+      "ビンイェルです！"
+    ],
+    "cc-gask": [
+      "ガスク！",
+      "ガスクを宣言！",
+      "ガスクです！"
+    ],
+    "cc-gok": [
+      "クク！",
+      "ククを宣言！",
+      "ククです！"
+    ],
+    "cc-kop-misere": [
+      "コプミゼール！",
+      "コプミゼールを宣言！",
+      "コプミゼールです！"
+    ],
+    "cc-tringel": [
+      "トリンイェル！",
+      "トリンイェルを宣言！",
+      "トリンイェルです！"
+    ],
+    "cc-vira": [
+      "ビラ！",
+      "ビラを宣言！",
+      "ビラです！"
+    ],
+    "cc-petite-misere": [
+      "プチ・ミゼール！",
+      "プチ・ミゼールを宣言！",
+      "プチ・ミゼールです！"
+    ],
+    "cc-grande-misere": [
+      "グラン・ミゼール！",
+      "グラン・ミゼールを宣言！",
+      "グラン・ミゼールです！"
+    ],
+    "cc-ouvert": [
+      "ウベア！",
+      "ウベアを宣言！",
+      "ウベアです！"
+    ],
+    "cc-royal": [
+      "ロイヤル！",
+      "ロイヤルを宣言！",
+      "ロイヤルです！"
+    ],
+    "cc-preference": [
+      "プレファレンス！",
+      "プレファレンスを宣言！",
+      "プレファレンスです！"
+    ],
+    "cc-colour": [
+      "カラー！",
+      "カラーを宣言！",
+      "カラーです！"
+    ],
+    "cc-pick-blind": [
+      "ブラインドを取ります！",
+      "ブラインドを取る！",
+      "ブラインドを取らせて！"
+    ],
+    "cc-bianca": [
+      "ビアンカ！",
+      "ビアンカを宣言！",
+      "ビアンカです！"
+    ],
+    "cc-blanche": [
+      "ブランシュ！",
+      "ブランシュを宣言！",
+      "ブランシュです！"
+    ],
+    "cc-tierce": [
+      "ティエルス！",
+      "ティエルスを宣言！",
+      "ティエルスです！"
+    ],
+    "cc-quarte": [
+      "カルト！",
+      "カルトを宣言！",
+      "カルトです！"
+    ],
+    "cc-quinte": [
+      "カント！",
+      "カントを宣言！",
+      "カントです！"
+    ],
+    "cc-carre": [
+      "カレ！",
+      "カレを宣言！",
+      "カレです！"
+    ],
+    "cc-botifarra": [
+      "ボティファーラ！",
+      "ボティファーラを宣言！",
+      "ボティファーラです！"
+    ],
+    "cc-sant-vicens": [
+      "サン・ビセンス！",
+      "サン・ビセンスを宣言！",
+      "サン・ビセンスです！"
+    ],
+    "cc-mizerka": [
+      "ミゼルカ！",
+      "ミゼルカを宣言！",
+      "ミゼルカです！"
+    ],
+    "cc-carte-blanche": [
+      "カルト・ブランシュ！",
+      "カルト・ブランシュを宣言！",
+      "カルト・ブランシュです！"
+    ],
+    "cc-point": [
+      "ポイント！",
+      "ポイントを宣言！",
+      "ポイントです！"
+    ],
+    "cc-sequence": [
+      "シークエンス！",
+      "シークエンスを宣言！",
+      "シークエンスです！"
+    ],
+    "cc-set": [
+      "同じランクの組！",
+      "同じランクの組です！",
+      "同ランクの組を宣言！"
+    ],
+    "cc-pique": [
+      "ピック！",
+      "ピックを宣言！",
+      "ピックです！"
+    ],
+    "cc-repique": [
+      "ルピック！",
+      "ルピックを宣言！",
+      "ルピックです！"
+    ],
+    "cc-call": [
+      "コール！",
+      "コールします！",
+      "コールです！"
+    ],
+    "cc-contract-open": [
+      "コントラクト！",
+      "契約を公開します！",
+      "コントラクト公開！"
+    ],
+    "cc-canasta": [
+      "カナスタ！",
+      "カナスタ完成！",
+      "カナスタです！"
+    ],
+    "cc-ronda": [
+      "ロンダ！",
+      "ロンダを宣言！",
+      "ロンダです！"
+    ],
+    "cc-cuatro": [
+      "四枚組！",
+      "四枚そろいました！",
+      "四枚組です！"
+    ],
+    "cc-caida": [
+      "カイーダ！",
+      "カイーダを宣言！",
+      "カイーダです！"
+    ],
+    "cc-limpia": [
+      "リンピア！",
+      "リンピアを宣言！",
+      "リンピアです！"
+    ],
+    "cc-bomb": [
+      "爆弾！",
+      "爆弾だ！",
+      "爆弾です！"
+    ],
+    "cc-rocket": [
+      "ロケット！",
+      "ロケットだ！",
+      "ロケットです！"
+    ],
+    "cc-check": [
+      "チェック！",
+      "チェックします！",
+      "チェックです！"
+    ],
+    "cc-bet": [
+      "ベット！",
+      "ベットします！",
+      "ベットです！"
+    ],
+    "cc-raise": [
+      "レイズ！",
+      "レイズします！",
+      "レイズです！"
+    ],
+    "cc-fold": [
+      "フォールド！",
+      "フォールドします！",
+      "フォールドです！"
+    ],
+    "cc-high-card": [
+      "ハイカード！",
+      "ハイカードを宣言！",
+      "ハイカードです！"
+    ],
+    "cc-straight": [
+      "ストレート！",
+      "ストレートを宣言！",
+      "ストレートです！"
+    ],
+    "cc-flush": [
+      "フラッシュ！",
+      "フラッシュを宣言！",
+      "フラッシュです！"
+    ],
+    "cc-prophet": [
+      "予言者になります！",
+      "予言者を宣言します！",
+      "予言者になろう！"
+    ],
+    "cc-no-play": [
+      "ノープレイ！",
+      "ノープレイを宣言！",
+      "ノープレイです！"
+    ],
+    "cc-rule-match": [
+      "規則に合っています！",
+      "規則に合っている！",
+      "ルールに合っています！"
+    ],
+    "cc-rule-mismatch": [
+      "規則に合っていません！",
+      "規則に合っていない！",
+      "ルールに合っていません！"
+    ],
+    "cc-hint": [
+      "ヒントを出します！",
+      "ヒントを出すね！",
+      "ヒントを出すよ！"
+    ]
+  },
+  "games": {
+    "99": [
+      "cc-99-declare",
+      "cc-99-revelation"
+    ],
+    "500": [
+      "cc-no-trump",
+      "cc-open-misere"
+    ],
+    "bridge": [
+      "cc-no-trump",
+      "cc-redouble",
+      "cc-small-slam",
+      "cc-grand-slam"
+    ],
+    "hombre": [
+      "cc-game",
+      "cc-tourne",
+      "cc-nolo",
+      "cc-grand-tourne",
+      "cc-solo",
+      "cc-pure-nolo",
+      "cc-open-nolo",
+      "cc-self",
+      "cc-tout",
+      "cc-bete"
+    ],
+    "solow": [
+      "cc-prop",
+      "cc-cop",
+      "cc-solo",
+      "cc-abundance",
+      "cc-abundance-trump",
+      "cc-open-misere",
+      "cc-abundance-declared"
+    ],
+    "skat2": [
+      "cc-hold",
+      "cc-hand",
+      "cc-grand",
+      "cc-null",
+      "cc-schneider",
+      "cc-schwarz",
+      "cc-open"
+    ],
+    "ulti": [
+      "cc-parti",
+      "cc-forty-hundred",
+      "cc-twenty-hundred",
+      "cc-ulti",
+      "cc-durchmars",
+      "cc-betli",
+      "cc-minor",
+      "cc-open",
+      "cc-kontra",
+      "cc-rekontra",
+      "cc-concede"
+    ],
+    "coinche": [
+      "cc-capot",
+      "cc-coinche",
+      "cc-surcoinche",
+      "cc-belote",
+      "cc-rebelote"
+    ],
+    "fipsen": [
+      "cc-hold",
+      "cc-hand",
+      "cc-ruten",
+      "cc-durch",
+      "cc-kieker",
+      "cc-siebener-fips"
+    ],
+    "vira": [
+      "cc-hold",
+      "cc-six",
+      "cc-seven",
+      "cc-eight",
+      "cc-nine",
+      "cc-tourne",
+      "cc-vingel",
+      "cc-gask",
+      "cc-gok",
+      "cc-kop-misere",
+      "cc-tringel",
+      "cc-solo",
+      "cc-vira",
+      "cc-petite-misere",
+      "cc-grande-misere",
+      "cc-ouvert",
+      "cc-royal",
+      "cc-preference",
+      "cc-colour",
+      "cc-concede"
+    ],
+    "sheepshead": [
+      "cc-pick-blind"
+    ],
+    "spady": [
+      "cc-bianca",
+      "cc-blanche"
+    ],
+    "belote": [
+      "cc-tierce",
+      "cc-quarte",
+      "cc-quinte",
+      "cc-carre",
+      "cc-belote",
+      "cc-rebelote"
+    ],
+    "botifarra": [
+      "cc-botifarra",
+      "cc-kontra",
+      "cc-rekontra",
+      "cc-sant-vicens"
+    ],
+    "mizerka": [
+      "cc-mizerka",
+      "cc-no-trump"
+    ],
+    "piquet": [
+      "cc-carte-blanche",
+      "cc-point",
+      "cc-sequence",
+      "cc-set",
+      "cc-pique",
+      "cc-repique",
+      "cc-capot"
+    ],
+    "jamaicankaluki": [
+      "cc-call",
+      "cc-contract-open"
+    ],
+    "canasta": [
+      "cc-canasta"
+    ],
+    "cuarenta": [
+      "cc-ronda",
+      "cc-cuatro",
+      "cc-caida",
+      "cc-limpia"
+    ],
+    "doudizhu": [
+      "cc-bomb",
+      "cc-rocket"
+    ],
+    "poker": [
+      "cc-check",
+      "cc-call",
+      "cc-bet",
+      "cc-raise",
+      "cc-fold",
+      "cc-high-card",
+      "cc-straight",
+      "cc-flush"
+    ],
+    "eleusis": [
+      "cc-prophet",
+      "cc-no-play",
+      "cc-rule-match",
+      "cc-rule-mismatch",
+      "cc-hint"
+    ]
+  },
+  "batches": [
+    {
+      "index": 1,
+      "keys": [
+        "cc-kontra",
+        "cc-rekontra",
+        "cc-rocket",
+        "cc-bomb",
+        "cc-canasta",
+        "cc-no-trump",
+        "cc-open-misere",
+        "cc-redouble",
+        "cc-small-slam",
+        "cc-grand-slam",
+        "cc-check",
+        "cc-call",
+        "cc-bet",
+        "cc-raise",
+        "cc-fold",
+        "cc-high-card",
+        "cc-straight",
+        "cc-flush",
+        "cc-prophet",
+        "cc-no-play",
+        "cc-rule-match",
+        "cc-rule-mismatch",
+        "cc-hint",
+        "cc-ronda",
+        "cc-cuatro",
+        "cc-caida",
+        "cc-limpia"
+      ]
+    },
+    {
+      "index": 2,
+      "keys": [
+        "cc-99-declare",
+        "cc-99-revelation",
+        "cc-game",
+        "cc-tourne",
+        "cc-nolo",
+        "cc-grand-tourne",
+        "cc-solo",
+        "cc-pure-nolo",
+        "cc-open-nolo",
+        "cc-self",
+        "cc-tout",
+        "cc-bete",
+        "cc-prop",
+        "cc-cop",
+        "cc-abundance",
+        "cc-abundance-trump",
+        "cc-abundance-declared",
+        "cc-hold",
+        "cc-hand",
+        "cc-grand",
+        "cc-null",
+        "cc-schneider",
+        "cc-schwarz",
+        "cc-open",
+        "cc-parti"
+      ]
+    },
+    {
+      "index": 3,
+      "keys": [
+        "cc-forty-hundred",
+        "cc-twenty-hundred",
+        "cc-ulti",
+        "cc-durchmars",
+        "cc-betli",
+        "cc-minor",
+        "cc-concede",
+        "cc-capot",
+        "cc-coinche",
+        "cc-surcoinche",
+        "cc-belote",
+        "cc-rebelote",
+        "cc-ruten",
+        "cc-durch",
+        "cc-kieker",
+        "cc-siebener-fips",
+        "cc-six",
+        "cc-seven",
+        "cc-eight",
+        "cc-nine",
+        "cc-vingel",
+        "cc-gask",
+        "cc-gok",
+        "cc-kop-misere",
+        "cc-tringel"
+      ]
+    },
+    {
+      "index": 4,
+      "keys": [
+        "cc-vira",
+        "cc-petite-misere",
+        "cc-grande-misere",
+        "cc-ouvert",
+        "cc-royal",
+        "cc-preference",
+        "cc-colour",
+        "cc-pick-blind",
+        "cc-bianca",
+        "cc-blanche",
+        "cc-tierce",
+        "cc-quarte",
+        "cc-quinte",
+        "cc-carre",
+        "cc-botifarra",
+        "cc-sant-vicens",
+        "cc-mizerka",
+        "cc-carte-blanche",
+        "cc-point",
+        "cc-sequence",
+        "cc-set",
+        "cc-pique",
+        "cc-repique",
+        "cc-contract-open"
+      ]
+    }
+  ],
+  "audition": {
+    "runId": 51721846506,
+    "artifactId": 17824275360,
+    "zipSHA256": "ee035560b23a46b771a5239287836fd6e53e4a5463c6aefb07cf990211358953",
+    "accepted": {
+      "high-school-warrior/cc-kontra": {
+        "sha256": "40bfc77a93363b047a84081a665ae67839db0a73bce20b5b26ea055c0a773056",
+        "bytes": 20733,
+        "duration": 1.65,
+        "text": "コントラ！",
+        "reference_git_blob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
+        "reference_sha256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      },
+      "high-school-warrior/cc-rocket": {
+        "sha256": "8d1ff478adba17aa82250d693e1a3be832e90ca838367791fbd528a8e4a41134",
+        "bytes": 20733,
+        "duration": 1.65,
+        "text": "ロケット！",
+        "reference_git_blob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
+        "reference_sha256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      },
+      "magic-akari/cc-rocket": {
+        "sha256": "5ad9287077e9735b696550d91f6eadcf986a7fe93d0227f62eddc32f6d73e6e7",
+        "bytes": 20733,
+        "duration": 1.65,
+        "text": "ロケット！",
+        "reference_git_blob": "585c78761dd8140e9050ee62feceaafea7e999f8",
+        "reference_sha256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      },
+      "magic-akari/cc-canasta": {
+        "sha256": "3f18d7a4f003647e38f7212a9fad6e4e601dc17b7f6a2476e6bf9bb8c423d83f",
+        "bytes": 24181,
+        "duration": 1.94,
+        "text": "カナスタ完成！",
+        "reference_git_blob": "585c78761dd8140e9050ee62feceaafea7e999f8",
+        "reference_sha256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      },
+      "magic-rei/cc-canasta": {
+        "sha256": "04cf5f8d5914f0c552c34d155ceb21b7bad1445c6a5e154fcff325e3694bac1a",
+        "bytes": 27002,
+        "duration": 2.19,
+        "text": "カナスタ完成！",
+        "reference_git_blob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
+        "reference_sha256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      },
+      "magic-rei/cc-kontra": {
+        "sha256": "d27612f243f8d776b1d235d7a5ef2506250f847840ec01c31517c3a4cbd4d520",
+        "bytes": 20733,
+        "duration": 1.65,
+        "text": "コントラ！",
+        "reference_git_blob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
+        "reference_sha256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
+        "num_steps": 40,
+        "approved_model": "Aratako/Irodori-TTS-v4.1-Small"
+      }
+    },
+    "userApproved": true
+  }
+}

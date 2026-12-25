@@ -1,3 +1,4 @@
+import {declare,spokenNumber,type DeclarationLine} from '../shared/tableDeclarations';
 import {pack,rank,suit,high,shuffled,combinations,cardLabel} from './cards';
 import {actionKey,type Action,type ClubState,type ClubView} from './model';
 import type {ClubGameDefinition} from './catalog';
@@ -101,6 +102,10 @@ function pokerFinishDeal(s:ClubState,showdown:boolean) {
  if(showdown){
   const best=alive.map(i=>pokerRank(s.players[i].hand)).sort((a,b)=>comparePoker(b,a))[0];
   winners=alive.filter(i=>comparePoker(pokerRank(s.players[i].hand),best)===0);
+  // Every non-folded hand is publicly revealed at a showdown; folded hands
+  // remain private. Use the same rank category shown by pokerRank/POKER_NAMES.
+  const calls:DeclarationLine[]=['cc-high-card','pair','two-pairs','three-kind','cc-straight','cc-flush','full-house','four-kind','straight-flush'];
+  for(const i of alive)declare(s,i,calls[pokerRank(s.players[i].hand)[0]]);
  }
  const share=Math.floor(s.pool/winners.length),order=Array.from({length:s.players.length},(_,j)=>seat(s,j+1)).filter(i=>winners.includes(i));
  let extra=s.pool-share*winners.length;for(const i of order){const gain=share+(extra>0?1:0);extra=Math.max(0,extra-1);s.players[i].score+=gain;record(s,'points',i,gain);}
@@ -115,6 +120,12 @@ function pokerStartSecond(s:ClubState){
 }
 function pokerApply(s:ClubState,a:Action){
  const d=pokerData(s),i=s.turn,p=s.players[i];
+ // The public betting operation only. No exchange or held-card prediction is spoken.
+ if(s.extra.step==='pokerBet'){
+  if(a.type==='accept')declare(s,i,...(d.bet-d.committed[i]>0?['cc-call' as const,...spokenNumber(d.bet-d.committed[i])]:['cc-check' as const]));
+  else if(a.type==='bid')declare(s,i,d.bet>0?'cc-raise':'cc-bet',...spokenNumber(a.value));
+  else if(a.type==='pass')declare(s,i,'cc-fold');
+ }
  if(s.extra.step==='pokerDraw'){
   if(a.type==='exchange'){
    const cards=a.cards!;

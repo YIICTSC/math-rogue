@@ -1,0 +1,50 @@
+name: Card Club recommended declarations rule and mapping proof
+on:
+  push:
+    branches: ['voice/card-club-recommended-declarations-rule-proof']
+    paths:
+      - 'src/mini-games/card-club/recommended*'
+      - 'src/mini-games/card-club/declarations.ts'
+      - 'src/mini-games/shared/tableDeclarations.ts'
+      - 'src/data/cardClubVoices.ts'
+      - 'src/data/recommendedDeclarationLines.json'
+      - 'scripts/test-card-club-recommended-declarations.mjs'
+      - '.github/workflows/card-club-recommended-declarations-rule-proof.yml'
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts/test-card-club-recommended-declarations.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            tsconfig.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Exact public rule and card voice model typecheck
+        run: pnpm exec tsc --noEmit --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --resolveJsonModule --lib ES2022,DOM,DOM.Iterable src/mini-games/card-club/engine.ts src/data/cardClubVoices.ts

@@ -1,8 +1,11 @@
 import type lines from '../../data/tableDeclarationLines.json';
+import type recommendedLines from '../../data/recommendedDeclarationLines.json';
 
 type GeneratedLine = keyof typeof lines;
+type RecommendedLine = keyof typeof recommendedLines;
 export type DeclarationLine =
   | GeneratedLine
+  | RecommendedLine
   | 'domino'
   | 'bomb'
   | 'five-shi'

@@ -1,3 +1,4 @@
+import {declare,spokenNumber} from '../shared/tableDeclarations';
 import {cardFace,cardLabel,high,rank,multiPack,shuffled,sorted,combinations} from './cards';
 import {actionKey,type Action,type ClubState,type ClubView} from './model';
 import {nextSeat,removeCards,record,recordPilePlay,roundOver,finish} from './ruleHelpers';
@@ -98,6 +99,8 @@ function douActions(s:ClubState):Action[]{
 }
 function auctionDone(s:ClubState){const d=douData(s);d.landlord=d.bidder;s.turn=d.landlord;s.players[s.turn].hand=sorted([...s.players[s.turn].hand,...s.stock]);s.stock=[];s.extra.step='douPlay';d.passes=0;record(s,'contract',s.turn,d.highest);}
 function douApply(s:ClubState,a:Action){
+ if(s.extra.step==='douAuction'&&a.type==='bid')declare(s,s.turn,...spokenNumber(a.value));
+ if(s.extra.step==='douPlay'&&a.type==='play'&&a.cards){const shape=douShape(a.cards,s.players.length);if(shape?.kind==='bomb')declare(s,s.turn,'cc-bomb');else if(shape?.kind==='rocket')declare(s,s.turn,'cc-rocket');}
  const d=douData(s),i=s.turn,p=s.players[i],n=s.players.length;
  if(s.extra.step==='douAuction'){
   if(a.type==='bid'){d.highest=a.value!;p.bid=a.value!;d.bidder=i;d.passes=0;record(s,'bid',i,a.value);if(a.value===3){auctionDone(s);return;}}

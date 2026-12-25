@@ -5,9 +5,9 @@ import {RECOMMENDED_NEW_IDS} from './recommendedModel';
 
 export function recordCardDeclaration(state: ClubState, seat: number, action: Action) {
   const { game, claim } = state;
-  // These new tables have their own labeled contracts and internal action codes;
-  // reading such an ID as an ordinary bid number can misannounce hidden or
-  // different information. Keep all existing table SFX and legacy voices intact.
+  // Recommended tables record their own accepted public declarations at the
+  // exact rule transition. Never read their internal codes as ordinary bids.
+  // This legacy path remains unchanged for the original games.
   if(RECOMMENDED_NEW_IDS.some(id=>id===game))return;
   const { type, value, cards } = action;
   const card = cards?.[0];
