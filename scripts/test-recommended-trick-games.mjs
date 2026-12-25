@@ -9,6 +9,7 @@ try{
  const {rank,suit,multiPack}=await server.ssrLoadModule('/src/mini-games/card-club/cards.ts');
  const {definition}=await server.ssrLoadModule('/src/mini-games/card-club/catalog.ts');
  const {actionKey}=await server.ssrLoadModule('/src/mini-games/card-club/model.ts');
+ const {handStrength}=await server.ssrLoadModule('/src/mini-games/card-club/handOrdering.ts');
  const inputs=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'Player '+i,hero:CARD_CLUB_HEROES[i].id,cpu:false}));
  const state=(id,n=definition(id).defaultPlayers,seed=921)=>createClubGame(id,inputs(n),seed);
  const card=(s,r,deck=0)=>deck*54+s*13+r-1;
@@ -89,15 +90,15 @@ try{
  assert.equal(s.recommendedMatch.trump,[1,3,2,0][c]);}
  // Mittlere: first legal off-suit creates trump; J alone is not compulsory.
  {const s=state('mittlere');s.turn=0;s.trump=-1;s.trick=[{player:2,card:card(0,1)}];s.players[0].hand=[card(2,6),card(3,6)];move(s,{type:'play',cards:[card(2,6)]});assert.equal(s.trump,2);
- s.turn=0;s.trick=[{player:2,card:card(2,1)}];s.players[0].hand=[card(2,11),card(0,6)];assert.equal(legalActions(s,0).length,2);}
+ s.turn=0;s.trick=[{player:2,card:card(2,1)}];s.players[0].hand=[card(2,11),card(0,6)];assert.equal(legalActions(s,0).length,2);const v=viewFor(s,0);assert(handStrength(v,card(2,11))>handStrength(v,card(0,6)));}
  // Sheepshead: blind exchange and the fixed trump suit (a queen is trump even if printed non-diamond).
  {const s=state('sheepshead'),i=s.turn;take(s,'take');assert.equal(s.players[i].hand.length,12);select(s,2);assert.equal(s.players[i].hand.length,10);assert.equal(s.players[i].taken.length,2);
- s.turn=0;s.trick=[{player:2,card:card(0,12)}];s.players[0].hand=[card(1,7),card(0,1),card(3,11)];assert.deepEqual(legalActions(s,0).map(a=>a.cards[0]).sort((a,b)=>a-b),[card(1,7),card(3,11)].sort((a,b)=>a-b));}
+ s.turn=0;s.trick=[{player:2,card:card(0,12)}];s.players[0].hand=[card(1,7),card(0,1),card(3,11)];assert.deepEqual(legalActions(s,0).map(a=>a.cards[0]).sort((a,b)=>a-b),[card(1,7),card(3,11)].sort((a,b)=>a-b));const v=viewFor(s,0);assert(handStrength(v,card(3,11))>handStrength(v,card(1,7)));}
  {const s=state('sheepshead');take(s,'pass');take(s,'pass');take(s,'pass');assert(s.extra.recommended.least);assert.equal(s.phase,'play');}
  // Botifarra: delegation, NT *2 and three escalating doubles to x16.
  {const s=state('botifarra');const dealer=s.dealer;take(s,'pass');assert.equal(s.turn,(dealer+2)%4);move(s,{type:'trump',suit:-1});assert.equal(s.extra.multiplier,2);take(s,'double');take(s,'double');take(s,'double');assert.equal(s.extra.multiplier,16);assert.equal(s.phase,'play');
  // Opponent winning: strict lowest-card in the led suit if unable to beat.
- s.turn=0;s.trick=[{player:1,card:card(0,9)}];s.players[0].hand=[card(0,2),card(0,7),card(0,1),card(3,2)];assert.deepEqual(legalActions(s,0),[{type:'play',cards:[card(0,2)]}]);}
+ s.turn=0;s.trick=[{player:1,card:card(0,9)}];s.players[0].hand=[card(0,2),card(0,7),card(0,1),card(3,2)];assert.deepEqual(legalActions(s,0),[{type:'play',cards:[card(0,2)]}]);s.players[0].hand.push(card(1,9));const v=viewFor(s,0);assert(handStrength(v,card(1,9))>handStrength(v,card(0,1)));}
  // Spady: no trump opening; each seat declares before the second actual play.
  {const s=state('spady');const first=s.turn,open=legalActions(s,first);assert(open.every(a=>suit(a.cards[0])!==s.trump));move(s,open[0]);assert.equal(s.extra.step,'declare');for(let i=0;i<4;i++)take(s,'pass');assert.equal(s.phase,'play');assert.equal(s.trick.length,1);}
  // Belote: two bidding rounds, turn-up goes to the taker even when choosing a different suit.
