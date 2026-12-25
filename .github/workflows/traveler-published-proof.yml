@@ -1,0 +1,55 @@
+name: Published Knowledge Traveler isolated smoke proof
+on:
+  push:
+    branches: ['codex/traveler-published-proof-20261225']
+    paths:
+      - '.github/workflows/traveler-published-proof.yml'
+      - 'scripts/test-traveler-published.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: traveler-published-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  published:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: github-pages
+            url: https://yiictsc.github.io/math-rogue/
+          - host: custom-domain
+            url: https://learning-rogue.yishigeict.chatgpt.site/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /scripts/test-traveler-published.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Real public UI, original recordings and anonymous isolated state
+        run: node scripts/test-traveler-published.mjs
+        env:
+          TRAVELER_PUBLIC_URL: ${{ matrix.url }}
+          PUBLIC_PROOF: traveler-public-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traveler-public-${{ matrix.host }}
+          path: traveler-public-proof
+          if-no-files-found: ignore
