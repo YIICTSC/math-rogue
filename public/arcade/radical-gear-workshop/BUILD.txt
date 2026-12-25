@@ -1,0 +1,7 @@
+Independent integer simulation, C11. Build from repository root:
+  sh scripts/build-radical-gear.sh
+  RADICAL_NATIVE=1 sh scripts/build-radical-gear.sh /tmp/radical-native
+  node scripts/test-radical-native.mjs /tmp/radical-native public/arcade/radical-gear-workshop/core.wasm
+Pinned compiler for CI: clang / lld 19.1.7, --target=wasm32, -O2, no libc, no filesystem or network imports.
+Player 30 Hz integer simulation; 8 independent workshops, short course, portrait/landscape 2:1 canvas.
+Actual browser screenshot thumbnail from scripts/test-radical-browser.mjs. No protected source or artwork used.

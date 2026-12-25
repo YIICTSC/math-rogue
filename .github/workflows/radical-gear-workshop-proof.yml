@@ -1,0 +1,84 @@
+name: Radical Gear Workshop isolated proof
+on:
+  push:
+    branches: ['codex/rush-radical-gear-workshop-175']
+    paths:
+      - '.github/workflows/radical-gear-workshop-proof.yml'
+      - 'vendor/learning-rogue-radical-gear/**'
+      - 'public/arcade/radical-gear-workshop/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-radical-gear-workshop.webp'
+      - 'src/mini-games/after-school-rush/pocket/radical-gear-workshop/**'
+      - 'scripts/build-radical-gear.sh'
+      - 'scripts/test-radical-*.mjs'
+      - 'scripts/fixtures/radical-gear-workshop-driver.mjs'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact license and factual README, native/WASM reproducibility
+        run: |
+          set -eu
+          src=https://raw.githubusercontent.com/NK0d3R/radical_racing_rivalry/fc72593c4c459682c18338d22a33940551b2f183
+          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/radical-license"
+          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/radical-readme"
+          test "$(git hash-object "$RUNNER_TEMP/radical-license")" = 7ba684ca426e94f9723aaa85b64ad6529b77c93e
+          test "$(git hash-object "$RUNNER_TEMP/radical-readme")" = 81feecbabf5f09641e39e8e6f8236844d4c1ac74
+          cmp "$RUNNER_TEMP/radical-license" public/arcade/radical-gear-workshop/COPYING.txt
+          sh scripts/build-radical-gear.sh "$RUNNER_TEMP/core.wasm"
+          sh scripts/build-radical-gear.sh "$RUNNER_TEMP/repeat.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
+          printf 'RADICAL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\n'
+          sha256sum "$RUNNER_TEMP/core.wasm"
+          git hash-object "$RUNNER_TEMP/core.wasm"
+          RADICAL_NATIVE=1 sh scripts/build-radical-gear.sh "$RUNNER_TEMP/radical-native"
+          node scripts/test-radical-native.mjs "$RUNNER_TEMP/radical-native" "$RUNNER_TEMP/core.wasm"
+  browser:
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/radical-gear-workshop/RadicalGearWorkshop.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real cabinet operation and screenshot
+        run: |
+          set -eu
+          sh scripts/build-radical-gear.sh
+          sha256sum public/arcade/radical-gear-workshop/core.wasm
+          git hash-object public/arcade/radical-gear-workshop/core.wasm
+          node scripts/test-radical-browser.mjs
+          test -s radical-proof/yard--pocket-radical-gear-workshop.webp
+          if [ "${{ matrix.engine }}" = chromium ]; then
+            printf 'RADICAL_THUMB_WEBP_BASE64='; base64 -w0 radical-proof/yard--pocket-radical-gear-workshop.webp; printf '\n'
+            sha256sum radical-proof/yard--pocket-radical-gear-workshop.webp
+            git hash-object radical-proof/yard--pocket-radical-gear-workshop.webp
+          fi
+        env:
+          RADICAL_ENGINE: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: radical-gear-${{ matrix.engine }}-proof
+          path: radical-proof
+          if-no-files-found: ignore
