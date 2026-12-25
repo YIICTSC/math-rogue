@@ -87,7 +87,7 @@ jobs:
               a=json.loads(subprocess.run(['gh','api',api],check=True,capture_output=True,text=True).stdout)
               run=a['workflow_run']
               assert not a['expired'] and a['id']==ident and a['name']==item['artifactName']
-              assert run['id']==item['runId'] and run['head_sha']==item['headSHA'] and run['head_branch']==item['branch']
+              assert run['id']==item['runId'] and run['head_sha']==item['head'] and run['head_branch']==item['branch']
               assert item['branch'].startswith('voice/card-club-recommended-declarations-ogg-preconversion-')
               assert a['digest']=='sha256:'+item['zipSHA256']
               dest=target/f'preconverted-{ident}.zip'
