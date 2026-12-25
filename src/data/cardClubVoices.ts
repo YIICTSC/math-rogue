@@ -117,7 +117,7 @@ export function cardClubVoice(hero:string,event:CardClubVoiceEvent){
   return {path:`sfx/traditional-table-voices/${hero}/${event}.mp3`,maxDurationMs:4200};
  if(Object.hasOwn(recommendedLines,event)&&CARD_CLUB_VOICE_HEROES.some(id=>id===hero)){
   const ms=RECOMMENDED_DECLARATION_MS[hero+'/'+event];
-  return ms?{path:`sfx/table-declarations/${hero}/${event}.ogg`,maxDurationMs:ms+500}:null;
+  return ms?{path:`sfx/card-club-recommended-declarations/${hero}/${event}.ogg`,maxDurationMs:ms+500}:null;
  }
  if(Object.hasOwn(declarationLines,event)&&CARD_CLUB_VOICE_HEROES.some(id=>id===hero))
   return {path:`sfx/table-declarations/${hero}/${event}.mp3`,maxDurationMs:2600};

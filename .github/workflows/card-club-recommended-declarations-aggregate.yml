@@ -24,6 +24,7 @@ jobs:
           sparse-checkout: |
             assets/card-club/recommended-declarations
             public/sfx/table-declarations
+            public/sfx/card-club-recommended-declarations
             public/sfx/high-school-voices
             public/sfx/magic-voices
             public/android-asset-pack-manifest.json
@@ -115,7 +116,7 @@ jobs:
             --master assets/card-club/recommended-declarations/generation-plan.json \
             --receipts assets/card-club/recommended-declarations/artifact-receipts.json \
             --zip-dir "$RUNNER_TEMP/card-voice-artifacts" "${reuse[@]}"
-          node scripts/generate-android-asset-manifest.mjs --update-prefix sfx/table-declarations/
+          node scripts/generate-android-asset-manifest.mjs --update-prefix sfx/card-club-recommended-declarations/
           BEFORE_ANDROID_MANIFEST="$RUNNER_TEMP/android-before.json" node scripts/verify-card-club-recommended-assets.mjs
       - name: Stage exact permitted new assets only and publish isolated branch
         env:
@@ -130,7 +131,7 @@ jobs:
           from pathlib import Path
           audit=json.loads(Path('assets/card-club/recommended-declarations/accepted-voice-audit.json').read_text())
           new_audio={'public/'+a['path'] for a in audit['clips'].values()}
-          assert len(new_audio)==2626 and all(x.endswith('.ogg') for x in new_audio)
+          assert len(new_audio)==2626 and all(x.startswith('public/sfx/card-club-recommended-declarations/') and x.endswith('.ogg') for x in new_audio)
           additions=new_audio|{'src/data/recommendedDeclarationVoiceMs.json','assets/card-club/recommended-declarations/accepted-voice-audit.json'}
           modifications={'public/android-asset-pack-manifest.json','src/generated/androidAssetPackVersions.ts'}
           expected=additions|modifications

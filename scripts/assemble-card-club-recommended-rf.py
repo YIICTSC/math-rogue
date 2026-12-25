@@ -147,11 +147,17 @@ def assemble(args):
                 print('Official OGG subset ready',len(results),flush=True)
             return
         require(args.preconvert_dir is None,'preconversion output may only be used in subset mode')
+        # Existing conversion archives retain their original logical source path. Only the
+        # final product uses its dedicated new-media prefix, leaving legacy declaration
+        # MP3 routes and tracked Android hosted manifest entries unchanged.
+        for identity,e in results.items():
+            require(e['path']==f'sfx/table-declarations/{identity}.ogg',identity,'unexpected preconversion source path')
+            e['path']=f'sfx/card-club-recommended-declarations/{identity}.ogg'
         # Fail before writing any clip if an existing product path differs.
         # Source MP3s remain solely in the verified Irodori archives.
         for identity,e in results.items():
             dst=root/'public'/e['path'];source=root/'public'/e['sourceMP3']['path']
-            require(not source.exists(),identity,'unexpected duplicate MP3 product file')
+            require(not source.exists() and not dst.with_suffix('.mp3').exists(),identity,'unexpected duplicate MP3 product file')
             require(not dst.exists() or file_sha(dst)==e['sha256'],identity,'refusing to replace existing different clip')
         for identity,e in results.items():
             dst=root/'public'/e['path'];dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(work/(identity+'.ogg'),dst)

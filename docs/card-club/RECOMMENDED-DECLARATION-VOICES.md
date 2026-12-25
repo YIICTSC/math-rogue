@@ -9,4 +9,4 @@
 * 実際のカード配札・合法操作で101/101到達を検証する。試聴採用6本は同一SHAの元音源参照、ASR台詞完全一致、語尾余計な音・クリッピング等の基準を満たした。
 * `assets/card-club/recommended-declarations/generation-plan.json` は固定モデル・参照・語彙とバッチ構成。全音源と監査受領が揃うまで公開しない。
 
-* 生成時の元MP3は公式artifactとSHA256で保全する。製品は既存主人公音声と同じ Ogg/Vorbis（48 kHz、mono、q4）のみ配布し、生成元MP3を重複収録しない。変換前後のPCM相関・RMS・長さ・クリップ率、OGGヘッダー、タグ、ファイルSHA、Android/Webマニフェストを照合する。旧MP3宣言・既存戦闘音声を変更しない。Web Chromium/WebKit、iOS設定のWebKit、Web/iOS/Android/Steam用ビルドの実音源を検証する。実機の古いOSでの再生は物理端末で別確認が必要。
+* 生成時の元MP3は公式artifactとSHA256で保全する。製品は既存主人公音声と同じ Ogg/Vorbis（48 kHz、mono、q4）のみ配布し、生成元MP3を重複収録しない。変換前後のPCM相関・RMS・長さ・クリップ率、OGGヘッダー、タグ、ファイルSHA、Android/Webマニフェストを照合する。新OGGは専用 `sfx/card-club-recommended-declarations/` に配置し、Androidのホスト配信用マニフェストはこの階層の2,626新規行だけを追加する。旧 `sfx/table-declarations/` の2,314 MP3宣言と既存戦闘音声、再生経路は変更しない。旧MP3は既存Android install-time bundled mediaにも従来どおり収録し、4プラットフォームの出力で元Gitバイトとの一致を検査する。先行OGGの媒体は元の変換receipt/音源SHAを検証してから同一バイトのまま新専用パスへ配置する。Web Chromium/WebKit、iOS設定のWebKit、Web/iOS/Android/Steam用ビルドの実音源を検証する。実機の古いOSでの再生は物理端末で別確認が必要。

@@ -393,7 +393,7 @@ try{
   console.log('PASS seated tables for 2–8 seats across five sizes, public trick/group placement and exact flight origin and rotation.');
  }else if(process.argv.includes('--recommended-declaration-voices')){
   const statuses=[];
-  page.on('response',r=>{if(r.url().includes('/sfx/table-declarations/'))statuses.push([new URL(r.url()).pathname,r.status()]);});
+  page.on('response',r=>{if(r.url().includes('/sfx/card-club-recommended-declarations/'))statuses.push([new URL(r.url()).pathname,r.status()]);});
   await page.evaluate(()=>{
    window.recommendedVoiceEvents=[];
    window.audioService.setSfxVolume(0);window.audioService.setVoiceVolume(0);
