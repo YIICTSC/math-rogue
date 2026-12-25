@@ -12346,8 +12346,8 @@
     ]
   },
   "oggPreconversion": {
-    "sourceCount": 1202,
-    "phase": "Local preconversion in progress. Official package will revalidate exact source archive and actual OGG bytes; no manual audition required.",
+    "sourceCount": 1274,
+    "phase": "Local preconversion complete for all approved sources; future accepted clips are incremental.",
     "technicalPilot": {
       "count": 45,
       "minCorrelation": 0.985785,
@@ -12357,10 +12357,22 @@
       "sourceBytes": 1081871,
       "oggBytes": 778870,
       "chromiumActualDecodePlayback": 45,
-      "chromiumActorCount": 14,
+      "chromiumActorCount": 26,
       "chromiumMinRms": 0.04090647
     },
-    "completedAtLastCheck": 800
+    "completedAtLastCheck": 1274,
+    "localReceipt": {
+      "count": 1274,
+      "sourceBytes": 31712907,
+      "oggBytes": 23797992,
+      "unique": 1274,
+      "minCorrelation": 0.965661,
+      "minRmsRatio": 0.957381,
+      "maxRmsRatio": 1.007568,
+      "maxClipFraction": 0,
+      "manifestSHA256": "792883cfc1de4186c379c146cd335c79c79e1eb98f012154c672fd9a53283fe4",
+      "ffmpegVersion": "7.1.6-0+deb13u1"
+    }
   },
   "retakeE": {
     "head": "fc61a94edeaac2a84fbfa2eec1fb3d877d62c40e",
