@@ -23,7 +23,6 @@ function installObserver(){
 }
 async function openNormal(page,tap){
  const menu=page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/i}).first();
- await menu.waitFor({timeout:75000});
  const dismiss=async()=>{
   const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
   if(await notice.isVisible()){
@@ -36,13 +35,30 @@ async function openNormal(page,tap){
   }
   return true;
  };
- for(let i=0;i<6;i++){if(!await dismiss())return {blocked:'daily limit reached'};if(await tap(menu).then(()=>true,()=>false))break;}
+ await page.waitForFunction(()=>document.querySelector('[role=dialog][aria-labelledby=web-play-limit-title],[data-first-adventure-action]')||Array.from(document.querySelectorAll('button')).some(x=>/^(ミニゲーム|Mini-games)$/i.test(x.textContent?.trim()||'')),{}, {timeout:75000});
+ if(!await dismiss())return {blocked:'daily limit reached'};
+ const first=page.locator('[data-first-adventure-action]');
+ let onboarding='already normal title in fresh context';
+ if(!await menu.isVisible()&&await first.isVisible()){
+  // Normal first-run control: App.startFirstAdventure invokes the grade survey.
+  // Selecting a grade launches only mode selection. Back there returns to title
+  // without choosing a unit, answering a question, or modifying a time limit.
+  await tap(first);
+  const grade=page.locator('[data-gamepad-initial-scope="student-grade"]');
+  await grade.waitFor({timeout:15000});
+  await tap(grade.getByRole('button',{name:/^(小学5年生|小学校5年生|小学５年生)$/}).first());
+  const mode=page.locator('.main-mode-selection-screen');await mode.waitFor({timeout:20000});
+  await tap(mode.getByRole('button',{name:/^戻る$/}).first());
+  onboarding='normal title → first adventure → grade 5 UI → mode selection → Back; no unit chosen';
+  console.log('Normal first-run path:',onboarding);
+ }
+ for(let i=0;i<6;i++){if(!await dismiss())return {blocked:'daily limit reached',onboarding};if(await tap(menu).then(()=>true,()=>false))break;}
  const entry=page.locator('button[data-mini-game-id="CARD_CLUB"]');
  if(!await entry.isVisible()){console.log('Menu visible:',await visibleText(page));return {blocked:'normal menu or onboarding unavailable'};}
  await tap(entry);
  if(await page.locator('[role=dialog][aria-labelledby=web-play-limit-title]').isVisible()){const t=await page.locator('[role=dialog][aria-labelledby=web-play-limit-title]').innerText();return {blocked:'web limit notice after entering: '+t};}
  await page.locator('.card-club.cc-page-title').waitFor({timeout:30000});
- return {};
+ return {onboarding};
 }
 try{
  for(const [i,origin] of origins.entries()){
@@ -52,11 +68,12 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().includes('kotoba-chibi/')||r.url().includes('card-club/tutorial/'))media.push({url:r.url(),status:r.status(),mime:r.headers()['content-type']});});
   const tap=l=>i?l.tap({timeout:4500}):l.click({timeout:4500});
-  let receipt={origin,width,height,profile:'fresh Playwright browser context with no stored profile, no unlock/time-limit mutation',errors};
+  let receipt={origin,width,height,profile:'fresh Playwright browser context, normal first-adventure start and grade selection via UI only; return before selecting any problem. No account, unlock count or time-limit overrides.',errors};
   try{
    const response=await fetch(new URL('android-asset-pack-manifest.json?tutorial-public-proof=756672dc6fdf',origin),{headers:{'cache-control':'no-cache'}});assert(response.ok,'current manifest request');const bytes=Buffer.from(await response.arrayBuffer());assert.equal(createHash('sha256').update(bytes).digest('hex'),manifestSha,'deployed version must match exact product before browser UI');receipt.manifestSha=manifestSha;
    await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
    const entry=await openNormal(page,tap);
+   receipt.onboarding=entry.onboarding;
    if(entry.blocked){receipt.blocked=entry.blocked;await page.screenshot({path:out+'/origin-'+i+'-normal-blocked.png'});results.push(receipt);console.log('PUBLIC UI limited:',origin,entry.blocked);await context.close();continue;}
    await tap(page.locator('.cc-title-modes .cc-primary'));
    await tap(page.locator('.cc-picker-actions .cc-primary'));

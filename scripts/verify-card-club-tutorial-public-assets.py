@@ -32,55 +32,81 @@ newExpected=manifestrows(expectedAndroidData,voiceprefix[1])
 assert len(newExpected)==2626 and set(newExpected)==set(voiceTrees[voiceprefix[1]])
 portraitRows=[x for x in receipts if x['path'].startswith('public/sprites/card-club/tutorial/')]
 assert len(portraitRows)==10
-def verify_one(root):
- a,ar=get(root,'android-asset-pack-manifest.json');assert a==expectedAndroid, 'Android manifest not at exact expected version: '+str(ar)
- w,wr=get(root,'web-asset-manifest.json');wm=json.loads(w);am=json.loads(a)
+def verify_bundle(root):
  idx,idxr=get(root,''); h=idx.decode('utf8')
  class IndexParser(HTMLParser):
-  def __init__(self):super().__init__();self.scripts=[]
+  def __init__(self):super().__init__();self.scripts=[];self.styles=[]
   def handle_starttag(self,tag,attrs):
-   a=dict(attrs);src=a.get('src','')
-   if tag=='script' and '/assets/' in src and urllib.parse.urlparse(src).path.endswith('.js'):self.scripts.append(src)
+   a=dict(attrs);src=a.get('src','');href=a.get('href','')
+   if tag=='script' and 'assets/' in src and urllib.parse.urlparse(src).path.endswith('.js'):self.scripts.append(src)
+   if tag=='link' and 'assets/' in href and urllib.parse.urlparse(href).path.endswith('.css'):self.styles.append(href)
  parser=IndexParser();parser.feed(h)
- scripts=parser.scripts or re.findall(r'(?:[\w./-]*assets/)?index-[\w.-]+\.js',h)
- print('actual index',idxr,'scripts',scripts[:8],flush=True)
- assert scripts,idxr
- indexName=urllib.parse.urlparse(scripts[0]).path.split('/')[-1];jsPath='assets/'+indexName; index,indexr=get(root,jsPath)
- indexText=index.decode('utf8')
- # Vite runtime's preload map contains hashed entry and CSS names.
- names=set(re.findall(r'(?:[\w.-]*CardClub[\w.-]*\.(?:js|css))',indexText))
- if not names:
-  names=set(re.findall(r'(?:[\w.-]*card-club[\w.-]*\.(?:js|css))',indexText,re.I))
- print('Discovered CardClub payload names',root,sorted(names),flush=True)
- jsNames=[x for x in names if x.endswith('.js')];cssNames=[x for x in names if x.endswith('.css')]
- assert jsNames, 'CardClub entry not found in current bundle'
+ # Some production HTML contains inline script scheduling with all entry URLs,
+ # not individual script src attributes. Inspect ALL actual entry imports.
+ scripts=set(parser.scripts+re.findall(r'(?:[\w./-]*assets/)?index-[\w.-]+\.js',h))
+ indexNames=sorted({urllib.parse.urlparse(x).path.split('/')[-1] for x in scripts})
+ assert indexNames,idxr
+ print('Actual index entry assets',root,indexNames,flush=True)
  chunks={}
- for n in sorted(jsNames+cssNames):
-  body,meta=get(root,'assets/'+n); chunks[n]=(body,meta)
- allJS='\n'.join(b.decode('utf8') for n,(b,_) in chunks.items() if n.endswith('.js'))
+ def fetch(names):
+  fresh=sorted(set(names)-set(chunks))
+  def run(n):
+   body,meta=get(root,'assets/'+n);return n,(body,meta)
+  with ThreadPoolExecutor(max_workers=5) as ex:
+   chunks.update(ex.map(run,fresh))
+ def js_text():
+  return '\n'.join(b.decode('utf8') for n,(b,_) in chunks.items() if n.endswith('.js'))
+ def refs(t):
+  return set(re.findall(r'["\'](?:\./|(?:\./)?assets/|/math-rogue/assets/)?([\w.-]+\.(?:js|css))["\']',t))
+ fetch(indexNames)
+ indexText=js_text()
+ print('Index chunk byte lengths',[(n,chunks[n][1]['size']) for n in indexNames],flush=True)
+ names={n for n in refs(indexText)|set(re.findall(r'[\w.-]*CardClub[\w.-]*\.(?:js|css)',indexText)) if 'cardclub' in n.lower() or 'card-club' in n.lower()}
+ fetch(names)
+ # Follow shared/static entry imports if the route chunk has a generic name.
+ # Stop immediately upon reaching the actual tutorial, rather than fetching
+ # unrelated game resources or all minigame chunks.
+ for _ in range(3):
+  if 'cc-tutorial-open' in js_text():break
+  nearby=refs(js_text())-set(chunks)
+  interesting={n for n in nearby if n.endswith('.js') and re.search(r'card|club|mini|game|index|chunk|router',n,re.I)}
+  if not interesting:break
+  fetch(sorted(interesting)[:40])
+ allJS=js_text()
+ assert 'cc-tutorial-open' in allJS,'actual tutorial component not found through entry chunk imports: '+str(sorted(chunks))
  def includes(s):
   return s in allJS or json.dumps(s,ensure_ascii=True)[1:-1] in allJS or json.dumps(s,ensure_ascii=False)[1:-1] in allJS
  missing=[]
  for id,story in stories.items():
-  required=[*story['intro'],*story['quiz']['prompt'],*story['trivia']]
-  for s in required:
+  for s in [*story['intro'],*story['quiz']['prompt'],*story['trivia']]:
    if not includes(s):missing.append([id,s])
  assert not missing,'tutorial text absent from current public chunks: '+str(missing[:3])
- assert len(stories)==39 and 'cc-tutorial-open' in allJS
- if 'kotoba-chibi/worker.js' not in allJS+indexText:
-  deps=set(re.findall(r'[\w.-]*chibi[\w.-]*\.js',allJS+indexText,re.I))
-  for n in sorted(deps-set(chunks)):
-   body,meta=get(root,'assets/'+n);chunks[n]=(body,meta)
-  assert any(b'kotoba-chibi/worker.js' in b for b,_ in chunks.values()),'compiled chibi route missing'
+ assert len(stories)==39
+ if 'kotoba-chibi/worker.js' not in allJS:
+  deps={n for n in refs(allJS)|set(re.findall(r'[\w.-]*(?:chibi|KotobaLife)[\w.-]*\.js',allJS,re.I)) if re.search(r'chibi|kotoba',n,re.I) and n.endswith('.js')}
+  fetch(deps)
+  assert 'kotoba-chibi/worker.js' in js_text(),'compiled chibi route missing'
  for p in portraitRows: assert p['path'].split('/')[-1].split('.')[0].removeprefix('host-') in allJS
+ cssNames={urllib.parse.urlparse(x).path.split('/')[-1] for x in parser.styles}|{n for n in refs(js_text()) if n.endswith('.css') and re.search('cardclub|card-club|index',n,re.I)}
+ fetch(cssNames)
  allCSS='\n'.join(b.decode('utf8') for n,(b,_) in chunks.items() if n.endswith('.css'))
  assert '.cc-tutorial' in allCSS and 'max-height:360px' in allCSS, 'tutorial CSS not present'
+ return {'index':idxr,'index_chunks':{n:chunks[n][1] for n in indexNames},'tutorial_chunks':{n:z for n,(_,z) in chunks.items()},'stories':len(stories),'exact_story_fields':39*9}
+def verify_one(root):
+ a,ar=get(root,'android-asset-pack-manifest.json');assert a==expectedAndroid, 'Android manifest not at exact expected version: '+str(ar)
+ w,wr=get(root,'web-asset-manifest.json');wm=json.loads(w);am=json.loads(a)
+ print('Exact Android version and Web manifest read',root,ar['sha256'],wr['sha256'],flush=True)
  webPortraits=manifestrows(wm,'sprites/card-club/tutorial/'); androidPortraits=manifestrows(am,'sprites/card-club/tutorial/')
  assert len(webPortraits)==len(androidPortraits)==10
  def image(row):
   p=row['path'][7:];b,z=get(root,p)
   assert z['status']==200 and z['mime']=='image/webp' and z['sha256']==row['sha256'] and z['size']==row['size'] and b[:4]==b'RIFF' and b[8:12]==b'WEBP',p
-  assert b[12:16]==b'VP8X' and b[20]&0x10 and int.from_bytes(b[24:27],'little')+1==1024 and int.from_bytes(b[27:30],'little')+1==1024,p
+  if b[12:16]==b'VP8X':
+   width=int.from_bytes(b[24:27],'little')+1;height=int.from_bytes(b[27:30],'little')+1;alpha=bool(b[20]&0x10)
+  elif b[12:16]==b'VP8L' and b[20]==0x2f:
+   bits=int.from_bytes(b[21:25],'little');width=(bits&0x3fff)+1;height=((bits>>14)&0x3fff)+1;alpha=bool((bits>>28)&1)
+  else:raise AssertionError('transparent WebP container expected: '+p)
+  assert (width,height,alpha)==(1024,1024,True),p
   for m in [webPortraits,androidPortraits]:assert {k:m[p][k] for k in ('path','sha256','size')}=={'path':p,'sha256':row['sha256'],'size':row['size']},p
   return {'path':p,**z}
  with ThreadPoolExecutor(max_workers=5) as ex: images=list(ex.map(image,portraitRows))
@@ -104,13 +130,23 @@ def verify_one(root):
   with ThreadPoolExecutor(max_workers=5) as ex:reps=list(ex.map(actualVoice,picks))
   voiceInfo[prefix]={'manifest_count':len(webRows),'manifest_total_bytes':expectedBytes,'manifest_rows_sha256':sha256(json.dumps(sorted(webRows.values(),key=lambda x:x['path']),ensure_ascii=False,sort_keys=True).encode()),'actual_representative_assets':reps}
  worker,workerMeta=get(root,'kotoba-chibi/worker.js');assert workerMeta['gitsha']==git('rev-parse',SHA+':public/kotoba-chibi/worker.js')
- report={'origin':root,'index':idxr,'index_chunk':indexr,'tutorial_chunks':{n:z for n,(_,z) in chunks.items()},'stories':len(stories),'exact_story_fields':39*9,'web_manifest':wr,'android_manifest':ar,'web_content_version':wm.get('contentVersion'),'android_content_version':am.get('contentVersion'),'portraits':images,'declarations':voiceInfo,'worker':workerMeta}
- print('PASS HTTP',root,len(images),'exact images',sum(r['size'] for r in images),'bytes, 39 exact JP/EN/kana intro+quiz+trivia, 4940 declaration manifest paths, 52 actual voice files (one per 26 protagonists in each old/new set), worker',flush=True)
+ report={'origin':root,'web_manifest':wr,'android_manifest':ar,'web_content_version':wm.get('contentVersion'),'android_content_version':am.get('contentVersion'),'portraits':images,'declarations':voiceInfo,'worker':workerMeta}
+ print('PASS actual HTTP assets',root,len(images),'exact transparent WebP images',sum(r['size'] for r in images),'bytes, 4940 declaration manifest paths, 52 actual voice clips all 26 heroes in old and new, exact worker',flush=True)
+ try:
+  report.update(verify_bundle(root))
+  print('PASS compiled actual payload',root,report['stories'],'stories',report['exact_story_fields'],'exact story signatures and CSS',list(report['tutorial_chunks']),flush=True)
+ except Exception as e:
+  report['bundle_error']=str(e);print('BUNDLE CHECK ISSUE',root,str(e),flush=True)
  return report
 reports=[]
-for root in base:reports.append(verify_one(root))
-assert reports[0]['tutorial_chunks']==reports[1]['tutorial_chunks'] or {n:x['sha256'] for n,x in reports[0]['tutorial_chunks'].items()}=={n:x['sha256'] for n,x in reports[1]['tutorial_chunks'].items()}
-for k in ['index_chunk','web_manifest','android_manifest','worker']:assert reports[0][k]['sha256']==reports[1][k]['sha256'],k
+for root in base:
+ try:reports.append(verify_one(root))
+ except Exception as e:
+  reports.append({'origin':root,'asset_error':str(e)});print('ASSET CHECK ISSUE',root,str(e),flush=True)
+ Path('card-tutorial-public-audit.json').write_text(json.dumps({'main':SHA,'origins':reports},ensure_ascii=False,indent=2))
+assert len(reports)==2 and all('asset_error' not in r and 'bundle_error' not in r for r in reports), 'Incomplete public proof; see printed errors and partial receipt'
+for key in ['index_chunks','tutorial_chunks']:
+ assert {n:x['sha256'] for n,x in reports[0][key].items()}=={n:x['sha256'] for n,x in reports[1][key].items()},key
+for k in ['web_manifest','android_manifest','worker']:assert reports[0][k]['sha256']==reports[1][k]['sha256'],k
 for prefix in voiceprefix:assert reports[0]['declarations'][prefix]['manifest_rows_sha256']==reports[1]['declarations'][prefix]['manifest_rows_sha256']
-Path('card-tutorial-public-audit.json').write_text(json.dumps({'main':SHA,'origins':reports},ensure_ascii=False,indent=2))
 print('PASS both origins exact compiled chunks, manifests, 20 portrait files and protected declaration routes.')
