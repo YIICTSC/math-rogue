@@ -64,7 +64,7 @@ try{
     localStorage.setItem(saveKey,JSON.stringify({v:1,entries:Object.fromEntries(ids.filter(k=>k!==id&&k!=='roof/hopper-spire-pilot').map((k,i)=>[k,{best:prior.includes(k)?(11+i):0}]))}));
     localStorage.setItem(spireKey,JSON.stringify({encountered:true,best:73,v:1}));sessionStorage.setItem('rush-proof-seeded','1');
    }
-  },{ids:known,id:mode.id,saveKey,spireKey,prior});
+  },{ids:Object.values(EXPECTED_RUSH_SHELVES).flat(),id:mode.id,saveKey,spireKey,prior});
   await page.clock.install({time:new Date('2026-12-02T00:00:00Z')});await page.clock.pauseAt(new Date('2026-12-02T00:00:02Z'));
   await page.goto(base+P+'?lang='+(win?'HIRAGANA':'JAPANESE'),{waitUntil:'domcontentloaded',timeout:90_000});
   const tap=async loc=>touch?loc.tap():loc.click();
