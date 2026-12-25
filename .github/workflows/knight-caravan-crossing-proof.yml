@@ -1,0 +1,109 @@
+name: Knight Caravan independent routes and handheld proof
+on:
+  push:
+    branches: ['codex/rush-knight-caravan-crossing-188']
+    paths:
+      - '.github/workflows/knight-caravan-crossing-proof.yml'
+      - 'vendor/learning-rogue-knight-caravan/**'
+      - 'src/mini-games/after-school-rush/pocket/knight-caravan-crossing/**'
+      - 'public/arcade/knight-caravan-crossing/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-knight-caravan-crossing.webp'
+      - 'scripts/build-knight-caravan.sh'
+      - 'scripts/test-knight-caravan-*.mjs'
+      - 'scripts/fixtures/knight-caravan-boards.mjs'
+      - 'scripts/fixtures/knight-caravan-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: knight-caravan-crossing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-knight-caravan
+            public/arcade/knight-caravan-crossing
+            scripts/build-knight-caravan.sh
+            scripts/test-knight-caravan-core.mjs
+            scripts/fixtures/knight-caravan-boards.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify only pinned public rule description and notice
+        run: |
+          set -euo pipefail
+          src=https://raw.githubusercontent.com/MiguelRiazaValverde/Hippodrome/10db0954d30401e97cfee37a9f1de358660a6626
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/caravan-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/caravan-readme"
+          test "$(git hash-object "$RUNNER_TEMP/caravan-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/caravan-readme")" = b474f3414b9218255d25965597af96847433c5ff
+          cmp "$RUNNER_TEMP/caravan-license" public/arcade/knight-caravan-crossing/COPYING.txt
+      - name: Prove solvable original layouts and mandatory neutral moves and exact native/WASM/oracle traces
+        run: |
+          set -euo pipefail
+          sh scripts/build-knight-caravan.sh "$RUNNER_TEMP/caravan.wasm"
+          sh scripts/build-knight-caravan.sh "$RUNNER_TEMP/caravan-repeat.wasm"
+          cmp "$RUNNER_TEMP/caravan.wasm" "$RUNNER_TEMP/caravan-repeat.wasm"
+          CARAVAN_NATIVE=1 sh scripts/build-knight-caravan.sh "$RUNNER_TEMP/caravan-native"
+          node scripts/test-knight-caravan-core.mjs "$RUNNER_TEMP/caravan-native" "$RUNNER_TEMP/caravan.wasm"
+          if [ -f public/arcade/knight-caravan-crossing/core.wasm ]; then
+            cmp "$RUNNER_TEMP/caravan.wasm" public/arcade/knight-caravan-crossing/core.wasm
+          else
+            printf 'CARAVAN_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/caravan.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/caravan.wasm"
+          git hash-object "$RUNNER_TEMP/caravan.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/knight-caravan-crossing/KnightCaravanCrossing.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Play real courier caravan and capture genuine LCD
+        env:
+          CARAVAN_ENGINE: ${{ matrix.engine }}
+          CARAVAN_PROOF: caravan-proof
+        run: |
+          set -euo pipefail
+          sh scripts/build-knight-caravan.sh "$RUNNER_TEMP/caravan-screen.wasm"
+          if [ -f public/arcade/knight-caravan-crossing/core.wasm ]; then
+            cmp "$RUNNER_TEMP/caravan-screen.wasm" public/arcade/knight-caravan-crossing/core.wasm
+          else
+            export CARAVAN_TEMP_WASM="$RUNNER_TEMP/caravan-screen.wasm"
+          fi
+          node scripts/test-knight-caravan-browser.mjs
+          proof=caravan-proof/lab--pocket-knight-caravan-crossing.webp
+          test -s "$proof"
+          sha256sum "$proof"
+          git hash-object "$proof"
+          if [ "$CARAVAN_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-knight-caravan-crossing.webp
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'CARAVAN_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: caravan-real-${{ matrix.engine }}
+          path: caravan-proof
+          if-no-files-found: ignore
