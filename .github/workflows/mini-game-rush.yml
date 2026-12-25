@@ -6,6 +6,8 @@ on:
       - 'src/mini-games/after-school-rush/**'
       - 'scripts/test-after-school-rush*.mjs'
       - 'scripts/test-mini-game-rush-browser.mjs'
+      - 'scripts/ci-fetch-pinned-github.mjs'
+      - 'scripts/test-ci-fetch-pinned-github.mjs'
       - 'scripts/pocket-dist-notices.mjs'
       - 'scripts/test-pocket-production-subpath.mjs'
       - 'scripts/test-pocket-*-rush-browser.mjs'
@@ -1003,6 +1005,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Verify pinned public upstream transport
+        run: node scripts/test-ci-fetch-pinned-github.mjs
       - name: Match exact native bytes and run the authored garden oracle
         run: |
           clang++ --version
@@ -1017,10 +1021,10 @@ jobs:
       - name: Match exact Buck Off bytes and the upstream reaction oracle
         run: |
           src='https://raw.githubusercontent.com/jaychugstein/Buck-Off/44f5d8cf1cf514dd64abd3887a82fe90293c022c'
-          curl -fSsL --retry 3 "$src/LICENSE" > "${RUNNER_TEMP}/buck-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "${RUNNER_TEMP}/buck-license"
           cmp "${RUNNER_TEMP}/buck-license" public/arcade/buck-clockwork/COPYING.txt
           cmp "${RUNNER_TEMP}/buck-license" vendor/jaychugstein-buck-off/COPYING.txt
-          curl -fSsL --retry 3 "$src/BuckOff/BuckOff.ino" > "${RUNNER_TEMP}/buck-upstream.cpp"
+          node scripts/ci-fetch-pinned-github.mjs "$src/BuckOff/BuckOff.ino" > "${RUNNER_TEMP}/buck-upstream.cpp"
           node scripts/generate-buck-clockwork-oracle.mjs "${RUNNER_TEMP}/buck-upstream.cpp" "${RUNNER_TEMP}/buck-oracle.cpp"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror "${RUNNER_TEMP}/buck-oracle.cpp" -o "${RUNNER_TEMP}/buck-oracle"
           POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh "${RUNNER_TEMP}/buck-clockwork.wasm"
@@ -1034,22 +1038,22 @@ jobs:
       - name: Match exact DownDraft bytes and its scoped upstream inputs
         run: |
           src='https://raw.githubusercontent.com/tonym128/downdraft/28350d90882ca39010a282af6f230135458250d9'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/downdraft-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/downdraft-license"
           cmp "$RUNNER_TEMP/downdraft-license" vendor/tonym128-downdraft/COPYING.txt
           cmp "$RUNNER_TEMP/downdraft-license" public/arcade/downdraft-shaft/COPYING.txt
           POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh "$RUNNER_TEMP/downdraft.wasm"
           cmp "$RUNNER_TEMP/downdraft.wasm" public/arcade/downdraft-shaft/core.wasm
-          curl -fSsL --retry 3 "$src/downdraft.ino" > "$RUNNER_TEMP/downdraft-original.ino"
+          node scripts/ci-fetch-pinned-github.mjs "$src/downdraft.ino" > "$RUNNER_TEMP/downdraft-original.ino"
           node scripts/generate-downdraft-oracle.mjs "$RUNNER_TEMP/downdraft-original.ino" "$RUNNER_TEMP/downdraft-oracle.cpp"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror "$RUNNER_TEMP/downdraft-oracle.cpp" -o "$RUNNER_TEMP/downdraft-oracle"
           node scripts/test-downdraft-shaft-wasm.mjs "$RUNNER_TEMP/downdraft.wasm" "$RUNNER_TEMP/downdraft-oracle"
       - name: Match exact Trolly Fish bytes and its scoped timer and streak rules
         run: |
           src='https://raw.githubusercontent.com/T-arg/ID-36-Trolly-Fish/c0ab6628e65795fb8db2938a9158a38b326e1d75'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/trolly-author-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/trolly-author-license"
           cmp "$RUNNER_TEMP/trolly-author-license" vendor/team-arg-trolly-fish/COPYING.txt
           cmp "$RUNNER_TEMP/trolly-author-license" public/arcade/trolly-fish-pilot/COPYING.txt
-          curl -fSsL --retry 3 "$src/FISH_AB/powerups.h" > "$RUNNER_TEMP/trolly-author-rules"
+          node scripts/ci-fetch-pinned-github.mjs "$src/FISH_AB/powerups.h" > "$RUNNER_TEMP/trolly-author-rules"
           sed -n '211,240p;429,457p' "$RUNNER_TEMP/trolly-author-rules" > "$RUNNER_TEMP/trolly-author-bounded"
           grep -F 'everyXFrames(3)' "$RUNNER_TEMP/trolly-author-bounded"
           grep -F '++streak' "$RUNNER_TEMP/trolly-author-bounded"
@@ -1061,10 +1065,10 @@ jobs:
       - name: Match exact ArduBuggy bytes and the scoped road controls
         run: |
           src='https://raw.githubusercontent.com/NonoNano/ArduBuggy/65ddafa84865a4130848f73b81a35b55be1d9683'
-          curl -fSsL --retry 3 "$src/LICENSE.txt" > "$RUNNER_TEMP/ardubuggy-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE.txt" > "$RUNNER_TEMP/ardubuggy-license"
           cmp "$RUNNER_TEMP/ardubuggy-license" vendor/nononano-ardubuggy/COPYING.txt
           cmp "$RUNNER_TEMP/ardubuggy-license" public/arcade/ardubuggy-lunar-relay/COPYING.txt
-          curl -fSsL --retry 3 "$src/controls.h" > "$RUNNER_TEMP/ardubuggy-controls"
+          node scripts/ci-fetch-pinned-github.mjs "$src/controls.h" > "$RUNNER_TEMP/ardubuggy-controls"
           sed -n '6,30p' "$RUNNER_TEMP/ardubuggy-controls" > "$RUNNER_TEMP/ardubuggy-bounded"
           grep -F 'everyXFrames(4)' "$RUNNER_TEMP/ardubuggy-bounded"
           grep -F 'everyXFrames(15)' "$RUNNER_TEMP/ardubuggy-bounded"
@@ -1076,10 +1080,10 @@ jobs:
       - name: Match exact Escaper Droid bytes and pinned two-key rules
         run: |
           src='https://raw.githubusercontent.com/T-arg/ID-20-Escaper-Droid/babb96942e33f384edcd2b66a17ee1f5b6b62e66'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/escaper-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/escaper-license"
           cmp "$RUNNER_TEMP/escaper-license" vendor/team-arg-escaper-droid/COPYING.txt
           cmp "$RUNNER_TEMP/escaper-license" public/arcade/escaper-droid-mirror-archive/COPYING.txt
-          curl -fSsL --retry 3 "$src/ESCD_AB/collision.h" > "$RUNNER_TEMP/escaper-collision"
+          node scripts/ci-fetch-pinned-github.mjs "$src/ESCD_AB/collision.h" > "$RUNNER_TEMP/escaper-collision"
           sed -n '37,57p' "$RUNNER_TEMP/escaper-collision" > "$RUNNER_TEMP/escaper-rule"
           grep -F 'destRoom == exitRoomLocation' "$RUNNER_TEMP/escaper-rule"
           grep -F 'player.assets -= need' "$RUNNER_TEMP/escaper-rule"
@@ -1090,10 +1094,10 @@ jobs:
       - name: Match exact Fast bytes and pinned angular ring/charge rules
         run: |
           src='https://raw.githubusercontent.com/byronholldorf/Fast/cf43d131005e367aebff92d60526fb412cd2ce0f'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/fast-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/fast-license"
           cmp "$RUNNER_TEMP/fast-license" vendor/byron-holldorf-fast/COPYING.txt
           cmp "$RUNNER_TEMP/fast-license" public/arcade/fast-aurora-circuit/COPYING.txt
-          curl -fSsL --retry 3 "$src/src/main.cpp" > "$RUNNER_TEMP/fast-upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$src/src/main.cpp" > "$RUNNER_TEMP/fast-upstream"
           sed -n '374,375p;384,404p' "$RUNNER_TEMP/fast-upstream" > "$RUNNER_TEMP/fast-rule"
           grep -F '96+ship_size' "$RUNNER_TEMP/fast-rule"
           grep -F '128-ship_size-7' "$RUNNER_TEMP/fast-rule"
@@ -1121,9 +1125,9 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/sirene-source"
           src='https://raw.githubusercontent.com/T-arg/ID-42-Sirene/d4c1d25a07a07ddf5d92d7951251004afdc4e993'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/sirene-source/LICENSE"
-          curl -fSsL --retry 3 "$src/SRN_AB/inputs.h" > "$RUNNER_TEMP/sirene-source/inputs.h"
-          curl -fSsL --retry 3 "$src/SRN_AB/SRN_AB.ino" > "$RUNNER_TEMP/sirene-source/SRN_AB.ino"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/sirene-source/LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$src/SRN_AB/inputs.h" > "$RUNNER_TEMP/sirene-source/inputs.h"
+          node scripts/ci-fetch-pinned-github.mjs "$src/SRN_AB/SRN_AB.ino" > "$RUNNER_TEMP/sirene-source/SRN_AB.ino"
           test "$(git hash-object "$RUNNER_TEMP/sirene-source/inputs.h")" = 919d991a1c2ac462ae48a94a6fe6446806589212
           test "$(git hash-object "$RUNNER_TEMP/sirene-source/SRN_AB.ino")" = 06e2fe387bffd3ef13707884b6d46ef47e3d5538
           SIRENE_NATIVE=1 sh scripts/sirene-tide-lantern-build.sh "$RUNNER_TEMP/sirene-native"
@@ -1135,8 +1139,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/whist-source"
           src='https://raw.githubusercontent.com/Press-Play-On-Tape/GermanWhist/b4651f281c1523ab5e8950f602e9c1e264599412'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/whist-source/LICENSE"
-          curl -fSsL --retry 3 "$src/Whist/src/states/PlayGameState_Utils.cpp" > "$RUNNER_TEMP/whist-source/PlayGameState_Utils.cpp"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/whist-source/LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$src/Whist/src/states/PlayGameState_Utils.cpp" > "$RUNNER_TEMP/whist-source/PlayGameState_Utils.cpp"
           test "$(git hash-object "$RUNNER_TEMP/whist-source/LICENSE")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
           test "$(git hash-object "$RUNNER_TEMP/whist-source/PlayGameState_Utils.cpp")" = f8f31bc086334503d09d71764b3b4134a56e408f
           WHIST_NATIVE=1 sh scripts/build-german-whist-lantern-library.sh "$RUNNER_TEMP/whist-native"
@@ -1147,8 +1151,8 @@ jobs:
       - name: Rebuild Mystic Balloon and verify the scoped vertical rule at the exact author pin
         run: |
           src='https://raw.githubusercontent.com/T-arg/ID-34-Mystic-Balloon/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/mystic-license"
-          curl -fSsL --retry 3 "$src/MYBL_AB/player.h" > "$RUNNER_TEMP/mystic-upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/mystic-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/MYBL_AB/player.h" > "$RUNNER_TEMP/mystic-upstream"
           test "$(git hash-object "$RUNNER_TEMP/mystic-license")" = 552626b3f708381770aa99ec85a47f118791cdbc
           test "$(git hash-object "$RUNNER_TEMP/mystic-upstream")" = 7991e2959c9f098a906ba4a44ae84b917610b7bd
           cmp "$RUNNER_TEMP/mystic-license" vendor/team-arg-mystic-balloon/COPYING.txt
@@ -1165,8 +1169,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/rift-source"
           src='https://raw.githubusercontent.com/sub1inear/rift/82d6266b38866da355d32c83ffefa629e3f1855f'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/rift-source/LICENSE"
-          curl -fSsL --retry 3 "$src/src/player.cpp" > "$RUNNER_TEMP/rift-source/player.cpp"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/rift-source/LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$src/src/player.cpp" > "$RUNNER_TEMP/rift-source/player.cpp"
           test "$(git hash-object "$RUNNER_TEMP/rift-source/player.cpp")" = c9fea8096dd2ef6e1fd178229a0103018ee84d94
           RIFT_NATIVE=1 sh scripts/rift-glowlane-build.sh "$RUNNER_TEMP/rift-native"
           CLANGXX=clang++-18 sh scripts/rift-glowlane-build.sh "$RUNNER_TEMP/rift.wasm"
@@ -1176,8 +1180,8 @@ jobs:
       - name: Prove exact Poop Panic proximity slice, authored care schedules and kernel bytes
         run: |
           src='https://raw.githubusercontent.com/inajob/poop-panic/c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/puddle-LICENSE"
-          curl -fSsL --retry 3 "$src/poop-panic/poop-panic.ino" > "$RUNNER_TEMP/puddle.ino"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/puddle-LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$src/poop-panic/poop-panic.ino" > "$RUNNER_TEMP/puddle.ino"
           test "$(git hash-object "$RUNNER_TEMP/puddle-LICENSE")" = 56740df33a8654ba0807ac87b39d1b5b117df75c
           test "$(git hash-object "$RUNNER_TEMP/puddle.ino")" = 1018a2127afc679efd234eeb8551f1a7e74fecc1
           PUDDLE_NATIVE=1 sh scripts/build-poop-panic-puddle-park.sh "$RUNNER_TEMP/puddle-native"
@@ -1188,8 +1192,8 @@ jobs:
       - name: Check pinned Apache Farkle score table and exact WASM
         run: |
           origin='https://raw.githubusercontent.com/Press-Play-On-Tape/Farkle/ac18d138f76db7f2228b54ada6ed9bf1139991a4'
-          curl -fsS --retry 3 "$origin/LICENSE" -o "$RUNNER_TEMP/farkle-LICENSE"
-          curl -fsS --retry 3 "$origin/Farkle/src/states/PlayGameState.cpp" -o "$RUNNER_TEMP/farkle-source.cpp"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/farkle-LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/Farkle/src/states/PlayGameState.cpp" -o "$RUNNER_TEMP/farkle-source.cpp"
           [ "$(git hash-object "$RUNNER_TEMP/farkle-LICENSE")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 ]
           [ "$(git hash-object "$RUNNER_TEMP/farkle-source.cpp")" = 9990f1a800ad3b2043c0fd6c69e9365d4e1713d6 ]
           CLANGXX=clang++-18 sh scripts/build-farkle-classroom-dice.sh "$RUNNER_TEMP/farkle.wasm"
@@ -1201,8 +1205,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/catacomb-source"
           src='https://raw.githubusercontent.com/jhhoward/Arduboy3D/929db9f3429cc20a318934099d992f1219a081bd'
-          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/catacomb-source/LICENSE"
-          curl -fSsL --retry 3 "$src/Source/Arduboy3D/MapGenerator.cpp" > "$RUNNER_TEMP/catacomb-source/MapGenerator.cpp"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" > "$RUNNER_TEMP/catacomb-source/LICENSE"
+          node scripts/ci-fetch-pinned-github.mjs "$src/Source/Arduboy3D/MapGenerator.cpp" > "$RUNNER_TEMP/catacomb-source/MapGenerator.cpp"
           test "$(git hash-object "$RUNNER_TEMP/catacomb-source/LICENSE")" = 03bfddc26cc6b5e56f68ef5d827cf09a233cbaba
           test "$(git hash-object "$RUNNER_TEMP/catacomb-source/MapGenerator.cpp")" = a49d19e9bde16eb0422acc22df19c631d0611933
           CATACOMB_NATIVE=1 sh scripts/catacomb-archive-build.sh "$RUNNER_TEMP/catacomb-native"
@@ -1244,8 +1248,8 @@ jobs:
           cmp /tmp/starlamp.wasm public/arcade/starlamp-beat-lab/core.wasm
           sha256sum /tmp/starlamp.wasm
           origin='https://raw.githubusercontent.com/shiyouganai/BiriBiriBeat/b52d2380bdf38205008f1c579a6ecce7a3754017'
-          curl -fsS --retry 2 "$origin/LICENSE.txt" -o /tmp/starlamp-licenses.txt
-          curl -fsS --retry 2 "$origin/src/rhythm_manager.cpp" -o /tmp/starlamp-upstream.cpp
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE.txt" -o /tmp/starlamp-licenses.txt
+          node scripts/ci-fetch-pinned-github.mjs "$origin/src/rhythm_manager.cpp" -o /tmp/starlamp-upstream.cpp
           [ "$(git hash-object /tmp/starlamp-licenses.txt)" = 9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf ]
           [ "$(git hash-object /tmp/starlamp-upstream.cpp)" = ccb30b6dbb6003091c7401a9ba5407d5df22ad03 ]
           node scripts/test-starlamp-beat-lab-native.mjs /tmp/starlamp-native /tmp/starlamp.wasm /tmp/starlamp-upstream.cpp /tmp/starlamp-licenses.txt
@@ -1257,17 +1261,17 @@ jobs:
           cmp /tmp/shadow-breeze-mail.wasm public/arcade/shadow-breeze-mail/core.wasm
           mkdir /tmp/shadow-breeze-mail-upstream
           url='https://raw.githubusercontent.com/T-arg/ID-15-Shadow-Runner/10518018f08458376445b1af8355561918d66a9f'
-          curl -fsS --retry 2 "$url/SHRUN_AB/playfield.h" -o /tmp/shadow-breeze-mail-upstream/playfield.h
+          node scripts/ci-fetch-pinned-github.mjs "$url/SHRUN_AB/playfield.h" -o /tmp/shadow-breeze-mail-upstream/playfield.h
           test "$(git hash-object /tmp/shadow-breeze-mail-upstream/playfield.h)" = 9dd829078d009e03bb5979cff346d7da640cf0bb
-          curl -fsS --retry 2 "$url/license.txt" -o /tmp/shadow-breeze-mail-upstream/license.txt
+          node scripts/ci-fetch-pinned-github.mjs "$url/license.txt" -o /tmp/shadow-breeze-mail-upstream/license.txt
           test "$(git hash-object /tmp/shadow-breeze-mail-upstream/license.txt)" = 552626b3f708381770aa99ec85a47f118791cdbc
           node scripts/test-shadow-breeze-mail-native.mjs /tmp/shadow-breeze-mail-native /tmp/shadow-breeze-mail.wasm /tmp/shadow-breeze-mail-upstream
 
       - name: Verify Spark Chime scoped MIT buzzer and exact packaged native rules
         run: |
           source='https://raw.githubusercontent.com/poevoid/arduboyTrivia/f54ecfed9b355c044ced6f7aa4d1e356b9657e49'
-          curl -fsS --retry 2 "$source/LICENSE" -o /tmp/spark-license
-          curl -fsS --retry 2 "$source/func.h" -o /tmp/spark-author.h
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o /tmp/spark-license
+          node scripts/ci-fetch-pinned-github.mjs "$source/func.h" -o /tmp/spark-author.h
           test "$(git hash-object /tmp/spark-license)" = 747ac934fc6546ad5aa39007918db45efa047bd1
           test "$(git hash-object /tmp/spark-author.h)" = ea528eca35d72db036243acac553217a6e93fa45
           sh scripts/build-spark-chime-school.sh /tmp/spark-rules.wasm
@@ -1282,9 +1286,9 @@ jobs:
       - name: Verify Bangi author Apache-2.0 scope and exact packaged native rules
         run: |
           source='https://raw.githubusercontent.com/igvina/Bangi/ec0008588836d8796c5850c7e41f515b781caab6'
-          curl -fsS --retry 3 "$source/LICENSE" -o /tmp/bangi-upstream-license
-          curl -fsS --retry 3 "$source/Bangi/Bangi.ino" -o /tmp/bangi-upstream-sketch
-          curl -fsS --retry 3 "$source/Bangi/game.h" -o /tmp/bangi-upstream-game
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o /tmp/bangi-upstream-license
+          node scripts/ci-fetch-pinned-github.mjs "$source/Bangi/Bangi.ino" -o /tmp/bangi-upstream-sketch
+          node scripts/ci-fetch-pinned-github.mjs "$source/Bangi/game.h" -o /tmp/bangi-upstream-game
           test "$(git hash-object /tmp/bangi-upstream-license)" = 8dada3edaf50dbc082c9a125058f25def75e625a
           test "$(git hash-object /tmp/bangi-upstream-sketch)" = d8066c675105a919d8deca09185b041589f40d71
           test "$(git hash-object /tmp/bangi-upstream-game)" = 13c045744cfd3be2e26efe6b0a64df265935a090
@@ -1303,9 +1307,9 @@ jobs:
         run: |
           src='https://raw.githubusercontent.com/FreezingSnail/AllYourArdu/a319c779f01b9c8dd4e95d70e3eb47a4fa92e890'
           mkdir /tmp/relay-upstream
-          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/relay-upstream/LICENSE
-          curl -fsS --retry 2 "$src/src/player/lilship.cpp" -o /tmp/relay-upstream/lilship.cpp
-          curl -fsS --retry 2 "$src/src/player/ship.cpp" -o /tmp/relay-upstream/ship.cpp
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o /tmp/relay-upstream/LICENSE
+          node scripts/ci-fetch-pinned-github.mjs "$src/src/player/lilship.cpp" -o /tmp/relay-upstream/lilship.cpp
+          node scripts/ci-fetch-pinned-github.mjs "$src/src/player/ship.cpp" -o /tmp/relay-upstream/ship.cpp
           test "$(git hash-object /tmp/relay-upstream/LICENSE)" = 31dd0d8d8025f21943fd2d3805b0de86ac8f7a0a
           test "$(git hash-object /tmp/relay-upstream/lilship.cpp)" = ab6d0cfa0816206cc45d20c5cf49ccdd54124378
           test "$(git hash-object /tmp/relay-upstream/ship.cpp)" = 8b9dbe822e3d99025af4cdf1d0495191babf9a78
@@ -1321,9 +1325,9 @@ jobs:
         run: |
           p=public/arcade/rain-garden-relay
           source='https://raw.githubusercontent.com/Press-Play-On-Tape/OilPanic/fd9bf233d9d49cae80e84e27fb151f186b181d8b'
-          curl -fsS --retry 2 "$source/LICENSE" > "$RUNNER_TEMP/rain-license"
-          curl -fsS --retry 2 "$source/OilPanic/src/entities/Player.h" > "$RUNNER_TEMP/rain-capacity"
-          curl -fsS --retry 2 "$source/OilPanic/OilPanic_PlayGame.ino" > "$RUNNER_TEMP/rain-contact"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" > "$RUNNER_TEMP/rain-license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/OilPanic/src/entities/Player.h" > "$RUNNER_TEMP/rain-capacity"
+          node scripts/ci-fetch-pinned-github.mjs "$source/OilPanic/OilPanic_PlayGame.ino" > "$RUNNER_TEMP/rain-contact"
           test "$(git hash-object "$RUNNER_TEMP/rain-license")" = 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b
           test "$(git hash-object "$RUNNER_TEMP/rain-capacity")" = ada715df3851b1d3041477eb19073017220dbe00
           test "$(git hash-object "$RUNNER_TEMP/rain-contact")" = dd832864d24469998da069af0ede5700e4599585
@@ -1337,7 +1341,7 @@ jobs:
       - name: Verify Little Rook creator BSD-2-Clause and exact packaged native rules
         run: |
           source='https://raw.githubusercontent.com/olikraus/u8g2/c117f28951534ba233b54054f142e250f46a8711/sys/arduino/u8g2_page_buffer/LittleRookChess/LittleRookChess.ino'
-          curl -fsS --retry 3 "$source" -o /tmp/rook-author.ino
+          node scripts/ci-fetch-pinned-github.mjs "$source" -o /tmp/rook-author.ino
           test "$(git hash-object /tmp/rook-author.ino)" = 4d66939df61ef4765742c128909b8c62085996a7
           sed -n '9,34p' /tmp/rook-author.ino > /tmp/rook-bsd.txt
           grep -F 'Copyright (c) 2016, olikraus' /tmp/rook-bsd.txt
@@ -1356,9 +1360,9 @@ jobs:
         run: |
           src='https://raw.githubusercontent.com/Press-Play-On-Tape/TurtleBridge/0c31d9c453a9b7247b57cc487552f116a1a3eaee'
           mkdir /tmp/paths-upstream
-          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/paths-upstream/LICENSE
-          curl -fsS --retry 2 "$src/TurtleBridge/src/entities/Player.cpp" -o /tmp/paths-upstream/Player.cpp
-          curl -fsS --retry 2 "$src/TurtleBridge/src/states/PlayGameState.cpp" -o /tmp/paths-upstream/PlayGameState.cpp
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o /tmp/paths-upstream/LICENSE
+          node scripts/ci-fetch-pinned-github.mjs "$src/TurtleBridge/src/entities/Player.cpp" -o /tmp/paths-upstream/Player.cpp
+          node scripts/ci-fetch-pinned-github.mjs "$src/TurtleBridge/src/states/PlayGameState.cpp" -o /tmp/paths-upstream/PlayGameState.cpp
           test "$(git hash-object /tmp/paths-upstream/LICENSE)" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
           test "$(git hash-object /tmp/paths-upstream/Player.cpp)" = 26df2668cdb1a9afd05d0f4cf0a667538b18e78b
           test "$(git hash-object /tmp/paths-upstream/PlayGameState.cpp)" = c8434c87df09d0668e18085f0d06a0d77ceeacd3
@@ -1374,8 +1378,8 @@ jobs:
       - name: Check CC0 named author, exact 1.02 scope and reproducible compiled state
         run: |
           upstream='https://raw.githubusercontent.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/141a47344c4a7b680205a714c70bc30b195f7271'
-          curl -fsS --retry 2 "$upstream/LICENSE.md" > /tmp/arc-pinned-license
-          curl -fsS --retry 2 "$upstream/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino" > /tmp/arc-pinned-102
+          node scripts/ci-fetch-pinned-github.mjs "$upstream/LICENSE.md" > /tmp/arc-pinned-license
+          node scripts/ci-fetch-pinned-github.mjs "$upstream/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino" > /tmp/arc-pinned-102
           test "$(git hash-object /tmp/arc-pinned-license)" = a4715202b3cbe87ad1a48c76e888631a0d89dec0
           test "$(git hash-object /tmp/arc-pinned-102)" = c51095da7e56d8cdc52890348b516e57a9370213
           sed -n '1,4p' /tmp/arc-pinned-102 | grep -F 'Created by @dima-78'
@@ -1395,9 +1399,9 @@ jobs:
         run: |
           author='https://raw.githubusercontent.com/aoneill01/gamebuino-solitaire/80f3f76c3c301f64e3d1fd976c1d6542a1100421'
           port='https://raw.githubusercontent.com/akkera102/08_gamebuino/a15b00a75273a519d0567775705999e74799b395'
-          curl -fSsL --retry 3 "$author/LICENSE" > /tmp/klon-license
-          curl -fSsL --retry 3 "$author/src/solitaire/solitaire.ino" > /tmp/klon-author.ino
-          curl -fSsL --retry 3 "$port/src/solitaire/solitaire.ino" > /tmp/klon-arduboy.ino
+          node scripts/ci-fetch-pinned-github.mjs "$author/LICENSE" > /tmp/klon-license
+          node scripts/ci-fetch-pinned-github.mjs "$author/src/solitaire/solitaire.ino" > /tmp/klon-author.ino
+          node scripts/ci-fetch-pinned-github.mjs "$port/src/solitaire/solitaire.ino" > /tmp/klon-arduboy.ino
           test "$(git hash-object /tmp/klon-license)" = 6666d6760c1b938254975739f4baf428d7859483
           test "$(git hash-object /tmp/klon-author.ino)" = 5bf31c92b2e92b55d638e5ebf24f192bc7188427
           test "$(git hash-object /tmp/klon-arduboy.ino)" = acf890bded78e2a1289fd9aab3c43c3c890d1c62
@@ -1421,7 +1425,7 @@ jobs:
 
       - name: Verify author sketch scope, Apache text, deterministic native and WASM
         run: |
-          curl -fsS --retry 2 'https://raw.githubusercontent.com/hartmann1301/MircoTank/1baad6c54ecc8e33da16eceda6677524811c0c46/MicroTank/MicroTank.ino' -o /tmp/snowline-upstream.ino
+          node scripts/ci-fetch-pinned-github.mjs 'https://raw.githubusercontent.com/hartmann1301/MircoTank/1baad6c54ecc8e33da16eceda6677524811c0c46/MicroTank/MicroTank.ino' -o /tmp/snowline-upstream.ino
           curl -fsS --retry 2 'https://www.apache.org/licenses/LICENSE-2.0.txt' -o /tmp/snowline-apache.txt
           test "$(git hash-object /tmp/snowline-upstream.ino)" = 094b5c54490fffe8350ba92d6230196c50fedc0e
           SNOWLINE_NATIVE=1 sh scripts/build-snowline-repair-cart.sh /tmp/snowline-native
@@ -1436,8 +1440,8 @@ jobs:
 
       - name: Verify Library Book Relay licensed source and deterministic core
         run: |
-          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/LICENSE' -o /tmp/library-license
-          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/arduboy_forest_trader.ino' -o /tmp/library-author
+          node scripts/ci-fetch-pinned-github.mjs 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/LICENSE' -o /tmp/library-license
+          node scripts/ci-fetch-pinned-github.mjs 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/arduboy_forest_trader.ino' -o /tmp/library-author
           test "$(git hash-object /tmp/library-license)" = dd79d092b140888581b1df19d9dc79609a93e397
           test "$(git hash-object /tmp/library-author)" = 1809493957a1290e9f1677006028eac1a06b6b48
           LIBRARY_NATIVE=1 sh scripts/build-library-book-relay.sh /tmp/library-native
@@ -1450,8 +1454,8 @@ jobs:
       - name: Verify scoped author license and build exact ball engine
         run: |
           up='https://raw.githubusercontent.com/BennettB123/Arduboy-2DMiniGolf/2c0a731f29ec775e307a09d599e5a194199c7d03'
-          curl -fsS --retry 2 "$up/LICENSE" -o /tmp/putt-up-license
-          curl -fsS --retry 2 "$up/src/Ball.h" -o /tmp/putt-up-ball
+          node scripts/ci-fetch-pinned-github.mjs "$up/LICENSE" -o /tmp/putt-up-license
+          node scripts/ci-fetch-pinned-github.mjs "$up/src/Ball.h" -o /tmp/putt-up-ball
           test "$(git hash-object /tmp/putt-up-license)" = ab89b0029b18f025f611b3fda87c0979792f09dc
           test "$(git hash-object /tmp/putt-up-ball)" = 353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde
           cmp /tmp/putt-up-license public/arcade/moonlight-mini-putt/COPYING.txt
@@ -1466,8 +1470,8 @@ jobs:
       - name: Check exact provenance and reproduce import-free flight core
         run: |
           src='https://raw.githubusercontent.com/jaychugstein/Escape-From-Earth/f9ef1ff465702cd3f73607b8a1fac4ec128669b2'
-          curl -fSsL --retry 3 "$src/LICENSE" -o /tmp/windward-mit.txt
-          curl -fSsL --retry 3 "$src/EscapeFromEarth/EscapeFromEarth.ino" -o /tmp/windward-source.ino
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o /tmp/windward-mit.txt
+          node scripts/ci-fetch-pinned-github.mjs "$src/EscapeFromEarth/EscapeFromEarth.ino" -o /tmp/windward-source.ino
           test "$(git hash-object /tmp/windward-mit.txt)" = bd1560bca414c4fea38f5817508f22d29cd35d53
           test "$(git hash-object /tmp/windward-source.ino)" = 837c8d168f5ff11d4a9c4609bf00b50938170dd5
           cmp /tmp/windward-mit.txt public/arcade/windward-ring-flight/COPYING.txt
@@ -1485,8 +1489,8 @@ jobs:
 
       - name: Pin MIT source, prove routes and deterministic byte parity
         run: |
-          curl -fsS --retry 2 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/LICENSE.txt' -o /tmp/phase-license
-          curl -fsS --retry 2 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/poitto/Game.cpp' -o /tmp/phase-author
+          node scripts/ci-fetch-pinned-github.mjs 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/LICENSE.txt' -o /tmp/phase-license
+          node scripts/ci-fetch-pinned-github.mjs 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/poitto/Game.cpp' -o /tmp/phase-author
           test "$(git hash-object /tmp/phase-license)" = ab23852cf3760058016f55f33108f54a67ab2469
           test "$(git hash-object /tmp/phase-author)" = bea70602964dff923f2e3ad3f02f0764eb35a77f
           PHASE_NATIVE=1 sh scripts/build-phase-rail-workshop.sh /tmp/phase-native
@@ -1500,8 +1504,8 @@ jobs:
       - name: Verify Memory Post scoped MIT source and exact deterministic core
         run: |
           src=https://raw.githubusercontent.com/madya121/TNTANK/3a9bcdbd53c67adbb0bb00e55919442a0bc3807e
-          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/post-author-license
-          curl -fsS --retry 2 "$src/TNTANK/Scenes/Game.cpp" -o /tmp/post-author-rules
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o /tmp/post-author-license
+          node scripts/ci-fetch-pinned-github.mjs "$src/TNTANK/Scenes/Game.cpp" -o /tmp/post-author-rules
           test "$(git hash-object /tmp/post-author-license)" = 0e56f89de23da3472f81209e9ec6cd8ccba97300
           test "$(git hash-object /tmp/post-author-rules)" = 306a003c766b5b77e5ae24f8830027361b2776f9
           cmp /tmp/post-author-license public/arcade/starlight-memory-post/COPYING.txt
@@ -1513,8 +1517,8 @@ jobs:
       - name: Verify Sunbeam arithmetic MIT pin and packaged deterministic core
         run: |
           p=https://raw.githubusercontent.com/FrankVanDeVen/Calculate/cda5dc7ef64773c9949fe102e9e03b6209dfb84e
-          curl -fsS --retry 2 "$p/LICENSE" -o /tmp/calculate-license
-          curl -fsS --retry 2 "$p/Calculate.ino" -o /tmp/calculate-sketch
+          node scripts/ci-fetch-pinned-github.mjs "$p/LICENSE" -o /tmp/calculate-license
+          node scripts/ci-fetch-pinned-github.mjs "$p/Calculate.ino" -o /tmp/calculate-sketch
           test "$(git hash-object /tmp/calculate-license)" = 9887401fa858ccb8e9ca484ad8e4f27b79cba514
           test "$(git hash-object /tmp/calculate-sketch)" = 1200f804dafb249193afa43e999b3f6d0ccc58e6
           cmp /tmp/calculate-license public/arcade/sunbeam-sums/COPYING.txt
@@ -1531,9 +1535,9 @@ jobs:
       - name: Verify exact scoped Road Trip provenance and the packaged Dawn kernel
         run: |
           src=https://raw.githubusercontent.com/Press-Play-On-Tape/RoadTrip/3247b166dba51ef66141c38f0b0f5fa3974f4b2b
-          curl -fsSL --retry 2 "$src/LICENSE" -o /tmp/dawn-license
-          curl -fsSL --retry 2 "$src/src/entities/Car.h" -o /tmp/dawn-gear
-          curl -fsSL --retry 2 "$src/RoadTrip_Play.ino" -o /tmp/dawn-game
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o /tmp/dawn-license
+          node scripts/ci-fetch-pinned-github.mjs "$src/src/entities/Car.h" -o /tmp/dawn-gear
+          node scripts/ci-fetch-pinned-github.mjs "$src/RoadTrip_Play.ino" -o /tmp/dawn-game
           test "$(git hash-object /tmp/dawn-license)" = c1c83152f736d571951ea1cf0419bd913f185c6d
           test "$(git hash-object /tmp/dawn-gear)" = 5f710008620d729e23a842ac493144cfe9068f0e
           test "$(git hash-object /tmp/dawn-game)" = 9c67f692320992076d877cb3f270ef05315b640d
@@ -1549,8 +1553,8 @@ jobs:
       - name: Verify scoped Psi Colo and reproduce the packaged Prism kernel
         run: |
           base=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/obono-prism-mit"
-          curl -fsS --retry 3 "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/obono-prism-mit"
+          node scripts/ci-fetch-pinned-github.mjs "$base/psicolo/game.cpp" -o "$RUNNER_TEMP/psicolo-source"
           test "$(git hash-object "$RUNNER_TEMP/obono-prism-mit")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/psicolo-source")" = 4b61508dda6a8cd3cf4a9015c67a2b343bd8673b
           cmp "$RUNNER_TEMP/obono-prism-mit" public/arcade/prism-seal-bench/COPYING.txt
@@ -1562,8 +1566,8 @@ jobs:
       - name: Verify scoped Star Honor and reproduce the packaged Lighthouse kernel
         run: |
           url=https://raw.githubusercontent.com/wvillanueva/StarHonor/0d1dfbe6cf6c30c1acda67cf7e405dc0d93845d5
-          curl -fsSL --retry 3 "$url/LICENSE" -o "$RUNNER_TEMP/lantern-license"
-          curl -fsSL --retry 3 "$url/StarHonor.ino" -o "$RUNNER_TEMP/lantern-upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$url/LICENSE" -o "$RUNNER_TEMP/lantern-license"
+          node scripts/ci-fetch-pinned-github.mjs "$url/StarHonor.ino" -o "$RUNNER_TEMP/lantern-upstream"
           test "$(git hash-object "$RUNNER_TEMP/lantern-license")" = 23632a60431d8bc16466922dfb2accf943997401
           test "$(git hash-object "$RUNNER_TEMP/lantern-upstream")" = 23f93a476f4ddda22cfc236acd3c89fe9ab3910d
           cmp "$RUNNER_TEMP/lantern-license" public/arcade/lantern-circuit/COPYING.txt
@@ -1575,8 +1579,8 @@ jobs:
       - name: Verify scoped Flood Fill and reproduce the packaged Canal kernel
         run: |
           base=https://raw.githubusercontent.com/garyfranz/arduboy_floodfill/4680ed8decf8ecbc644218598e03d8713d58cf4a
-          curl -fsS --retry 3 "$base/LICENSE.md" -o "$RUNNER_TEMP/canal-mit"
-          curl -fsS --retry 3 "$base/arduboy_floodfill.ino" -o "$RUNNER_TEMP/canal-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE.md" -o "$RUNNER_TEMP/canal-mit"
+          node scripts/ci-fetch-pinned-github.mjs "$base/arduboy_floodfill.ino" -o "$RUNNER_TEMP/canal-source"
           test "$(git hash-object "$RUNNER_TEMP/canal-mit")" = db0e373f7c503a25627a55edde82e5eb9dee19fe
           test "$(git hash-object "$RUNNER_TEMP/canal-source")" = 0cf3b938c567e821f1886786209ff16cc8b3f14a
           cmp "$RUNNER_TEMP/canal-mit" public/arcade/canal-colorworks/COPYING.txt
@@ -1588,8 +1592,8 @@ jobs:
       - name: Verify scoped optical hold-release source (Apache) and exact packaged engine
         run: |
           base=https://raw.githubusercontent.com/NoobGeek-Ilia/BladeRunner/cf6db4e496175cd11237787294fd6523271fa83a
-          curl -fsSL --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/lens-apache"
-          curl -fsSL --retry 3 "$base/BladeRunner.ino" -o "$RUNNER_TEMP/lens-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/lens-apache"
+          node scripts/ci-fetch-pinned-github.mjs "$base/BladeRunner.ino" -o "$RUNNER_TEMP/lens-source"
           test "$(git hash-object "$RUNNER_TEMP/lens-apache")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64
           test "$(git hash-object "$RUNNER_TEMP/lens-source")" = f89576bb58aba26ff8b56721b6a186c87b86ae6e
           cmp "$RUNNER_TEMP/lens-apache" public/arcade/observatory-lens/COPYING.txt
@@ -1601,8 +1605,8 @@ jobs:
       - name: Verify scoped Arduventure initiative and reproduce the packaged Tailwind kernel
         run: |
           base=https://raw.githubusercontent.com/T-arg/ID-46-Arduventure/f4d97fc19d14f207e6f385145c6a853ff2b6cba2
-          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/tailwind-mit"
-          curl -fsS --retry 3 "$base/ARDU_AB/battles.h" -o "$RUNNER_TEMP/tailwind-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/tailwind-mit"
+          node scripts/ci-fetch-pinned-github.mjs "$base/ARDU_AB/battles.h" -o "$RUNNER_TEMP/tailwind-source"
           test "$(git hash-object "$RUNNER_TEMP/tailwind-mit")" = eb6bd047b4a5e273993f42a3f95faf97d4e20811
           test "$(git hash-object "$RUNNER_TEMP/tailwind-source")" = dd6425856d1f84e48328d8d7d6548edf8c5f8cc1
           cmp "$RUNNER_TEMP/tailwind-mit" public/arcade/tailwind-handoff-lab/COPYING.txt
@@ -1614,8 +1618,8 @@ jobs:
       - name: Verify scoped Dark Star CC0 stopping rules and packaged Frostglass engine
         run: |
           base=https://raw.githubusercontent.com/MrBlinky/DarkStar/29e6273b90d54659b731ceae06b54e0c1dae33d5
-          curl -fsSL --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/frost-cc0"
-          curl -fsSL --retry 3 "$base/darkstar/game.h" -o "$RUNNER_TEMP/frost-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/frost-cc0"
+          node scripts/ci-fetch-pinned-github.mjs "$base/darkstar/game.h" -o "$RUNNER_TEMP/frost-source"
           test "$(git hash-object "$RUNNER_TEMP/frost-cc0")" = 354f1e04f1247b3ddcbfc83b7519594d0f1ba261
           test "$(git hash-object "$RUNNER_TEMP/frost-source")" = 39ce631cfb66b065701a62806e7b8ac4e944f022
           cmp "$RUNNER_TEMP/frost-cc0" public/arcade/frostglass-twin-dock/COPYING.txt
@@ -1627,9 +1631,9 @@ jobs:
       - name: Verify scoped Cribbage totals and reproduce the packaged Orbit Ledger kernel
         run: |
           base=https://raw.githubusercontent.com/Press-Play-On-Tape/Cribbage/c8f5f5b15ccc53405c971d113cc6e74546b4c8d5
-          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/orbit-bsd"
-          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Utils.cpp" -o "$RUNNER_TEMP/orbit-tally"
-          curl -fsS --retry 3 "$base/Cribbage/src/states/PlayGameState_Update.cpp" -o "$RUNNER_TEMP/orbit-cap"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/orbit-bsd"
+          node scripts/ci-fetch-pinned-github.mjs "$base/Cribbage/src/states/PlayGameState_Utils.cpp" -o "$RUNNER_TEMP/orbit-tally"
+          node scripts/ci-fetch-pinned-github.mjs "$base/Cribbage/src/states/PlayGameState_Update.cpp" -o "$RUNNER_TEMP/orbit-cap"
           test "$(git hash-object "$RUNNER_TEMP/orbit-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
           test "$(git hash-object "$RUNNER_TEMP/orbit-tally")" = 995c43efe1208c24ad078fec3af9ddc635c1017c
           test "$(git hash-object "$RUNNER_TEMP/orbit-cap")" = cd4fb16f09b3be1a560fc0092d717dba0c1b4e05
@@ -1642,8 +1646,8 @@ jobs:
         run: |
           set -euo pipefail
           url=https://raw.githubusercontent.com/phoboslab/arduboy-games/de5e8589f20aeb48179b459172e0971f136dbc57
-          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/acorn-license
-          curl -fsSL --retry 2 "$url/crate-confusion/game.cpp" -o /tmp/acorn-upstream
+          node scripts/ci-fetch-pinned-github.mjs "$url/LICENSE" -o /tmp/acorn-license
+          node scripts/ci-fetch-pinned-github.mjs "$url/crate-confusion/game.cpp" -o /tmp/acorn-upstream
           test "$(git hash-object /tmp/acorn-license)" = b9fad08ad1b366542f0cc7366701895372a328f4
           test "$(git hash-object /tmp/acorn-upstream)" = 58670dd2d1becc943cdbfe22a3abf1148265ec7e
           cmp /tmp/acorn-license vendor/phoboslab-acorn-scope/COPYING.txt
@@ -1659,8 +1663,8 @@ jobs:
       - name: Verify Tony Mamacos MIT scope and reproduce the Ribbon Duet core
         run: |
           base=https://raw.githubusercontent.com/tonym128/stickfighter/deb2492720c4dc15427a72f9516116ada189438e
-          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/mamacos-mit"
-          curl -fsS --retry 3 "$base/Game.cpp" -o "$RUNNER_TEMP/mamacos-game"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/mamacos-mit"
+          node scripts/ci-fetch-pinned-github.mjs "$base/Game.cpp" -o "$RUNNER_TEMP/mamacos-game"
           test "$(git hash-object "$RUNNER_TEMP/mamacos-mit")" = 719e369e23b27b279afb13d1b3efd2e19907f05c
           test "$(git hash-object "$RUNNER_TEMP/mamacos-game")" = de5874265296ce9a633049bb310a14000dbcf109
           cmp "$RUNNER_TEMP/mamacos-mit" public/arcade/ribbon-duet/COPYING.txt
@@ -1672,8 +1676,8 @@ jobs:
         run: |
           set -euo pipefail
           url=https://raw.githubusercontent.com/jonthysell/ArduLO/34d3b87a235dcedb682dcad9b9f95ed575650963
-          curl -fsSL --retry 2 "$url/LICENSE.md" -o /tmp/shadow-license
-          curl -fsSL --retry 2 "$url/src/ArduLO/GameEngine.cpp" -o /tmp/shadow-upstream
+          node scripts/ci-fetch-pinned-github.mjs "$url/LICENSE.md" -o /tmp/shadow-license
+          node scripts/ci-fetch-pinned-github.mjs "$url/src/ArduLO/GameEngine.cpp" -o /tmp/shadow-upstream
           test "$(git hash-object /tmp/shadow-license)" = 31f13dec44047743ff03f8448ad971c0717c5d52
           test "$(git hash-object /tmp/shadow-upstream)" = 8d1d8376effa46d2495ebffb983e5a68fe75f5ea
           cmp /tmp/shadow-license vendor/thysell-shadow-scope/COPYING.txt
@@ -1689,8 +1693,8 @@ jobs:
       - name: Verify Arduboy AstaroK notice and reproducible independent Cloud Notebook core
         run: |
           base=https://raw.githubusercontent.com/Press-Play-On-Tape/The-Curse-Of-AstaroK/0403de7b8948b16512d55252110cc8e3ccf05d81
-          curl -fsS --retry 3 "$base/LICENSE" -o "$RUNNER_TEMP/cloud-bsd"
-          curl -fsS --retry 3 "$base/Curse/Curse_PlayGameState_Update.ino" -o "$RUNNER_TEMP/cloud-source"
+          node scripts/ci-fetch-pinned-github.mjs "$base/LICENSE" -o "$RUNNER_TEMP/cloud-bsd"
+          node scripts/ci-fetch-pinned-github.mjs "$base/Curse/Curse_PlayGameState_Update.ino" -o "$RUNNER_TEMP/cloud-source"
           test "$(git hash-object "$RUNNER_TEMP/cloud-bsd")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
           test "$(git hash-object "$RUNNER_TEMP/cloud-source")" = 7ffad2e6612147bec1ab4f27b1da2e2e312b7a0c
           cmp "$RUNNER_TEMP/cloud-bsd" public/arcade/cloud-notebook/COPYING.txt
@@ -1702,8 +1706,8 @@ jobs:
         run: |
           set -euo pipefail
           url=https://raw.githubusercontent.com/serisman/arduboy-hangman/da1825fb509b5b44d1fea67d931d4f535a240608
-          curl -fsSL --retry 2 "$url/LICENSE" -o /tmp/word-window-license
-          curl -fsSL --retry 2 "$url/Hangman/Hangman.ino" -o /tmp/word-window-upstream
+          node scripts/ci-fetch-pinned-github.mjs "$url/LICENSE" -o /tmp/word-window-license
+          node scripts/ci-fetch-pinned-github.mjs "$url/Hangman/Hangman.ino" -o /tmp/word-window-upstream
           test "$(git hash-object /tmp/word-window-license)" = 214c9993fc868bcf2545d99dcb37765774b74255
           test "$(git hash-object /tmp/word-window-upstream)" = 12b518c0c86e7aeec51a6c72728e721fc69aa43d
           cmp /tmp/word-window-license vendor/serisman-word-window/COPYING.txt
@@ -1720,9 +1724,9 @@ jobs:
         run: |
           set -euo pipefail
           src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/bracket-MIT"
-          curl -fsSL --retry 2 "$src/reversi/info.json" -o "$RUNNER_TEMP/bracket-author"
-          curl -fsSL --retry 2 "$src/reversi/game.cpp" -o "$RUNNER_TEMP/bracket-rule"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/bracket-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/reversi/info.json" -o "$RUNNER_TEMP/bracket-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/reversi/game.cpp" -o "$RUNNER_TEMP/bracket-rule"
           test "$(git hash-object "$RUNNER_TEMP/bracket-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/bracket-author")" = a8a07be48061055ccf3a01974d1684d128c25c85
           test "$(git hash-object "$RUNNER_TEMP/bracket-rule")" = b4f384b986b713245a074974e5dff4e4f517e886
@@ -1736,9 +1740,9 @@ jobs:
         run: |
           set -euo pipefail
           src=https://raw.githubusercontent.com/eried/ArduboyBackToTheJungle/c3af5436e9f565091dd5f0b82f7597fa46a1cabf
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/parcel-license"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/parcel-author"
-          curl -fsSL --retry 2 "$src/back2jungle/game.ino" -o "$RUNNER_TEMP/parcel-rules"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/parcel-license"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/parcel-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/back2jungle/game.ino" -o "$RUNNER_TEMP/parcel-rules"
           test "$(git hash-object "$RUNNER_TEMP/parcel-license")" = ad36efa3293e688e9d071720384435ba31d7b384
           test "$(git hash-object "$RUNNER_TEMP/parcel-author")" = 796c98533c4e303255d29d0a1cbbd1516be6ffb3
           test "$(git hash-object "$RUNNER_TEMP/parcel-rules")" = 5296bc4c4a0d04d56bd8679184effe73c32e1281
@@ -1754,9 +1758,9 @@ jobs:
           sh scripts/build-quiet-moon-landing.sh "$RUNNER_TEMP/moon.wasm"
           cmp "$RUNNER_TEMP/moon.wasm" public/arcade/quiet-moon-landing/core.wasm
           src=https://raw.githubusercontent.com/Karl-Williams/Lunar-Lander-Artemis-IV/bbee412dfe50890da2bea44dac25adbbafa3d60a
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/moon-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/moon-author"
-          curl -fsSL --retry 2 "$src/LunarLanderArtemis_V1.ino" -o "$RUNNER_TEMP/moon-scope"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/moon-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/moon-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LunarLanderArtemis_V1.ino" -o "$RUNNER_TEMP/moon-scope"
           test "$(git hash-object "$RUNNER_TEMP/moon-MIT")" = 409531abe439be1536c2a9566941fc4495320f46
           test "$(git hash-object "$RUNNER_TEMP/moon-author")" = 25a3e8977142711788d5d38c106523ece2758fa5
           test "$(git hash-object "$RUNNER_TEMP/moon-scope")" = 4f32ea13f14052c1fdbcf8ea3ced50190bba22bb
@@ -1770,9 +1774,9 @@ jobs:
           sh scripts/build-kitten-balloon-relay.sh "$RUNNER_TEMP/balloon.wasm"
           cmp "$RUNNER_TEMP/balloon.wasm" public/arcade/kitten-balloon-relay/core.wasm
           source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/balloon-MIT"
-          curl -fsSL --retry 2 "$source/chribocchi/info.json" -o "$RUNNER_TEMP/balloon-info"
-          curl -fsSL --retry 2 "$source/chribocchi/game.cpp" -o "$RUNNER_TEMP/balloon-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/balloon-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/chribocchi/info.json" -o "$RUNNER_TEMP/balloon-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/chribocchi/game.cpp" -o "$RUNNER_TEMP/balloon-orig"
           test "$(git hash-object "$RUNNER_TEMP/balloon-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/balloon-info")" = 3400067d539056314dc5daf067fdbcc65d4781c1
           test "$(git hash-object "$RUNNER_TEMP/balloon-orig")" = 0da2d7f01a67df187a01c86e0726d743979fd5b3
@@ -1786,8 +1790,8 @@ jobs:
           sh scripts/build-star-number-grid.sh "$RUNNER_TEMP/grid.wasm"
           cmp "$RUNNER_TEMP/grid.wasm" public/arcade/star-number-grid/core.wasm
           source=https://raw.githubusercontent.com/neilsunw/sudoku_AB_v11/53cb4ae1d310fd46892b09e19e7f7f1649220e91
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/sudoku-readme"
-          curl -fsSL --retry 2 "$source/sudoku_AB_v11.ino" -o "$RUNNER_TEMP/sudoku-upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/sudoku-readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/sudoku_AB_v11.ino" -o "$RUNNER_TEMP/sudoku-upstream"
           test "$(git hash-object "$RUNNER_TEMP/sudoku-readme")" = 36837fad32f57b9bcc32a69f1deb091b1bbc0e51
           test "$(git hash-object "$RUNNER_TEMP/sudoku-upstream")" = da085577d0ff4a957e5669a9f7502e8425dac86a
           test "$(sed -n '1195p' "$RUNNER_TEMP/sudoku-upstream")" = '        // check for unused numbers (row, col, box)'
@@ -1801,9 +1805,9 @@ jobs:
           sh scripts/build-forkline-rally.sh "$RUNNER_TEMP/fork.wasm"
           cmp "$RUNNER_TEMP/fork.wasm" public/arcade/forkline-rally/core.wasm
           source=https://raw.githubusercontent.com/pmwasson/Randocity/42e9b7e0fe0e17ee231f43577b222288306be238
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/fork-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/fork-README"
-          curl -fsSL --retry 2 "$source/Randocity.ino" -o "$RUNNER_TEMP/fork-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/fork-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/fork-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/Randocity.ino" -o "$RUNNER_TEMP/fork-orig"
           test "$(git hash-object "$RUNNER_TEMP/fork-MIT")" = 0e97f87fcbff49afd9d7572019b1f148ccf8f40f
           test "$(git hash-object "$RUNNER_TEMP/fork-README")" = 8afcec69128cedb8e157f1bc47429a956eb1e4af
           test "$(git hash-object "$RUNNER_TEMP/fork-orig")" = c2c4adc3cfd72872207dd40276fdd264c3db0122
@@ -1817,9 +1821,9 @@ jobs:
           sh scripts/build-prism-imprint-hall.sh "$RUNNER_TEMP/prism.wasm"
           cmp "$RUNNER_TEMP/prism.wasm" public/arcade/prism-imprint-hall/core.wasm
           src=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/prism-MIT"
-          curl -fsSL --retry 2 "$src/lasers/info.json" -o "$RUNNER_TEMP/prism-author"
-          curl -fsSL --retry 2 "$src/lasers/game.cpp" -o "$RUNNER_TEMP/prism-scope"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/prism-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/lasers/info.json" -o "$RUNNER_TEMP/prism-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/lasers/game.cpp" -o "$RUNNER_TEMP/prism-scope"
           test "$(git hash-object "$RUNNER_TEMP/prism-MIT")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/prism-author")" = 9f8fc79b82f36ce6a32d3c70567a896861152242
           test "$(git hash-object "$RUNNER_TEMP/prism-scope")" = 3e77ee79a38e36226faca490cc304c98ea086ca4
@@ -1833,9 +1837,9 @@ jobs:
           sh scripts/build-dusk-aviary-guide.sh "$RUNNER_TEMP/aviary.wasm"
           cmp "$RUNNER_TEMP/aviary.wasm" public/arcade/dusk-aviary-guide/core.wasm
           source=https://raw.githubusercontent.com/Press-Play-On-Tape/Lion/022ba38165c4d117ba54f8cd3f8da453e8e0e79e
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/aviary-BSD"
-          curl -fsSL --retry 2 "$source/Lion.ino" -o "$RUNNER_TEMP/aviary-info"
-          curl -fsSL --retry 2 "$source/Lion_PlayGame.ino" -o "$RUNNER_TEMP/aviary-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/aviary-BSD"
+          node scripts/ci-fetch-pinned-github.mjs "$source/Lion.ino" -o "$RUNNER_TEMP/aviary-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/Lion_PlayGame.ino" -o "$RUNNER_TEMP/aviary-orig"
           test "$(git hash-object "$RUNNER_TEMP/aviary-BSD")" = 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b
           test "$(git hash-object "$RUNNER_TEMP/aviary-info")" = c92e2065587e40b2d08261e93c29f4e50c3ee331
           test "$(git hash-object "$RUNNER_TEMP/aviary-orig")" = fbec436dbfc45f97b2879da8b1fbb730f49b939e
@@ -1849,9 +1853,9 @@ jobs:
           sh scripts/build-sunset-tesserae-box.sh "$RUNNER_TEMP/grid.wasm"
           cmp "$RUNNER_TEMP/grid.wasm" public/arcade/sunset-tesserae-box/core.wasm
           source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/samegame/info.json" -o "$RUNNER_TEMP/info"
-          curl -fsSL --retry 2 "$source/samegame/game.cpp" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/samegame/info.json" -o "$RUNNER_TEMP/info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/samegame/game.cpp" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/info")" = 29dfed580435ee7d0b716498fd34fb59c4293f76
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = a6f8ddf4a04e381fdbd13c651150df7e4aebf1f0
@@ -1865,9 +1869,9 @@ jobs:
           sh scripts/build-livewire-lantern.sh "$RUNNER_TEMP/wire.wasm"
           cmp "$RUNNER_TEMP/wire.wasm" public/arcade/livewire-lantern/core.wasm
           source=https://raw.githubusercontent.com/graziel666/Cooties-Attack/ddab578a2923efba7322ee8081e9d5a7d25dbcac
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/wire-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/wire-README"
-          curl -fsSL --retry 2 "$source/cooties/game.h" -o "$RUNNER_TEMP/wire-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/wire-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/wire-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/cooties/game.h" -o "$RUNNER_TEMP/wire-orig"
           test "$(git hash-object "$RUNNER_TEMP/wire-MIT")" = a6dd90aefc8eb8fff930a421940caee165dbb9f5
           test "$(git hash-object "$RUNNER_TEMP/wire-README")" = 2d269841649ad927a5e1a6b475d9063f22afb05c
           test "$(git hash-object "$RUNNER_TEMP/wire-orig")" = 311d417a8def31bdafbd23a152935d2ed4419def
@@ -1877,9 +1881,9 @@ jobs:
       - name: Verify pinned author BSD and independent survey kernel
         run: |
           src=https://raw.githubusercontent.com/Garage-Collective/Dark-And-Under/7dd8f6a03eb179cec12ebc9261ddcb7a88259ce5
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/ebbtide-BSD"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/ebbtide-author"
-          curl -fsSL --retry 2 "$src/Dark-And-Under/DarkUnder_Play.ino" -o "$RUNNER_TEMP/ebbtide-scope"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/ebbtide-BSD"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/ebbtide-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/Dark-And-Under/DarkUnder_Play.ino" -o "$RUNNER_TEMP/ebbtide-scope"
           test "$(git hash-object "$RUNNER_TEMP/ebbtide-BSD")" = 09d493bf1fc257505c1336f3f87425568ab9da3c
           test "$(git hash-object "$RUNNER_TEMP/ebbtide-author")" = 3a24894ca65fa3cc4c1e36c82944ac673403922a
           test "$(git hash-object "$RUNNER_TEMP/ebbtide-scope")" = b145eaa3ba526ec0180234fb2923d1a4a3369c5b
@@ -1895,9 +1899,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all authored courts
         run: |
           source=https://raw.githubusercontent.com/FrankVanDeVen/AthleticBoy/7025f0458cf5f712bf25b9fe7478b903cc7b4cbc
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/footwork-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/footwork-info"
-          curl -fsSL --retry 2 "$source/AthleticBoy.ino" -o "$RUNNER_TEMP/footwork-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/footwork-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/footwork-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/AthleticBoy.ino" -o "$RUNNER_TEMP/footwork-orig"
           test "$(git hash-object "$RUNNER_TEMP/footwork-MIT")" = 3b1b7040e8ea12d37529a3f0b29ed3cb7de3b4e6
           test "$(git hash-object "$RUNNER_TEMP/footwork-info")" = dbdfe8a1ffcaef0efdb23f87185be686f2112359
           test "$(git hash-object "$RUNNER_TEMP/footwork-orig")" = fd2d22c5489719a2d33a0136c266f900a0caa7db
@@ -1914,9 +1918,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/FrankVanDeVen/Slide-XL/0b0b1606bdc1be45070ea8cd1b8d24c3089c8d7e
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
-          curl -fsSL --retry 2 "$source/Slide-XL.ino" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/Slide-XL.ino" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = 9887401fa858ccb8e9ca484ad8e4f27b79cba514
           test "$(git hash-object "$RUNNER_TEMP/readme")" = a27c8bb6dcb87f95c06e19b30a0c28eeaf17820e
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = b4e21a466e8347bb38018bc99b85e02658fc4c71
@@ -1935,13 +1939,13 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight courses
         run: |
           source=https://raw.githubusercontent.com/waday/to/7963735f536276affbcf964f80ca3f14d41b392f
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/mist-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/mist-README"
-          curl -fsSL --retry 2 "$source/actor.cpp" -o "$RUNNER_TEMP/mist-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/mist-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/mist-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/actor.cpp" -o "$RUNNER_TEMP/mist-orig"
           test "$(git hash-object "$RUNNER_TEMP/mist-MIT")" = 810036457082ecaa4ff6a180bee07e8d9db66f5a
           test "$(git hash-object "$RUNNER_TEMP/mist-README")" = 29d27aed08d4367dda0155615c4869ca7033ca69
           test "$(git hash-object "$RUNNER_TEMP/mist-orig")" = ee896a246c07fd3c80946fc0c1d18c8fc07f6927
-          curl -fsSL --retry 2 "https://raw.githubusercontent.com/d371ed/i4arduboy/60e156f4a01d1db1a71d990f2577496eebd43bdb/LICENSE" -o "$RUNNER_TEMP/mist-lineage"
+          node scripts/ci-fetch-pinned-github.mjs "https://raw.githubusercontent.com/d371ed/i4arduboy/60e156f4a01d1db1a71d990f2577496eebd43bdb/LICENSE" -o "$RUNNER_TEMP/mist-lineage"
           test "$(git hash-object "$RUNNER_TEMP/mist-lineage")" = d2b17d0bcbf36d0ddde8b97dc3de2a6179ef1d89
           cmp "$RUNNER_TEMP/mist-lineage" public/arcade/mist-canopy-lab/NOTICE.txt
           cmp "$RUNNER_TEMP/mist-MIT" public/arcade/mist-canopy-lab/COPYING.txt
@@ -1956,9 +1960,9 @@ jobs:
       - name: Verify pinned author MIT and independent atlas kernel
         run: |
           src=https://raw.githubusercontent.com/tuxinator2009/ShatteredLands/2b67b479b4090e893d6864d7d4c604692fec0033
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/fold-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/fold-author"
-          curl -fsSL --retry 2 "$src/SLEngine/game.h" -o "$RUNNER_TEMP/fold-scope"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/fold-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/fold-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/SLEngine/game.h" -o "$RUNNER_TEMP/fold-scope"
           test "$(git hash-object "$RUNNER_TEMP/fold-MIT")" = 76ddd49017d5628476a950c0a95e95bd8054864a
           test "$(git hash-object "$RUNNER_TEMP/fold-author")" = 9aa528693aab08f8562a7c393630d1bfac3feab7
           test "$(git hash-object "$RUNNER_TEMP/fold-scope")" = 51aca8d7bf24fdd60672a5d54c052f881b7dc1c0
@@ -1974,9 +1978,9 @@ jobs:
       - name: Match upstream BSD author evidence and exercise all authored rooms
         run: |
           source=https://raw.githubusercontent.com/franalvarez21/TowerOfPain/3b34f9e104e9c7c625409c68279eb7e7020dfa10
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/nook-BSD"
-          curl -fsSL --retry 2 "$source/TowerOfPain/TowerOfPain.ino" -o "$RUNNER_TEMP/nook-info"
-          curl -fsSL --retry 2 "$source/TowerOfPain/src/menus/BattleMenu.h" -o "$RUNNER_TEMP/nook-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/nook-BSD"
+          node scripts/ci-fetch-pinned-github.mjs "$source/TowerOfPain/TowerOfPain.ino" -o "$RUNNER_TEMP/nook-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/TowerOfPain/src/menus/BattleMenu.h" -o "$RUNNER_TEMP/nook-orig"
           test "$(git hash-object "$RUNNER_TEMP/nook-BSD")" = 6a38b50ab4552acb5aaefeec9680edf63d074652
           test "$(git hash-object "$RUNNER_TEMP/nook-info")" = 409c40dd0e56fcbd86ba5201a83d95f9e12ffae4
           test "$(git hash-object "$RUNNER_TEMP/nook-orig")" = f8d87b933fd53760451d75195bec7042ceb2e499
@@ -1993,9 +1997,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/Glitsch3n/arduboy-game-collection/b1ffab7e4f2591c93b18380d4ff6eb3011a71bac
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
-          curl -fsSL --retry 2 "$source/RowFarm/Player.h" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/RowFarm/Player.h" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = a3010921c90c3407da82f951e7d03e496419dd69
           test "$(git hash-object "$RUNNER_TEMP/readme")" = ff1ff435b91fd29cd84d56fa21f02fc9e312ea40
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = 8c41d4134647078bcdc1d256098b399db4b5d1fb
@@ -2014,9 +2018,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight courses
         run: |
           source=https://raw.githubusercontent.com/DLeinHellios/arduboy-phos/db52dd0c48a9c058ebb5c55d4e211546845ac5a9
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/warp-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/warp-README"
-          curl -fsSL --retry 2 "$source/game.h" -o "$RUNNER_TEMP/warp-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/warp-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/warp-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/game.h" -o "$RUNNER_TEMP/warp-orig"
           test "$(git hash-object "$RUNNER_TEMP/warp-MIT")" = a99d5828623483af71291f8169c71b3e5f4f0ec5
           test "$(git hash-object "$RUNNER_TEMP/warp-README")" = 8998cac1529742fdeb64961b80e1f6ffd4ee7c5c
           test "$(git hash-object "$RUNNER_TEMP/warp-orig")" = 7830d597da11773163dcb019a86e118e32c53e36
@@ -2033,10 +2037,10 @@ jobs:
       - name: Verify pinned author MIT and independent moss kernel
         run: |
           src=https://raw.githubusercontent.com/fuopy/glove/81e9988fea3fc68edc984260b17d6f52beb5d497
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/moss-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/moss-author"
-          curl -fsSL --retry 2 "$src/explorer.cpp" -o "$RUNNER_TEMP/moss-scope"
-          curl -fsSL --retry 2 "$src/treasure.cpp" -o "$RUNNER_TEMP/moss-grant"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/moss-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/moss-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/explorer.cpp" -o "$RUNNER_TEMP/moss-scope"
+          node scripts/ci-fetch-pinned-github.mjs "$src/treasure.cpp" -o "$RUNNER_TEMP/moss-grant"
           test "$(git hash-object "$RUNNER_TEMP/moss-MIT")" = 59b5980c610a11e2ba874d40ec6953c0841aa285
           test "$(git hash-object "$RUNNER_TEMP/moss-author")" = 248317c9a9d0054f0cbb4ae634ddead25951bd2c
           test "$(git hash-object "$RUNNER_TEMP/moss-scope")" = a98cb3929efcf541fda716cb0e95e3f58869e6aa
@@ -2053,9 +2057,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all authored plazas
         run: |
           source=https://raw.githubusercontent.com/msanatan/TheSocialDistanceGame/025e8662092a5b553461d9688a053f33d9774d62
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/guide-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/guide-info"
-          curl -fsSL --retry 2 "$source/TheSocialDistanceGame.ino" -o "$RUNNER_TEMP/guide-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/guide-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/guide-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/TheSocialDistanceGame.ino" -o "$RUNNER_TEMP/guide-orig"
           test "$(git hash-object "$RUNNER_TEMP/guide-MIT")" = 635ca080c00468a577b1b1b440d87b66faba75c0
           test "$(git hash-object "$RUNNER_TEMP/guide-info")" = 048097ecf5db52925d058dd61594ae85a7340359
           test "$(git hash-object "$RUNNER_TEMP/guide-orig")" = c7df23d906f97fae403ad334d421260beefae881
@@ -2072,9 +2076,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/obono/ArduboyWorks/d4b1f041789dcd1d71907654e4025d613b4ab420
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/bananonsense/info.json" -o "$RUNNER_TEMP/info"
-          curl -fsSL --retry 2 "$source/bananonsense/game.cpp" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/bananonsense/info.json" -o "$RUNNER_TEMP/info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/bananonsense/game.cpp" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = 3657729a686db9f9184055fb51b78417672e3849
           test "$(git hash-object "$RUNNER_TEMP/info")" = acdbd6e9f251b9870dd90892fda4e97f9ca6ff39
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = 4fc2aa8ba8f2984751ace945f952bda26e2bbb70
@@ -2093,9 +2097,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight rail lines
         run: |
           source=https://raw.githubusercontent.com/ModusCreateOrg/evade2/16f97ebdd71130f1afa02a58ff48469b1df185ba
-          curl -fsSL --retry 2 "$source/LICENSE.md" -o "$RUNNER_TEMP/photo-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/photo-README"
-          curl -fsSL --retry 2 "$source/Evade2/Camera.cpp" -o "$RUNNER_TEMP/photo-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE.md" -o "$RUNNER_TEMP/photo-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/photo-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/Evade2/Camera.cpp" -o "$RUNNER_TEMP/photo-orig"
           test "$(git hash-object "$RUNNER_TEMP/photo-MIT")" = 5fa4a2d0673dfceaea24591f1cf6e9a64d76556e
           test "$(git hash-object "$RUNNER_TEMP/photo-README")" = 111a6b547ef1dc43d446f2fc9c42ab6529812b22
           test "$(git hash-object "$RUNNER_TEMP/photo-orig")" = 06b8400521cf003e99b1742b704ece92810d5ca5
@@ -2112,10 +2116,10 @@ jobs:
       - name: Verify pinned author MIT and independent ridge kernel
         run: |
           src=https://raw.githubusercontent.com/felipemanga/HelloCommander/f540d0ab1f7c5386459569f92d536bebf7ed6345
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/rope-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/rope-author"
-          curl -fsSL --retry 2 "$src/world.h" -o "$RUNNER_TEMP/rope-cost"
-          curl -fsSL --retry 2 "$src/statePlayerTurn.cpp" -o "$RUNNER_TEMP/rope-preview"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/rope-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/rope-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/world.h" -o "$RUNNER_TEMP/rope-cost"
+          node scripts/ci-fetch-pinned-github.mjs "$src/statePlayerTurn.cpp" -o "$RUNNER_TEMP/rope-preview"
           test "$(git hash-object "$RUNNER_TEMP/rope-MIT")" = a626205492c13c2e9048457be42db87f22642d77
           test "$(git hash-object "$RUNNER_TEMP/rope-author")" = 11e67cba32200260e1c2e4666176e0c4d0d1956b
           test "$(git hash-object "$RUNNER_TEMP/rope-cost")" = 5259ed687bf5e928ab52cd110c95f53ab96eacd6
@@ -2132,9 +2136,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all authored courts
         run: |
           source=https://raw.githubusercontent.com/jaychugstein/Puck-The-Duck/cf6a09f2fb4406f7a043f60e5e8a29e5aea2c2a5
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/bowl-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/bowl-info"
-          curl -fsSL --retry 2 "$source/PuckTheDuck/PuckTheDuck.ino" -o "$RUNNER_TEMP/bowl-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/bowl-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/bowl-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/PuckTheDuck/PuckTheDuck.ino" -o "$RUNNER_TEMP/bowl-orig"
           test "$(git hash-object "$RUNNER_TEMP/bowl-MIT")" = bd1560bca414c4fea38f5817508f22d29cd35d53
           test "$(git hash-object "$RUNNER_TEMP/bowl-info")" = dcecf55bb6301bb854c8806a457fce320d25350b
           test "$(git hash-object "$RUNNER_TEMP/bowl-orig")" = 7c0ad61d5a11ca916f2b720b4e41a0f874cac3e6
@@ -2151,9 +2155,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/MrBlinky/puzzle-banana/625f13e67b9ab07040060fa74d56eb1f96a4a86c
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
-          curl -fsSL --retry 2 "$source/puzzlebanana.ino" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/puzzlebanana.ino" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = 0e259d42c996742e9e3cba14c677129b2c1b6311
           test "$(git hash-object "$RUNNER_TEMP/readme")" = c5322656af3cb9e990a50a3d6b00c70f9b541f8e
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = 9ff9a9869ffef63d209e0289ddd8849763461714
@@ -2172,9 +2176,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight harbors
         run: |
           source=https://raw.githubusercontent.com/MariEss/GJM_Particles-_Segregation/8c9e0b8e85c9bd7a0ea28289924e058655b345ea
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/coil-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/coil-README"
-          curl -fsSL --retry 2 "$source/back_up_gjm/Particule.h" -o "$RUNNER_TEMP/coil-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/coil-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/coil-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/back_up_gjm/Particule.h" -o "$RUNNER_TEMP/coil-orig"
           test "$(git hash-object "$RUNNER_TEMP/coil-MIT")" = 8b23445f4a55ae5f9e38055dec94b27ef2b14150
           test "$(git hash-object "$RUNNER_TEMP/coil-README")" = c5fd4b49bcc5a241c54234f7dbf9054faf297106
           test "$(git hash-object "$RUNNER_TEMP/coil-orig")" = 3f2e4670cd0bfb5ce7119dc26a4a1ee7d4245303
@@ -2191,9 +2195,9 @@ jobs:
       - name: Verify pinned author MIT and independent posture and clearance kernel
         run: |
           src=https://raw.githubusercontent.com/jlauener/CastleBoy/1d758fdd862d6269dc459661779c52d75cc87f98
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/hall-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/hall-author"
-          curl -fsSL --retry 2 "$src/CastleBoy/player.cpp" -o "$RUNNER_TEMP/hall-posture"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/hall-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/hall-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/CastleBoy/player.cpp" -o "$RUNNER_TEMP/hall-posture"
           test "$(git hash-object "$RUNNER_TEMP/hall-MIT")" = 431cea156f18ff7c48f17ea78222d3226a5f4b91
           test "$(git hash-object "$RUNNER_TEMP/hall-author")" = 3492434595f0f2cf7becfa26b15125b9f3282bb4
           test "$(git hash-object "$RUNNER_TEMP/hall-posture")" = d0359b4755daed497f4e7fb9987ccb9ab2c76000
@@ -2209,9 +2213,9 @@ jobs:
       - name: Match scoped Apache author notice and exercise all authored greenhouses
         run: |
           source=https://raw.githubusercontent.com/unwiredben/arduboy-beamemup/95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/lift-origin-license"
-          curl -fsSL --retry 2 "$source/readme.md" -o "$RUNNER_TEMP/lift-info"
-          curl -fsSL --retry 2 "$source/BeamEmUp/Game.h" -o "$RUNNER_TEMP/lift-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/lift-origin-license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/readme.md" -o "$RUNNER_TEMP/lift-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/BeamEmUp/Game.h" -o "$RUNNER_TEMP/lift-orig"
           test "$(git hash-object "$RUNNER_TEMP/lift-origin-license")" = a82eb2b72f63355294f15cfbe3c1e42990a39e56
           test "$(git hash-object "$RUNNER_TEMP/lift-info")" = bf41a1e91aca037f34f26431b0f75682a0e8fa51
           test "$(git hash-object "$RUNNER_TEMP/lift-orig")" = d22aeb7199276f58e8aa34ed26c0f2beaded0bd5
@@ -2229,9 +2233,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/T-arg/ID-30-BEGEMMED/74c042634a1e79a80913d079ef59c03d938f20f0
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
-          curl -fsSL --retry 2 "$source/BGEM_AB/stage.h" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/BGEM_AB/stage.h" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = 552626b3f708381770aa99ec85a47f118791cdbc
           test "$(git hash-object "$RUNNER_TEMP/readme")" = 3f0036be44b8dad07feb7d640e1e2a7c11a46633
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = d712a69b51065ee3b56efe0ebcf242140214ba91
@@ -2250,9 +2254,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight aerials
         run: |
           source=https://raw.githubusercontent.com/Jezzamonn/TeenyTank/9e83e83dc979ab372822da10777a128d9e14547c
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/echo-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/echo-README"
-          curl -fsSL --retry 2 "$source/TeenyTank.ino" -o "$RUNNER_TEMP/echo-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/echo-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/echo-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/TeenyTank.ino" -o "$RUNNER_TEMP/echo-orig"
           test "$(git hash-object "$RUNNER_TEMP/echo-MIT")" = dee48dfd59bdabc351f4c14e7c6c56aed8dc3f04
           test "$(git hash-object "$RUNNER_TEMP/echo-README")" = 82feea7b76463ed7586e661b9ae7979db9e7a8ec
           test "$(git hash-object "$RUNNER_TEMP/echo-orig")" = 89443dbdd3be8b7787519aecf78665d653441c06
@@ -2269,9 +2273,9 @@ jobs:
       - name: Verify pinned author MIT and independent local stock and cargo kernel
         run: |
           src=https://raw.githubusercontent.com/BertVeer/Piracy/4fe886ed5a3e18582c51ddc2421bb52594288e35
-          curl -fsSL --retry 2 "$src/LICENSE" -o "$RUNNER_TEMP/salt-MIT"
-          curl -fsSL --retry 2 "$src/README.md" -o "$RUNNER_TEMP/salt-author"
-          curl -fsSL --retry 2 "$src/Piracy/logic.h" -o "$RUNNER_TEMP/salt-stock"
+          node scripts/ci-fetch-pinned-github.mjs "$src/LICENSE" -o "$RUNNER_TEMP/salt-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$src/README.md" -o "$RUNNER_TEMP/salt-author"
+          node scripts/ci-fetch-pinned-github.mjs "$src/Piracy/logic.h" -o "$RUNNER_TEMP/salt-stock"
           test "$(git hash-object "$RUNNER_TEMP/salt-MIT")" = bd9b5cb981a7f8d8501c02b9baa3654fe38967e3
           test "$(git hash-object "$RUNNER_TEMP/salt-author")" = a0b6f6cf91fe834396c7808e3626716f75522fbc
           test "$(git hash-object "$RUNNER_TEMP/salt-stock")" = 60c5d554ad1861eed1ab7f432a2fe6f75c653feb
@@ -2287,9 +2291,9 @@ jobs:
       - name: Match scoped MIT source and weigh all authored specimens
         run: |
           source=https://raw.githubusercontent.com/RetrobitCoder/BalancingAct/65cc7765f0957a7ac1c4fe9db383c597f250f7fb
-          curl -fsSL --retry 2 "$source/LICENSE.txt" -o "$RUNNER_TEMP/scale-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/scale-info"
-          curl -fsSL --retry 2 "$source/BalancingAct/BalancingAct.ino" -o "$RUNNER_TEMP/scale-source"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE.txt" -o "$RUNNER_TEMP/scale-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/scale-info"
+          node scripts/ci-fetch-pinned-github.mjs "$source/BalancingAct/BalancingAct.ino" -o "$RUNNER_TEMP/scale-source"
           test "$(git hash-object "$RUNNER_TEMP/scale-MIT")" = 909e0ec034dfd6f564dc363e658c22e0114c92a9
           test "$(git hash-object "$RUNNER_TEMP/scale-info")" = 9b243a3e8cdfa57f48cefde6bd135bdcc9457006
           test "$(git hash-object "$RUNNER_TEMP/scale-source")" = 879807e558961df7b6be5861f0b4ff6c165edf46
@@ -2306,9 +2310,9 @@ jobs:
         run: |
           set -euo pipefail
           source=https://raw.githubusercontent.com/jaychugstein/Come-On-Down/3113a2cd22b77d50c73cf466ab10d7ca16ce47d6
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/license"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/readme"
-          curl -fsSL --retry 2 "$source/ComeOnDown/ComeOnDown.ino" -o "$RUNNER_TEMP/upstream"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/license"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/readme"
+          node scripts/ci-fetch-pinned-github.mjs "$source/ComeOnDown/ComeOnDown.ino" -o "$RUNNER_TEMP/upstream"
           test "$(git hash-object "$RUNNER_TEMP/license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
           test "$(git hash-object "$RUNNER_TEMP/readme")" = 62b8a670d74e684e319ba9eb597b4e615901b77d
           test "$(git hash-object "$RUNNER_TEMP/upstream")" = f6a9e7be2fdce1fdcb1ee0c6dc1896d370f9e4d6
@@ -2327,9 +2331,9 @@ jobs:
       - name: Match upstream MIT author evidence and exercise all eight chalk tracks
         run: |
           source=https://raw.githubusercontent.com/gary909/Arduboy-Super-Sprint/81e1cc582006130bd770c5daa019ec10b67ced13
-          curl -fsSL --retry 2 "$source/LICENSE" -o "$RUNNER_TEMP/chalk-MIT"
-          curl -fsSL --retry 2 "$source/README.md" -o "$RUNNER_TEMP/chalk-README"
-          curl -fsSL --retry 2 "$source/ArduboySprint.ino" -o "$RUNNER_TEMP/chalk-orig"
+          node scripts/ci-fetch-pinned-github.mjs "$source/LICENSE" -o "$RUNNER_TEMP/chalk-MIT"
+          node scripts/ci-fetch-pinned-github.mjs "$source/README.md" -o "$RUNNER_TEMP/chalk-README"
+          node scripts/ci-fetch-pinned-github.mjs "$source/ArduboySprint.ino" -o "$RUNNER_TEMP/chalk-orig"
           test "$(git hash-object "$RUNNER_TEMP/chalk-MIT")" = 1d90199e667e6589b3735d7b82ed2b8f0f29a252
           test "$(git hash-object "$RUNNER_TEMP/chalk-README")" = 1f3144c4493fe897db606f519b00cad47d3d439e
           test "$(git hash-object "$RUNNER_TEMP/chalk-orig")" = 44381ee79fff4bb62b0a273571e039359e90c347
