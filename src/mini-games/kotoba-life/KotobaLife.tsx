@@ -16,6 +16,7 @@ type Dialogue = ReturnType<typeof initialDialogue>;
 type LifeState = ReturnType<typeof loadState>;
 const ANIMAL_MARKS: Record<CharacterId, string> = { mugi: '♧', momo: '♧', sora: '≈', kohaku: '✧', pico: '❄' };
 const VOICE_PREF_KEY = 'learning-rogue:kotoba-life:voice';
+const AUTO_PREF_KEY = 'learning-rogue:kotoba-life:auto';
 
 /** A room to return to. Only teaching consumes energy; every other visit is unhurried. */
 export default function KotobaLife({ onBack, problemMode, problemModePool, answerMode, assignment, onAnswerResult, languageMode = 'JAPANESE' }: MiniGameComponentProps) {
@@ -35,7 +36,9 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const [dialogue, setDialogue] = useState<Dialogue>(() => initialDialogue(state));
   const [lineIndex, setLineIndex] = useState(0);
   const [town, setTown] = useState<NpcId | null>(null);
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem(AUTO_PREF_KEY) !== 'off'; } catch { return true; } });
+  const autoTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const cancelAuto=()=>{clearTimeout(autoTimer.current);autoTimer.current=undefined;};
   const [reactionKey, setReactionKey] = useState(0);
   const [word, setWord] = useState('');
   const [reading, setReading] = useState('');
@@ -56,9 +59,13 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const npc = NPCS.find(item => item.id === town);
   const line = dialogue.lines[Math.min(lineIndex, dialogue.lines.length - 1)];
   const lastLine = lineIndex >= dialogue.lines.length - 1;
+  const utteranceKey = [dialogue.id,lineIndex,reactionKey].join(':');
+  const cursor=useRef(utteranceKey);cursor.current=utteranceKey;
+  const canAuto=entered&&!panel&&!quiz&&!setup&&auto&&!lastLine;
+  const activeAuto=useRef(canAuto);activeAuto.current=canAuto;
   const voice = useKotobaVoice({ line, characterId: state.character, npcId: town, words: companion.words,
     enabled: entered && !panel && !quiz && !setup, voiceEnabled, languageMode,
-    utteranceKey: `${dialogue.id}:${lineIndex}:${reactionKey}` });
+    utteranceKey });
   useKotobaMusic({ entered, town: !!town, quiz });
 
   const commit = (next: LifeState) => {
@@ -67,6 +74,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     setSaveError(!saveState(next));
   };
   const showDialogue = (next: Dialogue) => {
+    cancelAuto();cursor.current='replaced';
     setDialogue(next);
     setLineIndex(0);
     setReactionKey(key => key + 1);
@@ -77,11 +85,16 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     showDialogue(result.dialogue);
   };
   const toggleVoice = () => {
+    cancelAuto();
     setVoiceEnabled(value => {
       const next = !value;
       try { localStorage.setItem(VOICE_PREF_KEY, next ? 'on' : 'off'); } catch { /* A voice preference need not block play. */ }
       return next;
     });
+  };
+  const toggleAuto=()=>{
+    cancelAuto();
+    setAuto(value=>{const next=!value;try{localStorage.setItem(AUTO_PREF_KEY,next?'on':'off');}catch{/* Optional preference. */}return next;});
   };
   const interact = (action: 'talk' | 'feed' | 'play' | 'rest' | 'pet') => {
     const result = action === 'talk' ? talk(stateRef.current) : care(stateRef.current, action);
@@ -92,7 +105,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
   const closePanel = () => { setPanel(null); setSetup(false); setWordError(''); };
   const beginQuiz = () => {
     quizRewarded.current = false;
-    setAuto(false);
     setPanel(null);
     setQuiz(true);
   };
@@ -113,14 +125,15 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     setSetup(false);
     setEntered(true);
   };
-  const advance = () => {
-    if (lastLine) { setAuto(false); return; }
-    setLineIndex(index => index + 1);
+  const advance = (expected=utteranceKey) => {
+    if (lastLine || cursor.current!==expected) return;
+    // Claim the current line so a manual click and a due timer cannot both advance.
+    cursor.current='advanced';cancelAuto();
+    setLineIndex(index => Math.min(dialogue.lines.length-1,index+1));
     setReactionKey(key => key + 1);
   };
   const goHome = () => {
     setTown(null);
-    setAuto(false);
     showDialogue(initialDialogue(stateRef.current));
   };
   const openTown = (id: NpcId) => {
@@ -129,7 +142,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     showDialogue(result.dialogue);
     setTown(id);
     setPanel(null);
-    setAuto(true);
   };
   const submitWord = (event: React.FormEvent) => {
     event.preventDefault();
@@ -149,6 +161,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
       'too-long': t('ことばは24文字までにしてね。', 'Use up to 24 characters.'),
       'reading-required': t('このことばの読み方を、ひらがなかカタカナで教えてね。', 'Add a hiragana or katakana reading so your friend can say this word.'),
       'invalid-reading': t('読み方は、ひらがなかカタカナで入れてね。', 'Use hiragana or katakana for the reading.'),
+      'not-suitable': t('みんなが安心して話せることばを教えてね。', 'Please choose a word that is kind and suitable for everyone.'),
       'no-energy': t('エネルギーがからっぽ。問題でチャージしよう。', 'Word energy is empty. Answer a few questions to recharge.'),
       full: t('ことば帳がいっぱい。手帳からことばを整理できるよ。', 'Your wordbook is full. You can make room in your notebook.'),
     };
@@ -167,13 +180,17 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     return () => query.removeEventListener('change', update);
   }, []);
   useEffect(() => {
-    if (!auto || !town || panel || quiz || lastLine || !voice.finished) return;
-    const timer = setTimeout(() => {
-      if (!document.hidden) { setLineIndex(index => index + 1); setReactionKey(key => key + 1); }
-      else setAuto(false);
-    }, voiceEnabled && voice.supported && !voice.unreadable ? 1100 : Math.max(3800, (line ? tx(line.text).length : 0) * (en ? 55 : 110)));
-    return () => clearTimeout(timer);
-  }, [auto, town, panel, quiz, lastLine, lineIndex, dialogue.id, en, voice.finished, voiceEnabled, voice.supported, voice.unreadable]);
+    cancelAuto();
+    if (!canAuto || !voice.visible || !voice.finished) return;
+    // An unavailable, cancelled or muted voice gets a full reading interval.
+    const duration = voice.played ? 1200 : Math.min(12000, Math.max(3500, Array.from(line ? tx(line.text) : '').length * (en ? 75 : 145)));
+    autoTimer.current = setTimeout(() => {
+      if (!document.hidden && activeAuto.current) advance(utteranceKey);
+    }, duration);
+    return cancelAuto;
+  }, [canAuto, utteranceKey, en, voice.visible, voice.finished, voice.played, voiceEnabled]);
+
+  useLayoutEffect(()=>{if(dialogueElement.current)dialogueElement.current.scrollTop=0;},[utteranceKey]);
   useLayoutEffect(() => {
     const element = dialogueElement.current;
     if (!element) return;
@@ -212,7 +229,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     const next = selectCharacter(stateRef.current, id);
     commit(next);
     setTown(null);
-    setAuto(false);
     showDialogue(initialDialogue(next));
   };
   const chooseRoom = (id: RoomId) => {
@@ -221,7 +237,6 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
     commit(next);
     showDialogue(initialDialogue(next));
     setTown(null);
-    setAuto(false);
   };
   const choices = (inSetup: boolean) => <>
     <div className="kl-choice-tabs" role="tablist" aria-label={t('暮らしを選ぶ', 'Choose your little life')}>
@@ -254,7 +269,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
       <button className="kl-title-back kl-round-button" onClick={onBack}><ArrowLeft size={18}/>{t('ゲーム一覧', 'Games')}</button>
       <div className="kl-title-copy"><span className="kl-eyebrow">LEARNING ROGUE · KOTOBA DAYS</span><h1>{t('ことば日和', 'Kotoba Days')}</h1><p>{t('なんでもない日が、', 'Ordinary days,')}<br/>{t('きみと話すと、たからもの。', 'made lovely with you.')}</p><span className="kl-title-note">{t('ことばを教えて、のんびり暮らそう。', 'Share a word. Stay a while.')}</span></div>
       <div className="kl-title-actions">
-        {state.started && <button className="kl-primary" onClick={() => { setEntered(true); setTown(null); setAuto(false); showDialogue(initialDialogue(stateRef.current)); }}>{t(`${name}に会いにいく`, `Visit ${name}`)}<ArrowRight size={20}/></button>}
+        {state.started && <button className="kl-primary" onClick={() => { setEntered(true); setTown(null); showDialogue(initialDialogue(stateRef.current)); }}>{t(`${name}に会いにいく`, `Visit ${name}`)}<ArrowRight size={20}/></button>}
         <button className={state.started ? 'kl-light-button' : 'kl-primary'} onClick={() => { setDraftCharacter(state.character); setDraftRoom(state.room); setSettingsTab('friend'); setSetup(true); }}>{state.started ? t('ともだち・おへやを選ぶ', 'Choose a companion & room') : t('小さな暮らしをはじめる', 'Begin our little life')}<Leaf size={18}/></button>
         <p>{t('5人のともだちと、8つのおへや。進み具合は自動保存。', 'Five companions. Eight rooms. Your days are saved automatically.')}</p>
       </div>
@@ -264,20 +279,20 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
           <div className="kl-scene-shade"/>
           <div className="kl-character-stage"><CompanionScene characterId={state.character} reaction={line?.reaction || 'idle'} reactionKey={reactionKey} town={!!town} reducedMotion={reducedMotion} speaking={line?.speaker === 'pet' && voice.speaking} onPet={() => { if (!panel && !town) interact('pet'); }} languageMode={languageMode}/></div>
           <div className="kl-location"><span><MapPin size={13}/>{town ? tx(npc!.place) : tx(room.name)}</span><small>{t('今日は、急がなくてもいい日。', 'There is no hurry today.')}</small></div>
-          <div ref={dialogueElement} className={'kl-dialogue' + (town ? ' kl-town-dialogue' : '')} aria-live={auto ? 'off' : 'polite'}>
+          <div ref={dialogueElement} className={'kl-dialogue' + (town ? ' kl-town-dialogue' : '')} aria-live={auto ? 'off' : 'polite'} data-voice-phase={voice.phase} data-voice-played={voice.played} data-voice-visible={voice.visible}>
             <div className="kl-dialogue-heading"><span>{line?.speaker === 'npc' && npc ? tx(npc.name) : line?.speaker === 'narrator' ? t('まちのひとこま', 'A moment in town') : name}</span><div className="kl-voice-controls">
               <button className="kl-tiny-button" onClick={toggleVoice} aria-pressed={voiceEnabled} aria-label={voiceEnabled ? t('会話の声をオフ', 'Turn conversation voice off') : t('会話の声をオン', 'Turn conversation voice on')}>{voiceEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
-              <button className="kl-tiny-button" onClick={voice.replay} disabled={!voiceEnabled || !voice.supported || !line || line.speaker === 'narrator'} aria-label={t('もう一度聞く', 'Hear it again')}><RotateCcw size={15}/></button>
-              {town && <button className="kl-tiny-button" onClick={() => setAuto(value => !value)} aria-pressed={auto} aria-label={auto ? t('自動再生を止める', 'Pause conversation') : t('会話を自動再生', 'Play conversation automatically')}>{auto ? <Pause size={14}/> : <Play size={14}/>}<span>{t('おまかせ', 'Watch')}</span></button>}
+              <button className="kl-tiny-button" onClick={() => { cancelAuto(); voice.replay(); }} disabled={!voiceEnabled || !voice.supported || !line || line.speaker === 'narrator'} aria-label={t('もう一度聞く', 'Hear it again')}><RotateCcw size={15}/></button>
+              <button className="kl-tiny-button kl-auto-control" onClick={toggleAuto} aria-pressed={auto} aria-label={auto ? t('自動再生を止める', 'Pause conversation') : t('会話を自動再生', 'Play conversation automatically')}>{auto ? <Pause size={14}/> : <Play size={14}/>}<span>{auto?t('自動 ON','Auto ON'):t('自動 OFF','Auto OFF')}</span></button>
             </div></div>
             <p>{line ? tx(line.text) : t('おかえり。きょうは何を話そう？', 'Welcome home. What shall we talk about?')}</p>
             {lastLine && !!dialogue.choices?.length && <div className="kl-reply-choices" role="group" aria-label={t('返事を選ぶ', 'Choose a reply')}>{dialogue.choices.map(choice => <button key={choice.id} onClick={() => answerDialogue(choice.id)}>{tx(choice.label)}</button>)}</div>}
-            {dialogue.lines.length > 1 && <div className="kl-dialogue-next"><span>{lineIndex + 1} / {dialogue.lines.length}</span>{!lastLine ? <button onClick={advance}>{t('つぎのおはなし', 'Go on')}<ChevronRight size={16}/></button> : town ? <button onClick={goHome}>{t('おへやに帰る', 'Head home')}<Home size={16}/></button> : <span className="kl-dialogue-end"><Heart size={13}/></span>}</div>}
+            {dialogue.lines.length > 1 && <div className="kl-dialogue-next"><span>{lineIndex + 1} / {dialogue.lines.length}</span>{!lastLine ? <button onClick={() => advance()}>{t('つぎのおはなし', 'Go on')}<ChevronRight size={16}/></button> : town ? <button onClick={goHome}>{t('おへやに帰る', 'Head home')}<Home size={16}/></button> : <span className="kl-dialogue-end"><Heart size={13}/></span>}</div>}
           </div>
           {town && <button className="kl-town-return kl-round-button" onClick={goHome}><Home size={17}/>{t('帰る', 'Home')}</button>}
         </div>
         <header className="kl-header">
-          <button className="kl-icon-button" onClick={() => { setSaveError(!saveState(stateRef.current)); setEntered(false); setTown(null); setAuto(false); }} aria-label={t('タイトルへ戻る', 'Back to title')}><ArrowLeft size={20}/></button>
+          <button className="kl-icon-button" onClick={() => { setSaveError(!saveState(stateRef.current)); setEntered(false); setTown(null); }} aria-label={t('タイトルへ戻る', 'Back to title')}><ArrowLeft size={20}/></button>
           <div className="kl-name"><b>{name}</b><span><Heart size={12}/>{tx(bondStage(companion.affinity))}</span></div>
           <button className={'kl-energy' + (state.energy === 0 ? ' kl-empty' : '')} onClick={() => { setPanel('teach'); setWordError(''); }} aria-label={t(`ことばエネルギー ${state.energy} / ${MAX_ENERGY}`, `Word energy ${state.energy} of ${MAX_ENERGY}`)}><Leaf size={18}/><span className="kl-energy-leaves" aria-hidden="true">{Array.from({ length: MAX_ENERGY }, (_, index) => <i key={index} className={index < state.energy ? 'filled' : ''}/>)}</span><b>{state.energy}<small>/{MAX_ENERGY}</small></b></button>
           <button className="kl-icon-button" onClick={() => { setPanel('notebook'); setNotebookTab('words'); }} aria-label={t('ふたりの手帳', 'Our little notebook')}><BookOpen size={20}/></button>
@@ -287,7 +302,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
           <button onClick={() => { if (town) goHome(); interact('talk'); }}><MessageCircle/><span>{t('おしゃべり', 'Chat')}</span></button>
           <button aria-label={t('ことば', 'Teach')} className="kl-teach-action" onClick={() => { if (town) goHome(); setPanel('teach'); setWordError(''); }}><Sparkles/><span>{t('ことば', 'Teach')}</span><small>−1<Leaf size={10}/></small></button>
           <button onClick={() => { if (town) goHome(); setPanel('care'); }}><Coffee/><span>{t('ふれあい', 'Together')}</span></button>
-          <button onClick={() => { setPanel('town'); setAuto(false); }}><MapPin/><span>{t('おさんぽ', 'Town')}</span></button>
+          <button onClick={() => { setPanel('town'); }}><MapPin/><span>{t('おさんぽ', 'Town')}</span></button>
           <button onClick={() => setPanel('help')}><Sun/><span>{t('あそびかた', 'Guide')}</span></button>
         </nav>
         {notice && <div className="kl-notice" role="status">{notice}</div>}
@@ -322,7 +337,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
       </> : panel === 'town' ? <>
         <p className="kl-intro">{t('教えたことばを持って、町の人とおしゃべり。ちょっと不思議で、いつも通りの毎日を眺めよう。', 'Take those new words out into the world. Watch a wonderfully ordinary conversation unfold.')}</p>
         <div className="kl-town-choices">{NPCS.map(item => <button key={item.id} onClick={() => openTown(item.id)}><img src={assetUrl(item.image)} alt=""/><span><small>{tx(item.place)}</small><b>{tx(item.name)}</b><em>{tx(friendshipStage(companion.friendships[item.id]))}</em></span><ChevronRight size={20}/></button>)}</div>
-        <p className="kl-fine">{t('会話は自動で進みます。止めたり、自分のペースで送ったりもできます。', 'Conversations play automatically. Pause or move ahead whenever you like.')}</p>
+        <p className="kl-fine">{t('会話の自動送りは初めからオン。会話欄のボタンで、いつでも止めたり再開したりできます。', 'Automatic dialogue starts on by default. Pause or resume with the conversation button anytime.')}</p>
       </> : panel === 'notebook' ? <>
         <div className="kl-notebook-heading"><Heart size={25}/><div><h3>{name}</h3><p>{tx(bondStage(companion.affinity))} · {t(`覚えたことば ${companion.words.length}`, `${companion.words.length} words learned`)}</p></div></div>
         <div className="kl-choice-tabs" role="tablist" aria-label={t('手帳のページ', 'Notebook pages')}>{(['words', 'memories', 'heart'] as const).map(id => <button key={id} role="tab" aria-selected={notebookTab === id} onClick={() => setNotebookTab(id)}>{id === 'words' ? t('ことば', 'Words') : id === 'memories' ? t('思い出', 'Memories') : t('こころ', 'Heart')}</button>)}</div>
@@ -332,7 +347,7 @@ export default function KotobaLife({ onBack, problemMode, problemModePool, answe
           <div className="kl-needs"><span><Utensils size={17}/>{t('おなか', 'Tummy')}<meter min={0} max={100} value={companion.satiety}/></span><span><Moon size={17}/>{t('ひとやすみ', 'Rest')}<meter min={0} max={100} value={companion.rest}/></span></div>
           <h4>{t('まちのともだち', 'Friends around town')}</h4>{NPCS.map(item => <p className="kl-friendship" key={item.id}><span>{tx(item.name)}</span><small>{tx(friendshipStage(companion.friendships[item.id]))}</small></p>)}
         </div>}
-      </> : <div className="kl-guide"><p>{t('ここは、きみと小さなともだちの暮らす場所。急ぐことも、勝ち負けもありません。', 'A little home for you and a little friend. No hurry, no winning or losing.')}</p><article><MessageCircle/><div><h3>{t('ことばで、ふたりの毎日が変わる', 'Words become part of your days')}</h3><p>{t('食べもの、場所、気持ち。好きなことばを教えると、おしゃべりや町の会話で使ってくれます。', 'Food, places, feelings. Teach a favorite word and hear it in chats at home and around town.')}</p></div></article><article><Leaf/><div><h3>{t('学んで、またおしゃべり', 'Learn a little, share a little')}</h3><p>{t('新しいことばを教えるとエネルギーを1消費。問題に1問正解で2回復、最大6。お世話と会話はいつでも自由です。', 'Teaching one new word costs 1 energy. Each correct quiz answer restores 2, up to 6. Chatting and caring are always free.')}</p></div></article><article><Home/><div><h3>{t('いつでも、ただいま', 'A home to return to')}</h3><p>{t('5人のともだち、8つのおへやを自由に選べます。ことばと思い出は自動保存。遊ばない間に寂しさで困ることもありません。', 'Choose any of five companions and eight rooms. Words and memories are saved automatically. Your friend will be fine while you are away.')}</p></div></article><button className="kl-primary kl-wide" onClick={closePanel}>{t('のんびり過ごそう', 'Let us take our time')}</button></div>}
+      </> : <div className="kl-guide"><p>{t('ここは、きみと小さなともだちの暮らす場所。急ぐことも、勝ち負けもありません。', 'A little home for you and a little friend. No hurry, no winning or losing.')}</p><article><MessageCircle/><div><h3>{t('ことばで、ふたりの毎日が変わる', 'Words become part of your days')}</h3><p>{t('食べもの、場所、気持ち。教えたことばが、おしゃべりや町の会話にたくさん登場します。自動送りはいつでも切り替えられます。', 'Food, places, feelings. Teach favorite words and hear them often in chats at home and around town. Switch automatic dialogue anytime.')}</p></div></article><article><Leaf/><div><h3>{t('学んで、またおしゃべり', 'Learn a little, share a little')}</h3><p>{t('新しいことばを教えるとエネルギーを1消費。問題に1問正解で2回復、最大6。お世話と会話はいつでも自由です。', 'Teaching one new word costs 1 energy. Each correct quiz answer restores 2, up to 6. Chatting and caring are always free.')}</p></div></article><article><Home/><div><h3>{t('いつでも、ただいま', 'A home to return to')}</h3><p>{t('5人のともだち、8つのおへやを自由に選べます。ことばと思い出は自動保存。遊ばない間に寂しさで困ることもありません。', 'Choose any of five companions and eight rooms. Words and memories are saved automatically. Your friend will be fine while you are away.')}</p></div></article><button className="kl-primary kl-wide" onClick={closePanel}>{t('のんびり過ごそう', 'Let us take our time')}</button></div>}
       </div>
     </div></div>}
     {saveError && <div className="kl-save-error" role="alert">{t('保存できませんでした。この画面を閉じる前に、端末の空き容量や保存設定を確認してください。', 'Your progress could not be saved. Check your device storage and browser settings before leaving.')}</div>}

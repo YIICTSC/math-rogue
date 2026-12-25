@@ -30,6 +30,8 @@ const observe = p => {
 };
 observe(page);
 await page.addInitScript(() => {
+  if(!localStorage.getItem('learning-rogue:kotoba-life:auto'))localStorage.setItem('learning-rogue:kotoba-life:auto','off');
+  localStorage.setItem('learning-rogue:kotoba-life:voice','off');
   window.__kotobaDraws = 0;
   for (const ctor of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     if (!ctor) continue;
@@ -225,6 +227,7 @@ try {
   assert.equal(await page.evaluate(() => window.__leftGame), true);
 
   const english = await browser.newPage({ viewport: { width: 390, height: 844 } }); observe(english);
+  await english.addInitScript(()=>localStorage.setItem('learning-rogue:kotoba-life:voice','off'));
   await english.goto(url + '?en', { waitUntil: 'domcontentloaded' });
   await english.getByRole('button', { name: 'Begin our little life', exact: true }).click();
   await english.getByRole('button', { name: 'Make ourselves at home', exact: true }).click();
@@ -235,6 +238,7 @@ try {
 
   const fallback = await browser.newPage({ viewport: { width: 390, height: 844 } }); observe(fallback);
   await fallback.addInitScript(() => {
+    localStorage.setItem('learning-rogue:kotoba-life:voice','off');
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...args) { return /^webgl/.test(kind) ? null : getContext.call(this, kind, ...args); };
   });

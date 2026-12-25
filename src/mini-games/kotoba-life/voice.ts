@@ -1,4 +1,5 @@
 import readings from './readings.json';
+import {suitableWord} from './learnedDialogue';
 import type {CharacterId,NpcId} from './data';
 import type {LearnedWord} from './model';
 import {DEFAULT_CONVERSATION_VOICE, type ConversationVoice} from '../../rpg/conversationVoice';
@@ -7,7 +8,7 @@ export const VOICES:Record<CharacterId|NpcId,ConversationVoice>={mugi:profile(1.
 const fragments=Object.entries(readings).sort((a,b)=>b[0].length-a[0].length);
 /** Use authored readings and explicitly taught pronunciations, never invent unknown kanji readings. */
 export function kotobaReading(text:string,words:LearnedWord[]=[]):string|null{
- const learned=words.filter(w=>w.reading).map(w=>[w.value,w.reading!] as [string,string]).sort((a,b)=>b[0].length-a[0].length);
+ const learned=words.filter(w=>w.reading&&/^[ぁ-ゖァ-ヺー・ 　]+$/u.test(w.reading)&&suitableWord(w.value,w.reading)).map(w=>[w.value,w.reading!] as [string,string]).sort((a,b)=>b[0].length-a[0].length);
  let result='',at=0;
  while(at<text.length){
   const match=learned.find(([key])=>text.startsWith(key,at))||fragments.find(([key])=>text.startsWith(key,at));

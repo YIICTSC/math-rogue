@@ -12,3 +12,12 @@
 @media(max-width:600px) and (orientation:portrait){.kl-character-stage{top:max(200px,calc(var(--kl-dialogue-bottom,270px) + 6px));bottom:90px}.kl-dialogue{top:118px;max-height:37dvh}.kl-in-town .kl-character-stage{inset:100px -6% 205px}.kl-town-dialogue{top:auto;max-height:35dvh}.kl-reply-choices button{font-size:11px;padding:6px 8px}.kl-voice-controls{gap:1px}}
 @media(orientation:landscape) and (max-height:550px){.kl-dialogue{max-height:calc(100dvh - 155px)}.kl-town-dialogue{max-height:calc(100dvh - 155px)}.kl-reply-choices button{font-size:10px;min-height:36px}.kl-voice-controls button{min-width:30px;min-height:30px}}
 .kl-living,.kl-world{overflow:hidden}
+
+/* Keep the same persistent auto control in the room and town. The label is
+   compact, but the toggle remains an accessible and distinct touch target. */
+.kl-dialogue-heading>span{min-width:0;overflow-wrap:anywhere}
+.kl-voice-controls{flex-shrink:0}
+.kl-voice-controls .kl-auto-control{min-height:44px;min-width:66px;white-space:nowrap;font-weight:700}
+.kl-auto-control[aria-pressed=true]{background:#dce9cc;color:#365a35}
+.kl-auto-control[aria-pressed=false]{background:#f3eee0;color:#625b4c}
+@media(orientation:landscape) and (max-height:550px){.kl-dialogue{width:max(33%,230px);max-width:min(420px,calc(100% - 40px))}.kl-town-dialogue{width:max(45%,230px)}.kl-dialogue-heading{gap:3px}.kl-voice-controls{gap:2px}.kl-voice-controls .kl-auto-control{min-width:58px}}
