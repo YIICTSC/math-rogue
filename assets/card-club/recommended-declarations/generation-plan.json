@@ -428,21 +428,29 @@
       "にじゅうひゃくを宣言！",
       "にじゅう、ひゃくです！",
       "二十、百の契約です！",
-      "二十、百を宣言します！"
+      "二十、百を宣言します！",
+      "二十点の組で百点を狙う！",
+      "二十点から百点へ！",
+      "二十点の組で百点契約！"
     ],
     "cc-ulti": [
       "ウルティ！",
       "ウルティを宣言！",
       "ウルティです！",
       "ウルティ、最後の切り札七！",
-      "ウルティ契約で勝負！"
+      "ウルティ契約で勝負！",
+      "最後は切札の七！",
+      "最後に切札の七で勝つ！",
+      "最後の切札七を狙う！"
     ],
     "cc-durchmars": [
       "ドゥルフマルシュ！",
       "ドゥルフマルシュを宣言！",
       "ドゥルフマルシュです！",
       "ドゥルフマルシュ、全勝！",
-      "全トリックを取ります！"
+      "全トリックを取ります！",
+      "全部のトリックを取る！",
+      "全部取って勝つ！"
     ],
     "cc-betli": [
       "ベトリ！",
@@ -481,7 +489,10 @@
       "降参します！",
       "ここで降参します！",
       "降参です！",
-      "降参することにします！"
+      "降参することにします！",
+      "ここで負けを認めます！",
+      "今回はあきらめます！",
+      "この勝負は降ります！"
     ],
     "cc-capot": [
       "カポ！",
@@ -549,14 +560,20 @@
       "キーカーを宣言！",
       "キーカーです！",
       "キーカーの契約で！",
-      "キーカーで勝負します！"
+      "キーカーで勝負します！",
+      "交換して五回全部勝つ！",
+      "交換して全勝を狙う！",
+      "五回全部取る契約！"
     ],
     "cc-siebener-fips": [
       "ジーベナー・フィプス！",
       "ジーベナー・フィプスを宣言！",
       "ジーベナー・フィプスです！",
       "ジーベナー・フィプスを公開！",
-      "七が四枚、エースを公開！"
+      "七が四枚、エースを公開！",
+      "七が四枚とエース！",
+      "七が四枚、エースも公開！",
+      "四枚の七とエースを公開！"
     ],
     "cc-six": [
       "シックス！",
@@ -577,14 +594,20 @@
       "エイトを宣言！",
       "エイトです！",
       "エイト契約で！",
-      "八トリック宣言！"
+      "八トリック宣言！",
+      "八回勝つ契約！",
+      "八トリックを狙う！",
+      "八勝で勝負！"
     ],
     "cc-nine": [
       "ナイン！",
       "ナインを宣言！",
       "ナインです！",
       "ナイン契約で！",
-      "九トリック宣言！"
+      "九トリック宣言！",
+      "九回勝つ契約！",
+      "九トリックを狙う！",
+      "九勝で勝負！"
     ],
     "cc-vingel": [
       "ビンイェル！",
@@ -601,7 +624,10 @@
       "ガスクを宣言！",
       "ガスクです！",
       "ガスク契約で勝負！",
-      "ガスクで競ります！"
+      "ガスクで競ります！",
+      "山札を全部使う契約！",
+      "山札ぜんぶと交換！",
+      "山札で交換する契約！"
     ],
     "cc-gok": [
       "クク！",
@@ -615,7 +641,10 @@
       "コプミゼールを宣言！",
       "コプミゼールです！",
       "コプミゼールで全敗を狙う！",
-      "コプミゼールの契約で！"
+      "コプミゼールの契約で！",
+      "交換して全敗を狙う！",
+      "交換後に一勝もしない！",
+      "交換して全敗の契約！"
     ],
     "cc-tringel": [
       "トリンイェル！",
@@ -632,7 +661,10 @@
       "ビラを宣言！",
       "ビラです！",
       "ビラ契約で全勝！",
-      "ビラで全トリックを狙う！"
+      "ビラで全トリックを狙う！",
+      "十三回全部勝つ！",
+      "十三トリック全部取る！",
+      "全部のトリックを取ります！"
     ],
     "cc-petite-misere": [
       "プチ・ミゼール！",
@@ -673,14 +705,20 @@
       "プレファレンスを宣言！",
       "プレファレンスです！",
       "プレファレンス指定で！",
-      "プレファレンス契約です！"
+      "プレファレンス契約です！",
+      "優先の切札で！",
+      "優先の切札で勝負！",
+      "最優先の切札を選ぶ！"
     ],
     "cc-colour": [
       "カラー！",
       "カラーを宣言！",
       "カラーです！",
       "カラー指定で！",
-      "カラーの契約で勝負！"
+      "カラーの契約で勝負！",
+      "同じ色の切札で！",
+      "同色の切札で勝負！",
+      "切札の色を指定します！"
     ],
     "cc-pick-blind": [
       "ブラインドを取ります！",
@@ -735,7 +773,10 @@
       "ボティファーラを宣言！",
       "ボティファーラです！",
       "ボティファーラ、切り札なし！",
-      "切り札なしのボティファーラ！"
+      "切り札なしのボティファーラ！",
+      "切札なしで勝負！",
+      "切札なしの契約！",
+      "切札なしでいきます！"
     ],
     "cc-sant-vicens": [
       "サン・ビセンス！",
@@ -785,7 +826,10 @@
       "ピックを宣言！",
       "ピックです！",
       "ピックで加点！",
-      "ピック、追加得点！"
+      "ピック、追加得点！",
+      "三十点ボーナス！",
+      "三十点追加！",
+      "ピック、三十点！"
     ],
     "cc-repique": [
       "ルピック！",
@@ -1466,6 +1510,48 @@
         "magic-soma/cc-caida",
         "magic-soma/cc-cuatro",
         "magic-soma/cc-kontra"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-e",
+      "head": "fc61a94edeaac2a84fbfa2eec1fb3d877d62c40e",
+      "tree": "5c5cd9957a65ece8217af8f53f53d30a10d9c0db",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-e",
+      "runId": 51746640277,
+      "planSHA256": "95b48e14c67c8133183b96df96274c1be061427914c735e5e40378aa0bdfac31",
+      "identities": [
+        "high-school-dodgeball/cc-tringel",
+        "high-school-dodgeball/cc-vingel",
+        "high-school-gardener/cc-coinche",
+        "high-school-gardener/cc-tringel",
+        "high-school-gardener/cc-vingel",
+        "magic-elliot/cc-botifarra",
+        "magic-elliot/cc-colour",
+        "magic-elliot/cc-ouvert",
+        "magic-elliot/cc-pique",
+        "magic-elliot/cc-preference",
+        "magic-elliot/cc-vira",
+        "magic-hiyori/cc-botifarra",
+        "magic-madoka/cc-betli",
+        "magic-madoka/cc-coinche",
+        "magic-madoka/cc-concede",
+        "magic-madoka/cc-durchmars",
+        "magic-madoka/cc-eight",
+        "magic-madoka/cc-forty-hundred",
+        "magic-madoka/cc-gask",
+        "magic-madoka/cc-kieker",
+        "magic-madoka/cc-kop-misere",
+        "magic-madoka/cc-nine",
+        "magic-madoka/cc-siebener-fips",
+        "magic-madoka/cc-tringel",
+        "magic-madoka/cc-twenty-hundred",
+        "magic-madoka/cc-ulti",
+        "magic-madoka/cc-vingel",
+        "magic-minato/cc-forty-hundred",
+        "magic-minato/cc-tringel",
+        "magic-minato/cc-twenty-hundred",
+        "magic-minato/cc-vingel"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
