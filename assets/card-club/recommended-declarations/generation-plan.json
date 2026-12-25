@@ -213,7 +213,10 @@
     "cc-redouble": [
       "リダブル！",
       "リダブルを宣言！",
-      "リダブルです！"
+      "リダブルです！",
+      "ブリッジでリダブル！",
+      "リダブル、四倍です！",
+      "さらに倍にします！"
     ],
     "cc-small-slam": [
       "スモールスラム！",
@@ -613,12 +616,17 @@
     "cc-cuatro": [
       "四枚組！",
       "四枚そろいました！",
-      "四枚組です！"
+      "四枚組です！",
+      "四枚そろった！",
+      "四枚そろったぞ！"
     ],
     "cc-caida": [
       "カイーダ！",
       "カイーダを宣言！",
-      "カイーダです！"
+      "カイーダです！",
+      "カイーダで二点！",
+      "カイーダ、直前の札を取った！",
+      "直前の札を取りました！"
     ],
     "cc-limpia": [
       "リンピア！",
@@ -643,7 +651,10 @@
     "cc-bet": [
       "ベット！",
       "ベットします！",
-      "ベットです！"
+      "ベットです！",
+      "ポーカー、ベットで勝負！",
+      "ここはベットで勝負します！",
+      "点を出して勝負します！"
     ],
     "cc-raise": [
       "レイズ！",
@@ -693,7 +704,10 @@
     "cc-hint": [
       "ヒントを出します！",
       "ヒントを出すね！",
-      "ヒントを出すよ！"
+      "ヒントを出すよ！",
+      "ヒントだ！",
+      "ヒントを出すぞ！",
+      "さあ、ヒントだ！"
     ]
   },
   "games": {
@@ -1050,5 +1064,39 @@
       }
     },
     "userApproved": true
-  }
+  },
+  "retakes": [
+    {
+      "batch": "01a",
+      "head": "d0b33d7a9a6709bb3c05f253adae2c10db4a4b84",
+      "runId": 51730964007,
+      "planSHA256": "a87e3a9496c8310abe36eaca0d36b2cc09a639696aecc98d24d9e44faad867a7",
+      "identities": [
+        "high-school-caretaker/cc-bet",
+        "high-school-caretaker/cc-cuatro",
+        "high-school-chef/cc-bet",
+        "high-school-chef/cc-caida",
+        "high-school-chef/cc-cuatro",
+        "high-school-dodgeball/cc-bet",
+        "high-school-dodgeball/cc-caida",
+        "high-school-dodgeball/cc-cuatro",
+        "high-school-gardener/cc-bet",
+        "high-school-gardener/cc-caida",
+        "high-school-gardener/cc-cuatro",
+        "high-school-warrior/cc-bet",
+        "high-school-warrior/cc-caida",
+        "high-school-warrior/cc-cuatro",
+        "high-school-warrior/cc-hint",
+        "magic-akari/cc-bet",
+        "magic-akari/cc-caida",
+        "magic-akari/cc-cuatro",
+        "magic-elliot/cc-caida",
+        "magic-elliot/cc-cuatro",
+        "magic-elliot/cc-redouble",
+        "magic-hiyori/cc-bet",
+        "magic-hiyori/cc-cuatro"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    }
+  ]
 }
