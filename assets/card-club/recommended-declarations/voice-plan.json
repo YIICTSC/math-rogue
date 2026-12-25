@@ -4,63 +4,180 @@
   "upstream": "f01c08cd40c0afa62a862439a5de12f6dcf62054",
   "checkpointSHA256": "c85de88c01700cb53538e706f128ebcb1b8513ad21d7d0e75f58bc82cdbf89f6",
   "steps": 40,
-  "seed": "cardclub-first-audition",
-  "phase": "Non-public qualified audition only, no main or user playback changes.",
+  "seed": "cardclub-recommended-rf40-production-cross-wave-retake-h",
+  "phase": "Cross-wave retake-h: only 24 missing public declarations from completed artifacts; preserve all accepted clips and exclude active retake-f/g IDs.",
   "actors": [
     {
       "id": "high-school-warrior",
-      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の男子アニメ主人公。低めでクールな若い中低音。反骨心があり、短く鋭く言い切る。決意の場面では熱を強めるが、大人の渋声にはしない。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
       "referenceGitBlob": "aab905a9734c6d4cb6a3404d82db0655a658a817",
       "referenceSHA256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06",
       "lines": {
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-petite-misere": [
+          "一枚減らして全敗を狙う！",
+          "一枚減らしの全敗契約！",
+          "札を一枚減らして全敗！"
         ],
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-pick-blind": [
+          "伏せ札を取ります！",
+          "伏せ札を取る！",
+          "ブラインドを取る！"
+        ],
+        "cc-set": [
+          "同じランクの役！",
+          "同ランクの組！",
+          "同じランクがそろった！"
         ]
       }
     },
     {
-      "id": "magic-akari",
-      "caption": "高校生の女性魔法主人公。明るくまっすぐな若い中高音。仲間を照らすリーダーらしく、前向きな台詞は弾むように、決意は力強く。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
-      "reference": "public/sfx/magic-voices/AKARI/attack-1.ogg",
-      "referenceGitBlob": "585c78761dd8140e9050ee62feceaafea7e999f8",
-      "referenceSHA256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4",
+      "id": "magic-madoka",
+      "caption": "高校生の女性魔法主人公。内気で知的な若い中音。少し控えめだが研究への情熱があり、勇気を出す場面では声を一段明るくする。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/MADOKA/attack-1.ogg",
+      "referenceGitBlob": "3257e5c28aa4b5ad4a735aa0bedd8c62a379748c",
+      "referenceSHA256": "c1fbd1bf012ab8a30f0d99137dfe842b0b5cdc72104492bb8035e4ee0e4d65be",
       "lines": {
-        "cc-rocket": [
-          "ロケット！",
-          "ロケットだ！",
-          "ロケットです！"
+        "cc-eight": [
+          "八回勝ちます！",
+          "八回の勝ちを狙う！",
+          "八回は勝つ！"
         ],
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-nine": [
+          "九回勝ちます！",
+          "九回の勝ちを狙う！",
+          "九回は勝つ！"
+        ],
+        "cc-siebener-fips": [
+          "七とエースの役を公開！",
+          "七の札とエースを公開！",
+          "七を四枚、エースも！"
+        ],
+        "cc-ulti": [
+          "最後は切り札の七で！",
+          "最後はトランプの七で勝つ！",
+          "最後の七で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚をめくる！",
+          "二枚めくって選ぶ！",
+          "二枚めくる契約！"
+        ]
+      }
+    },
+    {
+      "id": "magic-mirai",
+      "caption": "高校生の女性魔法主人公。華やかで表現力のある中高音。舞台のように明るく弾ませつつ、本音の場面では寂しさと温かさを自然に出す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/MIRAI/attack-1.ogg",
+      "referenceGitBlob": "32214e2bdf5e0019c4777dfbfccc39c632587ddc",
+      "referenceSHA256": "0e26a552ca0d93acff189fcab156d49a8ceb2a18078c2dd87cae113dcf47f6f1",
+      "lines": {
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚をめくる！",
+          "二枚めくって選ぶ！",
+          "二枚めくる契約！"
         ]
       }
     },
     {
       "id": "magic-rei",
-      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。",
+      "caption": "高校生の女性魔法主人公。寡黙で厳格な低めの声。無駄なく静かに話し、守る言葉だけに深い庇護と意志を込める。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
       "reference": "public/sfx/magic-voices/REI/attack-1.ogg",
       "referenceGitBlob": "a6514bd10c6701f2423b0cf3e1140d840f1c1ff8",
       "referenceSHA256": "f2cd5db980769982e5e515b68abf54c272f95131a3d2a7b6c8df324d55e5cffd",
       "lines": {
-        "cc-canasta": [
-          "カナスタ！",
-          "カナスタ完成！",
-          "カナスタです！"
+        "cc-capot": [
+          "全トリックを取る！",
+          "全部取る契約！",
+          "全部のトリックを取ります！"
         ],
-        "cc-kontra": [
-          "コントラ！",
-          "コントラを宣言！",
-          "コントラです！"
+        "cc-carre": [
+          "同じランク四枚！",
+          "同じランクが四枚！",
+          "四枚の同じランク！"
+        ],
+        "cc-durch": [
+          "五回全部勝つ！",
+          "全五回を取る！",
+          "全部取って勝つ！"
+        ],
+        "cc-forty-hundred": [
+          "四十点の組で百点を狙う！",
+          "四十点から百点へ！",
+          "四十点の組で百点契約！"
+        ],
+        "cc-nine": [
+          "九回勝ちます！",
+          "九回の勝ちを狙う！",
+          "九回は勝つ！"
+        ],
+        "cc-repique": [
+          "六十点ボーナス！",
+          "六十点追加！",
+          "ルピック、六十点！"
+        ],
+        "cc-sant-vicens": [
+          "八倍で勝負！",
+          "さらに倍の八倍！",
+          "もう一度倍に！"
+        ],
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-ulti": [
+          "最後は切り札の七で！",
+          "最後はトランプの七で勝つ！",
+          "最後の七で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚をめくる！",
+          "二枚めくって選ぶ！",
+          "二枚めくる契約！"
+        ]
+      }
+    },
+    {
+      "id": "magic-ren",
+      "caption": "高校生の男性魔法主人公。世話焼きで誠実な若い中低音。近い距離の親しみやすさを持ち、仲間を守る時は頼れる力強さを出す。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/REN/attack-1.ogg",
+      "referenceGitBlob": "bf40f3ecca3e9c572682709650d1f3102fe06acb",
+      "referenceSHA256": "e4e436d327490e256e218da6d88ea63ab9ff8693a0c8bdde6654b08ebdbe51bd",
+      "lines": {
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚をめくる！",
+          "二枚めくって選ぶ！",
+          "二枚めくる契約！"
+        ]
+      }
+    },
+    {
+      "id": "magic-riku",
+      "caption": "高校生の男性魔法主人公。飄々とした軽やかな中音。知的な余裕と遊び心を持ち、仲間を選ぶ場面では静かな本気を見せる。 放課後に友達とトランプを遊ぶ自然な会話。声色は参照の本人に合わせる。明瞭な日本語。音楽や効果音なし。 参照戦闘ボイスと同じ本人の声質・声域で、短く勢いのある自然なカードの宣言。固有語を一音ずつ明瞭に発音し、最後に付加発声をしない。",
+      "reference": "public/sfx/magic-voices/RIKU/attack-1.ogg",
+      "referenceGitBlob": "dfc8467363412446beb0dea9584b6b3b8d042769",
+      "referenceSHA256": "abb3b9fce5b7bbb57bb7225606d631b6c6abd74f0c6f88b823f4f3d1a0169e70",
+      "lines": {
+        "cc-tringel": [
+          "三枚めくる契約！",
+          "三枚から切札を選ぶ！",
+          "三枚の切札候補で勝負！"
+        ],
+        "cc-vingel": [
+          "二枚をめくる！",
+          "二枚めくって選ぶ！",
+          "二枚めくる契約！"
         ]
       }
     }
@@ -69,9 +186,17 @@
     {
       "id": 0,
       "actors": [
+        "magic-rei",
+        "magic-ren"
+      ]
+    },
+    {
+      "id": 1,
+      "actors": [
+        "magic-madoka",
         "high-school-warrior",
-        "magic-akari",
-        "magic-rei"
+        "magic-mirai",
+        "magic-riku"
       ]
     }
   ]
