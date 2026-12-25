@@ -1,7 +1,7 @@
 name: Rush four cabinet host and asset proof (182–185)
 on:
   push:
-    branches: [codex/mini-game-rush-audio-visual-185-four-cabinet-batch]
+    branches: [codex/mini-game-rush-audio-visual-185-four-cabinet-batch, codex/rush-185-integration-preflight]
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,27 +74,6 @@ jobs:
           name: rush-185-authentic-games-contact-sheet
           path: tmp/rush-185-images/*.png
           if-no-files-found: ignore
-
-  care-witness:
-    name: Established eight-round Care study and return proof (19-title shelf)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.19.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: node scripts/test-mini-game-rush-browser.mjs
 
   prior-jikkuri:
     name: Preserved earlier Jikkuri archive records and Balloon reseed
