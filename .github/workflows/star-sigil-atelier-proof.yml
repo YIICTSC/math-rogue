@@ -44,9 +44,7 @@ jobs:
           sh scripts/build-star-sigil.sh "$RUNNER_TEMP/core.wasm"
           sh scripts/build-star-sigil.sh "$RUNNER_TEMP/repeat.wasm"
           cmp "$RUNNER_TEMP/core.wasm" "$RUNNER_TEMP/repeat.wasm"
-          printf 'SIGIL_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/core.wasm"; printf '\n'
-          sha256sum "$RUNNER_TEMP/core.wasm"
-          git hash-object "$RUNNER_TEMP/core.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" public/arcade/star-sigil-atelier/core.wasm
           SIGIL_NATIVE=1 sh scripts/build-star-sigil.sh "$RUNNER_TEMP/star-sigil-native"
           node scripts/test-star-sigil-native.mjs "$RUNNER_TEMP/star-sigil-native" "$RUNNER_TEMP/core.wasm"
   browser:
@@ -71,16 +69,11 @@ jobs:
       - name: Real cabinet operation and screenshot
         run: |
           set -eu
-          sh scripts/build-star-sigil.sh
-          sha256sum public/arcade/star-sigil-atelier/core.wasm
-          git hash-object public/arcade/star-sigil-atelier/core.wasm
+          sh scripts/build-star-sigil.sh "$RUNNER_TEMP/core.wasm"
+          cmp "$RUNNER_TEMP/core.wasm" public/arcade/star-sigil-atelier/core.wasm
           node scripts/test-star-sigil-browser.mjs
           test -s sigil-proof/lab--pocket-star-sigil-atelier.webp
-          if [ "${{ matrix.engine }}" = chromium ]; then
-            printf 'SIGIL_THUMB_WEBP_BASE64='; base64 -w0 sigil-proof/lab--pocket-star-sigil-atelier.webp; printf '\n'
-            sha256sum sigil-proof/lab--pocket-star-sigil-atelier.webp
-            git hash-object sigil-proof/lab--pocket-star-sigil-atelier.webp
-          fi
+          if [ "${{ matrix.engine }}" = chromium ]; then cmp sigil-proof/lab--pocket-star-sigil-atelier.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-star-sigil-atelier.webp; fi
         env:
           SIGIL_ENGINE: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v7
