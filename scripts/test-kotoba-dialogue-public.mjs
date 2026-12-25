@@ -21,7 +21,10 @@ async function entry(p){
  const tile=p.locator('[data-mini-game-id="KOTOBA_LIFE"]');await tile.waitFor({timeout:30000});assert.equal(await tile.getAttribute('data-mini-game-locked'),null);
  await tile.click();
  await p.getByRole('heading',{name:'モード選択',exact:true}).waitFor();
- await btn(p,'計算').click();const unit=p.getByRole('button',{name:/1けたのたし算|1けたのたしざん/}).first();
+ // A first browser context with English navigator locale can default to the
+ // native-English set. Select the ordinary Japanese question set in the UI.
+ const standard=btn(p,'通常問題へ');if(await standard.isVisible())await standard.click();
+ await btn(p,'計算').click();const unit=p.getByRole('button',{name:/[1１](?:けた|桁).*たし(?:算|ざん)/}).first();
  await unit.waitFor();await unit.click();
  await p.locator('.kl-title').waitFor({timeout:120000});
  assert.match(await p.locator('.kl-title h1').innerText(),/ことば日和/);
