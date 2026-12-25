@@ -8,13 +8,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/01-title.mp3",
         "bytes": 4321152,
-        "sha256": "da652239dbdb8b15a0165c7f72f766e9b18db726155e5519f3b8d0d7717a347e"
+        "sha256": "3290ee2ceecc4236513a6678a8629e394ff565e8cde65380d0eb810c6127c5ea"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/01-title.ogg",
-        "bytes": 2450643,
-        "sha256": "7b32971ec30230e47325feeec41051ad35a92341e016180e0247ac26e0d5b079"
-      }
+        "bytes": 2071698,
+        "sha256": "2da0eb639314049ba51d19d2813b7422de9ea869656907b6117db1cf30ae635c"
+      },
+      "title": "潜入コード：沈黙",
+      "candidate": "A",
+      "sourceSha256": "fde1327a8096bb5374fba14fea82e145b3381def773cc79082a22a3c00c77284"
     },
     {
       "name": "02-lobby",
@@ -22,13 +25,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/02-lobby.mp3",
         "bytes": 4321152,
-        "sha256": "43072da80212d11a660cdc093313eefb4e5fad79c7c6f583bd70b47e51fcb65a"
+        "sha256": "c675184730fd48001ea2c34a0378ec4e3088ed7c1fc22a172a8d49c5dd8d621c"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/02-lobby.ogg",
-        "bytes": 2321805,
-        "sha256": "a0704291744834932cba26756448b1f2beb28979e60c404d820807a58fc9cade"
-      }
+        "bytes": 2275575,
+        "sha256": "4ec04f7b01f137318e4636b371c4e216d7928b76a8bac7e2afa31f2f6fe14086"
+      },
+      "title": "静寂の作戦室",
+      "candidate": "B",
+      "sourceSha256": "603ee51bd8186acd77a0a55f20c01e4ddcbb8f61f67ff5ba2e97e19ea81bd1ad"
     },
     {
       "name": "03-stealth",
@@ -36,13 +42,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/03-stealth.mp3",
         "bytes": 4321152,
-        "sha256": "baae6e1b70335b7eb68cfc47c96762e15006bb9fe99091b4cbeba3d4f8b485c4"
+        "sha256": "a7aad24ea1b1e675c1665b72de85a2f86303d1a168a1c60ba8ef85c727c5a01e"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/03-stealth.ogg",
-        "bytes": 2538901,
-        "sha256": "f194e35d0f83e7e2c14b69995956555483c1f85ce13cda6f0151f9e05c97e071"
-      }
+        "bytes": 2255529,
+        "sha256": "3e1867ad6f0141e04abc2291a8536a9136b75c166ef5081d4d03688e4bc8fb46"
+      },
+      "title": "影の回廊",
+      "candidate": "A",
+      "sourceSha256": "6c4490c29f950c83b37e30b636498577d8d37de0027880a9703f304df33a27a8"
     },
     {
       "name": "04-advanced",
@@ -50,13 +59,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/04-advanced.mp3",
         "bytes": 4321152,
-        "sha256": "0d1d96d78eb738354d2e71be7a588ebcbfd1a416dc1e791d119c2db9b0702275"
+        "sha256": "afef4b00aa0d97720ec52078d8f300fb51edad46285e8d36dc7d193f058bf2f9"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/04-advanced.ogg",
-        "bytes": 2103412,
-        "sha256": "1103e9f5f4f6735dfb341b06b4802f6734c6607760b0ff73ec4e35b9c05e47c6"
-      }
+        "bytes": 2123253,
+        "sha256": "9d660a0ab4b746b555a9d49a112c6014817908e9453e059a9db6b2af2a7ac20e"
+      },
+      "title": "封鎖区画",
+      "candidate": "A",
+      "sourceSha256": "9fba40d9c409c9eaa7f405d00fc1558a869ebd81fce3e68bdf9892bfe82cefdc"
     },
     {
       "name": "05-survival",
@@ -64,13 +76,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/05-survival.mp3",
         "bytes": 4321152,
-        "sha256": "d0c76ccd625a561b120c90a0115c64e059f57bf0ff19f258b2a90c24eb9a5b97"
+        "sha256": "09366e64c422079fdd7fe978aa5b5cdb63f4829869f1b1c5df41c0c15bb52cc9"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/05-survival.ogg",
-        "bytes": 2251193,
-        "sha256": "425657adff6f4463d71896751b48aa9176eaff646beaacbdf66426de0ccb6eae"
-      }
+        "bytes": 2194659,
+        "sha256": "f747dfe45d689309600da3040feaf73817abc0febd16bcbe428a775d2ece5e83"
+      },
+      "title": "残響の限界",
+      "candidate": "A",
+      "sourceSha256": "630b79ebdfef9ded7e8643b0cbf0c44b51b724b6fa36da3619a91f3f00dfc825"
     },
     {
       "name": "06-study",
@@ -78,13 +93,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/06-study.mp3",
         "bytes": 4321152,
-        "sha256": "3fb64375a2cfc4ac590d76427ae7d8289a73a551ad0ac06afe93283c65484c94"
+        "sha256": "e891aa434189815ef74fcb93d778941744345943940d92ae808f04631c6c65f0"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/06-study.ogg",
-        "bytes": 2472211,
-        "sha256": "9f2f0b3f97a155da6257f56088adf5c6569903a3771867b7611198f4eef38123"
-      }
+        "bytes": 2350098,
+        "sha256": "f261f6f186aa13dbb8dfce66a863f4477ed44dc0799f6bc044f59c1c6eed9aec"
+      },
+      "title": "暗号を読む静寂",
+      "candidate": "A",
+      "sourceSha256": "36ee6104722d0c5530272d4e310c9ff86637cec024c92e2c05ea5676daf8aa52"
     },
     {
       "name": "07-success",
@@ -92,13 +110,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/07-success.mp3",
         "bytes": 4321152,
-        "sha256": "8a410651c89e1c4bc5984c9c910d8feceb302fcec7c11c283afedbe9b22b7a94"
+        "sha256": "4f53f96d6191aaed000aefe89f567e4c5f91a7e305d76dbc68263756f1cf9861"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/07-success.ogg",
-        "bytes": 2252115,
-        "sha256": "e034d281451427b0767fed755e3b14f5109d4379978933d93e20a520ab4347c3"
-      }
+        "bytes": 2396285,
+        "sha256": "2d8de5f4dfb48c26b12fb8b59347ef7673ecf86f461471b3b3a9499f6a25266c"
+      },
+      "title": "信号回収完了",
+      "candidate": "A",
+      "sourceSha256": "eca2f0235f5325d0370bb5ca7762a96a6c60c1b17d2f4c90668d0f1fe7c573bd"
     },
     {
       "name": "08-retry",
@@ -106,13 +127,16 @@
       "mp3": {
         "path": "bgm-new/vr-training/ace/08-retry.mp3",
         "bytes": 4321152,
-        "sha256": "490bdef550a6aeb10d4b99945e6723d319026a99fa405af2bd89aa3080ef5078"
+        "sha256": "491bee8c69982e0c072406b6ba0715aa19db387c97719acda65fba868ea7e20c"
       },
       "ogg": {
         "path": "web-audio/bgm-new/vr-training/ace/08-retry.ogg",
-        "bytes": 2343154,
-        "sha256": "0f115dd0caed9ad849c6fd9c60f70dcd13595b50a8074896cee81ca72b710c99"
-      }
+        "bytes": 2361256,
+        "sha256": "dc76344ba713f73b2af7594da59e20a3d4443329cbf715e77128edc21d215f57"
+      },
+      "title": "もう一度、潜入",
+      "candidate": "B",
+      "sourceSha256": "a932f0570528983a06d6a4371d8035fa232477ffe6778eeff9da5dc38b5d640a"
     }
   ]
 }
