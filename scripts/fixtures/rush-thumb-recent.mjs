@@ -4916,6 +4916,686 @@ export const recentThumbRecipes=[
    }
   ]
  },
+ {
+  "id": "roof/pocket-jumping-jack-windgate",
+  "shell": ".jumping-jack-windgate",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-tower-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-tower-status",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual short variant 0 first ascent through a moving aperture, native frame 40, layer 1, one genuine jump, score 100.",
+  "witness": {
+   "attr": "data-tower-layer",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [],
+    "ms": 500,
+    "until": {
+     "attr": "data-tower-age",
+     "equals": "20"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-tower-age",
+     "equals": "22"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 500,
+    "until": {
+     "attr": "data-tower-age",
+     "equals": "40"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-prism-cargo-path",
+  "shell": ".prism-cargo-path",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-prism-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-prism-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual short light pulse reflected at a mirror, cargo pushed into water produces one bridge. Player before crossing, bridge/reflection and light trace visible.",
+  "witness": {
+   "attr": "data-prism-bridges",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "3"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "5"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "7"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-prism-actions",
+     "equals": "10"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "yard/pocket-sky-harvest",
+  "shell": ".sky-harvest",
+  "mode": "full",
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-harvest-scene",
+   "equals": "title"
+  },
+  "phase": {
+   "attr": "data-harvest-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual full group 0 native age 133, extending arm at col 4, two leaves captured for 98 points, two missing floor panels, one falling leaf; real physical state.",
+  "witness": {
+   "attr": "data-harvest-caught",
+   "values": [
+    "2"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-harvest-scene",
+     "equals": "levels"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-harvest-scene",
+     "equals": "field"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 1633.3333333333333,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "46"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "47"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "49"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "50"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "52"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "53"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "55"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "56"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "58"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "z"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "59"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 1733.3333333333333,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "108"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "109"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "111"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "112"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "114"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "x"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "115"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "117"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "x"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "118"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 333.33333333333337,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "125"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "127"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "z"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "128"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "130"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "z"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "131"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-harvest-age",
+     "equals": "133"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "yard/pocket-tri-form-relay",
+  "shell": ".tri-form-relay",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-triform-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-triform-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual short native beat 14, wing form at x15/y1, two parcels collected and two gates passed, glide toward the genuine valley, phase 0.",
+  "witness": {
+   "attr": "data-triform-collected",
+   "values": [
+    "2"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "3"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "5"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "z",
+     "x"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "7"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "10"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "11"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "12"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "13"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "z",
+     "x"
+    ],
+    "ms": 450,
+    "until": {
+     "attr": "data-triform-ticks",
+     "equals": "14"
+    },
+    "after": 0
+   }
+  ]
+ },
  {"id":"lab/pocket-fan-door-conservatory","mode":"short","shell":".fan-door-conservatory","evidence":"Actual counterclockwise movement is crossing the checked quarter-turn. The protected swept cell is highlighted and seedlings are live on the board.","initialMs":100,"ready":{"attr":"data-fan-ready","equals":"yes"},"phase":{"attr":"data-fan-phase","values":["0"]},"witness":{"attr":"data-fan-active","values":["0"]},"input":[{"keys":["ArrowRight"],"ms":35,"after":55},{"keys":["x"],"ms":35,"after":32}]},
  heightThumbRecipe,
  {...cartsThumbRecipe,mode:'short',ready:{attr:'data-carts-scene',equals:'field'},phase:{attr:'data-carts-phase',values:['0']},witness:{attr:'data-carts-locks',values:['1']},input:cartsThumbRecipe.input.map(k=>({keys:[({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[k]],ms:52,after:45}))},

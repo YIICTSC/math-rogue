@@ -1,0 +1,8 @@
+Learning Rogue: Tri-Form Relay (三形態ロボの採集便).
+Mechanics credit: PMunch's public Arduboy Game Jam 5 entry.
+https://github.com/PMunch/MannBarSchwein-arduboy/tree/37bb8c2de4d22e9b9c45b3098035db638479c54e
+Pinned README.md Git blob 57e6e090600d3f7b7b99ae32e7ed1909cb6c801d.
+Pinned MIT LICENSE Git blob 4ba6bd42bff6d4209a65b01786f93ae253c337b1, copyright (c) 2018 PMunch.
+This publicly authored Arduboy game is not asserted to be an entry or distribution ID in Learning Rogue's historical 525-entry simulator catalog.
+Only factual README rules were referenced: a side-view platformer with three interchangeable forms, and matching collectibles and passage gates. All original program implementation, character and other third-party presentation, assets, level layouts, effects, sound, music, branding and packaged media were excluded; no upstream gameplay code, art, ROM or audio was retrieved or used.
+All nine routes, three fictional robot silhouettes, independent compact/spring/gliding physics, parcel and gate designs, UI, controls and artwork are newly authored. No original game art or audio is used. Silent.

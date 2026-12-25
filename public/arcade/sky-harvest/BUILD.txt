@@ -1,0 +1,12 @@
+Original C: vendor/learning-rogue-sky-harvest/sky_harvest.c
+Build: sh scripts/build-sky-harvest.sh public/arcade/sky-harvest/core.wasm
+Native: HARVEST_NATIVE=1 sh scripts/build-sky-harvest.sh /tmp/harvest-native
+Proof: node scripts/test-sky-harvest-core.mjs /tmp/harvest-native public/arcade/sky-harvest/core.wasm
+clang-19/lld-19 wasm32 -Oz no libc. No upstream executable dependency.
+core.wasm: 2694 bytes
+SHA256 814b23e85070c4a8115904011eee3efcf1bc8b9f04240c36d393b9fb69411d43
+Git blob 8acc20f4dd609ad6cf97fa69f402528b5f67ec63
+Gameplay WebP: public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-sky-harvest.webp, lossless 256x128, 1240 bytes
+SHA256 3088f03ab549dbed8e50b9bd49758d648cf4c52d96c3946929f185b30370cfa0
+Git blob 2de8c8b0a6858ed8d911065b30086d9288ee1489
+Actual Chromium gameplay bay 1, age133: phase0, robot panel4, arm48 dir-1, two captures/4 required, two removed panels (mask15871), active1, score98. No mock image. Reproduce with scripts/test-sky-harvest-browser.mjs; CI checks exact packaged bytes.

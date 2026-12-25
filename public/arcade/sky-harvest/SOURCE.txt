@@ -1,0 +1,9 @@
+Learning Rogue: Sky Harvest: Falling Canopies / スカイハーベスト 落ち葉採集隊
+Independent nature-lab collector. Factual reference: Thesola10's Pyoro Arduboy clone.
+https://github.com/Thesola10/Pyoro/tree/edc9d63244e92946596c67f7af476eb10145055d
+Pinned README.md 96e1140e7ae700c4a4d5db9968b32bb40b45db3d and LICENSE 94a9ed024d3859793618152ea559a168bbcbb5e2 (GPLv3).
+COPYING.txt reproduces the upstream license as a separate source record ONLY; no upstream code was read or incorporated. This is not a port of that program and does not claim ownership of or rights to it.
+Original antecedent, publisher's factual description:
+https://www.nintendo.com/en-gb/Games/Nintendo-DSiWare/Pyoro-264908.html
+Facts used: descending items, higher catches yield more points, impacting items remove floor cells and narrow movement. No brand, original character, tongue, game art, layout, music, effect audio, ROM, or upstream code reproduced or downloaded.
+Original setting and independently authored rules: robotic telescoping collection claw, leaf-shaped laboratory samples, alternating arm aim/length, contiguous greenhouse floor panels, eight independently seeded quotas and distinct speeds, real high/low catch score, physical panel deletion and blocked movement, impact/isolation loss. Unlike tray stacking/clearing, timed spring jumps, or multibounce relay, capture requires moving a single claw to a falling sample before the floor breaks. No audio. Not endorsed by upstream or publisher.
