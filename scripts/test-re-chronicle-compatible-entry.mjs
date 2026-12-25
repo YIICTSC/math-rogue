@@ -19,13 +19,19 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const root='http://127.0.0.
 const key='learning-rogue:re-chronicle:v1';
 const button=(p,name)=>p.getByRole('button',{name,exact:true});
 const engines=process.env.RE_ENGINE==='webkit'?[{engine:webkit,name:'webkit',args:[],sizes:[[390,844],[844,390]],noGL:true}]:[
- {engine:chromium,name:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader'],sizes:[[1280,800]],noGL:false},
+ {engine:chromium,name:'chrome-default',args:[],sizes:[[1280,800]],noGL:false,want:'canvas2d',motion:'no-preference'},
+ {engine:chromium,name:'chrome-software-webgl',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader'],sizes:[[1280,800]],noGL:false,want:'canvas2d',software:true,motion:'no-preference'},
+ // No physical GPU is attached to the runner. This one isolated control
+ // changes only the adapter identity returned to the preflight, then uses
+ // genuine WebGL2 and actual context loss (no fake drawing API).
+ {engine:chromium,name:'chrome-webgl-path',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader'],sizes:[[1280,800]],noGL:false,want:'webgl2',virtualGpuPath:true},
  {engine:chromium,name:'chrome-no-webgl',args:['--disable-webgl','--disable-gpu'],sizes:[[1280,800],[390,844],[844,390]],noGL:true},
 ];
-async function contextFor(browser,size,noGL,unlocks=6000){
- const [width,height]=size,touch=width<1000;const context=await browser.newContext({viewport:{width,height},locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block',reducedMotion:'reduce'});
+async function contextFor(browser,size,config,unlocks=6000){
+ const {noGL=false,virtualGpuPath=false,motion='reduce'}=config;
+ const [width,height]=size,touch=width<1000;const context=await browser.newContext({viewport:{width,height},locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block',reducedMotion:motion});
  await context.route('**/*',r=>{const req=r.request(),u=new URL(req.url());return ['GET','HEAD'].includes(req.method())&&u.origin===origin&&!/\.(?:mp3|ogg|opus|wav|flac|m4a|mid|midi)$/i.test(u.pathname)&&!/\/(?:bgm|web-audio|kotoba-chibi)\//i.test(u.pathname)?r.continue():r.abort();});
- await context.addInitScript(({unlocks,noGL})=>{
+ await context.addInitScript(({unlocks,noGL,virtualGpuPath})=>{
   localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
   localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学6年生',name:'',schoolYear:2026,dailyAssignmentLanguageMode:'JAPANESE'}));
   localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
@@ -35,7 +41,8 @@ async function contextFor(browser,size,noGL,unlocks=6000){
   // WebKit's public browser may also expose WebGL through its machine. Force
   // the same unsupported-driver case only in the explicit compatibility suite.
   if(noGL){const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /^webgl/.test(type)?null:get.call(this,type,...args)};}
- },{unlocks,noGL});
+  if(virtualGpuPath){const get=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(key){return key===0x9246||key===0x1f01?'QA ANGLE (Intel, Intel UHD Graphics Direct3D11)':get.call(this,key)};}
+ },{unlocks,noGL,virtualGpuPath});
  return context;
 }
 async function choose(p){
@@ -56,7 +63,7 @@ try{
   const browser=await config.engine.launch({headless:true,args:config.args});
   for(const size of config.sizes){
    const [w,h]=size,label=config.name+'-'+w+'x'+h,url=w===390?root:root+'math-rogue/';
-   const context=await contextFor(browser,size,config.noGL);
+   const context=await contextFor(browser,size,config);
    const page=await context.newPage();page.setDefaultTimeout(45000);const errors=[],bad=[];
    page.on('pageerror',error=>errors.push(error.stack||error.message));
    page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===origin&&/\/assets\/[^/]+\.(?:js|css|webp)$/.test(new URL(r.url()).pathname))bad.push([r.status(),r.url()]);});
@@ -74,18 +81,22 @@ try{
     }
     await tile.click();await choose(page);await page.locator('.rc-title').waitFor({timeout:90000});
     await page.screenshot({path:out+'/'+label+'-title.png'});
-    await button(page,'はじめから').click();const field=page.locator('.rc-field');await field.waitFor();
+    const startedAt=Date.now();await button(page,'はじめから').click();const field=page.locator('.rc-field');await field.waitFor();
     const original=field.locator('canvas[data-rc-renderer]').first(),ready=field.locator('canvas[data-re-chronicle-player-x]').first();
     await ready.waitFor({state:'attached',timeout:90000});assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
     const mode=await original.getAttribute('data-rc-renderer');
-    assert.equal(mode,config.noGL?'canvas2d':'webgl2');
+    const reason=await original.getAttribute('data-rc-renderer-reason'),launchMs=Date.now()-startedAt;
+    assert.equal(mode,config.want??'canvas2d');
+    if(config.software)assert.equal(reason,'software','CPU WebGL is selected before shader setup');
+    if(config.noGL)assert.equal(reason,'initialization');
+    if(config.name==='chrome-default'||config.software)assert(launchMs<25000,'Normal PC startup beats the reproduced 45+ second stall');
     assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
     const x0=Number(await ready.getAttribute('data-re-chronicle-player-x'));
     await page.keyboard.down('ArrowRight');
     await page.waitForFunction(x=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>x+6,x0,{timeout:20000});
     await page.keyboard.up('ArrowRight');
     const x1=Number(await ready.getAttribute('data-re-chronicle-player-x'));
-    if(config.noGL){
+    if(mode==='canvas2d'){
       const canvas=field.locator('canvas.rc-compatibility');assert(await canvas.isVisible());
       const colors=await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,set=new Set();for(let i=0;i<d.length;i+=4*13)set.add((d[i]<<16)|(d[i+1]<<8)|d[i+2]);return set.size;});
       assert(colors>50,'actual room has chromatic geometry, not a placeholder');
@@ -96,15 +107,23 @@ try{
       // saved adventure. No new title or reconstructed state is used.
       await original.evaluate(c=>{const ext=c.getContext('webgl2')?.getExtension('WEBGL_lose_context');if(!ext)throw Error('GPU loss extension absent');ext.loseContext();});
       await page.waitForFunction(()=>document.querySelector('canvas[data-rc-renderer]')?.dataset.rcRenderer==='canvas2d',null,{timeout:30000});
+      assert.equal(await original.getAttribute('data-rc-renderer-reason'),'context-lost');
       const before=Number(await ready.getAttribute('data-re-chronicle-player-x'));assert(before>=x1);
       await page.keyboard.down('ArrowRight');await page.waitForFunction(x=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>x+4,before,{timeout:20000});await page.keyboard.up('ArrowRight');
     }
+    let saveRoom='hall';
+    if(config.name==='chrome-default'){
+      // Walk the real hall, approach the real passage and use E. The next
+      // room must be drawn by the very same Canvas renderer, not another game.
+      await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)>=1142,null,{timeout:40000});await page.keyboard.up('ArrowRight');
+      await page.keyboard.press('KeyE');await page.waitForFunction(()=>document.querySelector('.rc-field')?.dataset.reChronicleRoom==='court'&&Number(document.querySelector('canvas[data-re-chronicle-player-x]')?.dataset.reChroniclePlayerX)<200,null,{timeout:30000});saveRoom='court';
+    }
     await page.screenshot({path:out+'/'+label+'-field.png'});
-    const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(save&&save.room==='hall');
+    const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(save&&save.room===saveRoom);
     await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
     assert.equal(await page.locator('.rc-compatibility').count(),0);
     await button(page,'つづきから').click();await ready.waitFor({state:'attached',timeout:90000});
-    assert.equal(await field.getAttribute('data-re-chronicle-room'),'hall');
+    assert.equal(await field.getAttribute('data-re-chronicle-room'),saveRoom);
     assert.equal(await page.locator('.rc-render-error[role=alert]').count(),0);
     await page.locator('.rc-hud .rc-back').click();await page.locator('.rc-title').waitFor();
     if(config.noGL&&w===1280){
@@ -118,12 +137,12 @@ try{
     }
     await page.locator('.rc-title .rc-back').click();await tile.waitFor();
     assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
-    console.log('PASS',label,mode,'movement',x0,x1,'normal entry, save, resume, cleanup, error-free');
+    console.log('PASS',label,mode,reason??'normal GPU','first frame ms',launchMs,'movement',x0,x1,'saved room',saveRoom,'normal entry, save, resume, cleanup, error-free');
    }catch(error){console.error('FAIL',label,errors,bad);await page.screenshot({path:out+'/'+label+'-failure.png'}).catch(()=>{});throw error;}
    finally{await context.close();}
   }
-  if(!config.noGL){
-    const context=await contextFor(browser,[1280,800],false,5999);const p=await context.newPage();
+  if(config.name==='chrome-default'){
+    const context=await contextFor(browser,[1280,800],config,5999);const p=await context.newPage();
     const tile=await openMenu(p,root+'math-rogue/');assert.notEqual(await tile.getAttribute('data-mini-game-locked'),null,'5999 remains locked');await context.close();
   }
   await browser.close();

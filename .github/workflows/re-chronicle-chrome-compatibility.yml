@@ -52,7 +52,7 @@ jobs:
           VITE_ISLAND_VISIT_PEER: '1'
           VITE_ISLAND_VISIT_PEER_HOST: '0.peerjs.com'
         run: pnpm run build
-      - name: Chrome normal route, GPU loss, no WebGL, portrait and landscape
+      - name: Chrome default, CPU-WebGL preflight, real WebGL path/loss, no-WebGL portrait and landscape
         run: node scripts/test-re-chronicle-compatible-entry.mjs
       - name: WebKit no WebGL, portrait and landscape
         run: RE_ENGINE=webkit node scripts/test-re-chronicle-compatible-entry.mjs

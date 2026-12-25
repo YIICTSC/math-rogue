@@ -1,4 +1,4 @@
-import {createChronicleCompatibilityRenderer} from './renderCompatibility.js';
+import {createChronicleCompatibilityRenderer,isKnownSoftwareWebGL} from './renderCompatibility.js';
 import {ECHO_TRAIL_ROOMS,isEchoRoute} from './echoTrail';
 import {buildEchoTrail,drawEchoTrail,echoTrailRamps,echoTrailEnvironment} from './renderEchoTrail';
 import {drawFinalEcho} from './renderFinalEcho';
@@ -23,7 +23,7 @@ import { GREENHOUSE_ROOMS } from './cloudGreenhouseRooms';
 import { buildCloudGreenhouse,drawCloudGreenhouse,greenhouseRamps,greenhouseEnvironment } from './renderCloudGreenhouse';
 // PixelCore renders the environment, enemies, contact shadows and local lights.
 import {
-  bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
+  bakeScene, buildPalette, createContext, createRenderer, formBevel, hexToLinear,
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { drawChronicleScore } from './renderChronicleScore';
@@ -698,12 +698,12 @@ function openSchoolRenderer(canvas, panorama, motion, art, viewWidth, compatibil
  *  context type once allocated. Simulation, input, rooms, voice and saves stay
  *  with the caller. Keep the main canvas for accessibility and layout. */
 export function openSchool(canvas,panorama,motion,art,viewWidth=VIEW_WIDTH){
-  let school,alternate,mode='webgl2',disposed=false,slowFrames=0;
+  let school,alternate,mode='webgl2',disposed=false,slowFrames=0,lastFrame=0;
   const previousVisibility=canvas.style.visibility;
   const cleanup=()=>{
     try{school?.dispose();}finally{school=undefined;}
   };
-  const compatible=reason=>{
+  const compatible=(reason,cause='initialization')=>{
     if(mode==='canvas2d')throw reason;
     console.warn('[RE:CHRONICLE] GPU renderer unavailable; using compatible Canvas 2D view.',reason);
     try{cleanup();}catch(error){console.warn('[RE:CHRONICLE] GPU cleanup failed',error);}
@@ -715,38 +715,48 @@ export function openSchool(canvas,panorama,motion,art,viewWidth=VIEW_WIDTH){
     canvas.after(alternate);canvas.style.visibility='hidden';
     try {
       school=openSchoolRenderer(alternate,panorama,motion,art,viewWidth,true);
-      canvas.dataset.rcRenderer=mode;
+      canvas.dataset.rcRenderer=mode;canvas.dataset.rcRendererReason=cause;
     }catch(error){
       alternate.remove();alternate=undefined;canvas.style.visibility=previousVisibility;
       throw error;
     }
   };
+  let startupCause='initialization';
   try{
+    // Ask PixelCore for the actual adapter before compiling shaders or baking
+    // the first room. Chrome can offer a CPU WebGL2 adapter that is much worse
+    // than the compatible canvas (public startup could stall for 45+ s).
+    // Same context options as the renderer; no textures have been created yet.
+    const {caps}=createContext(canvas);
+    if(isKnownSoftwareWebGL(caps.renderer)){
+      startupCause='software';throw Error('CPU WebGL2 rasterizer');
+    }
     school=openSchoolRenderer(canvas,panorama,motion,art,viewWidth,false);
     canvas.dataset.rcRenderer=mode;
-  }catch(error){compatible(error);}
+  }catch(error){compatible(error,startupCause);}
   return {
     draw(game,reducedPresentation=!motion){
       if(disposed)return;
-      if(mode==='webgl2'&&school.contextLost)compatible(Error('WebGL context lost'));
+      if(mode==='webgl2'&&school.contextLost)compatible(Error('WebGL context lost'),'context-lost');
       const started=performance.now();
       try{school.draw(game,reducedPresentation);}
       catch(error){
         if(mode!=='webgl2')throw error;
-        compatible(error);school.draw(game,reducedPresentation);
+        compatible(error,'draw-error');school.draw(game,reducedPresentation);
       }
       // Software WebGL implementations can technically initialize while
       // requiring seconds for each frame. Sustained extreme slowness, not a
       // single room bake, selects the playable view; normal GPU stays intact.
       if(mode==='webgl2'){
-        slowFrames=performance.now()-started>900?slowFrames+1:0;
-        if(slowFrames>=3){compatible(Error('GPU draw repeatedly exceeded 900 ms'));school.draw(game,reducedPresentation);}
+        const slow=performance.now()-started>900||(lastFrame!==0&&started-lastFrame>900);
+        lastFrame=started;slowFrames=slow?slowFrames+1:0;
+        if(slowFrames>=3){compatible(Error('GPU presentation repeatedly exceeded 900 ms'),'slow');school.draw(game,reducedPresentation);}
       }
     },
     captureFrame(view,scale=1){return school.captureFrame(view,scale);},
     dispose(){
       if(disposed)return;disposed=true;
-      try{cleanup();}finally{alternate?.remove();canvas.style.visibility=previousVisibility;delete canvas.dataset.rcRenderer;}
+      try{cleanup();}finally{alternate?.remove();canvas.style.visibility=previousVisibility;delete canvas.dataset.rcRenderer;delete canvas.dataset.rcRendererReason;}
     },
   };
 }

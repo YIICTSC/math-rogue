@@ -5,6 +5,13 @@
  * Advanced GPU lighting is deliberately approximated when WebGL2 cannot run.
  */
 
+// Match only identifiable CPU rasterisers; generic/hidden renderer names and
+// real AMD, Intel, NVIDIA, Apple or mobile GPU identities stay on WebGL2.
+export function isKnownSoftwareWebGL(renderer){
+  const label=String(renderer??'');
+  return /swiftshader|llvmpipe|softpipe|microsoft basic render(?: driver)?|(?:microsoft|direct3d|d3d)[^\n]*\bwarp\b|\bsoftware (?:rasteri[sz]er|renderer)\b/i.test(label);
+}
+
 const TILE=1024;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const hex=c=>'#'+(Number(c)>>>0).toString(16).padStart(6,'0').slice(-6);
