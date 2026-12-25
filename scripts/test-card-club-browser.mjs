@@ -404,7 +404,7 @@ try{
   });
   const awaitCall=async (hero,event,played=true)=>{
    await page.waitForFunction(({hero,event,played})=>window.recommendedVoiceEvents.some(v=>v.hero===hero&&v.event===event&&v.played===played),{hero,event,played},{timeout:25000});
-   if(played)assert(statuses.some(([p,status])=>p.endsWith('/'+hero+'/'+event+'.mp3')&&(status===200||status===206)),hero+'/'+event+' actual MP3 response');
+   if(played)assert(statuses.some(([p,status])=>p.endsWith('/'+hero+'/'+event+'.ogg')&&(status===200||status===206)),hero+'/'+event+' actual OGG response');
   };
   await load('poker',4);
   // Reach the local participant through legal check actions only. No prepared

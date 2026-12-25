@@ -100,7 +100,7 @@ const {cardClubVoice,CARD_CLUB_VOICE_HEROES}=await import('../src/data/cardClubV
 assert.equal(CARD_CLUB_VOICE_HEROES.length,26);
 const paths=new Set();
 for(const hero of CARD_CLUB_VOICE_HEROES)for(const k of Object.keys(terms)){
- const voice=cardClubVoice(hero,k);assert.equal(voice?.path,'sfx/table-declarations/'+hero+'/'+k+'.mp3');
+ const voice=cardClubVoice(hero,k);assert.equal(voice?.path,'sfx/table-declarations/'+hero+'/'+k+'.ogg');
  assert.ok(!paths.has(voice.path));paths.add(voice.path);
 }
 for(const hero of ['elementary-boy','elementary-warrior','elementary-caretaker','elementary-assassin','unknown','guest'])for(const k of Object.keys(terms))assert.equal(cardClubVoice(hero,k),null);

@@ -215,7 +215,10 @@
       "オープン・ミゼールです！",
       "公開ミゼールで勝負します！",
       "手札公開で全敗を宣言！",
-      "札を公開して全敗を狙う！"
+      "札を公開して全敗を狙う！",
+      "手札公開で全敗！",
+      "公開して全敗を狙う！",
+      "手札を見せて全敗！"
     ],
     "cc-redouble": [
       "リダブル！",
@@ -415,7 +418,10 @@
       "よんじゅうひゃくを宣言！",
       "よんじゅう、ひゃくです！",
       "四十、百の契約です！",
-      "四十、百を宣言します！"
+      "四十、百を宣言します！",
+      "四十点の組で百点を狙う！",
+      "四十点から百点へ！",
+      "四十点の組で百点契約！"
     ],
     "cc-twenty-hundred": [
       "にじゅう、ひゃく！",
@@ -743,7 +749,10 @@
       "ミゼルカを宣言！",
       "ミゼルカです！",
       "ミゼルカ契約で！",
-      "ミゼルカで勝負します！"
+      "ミゼルカで勝負します！",
+      "少ないトリックで勝負！",
+      "少ない数を狙います！",
+      "取る数を減らして勝負！"
     ],
     "cc-carte-blanche": [
       "カルト・ブランシュ！",
@@ -838,12 +847,18 @@
       "リンピアです！",
       "リンピア、場を空にした！",
       "リンピアで二点！",
-      "場の札を全部取りました！"
+      "場の札を全部取りました！",
+      "場を空にした！",
+      "場の札を全部取った！",
+      "全部取って二点！"
     ],
     "cc-bomb": [
       "爆弾！",
       "爆弾だ！",
-      "爆弾です！"
+      "爆弾です！",
+      "ボムの役で勝負！",
+      "ボムを出します！",
+      "爆弾の役を出します！"
     ],
     "cc-rocket": [
       "ロケット！",
@@ -1403,6 +1418,56 @@
         "magic-yamato/cc-cuatro"
       ],
       "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-d",
+      "head": "923b29c363b03f319585acadda25fb27217a771c",
+      "tree": "42ef43fd82800bc3d9c60a98619106eac18c46b9",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-d",
+      "runId": 51745369116,
+      "planSHA256": "d04b62a9e3e2d8b0efa168f0430d4cca0a4f813f421992f78bb4b53df21ae7d7",
+      "identities": [
+        "high-school-assassin/cc-forty-hundred",
+        "high-school-assassin/cc-tringel",
+        "high-school-assassin/cc-vingel",
+        "high-school-bard/cc-tringel",
+        "high-school-bard/cc-vingel",
+        "high-school-dodgeball/cc-mizerka",
+        "high-school-librarian/cc-capot",
+        "high-school-librarian/cc-coinche",
+        "high-school-librarian/cc-grand-tourne",
+        "high-school-librarian/cc-limpia",
+        "high-school-librarian/cc-schwarz",
+        "high-school-librarian/cc-tringel",
+        "high-school-librarian/cc-vingel",
+        "high-school-mage/cc-capot",
+        "high-school-mage/cc-coinche",
+        "high-school-mage/cc-grand-tourne",
+        "high-school-mage/cc-schwarz",
+        "high-school-mage/cc-tourne",
+        "high-school-mage/cc-tringel",
+        "high-school-mage/cc-vingel",
+        "magic-koharu/cc-open-misere",
+        "magic-madoka/cc-bet",
+        "magic-madoka/cc-caida",
+        "magic-madoka/cc-call",
+        "magic-madoka/cc-cuatro",
+        "magic-madoka/cc-flush",
+        "magic-madoka/cc-kontra",
+        "magic-madoka/cc-limpia",
+        "magic-madoka/cc-rekontra",
+        "magic-madoka/cc-straight",
+        "magic-minato/cc-bet",
+        "magic-minato/cc-cuatro",
+        "magic-shizuku/cc-bet",
+        "magic-shizuku/cc-cuatro",
+        "magic-shizuku/cc-limpia",
+        "magic-soma/cc-bomb",
+        "magic-soma/cc-caida",
+        "magic-soma/cc-cuatro",
+        "magic-soma/cc-kontra"
+      ],
+      "numeralPolicy": "Only same integer value before explicit Japanese counter is canonicalized. No phonetic ambiguity or other ASR relaxation."
     }
   ],
   "contextualUnstartedBatches": [
@@ -1531,5 +1596,12 @@
       "maxParallel": 6,
       "planSHA256": "d092d29becfe93f3ea4f66fe24d44a61db2f93714eac2a01fd2c2ab4639c34ab"
     }
-  ]
+  ],
+  "acceptance": {
+    "userApprovedAllGenerated": "2026-12-25T16:08:00+09:00",
+    "manualAuditionRequired": false,
+    "approvedSourceArchiveOnly": true,
+    "missingOnlyRetakes": true,
+    "format": "OGG/Vorbis 48000Hz mono q4; exact source MP3 remains in original official artifacts"
+  }
 }

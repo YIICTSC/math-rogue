@@ -14,7 +14,7 @@ concurrency:
 jobs:
   assemble:
     if: github.event.repository.private == false && github.ref == 'refs/heads/voice/card-club-recommended-declarations-aggregate'
-    timeout-minutes: 40
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -64,10 +64,12 @@ jobs:
               assert hashlib.sha256(dest.read_bytes()).hexdigest()==item['zipSHA256']
               print('Verified official artifact',ident,item['artifactName'],len(item['acceptedKeys']))
           PY
-      - name: Validate all 2626 approved files and exact source clips
+      - name: Validate and convert all 2626 approved source clips to native Ogg/Vorbis
         run: |
           set -euo pipefail
+          command -v ffmpeg
           command -v ffprobe
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep libvorbis >/dev/null
           cp public/android-asset-pack-manifest.json "$RUNNER_TEMP/android-before.json"
           python3 scripts/assemble-card-club-recommended-rf.py \
             --master assets/card-club/recommended-declarations/generation-plan.json \
@@ -88,7 +90,7 @@ jobs:
           from pathlib import Path
           audit=json.loads(Path('assets/card-club/recommended-declarations/accepted-voice-audit.json').read_text())
           new_audio={'public/'+a['path'] for a in audit['clips'].values()}
-          assert len(new_audio)==2626
+          assert len(new_audio)==2626 and all(x.endswith('.ogg') for x in new_audio)
           additions=new_audio|{'src/data/recommendedDeclarationVoiceMs.json','assets/card-club/recommended-declarations/accepted-voice-audit.json'}
           modifications={'public/android-asset-pack-manifest.json','src/generated/androidAssetPackVersions.ts'}
           expected=additions|modifications

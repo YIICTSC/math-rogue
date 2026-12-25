@@ -29,7 +29,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        include:
+          - {engine: chromium, platform: web}
+          - {engine: webkit, platform: web}
+          - {engine: webkit, platform: ios}
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
@@ -39,9 +42,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/test-card-club-browser.mjs --recommended-declaration-voices
-        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}"}
+        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}", VITE_APP_PLATFORM: "${{ matrix.platform }}"}
       - run: node scripts/test-card-club-browser.mjs --declaration-voices
-        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}"}
+        env: {CARD_CLUB_BROWSER: "${{ matrix.engine }}", VITE_APP_PLATFORM: "${{ matrix.platform }}"}
   peers:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -61,7 +64,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        platform: [web, steam, android]
+        platform: [web, steam, android, ios]
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
@@ -77,4 +80,6 @@ jobs:
         run: pnpm run build:steam
       - if: matrix.platform == 'android'
         run: pnpm run build:android
+      - if: matrix.platform == 'ios'
+        run: pnpm run build:ios
       - run: node scripts/verify-card-club-recommended-dist-voices.mjs ${{ matrix.platform }}
