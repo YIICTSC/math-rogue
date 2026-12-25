@@ -24,8 +24,10 @@ async function entry(p){
  // A first browser context with English navigator locale can default to the
  // native-English set. Select the ordinary Japanese question set in the UI.
  const standard=btn(p,'通常問題へ');if(await standard.isVisible())await standard.click();
- await btn(p,'計算').click();const unit=p.getByRole('button',{name:/[1１](?:けた|桁).*たし(?:算|ざん)/}).first();
- await unit.waitFor();await unit.click();
+ await btn(p,'計算').click();
+ // The ordinary calculation category selects single-digit addition by default.
+ await p.getByText('計算 / 1ケタのたし算',{exact:true}).waitFor();
+ await btn(p,'この条件で開始').click();
  await p.locator('.kl-title').waitFor({timeout:120000});
  assert.match(await p.locator('.kl-title h1').innerText(),/ことば日和/);
 }
@@ -55,7 +57,11 @@ try{
    const u=new URL(response.url());
    if(u.origin!==origin)return;
    if(response.status()>=400&&/\/assets\/.*\.(?:js|css)$|\/sprites\/kotoba-life\/.*\.webp$/.test(u.pathname))bad.push([response.status(),u.pathname]);
-   if(/\/assets\/(KotobaLife|index)-[^/]+\.(js|css)$/.test(u.pathname)&&response.ok())pending.push(response.body().then(bytes=>assets.set(u.pathname.split('/').pop(),{bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')})));
+   if(/\/assets\/[^/]+\.(js|css)$/.test(u.pathname)&&response.ok())pending.push(response.body().then(bytes=>{
+    const name=u.pathname.split('/').pop();const content=bytes.toString('utf8');
+    const kind=content.includes('learning-rogue:kotoba-life:auto')?'kotoba-js':content.includes('.kl-auto-control')?'kotoba-css':null;
+    if(kind||/^index-/.test(name))assets.set(name,{kind,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+   }).catch(()=>{}));
   });
   // Verify only public static resources. Never submit ranking/profile/network data,
   // fetch any audio, or synthesize a voice for this timing-only test.
@@ -107,7 +113,7 @@ try{
    await btn(page,'おしゃべり').click();const before=await read(page);await page.waitForTimeout(1500);assert.equal(await read(page),before);
    await page.waitForFunction(()=>document.querySelector('.kl-dialogue-next>span')?.textContent?.trim()==='2 / 4',null,{timeout:16000});
    assert.notEqual(await read(page),before);await page.screenshot({path:proof+'/'+label+'-auto.png'});
-   await Promise.all(pending);assert([...assets.keys()].some(n=>/^KotobaLife-.*\.js$/.test(n)),'real public Kotoba Life JavaScript chunk');assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
+   await Promise.all(pending);assert([...assets.values()].some(v=>v.kind==='kotoba-js'),'real public Kotoba Life automatic-dialogue JavaScript chunk');assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
    const receipt={label,url,assets:Object.fromEntries([...assets].sort()),learned:encountered.map(w=>w.value),conversation:conversation.split('\n'),energy:(await save(page)).energy,auto:'default ON / OFF saved / ON resumed'};
    receipts.push(receipt);console.log('PUBLIC KOTOBA PROOF',JSON.stringify(receipt));
   }catch(error){
@@ -115,7 +121,7 @@ try{
    await page.screenshot({path:proof+'/'+label+'-failure.png',fullPage:true}).catch(()=>{});throw error;
   }finally{await context.close();}
  }
- const onlyKotoba=r=>Object.fromEntries(Object.entries(r.assets).filter(([name])=>/^KotobaLife-/.test(name)));
+ const onlyKotoba=r=>Object.fromEntries(Object.entries(r.assets).filter(([,v])=>v.kind));
  assert.deepEqual(onlyKotoba(receipts[0]),onlyKotoba(receipts[1]),'both public hosts deliver identical actual Kotoba compiled JS/CSS');
  console.log('PASS both public origins, real regular launcher and mode selection, taught dialogue, saved automatic setting and silence fallback; no live user saves or network writes; exact Kotoba chunk bytes.');
 }finally{await browser.close();}
