@@ -118,3 +118,19 @@
  @media (orientation:landscape) and (max-height:460px){.cc-tutorial-rows .cc-tutorial-card{height:clamp(23px,min(9vmin,calc(100cqh / var(--cc-board-rows, 1) - 7px)),39px)}.cc-tutorial-row[data-card-count="5"],.cc-tutorial-row[data-card-count="6"]{display:flex;flex-direction:column}}
 }
 @media (orientation:portrait) and (max-height:640px){.cc-tutorial-title>span{display:none}.cc-tutorial-top{padding:0 0 3px}.cc-tutorial-progress{min-height:16px}}
+
+/* Ubuntu, Chromium and WebKit have slightly different font metrics. Keep the
+   four-row explanation fully visible even at a 568×320 landscape viewport. */
+@media (orientation:landscape) and (max-height:360px){
+ .cc-tutorial-table{padding:4px}
+ .cc-tutorial-felt{padding:4px}
+ .cc-tutorial-table-heading>span{font-size:10px;line-height:1.1}
+ .cc-tutorial-table-heading strong{font-size:12px;line-height:1.15}
+ .cc-tutorial-rows{gap:1px;padding:0}
+ .cc-tutorial-row{padding:1px 3px;gap:2px}
+ .cc-tutorial-row>span{font-size:10px;line-height:1.15}
+ .cc-tutorial-card{padding:1px 2px;grid-template-rows:auto minmax(0,1fr)}
+ .cc-tutorial-card b{font-size:9px}
+ .cc-tutorial-card strong{font-size:13px}
+ @supports(height:1cqh){.cc-tutorial-rows .cc-tutorial-card{height:clamp(25px,min(8.5vmin,calc(100cqh / var(--cc-board-rows, 1) - 9px)),34px)}}
+}
