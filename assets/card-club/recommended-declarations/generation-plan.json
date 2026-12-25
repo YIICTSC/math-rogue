@@ -487,7 +487,9 @@
       "最後の七で勝負！",
       "最後は切り札の7で！",
       "最後の7で勝負！",
-      "切り札の7で最後を取る！"
+      "切り札の7で最後を取る！",
+      "最後はトランプの7で勝つ！",
+      "最後のななで勝負！"
     ],
     "cc-durchmars": [
       "ドゥルフマルシュ！",
@@ -630,7 +632,10 @@
       "七の札とエースを公開！",
       "七を四枚、エースも！",
       "4枚の7とエース！",
-      "七の札四枚とエース！"
+      "七の札四枚とエース！",
+      "ななとエースの役を公開！",
+      "7の札とエースを公開！",
+      "7の札四枚とエース！"
     ],
     "cc-six": [
       "シックス！",
@@ -1845,6 +1850,24 @@
         "magic-rei/cc-ulti"
       ],
       "numeralPolicy": "Exact identical integer value before explicit Japanese counters 枚/点/倍/トリック/回/勝/人 only. Six positive and six negative orthography checks passed; no phonetic ambiguity or other ASR relaxation."
+    },
+    {
+      "batch": "cross-k",
+      "head": "fa75ba68f45cbced8161af6a4a00445719bae44c",
+      "tree": "00d56c65094b0ae01b6c0895ce39adbf1b56769b",
+      "branch": "voice/card-club-recommended-declarations-rf40-cross-wave-retake-k",
+      "runId": 51758255400,
+      "planSHA256": "25b547b603294143bb8d5ac9b7130b81ceeb0cc227e943d6e95ba4b92727773c",
+      "identities": [
+        "magic-madoka/cc-eight",
+        "magic-madoka/cc-nine",
+        "magic-madoka/cc-siebener-fips",
+        "magic-madoka/cc-ulti",
+        "magic-shizuku/cc-botifarra",
+        "magic-shizuku/cc-vira",
+        "magic-soma/cc-quinte"
+      ],
+      "numeralPolicy": "Exact identical integer value before explicit Japanese counters 枚/点/倍/トリック/回/勝/人 only. Same QA; no phonetic ambiguity or other ASR relaxation."
     }
   ],
   "contextualUnstartedBatches": [
