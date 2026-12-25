@@ -1,0 +1,9 @@
+Learning Rogue / Night Raid: Lantern Shelter
+Independent integer C game with reproducible clang-19 / lld-19 WASM.
+No upstream code or other source assets supplied or linked.
+
+sh scripts/build-lantern-shelter.sh public/arcade/lantern-shelter/core.wasm
+LANTERN_NATIVE=1 sh scripts/build-lantern-shelter.sh /tmp/lantern-native
+node scripts/test-lantern-shelter-native.mjs /tmp/lantern-native public/arcade/lantern-shelter/core.wasm
+
+Exports: lantern_begin, lantern_tick, lantern_get, memory. No imports. Silent.

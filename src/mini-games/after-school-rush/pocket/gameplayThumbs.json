@@ -988,5 +988,29 @@
     "digest": "a4bb714545b9818646ec31f4c775861756552ecd29dc2aaebf629d5e5c575c28",
     "bytes": 1246,
     "evidence": "Actual fourth archive after three legitimately completed routes, room 2, x110 y832, visited7, picked3, opened3, inventory0, uncollected key and locked door visible."
+  },
+  "yard/pocket-dewdrop-colony": {
+    "file": "yard--pocket-dewdrop-colony.webp",
+    "digest": "b56ac395e27ce884f029baf37cf457592d872e99eca267a8366bff220b8a62f5",
+    "bytes": 1368,
+    "evidence": "Actual fifth colony opened by clearing four earlier colonies. Age 5, division mode, five moving droplets and a visible active light pulse (22 ticks left). Mass conserved."
+  },
+  "lab/pocket-microcity-campus-grid": {
+    "file": "lab--pocket-microcity-campus-grid.webp",
+    "digest": "65255762abb7955eb43182d04bee5f260e747f806b5e5e76a5b1fd5ea5089690",
+    "bytes": 4266,
+    "evidence": "Actual build actions connect both homes, fire station and school; year 0, population 0, funds 1, the year selector is ready. Real grid and service areas are visible."
+  },
+  "yard/pocket-lantern-shelter": {
+    "file": "yard--pocket-lantern-shelter.webp",
+    "digest": "26e474f81927a6f1b7665a315ef36878f062fff65ab618dc39d03cf8e8e95bbe",
+    "bytes": 2002,
+    "evidence": "Actual short wave age 45, all 3 shelters open, one pollen recovered by an expanding lantern glow, two active pollen, one lit glow and two free slots, score 100."
+  },
+  "lab/pocket-seed-bounce-rescue": {
+    "file": "lab--pocket-seed-bounce-rescue.webp",
+    "digest": "d12bff2e320fe932cfed7cf7714033071119edc934a7fb1008241433d40b38c0",
+    "bytes": 914,
+    "evidence": "Actual full group 0 age 70, the moving net after two genuine contacts, two independently airborne seeds, quota 3, 0 completed baskets; the three-bounce arc is visible."
   }
 }

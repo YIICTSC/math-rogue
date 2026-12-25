@@ -171,4 +171,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-newblocks-atelier-rows": ["横一列をそろえよう。","Clear one complete horizontal row.","よこ1れつを そろえよう。"],
   "yard/pocket-seed-train-observatory": ["種子列を分けて、すべての種を回収しよう。","Split the seed train and recover every seed.","れつを わけて たねを ぜんぶ あつめよう。"],
   "lab/pocket-keyway-archive": ["鍵を集め、出口を探そう。","Find the exit through the linked rooms.","かぎを あつめ、でぐちを さがそう。"],
+  "yard/pocket-dewdrop-colony": ["露玉を分けて全部吸収しよう。","Split and absorb every droplet.","つゆだまを わけ、ぜんぶ すおう。"],
+  "lab/pocket-microcity-campus-grid": ["給電と消防で人口8人に。","Power homes, protect school, reach 8.","でんきと しょうぼうで 8にんに。"],
+  "yard/pocket-lantern-shelter": ["花粉から温室を1つ以上守ろう。","Keep one shelter open through the wave.","おんしつを 1つは まもろう。"],
+  "lab/pocket-seed-bounce-rescue": ["木の実を3回ずつ跳ね返して届けよう。","Bounce seeds 3 times into the basket.","きのみを 3かい はねて かごへ。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

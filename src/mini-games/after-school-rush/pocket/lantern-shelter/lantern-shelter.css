@@ -1,0 +1,9 @@
+.lantern-shelter{display:grid;justify-items:center;min-width:0;width:min(100%,680px);margin-inline:auto;outline:none;color:#eff1d5}
+.lantern-shelter header{display:flex;gap:.4rem;align-items:center;justify-content:space-between;width:min(100%,680px);padding:3px 6px}
+.lantern-shelter h3{margin:0;min-width:0;line-height:1.15;font-size:clamp(12px,2.6vw,19px)}
+.lantern-shelter header button,.lantern-shelter .lantern-load button{min-width:44px;min-height:44px;border-radius:7px;color:#fff1bf;background:#293e51;border:1px solid #86b6aa}
+.lantern-shelter figure{display:grid;justify-items:center;width:100%;margin:0;min-width:0}
+.lantern-shelter figcaption{text-align:center;font-size:clamp(10px,2vw,13px);line-height:1.15;min-height:3.5em;padding:2px 4px}
+.lantern-shelter footer{text-align:center;font-size:10px;padding:2px 4px;overflow-wrap:anywhere}.lantern-shelter footer a{color:#bdf0dc}
+.lantern-shelter .lantern-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-height:420px){.lantern-shelter figcaption{font-size:10px;min-height:2.8em;line-height:1.12;padding:0}.lantern-shelter header{padding:0 4px}.lantern-shelter h3{font-size:12px}}

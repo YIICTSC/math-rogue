@@ -3390,6 +3390,1532 @@ export const recentThumbRecipes=[
  tunnel145Thumb,skateThumbRecipe,shelfThumbRecipe,water145Thumb,
  sprint138Thumb,wordsThumbRecipe,clinicThumbRecipe,gear141Thumb,
  washiThumbRecipe,
+ {
+  "id": "yard/pocket-dewdrop-colony",
+  "shell": ".dewdrop-colony",
+  "mode": "full",
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-dew-scene",
+   "equals": "title"
+  },
+  "phase": {
+   "attr": "data-dew-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-dew-pulselife",
+   "values": [
+    "22"
+   ]
+  },
+  "evidence": "Actual fifth colony opened by clearing four earlier colonies. Age 5, division mode, five moving droplets and a visible active light pulse (22 ticks left). Mass conserved.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-scene",
+     "equals": "levels"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-scene",
+     "equals": "field"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "7"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "12"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "13"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "18"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "19"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "24"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "30"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "32"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "33"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "35"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "36"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "38"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "39"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "41"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "42"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-stage",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 500,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "10"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "11"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "17"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 620,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "30"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "31"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 220,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "34"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "35"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "36"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 220,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "39"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "43"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "44"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "45"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "46"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-stage",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "5"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "6"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 220,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "11"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "12"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "13"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 1100,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "38"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "40"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 740,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "56"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "57"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 460,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "66"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "68"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "74"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "75"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 380,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "82"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 660,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "96"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "97"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "101"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "102"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 220,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "105"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "106"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "108"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "112"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "113"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "114"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "115"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "117"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "118"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "119"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-stage",
+     "equals": "3"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "3"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "5"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "7"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 420,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "17"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 300,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "22"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "23"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "24"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "25"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "26"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "32"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "33"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "37"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 340,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "43"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowDown"
+    ],
+    "ms": 180,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "45"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 260,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "49"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-dew-stage",
+     "equals": "4"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 140,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "2"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 300,
+    "until": {
+     "attr": "data-dew-age",
+     "equals": "5"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-microcity-campus-grid",
+  "shell": ".microcity-campus-grid",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 50,
+  "ready": {
+   "attr": "data-city-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-city-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-city-poweredhomes",
+   "values": [
+    "2"
+   ]
+  },
+  "evidence": "Actual build actions connect both homes, fire station and school; year 0, population 0, funds 1, the year selector is ready. Real grid and service areas are visible.",
+  "input": [
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "ArrowUp"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 34,
+    "after": 34
+   },
+   {
+    "keys": [
+     "x"
+    ],
+    "ms": 34,
+    "after": 34
+   }
+  ]
+ },
+ {
+  "id": "yard/pocket-lantern-shelter",
+  "shell": ".lantern-shelter",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "initialMs": 50,
+  "ready": {
+   "attr": "data-lantern-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-lantern-status",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-lantern-purified",
+   "values": [
+    "1"
+   ]
+  },
+  "evidence": "Actual short wave age 45, all 3 shelters open, one pollen recovered by an expanding lantern glow, two active pollen, one lit glow and two free slots, score 100.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 200,
+    "until": {
+     "attr": "data-lantern-started",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "1"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowUp"
+    ],
+    "ms": 216.66666666666663,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "8"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "9"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "10"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "13"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "14"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "17"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "18"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "21"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "22"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "24"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft",
+     "z"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "25"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowUp"
+    ],
+    "ms": 166.66666666666666,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "29"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 133.33333333333334,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "31"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "32"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "35"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "36"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "39"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "40"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "43"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight",
+     "ArrowDown"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "44"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 116.66666666666667,
+    "until": {
+     "attr": "data-lantern-age",
+     "equals": "45"
+    },
+    "after": 0
+   }
+  ]
+ },
+ {
+  "id": "lab/pocket-seed-bounce-rescue",
+  "shell": ".seed-bounce-rescue",
+  "mode": "full",
+  "language": "HIRAGANA",
+  "initialMs": 40,
+  "ready": {
+   "attr": "data-seed-scene",
+   "equals": "title"
+  },
+  "phase": {
+   "attr": "data-seed-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "witness": {
+   "attr": "data-seed-hits",
+   "values": [
+    "2"
+   ]
+  },
+  "evidence": "Actual full group 0 age 70, the moving net after two genuine contacts, two independently airborne seeds, quota 3, 0 completed baskets; the three-bounce arc is visible.",
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-seed-scene",
+     "equals": "levels"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 150,
+    "until": {
+     "attr": "data-seed-scene",
+     "equals": "field"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 1100.0000000000002,
+    "until": {
+     "attr": "data-seed-age",
+     "equals": "30"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowRight"
+    ],
+    "ms": 366.66666666666663,
+    "until": {
+     "attr": "data-seed-age",
+     "equals": "38"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 833.3333333333336,
+    "until": {
+     "attr": "data-seed-age",
+     "equals": "60"
+    },
+    "after": 0
+   },
+   {
+    "keys": [
+     "ArrowLeft"
+    ],
+    "ms": 366.66666666666663,
+    "until": {
+     "attr": "data-seed-age",
+     "equals": "68"
+    },
+    "after": 0
+   },
+   {
+    "keys": [],
+    "ms": 166.66666666666669,
+    "until": {
+     "attr": "data-seed-age",
+     "equals": "70"
+    },
+    "after": 0
+   }
+  ]
+ },
  {"id":"lab/pocket-fan-door-conservatory","mode":"short","shell":".fan-door-conservatory","evidence":"Actual counterclockwise movement is crossing the checked quarter-turn. The protected swept cell is highlighted and seedlings are live on the board.","initialMs":100,"ready":{"attr":"data-fan-ready","equals":"yes"},"phase":{"attr":"data-fan-phase","values":["0"]},"witness":{"attr":"data-fan-active","values":["0"]},"input":[{"keys":["ArrowRight"],"ms":35,"after":55},{"keys":["x"],"ms":35,"after":32}]},
  heightThumbRecipe,
  {...cartsThumbRecipe,mode:'short',ready:{attr:'data-carts-scene',equals:'field'},phase:{attr:'data-carts-phase',values:['0']},witness:{attr:'data-carts-locks',values:['1']},input:cartsThumbRecipe.input.map(k=>({keys:[({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[k]],ms:52,after:45}))},
