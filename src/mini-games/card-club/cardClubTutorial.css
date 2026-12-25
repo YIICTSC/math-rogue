@@ -1,0 +1,120 @@
+/* Standalone conversation stage. Only this dialog changes presentation. */
+.card-club .cc-tutorial-open{background:#245e60;color:#fff2d5;border-color:#78cabd;font-weight:800}
+.card-club .cc-tutorial{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;width:100dvw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;color:#f5eddb;background:radial-gradient(ellipse at 50% 32%,#366d72 0%,#183f4b 53%,#102732 100%);font-family:system-ui,sans-serif;overflow:hidden;z-index:100}
+.card-club .cc-tutorial:not([open]){display:none}
+.cc-tutorial::backdrop{background:#102b32dd}
+.cc-tutorial-shell{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(5px,1.2vmin,13px);height:100%;width:100%;max-width:1500px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));min-height:0;min-width:0}
+.cc-tutorial-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;border-bottom:1px solid #b2e0cf30;padding:3px 0 6px}
+.cc-tutorial-title{min-width:0}
+.cc-tutorial-title>span{font-size:clamp(10px,1.4vmin,13px);font-weight:700;color:#b7dccd;letter-spacing:.08em}
+.card-club .cc-tutorial-title h1{font-size:clamp(17px,3.2vmin,34px);line-height:1.2;font-weight:800;margin:1px 0;overflow-wrap:anywhere;color:#fff2cc}
+.cc-tutorial-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.card-club .cc-tutorial button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:6px 12px;border:1px solid #94c6bd77;border-radius:12px;color:#f9f4df;background:#174b53;font-size:clamp(12px,2vmin,16px);font-weight:700;box-shadow:0 2px 0 #092a34;line-height:1.2;text-align:center}
+.card-club .cc-tutorial button:hover:not(:disabled){background:#276a69}
+.card-club .cc-tutorial button:focus-visible,.cc-tutorial summary:focus-visible,.cc-tutorial a:focus-visible{outline:3px solid #f7ca73;outline-offset:2px}
+.cc-tutorial-progress{display:flex;gap:12px;align-items:center;font-size:clamp(11px,1.9vmin,15px);font-weight:700;min-width:0;color:#e3f3e9}
+.cc-tutorial-progress>span{white-space:nowrap}
+.cc-tutorial-progress [role=progressbar]{display:flex;gap:4px;flex:1;min-width:20px}
+.cc-tutorial-progress i{background:#92b5b54d;border-radius:6px;flex:1;height:6px}
+.cc-tutorial-progress .cc-tutorial-progress-on{background:#ffe0a1}
+.cc-tutorial-stage{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,3fr) minmax(100px,.8fr);grid-template-rows:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:"left board right" "left dialogue right";gap:clamp(5px,1.25vmin,14px);min-height:0;min-width:0}
+.cc-tutorial-host{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;min-width:0;position:relative;align-items:center;opacity:.86;filter:saturate(.88)}
+.cc-tutorial-host-left{grid-area:left}.cc-tutorial-host-right{grid-area:right}
+.cc-tutorial-host.cc-tutorial-active{opacity:1;filter:saturate(1.05) drop-shadow(0 0 7px #ffeac863)}
+.cc-tutorial-figure{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:1;width:100%;min-height:0;position:relative}
+.cc-tutorial-figure img{display:block;height:min(100%,720px);width:auto;max-width:none;object-fit:contain;flex:none;position:absolute;bottom:0;left:50%;transform:translateX(-50%);user-select:none}
+.cc-tutorial-host-name{min-height:44px;flex:none;width:min(100%,180px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#153742;border:1px solid #83b8b963;border-radius:12px;padding:5px 6px;gap:2px;overflow-wrap:anywhere}
+.cc-tutorial-active .cc-tutorial-host-name{background:#ffe2a0;color:#1d393c;border:1px solid #fff3d9}
+.cc-tutorial-host-name b{font-size:clamp(12px,2vmin,18px)}
+.cc-tutorial-host-name small{font-size:clamp(10px,1.5vmin,12px)}
+.cc-tutorial-table{grid-area:board;background:linear-gradient(145deg,#ca9363,#a96c44 50%,#825239);padding:clamp(5px,1.3vmin,15px);border-radius:clamp(14px,3vmin,28px);box-shadow:0 5px 0 #593d2b,0 8px 22px #091f2a66;min-height:0;min-width:0;display:flex}
+.cc-tutorial-felt{width:100%;border-radius:clamp(10px,2vmin,22px);background:repeating-linear-gradient(45deg,#1e765f15 0px,#1e765f15 1px,#1e765f00 1px,#1e765f00 6px),radial-gradient(ellipse,#357c60,#205744);border:1px solid #d9bc8a55;color:#fff7da;box-shadow:inset 0 2px 8px #0b372f;display:flex;flex-direction:column;min-height:0;min-width:0;padding:clamp(6px,1.3vmin,16px)}
+.cc-tutorial-table-heading{text-align:center;display:flex;flex-direction:column;gap:3px;line-height:1.2;flex:none;min-width:0;overflow-wrap:anywhere}
+.cc-tutorial-table-heading>span{font-size:clamp(10px,1.6vmin,13px);color:#dbefcc;text-transform:uppercase;letter-spacing:.07em}
+.cc-tutorial-table-heading strong{font-size:clamp(13px,2.25vmin,21px)}
+.cc-tutorial-rows{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(4px,1vmin,12px);align-items:stretch;flex:1;min-height:0;overflow:auto;padding:4px 0;overscroll-behavior:contain}
+.cc-tutorial-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr);gap:6px;align-items:center;padding:3px 6px;border-radius:8px;background:#173c3333;flex:none}
+.cc-tutorial-row>span{font-size:clamp(10px,1.85vmin,15px);line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.cc-tutorial-cards{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(3px,.8vmin,9px);min-width:0}
+.cc-tutorial-card{height:clamp(34px,9.6vmin,85px);aspect-ratio:5/7;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;position:relative;border:1px solid #e7dbb1;border-radius:5px;padding:2px 4px;background:#fffbed;color:#26333b;box-shadow:0 2px 1px #09352877;line-height:1;flex:none}
+.cc-tutorial-card b{justify-self:start;font-size:clamp(10px,2.2vmin,19px)}
+.cc-tutorial-card strong{font-size:clamp(17px,4.1vmin,35px);align-self:center}
+.cc-tutorial-red{color:#ad262e}.cc-tutorial-joker{color:#614698}
+.cc-tutorial-back-card{border:3px solid #eee7c8;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#4a7489,#4a7489 5px,#305970 5px,#305970 10px);color:white}
+.cc-tutorial-dialogue{grid-area:dialogue;display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff5dc;color:#263d42;border:2px solid #e1b880;border-radius:16px;padding:clamp(6px,1.3vmin,15px);box-shadow:0 4px 12px #09263166;overflow:hidden}
+.cc-tutorial-speaker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;border-bottom:1px solid #d8c7a2;margin-bottom:4px;padding-bottom:4px}
+.cc-tutorial-speaker>b{font-size:clamp(13px,2.4vmin,21px);color:#22625e;font-weight:900;white-space:nowrap}
+.cc-tutorial-speaker>small{color:#466264;font-size:clamp(10px,1.5vmin,12px)}
+.cc-tutorial-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;flex:1}
+.card-club .cc-tutorial-dialogue p,.card-club .cc-tutorial-dialogue h2{margin:0 0 7px;line-height:1.6;overflow-wrap:anywhere}
+.card-club .cc-tutorial-dialogue p{font-size:clamp(13px,2.35vmin,20px)}
+.card-club .cc-tutorial-dialogue h2{font-size:clamp(14px,2.5vmin,20px);color:#205c57}
+.cc-tutorial-quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:5px;margin:8px 0}
+.card-club .cc-tutorial .cc-tutorial-quiz button{color:#163e42;background:#f4e2b2;border-color:#aa9362;box-shadow:none;font-size:clamp(12px,1.95vmin,16px);min-width:0;white-space:normal;overflow-wrap:anywhere}
+.card-club .cc-tutorial .cc-tutorial-quiz button:hover{background:#efcf80}
+.card-club .cc-tutorial .cc-tutorial-quiz button.cc-tutorial-answer-correct{background:#c9e6cb;border-color:#53996c}
+.card-club .cc-tutorial .cc-tutorial-quiz button.cc-tutorial-answer-wrong{background:#f7d6c6;border-color:#be6656}
+.card-club .cc-tutorial-feedback{padding:5px 7px;background:#e1ebcf;border-radius:6px;color:#1a4a3d}
+.card-club .cc-tutorial-feedback[data-tutorial-correct=false]{background:#f3e0cc;color:#793c2c}
+.cc-tutorial-references{margin-top:6px;border-top:1px solid #d8c7a2;padding-top:5px;font-size:clamp(11px,1.85vmin,15px)}
+.cc-tutorial-references summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#24665f;font-weight:700}
+.cc-tutorial-references summary::before{content:'＋';margin-right:6px}.cc-tutorial-references[open] summary::before{content:'−'}
+.cc-tutorial-references ul{margin:0;padding-left:20px}
+.card-club .cc-tutorial-references a{color:#19584f;overflow-wrap:anywhere;text-decoration:underline}
+.cc-tutorial-footer{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card-club .cc-tutorial .cc-tutorial-next{min-width:min(36%,190px);color:#173c40;background:#ffdda0;border-color:#ffeccb}
+.card-club dialog.cc-tutorial .cc-tutorial-next:hover:not(:disabled){background:#ffeabe;color:#173c40}
+@media (orientation:portrait) and (max-width:780px){
+ .cc-tutorial-stage{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.4fr) minmax(58px,.7fr) minmax(0,1.5fr);grid-template-areas:"board board" "left right" "dialogue dialogue";gap:5px}
+ .cc-tutorial-host{flex-direction:row;align-items:stretch;justify-content:center;gap:3px;overflow:hidden}
+ .cc-tutorial-figure{width:45%;height:100%;flex:0 1 45%;align-self:center;border-radius:12px;background:#123d443a}
+ .cc-tutorial-figure img{height:250%;bottom:auto;top:-10%;left:50%;transform:translateX(-50%)}
+ .cc-tutorial-host-name{width:auto;max-width:58%;align-self:center;min-height:44px;flex:1 1 auto}
+ .cc-tutorial-title h1{font-size:clamp(16px,4vw,26px)}
+ .cc-tutorial-actions{gap:4px}
+ .card-club .cc-tutorial-actions button{padding:5px 7px}
+ .cc-tutorial-row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+ .cc-tutorial-card{height:clamp(32px,10vmin,58px)}
+ .cc-tutorial-card strong{font-size:clamp(17px,5vmin,27px)}
+ .card-club .cc-tutorial-dialogue p{font-size:clamp(14px,3.8vw,18px)}
+}
+@media (orientation:landscape) and (max-height:460px){
+ .cc-tutorial-shell{gap:4px}
+ .cc-tutorial-top{padding:0 0 3px}
+ .cc-tutorial-stage{grid-template-columns:minmax(65px,.6fr) minmax(0,2.1fr) minmax(0,2.5fr);grid-template-rows:repeat(2,minmax(0,1fr));grid-template-areas:"left board dialogue" "right board dialogue";gap:5px}
+ .cc-tutorial-host{overflow:hidden;justify-content:flex-end}
+ .cc-tutorial-figure img{height:250%;bottom:auto;top:-9%;left:50%;transform:translateX(-50%)}
+ .cc-tutorial-host-name{min-height:25px;padding:3px 2px;gap:0;width:100%;border-radius:5px}
+ .cc-tutorial-host-name small{display:none}
+ .cc-tutorial-host-name b{font-size:11px}
+ .cc-tutorial-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:3px;align-items:center;padding:2px 3px}
+ .cc-tutorial-card{height:clamp(29px,9vmin,39px)}
+ .cc-tutorial-rows{gap:2px;padding:1px 0}
+ .cc-tutorial-table-heading{gap:1px}
+ .cc-tutorial-dialogue{padding:6px;border-radius:10px}
+ .cc-tutorial-speaker{padding-bottom:2px;margin-bottom:3px}
+ .card-club .cc-tutorial-dialogue p{font-size:clamp(13px,3.5vmin,17px)}
+ .card-club .cc-tutorial .cc-tutorial-quiz button{font-size:12px}
+}
+@media (orientation:portrait) and (max-height:640px){
+ .cc-tutorial-stage{grid-template-rows:minmax(0,1.65fr) minmax(58px,.65fr) minmax(0,1.5fr)}
+ .cc-tutorial-rows{gap:3px;padding:2px 0}
+ .cc-tutorial-row{padding:2px 3px;gap:4px}
+ .cc-tutorial-card{height:clamp(27px,8.8vmin,35px)}
+ .cc-tutorial-table-heading{gap:1px}
+}
+@media (max-width:560px) and (orientation:portrait), (orientation:landscape) and (max-height:360px){
+ .cc-tutorial-actions button span{display:none}
+ .card-club .cc-tutorial-actions button{min-width:44px;height:44px;padding:4px;border-radius:9px;font-size:17px}
+ .card-club .cc-tutorial .cc-tutorial-footer button{max-width:62%;padding-inline:9px}
+}
+@media(prefers-reduced-motion:reduce){.cc-tutorial *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Fit the actual number of example rows, rather than assuming two rows. */
+@supports (height: 1cqh){
+ .cc-tutorial-rows{container-type:size}
+ .cc-tutorial-rows .cc-tutorial-card{height:clamp(25px,min(9.6vmin,calc(100cqh / var(--cc-board-rows, 1) - 12px)),85px)}
+ @media (orientation:portrait) and (max-width:780px){.cc-tutorial-rows .cc-tutorial-card{height:clamp(24px,min(10vmin,calc(100cqh / var(--cc-board-rows, 1) - 9px)),58px)}}
+ @media (orientation:landscape) and (max-height:460px){.cc-tutorial-rows .cc-tutorial-card{height:clamp(23px,min(9vmin,calc(100cqh / var(--cc-board-rows, 1) - 7px)),39px)}.cc-tutorial-row[data-card-count="5"],.cc-tutorial-row[data-card-count="6"]{display:flex;flex-direction:column}}
+}
+@media (orientation:portrait) and (max-height:640px){.cc-tutorial-title>span{display:none}.cc-tutorial-top{padding:0 0 3px}.cc-tutorial-progress{min-height:16px}}

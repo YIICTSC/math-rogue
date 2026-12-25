@@ -29,6 +29,9 @@ import './heroPicker.css';
 import { GameChooser } from './GameChooser';
 import {RecommendedTable,recommendedText} from './RecommendedTable';
 import {recommendedExtensionFor} from './recommendedRegistry';
+import {isRecommendedClubGame} from './recommendedModel';
+import {CardClubTutorial} from './CardClubTutorial';
+import {primeTutorialVoice} from './useTutorialVoice';
 import { CardFace } from './CardFace';
 import { GameTableExtras } from './GameTableExtras';
 import { ClassicTable } from './ClassicTable';
@@ -49,6 +52,10 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   const [hero,setHero]=useState(()=>{try{const h=localStorage.getItem('card-club-hero');return CARD_CLUB_HEROES.some(x=>x.id===h)?h!:DEFAULT_HERO;}catch{return DEFAULT_HERO;}});
   const [name,setName]=useState(()=>{try{return localStorage.getItem('card-club-name')||'';}catch{return '';}});
   const [game,setGame]=useState<GameId>(localMatch?.game??'whist'),[count,setCount]=useState(localMatch?2:4),[packet,setPacket]=useState<ClubPacket|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[rules,setRules]=useState(false),[selected,setSelected]=useState<number[]>([]);
+  const [tutorial,setTutorial]=useState(false);
+  const preMatchTutorial=!packet&&!localMatch&&page==='connect'&&isRecommendedClubGame(game);
+  const openTutorial=()=>{if(!preMatchTutorial)return;primeTutorialVoice();setTutorial(true);};
+  const tutorialLabel=languageMode==='ENGLISH'?'Learn through conversation':languageMode==='HIRAGANA'?'かいわで おぼえる':'会話で覚える';
   const [handOrder,setHandOrder]=useState<HandOrder>('dealt');
   const [code,setCode]=useState(inviteCode);
   const canPersist=!localMatch&&!isUiPreview&&!debugPreview;
@@ -159,6 +166,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     setPage(active?.code?'title':'games');
   };
   const back=()=>{
+    if(tutorial){setTutorial(false);return;}
     if(localMatch){onBack();return;}
     if(packet){leave();return;}
     if(page==='title'||(page==='join'&&inviteCode)){onBack();return;}
@@ -167,7 +175,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     setPage(page==='connect'?'games':page==='games'?'hero':'title');
   };
   const send=(a:Action)=>{capturePresentation();setSelected([]);room.current?.command(a);};
-  const choose=(id:GameId,seats?:number)=>{setGame(id);setCount(seats??definition(id).defaultPlayers);setPage('connect');};
+  const choose=(id:GameId,seats?:number)=>{setTutorial(false);setGame(id);setCount(seats??definition(id).defaultPlayers);setPage('connect');};
   const selectCard=(input:number|number[])=>setSelected(old=>{
     const cards=Array.isArray(input)?input:[input];
     if(cards.every(c=>old.includes(c)))return old.filter(c=>!cards.includes(c));
@@ -306,7 +314,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <button onClick={back} data-gamepad-back={localMatch?true:undefined}>{localMatch?l('民家へ戻る','Return to the house'):packet?.code?l('部屋を出る','Leave room'):l('戻る','Back')}</button>
       <span className="cc-brand">{l('トランプゲーム集','Card Club')}</span>
       {current&&<div className="cc-compact-title"><h1>{title(current.game)}</h1><small>{l('配札','Deal')} {current.round+1}{current.trump>=0?` · ${l('切札','Trump')} ${current.trump===4?l('ジャック4枚','Four jacks'):SUITS[current.trump]}`:''}</small></div>}
-      {(packet||page==='connect')&&<button onClick={()=>setRules(true)}>{l('遊び方','Rules')}</button>}
+      {(packet||page==='connect')&&<button onClick={preMatchTutorial?openTutorial:()=>setRules(true)}>{l('遊び方','Rules')}</button>}
       {canPersist&&current&&!packet?.code&&current.phase!=='result'&&<button className="cc-save-practice" aria-label={l('中断して保存','Save and pause')} onClick={()=>saveAndLeave()}>{l('中断保存','Save')}</button>}
     </header>
     {error&&<div className="cc-notice" role="alert">{error}<button aria-label={l('閉じる','Close')} onClick={()=>setError('')}>×</button></div>}
@@ -339,6 +347,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       <div className="cc-heading"><h1>{title(game)}</h1><Face hero={hero}/></div>
       <p>{l(definition(game).rule,definition(game).englishRule)}</p>
       <label>{l('プレイ人数（空席はCPU）','Seats (empty seats use CPU)')}<select value={count} onChange={e=>setCount(Number(e.target.value))}>{definition(game).players.map(n=><option key={n}>{n}</option>)}</select></label>
+      {preMatchTutorial&&<button type="button" className="cc-tutorial-open" onClick={openTutorial} aria-label={tutorialLabel}>♧ {tutorialLabel}</button>}
       <button className="cc-primary" disabled={busy} onClick={requestNewPractice}>{l('CPUと遊ぶ','Play with CPU')}</button>
     </section>}
     {packet?.phase==='lobby'&&<ClubLobbyPanel packet={packet} host={host} english={languageMode==='ENGLISH'} l={l} title={title}
@@ -401,6 +410,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
       {(current.phase==='result'||current.phase==='round')&&<section className="cc-result"><h2>{current.resultReason==='draw'?l('引き分け','Draw'):current.resultReason==='repetition'?l('同じ状態が繰り返されたため引き分け','Repeated position: draw'):current.resultReason==='hostEnded'?l('ホストが対戦を終了しました','The host ended the match'):current.phase==='result'?current.winners.includes(current.self)?l('おめでとう！','Congratulations!'):l('対戦結果','Results'):l('今回の結果','Deal complete')}</h2><div className="cc-result-standings">{[...current.players].sort((a,b)=>b.score-a.score).map(p=><div key={p.id}><Face hero={p.hero}/><span>{p.name}</span><strong>{current.game==='golf'?-p.score:p.score}</strong></div>)}</div><div className="cc-result-actions">{host&&<button className="cc-primary" onClick={()=>current.phase==='round'?send({type:'next'}):room.current?.rematch()}>{current.phase==='round'?l('次の配札へ','Next deal'):l('別のゲームを選ぶ','Choose another game')}</button>}<button onClick={leave}>{packet?.code?l('部屋を出る','Leave room'):l('クラブに戻る','Return to club')}</button></div>{!host&&current.phase==='result'&&<p role="status">{l('ホストが次のゲームを選ぶとルームに戻ります。','When the host chooses another game, you will return to the room.')}</p>}</section>}
     </section>}
     {practiceDialog&&<div className="cc-modal" role="dialog" aria-modal="true" aria-label={practiceDialog==='new'?l('新しいCPU戦','New CPU match'):l('保存の上書き','Replace saved match')} onKeyDown={e=>{if(e.key==='Escape')setPracticeDialog(null);}}><section className="cc-panel cc-practice-dialog"><h1>{practiceDialog==='new'?l('新しいCPU戦を始めますか？','Start a new CPU match?'):l('保存したCPU戦を上書きしますか？','Replace the saved CPU match?')}</h1><p>{practiceDialog==='new'?l('以前の保存は残ります。新しい対戦を保存する時に上書きを選べます。','The existing save is kept. You can choose whether to replace it when saving the new match.'):l('以前の保存を置き換え、今の対戦を中断します。','Replace the earlier save and pause the current match.')}</p><div><button autoFocus onClick={()=>setPracticeDialog(null)}>{l('キャンセル','Cancel')}</button><button className="cc-primary" onClick={()=>{const dialog=practiceDialog;setPracticeDialog(null);if(dialog==='new')void open('practice');else saveAndLeave(true);}}>{practiceDialog==='new'?l('新しく開始','Start new'):l('上書きして保存','Save and replace')}</button></div></section></div>}
+    {preMatchTutorial&&tutorial&&<CardClubTutorial key={game} game={game} title={title(game)} languageMode={languageMode} onClose={()=>setTutorial(false)}/>}
     {rules&&<div className="cc-modal" role="dialog" aria-modal="true" aria-label={l('遊び方','Rules')}><section className="cc-panel"><button onClick={()=>setRules(false)}>{l('閉じる','Close')} ×</button><h1>{title(rulesGame)}</h1><p>{l(definition(rulesGame).rule,definition(rulesGame).englishRule)}</p>{!localMatch&&<p>{l('CPUの空席補充と、オンラインでの友達との対戦に対応。接続が切れた参加者の席はCPUが引き継ぎます。','Empty seats use CPU players. Play online with friends; disconnected guests are replaced by CPU players.')}</p>}<a href={referenceGame(rulesGame)?.source} target="_blank" rel="noreferrer">{l('参考ルール（ゲームファーム）','Reference rules (Gamefarm)')} ↗</a></section></div>}
   </main>;
 }
