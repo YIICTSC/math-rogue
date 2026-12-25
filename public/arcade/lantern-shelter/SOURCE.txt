@@ -1,0 +1,31 @@
+Learning Rogue: Night Raid: Lantern Shelter (ナイトレイド 雨灯の温室)
+An independent, peaceful fictional greenhouse arcade activity.
+
+Mechanical inspiration: Night Raid (Arduboy), Evan Barger.
+Repository https://github.com/epbarger/night-raid
+Pinned commit 36e7fa0048d39e93d0c093e8ad0a6a55020681fe
+LICENSE Git blob d6953a849529907a9fc58cd1fcd599abb2207efa
+README.md Git blob 94c5c4a452ce4432688708852ef3470a9e652751
+Author's article, October 30, 2016:
+https://epbarger.github.io/games/2016/10/30/night-raid.html
+
+The author describes a predecessor arcade inspiration and a general
+game constraint connecting the number of surviving places to the number
+of simultaneous actions, plus an ongoing mode and loss if all places
+are gone. We use those abstract interaction rules as inspiration only.
+No upstream source, graphics, original arcade expression, levels, ROM,
+audio, names beyond attribution, or other original assets are copied.
+COPYING.txt is the exact Night Raid MIT license for provenance; no rights
+to the earlier arcade work or protected assets are asserted.
+
+Our new setting is a greenhouse receiving falling pollen. The player
+moves a light marker and lights a short expanding plant-care glow directly
+at that on-screen location. Open greenhouses determine how many glows may
+exist at once, and a fading glow releases its slot. The falling shapes,
+glow overlap, new wave sequences, shelter art, scores, controls and all
+implementation are original Learning Rogue work. There are no weapons,
+launching objects, real-world devices, external signals, or realistic
+control/countermeasure logic. The arrangement is intentionally silent.
+
+Independent source: vendor/learning-rogue-lantern-shelter/shelter.c
+UI: src/mini-games/after-school-rush/pocket/lantern-shelter/

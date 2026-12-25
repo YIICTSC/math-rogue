@@ -155,6 +155,10 @@ const expected=[
  "lab/pocket-newblocks-atelier-rows",
  "yard/pocket-seed-train-observatory",
  "lab/pocket-keyway-archive",
+ "yard/pocket-dewdrop-colony",
+ "lab/pocket-microcity-campus-grid",
+ "yard/pocket-lantern-shelter",
+ "lab/pocket-seed-bounce-rescue",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

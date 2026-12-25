@@ -32,7 +32,7 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch149Modes.filter(m=>m.type===only):batch149Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const later153=new Set(["lab/pocket-tres-number-tile-merge","yard/pocket-obs-pulse-reversal","yard/pocket-bridge-builder-skyway","yard/pocket-keykat-it-uptime-desk","lab/pocket-leword-vocabulary","lab/pocket-tictaccurly-star-lines","yard/pocket-bounce-gravity-observatory","lab/pocket-crate-terrace-workshop","lab/pocket-pipes-starlight-conduit","gym/pocket-lift-pulse-relay","lab/pocket-nightlight-inspection","lab/pocket-crystal-drift","lab/pocket-prism-ball-lab","lab/pocket-newblocks-atelier-rows","yard/pocket-seed-train-observatory","lab/pocket-keyway-archive"]);
+const later153=new Set(["lab/pocket-tres-number-tile-merge","yard/pocket-obs-pulse-reversal","yard/pocket-bridge-builder-skyway","yard/pocket-keykat-it-uptime-desk","lab/pocket-leword-vocabulary","lab/pocket-tictaccurly-star-lines","yard/pocket-bounce-gravity-observatory","lab/pocket-crate-terrace-workshop","lab/pocket-pipes-starlight-conduit","gym/pocket-lift-pulse-relay","lab/pocket-nightlight-inspection","lab/pocket-crystal-drift","lab/pocket-prism-ball-lab","lab/pocket-newblocks-atelier-rows","yard/pocket-seed-train-observatory","lab/pocket-keyway-archive","yard/pocket-dewdrop-colony","lab/pocket-microcity-campus-grid","yard/pocket-lantern-shelter","lab/pocket-seed-bounce-rescue"]);
 const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later153.has(k));
 const newKeys=new Set(batch149Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));

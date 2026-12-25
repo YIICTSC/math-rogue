@@ -1,0 +1,29 @@
+Orbs: Dewdrop Colony / オーブス 露玉の群生
+Original Learning Rogue cabinet. Functional-game-rule reference: Orbs, by Jay
+Moskowitz (jmosk), catalogue Shooter/orbs.hex. The Arduboy-compatible published
+program identifies Arduboy2 and the original 128x64 handheld game.
+First-party exact source: https://github.com/jmosk/orbs/tree/2477e7defed8eb1e380c13087182b287434d9d5d
+Original author's factual game instructions (reference only):
+https://github.com/jmosk/orbs/blob/2477e7defed8eb1e380c13087182b287434d9d5d/Readme.md
+Git blob: 97942e42339fba044dcef17c356a314a2dbbe9a3
+First-party explicit licence notice: Orbs.ino, lines 2-9, author Jay Moskowitz,
+"Licensed under the Open Software License version 3.0":
+https://github.com/jmosk/orbs/blob/2477e7defed8eb1e380c13087182b287434d9d5d/Orbs.ino#L2-L9
+Git blob 84e43d0cac7cb68d1165c5b7f997699e6690afe9 (tree 976a5def0b4e695083649dd69b2b77b53c76cdf3).
+No stand-alone LICENSE file is present in the pinned original repository.
+COPYING.txt is therefore a verbatim reference text from SPDX license-list-data,
+not a purported upstream standalone licence:
+https://github.com/spdx/license-list-data/blob/8ef412df51e71cd92dafdf837676973375627222/text/OSL-3.0.txt
+Git blob 2e8fa279538efc4d381c4e0ca7d7057c7c25798f.
+OSI reference: https://opensource.org/license/osl-3.0
+Only nonexpressive functional facts are considered: larger particles absorb
+smaller particles, larger mass slows movement, contact with a bigger particle
+can shrink the player, and a distinct division mode can split a particle rather
+than absorb it. The Learning Rogue game implements all physics, finite layouts,
+input, marks, authored pixels, status, scores, saves and Japanese text anew.
+The fictional light divides dew drops, not a real weapon or device. It is silent.
+No original source statements, data structures, numeric constants, bitmaps,
+score or sound data, level layouts, UI, narrative, ROM/HEX, original branding
+graphics, or Osmos material is shipped. OSL-3.0 covers its original work and
+licensed derivatives; this independent implementation uses ideas alone and
+makes no assertion of permission to reproduce any other work. No endorsement.

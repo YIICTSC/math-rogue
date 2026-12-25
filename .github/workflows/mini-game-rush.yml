@@ -21,6 +21,12 @@ on:
       - 'scripts/fixtures/rush-157-batch.mjs'
       - 'scripts/fixtures/rush-161-batch.mjs'
       - 'scripts/fixtures/rush-165-batch.mjs'
+      - 'scripts/fixtures/rush-169-batch.mjs'
+      - 'scripts/fixtures/dewdrop-colony-driver.mjs'
+      - 'scripts/fixtures/microcity-campus-grid-driver.mjs'
+      - 'scripts/fixtures/lantern-shelter-driver.mjs'
+      - 'scripts/fixtures/seed-bounce-reference.mjs'
+      - 'scripts/fixtures/seed-bounce-rescue-driver.mjs'
       - 'scripts/fixtures/prism-ball-driver.mjs'
       - 'scripts/fixtures/newblocks-atelier-rows-driver.mjs'
       - 'scripts/fixtures/seed-train-observatory-driver.mjs'
@@ -683,7 +689,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1108 real paths (184 or 185 each).
+        # The full modulo partition retains 1140 real paths (190 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

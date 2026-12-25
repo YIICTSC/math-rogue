@@ -90,6 +90,18 @@ export const pocketDistributions = [
   { core: 'arcade/keyway-archive/core.wasm', required: true, notices: [
     'arcade/keyway-archive/COPYING.txt', 'arcade/keyway-archive/SOURCE.txt', 'arcade/keyway-archive/BUILD.txt',
   ]},
+  { core: 'arcade/dewdrop-colony/core.wasm', required: true, notices: [
+    'arcade/dewdrop-colony/COPYING.txt', 'arcade/dewdrop-colony/SOURCE.txt', 'arcade/dewdrop-colony/BUILD.txt',
+  ]},
+  { core: 'arcade/microcity-campus-grid/core.wasm', required: true, notices: [
+    'arcade/microcity-campus-grid/COPYING.txt', 'arcade/microcity-campus-grid/SOURCE.txt', 'arcade/microcity-campus-grid/BUILD.txt',
+  ]},
+  { core: 'arcade/lantern-shelter/core.wasm', required: true, notices: [
+    'arcade/lantern-shelter/COPYING.txt', 'arcade/lantern-shelter/SOURCE.txt', 'arcade/lantern-shelter/BUILD.txt',
+  ]},
+  { core: 'arcade/seed-bounce-rescue/core.wasm', required: true, notices: [
+    'arcade/seed-bounce-rescue/COPYING.txt', 'arcade/seed-bounce-rescue/SOURCE.txt', 'arcade/seed-bounce-rescue/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },
