@@ -1,0 +1,42 @@
+name: Card Club recommended foundation proof
+on:
+  push:
+    branches: ['codex/card-club-recommended-foundation']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-recommended-foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /assets/card-club/
+            /public/sfx/card-club-voices/
+            /public/sfx/high-school-voices/
+            /public/sfx/magic-voices/
+            /public/sprites/card-club/
+            /public/android-asset-pack-manifest.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: pnpm run test:card-club
+      - run: node scripts/test-card-club-hand-order.mjs

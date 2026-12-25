@@ -3,6 +3,10 @@ import { createServer } from 'vite';
 const server=await createServer({optimizeDeps:{noDiscovery:true},configFile:'./vite.config.ts',server:{middlewareMode:true},appType:'custom'});
 try{
  const {CLUB_GAMES,REFERENCE_GAMES}=await server.ssrLoadModule('/src/mini-games/card-club/catalog.ts');
+ const {RECOMMENDED_NEW_IDS}=await server.ssrLoadModule('/src/mini-games/card-club/recommendedModel.ts');
+ // The original card-conservation contract below enumerates all historic games;
+ // new rules have their own physical-private-pile conservation proofs.
+ const legacy=CLUB_GAMES.filter(g=>!RECOMMENDED_NEW_IDS.includes(g.id));assert.equal(legacy.length,78);
  const {createClubGame,legalActions,applyAction,viewFor,cpuAction}=await server.ssrLoadModule('/src/mini-games/card-club/engine.ts');
  const {ClubSession,CARD_CLUB_HEROES}=await server.ssrLoadModule('/src/mini-games/card-club/session.ts');
  const {clubSeatsFor,recommendedClubGames,CARD_CLUB_ROOM_CAPACITY}=await server.ssrLoadModule('/src/mini-games/card-club/lobbyGames.ts');
@@ -22,7 +26,7 @@ try{
    const expected=['yaniv','mitch','royalcassino','pokerbull','trumpcrew',...POPULAR_IDS,...WORLD_IDS,...TRADITIONAL_IDS,...DIVERSITY_IDS].includes(s.game)?classicDeck(s.game,s.players.length).length:EXTENDED_TRICKS.has(s.game)?extendedDeck(s.game,s.players.length).length:s.game==='oldmaid'?51:s.game==='daihinmin'?53:['scopa','scopone'].includes(s.game)?40:52;
    assert.equal(cards.length,expected,`${s.game}: conserved card count`);assert.equal(new Set(cards).size,expected,`${s.game}: no duplicated cards`);
  };
- for(const d of CLUB_GAMES.filter(d=>d.id!=='trumpcrew'&&(!process.env.CLUB_ONLY||process.env.CLUB_ONLY.split(',').includes(d.id))))for(const n of d.players)for(const seed of [1,15,77]){
+ for(const d of legacy.filter(d=>d.id!=='trumpcrew'&&(!process.env.CLUB_ONLY||process.env.CLUB_ONLY.split(',').includes(d.id))))for(const n of d.players)for(const seed of [1,15,77]){
    const s=createClubGame(d.id,inputs(n),seed);
    for(let move=0;move<20000&&s.phase!=='result';move++){
      verifyCards(s);const v=viewFor(s,s.turn),a=cpuAction(v);assert(a,`${d.id}: no action at ${s.phase}`);assert.equal(v.seed,0,'Shuffle seed is private');if(s.phase!=='round'&&s.phase!=='result')assert.deepEqual(v.whistHonors,[0,0],'Original-hand honours stay private');
