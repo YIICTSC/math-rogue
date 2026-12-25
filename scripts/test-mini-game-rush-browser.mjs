@@ -159,6 +159,10 @@ const expected=[
  "lab/pocket-microcity-campus-grid",
  "yard/pocket-lantern-shelter",
  "lab/pocket-seed-bounce-rescue",
+ "roof/pocket-jumping-jack-windgate",
+ "lab/pocket-prism-cargo-path",
+ "yard/pocket-sky-harvest",
+ "yard/pocket-tri-form-relay",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

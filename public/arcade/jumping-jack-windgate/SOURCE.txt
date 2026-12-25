@@ -1,0 +1,5 @@
+Jumping Jack: Windgate Tower (ジャンピングジャック 風穴の塔)
+Original reference: marggines, Jumping Jack (Arduboy), https://github.com/marggines/JumpingJack/tree/d9ba382e1fd1550059296b15dbfb2f7b5ef503ce
+MIT license at d9ba382e1fd1550059296b15dbfb2f7b5ef503ce; LICENSE e3e4ef7b17d321dd2ab8dd58507b14e3f353524d; README.md fe97012e225f8cdcc751ab154f39a80ee70fa4f4.
+Only the publicly documented factual platform rules were used as inspiration: jump through moving openings, horizontal wrap, falling stun, and loss at the bottom. Entirely independent educational wind tower, code, physics, designs, stage data, names, artwork, and UI. The upstream implementation, ZX original, sprites, graphical layouts, music, audio, ROMs, and other assets were not accessed, copied or distributed. COPYING.txt is the reference project's exact license notice, not a claim of rights in original ZX assets.
+Local source: vendor/learning-rogue-jumping-jack-windgate/; scripts/build-jumping-jack-windgate.sh; React cabinet and LCD under src/mini-games/after-school-rush/pocket/jumping-jack-windgate/. Silent, no generated or external audio.

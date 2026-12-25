@@ -1012,5 +1012,29 @@
     "digest": "d12bff2e320fe932cfed7cf7714033071119edc934a7fb1008241433d40b38c0",
     "bytes": 914,
     "evidence": "Actual full group 0 age 70, the moving net after two genuine contacts, two independently airborne seeds, quota 3, 0 completed baskets; the three-bounce arc is visible."
+  },
+  "roof/pocket-jumping-jack-windgate": {
+    "file": "roof--pocket-jumping-jack-windgate.webp",
+    "digest": "050641c4c26d40dbbf78870fbd54d786a80bbebc6af856513bdc25eaff32d009",
+    "bytes": 800,
+    "evidence": "Actual short variant 0 first ascent through a moving aperture, native frame 40, layer 1, one genuine jump, score 100."
+  },
+  "lab/pocket-prism-cargo-path": {
+    "file": "lab--pocket-prism-cargo-path.webp",
+    "digest": "6bd8b74520aec750e4428df55c6af55bbf79394e0569fe20e1bd6593dcfff2e8",
+    "bytes": 1234,
+    "evidence": "Actual short light pulse reflected at a mirror, cargo pushed into water produces one bridge. Player before crossing, bridge/reflection and light trace visible."
+  },
+  "yard/pocket-sky-harvest": {
+    "file": "yard--pocket-sky-harvest.webp",
+    "digest": "3088f03ab549dbed8e50b9bd49758d648cf4c52d96c3946929f185b30370cfa0",
+    "bytes": 1240,
+    "evidence": "Actual full group 0 native age 133, extending arm at col 4, two leaves captured for 98 points, two missing floor panels, one falling leaf; real physical state."
+  },
+  "yard/pocket-tri-form-relay": {
+    "file": "yard--pocket-tri-form-relay.webp",
+    "digest": "23361bd04e04316b5b35bf3d72395a6dac4284ff50b19a042c5e05ea446801e9",
+    "bytes": 930,
+    "evidence": "Actual short native beat 14, wing form at x15/y1, two parcels collected and two gates passed, glide toward the genuine valley, phase 0."
   }
 }

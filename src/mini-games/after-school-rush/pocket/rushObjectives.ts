@@ -175,4 +175,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-microcity-campus-grid": ["給電と消防で人口8人に。","Power homes, protect school, reach 8.","でんきと しょうぼうで 8にんに。"],
   "yard/pocket-lantern-shelter": ["花粉から温室を1つ以上守ろう。","Keep one shelter open through the wave.","おんしつを 1つは まもろう。"],
   "lab/pocket-seed-bounce-rescue": ["木の実を3回ずつ跳ね返して届けよう。","Bounce seeds 3 times into the basket.","きのみを 3かい はねて かごへ。"],
+  "roof/pocket-jumping-jack-windgate": ["動く穴を抜けて3層上へ。","Jump through gaps and climb 3 floors.","うごく あなを ぬけて 3そう うえへ。"],
+  "lab/pocket-prism-cargo-path": ["光で資材を運び、水路を越えよう。","Use light to bridge and cross the canal.","ひかりで はしを つくり、わたろう。"],
+  "yard/pocket-sky-harvest": ["伸びる採集器で落ち葉を高く捕ろう。","Use the long claw to catch leaves high.","おちばを たかい ところで とろう。"],
+  "yard/pocket-tri-form-relay": ["形を変え、品を集めて門を抜けよう。","Change form, get parcels, pass gates.","へんけいし、ひろって もんを ぬけよう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

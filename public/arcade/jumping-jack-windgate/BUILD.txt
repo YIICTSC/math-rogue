@@ -1,0 +1,4 @@
+Build the independently authored core from repository root with scripts/build-jumping-jack-windgate.sh OUTPUT (Clang C++ 19 + lld-19).
+Native check: TOWER_NATIVE=1 sh scripts/build-jumping-jack-windgate.sh TEMP_NATIVE.
+Run node scripts/test-jumping-jack-windgate-native.mjs TEMP_NATIVE OUTPUT. Native and WASM state transcripts must match.
+Official Chromium and WebKit jobs exercise the actual React canvas and all controls. Canonical proof screenshot is a real playable state, resized nearest 2x into lossless WebP; no upstream media.

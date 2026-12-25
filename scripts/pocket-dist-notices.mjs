@@ -102,6 +102,18 @@ export const pocketDistributions = [
   { core: 'arcade/seed-bounce-rescue/core.wasm', required: true, notices: [
     'arcade/seed-bounce-rescue/COPYING.txt', 'arcade/seed-bounce-rescue/SOURCE.txt', 'arcade/seed-bounce-rescue/BUILD.txt',
   ]},
+  { core: 'arcade/jumping-jack-windgate/core.wasm', required: true, notices: [
+    'arcade/jumping-jack-windgate/COPYING.txt', 'arcade/jumping-jack-windgate/SOURCE.txt', 'arcade/jumping-jack-windgate/BUILD.txt',
+  ]},
+  { core: 'arcade/prism-cargo-path/core.wasm', required: true, notices: [
+    'arcade/prism-cargo-path/COPYING.txt', 'arcade/prism-cargo-path/SOURCE.txt', 'arcade/prism-cargo-path/BUILD.txt',
+  ]},
+  { core: 'arcade/sky-harvest/core.wasm', required: true, notices: [
+    'arcade/sky-harvest/COPYING.txt', 'arcade/sky-harvest/SOURCE.txt', 'arcade/sky-harvest/BUILD.txt',
+  ]},
+  { core: 'arcade/tri-form-relay/core.wasm', required: true, notices: [
+    'arcade/tri-form-relay/COPYING.txt', 'arcade/tri-form-relay/SOURCE.txt', 'arcade/tri-form-relay/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },
