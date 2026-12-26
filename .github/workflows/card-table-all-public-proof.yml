@@ -1,0 +1,49 @@
+name: Read-only live QA for all 141 card and traditional guides
+on:
+  push:
+    branches: ['codex/card-traditional-public-qa-141']
+permissions:
+  contents: read
+concurrency:
+  group: card-traditional-live-readonly-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  public:
+    name: Both live HTTPS origins, exact guides, previous assets and actual Chibi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            vendor
+            public/kotoba-chibi
+            public/android-asset-pack-manifest.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Published main Pages 51966266423 built exact 9c1328
+        run: node scripts/test-card-table-all-public.mjs
+        env:
+          GUIDE_PUBLIC_CHUNKS: '{"card":"assets/CardClub-D42k4t54.js","traditional":"assets/TraditionalGames-DlCLfkEU.js","rush":"assets/AfterSchoolRush-B_9n1thE.js","guideSharedPeer":"assets/PeerTableRoom-C7dnaFUD.js","chibi":"assets/chibi-BsAfmDX_.js","router":"assets/MiniGameRouter-CMwKsyQG.js","cardCSS":"assets/CardClub-Dig7hmTS.css","tradCSS":"assets/TraditionalGames-DhJV3ELL.css","peerCSS":"assets/PeerTableRoom-DZRhohUg.css","rushCSS":"assets/AfterSchoolRush-BHhbX-3a.css"}'
+          GUIDE_OFFICIAL_ENTRIES: '["assets/index-BazVZdY8.js","assets/index-CaugVgE7.js","assets/index-D9UYWlpd.js","assets/index-hgP-WJKx.js","assets/index-CEk9yIyq.js","assets/index-zQqzq-OD.js"]'
+          NODE_OPTIONS: --max-old-space-size=6144
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: public-guide-proof-receipts-and-real-screens
+          path: |
+            public-guide-proof/*-receipt.json
+            public-guide-proof/*.png
+          if-no-files-found: warn
