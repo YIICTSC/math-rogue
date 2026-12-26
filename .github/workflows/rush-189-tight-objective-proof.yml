@@ -1,0 +1,42 @@
+name: Rush 189 tight heading isolation proof
+on:
+  push:
+    branches: [codex/rush-189-tight-objective-only]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  objective-browser:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/fonts
+            public/sprites/after-school-rush
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-rush-round-objectives-browser.mjs
+        env:
+          RUSH_OBJECTIVE_BROWSER: ${{ matrix.engine }}
+          RUSH_OBJECTIVE_OUTPUT: /tmp/rush-objective-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-goals-${{ matrix.engine }}
+          path: /tmp/rush-objective-proof
+          if-no-files-found: warn
