@@ -3,6 +3,106 @@ import type { SubjectCategoryConfig } from '../subjectConfig';
 
 export const ATLAS_CATEGORIES: SubjectCategoryConfig[] = [
   {
+    id: 'ATLAS_FAUNA', name: '動物と行動', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_FAUNA_MAM', mode: GameMode.ATLAS_FAUNA_MAM, name: '哺乳類の名人芸' },
+      { id: 'ATLAS_FAUNA_BIRD', mode: GameMode.ATLAS_FAUNA_BIRD, name: '鳥のくちばしと暮らし' },
+      { id: 'ATLAS_FAUNA_BUG', mode: GameMode.ATLAS_FAUNA_BUG, name: '昆虫の変身と通信' },
+      { id: 'ATLAS_FAUNA_OCEAN', mode: GameMode.ATLAS_FAUNA_OCEAN, name: '海の体のふしぎ' },
+    ],
+  },
+  {
+    id: 'ATLAS_FLORA', name: '植物と菌類', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_FLORA_SEED', mode: GameMode.ATLAS_FLORA_SEED, name: '種子の旅' },
+      { id: 'ATLAS_FLORA_SURVIVE', mode: GameMode.ATLAS_FLORA_SURVIVE, name: '植物の生き残り戦略' },
+      { id: 'ATLAS_FLORA_FOOD', mode: GameMode.ATLAS_FLORA_FOOD, name: '食べている植物の部分' },
+      { id: 'ATLAS_FLORA_FUNGI', mode: GameMode.ATLAS_FLORA_FUNGI, name: '森の分解者と共生' },
+    ],
+  },
+  {
+    id: 'ATLAS_OBJECT', name: '身近な物と発明', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_OBJECT_DESK', mode: GameMode.ATLAS_OBJECT_DESK, name: '文房具のしくみ' },
+      { id: 'ATLAS_OBJECT_KITCHEN', mode: GameMode.ATLAS_OBJECT_KITCHEN, name: '台所の道具' },
+      { id: 'ATLAS_OBJECT_FIX', mode: GameMode.ATLAS_OBJECT_FIX, name: '留める・つなぐ道具' },
+      { id: 'ATLAS_OBJECT_MATERIAL', mode: GameMode.ATLAS_OBJECT_MATERIAL, name: '素材と性質' },
+    ],
+  },
+  {
+    id: 'ATLAS_LING', name: '世界の文字と言語', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_LING_SCRIPT', mode: GameMode.ATLAS_LING_SCRIPT, name: '文字を見分ける' },
+      { id: 'ATLAS_LING_SOUND', mode: GameMode.ATLAS_LING_SOUND, name: '日本語の音とリズム' },
+      { id: 'ATLAS_LING_FAMILY', mode: GameMode.ATLAS_LING_FAMILY, name: 'ことばの系統' },
+      { id: 'ATLAS_LING_MEAN', mode: GameMode.ATLAS_LING_MEAN, name: 'ことばの表現技法' },
+    ],
+  },
+  {
+    id: 'ATLAS_EARTH', name: '地球と天気', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_EARTH_CLOUD', mode: GameMode.ATLAS_EARTH_CLOUD, name: '雲から読む空' },
+      { id: 'ATLAS_EARTH_ROCK', mode: GameMode.ATLAS_EARTH_ROCK, name: '石の履歴書' },
+      { id: 'ATLAS_EARTH_LAND', mode: GameMode.ATLAS_EARTH_LAND, name: '地形の成り立ち' },
+    ],
+  },
+  {
+    id: 'ATLAS_SPACE', name: '宇宙と探査', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_SPACE_PLANET', mode: GameMode.ATLAS_SPACE_PLANET, name: '太陽系の惑星' },
+      { id: 'ATLAS_SPACE_MOON', mode: GameMode.ATLAS_SPACE_MOON, name: '月と地球' },
+      { id: 'ATLAS_SPACE_PROBE', mode: GameMode.ATLAS_SPACE_PROBE, name: '宇宙探査の足跡' },
+    ],
+  },
+  {
+    id: 'ATLAS_BODY', name: '人体と感覚', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_BODY_EYE', mode: GameMode.ATLAS_BODY_EYE, name: '目と光' },
+      { id: 'ATLAS_BODY_EAR', mode: GameMode.ATLAS_BODY_EAR, name: '耳と音' },
+      { id: 'ATLAS_BODY_BLOOD', mode: GameMode.ATLAS_BODY_BLOOD, name: '血液の役割分担' },
+    ],
+  },
+  {
+    id: 'ATLAS_MEAL', name: '食べ物と料理', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_MEAL_GRAIN', mode: GameMode.ATLAS_MEAL_GRAIN, name: '穀物と加工' },
+      { id: 'ATLAS_MEAL_COOK', mode: GameMode.ATLAS_MEAL_COOK, name: '調理で起こる変化' },
+      { id: 'ATLAS_MEAL_SPICE', mode: GameMode.ATLAS_MEAL_SPICE, name: '香辛料はどの部分？' },
+    ],
+  },
+  {
+    id: 'ATLAS_TRANSIT', name: '乗り物と建築', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_TRANSIT_RAIL', mode: GameMode.ATLAS_TRANSIT_RAIL, name: '鉄道の装置' },
+      { id: 'ATLAS_TRANSIT_AIR', mode: GameMode.ATLAS_TRANSIT_AIR, name: '飛行機の操縦' },
+      { id: 'ATLAS_TRANSIT_BRIDGE', mode: GameMode.ATLAS_TRANSIT_BRIDGE, name: '橋を支える構造' },
+    ],
+  },
+  {
+    id: 'ATLAS_MEDIA', name: '情報とメディア', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_MEDIA_PIC', mode: GameMode.ATLAS_MEDIA_PIC, name: '画像の表し方' },
+      { id: 'ATLAS_MEDIA_NET', mode: GameMode.ATLAS_MEDIA_NET, name: 'インターネットの道案内' },
+      { id: 'ATLAS_MEDIA_DATA', mode: GameMode.ATLAS_MEDIA_DATA, name: 'データの読み方' },
+    ],
+  },
+  {
+    id: 'ATLAS_CRAFT', name: '暮らしと伝統文化', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_CRAFT_JAPAN', mode: GameMode.ATLAS_CRAFT_JAPAN, name: '和室の工夫' },
+      { id: 'ATLAS_CRAFT_MUSIC', mode: GameMode.ATLAS_CRAFT_MUSIC, name: '和楽器の音' },
+      { id: 'ATLAS_CRAFT_PRINT', mode: GameMode.ATLAS_CRAFT_PRINT, name: '手仕事と工芸' },
+    ],
+  },
+  {
+    id: 'ATLAS_PLAY', name: 'スポーツと遊び', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'ATLAS_PLAY_BALL', mode: GameMode.ATLAS_PLAY_BALL, name: '球技のルール' },
+      { id: 'ATLAS_PLAY_WINTER', mode: GameMode.ATLAS_PLAY_WINTER, name: '氷と雪の競技' },
+      { id: 'ATLAS_PLAY_BOARD', mode: GameMode.ATLAS_PLAY_BOARD, name: '盤上の戦略' },
+    ],
+  },
+  {
     id: 'ATLAS_SCI', name: '周期表', color: 'cyan', uiType: 'grid',
     subModes: [
       { id: 'ATLAS_SCI_1', mode: GameMode.ATLAS_SCI_1, name: '原子番号 1〜10' },

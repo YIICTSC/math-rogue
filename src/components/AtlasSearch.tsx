@@ -10,7 +10,7 @@ const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[ァ
 
 function buildIndex() {
   return ATLAS_CATEGORIES.flatMap(category => category.subModes.map(unit => ({
-    category, unit, label: normalize(unit.name),
+    category, unit, label: normalize(category.name + ' ' + unit.name),
     entries: atlasRows(unit.mode).map(row => ({ text: row.join(' · '), keys: row.map(normalize) })),
   })));
 }
@@ -47,7 +47,7 @@ export function AtlasSearch({language, onPick}: {language: LanguageMode; onPick:
         {results.map(({category,unit,preview})=><button type="button" key={unit.id}
           className="block w-full border-t border-slate-700 py-2 text-left text-sm hover:bg-slate-800"
           onClick={()=>{onPick(category,unit);ref.current?.close();}}>
-          <span className="block font-bold text-yellow-200" data-allow-japanese="true">{unit.name}</span>
+          <span className="block font-bold text-yellow-200" data-allow-japanese="true">{category.name} · {unit.name}</span>
           <span className="block text-xs" data-allow-japanese="true">{preview}</span>
         </button>)}
       </div>

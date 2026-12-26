@@ -51,7 +51,7 @@ try {
       });
       if(!['kanji','element'].includes(kind)){
         for(const field of [0,1])assert.equal(new Set(rows.map(row=>row[field])).size,rows.length,mode);
-        rows.forEach(([a,b],i)=>assert.deepEqual(pool.slice(i*2,i*2+2).map(q=>q.answer),kind==='history'?[a,b]:[b,a]));
+        rows.forEach(([a,b],i)=>assert.deepEqual(pool.slice(i*2,i*2+2).map(q=>q.answer),kind==='discovery'?[rows[i][2],a]:kind==='history'?[a,b]:[b,a]));
       }
       assert.equal(api.getUnitBoardSummary(mode).pages.flatMap(p=>p.points).length,rows.length);
       assert.equal(pool.length,rows.length*(kind==='element'?6:kind==='kanji'?1:2) + (mode === 'ATLAS_PHYS_DERIVED' ? 3 : 0));
@@ -67,6 +67,7 @@ try {
     }
   }
   assert.equal(modes.size,0);
+  assert.equal(counts.discovery,160);
   assert.equal(counts.kanji,2136);
   assert.equal(counts.element,118);
   assert.equal(counts.code,249);

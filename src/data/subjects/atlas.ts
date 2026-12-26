@@ -12,13 +12,15 @@ export function atlasSummary(mode: string) {
   if (!title) return null;
   const [kind] = atlasIndex[mode];
   const points = atlasRows(mode).map(row => row.join(' … '));
-  const goal = kind === 'kanji' ? '漢字と読みを確かめよう。Unicodeに載る読みには常用漢字表の表外音訓も含みます。'
+  const goal = kind === 'discovery' ? '名前を隠して特徴から当てよう。次に、もう一つの特徴を自分の言葉で説明しよう。'
+    : kind === 'kanji' ? '漢字と読みを確かめよう。Unicodeに載る読みには常用漢字表の表外音訓も含みます。'
     : kind === 'word' || kind === 'territory' ? '日本語と外国語の名前を対にして覚えよう。表記はUnicode CLDRに基づきます。'
     : kind === 'city' ? '市区町村名と読みを対応させよう。出典 Geolonia 住所データ（CC BY 4.0）を加工。'
     : '片方を隠し、対応する言葉を思い出そう。';
   const mistakes = ['似た項目を見比べ、違いを一つ説明してみよう。'];
-  const pages = Array.from({length: Math.ceil(points.length / 4)}, (_, i) => ({
-    id: mode + '-' + i, label: title + ' ' + (i + 1), goal, mistakes, points: points.slice(i*4,i*4+4),
+  const pageSize = kind === 'discovery' ? 2 : 4;
+  const pages = Array.from({length: Math.ceil(points.length / pageSize)}, (_, i) => ({
+    id: mode + '-' + i, label: title + ' ' + (i + 1), goal, mistakes, points: points.slice(i * pageSize, (i + 1) * pageSize),
   }));
   return {id: mode, title, subtitle: '百科', goal, mistakes, points, pages};
 }
@@ -42,6 +44,10 @@ function generate(mode: string, title: string): GeneralProblem[] {
       questions.push({question: question+'どれ？', answer, options, hint});
     }
     switch (kind) {
+      case 'discovery':
+        ask(`${title}｜「${a}」に当てはまる説明は`, 2, b);
+        ask(`${title}｜「${b}」に当てはまるのは`, 0, n);
+        break;
       case 'element':
         ask(`「${a}」の元素記号は`,1,'英語名は '+english+'。');
         ask(`元素記号 ${b} の元素名は`,0,'原子番号は '+n+'。');

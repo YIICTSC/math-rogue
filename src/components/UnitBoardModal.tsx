@@ -99,7 +99,7 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
     }
     handleClose(event);
   };
-  const handlePageChange = (nextIndex: number) => (event: React.MouseEvent<HTMLButtonElement> | React.PointerEvent<HTMLButtonElement>) => {
+  const handlePageChange = (nextIndex: number) => (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
     setPageIndex(Math.max(0, Math.min(pages.length - 1, nextIndex)));
@@ -235,7 +235,6 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
                   data-gamepad-up-zone="unit-board-close"
                   data-gamepad-down-zone="unit-board-return"
                   onClick={handlePageChange(currentPageIndex - 1)}
-                  onPointerUp={handlePageChange(currentPageIndex - 1)}
                   disabled={currentPageIndex === 0}
                   className="rounded-md border-b-4 border-slate-950 bg-slate-700 px-3 py-1.5 text-xs font-black text-white transition hover:bg-slate-600 active:translate-y-1 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 sm:py-2 sm:text-sm"
                 >
@@ -251,7 +250,6 @@ const UnitBoardModal: React.FC<UnitBoardModalProps> = ({ summary, open, onClose,
                   data-gamepad-up-zone="unit-board-close"
                   data-gamepad-down-zone="unit-board-return"
                   onClick={handlePageChange(currentPageIndex + 1)}
-                  onPointerUp={handlePageChange(currentPageIndex + 1)}
                   disabled={currentPageIndex >= pages.length - 1}
                   className="rounded-md border-b-4 border-amber-950 bg-amber-600 px-3 py-1.5 text-xs font-black text-white transition hover:bg-amber-500 active:translate-y-1 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-45 sm:px-4 sm:py-2 sm:text-sm"
                 >

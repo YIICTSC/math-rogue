@@ -117,6 +117,18 @@ export const CATEGORY_LABELS: Record<SubjectCategoryType, string> = {
   UPPER_SCIENCE: '理科',
   UPPER_SOCIETY: '地歴・公民',
   UPPER_ESSAY: '小論文・探究',
+  ATLAS_FAUNA: '動物と行動',
+  ATLAS_FLORA: '植物と菌類',
+  ATLAS_OBJECT: '身近な物と発明',
+  ATLAS_LING: '世界の文字と言語',
+  ATLAS_EARTH: '地球と天気',
+  ATLAS_SPACE: '宇宙と探査',
+  ATLAS_BODY: '人体と感覚',
+  ATLAS_MEAL: '食べ物と料理',
+  ATLAS_TRANSIT: '乗り物と建築',
+  ATLAS_MEDIA: '情報とメディア',
+  ATLAS_CRAFT: '暮らしと伝統文化',
+  ATLAS_PLAY: 'スポーツと遊び',
   ATLAS_ART: '文化と思想',
   ATLAS_SCI: '周期表',
   ATLAS_KAN: '常用漢字辞典',
@@ -399,6 +411,18 @@ const getCategoryIcon = (id: SubjectCategoryType) => {
     case 'UPPER_SCIENCE': return <FlaskConical size={20} />;
     case 'UPPER_SOCIETY': return <Globe size={20} />;
     case 'UPPER_ESSAY': return <Book size={20} />;
+    case 'ATLAS_FAUNA':
+    case 'ATLAS_FLORA':
+    case 'ATLAS_OBJECT':
+    case 'ATLAS_LING':
+    case 'ATLAS_EARTH':
+    case 'ATLAS_SPACE':
+    case 'ATLAS_BODY':
+    case 'ATLAS_MEAL':
+    case 'ATLAS_TRANSIT':
+    case 'ATLAS_MEDIA':
+    case 'ATLAS_CRAFT':
+    case 'ATLAS_PLAY':
     case 'ATLAS_ART':
     case 'ATLAS_SCI':
     case 'ATLAS_KAN':
