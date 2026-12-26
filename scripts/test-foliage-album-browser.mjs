@@ -94,6 +94,20 @@ try{
   await page.clock.runFor(200);assert.deepEqual((await state(page)).ends,[true]);console.log('short actual distinct-subject clear '+width+'x'+height+' age='+w.age);await page.close();
  }
  {
+  const {page,root,d,tick,errors}=await harness(844,390,'?short&host');
+  await d.aim(0);let s=await d.wait(q=>subject(q,0,'State')===1&&subject(q,0,'Qual')>0&&subject(q,0,'Qual')<35,40);
+  const whole=subject(s,0,'Total'),film=s.film;await d.shutter();s=await d.read();
+  assert.equal(s.film,film-1);assert.equal(s.marks,0);assert.equal(s.shots,1);assert(shot(s,0,'V0')>0&&shot(s,0,'V0')<whole&&shot(s,0,'Q0')<s.threshold);
+  assert.equal(shot(s,0,'Q0'),Math.floor(100*shot(s,0,'V0')/whole),'partial occlusion uses the full actual mask denominator');
+  await tick(0,16);assert.equal((await d.read()).review,1);
+  const drawn=await root.locator('canvas').evaluate(c=>{const p=c.getContext('2d').getImageData(5,16,37,25).data;let n=0;for(let i=0;i<p.length;i+=4)if(p[i]===49&&p[i+1]===92&&p[i+2]===75&&p[i+3]===255)n++;return n;});
+  assert.equal(drawn,shot(s,0,'V0'),'the actual partially occluded photographed pixels equal the recorded visible count');
+  await page.screenshot({path:join(proof,'844x390-obscured-photo.png')});await tick(0,16);assert.equal((await d.read()).review,0);
+  await d.observe(0);for(let i=0;i<3;i++)s=await tick(i%2?1:2);assert.equal(subject(s,0,'State'),3,'actual moving camera makes a bold subject retreat');
+  await d.wait(q=>subject(q,0,'State')===0,20);s=await d.finish();assert.equal(s.phase,1);assert.equal(s.marks,2);assert.equal(s.shots,3);assert.deepEqual((await state(page)).ends,[true]);assert.deepEqual(errors,[]);
+  console.log('actual partially occluded shot uses full-mask denominator and exact drawn pixels; real camera movement forces retreat; subsequent distinct subjects clear');await page.close();
+ }
+ {
   const {page,root,d,errors}=await harness(844,390,'?short&host');const s=await d.missAll();assert.equal(s.phase,2);assert.equal(s.reason,1);assert.equal(s.marks,0);assert.equal(s.film,0);assert.equal(s.shots,s.maxFilm);
   assert.deepEqual((await state(page)).ends,[false]);assert.deepEqual((await state(page)).scores,[]);assert.deepEqual(errors,[]);console.log('actual no-photo film exhaustion loss');await page.close();
  }
