@@ -65,7 +65,7 @@ try {
     assert.equal(await locked.getAttribute('aria-haspopup'),'dialog');
     assert.equal(await locked.getAttribute('data-gamepad-delete-target'),null);
     const ids=await p.locator(list+' button[data-mini-game-id]').evaluateAll(els=>els.map(e=>e.dataset.miniGameId));
-    assert.deepEqual(ids.slice(0,5),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND']);
+    assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','QUIZ_SHOW','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND']);
     assert(!ids.includes('GAKURO_FANTASIA')&&!ids.includes('GAKURO'));
     if(viewport.width<900) await locked.tap(); else await locked.press('Enter');
     await dialog.waitFor();

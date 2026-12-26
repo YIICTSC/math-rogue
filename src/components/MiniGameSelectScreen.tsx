@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect, useId } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
 import { canLaunchReChronicle, isMiniGameUnlocked, MINI_GAMES, DEBUG_MINI_GAMES, FANTASIA_DEBUG_GAME, isDebugMiniGameScreen, MiniGameConfig } from '../miniGameConfig';
-import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
+import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM, OFFLINE_DISTRIBUTABLE } from '../config/runtime';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
@@ -12,6 +12,7 @@ import './minigame-lock-dialog.css';
 import { MINI_GAME_LAUNCHER_ICONS } from './miniGameLauncherIcons';
 import { trans } from '../utils/textUtils';
 
+const QuizShow = React.lazy(() => import('../quiz-show/QuizShow'));
 const FantasiaCardArt = React.lazy(() => import('../mini-games/gakuro-fantasia/FantasiaCardArt'));
 
 interface MiniGameSelectScreenProps {
@@ -151,6 +152,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
 
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
 const loadIcon = (id: string) => {
+  if (id === 'QUIZ_SHOW') return assetUrl('sprites/quiz-show-launcher.webp');
   if (id === 'INSIDE_LINE') return new URL('../mini-games/inside-line/icon.svg', import.meta.url).href;
   if (id === 'WINDLETTER') return new URL('../mini-games/windletter/icon.svg', import.meta.url).href;
   if (id === 'STAR_RESCUE') return assetUrl('images/star-rescue/icon.webp');
@@ -172,6 +174,7 @@ const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; prior
 };
 
 const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, onBack, totalMathCorrect, mainClearCount, isDebug, debugMode, languageMode }) => {
+  const [quizShow, setQuizShow] = useState(false);
   const [musicCreatorOpen, setMusicCreatorOpen] = useState(false);
   const [lockTarget, setLockTarget] = useState<{ game: MiniGameConfig; title: string } | null>(null);
   const lockDialogRef = useRef<HTMLDialogElement>(null);
@@ -293,6 +296,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     'せーぶの さくじょ：げーむを ながおし、または Y',
   ][lang];
 
+  if (quizShow) return <React.Suspense fallback={<div role="status" className="w-full h-full flex items-center justify-center bg-slate-950 text-amber-100">{languageMode === 'ENGLISH' ? 'Loading quiz studio…' : languageMode === 'HIRAGANA' ? 'クイズをじゅんびちゅう…' : 'クイズ番組を準備中…'}</div>}><QuizShow languageMode={languageMode} onBack={() => setQuizShow(false)} /></React.Suspense>;
+  const quizTitle = ['みんなでクイズ', 'Everyone’s Quiz', 'みんなでクイズ'][lang];
+
   return (
     <div data-gamepad-initial-scope="mini-game-selection" className="mini-launcher" aria-labelledby={`${localId}-heading`}>
       {musicCreatorOpen && <MusicCreatorDialog languageMode={languageMode} onClose={() => setMusicCreatorOpen(false)}/>}
@@ -378,7 +384,17 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
 
         <div className="mini-game-select-scroll mini-launch-scroll" data-mini-launch-scroll>
           <div className="mini-game-select-grid mini-launch-grid">
-            {[null, ...visibleGames].map((game, index) => {
+            {[null, ...(OFFLINE_DISTRIBUTABLE ? [] : [null]), ...visibleGames].map((game, index) => {
+              if (!game && index === 1) return (
+                <button key="QUIZ_SHOW" type="button" data-mini-game-id="QUIZ_SHOW" data-quiz-show-entry
+                  aria-label={quizTitle} title={quizTitle} className="mini-game-select-card mini-launch-card"
+                  onClick={() => { clearPress(); audioService.playSound('select'); setQuizShow(true); }}>
+                  <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
+                    <LauncherTileArt id="QUIZ_SHOW" game={null} priority />
+                  </span>
+                  <span className="mini-game-title mini-launch-caption" aria-hidden="true">{quizTitle}</span>
+                </button>
+              );
               const id = game?.id ?? 'MUSIC_CREATOR';
               const unlocked = !game || isUnlocked(game);
               const fantasia = id === FANTASIA_DEBUG_GAME.id;

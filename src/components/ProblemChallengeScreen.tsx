@@ -2,8 +2,7 @@ import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
 import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 
-import React, { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { OFFLINE_DISTRIBUTABLE } from '../config/runtime';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, AssignmentReviewProblem, CharacterAppearanceMode, GameMode, LanguageMode, GameScreen } from '../types';
 import { storageService } from '../services/storageService';
 import { audioService, type BgmThemeId } from '../services/audioService';
@@ -23,7 +22,6 @@ import { formatProblemSelectionUnitName } from '../utils/problemUnitName';
 import { UPPER_KANJI_SUB_MODE_IDS, UPPER_PROBLEM_CATEGORIES } from './ModeSelectionScreen';
 import type { VisualThemeId } from '../data/visualThemes';
 import { getEnvironmentBackgroundCss } from '../data/vacationEnvironmentAssets';
-const QuizShow = lazy(() => import('../quiz-show/QuizShow'));
 
 interface ProblemChallengeScreenProps {
   onBack: () => void;
@@ -724,7 +722,6 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
   appearanceMode = 'STANDARD',
 }) => {
   const [phase, setPhase] = useState<'SELECT' | 'CHALLENGE'>('SELECT');
-  const [quizShow, setQuizShow] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<SubjectCategoryConfig>(SUBJECT_CATEGORIES[0]);
   const [selectedSubMode, setSelectedSubMode] = useState<SubModeConfig>(SUBJECT_CATEGORIES[0].subModes[0]);
   const [activeChallenge, setActiveChallenge] = useState<ActiveChallengeConfig | null>(null);
@@ -744,9 +741,9 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
   const assignmentSessionRef = useRef(false);
   const assignmentSourceStepRef = useRef(0);
   useEffect(()=>{
-    onStudySelectionSafeChange?.(phase==='SELECT'&&!quizShow&&!isQuitting);
+    onStudySelectionSafeChange?.(phase==='SELECT'&&!isQuitting);
     return()=>onStudySelectionSafeChange?.(false);
-  },[phase,quizShow,isQuitting,onStudySelectionSafeChange]);
+  },[phase,isQuitting,onStudySelectionSafeChange]);
   const displayedCategories = useMemo<SubjectCategoryConfig[]>(() => {
     const kanjiCategory = SUBJECT_CATEGORIES.find((cat) => cat.id === 'KANJI');
     if (problemSetView === 'nativeEnglish') {
@@ -1110,7 +1107,6 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
   };
 
   if(suspendedForClassroom)return null;
-  if (quizShow) return <Suspense fallback={<div role="status" className="w-full h-full flex items-center justify-center bg-slate-950 text-amber-100">{languageMode === 'ENGLISH' ? 'Loading quiz studio…' : languageMode === 'HIRAGANA' ? 'クイズをじゅんびちゅう…' : 'クイズ番組を準備中…'}</div>}><QuizShow languageMode={languageMode} onBack={() => setQuizShow(false)} /></Suspense>;
 
   if (phase === 'CHALLENGE') {
     const challengeSubMode = activeChallenge?.subMode ?? selectedSubMode;
@@ -1251,7 +1247,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
       <div className="absolute inset-0 bg-slate-950/65 pointer-events-none"></div>
       <div className="absolute inset-0 texture-dark-matter opacity-30 pointer-events-none"></div>
 
-      <div className="problem-challenge-safe-content relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
+      <div className="study-picker problem-challenge-safe-content relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
         <ProblemSetTabs onPick={(cat,unit)=>{ handleCategorySelect(cat); setSelectedSubMode(unit); }} view={problemSetView} languageMode={languageMode} onChange={view => {
           changeProblemSetView(view);
           setSelectedMathUnitIds([]);
@@ -1259,7 +1255,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
         }} />
 
         {/* Header - Fixed */}
-        <div className="text-center border-b border-slate-800 p-3 shrink-0">
+        <div className="study-heading text-center border-b border-slate-800 p-3 shrink-0">
           <h2 className="text-xl md:text-2xl font-bold text-emerald-400 tracking-widest mb-1">
             {trans('問題チャレンジ', languageMode)}
           </h2>
@@ -1275,8 +1271,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
         </div>
 
         {/* Main Selection Area - Flexible with Scrollbars */}
-        {!OFFLINE_DISTRIBUTABLE && <button data-quiz-show-entry type="button" onClick={() => { audioService.playSound('select'); setQuizShow(true); }} className="mx-4 mt-2 shrink-0 flex items-center justify-center gap-3 rounded-xl border border-amber-200/60 bg-gradient-to-r from-indigo-950 via-slate-800 to-purple-950 px-4 py-2 text-amber-100 shadow-lg hover:border-amber-100"><span className="font-black text-sm">{languageMode === 'ENGLISH' ? 'Everyone’s Quiz' : languageMode === 'HIRAGANA' ? 'みんなでクイズ' : 'みんなでクイズ'}</span><span className="text-[10px] text-amber-100/75">{languageMode === 'ENGLISH' ? 'Host a room · Up to 40 players' : languageMode === 'HIRAGANA' ? 'ホストべやをつくる · 40にんまで' : 'ホスト部屋を作成 · 最大40人'}</span><ChevronRight size={16} /></button>}
-        <div className="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden min-h-0">
+        <div className="study-layout flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden min-h-0">
 
           {/* Left: Category Selector - Grid on mobile, vertically flex on PC */}
           <div className="problem-category-list lg:col-span-2 grid grid-cols-3 sm:grid-cols-5 lg:flex lg:flex-col gap-1 lg:gap-1.5 pb-1 lg:pb-0 overflow-y-auto lg:overflow-x-visible custom-scrollbar shrink-0">
@@ -1298,7 +1293,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
           </div>
 
           {/* Middle: SubMode Selector - Scrollable vertically */}
-          <div className="lg:col-span-7 flex flex-col min-h-0">
+          <div className="study-units lg:col-span-7 flex flex-col min-h-0">
             <h3 className="text-[10px] md:text-xs font-bold text-slate-400 mb-1.5 flex items-center gap-2 uppercase tracking-tight shrink-0">
               <ChevronRight size={10} className="text-emerald-500"/> {trans('種目を選択', languageMode)}
             </h3>
@@ -1431,7 +1426,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
           </div>
 
           {/* Right: Settings - Scrollable vertically */}
-          <div className="lg:col-span-3 flex flex-col gap-3 overflow-y-auto custom-scrollbar shrink-0">
+          <div className="study-summary lg:col-span-3 flex flex-col gap-3 overflow-y-auto custom-scrollbar shrink-0">
              <div className="bg-black/40 rounded-xl border border-slate-800 p-3">
               <div className="text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-2">{trans('選択中', languageMode)}</div>
               <div className="text-xs font-bold text-emerald-400">{getCategoryLabel(selectedCategory.name)} / <span data-allow-japanese="true">{isUnitCategory ? getUnitLabel(footerSelectionLabel) : transProblemSubjectName(footerSelectionLabel, languageMode)}</span></div>
@@ -1447,7 +1442,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
                 setContinueOnWrong(prev => !prev);
                 audioService.playSound('select');
               }}
-              className={`flex items-center justify-between rounded-xl border p-3 text-left transition-colors ${continueOnWrong ? 'border-emerald-400 bg-emerald-900/45 text-white' : 'border-slate-700 bg-black/40 text-slate-300 hover:border-slate-500'}`}
+              className={`study-continue flex items-center justify-between rounded-xl border p-3 text-left transition-colors ${continueOnWrong ? 'border-emerald-400 bg-emerald-900/45 text-white' : 'border-slate-700 bg-black/40 text-slate-300 hover:border-slate-500'}`}
             >
               <span className="text-xs font-bold">{trans('不正解でも続行', languageMode)}</span>
               <span className={`relative h-4 w-8 rounded-full transition-colors ${continueOnWrong ? 'bg-emerald-400' : 'bg-slate-600'}`}>
@@ -1458,7 +1453,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
             <button
               onClick={handleStart}
               disabled={!canStart}
-              className={`w-full py-3 rounded-xl font-bold text-base transition-all flex items-center justify-center gap-3 ${canStart ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_4px_0_rgb(5,150,105)] active:translate-y-1 active:shadow-none animate-pulse' : 'bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'}`}
+              className={`study-start w-full py-3 rounded-xl font-bold text-base transition-all flex items-center justify-center gap-3 ${canStart ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_4px_0_rgb(5,150,105)] active:translate-y-1 active:shadow-none animate-pulse' : 'bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'}`}
             >
               <Play fill="currentColor" size={20}/> {trans('チャレンジ開始！', languageMode)}
             </button>
@@ -1470,7 +1465,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
               </div>
             )}
 
-            <div className="flex flex-col mt-2">
+            <div className="study-bgm flex flex-col mt-2">
                 <h3 className="text-[10px] md:text-xs font-bold text-gray-400 mb-1.5 flex items-center gap-2 uppercase tracking-tight shrink-0">
                 <Music size={10} className="text-emerald-500"/> BGM
                 </h3>
@@ -1491,7 +1486,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
             </div>
 
             {selectedCategory.id === 'ENGLISH' && (
-                <div className="flex flex-col shrink-0">
+                <div className="study-voice flex flex-col shrink-0">
                     <h3 className="text-[10px] md:text-xs font-bold text-gray-400 mb-1.5 flex items-center gap-2 uppercase tracking-tight">
                     <Volume2 size={10} className="text-emerald-500"/> {trans('読み上げ', languageMode)}
                     </h3>
@@ -1510,7 +1505,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
                 </div>
             )}
 
-            <button onClick={onBack} className="mt-auto text-slate-400 hover:text-white flex items-center gap-2 transition-colors py-1 text-xs">
+            <button onClick={onBack} className="study-back mt-auto text-slate-400 hover:text-white flex items-center gap-2 transition-colors py-1 text-xs">
               <ArrowLeft size={14} /> {trans('戻る', languageMode)}
             </button>
           </div>

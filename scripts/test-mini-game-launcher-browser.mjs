@@ -111,18 +111,18 @@ async function layout(p, [width,height,cols]) {
 try {
   const { context, p } = await openApp({width:390,height:844},'JAPANESE');
   const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
-  assert.equal(ids.length,26);
-  assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
+  assert.equal(ids.length,27);
+  assert.deepEqual(ids.slice(0,7),['MUSIC_CREATOR','QUIZ_SHOW','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
   assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('STAR_RESCUE'));
-  assert.equal(new Set(ids).size,26);
-  assert.equal(await p.locator(list+' '+tiles+' img').count(),26);
-  for (const [id, basename] of [['AFTER_SCHOOL_RUSH','menu-icon-arduboy'], ['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
+  assert.equal(new Set(ids).size,27);
+  assert.equal(await p.locator(list+' '+tiles+' img').count(),27);
+  for (const [id, basename, size=256] of [['QUIZ_SHOW','quiz-show-launcher',384],['AFTER_SCHOOL_RUSH','menu-icon-arduboy'], ['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
     const art = game(p,id).locator('img.mini-launch-art');
     const actual = await art.evaluate(async img => {
       await img.decode();
       return [new URL(img.src).pathname.split('/').at(-1), img.naturalWidth, img.naturalHeight];
     });
-    assert.deepEqual(actual,[basename+'.webp',256,256]);
+    assert.deepEqual(actual,[basename+'.webp',size,size]);
   }
   assert(!requests.some(record => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(record.url)));
   for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
@@ -162,7 +162,7 @@ try {
   const studio=game(p,'MUSIC_CREATOR');
   await studio.focus();
   await studio.press('Tab');
-  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='CARD_CLUB');
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='QUIZ_SHOW');
 
   // The production gamepad shortcut maps Y to contextmenu on the focused tile.
   const pressGamepad = n => p.evaluate(n => {
@@ -173,7 +173,7 @@ try {
   await p.waitForFunction(()=>document.body.classList.contains('gamepad-connected'));
   await studio.focus();
   await pressGamepad(13);
-  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='GAKURO_ISLAND');
+  await p.waitForFunction(()=>document.activeElement?.dataset.miniGameId==='KOTOBA_LIFE');
   await pressGamepad(-1);
   await game(p,'CARD_CLUB').focus();
   await pressGamepad(3);
@@ -207,7 +207,7 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?31:26);
+    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?32:27);
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);

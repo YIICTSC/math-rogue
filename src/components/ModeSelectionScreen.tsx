@@ -1221,12 +1221,12 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
           {L('別の単元を選ぶ', 'Choose another unit', 'べつのたんげんをえらぶ')}
         </button>
       </dialog>}
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
+      <div className="study-picker relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
         <ProblemSetTabs onPick={(cat,unit)=>{ handleCategorySelect(cat); setSelectedSubModeId(unit.id); }} view={problemSetView} languageMode={languageMode} onChange={view => {
           changeProblemSetView(view);
           audioService.playSound('select');
         }} />
-        <div className="text-center border-b border-slate-800 p-4 shrink-0">
+        <div className="study-heading text-center border-b border-slate-800 p-4 shrink-0">
           <h2 className="text-2xl md:text-3xl font-bold text-yellow-400 tracking-widest">{trans('モード選択', languageMode)}</h2>
           {problemSetView === 'upper' && (
             <div className="mt-1 text-[10px] font-bold text-cyan-200">{trans('高校生以上の問題', languageMode)}</div>
@@ -1236,7 +1236,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
           )}
         </div>
 
-        <div className="mode-selection-layout flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden min-h-0">
+        <div className="study-layout mode-selection-layout flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 overflow-hidden min-h-0">
           <div className="mode-category-list lg:col-span-2 grid grid-cols-3 sm:grid-cols-5 lg:flex lg:flex-col gap-1 lg:gap-1.5 pb-1 lg:pb-0 overflow-y-auto lg:overflow-x-visible custom-scrollbar shrink-0">
             {displayedCategories.map((cat, categoryIndex) => (
               <button
@@ -1255,7 +1255,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
             ))}
           </div>
 
-          <div className="mode-selection-units lg:col-span-7 flex flex-col min-h-0">
+          <div className="study-units mode-selection-units lg:col-span-7 flex flex-col min-h-0">
             <h3 className="text-[10px] md:text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-tight shrink-0">
               {trans('単元', languageMode)} / {trans('種目', languageMode)}
             </h3>
@@ -1264,7 +1264,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
             </div>
           </div>
 
-          <div className="mode-selection-summary lg:col-span-3 flex flex-col gap-3 overflow-y-auto custom-scrollbar shrink-0">
+          <div className="study-summary mode-selection-summary lg:col-span-3 flex flex-col gap-3 overflow-y-auto custom-scrollbar shrink-0">
             <div className="bg-black/40 rounded-xl border border-slate-800 p-3">
               <div className="text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-2">{trans('選択中', languageMode)}</div>
               <div className="text-sm font-bold text-yellow-300" data-allow-japanese="true">{selectionPreview.label}</div>
@@ -1294,7 +1294,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
                 handleSelect(selectionPreview.mode, selectionPreview.modePool);
               }}
               disabled={!selectionPreview.canStart}
-              className={`w-full py-3 rounded-xl font-bold text-base transition-all ${selectionPreview.canStart ? 'bg-yellow-500 hover:bg-yellow-400 text-slate-950 shadow-[0_4px_0_rgb(161,98,7)] active:translate-y-1 active:shadow-none' : 'bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'}`}
+              className={`study-start w-full py-3 rounded-xl font-bold text-base transition-all ${selectionPreview.canStart ? 'bg-yellow-500 hover:bg-yellow-400 text-slate-950 shadow-[0_4px_0_rgb(161,98,7)] active:translate-y-1 active:shadow-none' : 'bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'}`}
             >
               {selectionPreview.canStart ? trans('この条件で開始', languageMode) : trans('単元を選択してください', languageMode)}
             </button>
@@ -1305,7 +1305,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
                   : trans('開始条件を確認してください', languageMode)}
               </div>
             )}
-            <button onClick={onBack} className="mt-auto text-slate-400 hover:text-white flex items-center gap-2 transition-colors py-1 text-xs">
+            <button onClick={onBack} className="study-back mt-auto text-slate-400 hover:text-white flex items-center gap-2 transition-colors py-1 text-xs">
               <ArrowLeft size={14} /> {trans('戻る', languageMode)}
             </button>
           </div>

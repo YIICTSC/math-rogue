@@ -26,7 +26,7 @@ export async function runExtended({page,host,guest,guest2,screen,load,base,out})
  await checkQuestionAudio(host, guest);
 
  // Shared main-game component: the new entry is present only on the selection screen.
- const problem=await page(844,390);await problem.goto(base+'/problem-test');await problem.locator('[data-quiz-show-entry]').waitFor();await problem.locator('[data-quiz-show-entry]').click();await problem.getByRole('button',{name:'ホスト部屋を作成',exact:true}).waitFor();await problem.screenshot({path:out+'/problem-mode-entry.png'});console.log('PASS main ProblemChallengeScreen entry opens the quiz studio');
+ const problem=await page(844,390);await problem.goto(base+'/problem-test');await problem.locator('[data-mini-game-id]:nth-child(2)[data-quiz-show-entry]').waitFor();await problem.locator('[data-quiz-show-entry]').click();await problem.getByRole('button',{name:'ホスト部屋を作成',exact:true}).waitFor();await problem.screenshot({path:out+'/problem-mode-entry.png'});console.log('PASS second mini-game entry opens the quiz studio');
 }
 
 export async function checkQuestionAudio(host, guest) {
