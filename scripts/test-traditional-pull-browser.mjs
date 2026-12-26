@@ -110,6 +110,11 @@ try {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   for (const family of ['Dominoes', 'Peeper', 'Goita']) {
     await page.locator('.tt-families').getByRole('button', { name: family, exact: true }).click();
+    // The current production family picker has 34 Domino variants; choosing
+    // the family opens the rule picker, not a tutorial for an implicit game.
+    if (family === 'Dominoes') {
+      await page.locator('.tt-variants').getByRole('button', { name: 'Competitive Dominoes', exact: true }).click();
+    }
     await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
     const piece = page.locator('.tt-hand .tt-piece').first();
     assert(
