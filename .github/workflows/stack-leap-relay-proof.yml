@@ -1,0 +1,128 @@
+name: Stack Leap Relay standalone proof
+on:
+  push:
+    branches: ['codex/rush-stack-leap-relay-202']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stack-leap-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-stack-leap
+            public/arcade/stack-leap-relay
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned LLVM toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact upstream public rules and license, native and repeatable WASM
+        run: |
+          set -euo pipefail
+          origin=https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/stack-license"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/README.md" -o "$RUNNER_TEMP/stack-readme"
+          test "$(git hash-object "$RUNNER_TEMP/stack-license")" = 4b0387f94bd7ed6d90c49615c1f21acb150fb8df
+          test "$(git hash-object "$RUNNER_TEMP/stack-readme")" = 462a2cb1eac77fdddb64a14b08dead23622c03c2
+          cmp "$RUNNER_TEMP/stack-license" public/arcade/stack-leap-relay/COPYING.txt
+          original=https://raw.githubusercontent.com/abagames/crisp-game-lib-11-games/6fea4eefe2deaa42706051d96a04ec9e36104696
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE.txt" -o "$RUNNER_TEMP/stack-original-license"
+          node scripts/ci-fetch-pinned-github.mjs "$original/README.md" -o "$RUNNER_TEMP/stack-original-readme"
+          test "$(git hash-object "$RUNNER_TEMP/stack-original-license")" = b7c96c78d9df140fae32174c2044c128c8e7fff8
+          test "$(git hash-object "$RUNNER_TEMP/stack-original-readme")" = 5077580c727b88301907240ad2522ac4728a4af6
+          sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack.wasm"
+          sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-repeat.wasm"
+          cmp "$RUNNER_TEMP/stack.wasm" "$RUNNER_TEMP/stack-repeat.wasm"
+          STACK_NATIVE=1 sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-native"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -DSTACK_NATIVE -DSTACK_DISABLED vendor/learning-rogue-stack-leap/stack.c -o "$RUNNER_TEMP/stack-disabled"
+          node scripts/test-stack-leap-native.mjs "$RUNNER_TEMP/stack-native" "$RUNNER_TEMP/stack.wasm" "$RUNNER_TEMP/stack-disabled"
+          if [ -f public/arcade/stack-leap-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/stack.wasm" public/arcade/stack-leap-relay/core.wasm
+          else
+            printf 'STACK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/stack.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/stack.wasm"
+          git hash-object "$RUNNER_TEMP/stack.wasm"
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/stack-leap-relay
+            public/sprites/after-school-rush/gameplay-thumbs
+            vendor/learning-rogue-stack-leap
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/stack-leap-relay/StackLeapRelay.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real input and representative stacked relay LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-web.wasm"
+          if [ -f public/arcade/stack-leap-relay/core.wasm ]; then cmp "$RUNNER_TEMP/stack-web.wasm" public/arcade/stack-leap-relay/core.wasm; else export STACK_TEMP_WASM="$RUNNER_TEMP/stack-web.wasm"; fi
+          node scripts/test-stack-leap-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-stack-leap-relay.webp
+          proof=stack-proof/yard--pocket-stack-leap-relay.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'STACK_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stack-actual-chromium-cabinets
+          path: stack-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/stack-leap-relay
+            vendor/learning-rogue-stack-leap
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real WebKit handheld with exact native core
+        run: |
+          set -euo pipefail
+          sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-webkit.wasm"
+          if [ -f public/arcade/stack-leap-relay/core.wasm ]; then cmp "$RUNNER_TEMP/stack-webkit.wasm" public/arcade/stack-leap-relay/core.wasm; else export STACK_TEMP_WASM="$RUNNER_TEMP/stack-webkit.wasm"; fi
+          STACK_ENGINE=webkit STACK_PROOF=stack-webkit-proof node scripts/test-stack-leap-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stack-actual-webkit-cabinets
+          path: stack-webkit-proof
+          if-no-files-found: ignore

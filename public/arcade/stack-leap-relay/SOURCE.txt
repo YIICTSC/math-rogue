@@ -1,0 +1,8 @@
+Stack Leap Relay is an independently authored Learning Rogue game.
+Rule inspiration only: Survivor, Kenta Cho / ABA Games; Arduboy port by OBONO.
+Port source documentation: https://github.com/obono/crisp-game-lib-arduboy/tree/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+Pinned README.md 462a2cb1eac77fdddb64a14b08dead23622c03c2; LICENSE 4b0387f94bd7ed6d90c49615c1f21acb150fb8df (MIT).
+Original independent reference: https://github.com/abagames/crisp-game-lib-11-games/tree/6fea4eefe2deaa42706051d96a04ec9e36104696
+Author rule description: https://abagames.itch.io/crisp-games
+Additional documented mechanics: https://fredygames.com/games/survivor/
+Only the general cooperative jump/support idea used. All implementation, geometry, schedules, thresholds, pixel graphics, interface and characters independently authored. No upstream code, ROM, levels, art, branding, sound or music used. Gameplay is silent. No endorsement is implied.

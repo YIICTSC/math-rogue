@@ -1,0 +1,7 @@
+Independent freestanding C core, 20 simulation ticks/second. Quarter-pixel coordinates.
+Rebuild: sh scripts/build-stack-leap.sh public/arcade/stack-leap-relay/core.wasm
+Compiler: clang-19 / lld-19, wasm32 (see build script).
+Native proof: STACK_NATIVE=1 sh scripts/build-stack-leap.sh /tmp/stack-leap-native
+node scripts/test-stack-leap-native.mjs /tmp/stack-leap-native public/arcade/stack-leap-relay/core.wasm
+Standalone browser proof: STACK_WASM=<path to core.wasm> node scripts/test-stack-leap-browser.mjs
+No game audio.
