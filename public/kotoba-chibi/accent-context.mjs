@@ -1,7 +1,9 @@
 import {accentRows} from './accent-data.mjs';
+import {curriculumAccentRows} from './curriculum-accent-data.mjs';
 import {finished,sentences} from './js/frontend.js';
 const key=(original,reading)=>JSON.stringify([original,reading]);
-const byPair=new Map(accentRows.map(([original,reading,symbols,pitch])=>[key(original,reading),{symbols:symbols.split(' '),pitch:Array.from(pitch,Number)}]));
+// Existing 559 contexts take precedence; supplemental rows only extend the exact-pair lookup.
+const byPair=new Map([...curriculumAccentRows,...accentRows].map(([original,reading,symbols,pitch])=>[key(original,reading),{symbols:symbols.split(' '),pitch:Array.from(pitch,Number)}]));
 const pieces=text=>sentences(finished(text)).map(sentence=>sentence.normalize('NFKC').trim());
 const vowels={A:'a',I:'i',U:'u',E:'e',O:'o'};
 const phones=symbols=>symbols.filter(p=>p!=='<sp>').map(p=>vowels[p]??p).join(' ');

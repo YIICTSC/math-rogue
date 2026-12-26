@@ -1,6 +1,8 @@
 import {useLayoutEffect,useRef,useState,type KeyboardEvent,type CSSProperties} from 'react';
 import {assetUrl} from '../../utils/assetPaths';
 import {tutorialStories,type TutorialText} from './tutorialContent';
+import {tutorialCurriculum} from './tutorialCurriculum';
+import {RECOMMENDED_CLUB_IDS} from './recommendedModel';
 import {tutorialHosts,tutorialPairs,withPersonality,type TutorialHostId} from './tutorialHosts';
 import {primeTutorialVoice,useTutorialVoice} from './useTutorialVoice';
 import './cardClubTutorial.css';
@@ -8,7 +10,10 @@ const labels={
  guide:['会話で覚える','Learn through conversation','かいわで おぼえる'],close:['閉じる','Close','とじる'],skip:['説明を終わる','End tutorial','せつめいを おわる'],previous:['前へ','Previous','まえへ'],next:['次へ','Next','つぎへ'],finish:['遊び方を確認した','Ready to play','あそびかたを かくにんした'],repeat:['最初から','Start over','さいしょから'],replay:['聞き直す','Replay line','ききなおす'],soundOn:['音声あり','Voice on','おんせい あり'],soundOff:['音声なし','Voice off','おんせい なし'],preparing:['音声を準備中','Preparing voice','おんせいを じゅんびちゅう'],speaking:['お話し中','Speaking','おはなしちゅう'],unavailable:['音声を再生できませんでした。文字で確認できます。','Voice is unavailable. Read the text instead.','おんせいを さいせいできませんでした。もじで かくにんできます。'],muted:['音声停止中','Voice paused','おんせい ていしちゅう'],refs:['ルールと豆知識の参考資料','Rule and trivia references','ルールと まめちしきの さんこうしりょう'],quiz:['ミニクイズ','Quick quiz','ミニクイズ'],correct:['正解！','Correct!','せいかい！'],retry:['もう一度！','Try again!','もういちど！'],scenario:['カードの例','Example cards','カードの れい'],spoken:['音声は日本語です','Spoken in Japanese','おんせいは にほんごです'],steps:['会話の進み具合','Tutorial progress','かいわの すすみぐあい'],board:['練習用のカード例。対戦中の札ではありません。','These are demonstration cards, not an actual match.','れんしゅうようの カードの れい。たいせんちゅうの ふだでは ありません。'],backCard:['裏向きの札','Face-down card','うらむきの ふだ'],joker:['ジョーカー','Joker','ジョーカー'],goPlay:['説明を閉じてゲーム選択へ','Close the tutorial and return to the game setup','せつめいを とじて ゲームせんたくへ'],
 } as const satisfies Record<string,TutorialText>;
 const stepNames=[['はじめに','Introduction','はじめに'],['目的','Goal','もくてき'],['進め方','Turns','すすめかた'],['カードの例','Example','カードの れい'],['挑戦！','Challenge','ちょうせん！'],['コツ','Tips','コツ'],['豆知識','Trivia','まめちしき']] as const;
-const steps=['intro','goal','turn','example','quiz','tip','trivia'] as const;
+const originalKinds=['intro','goal','turn','example','quiz','tip','trivia'] as const;
+const originalSteps=originalKinds.map((kind,i)=>({kind,id:kind,side:i%2 as 0|1,name:stepNames[i]}));
+const termsName=['新しい用語と復習','Card terms','あたらしい ようごと ふくしゅう'] as const;
+const recommendedName=['おすすめ','Recommended','おすすめ'] as const;
 const suits={S:['♠','スペード','Spades'],H:['♥','ハート','Hearts'],C:['♣','クラブ','Clubs'],D:['♦','ダイヤ','Diamonds']} as const;
 function Card({token,index}:{token:string;index:number}){
  if(token==='BACK')return <span className="cc-tutorial-card cc-tutorial-back-card" role="img" aria-label={labels.backCard[index]} data-card={token}><span aria-hidden="true">✦</span></span>;
@@ -32,11 +37,16 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const idx=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const t=(a:TutorialText)=>a[idx];
  const [step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null);
- const kind=steps[step];
- const selectedHost=pair[step%2];
+ const lesson=tutorialCurriculum[game];
+ const curriculumNumber=RECOMMENDED_CLUB_IDS.findIndex(id=>id===game)+1;
+ const termsSteps=lesson?.lines.map((text,i)=>({kind:'terms' as const,id:'terms-'+(i+1),text,side:i%2 as 0|1,name:termsName}))??[];
+ const steps=[originalSteps[0],...termsSteps,...originalSteps.slice(1)];
+ const current=steps[step];
+ const kind=current.kind;
+ const selectedHost=pair[current.side];
  const spokenHost=kind==='quiz'&&answer!==null?pair[1]:selectedHost;
  const host=tutorialHosts[spokenHost];
- const line=kind==='quiz'?(answer===null?story.quiz.prompt:answer===story.quiz.correct?story.quiz.success:story.quiz.retry):withPersonality(selectedHost,kind,story[kind]);
+ const line=current.kind==='terms'?current.text:current.kind==='quiz'?(answer===null?story.quiz.prompt:answer===story.quiz.correct?story.quiz.success:story.quiz.retry):withPersonality(selectedHost,current.kind,story[current.kind]);
  const voice=useTutorialVoice(spokenHost,line[2],line[0]);
  const dialog=useRef<HTMLDialogElement>(null);
  const initial=useRef<HTMLButtonElement>(null);
@@ -62,14 +72,14 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const end=step===steps.length-1;
  const feedbackLabel=answer===story.quiz.correct?t(labels.correct):t(labels.retry);
  const feedbackText=t(line).startsWith(feedbackLabel)?t(line).slice(feedbackLabel.length).trimStart():t(line);
- return <dialog className="cc-tutorial" ref={dialog} aria-label={title+'・'+t(labels.guide)} aria-modal="true" data-tutorial-game={game} data-tutorial-step={kind} data-voice-state={voice.state} onCancel={e=>{e.preventDefault();close();}} onKeyDown={handleKeys}>
+ return <dialog className="cc-tutorial" ref={dialog} aria-label={title+'・'+t(labels.guide)} aria-modal="true" data-tutorial-game={game} data-tutorial-step={current.id} data-tutorial-curriculum-index={curriculumNumber||undefined} data-voice-state={voice.state} onCancel={e=>{e.preventDefault();close();}} onKeyDown={handleKeys}>
   <div className="cc-tutorial-shell" data-gamepad-navigation-root>
-   <header className="cc-tutorial-top"><div className="cc-tutorial-title"><span>{t(labels.guide)}</span><h1>{title}</h1></div><div className="cc-tutorial-actions">
+   <header className="cc-tutorial-top"><div className="cc-tutorial-title"><span>{t(labels.guide)}{curriculumNumber>0?' · '+t(recommendedName)+' '+curriculumNumber+'/'+RECOMMENDED_CLUB_IDS.length:''}</span><h1>{title}</h1></div><div className="cc-tutorial-actions">
     <button type="button" aria-label={t(labels.replay)} title={t(labels.replay)} onClick={voice.replayLine} disabled={!voice.enabled} data-tutorial-replay>↻ <span>{t(labels.replay)}</span></button>
     <button type="button" aria-pressed={voice.enabled} aria-label={t(voice.enabled?labels.soundOn:labels.soundOff)} onClick={voice.toggle} data-tutorial-voice>{voice.enabled?'♪':'×♪'} <span>{t(voice.enabled?labels.soundOn:labels.soundOff)}</span></button>
     <button ref={initial} type="button" data-gamepad-back data-tutorial-close aria-label={t(labels.skip)} onClick={close}>× <span>{t(labels.close)}</span></button>
    </div></header>
-   <div className="cc-tutorial-progress" aria-label={t(labels.steps)}><span>{step+1}/{steps.length} · {t(stepNames[step])}</span><div role="progressbar" aria-label={t(labels.steps)} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step+1}>{steps.map((s,i)=><i key={s} className={i<=step?'cc-tutorial-progress-on':''}/>)}</div></div>
+   <div className="cc-tutorial-progress" aria-label={t(labels.steps)}><span>{step+1}/{steps.length} · {t(current.name)}</span><div role="progressbar" aria-label={t(labels.steps)} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step+1}>{steps.map((s,i)=><i key={s.id} className={i<=step?'cc-tutorial-progress-on':''}/>)}</div></div>
    <div className="cc-tutorial-stage">
     <HostPortrait id={pair[0]} active={spokenHost===pair[0]} index={idx}/>
     <div className="cc-tutorial-table" aria-label={t(labels.board)} data-tutorial-diagram><div className="cc-tutorial-felt"><div className="cc-tutorial-table-heading"><span>{t(labels.scenario)}</span><strong>{t(story.diagram.label)}</strong></div>

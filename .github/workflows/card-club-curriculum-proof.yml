@@ -1,0 +1,79 @@
+name: Card Club cumulative terminology proof
+on:
+  push:
+    branches: ['codex/card-club-terminology-curriculum']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  model:
+    name: All 39 ordered lessons, exact 559+75 accents, rule regressions and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: python -m pip install haqumei==0.12.4
+      - run: node scripts/test-card-club-tutorial-data.mjs
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-card-club-curriculum-accents.mjs
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+      - run: node scripts/test-kotoba-life.mjs
+      - run: pnpm run typecheck
+  chromium:
+    name: Chromium actual 39 entries, all new scenes in five layouts, original quizzes and real voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: TUTORIAL_PROOF=curriculum-proof node scripts/test-card-club-tutorial-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: curriculum-live-proof
+          path: curriculum-proof
+          if-no-files-found: ignore
+  webkit:
+    name: WebKit actual 39 entries and real voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: TUTORIAL_BROWSER=webkit node scripts/test-card-club-tutorial-browser.mjs
