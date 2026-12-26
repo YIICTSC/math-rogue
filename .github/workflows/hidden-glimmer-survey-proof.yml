@@ -1,0 +1,113 @@
+name: Hidden Glimmer Survey rules-only reference and native cabinet
+on:
+  push:
+    branches: ['codex/rush-hidden-glimmer-survey-203']
+    paths:
+      - '.github/workflows/hidden-glimmer-survey-proof.yml'
+      - 'vendor/learning-rogue-hidden-glimmer-survey/**'
+      - 'public/arcade/hidden-glimmer-survey/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-hidden-glimmer-survey.webp'
+      - 'src/mini-games/after-school-rush/pocket/hidden-glimmer-survey/**'
+      - 'scripts/build-hidden-glimmer-survey.sh'
+      - 'scripts/test-hidden-glimmer-*.mjs'
+      - 'scripts/fixtures/hidden-glimmer-*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: hidden-glimmer-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-hidden-glimmer-survey
+            public/arcade/hidden-glimmer-survey
+            scripts/build-hidden-glimmer-survey.sh
+            scripts/test-hidden-glimmer-native.mjs
+            scripts/fixtures/hidden-glimmer-reference.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned major compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact primary provenance documents only
+        run: |
+          set -euo pipefail
+          original=https://raw.githubusercontent.com/d371ed/i4arduboy/60e156f4a01d1db1a71d990f2577496eebd43bdb
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/upstream-license"
+          node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/upstream-readme"
+          node scripts/ci-fetch-pinned-github.mjs "$original/README_JP.md" > "$RUNNER_TEMP/upstream-readme-jp"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = d2b17d0bcbf36d0ddde8b97dc3de2a6179ef1d89
+          test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = 0b494f837ba3bdcf9841aea5c836cffd8cb97f10
+          test "$(git hash-object "$RUNNER_TEMP/upstream-readme-jp")" = 8927d731dfebae99b13a96b3cd0f6ee66290d258
+          cmp "$RUNNER_TEMP/upstream-license" public/arcade/hidden-glimmer-survey/COPYING.txt
+          echo 'MIT documentary reference only; independent noncombat classroom symbol/card rules. No upstream code, game layouts, art, audio or ROM imported.'
+      - name: Reproduce independent core and compare every native/WASM/reference transition
+        run: |
+          set -euo pipefail
+          sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer.wasm"
+          sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer-repeat.wasm"
+          cmp "$RUNNER_TEMP/glimmer.wasm" "$RUNNER_TEMP/glimmer-repeat.wasm"
+          GLIMMER_NATIVE=1 sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer-native"
+          node scripts/test-hidden-glimmer-native.mjs "$RUNNER_TEMP/glimmer-native" "$RUNNER_TEMP/glimmer.wasm"
+          if [ -f public/arcade/hidden-glimmer-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/glimmer.wasm" public/arcade/hidden-glimmer-survey/core.wasm
+          else
+            printf 'GLIMMER_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/glimmer.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/glimmer.wasm"
+          git hash-object "$RUNNER_TEMP/glimmer.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/hidden-glimmer-survey/HiddenGlimmerSurvey.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True real cabinets, gameplay, saved active draft and original LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer-screen.wasm"
+          if [ -f public/arcade/hidden-glimmer-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/glimmer-screen.wasm" public/arcade/hidden-glimmer-survey/core.wasm
+          else
+            export GLIMMER_TEMP_WASM="$RUNNER_TEMP/glimmer-screen.wasm"
+          fi
+          node scripts/test-hidden-glimmer-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-hidden-glimmer-survey.webp
+          proof=glimmer-browser-proof/lab--pocket-hidden-glimmer-survey.webp
+          test -s "$proof"
+          if [ "$GLIMMER_ENGINE" = chromium ]; then
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'GLIMMER_GAMEPLAY_WEBP='; base64 -w0 "$proof"; printf '\n'; fi
+          fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+        env:
+          GLIMMER_ENGINE: ${{ matrix.engine }}
+          GLIMMER_PROOF: glimmer-browser-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hidden-glimmer-real-${{ matrix.engine }}
+          path: glimmer-browser-proof
+          if-no-files-found: ignore
