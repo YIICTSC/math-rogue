@@ -1,0 +1,7 @@
+Wall-Latch Survey / 壁つなぎの観測便
+Independent Learning Rogue original noncombat school wall observation exercise.
+Factual rules reference only: Garboyle's Quest, Cédric Martin (skaterced), 2020–2021.
+https://github.com/skaterced/Garboyle-s_Quest/tree/7da3ba008a82e69db032ffdfa1704cf76794085a
+Exact README Git 4dc3ff5ca0d83153676408a5aaa152cd4c1a043a: jump/flight toggle, sidewall hang, away release and drop. Author commit metadata 93c6e35f4c9eb5f9e80d732b03990b3d4f45fa4b confirms no wall crawling.
+MIT documentary notice at pin b82c62d2d82c6b636fa447e10e9770177d28377c, copyright 2020 skaterced, provided in COPYING.txt. Author describes the commercial Gargoyle's Quest inspiration and Mystic Balloon heritage; neither implementation nor intellectual property is carried into this new work.
+No third-party source code, stages, artwork, music, sound, ROM, executable, title/character expression, or trademarked game branding used. New C code, rule values, wall/paper visuals, controls, side-reading objective, independent return route and safe landing. No combat, no sound. Local save only.

@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=205;
+export const EXPECTED_RUSH_COUNT=209;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -38,6 +38,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-star-assembly-survey',
     'yard/pocket-restoring-floor-courier',
     'yard/pocket-stack-leap-relay',
+    'yard/pocket-wall-latch-survey',
   ]),
   care:Object.freeze([
     'yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box',
@@ -131,6 +132,8 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'lab/pocket-hidden-glimmer-survey',
     'lab/pocket-quick-buzz-quiz-meet',
     'lab/pocket-forked-field-notebook',
+    'lab/pocket-two-stage-lab-contest',
+    'lab/pocket-perimeter-envelope-archive',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',
@@ -148,11 +151,13 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'gym/pocket-reflection-club-relay',
     'gym/pocket-wall-glow-skating',
     'gym/pocket-lift-pulse-relay',
+    'gym/pocket-air-tag-relay',
   ]),
 });
 
 export const NATURAL_RUSH_OPENING='yard/pocket-cloudgarden';
-export const NATURAL_RUSH_SEED_LIMIT=262_144;
+// At 209 entries the actual Thermal opening witness appears at seed 264442.
+export const NATURAL_RUSH_SEED_LIMIT=270_000;
 
 export function genuineSecondRoundSeeds(select,requested){
  const waiting=new Set(requested);const found=new Map();

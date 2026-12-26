@@ -1,0 +1,230 @@
+name: Rush four cabinet host and asset proof (206–209)
+permissions:
+  contents: read
+concurrency:
+  group: rush-209-host-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-host:
+    name: Ordinary and Jikkuri actual host (${{ matrix.game }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        game:
+        - airtag
+        - walllatch
+        - twostagelab
+        - perimeterenvelope
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: ${{ matrix.game }}
+      QA_OUTPUT: tmp/rush-209-proof
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-209-browser.mjs
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-209-${{ matrix.game }}-real-cabinets
+        path: tmp/rush-209-proof/*.png
+        if-no-files-found: ignore
+  assets:
+    name: Actual LCD images, independent native proof and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-209-images
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+        fetch-depth: 16
+        sparse-checkout: '.agents
+
+          src
+
+          build-tools
+
+          scripts
+
+          vendor/learning-rogue-air-tag
+
+          vendor/learning-rogue-perimeter-envelope
+
+          vendor/learning-rogue-two-stage-lab
+
+          vendor/learning-rogue-wall-latch-survey
+
+          public/android-asset-pack-manifest.json
+
+          public/sprites/after-school-rush/gameplay-thumbs
+
+          public/fonts
+
+          public/arcade/air-tag-relay
+
+          public/arcade/wall-latch-survey
+
+          public/arcade/two-stage-lab-contest
+
+          public/arcade/perimeter-envelope-archive
+
+          '
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: node scripts/test-rush-gameplay-thumbs.mjs
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+    - name: Exact pinned facts, native/WASM/reference and genuine Chromium LCD replays
+      run: "set -euo pipefail\norigin=https://raw.githubusercontent.com/wuuff/joustish/18d3988a6a2001c5c1a3e6e366727f5c794e1677\nnode scripts/ci-fetch-pinned-github.mjs \"$origin/LICENSE\" -o \"$RUNNER_TEMP/air-tag-license\"\ntest \"$(git hash-object \"$RUNNER_TEMP/air-tag-license\")\" = 94a9ed024d3859793618152ea559a168bbcbb5e2\ncmp \"$RUNNER_TEMP/air-tag-license\" public/arcade/air-tag-relay/COPYING.txt\ngrep -F '9c955f42d84507130e83518e08e6f3f8565634f8' public/arcade/air-tag-relay/SOURCE.txt\ngrep -F '5ad83a2058c9d932503042689b7efaf53515ff99' public/arcade/air-tag-relay/SOURCE.txt\ngrep -F '444ed9a6bb0a46b10c79115adfa6b401b0d2b93e' public/arcade/air-tag-relay/SOURCE.txt\nsh scripts/build-air-tag.sh \"$RUNNER_TEMP/air-tag.wasm\"\nsh scripts/build-air-tag.sh \"$RUNNER_TEMP/air-tag-repeat.wasm\"\ncmp \"$RUNNER_TEMP/air-tag.wasm\" \"$RUNNER_TEMP/air-tag-repeat.wasm\"\nAIR_TAG_NATIVE=1 sh scripts/build-air-tag.sh \"$RUNNER_TEMP/air-tag-native\"\nnode scripts/test-air-tag-native.mjs \"$RUNNER_TEMP/air-tag-native\"\
+        \ \"$RUNNER_TEMP/air-tag.wasm\"\nif [ -f public/arcade/air-tag-relay/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/air-tag.wasm\" public/arcade/air-tag-relay/core.wasm\nelse\n  printf 'AIR_TAG_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/air-tag.wasm\";printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/air-tag.wasm\"\ngit hash-object \"$RUNNER_TEMP/air-tag.wasm\"\n\nset -euo pipefail\nsh scripts/build-air-tag.sh \"$RUNNER_TEMP/air-tag-web.wasm\"\nif [ -f public/arcade/air-tag-relay/core.wasm ]; then cmp \"$RUNNER_TEMP/air-tag-web.wasm\" public/arcade/air-tag-relay/core.wasm; else export AIR_TAG_TEMP_WASM=\"$RUNNER_TEMP/air-tag-web.wasm\"; fi\nnode scripts/test-air-tag-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-air-tag-relay.webp\nproof=air-tag-proof/gym--pocket-air-tag-relay.webp\ntest -s \"$proof\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$proof\"; else printf 'AIR_TAG_GAMEPLAY_WEBP=';base64 -w0 \"$proof\";printf '\\n'; fi\nsha256sum \"$proof\"\ngit hash-object\
+        \ \"$proof\"\n\ntest -s public/arcade/air-tag-relay/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-air-tag-relay.webp\ncmp air-tag-proof/gym--pocket-air-tag-relay.webp public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-air-tag-relay.webp\n\nset -euo pipefail\noriginal=https://raw.githubusercontent.com/skaterced/Garboyle-s_Quest/7da3ba008a82e69db032ffdfa1704cf76794085a\nnode scripts/ci-fetch-pinned-github.mjs \"$original/LICENSE\" > \"$RUNNER_TEMP/upstream-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$original/README.md\" > \"$RUNNER_TEMP/upstream-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/upstream-license\")\" = b82c62d2d82c6b636fa447e10e9770177d28377c\ntest \"$(git hash-object \"$RUNNER_TEMP/upstream-readme\")\" = 4dc3ff5ca0d83153676408a5aaa152cd4c1a043a\ncmp \"$RUNNER_TEMP/upstream-license\" public/arcade/wall-latch-survey/COPYING.txt\necho 'MIT documentary reference only; independent noncombat school wall-observation rules.\
+        \ No upstream code, game layouts, art, audio or ROM imported.'\n\nset -euo pipefail\nsh scripts/build-wall-latch-survey.sh \"$RUNNER_TEMP/wall.wasm\"\nsh scripts/build-wall-latch-survey.sh \"$RUNNER_TEMP/wall-repeat.wasm\"\ncmp \"$RUNNER_TEMP/wall.wasm\" \"$RUNNER_TEMP/wall-repeat.wasm\"\nWALL_NATIVE=1 sh scripts/build-wall-latch-survey.sh \"$RUNNER_TEMP/wall-native\"\nnode scripts/test-wall-latch-native.mjs \"$RUNNER_TEMP/wall-native\" \"$RUNNER_TEMP/wall.wasm\"\nif [ -f public/arcade/wall-latch-survey/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/wall.wasm\" public/arcade/wall-latch-survey/core.wasm\nelse\n  printf 'WALL_WASM_BASE64='; base64 -w0 \"$RUNNER_TEMP/wall.wasm\"; printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/wall.wasm\"\ngit hash-object \"$RUNNER_TEMP/wall.wasm\"\n\nexport WALL_ENGINE=chromium\nset -euo pipefail\nsh scripts/build-wall-latch-survey.sh \"$RUNNER_TEMP/wall-screen.wasm\"\nif [ -f public/arcade/wall-latch-survey/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/wall-screen.wasm\"\
+        \ public/arcade/wall-latch-survey/core.wasm\nelse\n  export WALL_TEMP_WASM=\"$RUNNER_TEMP/wall-screen.wasm\"\nfi\nnode scripts/test-wall-latch-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-wall-latch-survey.webp\nproof=wall-browser-proof/yard--pocket-wall-latch-survey.webp\ntest -s \"$proof\"\nif [ \"$WALL_ENGINE\" = chromium ]; then\n  if [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$proof\"; else printf 'WALL_GAMEPLAY_WEBP='; base64 -w0 \"$proof\"; printf '\\n'; fi\nfi\nsha256sum \"$proof\"\ngit hash-object \"$proof\"\n\ntest -s public/arcade/wall-latch-survey/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-wall-latch-survey.webp\ncmp wall-browser-proof/yard--pocket-wall-latch-survey.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-wall-latch-survey.webp\n\nset -euo pipefail\nu=https://raw.githubusercontent.com/Tomsk666/arduboy-terror-tunnels/01d5bb906e94ff20eb645c254b4cf393bfcb3deb\nnode scripts/ci-fetch-pinned-github.mjs\
+        \ \"$u/LICENSE\" -o \"$RUNNER_TEMP/lab-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$u/README.md\" -o \"$RUNNER_TEMP/lab-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/lab-license\")\" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7\ntest \"$(git hash-object \"$RUNNER_TEMP/lab-readme\")\" = 4799b19c93cf06be77b434df518277395ddf53c0\ncmp \"$RUNNER_TEMP/lab-license\" public/arcade/two-stage-lab-contest/COPYING.txt\ngrep -F 4799b19c93cf06be77b434df518277395ddf53c0 public/arcade/two-stage-lab-contest/SOURCE.txt\nsh scripts/build-two-stage-lab-contest.sh \"$RUNNER_TEMP/lab.wasm\"\nsh scripts/build-two-stage-lab-contest.sh \"$RUNNER_TEMP/lab-repeat.wasm\"\ncmp \"$RUNNER_TEMP/lab.wasm\" \"$RUNNER_TEMP/lab-repeat.wasm\"\nLAB_NATIVE=1 sh scripts/build-two-stage-lab-contest.sh \"$RUNNER_TEMP/lab-native\"\nnode scripts/test-two-stage-lab-contest-core.mjs \"$RUNNER_TEMP/lab-native\" \"$RUNNER_TEMP/lab.wasm\"\nif [ -f public/arcade/two-stage-lab-contest/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/lab.wasm\"\
+        \ public/arcade/two-stage-lab-contest/core.wasm\nelse\n  printf 'LAB_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/lab.wasm\";printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/lab.wasm\"\ngit hash-object \"$RUNNER_TEMP/lab.wasm\"\n\nset -euo pipefail\nsh scripts/build-two-stage-lab-contest.sh \"$RUNNER_TEMP/lab-screen.wasm\"\nif [ -f public/arcade/two-stage-lab-contest/core.wasm ]; then cmp \"$RUNNER_TEMP/lab-screen.wasm\" public/arcade/two-stage-lab-contest/core.wasm; else export LAB_TEMP_WASM=\"$RUNNER_TEMP/lab-screen.wasm\"; fi\nnode scripts/test-two-stage-lab-contest-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-two-stage-lab-contest.webp\nreal=lab-proof/lab--pocket-two-stage-lab-contest.webp\ntest -s \"$real\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$real\"; else printf 'LAB_GAMEPLAY_WEBP=';base64 -w0 \"$real\";printf '\\n';fi\nsha256sum \"$real\"\ngit hash-object \"$real\"\n\ntest -s public/arcade/two-stage-lab-contest/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-two-stage-lab-contest.webp\n\
+        cmp lab-proof/lab--pocket-two-stage-lab-contest.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-two-stage-lab-contest.webp\n\nset -euo pipefail\nupstream=https://raw.githubusercontent.com/Mattvic79/OhMummy/a8f155afd5682236da394bfca07f0f65153b3146\nnode scripts/ci-fetch-pinned-github.mjs \"$upstream/LICENSE.txt\" -o \"$RUNNER_TEMP/envelope-reference-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$upstream/info.json\" -o \"$RUNNER_TEMP/envelope-reference-info\"\nnode scripts/ci-fetch-pinned-github.mjs \"$upstream/game.ini\" -o \"$RUNNER_TEMP/envelope-reference-game\"\ntest \"$(git hash-object \"$RUNNER_TEMP/envelope-reference-license\")\" = 60148bac970229a6eea621941300e01808411f68\ntest \"$(git hash-object \"$RUNNER_TEMP/envelope-reference-info\")\" = 84b2d8bc50d79405d69379254bdadff565061f7c\ntest \"$(git hash-object \"$RUNNER_TEMP/envelope-reference-game\")\" = c5583bb77ef79d009f7c3c067e8a33407da2ebec\ncmp \"$RUNNER_TEMP/envelope-reference-license\" public/arcade/perimeter-envelope-archive/COPYING.txt\n\
+        sh scripts/build-perimeter-envelope.sh \"$RUNNER_TEMP/envelope.wasm\"\nsh scripts/build-perimeter-envelope.sh \"$RUNNER_TEMP/envelope-repeat.wasm\"\ncmp \"$RUNNER_TEMP/envelope.wasm\" \"$RUNNER_TEMP/envelope-repeat.wasm\"\nENVELOPE_NATIVE=1 sh scripts/build-perimeter-envelope.sh \"$RUNNER_TEMP/envelope-native\"\nnode scripts/test-perimeter-envelope-native.mjs \"$RUNNER_TEMP/envelope-native\" \"$RUNNER_TEMP/envelope.wasm\"\nif [ -f public/arcade/perimeter-envelope-archive/core.wasm ]; then cmp \"$RUNNER_TEMP/envelope.wasm\" public/arcade/perimeter-envelope-archive/core.wasm; else printf 'ENVELOPE_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/envelope.wasm\";printf '\\n';fi\nsha256sum \"$RUNNER_TEMP/envelope.wasm\"\ngit hash-object \"$RUNNER_TEMP/envelope.wasm\"\n\nset -euo pipefail\nsh scripts/build-perimeter-envelope.sh \"$RUNNER_TEMP/envelope-screen.wasm\"\nif [ -f public/arcade/perimeter-envelope-archive/core.wasm ]; then cmp \"$RUNNER_TEMP/envelope-screen.wasm\" public/arcade/perimeter-envelope-archive/core.wasm;\
+        \ else export ENVELOPE_TEMP_WASM=\"$RUNNER_TEMP/envelope-screen.wasm\";fi\nnode scripts/test-perimeter-envelope-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-perimeter-envelope-archive.webp\nreal=envelope-proof/lab--pocket-perimeter-envelope-archive.webp\ntest -s \"$real\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$real\";else printf 'ENVELOPE_GAMEPLAY_WEBP=';base64 -w0 \"$real\";printf '\\n';fi\nsha256sum \"$real\"\ngit hash-object \"$real\"\n\ntest -s public/arcade/perimeter-envelope-archive/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-perimeter-envelope-archive.webp\ncmp envelope-proof/lab--pocket-perimeter-envelope-archive.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-perimeter-envelope-archive.webp\n"
+    - run: node scripts/test-rush-asset-manifest-scope.mjs 92979e7b4bc501b521321e7ddc93c8f19f9ce907 --assert-four-new-only
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-209-authentic-games-contact-sheet
+        path: 'tmp/rush-209-images/*.png
+
+          air-tag-proof/**/*.webp
+
+          wall-browser-proof/**/*.webp
+
+          lab-proof/**/*.webp
+
+          envelope-proof/**/*.webp
+
+          '
+        if-no-files-found: ignore
+  care-witness:
+    name: Established eight-round Care study and return proof (20-title shelf)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: node scripts/test-mini-game-rush-browser.mjs
+  prior-jikkuri:
+    name: Preserved earlier Jikkuri archive records and Balloon reseed
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=observatoryballoon node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=swingcloud node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=dividingpond node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=fivepath node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=bitsignal node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=specimenhoist node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-173-browser.mjs
+    - run: node scripts/test-rush-jikkuri-177-browser.mjs
+    - run: node scripts/test-rush-jikkuri-181-browser.mjs
+    - run: node scripts/test-rush-jikkuri-185-browser.mjs
+    - run: node scripts/test-rush-jikkuri-189-browser.mjs
+    - run: node scripts/test-rush-jikkuri-193-browser.mjs
+    - run: node scripts/test-rush-jikkuri-197-browser.mjs
+  prior-201-host:
+    name: Preserve all previous 201 wave real host routes (40)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=soillink node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=restoringfloor node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=foliagealbum node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=trolleybrake node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-201-browser.mjs
+  prior-205-host:
+    name: Preserve all previous 205 wave real host routes (40)
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=stackleap node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=hiddenglimmer node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=quickbuzz node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=forkednotebook node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-205-browser.mjs
+'on':
+  push:
+    branches:
+    - codex/mini-game-rush-audio-visual-209-four-cabinet-batch
+  workflow_dispatch: null

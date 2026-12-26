@@ -211,4 +211,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-hidden-glimmer-survey": ["合図で2つの光紋を記録しよう。","Read clues; record two glimmers.","あいずで 2つの こうもんを きろく。"],
   "lab/pocket-quick-buzz-quiz-meet": ["早押しで正解し、相手に勝とう。","Buzz first and beat your rival.","はやおしで せいかいし、あいてに かとう。"],
   "lab/pocket-forked-field-notebook": ["2地域を記録し、補給を残そう。","Record two regions and keep supplies.","2ちいきを きろくし、もちものを のこそう。"],
+  "gym/pocket-air-tag-relay": ["高さで勝ち、2つの印を集めよう。","Win high tags; collect both ribbons.","たかさで まけずに しるしを ふたつ。"],
+  "yard/pocket-wall-latch-survey": ["二つの壁に止まり、印を持ち帰ろう。","Read both walls and bring the marks back.","ふたつの かべで しるしを もちかえろう。"],
+  "lab/pocket-two-stage-lab-contest": ["測定か守りを選び、相手に勝とう。","Choose a reading or guard; beat your rival.","そくていか まもりで あいてに かとう。"],
+  "lab/pocket-perimeter-envelope-archive": ["四辺を通り、2枚の記録札を持ち帰ろう。","Walk four sides and bring both cards back.","しへんを とおり、ふだを 2まい もちかえろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

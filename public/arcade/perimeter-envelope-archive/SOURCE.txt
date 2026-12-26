@@ -1,0 +1,30 @@
+Perimeter Envelope Archive / 封筒の四辺調査
+An independent school-themed game based ONLY on the general factual rule of
+walking fixed perimeters to reveal enclosed objects. All native logic, layouts,
+characterless pixel graphics, scoring, and controls here are new. No original
+code, board, character, brand, ROM, artwork, sound, or music was copied.
+
+Arduboy historical reference: Oh Mummy, Matthew Vicaradge (MattVic79).
+Pinned repository https://github.com/Mattvic79/OhMummy/tree/a8f155afd5682236da394bfca07f0f65153b3146
+Tree ac3a906cc20f6bf826f33ba99b1be6f0b620b847
+LICENSE.txt: 60148bac970229a6eea621941300e01808411f68 (BSD-3-Clause)
+info.json: 84b2d8bc50d79405d69379254bdadff565061f7c (author, treasure/exit goal)
+game.ini: c5583bb77ef79d009f7c3c067e8a33407da2ebec (author explicitly identifies
+a demake of Amsoft's commercial game). These are provenance facts, not
+independent proof that the Arduboy port implements every original rule.
+
+Original abstract perimeter rule reference (not an Arduboy code reference):
+Centre for Computing History, Amsoft cassette artifact catalog:
+https://www.computinghistory.org.uk/det/20491/Oh%20Mummy/
+Museum description confirms walking around each fixed section to reveal treasure.
+Preservation catalog of the 1984 commercial game:
+https://www.cpc-power.com/index.php?num=1549&page=detail
+Contemporary review archive corroborates walking around each room:
+https://cpcrulez.fr/GamesTest/oh_mummy.htm?t=Vg%3D%3D
+CPC Game Reviews describes all four sides: https://www.cpcgamereviews.com/o/
+The original commercial game was authored by Daren White and John Line /
+Gem Software and published for Amstrad CPC by Amsoft. Original rights remain
+with their holders; the port's BSD license is not a license for the commercial
+work, and the port author's permission is not claimed. This game is an
+original rules-facts-only adaptation, not a port or reproduction of their game.
+COPYING.txt is the exact historical reference license, for attribution.
