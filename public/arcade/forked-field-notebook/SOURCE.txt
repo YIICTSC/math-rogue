@@ -1,0 +1,17 @@
+Forked Field Notebook (Learning Rogue)
+New independently authored game code, drawn symbols, courses, values, UI,
+texts and test cases. Silent. Original inspiration: general game rules described
+in Mini Rogue's public README, a board-game adaptation for Arduboy by Filmote
+and Vampirics (Press Play On Tape). Original authors: Paolo Di Stefano and
+Gabriel Gendron. Reference only:
+https://github.com/Press-Play-On-Tape/MiniRogue/tree/e1309ddbf1ed8d3b5e944dee9f4559ca7a830dfc
+README.md Git 37ced6da37d7276719e4f0f4ca56e955389f2537
+LICENSE Git 71571dcf6371c49b06accff8f5e30c90a2d8c2c4 (verbatim in COPYING.txt).
+The upstream repository root notice is BSD-3-Clause; its README describes
+Apache-2.0 source code and explicitly reserves original game rights. The
+original authors' permission to the original Arduboy adapter is not ours.
+No upstream code, card, board, level, character, text, graphic, music, ROM,
+data or numeric rule table is incorporated. Only abstract ideas of exclusive
+route selection, resource consumption, increasing dice and a risky unbanked
+result are referenced. This is a different noncombat school field exercise,
+not the original board game or its reproduction or endorsement.

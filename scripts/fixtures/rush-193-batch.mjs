@@ -1,4 +1,4 @@
-export const batch193NaturalSeeds=Object.freeze({"lab/pocket-dividing-pond-lab":{"0":73934,"1":148799,"2":68696,"3":447321,"4":8642,"5":353907,"6":56084,"7":424869},"yard/pocket-five-path-blockade":{"0":312494,"1":724527,"2":132632,"3":409377,"4":28146,"5":38491,"6":638644,"7":632421}});
+export const batch193NaturalSeeds=Object.freeze({"lab/pocket-dividing-pond-lab":{"0":1106510,"1":44983,"2":38960,"3":348209,"4":487970,"5":164291,"6":1391228,"7":279189},"yard/pocket-five-path-blockade":{"0":98502,"1":218023,"2":238984,"3":504833,"4":1800506,"5":233707,"6":4228,"7":22837}});
 
 import assert from 'node:assert/strict';
 import {planPond} from './dividing-pond-reference.mjs';

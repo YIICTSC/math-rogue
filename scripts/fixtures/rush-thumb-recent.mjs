@@ -3383,6 +3383,148 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "yard/pocket-stack-leap-relay",
+ "shell": ".stack-leap-relay",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-stack-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-stack-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual two overlapping supported robots followed by the higher supported leap beyond isolated altitude, wind gate and remaining robots during play.",
+ "witness": {
+  "attr": "data-stack-supported-jumps",
+  "min": 1
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch205Replay": "stackleap"
+},
+ {
+ "id": "lab/pocket-hidden-glimmer-survey",
+ "shell": ".hidden-glimmer-survey",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-glimmer-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-glimmer-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual one registered hidden token and a different currently flashing mark, row clue hidden, one pending observation slot.",
+ "witness": {
+  "attr": "data-glimmer-records",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch205Replay": "hiddenglimmer"
+},
+ {
+ "id": "lab/pocket-quick-buzz-quiz-meet",
+ "shell": ".quick-buzz-quiz-meet",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-buzz-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-buzz-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short question 3/5, human owns the answer window, both independent scores two, answer selected after real buzz.",
+ "witness": {
+  "attr": "data-buzz-owner",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch205Replay": "quickbuzz"
+},
+ {
+ "id": "lab/pocket-forked-field-notebook",
+ "shell": ".forked-field-notebook",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-notebook-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-notebook-phase",
+  "values": [
+   "2"
+  ]
+ },
+ "evidence": "Actual second region rank3, three rolled marks, seven unbanked data and bright risk extension available, real fork/supply history.",
+ "witness": {
+  "attr": "data-notebook-provisional",
+  "values": [
+   "7"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch205Replay": "forkednotebook"
+},
+ {
   "id": "lab/pocket-soil-link-survey",
   "shell": ".soil-link-survey",
   "mode": "short",

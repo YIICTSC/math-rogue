@@ -198,6 +198,18 @@ export const pocketDistributions = [
   { core: 'arcade/trolley-brake-trial/core.wasm', required: true, notices: [
     'arcade/trolley-brake-trial/COPYING.txt', 'arcade/trolley-brake-trial/SOURCE.txt', 'arcade/trolley-brake-trial/BUILD.txt',
   ]},
+  { core: 'arcade/stack-leap-relay/core.wasm', required: true, notices: [
+    'arcade/stack-leap-relay/COPYING.txt', 'arcade/stack-leap-relay/SOURCE.txt', 'arcade/stack-leap-relay/BUILD.txt',
+  ]},
+  { core: 'arcade/hidden-glimmer-survey/core.wasm', required: true, notices: [
+    'arcade/hidden-glimmer-survey/COPYING.txt', 'arcade/hidden-glimmer-survey/SOURCE.txt', 'arcade/hidden-glimmer-survey/BUILD.txt',
+  ]},
+  { core: 'arcade/quick-buzz-quiz-meet/core.wasm', required: true, notices: [
+    'arcade/quick-buzz-quiz-meet/COPYING.txt', 'arcade/quick-buzz-quiz-meet/SOURCE.txt', 'arcade/quick-buzz-quiz-meet/BUILD.txt',
+  ]},
+  { core: 'arcade/forked-field-notebook/core.wasm', required: true, notices: [
+    'arcade/forked-field-notebook/COPYING.txt', 'arcade/forked-field-notebook/SOURCE.txt', 'arcade/forked-field-notebook/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

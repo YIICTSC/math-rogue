@@ -81,7 +81,7 @@ const hosted=async g=>{await g.want('left',-1);await g.want('untimed',1);};
 const sigilHosted=async g=>{await g.want('host',1);await g.want('short',1);};
 const balloonHosted=async g=>{await g.want('cut',0);await g.parameters();};
 const allArea=['three-errors','one-wrong','one-correct','preview','idle','host-clock'],allFish=['weeds-loss','duplicate-loss','one-species','move-only','idle','host-clock'];
-export const balloonNaturalSeeds=Object.freeze({"0":1084278,"1":209807,"2":500824,"3":395449,"4":81650,"5":493123,"6":137028,"7":91021});
+export const balloonNaturalSeeds=Object.freeze({"0":80222,"1":96375,"2":13848,"3":247049,"4":680986,"5":362059,"6":567804,"7":152989});
 export const batch181Modes=[
  {...basic('star-sigil-atelier','sigil'),id:'lab/pocket-star-sigil-atelier',type:'starsigil',titleName:'Apprentice Wizard',author:'inajob (ina_ani)',titleDisplay:'Star Sigil Atelier',driver:sigil,save:'learning-rogue:star-sigil-atelier:v1',discoverOnReady:true,lateMs:43_000,fullKind:'sigil',
   trials:['ink-loss','one-stamp','undo-only','preview','idle','host-clock'],nativeFails:['ink-loss'],qualifiedTests:[],

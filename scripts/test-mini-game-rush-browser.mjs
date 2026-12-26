@@ -191,6 +191,10 @@ const expected=[
  "yard/pocket-restoring-floor-courier",
  "yard/pocket-foliage-observation-album",
  "yard/pocket-trolley-brake-trial",
+ "yard/pocket-stack-leap-relay",
+ "lab/pocket-hidden-glimmer-survey",
+ "lab/pocket-quick-buzz-quiz-meet",
+ "lab/pocket-forked-field-notebook",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');

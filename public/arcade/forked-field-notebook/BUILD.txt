@@ -1,0 +1,8 @@
+Independent source in vendor/learning-rogue-forked-field-notebook.
+Build deterministic WASM with clang + lld 19: sh scripts/build-forked-field-notebook.sh
+Build native trace: NOTEBOOK_NATIVE=1 sh scripts/build-forked-field-notebook.sh ./notebook-native
+Native/WASM/independent JS comparison:
+node scripts/test-forked-field-notebook-native.mjs ./notebook-native public/arcade/forked-field-notebook/core.wasm
+Browser: node scripts/test-forked-field-notebook-browser.mjs
+Real 128x64 LCD is decoded to 256x128 nearest-neighbor lossless gameplay thumbnail.
+No music, no sound asset, no source game binaries.
