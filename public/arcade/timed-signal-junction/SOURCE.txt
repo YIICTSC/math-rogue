@@ -1,0 +1,22 @@
+Timed Signal Junction / 時差信号の分岐室
+Learning Rogue independently created digital-information routing experiment.
+
+Factual mechanic inspiration only: Mostly Logic, by MostlyBuilds,
+Arduboy FX-C. GPL-3.0-only upstream project:
+https://github.com/MostlyBuilds/mostly-logic-arduboy/tree/6b0313a5a8146f8c4799bb856eb40da7683f0cc7
+README.md Git blob 291976237d8865d6c5f41972583f9b26d456050f.
+LICENSE Git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7.
+Copyright (c) 2026 MostlyBuilds. COPYING.txt is the exact referenced
+upstream license text, not a claim that this independent code was copied
+or adapted from GPL code.
+First-party release description:
+https://mostlybuilds.com/arduboy-fx-c-a-credit-card-sized-retro-gaming-device/
+
+Only narrow factual concepts of moving signals, deflections, splitting,
+switches, gates and crossing detectors provided inspiration. All source
+code, level geometry, chronological rules, pacings, data shapes, paths,
+graphics and text here are original. No original source files, artwork,
+maps, ROM, music or other audio were read, fetched, or incorporated.
+Fictional peaceful digital signals only; no weapon, combat or targeting
+mechanics. No sound generated or played. Original author/title are listed
+for provenance only.

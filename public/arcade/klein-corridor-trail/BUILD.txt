@@ -1,0 +1,9 @@
+Klein Corridor Trail independent Learning Rogue cabinet
+Original rules reference: Nielk (MIT), see SOURCE.txt and COPYING.txt.
+Native deterministic simulator: vendor/learning-rogue-klein-corridor/klein.c
+Build WebAssembly: sh scripts/build-klein-corridor.sh public/arcade/klein-corridor-trail/core.wasm
+Compiler: clang-19 and lld-19, freestanding -O2; no imports, no external resources.
+Native proof: KLEIN_NATIVE=1 sh scripts/build-klein-corridor.sh /tmp/klein-native
+Verification: node scripts/test-klein-corridor-native.mjs /tmp/klein-native public/arcade/klein-corridor-trail/core.wasm
+LCD proof: node scripts/test-klein-corridor-browser.mjs
+Silent cabinet; all visual assets are original drawings generated from its independent state.

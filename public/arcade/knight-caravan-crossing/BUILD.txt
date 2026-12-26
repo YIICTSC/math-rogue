@@ -1,0 +1,7 @@
+Original source: vendor/learning-rogue-knight-caravan/caravan.c; no upstream code incorporated.
+Build: sh scripts/build-knight-caravan.sh
+Native: CARAVAN_NATIVE=1 sh scripts/build-knight-caravan.sh /tmp/caravan-native
+Proof: node scripts/test-knight-caravan-core.mjs /tmp/caravan-native public/arcade/knight-caravan-crossing/core.wasm
+WASM: clang-19/lld-19, freestanding single C translation unit. Rebuild twice, compare exact bytes and native/independent JS full state traces. Independent BFS verifies each authored board and proves block movement is mandatory within its hand limit.
+Browser: CARAVAN_ENGINE=chromium|webkit CARAVAN_PROOF=caravan-proof node scripts/test-knight-caravan-browser.mjs
+Actual game canvas 128 × 64 duplicated nearest 2 × to lossless WebP 256 × 128. Every original RGBA component verified, not an illustrative synthetic thumbnail.

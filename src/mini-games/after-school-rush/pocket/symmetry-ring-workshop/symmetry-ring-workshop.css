@@ -1,0 +1,10 @@
+.symmetry-ring-workshop{display:grid;justify-items:center;min-width:0;width:100%;outline:none}
+.symmetry-ring-workshop header{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,680px);padding:4px 8px}
+.symmetry-ring-workshop h1{margin:0;font-size:clamp(14px,3vw,21px)}
+.symmetry-ring-workshop figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
+.symmetry-ring-workshop figcaption{height:48px;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 4px;font-size:11px;line-height:12px}
+.symmetry-ring-workshop canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.symmetry-ring-workshop button{touch-action:none}
+.symmetry-ring-workshop footer{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 4px;font-size:10px}
+.symmetry-ring-workshop .ring-reader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(orientation:landscape) and (max-width:439px){.symmetry-ring-workshop [data-pocket-native][data-pocket-compact] .arduboy-console{padding-inline:6px;--case-gap:4px}}

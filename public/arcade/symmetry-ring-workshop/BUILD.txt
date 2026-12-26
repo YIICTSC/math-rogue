@@ -1,0 +1,7 @@
+Independent Learning Rogue Symmetry Ring Workshop, C11 freestanding WebAssembly. 
+Ubuntu 24.04 reproducible core: install clang-19 and lld-19; then
+  sh scripts/build-symmetry-ring-workshop.sh public/arcade/symmetry-ring-workshop/core.wasm
+  RING_NATIVE=1 sh scripts/build-symmetry-ring-workshop.sh /tmp/ring-native
+  node scripts/test-symmetry-ring-workshop-native.mjs /tmp/ring-native public/arcade/symmetry-ring-workshop/core.wasm
+Exports ring_begin(stage,trial), ring_tick(edge), ring_get(index).
+No imported libraries, audio, original code, or source assets. The independent JS oracle and real browser drivers are in scripts/fixtures/. Actual 128×64 Canvas is expanded to lossless 256×128 nearest WebP with every RGBA component compared.

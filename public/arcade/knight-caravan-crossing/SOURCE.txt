@@ -1,0 +1,7 @@
+Knight Caravan Crossing / 跳び駒の通学路
+A wholly independent Learning Rogue educational transit puzzle.
+Factual design reference: Hippodrome, Miguel Riaza Valverde, Arduboy release.
+Upstream: https://github.com/MiguelRiazaValverde/Hippodrome/tree/10db0954d30401e97cfee37a9f1de358660a6626
+Pinned README: b474f3414b9218255d25965597af96847433c5ff
+Pinned LICENSE: f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 (GPLv3, reproduced unmodified in COPYING.txt for attribution to the reference project, not a claim that this independent adaptation uses GPL source).
+Only the public premise of transporting multiple knights to the opposite row without capture was used. No reference source code, artwork, music, sound, original board, binary, or ROM was accessed or used. All board layouts, courier and neutral obstacle rules, move limits, scoring, control flow, canvas drawing, and tests were independently authored for Learning Rogue. No copied GPL source or expression; the original project license is included solely as provenance. All sound is intentionally absent.

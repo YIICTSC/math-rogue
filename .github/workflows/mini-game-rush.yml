@@ -28,6 +28,13 @@ on:
       - 'scripts/fixtures/rush-177-batch.mjs'
       - 'scripts/fixtures/rush-181-batch.mjs'
       - 'scripts/fixtures/rush-185-batch.mjs'
+      - 'scripts/fixtures/rush-189-batch.mjs'
+      - 'scripts/fixtures/klein-corridor-driver.mjs'
+      - 'scripts/fixtures/timed-signal-driver.mjs'
+      - 'scripts/fixtures/knight-caravan-driver.mjs'
+      - 'scripts/fixtures/knight-caravan-boards.mjs'
+      - 'scripts/fixtures/symmetry-ring-workshop-driver.mjs'
+      - 'scripts/fixtures/symmetry-ring-workshop-reference.mjs'
       - 'scripts/fixtures/elastic-wheel-lab-driver.mjs'
       - 'scripts/fixtures/rotary-anchor-driver.mjs'
       - 'scripts/fixtures/dot-count-mosaic-driver.mjs'
@@ -719,7 +726,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1268 real paths (211 or 212 each).
+        # The full modulo partition retains 1300 real paths (216 or 217 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

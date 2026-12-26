@@ -175,6 +175,10 @@ const expected=[
  "roof/pocket-pin-climb-rotary-anchor",
  "lab/pocket-dot-count-mosaic",
  "roof/pocket-swing-cloud-relay",
+ "yard/pocket-klein-corridor-trail",
+ "lab/pocket-timed-signal-junction",
+ "lab/pocket-knight-caravan-crossing",
+ "lab/pocket-symmetry-ring-workshop",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
