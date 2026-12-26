@@ -1,0 +1,103 @@
+name: Stair Carry Workshop independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-stair-carry-192']
+permissions:
+  contents: read
+concurrency:
+  group: carry-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-stair-carry
+            public/arcade/stair-carry-workshop
+            scripts/build-stair-carry.sh
+            scripts/test-stair-carry-core.mjs
+            scripts/fixtures/stair-carry-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/albertfilice/arduboy-block-dude/99926d2ce0a73100ac6a9353997f3de4ab431819
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/carry-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/carry-readme"
+          test "$(git hash-object "$RUNNER_TEMP/carry-license")" = 942c3f734b4bf504f4b53ee40e1fe62d5bada64b
+          test "$(git hash-object "$RUNNER_TEMP/carry-readme")" = 872a9f843d756778d1020f456db6346f06519967
+          cmp "$RUNNER_TEMP/carry-license" public/arcade/stair-carry-workshop/COPYING.txt
+          grep -F 872a9f843d756778d1020f456db6346f06519967 public/arcade/stair-carry-workshop/SOURCE.txt
+          sh scripts/build-stair-carry.sh "$RUNNER_TEMP/carry.wasm"
+          sh scripts/build-stair-carry.sh "$RUNNER_TEMP/carry-repeat.wasm"
+          cmp "$RUNNER_TEMP/carry.wasm" "$RUNNER_TEMP/carry-repeat.wasm"
+          CARRY_NATIVE=1 sh scripts/build-stair-carry.sh "$RUNNER_TEMP/carry-native"
+          node scripts/test-stair-carry-core.mjs "$RUNNER_TEMP/carry-native" "$RUNNER_TEMP/carry.wasm"
+          if [ -f public/arcade/stair-carry-workshop/core.wasm ]; then
+            cmp "$RUNNER_TEMP/carry.wasm" public/arcade/stair-carry-workshop/core.wasm
+          else
+            printf 'CARRY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/carry.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/carry.wasm"
+          git hash-object "$RUNNER_TEMP/carry.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-stair-carry/
+            /public/arcade/stair-carry-workshop/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-stair-carry-workshop.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/stair-carry-workshop/StairCarryWorkshop.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Physical carry, stair climb, genuine failure, and eight live cabinet levels
+        run: |
+          set -euo pipefail
+          sh scripts/build-stair-carry.sh "$RUNNER_TEMP/carry-screen.wasm"
+          if [ -f public/arcade/stair-carry-workshop/core.wasm ]; then cmp "$RUNNER_TEMP/carry-screen.wasm" public/arcade/stair-carry-workshop/core.wasm; else export CARRY_TEMP_WASM="$RUNNER_TEMP/carry-screen.wasm"; fi
+          node scripts/test-stair-carry-browser.mjs
+          if [ "$CARRY_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-stair-carry-workshop.webp
+            real=carry-proof/lab--pocket-stair-carry-workshop.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'CARRY_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          CARRY_ENGINE: ${{ matrix.engine }}
+          CARRY_PROOF: carry-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: carry-proof-${{ matrix.engine }}
+          path: carry-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
