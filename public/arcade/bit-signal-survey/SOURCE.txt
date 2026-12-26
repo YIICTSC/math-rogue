@@ -1,0 +1,13 @@
+Bit Signal Survey — original Learning Rogue learning game (school laboratory).
+Factual inspiration: BitWars (Arduboy, Zachariah Falgout / RetrobitCoder).
+Pinned upstream: https://github.com/RetrobitCoder/BitWars/tree/a09127a3d64903132ad74e31e7173bf403249de6
+README:
+https://github.com/RetrobitCoder/BitWars/blob/a09127a3d64903132ad74e31e7173bf403249de6/README.md
+Git blob 1f4f30c39b058f911571cee607f2622b20280bcd.
+License:
+https://github.com/RetrobitCoder/BitWars/blob/a09127a3d64903132ad74e31e7173bf403249de6/LICENSE.txt
+Git blob 909e0ec034dfd6f564dc363e658c22e0114c92a9.
+MIT copyright (c) 2018 Zachariah Falgout (RetrobitCoder).
+Creator's independent documentation: https://retrobitcoder.github.io/BitWars/
+Original facts only: select moving 0/1 values to form a fixed-position binary answer least-significant-bit first; AND, OR, XOR and shifts are mathematical operations. No original implementation, artwork, soundtrack, sound effects, firmware, ROM, exercises, level data, branded characters, ships, firearms, or banner (credited by upstream to LENZ) used or retrieved. All visual themes, captions, core and mathematical exercises here are independently authored.
+Harmless educational optical-readout game; no weapons. No audio.

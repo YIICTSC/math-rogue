@@ -1,0 +1,84 @@
+name: Bit Signal Survey licensed inspiration and handheld proof
+on:
+  push:
+    branches: ['codex/rush-bit-signal-survey-194']
+    paths:
+      - '.github/workflows/bit-signal-survey-proof.yml'
+      - 'vendor/learning-rogue-bit-signal-survey/**'
+      - 'public/arcade/bit-signal-survey/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-bit-signal-survey.webp'
+      - 'src/mini-games/after-school-rush/pocket/bit-signal-survey/**'
+      - 'scripts/build-bit-signal-survey.sh'
+      - 'scripts/test-bit-signal-survey-*.mjs'
+      - 'scripts/fixtures/bit-signal-survey-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: bit-signal-survey-proof
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-bit-signal-survey
+            public/arcade/bit-signal-survey
+            scripts/build-bit-signal-survey.sh
+            scripts/test-bit-signal-survey-native.mjs
+            scripts/fixtures/bit-signal-survey-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact source license and factual README only
+        run: |
+          set -eu
+          u=https://raw.githubusercontent.com/RetrobitCoder/BitWars/a09127a3d64903132ad74e31e7173bf403249de6
+          curl -fsSL --retry 3 --retry-all-errors "$u/LICENSE.txt" -o "$RUNNER_TEMP/bit-license"
+          curl -fsSL --retry 3 --retry-all-errors "$u/README.md" -o "$RUNNER_TEMP/bit-rules"
+          test "$(git hash-object "$RUNNER_TEMP/bit-license")" = 909e0ec034dfd6f564dc363e658c22e0114c92a9
+          test "$(git hash-object "$RUNNER_TEMP/bit-rules")" = 1f4f30c39b058f911571cee607f2622b20280bcd
+          cmp "$RUNNER_TEMP/bit-license" public/arcade/bit-signal-survey/COPYING.txt
+      - name: Native and reproducible WASM arithmetic and moving reader proof
+        run: |
+          set -eu
+          sh scripts/build-bit-signal-survey.sh "$RUNNER_TEMP/bit-a.wasm"
+          sh scripts/build-bit-signal-survey.sh "$RUNNER_TEMP/bit-b.wasm"
+          cmp "$RUNNER_TEMP/bit-a.wasm" "$RUNNER_TEMP/bit-b.wasm"
+          cmp "$RUNNER_TEMP/bit-a.wasm" public/arcade/bit-signal-survey/core.wasm
+          BIT_NATIVE=1 sh scripts/build-bit-signal-survey.sh "$RUNNER_TEMP/bit-native"
+          node scripts/test-bit-signal-survey-native.mjs "$RUNNER_TEMP/bit-native" "$RUNNER_TEMP/bit-a.wasm"
+          sha256sum "$RUNNER_TEMP/bit-a.wasm"
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 22, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - name: Type-check the isolated cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/bit-signal-survey/BitSignalSurvey.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Actual reader play, true wins and losses, saved progress and gameplay LCD
+        env:
+          BIT_ENGINE: ${{ matrix.browser }}
+          BIT_PROOF: bit-proof
+          BIT_VERIFY_THUMB: 1
+        run: node scripts/test-bit-signal-survey-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bit-signal-survey-${{ matrix.browser }}
+          path: bit-proof
+          if-no-files-found: ignore
