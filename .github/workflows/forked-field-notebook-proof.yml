@@ -1,0 +1,95 @@
+name: Forked Field Notebook independent branching resource proof
+on:
+  push:
+    branches: ['codex/rush-forked-field-notebook-205']
+permissions:
+  contents: read
+concurrency:
+  group: notebook-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-forked-field-notebook
+            public/arcade/forked-field-notebook
+            scripts/build-forked-field-notebook.sh
+            scripts/test-forked-field-notebook-native.mjs
+            scripts/fixtures/forked-field-notebook-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual-only reference and exact native, WASM and independent resource transitions
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/Press-Play-On-Tape/MiniRogue/e1309ddbf1ed8d3b5e944dee9f4559ca7a830dfc
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/notebook-reference-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/notebook-reference-readme"
+          test "$(git hash-object "$RUNNER_TEMP/notebook-reference-license")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+          test "$(git hash-object "$RUNNER_TEMP/notebook-reference-readme")" = 37ced6da37d7276719e4f0f4ca56e955389f2537
+          cmp "$RUNNER_TEMP/notebook-reference-license" public/arcade/forked-field-notebook/COPYING.txt
+          sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook.wasm"
+          sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook-repeat.wasm"
+          cmp "$RUNNER_TEMP/notebook.wasm" "$RUNNER_TEMP/notebook-repeat.wasm"
+          NOTEBOOK_NATIVE=1 sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook-native"
+          node scripts/test-forked-field-notebook-native.mjs "$RUNNER_TEMP/notebook-native" "$RUNNER_TEMP/notebook.wasm"
+          if [ -f public/arcade/forked-field-notebook/core.wasm ]; then cmp "$RUNNER_TEMP/notebook.wasm" public/arcade/forked-field-notebook/core.wasm; else printf 'NOTEBOOK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/notebook.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/notebook.wasm"
+          git hash-object "$RUNNER_TEMP/notebook.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-forked-field-notebook/
+            /public/arcade/forked-field-notebook/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-forked-field-notebook.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/forked-field-notebook/ForkedFieldNotebook.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Play real forks, bank versus risk, actual supplies and growth, 3-language LCD, 5 sizes, late clear and exact full saves
+        run: |
+          set -euo pipefail
+          sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook-screen.wasm"
+          if [ -f public/arcade/forked-field-notebook/core.wasm ]; then cmp "$RUNNER_TEMP/notebook-screen.wasm" public/arcade/forked-field-notebook/core.wasm; else export NOTEBOOK_TEMP_WASM="$RUNNER_TEMP/notebook-screen.wasm";fi
+          node scripts/test-forked-field-notebook-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-forked-field-notebook.webp
+          real=notebook-proof/lab--pocket-forked-field-notebook.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'NOTEBOOK_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          NOTEBOOK_ENGINE: ${{ matrix.engine }}
+          NOTEBOOK_PROOF: notebook-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: notebook-proof-${{ matrix.engine }}
+          path: notebook-proof
+          if-no-files-found: ignore
