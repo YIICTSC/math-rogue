@@ -1,0 +1,8 @@
+Two-Stage Lab Contest / 二段測定の対抗実験
+Original independent GAKURO POCKET game for Learning Rogue.
+Rule inspiration: Tunnel Terror by Tom Millichamp and Jamie Millichamp.
+Reference: https://github.com/Tomsk666/arduboy-terror-tunnels/tree/01d5bb906e94ff20eb645c254b4cf393bfcb3deb
+Tree 9f760b3871608398613fdbeb52a32268d9c22569
+README.md Git blob 4799b19c93cf06be77b434df518277395ddf53c0
+LICENSE Git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 (GPLv3)
+Only the abstract sequential two-reading, self-funded guard, tie and comparison facts were consulted. No upstream source code, art, original game text, ROM, layout, characters, music or sounds were imported. COPYING.txt is the verbatim upstream reference license; it does not claim that the independent game is derived from that source. All school-lab rules, graphics, deterministic profiles, save and source files are newly authored; no wagering, violence or real-world weapon systems. Silent.
