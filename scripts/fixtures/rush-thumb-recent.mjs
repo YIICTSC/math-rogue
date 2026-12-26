@@ -3383,6 +3383,150 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+  "id": "lab/pocket-soil-link-survey",
+  "shell": ".soil-link-survey",
+  "mode": "short",
+  "seed": 0,
+  "language": "ENGLISH",
+  "palette": "original",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-soil-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-soil-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual mid-settling short LCD after an actual cut: falling unsupported group, remaining anchored soil and two reading sites; native tick14, fallRounds1, fallCells7.",
+  "witness": {
+   "attr": "data-soil-fallrounds",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 0
+   }
+  ],
+  "batch201Replay": "soillink"
+ },
+ {
+  "id": "yard/pocket-restoring-floor-courier",
+  "shell": ".restoring-floor-courier",
+  "mode": "short",
+  "seed": 0,
+  "language": "JAPANESE",
+  "palette": "pocket",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-floor-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-floor-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual short0 native age54, independently open timers97/102 and the bot's conserved cargo physically released into right aperture, botfall1; no duplicated cargo.",
+  "witness": {
+   "attr": "data-floor-released",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 0
+   }
+  ],
+  "batch201Replay": "restoringfloor"
+ },
+ {
+  "id": "yard/pocket-foliage-observation-album",
+  "shell": ".foliage-observation-album",
+  "mode": "short",
+  "seed": 0,
+  "language": "JAPANESE",
+  "palette": "original",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-album-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-album-phase",
+   "values": [
+    "0"
+   ]
+  },
+  "evidence": "Actual short habitat LCD with camera frame, foliage, photographed subject and remaining film, original independent visible-pixel and subject behavior system.",
+  "witness": {
+   "attr": "data-album-marks",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 0
+   }
+  ],
+  "batch201Replay": "foliagealbum"
+ },
+ {
+  "id": "yard/pocket-trolley-brake-trial",
+  "shell": ".trolley-brake-trial",
+  "mode": "short",
+  "seed": 0,
+  "language": "HIRAGANA",
+  "palette": "pocket",
+  "initialMs": 0,
+  "ready": {
+   "attr": "data-trolley-scene",
+   "equals": "field"
+  },
+  "phase": {
+   "attr": "data-trolley-phase",
+   "values": [
+    "1"
+   ]
+  },
+  "evidence": "Actual short0 age22, cart x787 y111 v44; genuine A launch1–5 accepted edges and B held jump with apex150, one tag, two rails visible.",
+  "witness": {
+   "attr": "data-trolley-jumps",
+   "values": [
+    "1"
+   ]
+  },
+  "input": [
+   {
+    "keys": [
+     "z"
+    ],
+    "ms": 34,
+    "after": 0
+   }
+  ],
+  "batch201Replay": "trolleybrake"
+ },
+ {
  "id": "yard/pocket-bit-signal-survey",
  "shell": ".bit-signal-survey",
  "mode": "short",

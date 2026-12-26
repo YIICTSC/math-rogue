@@ -31,6 +31,14 @@ on:
       - 'scripts/fixtures/rush-189-batch.mjs'
       - 'scripts/fixtures/rush-193-batch.mjs'
       - 'scripts/fixtures/rush-197-batch.mjs'
+      - 'scripts/fixtures/rush-201-batch.mjs'
+      - 'scripts/fixtures/soil-link-survey-driver.mjs'
+      - 'scripts/fixtures/restoring-floor-driver.mjs'
+      - 'scripts/fixtures/restoring-floor-reference.mjs'
+      - 'scripts/fixtures/foliage-album-driver.mjs'
+      - 'scripts/fixtures/foliage-album-reference.mjs'
+      - 'scripts/fixtures/trolley-brake-trial-driver.mjs'
+      - 'scripts/fixtures/trolley-brake-trial-reference.mjs'
       - 'scripts/fixtures/bit-signal-survey-rush-driver.mjs'
       - 'scripts/fixtures/dice-archive-driver.mjs'
       - 'scripts/fixtures/specimen-hoist-driver.mjs'
@@ -738,7 +746,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1364 real paths (227 or 228 each).
+        # The full modulo partition retains 1396 real paths (232 or 233 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

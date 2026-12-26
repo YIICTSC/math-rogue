@@ -1,0 +1,6 @@
+Independent Learning Rogue cabinet. Native C11 and WASM from vendor/learning-rogue-soil-link-survey/soil.c.
+Reproduce with Ubuntu 24.04 clang-19/lld-19: sh scripts/build-soil-link-survey.sh public/arcade/soil-link-survey/core.wasm
+Native trace: SOIL_NATIVE=1 sh scripts/build-soil-link-survey.sh /tmp/soil-native
+Independent JS oracle: node scripts/test-soil-link-survey-core.mjs /tmp/soil-native public/arcade/soil-link-survey/core.wasm
+Actual Chromium/WebKit cabinet proof: node scripts/test-soil-link-survey-browser.mjs (SOIL_ENGINE=webkit for WebKit).
+No upstream source/assets/music, network runtime dependencies, or sound generation.
