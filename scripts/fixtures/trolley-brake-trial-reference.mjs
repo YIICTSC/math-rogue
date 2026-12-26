@@ -22,7 +22,7 @@ export function tick(s,buttons){
   s.x+=s.v;
   if(s.x>=16*Q){s.phase=1;s.launchv=s.v;s.travel=0;}
  }else if(s.phase===1){
-  if(current&A){s.v=Math.min(44,s.v+1);++s.heldticks;}else if(s.age%4===0)s.v=Math.min(36,s.v+1);
+  if(current&A){s.v=Math.min(44,s.v+1);++s.heldticks;}else if(s.age%4===0){if(s.v<36)s.v++;else if(s.v>36)s.v--;}
   if(s.grounded&&(rise&B)){Object.assign(s,{vy:42,grounded:0,air:0,hold:0});s.jumps++;}
   const oldX=s.x;s.x+=s.v;s.travel++;
   if(s.grounded===0){

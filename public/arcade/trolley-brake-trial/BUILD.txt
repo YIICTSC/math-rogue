@@ -5,4 +5,4 @@ From Learning Rogue root:
   node scripts/test-trolley-brake-trial-native.mjs /tmp/trolley-native /tmp/trolley.wasm
   TROLLEY_PROOF=/tmp/trolley-proof node scripts/test-trolley-brake-trial-browser.mjs
   TROLLEY_ENGINE=webkit TROLLEY_PROOF=/tmp/trolley-webkit node scripts/test-trolley-brake-trial-browser.mjs
-WebP is a real canonical LCD capture, scaled strictly 2x with nearest pixels. No sound tracks. Fixed native integer simulation; browser has no independent alternate physics.
+WebP is a real canonical LCD capture, scaled strictly 2x with nearest pixels. No sound tracks. Fixed native integer simulation at 12 human-paced steps/second; browser has no independent alternate physics. Input taps are sampled separately, even if they occur between frames.

@@ -14,8 +14,8 @@ export function trolleyDriver({host,advance,hold,reach,tapControl}){
  async function press(k){await release();if(tapControl&&k!==64){await tapControl(k);}else{const up=await hold(trolleyKeys[k]);await up();}await advance(16);}
  async function act(mask){
   const before=await n('age');await set(mask);
-  // One fixed physics tick per actual button sample. Smaller increments cannot step twice.
-  for(let i=0;i<8;i++){await advance(8);await flush();await flush();if(await n('age')!==before)break;}
+  // One human-paced fixed (12 Hz) physics tick per actual button sample. Each clock advance remains smaller than one tick.
+  for(let i=0;i<10;i++){await advance(i===0?64:16);await flush();await flush();if(await n('age')!==before)break;}
   const after=await n('age');if(after!==before+1)throw Error('Unexpected actual tick '+before+' -> '+after+' mask='+mask);
  }
  async function execute(events,limit=events.length){for(const mask of events.slice(0,limit))await act(mask);return read();}

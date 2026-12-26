@@ -34,6 +34,8 @@ start(0);apply(planFrom(s,{noJump:true}).events);assert.ok(s.launchv>slow,'launc
 const toRide=()=>{while(s.phase===0)step(s.prev&16?0:16);};
 start(0);toRide();const inherited=s.v;for(let i=0;i<6;i++)step(0);const coast=s.v;
 start(0);toRide();assert.equal(s.v,inherited);for(let i=0;i<6;i++)step(16);assert.ok(s.v>coast);variance++;
+// Genuine inertia: at maximum speed releasing A does not instantly clamp velocity.
+while(s.v<44)step(16);const atSpeed=s.v;for(let i=0;i<4;i++)step(0);assert.equal(atSpeed,44);assert.equal(s.v,43);variance++;
 // The B hold duration creates different full physics trajectories without manipulating state.
 function hop(long){
  start(0);step(16);while(s.phase===0)step(0);let initial=s.x;step(32);

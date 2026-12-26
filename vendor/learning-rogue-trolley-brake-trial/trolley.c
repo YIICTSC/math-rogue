@@ -38,7 +38,7 @@ int trolley_tick(int mask){
   return phase;
  }
  if(phase==1){
-  if(mask&A){v=min(44,v+1);heldticks++;}else if(age%4==0)v=min(36,v+1);
+  if(mask&A){v=min(44,v+1);heldticks++;}else if(age%4==0){if(v<36)v++;else if(v>36)v--;}
   if(grounded&&(edge&B)){vy=42;grounded=0;air=0;hold=0;jumps++;}
   const int old=x; x+=v;travel++;
   if(!grounded){

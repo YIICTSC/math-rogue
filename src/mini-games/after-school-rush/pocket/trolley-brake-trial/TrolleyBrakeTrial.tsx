@@ -5,6 +5,8 @@ import {openTrolley,readTrolley,type TrolleyCore,type TrolleyPalette,type Trolle
 import {drawTrolley} from './trolleyDraw';
 import './trolley-brake-trial.css';
 const L=1,R=2,U=4,D=8,A=16,B=32,MENU=64;
+// Native fixed units are sampled at twelve real steps per second, leaving natural human time to push, jump and brake.
+const TICK_MS=1000/12;
 const SAVE='learning-rogue:trolley-brake-trial:v1',base=import.meta.env.BASE_URL+'arcade/trolley-brake-trial/';
 const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D,a:L,d:R,w:U,s:D,z:A,x:B,Enter:A,' ':A,Escape:MENU};
 const copy={
@@ -83,7 +85,10 @@ export function TrolleyBrakeTrial({embedded=false,paused=false,palette='original
   held&=A|B;
   // A real tap between two animation frames is still sampled once. Do not turn a held button into repeated presses.
   let queued=0;const previous=c.trolley_get(31);
-  i.queue=i.queue.filter(k=>{if(held&k||!(previous&k)){queued|=k;return false;}return true;});
+  i.queue=i.queue.filter(k=>{
+   // Retain separate real taps arriving between frames. A previous sampled high needs a sampled release before the next rising edge.
+   if(queued&k)return true;if(previous&k){held&=~k;return true;}queued|=k;return false;
+  });
   const before=c.trolley_get(3),result=c.trolley_tick(held|queued);
   if(short&&!v.qualified&&c.trolley_get(19)){v.qualified=true;o.onPlayable?.();}
   if(result>=3){
@@ -112,7 +117,7 @@ export function TrolleyBrakeTrial({embedded=false,paused=false,palette='original
      if(!pad)i.blockPad=false;
      if(!i.blockPad){const mask=pad&~i.pad;i.pad=pad;for(const k of [MENU,A,B,U,L,D,R])if(mask&k){actionRef.current(k);break;}}
      if(last<0)last=time;acc+=Math.min(100,Math.max(0,time-last));last=time;
-     let changed=false,maxTicks=6;while(acc+0.01>=1000/60&&maxTicks-->0){acc-=1000/60;changed=stepRef.current()||changed;if(machine.current.ended)break;}
+     let changed=false,maxTicks=2;while(acc+0.01>=TICK_MS&&maxTicks-->0){acc-=TICK_MS;changed=stepRef.current()||changed;if(machine.current.ended)break;}
      if(machine.current.ended)acc=0;if(changed)redraw();
     }
     frame=requestAnimationFrame(poll);
