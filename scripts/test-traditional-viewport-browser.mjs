@@ -99,10 +99,18 @@ try {
   await page.goto('http://127.0.0.1:' + vite.httpServer.address().port + '/viewport-qa');
   const miniGameCards = page.locator('.mini-game-select-card');
   assert.deepEqual(
-    await miniGameCards.locator('.mini-game-title').evaluateAll((titles) =>
-      titles.slice(0, 3).map((title) => title.getAttribute('aria-label')),
+    await miniGameCards.evaluateAll((cards) =>
+      cards.slice(0, 4).map((card) => [
+        card.getAttribute('data-mini-game-id'),
+        card.getAttribute('aria-label'),
+      ]),
     ),
-    ['Learning Rogue Music Creator', 'Card Club', 'Traditional Games of the World'],
+    [
+      ['MUSIC_CREATOR', 'Learning Rogue Music Creator'],
+      ['QUIZ_SHOW', 'Everyone’s Quiz'],
+      ['CARD_CLUB', 'Card Club'],
+      ['TRADITIONAL', 'Traditional Games of the World'],
+    ],
   );
   await miniGameCards.filter({ has: page.locator('.mini-game-title[aria-label="Card Club"]') }).click();
   await page.locator('.card-club.cc-page-title').getByRole('button', { name: 'Play with CPU' }).waitFor();

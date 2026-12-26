@@ -255,3 +255,39 @@
  .cc-tutorial-visual-card .cc-tutorial-card strong{font-size:14px}
  .cc-tutorial-visual-chip{font-size:10px;padding:2px 3px}
 }
+
+/* Additional guides have longer game-specific labels and calculations. On a
+   short phone landscape, keep their actual contents in view without altering
+   the established recommended curriculum or any 44px control. The board and
+   dialogue proportions stay fixed across all seven steps, including quizzes. */
+@media (orientation:landscape) and (max-height:360px){
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-stage{
+  grid-template-columns:minmax(65px,.6fr) minmax(0,2.62fr) minmax(0,1.98fr);
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-felt{
+  padding:3px;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-table-heading>span{
+  letter-spacing:0;line-height:1.05;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-table-heading strong{
+  line-height:1.08;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-visual-row{
+  padding:1px 2px;gap:1px;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-visual-label{
+  line-height:1.05;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-visual-chip{
+  padding:1px 2px;line-height:1.1;
+ }
+ .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-visual-glyph{
+  font-size:11px;
+ }
+ @supports(height:1cqh){
+  .cc-tutorial[data-tutorial-game]:not([data-tutorial-curriculum-index]) .cc-tutorial-visual-rows .cc-tutorial-card{
+   height:clamp(22px,min(7.7vmin,calc(100cqh / var(--cc-board-rows, 1) - 16px)),30px);
+  }
+ }
+}

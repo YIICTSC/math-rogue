@@ -30,6 +30,8 @@ import { useTableVoice } from '../shared/useTableVoice';
 import { duelResult, type LocalTableMatch } from '../shared/localTableMatch';
 import { TableBoard } from './Boards';
 import { RulesText, Tutorial } from './Tutorial';
+import { TraditionalConversationGuide } from './TraditionalConversationGuide';
+import { primeTutorialVoice } from '../card-club/useTutorialVoice';
 import { tableArt } from './Pieces';
 import { TRADITIONAL_ROOM_PARAM, traditionalInviteCode } from './invite';
 import { familyFor, say, TABLE_GAMES, type Copy, type TableFamily } from './catalog';
@@ -240,6 +242,7 @@ export default function TraditionalGames({
     localMatch ? 'select' : inviteCode ? 'join' : 'title',
   );
   const [game, setGame] = useState<TableGame | null>(localMatch?.game ?? null);
+  const [conversationGuide, setConversationGuide] = useState<TableGame | null>(null);
   const [dominoPickerOpen, setDominoPickerOpen] = useState(false);
   const dominoPickerHeading = useRef<HTMLHeadingElement>(null);
   const [hero, setHero] = useState(() => {
@@ -722,6 +725,7 @@ export default function TraditionalGames({
         } as React.CSSProperties
       }
     >
+      {conversationGuide && game === conversationGuide && page === 'select' && !current && !packet && <TraditionalConversationGuide key={conversationGuide} game={conversationGuide} language={languageMode} onClose={() => setConversationGuide(null)} onPractice={() => {setConversationGuide(null); setPage('tutorial');}} />}
       {page === 'tutorial' && game && !packet ? (
         <Tutorial game={game} hero={hero} language={languageMode} back={back} play={playSolo} />
       ) : (
@@ -959,9 +963,13 @@ export default function TraditionalGames({
                       <Dice5 size={18} />
                       {l('CPUと対戦', 'Play against CPU', 'CPUと たいせん')}
                     </button>
+                    <button type="button" data-traditional-guide-open onClick={() => {primeTutorialVoice(); setConversationGuide(game);}}>
+                      <BookOpen size={18} />
+                      {l('会話で遊び方を覚える', 'Learn through conversation', 'かいわで あそびかたを おぼえる')}
+                    </button>
                     <button type="button" onClick={() => setPage('tutorial')}>
                       <BookOpen size={18} />
-                      {l('チュートリアル', 'Tutorial', 'チュートリアル')}
+                      {l('一手練習', 'Tutorial', 'ひとて れんしゅう')}
                     </button>
                     {!OFFLINE_DISTRIBUTABLE && (
                       <>

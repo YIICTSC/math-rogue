@@ -29,7 +29,7 @@ import './heroPicker.css';
 import { GameChooser } from './GameChooser';
 import {RecommendedTable,recommendedText} from './RecommendedTable';
 import {recommendedExtensionFor} from './recommendedRegistry';
-import {isRecommendedClubGame} from './recommendedModel';
+import {hasCardClubGuide} from './tutorialAll';
 import {CardClubTutorial} from './CardClubTutorial';
 import {primeTutorialVoice} from './useTutorialVoice';
 import { CardFace } from './CardFace';
@@ -53,7 +53,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   const [name,setName]=useState(()=>{try{return localStorage.getItem('card-club-name')||'';}catch{return '';}});
   const [game,setGame]=useState<GameId>(localMatch?.game??'whist'),[count,setCount]=useState(localMatch?2:4),[packet,setPacket]=useState<ClubPacket|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[rules,setRules]=useState(false),[selected,setSelected]=useState<number[]>([]);
   const [tutorial,setTutorial]=useState(false);
-  const preMatchTutorial=!packet&&!localMatch&&page==='connect'&&isRecommendedClubGame(game);
+  const preMatchTutorial=!packet&&!localMatch&&page==='connect'&&hasCardClubGuide(game);
   const openTutorial=()=>{if(!preMatchTutorial)return;primeTutorialVoice();setTutorial(true);};
   const tutorialLabel=languageMode==='ENGLISH'?'Learn through conversation':languageMode==='HIRAGANA'?'かいわで おぼえる':'会話で覚える';
   const [handOrder,setHandOrder]=useState<HandOrder>('dealt');
