@@ -1,0 +1,113 @@
+name: All traditional table games conversation guide
+on:
+  push:
+    branches: ['codex/traditional-conversation-guide-all-37']
+permissions:
+  contents: read
+concurrency:
+  group: traditional-conversation-guide-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            vendor
+            assets/traditional-games
+            public/sfx/traditional-table-voices
+            public/kotoba-chibi
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: python -m pip install haqumei==0.12.4
+      - run: node scripts/test-traditional-guide-model.mjs
+      - run: node scripts/test-traditional-guide-accents.mjs --verify-runtime
+      - run: node scripts/test-traditional-games.mjs
+      - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            vendor
+            public/sprites/traditional-games
+            public/sprites/card-club/tutorial
+            public/fonts
+            public/kotoba-chibi
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: TRADITIONAL_GUIDE_PROOF=traditional-guide-proof node scripts/test-traditional-guide-browser.mjs
+      - run: node scripts/test-traditional-setup-browser.mjs
+      - run: node scripts/test-traditional-pull-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traditional-guide-chromium-real-screens
+          path: traditional-guide-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            vendor
+            public/sprites/traditional-games
+            public/sprites/card-club/tutorial
+            public/fonts
+            public/kotoba-chibi
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: TRADITIONAL_BROWSER=webkit TRADITIONAL_GUIDE_PROOF=traditional-guide-proof node scripts/test-traditional-guide-browser.mjs
+      - run: TRADITIONAL_BROWSER=webkit node scripts/test-traditional-setup-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: traditional-guide-webkit-real-screens
+          path: traditional-guide-proof
+          if-no-files-found: ignore

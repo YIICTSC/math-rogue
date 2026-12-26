@@ -1,0 +1,60 @@
+/* The traditional guide shares the existing two-host stage, but uses real
+   teaching domino pips, numbered plaques, Goita and Crokinole pieces. */
+.traditional-tables .tt-guide-wrapper.card-club{position:static;display:contents;padding:0;background:none;overflow:visible;isolation:auto}
+.traditional-tables .tt-guide-dialog.cc-tutorial{box-sizing:border-box}
+.tt-guide-dialog *, .tt-guide-dialog *::before,.tt-guide-dialog *::after{box-sizing:border-box}
+.tt-guide-token{display:inline-flex;position:relative;align-items:center;justify-content:center;min-width:0;max-width:100%;font-size:inherit;line-height:1}
+.tt-guide-token[data-guide-tone="+"]{outline:1.5px solid #a7e8a2;border-radius:6px}
+.tt-guide-token[data-guide-tone="-"]{outline:1.5px dashed #ff9a85;border-radius:6px}
+.tt-guide-token[data-guide-tone="*"]{outline:1.5px solid #ffda79;border-radius:6px}
+.tt-guide-mark{position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;min-width:12px;height:12px;font:900 10px/1 system-ui;background:#e6d8a8;color:#463d2b;border-radius:50%;box-shadow:0 1px 2px #183b2a}
+.tt-guide-token[data-guide-tone="+"] .tt-guide-mark{background:#d9f9c8;color:#276024}
+.tt-guide-token[data-guide-tone="-"] .tt-guide-mark{background:#ffcfbe;color:#9d2921}
+.tt-guide-domino{display:flex;width:clamp(36px,9.8vmin,72px);aspect-ratio:2/1;background:#fff0c9;color:#172e28;border-radius:5px;border:1px solid #b99569;box-shadow:0 2px 1px #132b25aa;padding:2px;align-items:stretch}
+.tt-guide-domino.vertical{flex-direction:column;width:clamp(18px,4.9vmin,36px);aspect-ratio:1/2}
+.tt-guide-pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);flex:1;min-width:0;min-height:0;gap:1px;align-items:center;justify-items:center;padding:1px}
+.tt-guide-pips+.tt-guide-pips{border-left:1px solid #a68c63}
+.tt-guide-domino.vertical .tt-guide-pips+.tt-guide-pips{border-left:0;border-top:1px solid #a68c63}
+.tt-guide-pips.tt-guide-wide{grid-template-columns:repeat(4,1fr)}
+.tt-guide-pips i.on{border-radius:50%;width:clamp(2px,.5vmin,4px);height:clamp(2px,.5vmin,4px);background:#25372b}
+.tt-guide-back,.tt-guide-number,.tt-guide-goita{display:grid;place-items:center;min-width:clamp(25px,6.2vmin,45px);height:clamp(31px,8.5vmin,57px);background:#f8e1b2;border:1px solid #c3a16d;color:#192e27;font:bold clamp(13px,3.6vmin,25px)/1 sans-serif;border-radius:5px;box-shadow:0 2px 1px #16332999}
+.tt-guide-goita{border-radius:32% 32% 5px 5px;background:#dfb478}
+.tt-guide-back{background:repeating-linear-gradient(45deg,#bd975b,#bd975b 3px,#896b38 3px,#896b38 6px);color:#faf1d0}
+.tt-guide-disc{height:clamp(23px,6.4vmin,45px);aspect-ratio:1;border-radius:50%;border:2px solid #203348;box-shadow:0 3px 1px #13262085,inset 0 0 0 3px #ffffff33;background:#3778bc}
+.tt-guide-disc.cred{background:#c74b3e;border-color:#742f31}
+.tt-guide-ring{width:clamp(48px,13vmin,110px);height:auto}
+.tt-guide-rows .cc-tutorial-visual-items{gap:clamp(3px,.7vmin,8px)}
+.tt-guide-rows .cc-tutorial-visual-chip{font-size:clamp(10px,1.9vmin,15px);padding:3px 5px}
+.tt-guide-dialog .cc-tutorial-motion-item{min-width:0;max-width:100%}
+.tt-guide-dialog .cc-tutorial-feedback[data-guide-correct=false]{background:#f3e0cc;color:#793c2c}
+@media(orientation:landscape) and (max-height:460px){
+ .tt-guide-dialog .tt-guide-domino{width:clamp(30px,9.4vmin,44px);padding:1px}
+ .tt-guide-dialog .tt-guide-domino.vertical{width:clamp(15px,4.7vmin,22px)}
+ .tt-guide-dialog .tt-guide-goita,.tt-guide-dialog .tt-guide-number,.tt-guide-dialog .tt-guide-back{height:clamp(24px,7.5vmin,36px);min-width:22px;font-size:14px}
+ .tt-guide-dialog .tt-guide-rows .cc-tutorial-visual-chip{padding:2px 3px;font-size:10px}
+ .tt-guide-dialog .cc-tutorial-table-heading>span{font-size:10px}
+ .tt-guide-dialog .cc-tutorial-title h1{font-size:clamp(15px,4vmin,26px)}
+}
+@media(orientation:portrait) and (max-height:640px){
+ .tt-guide-dialog .tt-guide-domino{width:35px;padding:1px}
+ .tt-guide-dialog .tt-guide-domino.vertical{width:18px}
+ .tt-guide-dialog .tt-guide-goita,.tt-guide-dialog .tt-guide-number,.tt-guide-dialog .tt-guide-back{height:30px;min-width:24px;font-size:15px}
+ .tt-guide-dialog .tt-guide-rows .cc-tutorial-visual-chip{font-size:10px;padding:2px 3px}
+}
+/* Use the actual row width and number of pieces. A two-tile illustration on
+   a modern phone should not be drawn at the same scale as six on 568px. */
+@supports(width:1cqw){
+ .tt-guide-dialog .cc-tutorial-visual-items{container-type:inline-size}
+ .tt-guide-dialog .tt-guide-domino{width:clamp(28px,min(17vmin,calc(88cqw / var(--tt-guide-items,3))),92px);padding:2px}
+ .tt-guide-dialog .tt-guide-domino.vertical{width:clamp(17px,min(8.5vmin,calc(88cqw / var(--tt-guide-items,3))),46px)}
+ .tt-guide-pips i.on{width:clamp(2px,.9vmin,6px);height:clamp(2px,.9vmin,6px)}
+ .tt-guide-dialog .tt-guide-goita,.tt-guide-dialog .tt-guide-number,.tt-guide-dialog .tt-guide-back{height:clamp(26px,min(13vmin,calc(125cqw / var(--tt-guide-items,3))),70px);min-width:clamp(20px,min(9vmin,calc(85cqw / var(--tt-guide-items,3))),48px);font-size:clamp(14px,4.2vmin,27px)}
+ .tt-guide-dialog .tt-guide-disc{height:clamp(24px,min(10vmin,calc(85cqw / var(--tt-guide-items,3))),56px)}
+ .tt-guide-dialog .tt-guide-rows .cc-tutorial-visual-chip{font-size:clamp(10px,2.5vmin,17px);padding:clamp(2px,.8vmin,7px) clamp(3px,1.1vmin,10px)}
+ @media(orientation:landscape) and (max-height:360px){
+  .tt-guide-dialog .tt-guide-domino{width:clamp(27px,min(13vmin,calc(85cqw / var(--tt-guide-items,3))),46px)}
+  .tt-guide-dialog .tt-guide-domino.vertical{width:clamp(14px,min(6.5vmin,calc(85cqw / var(--tt-guide-items,3))),23px)}
+  .tt-guide-dialog .tt-guide-goita,.tt-guide-dialog .tt-guide-number,.tt-guide-dialog .tt-guide-back{height:clamp(22px,min(10vmin,calc(110cqw / var(--tt-guide-items,3))),34px);min-width:20px;font-size:14px}
+  .tt-guide-dialog .tt-guide-rows .cc-tutorial-visual-chip{font-size:10px;padding:2px 3px}
+ }
+}
