@@ -58,8 +58,8 @@ try{
   };
   const advanceTo=async goal=>{
    for(let guard=0;guard<1500;guard++){
-    const t=await n('ticks');if(t===goal)return;
-    assert(t<goal,'deterministic frame exceeded '+goal+'/'+t);assert.equal(await n('phase'),0,'not terminal before requested frame');
+    const {ticks:t,phase}=await state();if(t===goal)return;
+    assert(t<goal,'deterministic frame exceeded '+goal+'/'+t);assert.equal(phase,0,'not terminal before requested frame');
     await page.clock.runFor(Math.max(17,Math.min(1400,120*(goal-t-1))));
    }throw Error('No deterministic clock progress '+goal);
   };
