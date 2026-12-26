@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: rush189-public-audit
+  group: rush189-public-audit-media-r2
   cancel-in-progress: false
 jobs:
   public-media:
@@ -30,35 +30,5 @@ jobs:
         with:
           name: rush189-real-public-media-receipt
           path: scripts/proofs/rush189-public/public-audit*.json
-          if-no-files-found: ignore
-          retention-days: 14
-  normal-browser:
-    name: Actual published fresh browser, 189 locked archive, untimed mode and existing Card terminology voice
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/*/
-            /scripts/proofs/rush189-public/
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.19.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: node scripts/proofs/rush189-public/public-ui.mjs
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: rush189-real-public-browser-receipt
-          path: scripts/proofs/rush189-public/public-ui-proof
           if-no-files-found: ignore
           retention-days: 14

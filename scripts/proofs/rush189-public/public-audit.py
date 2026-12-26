@@ -59,12 +59,16 @@ for origin in origins:
  print('Checking actual assets at',origin,flush=True)
  indexD,indexM,indexF=get(origin,'')
  index=indexD.decode('utf-8'); assert 'text/html'==indexM
- # Root HTML must reference a real Vite entry emitted by the exact official main build.
- scripts=re.findall(r'<script\b[^>]*?src=["\']([^"\']+)["\']',index,re.I)
- entries=[urllib.parse.urlsplit(x).path.rsplit('/',1)[-1] for x in scripts]
- entryHits=[n for n in entries if n in names['entryCandidates']]
- assert len(entryHits)==1,(origin,'exact build entry absent or ambiguous',entries,names['entryCandidates'])
- entry=entryHits[0]
+ # The actual startup-progress plugin deliberately removes module script tags;
+ # its JSON plan specifies the sole Vite entry and lazy App resource.
+ startup=re.search(r'<script type="application/json" id="startup-config">(.*?)</script>',index,re.S)
+ assert startup,(origin,'startup-config absent')
+ boot=json.loads(startup.group(1));entry=urllib.parse.urlsplit(boot['entry']).path.rsplit('/',1)[-1]
+ assert entry in names['entryCandidates'],(origin,'exact emitted entry mismatch',entry,names['entryCandidates'])
+ app=next(n for n in names['names'] if n.startswith('App-') and n.endswith('.js'))
+ planned=[urllib.parse.urlsplit(r['url']).path.rsplit('/',1)[-1] for r in boot['resources']]
+ assert planned.count(entry)==1 and planned.count(app)==1,(origin,'exact startup plan missing entries',entry,app)
+ print('EXACT STARTUP ENTRY',origin,entry,app,flush=True)
  listing=[]; missing=[]
  # Eight or fewer connections to avoid stressing public hosting; only full actual asset reps for sound.
  with cf.ThreadPoolExecutor(max_workers=8) as pool:
@@ -87,7 +91,7 @@ for origin in origins:
  assert all(matches(card,s) for term in marker['terms'] for s in [term]),'missing curriculum terms'
  assert all(matches(card,s) for line in marker['lines'] for s in line),'missing curriculum dialogue '+str([s for line in marker['lines'] for s in line if not matches(card,s)][:5])
  assert all(matches(card,s) for story in marker['stories'] for k in ['intro','goal','example'] for s in story[k]),'missing tutorial content'
- summary['origins'][origin]={'index':{'bytes':len(indexD),'sha256':hashlib.sha256(indexD).hexdigest(),'finalUrl':indexF,'entry':entry},'assets':listing,'bundles':bundleReceipt,'markerCounts':{'RushObjectives':567,'cardRecommendedGames':39,'curriculumTerms':155,'curriculumDialogueTriples':83,'curriculumDialogueStrings':249,'tutorialStoryTriples':117,'chibiAccentRows':559,'curriculumAccentRows':75}}
+ summary['origins'][origin]={'index':{'bytes':len(indexD),'sha256':hashlib.sha256(indexD).hexdigest(),'finalUrl':indexF,'entry':entry,'app':app},'assets':listing,'bundles':bundleReceipt,'markerCounts':{'RushObjectives':567,'cardRecommendedGames':39,'curriculumTerms':155,'curriculumDialogueTriples':83,'curriculumDialogueStrings':249,'tutorialStoryTriples':117,'chibiAccentRows':559,'curriculumAccentRows':75}}
  partial.write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
  dataByOrigin[origin]={r['name']:r['sha256'] for r in bundleReceipt}
  print('PASS '+origin+' all 340 actual assets plus exact bundle marker groups',flush=True)
