@@ -1,0 +1,39 @@
+name: Rush 189 public normal entry with required unit selection
+on:
+  push:
+    branches: ['codex/rush189-production-public-audit-normal']
+    paths:
+      - '.github/workflows/rush189-public-normal-entry.yml'
+      - 'scripts/proofs/rush189-public/public-rush-ui.mjs'
+permissions:
+  contents: read
+jobs:
+  normal-rush:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/proofs/rush189-public/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/proofs/rush189-public/public-rush-ui.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush189-real-public-normal-rush-receipt
+          path: scripts/proofs/rush189-public/public-rush-ui-proof
+          if-no-files-found: ignore
+          retention-days: 14
