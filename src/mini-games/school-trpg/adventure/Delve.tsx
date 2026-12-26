@@ -1,3 +1,4 @@
+import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
@@ -738,6 +739,7 @@ export default function DelveView({
         >
           {sheet === 'map' ? (
             <div className="sa-delve-map-detail">
+              <QuarterSurvey floor={floor} cell={d.cell} seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared} t={t} />
               <LabyrinthMap s={s} floor={floor} t={t} layout={layout} />
               <div className="sa-stack">
                 <span>
