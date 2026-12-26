@@ -1,0 +1,104 @@
+name: Rush 193 targeted type and WebKit preflight recheck
+on:
+  push:
+    branches: [codex/rush-193-integration-preflight-recheck]
+permissions:
+  contents: read
+concurrency:
+  group: rush-preflight-193-targeted-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  objective-browser:
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/fonts
+            public/sprites/after-school-rush
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+        timeout-minutes: 30
+      - run: node scripts/test-rush-round-objectives-browser.mjs
+        env:
+          RUSH_OBJECTIVE_BROWSER: ${{ matrix.engine }}
+          RUSH_OBJECTIVE_OUTPUT: /tmp/rush-objective-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-goals-${{ matrix.engine }}
+          path: /tmp/rush-objective-proof
+          if-no-files-found: warn
+
+  type-and-registry:
+    name: Actual integrated typecheck and native deck
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 16
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/android-asset-pack-manifest.json
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-rush-native-deck.mjs
+      - run: node scripts/test-rush-natural-shards.mjs
+
+      - run: node scripts/test-rush-gameplay-thumbs.mjs
+      - run: node scripts/test-rush-asset-manifest-scope.mjs 36a9ddab532b0f1aba6d719e158cb457107d3200
+      - name: Preserve actual rhythm cabinet direction and current parent asset declarations
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {build} from 'esbuild';
+          const bundle=await build({stdin:{contents:"export {CATALOG} from './src/mini-games/after-school-rush/catalog'; export {soundFor} from './src/mini-games/after-school-rush/direction';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
+          const {CATALOG,soundFor}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+          const rhythmic=CATALOG.filter(row=>row.game.action?.family==='rhythm');
+          assert(rhythmic.length>0,'actual rhythm-family catalog entries');
+          for(const row of rhythmic){
+            assert.deepEqual(soundFor(row,'action',4),{path:'sfx/rpg-games/note-0.mp3',duration:200,fallback:'beat'});
+            assert.deepEqual(soundFor(row,'action',5),{path:'sfx/rpg-games/note-1.mp3',duration:200,fallback:'beat'});
+            for(const event of ['start','score','clear','hurt'])assert.equal(soundFor(row,event,4),undefined);
+          }
+          const manifest=JSON.parse(await readFile('public/android-asset-pack-manifest.json','utf8'));
+          const files=Object.values(manifest.packs).flatMap(pack=>pack.files),map=new Map(files.map(f=>[f.path,f]));
+          assert(!files.some(f=>f.path.includes('maou-rhythm')),'parent removed rhythm sources remain absent');
+          for(const [path,size,sha256] of [
+            ['sfx/rpg-games/note-0.mp3',3209,'512b11006780ac655a3c71d5d81c881284d0c22d98f07318215f7a1ad9bdbbed'],
+            ['sfx/rpg-games/note-1.mp3',2897,'630deeb3750f15048188295ef47eb0ade0f2b254403e478a0df46c8c7313b998'],
+            ['sprites/dungeons2/world/camp-depths.webp',573196,'48017afedcb6d8bdd0f7e97916c1d3a8a190bcb1734914e91b83b2c00c938cbf'],
+            ['sprites/dungeons2/world/camp-stalls.webp',623744,'3c241cdd72f5ea77d077afd72d5de529f2c7e25b8632306a06ff90517e5c3a03']
+          ]) assert.deepEqual(map.get(path),{path,size,sha256});
+          console.log('Actual rhythm direction routes across',rhythmic.length,'catalog entries, latest parent note/camp manifest receipts preserved; no asset retrieval.');
+          JS
