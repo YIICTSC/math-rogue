@@ -1,0 +1,12 @@
+Independent source: vendor/learning-rogue-perimeter-envelope/.
+Build WASM reproducibly with clang and lld 19:
+sh scripts/build-perimeter-envelope.sh
+Native trace engine:
+ENVELOPE_NATIVE=1 sh scripts/build-perimeter-envelope.sh ./envelope-native
+Independent native/WASM/reference validation:
+node scripts/test-perimeter-envelope-native.mjs ./envelope-native public/arcade/perimeter-envelope-archive/core.wasm
+Actual browser test:
+node scripts/test-perimeter-envelope-browser.mjs
+Canonical WebP is a captured real 128x64 LCD, losslessly nearest-neighbor
+doubled to 256x128 and compared by decoded RGBA pixel equality.
+No music or sound assets are present.

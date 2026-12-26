@@ -1,0 +1,97 @@
+name: Perimeter Envelope Archive independent fixed-edge proof
+on:
+  push:
+    branches: ['codex/rush-perimeter-envelope-209']
+permissions:
+  contents: read
+concurrency:
+  group: envelope-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-perimeter-envelope
+            public/arcade/perimeter-envelope-archive
+            scripts/build-perimeter-envelope.sh
+            scripts/test-perimeter-envelope-native.mjs
+            scripts/fixtures/perimeter-envelope-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact reference identity, native WASM and independent edge graph
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/Mattvic79/OhMummy/a8f155afd5682236da394bfca07f0f65153b3146
+          curl -fsSL --retry 2 "$upstream/LICENSE.txt" -o "$RUNNER_TEMP/envelope-reference-license"
+          curl -fsSL --retry 2 "$upstream/info.json" -o "$RUNNER_TEMP/envelope-reference-info"
+          curl -fsSL --retry 2 "$upstream/game.ini" -o "$RUNNER_TEMP/envelope-reference-game"
+          test "$(git hash-object "$RUNNER_TEMP/envelope-reference-license")" = 60148bac970229a6eea621941300e01808411f68
+          test "$(git hash-object "$RUNNER_TEMP/envelope-reference-info")" = 84b2d8bc50d79405d69379254bdadff565061f7c
+          test "$(git hash-object "$RUNNER_TEMP/envelope-reference-game")" = c5583bb77ef79d009f7c3c067e8a33407da2ebec
+          cmp "$RUNNER_TEMP/envelope-reference-license" public/arcade/perimeter-envelope-archive/COPYING.txt
+          sh scripts/build-perimeter-envelope.sh "$RUNNER_TEMP/envelope.wasm"
+          sh scripts/build-perimeter-envelope.sh "$RUNNER_TEMP/envelope-repeat.wasm"
+          cmp "$RUNNER_TEMP/envelope.wasm" "$RUNNER_TEMP/envelope-repeat.wasm"
+          ENVELOPE_NATIVE=1 sh scripts/build-perimeter-envelope.sh "$RUNNER_TEMP/envelope-native"
+          node scripts/test-perimeter-envelope-native.mjs "$RUNNER_TEMP/envelope-native" "$RUNNER_TEMP/envelope.wasm"
+          if [ -f public/arcade/perimeter-envelope-archive/core.wasm ]; then cmp "$RUNNER_TEMP/envelope.wasm" public/arcade/perimeter-envelope-archive/core.wasm; else printf 'ENVELOPE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/envelope.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/envelope.wasm"
+          git hash-object "$RUNNER_TEMP/envelope.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-perimeter-envelope/
+            /public/arcade/perimeter-envelope-archive/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-perimeter-envelope-archive.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/perimeter-envelope-archive/PerimeterEnvelopeArchive.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Actual fixed edges shared by adjoining folders, reveal, record and return, real losses and saves
+        run: |
+          set -euo pipefail
+          sh scripts/build-perimeter-envelope.sh "$RUNNER_TEMP/envelope-screen.wasm"
+          if [ -f public/arcade/perimeter-envelope-archive/core.wasm ]; then cmp "$RUNNER_TEMP/envelope-screen.wasm" public/arcade/perimeter-envelope-archive/core.wasm; else export ENVELOPE_TEMP_WASM="$RUNNER_TEMP/envelope-screen.wasm";fi
+          node scripts/test-perimeter-envelope-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-perimeter-envelope-archive.webp
+          real=envelope-proof/lab--pocket-perimeter-envelope-archive.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'ENVELOPE_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          ENVELOPE_ENGINE: ${{ matrix.engine }}
+          ENVELOPE_PROOF: envelope-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: envelope-proof-${{ matrix.engine }}
+          path: envelope-proof
+          if-no-files-found: ignore
