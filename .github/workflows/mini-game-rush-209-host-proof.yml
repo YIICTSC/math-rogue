@@ -48,6 +48,14 @@ jobs:
     timeout-minutes: 50
     env:
       RUSH_THUMB_PROOF_OUTPUT: tmp/rush-209-images
+      AIR_TAG_ENGINE: chromium
+      AIR_TAG_PROOF: air-tag-proof
+      WALL_ENGINE: chromium
+      WALL_PROOF: wall-browser-proof
+      LAB_ENGINE: chromium
+      LAB_PROOF: lab-proof
+      ENVELOPE_ENGINE: chromium
+      ENVELOPE_PROOF: envelope-proof
     steps:
     - uses: actions/checkout@v7
       with:
