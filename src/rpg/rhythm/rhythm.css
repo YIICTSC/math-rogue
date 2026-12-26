@@ -425,3 +425,12 @@
 
 /* Join the beat/ judgement line to the upper edge of the input pads. */
 .rpg-rhythm-pads { padding-top: 0; border-top: 0; }
+.rpg-rhythm-lobby .rhythm-mirror[aria-pressed=true]{background:#2e5267;border-color:#75f8ec;color:#fff}
+.rhythm-timing{max-width:430px;margin:10px auto;font-size:.82rem;font-variant-numeric:tabular-nums;color:#f7fbff}
+.rhythm-distribution{display:flex;height:8px;border-radius:5px;overflow:hidden;margin:6px 0}
+.rhythm-distribution i{background:#66bcff}
+.rhythm-distribution i:nth-child(2){background:#7affd5}
+.rhythm-distribution i:last-child{background:#ff87bb}
+.rhythm-sync{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.rhythm-sync i{height:4px;width:16px;transform:skew(-24deg);background:#47607c}
+.rhythm-sync i[data-lit=true]{background:#ffe997;box-shadow:0 0 6px #ffc850}

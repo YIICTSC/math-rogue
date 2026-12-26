@@ -26,7 +26,7 @@ export const TOWN_BUILDINGS:readonly TownBuilding[]=[
  {kind:'BANK',x:47,name:'郵便・預かり所',en:'Mail and savings'},
  {kind:'WAREHOUSE',x:55,name:'旅支度の蔵',en:'Supply storehouse'},
  {kind:'STORY_GUIDE',x:61,name:'道しるべの先生',en:'Signpost teacher',npc:true},
- {kind:'FESTIVAL',x:67,name:'旅人の広場',en:'Travelers’ square'},
+ {kind:'FESTIVAL',x:67,name:'遊びの天幕',en:'Game tent'},
  {kind:'GATE',x:77,name:'ダンジョン入口',en:'Dungeon entrance'},
 ] as const;
 export function townBuildings(home:boolean,heroId:string=PROTAGONISTS[0].id):TownBuilding[]{

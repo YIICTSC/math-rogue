@@ -25,7 +25,7 @@ export const CREDIT_SECTIONS: readonly { title: string; entries: readonly string
   },
   {
     title: 'Sound Effects',
-    entries: ['魔王魂（森田交一）', 'https://maou.audio/', 'Springin’ Sound Stock'],
+    entries: ['Springin’ Sound Stock'],
   },
   {
     title: 'Special Supporters',

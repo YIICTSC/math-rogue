@@ -1,4 +1,7 @@
 export const RPG_RHYTHM_ENGLISH: Record<string, string> = {
+  "PERFECTを8回連続で星を獲得。光の線は同時押しの合図！":"Earn a star for every 8 consecutive PERFECTs. Hit linked notes together!",
+  譜面を左右反転: "Mirror lanes",
+  おすすめのタイミングを適用: "Apply suggested timing",
   楽曲スクラッチ: "Song scratch",
   スクラッチ: "Scratch",
   "押している間、楽曲をスクラッチ": "Hold to scratch the song",
@@ -88,6 +91,9 @@ export const RPG_RHYTHM_ENGLISH: Record<string, string> = {
   紙飛行機の休暇: "Paper plane vacation",
 };
 export const RPG_RHYTHM_HIRAGANA: Record<string, string> = {
+  "PERFECTを8回連続で星を獲得。光の線は同時押しの合図！":"PERFECTを8かい れんぞくで ほしを かくとく。ひかりの せんは どうじおしの あいず！",
+  譜面を左右反転: "ふめんを さゆうはんてん",
+  おすすめのタイミングを適用: "おすすめの たいみんぐを つかう",
   楽曲スクラッチ: "がっきょく すくらっち",
   スクラッチ: "すくらっち",
   "押している間、楽曲をスクラッチ": "おしている あいだ、がっきょくを すくらっち",

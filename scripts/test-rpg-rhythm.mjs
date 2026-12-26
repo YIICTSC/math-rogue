@@ -23,7 +23,8 @@ try {
     return (
       await Promise.all(
         entries.map((e) =>
-          e.isDirectory()
+          // This cabinet serves the two main-story banks, not spinoff soundtracks.
+          e.isDirectory() && ["high-school","magic","magic-female","magic-male"].includes(e.name)
             ? files(path.join(dir, e.name))
             : e.name.endsWith(".mp3")
               ? [path.join(dir, e.name).replace(/^public\//, "")]
@@ -39,6 +40,13 @@ try {
   assert.equal(RHYTHM_SONGS.length, 143);
   assert.deepEqual(RHYTHM_SONGS.map((s) => s.path).sort(), all.sort());
   assert.equal(new Set(RHYTHM_SONGS.map((s) => s.id)).size, 143);
+  const {laneLayout,precisionStep,suggestOffset,timingStats}=await vite.ssrLoadModule("/src/rpg/rhythm/performance.ts");
+  assert.equal(suggestOffset(Array(16).fill(-25),10),35);
+  assert.equal(suggestOffset(Array(16).fill(70),0),-40);
+  assert.equal(suggestOffset([25],0),undefined);
+  assert.deepEqual(timingStats([-25,5,15,45]),{early:1,center:2,late:1,bias:10});
+  assert.equal(precisionStep(7,1),8);
+  for(const grade of [2,3,4])assert.equal(precisionStep(8,grade),0);
   let chartCount = 0;
   for (const song of RHYTHM_SONGS)
     for (const difficulty of ["easy", "normal", "expert"])
@@ -62,6 +70,7 @@ try {
           if (n.end !== undefined) assert.ok(n.end > n.time && n.end < end);
           occupied[n.lane] = n.end ?? n.time;
         }
+        assert.deepEqual(laneLayout(laneLayout(notes,true),true),notes);
         chartCount++;
       }
   assert.equal(rhythmGrade(0.045), 1);

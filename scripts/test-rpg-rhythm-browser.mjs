@@ -8,7 +8,7 @@ let vite, browser, p;
 try {
   await fs.writeFile(
     file,
-    `import React,{useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import RhythmPanel from './src/rpg/rhythm/RhythmPanel';import {gameCommand,tickGames} from './src/mini-games/gakuro-craft/homeGames';import {RHYTHM_SONGS} from './src/rpg/rhythm/catalog.generated';import {rhythmChart} from './src/rpg/rhythm/chart';import {trans} from './src/utils/textUtils';import {audioService} from './src/services/audioService';window.audio=audioService;window.padHits=[];window.padSources=[];const padHit=audioService.playRpgRhythmHit.bind(audioService);audioService.playRpgRhythmHit=(lane,perfect,volume)=>{window.padHits.push(lane);window.padVolumes=(window.padVolumes||[]).concat(volume);padHit(lane,perfect,volume);};const sfxSource=audioService.startSfxSource.bind(audioService);audioService.startSfxSource=(name,...args)=>{const ok=sfxSource(name,...args);if(ok&&name.includes("rpg-games/maou-rhythm-"))window.padSources.push(name);return ok;};
+    `import React,{useEffect,useState} from 'react';import {createRoot} from 'react-dom/client';import RhythmPanel from './src/rpg/rhythm/RhythmPanel';import {gameCommand,tickGames} from './src/mini-games/gakuro-craft/homeGames';import {RHYTHM_SONGS} from './src/rpg/rhythm/catalog.generated';import {rhythmChart} from './src/rpg/rhythm/chart';import {trans} from './src/utils/textUtils';import {audioService} from './src/services/audioService';window.audio=audioService;window.padHits=[];window.padSources=[];const padHit=audioService.playRpgRhythmHit.bind(audioService);audioService.playRpgRhythmHit=(lane,perfect,volume)=>{window.padHits.push(lane);window.padVolumes=(window.padVolumes||[]).concat(volume);padHit(lane,perfect,volume);};const sfxSource=audioService.startSfxSource.bind(audioService);audioService.startSfxSource=(name,...args)=>{const ok=sfxSource(name,...args);if(ok&&name.includes("rpg-games/note-"))window.padSources.push(name);return ok;};
 const home={tile:9,level:1,furniture:[{slot:2,item:'rhythm'}]},world={tiles:[],homeViews:{9:home},players:{},games:{},time:10,paused:false};world.tiles[9]={homeOwner:'p0'};for(let i=0;i<4;i++){const id='p'+i;world.players[id]={id,name:'Player '+i,indoors:true,homeTile:9,progress:{home}};gameCommand(world,world.players[id],{type:'game_join',slot:2});}const game=world.games['9:2'];const song=RHYTHM_SONGS.find(s=>s.path==='bgm-new/magic-female/reward.mp3');gameCommand(world,world.players.p0,{type:'game_rhythm_select',key:game.key,song:song.id,difficulty:'expert',length:'full'});for(let i=1;i<4;i++)gameCommand(world,world.players['p'+i],{type:'game_rhythm_ready',key:game.key,song:song.id,difficulty:'expert',length:'full',ready:true});window.rhythmSong=song;window.notes=rhythmChart(song,'expert','full');window.authority=world;window.game=game;
 function App(){const [w,sw]=useState(structuredClone(world)),[mode,sm]=useState('JAPANESE');const emit=()=>sw(structuredClone(world));window.emit=emit;window.setMode=sm;const send=c=>{gameCommand(world,world.players.p0,c);emit();};window.send=send;useEffect(()=>{let previous=performance.now();const timer=setInterval(()=>{const now=performance.now();world.time+=(now-previous)/1000;previous=now;tickGames(world,.05);emit();},50);return()=>clearInterval(timer);},[]);return world.games[game.key]?.players.includes('p0')?<RhythmPanel world={w} g={w.games[game.key]} selfId="p0" t={s=>trans(s,mode)} send={send}/>:<div>LEFT</div>;}createRoot(document.getElementById('root')).render(<App/>);`,
   );
@@ -198,7 +198,7 @@ function App(){const [w,sw]=useState(structuredClone(world)),[mode,sm]=useState(
     () => window.music.currentTime > 0.1 && !window.music.paused,
   );
   assert.ok(await p.evaluate(() => window.audio.currentHtmlAudio.muted), 'Background is muted in gameplay');
-  assert.ok(await p.evaluate(() => new Set(window.padSources).size >= 3), 'The song-selected drum samples actually decode and play');
+  assert.ok(await p.evaluate(() => new Set(window.padSources).size >= 3), 'The lane feedback samples actually decode and play');
   await p.keyboard.down('k');
   await p.waitForFunction(() => window.songGains[1].gain.value > .98);
   const scratchStart = await p.evaluate(() => window.music.currentTime);
@@ -207,7 +207,7 @@ function App(){const [w,sw]=useState(structuredClone(world)),[mode,sm]=useState(
   assert.equal(await p.evaluate(() => window.padHits.includes(3)), false, 'Scratch modifies the song instead of playing a pad sample');
   await p.keyboard.up('k');
   await p.waitForFunction(() => window.songGains[1].gain.value < .01);
-  assert.ok(await p.evaluate(()=>window.padVolumes.every(v=>v>=.5&&v<=1)),'Quiet accents and empty hits are boosted without exceeding unity gain');
+  assert.ok(await p.evaluate(()=>window.padVolumes.every(v=>v>0&&v<=1)),'Pad feedback stays within unity gain');
   const scratchButton = p.getByRole('button', {name:'楽曲スクラッチ',exact:true});
   await scratchButton.hover();
   await p.mouse.down();

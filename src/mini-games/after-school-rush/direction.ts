@@ -133,7 +133,7 @@ export function soundFor(entry: Entry, event: RushAudioEvent, index = 4): RushFo
   if (family === 'grapple') return event === 'action' ? foley(`attack-effects/${secondary ? 'wind' : 'projectile'}`, 300, 'jump') : event === 'score' || event === 'clear' ? foley('rpg-games/relic', 450, 'collect') : undefined;
   if (event !== 'action') return undefined;
   if (family === 'aim' || family === 'throw') return foley('attack-effects/projectile', 220, 'shot');
-  if (family === 'rhythm') return foley(`rpg-games/maou-rhythm-${secondary ? 'snare' : 'kick'}`, 200, 'beat');
+  if (family === 'rhythm') return foley(`rpg-games/note-${secondary ? 1 : 0}`, 200, 'beat');
   if (family === 'sweep') return foley('rpg-life/gather', 200, 'brush');
   return undefined;
 }

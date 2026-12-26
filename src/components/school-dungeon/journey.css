@@ -54,3 +54,40 @@
 .town-event-portrait{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 
 .student-scene img.dialogue-actor{object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+
+.d2-pixel-town.relay-camp .town-mountains {
+ background-color:#101524;
+ background-size:cover;
+ background-position:center bottom;
+}
+.d2-pixel-town.relay-camp .town-facade {
+ clip-path:none;
+ filter:drop-shadow(0 5px 3px #100d1fc9);
+}
+.d2-pixel-town.relay-camp .town-board-toolbar,
+.d2-pixel-town.relay-camp .town-board-hint {background:#101729ed;color:#ffe3ab}
+.d2-pixel-town.relay-camp .town-building span {background:#18182bec;color:#ffe6b2;border:1px solid #bb8950}
+.gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield .gc-memory-board button {
+ min-width:0!important; min-height:0!important; font-size:clamp(12px,4dvh,26px)!important;
+}
+@media(max-height:550px) {
+ .gc-furniture-viewport .gc-hobby[data-camp].is-live>.gc-game-hero,
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-game-progress,
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield>p:not(.gc-game-status) {display:none}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield .gc-memory-board {
+  width:min(98%,calc((100dvh - 144px)*2));grid-template-columns:repeat(8,minmax(0,1fr));gap:3px
+ }
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-memory-board button small {display:none}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield .gc-party-board.reversi {width:calc(100dvh - 140px)}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield :is(.gc-party-board.connectfour,.gc-party-columns) {width:calc((100dvh - 180px)*1.16)}
+}
+@media(max-height:550px) {
+ .gc-furniture-viewport .gc-hobby[data-camp].is-live>.gc-game-seats {padding-right:135px}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield {gap:1px;padding:0}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield>.gc-game-status {display:none}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-playfield>.gc-party {gap:1px}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-party-board {padding:3px;border-width:4px!important}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-reaction-buttons {width:min(90%,60dvh);min-height:0;flex:0 0 49dvh;padding:5px;gap:3px}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-reaction-buttons button {min-height:0!important}
+ .gc-furniture-viewport .gc-hobby[data-camp] .gc-darts-board {min-height:0;height:calc(100dvh - 100px)}
+}

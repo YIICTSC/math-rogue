@@ -1,3 +1,4 @@
+import {laneLayout,timingStats,suggestOffset,precisionStep} from "./performance";
 import {FurnitureTitle} from '../../mini-games/gakuro-craft/FurniturePresentation';
 import useGameAudio from '../../mini-games/gakuro-craft/useGameAudio';
 import ExpeditionPanel from '../../mini-games/gakuro-craft/ExpeditionPanel';
@@ -59,13 +60,19 @@ export default function RhythmPanel({
   t: (s: string) => string;
   send: (c: GameCommand) => void;
 }) {
+  const [mirror,setMirror]=useState(false);
+  const scratchLane=mirror?0:3;
+  const precision=useRef({chain:0,best:0,burst:0});
+  const taps=useRef<number[]>([]);
+  const [report,setReport]=useState<number[]>([]);
+  const [suggestion,setSuggestion]=useState<number>();
   const r = g.rhythm!,
     seat = g.players.indexOf(selfId),
     leader = seat === 0,
     song = rhythmSong(r.song)!,
     notes = useMemo(
-      () => rhythmChart(song, r.difficulty, r.length, r.chartVersion ?? 1),
-      [r.song, r.difficulty, r.length, r.chartVersion],
+      () => laneLayout(rhythmChart(song, r.difficulty, r.length, r.chartVersion ?? 1),mirror),
+      [r.song, r.difficulty, r.length, r.chartVersion, mirror],
     );
   const [query, setQuery] = useState(""),
     [theme, setTheme] = useState("all"),
@@ -84,7 +91,7 @@ export default function RhythmPanel({
     [hud, setHud] = useState({
       time: -4,
       score: 0,
-      combo: 0,
+      combo: 0, chain:0, accuracy:0,
       gauge: 100,
       label: "",
       delta: 0,
@@ -230,6 +237,11 @@ export default function RhythmPanel({
     if (edge === "down") result.heads[index] = grade;
     else result.tails[index] = grade;
     awardRhythm(result, grade);
+    const sync=precision.current;
+    sync.chain=precisionStep(sync.chain,grade);
+    sync.best=Math.max(sync.best,sync.chain);
+    if(sync.chain&&sync.chain%8===0)sync.burst=performance.now();
+    if(edge==="down"&&grade!==4)taps.current.push(Math.round((at-n.time)*1000));
     feedback.current = {
       text: ["", "PERFECT", "GREAT", "GOOD", "MISS"][grade],
       at: performance.now(),
@@ -280,8 +292,13 @@ export default function RhythmPanel({
         index = i;
       }
     }
-    if (lane === 3) scratch.current?.setActive(true);
-    else audioService.playRpgRhythmHit(lane, false, rhythmHitVolume(index >= 0 ? notes[index].velocity ?? rhythmPadVolume(song) : rhythmPadVolume(song)));
+    if (lane === scratchLane) scratch.current?.setActive(true);
+    else {
+      const perfect=index>=0&&distance<=.045;
+      const intensity=index<0?0.25:perfect?1:.75;
+      const velocity=notes[index]?.velocity??rhythmPadVolume(song);
+      audioService.playRpgRhythmHit(mirror?3-lane:lane,perfect,intensity*rhythmHitVolume(velocity));
+    }
     if (index < 0) {
       for (let i = 0; i < notes.length; i++) {
         const n = notes[i];
@@ -305,7 +322,7 @@ export default function RhythmPanel({
   };
   const up = (lane: number) => {
     pressed.current.delete(lane);
-    if (lane === 3) scratch.current?.setActive(false);
+    if (lane === scratchLane) scratch.current?.setActive(false);
     const index = held.current.get(lane);
     held.current.delete(lane);
     if (index === undefined) return;
@@ -398,6 +415,8 @@ export default function RhythmPanel({
     let raf = 0,
       last = performance.now(),
       paintAt = 0;
+    const background = document.createElement("canvas");
+    let lastArt: HTMLImageElement | undefined, lastFever: boolean | undefined;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const frame = (now: number) => {
       const reduceMotion = motionQuery.matches;
@@ -417,6 +436,8 @@ export default function RhythmPanel({
         if (session.current !== g.key + ":" + rr.run) {
           session.current = g.key + ":" + rr.run;
           model.current = newRhythmResult(notes.length);
+          taps.current=[];
+          precision.current={chain:0,best:0,burst:0};
           held.current.clear();
           pressed.current.clear();
           scratch.current?.setActive(false);
@@ -463,6 +484,7 @@ export default function RhythmPanel({
           ) {
             if (!result.heads[i]) {
               result.heads[i] = 4;
+              precision.current.chain=0;
               awardRhythm(result, 4);
               feedback.current = { text: "MISS", at: now, delta: 0 };
             }
@@ -472,6 +494,7 @@ export default function RhythmPanel({
               time > notes[i].end! + 0.17
             ) {
               result.tails[i] = 4;
+              precision.current.chain=0;
               awardRhythm(result, 4);
               held.current.delete(notes[i].lane);
               feedback.current = { text: "MISS", at: now, delta: 0 };
@@ -488,22 +511,31 @@ export default function RhythmPanel({
               : (1 + Math.cos(rhythmBeatPhase(song, time) * Math.PI * 2)) / 2,
             result = model.current;
           if (canvas.current!.height !== height) canvas.current!.height = height;
-          ctx.clearRect(0, 0, width, height);
-          const bg = ctx.createLinearGradient(0, 0, 0, height);
-          bg.addColorStop(0, result.combo >= 30 ? "#26183f" : "#0b182d");
-          bg.addColorStop(1, "#122d3c");
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, width, height);
-          if (stageArt.current) {
-            const image = stageArt.current;
-            const scale = Math.max(width / image.width, height / image.height);
-            ctx.globalAlpha = 0.38;
-            ctx.drawImage(image, (width-image.width*scale)/2, (height-image.height*scale)/2, image.width*scale, image.height*scale);
-            ctx.globalAlpha = 1;
+          // Resize and tint stage art once per layout or fever transition.
+          const fever = result.combo >= 30;
+          if (background.height !== height || lastArt !== stageArt.current || lastFever !== fever) {
+            background.width = width;
+            background.height = height;
+            lastArt = stageArt.current;
+            lastFever = fever;
+            const layer = background.getContext("2d")!;
+            const bg = layer.createLinearGradient(0, 0, 0, height);
+            bg.addColorStop(0, fever ? "#26183f" : "#0b182d");
+            bg.addColorStop(1, "#122d3c");
+            layer.fillStyle = bg;
+            layer.fillRect(0, 0, width, height);
+            if (stageArt.current) {
+              const image = stageArt.current;
+              const scale = Math.max(width / image.width, height / image.height);
+              layer.globalAlpha = 0.38;
+              layer.drawImage(image, (width-image.width*scale)/2, (height-image.height*scale)/2, image.width*scale, image.height*scale);
+              layer.globalAlpha = 1;
+            }
+            const veil = layer.createLinearGradient(0,0,0,height);
+            veil.addColorStop(0,"#080e2280"); veil.addColorStop(0.8,"#080e22c0"); veil.addColorStop(1,"#080e22");
+            layer.fillStyle = veil; layer.fillRect(0,0,width,height);
           }
-          const veil = ctx.createLinearGradient(0,0,0,height);
-          veil.addColorStop(0,"#080e2280"); veil.addColorStop(0.8,"#080e22c0"); veil.addColorStop(1,"#080e22");
-          ctx.fillStyle = veil; ctx.fillRect(0,0,width,height);
+          ctx.drawImage(background, 0, 0);
           for (let lane = 0; lane < 4; lane++) {
             ctx.fillStyle = colors[lane];
             ctx.globalAlpha = pressed.current.has(lane)
@@ -540,12 +572,23 @@ export default function RhythmPanel({
                   : hit - ((n.time - time) / travel) * hit,
               tail =
                 n.end !== undefined ? hit - ((n.end - time) / travel) * hit : y;
+            // A bridge connects simultaneous taps, including mirrored patterns.
+            const prev=notes[i-1];
+            if(prev?.time===n.time&&!result.heads[i-1]){
+              ctx.fillStyle="#fff2ab";
+              ctx.fillRect(prev.lane*100+50,y-2,(n.lane-prev.lane)*100,4);
+            }
             if (n.end !== undefined) {
               ctx.fillStyle = colors[n.lane];
               ctx.globalAlpha = 0.4;
               ctx.fillRect(x + 15, tail, 40, Math.max(0, y - tail));
               ctx.globalAlpha = 1;
               ctx.fillRect(x + 10, tail, 50, 7);
+              if(held.current.get(n.lane)===i){
+                ctx.fillStyle="#fff";
+                ctx.fillRect(x+32,tail,6,Math.max(0,y-tail));
+                for(let py=tail+12;py<y;py+=30)ctx.fillRect(x+21,py,28,3);
+              }
             }
             ctx.shadowColor = colors[n.lane];
             ctx.shadowBlur = 12;
@@ -555,6 +598,14 @@ export default function RhythmPanel({
             ctx.shadowBlur = 0;
             ctx.fillStyle = "#fff9";
             ctx.fillRect(x + 3, y - 5, 64, 3);
+          }
+          if(!reduceMotion&&result.combo>=10){
+            const beat=rhythmBeatPhase(song,time);
+            ctx.save();
+            ctx.globalAlpha=.24+.32*(1-(beat-Math.floor(beat)));
+            ctx.fillStyle=result.combo>=30?"#ffd466":"#6afcff";
+            ctx.fillRect(0,0,5,height);ctx.fillRect(width-5,0,5,height);
+            ctx.restore();
           }
           for (let lane = 0; lane < 4; lane++) {
             ctx.fillStyle = colors[lane];
@@ -586,6 +637,18 @@ export default function RhythmPanel({
             ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(2,0);ctx.lineTo(0,5);ctx.lineTo(-2,0);ctx.closePath();ctx.fill();ctx.restore();
           }
           ctx.globalAlpha = 1;
+          const burstAge=(now-precision.current.burst)/640;
+          if(precision.current.burst>0&&!reduceMotion&&burstAge<1){
+            ctx.save();
+            ctx.globalAlpha=(1-burstAge)*.85;
+            ctx.fillStyle="#ffe296";
+            for(let j=0;j<24;j++){
+              const x=200+Math.cos(j*2.4)*(50+burstAge*180);
+              const y=hit*(1-burstAge*(.55+.42*(j%4)/3));
+              ctx.fillRect(x,y,3,8);
+            }
+            ctx.restore();
+          }
           if (serverTime < 0) {
             ctx.fillStyle = "#fff";
             ctx.font = `bold ${Math.min(68,height*0.16)}px sans-serif`;
@@ -603,7 +666,8 @@ export default function RhythmPanel({
             score: Math.round(
               (result.raw / Math.max(1, chartUnits(notes) * 1000)) * 1e6,
             ),
-            combo: result.combo,
+            combo: result.combo, chain:precision.current.chain,
+            accuracy: Math.round(result.raw/Math.max(1,result.perfect+result.great+result.good+result.miss))/10,
             gauge: result.gauge,
             label: now - feedback.current.at < 650 ? feedback.current.text : "",
             delta: feedback.current.delta,
@@ -618,7 +682,7 @@ export default function RhythmPanel({
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [songKey, g.key, song.duration]);
+  }, [songKey, g.key, song.duration, mirror]);
   useEffect(() => {
     if (g.phase !== "playing") scratch.current?.setActive(false);
     if (g.phase === "finished") {
@@ -628,6 +692,8 @@ export default function RhythmPanel({
         marker = `${g.key}:${r.run}`;
       if (result && finished.current !== marker) {
         finished.current = marker;
+        setReport([...taps.current]);
+        setSuggestion(suggestOffset(taps.current,offset));
         setRecord(
           saveRhythmRecord(
             r.song,
@@ -725,7 +791,7 @@ export default function RhythmPanel({
                     : "むずかしい",
               )}{" "}
               · {Math.max(0, Math.floor(hud.time))}/{Math.ceil(duration)}s ·{" "}
-              {hud.score.toLocaleString()}
+              {hud.score.toLocaleString()} · {hud.accuracy.toFixed(1)}%
             </small>
             <progress
               max={100}
@@ -755,7 +821,8 @@ export default function RhythmPanel({
         </header>
         <div className="rpg-rhythm-stage">
           <div className="rpg-rhythm-stage-aura" aria-hidden="true" />
-          <div className="rpg-rhythm-fever" aria-hidden="true">{hud.combo >= 30 ? "✦ FEVER ✦" : "ASTRAL SYMPHONY"}</div>
+          <div className="rpg-rhythm-fever" aria-hidden="true">{hud.combo >= 30 ? "✦ FEVER ✦" : "SYNC"} · {Math.floor(hud.chain/8)} ★
+            <span className="rhythm-sync">{Array.from({length:8},(_,i)=><i key={i} data-lit={i<(hud.chain%8|| (hud.chain?8:0))}/>)}</span></div>
           <canvas
             ref={canvas}
             width={400}
@@ -805,8 +872,8 @@ export default function RhythmPanel({
             <button
               key={key}
               style={{ "--lane": colors[lane] } as React.CSSProperties}
-              aria-label={lane === 3 ? t("楽曲スクラッチ") : t("レーン") + " " + (lane + 1)}
-              title={lane === 3 ? t("押している間、楽曲をスクラッチ") : undefined}
+              aria-label={lane === scratchLane ? t("楽曲スクラッチ") : t("レーン") + " " + (lane + 1)}
+              title={lane === scratchLane ? t("押している間、楽曲をスクラッチ") : undefined}
               onPointerDown={(e) => {
                 e.preventDefault();
                 e.currentTarget.setPointerCapture(e.pointerId);
@@ -823,7 +890,7 @@ export default function RhythmPanel({
               }}
             >
               {key}
-              <small>{lane === 3 ? t("スクラッチ") : ["←", "↓", "↑"][lane]}</small>
+              <small>{lane === scratchLane ? t("スクラッチ") : ["←", "↓", "↑", "→"][lane]}</small>
             </button>
           ))}
         </div>
@@ -848,6 +915,12 @@ export default function RhythmPanel({
             )}
           </h4>
           <b>{g.scores[seat].toLocaleString()} / 1,000,000</b>
+          <p>BEST PERFECT CHAIN · {precision.current.best}　★ {Math.floor(precision.current.best/8)}</p>
+          {report.length>0&&<TimingReport samples={report}/>}
+          {suggestion!==undefined&&suggestion!==offset&&<button onClick={()=>{
+            setOffset(suggestion);setSuggestion(undefined);
+            try{localStorage.setItem("rpg-rhythm-offset-v1",String(suggestion));}catch{}
+          }}>{t("おすすめのタイミングを適用")} · {suggestion} ms</button>}
           <p>
             {result.miss === 0
               ? result.great === 0 && result.good === 0
@@ -953,6 +1026,10 @@ export default function RhythmPanel({
           <span>{offset}ms</span>
         </label>
       </div>
+      <p>{t("PERFECTを8回連続で星を獲得。光の線は同時押しの合図！")}</p>
+      <button className="rhythm-mirror" aria-pressed={mirror} onClick={()=>setMirror(v=>!v)}>
+        ⇆ {t("譜面を左右反転")} · {mirror?"ON":"OFF"}
+      </button>
       <div className="rpg-rhythm-actions">
         <button
           disabled={!loaded}
@@ -1068,4 +1145,15 @@ export default function RhythmPanel({
       </details>
     </section>
   );
+}
+
+function TimingReport({samples}:{samples:number[]}){
+ const {early,late,center,bias}=timingStats(samples);
+ return <div className="rhythm-timing">
+  <div>FAST {early}　 ·　 ±15 ms {center}　 ·　 LATE {late}</div>
+  <div className="rhythm-distribution" aria-hidden="true">
+   {[early,center,late].map((n,i)=><i key={i} style={{flex:n}}/>)}
+  </div>
+  <small>MEDIAN {bias>0?"+":""}{bias} ms</small>
+ </div>;
 }

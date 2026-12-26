@@ -11,7 +11,7 @@ export const EXTRA_ITEMS:Record<string,Omit<SchoolItem,'id'>>={
 };
 export const EXTRA_ITEM_SPRITES:Record<string,number>={SUPPLY_RAIN_WAND:0,SUPPLY_WHISTLE:1,SUPPLY_CRANE:2,SUPPLY_LENS:3,SUPPLY_RAINCOAT:4,SUPPLY_MAT:5,SUPPLY_REPAIR:6,SUPPLY_MEDAL:7};
 export const EXTRA_ENEMIES:Record<string,{sprite:number;name:string;en:string;type:string}>={MIMIC:{sprite:8,name:'びっくり宝箱',en:'Surprise chest',type:'GOLEM'},UMBRELLA:{sprite:9,name:'夜ふかし傘おばけ',en:'Night umbrella',type:'GHOST'},MUD:{sprite:10,name:'どろんこ長ぐつ',en:'Muddy boot',type:'SLIME'},SPROUT:{sprite:11,name:'元気な芽ばえ',en:'Lively sprout',type:'MANDRAKE'}};
-export const TOWN_SERVICES=[{kind:'INN',x:3,y:3,name:'川辺の宿',en:'Riverside inn',sprite:12},{kind:'SMITH',x:7,y:3,name:'工作工房',en:'Craft smith',sprite:13},{kind:'BANK',x:3,y:6,name:'郵便・預かり所',en:'Mail and savings',sprite:14},{kind:'SHOP',x:7,y:6,name:'旅のお店',en:'Travel shop',sprite:14},{kind:'FESTIVAL',x:5,y:4,name:'町のお祭り',en:'Town festival',sprite:15}];
+export const TOWN_SERVICES=[{kind:'INN',x:3,y:3,name:'川辺の宿',en:'Riverside inn',sprite:12},{kind:'SMITH',x:7,y:3,name:'工作工房',en:'Craft smith',sprite:13},{kind:'BANK',x:3,y:6,name:'郵便・預かり所',en:'Mail and savings',sprite:14},{kind:'SHOP',x:7,y:6,name:'旅のお店',en:'Travel shop',sprite:14},{kind:'FESTIVAL',x:5,y:4,name:'遊びの天幕',en:'Game tent',sprite:15}];
 export function journeyLayout(width:number,height:number,town:boolean,variant:number){
  const map=Array.from({length:height},()=>Array(width).fill('WALL'));
  const floor=(x:number,y:number)=>{if(map[y]?.[x]!==undefined)map[y][x]='FLOOR';};
