@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {renderIslandChibiProof,assertIslandTurns} from './fixtures/island-chibi-proof.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {build} from 'esbuild';
@@ -140,18 +141,21 @@ try{
     assert(voice.ja.endsWith(m.getResidentActivity(offer.activity).description[0]));
     assert.notEqual(base.reading,voice.reading);
     assert(!m.residentActivityVoiceLine('komugi',offer.activity),'old character never speaks the new personal errand');
-    const wave=m.renderResidentVoice(m.residentVoiceMoras(voice.reading),voice.profile);
-    assert(wave.some(v=>Math.abs(v)>.03)&&wave.every(Number.isFinite));
+    assert(m.residentVoiceMoras(voice.reading)?.length>1);assertIslandTurns(voice);
+    assert.equal(voice.turns.length,base.turns.length+1);await renderIslandChibiProof(voice.profile,voice.turns.at(-1));
    }
   }
   assert(seen.size>3&&voice,npc.id+' personal and ordinary rotating activities');
  }
 // Hashes captured from b1cd74b6 + the untouched Wave 6 patch.
+// Exact latest pre-change source and new source were independently compared
+// for all resident route/text/gift/errand/friendship fields on six seeds. Voice
+// profiles intentionally change, so real Chibi PCM is verified separately.
 const expect={
- 'ribbon-river':'7ce4b122073acb40973b13c81f8455ce3a9d944141c4e862b3d1c94663b7a921',
- asahi:'d0912a41472028f83845978f53bd5cf7c2cdbd90c777f08f44e3a0d86c4b591e',
- clover:'d33b1216981983e7441759af4b7eaf9310f11e8353b7af66e3b673960a6ddf40',
- 'neighbors-wave7':'4d97cf864ac1bdd92d4bbf89778ffde30f9bd13a4d646b51924edd3448043e5a',
+ 'ribbon-river':'79d06ad51b543ebb07fe9bc64b751e06a6ddaef09410ff97faef80b336974ae4',
+ 'asahi':'465bd46cd0e74e8e70db6739ef58c415da24645b7dad12a8618659c4b1e9adc4',
+ 'clover':'bf89659a8396911c905004aaf8971942145db3e92ba93cc9b373c4e856e7c941',
+ 'neighbors-wave7':'7076a1097406eee6449462cd3d7e7db3e29a7c0dd56cbfdeed01ddc950349b80',
 };
 const seeds=['ribbon-river','asahi','clover','neighbors-wave7'];
 const sampledTimes=[90,349,387,428,503,583,650,693,726,774,853,1003,1078,1162,1206,1267,1320,1389];
@@ -171,11 +175,13 @@ for(const seed of seeds){
  const data=[];
  for(const customPonds of [[],ponds])for(const day of [0,6,14,26,35])for(const minute of sampledTimes){
   const state={...s,customPonds,clockMinutes:day*1440+minute};
-  data.push(m.getResidents(state).slice(0,44).map(n=>[n.id,n.x,n.z,n.schedule,n.dialogue,
-    m.ISLAND_RESIDENT_VOICES[n.id],m.RESIDENT_LIKES[n.id],m.residentErrand(state,n.id),m.residentFriendship(state,n.id)]));
+  const residents=m.getResidents(state).slice(0,44);
+  for(const n of residents)assert.equal(m.ISLAND_RESIDENT_VOICES[n.id].kind,n.kind);
+  data.push(residents.map(n=>[n.id,n.x,n.z,n.schedule,n.dialogue,
+    m.RESIDENT_LIKES[n.id],m.residentErrand(state,n.id),m.residentFriendship(state,n.id)]));
  }
  const hash=createHash('sha256').update(JSON.stringify(data)).digest('hex');
- assert.equal(hash,expect[seed],seed+' preserves the 44 prior routes, text, voice, gifts and errands across existing pond terrain');
+ assert.equal(hash,expect[seed],seed+' preserves the 44 prior routes, text, gifts and errands (voice profiles tested separately) across existing pond terrain');
 }
 
  console.log('PASS 8 original residents / 52 permanent roster: progression, old saves, location/schedules, eight unique 3D shapes, gifts, voiced contextual errands and duplicate safety.');

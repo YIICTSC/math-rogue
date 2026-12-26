@@ -55,7 +55,9 @@ try{
    await opener.focus();await page.keyboard.press('Enter');
    const dialog=page.getByRole('dialog',{name:q.dialog,exact:true});await dialog.waitFor();
    await b(q.close,dialog).waitFor();
-   const dialogue=dialog.locator('blockquote');assert((await dialogue.textContent()).trim().length>6,'caption available without audio');
+   const dialogue=dialog.locator('blockquote');assert((await dialogue.textContent()).trim().length>0,'visible first authored caption available without audio');
+   assert.equal(await dialog.locator('[data-resident-page]').getAttribute('data-resident-page'),'1');
+   assert(await dialog.locator('[data-island-resident-next]').isEnabled(),'next authored utterance available');
    const pos=await field.getAttribute('data-island-pose');
    const contained=()=>dialog.evaluate(el=>el.contains(document.activeElement));
    const record=(okay,when)=>{if(!okay)failed.push(q.lang+': '+when);};

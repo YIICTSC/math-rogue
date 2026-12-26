@@ -1,4 +1,5 @@
-import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
+import {primeIslandResidentVoice} from './islandResidentChibi';
+import {useIslandResidentVoice} from './useIslandResidentVoice';
 import {ISLAND_RESIDENT_VOICES} from './islandResidentVoice';
 import {residentFestival,residentFestivalSession,RESIDENT_FESTIVAL_HOSTS,RESIDENT_FESTIVAL_MOOD_LINE,type ResidentFestivalContext} from './islandResidentFestivals';
 import type {ResidentLifeMood} from './residentLifeContext';
@@ -14,10 +15,10 @@ import {FESTIVALS,festivalDate,festivalIsLive,festivalPattern,type Festival,type
 import {FESTIVAL_MUSIC,scheduleFestivalMusic,type FestivalMusicId} from './islandFestivalMusic';
 import './islandFestivalCalendar.css';
 export type Result='recorded'|'replayed'|'retry'|'stale'|'save-failed';
-type Props={state:FestivalDateSource&{festivalJournal?:FestivalLedger};lang:0|1|2;sound:boolean;
+type Props={state:FestivalDateSource&{festivalJournal?:FestivalLedger};lang:0|1|2;sound:boolean;residentVoiceEnabled?:boolean;
  residentCalendar?:Omit<ResidentFestivalContext,'weekday'>;
  onFinish:(id:string,variant:number,moves:readonly number[])=>Result;initial?:string;onLocate?:(id:string)=>void;onWear?:(value:FestivalRibbon|undefined)=>'done'|'stale'|'save-failed'};
-export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLocate,onWear,residentCalendar}:Props){
+export function IslandFestivalCalendar({state,lang,sound,residentVoiceEnabled=sound,onFinish,initial,onLocate,onWear,residentCalendar}:Props){
  const L=(a:string,b:string,c:string)=>[a,b,c][lang],now=festivalDate(state);
  const [harborTrial,nextHarborTrial]=useState(0);
  const [tab,setTab]=useState('today'),[month,setMonth]=useState(now.month);
@@ -28,15 +29,11 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
  useEffect(()=>{if(!sound){stop.current?.();setSong(undefined);}},[sound]);
  const [wearResult,setWearResult]=useState<'done'|'stale'|'save-failed'>();
  const stamps=state.festivalJournal?.stamps??[];
- const [hostMood,setHostMood]=useState<ResidentLifeMood>(),[hostSpeak,setHostSpeak]=useState(false);
- const hostVoice=useRef<AbortController>(undefined);
- function stopHostVoice(){
-  hostVoice.current?.abort();
-  hostVoice.current=undefined;
-  setHostSpeak(false);
- }
- useEffect(()=>()=>hostVoice.current?.abort(),[]);
- useEffect(()=>{if(!sound)stopHostVoice();},[sound]);
+ const [hostMood,setHostMood]=useState<ResidentLifeMood>();
+ const hostVoice=useIslandResidentVoice(residentVoiceEnabled);
+ const hostSpeak=hostVoice.state==='preparing'||hostVoice.state==='speaking';
+ const stopHostVoice=hostVoice.stop;
+ useEffect(()=>{stopHostVoice();},[lang,stopHostVoice]);
  const session=(id:string)=>{
   const event=residentFestival(id);
   return event&&residentCalendar?residentFestivalSession(event,{...residentCalendar,weekday:now.weekday}):undefined;
@@ -71,14 +68,12 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
   stop.current=scheduleFestivalMusic(ctx,id,()=>setSong(undefined));setSong(id);
  }
  function hearHost(host:keyof typeof RESIDENT_FESTIVAL_HOSTS,mood:ResidentLifeMood){
-  if(!sound)return;
-  if(hostVoice.current){stopHostVoice();return;}
-  const controller=new AbortController();
-  hostVoice.current=controller;setHostSpeak(true);
-  const reading=RESIDENT_FESTIVAL_MOOD_LINE[mood][2].replace(/[「」]/g,'').replace(/きょうは/g,'きょうわ');
-  void speakAuthoredConversation(reading,ISLAND_RESIDENT_VOICES[host],controller.signal).finally(()=>{
-   if(hostVoice.current===controller){hostVoice.current=undefined;setHostSpeak(false);}
-  });
+  if(!residentVoiceEnabled)return;
+  if(hostSpeak){stopHostVoice();return;}
+  const [ja,english,kana]=RESIDENT_FESTIVAL_MOOD_LINE[mood];
+  const reading=kana.replace(/[「」]/g,'').replace(/きょうは/g,'きょうわ');
+  primeIslandResidentVoice();
+  hostVoice.play(ISLAND_RESIDENT_VOICES[host],{ja,kana,english,reading});
  }
  function note(n:number){
   const ctx=context();if(!ctx)return;
@@ -122,7 +117,7 @@ export function IslandFestivalCalendar({state,lang,sound,onFinish,initial,onLoca
     {pick.visitor&&<strong>{pick.visitor[lang]}</strong>}
     {hostedPick&&hostMood&&<div data-festival-host-mood={hostMood}><strong>{L('主催','Host','しゅさい')} · {RESIDENT_FESTIVAL_HOSTS[hostedPick.host][lang]}</strong>
       <p>{RESIDENT_FESTIVAL_MOOD_LINE[hostMood][lang]}</p>
-      <button type="button" data-festival-host-voice disabled={!sound} aria-pressed={hostSpeak}
+      <button type="button" data-festival-host-voice disabled={!residentVoiceEnabled} aria-pressed={hostSpeak}
        onClick={()=>hearHost(hostedPick.host,hostMood)}>{hostSpeak?L('声を止める','Stop voice','こえを とめる'):L('住人の声を聞く','Hear the host','じゅうみんの こえを きく')}</button></div>}</div></div>
    {isHarborChallenge(pick.id)?<IslandFestivalHarbor key={pick.id+':'+harborTrial} event={pick.id} day={variant} lang={lang}
      locked={!!result} onAnswer={answer=>{setMoves([...answer]);confirm(answer);}}/>:isNatureFestival(pick.id)?

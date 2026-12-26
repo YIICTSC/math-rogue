@@ -1,14 +1,20 @@
-name: Island resident voice checks
+name: Island resident Chibi voice and conversation page checks
 on:
   push:
-    branches: [main, 'codex/gakuro-island-resident-voices']
+    branches: [main, 'codex/gakuro-island-resident-voices', 'codex/gakuro-island-resident-chibi-pages', 'codex/island-rpg-resident-chibi-combined']
     paths:
       - 'src/mini-games/gakuro-island/islandResidentVoice.ts'
+      - 'src/mini-games/gakuro-island/islandResidentChibi.ts'
+      - 'src/mini-games/gakuro-island/useIslandResidentVoice.ts'
+      - 'src/mini-games/gakuro-island/residentLifeDialogue.ts'
       - 'src/mini-games/gakuro-island/IslandFriendshipPanel.tsx'
+      - 'src/mini-games/gakuro-island/islandFriendship.css'
+      - 'src/mini-games/gakuro-island/IslandFestivalCalendar.tsx'
       - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'src/rpg/conversationSpeech.ts'
       - 'src/rpg/residentVoiceSynth.ts'
-      - 'scripts/test-gakuro-island-resident-voice*.mjs'
+      - 'scripts/test-gakuro-island-resident-*.mjs'
+      - 'scripts/fixtures/island-chibi-proof.mjs'
       - '.github/workflows/island-resident-voice.yml'
   workflow_dispatch:
 permissions:
@@ -17,13 +23,25 @@ concurrency:
   group: island-resident-voice-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verify:
+  model:
+    name: Sixty distinct Chibi residents, exact authored pages, saves and online invariants
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
-      NODE_OPTIONS: --max-old-space-size=4096
+      NODE_OPTIONS: --max-old-space-size=6144
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/kotoba-chibi
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -32,9 +50,90 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node scripts/test-gakuro-island-resident-voice.mjs
-      - run: node scripts/test-conversation-clear-speech.mjs
       - run: pnpm run typecheck
+      - run: |
+          for suite in voice daily-dialogue daily-life-more seasonal-lines wave-four wave-five wave-six wave-seven wave-eight; do
+            node "scripts/test-gakuro-island-resident-$suite.mjs"
+          done
+      - run: node scripts/test-conversation-clear-speech.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-resident-voice.mjs
-      - run: node scripts/test-gakuro-island-resident-voice-browser.mjs
+      - run: |
+          node scripts/test-gakuro-island-friendship.mjs
+          node scripts/test-gakuro-island-resident-errands.mjs
+          node scripts/test-gakuro-island-resident-progression.mjs
+          node scripts/test-gakuro-island-visit-loopback.mjs
+          node scripts/test-gakuro-island-visit-cooperative-loopback.mjs
+  chromium:
+    name: Chromium normal and fallback island, real voice, festival, old saves and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/kotoba-chibi
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          QA_OUTPUT=proof/chrome-webgl node scripts/test-gakuro-island-resident-voice-browser.mjs
+          QA_OUTPUT=proof/chrome-fallback ISLAND_VOICE_FALLBACK=1 node scripts/test-gakuro-island-resident-voice-browser.mjs
+      - run: |
+          QA_OUTPUT=proof/a11y node scripts/test-gakuro-island-resident-a11y-browser.mjs
+          QA_OUTPUT=proof/old-save node scripts/test-gakuro-island-old-save-recovery-browser.mjs
+          for layout in ja en hi; do
+            QA_OUTPUT="proof/festival-$layout" FESTIVAL_CASE="$layout" node scripts/test-gakuro-island-resident-festivals-browser.mjs
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: island-resident-chibi-chromium
+          path: proof
+          if-no-files-found: ignore
+  webkit:
+    name: WebKit island, same Chibi and fallback input and five screen sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/kotoba-chibi
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: QA_OUTPUT=proof/webkit ISLAND_VOICE_BROWSER=webkit node scripts/test-gakuro-island-resident-voice-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: island-resident-chibi-webkit
+          path: proof
+          if-no-files-found: ignore

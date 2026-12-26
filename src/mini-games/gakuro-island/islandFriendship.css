@@ -46,3 +46,18 @@
 .island-resident-commands button{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;flex:1 0 auto;min-width:44px;min-height:44px;padding:.38rem .58rem;font-size:.86rem}
 .island-resident-commands button[aria-pressed=true]{background:#dcebd3;color:#193b36;border-color:#83a778}
 .island-resident-turn{display:grid;gap:.42rem;padding:.25rem 0 .12rem}
+/* One authored speech page. Stable, large controls without covering the resident. */
+.island-resident-speech{display:grid;grid-template-columns:minmax(0,1fr);gap:.18rem;align-items:center;min-width:0}
+.island-resident-speech blockquote{min-width:0;overflow-wrap:anywhere}
+.island-resident-voice-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.28rem;min-width:0}
+.island-resident-pages{display:flex;align-items:center;gap:.24rem;margin-inline-end:auto}
+.island-resident-pages span{font:700 .82rem/1 system-ui;color:#526857;min-width:2rem;text-align:center}
+.island-resident-pages button{min-width:44px;min-height:44px;padding-inline:.35rem;font-size:.82rem;font-weight:850}
+.island-resident-voice-status{font-size:.72rem;line-height:1.1;color:#526857;text-align:end;min-height:.8rem}
+.gakuro-island .island-resident-sheet{max-height:min(66dvh,100%);overflow:auto;overscroll-behavior:contain}
+.gakuro-island .island-resident-sheet:has(.island-resident-turn){max-height:min(76dvh,100%)}
+@media(orientation:landscape) and (min-width:500px){
+ .island-resident-speech{grid-template-columns:minmax(0,1fr) auto;gap:.25rem}
+ .island-resident-voice-tools{flex-wrap:nowrap}
+ .island-resident-voice-status{grid-column:1/-1}
+}

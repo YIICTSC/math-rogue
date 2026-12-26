@@ -355,7 +355,7 @@ export default function RpgOnline({
     bonusRanking,
   ];
   const incomingRequest=world?.social?.requests.find(r=>r.to===selfId);
-  const spokenLine = useConversationVoice(world, selfId, active && prefs.speech && !settingsOpen && !interactionBlocked && !world?.ended && !me?.spectator && !me?.nativeScene && !me?.life?.work && !heroOpen && !Object.values(world?.life.games || {}).some(g => g.kind === 'rhythm' && g.phase === 'playing' && g.players.includes(selfId)), languageMode);
+  const spokenLine = useConversationVoice(world, selfId, active && prefs.speech && !settingsOpen && !interactionBlocked && !world?.ended && !me?.spectator && !me?.nativeScene && !me?.life?.work && !heroOpen && !Object.values(world?.life.games || {}).some(g => g.kind === 'rhythm' && g.phase === 'playing' && g.players.includes(selfId)), languageMode, residentTarget, room.current);
   const currentTalk=world?.social?.talks.filter(t=>t.people.includes(selfId)).at(-1);
   const talkLine=spokenLine || (currentTalk&&clockNow-currentTalk.at>=0&&clockNow-currentTalk.at<currentTalk.lines.length*2600?currentTalk.lines[Math.floor((clockNow-currentTalk.at)/2600)]:undefined);
   const near =

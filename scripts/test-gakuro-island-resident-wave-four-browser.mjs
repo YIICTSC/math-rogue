@@ -29,7 +29,7 @@ try{
    window.islandUtterances=0;
    const orig=AudioBufferSourceNode.prototype.start;
    AudioBufferSourceNode.prototype.start=function(...a){
-     if(this.buffer?.sampleRate===22050&&this.buffer.numberOfChannels===1&&this.buffer.duration>1)window.islandUtterances++;
+     if(this.buffer?.sampleRate===24000&&this.buffer.numberOfChannels===1&&this.buffer.duration>1)window.islandUtterances++;
      return orig.apply(this,a);
    };
  });
