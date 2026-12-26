@@ -1132,5 +1132,29 @@
     "digest": "321f9f2f791ab235cd0257be1449fbaeb762812d08d3d7761a29eb099001fe69",
     "bytes": 850,
     "evidence": "Actual short R×3, B, A; parked rank5, ring 3,2,1,1,2,3,6, cursor3, moves2, preview3, phase0; kana pocket canvas. Three-fold opportunity is still playable."
+  },
+  "lab/pocket-dividing-pond-lab": {
+    "file": "lab--pocket-dividing-pond-lab.webp",
+    "digest": "3bde3ca52beb4a17549aecaced9583011ce4a8a68095f2f83c1cbf19a2624d2a",
+    "bytes": 2388,
+    "evidence": "Actual short variant0, age120, closed1, filled99, trail3; expanding second fence and both moving beads; pocket/JP LCD."
+  },
+  "yard/pocket-five-path-blockade": {
+    "file": "yard--pocket-five-path-blockade.webp",
+    "digest": "01b258a4a9360d7516a6925b07ee00d1702a5674cf0e1d3f81e59a01c842a45f",
+    "bytes": 614,
+    "evidence": "Actual short seed0 kana pocket, selected upper-left diamond at node0, board12102, phase0, empty-node legal links visible."
+  },
+  "lab/pocket-stair-carry-workshop": {
+    "file": "lab--pocket-stair-carry-workshop.webp",
+    "digest": "780dac668d37aa7197f7938ffb3c8e7e701d76f229cbf28b9084fb31fdd5da79",
+    "bytes": 958,
+    "evidence": "Actual short kana original LCD, first crate carried and placed, six legal moves, x5 height2, phase0, actual climb."
+  },
+  "yard/pocket-wind-sway-tower-lab": {
+    "file": "yard--pocket-wind-sway-tower-lab.webp",
+    "digest": "56122c927c5b400e0965b6633af9d32fd25fffc6c147dd2d8352032b9d867374",
+    "bytes": 1530,
+    "evidence": "Actual 390×844 short original JP LCD: finite brake used, two real blocks landed, live wind sway, third block falling before contact. Official nearest2x."
   }
 }

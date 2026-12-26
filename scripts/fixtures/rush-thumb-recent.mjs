@@ -3383,6 +3383,696 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "lab/pocket-dividing-pond-lab",
+ "shell": ".dividing-pond-lab",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-pond-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-pond-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short variant0, age120, closed1, filled99, trail3; expanding second fence and both moving beads; pocket/JP LCD.",
+ "witness": {
+  "attr": "data-pond-trail",
+  "values": [
+   "3"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "2"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "3"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "4"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "5"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "6"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "7"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "8"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "9"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "10"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "11"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "12"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "13"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 2320,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "78"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "79"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "80"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "81"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "82"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "83"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "84"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "85"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "86"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "87"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "88"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "89"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "90"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "91"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "92"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "93"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "94"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "95"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "96"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "97"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "98"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "99"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "100"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "101"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "102"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "103"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "104"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "105"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "106"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "107"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "108"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 528,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "109"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 808,
+   "until": {
+    "attr": "data-pond-age",
+    "equals": "120"
+   },
+   "after": 0
+  }
+ ],
+ "exactStart": true,
+ "tickAttr": "data-pond-age"
+},
+ {
+ "id": "yard/pocket-five-path-blockade",
+ "shell": ".five-path-blockade",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-five-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-five-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short seed0 kana pocket, selected upper-left diamond at node0, board12102, phase0, empty-node legal links visible.",
+ "witness": {
+  "attr": "data-five-selected",
+  "values": [
+   "0"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 55,
+   "after": 55
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 55,
+   "after": 55
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 55,
+   "after": 55
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-stair-carry-workshop",
+ "shell": ".stair-carry-workshop",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-carry-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-carry-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short kana original LCD, first crate carried and placed, six legal moves, x5 height2, phase0, actual climb.",
+ "witness": {
+  "attr": "data-carry-moves",
+  "values": [
+   "6"
+  ]
+ },
+ "input": [
+  {
+   "keys": [],
+   "ms": 1600,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "8"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "9"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "10"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "11"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "12"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "13"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 280,
+   "until": {
+    "attr": "data-carry-ticks",
+    "equals": "14"
+   },
+   "after": 0
+  }
+ ],
+ "exactStart": true,
+ "tickAttr": "data-carry-ticks"
+},
+ {
+ "id": "yard/pocket-wind-sway-tower-lab",
+ "shell": ".wind-sway-tower-lab",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-wind-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-wind-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual 390×844 short original JP LCD: finite brake used, two real blocks landed, live wind sway, third block falling before contact. Official nearest2x.",
+ "witness": {
+  "attr": "data-wind-fall",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 136,
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 17,
+   "after": 0
+  }
+ ],
+ "windReplay": true,
+ "exactStart": true,
+ "tickAttr": "data-wind-age",
+ "windWarmup": 10
+},
+ {
  "id": "yard/pocket-klein-corridor-trail",
  "shell": ".klein-corridor-trail",
  "mode": "short",

@@ -162,6 +162,18 @@ export const pocketDistributions = [
   { core: 'arcade/symmetry-ring-workshop/core.wasm', required: true, notices: [
     'arcade/symmetry-ring-workshop/COPYING.txt', 'arcade/symmetry-ring-workshop/SOURCE.txt', 'arcade/symmetry-ring-workshop/BUILD.txt',
   ]},
+  { core: 'arcade/dividing-pond-lab/core.wasm', required: true, notices: [
+    'arcade/dividing-pond-lab/COPYING.txt', 'arcade/dividing-pond-lab/SOURCE.txt', 'arcade/dividing-pond-lab/BUILD.txt',
+  ]},
+  { core: 'arcade/five-path-blockade/core.wasm', required: true, notices: [
+    'arcade/five-path-blockade/COPYING.txt', 'arcade/five-path-blockade/SOURCE.txt', 'arcade/five-path-blockade/BUILD.txt',
+  ]},
+  { core: 'arcade/stair-carry-workshop/core.wasm', required: true, notices: [
+    'arcade/stair-carry-workshop/COPYING.txt', 'arcade/stair-carry-workshop/SOURCE.txt', 'arcade/stair-carry-workshop/BUILD.txt',
+  ]},
+  { core: 'arcade/wind-sway-tower-lab/core.wasm', required: true, notices: [
+    'arcade/wind-sway-tower-lab/COPYING.txt', 'arcade/wind-sway-tower-lab/SOURCE.txt', 'arcade/wind-sway-tower-lab/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

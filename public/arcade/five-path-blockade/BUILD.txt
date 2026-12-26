@@ -1,0 +1,7 @@
+Five-Path Blockade reproducible WebAssembly
+Source: vendor/learning-rogue-five-path-blockade/five.cpp
+Build: sh scripts/build-five-path-blockade.sh
+Clang/LLD 19, C++17, freestanding wasm32, no runtime imports; actual same source native:
+FIVE_NATIVE=1 sh scripts/build-five-path-blockade.sh /tmp/five-path-native
+Node proof: node scripts/test-five-path-blockade-native.mjs /tmp/five-path-native public/arcade/five-path-blockade/core.wasm
+Source attribution and license in SOURCE.txt and COPYING.txt.

@@ -1,0 +1,6 @@
+Deterministic homemade 1-block carrying and staircase puzzle; no external game binary.
+Use clang-19 and lld-19, wasm32, no imports, no libc: sh scripts/build-stair-carry.sh /tmp/carry.wasm
+Native cross-check: CARRY_NATIVE=1 sh scripts/build-stair-carry.sh /tmp/carry-native
+node scripts/test-stair-carry-core.mjs /tmp/carry-native /tmp/carry.wasm
+Browser: CARRY_TEMP_WASM=/tmp/carry.wasm CARRY_PROOF=carry-proof node scripts/test-stair-carry-browser.mjs
+All rendering is original pixel rectangles; no sound, no upstream graphics or ROM.

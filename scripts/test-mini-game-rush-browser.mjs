@@ -179,6 +179,10 @@ const expected=[
  "lab/pocket-timed-signal-junction",
  "lab/pocket-knight-caravan-crossing",
  "lab/pocket-symmetry-ring-workshop",
+ "lab/pocket-dividing-pond-lab",
+ "yard/pocket-five-path-blockade",
+ "lab/pocket-stair-carry-workshop",
+ "yard/pocket-wind-sway-tower-lab",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
