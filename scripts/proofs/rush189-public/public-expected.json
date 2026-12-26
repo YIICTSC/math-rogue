@@ -1,0 +1,2441 @@
+{
+  "head": "45efb76b0ff3eb0c34c56c95f77adb76ed532aae",
+  "parent": "ddc573b0b28d9e6caf4d42f445b5f2bf95c40425",
+  "tree": "8393e6089e21e158b31835bd73090eefeb280dae",
+  "manifestVersion": "8511b7ae620f98fd",
+  "packCounts": {
+    "visual-elementary": 6502,
+    "visual-high-school": 1732,
+    "visual-magic": 3343,
+    "audio-common": 6364,
+    "audio-high-school": 3430,
+    "audio-magic": 6805
+  },
+  "packVersions": {
+    "visual-elementary": "c2275a3e31e38b93",
+    "visual-high-school": "4a533b1b351c8863",
+    "visual-magic": "f57986935146fed3",
+    "audio-common": "8a3f1a27571c2332",
+    "audio-high-school": "e4877d6c6381d4df",
+    "audio-magic": "0cccf3fd4342207a"
+  },
+  "voiceCounts": {
+    "public/sfx/table-declarations": {
+      "count": 2314,
+      "actors": 26,
+      "tree": "80df6635aeb9d9d273bcc2999a23b17a2ce19f49",
+      "sampleCount": 52
+    },
+    "public/sfx/card-club-recommended-declarations": {
+      "count": 2626,
+      "actors": 26,
+      "tree": "6a055b0442f9274aa5b64fd8bb89678bca62f114",
+      "sampleCount": 52
+    }
+  },
+  "protectedTrees": {
+    "public/sprites/rechronicle": "0cae78963d733fa5fc31701cf7a27e01ae8b3d88",
+    "public/bgm": "c2c889332d51e2ab4f229e7dcc390f94aaf75fa0",
+    "public/bgm-new": "3ed592fb9d712687530b92a94427a17ed6793917",
+    "public/web-audio": "d2689f355ba7fd89a2535ba7121b2940f54f4c7f",
+    "public/sfx": "3e68c2b624095fc47685dff4ff6a6093266c60c7",
+    "public/sfx/table-declarations": "80df6635aeb9d9d273bcc2999a23b17a2ce19f49",
+    "public/sfx/card-club-recommended-declarations": "6a055b0442f9274aa5b64fd8bb89678bca62f114",
+    "public/sprites/card-club/tutorial": "439239b37f5730e3aee4721d36d90d78ea9f4522",
+    "public/kotoba-chibi": "28348db4c070de0d71317b3223e757b908d0cd67",
+    "src/mini-games/card-club": "88ae7889b2ea6bff4feb22a93b89834aca75bfc4"
+  },
+  "assets": [
+    {
+      "path": "arcade/klein-corridor-trail/BUILD.txt",
+      "git": "f1b1ca78aca3610068969a5435268f597c7daa87",
+      "category": "new-arcade",
+      "bytes": 740,
+      "sha256": "ae6292cb464a6c24f4d531a093ac367d539a733d4561729dbfcd941ef7e904a1"
+    },
+    {
+      "path": "arcade/klein-corridor-trail/COPYING.txt",
+      "git": "a247757dadbd7046ecaff256bbd5574963cd3c74",
+      "category": "new-arcade",
+      "bytes": 1071,
+      "sha256": "1bf2e339814710187d4650f0cf7eb04d0e673c13cbc3af5b0573dd7e6e27bf3c"
+    },
+    {
+      "path": "arcade/klein-corridor-trail/SOURCE.txt",
+      "git": "b42f024fe9f8a073d57726abb6b2c9657ae7fc69",
+      "category": "new-arcade",
+      "bytes": 890,
+      "sha256": "fd06f69059322f9e80003fd0f6f9bba8c53c869f869574200fab9c3000a9ad79"
+    },
+    {
+      "path": "arcade/klein-corridor-trail/core.wasm",
+      "git": "862db4e6edf11e075d51998b138d7ba5abc815a1",
+      "category": "new-arcade",
+      "bytes": 3427,
+      "sha256": "a4d0d823a2c0401c2a916c5b60aa57c3fd793c4610c4a2cbef8b3f88b76ca192"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-klein-corridor-trail.webp",
+      "git": "ed248dfd7842c0be372002c6da5aac5c96e2bcd5",
+      "category": "new-arcade",
+      "bytes": 1604,
+      "sha256": "1225e978b7452f1f624635f17cb6ba15eb6674a17754d8f9f94ee2829b2e9c0e"
+    },
+    {
+      "path": "arcade/timed-signal-junction/BUILD.txt",
+      "git": "868d9804836980691fdae933649356c552cc00ba",
+      "category": "new-arcade",
+      "bytes": 467,
+      "sha256": "97bb6e998ec8453097b39f3fd5a710f5242a11e6a97341331c8243c36ccd0ba5"
+    },
+    {
+      "path": "arcade/timed-signal-junction/COPYING.txt",
+      "git": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "category": "new-arcade",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "arcade/timed-signal-junction/SOURCE.txt",
+      "git": "4439b3cac12bd28e379029aec371a8ddb3ec66c4",
+      "category": "new-arcade",
+      "bytes": 1262,
+      "sha256": "bb9564f370b9fc7f8e173f63c6f7608e36f59d28b7ef1330cf97197a06a8ca26"
+    },
+    {
+      "path": "arcade/timed-signal-junction/core.wasm",
+      "git": "8269e55696a172208dc38e652be000d07e59a92f",
+      "category": "new-arcade",
+      "bytes": 5597,
+      "sha256": "bb82107c49b2717276ddd8f8286c888717a0cc1a999a03e9819ffb02c129a789"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-timed-signal-junction.webp",
+      "git": "c574ca981f780ba17165f40cfc2421153e828207",
+      "category": "new-arcade",
+      "bytes": 2386,
+      "sha256": "a099cf0882ab309b2eabc58937c022d8ce9a2ad5be2fc2a42a26b7a695ec82e7"
+    },
+    {
+      "path": "arcade/knight-caravan-crossing/BUILD.txt",
+      "git": "4731fac163340a76c8cad4b3f0fb5745bf60a5c1",
+      "category": "new-arcade",
+      "bytes": 861,
+      "sha256": "90fe49bd400d65f5ebd1e715f4c771b873717d10b16d244acac01868e87a84f1"
+    },
+    {
+      "path": "arcade/knight-caravan-crossing/COPYING.txt",
+      "git": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "category": "new-arcade",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "arcade/knight-caravan-crossing/SOURCE.txt",
+      "git": "3283578ab09a63919060112721791305156d9726",
+      "category": "new-arcade",
+      "bytes": 1063,
+      "sha256": "477d4e7ef588718d14eb22d9ac52c90e6e96786c8d13703c7b24136c8ea933df"
+    },
+    {
+      "path": "arcade/knight-caravan-crossing/core.wasm",
+      "git": "2a08baf2a18737bc5abc31987b8e3716a24ba0b8",
+      "category": "new-arcade",
+      "bytes": 2572,
+      "sha256": "1da378e610ac1ec49f56e48579413fef606f16e4525a9cf82c93f7d084aeb916"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-knight-caravan-crossing.webp",
+      "git": "c3cd4c76973ccbdf98e08344937c3b1aa9c4db74",
+      "category": "new-arcade",
+      "bytes": 1992,
+      "sha256": "51d168eb34b9b5012c1ef86e5227d60af2c853fd36b1229031f9dfff1b8ecc5f"
+    },
+    {
+      "path": "arcade/symmetry-ring-workshop/BUILD.txt",
+      "git": "ff3257bd497b98be0a7742418f497d9e4e7dd56c",
+      "category": "new-arcade",
+      "bytes": 745,
+      "sha256": "e81db9e06079c5c2f5121b245e4d6e974b8545a5c4726ad3cf823cc5b71024c9"
+    },
+    {
+      "path": "arcade/symmetry-ring-workshop/COPYING.txt",
+      "git": "78cbcc2cb3054d633be869e3e51b48664879714f",
+      "category": "new-arcade",
+      "bytes": 1070,
+      "sha256": "540e02f551d34e1216deef9b9efc8f337890a480c8c7f153ffaddbde72a2a24a"
+    },
+    {
+      "path": "arcade/symmetry-ring-workshop/SOURCE.txt",
+      "git": "81553f4509aa0430ed51e1c2d0d2db3ec2896e55",
+      "category": "new-arcade",
+      "bytes": 1979,
+      "sha256": "84e6f43a16056a4f1f57183800df599fd2383ac6ae66732bca11f625d412c0d6"
+    },
+    {
+      "path": "arcade/symmetry-ring-workshop/core.wasm",
+      "git": "85a074eaac292bbba55aedfccbcc9a0db014d6f8",
+      "category": "new-arcade",
+      "bytes": 7017,
+      "sha256": "72d7ca977b0f5b2294be1fb638a5eb671d4bb09e436e947ce357ca58476ba1da"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-symmetry-ring-workshop.webp",
+      "git": "5663d67cb3d0515cd05caba0beacb9f9c86c3024",
+      "category": "new-arcade",
+      "bytes": 850,
+      "sha256": "321f9f2f791ab235cd0257be1449fbaeb762812d08d3d7761a29eb099001fe69"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-arcane-panel-bowl.webp",
+      "git": "218593a7d2e7fc42d7db9f8a4a5c09cc618ef234",
+      "category": "prior-thumb",
+      "bytes": 2426,
+      "sha256": "27d28d0bcabd4a231f09191cb474a0e64a99292af59a1fd5df92e8d9b173bf8f"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-ardu-skiing.webp",
+      "git": "4acaef77045b229e1b689f91a8834c73821e053f",
+      "category": "prior-thumb",
+      "bytes": 3702,
+      "sha256": "4bb37fbed4710c042771af07821bda8b2f1f9f16018427ef8a1ec96f377fb00c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-breakout-v.webp",
+      "git": "6db237e74bca2e9c2a1d589c54a11e7263af9570",
+      "category": "prior-thumb",
+      "bytes": 3224,
+      "sha256": "1b599d3fc4ca097d94a6eb61fc0f168a41ae32f137339ad2be21b7a0aaf43226"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-kitten-balloon-relay.webp",
+      "git": "86b1e17e71d3e5db3ac2eacbeae25e7b0f0fda55",
+      "category": "prior-thumb",
+      "bytes": 1336,
+      "sha256": "a78ccf05b4a9b543ecb76f77fd08e633a852cb7303e337922d389c737ecec409"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-lift-pulse-relay.webp",
+      "git": "a86836a6fa6c5fe51a34ab9597c4d1657c93ea29",
+      "category": "prior-thumb",
+      "bytes": 1214,
+      "sha256": "01121c5a291ffdd95d193fea6bb5fe8ea4ff90e92dd4e5a68824c47d828c6004"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-moonlight-mini-putt.webp",
+      "git": "8c45e42ea131a81efad8e408f3aa94de2b84c0f6",
+      "category": "prior-thumb",
+      "bytes": 3034,
+      "sha256": "eca72abd3a0b0b06d632b64cee640d534cd5fb137cbda3effe31a59b4f722e1a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-reflection-club-relay.webp",
+      "git": "9b2144a6f83b50aa19dbff21e232d18368cb666f",
+      "category": "prior-thumb",
+      "bytes": 992,
+      "sha256": "172c378dbb4d6c16f7e5b7f4abb9b5c6f5ae74d6cb82c461f83f0cd8341134cc"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-reverse-mermaid-hockey.webp",
+      "git": "5a6c5ccfd6c04b114b2cd5e61ad32623711f29b1",
+      "category": "prior-thumb",
+      "bytes": 2726,
+      "sha256": "dd7a53b42c8ec61adcc66c1cd4d8eb45d97128654cbccf233736ab85dc0cbd71"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-ribbon-duet.webp",
+      "git": "d6213a46cf979d0da18cfbf31fe627ec9207c15e",
+      "category": "prior-thumb",
+      "bytes": 4612,
+      "sha256": "ed1305a8f525b9a4d2a4fc974359d347908dbdb594ea94efc91c77be02959d7c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-split-footwork.webp",
+      "git": "326939541785367ba0abb73decc57745e1b9d91f",
+      "category": "prior-thumb",
+      "bytes": 2116,
+      "sha256": "2215551868a9284ee76701b3afd40ea6b213fbff012bc463c8da01da656c5373"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/gym--pocket-wall-glow-skating.webp",
+      "git": "d30f6020dc3a250c71edbec9b2d24efed55a2f97",
+      "category": "prior-thumb",
+      "bytes": 494,
+      "sha256": "e3bf9866f3857dafe125b0c91d2183905f2cc96ce2247ef85515ec45afd65341"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-alignment-twinstone.webp",
+      "git": "71725f7155033b5556df6af7ac83e8a04be096d1",
+      "category": "prior-thumb",
+      "bytes": 1570,
+      "sha256": "0a5bacfcd285fd5abb6795d2352a8dd9c76385f5f567538ce573941a054fab36"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-ardudemon-starvault.webp",
+      "git": "90e12432efb8f39041f34274641385dd2be23ac3",
+      "category": "prior-thumb",
+      "bytes": 2146,
+      "sha256": "5ecccd26efe8508cbe628dd2b53c8f8d117d025aa064d56f86e3ec285fc26b78"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-arrow-lift-courier.webp",
+      "git": "1bdb258a2edd346850b64dea8a9e4d2a76d94ef7",
+      "category": "prior-thumb",
+      "bytes": 3272,
+      "sha256": "c63e2e0f28bee75f0dc7f9eeb82cd6b021212fe411fb52104bc45fea0d2c31ec"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-art-supply-lot.webp",
+      "git": "1fb9aa99862af0e4d057f8845dd159e3cfe63591",
+      "category": "prior-thumb",
+      "bytes": 658,
+      "sha256": "355a461e176b8631ca5a9313642395c68386a914d387582d18fb4db459a9766b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-automaton-postcard-slide.webp",
+      "git": "2e6153c7e55452cf344d72fce59f1d6607fe2076",
+      "category": "prior-thumb",
+      "bytes": 3502,
+      "sha256": "7082d62dca09aef64192dd3fc3e2c721ab5722d4e4141562da172109798b7f35"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-banana-rocker.webp",
+      "git": "e8b905eb189736ee897557575ce31a9aeddf27dd",
+      "category": "prior-thumb",
+      "bytes": 3008,
+      "sha256": "25ad9c20a84fb278ae8d657c875ef79019c1c15da2f29c5f93dd1cd74d5a74dd"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-bangi-star-seeds.webp",
+      "git": "14378df2738ed11c231a69bd0901f3104ecfd10c",
+      "category": "prior-thumb",
+      "bytes": 2796,
+      "sha256": "f28746d96fafbf513b122b28e59b01e61a2c236289bfcb63cee20b8a5996964b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-canal-colorworks.webp",
+      "git": "fd052a69948bfc16cad2f43368ce2c17ad3506e6",
+      "category": "prior-thumb",
+      "bytes": 5318,
+      "sha256": "f360a27674196f52da9c84c6ad56974af5114b478e4b5ec4a6ab16177fb4079d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-catacomb-archive.webp",
+      "git": "039ebe3baacb9588393ccaaea153b7b753d0ea71",
+      "category": "prior-thumb",
+      "bytes": 1996,
+      "sha256": "2206f65d1721e4d33d132b9d644011593f2f5e834dbf4c4354b8a2213a3abce9"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-cloud-height-control.webp",
+      "git": "58e282b5869b8118a8a122022a14c9a9d1ebc1dd",
+      "category": "prior-thumb",
+      "bytes": 516,
+      "sha256": "e3f9b3acebde924ddddc21cb090cf081f41655fb6cc34c833c96622382fb5803"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-constellation-junction.webp",
+      "git": "393615e3ad6352e7f8c1ef4bb8b73c405fc72aec",
+      "category": "prior-thumb",
+      "bytes": 3904,
+      "sha256": "3b8530a07baac5f8fdfea7b8d126d772809ae07bb5d45153e4d31f1a9cdc0ff5"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-crate-terrace-workshop.webp",
+      "git": "33c6368891b69123d2544e5adca0467263a57749",
+      "category": "prior-thumb",
+      "bytes": 3398,
+      "sha256": "0785d2a0f059e13a8daa060c6f2290d529c4b1e336e6dba94932fa9367e1f6ea"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-crystal-drift.webp",
+      "git": "f164e1a9ad69b58662b2c44f05adc558e326a125",
+      "category": "prior-thumb",
+      "bytes": 1340,
+      "sha256": "4900c147c03802ac3de888e158f0c59414b829e818ca91ec302c41e75d1d4d8c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-cyber-symbol-grid.webp",
+      "git": "0ee2a07581d38234eb5c8a96f74f20957aabd0ad",
+      "category": "prior-thumb",
+      "bytes": 2612,
+      "sha256": "291ef6daac09121e9de126dcb990f28516c211b2bf71e5137c2d2f11ef21cba1"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-display-shelf.webp",
+      "git": "a352f9a1db56e1363fe918cd049de9cee6e04ceb",
+      "category": "prior-thumb",
+      "bytes": 2748,
+      "sha256": "b450e79f8997094aab3fad63ce35ebb5f88d5d8dd64316651d3a9d8e39cffce9"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-dot-count-mosaic.webp",
+      "git": "c03deb1b7811569e828ca6355c37d01e7db30e14",
+      "category": "prior-thumb",
+      "bytes": 1794,
+      "sha256": "3f68346b8dd86e780ab7339aaaa56fd276a32203ba9e81b5a035e53ae3d38ea4"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-escaper-droid-mirror-archive.webp",
+      "git": "e0c2370554e1f9da8b60d5608ddbefc0d191ad82",
+      "category": "prior-thumb",
+      "bytes": 4644,
+      "sha256": "f55429886a36beddedce94a095aa61b4337f71d74f987858a118a713f5d7d22b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-fan-door-conservatory.webp",
+      "git": "d80531ca0c9eb972c9b44b0c5217a76cd2744ac7",
+      "category": "prior-thumb",
+      "bytes": 6438,
+      "sha256": "fdcde3c121920ca87c076f44788cb488ec705f6045ad0cebc01f367234cee48a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-fantasy-rampage.webp",
+      "git": "cf30e953cfb2b65c9b9fc91a9116b13dfdc87762",
+      "category": "prior-thumb",
+      "bytes": 3876,
+      "sha256": "c167dab9f2e5b4ef9a2d38400f0b0d1dbf8fca18ad4c43e4af4e8c3b358213ef"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-farkle-classroom-dice.webp",
+      "git": "a219b6c2c775128e25241403672a33ba334e636d",
+      "category": "prior-thumb",
+      "bytes": 4372,
+      "sha256": "a786fe28585f4b07d226b57a1100dade37238a81428585516b0ee7f859709941"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-floor-fall.webp",
+      "git": "5f22c70b434c1cf9dcffb3b71e5baba3648c61e7",
+      "category": "prior-thumb",
+      "bytes": 3870,
+      "sha256": "d3ee18802dc3a0e27de854f8c6974ab5e24f2fea2e5a78bad4babf6403f5c76a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-frostglass-twin-dock.webp",
+      "git": "114d885f9090134a55736a8c60d4ef486e72a973",
+      "category": "prior-thumb",
+      "bytes": 3666,
+      "sha256": "aeb609164299293ecc9ac963a893c6e4f2b787752e9689b1491611c0cceedbd3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-german-whist-lantern-library.webp",
+      "git": "714c9f3db24804668838cee7050d602441a3bfc8",
+      "category": "prior-thumb",
+      "bytes": 5236,
+      "sha256": "afb11b79200261cf1b419f28e007345cb4f30d7048f9ca7cbe4ed91cb2f00dae"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-glaze-stamp-guild.webp",
+      "git": "c3732371d90a14fcc29a5015ad05f950a83fbdb9",
+      "category": "prior-thumb",
+      "bytes": 5138,
+      "sha256": "9d4caf913f23b8f84251e317feeff5a6a7b549ecd6e7c3a481e622d5bf79f46c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-go-home-specimen-lab.webp",
+      "git": "064ee3f0e6524a38c82b7c96a3bea0f3e984bbf0",
+      "category": "prior-thumb",
+      "bytes": 3210,
+      "sha256": "c81e358d402e9c3c19c0b9c4e9dc27840f89cab4523a1dcbbbfb7576a0ba3b96"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-hashi-star-waterway.webp",
+      "git": "9c4de5b1651955ee2a028ee3e289f98c9c3ea1c5",
+      "category": "prior-thumb",
+      "bytes": 2280,
+      "sha256": "b687cea956200f11a847cb6be393203137ad5e7cc46ac33a103caafd5fc5f8c2"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-hollow-seeker.webp",
+      "git": "82dd7c15f7c4d52dd7ad572539a53d8506371e05",
+      "category": "prior-thumb",
+      "bytes": 4382,
+      "sha256": "e53acafc1e4743a4e9e15501339020a1d2eaa3a1d38d6adcc3bd4a5743e844b3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-joinery.webp",
+      "git": "4a1381c3f90ae46327d4e13d3231cc116f8d2230",
+      "category": "prior-thumb",
+      "bytes": 2442,
+      "sha256": "80e190dff68948df7976e22a93cdf7c2e8c11de0862d101b2dc2700d56340654"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-kana-trail-tickets.webp",
+      "git": "6f09ed9e1c5336edd76edb827353e6e84d742f5d",
+      "category": "prior-thumb",
+      "bytes": 5620,
+      "sha256": "23099477eed5afb8ff2db05db8f6819c6fe02fc8a263b72023a737f84e38524b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-keyway-archive.webp",
+      "git": "276504b712e2d1903ed81ae1fdf99079d11fc720",
+      "category": "prior-thumb",
+      "bytes": 1246,
+      "sha256": "a4bb714545b9818646ec31f4c775861756552ecd29dc2aaebf629d5e5c575c28"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-klondike-workshop.webp",
+      "git": "e6c803ab2c791d612a7d49574c02be96fb8469e9",
+      "category": "prior-thumb",
+      "bytes": 4086,
+      "sha256": "6cbbd19e1b0a6a486feb21d8c47c2b6669af68fd56d15589ee37194982323ce6"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-knight-move.webp",
+      "git": "e61150c4f98a1657bb9c01bd7b108e40e3c0efed",
+      "category": "prior-thumb",
+      "bytes": 3970,
+      "sha256": "927211a17ce4d0c9c5eca2a7265fad2b257023fbbee92016ff3f0af067769bcf"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-komorebi-shadow-press.webp",
+      "git": "ff9217c8963004c8066c01f5ffdc9332fd32d206",
+      "category": "prior-thumb",
+      "bytes": 3880,
+      "sha256": "91dcec9597c931c426556c7209124dac6920a9d44bcbe78938c836e036a7649e"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-lantern-bracket-lab.webp",
+      "git": "61b3d3173ac5fd39e0dac2eede9151eb43f0c0fd",
+      "category": "prior-thumb",
+      "bytes": 4830,
+      "sha256": "1acea425053badb7730b347df989dbfd4ea2e827beffa63624c49bdcb82d1f33"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-leword-vocabulary.webp",
+      "git": "ee0f4b18a289da770566f238f1fcb5453ce95c43",
+      "category": "prior-thumb",
+      "bytes": 3142,
+      "sha256": "ae883ea72aa56d18535d024add9846fe57b79efa91f1845684618382900cfd23"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-library-book-relay.webp",
+      "git": "598ab7f8bf115ab4b568862a095b82ea264d651a",
+      "category": "prior-thumb",
+      "bytes": 3352,
+      "sha256": "c41d22b0ff2366d57e8dac38bae4683a6aff297a0f7591099f51533358dbb48e"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-light-greenhouse.webp",
+      "git": "f9c718b42df05d7f485d6a64e9e182cc688b9e33",
+      "category": "prior-thumb",
+      "bytes": 3084,
+      "sha256": "db5fd88bd606834ccb2d0d99e9ad630a9115fd9130cbcecc0e41656aac0ae570"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-little-rook-studio.webp",
+      "git": "87f3a125338be0d29cbfc2237de9d98f119b7f07",
+      "category": "prior-thumb",
+      "bytes": 2416,
+      "sha256": "866f12c8a3d1568e7f104d77a93fe87bb79da863e599e4348cdf3123aa87b057"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-logix.webp",
+      "git": "be6bb85673e8c70fa2a6d75164cb850cf7769a82",
+      "category": "prior-thumb",
+      "bytes": 1836,
+      "sha256": "766e08bb6b9b43e6695c825e2ccd2506b7f912ec3375ed1dbeeb5fa86f0344f8"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-market-trio-conveyor.webp",
+      "git": "546ae8b9ea971a2bd73fea8475b1b555a459bdd0",
+      "category": "prior-thumb",
+      "bytes": 3354,
+      "sha256": "43832b6363bdfaeb2a490377c5b849ef0b88d786050d37bb8d076268e705f368"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-microcheckers-crown-path.webp",
+      "git": "a490113c3089c79df00c89dfe37b026d2373f914",
+      "category": "prior-thumb",
+      "bytes": 592,
+      "sha256": "ce15b53b4b319f74f7629cf1a739d0af1b853ab4d9c2932cdece0193b7d9f376"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-microcity-campus-grid.webp",
+      "git": "751fb887a3262a9c42af8befb3367ac63fc048a3",
+      "category": "prior-thumb",
+      "bytes": 4266,
+      "sha256": "65255762abb7955eb43182d04bee5f260e747f806b5e5e76a5b1fd5ea5089690"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-microtd-garden-lab.webp",
+      "git": "d2a72bbceb20ad9b9dca0d377f16160ccf3ae776",
+      "category": "prior-thumb",
+      "bytes": 3520,
+      "sha256": "a131d4d5879f01e7765fc557d5107480aeb354462c6ea10e536d394c3070dcd4"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-montana.webp",
+      "git": "44ce59ca475194bfebbbb30f9fb8832665879288",
+      "category": "prior-thumb",
+      "bytes": 9392,
+      "sha256": "856dc175360268b1cb095859c5500ddb4384561aeb39d69371bd01aac037f92c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-mystic-balloon-canopy-lab.webp",
+      "git": "293c7e0a55e5abfa58c02cff338d8591a64f7e5a",
+      "category": "prior-thumb",
+      "bytes": 2594,
+      "sha256": "61dd61904d37d412783d1f6d592d69a9c7685d9fef8342e4956cab8ef02c44d3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-newblocks-atelier-rows.webp",
+      "git": "4e39290d1d7431b39b5117ce5e42ad2f61e22336",
+      "category": "prior-thumb",
+      "bytes": 3078,
+      "sha256": "c02a6f9b41001b8307c63f9663918c809fa95fe7fc21a41636e41b83f2e251aa"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-nightlight-inspection.webp",
+      "git": "98a956c6e03b02b6f364452d728894c271a08ebd",
+      "category": "prior-thumb",
+      "bytes": 1390,
+      "sha256": "135164886701d1ce2429befcd6a300471afd02d867e5e091aaca0b9f2c2d2ea1"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-orbit-ledger.webp",
+      "git": "5d8b0a9dbf12b1e76b43459904b21b87ab88aff5",
+      "category": "prior-thumb",
+      "bytes": 4202,
+      "sha256": "2d1c6e259bc5aa550132f8587708f1ff03ee664214603538101cea419ab4554c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-panfish-observation-tank.webp",
+      "git": "ae4ab409527231449d95353d776cb7dd1640418f",
+      "category": "prior-thumb",
+      "bytes": 2068,
+      "sha256": "e13c463be06e66d23ff333daa3c77b6e24b3ab46bc0645ea343aeee398dd1bca"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-pipes-starlight-conduit.webp",
+      "git": "3e054251c180078aa3ba6254de08abea502f16cb",
+      "category": "prior-thumb",
+      "bytes": 1780,
+      "sha256": "bb2fca1700ad6878e2bdb4c5c0716e55ff01fbf2bc166b7400b0cc75a8a31483"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-pixelportal-tidal-arches.webp",
+      "git": "0861327b4b99b49a36dce467a6267bc97e7e312d",
+      "category": "prior-thumb",
+      "bytes": 3334,
+      "sha256": "79b235e9ebdf96af2d47d2ace4f3cde8810768d2a1d1b00aa72e36f2c08df594"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-ball-lab.webp",
+      "git": "7f7900b4cf2061b6d733c1239ed7199b07801b6a",
+      "category": "prior-thumb",
+      "bytes": 1088,
+      "sha256": "7112eeeaa5b0cd87614bfe7a60adfd8a469cf76d0938d2c0d1826ddf54532660"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-cargo-path.webp",
+      "git": "2e7da7af95d548dd223e60ab7c2d321ef6f16ebe",
+      "category": "prior-thumb",
+      "bytes": 1234,
+      "sha256": "6bd8b74520aec750e4428df55c6af55bbf79394e0569fe20e1bd6593dcfff2e8"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-prism-seal-bench.webp",
+      "git": "1bcddd60f1b39a8c7a49c77c4a5613f1b5396b8b",
+      "category": "prior-thumb",
+      "bytes": 4722,
+      "sha256": "881fa3fb68d09ff6c92e22e0d3e230756ce2aec4042a3d89348696763633ff7c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-rift-glowlane.webp",
+      "git": "1be14bfa690c71c49d351c54e732fe98ed4e4fc7",
+      "category": "prior-thumb",
+      "bytes": 2346,
+      "sha256": "017406a89c1ed67e63d29b104f1c38fb6b3ca7d4feaad54203342d3840a12812"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-ring-puzzle.webp",
+      "git": "eddef542d89a6665835d481867c8ca99d86fab97",
+      "category": "prior-thumb",
+      "bytes": 3268,
+      "sha256": "f32becad74c23b2f4b69f4edbfea6a85d97a2c5ca0116c525c8fe73a56b9b0cb"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-santa-packer.webp",
+      "git": "9aad836120ffd82b27c49ca52f90a175eecf7569",
+      "category": "prior-thumb",
+      "bytes": 2180,
+      "sha256": "427e9679dada30b895bd47360c1ac236133309c65d311032e94dd49de6a2ddd0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-satellite-relay.webp",
+      "git": "1d42a3c18897c1b6d30c3a61ee28a86077477c12",
+      "category": "prior-thumb",
+      "bytes": 3144,
+      "sha256": "c0911ce469e44d25de5bd64603cc0af6670c519858d91339e3d191f1f748e38c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-seed-bounce-rescue.webp",
+      "git": "471f956c4e23169290e79945b92600f60ef3c6dc",
+      "category": "prior-thumb",
+      "bytes": 914,
+      "sha256": "d12bff2e320fe932cfed7cf7714033071119edc934a7fb1008241433d40b38c0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-shadow-window-survey.webp",
+      "git": "8f7a4be42f3119b41315ad1a3dcfaf3fbc238d2c",
+      "category": "prior-thumb",
+      "bytes": 2426,
+      "sha256": "715f400d29944d6a355782e5458951a8e8ed34b13a6a1e723d98d4321629b5e8"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-shape-rotation-atelier.webp",
+      "git": "7072516274fafd669801524f1ff57c7c8836d627",
+      "category": "prior-thumb",
+      "bytes": 452,
+      "sha256": "e873a2156ea3d9dd5bce59c2f03b387446d2e2968a4026853622651a2071fa16"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-size-matters-area-studio.webp",
+      "git": "538ef72d6e5a36b0f99ef8ab873b99628be2253b",
+      "category": "prior-thumb",
+      "bytes": 1300,
+      "sha256": "6b2c770570bfdebbe9fb099083dcbb1327259aaf0aceee2aadcbf412aabf3fd0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-spark-chime-school.webp",
+      "git": "f13f40d0758ec70dc04c35800b20b9728f5a3992",
+      "category": "prior-thumb",
+      "bytes": 2936,
+      "sha256": "b8f154af43ec9f17fb531486299686fac90153710336ba0d192137a5c2b55a94"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-star-number-grid.webp",
+      "git": "afb4f1a0cf41e297ea3910f1fdfac4cad602fe5c",
+      "category": "prior-thumb",
+      "bytes": 3600,
+      "sha256": "72c58034d201e77e75d8e655737f91d3ec2d41eac4e366a5129b825b0e35a539"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-star-peg-solitaire.webp",
+      "git": "2fc77e4ed8a02d970025e34ba44ff607321f07ef",
+      "category": "prior-thumb",
+      "bytes": 3008,
+      "sha256": "2f1a2ed3768c21751b9be84d63115bbe126638bcfe5368ab42c9892d1183ea46"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-star-sigil-atelier.webp",
+      "git": "5a66b977073dfb2d243c107ae30826d351c17a0c",
+      "category": "prior-thumb",
+      "bytes": 2086,
+      "sha256": "8c2715713767ef9cf45f16d2647194f0f785702d95ea62d050d22c6f4859a497"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-starlamp-beat-lab.webp",
+      "git": "4f8bd3c8bbbc87e960751bcd32719671a38c114c",
+      "category": "prior-thumb",
+      "bytes": 2802,
+      "sha256": "06c216d299d7aa1dade182e3225a5377ca6864076cb80481c689047aff610db0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-starlight-memory-post.webp",
+      "git": "5a6d5a07adc15ffd0bb6a38b7bb7aa65038859dd",
+      "category": "prior-thumb",
+      "bytes": 3448,
+      "sha256": "580d2ca95100c4250dbfaa0425b16bdb587f4345232caf3949d456754f55ffa4"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-sunbeam-marble-works.webp",
+      "git": "8e6407b442b9a8846ca6241c6fe218e91048e939",
+      "category": "prior-thumb",
+      "bytes": 4008,
+      "sha256": "b77807e5e39dc9bd86752baf2ee083e0472b2147413038ad9a7cf0fa2e68727d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-sunbeam-sums.webp",
+      "git": "ee5e22048deb30ff08d09e951fd540087cd470f2",
+      "category": "prior-thumb",
+      "bytes": 3204,
+      "sha256": "64fe24285d8c99d65cf73339e1d068d4a021f93d351895e8a922019273daaf90"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-sunset-tesserae-box.webp",
+      "git": "afeb5ce9d371fcf0c223b2ccf3c3965e2cd4a783",
+      "category": "prior-thumb",
+      "bytes": 2452,
+      "sha256": "4fdfe69ae6abee4a7729d8eec22fd795fa0f44685246f5a7c89bb096b7458068"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-tailwind-handoff-lab.webp",
+      "git": "10948dca22d13438b8137ae78a0387011114492f",
+      "category": "prior-thumb",
+      "bytes": 3976,
+      "sha256": "89a82b5676ab9b9548d16cb36049df95d4531076b927ca2e0dc268623e732b3f"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-thermal-specimen-trail.webp",
+      "git": "f60e25d3be4ef0b1934ecee0ec1715d3039bd886",
+      "category": "prior-thumb",
+      "bytes": 5620,
+      "sha256": "03a9f1d1a4000740bfc7f71a79158ef0687049cdb0b74570dafb1d29e85d3e8a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-tictaccurly-star-lines.webp",
+      "git": "4f75fc161d84b3317c0d1eb8401143ebddb523b6",
+      "category": "prior-thumb",
+      "bytes": 1966,
+      "sha256": "5c6a11e98250a23327a83c908c58d8f431f502e3fab5652b1a83d4e072ab745b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-tiles-mosaic.webp",
+      "git": "3147e843c5ec722cca48492f3a7e4dcc6d761f1d",
+      "category": "prior-thumb",
+      "bytes": 3708,
+      "sha256": "abbb6f80b0892bf3b1f77462a0348e9e015db56d01208fef18d712747e7e555f"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-trait-sorting-desk.webp",
+      "git": "395e4cb2f37b769314e2e886b296917504de771b",
+      "category": "prior-thumb",
+      "bytes": 2564,
+      "sha256": "ca6dda8e0a99b63741f2389697e2565769b5ce3254ee0d53e0f8931d978a21dc"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-tres-number-tile-merge.webp",
+      "git": "5c0fd09016de7bf60252e64f65554b77b62447d8",
+      "category": "prior-thumb",
+      "bytes": 1734,
+      "sha256": "c6067496c49bf513c1714bbf1d77a85e9a234545b3557c44d4c2b7d5839b9255"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-undertow-beacon.webp",
+      "git": "9fe8818b9298cb2520a021f7cbceade7d27b6377",
+      "category": "prior-thumb",
+      "bytes": 2958,
+      "sha256": "0afa91e2c3a6fcde616ff60e9ff8de0b977802cfbb64a984bcb3a47ed04aa63c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-washi-crease-courier.webp",
+      "git": "49939d70310d9288c34a455cb65422fad70d2731",
+      "category": "prior-thumb",
+      "bytes": 2838,
+      "sha256": "cf454fe802ec8a81da611a80f26a472cd0a5946c9c36bae3c8a1d83618073361"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-waterlab-pulse-line.webp",
+      "git": "0bc695dcb74efdb441fd6a8c51c942d87fcab85b",
+      "category": "prior-thumb",
+      "bytes": 1686,
+      "sha256": "17c0cb942c165a2c243670f2d093813b1901a068864f4a8e8a49cebe65db4968"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-waterline.webp",
+      "git": "b59484bce7232d52b0d0744167f60a7027400411",
+      "category": "prior-thumb",
+      "bytes": 3210,
+      "sha256": "9bfa6f602a0f1615c1d2d8bf44966a9c684e1b1fa880ed209921f7d1251bae6a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-word-specimens.webp",
+      "git": "636031a35d2ef9c3e54ee302594cd530eec16e19",
+      "category": "prior-thumb",
+      "bytes": 2224,
+      "sha256": "60b5c0f99c311383a82cd9f4b77253899f17b87afcb9691f4664ecfd072f6423"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/lab--pocket-word-window-archive.webp",
+      "git": "76aedffef7be6de0a69324e7086f7a10f97d5c05",
+      "category": "prior-thumb",
+      "bytes": 4916,
+      "sha256": "b844330ed265470f0b1a49761e27c0cc4376a0a0980ba12bc11a6c5eba2b8d59"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--hopper-spire-pilot.webp",
+      "git": "a668609acbb8e91ad5d75bda92e9f6f6d949b615",
+      "category": "prior-thumb",
+      "bytes": 1572,
+      "sha256": "9029823c0408282a10d2c5caabe19ffd0c3c5fa873b2c090305a811cb66edbb6"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-flappy-ball.webp",
+      "git": "9f20ae87995d6380f014d6fdc70519bd704e3af4",
+      "category": "prior-thumb",
+      "bytes": 886,
+      "sha256": "5711e5224a5129177c0f82166b429819381fa4b4268f6993ba508428be38a9f7"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-jump-boy-2.webp",
+      "git": "3e665e8ffda1f01156b025f3ffb241a558e52cd8",
+      "category": "prior-thumb",
+      "bytes": 2052,
+      "sha256": "6b6e4c5a611c7ea4c2952d523a545f5e8f7587f4174c4a9246e2570ec59e495a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-jumping-jack-windgate.webp",
+      "git": "021afa18b6034f33c7fa7bbbd983ff0d16de1b36",
+      "category": "prior-thumb",
+      "bytes": 800,
+      "sha256": "050641c4c26d40dbbf78870fbd54d786a80bbebc6af856513bdc25eaff32d009"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-observatory-balloon.webp",
+      "git": "d8c1ce51b0f38256ca486d552e1bf85326ffc423",
+      "category": "prior-thumb",
+      "bytes": 560,
+      "sha256": "5030b820abf4479dc2a6d165eb5f8d7491e4254c03db3bad0915c61d63779106"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-observatory-lens-match.webp",
+      "git": "70516597d6d2dd89c338072ba210dd20943cbb2f",
+      "category": "prior-thumb",
+      "bytes": 4538,
+      "sha256": "13a8086a69377386698f58fc8501876ef1da3859922e3b0a10965108cb73af84"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-pin-climb-rotary-anchor.webp",
+      "git": "50dae1f64b5977e7807b6e5e0de41afb3fbdc867",
+      "category": "prior-thumb",
+      "bytes": 1638,
+      "sha256": "f493eeb0b2547e1fc601c5f848b86a5facd885b88f6a9431a2e13e80f40a7a2c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-rooftop-rescue.webp",
+      "git": "5ad2100d760ead1fa081cf621f7ea3e9bcff3fca",
+      "category": "prior-thumb",
+      "bytes": 3074,
+      "sha256": "7a66e080dc72dc7ad37b9bcbea7455bc29f7a0d8c52276236b516fb05aa9f93d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-starcross.webp",
+      "git": "4e0cb7126b557aca12cae598bf7e632ae8c9607b",
+      "category": "prior-thumb",
+      "bytes": 2140,
+      "sha256": "eab4dfa4de2031ce284002e82fa2fdb2e714a1c29ac9292ce689a1ae8c1f93b8"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-stellar-impact.webp",
+      "git": "afb4753b128da38c2340dc9dbcb904feca20ef35",
+      "category": "prior-thumb",
+      "bytes": 2338,
+      "sha256": "6352670eee4be8c3da65f412bfff3d4a773893d7df7b619546eba78134c40b3a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/roof--pocket-swing-cloud-relay.webp",
+      "git": "4df51cd56eedf962f5f11c982ac1398f99e4f7ab",
+      "category": "prior-thumb",
+      "bytes": 560,
+      "sha256": "cc0c62593b48b6184d4d478e0b001c5ab18cf2b3e2ef62c0940a51ad00d9570d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-acorn-loop-catcher.webp",
+      "git": "f516929a15790b48841d6368f42974fe411fae85",
+      "category": "prior-thumb",
+      "bytes": 3350,
+      "sha256": "1e1559136a4ba3f121ab23999a51be918e2ae62bcd0e5c03b103dbf42a68bc17"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-ardubuggy-lunar-relay.webp",
+      "git": "b2e3dd6f770ffb6c4e934bb8cb421458c8f9f99c",
+      "category": "prior-thumb",
+      "bytes": 2946,
+      "sha256": "b2c07ff8571d81c69d951ac8763b02e0cadb6a32cf4fdd81ac6b06642ba08e19"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-banana-reaper-orchard-bell.webp",
+      "git": "9b25ed4db9a955f9d1d697297b8aedb443f8facb",
+      "category": "prior-thumb",
+      "bytes": 654,
+      "sha256": "4087f85ecd2e6bea566a828d1ffcaadf261fbcd96d2673aec89ad1fcd7bd2766"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-beatstamp-workshop.webp",
+      "git": "9bfe3be0f7533dbfa62919e92f2512b66a03b76b",
+      "category": "prior-thumb",
+      "bytes": 976,
+      "sha256": "ebaac703554cd062b504c3c36e72dc2a2fc34e395ab7358f5cf7c9752311d1fc"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-bounce-gravity-observatory.webp",
+      "git": "9dd2b311d286c7f4ef198b62d2975512733df416",
+      "category": "prior-thumb",
+      "bytes": 1128,
+      "sha256": "949005f49301eb47aeb99fc6b3d412fd8df4464784bffec4a5682a16f1f8a589"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-bridge-builder-skyway.webp",
+      "git": "ddade96e6e0c9aac4af3312ba75bf4e3c5304999",
+      "category": "prior-thumb",
+      "bytes": 1864,
+      "sha256": "462202045eec82a2e768015ea861d21536a831f6c2469c3bdef34a7c2de11edc"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-buck-clockwork.webp",
+      "git": "3f274e260af202dd3ccd1f5df5de54a317138738",
+      "category": "prior-thumb",
+      "bytes": 3068,
+      "sha256": "95d91a42a1a4d6be688b45df4213ba9fbf9aef20b4fa8fc29452752cb039329a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-campus-cart-survey.webp",
+      "git": "b84a3f9d61fce8724c0eaae9a7d4bf67a69e7fa3",
+      "category": "prior-thumb",
+      "bytes": 1976,
+      "sha256": "b7715ae27103427a06c8e419cd540773cc6d0fa758928cea915a9b708c27dce9"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-chalk-drift-relay.webp",
+      "git": "c40211b8d24813977f5632b870cbf3b71eab2511",
+      "category": "prior-thumb",
+      "bytes": 2790,
+      "sha256": "483d9e44c129d7a098a25ac2496d8edf74e2585c5a7720b2dc49458676b8ff56"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-climate-tray-lab.webp",
+      "git": "e603aa740f18d2d375a64bce88598a6e0e2cc92e",
+      "category": "prior-thumb",
+      "bytes": 5888,
+      "sha256": "71a0e09eac7857ba0ba6f39e4e90fd1e87e249bea540ebac0f4999cd1a9a9e97"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-clockwork-arc-lab.webp",
+      "git": "9b1a1c429c4f3f635135336bbee14933cb0f654a",
+      "category": "prior-thumb",
+      "bytes": 3368,
+      "sha256": "47bc76911cf8976566f8fd8e4cbbe67395985c8976c4029665fe75b36fd48333"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-cloud-notebook.webp",
+      "git": "d69b80bd005a3ec36e529a52e0340f959cd76523",
+      "category": "prior-thumb",
+      "bytes": 4846,
+      "sha256": "798375db6331da27189ea492881fe1433d5e3a8ef9e7adf461f3777982ba78c1"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-cloudgarden.webp",
+      "git": "7ca1500c2e2ef817cf7aec038795b295778b0522",
+      "category": "prior-thumb",
+      "bytes": 1896,
+      "sha256": "305e1dc6992219bf320eb04ad4f4e77572223a9c3b86d2b1687b5ffd83154a7c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-compass-turn-observatory.webp",
+      "git": "a6186c2239d97ae8420f2c1e9f9855b12ce0ce23",
+      "category": "prior-thumb",
+      "bytes": 5848,
+      "sha256": "8ed9fb1f6f6fb9a8fa5890127ed4a7e73d82500ea919e5a6b21c4e0e828841d0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-dawn-gear-courier.webp",
+      "git": "500d62a4145ab019d01e186d97e81c5013f2f320",
+      "category": "prior-thumb",
+      "bytes": 3472,
+      "sha256": "47175ede53e74bb1933996360e6aa5268ff0be3a8e156f3113452ab99788b9f5"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-dazzle-glasswind.webp",
+      "git": "8c367cf5e20491dcac876c36ffe25e61b40a033b",
+      "category": "prior-thumb",
+      "bytes": 2164,
+      "sha256": "1e4cc43365467c31b667aed72de7d4d115fe2d91d4ebfdb8f93dccf548a1a49e"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-dewdrop-colony.webp",
+      "git": "4b9467cb3c42da322f3c28f0cefbb3cca9409763",
+      "category": "prior-thumb",
+      "bytes": 1368,
+      "sha256": "b56ac395e27ce884f029baf37cf457592d872e99eca267a8366bff220b8a62f5"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-downdraft-shaft.webp",
+      "git": "1a33864db87d01885279fe3c533d03fbeb3f361c",
+      "category": "prior-thumb",
+      "bytes": 2430,
+      "sha256": "812947aa7cc93ee2c5914d5ff7b61f05921281abae33bf70ecef9878652eeb42"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-dusk-aviary-guide.webp",
+      "git": "48d01a92f86d7ca17bad047099664582ed2e9249",
+      "category": "prior-thumb",
+      "bytes": 1624,
+      "sha256": "c15389975d4bab8f62dcd9baf26d54f7c4897aab01cc8805de41cfac714ca9c5"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-ebbtide-lock-survey.webp",
+      "git": "e050333996f8a791c929371acfdaf39b985870ca",
+      "category": "prior-thumb",
+      "bytes": 4562,
+      "sha256": "3874d561568acaca7c74ce7f7581bf99ee42f81708797a3b674a888606be3163"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-echo-dial-receiver.webp",
+      "git": "6cdf2997f5bab52d32c74d420450e0fc22f78b8a",
+      "category": "prior-thumb",
+      "bytes": 5106,
+      "sha256": "038e3042ccc7c952e33238a8aace8497feb9ae76b04b03d8015cdd3a6ec70f2b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-elastic-wheel-lab.webp",
+      "git": "04cc1a35a3a4b4b9e2d3767dbb0c74fe92a2bd22",
+      "category": "prior-thumb",
+      "bytes": 1306,
+      "sha256": "1b8cdebeba8a595d96e07337aa10a9d25ae0c5d3ae4b09ca06c5d59f5b2cc6e4"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-fast-aurora-circuit.webp",
+      "git": "dea57fbe188227743743c165a848c084007dcf59",
+      "category": "prior-thumb",
+      "bytes": 3852,
+      "sha256": "5e9d90a9a0a7692f242c8e49d523622bde822ad0e6658f8026219cfc7b8e8d4b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-fold-atlas-circuit.webp",
+      "git": "473f81934808e7339a5329508a474030ffaa8b5b",
+      "category": "prior-thumb",
+      "bytes": 3044,
+      "sha256": "aecb615a39d33e443c342b5b8a056144fbe1183572d4ff03523b5138f3a97232"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-forkline-rally.webp",
+      "git": "fe3f714a051a5f705216816ec15eef355bda068e",
+      "category": "prior-thumb",
+      "bytes": 4816,
+      "sha256": "1a65caaccca0b27cb655fc7284d905059abd5fa565c9c7e401fce37485ceecff"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-gear-rescue.webp",
+      "git": "00277487705817e3c9e693d094f9cc099ee66d20",
+      "category": "prior-thumb",
+      "bytes": 608,
+      "sha256": "5639cce6f7859c62b11c57b892df5edf03320b5863946763cd4e201a61fac325"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-greenhouse-switch-carts.webp",
+      "git": "60b5ae51483fd86fa13584485628096cf6d2571d",
+      "category": "prior-thumb",
+      "bytes": 2656,
+      "sha256": "1fd3d6f1bdcd2ff7bd567e4cb21e18fef330668dffe2b03911599d2b7e7f50f3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-icicle-tray-keeper.webp",
+      "git": "3524d1d56a2739279fe09da2a5357bc201317688",
+      "category": "prior-thumb",
+      "bytes": 2218,
+      "sha256": "5aa5490c7a4a139765664f1ec8b30c5fc30adea89808f9cb5d0990d0f4b8c431"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-incher.webp",
+      "git": "5e41c3906f333ba86c776e8a5e7e914acc5f6b89",
+      "category": "prior-thumb",
+      "bytes": 2994,
+      "sha256": "ed40f97d3eedf99a5b12464a7ef8f8949046a3f2fadad69564ecc82c5ac1b20a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-jelliboi-lantern-tide.webp",
+      "git": "614eee71cc277b768ce02ac71a1a3533ce7cc5a6",
+      "category": "prior-thumb",
+      "bytes": 3072,
+      "sha256": "1a6954bd0f0f87c94f2f1ee8927ba4030b205ef82c0aee91d8bd65c278fef48e"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-keykat-it-uptime-desk.webp",
+      "git": "b9d274035447f660cb77cf40ea633262078fb4ea",
+      "category": "prior-thumb",
+      "bytes": 848,
+      "sha256": "9665608edf9005a0aa98d02caaae687e40f7c9a409a82a4d6862575a17812e9b"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-komorebi-clinic.webp",
+      "git": "cbdecdcff5d3c1864307410e1f69c4a41a5ad707",
+      "category": "prior-thumb",
+      "bytes": 736,
+      "sha256": "4e7a587b2503d564ea6cf68334b0f4992f63f59552005226852cf913f38fa897"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-lagunita-lakeshore.webp",
+      "git": "b0e8f8bb85b3f81c9dc0d495a9a815706f1502dd",
+      "category": "prior-thumb",
+      "bytes": 3530,
+      "sha256": "b410eaa8a01713411e0fec51f6eed8f1e60ae977e7b3e3d1b75f3460dfff319c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-circuit-courier.webp",
+      "git": "b82f59a4eeaab5a37a27b524eb0686f0e0ca380c",
+      "category": "prior-thumb",
+      "bytes": 3008,
+      "sha256": "43cabd44d326f63f996e0cb8b4f273bea8e82430f0670714c7cc2c9ed6a0f789"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-lantern-shelter.webp",
+      "git": "79f1f5f95e374519f85d4fbcab9b23e14b0a919e",
+      "category": "prior-thumb",
+      "bytes": 2002,
+      "sha256": "26e474f81927a6f1b7665a315ef36878f062fff65ab618dc39d03cf8e8e95bbe"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-letterpress-paths.webp",
+      "git": "f4e222b72276c6141d64a883f3c97c32b1fbe618",
+      "category": "prior-thumb",
+      "bytes": 4068,
+      "sha256": "d43de0b2d61ef3c3a234ff3f70451173200ebc9535b76309a31e896fa55ce2e9"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-livewire-lantern.webp",
+      "git": "662af370d13f4d5c44a02f77658135dca6cf36f8",
+      "category": "prior-thumb",
+      "bytes": 3012,
+      "sha256": "c8391b8c0678406f0f4af27e466926652a20ad4ed23a9097f43311719e75290f"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-love-rush-heart-courier.webp",
+      "git": "a497e8a0cef8788d94fdedebd64bcfdfbd8a13f5",
+      "category": "prior-thumb",
+      "bytes": 2796,
+      "sha256": "98a0a5340812af5ef9dcd64d68015150612f3c4aea4b0511fc16eb84cd6f540c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-maze-rider.webp",
+      "git": "f280cbdeb39cc2c15ff7ad08600606bf92d761b2",
+      "category": "prior-thumb",
+      "bytes": 1938,
+      "sha256": "81a8111b849930b813b39c8bc50812c01488477175c8f54b47a31ba4437b2744"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-mist-canopy-lab.webp",
+      "git": "e8291060d1c0eff1c68f0fd0befb0058d832b1ff",
+      "category": "prior-thumb",
+      "bytes": 2420,
+      "sha256": "77ca878449df8c267919ef143e3e4b5dcfa2eadf628d096353f900c1937ff013"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-moonshade-clearance-hall.webp",
+      "git": "fd32fb519f3a09a8788a256e2cdc4f6f4bd929d8",
+      "category": "prior-thumb",
+      "bytes": 3696,
+      "sha256": "7b58d830cbcd3c246267ab472967916feef61d2e13e02bec43c99a8022829499"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-mosslight-breath-survey.webp",
+      "git": "72153ae7a10e91508d1c37eddbe1ce48ffbb58ac",
+      "category": "prior-thumb",
+      "bytes": 3506,
+      "sha256": "031eb019a6c05cb8b5763de49ba814fc1dce364989a03cefbb79aa532410afe1"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-obs-pulse-reversal.webp",
+      "git": "e2c0f752efa03c6b32274bcd63887b85c643a757",
+      "category": "prior-thumb",
+      "bytes": 656,
+      "sha256": "a5f12a857c1a16900428919a8347ba7b591c0a7557b6a959209fd260eaa5acd3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-octet-night.webp",
+      "git": "f4ac6bf5bca014f65352978947bbdc2c17a83221",
+      "category": "prior-thumb",
+      "bytes": 4472,
+      "sha256": "04b8e7b2a246b070a8fb98eae6ba72ad013259c6ad00107f599097ddbb54f552"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-paperwing-formation.webp",
+      "git": "a73455fea39269f763378f5dbe4d45d313b1d241",
+      "category": "prior-thumb",
+      "bytes": 3608,
+      "sha256": "30f79057c5cad7d27036fe5dd00e17e90f1df1b2c7d708a78c82c67b34e22542"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-pawn-path.webp",
+      "git": "243b95d319669525a4ad597400194b9809e9e0c4",
+      "category": "prior-thumb",
+      "bytes": 2122,
+      "sha256": "986539a997287e93ef1d3ade6e86fb08c905313920461240b3bb0d6922d0a14a"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-phase-rail-workshop.webp",
+      "git": "ea405801eeff0a32b662e26860c854f0705dd05c",
+      "category": "prior-thumb",
+      "bytes": 2154,
+      "sha256": "2465ee9764d79b14acf2f7e6fed17c9707331b11c1de12bf9383b659e9e041b3"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-pocketchi.webp",
+      "git": "ebec978284a3798423cd53e7585d94ac6df37984",
+      "category": "prior-thumb",
+      "bytes": 3672,
+      "sha256": "0a065fb8ce4de1809e23ebd1f182e2b9f429087640a59eafd48f21b92b3660dc"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-polaris-coil-ferry.webp",
+      "git": "5aed54fe7f3ddf57178665457117973eaa27bea4",
+      "category": "prior-thumb",
+      "bytes": 3342,
+      "sha256": "ca409a9f9a0bf93e78ef8039879aaecdf7304dae063108ffe420aa311d1aaffd"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-poop-panic-puddle-park.webp",
+      "git": "0492e7821539c6887faf9211ca837e288c6e8f36",
+      "category": "prior-thumb",
+      "bytes": 5972,
+      "sha256": "04b5ec15f85b47e362986235d167c6ba0555a7ef5a0b5066192992377bd39156"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-prism-imprint-hall.webp",
+      "git": "7f8646c12d96e80d08f996b76ee58eec23353c9f",
+      "category": "prior-thumb",
+      "bytes": 4024,
+      "sha256": "dc8e0538e4dd868826d94ebcb0936a02ea50e58b8f5e2408cefccedd42270847"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-pulse-rail-observatory.webp",
+      "git": "9455971a44b8024b22db683ed84891662186f27e",
+      "category": "prior-thumb",
+      "bytes": 1722,
+      "sha256": "a5fffbd04e7cac9f58cb1c2fe9b9e8f2cb7a0ae022d7d9f79b8543cffbb8e4f7"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-quiet-moon-landing.webp",
+      "git": "5ecbf512d8d9f208f20a739e4dc06dd9544fe977",
+      "category": "prior-thumb",
+      "bytes": 2670,
+      "sha256": "5c447cce0dedc7a664a1c28fe8947e852f47f4ff2ca08407ad1067fc3ae8b563"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-radical-gear-workshop.webp",
+      "git": "6fd8b50401cb7fafd3d10ec4acca179fffe3c354",
+      "category": "prior-thumb",
+      "bytes": 1768,
+      "sha256": "660119d84f6a8d1603cbca5f49955860bd316c439ff6b0f6bc7e717cb9cd4469"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-rain-garden-relay.webp",
+      "git": "fdd66527cc82727122cbba2f2492c0c19480e43f",
+      "category": "prior-thumb",
+      "bytes": 3718,
+      "sha256": "a7acbca5edeba28574089251074c1550081ba7340d5060a25e64a70442e30a04"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-research-rally.webp",
+      "git": "e81449b9ad38bcf7f249fc8394026fb7b419749a",
+      "category": "prior-thumb",
+      "bytes": 2410,
+      "sha256": "b2c502968628f859187d83d3ec41d0f070dedf3fbb7301abbfe62c4c64401dc5"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-ridge-rope-partners.webp",
+      "git": "987aa2e9fdf97aff90ab6c63709b5f9720159198",
+      "category": "prior-thumb",
+      "bytes": 4590,
+      "sha256": "1e813ad494d92ddb8c2a437174ea4ed69d263ffe8b8ded4298973ceb30c514ba"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-saltwind-barter-ports.webp",
+      "git": "e5ed1e38534ff8e9d9c033a32f296d2049bf0cff",
+      "category": "prior-thumb",
+      "bytes": 3838,
+      "sha256": "756d09fb35fb0a314b53197debcdcb997385d996fcaebaca0421c3944b8b7471"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-seed-train-observatory.webp",
+      "git": "36113971108a65445475543da6c956e3212dc70a",
+      "category": "prior-thumb",
+      "bytes": 1150,
+      "sha256": "fe99ee2f6eaa6956837aa2e0672d0ddc0c33a2ebae9712782ab272d883476b9d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-shadow-breeze-mail.webp",
+      "git": "3175f3bc4b3795f0c1ee84f380ba1872e758f043",
+      "category": "prior-thumb",
+      "bytes": 3372,
+      "sha256": "a1c5f6b32e592b63821d3ab76e7557b45b1a2d762b6d05934d64649f34a22478"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-single-ennead-starcard.webp",
+      "git": "a444b2c610a9f63c7cb0e971fcb624c71b390b8b",
+      "category": "prior-thumb",
+      "bytes": 2332,
+      "sha256": "e7c5d205678e7449bd894f77f92efab2289c52bc5a9a7db29f832b55e1349309"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-sirene-tide-lantern.webp",
+      "git": "c91731fe2807090d68096d6be50065cdf58a3b11",
+      "category": "prior-thumb",
+      "bytes": 3932,
+      "sha256": "9473c0f0b7f95fab2e915e962fff1881ee2453412618d4d36c3dca583c0f9f3c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-sky-harvest.webp",
+      "git": "2de8c8b0a6858ed8d911065b30086d9288ee1489",
+      "category": "prior-thumb",
+      "bytes": 1240,
+      "sha256": "3088f03ab549dbed8e50b9bd49758d648cf4c52d96c3946929f185b30370cfa0"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-skybridge-sort-sprint.webp",
+      "git": "c3b183031a48fd143dfc473dad8c953df0499f9b",
+      "category": "prior-thumb",
+      "bytes": 3038,
+      "sha256": "fff6a9cb6e108ad00b9cd1fc3a0d844afb3176f295a60fea8fe28dfc6980d333"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-snowline-repair-cart.webp",
+      "git": "df955b36c3cee0830f6f73223ccd013e789f91f5",
+      "category": "prior-thumb",
+      "bytes": 4446,
+      "sha256": "78c3cd2ecd5a08ecce93dcb2edea6199476b081c4a5a715a3f9a01debc6660da"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-specimen-scale-bench.webp",
+      "git": "59765a44566c986b954dd807a3cf18152de4f992",
+      "category": "prior-thumb",
+      "bytes": 3124,
+      "sha256": "2e2ce843dc7cfcc63f9db0d10197902c5267d2e87a930053a7127290d72824ed"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-star-lantern-escort.webp",
+      "git": "b55e5bc1c922374ed2af193b76edc2ddb2d2a0e9",
+      "category": "prior-thumb",
+      "bytes": 2052,
+      "sha256": "f0d5d73d991294afc22b40d242d6cd282288e636ec61091eede6e7c2a0ca7705"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-starhouse-lift-keeper.webp",
+      "git": "827bc9fd58d732298d4467ce6a16aaf56a6b15ab",
+      "category": "prior-thumb",
+      "bytes": 2040,
+      "sha256": "917f5f6e79b001e41326f5d5bb092b40cd94da0759716fd2d75e5f8e6932da32"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-starlit-parcel-deck.webp",
+      "git": "851b779e77c49b3bad9807d01f058618ac2a82e1",
+      "category": "prior-thumb",
+      "bytes": 2302,
+      "sha256": "7594a78001e0da39b1c88a300d56c78aea83fecda7a2062d6fbee6aae2b99a9c"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-sunbeam-crossing-guide.webp",
+      "git": "f6d22783452682298fd69f22dd194bb1810c03e2",
+      "category": "prior-thumb",
+      "bytes": 2540,
+      "sha256": "0b2f9471fd478a8980fd2b46b61e007eeef08709218a227295fd92d38111af93"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-sunpatch-nap-nook.webp",
+      "git": "9fb9bafcf38a76009809caeeecf526473c16683a",
+      "category": "prior-thumb",
+      "bytes": 2134,
+      "sha256": "9a2805e1abc01d31768f908088dcfb78b03c4467d96c4b5397f0530b6b00722e"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-tackle-box.webp",
+      "git": "15e7f70aea052af4b999700ef0bd739869647c88",
+      "category": "prior-thumb",
+      "bytes": 3084,
+      "sha256": "286bab6a5d05f270310639de065f7adf1380f766c294e6a3f9973989e3db0b58"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-tri-form-relay.webp",
+      "git": "c5ec506587ade31d00980a74e46cc826f73d920f",
+      "category": "prior-thumb",
+      "bytes": 930,
+      "sha256": "23361bd04e04316b5b35bf3d72395a6dac4284ff50b19a042c5e05ea446801e9"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-trolly-fish-lantern-current.webp",
+      "git": "5f6b9ac275c9d89b8f5fabd5f3c5b8765def3bee",
+      "category": "prior-thumb",
+      "bytes": 3132,
+      "sha256": "a9b56bdae528b659a5d5089551f6a8506e8cc83a9b056731959a426b928db330"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-warp-shuttle-sprint.webp",
+      "git": "3c94c8726d06580761a6604814b0e36f318b556f",
+      "category": "prior-thumb",
+      "bytes": 2880,
+      "sha256": "ef8fe2254e788e8eb7a234b75151760763c91b015495de6018782f17e34db428"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-water-stop-hatches.webp",
+      "git": "6832687e5e30abf8cecc9f35dd3d341028683dd1",
+      "category": "prior-thumb",
+      "bytes": 2260,
+      "sha256": "08063a4bfa15b902031c27b8931b53bc0057663ab63281ffab05b20e6d3cdd89"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-white-stair-model-room.webp",
+      "git": "a9bdd05e6df930c42e62192739ec889a0de0a809",
+      "category": "prior-thumb",
+      "bytes": 2650,
+      "sha256": "c16da9bad6116408a3b2e42f2f599158a6e040d8e5765775a1c4f92d8e446f76"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-windowlight-photo-run.webp",
+      "git": "bb5dbb0525c193b45a6b36f1e4b379759437e0cf",
+      "category": "prior-thumb",
+      "bytes": 4190,
+      "sha256": "4d8a7c06494d4afe679c8fc09c80d176e03c16048650c6c1eca11b59ea04b4e1"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-windtunnel-weather-courier.webp",
+      "git": "e9f20c5ffff92796a7d06a55f099a88c061bf61b",
+      "category": "prior-thumb",
+      "bytes": 1494,
+      "sha256": "78ea1fe9a4cddde77b126b2980271d248506eda1fbcd49b88b65bc6e1375c16d"
+    },
+    {
+      "path": "sprites/after-school-rush/gameplay-thumbs/yard--pocket-windward-ring-flight.webp",
+      "git": "8ecf697b055de5f8dd080962e2e9561c63b712ee",
+      "category": "prior-thumb",
+      "bytes": 2006,
+      "sha256": "c89fc43b7daae21434e6def9ed6e19e7c2ad60f682986019bd4615b6422ef9a8"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-boy.webp",
+      "git": "e03e52a2ac84f07e892fe696248573f17ee66007",
+      "category": "card-host",
+      "bytes": 70066,
+      "sha256": "81b1ac5ba8cfa299b48efaf22091c3eaee0edc86cb61e190a4b550c4be06fe98"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-delinquent.webp",
+      "git": "72d8e926ed34f496fc990217fde4ec69822b32b3",
+      "category": "card-host",
+      "bytes": 72960,
+      "sha256": "8432ea93e36e9735abe8c5550540970543f24f367b778bd2babff6f421decb6b"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-geek.webp",
+      "git": "1c12f900778f5156407eefde4e75baf19b2f9f6d",
+      "category": "card-host",
+      "bytes": 100660,
+      "sha256": "d1bf93010facaed35540e9d1739b676435f44066376a6ebb36268efb52eb639f"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-girl.webp",
+      "git": "4427ac98b5726bfeefa40f6e4af2a919fe3ac05d",
+      "category": "card-host",
+      "bytes": 67888,
+      "sha256": "8fc9b1762a2f377930a9f12a236cbb5aaa529bc038f70f2623d6e632f3678fa6"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-gyaru.webp",
+      "git": "210046bee48c31a413c83822f1d9671a65881188",
+      "category": "card-host",
+      "bytes": 90322,
+      "sha256": "ca0359b5906f7bd7d1d8386b24fa1a450f0391b19c6226fcdff8aa2be560b21e"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-office.webp",
+      "git": "55290b314074312812a90ea52d79663efafbabeb",
+      "category": "card-host",
+      "bytes": 75590,
+      "sha256": "c12207ec104c6d8f94c5a10383bb3f3bf05f48128887fd2523cf3b6ef2a11efc"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-senior-man.webp",
+      "git": "68e3fa06d6352794feabafe1ff5a8b247e390d55",
+      "category": "card-host",
+      "bytes": 90228,
+      "sha256": "e689eb11330a67a9b012c374b7fc018c0d0bd49b957c51bfcaf470e8ec16e37b"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-senior-woman.webp",
+      "git": "3e05f56eeceefc2c4b18fd63eed2f6edfb81dfca",
+      "category": "card-host",
+      "bytes": 119686,
+      "sha256": "c7b077fe3e75c37a366518dc8e0c3d11a6643b61b72f4835fa09d07566e6220e"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-sporty.webp",
+      "git": "c44a75b15f9de8c3c7567e0a2a3ff20180703361",
+      "category": "card-host",
+      "bytes": 101744,
+      "sha256": "f5c2fc4047646076e50a926f1008e5e5e20c274812e79841045e68e30e4d5e75"
+    },
+    {
+      "path": "sprites/card-club/tutorial/host-thoughtful.webp",
+      "git": "ca8b046c664833f793d17fdb2951bc9fff4d7d32",
+      "category": "card-host",
+      "bytes": 59582,
+      "sha256": "0996034fae3c7912161510ac5b6b5026bc9785c9d57813ef7291a5a9f3be7f2f"
+    },
+    {
+      "path": "sfx/table-declarations/high-school-assassin/ace.mp3",
+      "git": "9a0153ee184a9ec73ba280562c16d94a6d0c1042",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-assassin/yes.mp3",
+      "git": "af21242480765320292b56471ddebf4f47fe666c",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-bard/ace.mp3",
+      "git": "ecab5732193bbb67dfebd5743e3f5b9087686eb0",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-bard/yes.mp3",
+      "git": "d753960aaf5c8e37bd2f6390460eba0bf977f297",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-caretaker/ace.mp3",
+      "git": "76a3ee7965f1c6b2adec0d68b17b056313fba602",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-caretaker/yes.mp3",
+      "git": "e74220125d0c7c59e11bd648cbb1800abaeabcb9",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-chef/ace.mp3",
+      "git": "1ad8380ef9714f9d612408bda48dd5e93db282bd",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-chef/yes.mp3",
+      "git": "c8f9678a97ce8d86b8f0dc73feacf25d20efa4e7",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-dodgeball/ace.mp3",
+      "git": "6486430f037afde6e3dc4f8d28f6d7f8f2daee30",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-dodgeball/yes.mp3",
+      "git": "db2a9986fe9286aaf06f306fc6cc98d125901f17",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-gardener/ace.mp3",
+      "git": "3d7a29841f0d2963267c94c4b80dbea856120daa",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-gardener/yes.mp3",
+      "git": "16a9a8a69f5cf4c7eec4c81682f217be1790621c",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-librarian/ace.mp3",
+      "git": "2bf1a54e4eeeaa8595089660568b16d463d66a3b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-librarian/yes.mp3",
+      "git": "fae3f45b6992ade5c3d308c16e415613029bba0b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-mage/ace.mp3",
+      "git": "a29ab9251fa38b4bab36e2ae5c61fa6397057fca",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-mage/yes.mp3",
+      "git": "4446ee68bc9d50fd138b8b9edf98028b62583503",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-warrior/ace.mp3",
+      "git": "0cf68e0737f34a5f2a9a799ac4f79d064a647aaa",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/high-school-warrior/yes.mp3",
+      "git": "2abdd0da9a70dd0e381a3cb5d5c7456075feaf05",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-akari/ace.mp3",
+      "git": "80e3404c7ded681d4786cad24dfa4ef9556f0104",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-akari/yes.mp3",
+      "git": "06c6ae49686f80a1154afeaed441ec94a011024b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-elliot/ace.mp3",
+      "git": "4fce3d8218d7bbb4624a1f4317a0a30dc8797e9a",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-elliot/yes.mp3",
+      "git": "c125a96e8d6df3c1304e4e65afcf217d1d2d9bed",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-hiyori/ace.mp3",
+      "git": "bc68c70925c460b899a2e1b542da390df4a7d174",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-hiyori/yes.mp3",
+      "git": "7f24a258511d4a19be20df5aae619e39cd07ffad",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-koharu/ace.mp3",
+      "git": "59c29572cdec7a6701c30e350598a348aa0a88f9",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-koharu/yes.mp3",
+      "git": "ce38dfdc283ecddd9fe059e4f68e60beb7964ab7",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-leon/ace.mp3",
+      "git": "cd7100102d64e0fb3f37e342f13a78726e6ce6ae",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-leon/yes.mp3",
+      "git": "8310c1d027d24c64c3b495dcf88bdafce5d3a1b2",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-madoka/ace.mp3",
+      "git": "a250e5a0a68fdb03b1d5a85f4c58a62f9ca411cd",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-madoka/yes.mp3",
+      "git": "d379883cc8014ac8f609078341377d301d3cb746",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-minato/ace.mp3",
+      "git": "0ba3dac7d4972436a28c265dbd251460ba412010",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-minato/yes.mp3",
+      "git": "bd9e77d7287fd2ea49714b3aa2c1ffc154251c4d",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-mirai/ace.mp3",
+      "git": "9e935b28e82a1d438b963bf286ec7a0c9c0cd39b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-mirai/yes.mp3",
+      "git": "d96e237e8de6eef6a59a1fc1152a16aa2fe9596c",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-rei/ace.mp3",
+      "git": "74d7fe50a6d69d189583bd4bb49e912655e86747",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-rei/yes.mp3",
+      "git": "1e44eea50e6f517c0802bc6bb7abf4e98d5b1701",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-ren/ace.mp3",
+      "git": "31dd405a1988760e72dd887fbba7ba66508dfb0a",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-ren/yes.mp3",
+      "git": "cc8340d2266f5932fa4edaacef0fce85b78eda9c",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-riku/ace.mp3",
+      "git": "cb8f6fed1dfd00f52f3349759787bd56a1871ba7",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-riku/yes.mp3",
+      "git": "e27e2066024963ad218c55376371db70899a770b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-sakuya/ace.mp3",
+      "git": "ac35789fb2fa009bc77ed749c847001cd04dc531",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-sakuya/yes.mp3",
+      "git": "323c0f1fd8b91c491f04eb6bfc2c8746def9923f",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-sera/ace.mp3",
+      "git": "89ffab8a0e6bde50d2b15cb9da72cd600058deae",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-sera/yes.mp3",
+      "git": "5aa011f481e7a725dbe2eb6ed46afbe9a6ec876f",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-shizuku/ace.mp3",
+      "git": "9281a6bd67df3b811a104987b913b6f5a23d50a3",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-shizuku/yes.mp3",
+      "git": "03a3f68232de7718253ae74f736ed5d4d9a50d28",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-soma/ace.mp3",
+      "git": "ee8212f904d58de817efed024e5e7e8b11ba695d",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-soma/yes.mp3",
+      "git": "10765e309baf88022defdbe4df385b6b7dacb96b",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-tsubasa/ace.mp3",
+      "git": "29e3b69fe341d880f7e19b75397adb48ba64c295",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-tsubasa/yes.mp3",
+      "git": "b36f445c1f6c68a545c97e1231b41e2bc08b27a1",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-yamato/ace.mp3",
+      "git": "f585fa84c801e4a8ee45e4105ff9ea6cbe1316ad",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/table-declarations/magic-yamato/yes.mp3",
+      "git": "3da12e2836bd37f48af6a0542d04b29d6fec49f1",
+      "category": "voice-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-assassin/cc-99-declare.ogg",
+      "git": "650e3f8c19de88675f6152b48f2d3285dd1de59d",
+      "category": "voice-representative",
+      "bytes": 12779,
+      "sha256": "800c1e11608788bb03e3a27054af0a692e99e609fa01f3091af3f5407fd8634b"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-assassin/cc-vira.ogg",
+      "git": "c334ae4314560530e50141f51bc39e0272f117c9",
+      "category": "voice-representative",
+      "bytes": 18983,
+      "sha256": "a57dad773dfccbd67f97077763bc293a8a506ac6a9577e9ed32fe12ff7b50a9f"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-bard/cc-99-declare.ogg",
+      "git": "37491cbd9a2419b3969743419c6f8d67a446ebdb",
+      "category": "voice-representative",
+      "bytes": 20707,
+      "sha256": "4dc90af67faad74116104aca1449a9e072d5fedbe76d21a072f22ab316e38887"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-bard/cc-vira.ogg",
+      "git": "5232f5db296f4b3433e949227ec6c48be471fe80",
+      "category": "voice-representative",
+      "bytes": 23390,
+      "sha256": "882283568a3802e869334c6cc4f6c1b8c0b39e148ac4330ffadf5b5ea6cf9259"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-caretaker/cc-99-declare.ogg",
+      "git": "21ec4ce753bb28c4e74f1b98313fe14804e76f5d",
+      "category": "voice-representative",
+      "bytes": 19554,
+      "sha256": "15ce36dce5e2e782fdf1cfa60d1ad4333e54e90cd4e820ca2f256bd446ac9844"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-caretaker/cc-vira.ogg",
+      "git": "e1a5bb1e711a4a30360200256a01ab259a9f6315",
+      "category": "voice-representative",
+      "bytes": 23079,
+      "sha256": "f7dbf36ab81d4cbafa377132137ed1cb89cd8cb436544c304be912d778db07e9"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-chef/cc-99-declare.ogg",
+      "git": "2446261f174984fa5c5b95af8e3289534004d8bd",
+      "category": "voice-representative",
+      "bytes": 28160,
+      "sha256": "9976875ad7bb2a154f05754194c215d6470c9218eeafd88a26d6a20f6de87a42"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-chef/cc-vira.ogg",
+      "git": "469641a6ed013c6f373c747895419c17fcd60be9",
+      "category": "voice-representative",
+      "bytes": 22417,
+      "sha256": "48b9d67474470d908baa378bf2c9b776ff58be6a18e2684707170ebc6a2e46a9"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-dodgeball/cc-99-declare.ogg",
+      "git": "b07e61d86b487895044392853075cf4db322ebff",
+      "category": "voice-representative",
+      "bytes": 26475,
+      "sha256": "bc5e4b5693900ab78dc50b293b60c061fbf84cbdabe3cbd50bd3f423dfb77f4f"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-dodgeball/cc-vira.ogg",
+      "git": "d41d8ada99b4278cc5c638704818c7dcc2489589",
+      "category": "voice-representative",
+      "bytes": 25884,
+      "sha256": "34c61f6e3c1f99f6db44891d61861e12651e864c001f80df322c4337aabe978e"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-gardener/cc-99-declare.ogg",
+      "git": "780f5167cb728d9da9e09e727085f41305d45857",
+      "category": "voice-representative",
+      "bytes": 23187,
+      "sha256": "24af568d612e5ba98a8105bae441918e26ac007e9d5f0dce3e0441232aa21e2d"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-gardener/cc-vira.ogg",
+      "git": "a1bd633f6dcf3c6c4cf70d44052f924b3dac6d36",
+      "category": "voice-representative",
+      "bytes": 17269,
+      "sha256": "772a5a2d8aafa57beb8fa11a6fd62a8ed9fafc3d12009714f51f09e6ee37e46a"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-librarian/cc-99-declare.ogg",
+      "git": "a0d6100fcf4d321d34e9edbbfbab7e16027636b3",
+      "category": "voice-representative",
+      "bytes": 16139,
+      "sha256": "b9d2f21c56e6e2cf0f24d26e584c08fe7fa1eb08c8ec8c7853358d97746ad8f8"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-librarian/cc-vira.ogg",
+      "git": "45d005f7c02c35c4dceff92e8269d7ab3789d275",
+      "category": "voice-representative",
+      "bytes": 18764,
+      "sha256": "3080686278cb12cd18a5bf4af81f5242028396f29b572bd47935fbc39d1388c9"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-mage/cc-99-declare.ogg",
+      "git": "6d385979c3f2cd3cbfd269d55fda8766acd5424e",
+      "category": "voice-representative",
+      "bytes": 20038,
+      "sha256": "19f908d4af0e1f9b188c2cb3c88f4f22b5b9e1454499c229fb18cccae23c3680"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-mage/cc-vira.ogg",
+      "git": "46b261e6c7aab3a8d4e4cf361c3d705ec69e4255",
+      "category": "voice-representative",
+      "bytes": 27299,
+      "sha256": "2d2dcf27cc9c4e3ce82595af3bccdadc6ce9de0bceefaaf3b1f18613f92a6ff9"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-warrior/cc-99-declare.ogg",
+      "git": "603799a63da3cd8b324a5c10235369213faa4bd2",
+      "category": "voice-representative",
+      "bytes": 19892,
+      "sha256": "6bbf0126a1020c60b5866a704eb4a3320838f1360469745046dcdd475fc705dd"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/high-school-warrior/cc-vira.ogg",
+      "git": "a59efdc7db68740c8c8d80ffc33e34a32d9a9fb3",
+      "category": "voice-representative",
+      "bytes": 17799,
+      "sha256": "b9bb1e4ba90c45c8a5d45859fdb886b194153e1f0fd935882d43a0a6ca4358ee"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-akari/cc-99-declare.ogg",
+      "git": "080a944a5ebd06d79501804c79b2851022b1a405",
+      "category": "voice-representative",
+      "bytes": 21541,
+      "sha256": "5ade628c7057ceab498d8f689d1b4864b85c3f16115b5baef9afb78cc968506b"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-akari/cc-vira.ogg",
+      "git": "99f6274d617bbb58dffb5ca3941788123a70c21e",
+      "category": "voice-representative",
+      "bytes": 21156,
+      "sha256": "db2df27df513577b0da0bc628587b4d4505ede00dc7d399d7149f877c8ee3ac0"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-elliot/cc-99-declare.ogg",
+      "git": "17f257a78a06027f3c5f774bc896df26cdf4267e",
+      "category": "voice-representative",
+      "bytes": 22921,
+      "sha256": "492bbd8308d96d17c51fddbe9a1fbe5ade7f738172cd5a549bea604e83d72967"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-elliot/cc-vira.ogg",
+      "git": "08e0ed21a7857eee02c97bd5343ad6f865cce658",
+      "category": "voice-representative",
+      "bytes": 19805,
+      "sha256": "9a80e91a7776e03dc90b858311afc2d206ee41b82287f2694f379cb7d9baafa7"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-hiyori/cc-99-declare.ogg",
+      "git": "8274964165147db8b62a2234e62166eb22771d34",
+      "category": "voice-representative",
+      "bytes": 28747,
+      "sha256": "94204c197307f3eec4ca3ccd2f98a0059502800850626616337dcf3eda5285ee"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-hiyori/cc-vira.ogg",
+      "git": "3cb2bc1154c85b6a68f9eb5500390333b89921eb",
+      "category": "voice-representative",
+      "bytes": 23848,
+      "sha256": "3386d3692b63ab47cff42ed654dddefa8095f3919d9bd682a4884a4d835d92d0"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-koharu/cc-99-declare.ogg",
+      "git": "42d57776e4bbe8d5e86952c68af2e3eafb46294d",
+      "category": "voice-representative",
+      "bytes": 19726,
+      "sha256": "225574d4e27054b5e18ac4268972d82f5fdb2cc48904e4402ee8881b27ca587b"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-koharu/cc-vira.ogg",
+      "git": "353eb718ff0ade2aeb513d1e913f4ba041524109",
+      "category": "voice-representative",
+      "bytes": 21695,
+      "sha256": "f9aae0cab1541c22c2ab1aea19293b8f1d335e5736a186bc47b939256aa0441e"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-leon/cc-99-declare.ogg",
+      "git": "ac0fe5207d3423be826b25885919f838f89ced2b",
+      "category": "voice-representative",
+      "bytes": 21672,
+      "sha256": "6258e84052b1f05e2826130df35c224e3052ddc26b67f696289088b8e8bc0500"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-leon/cc-vira.ogg",
+      "git": "3940bb39d54cd986fab6ff7d78ad43f00eec5afb",
+      "category": "voice-representative",
+      "bytes": 20388,
+      "sha256": "b381c90a5f819912a0e3aa0db2447dc6b9f88c816c6d0d5efb6de688693bb23d"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-madoka/cc-99-declare.ogg",
+      "git": "f7042e10c6bdf17810565d874392ac61dd8e7fb1",
+      "category": "voice-representative",
+      "bytes": 24118,
+      "sha256": "15286f02c3f73500f074c5669e3c3ac56fe7dc63b1738b8b0c4beee379d74fd3"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-madoka/cc-vira.ogg",
+      "git": "5a569ef20d2f4bb652ba8eef8f122140cc3aef08",
+      "category": "voice-representative",
+      "bytes": 29521,
+      "sha256": "561980d1d23ceb27b01fd6185ab206d4b0c6c7fe9712d4e8de6e74def5bd6b8b"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-minato/cc-99-declare.ogg",
+      "git": "7a30341eff79f7fea43980e1e745fd720d2f98ce",
+      "category": "voice-representative",
+      "bytes": 19599,
+      "sha256": "7901b33480616057e0ac822e99a8312fc1561a098c5c7f1d53bb1ab8d57f2ecd"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-minato/cc-vira.ogg",
+      "git": "d08d4f07840ba722b9a6ba5e7cfe6f22507037f0",
+      "category": "voice-representative",
+      "bytes": 20829,
+      "sha256": "0cec2788f706bb37e9ac169a5a1bc9ca243a10262b0de5efc1ff4c64daa1989d"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-mirai/cc-99-declare.ogg",
+      "git": "1a8e4ebd48a41a93bbd849bc55566fc75507427b",
+      "category": "voice-representative",
+      "bytes": 21514,
+      "sha256": "1685cfc26983013cbc586a64dc25dbca05a6488c73fe82ec229f6cbaf2a608e8"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-mirai/cc-vira.ogg",
+      "git": "275235d1a3f21f1247966a6a9a174c48aeab0a6d",
+      "category": "voice-representative",
+      "bytes": 22020,
+      "sha256": "4ae9baf2275caedfc4aa0cfd185eed5881f60fea5d0109add35d54d84b07222f"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-rei/cc-99-declare.ogg",
+      "git": "afb01b10c45c5470a47623de2e39236e9dd85774",
+      "category": "voice-representative",
+      "bytes": 15424,
+      "sha256": "6b66d237e4111adebecc5786fc389c92ab0200776243cb4d35756d7741e62575"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-rei/cc-vira.ogg",
+      "git": "3fa8c2f93cb4bb552e9539302bcdab29c33e0cdc",
+      "category": "voice-representative",
+      "bytes": 18030,
+      "sha256": "1327d8fbd0d1ddd55704be3ec7eb3d48aee112539842744439a85773aa8ada20"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-ren/cc-99-declare.ogg",
+      "git": "0d318da868d3fc01253ccea17de619f36f002dcc",
+      "category": "voice-representative",
+      "bytes": 19117,
+      "sha256": "31f9d12ba8b1299125284f3efd44595d8a28de4a78684d370776d42c324ac87e"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-ren/cc-vira.ogg",
+      "git": "b96a87d7f63539b3cb370009bc1254dd40546d48",
+      "category": "voice-representative",
+      "bytes": 21122,
+      "sha256": "adfe5e61e4c852d3d5e265e6a6140e6cb39ad073193a242363d97322df29972b"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-riku/cc-99-declare.ogg",
+      "git": "dd29361f4776b8edfe5a57e0df26c3f5a0ffa8e4",
+      "category": "voice-representative",
+      "bytes": 23993,
+      "sha256": "4b30d6f7047bf971c2646dbfbe57244c95c1f336a6b6b768fa329958d0fd6e93"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-riku/cc-vira.ogg",
+      "git": "569a40357cb399086e21a6cfb93518572dac927a",
+      "category": "voice-representative",
+      "bytes": 20768,
+      "sha256": "1fe53b73949975261443256498761bf86411fad5e3a43ba15b8a1295ae107144"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-sakuya/cc-99-declare.ogg",
+      "git": "0872838e15f10f1a457ff8ca3e4f1c1664dd606d",
+      "category": "voice-representative",
+      "bytes": 20494,
+      "sha256": "d109d3c5031b66fb4ed949bdba69efd6c069de6e859e8fcbe12d49b5e16eae55"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-sakuya/cc-vira.ogg",
+      "git": "df0278528117fee2a2779eaad63bc868cfb721af",
+      "category": "voice-representative",
+      "bytes": 17396,
+      "sha256": "76acbb3631aab81804bf153818346e41e5d8fe56e310aaf3341f30acff63e983"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-sera/cc-99-declare.ogg",
+      "git": "e0283d41d148566431a358135133c970be87d0d9",
+      "category": "voice-representative",
+      "bytes": 16546,
+      "sha256": "1a30d3ba999e7938ff98987729ec50257d99d0e2b1a93230c0fee3d937ad45b4"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-sera/cc-vira.ogg",
+      "git": "92a8e15a0f26d8cc0b2dd01a1535c4292dc56aa9",
+      "category": "voice-representative",
+      "bytes": 22864,
+      "sha256": "45ba7c9184889ac564d37e8d6b74e409f110d51ee9f37decf849e9b850ecab5d"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-shizuku/cc-99-declare.ogg",
+      "git": "fd048d52e48be5300dc0396acd430427ae3be991",
+      "category": "voice-representative",
+      "bytes": 24222,
+      "sha256": "b6a482e4aae9ca0ea1ee2760e0fcf3ec552d7fe40858cec972d162c72a1c8b23"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-shizuku/cc-vira.ogg",
+      "git": "8190c8ac095d454304c9f588891fe7cd9611b5b1",
+      "category": "voice-representative",
+      "bytes": 16986,
+      "sha256": "6efa8cdad3c6a720247c0967ac69344018909a54f7865933194d32c6e5a3f9fe"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-soma/cc-99-declare.ogg",
+      "git": "90250704fe53c6edf3274c67570a57e1b4182d9f",
+      "category": "voice-representative",
+      "bytes": 16315,
+      "sha256": "06d8b28e1a4e3382c0fa9195e83cdf05fe51fc4bf4d3c96601fd62e95db074d7"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-soma/cc-vira.ogg",
+      "git": "27b440d00314c1d51b4c0f2fecc22c99b0532a53",
+      "category": "voice-representative",
+      "bytes": 17178,
+      "sha256": "9f8aa8b5a06f501a5f70f2aa287ae38c77525aa156ea935b663dd094e46d88e2"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-tsubasa/cc-99-declare.ogg",
+      "git": "63d590951e0f1086bd040e4fe3944768e5e44851",
+      "category": "voice-representative",
+      "bytes": 32114,
+      "sha256": "4ef98f2c32b903fa7cac0f211b67704c42ea6f7a2b1d363ca70fc1f6c2507c14"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-tsubasa/cc-vira.ogg",
+      "git": "2d43ef0209f18c8565c1a54cb2df1fa312175063",
+      "category": "voice-representative",
+      "bytes": 21300,
+      "sha256": "e6a9ddfaef452abc3bde2a45ab07536d2abe4fd2cdfcd3d4af15a267d6b56d48"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-yamato/cc-99-declare.ogg",
+      "git": "b2d91009bfc8000a6cc05158b27755584605328d",
+      "category": "voice-representative",
+      "bytes": 26477,
+      "sha256": "ff7fbaeadb07be023239430c26ecc1c7259e5f47bcf6da0826a67ca203018311"
+    },
+    {
+      "path": "sfx/card-club-recommended-declarations/magic-yamato/cc-vira.ogg",
+      "git": "32426e310b7bd1e0c069a48b91f08a39c2577f8a",
+      "category": "voice-representative",
+      "bytes": 25470,
+      "sha256": "74f53f241ff19e9598cf6f8cc98c2fa6b603188a996919279b9734e958392450"
+    },
+    {
+      "path": "kotoba-chibi/worker.js",
+      "git": "d98204d4effeef1c2bd5f56f01f0e02d51078efc",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/accent-context.mjs",
+      "git": "cd2711a2ade44547263ac560617d02320dbf2b38",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/accent-data.mjs",
+      "git": "e8738fa0e90f4f1ca6a0ffd1fd2dbc2f2c11bc43",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/curriculum-accent-data.mjs",
+      "git": "b570bb71cfd0b115fbd94e0b37c2e1e6d57d92dd",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/js/catalog.mjs",
+      "git": "3a9611bf10f157ad4d5e5754c90fef7445f04aa6",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/chibi-yomi/words.tsv",
+      "git": "922ad6c9073a560789f0e87296b0469e15b1260a",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/chibi-tts/chibi-runtime/chibi-tts-int4.gguf",
+      "git": "994ac822b796a31d217e4a2a812226ca3a39ddc6",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "kotoba-chibi/chibi-yomi/chibi-runtime/chibi-yomi-int4.gguf",
+      "git": "5704647546968b4af9a187e4b01ba5e7e3d86a22",
+      "category": "chibi",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "bgm-new/re-chronicle/ace/01-title.mp3",
+      "git": "531d478a0d6e37c4640c0d5010e60fb0ef05f7a9",
+      "category": "bgm-representative",
+      "bytes": 4321152,
+      "sha256": "86133eb0fb8c7ba22b4fb7562388af028c4c735aeec26d0eb431b97c51806cdf"
+    },
+    {
+      "path": "web-audio/bgm-new/re-chronicle/ace/01-title.ogg",
+      "git": "fb193886765da0975a8fe5f3639a0120bc16d9b9",
+      "category": "bgm-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "bgm-new/vr-training/ace/01-title.mp3",
+      "git": "bffe1959fc861a6a39b9e12612cc80a46ed1e624",
+      "category": "bgm-representative",
+      "bytes": 4321152,
+      "sha256": "3290ee2ceecc4236513a6678a8629e394ff565e8cde65380d0eb810c6127c5ea"
+    },
+    {
+      "path": "web-audio/bgm-new/vr-training/ace/01-title.ogg",
+      "git": "844704a959bdf8bbfeeef9a1bfc1c46624ad7872",
+      "category": "bgm-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "bgm-new/placement-tcg/ace/01-title.mp3",
+      "git": "23beeb5135a7ce447b703927c821a623f655b9f5",
+      "category": "bgm-representative",
+      "bytes": 4321152,
+      "sha256": "1011ff4d22cfa17e4a5da6808271f7c8d979aadab19bb6ab92b87e88021b6a8f"
+    },
+    {
+      "path": "web-audio/bgm-new/placement-tcg/ace/01-title.ogg",
+      "git": "db390bf80f6b4aa0e991d9953b7e424ab8fc13db",
+      "category": "bgm-representative",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sprites/rechronicle/finisher-cutins/akari.webp",
+      "git": "f33e08d7f5a7cd6542b727fb153a14a90e99fcc9",
+      "category": "rechronicle-art",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sprites/rechronicle/finisher-cutins/leon.webp",
+      "git": "53342ec5a235a8ee95a7fe63aba7ea51cf72e1db",
+      "category": "rechronicle-art",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "sprites/rechronicle/finisher-cutins/ronin.webp",
+      "git": "ab834ad9af276b2ab348eef0f2ebbd3ca9c114f0",
+      "category": "rechronicle-art",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "android-asset-pack-manifest.json",
+      "git": "47138871ea274f241d3efd5793c1c91b78148c2b",
+      "category": "manifest",
+      "bytes": 4240119,
+      "sha256": "aac4b2ac9218658739bec26473d28520405255ceb73e9f6c7e3e1ea49399c48d"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "git": "fe9cb06fd22d9f31b548b7f9bb6afe5c2099c5f6",
+      "category": "webmanifest",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "manifest-arduboy.webmanifest",
+      "git": "734f1d5f8a4b194a0f408c5e027538bc82113f23",
+      "category": "webmanifest",
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "manifest-star-rescue.webmanifest",
+      "git": "9183aa4496c922efd2ecc555dc5ba5c4e456e4b3",
+      "category": "webmanifest",
+      "bytes": null,
+      "sha256": null
+    }
+  ],
+  "categories": {
+    "new-arcade": 20,
+    "prior-thumb": 185,
+    "card-host": 10,
+    "voice-representative": 104,
+    "chibi": 8,
+    "bgm-representative": 6,
+    "rechronicle-art": 3,
+    "manifest": 1,
+    "webmanifest": 3
+  }
+}

@@ -1,0 +1,2444 @@
+{
+  "recommendedIds": [
+    "nap",
+    "fipsen",
+    "500",
+    "bridge",
+    "hombre",
+    "solow",
+    "vira",
+    "piquet",
+    "put",
+    "sheepshead",
+    "skat2",
+    "schnapsen",
+    "ulti",
+    "spady",
+    "belote",
+    "coinche",
+    "mittlere",
+    "botifarra",
+    "pitch",
+    "heart2",
+    "cansellation",
+    "99",
+    "mizerka",
+    "spar",
+    "cribbage",
+    "ginrummy",
+    "jamaicankaluki",
+    "500rummy",
+    "canasta",
+    "scopone",
+    "cuarenta",
+    "daihinmin",
+    "doudizhu",
+    "newmarket",
+    "poker",
+    "pontoon",
+    "speculation",
+    "golf",
+    "eleusis"
+  ],
+  "terms": [
+    "スート",
+    "トリック",
+    "トリックテイキング",
+    "リード",
+    "マストフォロー",
+    "切札",
+    "ビッド",
+    "コントラクト",
+    "パス",
+    "ミゼール",
+    "伏せ札",
+    "公開札",
+    "スカート",
+    "ハンド",
+    "ホールド",
+    "ルーテン",
+    "ドゥルヒ",
+    "キーカー",
+    "パートナーシップ",
+    "キティ",
+    "バウアー",
+    "ライトバウアー",
+    "レフトバウアー",
+    "ノートランプ",
+    "公開ミゼール",
+    "デクレアラー",
+    "ダミー",
+    "オープニングリード",
+    "ダブル",
+    "リダブル",
+    "マタドール",
+    "マニーユ",
+    "タロン",
+    "トゥルネ",
+    "プロップ",
+    "コップ",
+    "ソロ",
+    "アバンダンス",
+    "プレファレンス",
+    "カラー",
+    "メルド",
+    "ポイント",
+    "シークエンス",
+    "セット",
+    "フォロー義務なし",
+    "プット宣言",
+    "タイ",
+    "ポイントトリック",
+    "ブラインド",
+    "ピッカー",
+    "リースター",
+    "ゲーム価値",
+    "グラン",
+    "ヌル",
+    "シュナイダー",
+    "シュヴァルツ",
+    "オーバービッド",
+    "トリックアンドドロー",
+    "クローズ",
+    "マストウィン",
+    "マストトランプ",
+    "マリッジ",
+    "最終トリック加点",
+    "複合契約",
+    "ウルティ宣言",
+    "成分別コントラ",
+    "初手制限",
+    "手役宣言",
+    "ブロット宣言",
+    "ルブロット",
+    "カポ",
+    "クワンシュ",
+    "シュルクワンシュ",
+    "後決め切札",
+    "中間回避",
+    "切札選択の委譲",
+    "コントラ",
+    "レコントラ",
+    "サン・ビセンス",
+    "ハイ",
+    "ロー",
+    "ジャック点",
+    "ゲーム点",
+    "切札優先の例外",
+    "罰札",
+    "ハートブレイク",
+    "シュートザムーン",
+    "キャンセレーション",
+    "相殺",
+    "正確ビッド",
+    "秘密ビッド",
+    "公開宣言プレミアム",
+    "クォータ",
+    "契約選択制",
+    "ラストトリックゲーム",
+    "ペギング",
+    "クリブ",
+    "スターター",
+    "ゴー",
+    "ドロー",
+    "ディスカード",
+    "デッドウッド",
+    "ノック",
+    "ジン",
+    "アンダーカット",
+    "契約ラミー",
+    "初回公開",
+    "呼び取り",
+    "レイオフ",
+    "ディープピック",
+    "メルドの得点差",
+    "自然札",
+    "ワイルドカード",
+    "カナスタ",
+    "混合カナスタ",
+    "凍結",
+    "カシノ系",
+    "キャプチャー",
+    "同値優先",
+    "スコパ",
+    "連続取り",
+    "カイダ",
+    "リンピア",
+    "ロンダ",
+    "出し切り",
+    "クライミング",
+    "ペア",
+    "革命",
+    "場流れ",
+    "地主",
+    "協力組",
+    "ボム",
+    "ロケット",
+    "ストップス",
+    "賞点札",
+    "停止札",
+    "ポーカーハンド",
+    "ショーダウン",
+    "チェック",
+    "コール",
+    "レイズ",
+    "フォールド",
+    "ソフトハンド",
+    "ヒット",
+    "スタンド",
+    "バースト",
+    "同位のスート順",
+    "移譲",
+    "レイアウトゲーム",
+    "列の相殺",
+    "ホール",
+    "秘密規則",
+    "仮説",
+    "ノープレイ",
+    "予言者"
+  ],
+  "lines": [
+    [
+      "四つのマークをスートというよ。全員が一枚ずつ出して勝ちを決める一巡がトリック。これを取り合う遊びがトリックテイキングだよ。",
+      "The four suits are the card symbols. When everyone plays one card, that makes a trick. Games about winning tricks are called trick-taking games.",
+      "よっつの マークを スートというよ。ぜんいんが いちまいずつ だして かちを きめる いちじゅんが トリック。これを とりあう あそびが トリックテイキングだよ。"
+    ],
+    [
+      "最初に札を出すことをリードというの。リードと同じスートを持っていたら必ず出す約束が、マストフォローよ。",
+      "Leading means playing the first card. Must-follow means you must play that suit if you have it.",
+      "さいしょに ふだを だすことを リードというの。リードと おなじ スートを もっていたら かならず だす やくそくが、マストフォローよ。"
+    ],
+    [
+      "ほかのマークより強い特別なスートが切札。普通のナップでは宣言者の最初の札で決まるよ。同じスートがなければ別の札も出せる。",
+      "Trump is a special suit that beats the other suits. In an ordinary Nap contract, the declarer’s first card sets trump. If you have no led suit, you may play another suit.",
+      "ほかの マークより つよい とくべつな スートが きりふだ。ふつうの ナップでは せんげんしゃの さいしょの ふだで きまるよ。おなじ スートが なければ べつの ふだも だせる。"
+    ],
+    [
+      "勝つ回数などを競って宣言するのがビッド、決まった約束がコントラクト。見送るのはパスね。ミゼールは逆に一度も勝たない契約よ。",
+      "Bidding is making competing promises. The agreement is a contract; passing means declining to bid. Misère is a contract to win no tricks.",
+      "かつ かいすうなどを きそって せんげんするのが ビッド、きまった やくそくが コントラクト。みおくるのは パスね。ミゼールは ぎゃくに いちども かたない けいやくよ。"
+    ],
+    [
+      "裏向きの札は伏せ札、表に見せる札は公開札です。交換用の伏せ札二枚がスカート、取らずに勝負するのがハンドです。",
+      "Face-down cards are hidden; face-up cards are public. Here the two hidden exchange cards are the skat. A hand game leaves them untouched.",
+      "うらむきの ふだは ふせふだ、おもてに みせる ふだは こうかいふだです。こうかんようの ふせふだ にまいが スカート、とらずに しょうぶするのが ハンドです。"
+    ],
+    [
+      "ビッドの同じ競り値を受けるのはホールド。ダイヤを切札にするルーテンや、全部を取るドゥルヒでも点が倍になるぜ。",
+      "Holding accepts the current bid value. Ruten uses diamonds as trump; Durch means taking every trick. They can double the contract value.",
+      "ビッドの おなじ せりねを うけるのは ホールド。ダイヤを きりふだにする ルーテンや、ぜんぶを とる ドゥルヒでも てんが ばいに なるぜ。"
+    ],
+    [
+      "絵札がない時だけ宣言できるキーカーもある。交換後に切札を選び、五つのトリックすべてを取る特別な契約だよ。",
+      "Kieker can be declared only with no picture cards (jack, queen, king). After exchanging cards and choosing trump, try to win all five tricks.",
+      "えふだが ないときだけ せんげんできる キーカーも ある。こうかんごに きりふだを えらび、いつつの トリック すべてを とる とくべつな けいやくだよ。"
+    ],
+    [
+      "今回は向かいの相棒と組むパートナーシップだよ。競りに勝つと三枚の交換用の札、キティを使える。フィプセンの二枚とは違うね。",
+      "This is a partnership with the player opposite. The winning bidder uses the three-card kitty for exchanges, unlike Fipsen’s two-card reserve.",
+      "こんかいは むかいの あいぼうと くむ パートナーシップだよ。せりに かつと さんまいの こうかんようの ふだ、キティを つかえる。フィプセンの にまいとは ちがうね。"
+    ],
+    [
+      "切札のジャックがライトバウアー、同じ色のジャックがレフトバウアーだ。二枚のバウアーはどちらも切札のスートになるぞ。",
+      "The trump jack is the right bower; the same-colour jack is the left bower. Both bowers count as the trump suit.",
+      "きりふだの ジャックが ライトバウアー、おなじ いろの ジャックが レフトバウアーだ。にまいの バウアーは どちらも きりふだの スートに なるぞ。"
+    ],
+    [
+      "切札を作らない契約はノートランプ。何も取らないミゼールのほか、手札も公開して挑む公開ミゼールがあるよ。",
+      "No-trump means there is no trump suit. In addition to misère, where the goal is no tricks, open misère reveals the hand during play.",
+      "きりふだを つくらない けいやくは ノートランプ。なにも とらない ミゼールの ほか、てふだも こうかいして いどむ こうかいミゼールが あるよ。"
+    ],
+    [
+      "コントラクトを達成する宣言者をデクレアラー、その相棒をダミーという。相手の最初のリード、オープニングリードの後でダミーの札が公開されるぞ。",
+      "The declarer plays to make the contract. Their partner is the dummy, whose cards are revealed after the defender’s opening lead.",
+      "コントラクトを たっせいする せんげんしゃを デクレアラー、その あいぼうを ダミーという。あいての さいしょの リード、オープニングリードの あとで ダミーの ふだが こうかいされるぞ。"
+    ],
+    [
+      "ダミーの札も宣言者が選ぶのね。競りで相手の契約に挑むダブル、さらに応じるリダブルもあるわ。点の計算が変わる宣言よ。",
+      "The declarer chooses the dummy’s cards too. A double challenges the opponent’s contract, and a redouble answers it. They change the scoring.",
+      "ダミーの ふだも せんげんしゃが えらぶのね。せりで あいての けいやくに いどむ ダブル、さらに おうじる リダブルも あるわ。てんの けいさんが かわる せんげんよ。"
+    ],
+    [
+      "黒いエース二枚と切札の特別な数札マニーユ。この強い三枚をマタドールと呼ぶんじゃ。普通の数の順とは違うぞ。",
+      "The powerful permanent trumps include the black aces and the special trump number card, the manille. They are known as matadors; ordinary rank order is different here.",
+      "くろい エースにまいと きりふだの とくべつな すうふだマニーユ。この つよい さんまいを マタドールと よぶんじゃ。ふつうの かずの じゅんとは ちがうぞ。"
+    ],
+    [
+      "配り残した交換用の山札はタロンと呼びます。トゥルネはその一枚を表にして切札を決める契約。札を見て作戦が変わりますね。",
+      "The undealt exchange stock is called the talon. A tourné contract turns one card to determine trump, so the plan changes with the card.",
+      "くばりのこした こうかんようの やまふだは タロンと よびます。トゥルネは その いちまいを おもてにして きりふだを きめる けいやく。ふだを みて さくせんが かわりますね。"
+    ],
+    [
+      "向かいの人と組むパートナーシップを覚えていますか。ここでは組む提案をプロップ、引き受ける返事をコップと呼び、二人で八トリックを目指します。",
+      "Remember a partnership with the opposite player? Here a proposal is Prop and accepting it is Cop; the temporary partners aim for eight tricks.",
+      "むかいの ひとと くむ パートナーシップを おぼえていますか。ここでは くむ ていあんを プロップ、ひきうける へんじを コップと よび、ふたりで はちトリックを めざします。"
+    ],
+    [
+      "一人で五回以上取るならソロ、九回以上を狙う強い契約はアバンダンスね。同じ遊びでも相棒や目標が変わるんだ。",
+      "Solo promises at least five tricks alone; Abundance promises at least nine. The partner and target change with the contract.",
+      "ひとりで ごかい いじょう とるなら ソロ、きゅうかい いじょうを ねらう つよい けいやくは アバンダンスね。おなじ あそびでも あいぼうや もくひょうが かわるんだ。"
+    ],
+    [
+      "タロンは残しておいた山札だったね。ビラでは十三枚もあるよ。優先の切札マークはプレファレンス。カラー付きなど同じ契約にも競りの強弱があるよ。",
+      "A talon is undealt stock. Vira has thirteen cards in it. Preference is the favoured trump suit; Colour and Preference variants can make the same contract a higher bid.",
+      "タロンは のこしておいた やまふだだったね。ビラでは じゅうさんまいも あるよ。ゆうせんの きりふだマークは プレファレンス。カラーつきなど おなじ けいやくにも せりの きょうじゃくが あるよ。"
+    ],
+    [
+      "ミゼールは一回も勝たない契約でしたね。公開ミゼールでは指定の場面で札も見せるので、目標と交換条件を一緒に確かめましょう。",
+      "Misère aims to lose every trick. Open misère also reveals the hand at the required stage, so check both the goal and exchange conditions.",
+      "ミゼールは いっかいも かたない けいやくでしたね。こうかいミゼールでは していの ばめんで ふだも みせるので、もくひょうと こうかんじょうけんを いっしょに たしかめましょう。"
+    ],
+    [
+      "これまでは札取りじゃったが、手札の組を宣言するメルドもあるぞ。ピケットのポイントは同じスートの枚数などを比べる宣言じゃ。",
+      "So far we’ve won tricks, but a meld also means declaring a combination. In Piquet, the point declaration compares cards of one suit.",
+      "これまでは ふだとりじゃったが、てふだの くみを せんげんする メルドも あるぞ。ピケットの ポイントは おなじ スートの まいすうなどを くらべる せんげんじゃ。"
+    ],
+    [
+      "同じマークの連続札はシークエンス、同じ数字の組はセットね。宣言を競ったあとで、ノートランプの札比べをするの。",
+      "A sequence is consecutive cards of one suit, and a set is cards of the same rank. After declarations, play the no-trump tricks.",
+      "おなじ マークの れんぞくふだは シークエンス、おなじ すうじの くみは セットね。せんげんを きそった あとで、ノートランプの ふだくらべを するの。"
+    ],
+    [
+      "マストフォローは同じマークを出す約束だったよね。プットはフォロー義務なしで、切札もないよ。三が一番強いのも新しいね。",
+      "Must-follow required the led suit. Put allows free play instead, with no trump. Three is the strongest rank here.",
+      "マストフォローは おなじ マークを だす やくそくだったよね。プットは フォローぎむなしで、きりふだも ないよ。さんが いちばん つよいのも あたらしいね。"
+    ],
+    [
+      "プット宣言はその配札の勝負への挑戦だ。断られれば一点。札の強さが同じならタイ、引き分けになるぜ。",
+      "The Put declaration challenges your opponent for the deal. If they refuse, you score one. Equal ranks produce a tie.",
+      "プットせんげんは その はいさつの しょうぶへの ちょうせんだ。ことわられれば いってん。ふだの つよさが おなじなら タイ、ひきわけに なるぜ。"
+    ],
+    [
+      "トリックの回数ではなく、取った札の点を競うのがポイントトリックだよ。交換用の伏せ札はブラインド、それを取る人をピッカーというんだ。",
+      "A point-trick game scores the value of cards captured, rather than the number of tricks. The blind is the hidden reserve; the picker takes it.",
+      "トリックの かいすうではなく、とった ふだの てんを きそうのが ポイントトリックだよ。こうかんようの ふせふだは ブラインド、それを とる ひとを ピッカーというんだ。"
+    ],
+    [
+      "全員がピックしないリースターでは、少なくとも一回取り、点を少なくするぞ。クイーンとジャックはマークが違っても切札だ、忘れるな。",
+      "If everyone declines the blind, Leaster asks you to take at least one trick and few card points. Queens and jacks count as trumps regardless of suit.",
+      "ぜんいんが ピックしない リースターでは、すくなくとも いっかい とり、てんを すくなくするぞ。クイーンと ジャックは マークが ちがっても きりふだだ、わすれるな。"
+    ],
+    [
+      "フィプセンにも出たスカートは交換に使える残り二枚です。ここでは最強から連続して持つか持たないかのマタドール数などでゲーム価値を計算。競りがそれを超えるとオーバービッドです。",
+      "As in Fipsen, the skat is the two spare exchange cards. Here consecutive top trumps and other factors determine game value; bidding above it is an overbid.",
+      "フィプセンにも でた スカートは こうかんに つかえる のこり にまいです。ここでは さいきょうから れんぞくして もつか もたないかの マタドールすうなどで ゲームかちを けいさん。せりが それを こえると オーバービッドです。"
+    ],
+    [
+      "グランはジャックだけが切札、ヌルは全敗ね。ハンドなら九十点以上のシュナイダー、全取りのシュヴァルツを約束できる契約もありますよ。",
+      "Grand uses only jacks as trumps; Null aims to lose all tricks. With a hand game, Schneider promises at least ninety points and Schwarz promises every trick.",
+      "グランは ジャックだけが きりふだ、ヌルは ぜんぱいね。ハンドなら きゅうじゅってんいじょうの シュナイダー、ぜんどりの シュヴァルツを やくそくできる けいやくも ありますよ。"
+    ],
+    [
+      "スカートは交換する伏せ札じゃったな。シュナプセンのタロンは毎回勝者から引く山札。これがトリックアンドドローじゃ。山札を閉じるクローズもできるぞ。",
+      "The skat was an exchange reserve. Schnapsen’s talon is drawn from after each trick, winner first: trick-and-draw. The leader can also close the talon.",
+      "スカートは こうかんする ふせふだじゃったな。シュナプセンの タロンは まいかい しょうしゃから ひく やまふだ。これが トリックアンドドローじゃ。やまふだを とじる クローズも できるぞ。"
+    ],
+    [
+      "山札を閉じるか使い切るとマストフォローに加え、同じマークで勝てればマストウィン、同じマークがなく切札を持てばマストトランプだ。キングとクイーンの組はマリッジだぜ。",
+      "After the talon closes or is exhausted, follow suit, win with a higher card of that suit if possible, and trump if void and able. Those are must-win and must-trump. A king–queen pair is a marriage.",
+      "やまふだを とじるか つかいきると マストフォローに くわえ、おなじ マークで かてれば マストウィン、おなじ マークが なく きりふだを もてば マストトランプだ。キングと クイーンの くみは マリッジだぜ。"
+    ],
+    [
+      "クローズせずに最後の札まで進んだ場合、最後のトリックを取った勝者に十点入るぞ。最終トリック加点じゃ。",
+      "When the talon has not been closed and play reaches the last card, the last trick winner receives ten extra points: a last-trick bonus.",
+      "クローズせずに さいごの ふだまで すすんだ ばあい、さいごの トリックを とった しょうしゃに じゅってん はいるぞ。さいしゅうトリックかてんじゃ。"
+    ],
+    [
+      "コントラクトを組み合わせて複合契約にできるんだ。最後の一回を切札の七で取るウルティ宣言は、普通の得点目標と一緒に選べるよ。",
+      "A compound contract combines multiple goals. The Ulti declaration promises to win the last trick with the trump seven, alongside other goals.",
+      "コントラクトを くみあわせて ふくごうけいやくに できるんだ。さいごの いっかいを きりふだの ななで とる ウルティせんげんは、ふつうの とくてんもくひょうと いっしょに えらべるよ。"
+    ],
+    [
+      "マリッジの点も役に立つのね。成分別コントラでは組み合わせた目標ごとに倍点を宣言して、それぞれの成功や失敗を別々に数えるの。",
+      "Marriage points can help. Component-specific kontra doubles a chosen part of the compound contract, and each goal is scored separately.",
+      "マリッジの てんも やくに たつのね。せいぶんべつコントラでは くみあわせた もくひょうごとに ばいてんを せんげんして、それぞれの せいこうや しっぱいを べつべつに かぞえるの。"
+    ],
+    [
+      "リードは最初に出す札だったね。シュパーディの初手制限では最初の札は切札以外。出したあとに手役宣言をするよ。順番が大事！",
+      "Remember a lead is the first card. Spady restricts the opening card to a non-trump, then players declare their hand combinations. Order matters!",
+      "リードは さいしょに だす ふだだったね。シュパーディの しょてせいげんでは さいしょの ふだは きりふだいがい。だした あとに てやくせんげんを するよ。じゅんばんが だいじ！"
+    ],
+    [
+      "場の条件によってマストトランプやマストウィンも働くぞ。最後の一回を取る最終トリック加点もあるから、合法な札を確かめよう！",
+      "Must-trump and must-win apply in specified situations. There is also a last-trick bonus, so pay attention to the legal cards.",
+      "ばの じょうけんに よって マストトランプや マストウィンも はたらくぞ。さいごの いっかいを とる さいしゅうトリックかてんも あるから、ごうほうな ふだを たしかめよう！"
+    ],
+    [
+      "キングとクイーンの組をマリッジと呼んだよね。ここでは切札のキングかクイーンを出すときに、ブロット宣言をするよ。",
+      "Remember a king–queen marriage? In Belote, you announce belote when playing the first of the trump king and queen.",
+      "キングと クイーンの くみを マリッジと よんだよね。ここでは きりふだの キングか クイーンを だすときに、ブロットせんげんを するよ。"
+    ],
+    [
+      "もう一枚を出すときはルブロット、合わせて二十点ね。別のメルドもあるので、切札の組と連続札を区別しましょう。",
+      "When the other card is played, say rebelote: together they earn twenty points. Other melds exist, so distinguish the trump pair from sequences.",
+      "もう いちまいを だすときは ルブロット、あわせて にじゅってんね。べつの メルドも あるので、きりふだの くみと れんぞくふだを くべつしましょう。"
+    ],
+    [
+      "ポイントトリックは取った札の価値を競う遊びです。ここでは八十点からの競りに加え、八回全部を取るカポを宣言できます。",
+      "A point-trick game counts the value of captured cards. Here you can bid from eighty points, or capot to take all eight tricks.",
+      "ポイントトリックは とった ふだの かちを きそう あそびです。ここでは はちじゅってんからの せりに くわえ、はちかい ぜんぶを とる カポを せんげんできます。"
+    ],
+    [
+      "ブリッジのダブルに似て、相手の契約に挑むのがクワンシュだ。さらに返すシュルクワンシュもあるぞ。倍点の宣言を確認しよう。",
+      "Similar to Bridge’s double, coinche challenges the opponent’s contract. Surcoinche answers it with another increase. Check the current multiplier.",
+      "ブリッジの ダブルに にて、あいての けいやくに いどむのが クワンシュだ。さらに かえす シュルクワンシュも あるぞ。ばいてんの せんげんを かくにんしよう。"
+    ],
+    [
+      "切札は前から決まることが多かったが、ヤスには後決め切札があるぞ。最初にリードと同じスートを持たず別の札を出した時に、切札が決まるのじゃ。",
+      "Trump is often set before play, but this Jass game uses delayed trump. The first player void in the led suit who plays another suit establishes trump.",
+      "きりふだは まえから きまることが おおかったが、ヤスには あとぎめきりふだが あるぞ。さいしょに リードと おなじ スートを もたず べつの ふだを だしたときに、きりふだが きまるのじゃ。"
+    ],
+    [
+      "ここは三人の点の真ん中を避ける中間回避だ！一番か一番下なら有利になる。切札が決まっても、何を取りたいかよく考えよう。",
+      "This is a middle-avoidance game: avoid the middle score of three players. Highest or lowest can be better. Think about which cards you actually want.",
+      "ここは さんにんの てんの まんなかを さける ちゅうかんかいひだ！ いちばんか いちばんしたなら ゆうりになる。きりふだが きまっても、なにを とりたいか よく かんがえよう。"
+    ],
+    [
+      "組で戦うパートナーシップでも、ここは切札選択の委譲ができるんだ。親が決めないなら相棒に任せよう。ノートランプは点が倍だよ。",
+      "In this partnership, trump choice can be delegated to the partner if the dealer does not choose. No-trump doubles the points.",
+      "くみで たたかう パートナーシップでも、ここは きりふだせんたくの いじょうが できるんだ。おやが きめないなら あいぼうに まかせよう。ノートランプは てんが ばいだよ。"
+    ],
+    [
+      "相手の倍点宣言がコントラ、それに応じるのがレコントラ、さらに倍にするのがサン・ビセンスね。この卓の宣言順を確認しよう。",
+      "Contrar doubles the score, recontrar in reply doubles it again, and Sant Vicens doubles it once more. Check this table’s declaration order.",
+      "あいての ばいてんせんげんが コントラ、それに おうじるのが レコントラ、さらに ばいにするのが サン・ビセンスね。この たくの せんげんじゅんを かくにんしよう。"
+    ],
+    [
+      "最高の切札はハイ、最低はロー、切札のジャック点、取った札の値の合計を競うゲーム点。この四つを一項目一点で数えるよ。",
+      "High, low, the trump jack, and game are four scoring categories here. Each category is worth one point. Game compares the values of captured cards.",
+      "さいこうの きりふだは ハイ、さいていは ロー、きりふだの ジャックてん、とった ふだの ねの ごうけいを きそう ゲームてん。この よっつを ひとこうもく いってんで かぞえるよ。"
+    ],
+    [
+      "マストフォローは大事だけど、ピッチでは切札優先の例外がある！同じマークが手札にあっても切札を出せる場面があるぞ。",
+      "Must-follow is important, but Pitch has a trumping exception: you may play a trump even while holding the led suit.",
+      "マストフォローは だいじだけど、ピッチでは きりふだゆうせんの れいがいが ある！ おなじ マークが てふだに あっても きりふだを だせる ばめんが あるぞ。"
+    ],
+    [
+      "トリックを取ると嬉しいことが多いけど、ハートやスペードのクイーンは罰札だよ。マストフォローを守りながら避けよう。",
+      "Winning tricks is often good, but hearts and the queen of spades are penalty cards here. Avoid them while following suit.",
+      "トリックを とると うれしいことが おおいけど、ハートや スペードの クイーンは ばつふだだよ。マストフォローを まもりながら さけよう。"
+    ],
+    [
+      "ハートが一度場に出るハートブレイク後は、リードにも使えるわ。全部の罰札を取るシュートザムーンだけは逆に自分の罰点が下がるの。",
+      "After hearts are broken, hearts may be led, with the usual hand exception. Shooting the moon means taking all penalty cards; here your penalty total goes down.",
+      "ハートが いちど ばに でる ハートブレイクごは、リードにも つかえるわ。ぜんぶの ばつふだを とる シュートザムーンだけは ぎゃくに じぶんの ばってんが さがるの。"
+    ],
+    [
+      "罰札を避けるゲームだけど、今度は二組のカードだよ。同じスート・同じ数字が二枚出るとキャンセレーション、つまり相殺で両方が勝てなくなるんだ。",
+      "Avoid penalty cards again, now with two decks. Two identical cards cancel each other for deciding the trick winner: cancellation.",
+      "ばつふだを さける ゲームだけど、こんどは ふたくみの カードだよ。おなじ スート、おなじ すうじが にまい でると キャンセレーション、つまり そうさいで りょうほうが かてなくなるんだ。"
+    ],
+    [
+      "相殺してもマストフォローは変わらないぞ。最初のマークで残った札があればそれを比べる。全部消えた場合はこの卓独自の決まりだ。",
+      "Cancellation does not change must-follow. Compare remaining cards of the led suit first; if all cancel, this table uses its special rule.",
+      "そうさいしても マストフォローは かわらないぞ。さいしょの マークで のこった ふだが あれば それを くらべる。ぜんぶ きえた ばあいは この たくどくじの きまりだ。"
+    ],
+    [
+      "これまでのビッドは何回以上という約束が多かったね。正確ビッドは取るトリック数をぴったり当てるもの。余分に取ってもだめなんだ。",
+      "Earlier bids often promised at least a number. An exact bid predicts your trick count precisely. Extra tricks do not count as success.",
+      "これまでの ビッドは なんかい いじょうという やくそくが おおかったね。せいかくビッドは とる トリックすうを ぴったり あてるもの。よぶんに とっても だめなんだ。"
+    ],
+    [
+      "三枚のカードに数を託す秘密ビッドを使うのね。公開宣言プレミアムは目標を公開して当てる追加点、失敗すると相手に入る点よ。",
+      "Three hidden bid cards encode the secret bid. A declaration premium awards extra points for correctly revealing the target, but opponents get it if you miss.",
+      "さんまいの カードに かずを たくす ひみつビッドを つかうのね。こうかいせんげんプレミアムは もくひょうを こうかいして あてる ついかてん、しっぱいすると あいてに はいる てんよ。"
+    ],
+    [
+      "コントラクトは競りで決めるものが多かったですね。この契約選択制では指定の人が未使用から一つ選びます。クォータは人ごとに違う目標勝数です。",
+      "Many contracts were decided by auction. Here the designated player chooses an unused contract instead. A quota is each player’s assigned target number of tricks.",
+      "コントラクトは せりで きめるものが おおかったですね。この けいやくせんたくせいでは していの ひとが みしようから ひとつ えらびます。クォータは ひとごとに ちがう もくひょうしょうすうです。"
+    ],
+    [
+      "ミゼールみたいに少なく取りたい契約なら点の向きが逆になるぞ。タロンとの交換でも、目標と比べて取りすぎか少なすぎかを考えよう！",
+      "In a misère-like contract, fewer tricks are better and scoring reverses. When exchanging with the talon, think about the target and whether you may take too many.",
+      "ミゼールみたいに すくなく とりたい けいやくなら てんの むきが ぎゃくに なるぞ。タロンとの こうかんでも、もくひょうと くらべて とりすぎか すくなすぎかを かんがえよう！"
+    ],
+    [
+      "最後のトリックだけで得点が決まるラストトリックゲームだよ。何回勝ったかより、最後の札を残すのが大切なんだ。",
+      "In a last-trick game, scoring depends on the final trick. Keeping the right final card matters more than winning many earlier tricks.",
+      "さいごの トリックだけで とくてんが きまる ラストトリックゲームだよ。なんかい かったかより、さいごの ふだを のこすのが たいせつなんだ。"
+    ],
+    [
+      "ここはノートランプ。最後にリードしたマークがほかの人になければ、六でも勝てるぜ。低い札で勝つとさらに点が増えるんだ。",
+      "There is no trump. If opponents lack the final led suit, even a six can win. Winning with a low card earns extra points.",
+      "ここは ノートランプ。さいごに リードした マークが ほかの ひとに なければ、ろくでも かてるぜ。ひくい ふだで かつと さらに てんが ふえるんだ。"
+    ],
+    [
+      "ここから札取り以外の遊びじゃ。交互に札を出して合計や組で点を得ることをペギングという。親が別に得点する四枚の札はクリブじゃ。",
+      "Now a game without trick-taking. Pegging scores while taking turns playing cards and making totals and combinations. The dealer’s extra four-card hand is the crib.",
+      "ここから ふだとりいがいの あそびじゃ。こうごに ふだを だして ごうけいや くみで てんを えることを ペギングという。おやが べつに とくてんする よんまいの ふだは クリブじゃ。"
+    ],
+    [
+      "三十一を超えて出せないときの合図はゴーね。プレイ後は共通札のスターターを足し、セットやシークエンスでも点を数えるのよ。",
+      "Say go when you cannot play without exceeding thirty-one. Afterwards, add the common starter card and score sets and sequences too.",
+      "さんじゅういちを こえて だせないときの あいずは ゴーね。プレイごは きょうつうふだの スターターを たし、セットや シークエンスでも てんを かぞえるのよ。"
+    ],
+    [
+      "組を作るメルドに集中しましょう。引くのはドロー、捨てるのはディスカード。組に入れられない残り札をデッドウッドと呼びます。",
+      "Focus on melds, or card combinations. Taking a card is a draw and throwing one away is a discard. Cards outside melds are deadwood.",
+      "くみを つくる メルドに しゅうちゅうしましょう。ひくのは ドロー、すてるのは ディスカード。くみに いれられない のこりふだを デッドウッドと よびます。"
+    ],
+    [
+      "残り札が十点以下ならノック、全部組めればジンね。ノックして相手の残り点が同じか少なければアンダーカットで相手が得点するの。",
+      "With ten or fewer deadwood points, you may knock. With none, you have gin. If the opponent has no more deadwood than the knocker, they undercut and score.",
+      "のこりふだが じゅってん いかなら ノック、ぜんぶ くめれば ジンね。ノックして あいての のこりてんが おなじか すくなければ アンダーカットで あいてが とくてんするの。"
+    ],
+    [
+      "契約ラミーでは、決められた組み合わせのコントラクトをそろえるよ。初回公開は必要なメルドを一括で場に出すこと。途中の仮組は秘密だよ。",
+      "Contract rummy uses a required combination of melds. Opening means laying all required melds down together; unfinished drafts stay private.",
+      "けいやくラミーでは、きめられた くみあわせの コントラクトを そろえるよ。しょかいこうかいは ひつような メルドを いっかつで ばに だすこと。とちゅうの かりぐみは ひみつだよ。"
+    ],
+    [
+      "順番外の捨札を頼む呼び取りもありますね。許可されたら札を受け取れます。もう開いた人が場の組に足すことはレイオフといいます。",
+      "Calling asks for a discarded card outside your normal turn, subject to the table’s permission. Adding to an existing meld after opening is a layoff.",
+      "じゅんばんがいの すてふだを たのむ よびとりも ありますね。きょかされたら ふだを うけとれます。もう ひらいた ひとが ばの くみに たすことは レイオフと いいます。"
+    ],
+    [
+      "普通はディスカードの山の一番上を取るよね。ここでは奥の札も選べるディープピックだ。選んだ札より上の札も全部取るよ。",
+      "Earlier you usually took the top discard. A deep pickup lets you choose a lower card, but you must take all the discards above it too.",
+      "ふつうは ディスカードの やまの いちばんうえを とるよね。ここでは おくの ふだも えらべる ディープピックだ。えらんだ ふだより うえの ふだも ぜんぶ とるよ。"
+    ],
+    [
+      "選んだ奥の札はその手番でメルドなどに使うのが条件ね。メルドの得点差は出した点から残り札の点を引くこと。レイオフも活用しよう。",
+      "The selected deepest card must be used in a legal combination that turn. Meld net scoring subtracts leftover-card points from points laid down. Layoffs help too.",
+      "えらんだ おくの ふだは その てばんで メルドなどに つかうのが じょうけんね。メルドの とくてんさは だした てんから のこりふだの てんを ひくこと。レイオフも かつようしよう。"
+    ],
+    [
+      "普通の数字札を自然札、代わりになる札をワイルドカードというぞ。ここのメルドは同じ数字を七枚以上集めるとカナスタになる。",
+      "A natural card has its own rank; a wild card can substitute. A meld of seven or more cards of a rank is a canasta.",
+      "ふつうの すうじふだを しぜんふだ、かわりに なる ふだを ワイルドカードというぞ。ここの メルドは おなじ すうじを ななまい いじょう あつめると カナスタに なる。"
+    ],
+    [
+      "代用札入りなら混合カナスタね。捨札の山の凍結は取り方が厳しくなる状態よ。初回公開の点と、自然札の必要枚数も見よう。",
+      "A canasta with wild cards is a mixed canasta. A frozen discard pile has stricter pickup rules. Check the opening-point threshold and required natural cards.",
+      "だいようふだいりなら こんごうカナスタね。すてふだの やまの とうけつは とりかたが きびしくなる じょうたいよ。しょかいこうかいの てんと、しぜんふだの ひつようまいすうも みよう。"
+    ],
+    [
+      "また札取りじゃが、各自一枚の勝負ではないぞ。場に置かれた札を取る遊びをカシノ系、実際に取ることをキャプチャーという。パートナーシップで進めよう。",
+      "We are capturing cards again, not competing one card from each player. Fishing games capture cards from the table; the act is a capture. Play with your partner.",
+      "また ふだとりじゃが、かくじ いちまいの しょうぶではないぞ。ばに おかれた ふだを とる あそびを カシノけい、じっさいに とることを キャプチャーという。パートナーシップで すすめよう。"
+    ],
+    [
+      "同値優先なら足し算より同じ数字の札を取ります。場を全部きれいに取るスコパは最後の手番以外で得点になるのよ。",
+      "Equal-rank priority means capturing a matching single card before a sum. A scopa clears the table for a bonus except on the last turn.",
+      "どうちゆうせんなら たしざんより おなじ すうじの ふだを とります。ばを ぜんぶ きれいに とる スコパは さいごの てばんいがいで とくてんに なるのよ。"
+    ],
+    [
+      "キャプチャーした数字から続く札も取れるのが連続取りだよ。相手が直前に出した札を同じ数字で取るカイダは二点だ。",
+      "A consecutive capture also takes cards in ascending sequence. A caída catches the immediately preceding opponent card with the same rank for two points.",
+      "キャプチャーした すうじから つづく ふだも とれるのが れんぞくどりだよ。あいてが ちょくぜんに だした ふだを おなじ すうじで とる カイダは にてんだ。"
+    ],
+    [
+      "場を空っぽにするリンピアや、同じ数字三枚を宣言するロンダもあるぞ！得点条件を確認しながら取ろう。",
+      "A limpia clears the table; a ronda declares three of a kind from the deal. Check the conditions for each bonus as you play.",
+      "ばを からっぽにする リンピアや、おなじ すうじ さんまいを せんげんする ロンダも あるぞ！ とくてんじょうけんを かくにんしながら とろう。"
+    ],
+    [
+      "札を先になくす出し切りゲームに移ろう。同じ型を強くして重ねるのがクライミング。二枚の同じ数字はペア、セットやシークエンスも役立つよ。",
+      "Now a shedding game: try to empty your hand first. Climbing means playing a stronger combination of the same type. A pair is two equal ranks; sets and sequences help too.",
+      "ふだを さきに なくす だしきりゲームに うつろう。おなじ かたを つよくして かさねるのが クライミング。にまいの おなじ すうじは ペア、セットや シークエンスも やくだつよ。"
+    ],
+    [
+      "同じ数字四枚で革命を起こすと強さが逆になるぜ。全員が続けてパスする場流れの後は、最後に出した人が新しく始めるぞ。",
+      "Four of a kind can trigger a revolution that reverses rank order. When everyone passes and the trick resets, the last player starts again.",
+      "おなじ すうじ よんまいで かくめいを おこすと つよさが ぎゃくになるぜ。ぜんいんが つづけて パスする ばながれの あとは、さいごに だした ひとが あたらしく はじめるぞ。"
+    ],
+    [
+      "クライミングの一人対みんな版だよ。競りで決まる地主は一人、残る協力組はチーム。どちらが先に手札をなくすかを競うんだ。",
+      "This climbing game pits the landlord, chosen by bidding, against the cooperating team. They race to empty their hands.",
+      "クライミングの ひとりたい みんなばんだよ。せりで きまる じぬしは ひとり、のこる きょうりょくぐみは チーム。どちらが さきに てふだを なくすかを きそうんだ。"
+    ],
+    [
+      "ペアには普通ペアで返す！でも特別な組のボムと、ジョーカーで作るロケットは例外だ。三人戦と四人戦では必要な枚数が違うぞ。",
+      "Normally answer a pair with a pair. Bombs and the joker rocket are exceptional combinations; three- and four-player tables use different required counts.",
+      "ペアには ふつう ペアで かえす！ でも とくべつな くみの ボムと、ジョーカーで つくる ロケットは れいがいだ。さんにんせんと よにんせんでは ひつような まいすうが ちがうぞ。"
+    ],
+    [
+      "出し切りでも次の人が席順でなく札で決まるストップス系です。同じスートで一つ大きい札の持ち主が続けます。特定の賞点札もあります。",
+      "Stops is a shedding family where the next player is determined by the next card, not seat order. The holder of the next rank in the suit continues. Some cards carry game-point awards.",
+      "だしきりでも つぎの ひとが せきじゅんでなく ふだで きまる ストップスけいです。おなじ スートで ひとつ おおきい ふだの もちぬしが つづけます。とくていの しょうてんふだも あります。"
+    ],
+    [
+      "エースや誰も出せない次の札は停止札ですね。伏せた使わない手札も列を止める原因です。賞点は遊びの中の点だけですよ。",
+      "An ace or a missing next card stops the run. The unused face-down hand can create such a stop. Awards are only points within the game.",
+      "エースや だれも だせない つぎの ふだは ていしふだですね。ふせた つかわない てふだも れつを とめる げんいんです。しょうてんは あそびの なかの てんだけですよ。"
+    ],
+    [
+      "五枚の役をポーカーハンド、最後に見せて比べるのをショーダウンと呼びます。ペアやセットの考え方が役の比較にも役立ちます。",
+      "A five-card combination is a poker hand, and the final comparison is the showdown. Pairs and sets help you recognise the combinations.",
+      "ごまいの やくを ポーカーハンド、さいごに みせて くらべるのを ショーダウンと よびます。ペアや セットの かんがえかたが やくの ひかくにも やくだちます。"
+    ],
+    [
+      "ゲーム内の点を増やさず進むチェック、同じ点に合わせるコール、増やすレイズ、降りるフォールドだ。実際のお金は使わないぞ。",
+      "Check passes without adding game points, call matches the current amount, raise increases it, and fold leaves the round. No real money is involved.",
+      "ゲームないの てんを ふやさず すすむ チェック、おなじ てんに あわせる コール、ふやす レイズ、おりる フォールドだ。じっさいの おかねは つかわないぞ。"
+    ],
+    [
+      "エースを十一としても二十一以下になる手札はソフトハンドだよ。札を引くヒット、もう引かないスタンドという選択があるんだ。",
+      "A soft hand counts an ace as eleven without going over twenty-one. Hit draws another card; stand stops drawing.",
+      "エースを じゅういちとしても にじゅういち いかに なる てふだは ソフトハンドだよ。ふだを ひく ヒット、もう ひかない スタンドという せんたくが あるんだ。"
+    ],
+    [
+      "クリベッジのペギングは三十一までだったけれど、ここは二十一まで。超えたらバーストで負けね。点は対戦内だけよ。",
+      "Cribbage pegging used thirty-one, while this limit is twenty-one. Going over is a bust and loses. Points are only within the match.",
+      "クリベッジの ペギングは さんじゅういちまでだったけれど、ここは にじゅういちまで。こえたら バーストで まけね。てんは たいせんないだけよ。"
+    ],
+    [
+      "伏せ札をめくって全員が見られる札を公開札というぞ。ここでは同じ数字でも同位のスート順があるので、最高札が変わるのじゃ。",
+      "A face-down card becomes a public face-up card when revealed. In this table suits break equal-rank ties, so the top card can change.",
+      "ふせふだを めくって ぜんいんが みられる ふだを こうかいふだというぞ。ここでは おなじ すうじでも どういの スートじゅんが あるので、さいこうふだが かわるのじゃ。"
+    ],
+    [
+      "高い札の持主がゲーム内の点で持主を変える移譲もあります。実際のお金は関係ありません。公開された札と残りの伏せ札を見ましょうね。",
+      "A top card may also be transferred for in-match game points. No real money is involved. Observe the public cards and remaining face-down cards.",
+      "たかい ふだの もちぬしが ゲームないの てんで もちぬしを かえる いじょうも あります。じっさいの おかねは かんけいありません。こうかいされた ふだと のこりの ふせふだを みましょうね。"
+    ],
+    [
+      "並べた札を取り替えるレイアウトゲームだよ。ドローとディスカードで配置を変えて、同じ数字のペアを上下に作るんだ。",
+      "A layout game replaces cards in a pattern. Draw and discard to change the layout, aiming for equal ranks in a column.",
+      "ならべた ふだを とりかえる レイアウトゲームだよ。ドローと ディスカードで はいちを かえて、おなじ すうじの ペアを じょうげに つくるんだ。"
+    ],
+    [
+      "この列の相殺は上下が同じ数字ならゼロ点になることだ！一回の配札をホールとして、九ホールの合計を少なくしよう。",
+      "Column cancellation makes an equal-rank column worth zero. Each deal is a hole; aim for the lowest total over nine holes.",
+      "この れつの そうさいは じょうげが おなじ すうじなら ゼロてんに なることだ！ いっかいの はいさつを ホールとして、きゅうホールの ごうけいを すくなくしよう。"
+    ],
+    [
+      "今度はスートの順や色についての秘密規則を考えるよ。公開札の列を見て仮説を立て、実際に出す札で検証する出し切り型の推理なんだ。",
+      "Now infer a hidden rule, perhaps about suit or colour. Form a hypothesis from the public sequence and test it with cards while trying to shed your hand.",
+      "こんどは スートの じゅんや いろについての ひみつきそくを かんがえるよ。こうかいふだの れつを みて かせつを たて、じっさいに だす ふだで けんしょうする だしきりがたの すいりなんだ。"
+    ],
+    [
+      "出せる札がないと考えたらノープレイを宣言するの。規則が分かったと思ったら条件を満たして予言者になり、他の人の札を判定してみよう。",
+      "If you believe you cannot play, declare no play. Once eligible, become the Prophet and test your understanding by judging other players’ cards.",
+      "だせる ふだが ないと かんがえたら ノープレイを せんげんするの。きそくが わかったと おもったら じょうけんを みたして よげんしゃに なり、ほかの ひとの ふだを はんていしてみよう。"
+    ]
+  ],
+  "stories": [
+    {
+      "id": "nap",
+      "intro": [
+        "ナップはイギリスで広まった五枚の札遊びだよ。日本のナポレオンと似た名前だけど、違うゲームなんだ。",
+        "Nap is a five-card game that became popular in Britain. Its name resembles Japanese Napoleon, but it is a different game.",
+        "ナップはイギリスでひろまったごまいのふだあそびだよ。にほんのナポレオンとにたなまえだけど、ちがうゲームなんだ。"
+      ],
+      "goal": [
+        "一番高い宣言をした人が一人で残りの全員と対戦するの。ナップなら五回の札比べすべてに勝てば成功よ。",
+        "The highest bidder plays alone against everyone else. A Nap contract requires all five tricks.",
+        "いちばんたかいせんげんをしたひとがひとりでのこりのぜんいんとたいせんするの。ナップならごかいのふだくらべすべてにかてばせいこうよ。"
+      ],
+      "example": [
+        "宣言者が最初にハートのジャックを出したわ。今回はハートが切札だから、ほかのマークより強くなるね。",
+        "The declarer opens with the jack of hearts. Hearts are now trumps, so they outrank other suits.",
+        "せんげんしゃがさいしょにハートのジャックをだしたわ。こんかいはハートがきりふだだから、ほかのマークよりつよくなるね。"
+      ]
+    },
+    {
+      "id": "fipsen",
+      "intro": [
+        "フィプセンはドイツ北部で遊ばれるゲーム。三人か四人で、五枚の手札を使って競うよ。",
+        "Fipsen is played in northern Germany. Here, three or four players compete with five cards each.",
+        "ふぃぷせんは どいつほくぶで あそばれる ゲーム。さんにんか よにんで、ごまいの てふだを つかって きそうよ。"
+      ],
+      "goal": [
+        "競りで約束した勝数以上のトリックを取ろう。達成で得点、失敗するとその倍の点を失うよ。",
+        "Bid a minimum number of tricks. Meet it for points; miss it and lose twice their value.",
+        "せりで やくそくした かちすういじょうの トリックを とろう。たっせいで とくてん、しっぱいすると そのばいの てんを うしなうよ。"
+      ],
+      "example": [
+        "特別な手札もあるよ。四つのマークの七とエースがそろったら、公開して三十点を取れるんだ。",
+        "There is a special hand too: reveal all four sevens and an ace to score thirty points.",
+        "とくべつな てふだも あるよ。よっつの マークの ななと エースが そろったら、こうかいして さんじゅってんを とれるんだ。"
+      ]
+    },
+    {
+      "id": "500",
+      "intro": [
+        "今日はオーストラリアで親しまれているファイブハンドレッドを遊ぼう。向かいの二人が相棒で、四人で競うよ。",
+        "Let's play Five Hundred, a favourite in Australia. Four players compete in two partnerships, with partners sitting opposite.",
+        "きょうはオーストラリアでしたしまれているファイブハンドレッドをあそぼう。むかいのふたりがあいぼうで、よにんできそうよ。"
+      ],
+      "goal": [
+        "普通の契約は十回の札比べで六回から十回の勝ちを約束すること。五百点を目指して協力しましょう。",
+        "In a normal contract, promise to win six to ten of the ten tricks. Work together towards 500 game points.",
+        "ふつうのけいやくはじゅっかいのふだくらべでろっかいからじゅっかいのかちをやくそくすること。ごひゃくてんをめざしてきょうりょくしましょう。"
+      ],
+      "example": [
+        "ハートが切札なら、同じ赤色のダイヤのジャックも切札になるの。この四枚ならジョーカーが一番強いわ。",
+        "With hearts as trump, the same-colour diamond jack becomes a trump too. The joker is the strongest of these four cards.",
+        "ハートがきりふだなら、おなじあかいろのダイヤのジャックもきりふだになるの。このよんまいならジョーカーがいちばんつよいわ。"
+      ]
+    },
+    {
+      "id": "bridge",
+      "intro": [
+        "ブリッジは四人で向かいの相棒と組むゲームだよ。最初に札を何回取れそうか、競りで相談するんだ。",
+        "Bridge is played by four people in opposite partnerships. Bidding helps partners choose a target number of tricks.",
+        "ブリッジはよにんでむかいのあいぼうとくむゲームだよ。さいしょにふだをなんかいとれそうか、せりでそうだんするんだ。"
+      ],
+      "goal": [
+        "一から七までのレベルに六を足すと約束した勝ち数になるの。ワンハートなら七トリックが目標よ。",
+        "Add six to the contract level, from one to seven, to find the required tricks. One heart means seven tricks.",
+        "いちからななまでのレベルにろくをたすとやくそくしたかちかずになるの。ワンハートならななトリックがもくひょうよ。"
+      ],
+      "example": [
+        "相手がクラブを出したわ。公開された相棒の札にクラブのエースがあるから、ここではそれを出せるね。",
+        "A defender led a club. The exposed dummy has the ace of clubs, so that is the card you can play from that example hand.",
+        "あいてがクラブをだしたわ。こうかいされたあいぼうのふだにクラブのエースがあるから、ここではそれをだせるね。"
+      ]
+    },
+    {
+      "id": "hombre",
+      "intro": [
+        "オンブルはスペインの古いカード遊びから広まったよ。ここではデンマーク式の三人対戦を覚えよう。",
+        "Ombre spread from an old Spanish card game. Here we'll learn the Danish three-handed style.",
+        "オンブルはスペインのふるいカードあそびからひろまったよ。ここではデンマークしきのさんにんたいせんをおぼえよう。"
+      ],
+      "goal": [
+        "普通の契約では宣言者が一人で二人と対戦し、それぞれの相手より多く札比べに勝つことを目指すの。",
+        "In a normal contract, the declarer plays alone against two opponents and aims to win more tricks than either one individually.",
+        "ふつうのけいやくではせんげんしゃがひとりでふたりとたいせんし、それぞれのあいてよりおおくふだくらべにかつことをめざすの。"
+      ],
+      "example": [
+        "ハート切札ならハートの七は特別な強い札。でも黒いエースも切札で、スペードのエースが一番強いの。",
+        "When hearts are trump, the heart seven is special and strong. The black aces are also trumps, with the spade ace highest.",
+        "ハートきりふだならハートのななはとくべつなつよいふだ。でもくろいエースもきりふだで、スペードのエースがいちばんつよいの。"
+      ]
+    },
+    {
+      "id": "solow",
+      "intro": [
+        "ソロ・ホイストはイギリスで親しまれてきた四人の札遊びだよ。競りの内容で相棒が変わるのが面白いんだ。",
+        "Solo Whist is a four-player game long enjoyed in Britain. Bidding can change who plays as your partner.",
+        "ソロ・ホイストはイギリスでしたしまれてきたよにんのふだあそびだよ。せりのないようであいぼうがかわるのがおもしろいんだ。"
+      ],
+      "goal": [
+        "プロップにコップで応えたら二人で八トリック以上。ソロなら一人で五トリック以上が目標になるのよ。",
+        "A prop accepted by a cop makes an eight-trick partnership. A solo promises at least five tricks alone.",
+        "プロップにコップでこたえたらふたりではちトリックいじょう。ソロならひとりでごトリックいじょうがもくひょうになるのよ。"
+      ],
+      "example": [
+        "提案した人が四トリック、コップで組んだ相棒も四トリック取ったわ。合わせて八だから契約成功ね。",
+        "The proposer wins four tricks, and the partner who accepted wins four. That's eight together, enough to make the contract.",
+        "ていあんしたひとがよんトリック、コップでくんだあいぼうもよんトリックとったわ。あわせてはちだからけいやくせいこうね。"
+      ]
+    },
+    {
+      "id": "vira",
+      "intro": [
+        "ビラはスウェーデンの三人ゲーム。十三枚ずつ配り、場に残した十三枚のタロンを使うよ。",
+        "Vira is a Swedish game for three. Each gets thirteen cards, with thirteen left in the stock called the talon.",
+        "びらは スウェーデンの さんにんゲーム。じゅうさんまいずつ くばり、ばに のこした じゅうさんまいの タロンを つかうよ。"
+      ],
+      "goal": [
+        "競りの勝者は一人で二人を相手にし、約束した数以上のトリック、または全敗を目指すよ。",
+        "The auction winner plays alone against two others, aiming for at least the agreed number of tricks or to lose every trick.",
+        "せりの しょうしゃは ひとりで ふたりを あいてにし、やくそくした かずいじょうの トリック、または ぜんぱいを めざすよ。"
+      ],
+      "example": [
+        "たとえばミゼール契約の目標は零勝。手札に小さい札が多いと、全部のトリックを負ける作戦が立てられるね。",
+        "A misär contract, for example, targets zero tricks. Many low cards can help you plan to lose every trick.",
+        "たとえば ミゼールけいやくの もくひょうは れいしょう。てふだに ちいさい ふだが おおいと、ぜんぶの トリックを まける さくせんが たてられるね。"
+      ]
+    },
+    {
+      "id": "piquet",
+      "intro": [
+        "ピケットは二人で遊ぶ、手札の組み合わせと切り札なしの札取りを組み合わせたゲームだよ。",
+        "Piquet is a two-player game that combines hand declarations with trick-taking without trumps.",
+        "ピケットはふたりであそぶ、てふだのくみあわせときりふだなしのふだとりをくみあわせたゲームだよ。"
+      ],
+      "goal": [
+        "七からエースまでの32枚を使い、六回の配札を通して相手より多くの点を集めることを目指すよ。",
+        "Use a 32-card pack from seven through ace and aim to score more points than your opponent over six deals.",
+        "ななからエースまでのさんじゅうにまいをつかい、ろっかいのはいさつをとおしてあいてよりおおくのてんをあつめることをめざすよ。"
+      ],
+      "example": [
+        "ダイヤの7、8、9、10、Jは五枚連続！ この連番だけで相手の連番に勝てば、15点になるよ。",
+        "Seven, eight, nine, ten and jack of diamonds form a five-card sequence. If this is your only sequence and it beats your opponent's, it scores 15 points.",
+        "ダイヤのなな、はち、きゅう、じゅう、ジャックはごまいれんぞく！このれんばんだけであいてのれんばんにかてば、じゅうごてんになるよ。"
+      ]
+    },
+    {
+      "id": "put",
+      "intro": [
+        "プットは十七世紀のイギリスのルール書にも登場する二人の札遊びだよ。三枚の手札で読み合うんだ。",
+        "Put is a two-player card game found in seventeenth-century English rulebooks. You outguess your opponent with three cards.",
+        "プットはじゅうななせいきのイギリスのルールしょにもとうじょうするふたりのふだあそびだよ。さんまいのてふだでよみあうんだ。"
+      ],
+      "goal": [
+        "三回の札比べで相手より多く勝つことを目指すの。このゲームでは五点以上を先に取った人が対戦勝利よ。",
+        "Aim to win more of the three tricks than the opponent. In this version, the first player to at least five game points wins.",
+        "さんかいのふだくらべであいてよりおおくかつことをめざすの。このゲームではごてんいじょうをさきにとったひとがたいせんしょうりよ。"
+      ],
+      "example": [
+        "このゲームでは三が一番強く、二、エースの順に続くの。スペードの三はハートのエースに勝てるわ。",
+        "Here the three ranks highest, followed by the two and then the ace. The spade three beats the heart ace.",
+        "このゲームではさんがいちばんつよく、に、エースのじゅんにつづくの。スペードのさんはハートのエースにかてるわ。"
+      ]
+    },
+    {
+      "id": "sheepshead",
+      "intro": [
+        "シープスヘッドはアメリカのウィスコンシン州で親しまれるゲーム。この卓はミルウォーキー式の三人戦だよ。",
+        "Sheepshead is enjoyed in Wisconsin in the United States. This is the three-player Milwaukee table.",
+        "シープスヘッドは アメリカの ウィスコンシンしゅうで したしまれる ゲーム。この たくは ミルウォーキーしきの さんにんせんだよ。"
+      ],
+      "goal": [
+        "ブラインドを取るピッカーは二枚を伏せ、伏せ札と取った札で六十一点以上を狙うよ。残る二人は協力するんだ。",
+        "The picker takes the blind, buries two cards, and aims for at least sixty-one points in buried and captured cards. The other two cooperate.",
+        "ブラインドを とる ピッカーは にまいを ふせ、ふせふだと とった ふだで ろくじゅういってんいじょうを ねらうよ。のこる ふたりは きょうりょくするんだ。"
+      ],
+      "example": [
+        "クラブのクイーンが先に出たよ。手札のハートのジャックは切札だけど、クラブの十は切札ではないんだ。",
+        "The queen of clubs has been led. The jack of hearts in your hand is trump, but the ten of clubs is not.",
+        "クラブの クイーンが さきに でたよ。てふだの ハートの ジャックは きりふだだけど、クラブの じゅうは きりふだでは ないんだ。"
+      ]
+    },
+    {
+      "id": "skat2",
+      "intro": [
+        "スカートはドイツのアルテンブルクで発展した三人のゲームだよ。数字を使った競りが大きな特徴なんだ。",
+        "Skat developed in Altenburg, Germany. Its distinctive feature is numerical bidding between three active players.",
+        "スカートはドイツのアルテンブルクではってんしたさんにんのゲームだよ。すうじをつかったせりがおおきなとくちょうなんだ。"
+      ],
+      "goal": [
+        "普通の契約は宣言者が一人で二人と戦い、取った札とスカートから百二十点中六十一点以上を狙うの。",
+        "In an ordinary contract, the solo declarer aims for at least 61 of 120 card points, including the two-card skat.",
+        "ふつうのけいやくはせんげんしゃがひとりでふたりとたたかい、とったふだとスカートからひゃくにじゅってんちゅうろくじゅういってんいじょうをねらうの。"
+      ],
+      "example": [
+        "グランという契約は四枚のジャックだけが切札。クラブのジャックは、スペードやハートのジャックより強いわ。",
+        "In a Grand contract, only the four jacks are trumps. The club jack outranks the spade and heart jacks.",
+        "グランというけいやくはよんまいのジャックだけがきりふだ。クラブのジャックは、スペードやハートのジャックよりつよいわ。"
+      ]
+    },
+    {
+      "id": "schnapsen",
+      "intro": [
+        "シュナプセンはオーストリアで人気の二人遊びだよ。二十枚だけの札で、取った札の点を数えて競うんだ。",
+        "Schnapsen is a popular Austrian two-player game. Its twenty-card deck makes for a contest in captured card points.",
+        "シュナプセンはオーストリアでにんきのふたりあそびだよ。にじゅうまいだけのふだで、とったふだのてんをかぞえてきそうんだ。"
+      ],
+      "goal": [
+        "エースは十一点、十は十点。札の点と役の点を合わせて、一人が六十六点に届くことを目指すのよ。",
+        "An ace is eleven card points and a ten is ten. Aim to reach sixty-six through card points and declared combinations.",
+        "エースはじゅういってん、じゅうはじゅってん。ふだのてんとやくのてんをあわせて、ひとりがろくじゅうろくてんにとどくことをめざすのよ。"
+      ],
+      "example": [
+        "山札が開いていて自分から札を出す番なら、同じ切札のキングとクイーンを四十点の役として宣言できるの。",
+        "With stock open and your turn to lead, the trump king and queen form a forty-point marriage.",
+        "やまふだがひらいていてじぶんからふだをだすばんなら、おなじきりふだのキングとクイーンをよんじゅってんのやくとしてせんげんできるの。"
+      ]
+    },
+    {
+      "id": "ulti",
+      "intro": [
+        "ウルティはハンガリーで親しまれている三人のゲームだよ。競りでいくつもの目標を組み合わせられるんだ。",
+        "Ulti is popular in Hungary and played by three. In the auction, you can combine several contract objectives.",
+        "ウルティはハンガリーでしたしまれているさんにんのゲームだよ。せりでいくつものもくひょうをくみあわせられるんだ。"
+      ],
+      "goal": [
+        "普通は札の点を集めるけれど、ウルティ契約では最後の札比べに切札の七を出して勝つことも約束するのよ。",
+        "Ordinary play collects card points, but an Ulti component also promises to win the final trick with the trump seven.",
+        "ふつうはふだのてんをあつめるけれど、ウルティけいやくではさいごのふだくらべにきりふだのななをだしてかつこともやくそくするのよ。"
+      ],
+      "example": [
+        "ハートが切札で最後の一枚ずつを出す場面よ。ハートの七を出した宣言者は黒いエース二枚に勝てるわ。",
+        "Hearts are trump and everyone has one card left. The declarer plays the heart seven, which beats both black aces.",
+        "ハートがきりふだでさいごのいちまいずつをだすばめんよ。ハートのななをだしたせんげんしゃはくろいエースにまいにかてるわ。"
+      ]
+    },
+    {
+      "id": "spady",
+      "intro": [
+        "シュパーディは昔のボヘミアで遊ばれたゲーム。四人で、向かいの人を相棒にして組を作るよ。",
+        "Spady was played in historic Bohemia. Four players form teams with the person opposite them.",
+        "シュパーディは むかしの ボヘミアで あそばれた ゲーム。よにんで、むかいの ひとを あいぼうにして くみを つくるよ。"
+      ],
+      "goal": [
+        "取った札には点があるよ。最後のトリックの追加点を含む七十八点のうち、四十点以上なら組に十点が入るんだ。",
+        "Captured cards have points. With the final-trick bonus, forty or more of the seventy-eight card points earn the team ten score points.",
+        "とった ふだには てんが あるよ。さいごの トリックの ついかてんを ふくむ ななじゅうはってんの うち、よんじゅってんいじょうなら くみに じゅってんが はいるんだ。"
+      ],
+      "example": [
+        "切札がハートの時、最初の手ではハートの二を出せないよ。スペードの七なら出せるから覚えておこう。",
+        "With hearts as trump, you cannot open with the two of hearts. You can open with the seven of spades.",
+        "きりふだが ハートの とき、さいしょの てでは ハートの にを だせないよ。スペードの なななら だせるから おぼえておこう。"
+      ]
+    },
+    {
+      "id": "belote",
+      "intro": [
+        "ブロットはフランスで親しまれる四人ゲーム。向かいの人と組み、三十二枚の札で得点を競うよ。",
+        "Belote is popular in France. Four players partner with the person opposite them and compete with a thirty-two-card pack.",
+        "ブロットは フランスで したしまれる よにんゲーム。むかいの ひとと くみ、さんじゅうにまいの ふだで とくてんを きそうよ。"
+      ],
+      "goal": [
+        "切札を決めた組は相手の組より多くの点を取ろう。対戦では合計千点への先着を目指すよ。",
+        "The team that chooses trump must beat the opponents' point total for the hand. Race to one thousand overall points.",
+        "きりふだを きめた くみは あいての くみより おおくの てんを とろう。たいせんでは ごうけい せんてんへの せんちゃくを めざすよ。"
+      ],
+      "example": [
+        "ハートが切札なら、ジャックが一番強くて二十点。次は九で十四点なんだ。エースがいつも最強ではないよ。",
+        "With hearts as trump, the jack is strongest and worth twenty points. The nine is next, worth fourteen. The ace isn't always strongest.",
+        "ハートが きりふだなら、ジャックが いちばん つよくて にじゅってん。つぎは きゅうで じゅうよんてんなんだ。エースが いつも さいきょうではないよ。"
+      ]
+    },
+    {
+      "id": "coinche",
+      "intro": [
+        "ブロットクワンシェはフランスのブロットの仲間だよ。向かいの二人で組み、札から得られる点を競う四人ゲームなんだ。",
+        "Coinche is a French Belote-family game. Four players form opposite partnerships and compete for card points.",
+        "ブロットクワンシェはフランスのブロットのなかまだよ。むかいのふたりでくみ、ふだからえられるてんをきそうよにんゲームなんだ。"
+      ],
+      "goal": [
+        "切札と目標点を競りで決めるの。百点と宣言したら二人で百点以上、カポなら八回全部に勝つことを目指すわ。",
+        "Bid a trump suit and a point target. A bid of 100 aims for at least 100 together; capot requires winning all eight tricks.",
+        "きりふだともくひょうてんをせりできめるの。ひゃくてんとせんげんしたらふたりでひゃくてんいじょう、カポならはっかいぜんぶにかつことをめざすわ。"
+      ],
+      "example": [
+        "ハート切札のとき、ジャックと九が特に強いの。エースや十よりもジャックが先で、九がその次になるわ。",
+        "When hearts are trump, the jack and nine are special: the jack is strongest, then the nine, ahead of ace and ten.",
+        "ハートきりふだのとき、ジャックときゅうがとくにつよいの。エースやじゅうよりもジャックがさきで、きゅうがそのつぎになるわ。"
+      ]
+    },
+    {
+      "id": "mittlere",
+      "intro": [
+        "ミットレール・ヤスはスイスの三人ゲーム。三十六枚の札を、それぞれ十二枚ずつ使うよ。",
+        "Mittlere Jass is a Swiss game for three. Each player gets twelve cards from a thirty-six-card pack.",
+        "ミットレール、ヤスは スイスの さんにんゲーム。さんじゅうろくまいの ふだを、それぞれ じゅうにまいずつ つかうよ。"
+      ],
+      "goal": [
+        "取った札の点を比べ、普通は三人の真ん中の点数を避けるゲームだよ。一番でなくても得点できるんだ。",
+        "Compare card-point totals. Normally you aim to avoid the middle total; you need not come first to score.",
+        "とった ふだの てんを くらべ、ふつうは さんにんの まんなかの てんすうを さける ゲームだよ。いちばんで なくても とくてんできるんだ。"
+      ],
+      "example": [
+        "場がクラブで、自分がクラブを持っていない。まだ切札が決まっていない時にハートを出せば、ハートが切札になるよ。",
+        "The lead is clubs, and you have no clubs. If no trump is set yet and you play a heart, hearts become trump.",
+        "ばが クラブで、じぶんが クラブを もっていない。まだ きりふだが きまっていない ときに ハートを だせば、ハートが きりふだに なるよ。"
+      ]
+    },
+    {
+      "id": "botifarra",
+      "intro": [
+        "ボティファーラはスペインのカタルーニャ地方の四人ゲーム。向かいの人と組んで、四十八枚の札で競うよ。",
+        "Botifarra is a four-player Catalan game from Spain. Partners sit opposite and compete with forty-eight cards.",
+        "ボティファーラは スペインの カタルーニャちほうの よにんゲーム。むかいの ひとと くんで、よんじゅうはちまいの ふだで きそうよ。"
+      ],
+      "goal": [
+        "組で取った札の点とトリックの点を合わせ、三十六点を超えた分が得点になるよ。先に百一点を目指そう。",
+        "Combine your team's card and trick points. The amount over thirty-six becomes your score; aim to reach one hundred and one first.",
+        "くみで とった ふだの てんと トリックの てんを あわせ、さんじゅうろくてんを こえた ぶんが とくてんに なるよ。さきに ひゃくいってんを めざそう。"
+      ],
+      "example": [
+        "切札なしでクラブを出し合った場面。クラブの九はエースやキングよりも強いから、九を出した人が勝つよ。",
+        "In a no-trump trick of clubs, the nine outranks the ace and king. The player of the nine wins.",
+        "きりふだなしで クラブを だしあった ばめん。クラブの きゅうは エースや キングよりも つよいから、きゅうを だした ひとが かつよ。"
+      ]
+    },
+    {
+      "id": "pitch",
+      "intro": [
+        "今日はピッチ！ 札を取る勝負だけど、取る価値がある札はどれだろう？",
+        "Today it’s Pitch! We’ll win tricks, but which cards are worth collecting?",
+        "きょうは ピッチ！ ふだを とる しょうぶだけど、とる かちが ある ふだは どれだろう？"
+      ],
+      "goal": [
+        "六枚ずつ配る個人戦よ。切札の最高・最低・ジャックと、カードの価値の合計で点を競い、先に十一点を目指すの。",
+        "It’s an individual game with six cards each. Score for high, low, jack and total card value; aim for eleven points first.",
+        "ろくまいずつ くばる こじんせんよ。きりふだの さいこう、さいてい、ジャックと、カードの かちの ごうけいで てんを きそい、さきに じゅういってんを めざすの。"
+      ],
+      "example": [
+        "切札はハート。相手がクラブの十を出したね。クラブを持っていても、この卓では切札のハートの二を出して上回れるよ。",
+        "Hearts are trump. The opponent leads the ten of clubs. Even if you hold a club, the two of hearts may trump it at this table.",
+        "きりふだは ハート。あいてが クラブの じゅうを だしたね。クラブを もっていても、この たくでは きりふだの ハートの にを だして うわまわれるよ。"
+      ]
+    },
+    {
+      "id": "heart2",
+      "intro": [
+        "ハートは大切にしたくなる名前だね。でもこのゲーム、ハートの札はなるべく取らないんだ！",
+        "Hearts sounds sweet, but in this game we usually avoid collecting heart cards!",
+        "ハートは たいせつに したくなる なまえだね。でも この ゲーム、ハートの ふだは なるべく とらないんだ！"
+      ],
+      "goal": [
+        "四人で罰点の少なさを競うよ。ハート一枚は一点、スペードのクイーンだけは十三点。誰かが百点に達したら最少点の人が勝ち。",
+        "Four players try to keep penalties low. Each heart is one point and the queen of spades is thirteen. When someone reaches 100, the lowest score wins.",
+        "よにんで ばってんの すくなさを きそうよ。ハート いちまいは いってん、スペードの クイーンだけは じゅうさんてん。だれかが ひゃくてんに たっしたら さいしょうてんの ひとが かち。"
+      ],
+      "example": [
+        "この取り札にはハートが二枚とスペードのクイーン。罰点は合計十五点になるね。普通のダイヤは零点よ。",
+        "These captured cards contain two hearts and the queen of spades: fifteen penalties. The diamond is worth zero.",
+        "この とりふだには ハートが にまいと スペードの クイーン。ばってんは ごうけい じゅうごてんに なるね。ふつうの ダイヤは れいてんよ。"
+      ]
+    },
+    {
+      "id": "cansellation",
+      "intro": [
+        "キャンセレーション・ブラックレディーはトランプを二組使うよ。この卓では五人から八人で遊べるんだ。",
+        "Cancellation Black Lady uses two packs. This table supports five to eight players.",
+        "キャンセレーション、ブラックレディーは トランプを ふたくみ つかうよ。この たくでは ごにんから はちにんで あそべるんだ。"
+      ],
+      "goal": [
+        "ハート一枚で一点、スペードのクイーンで十三点を失うよ。罰札を一枚も取らない人がまとめて得点できるんだ。",
+        "Each heart costs one point and each queen of spades costs thirteen. Players who take no penalty cards share the positive score pool.",
+        "ハート いちまいで いってん、スペードの クイーンで じゅうさんてんを うしなうよ。ばつふだを いちまいも とらない ひとが まとめて とくてんできるんだ。"
+      ],
+      "example": [
+        "ハートが最初に出て、同じハートのキングが二枚出たね。二枚は相殺され、残ったハートの十が勝つんだ。",
+        "Hearts were led and both kings of hearts appear. The kings cancel each other, so the remaining ten of hearts wins.",
+        "ハートが さいしょに でて、おなじ ハートの キングが にまい でたね。にまいは そうさいされ、のこった ハートの じゅうが かつんだ。"
+      ]
+    },
+    {
+      "id": "99",
+      "intro": [
+        "ナインティー・ナインは三人で遊ぶゲーム。十二枚配られた手札から秘密札を三枚決めて、九枚で勝負するよ。",
+        "Ninety-Nine is a game for three. Choose three secret bid cards from your twelve, then play the other nine.",
+        "ナインティー、ナインは さんにんで あそぶ ゲーム。じゅうにまい くばられた てふだから ひみつふだを さんまい きめて、きゅうまいで しょうぶするよ。"
+      ],
+      "goal": [
+        "秘密札で決めた数とぴったり同じトリック数で追加点。多くても少なくても取れないよ。合計百点を目指そう。",
+        "Earn bonus points for exactly the number of tricks encoded by your bid cards. Too many or too few misses it. Aim for one hundred overall points.",
+        "ひみつふだで きめた かずと ぴったり おなじ トリックすうで ついかてん。おおくても すくなくても とれないよ。ごうけい ひゃくてんを めざそう。"
+      ],
+      "example": [
+        "たとえばクラブの七、ダイヤの六、スペードの八の三枚。勝つ目標は三足す零足す一で、四回になるね。",
+        "Take the seven of clubs, six of diamonds and eight of spades. The target is three plus zero plus one: four tricks.",
+        "たとえば クラブの なな、ダイヤの ろく、スペードの はちの さんまい。かつ もくひょうは さんたす れいたす いちで、よんかいに なるね。"
+      ]
+    },
+    {
+      "id": "mizerka",
+      "intro": [
+        "ミゼルカはポーランドで遊ばれる三人ゲーム。順番に親の左の人が契約を選び、十八回の配札で競うよ。",
+        "Mizerka is played in Poland by three players. The player left of the dealer chooses a contract, rotating over eighteen deals.",
+        "ミゼルカは ポーランドで あそばれる さんにんゲーム。じゅんばんに おやの ひだりの ひとが けいやくを えらび、じゅうはちかいの はいさつで きそうよ。"
+      ],
+      "goal": [
+        "普通の契約では親の左から七、五、一回が目標で、勝った回数が多いほど有利。ミゼルカ契約なら逆になるよ。",
+        "In ordinary contracts the targets are seven, five and one, from the dealer's left, and more tricks help. Mizerka reverses that aim.",
+        "ふつうの けいやくでは おやの ひだりから なな、ご、いっかいが もくひょうで、かった かいすうが おおいほど ゆうり。ミゼルカけいやくなら ぎゃくに なるよ。"
+      ],
+      "example": [
+        "図の最初の六枚ではスペードが三枚、その中にエースとキングがあるね。契約を考える材料にできるよ。",
+        "In the six-card preview shown, three are spades, including the ace and king. Use that information to choose your contract.",
+        "ずの さいしょの ろくまいでは スペードが さんまい、そのなかに エースと キングが あるね。けいやくを かんがえる ざいりょうに できるよ。"
+      ]
+    },
+    {
+      "id": "spar",
+      "intro": [
+        "スパーは最後の一手が主役！ 最初にたくさん勝っても、最後を取れないと点にならないんだ。",
+        "In Spar the final trick is the star! Winning lots early means little unless you win the last one.",
+        "スパーは さいごの いってが しゅやく！ さいしょに たくさん かっても、さいごを とれないと てんに ならないんだ。"
+      ],
+      "goal": [
+        "二から五を抜いた三十六枚から、一人七枚ずつ。切札はなく、最後の取り札を勝った人だけが得点するの。",
+        "Deal seven each from 36 cards, with ranks two through five removed. There is no trump; only the last-trick winner scores.",
+        "にから ごを ぬいた さんじゅうろくまいから、ひとり ななまいずつ。きりふだは なく、さいごの とりふだを かった ひとだけが とくてんするの。"
+      ],
+      "example": [
+        "最後の一回ね。クラブの六に、ほかの人は別マークしか持っていない。エースが出てもクラブの六の勝ちよ！",
+        "It’s the final trick. The others have no clubs left, so even an off-suit ace cannot beat the six of clubs!",
+        "さいごの いっかいね。クラブの ろくに、ほかの ひとは べつマークしか もっていない。エースが でても クラブの ろくの かちよ！"
+      ]
+    },
+    {
+      "id": "cribbage",
+      "intro": [
+        "クリベッジは足し算をしながら札を出し、後から手札の組でも点を数える二人用のゲームなんだ。",
+        "Cribbage is a two-player game in which you score during card play by adding values, then score combinations in your hand.",
+        "クリベッジはたしざんをしながらふだをだし、あとからてふだのくみでもてんをかぞえるふたりようのゲームなんだ。"
+      ],
+      "goal": [
+        "合計を15や31にしたり、同じ数字や連続する数字を作ったりして点を集めよう。121点を先に取ると勝ちだよ。",
+        "Score by making totals of 15 or 31, pairs and runs. The first player to earn 121 points wins.",
+        "ごうけいをじゅうごやさんじゅういちにしたり、おなじすうじやれんぞくするすうじをつくったりしててんをあつめよう。ひゃくにじゅういってんをさきにとるとかちだよ。"
+      ],
+      "example": [
+        "4と6が出ている場に5を出すと、合計15で二点。最後の三枚が連続した数字なので、さらに三点だね。",
+        "Play a five after a four and a six. The total of 15 scores two points, and the last three cards form a run for three more.",
+        "よんとろくがでているばにごをだすと、ごうけいじゅうごでにてん。さいごのさんまいがれんぞくしたすうじなので、さらにさんてんだね。"
+      ]
+    },
+    {
+      "id": "ginrummy",
+      "intro": [
+        "ジンラミーは二人で遊ぶラミーだよ。十枚の手札を同じ数字の組や連番にまとめ、余った札を少なくするんだ。",
+        "Gin Rummy is a two-player rummy game. Organize your ten cards into rank groups and runs, leaving as little deadwood as possible.",
+        "ジンラミーはふたりであそぶラミーだよ。じゅうまいのてふだをおなじすうじのくみやれんばんにまとめ、あまったふだをすくなくするんだ。"
+      ],
+      "goal": [
+        "余った札の点数を十点以下にできたら勝負を宣言できるよ。何回か対戦し、100点を先に集めよう。",
+        "You may knock when your deadwood is worth ten points or less. Play several hands and race to 100 points.",
+        "あまったふだのてんすうをじゅってんいかにできたらしょうぶをせんげんできるよ。なんかいたいせんし、ひゃくてんをさきにあつめよう。"
+      ],
+      "example": [
+        "三つの三枚組ができたね。引いて一枚捨てた後、余ったのが4だけなら残りは四点で、ノックできるよ。",
+        "You have three melds of three cards. If after drawing and discarding your only deadwood is a four, you have four deadwood points and may knock.",
+        "みっつのさんまいぐみができたね。ひいていちまいすてたあと、あまったのがよんだけならのこりはよんてんで、ノックできるよ。"
+      ]
+    },
+    {
+      "id": "jamaicankaluki",
+      "intro": [
+        "ジャマイカン・カルーキは、毎回変わる契約に合わせて手札の組を完成させるラミーの仲間なんだ。",
+        "Jamaican Kalooki is a rummy game in which you form card combinations to satisfy a changing contract.",
+        "ジャマイカン・カルーキは、まいかいかわるけいやくにあわせててふだのくみをかんせいさせるラミーのなかまなんだ。"
+      ],
+      "goal": [
+        "九つの契約を順番にこなし、手札を減らしていこう。九回を終えたら、残り札の失点が一番少ない人が勝ちだよ。",
+        "Work through nine contracts and empty your hand. After all nine, the player with the fewest penalty points wins.",
+        "ここのつのけいやくをじゅんばんにこなし、てふだをへらしていこう。きゅうかいをおえたら、のこりふだのしってんがいちばんすくないひとがかちだよ。"
+      ],
+      "example": [
+        "最初の契約は三枚組を三組。5の組、8の組、エースの組がそろえば、異なる数字の条件を満たすね。",
+        "The first contract is three sets of three. A set of fives, a set of eights and a set of aces satisfy the different-rank requirement.",
+        "さいしょのけいやくはさんまいぐみをみくみ。ごのくみ、はちのくみ、エースのくみがそろえば、ことなるすうじのじょうけんをみたすね。"
+      ]
+    },
+    {
+      "id": "500rummy",
+      "intro": [
+        "500ラミーは、同じ数字の組や連番を作って点を集めるゲーム。捨札の奥まで選べるのが特徴だよ。",
+        "500 Rummy is about scoring by making rank groups and runs. Its distinctive feature is that you can take a card buried in the discard pile.",
+        "ごひゃくラミーは、おなじすうじのくみやれんばんをつくっててんをあつめるゲーム。すてふだのおくまでえらべるのがとくちょうだよ。"
+      ],
+      "goal": [
+        "自分が出した役の点から残り札の点を引いていくよ。500点以上で単独のトップを取れば勝ちだね。",
+        "Score the melds you play, subtracting the value of cards left in hand. A unique leader on 500 points or more wins.",
+        "じぶんがだしたやくのてんからのこりふだのてんをひいていくよ。ごひゃくてんいじょうでたんどくのトップをとればかちだね。"
+      ],
+      "example": [
+        "手札にハートの4、5があるね。奥のハートの6を取り、上にある二枚も一緒に取り込んで連番を出せるよ。",
+        "You have the four and five of hearts. Take the buried six of hearts along with both cards above it, then play the resulting run.",
+        "てふだにハートのよん、ごがあるね。おくのハートのろくをとり、うえにあるにまいもいっしょにとりこんでれんばんをだせるよ。"
+      ]
+    },
+    {
+      "id": "canasta",
+      "intro": [
+        "カナスタは同じ数字の札をつなげて大きな組を作るゲームだよ。四人なら向かい合う二人が仲間になるんだ。",
+        "Canasta is about building large groups of matching ranks. With four players, the players opposite each other are partners.",
+        "カナスタはおなじすうじのふだをつなげておおきなくみをつくるゲームだよ。よにんならむかいあうふたりがなかまになるんだ。"
+      ],
+      "goal": [
+        "七枚以上の組がカナスタだよ。上がるには四人戦で一組、二人戦では二組が必要。5000点を先に目指そう。",
+        "A canasta is a meld of at least seven cards. Going out requires one in the four-player game or two in the two-player game. Race to 5,000 points.",
+        "ななまいいじょうのくみがカナスタだよ。あがるにはよにんせんでひとくみ、ふたりせんではふたくみがひつよう。ごせんてんをさきにめざそう。"
+      ],
+      "example": [
+        "四枚の9に、代わりになる2を二枚とジョーカー一枚を足したね。七枚そろったので混合カナスタになるよ。",
+        "Four nines plus two wild twos and a joker make seven cards, completing a mixed canasta.",
+        "よんまいのきゅうに、かわりになるにをにまいとジョーカーいちまいをたしたね。ななまいそろったのでこんごうカナスタになるよ。"
+      ]
+    },
+    {
+      "id": "scopone",
+      "intro": [
+        "スコポーネはイタリアの札取りゲーム。四人で向かい合う二人が仲間になり、場の札を計算して取るんだ。",
+        "Scopone is an Italian capture game. Four players form opposite partnerships and capture table cards using matching values and addition.",
+        "スコポーネはイタリアのふだとりゲーム。よにんでむかいあうふたりがなかまになり、ばのふだをけいさんしてとるんだ。"
+      ],
+      "goal": [
+        "8、9、10を除いた40枚を使うよ。仲間と札を集めて、11点以上で相手チームより多く得点しよう。",
+        "Use a 40-card pack without eights, nines or tens. Collect cards with your partner and aim to reach at least 11 points while leading the other team.",
+        "はち、きゅう、じゅうをのぞいたよんじゅうまいをつかうよ。なかまとふだをあつめて、じゅういってんいじょうであいてチームよりおおくとくてんしよう。"
+      ],
+      "example": [
+        "場に4と二枚の2があるね。4を出すなら、2を二枚取るよりも同じ4を取ることが優先されるよ。",
+        "There is a four and two twos on the table. When you play a four, capturing the matching four takes priority over capturing the two twos.",
+        "ばによんとにまいのにがあるね。よんをだすなら、にをにまいとるよりもおなじよんをとることがゆうせんされるよ。"
+      ]
+    },
+    {
+      "id": "cuarenta",
+      "intro": [
+        "クアレンタは場の札を数字の一致や足し算で取っていくゲームだよ。エースは1として使うことができるんだ。",
+        "Cuarenta is a capture game using matching ranks and addition. Aces can be used as ones.",
+        "クアレンタはばのふだをすうじのいっちやたしざんでとっていくゲームだよ。エースはいちとしてつかうことができるんだ。"
+      ],
+      "goal": [
+        "8、9、10を抜いた40枚で対戦するよ。札取りや同じ数字の宣言などで点を集め、40点を先に取ろう。",
+        "Play with 40 cards, removing eights, nines and tens. Earn points through captures and rank declarations, and race to 40 points.",
+        "はち、きゅう、じゅうをぬいたよんじゅうまいでたいせんするよ。ふだとりやおなじすうじのせんげんなどでてんをあつめ、よんじゅってんをさきにとろう。"
+      ],
+      "example": [
+        "場に2、3、6、7があるとき、5を出すと2と3を足して取れるね。そこから続く6、7も一緒に取れるよ。",
+        "With twos, threes, sixes and sevens on the table, play a five to capture the two and three by addition, and the following six and seven too.",
+        "ばにに、さん、ろく、なながあるとき、ごをだすとにとさんをたしてとれるね。そこからつづくろく、ななもいっしょにとれるよ。"
+      ]
+    },
+    {
+      "id": "daihinmin",
+      "intro": [
+        "大富豪は手札を早くなくすゲーム！ 一枚ずつ出すだけじゃなく、仲良しの数字をまとめて出せるよ。",
+        "President is a race to empty your hand! You can play single cards or matching groups together.",
+        "だいふごうは てふだを はやく なくす ゲーム！ いちまいずつ だすだけじゃなく、なかよしの すうじを まとめて だせるよ。"
+      ],
+      "goal": [
+        "ジョーカー一枚を加えた五十三枚を使う基本卓よ。三が一番弱く、二の上がジョーカー。なくなった順に順位が決まるの。",
+        "This basic table uses 53 cards including one joker. Three is lowest and the joker outranks two; finish order is your placement.",
+        "ジョーカー いちまいを くわえた ごじゅうさんまいを つかう きほんたくよ。さんが いちばん よわく、にの うえが ジョーカー。なくなった じゅんに じゅんいが きまるの。"
+      ],
+      "example": [
+        "場は七が二枚。あなたは八が二枚あるね。革命がまだないなら、八のペアで上回れるよ。",
+        "The table has a pair of sevens. You hold a pair of eights, which can beat it before a revolution.",
+        "ばは ななが にまい。あなたは はちが にまい あるね。かくめいが まだ ないなら、はちの ペアで うわまわれるよ。"
+      ]
+    },
+    {
+      "id": "doudizhu",
+      "intro": [
+        "闘地主は一人対みんなの勝負！ 地主と協力組に分かれて、手札を先になくすよ。",
+        "In Dou Dizhu one player faces the others. The landlord and the team race to empty a hand.",
+        "トウディージューは ひとり たい みんなの しょうぶ！ じぬしと きょうりょくぐみに わかれて、てふだを さきに なくすよ。"
+      ],
+      "goal": [
+        "三人卓は一人十七枚と地主用三枚。四人卓は二組の札で一人二十五枚と地主用八枚。競りで地主が決まるの。",
+        "At three seats, deal seventeen each plus three for the landlord. At four, use two packs: twenty-five each plus eight for the landlord. Bidding chooses the landlord.",
+        "さんにんたくは ひとり じゅうななまいと じぬしよう さんまい。よにんたくは ふたくみの ふだで ひとり にじゅうごまいと じぬしよう はちまい。せりで じぬしが きまるの。"
+      ],
+      "example": [
+        "六のペアが出たら、七のペアを重ねられるね。ペアに八一枚は出せないよ。形と枚数を確認してみよう。",
+        "A pair of sevens beats a pair of sixes. A single eight does not beat a pair. Check both shape and count.",
+        "ろくの ペアが でたら、ななの ペアを かさねられるね。ペアに はち いちまいは だせないよ。かたちと まいすうを かくにん してみよう。"
+      ]
+    },
+    {
+      "id": "newmarket",
+      "intro": [
+        "ニューマーケットでは数字を階段みたいにつなげるよ。次の札を持つ人は、席の順番を飛び越えて出番だ！",
+        "In Newmarket we build a rising sequence. Whoever holds the next card plays, skipping the usual seating order!",
+        "ニューマーケットでは すうじを かいだんみたいに つなげるよ。つぎの ふだを もつ ひとは、せきの じゅんばんを とびこえて でばんだ！"
+      ],
+      "goal": [
+        "英国式の卓よ。賞点の目印を四つ置き、手札を早くなくすことと賞点札を出すことを目指すの。点は対戦専用よ。",
+        "This is the British version. Four marked cards collect points, and the first empty hand scores too. All points are match-only.",
+        "えいこくしきの たくよ。しょうてんの めじるしを よっつ おき、てふだを はやく なくすことと しょうてんふだを だすことを めざすの。てんは たいせんせんようよ。"
+      ],
+      "example": [
+        "ハートの五が出たね。次にハートの六を持つ人が出すよ。あなたのハートの七は、その六が出るまで待つの。",
+        "The five of hearts is down. Whoever holds the six of hearts plays now. Your seven must wait for that six.",
+        "ハートの ごが でたね。つぎに ハートの ろくを もつ ひとが だすよ。あなたの ハートの ななは、その ろくが でるまで まつの。"
+      ]
+    },
+    {
+      "id": "poker",
+      "intro": [
+        "五枚ドローポーカーでは、五枚で作る役を比べるんだ。カードの組合せを覚えて、図で確かめよう！",
+        "Five-card draw compares combinations of five cards. Let’s learn the ranks with a diagram!",
+        "ごまい ドローポーカーでは、ごまいで つくる やくを くらべるんだ。カードの くみあわせを おぼえて、ずで たしかめよう！"
+      ],
+      "goal": [
+        "この卓では全員が一回親になり、対戦内の仮想点で順位を決めるよ。お金を払ったり、買ったり換金したりする機能はないの。",
+        "In this table each player deals once and the match’s virtual points determine placement. There is no real money, purchase or cash-out.",
+        "この たくでは ぜんいんが いっかい おやになり、たいせんないの かそうてんで じゅんいを きめるよ。おかねを はらったり、かったり かんきんしたりする きのうは ないの。"
+      ],
+      "example": [
+        "左はエース二枚とキング二枚。右はクイーン二枚だけ。左はツーペア、右はワンペアだから左の方が強いね。",
+        "Left has two aces and two kings. Right has only two queens. Two Pair beats One Pair, so the left hand is stronger.",
+        "ひだりは エース にまいと キング にまい。みぎは クイーン にまいだけ。ひだりは ツーペア、みぎは ワンペアだから ひだりの ほうが つよいね。"
+      ]
+    },
+    {
+      "id": "pontoon",
+      "intro": [
+        "ポントゥーンは足し算のカードゲーム。二十一を超えないように札の点を合計するよ。",
+        "Pontoon is a card addition game: add card values without exceeding twenty-one.",
+        "ポントゥーンは たしざんの カードゲーム。にじゅういちを こえないように ふだの てんを ごうけいするよ。"
+      ],
+      "goal": [
+        "エースは一か十一。ジャック、クイーン、キングは十よ。親と比べて勝敗を決める、対戦内の仮想点だけのゲームなの。",
+        "An ace counts as one or eleven; jacks, queens and kings count as ten. Compare with the dealer using match-only virtual points.",
+        "エースは いちか じゅういち。ジャック、クイーン、キングは じゅうよ。おやと くらべて しょうはいを きめる、たいせんないの かそうてんだけの ゲームなの。"
+      ],
+      "example": [
+        "十と六を持っていると合計十六。この卓では十六以上なら止めることができるね。二十一を越えないことが大事よ。",
+        "A ten plus a six totals sixteen. At this table you may stop at sixteen or more. Staying at or below twenty-one matters.",
+        "じゅうと ろくを もっていると ごうけい じゅうろく。この たくでは じゅうろく いじょうなら とめることが できるね。にじゅういちを こえないことが だいじよ。"
+      ]
+    },
+    {
+      "id": "speculation",
+      "intro": [
+        "スペキュレーションは、まだ見えない伏せ札が主役。表向きの札をめくるたび、いちばん強い人が変わるかも！",
+        "Hidden cards are the stars in Speculation. Each reveal might change who holds the highest card!",
+        "スペキュレーションは、まだ みえない ふせふだが しゅやく。おもてむきの ふだを めくるたび、いちばん つよい ひとが かわるかも！"
+      ],
+      "goal": [
+        "この卓はなかよし村方式で、皆が三十の仮想点から始めるよ。最後の最高札の持主が集まった点を取り、合計を競うの。",
+        "This table uses the Nakayoshi version, starting each player with thirty virtual points. The highest final card’s owner collects the accumulated points.",
+        "この たくは なかよしむら ほうしきで、みんなが さんじゅうの かそうてんから はじめるよ。さいごの さいこうふだの もちぬしが あつまった てんを とり、ごうけいを きそうの。"
+      ],
+      "example": [
+        "この卓ではエースが最強。同じ数字ならスペード、ハート、ダイヤ、クラブの順よ。だからハートのキングはダイヤのキングより強いね。",
+        "Ace is highest here. With equal ranks, suits go spades, hearts, diamonds, clubs. The heart king beats the diamond king.",
+        "この たくでは エースが さいきょう。おなじ すうじなら スペード、ハート、ダイヤ、クラブの じゅんよ。だから ハートの キングは ダイヤの キングより つよいね。"
+      ]
+    },
+    {
+      "id": "golf",
+      "intro": [
+        "ゴルフは六枚の札を上下二段に並べ、点数を少なくするゲームだよ。札を取り替えて有利な配置を作ろう。",
+        "In six-card Golf, arrange six cards in two rows and aim for a low score. Replace cards to build a favorable layout.",
+        "ゴルフはろくまいのふだをじょうげにだんにならべ、てんすうをすくなくするゲームだよ。ふだをとりかえてゆうりなはいちをつくろう。"
+      ],
+      "goal": [
+        "上下に同じ数字をそろえるとその列はゼロ点だよ。九回の勝負を終えたとき、合計点が一番少ない人が勝ちなんだ。",
+        "Two matching ranks in a vertical column make that column worth zero. After nine holes, the lowest total score wins.",
+        "じょうげにおなじすうじをそろえるとそのれつはゼロてんだよ。きゅうかいのしょうぶをおえたとき、ごうけいてんがいちばんすくないひとがかちなんだ。"
+      ],
+      "example": [
+        "図の左は9同士でゼロ、中央はキングとエースで一点、右は2とキングでマイナス二点。合計はどうなるかな？",
+        "In the diagram, the matching nines score zero, the king and ace score one, and the two and king score minus two. What is the total?",
+        "ずのひだりはきゅうどうしでゼロ、ちゅうおうはキングとエースでいってん、みぎはにとキングでマイナスにてん。ごうけいはどうなるかな？"
+      ]
+    },
+    {
+      "id": "eleusis",
+      "intro": [
+        "エリウシスはルールそのものを推理するゲーム！ 最初は正しい出し方が分からないんだ。探偵の気分だね。",
+        "Eleusis is a mystery about the rule itself! At first we don't know what counts as a legal play.",
+        "エリウシスは ルールそのものを すいりする ゲーム！ さいしょは ただしい だしかたが わからないんだ。たんていの きぶんだね。"
+      ],
+      "goal": [
+        "親は秘密の規則を一つ選び、他の人は十二枚で開始。合っていれば正解の列、違えば不正解の列。手札を減らしていくの。",
+        "The dealer chooses a hidden rule; the others start with twelve cards. Accepted plays join the main line; rejected plays go in the incorrect line. Aim to empty your hand.",
+        "おやは ひみつの きそくを ひとつ えらび、ほかの ひとは じゅうにまいで かいし。あっていれば せいかいの れつ、ちがえば ふせいかいの れつ。てふだを へらしていくの。"
+      ],
+      "example": [
+        "ここでは赤、黒、赤が正解の列。赤と黒を交互に出す仮説を立てるなら、次に試すのは黒ね。",
+        "Here red, black, red are accepted. If we hypothesize alternating colors, the next experiment should be black.",
+        "ここでは あか、くろ、あかが せいかいの れつ。あかと くろを こうごに だす かせつを たてるなら、つぎに ためすのは くろね。"
+      ]
+    }
+  ],
+  "hosts": [
+    "boy",
+    "girl",
+    "gyaru",
+    "delinquent",
+    "office",
+    "thoughtful",
+    "geek",
+    "sporty",
+    "senior-man",
+    "senior-woman"
+  ],
+  "pairs": {
+    "99": [
+      "boy",
+      "thoughtful"
+    ],
+    "500": [
+      "geek",
+      "delinquent"
+    ],
+    "nap": [
+      "boy",
+      "girl"
+    ],
+    "fipsen": [
+      "office",
+      "delinquent"
+    ],
+    "bridge": [
+      "senior-man",
+      "thoughtful"
+    ],
+    "hombre": [
+      "senior-man",
+      "senior-woman"
+    ],
+    "solow": [
+      "office",
+      "girl"
+    ],
+    "vira": [
+      "gyaru",
+      "senior-woman"
+    ],
+    "piquet": [
+      "senior-man",
+      "thoughtful"
+    ],
+    "put": [
+      "gyaru",
+      "delinquent"
+    ],
+    "sheepshead": [
+      "boy",
+      "delinquent"
+    ],
+    "skat2": [
+      "office",
+      "senior-woman"
+    ],
+    "schnapsen": [
+      "senior-man",
+      "delinquent"
+    ],
+    "ulti": [
+      "geek",
+      "thoughtful"
+    ],
+    "spady": [
+      "gyaru",
+      "sporty"
+    ],
+    "belote": [
+      "boy",
+      "senior-woman"
+    ],
+    "coinche": [
+      "office",
+      "delinquent"
+    ],
+    "mittlere": [
+      "senior-man",
+      "sporty"
+    ],
+    "botifarra": [
+      "gyaru",
+      "thoughtful"
+    ],
+    "pitch": [
+      "geek",
+      "sporty"
+    ],
+    "heart2": [
+      "gyaru",
+      "girl"
+    ],
+    "cansellation": [
+      "geek",
+      "delinquent"
+    ],
+    "mizerka": [
+      "office",
+      "sporty"
+    ],
+    "spar": [
+      "gyaru",
+      "delinquent"
+    ],
+    "cribbage": [
+      "senior-man",
+      "senior-woman"
+    ],
+    "ginrummy": [
+      "office",
+      "thoughtful"
+    ],
+    "jamaicankaluki": [
+      "gyaru",
+      "senior-woman"
+    ],
+    "500rummy": [
+      "geek",
+      "girl"
+    ],
+    "canasta": [
+      "senior-man",
+      "girl"
+    ],
+    "scopone": [
+      "senior-man",
+      "senior-woman"
+    ],
+    "cuarenta": [
+      "boy",
+      "sporty"
+    ],
+    "daihinmin": [
+      "gyaru",
+      "delinquent"
+    ],
+    "doudizhu": [
+      "geek",
+      "sporty"
+    ],
+    "newmarket": [
+      "office",
+      "senior-woman"
+    ],
+    "poker": [
+      "office",
+      "delinquent"
+    ],
+    "pontoon": [
+      "boy",
+      "thoughtful"
+    ],
+    "speculation": [
+      "senior-man",
+      "senior-woman"
+    ],
+    "golf": [
+      "gyaru",
+      "sporty"
+    ],
+    "eleusis": [
+      "geek",
+      "thoughtful"
+    ]
+  },
+  "goals": {
+    "roof/hopper-spire-pilot": [
+      "2点取ろう。",
+      "Score 2 points.",
+      "2てん とろう。"
+    ],
+    "gym/pocket-breakout-v": [
+      "ブロックを1個こわそう。",
+      "Break one block.",
+      "ブロックを 1こ こわそう。"
+    ],
+    "lab/pocket-hollow-seeker": [
+      "12点を取り、最初の閉鎖をしのごう。",
+      "Score 12; survive the first closure.",
+      "12てんとり、1かいめを しのごう。"
+    ],
+    "roof/pocket-flappy-ball": [
+      "門を1つくぐろう。",
+      "Fly through one gate.",
+      "もんを 1つ くぐろう。"
+    ],
+    "lab/pocket-waterline": [
+      "水路を全部つなごう。",
+      "Connect every pipe.",
+      "すいろを ぜんぶ つなごう。"
+    ],
+    "yard/pocket-pawn-path": [
+      "旗を3つとも灯そう。",
+      "Light all three flags.",
+      "はたを 3つとも ともそう。"
+    ],
+    "yard/pocket-cloudgarden": [
+      "雨を降らせ、芽を1つ育てよう。",
+      "Make rain and grow one seedling.",
+      "あめを ふらせ、めを 1つ そだてよう。"
+    ],
+    "roof/pocket-rooftop-rescue": [
+      "1人を助け、右端の屋上へ運ぼう。",
+      "Rescue one to the far roof.",
+      "ひとり たすけて、みぎの やねへ はこぼう。"
+    ],
+    "yard/pocket-maze-rider": [
+      "迷路の部品を5つ集めよう。",
+      "Collect all five parts in the maze.",
+      "めいろの ぶひんを 5つ あつめよう。"
+    ],
+    "lab/pocket-joinery": [
+      "木片をすべて枠にはめよう。",
+      "Fit every wooden piece into the frame.",
+      "きの かけらを ぜんぶ わくに はめよう。"
+    ],
+    "lab/pocket-light-greenhouse": [
+      "芽をすべて光で照らそう。",
+      "Light up every seedling.",
+      "めを ぜんぶ ひかりで てらそう。"
+    ],
+    "roof/pocket-starcross": [
+      "星座を完成させよう。",
+      "Complete the constellation.",
+      "せいざを かんせいさせよう。"
+    ],
+    "yard/pocket-research-rally": [
+      "ゲートを2つ通ろう。",
+      "Pass two gates.",
+      "ゲートを 2つ とおろう。"
+    ],
+    "lab/pocket-montana": [
+      "2・3・4のカードを正しい場所に戻そう。",
+      "Put 2, 3, and 4 in place.",
+      "2・3・4の ふだを もどそう。"
+    ],
+    "yard/pocket-pocketchi": [
+      "対戦で1回勝とう。",
+      "Win one duel.",
+      "たいせんで 1かい かとう。"
+    ],
+    "gym/pocket-ardu-skiing": [
+      "旗門3つのうち2つを通ろう。",
+      "Pass two of the three slalom gates.",
+      "はたの もんを 3つの うち 2つ とおろう。"
+    ],
+    "lab/pocket-logix": [
+      "回路をつないで、出力をすべて合わせよう。",
+      "Wire up every output.",
+      "しゅつりょくを ぜんぶ あわせよう。"
+    ],
+    "lab/pocket-knight-move": [
+      "ひし形の目印を2つ集めよう。",
+      "Collect both diamond markers.",
+      "ひしがたの めじるしを 2つ あつめよう。"
+    ],
+    "gym/pocket-reverse-mermaid-hockey": [
+      "パックを右の角に入れ、1点取ろう。",
+      "Score once in a right-hand corner.",
+      "パックを みぎの かどに いれ、1てん とろう。"
+    ],
+    "lab/pocket-ring-puzzle": [
+      "数字を見本どおりに並べよう。",
+      "Match the numbers to the target.",
+      "すうじを みほんどおりに ならべよう。"
+    ],
+    "lab/pocket-santa-packer": [
+      "荷物でそりをすき間なく埋めよう。",
+      "Pack the sleigh without any gaps.",
+      "にもつで そりを すきまなく うめよう。"
+    ],
+    "lab/pocket-floor-fall": [
+      "灯りを2つともつけよう。",
+      "Light both lamps.",
+      "あかりを 2つとも つけよう。"
+    ],
+    "roof/pocket-stellar-impact": [
+      "時間を一度止め、星を2つ救出しよう。",
+      "Stop time once and rescue two stars.",
+      "じかんを 1かい とめ、ほしを 2つ たすけよう。"
+    ],
+    "yard/pocket-incher": [
+      "鍵を取って出口に行こう。",
+      "Collect the key and reach the exit.",
+      "かぎを とって でぐちに いこう。"
+    ],
+    "lab/pocket-go-home-specimen-lab": [
+      "3つの標本を、それぞれの台に届けよう。",
+      "Dock all three specimens.",
+      "ひょうほん3つを だいに とどけよう。"
+    ],
+    "lab/pocket-tiles-mosaic": [
+      "縦1列と横1列を完成させよう。",
+      "Complete one row and one column.",
+      "たてと よこを 1れつずつ そろえよう。"
+    ],
+    "lab/pocket-star-peg-solitaire": [
+      "星を真ん中に1つだけ残そう。",
+      "Leave exactly one star in the center.",
+      "ほしを まんなかに 1つだけ のこそう。"
+    ],
+    "yard/pocket-dazzle-glasswind": [
+      "鍵を取って、地上の出口へ行こう。",
+      "Get the key; exit on foot.",
+      "かぎを とり、ちじょうへ でよう。"
+    ],
+    "roof/pocket-jump-boy-2": [
+      "かけらを3つ集め、月の鍵を取ろう。",
+      "Get 3 shards and the moon key.",
+      "かけらを 3つ あつめ、つきの かぎを とろう。"
+    ],
+    "yard/pocket-tackle-box": [
+      "魚を1匹釣り上げよう。",
+      "Reel in one fish.",
+      "さかなを 1ぴき つりあげよう。"
+    ],
+    "lab/pocket-undertow-beacon": [
+      "3ターン以内に灯台の火を灯そう。",
+      "Light the beacon within three turns.",
+      "3ターン いないに とうだいの ひを ともそう。"
+    ],
+    "yard/pocket-lagunita-lakeshore": [
+      "住民を6人に増やし、図書室を作ろう。",
+      "House six; build the reading hall.",
+      "6にんに ふやし、としょしつを つくろう。"
+    ],
+    "yard/pocket-octet-night": [
+      "昼と夜の野菜を1つずつ届けよう。",
+      "Deliver one sun crop and one moon crop.",
+      "ひると よるの やさいを 1つずつ とどけよう。"
+    ],
+    "lab/pocket-ardudemon-starvault": [
+      "星を拾って光る出口に入ろう。",
+      "Take the star; enter the lit exit.",
+      "ほしを ひろって ひかる でぐちに はいろう。"
+    ],
+    "yard/pocket-jelliboi-lantern-tide": [
+      "真珠を1つ取り、右の門へ行こう。",
+      "Get a pearl and exit to the right.",
+      "しんじゅを 1つ とり、みぎの もんへ いこう。"
+    ],
+    "yard/pocket-buck-clockwork": [
+      "合図に8回正しく応えよう。",
+      "Get eight signals right.",
+      "あいずに 8かい ただしく こたえよう。"
+    ],
+    "lab/pocket-pixelportal-tidal-arches": [
+      "光を拾って出口へ行こう。",
+      "Collect the light and reach the exit.",
+      "ひかりを ひろって でぐちへ いこう。"
+    ],
+    "yard/pocket-downdraft-shaft": [
+      "足場を2つ割り、出口に着地しよう。",
+      "Smash two ledges and land at the exit.",
+      "あしばを 2つ わり、でぐちに おりよう。"
+    ],
+    "yard/pocket-trolly-fish-lantern-current": [
+      "光の箱を4つ続けて取ろう。",
+      "Catch four light parcels in a row.",
+      "ひかりの はこを 4つ つづけて とろう。"
+    ],
+    "lab/pocket-banana-rocker": [
+      "倒れずに8回揺らし、24点取ろう。",
+      "Stay up: eight swings, 24 points.",
+      "たおれず 8かいで 24てん とろう。"
+    ],
+    "yard/pocket-ardubuggy-lunar-relay": [
+      "目印を3つ測り、溝を越えて完走しよう。",
+      "Scan 3; cross a trench and finish.",
+      "3つ はかり、みぞを こえて ゴールへ。"
+    ],
+    "lab/pocket-microtd-garden-lab": [
+      "2回の波から庭を守りきろう。",
+      "Defend the garden through two waves.",
+      "2かいの なみから にわを まもりきろう。"
+    ],
+    "lab/pocket-fantasy-rampage": [
+      "4回の勝負で3回勝とう。",
+      "Win three of the four rounds.",
+      "4かいの しょうぶで 3かい かとう。"
+    ],
+    "lab/pocket-escaper-droid-mirror-archive": [
+      "2種類の鍵で扉を開け、脱出しよう。",
+      "Unlock both doors and escape.",
+      "2つの かぎで あけて だっしゅつしよう。"
+    ],
+    "yard/pocket-fast-aurora-circuit": [
+      "3つのゲートを通り、1回充電して完走しよう。",
+      "Finish with 3 gates and 1 charge.",
+      "ゲート3つと 1かい じゅうでんで ゴール。"
+    ],
+    "yard/pocket-sirene-tide-lantern": [
+      "灯の門を2つ開け、鐘まで泳ごう。",
+      "Open both gates and swim to the bell.",
+      "あかりの もんを 2つ あけ、かねまで およごう。"
+    ],
+    "lab/pocket-german-whist-lantern-library": [
+      "得点戦3回のうち2回勝とう。",
+      "Win two of the three scored tricks.",
+      "てんが はいる 3かいの うち 2かい かとう。"
+    ],
+    "lab/pocket-mystic-balloon-canopy-lab": [
+      "空の目印を通って、出口まで飛ぼう。",
+      "Fly via the seed marker to the exit.",
+      "そらの しるしを とおり、でぐちへ。"
+    ],
+    "lab/pocket-rift-glowlane": [
+      "光の目印を2つ読み、出口へ行こう。",
+      "Scan both beacons and exit.",
+      "あかりを 2つ よみ、でぐちへ。"
+    ],
+    "yard/pocket-poop-panic-puddle-park": [
+      "広場のごみを7つ片づけよう。",
+      "Clear seven scraps before overflow.",
+      "ひろばの ごみを 7つ かたづけよう。"
+    ],
+    "lab/pocket-farkle-classroom-dice": [
+      "2回の合計で450点を取ろう。",
+      "Bank 450 points in two turns.",
+      "2かい あわせて 450てん とろう。"
+    ],
+    "lab/pocket-catacomb-archive": [
+      "化石を2つ掘り出し、出口へ行こう。",
+      "Dig up two fossils and reach the exit.",
+      "かせきを 2つ ほりだし、でぐちへ いこう。"
+    ],
+    "lab/pocket-hashi-star-waterway": [
+      "数字に合わせ、橋を交差させず全島をつなごう。",
+      "Link numbered islands without crossings.",
+      "すうじどおり、はしを まじえず つなごう。"
+    ],
+    "lab/pocket-starlamp-beat-lab": [
+      "8つの音のうち6つを合わせよう。",
+      "Hit six of the eight notes.",
+      "8つの おとの うち 6つを あわせよう。"
+    ],
+    "yard/pocket-shadow-breeze-mail": [
+      "障害物を3つよけ、手紙を届けよう。",
+      "Dodge three obstacles to deliver the mail.",
+      "じゃまものを 3つ よけ、てがみを とどけよう。"
+    ],
+    "lab/pocket-spark-chime-school": [
+      "チャイムのクイズで3問中2問正解しよう。",
+      "Get two of the three quiz answers right.",
+      "クイズで 3もんちゅう 2もん あてよう。"
+    ],
+    "lab/pocket-bangi-star-seeds": [
+      "星のたねを合わせ、2段をそろえよう。",
+      "Match the star seeds in both rows.",
+      "ほしの たねを あわせ、2だんを そろえよう。"
+    ],
+    "lab/pocket-satellite-relay": [
+      "衛星を枠にそろえ、中継局を2つつなごう。",
+      "Align satellites; link both relays.",
+      "えいせいを そろえ、2かしょ つなごう。"
+    ],
+    "yard/pocket-rain-garden-relay": [
+      "雨粒を集め、両端の苗に水を届けよう。",
+      "Use rain to water both beds.",
+      "りょうはしの なえに みずを とどけよう。"
+    ],
+    "lab/pocket-little-rook-studio": [
+      "駒を取る一手と、詰めの一手を見つけよう。",
+      "Find the capture and mate in one.",
+      "とる ひとてと、つめの ひとてを さがそう。"
+    ],
+    "yard/pocket-letterpress-paths": [
+      "活字を運んで、2つ刷ろう。",
+      "Carry the type and make two prints.",
+      "かつじを はこんで、2つ すろう。"
+    ],
+    "yard/pocket-clockwork-arc-lab": [
+      "振り子をよけ、空中のかけらを2つ取ろう。",
+      "Dodge the pendulum and grab two samples.",
+      "ふりこを よけ、そらの かけらを 2つ とろう。"
+    ],
+    "lab/pocket-klondike-workshop": [
+      "残り6枚を台札にそろえよう。",
+      "Place the last 6 in the foundations.",
+      "のこり 6まいを だいふだに そろえよう。"
+    ],
+    "yard/pocket-snowline-repair-cart": [
+      "合う部品を届け、工房を2か所直そう。",
+      "Fix both workshops with matching parts.",
+      "あう ぶひんで 2かしょ なおそう。"
+    ],
+    "lab/pocket-library-book-relay": [
+      "本を2冊、それぞれの返却台に届けよう。",
+      "Return both books to their desks.",
+      "ほんを 2さつ、あう だいに とどけよう。"
+    ],
+    "gym/pocket-moonlight-mini-putt": [
+      "ボールを2つのカップに入れよう。",
+      "Sink the ball in both cups.",
+      "ボールを 2つの カップに いれよう。"
+    ],
+    "yard/pocket-windward-ring-flight": [
+      "高さと向きを合わせ、輪を2つ通ろう。",
+      "Line up and fly through two rings.",
+      "たかさと むきを あわせ、わを 2つ とおろう。"
+    ],
+    "lab/pocket-sunbeam-sums": [
+      "計算問題に3問正解しよう。",
+      "Get three sums right.",
+      "けいさんで 3もん せいかいしよう。"
+    ],
+    "yard/pocket-phase-rail-workshop": [
+      "出した橋を2つとも歩いて渡ろう。",
+      "Raise and cross both bridges.",
+      "はしを だし、2つとも あるいて わたろう。"
+    ],
+    "lab/pocket-starlight-memory-post": [
+      "光る道を覚え、手紙を2通届けよう。",
+      "Recall the paths; deliver twice.",
+      "みちを おぼえ、2つ とどけよう。"
+    ],
+    "yard/pocket-dawn-gear-courier": [
+      "車線とギアを合わせ、2か所に届けよう。",
+      "Match gear and lane to deliver twice.",
+      "ギアと しゃせんを あわせ、2つ とどけよう。"
+    ],
+    "lab/pocket-prism-seal-bench": [
+      "サイコロの面を合わせ、印を2つ押そう。",
+      "Match the die faces and stamp two seals.",
+      "サイコロを あわせ、しるしを 2つ おそう。"
+    ],
+    "yard/pocket-lantern-circuit-courier": [
+      "灯台を2か所めぐって光を届けよう。",
+      "Deliver light to both beacons.",
+      "とうだい2つに ひかりを とどけよう。"
+    ],
+    "lab/pocket-canal-colorworks": [
+      "水路を満たし、星の取水口まで水を届けよう。",
+      "Flood the canal to the star intake.",
+      "すいろを みたし、ほしに みずを とどけよう。"
+    ],
+    "roof/pocket-observatory-lens-match": [
+      "レンズを合わせて星を2つ観測しよう。",
+      "Align the lens to observe two stars.",
+      "レンズを あわせ、ほしを 2つ かんそくしよう。"
+    ],
+    "lab/pocket-tailwind-handoff-lab": [
+      "風と速さを合わせ、バトンを3回つなごう。",
+      "Match the pace and make three handoffs.",
+      "かぜを よんで、バトンを 3かい つなごう。"
+    ],
+    "lab/pocket-frostglass-twin-dock": [
+      "2つの標本を、形の合う台に止めよう。",
+      "Stop both samples on matching docks.",
+      "ひょうほん2つを あう だいに とめよう。"
+    ],
+    "lab/pocket-orbit-ledger": [
+      "数札を分け、合計を15と31にしよう。",
+      "Split the tiles into 15 and 31.",
+      "ふだを わけ、15と 31に しよう。"
+    ],
+    "yard/pocket-acorn-loop-catcher": [
+      "合うかごで木の実を3つ受け止めよう。",
+      "Catch three seeds in matching baskets.",
+      "あう かごで きのみを 3つ うけとめよう。"
+    ],
+    "gym/pocket-ribbon-duet": [
+      "3回のうち2回、リボンの動きを合わせよう。",
+      "Sync the ribbons in two of three cues.",
+      "リボンを 3かいの うち 2かい あわせよう。"
+    ],
+    "lab/pocket-komorebi-shadow-press": [
+      "見本と同じ影絵を作ろう。",
+      "Recreate the sample silhouette.",
+      "みほんと おなじ かげえを つくろう。"
+    ],
+    "yard/pocket-cloud-notebook": [
+      "雲の絵を2枚描き、基地に届けよう。",
+      "Sketch two clouds and file them at base.",
+      "くもの えを 2まい かき、きちに とどけよう。"
+    ],
+    "lab/pocket-word-window-archive": [
+      "ヒントから言葉を当てよう。",
+      "Solve the hidden word from its clue.",
+      "ヒントから ことばを あてよう。"
+    ],
+    "lab/pocket-lantern-bracket-lab": [
+      "印のついたガラスを全部灯そう。",
+      "Light every marked pane.",
+      "しるしの ついた ガラスを ぜんぶ ともそう。"
+    ],
+    "yard/pocket-starlit-parcel-deck": [
+      "運搬車をよけ、荷物を2つ届けよう。",
+      "Dodge carts and deliver both parcels.",
+      "くるまを よけ、にもつを 2つ とどけよう。"
+    ],
+    "yard/pocket-quiet-moon-landing": [
+      "着陸台にまっすぐ、そっと降りよう。",
+      "Land softly and upright on the pad.",
+      "ちゃくりくだいに まっすぐ、そっと おりよう。"
+    ],
+    "gym/pocket-kitten-balloon-relay": [
+      "風船をはね返し、輪を2つ通そう。",
+      "Bounce the balloon through both hoops.",
+      "ふうせんを はねかえし、わを 2つ とおそう。"
+    ],
+    "lab/pocket-star-number-grid": [
+      "縦・横・四角で数字が重ならないよう埋めよう。",
+      "Use each number once per row, column, and box.",
+      "たて・よこ・しかくを かぶらず うめよう。"
+    ],
+    "yard/pocket-forkline-rally": [
+      "道を選び、2つの分かれ道を抜けよう。",
+      "Choose your route through both forks.",
+      "みちを えらび、2つの わかれみちを ぬけよう。"
+    ],
+    "yard/pocket-prism-imprint-hall": [
+      "光の印を2つ集めて出口へ行こう。",
+      "Get two light stamps and exit.",
+      "ひかりの しるしを 2つ あつめ、でぐちへ いこう。"
+    ],
+    "yard/pocket-dusk-aviary-guide": [
+      "小鳥を2羽とも合う止まり木へ案内しよう。",
+      "Lead both birds to matching perches.",
+      "ことり2わを あう とまりぎへ おくろう。"
+    ],
+    "lab/pocket-sunset-tesserae-box": [
+      "同じ模様をまとめ、標本を全部取り出そう。",
+      "Group matching tiles to empty the box.",
+      "もようを そろえ、ぜんぶ とりだそう。"
+    ],
+    "yard/pocket-livewire-lantern": [
+      "光を曲げ、灯りを2つ順にともそう。",
+      "Steer light to both lamps in order.",
+      "ひかりを まげ、2つ じゅんに ともそう。"
+    ],
+    "yard/pocket-ebbtide-lock-survey": [
+      "両岸の観測点を調べて、出口へ行こう。",
+      "Survey both banks and reach the exit.",
+      "りょうぎしを しらべて、でぐちへ いこう。"
+    ],
+    "gym/pocket-split-footwork": [
+      "足を交互に使い、マット2枚に着地しよう。",
+      "Alternate feet and land on both mats.",
+      "あしを かえ、マット2まいに おりよう。"
+    ],
+    "lab/pocket-automaton-postcard-slide": [
+      "絵はがきを見本どおりにそろえよう。",
+      "Match the postcard to the sample picture.",
+      "えはがきを みほんどおりに そろえよう。"
+    ],
+    "yard/pocket-mist-canopy-lab": [
+      "霧を防ぎながら、観測点を2つ調べよう。",
+      "Shelter from mist and scan both stations.",
+      "きりを ふせぎ、2かしょ しらべよう。"
+    ],
+    "yard/pocket-fold-atlas-circuit": [
+      "境を一度ずつ渡り、出発点へ戻ろう。",
+      "Cross each border once; go back.",
+      "さかいを 1かいずつ わたり、もどろう。"
+    ],
+    "yard/pocket-sunpatch-nap-nook": [
+      "お昼寝のお願いを2つかなえよう。",
+      "Fulfill both naptime requests.",
+      "おひるねの おねがいを 2つ かなえよう。"
+    ],
+    "lab/pocket-market-trio-conveyor": [
+      "箱の順番をそろえ、2台を出荷しよう。",
+      "Sort crates; ship both carts.",
+      "はこを そろえ、2だい おくりだそう。"
+    ],
+    "yard/pocket-warp-shuttle-sprint": [
+      "2本のかぎを合わせ、3段織ろう。",
+      "Align both hooks and weave three rows.",
+      "2ほんの かぎを あわせ、3だん おろう。"
+    ],
+    "yard/pocket-mosslight-breath-survey": [
+      "苔で息をつぎ、2か所を調べて出口へ行こう。",
+      "Breathe at moss; log 2 and exit.",
+      "こけで いきを つぎ、2つ しらべて でよう。"
+    ],
+    "yard/pocket-sunbeam-crossing-guide": [
+      "友だちを2人とも安全に渡らせよう。",
+      "Guide both friends across safely.",
+      "ともだち ふたりを あんぜんに わたらせよう。"
+    ],
+    "lab/pocket-kana-trail-tickets": [
+      "隠れた言葉を2つ見つけ、切符に押そう。",
+      "Find both words; stamp the tickets.",
+      "ことばを 2つ みつけ、きっぷに おそう。"
+    ],
+    "yard/pocket-windowlight-photo-run": [
+      "ピントを合わせ、被写体を3つ撮ろう。",
+      "Focus and photograph three subjects.",
+      "ピントを あわせ、3つの しゃしんを とろう。"
+    ],
+    "yard/pocket-ridge-rope-partners": [
+      "ロープを保ち、2人でゴールに着こう。",
+      "Guide both rope partners to the finish.",
+      "ロープを たもち、ふたりで ゴールに つこう。"
+    ],
+    "gym/pocket-arcane-panel-bowl": [
+      "手前と奥のパネルを1枚ずつ倒そう。",
+      "Knock down the front and back panels.",
+      "てまえと おくの パネルを 1まいずつ たおそう。"
+    ],
+    "lab/pocket-arrow-lift-courier": [
+      "灯りを拾い、リフトで届けよう。",
+      "Deliver the light by lift.",
+      "あかりを ひろい、リフトで とどけよう。"
+    ],
+    "yard/pocket-polaris-coil-ferry": [
+      "2隻そろえて、3回ドックに入れよう。",
+      "Dock the two craft together three times.",
+      "2せき そろえ、3かい ドックに いれよう。"
+    ],
+    "yard/pocket-moonshade-clearance-hall": [
+      "梁をくぐり、標本台に印を2つ押そう。",
+      "Duck under beams; stamp both stands.",
+      "はりを くぐり、だいに しるしを 2つ おそう。"
+    ],
+    "yard/pocket-starhouse-lift-keeper": [
+      "苗を2つ、すき間を通して棚へ運ぼう。",
+      "Lift both seedlings to the shelves.",
+      "なえを 2つ、すきまを とおして たなへ はこぼう。"
+    ],
+    "lab/pocket-glaze-stamp-guild": [
+      "タイルを見本にそろえ、印を2つ押そう。",
+      "Match the tiles and earn both stamps.",
+      "みほんに そろえ、しるしを 2つ おそう。"
+    ],
+    "yard/pocket-echo-dial-receiver": [
+      "波を合わせて信号を3つ受信しよう。",
+      "Tune the waves to get 3 signals.",
+      "なみを あわせ、しんごうを 3つ うけとろう。"
+    ],
+    "yard/pocket-saltwind-barter-ports": [
+      "港で荷物を交換し、2品を灯台に届けよう。",
+      "Trade and deliver 2 beacon supplies.",
+      "こうかんし、2つを とうだいに とどけよう。"
+    ],
+    "yard/pocket-specimen-scale-bench": [
+      "てんびんをつり合わせ、標本2つを量ろう。",
+      "Balance and weigh both specimens.",
+      "てんびんで ひょうほん2つを はかろう。"
+    ],
+    "lab/pocket-sunbeam-marble-works": [
+      "ビー玉を2つの的に入れよう。",
+      "Guide marbles into both target cups.",
+      "ビーだまを 2つの まとに いれよう。"
+    ],
+    "yard/pocket-chalk-drift-relay": [
+      "チョークの線を引き、旗を3つ通ろう。",
+      "Drift chalk through all three flags.",
+      "チョークの せんを ひき、はたを 3つ とおろう。"
+    ],
+    "yard/pocket-compass-turn-observatory": [
+      "方位を合わせ、観測点を2つ記録しよう。",
+      "Match bearings; log both stations.",
+      "ほういを あわせ、2かしょを きろくしよう。"
+    ],
+    "yard/pocket-star-lantern-escort": [
+      "仲間を2人ともマットへ案内しよう。",
+      "Lead both friends onto the mat.",
+      "ふたりを マットまで つれていこう。"
+    ],
+    "lab/pocket-thermal-specimen-trail": [
+      "熱の数を合わせ、標本灯を2つつなごう。",
+      "Match heat; link both beacons.",
+      "ねつを あわせ、あかりを 2つ つなごう。"
+    ],
+    "yard/pocket-paperwing-formation": [
+      "V字の編隊で撮影アーチを2つくぐろう。",
+      "Keep a V and pass two photo arches.",
+      "Vじを たもち、わを 2つ くぐろう。"
+    ],
+    "yard/pocket-icicle-tray-keeper": [
+      "受け皿でつららを3つ受けよう。",
+      "Catch three icicles in the tray.",
+      "うけざらで つららを 3つ うけよう。"
+    ],
+    "yard/pocket-campus-cart-survey": [
+      "カートと徒歩で調べ、車庫へ戻ろう。",
+      "Survey both stops; return the cart.",
+      "カートと あるきで しらべ、しゃこへ もどろう。"
+    ],
+    "lab/pocket-constellation-junction": [
+      "印を合わせて、星を2つ灯そう。",
+      "Match tile ends to light both stars.",
+      "しるしを あわせ、ほしを 2つ ともそう。"
+    ],
+    "yard/pocket-pulse-rail-observatory": [
+      "光をためて、観測ゲートを2つ通ろう。",
+      "Charge up; cross both gates.",
+      "ひかりを ためて、ゲートを 2つ とおろう。"
+    ],
+    "lab/pocket-trait-sorting-desk": [
+      "2つのトレーに別々の特徴をそろえよう。",
+      "Sort both trays by distinct traits.",
+      "2つの トレーに ちがう しるしを そろえよう。"
+    ],
+    "yard/pocket-beatstamp-workshop": [
+      "拍に合わせて、譜面を2つ仕上げよう。",
+      "Seal two patterns on the beat.",
+      "はくに あわせて、ふめんを 2つ しあげよう。"
+    ],
+    "lab/pocket-shadow-window-survey": [
+      "2つの窓から、同じ目印を測ろう。",
+      "Survey one marker from both windows.",
+      "2つの まどから、おなじ めじるしを はかろう。"
+    ],
+    "yard/pocket-water-stop-hatches": [
+      "2か所でタンクを満タンにしよう。",
+      "Fill both tanks at two stops.",
+      "2かしょで タンクを いっぱいに しよう。"
+    ],
+    "yard/pocket-white-stair-model-room": [
+      "階段を整え、2つの目印を記録しよう。",
+      "Reshape the steps and record both marks.",
+      "かいだんを ととのえ、2つの めじるしを きろくしよう。"
+    ],
+    "gym/pocket-reflection-club-relay": [
+      "光をゲートに通し、反対側で受けよう。",
+      "Send light through the gate and catch it.",
+      "ひかりを ゲートに とおし、はんたいがわで うけよう。"
+    ],
+    "yard/pocket-climate-tray-lab": [
+      "2つの標本を守って届けよう。",
+      "Protect and deliver both specimens.",
+      "ふたつの ひょうほんを まもって とどけよう。"
+    ],
+    "lab/pocket-art-supply-lot": [
+      "注文どおりに箱をそろえよう。",
+      "Pack the order exactly.",
+      "ちゅうもんどおりに はこを そろえよう。"
+    ],
+    "lab/pocket-washi-crease-courier": [
+      "2つのしるしを順に折り、手紙を届けよう。",
+      "Fold both stamps in order and deliver the letter.",
+      "ふたつの しるしを じゅんに おり、てがみを とどけよう。"
+    ],
+    "lab/pocket-fan-door-conservatory": [
+      "扇戸を回し、苗を2つ届けよう。",
+      "Turn both doors; deliver both seedlings.",
+      "おうぎどを まわして、なえを ふたつ とどけよう。"
+    ],
+    "lab/pocket-cloud-height-control": [
+      "雲と高さを比べて、ゲートを通ろう。",
+      "Compare heights and fly through.",
+      "くもと たかさを くらべ、ゲートを とおろう。"
+    ],
+    "yard/pocket-greenhouse-switch-carts": [
+      "台車を入れ替えて、苗をふたつ届けよう。",
+      "Swap the carts and dock both seed trays.",
+      "だいしゃを いれかえて、なえを ふたつ とどけよう。"
+    ],
+    "yard/pocket-skybridge-sort-sprint": [
+      "荷札を2つ読み取り、76点で完走しよう。",
+      "Scan both parcel tags and finish with 76 points.",
+      "にふだを 2つ よんで、76てんで かんそうしよう。"
+    ],
+    "lab/pocket-word-specimens": [
+      "ちがう長さのことばを2つ作ろう。",
+      "Make two words of different lengths.",
+      "ちがう ながさの ことばを ふたつ つくろう。"
+    ],
+    "yard/pocket-komorebi-clinic": [
+      "必要なケアをして、みんなを休憩所へ送り出そう。",
+      "Help each guest get some rest.",
+      "あった てあてで、みんなを やすませよう。"
+    ],
+    "yard/pocket-gear-rescue": [
+      "修復光を2回届けよう。",
+      "Land two repair pulses.",
+      "しゅうりの ひかりを 2かい とどけよう。"
+    ],
+    "yard/pocket-windtunnel-weather-courier": [
+      "測風リングを2つ通って出口へ。",
+      "Fly through both rings and exit.",
+      "リングを 2つ とおって でぐちへ。"
+    ],
+    "gym/pocket-wall-glow-skating": [
+      "順番に壁を光らせ、中央のマットで止まろう。",
+      "Light the walls; stop on the mat.",
+      "じゅんに かべを ひからせ、まんなかで とまろう。"
+    ],
+    "lab/pocket-display-shelf": [
+      "見本と同じならびを見つけよう。",
+      "Match the sample's ornament order.",
+      "みほんと おなじ ならびを みつけよう。"
+    ],
+    "lab/pocket-waterlab-pulse-line": [
+      "ろ過した水を検定容器へ届けよう。",
+      "Filter water into the test flask.",
+      "きれいな みずを びんへ とどけよう。"
+    ],
+    "lab/pocket-microcheckers-crown-path": [
+      "相手の駒を取り、勝利しよう。",
+      "Capture opposing pieces and win.",
+      "あいての こまを とって、かとう。"
+    ],
+    "yard/pocket-single-ennead-starcard": [
+      "星札を取り合い、多数で勝とう。",
+      "Win the majority of starcards.",
+      "ほしふだを とりあい、おおいほうで かとう。"
+    ],
+    "yard/pocket-love-rush-heart-courier": [
+      "ハートを3つ集め、暗雲を1つ浄化しよう。",
+      "Collect 3 hearts; clear 1 cloud.",
+      "ハートを 3つ あつめ、くもを 1つ けそう。"
+    ],
+    "lab/pocket-cyber-symbol-grid": [
+      "符号の目標2つを完成させよう。",
+      "Complete both symbol sequences.",
+      "ふごうの もくひょうを 2つ そろえよう。"
+    ],
+    "lab/pocket-tres-number-tile-merge": [
+      "数札を合わせて12を作ろう。",
+      "Merge tiles to make 12.",
+      "すうふだを あわせて 12を つくろう。"
+    ],
+    "yard/pocket-obs-pulse-reversal": [
+      "光の信号を受信機に届けよう。",
+      "Send light to the receivers.",
+      "ひかりを うけとりきに とどけよう。"
+    ],
+    "yard/pocket-bridge-builder-skyway": [
+      "橋を伸ばして、対岸に渡ろう。",
+      "Extend the bridge; cross the gap.",
+      "はしを のばして むこうへ わたろう。"
+    ],
+    "yard/pocket-keykat-it-uptime-desk": [
+      "稼働率を保ち、故障した端末を直そう。",
+      "Keep terminals working; fix faults.",
+      "かどうりつを たもち、こわれた たんまつを なおそう。"
+    ],
+    "lab/pocket-leword-vocabulary": [
+      "文字の手がかりから隠れた言葉を当てよう。",
+      "Find the hidden word from letter clues.",
+      "もじの てがかりで ことばを あてよう。"
+    ],
+    "lab/pocket-tictaccurly-star-lines": [
+      "先に印を3つそろえよう。",
+      "Make three marks in a row before the rival.",
+      "さきに しるしを 3つ そろえよう。"
+    ],
+    "yard/pocket-bounce-gravity-observatory": [
+      "床と天井の印を踏んで出口へ。",
+      "Land on alternating seals and exit.",
+      "ゆかと てんじょうの しるしを ふんで でぐちへ。"
+    ],
+    "lab/pocket-crate-terrace-workshop": [
+      "同じしるしへ箱を運ぼう。",
+      "Deliver the crates to their matching markers.",
+      "おなじ しるしへ はこを はこぼう。"
+    ],
+    "lab/pocket-pipes-starlight-conduit": [
+      "同じ印を、交差せずにつなごう。",
+      "Connect matching marks without crossing.",
+      "おなじ しるしを まじえず つなごう。"
+    ],
+    "gym/pocket-lift-pulse-relay": [
+      "浮かぶ球を左右の受け台に4回当てよう。",
+      "Hit the moving rails four times.",
+      "うかぶ たまを ひだり・みぎの だいに 4かい あてよう。"
+    ],
+    "lab/pocket-nightlight-inspection": [
+      "すべての照明を消そう。",
+      "Switch off every light.",
+      "すべての あかりを けそう。"
+    ],
+    "lab/pocket-crystal-drift": [
+      "落石をかわし、結晶をすべて集めよう。",
+      "Dodge falling stones and collect every crystal.",
+      "おちる いしを よけ、けっしょうを ぜんぶ あつめよう。"
+    ],
+    "lab/pocket-prism-ball-lab": [
+      "結晶をすべて消して出口へ。",
+      "Clear all crystals and reach the exit.",
+      "けっしょうを ぜんぶ けして、でぐちへ。"
+    ],
+    "lab/pocket-newblocks-atelier-rows": [
+      "横一列をそろえよう。",
+      "Clear one complete horizontal row.",
+      "よこ1れつを そろえよう。"
+    ],
+    "yard/pocket-seed-train-observatory": [
+      "種子列を分けて、すべての種を回収しよう。",
+      "Split the seed train and recover every seed.",
+      "れつを わけて たねを ぜんぶ あつめよう。"
+    ],
+    "lab/pocket-keyway-archive": [
+      "鍵を集め、出口を探そう。",
+      "Find the exit through the linked rooms.",
+      "かぎを あつめ、でぐちを さがそう。"
+    ],
+    "yard/pocket-dewdrop-colony": [
+      "露玉を分けて全部吸収しよう。",
+      "Split and absorb every droplet.",
+      "つゆだまを わけ、ぜんぶ すおう。"
+    ],
+    "lab/pocket-microcity-campus-grid": [
+      "給電と消防で人口8人に。",
+      "Power homes, protect school, reach 8.",
+      "でんきと しょうぼうで 8にんに。"
+    ],
+    "yard/pocket-lantern-shelter": [
+      "花粉から温室を1つ以上守ろう。",
+      "Keep one shelter open through the wave.",
+      "おんしつを 1つは まもろう。"
+    ],
+    "lab/pocket-seed-bounce-rescue": [
+      "木の実を3回ずつ跳ね返して届けよう。",
+      "Bounce seeds 3 times into the basket.",
+      "きのみを 3かい はねて かごへ。"
+    ],
+    "roof/pocket-jumping-jack-windgate": [
+      "動く穴を抜けて3層上へ。",
+      "Jump through gaps and climb 3 floors.",
+      "うごく あなを ぬけて 3そう うえへ。"
+    ],
+    "lab/pocket-prism-cargo-path": [
+      "光で資材を運び、水路を越えよう。",
+      "Use light to bridge and cross the canal.",
+      "ひかりで はしを つくり、わたろう。"
+    ],
+    "yard/pocket-sky-harvest": [
+      "伸びる採集器で落ち葉を高く捕ろう。",
+      "Use the long claw to catch leaves high.",
+      "おちばを たかい ところで とろう。"
+    ],
+    "yard/pocket-tri-form-relay": [
+      "形を変え、品を集めて門を抜けよう。",
+      "Change form, get parcels, pass gates.",
+      "へんけいし、ひろって もんを ぬけよう。"
+    ],
+    "yard/pocket-banana-reaper-orchard-bell": [
+      "熟したバナナを5房以上、15点集めよう。",
+      "Harvest 5+ ripe bunches and earn 15 points.",
+      "たべごろを 5ふさ いじょう、15てん。"
+    ],
+    "yard/pocket-radical-gear-workshop": [
+      "変速と冷却でゴールしよう。",
+      "Shift and cool to finish.",
+      "ギアと ねつを みて ゴール。"
+    ],
+    "lab/pocket-alignment-twinstone": [
+      "同じ形をそろえて、双晶を仕分けよう。",
+      "Pair equal marks to sort the twinstones.",
+      "おなじ かたちを そろえよう。"
+    ],
+    "lab/pocket-shape-rotation-atelier": [
+      "見本と同じ向きにそろえよう。",
+      "Rotate every part to match the model.",
+      "みほんと おなじ むきに しよう。"
+    ],
+    "lab/pocket-star-sigil-atelier": [
+      "図形を重ねて見本と同じ星紋を描こう。",
+      "Layer shapes to match the model.",
+      "かたちを かさねて みほんと おなじ もように。"
+    ],
+    "lab/pocket-size-matters-area-studio": [
+      "マスの数を見て、正しい面積を見つけよう。",
+      "Count filled cells to compare real areas.",
+      "ぬってある マスを かぞえよう。"
+    ],
+    "roof/pocket-observatory-balloon": [
+      "空気をため、観測気球を目標の高さまで飛ばそう。",
+      "Fill the balloon and reach the observation altitude.",
+      "ききゅうを もくひょうの たかさへ。"
+    ],
+    "lab/pocket-panfish-observation-tank": [
+      "動きと深さを合わせて、水生標本を観察しよう。",
+      "Match motion and depth to record aquatic life.",
+      "うごきと ふかさを あわせて かんさつしよう。"
+    ],
+    "yard/pocket-elastic-wheel-lab": [
+      "二つの観測点を通ってゴールしよう。",
+      "Pass both markers and reach the goal.",
+      "ふたつの しるしを とおって ゴール。"
+    ],
+    "roof/pocket-pin-climb-rotary-anchor": [
+      "係留点を3つ乗り継ごう。",
+      "Reach three higher anchor points.",
+      "かなぐを 3つ つないで のぼろう。"
+    ],
+    "lab/pocket-dot-count-mosaic": [
+      "四隅の点の数を合わせよう。",
+      "Match every local corner count.",
+      "よすみの てんの かずを あわせよう。"
+    ],
+    "roof/pocket-swing-cloud-relay": [
+      "揺れる輪を2つ渡ろう。",
+      "Swing to two moving rings.",
+      "ゆれる わを 2つ わたろう。"
+    ],
+    "yard/pocket-klein-corridor-trail": [
+      "反転する境界を越えて星を集めよう。",
+      "Cross the mirror seam and collect stars.",
+      "はんてんする はしを こえ、ほしを あつめよう。"
+    ],
+    "lab/pocket-timed-signal-junction": [
+      "信号の道筋と時間差を調整し、指定順に届けよう。",
+      "Route signals to arrive in order.",
+      "みちと じかんを あわせて、とどけよう。"
+    ],
+    "lab/pocket-knight-caravan-crossing": [
+      "すべての旅駒を向こう端へ。",
+      "Guide every courier to its far gate.",
+      "すべての たびごまを むこうへ。"
+    ],
+    "lab/pocket-symmetry-ring-workshop": [
+      "同じ文様を対称に重ね、輪紋を作ろう。",
+      "Match patterns to form a symmetric ring.",
+      "おなじ もようを さゆうで かさね、わを しあげよう。"
+    ]
+  },
+  "counts": {
+    "recommended": 39,
+    "terms": 155,
+    "lines": 83,
+    "objectives": 189
+  }
+}

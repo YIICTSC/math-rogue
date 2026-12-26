@@ -1,0 +1,40 @@
+{
+  "entryCandidates": [
+    "index-BazVZdY8.js",
+    "index-CaugVgE7.js",
+    "index-D9UYWlpd.js",
+    "index-hgP-WJKx.js",
+    "index-CEk9yIyq.js",
+    "index-Bh-U_C0c.js"
+  ],
+  "names": [
+    "MiniGameRouter-UAPhl7V9.css",
+    "KotobaLife-CIZasEsp.css",
+    "CardClub-UfZ2SURu.css",
+    "ReChronicle-eWhuQ2T_.css",
+    "AfterSchoolRush-D-MqBbDC.css",
+    "App-CIwlvoO8.css",
+    "index-Cqc0582A.css",
+    "index-BazVZdY8.js",
+    "index-CaugVgE7.js",
+    "index-D9UYWlpd.js",
+    "chibi-BQJz7VlA.js",
+    "index-hgP-WJKx.js",
+    "index-CEk9yIyq.js",
+    "index-Bh-U_C0c.js",
+    "MiniGameRouter-B33kFm2U.js",
+    "KotobaLife-CXjZG6HQ.js",
+    "CardClub-0Efn1DNs.js",
+    "ReChronicle-CgvGKOTt.js",
+    "AfterSchoolRush-CJ0nXlem.js",
+    "App-CErH7Yrm.js"
+  ],
+  "groups": {
+    "rush": [
+      "AfterSchoolRush-CJ0nXlem.js"
+    ],
+    "card": [
+      "CardClub-0Efn1DNs.js"
+    ]
+  }
+}
