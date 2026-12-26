@@ -28,7 +28,7 @@ try{
   const start=AudioBufferSourceNode.prototype.start;
   window.recordedResidentBuffers=0;
   AudioBufferSourceNode.prototype.start=function(...args){
-   if(this.buffer?.sampleRate===22050)window.recordedResidentBuffers++;
+   if(this.buffer?.sampleRate===24000)window.recordedResidentBuffers++;
    return start.apply(this,args);
   };
  });

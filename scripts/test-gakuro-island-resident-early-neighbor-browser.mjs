@@ -22,7 +22,7 @@ try {
  const page=await browser.newPage({viewport:{width:420,height:860},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(40000);
  await page.addInitScript(()=>{
-  // Track only the pre-rendered 22.05 kHz mono resident utterances, not BGM/click cues.
+  // Track only the pre-rendered 24 kHz Chibi mono resident utterances, not BGM/click cues.
   const rawNow=Date.now,begin=rawNow(),fixed=Date.parse('2026-06-03T13:00:00+09:00');
   Date.now=()=>window.__islandSceneClock??(fixed+rawNow()-begin);
   if(new URLSearchParams(location.search).has('fallback')) {
@@ -35,7 +35,7 @@ try {
   const ids=new WeakMap(),rawStart=AudioBufferSourceNode.prototype.start,rawStop=AudioBufferSourceNode.prototype.stop;
   AudioBufferSourceNode.prototype.start=function(...args){
    const b=this.buffer;
-   if(b?.sampleRate===22050&&b.numberOfChannels===1&&b.duration>.9){
+   if(b?.sampleRate===24000&&b.numberOfChannels===1&&b.duration>.9){
     const pcm=b.getChannelData(0),region=pcm.slice(1000,4500);
     const signature=Array.from(region.filter((_,i)=>i%40===0),v=>Math.round(v*1000));
     const trace={duration:b.duration,state:this.context.state,signature,stopped:false,peak:Math.max(...region.map(Math.abs))};
@@ -59,7 +59,7 @@ try {
   const p=await import('/src/mini-games/gakuro-island/islandResidentProgression.ts');
   const v=await import('/src/mini-games/gakuro-island/islandResidentVoice.ts');
   const r=await import('/src/mini-games/gakuro-island/residentErrands.ts');
-  const synth=await import('/src/rpg/residentVoiceSynth.ts');
+
   const id=district==='late'?'nagiha':district==='tide'?'chidori':district==='shore'?'kasane':district==='routine'?'kanata':district==='established'?'akane':'takumi',days=district==='late'?224:district==='tide'?386:district==='shore'?123:district==='routine'?60:district==='established'?22:4,seed='ribbon-river',start=Date.parse('2026-11-01T08:30:00+09:00');
   let progress=e.createIsland({seed,mode:'real',name:'こもれび島',playerName:'テスト',avatar:'magic-minato'},start);
   progress={...progress,residentProgression:p.newIslandResidentProgression()};
@@ -79,11 +79,16 @@ try {
    const save={...state,position:{x:position.x,z:position.z}};
    const errand=r.residentErrand(save,id);
    const line=v.islandResidentVoiceLine({...speaker,activity:errand?.status==='completed'?undefined:errand?.activity,life:{seed,context}});
-   const pcm=synth.renderResidentVoice(synth.residentVoiceMoras(line.reading),line.profile);
+   const sceneIndex=line.turns.findIndex(turn=>turn.ja===scene[0]);if(sceneIndex<0)throw Error('authored scene missing from pages');
+   const selected=line.turns[sceneIndex],base=new URL('/kotoba-chibi/',location.href);
+   const {load}=await import(new URL('js/tts.mjs',base).href);
+   const {contextualReader}=await import(new URL('accent-context.mjs',base).href);
+   const engine=await load('chibi-tts',{base:base.href});const prior=engine.reader;engine.reader=contextualReader(prior,selected.reading,selected.ja);
+   let pcm;try{pcm=engine.speak(selected.reading,{voice:line.profile.model,speed:line.profile.tempo/line.profile.rate}).audio;}finally{engine.reader=prior;}
    const signature=Array.from(pcm.slice(1000,4500).filter((_,i)=>i%40===0),sample=>Math.round(sample*1000));
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(save));
    window.__islandSceneClock=now;
-   return {id,context,scene:scene[0],caption:line.ja,signature};
+   return {id,context,scene:scene[0],caption:selected.ja,pageIndex:sceneIndex,signature};
   }
  },district);
  assert(fixture,'a new contextual scene must be naturally reachable');
@@ -97,15 +102,16 @@ try {
  const talk=page.locator('[data-island-talk='+fixture.id+']');
  const dialog=page.getByRole('dialog',{name:'住民と話す'});
  await talk.tap();await dialog.waitFor();
+ for(let index=0;index<fixture.pageIndex;index++)await dialog.locator('[data-island-resident-next]').tap();
  assert.equal(await dialog.locator('blockquote').textContent(),fixture.caption);
  assert((await dialog.locator('blockquote').textContent()).includes(fixture.scene));
- await page.waitForFunction(()=>window.__islandVoiceTraces.length===1);
- const first=await page.evaluate(()=>window.__islandVoiceTraces[0]);
+ await page.waitForFunction(signature=>JSON.stringify(window.__islandVoiceTraces.at(-1)?.signature)===JSON.stringify(signature),fixture.signature);
+ const first=await page.evaluate(()=>window.__islandVoiceTraces.at(-1));
  assert.deepEqual(first.signature,fixture.signature);
  assert(first.peak>.03&&first.state==='running');
  await page.screenshot({path:join(output,fixture.id+'-context-dialogue.png'),timeout:15000,animations:'disabled'});
  await b('閉じる').tap();await dialog.waitFor({state:'hidden'});
- await page.waitForFunction(()=>window.__islandVoiceTraces[0].stopped);
+ await page.waitForFunction(()=>window.__islandVoiceTraces.at(-1).stopped);
  assert.deepEqual(errors,[]);
- console.log('PASS real Island entry and resume, contextual subtitle and exact native PCM, stop on close',fixture.id,fixture.context,output);
+ console.log('PASS real Island entry and resume, contextual subtitle and exact Chibi PCM, stop on close',fixture.id,fixture.context,output);
 }finally{await browser?.close();await vite?.close();}

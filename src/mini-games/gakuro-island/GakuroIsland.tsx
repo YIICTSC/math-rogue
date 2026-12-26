@@ -263,7 +263,8 @@ import {HOME_BED_ITEM,HOME_UPGRADE_COST,homeUpgrade,homeEntrance,enterHome,exitH
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
 import {getResidentActivity} from './residentErrandRecords';
-import {islandResidentVoiceLine,speakIslandResident,type IslandVoiceSpeaker} from './islandResidentVoice';
+import {islandResidentVoiceLine} from './islandResidentVoice';
+import {primeIslandResidentVoice} from './islandResidentChibi';
 import {residentLifeContext} from './residentLifeContext';
 import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
@@ -795,20 +796,6 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(withSound)cue(action);
  };
  const [residentVoiceMuted,setResidentVoiceMuted]=useState(false);
- const residentVoice=useRef<AbortController|null>(null);
- const stopResidentVoice=useCallback(()=>{
-   residentVoice.current?.abort();
-   residentVoice.current=null;
- },[]);
- const playResidentVoice=(person:IslandVoiceSpeaker)=>{
-   stopResidentVoice();
-   if(!sound||residentVoiceMuted||document.hidden||!islandResidentVoiceLine(person))return;
-   const control=new AbortController();
-   residentVoice.current=control;
-   void speakIslandResident(person,control.signal).finally(()=>{
-     if(residentVoice.current===control)residentVoice.current=null;
-   });
- };
  const [confirmReset,setConfirmReset]=useState(false);
  const pressed=useRef(new Set<string>());
  const touchVector=useRef<IslandPoint>({x:0,z:0}),padVector=useRef<IslandPoint>({x:0,z:0});
@@ -901,12 +888,6 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const voiceActivity=(snapshot:IslandState,id:string)=>{const task=residentErrand(snapshot,id);return task?.status==='completed'?undefined:task?.activity;};
  const residentSpeaker=activeResident&&state&&conditions?{...activeResident,activity:voiceActivity(state,activeResident.id),life:{seed:state.seed,context:residentLifeContext(state.seed,activeResident.id,conditions)}}:undefined;
  const residentLine=residentSpeaker&&islandResidentVoiceLine(residentSpeaker);
- const voiceDisplay=useRef({lang,reading:residentLine?.reading});
- useEffect(()=>{
-   const prior=voiceDisplay.current;
-   if(prior.lang!==lang||(prior.reading&&prior.reading!==residentLine?.reading))stopResidentVoice();
-   voiceDisplay.current={lang,reading:residentLine?.reading};
- },[lang,residentLine?.reading,stopResidentVoice]);
  const plots=useMemo(()=>state?farmPlots(state):[],[state?.seed,state?.farmPlants,state?.farmWatered,conditions?.day]);
  const farmVisual:readonly IslandFarmMarker[]=plots;
  const activeFarm=plots.find(p=>p.id===activeFarmId);
@@ -1337,12 +1318,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    fieldFocusBefore.current=trigger??(talkButton?.dataset.islandTalk===id?talkButton:null);
    clearControls();setActiveResidentId(id);setPanel('resident');
    setMessage(result.code==='talked'?L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。'):'');
-   const person=getResidents(base).find(r=>r.id===id);
-   if(person){
-     const speaker={...person,activity:voiceActivity(base,id),life:{seed:base.seed,context:residentLifeContext(base.seed,id,getConditions(base))}};
-     voiceDisplay.current={lang,reading:islandResidentVoiceLine(speaker)?.reading};
-     playResidentVoice(speaker);
-   }
+   // Keep the original user gesture's audio unlock. The mounted dialogue
+   // speaks only the visible first utterance, never the aggregated script.
+   if(sound&&!residentVoiceMuted)primeIslandResidentVoice();
    if(sound)audioService.playSound('select');
  };
  const hearWinterConversation=(ticket:WinterResidentTicket)=>{
@@ -2688,19 +2666,6 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    }
    changeCast(null);changeDive(null);clearControls();resetPose();setPanel(null);setMessage('');setPhase('title');
  };
- useEffect(()=>{
-   if(panel!=='resident'||phase!=='field'||!sound||study)stopResidentVoice();
- },[panel,phase,sound,study,stopResidentVoice]);
- useEffect(()=>{
-   const hide=()=>{if(document.hidden)stopResidentVoice();};
-   document.addEventListener('visibilitychange',hide);
-   window.addEventListener('pagehide',stopResidentVoice);
-   return ()=>{
-     document.removeEventListener('visibilitychange',hide);
-     window.removeEventListener('pagehide',stopResidentVoice);
-     stopResidentVoice();
-   };
- },[stopResidentVoice]);
  const islandBgm=useMemo(()=>createIslandBgmScopes((track,options,priority)=>audioService.acquireBgmScene(track,options,priority)),[]);
  const museumStudyMusic=panel==='museum'&&study!==0;
  const islandNightMusic=islandBgmNight(conditions?.hour??12);
@@ -3111,7 +3076,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
          clearControls();setMessage('');creativeEntry.current={from:panel,button:e.currentTarget};setPanel('creativeStudio');
        }}>{panelTitle('creativeStudio')}</button>}
       </nav>}
-      {panel==='festival'&&state&&<IslandFestivalCalendar state={state} lang={lang} sound={sound} onFinish={finishCalendar} initial={festivalStart} onWear={wearFestivalRibbon}
+      {panel==='festival'&&state&&<IslandFestivalCalendar state={state} lang={lang} sound={sound} residentVoiceEnabled={sound&&!residentVoiceMuted&&!study&&!facilityNotesOpen} onFinish={finishCalendar} initial={festivalStart} onWear={wearFestivalRibbon}
        residentCalendar={conditions?{...conditions,seed:state.seed,canMeet:id=>canMeetIslandResident(state,id)}:undefined}
        onLocate={id=>{setFestivalVenue(id);setFestivalStart(undefined);setPanel('map');}}/>}
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
@@ -3293,8 +3258,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='villa'&&state&&<IslandVilla allowAmbience={sound&&!study&&!facilityNotesOpen} identity={state} avatar={state.avatar} owner={state} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel key={activeResident.id} state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?residentLine?.ja??activeResident.dialogue:lang===1?residentLine?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):residentLine?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
-       onReplay={sound&&!residentVoiceMuted&&residentSpeaker&&residentLine?()=>playResidentVoice(residentSpeaker):undefined}
-       voiceMuted={residentVoiceMuted} onToggleVoice={sound?()=>{if(!residentVoiceMuted)stopResidentVoice();setResidentVoiceMuted(!residentVoiceMuted);}:undefined}
+       conversation={residentLine} voiceEnabled={sound&&!residentVoiceMuted&&!study&&!facilityNotesOpen}
+       voiceMuted={residentVoiceMuted} onToggleVoice={sound?()=>setResidentVoiceMuted(v=>!v):undefined}
        notice={message===L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。')?'':message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}
        talkActions={<IslandWinterResidentConversation key={activeResident.id} state={state} id={activeResident.id} lang={lang} disabled={study!==0} onHear={hearWinterConversation}/>}
        requestActions={<>
@@ -3490,7 +3455,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
          update(next);setSaveFailure(!persistActiveSlot(next));
        }}/>}
        <label><input type="checkbox" checked={lowQuality} onChange={e=>{setLowQuality(e.target.checked);try{localStorage.setItem(ISLAND_QUALITY_KEY,e.target.checked?'low':'normal');}catch{}}}/>{L('軽い画質にする','Performance mode','かるい がしつ')}</label>
-       <label><input type="checkbox" checked={sound} onChange={e=>{if(e.target.checked)void audioService.unlockAudio();else stopResidentVoice();setSound(e.target.checked);}}/>{L('音楽と効果音','Music and sounds','おんがくと こうかおん')}</label>
+       <label><input type="checkbox" checked={sound} onChange={e=>{if(e.target.checked)void audioService.unlockAudio();setSound(e.target.checked);}}/>{L('音楽と効果音','Music and sounds','おんがくと こうかおん')}</label>
        <p>{L('島の記録はこの端末に保存します。','The island is saved on this device.','しまの きろくは この たんまつに ほぞんします。')}</p>
       </div>}
     {state&&panel!=='learningBoard'&&(fullInterior?

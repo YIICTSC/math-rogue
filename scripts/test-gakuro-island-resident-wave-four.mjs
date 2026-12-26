@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {renderIslandChibiProof,assertIslandTurns} from './fixtures/island-chibi-proof.mjs';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {build} from 'esbuild';
@@ -125,8 +126,8 @@ try{
     assert(voice.ja.endsWith(m.getResidentActivity(offer.activity).description[0]));
     assert.notEqual(base.reading,voice.reading);
     assert(!m.residentActivityVoiceLine('komugi',offer.activity),'old character never speaks the new personal errand');
-    const wave=m.renderResidentVoice(m.residentVoiceMoras(voice.reading),voice.profile);
-    assert(wave.some(v=>Math.abs(v)>.03)&&wave.every(Number.isFinite));
+    assert(m.residentVoiceMoras(voice.reading)?.length>1);assertIslandTurns(voice);
+    assert.equal(voice.turns.length,base.turns.length+1);await renderIslandChibiProof(voice.profile,voice.turns.at(-1));
    }
   }
   assert(seen.size>3&&voice,npc.id+' personal and ordinary rotating activities');

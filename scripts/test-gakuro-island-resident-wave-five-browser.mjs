@@ -32,7 +32,7 @@ try{
   const play=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...args){
    const buf=this.buffer;
-   if(buf?.sampleRate===22050&&buf.numberOfChannels===1&&buf.duration>1){
+   if(buf?.sampleRate===24000&&buf.numberOfChannels===1&&buf.duration>1){
     const pcm=buf.getChannelData(0),bytes=new Uint32Array(pcm.buffer,pcm.byteOffset,pcm.length);
     let hash=2166136261,max=0;
     for(let i=0;i<pcm.length;i++){hash=Math.imul(hash^bytes[i],16777619);max=Math.max(max,Math.abs(pcm[i]));}
@@ -138,14 +138,16 @@ try{
  const beforeVoice=await countAudio();
  await talk.focus();await page.keyboard.press('Enter');await dialog.waitFor();
  await dialog.getByRole('heading',{name:target.name,exact:true}).waitFor();
+ await dialog.locator('[data-resident-command=gift]').tap();
  const favorites=(await dialog.locator('[data-island-resident-favorites]').textContent()).trim();
  const favoriteLabels=favorites.split(':').slice(1).join(':').trim().split('・');
  assert(favoriteLabels[0]&&favoriteLabels.length===new Set(favoriteLabels).size,'the actual list summarizes favorite items without repeating a label');
+ const beforeRequest=await countAudio();await dialog.locator('[data-resident-command=request]').tap();
  assert.equal(await section.getAttribute('data-resident-errand-activity'),target.activity);
  assert.match(await dialog.locator('blockquote').textContent(),new RegExp(target.words));
- await page.waitForFunction(n=>window.residentVoiceProof.length>n,beforeVoice);
+ await page.waitForFunction(n=>window.residentVoiceProof.length>n,beforeRequest);
  const first=await page.evaluate(()=>window.residentVoiceProof.at(-1));
- assert(first.len>22050&&first.max>.03,'actual Kotoba synthesized PCM reached Web Audio');
+ assert(first.len>24000&&first.max>.03,'actual Kotoba synthesized PCM reached Web Audio');
  const counted=await countAudio();
  await replay.tap();
  await page.waitForFunction(n=>window.residentVoiceProof.length>n,counted);
@@ -155,14 +157,14 @@ try{
 
  await sound(false);
  const muted=await countAudio();
- await talk.tap();await page.locator('[data-resident-command=talk]').tap();await dialog.waitFor();
+ await talk.tap();await page.locator('[data-resident-command=request]').tap();await dialog.waitFor();
  assert.equal(await replay.count(),0,'mute hides replay but reading still present');
  assert.match(await dialog.locator('blockquote').textContent(),new RegExp(target.words));
  await page.waitForTimeout(400);assert.equal(await countAudio(),muted,'mute does not start an utterance');
  await close();await sound(true);
  const restoredVoice=await countAudio();
  await talk.tap();await page.locator('[data-resident-command=request]').tap();await dialog.waitFor();
- await page.waitForFunction(n=>window.residentVoiceProof.length>n,restoredVoice);
+ await page.waitForFunction(({n,first})=>window.residentVoiceProof.length>n&&JSON.stringify(window.residentVoiceProof.at(-1))===JSON.stringify(first),{n:restoredVoice,first});
  assert.deepEqual(await page.evaluate(()=>window.residentVoiceProof.at(-1)),first);
  const coins=(await save()).coins,energy=Number(await field.getAttribute('data-island-energy'));
  await section.locator('[data-resident-errand-action=accept]').tap();

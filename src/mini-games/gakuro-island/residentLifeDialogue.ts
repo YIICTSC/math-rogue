@@ -164,7 +164,8 @@ const moods = {
   tired:['今日はのんびりいこう。','きょうは のんびり いこう。','Let’s take it easy today.'],
 } satisfies Record<ResidentLifeContext['mood'],Line>;
 
-export type ResidentLifeDialogue = Readonly<{ja:string;kana:string;english:string;reading:string}>;
+export type ResidentLifeUtterance = Readonly<{ja:string;kana:string;english:string;reading:string}>;
+export type ResidentLifeDialogue = ResidentLifeUtterance & Readonly<{turns:readonly ResidentLifeUtterance[]}>;
 export function islandResidentLifeDialogue(seed:string,id:string,context:ResidentLifeContext):ResidentLifeDialogue|undefined {
   if(!Object.hasOwn(topics,id))return;
   const personality=residentLifeHash(seed+'|'+id);
@@ -174,12 +175,10 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   const scene=residentDailyScene(seed,id as ResidentId,context)??residentSeasonalLine(seed,id,context);
   const parts=[times[context.time],seasons[context.season][dayVariant],weather[context.weather][dayVariant],moods[context.mood]];
   const all=[...parts,scene??topic];
-  const text=(index:0|1|2)=>all.map(part=>part[index]).join(index===2?' ':'');
-  const kana=text(1);
-  // Only the authored greetings and subject markers below change sound;
-  // normal orthography remains in the reading-assistance subtitle.
+  // Preserve the authored units across languages; translations may contain
+  // different punctuation, so do not align them by splitting a display string.
   const pronounce=(line:string)=>line.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
-  const articulated=scene?.[3]?pronounce(parts.map(part=>part[1]).join(''))+scene[3]:pronounce(kana);
-  const reading=ISLAND_RESIDENT_WAVE_EIGHT.some(npc=>npc.id===id)?islandWaveEightReadSubject(articulated):ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===id)?islandWaveSixReadSubject(articulated):articulated;
-  return {ja:text(0),kana,english:text(2),reading};
+  const waveReading=(reading:string)=>ISLAND_RESIDENT_WAVE_EIGHT.some(npc=>npc.id===id)?islandWaveEightReadSubject(reading):ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===id)?islandWaveSixReadSubject(reading):reading;
+  const turns=all.map((part,index)=>({ja:part[0],kana:part[1],english:part[2],reading:waveReading(index===parts.length&&scene?.[3]?scene[3]:pronounce(part[1]))}));
+  return {ja:turns.map(line=>line.ja).join(''),kana:turns.map(line=>line.kana).join(''),english:turns.map(line=>line.english).join(' '),reading:turns.map(line=>line.reading).join(''),turns};
 }

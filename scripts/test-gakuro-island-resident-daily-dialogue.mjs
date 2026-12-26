@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {renderIslandChibiProof,assertIslandTurns} from './fixtures/island-chibi-proof.mjs';
 import {build} from 'esbuild';
 
 const bundle=await build({stdin:{contents:[
@@ -26,7 +27,7 @@ for(const id of roster){
   const choice=api.residentLifeContext(seed,id,{day,hour,season,weather});
   const line=api.islandResidentLifeDialogue(seed,id,choice);
   const playback=api.islandResidentVoiceLine({id,dialogue:'legacy',life:{seed,context:choice}});
-  assert.deepEqual(line,{ja:playback.ja,kana:playback.kana,english:playback.english,reading:playback.reading});
+  assert.deepEqual(line,{ja:playback.ja,kana:playback.kana,english:playback.english,reading:playback.reading,turns:playback.turns});assertIslandTurns(playback);
   assert.equal(playback.profile,api.ISLAND_RESIDENT_VOICES[id]);
   assert.match(line.kana,/^[ぁ-ゖー。、？！\s]+$/u);
   assert(line.reading.length<240&&api.residentVoiceMoras(line.reading)?.length>1);
@@ -36,9 +37,7 @@ for(const id of roster){
  for(const contextPatch of [{day:2},{time:'evening'},{season:'autumn'},{weather:'rain'},{mood:context.mood==='bright'?'quiet':'bright'}]){
   assert.notEqual(api.islandResidentLifeDialogue(seed,id,{...context,...contextPatch}).ja,dialogue.ja);
  }
- const pcm=api.renderResidentVoice(api.residentVoiceMoras(dialogue.reading),api.ISLAND_RESIDENT_VOICES[id]);
- assert(pcm.some(sample=>Math.abs(sample)>.03));
- assert(pcm.every(sample=>Number.isFinite(sample)&&Math.abs(sample)<=.85));
+ assertIslandTurns(dialogue);await renderIslandChibiProof(api.ISLAND_RESIDENT_VOICES[id],dialogue.turns.at(-1));
 }
 assert.equal(snippets.size,60);
 assert.equal(api.islandResidentLifeDialogue(seed,'not-a-resident',api.residentLifeContext(seed,'not-a-resident',c)),undefined);

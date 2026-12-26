@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {renderIslandChibiProof,assertIslandTurns} from './fixtures/island-chibi-proof.mjs';
 import {build} from 'esbuild';
 const directory='./src/mini-games/gakuro-island/';
 const mods=['engine','friendship','residentLifeContext','residentDailyScenes','residentLifeDialogue','islandResidentVoice','residentDailyErrandCatalog','residentErrandRecords','residentErrands'];
@@ -11,15 +12,13 @@ const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0]
 const phonetics=/^[ぁ-ゖァ-ヺー。、？！\s]+$/u;
 const seed='daily-scenes-voices-and-errands';
 const roundtrip=s=>e.readIslandSave(e.writeIslandSave(s));
-function checkPcm(voice){
+async function checkPcm(voice){
  assert(voice.ja&&voice.english&&voice.kana);
  assert.match(voice.kana,phonetics);
  assert.match(voice.reading,phonetics);
  const moras=e.residentVoiceMoras(voice.reading);assert(moras?.length>15);
- const pcm=e.renderResidentVoice(moras,voice.profile);
- assert(pcm.some(sample=>Math.abs(sample)>.03));
- assert(pcm.every(sample=>Number.isFinite(sample)&&Math.abs(sample)<=.85));
- return pcm.length;
+ assertIslandTurns(voice);const {audio}=await renderIslandChibiProof(voice.profile,voice.turns.at(-1));
+ return audio.length;
 }
 const distinct=new Set();
 let sceneCount=0;
@@ -42,7 +41,7 @@ for(const [id,scenes] of Object.entries(e.RESIDENT_DAILY_SCENES))for(const {when
  if(line[3])assert(lineInfo.reading.endsWith(line[3])&&lineInfo.kana.endsWith(line[1]));
  const voice=e.islandResidentVoiceLine({id,dialogue:'legacy caption',life:{seed,context:found}});
  assert.equal(voice.ja,lineInfo.ja);assert.equal(voice.profile,e.ISLAND_RESIDENT_VOICES[id]);
- checkPcm(voice);distinct.add(line[0]);sceneCount++;
+ await checkPcm(voice);distinct.add(line[0]);sceneCount++;
 }
 assert.equal(sceneCount,16);assert.equal(distinct.size,sceneCount);
 assert.equal(e.islandResidentLifeDialogue(seed,'__proto__',{day:1,season:'spring',weather:'rain',time:'morning',mood:'bright'}),undefined);
@@ -83,7 +82,8 @@ for(const [activity,{close,context,offer,accept}] of offers){
  const after=e.islandResidentVoiceLine({id,dialogue:'legacy',activity,life:{seed:close.seed,context}});
  assert(after.ja===before.ja+def.description[0]&&after.english.endsWith(def.description[1])&&after.kana.endsWith(def.description[2]));
  assert(after.reading.startsWith(before.reading)&&after.reading!==before.reading);
- assert(checkPcm(after)>checkPcm(before));
+ assert.equal(after.turns.length,before.turns.length+1);assert.equal(after.turns.at(-1).ja,def.description[0]);
+ await checkPcm(after);await checkPcm(before);
  assert.equal(e.residentActivityVoiceLine('unknown-resident',activity),undefined);
  const hour=e.getConditions(close).hour, sameDay=Math.floor(close.clockMinutes/1440)*1440;
  const changed=near(roundtrip({...accept.state,clockMinutes:sameDay+((hour+11)%24)*60}),id)??roundtrip(accept.state);
@@ -99,4 +99,4 @@ for(const [activity,{close,context,offer,accept}] of offers){
  deliveries++;
 }
 assert.equal(deliveries,12);
-console.log('PASS 16 new context-specific resident lines and 12 normal voiced errand offers delivered/reloaded; legacy PCM/profile, fixed accepted offers, item/energy/coins and no duplicates');
+console.log('PASS 16 new context-specific resident lines and 12 normal voiced errand offers delivered/reloaded; real Chibi PCM/profile, fixed accepted offers, item/energy/coins and no duplicates');
