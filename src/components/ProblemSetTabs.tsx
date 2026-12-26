@@ -28,7 +28,7 @@ export function ProblemSetTabs({view, languageMode, onChange, onPick}: {
         {languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? kana : ja}
       </button>
     ))}
-    {view==='atlas' && <AtlasSearch language={languageMode} onPick={onPick}/>}
+    {(view==='atlas' || view==='upper') && <AtlasSearch upper={view==='upper'} language={languageMode} onPick={onPick}/>}
   </div>;
 }
 

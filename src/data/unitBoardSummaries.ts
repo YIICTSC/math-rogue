@@ -1,11 +1,12 @@
 import { atlasSummary } from './subjects/atlas';
 import { examChapters } from './subjects/examChapters';
+import { upperFocus } from './subjects/upperFocus';
 import { upperConcepts } from './subjects/upperConcepts';
 import { professionalConcepts } from './subjects/professionalConcepts';
 import { DEDICATED_UNIT_BOARD_SUMMARIES } from './unitBoardDedicatedSummaries';
 
 type ConceptUnit = {title: string; entries: readonly (readonly [string,string])[]};
-const studyConcepts: Record<string, ConceptUnit> = { ...upperConcepts, ...professionalConcepts };
+const studyConcepts: Record<string, ConceptUnit> = { ...upperFocus, ...upperConcepts, ...professionalConcepts };
 for (const {mode, sections} of examChapters) {
   const unit = professionalConcepts[mode];
   const size = unit.entries.length / 2;

@@ -1,3 +1,6 @@
+import { UPPER_PROBLEM_CATEGORIES } from '../data/studyUnitCatalog';
+import { upperFocus } from '../data/subjects/upperFocus';
+import { upperConcepts } from '../data/subjects/upperConcepts';
 import React, { useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
@@ -8,27 +11,29 @@ import type { LanguageMode } from '../types';
 export type AtlasPick = (category: SubjectCategoryConfig, unit: SubModeConfig) => void;
 const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-96));
 
-function buildIndex() {
-  return ATLAS_CATEGORIES.flatMap(category => category.subModes.map(unit => ({
+const upperEntries: Record<string, {entries: readonly (readonly string[])[]}> = {...upperConcepts, ...upperFocus};
+
+function buildIndex(upper:boolean) {
+  return (upper ? UPPER_PROBLEM_CATEGORIES : ATLAS_CATEGORIES).flatMap(category => category.subModes.map(unit => ({
     category, unit, label: normalize(category.name + ' ' + unit.name),
-    entries: atlasRows(unit.mode).map(row => ({ text: row.join(' · '), keys: row.map(normalize) })),
+    entries: (upper ? upperEntries[unit.mode]?.entries ?? [] : atlasRows(unit.mode)).map(row => ({ text: row.join(' · '), keys: row.map(normalize) })),
   })));
 }
 
-export function AtlasSearch({language, onPick}: {language: LanguageMode; onPick: AtlasPick}) {
+export function AtlasSearch({language, onPick, upper=false}: {upper?: boolean; language: LanguageMode; onPick: AtlasPick}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query,setQuery] = useState('');
   const [open,setOpen] = useState(false);
-  const index = useMemo(() => open ? buildIndex() : [],[open]);
+  const index = useMemo(() => open ? buildIndex(upper) : [],[open,upper]);
   const L = (ja:string,en:string,kana:string) => language==='ENGLISH'?en:language==='HIRAGANA'?kana:ja;
   const term = normalize(query.trim());
   const results = useMemo(() => index.flatMap(({category,unit,label,entries}) => {
     const exact = term && entries.find(e => e.keys.includes(term));
     const match = exact || (term && entries.find(e => e.keys.some(k=>k.includes(term))));
     if (term && !match && !label.includes(term)) return [];
-    return [{category,unit, preview: match ? match.text : entries[0].text, rank: exact?0:label.includes(term)?1:2}];
+    return [{category,unit, preview: match ? match.text : entries[0]?.text ?? category.name, rank: exact?0:label.includes(term)?1:2}];
   }).sort((a,b)=>a.rank-b.rank),[index,term]);
-  const title = L('百科を検索','Search atlas','ひゃっかをけんさく');
+  const title = upper ? L('高校以上の単元を検索','Search high school and university units','こうこういじょうのたんげんをけんさく') : L('百科を検索','Search atlas','ひゃっかをけんさく');
   return <>
     <button type="button" aria-label={title} className="rounded-lg border border-cyan-300 bg-slate-900 px-2 text-cyan-100"
       onClick={()=>{setOpen(true);ref.current?.showModal();}}><Search size={16}/></button>
@@ -41,7 +46,7 @@ export function AtlasSearch({language, onPick}: {language: LanguageMode; onPick:
       </div>
       <div className="flex justify-between py-2 text-xs text-cyan-100">
         <span>{results.length} {L('単元','units','たんげん')}</span>
-        <a className="underline" target="_blank" rel="noreferrer" href={import.meta.env.BASE_URL+'atlas-sources.txt'}>{L('出典・利用条件','Sources and licenses','しゅってん')}</a>
+        {!upper && <a className="underline" target="_blank" rel="noreferrer" href={import.meta.env.BASE_URL+'atlas-sources.txt'}>{L('出典・利用条件','Sources and licenses','しゅってん')}</a>}
       </div>
       <div key={term} className="max-h-[55dvh] overflow-y-auto overscroll-contain">
         {results.map(({category,unit,preview})=><button type="button" key={unit.id}

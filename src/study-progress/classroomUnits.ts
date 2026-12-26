@@ -33,6 +33,18 @@ export const classroomUnitGroups=[...subjects.values()].filter(group=>group.id!=
   return {id:group.id,label:group.name,grades,units};
 }).filter(group=>group.units.length>0);
 const units=new Map(classroomUnitGroups.flatMap(group=>group.units.map(unit=>[unit.id,unit] as const)));
+// Keep previously issued assignments resolvable after moving units to their subject.
+for (const [from, to, names] of [
+  ['UPPER_ENGLISH', 'UPPER_MODERN', ['RHETORIC', 'WRITING']],
+  ['UPPER_ENGLISH', 'UPPER_CLASSICS', ['POEM', 'KANBUN']],
+  ['UPPER_TRIVIA', 'UPPER_INFORMATION', ['DESIGN', 'SYSTEM']],
+] as const) {
+  for (const name of names) {
+    const suffix = ':0:' + to + '_' + name;
+    const current = units.get(to + suffix);
+    if (current) units.set(from + suffix, { ...current, id: from + suffix });
+  }
+}
 export function classroomUnit(id:unknown){return typeof id==='string'&&id.length<=120?units.get(id):undefined;}
 export function parseClassroomUnitCommand(value:unknown):ClassroomUnitCommand|null{
   if(!value||typeof value!=='object')return null;
