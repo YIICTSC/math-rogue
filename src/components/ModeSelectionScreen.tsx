@@ -114,6 +114,16 @@ export const CATEGORY_LABELS: Record<SubjectCategoryType, string> = {
   UPPER_SCIENCE: '理科',
   UPPER_SOCIETY: '地歴・公民',
   UPPER_ESSAY: '小論文・探究',
+  UPPER_ARTS: '高校・芸術と表現',
+  UPPER_WELL: '高校・保健体育と家庭',
+  UPPER_CAREER: '高校・専門教科',
+  UPPER_HUM: '大学・人文と教育',
+  UPPER_SOC: '大学・社会と経営',
+  UPPER_STEM: '大学・理学と数理',
+  UPPER_TECH: '大学・工学と情報',
+  UPPER_MED: '大学・医歯薬と保健',
+  UPPER_ENV: '大学・農学と環境',
+  UPPER_GLOBAL: '高校・大学の外国語',
   UPPER_PRACTICAL: '生活実用',
   NATIVE_ELA: 'ELA',
   NATIVE_MATH: 'Math',
@@ -361,6 +371,16 @@ const getCategoryIcon = (id: SubjectCategoryType) => {
     case 'UPPER_SCIENCE': return <FlaskConical size={20} />;
     case 'UPPER_SOCIETY': return <Globe size={20} />;
     case 'UPPER_ESSAY': return <Book size={20} />;
+    case 'UPPER_ARTS':
+    case 'UPPER_WELL':
+    case 'UPPER_CAREER':
+    case 'UPPER_HUM':
+    case 'UPPER_SOC':
+    case 'UPPER_STEM':
+    case 'UPPER_TECH':
+    case 'UPPER_MED':
+    case 'UPPER_ENV':
+    case 'UPPER_GLOBAL': return <GraduationCap size={20} />;
     case 'UPPER_PRACTICAL': return <Home size={20} />;
     case 'LIFE': return <Home size={20} />;
     case 'SCIENCE': return <FlaskConical size={20} />;

@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+
+const temp = await mkdtemp(join(tmpdir(),'extended-upper-'));
+try {
+  const outfile=join(temp,'check.mjs');
+  await build({stdin:{resolveDir:process.cwd(),contents:`
+    export { SUBJECT_DATA } from './src/data/subjectData';
+    export { UPPER_PROBLEM_CATEGORIES } from './src/data/studyUnitCatalog';
+    export { upperConcepts } from './src/data/subjects/upperConcepts';
+    export { getUnitBoardSummary } from './src/data/unitBoardSummaries';
+    export { GameMode,GameScreen } from './src/types';
+    export { getChallengeScreenForMode } from './src/subjectConfig';
+    export { matchesSchoolAnswer,schoolAnswerOptions,schoolQuestionNeedsChoices } from './src/utils/schoolAnswer';
+  `},bundle:true,platform:'node',format:'esm',outfile,define:{'import.meta.env':'{}'}});
+  const api=await import(pathToFileURL(outfile).href);
+  const modes=new Set(Object.keys(api.upperConcepts)), questions=new Set();
+  // Recalculate from the displayed numbers, independently of generator indices.
+  const solve = {
+    UPPER_STEM_CALC: ([a,b,c],q) => q.startsWith('f(') ? (a*9+b*3 - (a+b))/2 : a*c**3/3,
+    UPPER_STEM_MATRIX: ([,a,b,,c,d])=>a*d-b*c,
+    UPPER_STEM_STAT: ([sd,n])=>sd/Math.sqrt(n),
+    UPPER_STEM_MECH: ([f,x])=>f*x,
+    UPPER_TECH_CIRCUIT: ([r,i])=>(r*i)*i,
+    UPPER_TECH_SOLID: ([m,mm])=>mm/m,
+    UPPER_TECH_BUILD: ([land,building])=>building*100/land,
+    UPPER_SOC_MICRO: ([,price,,paid])=>price-paid,
+    UPPER_SOC_MACRO: ([exports,imports])=>exports-imports,
+    UPPER_MED_EPID: ([total,positive])=>positive*100/total,
+    UPPER_TECH_AI: ([total,correct])=>correct*100/total,
+    UPPER_MATH_LIMIT: ([leading])=>leading,
+    UPPER_MATH_SETS: ([a,b,both])=>a+b-both,
+    UPPER_MATH_PLANE: ([base])=>base/2,
+  };
+  let count=0, calculations=0;
+  for(const category of api.UPPER_PROBLEM_CATEGORIES){
+    for(const {id,mode,name} of category.subModes){
+      if(!Object.hasOwn(api.upperConcepts,mode))continue;
+      assert(modes.delete(mode),id);
+      assert.equal(api.GameMode[id],mode);
+      assert.equal(api.getChallengeScreenForMode(mode),api.GameScreen.GENERAL_CHALLENGE);
+      assert.equal(api.getUnitBoardSummary(mode).title,name);
+      const pool=api.SUBJECT_DATA[mode];
+      assert(pool.length>=16,mode);
+      for(const {question,answer,options,hint} of pool){
+        assert(!questions.has(question),question);
+        questions.add(question);
+        assert(hint && answer && question,mode);
+        if (/^-?\d+$/.test(answer)) {
+          const values=question.match(/\d+/g).map(Number);
+          assert.equal(solve[mode](values,question),Number(answer),question);
+          calculations++;
+        } else assert(api.schoolQuestionNeedsChoices(question),question);
+        assert.equal(options[0],answer);
+        assert.equal(new Set(options).size,4);
+        const config=api.schoolAnswerOptions(mode,question);
+        assert.deepEqual(options.filter(x=>api.matchesSchoolAnswer(x,answer,config)),[answer],question);
+      }
+      count++;
+    }
+  }
+  assert.equal(modes.size,0);
+  assert.equal(calculations,960);
+  console.log({count,questions:questions.size,calculations});
+} finally {await rm(temp,{recursive:true,force:true});}

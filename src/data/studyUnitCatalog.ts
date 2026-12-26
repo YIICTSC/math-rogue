@@ -56,6 +56,10 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'UPPER_ENGLISH_EXAM', name: '入試・論理表現', mode: GameMode.UPPER_ENGLISH_EXAM },
       { id: 'UPPER_ENGLISH_SOCIAL', name: '社会・国際', mode: GameMode.UPPER_ENGLISH_SOCIAL },
       { id: 'UPPER_ENGLISH_TRAVEL', name: '旅行・文化', mode: GameMode.UPPER_ENGLISH_TRAVEL },
+      { id: 'UPPER_MODERN_RHETORIC', name: '論理国語・論証', mode: GameMode.UPPER_MODERN_RHETORIC },
+      { id: 'UPPER_MODERN_WRITING', name: '国語表現・文章作法', mode: GameMode.UPPER_MODERN_WRITING },
+      { id: 'UPPER_CLASSICS_POEM', name: '古典探究・和歌と物語', mode: GameMode.UPPER_CLASSICS_POEM },
+      { id: 'UPPER_CLASSICS_KANBUN', name: '漢文・句法', mode: GameMode.UPPER_CLASSICS_KANBUN },
     ],
   },
   {
@@ -97,6 +101,8 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'HOBBY_INSECTS', name: '昆虫観察', mode: GameMode.HOBBY_INSECTS },
       { id: 'HOBBY_AQUARIUM_FISH', name: '水族館・魚', mode: GameMode.HOBBY_AQUARIUM_FISH },
       { id: 'HOBBY_ZOO_ANIMALS', name: '動物園・動物', mode: GameMode.HOBBY_ZOO_ANIMALS },
+      { id: 'UPPER_INFORMATION_DESIGN', name: '情報Ⅰ・情報デザイン', mode: GameMode.UPPER_INFORMATION_DESIGN },
+      { id: 'UPPER_INFORMATION_SYSTEM', name: '情報Ⅱ・システム開発', mode: GameMode.UPPER_INFORMATION_SYSTEM },
     ],
   },
   {
@@ -128,6 +134,9 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'UPPER_MATH_PROOF_ADV', name: '証明発展', mode: GameMode.UPPER_MATH_PROOF_ADV },
       { id: 'UPPER_MATH_FUNCTION_MIX', name: '関数総合', mode: GameMode.UPPER_MATH_FUNCTION_MIX },
       { id: 'UPPER_MATH_DATA_SCIENCE', name: 'データサイエンス基礎', mode: GameMode.UPPER_MATH_DATA_SCIENCE },
+      { id: 'UPPER_MATH_LIMIT', name: '数学Ⅲ・極限と連続', mode: GameMode.UPPER_MATH_LIMIT },
+      { id: 'UPPER_MATH_SETS', name: '数学Ⅰ・集合と命題', mode: GameMode.UPPER_MATH_SETS },
+      { id: 'UPPER_MATH_PLANE', name: '数学Ａ・図形の性質', mode: GameMode.UPPER_MATH_PLANE },
     ],
   },
   {
@@ -159,6 +168,7 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'UPPER_SCIENCE_FOOD', name: '食品科学', mode: GameMode.UPPER_SCIENCE_FOOD },
       { id: 'UPPER_SCIENCE_OCEAN', name: '海洋科学', mode: GameMode.UPPER_SCIENCE_OCEAN },
       { id: 'UPPER_SCIENCE_DISASTER', name: '防災科学', mode: GameMode.UPPER_SCIENCE_DISASTER },
+      { id: 'UPPER_SCIENCE_CELL', name: '生物・細胞と代謝', mode: GameMode.UPPER_SCIENCE_CELL },
     ],
   },
   {
@@ -190,6 +200,8 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'UPPER_SOCIETY_LOCAL_GOV', name: '地方自治', mode: GameMode.UPPER_SOCIETY_LOCAL_GOV },
       { id: 'UPPER_SOCIETY_MEDIA_SOCIAL', name: 'メディア社会', mode: GameMode.UPPER_SOCIETY_MEDIA_SOCIAL },
       { id: 'UPPER_SOCIETY_ENV_POLICY', name: '環境政策', mode: GameMode.UPPER_SOCIETY_ENV_POLICY },
+      { id: 'UPPER_SOCIETY_JHIST', name: '日本史探究・律令から幕府へ', mode: GameMode.UPPER_SOCIETY_JHIST },
+      { id: 'UPPER_SOCIETY_WHIST', name: '歴史総合・国際秩序', mode: GameMode.UPPER_SOCIETY_WHIST },
     ],
   },
   {
@@ -252,6 +264,116 @@ export const UPPER_PROBLEM_CATEGORIES: SubjectCategoryConfig[] = [
       { id: 'UPPER_PRACTICAL_TRAVEL_TRANSPORT', name: '交通・旅行', mode: GameMode.UPPER_PRACTICAL_TRAVEL_TRANSPORT },
       { id: 'UPPER_PRACTICAL_CEREMONY_MANNERS', name: '冠婚葬祭マナー', mode: GameMode.UPPER_PRACTICAL_CEREMONY_MANNERS },
       { id: 'UPPER_PRACTICAL_CARE_NURSING', name: '介護・看護入門', mode: GameMode.UPPER_PRACTICAL_CARE_NURSING },
+    ],
+  },
+  {
+    id: 'UPPER_ARTS', name: '高校・芸術と表現', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_ARTS_MUSIC', name: '音楽・楽典', mode: GameMode.UPPER_ARTS_MUSIC },
+      { id: 'UPPER_ARTS_FINE', name: '美術・色彩と構図', mode: GameMode.UPPER_ARTS_FINE },
+      { id: 'UPPER_ARTS_CRAFT', name: '工芸・素材と技法', mode: GameMode.UPPER_ARTS_CRAFT },
+      { id: 'UPPER_ARTS_SCRIPT', name: '書道・書体と運筆', mode: GameMode.UPPER_ARTS_SCRIPT },
+      { id: 'UPPER_ARTS_THEATRE', name: '演劇・映像表現', mode: GameMode.UPPER_ARTS_THEATRE },
+    ],
+  },
+  {
+    id: 'UPPER_WELL', name: '高校・保健体育と家庭', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_WELL_SPORT', name: '体育・運動の原理', mode: GameMode.UPPER_WELL_SPORT },
+      { id: 'UPPER_WELL_RULE', name: '体育・競技と文化', mode: GameMode.UPPER_WELL_RULE },
+      { id: 'UPPER_WELL_HEALTH', name: '保健・健康と社会', mode: GameMode.UPPER_WELL_HEALTH },
+      { id: 'UPPER_WELL_TEXTILE', name: '家庭・被服と住居', mode: GameMode.UPPER_WELL_TEXTILE },
+      { id: 'UPPER_WELL_FAMILY', name: '家庭・保育と家族', mode: GameMode.UPPER_WELL_FAMILY },
+    ],
+  },
+  {
+    id: 'UPPER_CAREER', name: '高校・専門教科', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_CAREER_CROP', name: '農業・作物と園芸', mode: GameMode.UPPER_CAREER_CROP },
+      { id: 'UPPER_CAREER_FOREST', name: '林業・森林管理', mode: GameMode.UPPER_CAREER_FOREST },
+      { id: 'UPPER_CAREER_FISH', name: '水産・海洋と航海', mode: GameMode.UPPER_CAREER_FISH },
+      { id: 'UPPER_CAREER_SHOP', name: '工業・機械工作', mode: GameMode.UPPER_CAREER_SHOP },
+      { id: 'UPPER_CAREER_BOOKS', name: '商業・簿記', mode: GameMode.UPPER_CAREER_BOOKS },
+      { id: 'UPPER_CAREER_WELFARE', name: '福祉・介護', mode: GameMode.UPPER_CAREER_WELFARE },
+      { id: 'UPPER_CAREER_NURSE', name: '看護・生活援助', mode: GameMode.UPPER_CAREER_NURSE },
+    ],
+  },
+  {
+    id: 'UPPER_HUM', name: '大学・人文と教育', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_HUM_PHIL', name: '哲学・認識と倫理', mode: GameMode.UPPER_HUM_PHIL },
+      { id: 'UPPER_HUM_LING', name: '言語学', mode: GameMode.UPPER_HUM_LING },
+      { id: 'UPPER_HUM_LIT', name: '文学・物語論', mode: GameMode.UPPER_HUM_LIT },
+      { id: 'UPPER_HUM_ARCHAEO', name: '考古学と歴史資料', mode: GameMode.UPPER_HUM_ARCHAEO },
+      { id: 'UPPER_HUM_PSY', name: '心理学', mode: GameMode.UPPER_HUM_PSY },
+      { id: 'UPPER_HUM_EDU', name: '教育学・学習評価', mode: GameMode.UPPER_HUM_EDU },
+    ],
+  },
+  {
+    id: 'UPPER_SOC', name: '大学・社会と経営', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_SOC_CIVIL', name: '民法・財産法', mode: GameMode.UPPER_SOC_CIVIL },
+      { id: 'UPPER_SOC_PUBLIC', name: '憲法と刑事手続', mode: GameMode.UPPER_SOC_PUBLIC },
+      { id: 'UPPER_SOC_MICRO', name: 'ミクロ経済学', mode: GameMode.UPPER_SOC_MICRO },
+      { id: 'UPPER_SOC_MACRO', name: 'マクロ経済学', mode: GameMode.UPPER_SOC_MACRO },
+      { id: 'UPPER_SOC_BUS', name: '経営戦略と流通', mode: GameMode.UPPER_SOC_BUS },
+      { id: 'UPPER_SOC_SOCIO', name: '社会学・調査法', mode: GameMode.UPPER_SOC_SOCIO },
+    ],
+  },
+  {
+    id: 'UPPER_STEM', name: '大学・理学と数理', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_STEM_CALC', name: '解析学・微積分', mode: GameMode.UPPER_STEM_CALC },
+      { id: 'UPPER_STEM_MATRIX', name: '線形代数・行列', mode: GameMode.UPPER_STEM_MATRIX },
+      { id: 'UPPER_STEM_STAT', name: '統計的推測', mode: GameMode.UPPER_STEM_STAT },
+      { id: 'UPPER_STEM_MECH', name: '大学物理・力学と熱力学', mode: GameMode.UPPER_STEM_MECH },
+      { id: 'UPPER_STEM_CHEM', name: '物理化学・分析化学', mode: GameMode.UPPER_STEM_CHEM },
+      { id: 'UPPER_STEM_EARTH', name: '地球科学', mode: GameMode.UPPER_STEM_EARTH },
+    ],
+  },
+  {
+    id: 'UPPER_TECH', name: '大学・工学と情報', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_TECH_CIRCUIT', name: '電気電子・回路', mode: GameMode.UPPER_TECH_CIRCUIT },
+      { id: 'UPPER_TECH_SOLID', name: '材料力学', mode: GameMode.UPPER_TECH_SOLID },
+      { id: 'UPPER_TECH_BUILD', name: '建築・土木', mode: GameMode.UPPER_TECH_BUILD },
+      { id: 'UPPER_TECH_CONTROL', name: '制御・ロボット工学', mode: GameMode.UPPER_TECH_CONTROL },
+      { id: 'UPPER_TECH_DATA', name: '情報科学・データ構造', mode: GameMode.UPPER_TECH_DATA },
+      { id: 'UPPER_TECH_DB', name: 'データベースとOS', mode: GameMode.UPPER_TECH_DB },
+      { id: 'UPPER_TECH_AI', name: '人工知能・データ科学', mode: GameMode.UPPER_TECH_AI },
+    ],
+  },
+  {
+    id: 'UPPER_MED', name: '大学・医歯薬と保健', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_MED_ANATOMY', name: '解剖生理学', mode: GameMode.UPPER_MED_ANATOMY },
+      { id: 'UPPER_MED_DENT', name: '歯学・口腔保健', mode: GameMode.UPPER_MED_DENT },
+      { id: 'UPPER_MED_PHARM', name: '薬学・薬物動態', mode: GameMode.UPPER_MED_PHARM },
+      { id: 'UPPER_MED_EPID', name: '公衆衛生・疫学', mode: GameMode.UPPER_MED_EPID },
+      { id: 'UPPER_MED_REHAB', name: 'リハビリテーション', mode: GameMode.UPPER_MED_REHAB },
+      { id: 'UPPER_MED_NUTRI', name: '栄養学', mode: GameMode.UPPER_MED_NUTRI },
+    ],
+  },
+  {
+    id: 'UPPER_ENV', name: '大学・農学と環境', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_ENV_SOIL', name: '土壌・作物学', mode: GameMode.UPPER_ENV_SOIL },
+      { id: 'UPPER_ENV_ANIMAL', name: '畜産・獣医学', mode: GameMode.UPPER_ENV_ANIMAL },
+      { id: 'UPPER_ENV_ECO', name: '保全生態学', mode: GameMode.UPPER_ENV_ECO },
+      { id: 'UPPER_ENV_CLIMATE', name: '環境政策・資源循環', mode: GameMode.UPPER_ENV_CLIMATE },
+    ],
+  },
+  {
+    id: 'UPPER_GLOBAL', name: '高校・大学の外国語', color: 'cyan', uiType: 'grid',
+    subModes: [
+      { id: 'UPPER_GLOBAL_FRENCH', name: 'フランス語・基礎', mode: GameMode.UPPER_GLOBAL_FRENCH },
+      { id: 'UPPER_GLOBAL_GERMAN', name: 'ドイツ語・基礎', mode: GameMode.UPPER_GLOBAL_GERMAN },
+      { id: 'UPPER_GLOBAL_CHINESE', name: '中国語・基礎', mode: GameMode.UPPER_GLOBAL_CHINESE },
+      { id: 'UPPER_GLOBAL_KOREAN', name: '韓国語・基礎', mode: GameMode.UPPER_GLOBAL_KOREAN },
+      { id: 'UPPER_GLOBAL_SPANISH', name: 'スペイン語・基礎', mode: GameMode.UPPER_GLOBAL_SPANISH },
+      { id: 'UPPER_GLOBAL_ITALIAN', name: 'イタリア語・基礎', mode: GameMode.UPPER_GLOBAL_ITALIAN },
+      { id: 'UPPER_GLOBAL_RUSSIAN', name: 'ロシア語・基礎', mode: GameMode.UPPER_GLOBAL_RUSSIAN },
+      { id: 'UPPER_GLOBAL_PORTUGUESE', name: 'ポルトガル語・基礎', mode: GameMode.UPPER_GLOBAL_PORTUGUESE },
     ],
   },
 ];

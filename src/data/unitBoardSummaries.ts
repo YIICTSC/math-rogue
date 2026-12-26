@@ -1,3 +1,4 @@
+import { upperConcepts } from './subjects/upperConcepts';
 import { DEDICATED_UNIT_BOARD_SUMMARIES } from './unitBoardDedicatedSummaries';
 
 export interface UnitBoardSummary {
@@ -6017,6 +6018,20 @@ export const getUnitBoardSummary = (mode?: string, unitLabel?: string): UnitBoar
   const normalizedMode = normalizeMode(mode);
   if (!normalizedMode && !unitLabel) return null;
   const grade = inferGradeForMode(normalizedMode);
+
+  if (Object.prototype.hasOwnProperty.call(upperConcepts, normalizedMode)) {
+    const unit = upperConcepts[normalizedMode as keyof typeof upperConcepts];
+    const points = unit.entries.map(([term, meaning]) => term + ' … ' + meaning);
+    const goal = '説明から用語を選び、用語からも意味を説明できるようにしよう。';
+    const mistakes = ['選択肢を隠し、似た用語との違いを自分の言葉で確認しよう。'];
+    return {
+      id: normalizedMode, title: unitLabel || unit.title, subtitle: '重要語句', goal, mistakes, grade,
+      points, pages: [0, 4].map(start => ({
+        id: normalizedMode + '-' + start, label: unit.title + ' ' + (start / 4 + 1),
+        goal, points: points.slice(start, start + 4), mistakes,
+      })),
+    };
+  }
 
   const exact = DEDICATED_UNIT_BOARD_SUMMARIES[normalizedMode] ?? EXACT_SUMMARIES[normalizedMode];
   if (exact) {
