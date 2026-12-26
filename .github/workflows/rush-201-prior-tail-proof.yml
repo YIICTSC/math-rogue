@@ -1,0 +1,32 @@
+name: Rush 201 remaining prior genuine Jikkuri cases
+on:
+  push:
+    branches: [codex/rush-201-prior-tail-proof]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-201-prior-tail-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  remaining:
+    name: Remaining four old 197 genuine Jikkuri cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: POCKET_NATURAL_ONLY=specimenhoist node scripts/test-rush-jikkuri-197-browser.mjs
+      - run: POCKET_NATURAL_ONLY=starassembly node scripts/test-rush-jikkuri-197-browser.mjs
