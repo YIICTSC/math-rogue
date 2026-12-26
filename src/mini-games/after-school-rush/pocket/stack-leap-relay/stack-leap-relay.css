@@ -1,0 +1,10 @@
+.stack-leap-relay{width:100%;min-width:0;outline:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stack-leap-relay header{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.stack-leap-relay h1{font-size:clamp(13px,2.4vw,21px);line-height:1.15;margin:0;text-align:center}
+.stack-leap-relay figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.stack-leap-relay canvas{display:block;aspect-ratio:2/1;width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
+.stack-leap-relay figcaption{font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;max-width:min(95%,680px)}
+.stack-leap-relay footer{font-size:10px;text-align:center;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.stack-leap-relay .arduboy-control,.stack-leap-relay .arduboy-case-reset{touch-action:none;min-width:44px;min-height:44px}
+.stack-leap-relay .stack-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation:landscape) and (max-height:420px){.stack-leap-relay header,.stack-leap-relay footer{line-height:1;font-size:9px}.stack-leap-relay h1{font-size:13px}.stack-leap-relay figcaption{font-size:10px;line-height:1.1}.stack-leap-relay{gap:2px}.stack-leap-relay figure{gap:2px}}

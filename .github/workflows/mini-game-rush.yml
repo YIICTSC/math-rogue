@@ -32,6 +32,15 @@ on:
       - 'scripts/fixtures/rush-193-batch.mjs'
       - 'scripts/fixtures/rush-197-batch.mjs'
       - 'scripts/fixtures/rush-201-batch.mjs'
+      - 'scripts/fixtures/rush-205-batch.mjs'
+      - 'scripts/fixtures/rush-205-*-adapter.mjs'
+      - 'scripts/fixtures/stack-leap-driver.mjs'
+      - 'scripts/fixtures/stack-leap-reference.mjs'
+      - 'scripts/fixtures/hidden-glimmer-driver.mjs'
+      - 'scripts/fixtures/hidden-glimmer-reference.mjs'
+      - 'scripts/fixtures/quick-buzz-quiz-meet-driver.mjs'
+      - 'scripts/fixtures/forked-field-notebook-driver.mjs'
+      - 'scripts/fixtures/forked-field-notebook-reference.mjs'
       - 'scripts/fixtures/soil-link-survey-driver.mjs'
       - 'scripts/fixtures/restoring-floor-driver.mjs'
       - 'scripts/fixtures/restoring-floor-reference.mjs'
@@ -742,7 +751,7 @@ jobs:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
     # Preserve each of the 168–169 real scenarios even when Playwright dependency installation stalls.
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

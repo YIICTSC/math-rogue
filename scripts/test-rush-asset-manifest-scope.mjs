@@ -6,9 +6,9 @@ import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {EXPECTED_RUSH_COUNT} from './fixtures/pocket-native-expectations.mjs';
 
-const previousRef=process.argv[2],externalLauncher=process.argv[3]==='--preserve-quiz-show-launcher';
+const previousRef=process.argv[2],externalLauncher=process.argv[3]==='--preserve-quiz-show-launcher',fourOnly=process.argv[3]==='--assert-four-new-only';
 assert(previousRef&&/^[a-f0-9]{40}$/.test(previousRef),'supply the verified previous Git revision');
-assert(process.argv[3]===undefined||externalLauncher,'only the reviewed exact external launcher migration is allowed');
+assert(process.argv[3]===undefined||externalLauncher||fourOnly,'only the reviewed exact external launcher migration is allowed');
 const prefix='sprites/after-school-rush/gameplay-thumbs/';
 const manifest='public/android-asset-pack-manifest.json',versions='src/generated/androidAssetPackVersions.ts';
 const generator=resolve('scripts/generate-android-asset-manifest.mjs');
@@ -48,6 +48,14 @@ if(externalLauncher){
  assert.equal(newThumbs.length,4,'exact four new Rush media rows');
  assert.deepEqual(added,[externalRow.path,...newThumbs].sort(),'exact four Rush images and one external launcher, no other changes');
  assert.deepEqual(current.get(externalRow.path),{id:'visual-elementary',...externalRow});
+}
+if(fourOnly){
+ const beforeRows=new Map(Object.entries(old.packs).flatMap(([id,p])=>p.files.map(f=>[f.path,{id,...f}])));
+ const afterRows=new Map(Object.entries(next.packs).flatMap(([id,p])=>p.files.map(f=>[f.path,{id,...f}])));
+ for(const [path,row] of beforeRows)assert.deepEqual(afterRows.get(path),row,'every previous asset row is immutable '+path);
+ const newImages=Object.values(images).map(i=>prefix+i.file).filter(p=>!beforeRows.has(p)).sort();
+ assert.equal(newImages.length,4,'exact four new Rush gameplay images');
+ assert.deepEqual([...afterRows.keys()].filter(p=>!beforeRows.has(p)).sort(),newImages,'no additions except four true Rush images');
 }
 assert.equal(old.schemaVersion,next.schemaVersion);assert.equal(old.hostedBaseUrl,next.hostedBaseUrl);
 assert.deepEqual(Object.keys(old.packs),Object.keys(next.packs));

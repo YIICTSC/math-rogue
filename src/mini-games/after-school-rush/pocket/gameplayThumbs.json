@@ -1204,5 +1204,29 @@
     "bytes": 430,
     "digest": "439a8b1c09fb4c3aa1c1222b1004e54ecc81f14a2530bccd25ea81fecc3e8a45",
     "evidence": "Actual short0 age22, cart x787 y111 v44; genuine A launch1–5 accepted edges and B held jump with apex150, one tag, two rails visible."
+  },
+  "yard/pocket-stack-leap-relay": {
+    "file": "yard--pocket-stack-leap-relay.webp",
+    "digest": "b4407de7b2fd08c7cbf6052f797533cbe71b851265c61cc9b5ef1097c2d67506",
+    "bytes": 1904,
+    "evidence": "Actual two overlapping supported robots followed by the higher supported leap beyond isolated altitude, wind gate and remaining robots during play."
+  },
+  "lab/pocket-hidden-glimmer-survey": {
+    "file": "lab--pocket-hidden-glimmer-survey.webp",
+    "digest": "2a30cd41241b9745f9a4f5d6ef2ac8befb7cf77973d088edbc8da289f3a14c4e",
+    "bytes": 2866,
+    "evidence": "Actual one registered hidden token and a different currently flashing mark, row clue hidden, one pending observation slot."
+  },
+  "lab/pocket-quick-buzz-quiz-meet": {
+    "file": "lab--pocket-quick-buzz-quiz-meet.webp",
+    "digest": "c59f2f120af1d6dfbfce99099c0ef4f17ae1a5cb154f0a5443a2c6df60e1ffc1",
+    "bytes": 382,
+    "evidence": "Actual short question 3/5, human owns the answer window, both independent scores two, answer selected after real buzz."
+  },
+  "lab/pocket-forked-field-notebook": {
+    "file": "lab--pocket-forked-field-notebook.webp",
+    "digest": "ae1c8a3a982c9d44aaf42b5e66ad992dda27e40589cedd6dba13b6fcf1603665",
+    "bytes": 526,
+    "evidence": "Actual second region rank3, three rolled marks, seven unbanked data and bright risk extension available, real fork/supply history."
   }
 }

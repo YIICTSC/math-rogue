@@ -1,0 +1,7 @@
+Quick-Buzz Quiz Meet / 早押しひらめき大会
+Independent Learning Rogue school quiz, 2026.
+Original Arduboy title reference: FrankenMacCharDeeDen Level 1: MIND, by poevoid.
+Upstream: https://github.com/poevoid/arduboyTrivia/tree/f54ecfed9b355c044ced6f7aa4d1e356b9657e49
+Pinned README.md Git blob: d7e1a20080ecddbe8163f09096e63163c2a549fa
+Pinned MIT LICENSE Git blob: 747ac934fc6546ad5aa39007918db45efa047bd1, copyright 2021 poevoid.
+Only the public README-described two-person first-buzz quiz, answer window, mutual no-buzz penalty and points-based result were used as factual rule inspiration. This single-device human/independent CPU school adaptation uses entirely original questions, scoring constants, timing, code, pixel artwork, controller presentation and title. It is silent. No original source, ROM, TV-related character/name/script/trivia, art, musical passage, sound, or branding was used. COPYING.txt preserves the upstream reference license; no endorsement implied.

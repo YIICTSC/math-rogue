@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=201;
+export const EXPECTED_RUSH_COUNT=205;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -37,6 +37,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-specimen-hoist-workshop',
     'yard/pocket-star-assembly-survey',
     'yard/pocket-restoring-floor-courier',
+    'yard/pocket-stack-leap-relay',
   ]),
   care:Object.freeze([
     'yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box',
@@ -127,6 +128,9 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-bit-signal-survey',
     'lab/pocket-dice-stack-archive',
     'lab/pocket-soil-link-survey',
+    'lab/pocket-hidden-glimmer-survey',
+    'lab/pocket-quick-buzz-quiz-meet',
+    'lab/pocket-forked-field-notebook',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',

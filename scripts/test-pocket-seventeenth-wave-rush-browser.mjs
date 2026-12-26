@@ -66,6 +66,7 @@ import {batch189Modes,batch189Cases,playBatch189Short,assertBatch189Verdict,play
 import {batch193NaturalSeeds,batch193Modes,batch193Cases,playBatch193Short,assertBatch193Verdict,playBatch193Full} from './fixtures/rush-193-batch.mjs';
 import {batch197NaturalSeeds,batch197Modes,batch197Cases,playBatch197Short,assertBatch197Verdict,playBatch197Full} from './fixtures/rush-197-batch.mjs';
 import {batch201NaturalSeeds,batch201Modes,batch201Cases,playBatch201Short,assertBatch201Verdict,playBatch201Full} from './fixtures/rush-201-batch.mjs';
+import {batch205NaturalSeeds,batch205Modes,batch205Cases,playBatch205Short,assertBatch205Verdict,playBatch205Full} from './fixtures/rush-205-batch.mjs';
 import {batch153Modes,batch153Cases,playBatch153Short,assertBatch153Verdict,playBatch153Full} from './fixtures/rush-153-batch.mjs';
 import {bracketDriver,bracketSave,bracketKeys} from './fixtures/lantern-bracket-rush-driver.mjs';
 import {wordDriver,wordSave,wordKeys} from './fixtures/word-window-archive-rush-driver.mjs';
@@ -174,6 +175,7 @@ try {
   ...batch193Modes,
   ...batch197Modes,
   ...batch201Modes,
+  ...batch205Modes,
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
@@ -249,7 +251,7 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   // Every appended batch has its own exact physical paths below; do not duplicate it in the inherited matrix.
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!batch201Modes.includes(mode)&&!batch197Modes.includes(mode)&&!batch193Modes.includes(mode)&&!batch189Modes.includes(mode)&&!batch185Modes.includes(mode)&&!batch181Modes.includes(mode)&&!batch177Modes.includes(mode)&&!batch173Modes.includes(mode)&&!batch169Modes.includes(mode)&&!batch165Modes.includes(mode)&&!batch161Modes.includes(mode)&&!batch157Modes.includes(mode)&&!batch153Modes.includes(mode)&&!batch149Modes.includes(mode)&&!batch145Modes.includes(mode)&&!batch141Modes.includes(mode)&&!batch137Modes.includes(mode)&&!batch133Modes.includes(mode)&&!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)&&!batch129Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!batch205Modes.includes(mode)&&!batch201Modes.includes(mode)&&!batch197Modes.includes(mode)&&!batch193Modes.includes(mode)&&!batch189Modes.includes(mode)&&!batch185Modes.includes(mode)&&!batch181Modes.includes(mode)&&!batch177Modes.includes(mode)&&!batch173Modes.includes(mode)&&!batch169Modes.includes(mode)&&!batch165Modes.includes(mode)&&!batch161Modes.includes(mode)&&!batch157Modes.includes(mode)&&!batch153Modes.includes(mode)&&!batch149Modes.includes(mode)&&!batch145Modes.includes(mode)&&!batch141Modes.includes(mode)&&!batch137Modes.includes(mode)&&!batch133Modes.includes(mode)&&!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi','starlamp','breeze','spark','bangi','relay','rain','rook','letterpress','arc','klondike','snowline','book-relay','putt','windward','sunbeam','phase-rail','memory-post','dawn','prism','lantern','canal','lens','tailwind','frost','ledger','acorn','ribbon','shadow','skybook','wordwindow','glassbracket','starlitparcel'].includes(mode.type)&&!batch89Modes.includes(mode)&&!batch93Modes.includes(mode)&&!batch97Modes.includes(mode)&&!batch101Modes.includes(mode)&&!batch105Modes.includes(mode)&&!batch109Modes.includes(mode)&&!batch113Modes.includes(mode)&&!batch117Modes.includes(mode)&&!batch121Modes.includes(mode)&&!batch125Modes.includes(mode)&&!batch129Modes.includes(mode)).map(mode=>[w,h,t,wins,mode,false]))
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -578,7 +580,8 @@ try {
   assert.equal(pairs.length,1332,'32 new real native paths join the unchanged 1300');
   pairs.push(...batch197Cases());
   pairs.push(...batch201Cases());
-  assert.equal(pairs.length,1396,'32 new real native paths join the unchanged 1364');
+  pairs.push(...batch205Cases());
+  assert.equal(pairs.length,1428,'32 new real native paths join the unchanged 1396');
   const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly,shadowCase,wordCase,bracketCase,parcelCase,batchTest] of plan.cases){
@@ -611,6 +614,7 @@ try {
   const inBatch193=batch193Modes.includes(mode);
   const inBatch197=batch197Modes.includes(mode);
   const inBatch201=batch201Modes.includes(mode);
+  const inBatch205=batch205Modes.includes(mode);
   const hasBatchFixture=typeof mode.driver==='function'&&typeof mode.save==='string';
   if(batchTest)assert(hasBatchFixture,mode.type+' named scenario must provide a genuine input driver and full-game save key');
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -633,20 +637,22 @@ try {
   assert.equal(await card.count(),0,'locked cabinet has no title-specific library entry');
   assert(await p.locator('[data-asr-locked="true"]:disabled .asr-locked-thumb').count()>0,'anonymous locked placeholders remain in the catalog');
   await act(p.getByRole('button',{name:/タイトルへ/}));
-  const variant=(inBatch181||inBatch185||inBatch193||inBatch197||inBatch201)&&mode.seeded?(wins?(touch?1:0):mode.trials.indexOf(batchTest)+2):null;
+  const variant=(inBatch181||inBatch185||inBatch193||inBatch197||inBatch201||inBatch205)&&mode.seeded?(wins?(touch?1:0):mode.trials.indexOf(batchTest)+2):null;
   const seed=await p.evaluate(([id,suggested])=>{
     const found=window.__w3Find(id,suggested??undefined); if(found===undefined)throw Error('No natural second-round rotation for '+id);
     // Choose only the initial Rush rotation so the unmodified second round is this port.
     // Restore the real RNG after launch, before providing any player input.
     window.__w3Rng=Math.random;Math.random=()=>found/2**32;return found;
-  },[mode.id,variant===null?null:(inBatch201?batch201NaturalSeeds[mode.id]:inBatch197?batch197NaturalSeeds[mode.id]:inBatch193?batch193NaturalSeeds[mode.id]:inBatch185?swingNaturalSeeds:balloonNaturalSeeds)[variant]]);
+  },[mode.id,variant===null?null:(inBatch205?batch205NaturalSeeds[mode.id]:inBatch201?batch201NaturalSeeds[mode.id]:inBatch197?batch197NaturalSeeds[mode.id]:inBatch193?batch193NaturalSeeds[mode.id]:inBatch185?swingNaturalSeeds:balloonNaturalSeeds)[variant]]);
   await startRushMix(p,act);
   const cabinet=p.locator('.asr-native-cabinet'),firstHost=p.locator('.cloudgarden-pilot');
   const native=()=>p.evaluate(()=>window.__cloudNative);
-  const state=async()=>{
-   if(!await cabinet.count())return {tag:null,number:null,entry:null,outcome:null};
-   return cabinet.evaluate(e=>({tag:e.dataset.asrPhase,number:Number(e.dataset.asrRound),entry:e.dataset.asrEntry,outcome:e.dataset.asrOutcome}));
-  };
+  const state=()=>p.evaluate(()=>{
+   // Read the genuine mounted cabinet in one DOM operation: the real host
+   // removes the previous round before mounting the next one.
+   const e=document.querySelector('.asr-native-cabinet');
+   return e?{tag:e.dataset.asrPhase,number:Number(e.dataset.asrRound),entry:e.dataset.asrEntry,outcome:e.dataset.asrOutcome}:{tag:null,number:null,entry:null,outcome:null};
+  });
   const cdp=touch?await p.context().newCDPSession(p):null;
   const reach=async(fn,label,threshold=240)=>{for(let i=0;i<threshold;i++){if(await fn())return;await p.clock.runFor(25);}throw Error(mode.type+' never reached '+label);};
   await p.evaluate(()=>{Math.random=window.__w3Rng;delete window.__w3Rng;});
@@ -1586,6 +1592,8 @@ try {
    await playBatch121Short(batchArgs);
   }else if(inBatch201){
    await playBatch201Short(batchArgs);
+  }else if(inBatch205){
+   await playBatch205Short(batchArgs);
   }else if(inBatch197){
    await playBatch197Short(batchArgs);
   }else if(inBatch193){
@@ -2941,6 +2949,7 @@ try {
   if(inBatch193)await assertBatch193Verdict({...batchArgs,verdict});
   if(inBatch197)await assertBatch197Verdict({...batchArgs,verdict});
   if(inBatch201)await assertBatch201Verdict({...batchArgs,verdict});
+  if(inBatch205)await assertBatch205Verdict({...batchArgs,verdict});
   if(inBatch169)await assertBatch169Verdict({...batchArgs,verdict});
   if(inBatch165)await assertBatch165Verdict({...batchArgs,verdict});
   if(inBatch141)await assertBatch141Verdict({...batchArgs,verdict});
@@ -3705,6 +3714,8 @@ try {
    await playBatch121Full(batchArgs);
   }else if(inBatch201){
    if(wins)await playBatch201Full(batchArgs);
+  }else if(inBatch205){
+   if(wins)await playBatch205Full(batchArgs);
   }else if(inBatch197){
    if(wins)await playBatch197Full(batchArgs);
   }else if(inBatch193){
