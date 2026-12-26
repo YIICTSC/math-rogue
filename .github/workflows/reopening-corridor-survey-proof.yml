@@ -1,0 +1,102 @@
+name: Reopening Corridor Survey independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-reopening-corridor-survey-212']
+permissions:
+  contents: read
+concurrency:
+  group: fold-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-reopening-corridor
+            public/arcade/reopening-corridor-survey
+            src/mini-games/after-school-rush/pocket/reopening-corridor-survey
+            scripts/build-reopening-corridor-survey.sh
+            scripts/test-reopening-corridor-survey-core.mjs
+            scripts/fixtures/reopening-corridor-survey-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact rule reference and independent core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/T-arg/ID-22-YUM-YUM/9a7974d22ad1b0f388c006c2ee893eedf5d744f6
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/fold-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/fold-readme"
+          test "$(git hash-object "$RUNNER_TEMP/fold-license")" = 552626b3f708381770aa99ec85a47f118791cdbc
+          test "$(git hash-object "$RUNNER_TEMP/fold-readme")" = a4233957e5c793eb6c3e7342063104198509936f
+          cmp "$RUNNER_TEMP/fold-license" public/arcade/reopening-corridor-survey/COPYING.txt
+          grep -F a4233957e5c793eb6c3e7342063104198509936f public/arcade/reopening-corridor-survey/SOURCE.txt
+          sh scripts/build-reopening-corridor-survey.sh "$RUNNER_TEMP/fold.wasm"
+          sh scripts/build-reopening-corridor-survey.sh "$RUNNER_TEMP/fold-repeat.wasm"
+          cmp "$RUNNER_TEMP/fold.wasm" "$RUNNER_TEMP/fold-repeat.wasm"
+          FOLD_NATIVE=1 sh scripts/build-reopening-corridor-survey.sh "$RUNNER_TEMP/fold-native"
+          node scripts/test-reopening-corridor-survey-core.mjs "$RUNNER_TEMP/fold-native" "$RUNNER_TEMP/fold.wasm"
+          if [ -f public/arcade/reopening-corridor-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/fold.wasm" public/arcade/reopening-corridor-survey/core.wasm
+          else
+            printf 'FOLD_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/fold.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/fold.wasm"
+          git hash-object "$RUNNER_TEMP/fold.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-reopening-corridor/
+            /public/arcade/reopening-corridor-survey/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-reopening-corridor-survey.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/reopening-corridor-survey/ReopeningCorridorSurvey.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual whole-wall transformation, safe closure, both marks, resource losses, late/full8, exact LCD thumbnail
+        run: |
+          set -euo pipefail
+          sh scripts/build-reopening-corridor-survey.sh "$RUNNER_TEMP/fold-screen.wasm"
+          if [ -f public/arcade/reopening-corridor-survey/core.wasm ]; then cmp "$RUNNER_TEMP/fold-screen.wasm" public/arcade/reopening-corridor-survey/core.wasm; else export FOLD_TEMP_WASM="$RUNNER_TEMP/fold-screen.wasm"; fi
+          node scripts/test-reopening-corridor-survey-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-reopening-corridor-survey.webp
+          real=fold-proof/lab--pocket-reopening-corridor-survey.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'FOLD_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          FOLD_ENGINE: ${{ matrix.engine }}
+          FOLD_PROOF: fold-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fold-proof-${{ matrix.engine }}
+          path: fold-proof
+          if-no-files-found: ignore
+# Isolated proof only, no deployment or main update.

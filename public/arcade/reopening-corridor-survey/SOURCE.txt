@@ -1,0 +1,9 @@
+Reopening Corridor Survey / ひらく壁の回廊調査
+An original, nonviolent school exhibition game for Learning Rogue, GAKURO POCKET.
+Rule reference: YUM YUM, TEAM a.r.g. / JO3RI.
+https://github.com/T-arg/ID-22-YUM-YUM/tree/9a7974d22ad1b0f388c006c2ee893eedf5d744f6
+Tree eebdcc3025025a3c26f4f95f7f4e85b292df0847
+README.md blob a4233957e5c793eb6c3e7342063104198509936f; LICENSE blob 552626b3f708381770aa99ec85a47f118791cdbc (MIT).
+First-party published instructions: https://t-arg.github.io/ID-22-YUM-YUM/
+docs/index.html pinned blob identity 9a01d86e158d81899f8c375d864bed218a511f03.
+Only abstract rules of automatic temporary collective wall transformation, traversal/collection, warning and restoration informed the design. No upstream implementation, art, maze design, character, branding, audio, ROM or protected commercial predecessor expression was downloaded or used. No source warfare mechanics; original folding exhibition, layouts, switches, survey samples, resource and safety rules, and code are independently authored. COPYING.txt reproduces only the reference MIT license. No audio generated or included.
