@@ -1,0 +1,70 @@
+name: Rush 197 natural checkout equivalence (same 1 of 6)
+on:
+  push:
+    branches: [codex/rush197-cone-equivalence-proof]
+    paths:
+      - .github/workflows/rush197-cone-equivalence-proof.yml
+      - scripts/test-rush197-cone-equivalence.mjs
+permissions:
+  contents: read
+concurrency:
+  group: rush197-cone-equivalence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  same-natural-shard:
+    name: Same real shard 1/6 (${{ matrix.checkout }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        checkout: [full, cone]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_SHARD: '1/6'
+      RUSH_CONE_PROOF_CHECKOUT: ${{ matrix.checkout }}
+      RUSH_CONE_PROOF_PRODUCT: dc83b2765ee01c22b125156b5dce82a9e51c67cf
+    steps:
+      - uses: actions/checkout@v7
+        if: matrix.checkout == 'full'
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@v7
+        if: matrix.checkout == 'cone'
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: true
+          sparse-checkout: |
+            .agents
+            .github
+            _generated
+            build-tools
+            docs
+            native-arcade
+            public
+            scripts
+            server
+            src
+            tools
+            vendor
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Compare exact product inventory and physically checked-out required paths
+        run: node scripts/test-rush197-cone-equivalence.mjs inventory
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run the unchanged natural shard with read-only observation
+        run: node scripts/test-rush197-cone-equivalence.mjs run
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush197-cone-equivalence-${{ matrix.checkout }}
+          path: tmp/rush197-cone-equivalence/
+          if-no-files-found: ignore
