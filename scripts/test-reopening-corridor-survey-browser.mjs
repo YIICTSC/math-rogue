@@ -113,6 +113,15 @@ try{
   for(let y=0;y<7;y++)assert.equal(s['pass'+y],closed['pass'+y]);s=await a.checked(R);assert.equal(s.x,3);assert.equal(s.event,5);assert(!passable(s,4,2));
   await activate(a,1);s=await walk(a,4,4);s=await a.checked(0,s.timer);assert.equal(s.phase,2);assert.equal(s.reason,1);assert.equal(s.seals,0);assert(passable(s,s.x,s.y));assert.deepEqual((await qa(a.page)).ends,[false]);assert.equal((await qa(a.page)).found,1);await capture(a,'actual-safety-loss');assert.deepEqual(a.errors,[]);await a.page.close();
  }
+ // The same actual marked cell (not an adjacent unmarked cell) is blocked,
+ // opens, is sampled once, and blocks again after forced restoration.
+ {
+  const a=await harness(390,844,'?short&host&seed=1');await a.checked(U);await a.checked(R);let s=await a.checked(R);assert.deepEqual([s.x,s.y],[3,2]);assert.equal(s.sampley1,2);
+  s=await a.checked(R);assert.equal(s.event,5);assert(!passable(s,4,2));assert.equal(s.found,0);
+  s=await a.checked(D);assert.equal(s.event,2);await a.checked(U);s=await a.checked(R);assert.deepEqual([s.x,s.y],[4,2]);s=await a.checked(A);assert.equal(s.event,3);assert.equal(s.found,1);s=await a.checked(A);assert.equal(s.event,7);assert.equal(s.found,1);
+  s=await a.checked(0,s.timer);assert.equal(s.event,4);assert.equal(s.found,0);assert.deepEqual([s.x,s.y],[3,2]);assert(!passable(s,4,2));
+  s=await a.checked(R);assert.equal(s.event,5);assert.deepEqual([s.x,s.y],[3,2]);assert.deepEqual((await qa(a.page)).ends,[]);assert.equal((await qa(a.page)).found,1);assert.deepEqual(a.errors,[]);await a.page.close();
+ }
  // Closure with both measurements never teleports to a fake win; unsafe mark is lost.
  {
   const a=await harness(390,844,'?short&host');await activate(a);await sample(a,1);let s=await sample(a,2);assert.equal(s.found,3);s=await a.checked(0,s.timer);assert.equal(s.forced,1);assert.equal(s.found,1);assert.equal(s.phase,0);s=await walk(a,1,3);assert.equal(s.phase,0);assert.deepEqual((await qa(a.page)).ends,[]);assert.deepEqual(a.errors,[]);await a.page.close();

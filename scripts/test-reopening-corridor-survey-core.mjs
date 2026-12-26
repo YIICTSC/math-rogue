@@ -25,6 +25,12 @@ walk(3,2);tick(R);assert.equal(m.x,4);assert.equal(m.y,2);tick(A);assert.equal(m
 walk(4,3);tick(A);assert.equal(m.found,1);const a=m;tick(A);assert.equal(m.event,7);assert.equal(m.found,a.found);
 walk(5,3);assert(passable(m,5,3));const safe=[m.safex,m.safey];idle(m.timer);assert.equal(m.event,4);assert.equal(m.forced,1);assert.equal(m.seals,1);assert.deepEqual([m.x,m.y],safe);assert.equal(m.found,0);assert.equal(m.timer,0);assert.equal(m.phase,0);
 for(let y=0;y<7;y++)assert.equal(m['pass'+y],closed['pass'+y]);assert.deepEqual([m.x,m.y],[3,2]);tick(R);assert.equal(m.x,3);assert.equal(m.event,5);assert(!passable(m,4,2));
+// Stronger marked-cell witness: the *identical sample cell* is initially
+// blocked, then traversable and collectible once, then solid again.
+begin(1,true,true);tick(U);tick(R);tick(R);assert.deepEqual([m.x,m.y],[3,2]);assert.equal(m.sampley1,2);assert.equal(m.timer,0);
+tick(R);assert.equal(m.event,5);assert.equal(m.found,0);assert(!passable(m,4,2));
+tick(D);assert.equal(m.event,2);tick(U);tick(R);assert.deepEqual([m.x,m.y],[4,2]);tick(A);assert.equal(m.event,3);assert.equal(m.found,1);tick(A);assert.equal(m.event,7);assert.equal(m.found,1);
+idle(m.timer);assert.equal(m.event,4);assert.equal(m.found,0);assert.deepEqual([m.x,m.y],[3,2]);assert(!passable(m,4,2));tick(R);assert.equal(m.event,5);assert.deepEqual([m.x,m.y],[3,2]);
 // In a wall cell at exact expiry, fallback removes latest mark and returns to legal ordinary safe position.
 begin(0,true,true);activate();crossSample(1);idle(m.timer);assert.equal(m.forced,1);assert.equal(m.found,0);assert.equal(m.x,3);assert.equal(m.y,3);assert(passable(m,m.x,m.y));
 activate(1);walk(4,4);assert(m.timer>0);idle(m.timer);assert.equal(m.phase,2);assert.equal(m.reason,1);assert.equal(m.seals,0);assert(passable(m,m.x,m.y));
