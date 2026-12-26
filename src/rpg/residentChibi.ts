@@ -5,6 +5,7 @@ import type { CreatedResident } from './town/residents';
 import { audioService } from '../services/audioService';
 import { playConversationSamples, unlockConversationSpeech } from './conversationSpeech';
 
+export type ResidentAccentScope = 'rpg-resident';
 export type ChibiProfile = Readonly<{ voice: 'mio' | 'yamato'; tempo: number; rate: number }>;
 type ChibiClip = { audio: Float32Array; sampleRate: number; rate: number };
 const profile = (voice: ChibiProfile['voice'], tempo: number, rate: number): ChibiProfile => ({voice,tempo,rate});
@@ -26,6 +27,10 @@ export const RESIDENT_CHIBI_PROFILES: Readonly<Record<string,ChibiProfile>> = {
   'resident-nemu': profile('mio', .83, .87),       // thoughtful ruin researcher
   'resident-mio': profile('yamato', .98, .82),     // deeper, composed staff traveler
 };
+/** New dictionary rows are limited to the twelve fictional authored residents. */
+export function residentAccentScope(id:string,custom?:CreatedResident,family=false):ResidentAccentScope|undefined {
+  return !custom&&!family&&Object.hasOwn(RESIDENT_CHIBI_PROFILES,id)?'rpg-resident':undefined;
+}
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 const round=(n:number)=>Math.round(n*1000)/1000;
 const styleTempo:Record<ConversationVoice['style'],number>={robot:.94,smooth:1,bouncy:1.06,warm:.97,calm:.93,playful:1.04};
@@ -76,7 +81,7 @@ export class ResidentChibiSpeaker {
   private cancel?:()=>void;
   private terminate(){ this.worker?.terminate(); this.worker=undefined; }
   dispose(){this.cancel?.(); this.terminate();}
-  render(p:ChibiProfile,text:string,signal:AbortSignal,context?:string):Promise<ChibiClip|null>{
+  render(p:ChibiProfile,text:string,signal:AbortSignal,context?:string,accentScope?:ResidentAccentScope):Promise<ChibiClip|null>{
     // A cancelled synchronous WASM invocation must not queue another stale clip.
     // Keep a warmed worker only after a completed render.
     this.cancel?.();
@@ -109,7 +114,7 @@ export class ResidentChibiSpeaker {
              || !Number.isFinite(sampleRate) || sampleRate<8000 || sampleRate>96000 || !audio.every(Number.isFinite))return cancel();
           finish({audio,sampleRate,rate:p.rate});
         };
-        worker.postMessage({id,text,voice:p.voice,speed:p.tempo/p.rate,context});
+        worker.postMessage({id,text,voice:p.voice,speed:p.tempo/p.rate,context,accentScope});
       }catch{cancel();}
     });
   }
@@ -117,7 +122,7 @@ export class ResidentChibiSpeaker {
 
 /** This renderer owns just the resident clip. All sound passes through the
  * original RPG conversation mixer; music and sound effects are unchanged. */
-export async function speakResidentChibi(engine:ResidentChibiSpeaker,p:ChibiProfile,line:Pick<SocialLine,'text'|'speech'|'hiragana'>,signal:AbortSignal):Promise<'completed'|'cancelled'|'unavailable'>{
+export async function speakResidentChibi(engine:ResidentChibiSpeaker,p:ChibiProfile,line:Pick<SocialLine,'text'|'speech'|'hiragana'>,signal:AbortSignal,accentScope?:ResidentAccentScope):Promise<'completed'|'cancelled'|'unavailable'>{
   const text=residentChibiReading(line);
   if(signal.aborted || document.hidden || !audioService.canPlayConversationVoice())return 'cancelled';
   if(!text || !residentChibiSupported())return 'unavailable';
@@ -131,7 +136,7 @@ export async function speakResidentChibi(engine:ResidentChibiSpeaker,p:ChibiProf
   window.addEventListener('learning-rogue:sports-voice-muted',watch);
   try{
     watch();
-    const clip=await engine.render(p,text,pending.signal,line.text);
+    const clip=await engine.render(p,text,pending.signal,line.text,accentScope);
     if(signal.aborted || pending.signal.aborted || document.hidden || !audioService.canPlayConversationVoice())return 'cancelled';
     if(!clip)return 'unavailable';
     return await playConversationSamples(()=>clip,pending.signal) ? 'completed' : 'cancelled';

@@ -28,7 +28,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check haqumei==0.12.4
       - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-rpg-resident-standard-accents.mjs --verify-runtime
       - run: node scripts/test-rpg-resident-chibi-state.mjs
       - run: node scripts/test-rpg-world-save.mjs
       - run: pnpm run server:build

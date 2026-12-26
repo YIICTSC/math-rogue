@@ -120,7 +120,7 @@ export class IslandResidentChibiSpeaker {
      if(!(data.audio instanceof Float32Array)||!data.audio.length||data.sampleRate!==24000){cancel();return;}
      finish({audio:data.audio,sampleRate:data.sampleRate,rate:profile.rate});
     };
-    worker.postMessage({id,text:line.reading,voice:profile.model,speed:profile.tempo/profile.rate,context:line.ja});
+    worker.postMessage({id,text:line.reading,voice:profile.model,speed:profile.tempo/profile.rate,context:line.ja,accentScope:'island-resident'});
    }catch{cancel();}
   });
  }

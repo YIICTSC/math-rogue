@@ -15,6 +15,10 @@ on:
       - 'src/rpg/residentVoiceSynth.ts'
       - 'scripts/test-gakuro-island-resident-*.mjs'
       - 'scripts/fixtures/island-chibi-proof.mjs'
+      - 'scripts/test-island-resident-accents.mjs'
+      - 'public/kotoba-chibi/worker.js'
+      - 'public/kotoba-chibi/accent-context.mjs'
+      - 'public/kotoba-chibi/island-resident-accent-data.mjs'
       - '.github/workflows/island-resident-voice.yml'
   workflow_dispatch:
 permissions:
@@ -51,6 +55,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install haqumei==0.12.4
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-card-club-curriculum-accents.mjs
+      - run: node scripts/test-island-resident-accents.mjs
       - run: |
           for suite in voice daily-dialogue daily-life-more seasonal-lines wave-four wave-five wave-six wave-seven wave-eight; do
             node "scripts/test-gakuro-island-resident-$suite.mjs"

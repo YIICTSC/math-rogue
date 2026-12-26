@@ -5,7 +5,7 @@ import type { World } from './engine';
 import { socialLineText, type SocialLine } from './social';
 import { DEFAULT_CONVERSATION_VOICE, defaultHeroVoice, defaultResidentVoice } from './conversationVoice';
 import { speakConversation, stopConversationSpeech, unlockConversationSpeech } from './conversationSpeech';
-import { residentChibiProfile, ResidentChibiSpeaker, speakResidentChibi } from './residentChibi';
+import { residentAccentScope, residentChibiProfile, ResidentChibiSpeaker, speakResidentChibi } from './residentChibi';
 
 function holdCaption(signal:AbortSignal){
   return new Promise<void>(resolve=>{
@@ -81,7 +81,10 @@ export default function useConversationVoice(world: World | null, selfId: string
         else if (!speaker && resident && custom?.voice?.engine!=='device') {
           engine.current??=new ResidentChibiSpeaker();
           const family=!!town?.families?.some(f=>f.id===item.speaker);
-          const result=await speakResidentChibi(engine.current,residentChibiProfile(item.speaker,resident.personality,custom,family),item,signal);
+          // Only the authored canon cast gets the new exact dictionary scope.
+          // Created residents, families and learned text retain the previous fallback.
+          const accentScope=residentAccentScope(item.speaker,custom,family);
+          const result=await speakResidentChibi(engine.current,residentChibiProfile(item.speaker,resident.personality,custom,family),item,signal,accentScope);
           if(result==='cancelled')return;
           // On a model/reading failure keep the text and continue, but never
           // substitute the former mechanical voice for a Chibi resident.

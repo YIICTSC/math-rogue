@@ -10,7 +10,7 @@ export async function renderIslandChibiProof(profile,turn){
  assert(turn?.reading&&turn.ja&&turn.kana&&turn.english);
  assert(profile.rate>=.8&&profile.rate<=1.28&&profile.tempo>=.8&&profile.tempo<=1.18);
  const engine=await(model??=load('chibi-tts',{base:base.href})),prior=engine.reader;
- engine.reader=contextualReader(prior,turn.reading,turn.ja);
+ engine.reader=contextualReader(prior,turn.reading,turn.ja,'island-resident');
  try{
   const {audio,sampleRate}=engine.speak(turn.reading,{voice:profile.model,speed:profile.tempo/profile.rate});
   assert.equal(sampleRate,24000);

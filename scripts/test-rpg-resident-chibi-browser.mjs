@@ -90,11 +90,11 @@ try{
    await page.waitForFunction(n=>window.voicesStarted.length>n,before.starts);
    const hit=await page.evaluate(({jobs,starts,device,id})=>{
      const job=window.chibiJobs[jobs],v=window.voicesStarted[starts],talk=window.room.world.social.talks.at(-1);
-     return {voice:job.voice,speed:job.speed,context:job.context,reading:job.text,rate:v.rate,peak:v.peak,frames:v.frames,speaker:v.speaker,caption:v.caption,
+     return {voice:job.voice,speed:job.speed,context:job.context,reading:job.text,accentScope:job.accentScope,rate:v.rate,peak:v.peak,frames:v.frames,speaker:v.speaker,caption:v.caption,
        actual:talk.lines.find(l=>l.speaker===id)?.text,device:window.deviceCalls.length-device,count:window.chibiJobs.length-jobs};
    },{...before,id});
    assert.equal(hit.voice,expected.voice);assert.ok(Math.abs(hit.rate-expected.rate)<1e-6);assert.ok(Math.abs(hit.speed-expected.tempo/expected.rate)<1e-6);
-   assert.equal(hit.context,hit.actual);assert.equal(hit.caption,hit.actual);assert.equal(hit.speaker,'resident');assert.equal(hit.device,0);
+   assert.equal(hit.context,hit.actual);assert.equal(hit.accentScope,'rpg-resident','actual canon resident requests the scoped accent table');assert.equal(hit.caption,hit.actual);assert.equal(hit.speaker,'resident');assert.equal(hit.device,0);
    assert.ok(hit.peak>.01&&hit.peak<=1&&hit.frames>1000);assert.equal(hit.count,1,'the first resident line only, not an entire conversation');
    report.push({id,...hit});console.log('Real current-line PCM',id,hit.rate,hit.frames);
    return before;

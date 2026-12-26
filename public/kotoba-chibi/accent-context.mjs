@@ -1,9 +1,37 @@
 import {accentRows} from './accent-data.mjs';
 import {curriculumAccentRows} from './curriculum-accent-data.mjs';
+import {islandResidentAccentRows,islandResidentAccentUtterances} from './island-resident-accent-data.mjs';
+import {rpgResidentAccentRows,rpgResidentAccentUtterances} from './rpg-resident-accent-data.mjs';
 import {finished,sentences} from './js/frontend.js';
 const key=(original,reading)=>JSON.stringify([original,reading]);
 // Existing 559 contexts take precedence; supplemental rows only extend the exact-pair lookup.
 const byPair=new Map([...curriculumAccentRows,...accentRows].map(([original,reading,symbols,pitch])=>[key(original,reading),{symbols:symbols.split(' '),pitch:Array.from(pitch,Number)}]));
+// New resident rows are strictly local to their authored game. Never expand the existing
+// Card Club/Kotoba lookup or a user/custom resident's learned text. A conflict cannot
+// supersede the previously published 634 pairs or another incompatible resident layer.
+function checkedResidentPairs(rows){
+ const pairs=new Map(),conflicts=new Set();
+ for(const [original,reading,symbols,pitch] of rows){
+  const k=key(original,reading),layer={symbols:symbols.split(' '),pitch:Array.from(pitch,Number)};
+  if(byPair.has(k)||conflicts.has(k))continue;
+  if(pairs.has(k)&&JSON.stringify(pairs.get(k))!==JSON.stringify(layer)){
+   pairs.delete(k);conflicts.add(k);
+  }else pairs.set(k,layer);
+ }
+ return pairs;
+}
+const islandPairs=checkedResidentPairs(islandResidentAccentRows),rpgPairs=checkedResidentPairs(rpgResidentAccentRows);
+for(const [k,layer] of islandPairs)if(rpgPairs.has(k)&&JSON.stringify(rpgPairs.get(k))!==JSON.stringify(layer)){
+ islandPairs.delete(k);rpgPairs.delete(k);
+}
+const wholeKey=(original,reading)=>key(original.normalize('NFKC').trim(),reading.normalize('NFKC').trim());
+const islandUtterances=new Set(islandResidentAccentUtterances.map(([original,reading])=>wholeKey(original,reading)));
+const rpgUtterances=new Set(rpgResidentAccentUtterances.map(([original,reading])=>wholeKey(original,reading)));
+function residentPairs(scope,original,reading){
+ const k=wholeKey(original,reading);
+ if(scope==='island-resident'&&islandUtterances.has(k))return islandPairs;
+ if(scope==='rpg-resident'&&rpgUtterances.has(k))return rpgPairs;
+}
 const pieces=text=>sentences(finished(text)).map(sentence=>sentence.normalize('NFKC').trim());
 const vowels={A:'a',I:'i',U:'u',E:'e',O:'o'};
 const phones=symbols=>symbols.filter(p=>p!=='<sp>').map(p=>vowels[p]??p).join(' ');
@@ -13,15 +41,15 @@ const valid=layer=>Array.isArray(layer?.symbols)&&Array.isArray(layer?.pitch)&&l
  * Reading remains the original kana supplied by the user-facing application.
  * Disagreement, a missing entry, or learned/unknown text uses the original G2P unchanged.
  */
-export function contextualReader(original,text,context){
+export function contextualReader(original,text,context,accentScope){
  if(typeof context!=='string'||typeof text!=='string'||!context.trim())return original;
  const spoken=pieces(text),authored=pieces(context);
  if(spoken.length!==authored.length)return original;
  // A repeated reading with different surrounding spelling may be a homophone.
  // If it cannot be resolved uniquely, keep the original instead of guessing.
- const choices=new Map();
+ const choices=new Map(), scoped=residentPairs(accentScope,context,text);
  spoken.forEach((reading,i)=>{
-  const found=byPair.get(key(authored[i],reading))??null;
+  const k=key(authored[i],reading),found=byPair.get(k)??scoped?.get(k)??null;
   if(choices.has(reading)&&choices.get(reading)!==found)choices.set(reading,null);
   else choices.set(reading,found);
  });

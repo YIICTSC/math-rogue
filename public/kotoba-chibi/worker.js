@@ -3,7 +3,7 @@ import { contextualReader } from './accent-context.mjs';
 
 let model;
 let newest;
-self.onmessage = async ({ data: { id, text, voice, speed, context } }) => {
+self.onmessage = async ({ data: { id, text, voice, speed, context, accentScope } }) => {
   newest = id;
   try {
     model ??= load('chibi-tts', { base: new URL('.', import.meta.url).href });
@@ -12,7 +12,7 @@ self.onmessage = async ({ data: { id, text, voice, speed, context } }) => {
     const originalReader = speaker.reader;
     // Only a synchronous, checked original sentence/reading pair can alter layer 1.
     // Restore the pinned default reader even if synthesis rejects the input.
-    speaker.reader = contextualReader(originalReader, text, context);
+    speaker.reader = contextualReader(originalReader, text, context, accentScope);
     try {
       const { audio, sampleRate } = speaker.speak(text, { voice, speed });
       self.postMessage({ id, audio, sampleRate }, [audio.buffer]);

@@ -14,7 +14,7 @@ try{
  await page.route(url,route=>route.fulfill({contentType:'text/html',body:'<html><body><button id="unlock">Start</button></body></html>'}));
  await page.goto(url);
  const result=await page.evaluate(async()=>{
-   const {RESIDENT_CHIBI_PROFILES,ResidentChibiSpeaker,residentChibiProfile,residentChibiReading,createdResidentChibiProfile,speakResidentChibi,unlockResidentChibi}=await import('/src/rpg/residentChibi.ts');
+   const {RESIDENT_CHIBI_PROFILES,ResidentChibiSpeaker,residentChibiProfile,residentAccentScope,residentChibiReading,createdResidentChibiProfile,speakResidentChibi,unlockResidentChibi}=await import('/src/rpg/residentChibi.ts');
    const {RESIDENTS}=await import('/src/rpg/town/catalog.ts');
    const {DEFAULT_CONVERSATION_VOICE}=await import('/src/rpg/conversationVoice.ts');
    const {audioService}=await import('/src/services/audioService.ts');
@@ -22,6 +22,9 @@ try{
    assert(RESIDENTS.length===12,'12 canon residents');
    assert(RESIDENTS.every(r=>Object.hasOwn(RESIDENT_CHIBI_PROFILES,r.id)),'every official cast has profile');
    assert(new Set(Object.values(RESIDENT_CHIBI_PROFILES).map(p=>JSON.stringify(p))).size===12,'unique profiles');
+   assert(RESIDENTS.every(r=>residentAccentScope(r.id)==='rpg-resident'),'only canon residents select the new lookup');
+   assert(residentAccentScope('resident-custom-1',{})===undefined && residentAccentScope('resident-mina',{})===undefined && residentAccentScope('resident-mina',undefined,true)===undefined && residentAccentScope('player')===undefined,'custom, family and player use previous lookup');
+
    assert(residentChibiReading({text:'漢字',hiragana:'かんじ',speech:'ことば'})==='ことば','taught reading first');
    assert(residentChibiReading({text:'English only'})===undefined,'English-only text cannot invent Japanese voice');
    const custom1=createdResidentChibiProfile('sprites/rpg/npcs/mina.webp',undefined,0,DEFAULT_CONVERSATION_VOICE);
@@ -33,6 +36,21 @@ try{
    const engine=new ResidentChibiSpeaker();
    const first=new AbortController();const cancelled=engine.render(RESIDENT_CHIBI_PROFILES['resident-mina'],'きょうもげんきだね。',first.signal);first.abort();
    assert(await cancelled===null,'initial canceled model job');
+   // Actual Worker/model A/B, not only a graph or a manual pronunciation.
+   const {rpgResidentAccentRows,rpgResidentAccentUtterances}=await import('/kotoba-chibi/rpg-resident-accent-data.mjs');
+   const example=rpgResidentAccentRows.find(r=>r[0]==='水に顔を近づけすぎたんじゃない?');
+   assert(example&&rpgResidentAccentUtterances.some(([j,h])=>j===example[0]&&h===example[1]),'true whole authored resident reply');
+   const [context,reading]=example,p=RESIDENT_CHIBI_PROFILES['resident-mina'];
+   const signal=()=>new AbortController().signal;
+   const baseline=await engine.render(p,reading,signal(),context);
+   const corrected=await engine.render(p,reading,signal(),context,residentAccentScope('resident-mina'));
+   const same=(a,b)=>a&&b&&a.audio.length===b.audio.length&&a.audio.every((x,i)=>x===b.audio[i]);
+   assert(baseline&&corrected&&baseline.sampleRate===24000&&corrected.sampleRate===24000,'actual scoped model outputs');
+   assert(baseline.audio.every(Number.isFinite)&&corrected.audio.every(Number.isFinite)&&baseline.audio.some(x=>Math.abs(x)>.01)&&corrected.audio.some(x=>Math.abs(x)>.01)&&!same(baseline,corrected),'same voice readable PCM changes only with scoped verified portrait line');
+   const unknownContext='未登録の文。'+context,unknownReading='みとうろくのぶん。'+reading;
+   const unknownBefore=await engine.render(p,unknownReading,signal(),unknownContext);
+   const unknownAfter=await engine.render(p,unknownReading,signal(),unknownContext,'rpg-resident');
+   assert(same(unknownBefore,unknownAfter),'a known partial phrase inside an unknown whole remains exact previous Worker PCM');
    const values={}, samples={};
    const archive=new Set(['resident-mina','resident-ao','resident-ren','resident-nemu']);
    const bytesToBase64=bytes=>{let out='';for(let off=0;off<bytes.length;off+=8192)out+=String.fromCharCode(...bytes.subarray(off,off+8192));return btoa(out);};
@@ -44,6 +62,8 @@ try{
       for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,audio[i]))*32767),true);
       return bytesToBase64(new Uint8Array(data));
    }
+   samples['resident-mina-standard-before']=wav(baseline.audio,baseline.sampleRate,baseline.rate);
+   samples['resident-mina-standard-after']=wav(corrected.audio,corrected.sampleRate,corrected.rate);
    for (const resident of RESIDENTS){
      const p=residentChibiProfile(resident.id,resident.personality);
      const clip=await engine.render(p,'きょうも、あえてうれしいよ。',new AbortController().signal,'今日も、会えてうれしいよ。');

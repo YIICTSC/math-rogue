@@ -35,7 +35,7 @@ try{
    constructor(url,opts){super(url,opts);this.actual=String(url).includes('kotoba-chibi/worker.js');this.workerId=++counter;
     if(this.actual)this.addEventListener('message',e=>{const data=e.data;if(data?.audio?.length){const peak=data.audio.reduce((m,v)=>Math.max(m,Math.abs(v)),0);proof.responses.push({workerId:this.workerId,id:data.id,rate:data.sampleRate,length:data.audio.length,signature:signature(data.audio),peak});}});
    }
-   postMessage(value,...rest){if(this.actual)proof.requests.push({workerId:this.workerId,id:value.id,text:value.text,context:value.context,voice:value.voice,speed:value.speed});return super.postMessage(value,...rest);}
+   postMessage(value,...rest){if(this.actual)proof.requests.push({workerId:this.workerId,id:value.id,text:value.text,context:value.context,voice:value.voice,speed:value.speed,accentScope:value.accentScope});return super.postMessage(value,...rest);}
    terminate(){if(this.actual)proof.terminated++;return super.terminate();}
   }
   window.Worker=TrackedWorker;
@@ -91,7 +91,7 @@ try{
  },id);
  const verify=async(trace,line,profile)=>{
   assert.equal(await dialog.locator('blockquote').textContent(),line.ja);
-  assert.equal(trace.context,line.ja);assert.equal(trace.text,line.reading);assert.equal(trace.voice,profile.model);assert.equal(trace.speed,profile.tempo/profile.rate);assert(Math.abs(trace.rate-profile.rate)<1e-5);
+  assert.equal(trace.accentScope,'island-resident');assert.equal(trace.context,line.ja);assert.equal(trace.text,line.reading);assert.equal(trace.voice,profile.model);assert.equal(trace.speed,profile.tempo/profile.rate);assert(Math.abs(trace.rate-profile.rate)<1e-5);
   assert(trace.peak>.03&&trace.peak<=1&&trace.length>100&&trace.state==='running');
  };
  const open=async id=>{await walk(id);const exp=await expected(id);const before=await proof();await talk.tap();await dialog.waitFor();const first=await recorded(before.traces.length);assert.equal(await sheet.getAttribute('data-resident-page'),'1');await verify(first,exp.turns[0],exp.profile);assert.equal(Number(await sheet.getAttribute('data-resident-page-count')),exp.turns.length);assert.equal((await proof()).requests.length,before.requests.length+1,'only the visible first utterance requested');return {exp,first};};
