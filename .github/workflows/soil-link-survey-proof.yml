@@ -1,0 +1,103 @@
+name: Soil Link Survey independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-soil-link-survey-198']
+permissions:
+  contents: read
+concurrency:
+  group: soil-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-soil-link-survey
+            public/arcade/soil-link-survey
+            scripts/build-soil-link-survey.sh
+            scripts/test-soil-link-survey-core.mjs
+            scripts/fixtures/soil-link-survey-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/renato-grottesi/arduboy/7bf33ef64a18b0ae783819e2a4e498b5ab442bdd
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/soil-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/soil-readme"
+          test "$(git hash-object "$RUNNER_TEMP/soil-license")" = c16405b237b7e698e78302764f9bd5f4e6016b7b
+          test "$(git hash-object "$RUNNER_TEMP/soil-readme")" = ccc9064653286498b346816b349210f112cd20ff
+          cmp "$RUNNER_TEMP/soil-license" public/arcade/soil-link-survey/COPYING.txt
+          grep -F ccc9064653286498b346816b349210f112cd20ff public/arcade/soil-link-survey/SOURCE.txt
+          sh scripts/build-soil-link-survey.sh "$RUNNER_TEMP/soil.wasm"
+          sh scripts/build-soil-link-survey.sh "$RUNNER_TEMP/soil-repeat.wasm"
+          cmp "$RUNNER_TEMP/soil.wasm" "$RUNNER_TEMP/soil-repeat.wasm"
+          SOIL_NATIVE=1 sh scripts/build-soil-link-survey.sh "$RUNNER_TEMP/soil-native"
+          node scripts/test-soil-link-survey-core.mjs "$RUNNER_TEMP/soil-native" "$RUNNER_TEMP/soil.wasm"
+          if [ -f public/arcade/soil-link-survey/core.wasm ]; then
+            cmp "$RUNNER_TEMP/soil.wasm" public/arcade/soil-link-survey/core.wasm
+          else
+            printf 'SOIL_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/soil.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/soil.wasm"
+          git hash-object "$RUNNER_TEMP/soil.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-soil-link-survey/
+            /public/arcade/soil-link-survey/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-soil-link-survey.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/soil-link-survey/SoilLinkSurvey.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual anchored soil and synchronous detached groups, crawler settles later, genuine samples and loss, eight real levels
+        run: |
+          set -euo pipefail
+          sh scripts/build-soil-link-survey.sh "$RUNNER_TEMP/soil-screen.wasm"
+          if [ -f public/arcade/soil-link-survey/core.wasm ]; then cmp "$RUNNER_TEMP/soil-screen.wasm" public/arcade/soil-link-survey/core.wasm; else export SOIL_TEMP_WASM="$RUNNER_TEMP/soil-screen.wasm"; fi
+          node scripts/test-soil-link-survey-browser.mjs
+          if [ "$SOIL_ENGINE" = chromium ] || [ "$SOIL_ENGINE" = webkit ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-soil-link-survey.webp
+            real=soil-proof/lab--pocket-soil-link-survey.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'SOIL_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          SOIL_ENGINE: ${{ matrix.engine }}
+          SOIL_PROOF: soil-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: soil-proof-${{ matrix.engine }}
+          path: soil-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.

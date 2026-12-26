@@ -1,0 +1,9 @@
+Soil Link Survey / 土層つなぎの観察路 — original Learning Rogue cabinet puzzle.
+Factual inspiration: Onychophora, by Renato Grottesi (2018 original and separate Arduboy adaptation).
+Arduboy collection: https://github.com/renato-grottesi/arduboy/tree/7bf33ef64a18b0ae783819e2a4e498b5ab442bdd
+Pinned README: ccc9064653286498b346816b349210f112cd20ff
+Pinned LICENSE: c16405b237b7e698e78302764f9bd5f4e6016b7b (2019 Renato Grottesi and Guus Sliepen; files with separate notices excluded).
+Author game description: https://renato-grottesi.itch.io/onychophora
+Creator's explanation of crawler movement, connected soil settlement and later crawler settlement: https://itch.io/jam/lowrezjam-2018/rate/290152
+Historical original Godot version (GPLv3): https://github.com/renato-grottesi/onychophora/tree/a56aa6fb1d1693d25b77d4cd7bc3d9e33aa41281
+Only general factual mechanics, independently implemented. No original source, code, ROM/HEX, boards, sprites, graphics, branding, audio or music is used. All eight original boards, puzzle rules and code are Learning Rogue authored, with silent presentation. COPYING.txt is the exact reference MIT notice, not a claim that other original files or Godot work have that license. No endorsement implied.
