@@ -186,6 +186,18 @@ export const pocketDistributions = [
   { core: 'arcade/star-assembly-survey/core.wasm', required: true, notices: [
     'arcade/star-assembly-survey/COPYING.txt', 'arcade/star-assembly-survey/SOURCE.txt', 'arcade/star-assembly-survey/BUILD.txt',
   ]},
+  { core: 'arcade/soil-link-survey/core.wasm', required: true, notices: [
+    'arcade/soil-link-survey/COPYING.txt', 'arcade/soil-link-survey/SOURCE.txt', 'arcade/soil-link-survey/BUILD.txt',
+  ]},
+  { core: 'arcade/restoring-floor-courier/core.wasm', required: true, notices: [
+    'arcade/restoring-floor-courier/COPYING.txt', 'arcade/restoring-floor-courier/SOURCE.txt', 'arcade/restoring-floor-courier/BUILD.txt',
+  ]},
+  { core: 'arcade/foliage-observation-album/core.wasm', required: true, notices: [
+    'arcade/foliage-observation-album/COPYING.txt', 'arcade/foliage-observation-album/SOURCE.txt', 'arcade/foliage-observation-album/BUILD.txt',
+  ]},
+  { core: 'arcade/trolley-brake-trial/core.wasm', required: true, notices: [
+    'arcade/trolley-brake-trial/COPYING.txt', 'arcade/trolley-brake-trial/SOURCE.txt', 'arcade/trolley-brake-trial/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

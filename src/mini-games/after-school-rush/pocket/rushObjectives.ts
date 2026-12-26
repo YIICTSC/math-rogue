@@ -203,4 +203,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-dice-stack-archive": ["同じ印の6〜1を二組そろえよう。","Archive two matching runs, 6 to 1.","おなじ しるしで 6〜1を ふたくみ。"],
   "yard/pocket-specimen-hoist-workshop": ["重さの違う標本を回収しよう。","Retrieve specimens of varied weights.","おもさの ちがう ひょうほんを あつめよう。"],
   "yard/pocket-star-assembly-survey": ["部材を集め、観測を完了しよう。","Gather samples, complete the survey.","ぶひんを あつめ、かんそく クリア。"],
+  "lab/pocket-soil-link-survey": ["土を掘り、2地点を調べ出口へ。","Read two sites and reach the exit.","2ちてんを しらべ、でぐちへ。"],
+  "yard/pocket-restoring-floor-courier": ["ロボの荷物も集め、出口へ。","Recover all cargo and reach the exit.","ロボの にもつも あつめ、でぐちへ。"],
+  "yard/pocket-foliage-observation-album": ["静かに待ち、2種類を撮ろう。","Wait quietly; photograph two kinds.","じっと まって、2しゅるいを とろう。"],
+  "yard/pocket-trolley-brake-trial": ["札を集め、指定区間に止めよう。","Collect tags and stop in the marked zone.","ふだを あつめ、しるしに とまろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

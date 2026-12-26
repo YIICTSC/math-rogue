@@ -1,0 +1,6 @@
+Independent original C engine: vendor/learning-rogue-restoring-floor-courier/floor.c.
+Ubuntu 24.04 official test: install clang-19 and lld-19; do not fetch or compile upstream game source.
+sh scripts/build-restoring-floor-courier.sh public/arcade/restoring-floor-courier/core.wasm
+FLOOR_NATIVE=1 sh scripts/build-restoring-floor-courier.sh /tmp/floor-native
+node scripts/test-restoring-floor-native.mjs /tmp/floor-native public/arcade/restoring-floor-courier/core.wasm
+Repeat build and compare bytes. React actual Chromium/WebKit and touch proof scripts/test-restoring-floor-browser.mjs. Source facts and license SOURCE.txt and COPYING.txt. No audio creation.

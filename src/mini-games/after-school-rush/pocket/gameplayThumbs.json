@@ -1180,5 +1180,29 @@
     "bytes": 1396,
     "digest": "a6f9d1c6d9c44b91e2423a03c4fd604a3529d20b675c7025d21cf297d6905fee",
     "evidence": "Actual short mid-assembly JP LCD, genuine courier tag and one delivery, 0<assembly<assemblyGoal, a courier carrying a real token, player outside detector."
+  },
+  "lab/pocket-soil-link-survey": {
+    "file": "lab--pocket-soil-link-survey.webp",
+    "bytes": 532,
+    "digest": "97246fdca0e2c6c2a1d876988cdb3d09e7656ebe3a5c74b57a3610d692d8cf76",
+    "evidence": "Actual mid-settling short LCD after an actual cut: falling unsupported group, remaining anchored soil and two reading sites; native tick14, fallRounds1, fallCells7."
+  },
+  "yard/pocket-restoring-floor-courier": {
+    "file": "yard--pocket-restoring-floor-courier.webp",
+    "bytes": 2118,
+    "digest": "171a4551c78e72aae6c438fb2defead476882c43d4e8fcd1704f0cfc1c613ec8",
+    "evidence": "Actual short0 native age54, independently open timers97/102 and the bot's conserved cargo physically released into right aperture, botfall1; no duplicated cargo."
+  },
+  "yard/pocket-foliage-observation-album": {
+    "file": "yard--pocket-foliage-observation-album.webp",
+    "bytes": 1722,
+    "digest": "54f38e2d2ecc0f98eb57de84b37f70d09efb98fa26c2cd8896fa4b42daff6fd9",
+    "evidence": "Actual short habitat LCD with camera frame, foliage, photographed subject and remaining film, original independent visible-pixel and subject behavior system."
+  },
+  "yard/pocket-trolley-brake-trial": {
+    "file": "yard--pocket-trolley-brake-trial.webp",
+    "bytes": 430,
+    "digest": "439a8b1c09fb4c3aa1c1222b1004e54ecc81f14a2530bccd25ea81fecc3e8a45",
+    "evidence": "Actual short0 age22, cart x787 y111 v44; genuine A launch1–5 accepted edges and B held jump with apex150, one tag, two rails visible."
   }
 }

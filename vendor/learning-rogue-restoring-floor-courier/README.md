@@ -1,0 +1,2 @@
+# Restoring Floor Courier
+Independent fictional Learning Rogue sorting-floor game. Generic facts of temporary left/right openings, falling carrying robots, item restitution and exit. Entirely new boards, implementation, symbols, timing and balance. No source art, commercial levels, branding, music, ROM, graphics or original code. Shared C freestanding kernel, independent JS state oracle, silent cabinet. See public/arcade/restoring-floor-courier/SOURCE.txt.
