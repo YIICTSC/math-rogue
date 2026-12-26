@@ -1,0 +1,5 @@
+The independent native and WebAssembly simulator is under vendor/learning-rogue-star-assembly/.
+Build a reproducible WASM with clang/lld 19: sh scripts/build-star-assembly.sh public/arcade/star-assembly-survey/core.wasm
+Native: SURVEY_NATIVE=1 sh scripts/build-star-assembly.sh /tmp/survey-native
+Independent oracle and exact native/WASM trace: node scripts/test-star-assembly-native.mjs /tmp/survey-native public/arcade/star-assembly-survey/core.wasm
+Actual cabinet tests: SURVEY_ENGINE=chromium node scripts/test-star-assembly-browser.mjs (or webkit), after installing the project's frozen dependencies and relevant Playwright browser. The actual LCD thumbnail is lossless nearest-neighbor 2x of source pixels.

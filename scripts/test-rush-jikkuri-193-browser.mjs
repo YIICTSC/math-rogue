@@ -32,7 +32,8 @@ const expectedGoals={
 const only=process.env.POCKET_NATURAL_ONLY;
 const modes=only?batch193Modes.filter(m=>m.type===only):batch193Modes;
 assert(modes.length>0,'the independent new mode fixture must be present');
-const known=Object.values(EXPECTED_RUSH_SHELVES).flat();
+const later197=new Set(["yard/pocket-bit-signal-survey","lab/pocket-dice-stack-archive","yard/pocket-specimen-hoist-workshop","yard/pocket-star-assembly-survey"]);
+const known=Object.values(EXPECTED_RUSH_SHELVES).flat().filter(k=>!later197.has(k));
 const newKeys=new Set(batch193Modes.map(m=>m.id));
 const prior=known.filter(k=>!newKeys.has(k));
 assert.equal(prior.length,189,'preserve every old entry in a configured archive');

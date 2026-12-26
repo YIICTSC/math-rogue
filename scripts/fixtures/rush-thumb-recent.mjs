@@ -3383,6 +3383,150 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "yard/pocket-bit-signal-survey",
+ "shell": ".bit-signal-survey",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-bit-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-bit-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual English pocket short seed0 after one accepted digit, second real moving packet read-ready at age (cycle+1)*period+ceil(72*period/112); actual native LCD.",
+ "witness": {
+  "attr": "data-bit-reads",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch197Replay": "bitsignal"
+},
+ {
+ "id": "lab/pocket-dice-stack-archive",
+ "shell": ".dice-stack-archive",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-dice-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-dice-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short kana original LCD, two transfers, one sealed archive, three carried values [4,3,2] while selected row0 col2; real held suffix and shelf marks.",
+ "witness": {
+  "attr": "data-dice-load",
+  "values": [
+   "3"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 120,
+   "after": 0
+  }
+ ],
+ "batch197Replay": "dicearchive"
+},
+ {
+ "id": "yard/pocket-specimen-hoist-workshop",
+ "shell": ".specimen-hoist-workshop",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-hoist-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-hoist-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short variant0 JP pocket LCD, age143 credit3 returned1 heavy0, load1 attached to cable reach34 after first light return and second real cast.",
+ "witness": {
+  "attr": "data-hoist-load",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch197Replay": "specimenhoist",
+ "exactStart": true,
+ "tickAttr": "data-hoist-age"
+},
+ {
+ "id": "yard/pocket-star-assembly-survey",
+ "shell": ".star-assembly-survey",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-survey-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-survey-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short mid-assembly JP LCD, genuine courier tag and one delivery, 0<assembly<assemblyGoal, a courier carrying a real token, player outside detector.",
+ "witness": {
+  "attr": "data-survey-own",
+  "min": 1
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch197Replay": "starassembly"
+},
+ {
  "id": "lab/pocket-dividing-pond-lab",
  "shell": ".dividing-pond-lab",
  "mode": "short",

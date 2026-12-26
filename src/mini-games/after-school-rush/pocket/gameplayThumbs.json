@@ -1156,5 +1156,29 @@
     "digest": "56122c927c5b400e0965b6633af9d32fd25fffc6c147dd2d8352032b9d867374",
     "bytes": 1530,
     "evidence": "Actual 390×844 short original JP LCD: finite brake used, two real blocks landed, live wind sway, third block falling before contact. Official nearest2x."
+  },
+  "yard/pocket-bit-signal-survey": {
+    "file": "yard--pocket-bit-signal-survey.webp",
+    "bytes": 456,
+    "digest": "7e17bad17fdd312cdb81c5360379872bc19a164b004b046f7947100651d837e4",
+    "evidence": "Actual English pocket short seed0 after one accepted digit, second real moving packet read-ready at age (cycle+1)*period+ceil(72*period/112); actual native LCD."
+  },
+  "lab/pocket-dice-stack-archive": {
+    "file": "lab--pocket-dice-stack-archive.webp",
+    "bytes": 1334,
+    "digest": "8ce56ed660cb458ebb6d3a8ca08bbb5cedd32ab7ec5eaeed111f1101451f5159",
+    "evidence": "Actual short kana original LCD, two transfers, one sealed archive, three carried values [4,3,2] while selected row0 col2; real held suffix and shelf marks."
+  },
+  "yard/pocket-specimen-hoist-workshop": {
+    "file": "yard--pocket-specimen-hoist-workshop.webp",
+    "bytes": 1718,
+    "digest": "f21b64d38c0e06e1befc09ba76a3f36581e1f4200aa13e90c630537e8904e4b1",
+    "evidence": "Actual short variant0 JP pocket LCD, age143 credit3 returned1 heavy0, load1 attached to cable reach34 after first light return and second real cast."
+  },
+  "yard/pocket-star-assembly-survey": {
+    "file": "yard--pocket-star-assembly-survey.webp",
+    "bytes": 1396,
+    "digest": "a6f9d1c6d9c44b91e2423a03c4fd604a3529d20b675c7025d21cf297d6905fee",
+    "evidence": "Actual short mid-assembly JP LCD, genuine courier tag and one delivery, 0<assembly<assemblyGoal, a courier carrying a real token, player outside detector."
   }
 }

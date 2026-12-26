@@ -1,0 +1,7 @@
+Dice Stack Archive / 数骰子束の整理棚
+Entirely original Learning Rogue program, layouts, artwork, labels and rules parameters.
+Factual inspiration: Dice Solitaire by zerkerX, a public Arduboy work. Exact reference https://github.com/zerkerX/DiceSolitaire/tree/2c710d8ff80b05a06521155d94dd250d3cb1faab
+Pinned Readme.md blob 26e5db2a383966b845482ce14abc1ba4dfa80bbc
+Pinned LICENSE blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 (GPLv3).
+Only general rule facts from the public Readme were used: five shelves, two classes of numbered cubes, move the whole suffix from any selected position, check the matching descending destination, collapse a complete descending 6–1 sequence into a sealed base record, and do not place onto an archive-only shelf. No stock, no foundations and no rolling, stakes or prizes of monetary value.
+Original new data, artwork, code, authored layouts and solver at vendor/learning-rogue-dice-archive/dice.c and src/mini-games/after-school-rush/pocket/dice-stack-archive/. No upstream source code, expressive text, assets, levels, fonts, sound, music, ROM or brand incorporated. Reference COPYING is retained only as provenance for the public source work, not a claim of copied GPL code. Gameplay is silent.
