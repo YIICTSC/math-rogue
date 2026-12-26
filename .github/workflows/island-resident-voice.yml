@@ -56,6 +56,7 @@ jobs:
             node "scripts/test-gakuro-island-resident-$suite.mjs"
           done
       - run: node scripts/test-conversation-clear-speech.mjs
+      - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-rpg-resident-voice.mjs
       - run: |
           node scripts/test-gakuro-island-friendship.mjs
