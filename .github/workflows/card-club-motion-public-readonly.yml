@@ -1,0 +1,45 @@
+name: Read-only live Card Club animated tutorial proof
+on:
+  push:
+    branches: ['codex/card-club-motion-public-readonly']
+permissions:
+  contents: read
+concurrency:
+  group: live-card-club-motion-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public:
+    name: Exact published bytes and fresh normal animated tutorial entry
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/public-card-motion-proof
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exact published manifests, visual data, CSS and protected media metadata
+        run: |
+          export PUBLIC_OUTPUT="$GITHUB_WORKSPACE/public-proof"
+          node scripts/public-card-motion-proof/http-proof.mjs
+      - name: Install the pinned test browser in isolation
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/card-motion-qa"
+          cp scripts/public-card-motion-proof/ui-proof.mjs "$RUNNER_TEMP/card-motion-qa/"
+          npm install --prefix "$RUNNER_TEMP/card-motion-qa" --no-audit --no-fund --save-exact playwright@1.61.1
+          "$RUNNER_TEMP/card-motion-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Actual anonymous entry, three-card order, groups, voice, mute and return
+        if: always()
+        run: |
+          export PUBLIC_OUTPUT="$GITHUB_WORKSPACE/public-proof"
+          node "$RUNNER_TEMP/card-motion-qa/ui-proof.mjs"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-motion-actual-public-proof
+          path: public-proof
+          if-no-files-found: ignore
