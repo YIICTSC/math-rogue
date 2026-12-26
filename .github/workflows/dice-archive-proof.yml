@@ -1,0 +1,103 @@
+name: Dice Stack Archive independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-dice-archive-195']
+permissions:
+  contents: read
+concurrency:
+  group: dice-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-dice-archive
+            public/arcade/dice-stack-archive
+            scripts/build-dice-archive.sh
+            scripts/test-dice-archive-core.mjs
+            scripts/fixtures/dice-archive-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned factual README reference and exact core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/zerkerX/DiceSolitaire/2c710d8ff80b05a06521155d94dd250d3cb1faab
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/dice-license"
+          curl -fsSL --retry 2 "$u/Readme.md" -o "$RUNNER_TEMP/dice-readme"
+          test "$(git hash-object "$RUNNER_TEMP/dice-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          test "$(git hash-object "$RUNNER_TEMP/dice-readme")" = 26e5db2a383966b845482ce14abc1ba4dfa80bbc
+          cmp "$RUNNER_TEMP/dice-license" public/arcade/dice-stack-archive/COPYING.txt
+          grep -F 26e5db2a383966b845482ce14abc1ba4dfa80bbc public/arcade/dice-stack-archive/SOURCE.txt
+          sh scripts/build-dice-archive.sh "$RUNNER_TEMP/dice.wasm"
+          sh scripts/build-dice-archive.sh "$RUNNER_TEMP/dice-repeat.wasm"
+          cmp "$RUNNER_TEMP/dice.wasm" "$RUNNER_TEMP/dice-repeat.wasm"
+          DICE_NATIVE=1 sh scripts/build-dice-archive.sh "$RUNNER_TEMP/dice-native"
+          node scripts/test-dice-archive-core.mjs "$RUNNER_TEMP/dice-native" "$RUNNER_TEMP/dice.wasm"
+          if [ -f public/arcade/dice-stack-archive/core.wasm ]; then
+            cmp "$RUNNER_TEMP/dice.wasm" public/arcade/dice-stack-archive/core.wasm
+          else
+            printf 'DICE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/dice.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/dice.wasm"
+          git hash-object "$RUNNER_TEMP/dice.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-dice-archive/
+            /public/arcade/dice-stack-archive/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dice-stack-archive.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/dice-stack-archive/DiceStackArchive.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual whole suffix transfers, compressed archives, genuine failure, restored board and eight live levels
+        run: |
+          set -euo pipefail
+          sh scripts/build-dice-archive.sh "$RUNNER_TEMP/dice-screen.wasm"
+          if [ -f public/arcade/dice-stack-archive/core.wasm ]; then cmp "$RUNNER_TEMP/dice-screen.wasm" public/arcade/dice-stack-archive/core.wasm; else export DICE_TEMP_WASM="$RUNNER_TEMP/dice-screen.wasm"; fi
+          node scripts/test-dice-archive-browser.mjs
+          if [ "$DICE_ENGINE" = chromium ]; then
+            thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dice-stack-archive.webp
+            real=dice-proof/lab--pocket-dice-stack-archive.webp
+            test -s "$real"
+            if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'DICE_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+            sha256sum "$real"
+            git hash-object "$real"
+          fi
+        env:
+          DICE_ENGINE: ${{ matrix.engine }}
+          DICE_PROOF: dice-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dice-proof-${{ matrix.engine }}
+          path: dice-proof
+          if-no-files-found: ignore
+# Isolated test only: no release, no deployment, no main update.
