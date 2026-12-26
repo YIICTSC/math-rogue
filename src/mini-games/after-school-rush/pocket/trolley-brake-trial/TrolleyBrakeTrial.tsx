@@ -122,7 +122,8 @@ export function TrolleyBrakeTrial({embedded=false,paused=false,palette='original
     }
     frame=requestAnimationFrame(poll);
    }
-   frame=requestAnimationFrame(poll);
+   // Start the physical clock when the core becomes ready; do not discard the first RAF interval on a cold launch.
+   last=performance.now();frame=requestAnimationFrame(poll);
   }).catch(()=>{if(!abort.signal.aborted)setStatus('error');});
   return()=>{abort.abort();cancelAnimationFrame(frame);machine.current.core=undefined;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[coreUrl,short,variant,attempt]);
