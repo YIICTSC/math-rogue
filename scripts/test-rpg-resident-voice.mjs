@@ -8,7 +8,7 @@ class Context {
   state = 'running'; currentTime = 0; destination = {};
   resume() {this.state='running';return Promise.resolve();}
   createBuffer(channels,length,sampleRate) {const data=new Float32Array(length);return {duration:length/sampleRate,getChannelData:()=>data};}
-  createBufferSource() {const s={connect(){},disconnect(){this.disconnected=true;},start(){this.started=true;},stop(){this.stopped=true;}};sources.push(s);return s;}
+  createBufferSource() {const s={playbackRate:{value:1},connect(){},disconnect(){this.disconnected=true;},start(){this.started=true;},stop(){this.stopped=true;}};sources.push(s);return s;}
   createGain() {const g={gain:{value:0,setTargetAtTime(v){this.value=v;}},connect(){},disconnect(){this.disconnected=true;}};gains.push(g);return g;}
 }
 globalThis.window = {AudioContext:Context};
