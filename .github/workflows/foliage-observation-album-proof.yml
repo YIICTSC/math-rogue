@@ -54,8 +54,8 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            src/mini-games/arduboy
-            src/mini-games/after-school-rush/pocket/foliage-observation-album
+            .agents
+            src
             public/arcade/foliage-observation-album
             public/sprites/after-school-rush/gameplay-thumbs
             vendor/jaychugstein-foliage-observation
@@ -95,8 +95,8 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            src/mini-games/arduboy
-            src/mini-games/after-school-rush/pocket/foliage-observation-album
+            .agents
+            src
             public/arcade/foliage-observation-album
             vendor/jaychugstein-foliage-observation
             scripts
