@@ -1,0 +1,84 @@
+name: Five-Path Blockade licensed inspiration and handheld proof
+on:
+  push:
+    branches: ['codex/rush-five-path-blockade-191']
+    paths:
+      - '.github/workflows/five-path-blockade-proof.yml'
+      - 'vendor/learning-rogue-five-path-blockade/**'
+      - 'public/arcade/five-path-blockade/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-five-path-blockade.webp'
+      - 'src/mini-games/after-school-rush/pocket/five-path-blockade/**'
+      - 'scripts/build-five-path-blockade.sh'
+      - 'scripts/test-five-path-blockade-*.mjs'
+      - 'scripts/fixtures/five-path-blockade-rush-driver.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: five-path-blockade-proof
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-five-path-blockade
+            public/arcade/five-path-blockade
+            scripts/build-five-path-blockade.sh
+            scripts/test-five-path-blockade-native.mjs
+            scripts/fixtures/five-path-blockade-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact original license and factual rule documentation only
+        run: |
+          set -eu
+          u=https://raw.githubusercontent.com/databhor/PongHauKi/bcbc762078cc05db5d02458498eaea7a7be5d297
+          curl -fsSL --retry 3 --retry-all-errors "$u/LICENSE" -o "$RUNNER_TEMP/five-license"
+          curl -fsSL --retry 3 --retry-all-errors "$u/README.md" -o "$RUNNER_TEMP/five-rules"
+          test "$(git hash-object "$RUNNER_TEMP/five-license")" = 30e657c38e13a7cbb09b7c81075402dff6c4dc7f
+          test "$(git hash-object "$RUNNER_TEMP/five-rules")" = bf8d06d86b1da69ad330a79d3c1623e64a4fd107
+          cmp "$RUNNER_TEMP/five-license" public/arcade/five-path-blockade/COPYING.txt
+      - name: Native and reproducible WASM independent retrograde gameplay proof
+        run: |
+          set -eu
+          sh scripts/build-five-path-blockade.sh "$RUNNER_TEMP/five-a.wasm"
+          sh scripts/build-five-path-blockade.sh "$RUNNER_TEMP/five-b.wasm"
+          cmp "$RUNNER_TEMP/five-a.wasm" "$RUNNER_TEMP/five-b.wasm"
+          cmp "$RUNNER_TEMP/five-a.wasm" public/arcade/five-path-blockade/core.wasm
+          FIVE_NATIVE=1 sh scripts/build-five-path-blockade.sh "$RUNNER_TEMP/five-native"
+          node scripts/test-five-path-blockade-native.mjs "$RUNNER_TEMP/five-native" "$RUNNER_TEMP/five-a.wasm"
+          sha256sum "$RUNNER_TEMP/five-a.wasm"
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with: {node-version: 22, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - name: Type-check the isolated cabinet
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/five-path-blockade/FivePathBlockade.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Actual board play, true loss/draw, saved position, and gameplay LCD
+        env:
+          FIVE_ENGINE: ${{ matrix.browser }}
+          FIVE_PROOF: five-proof
+          FIVE_VERIFY_THUMB: 1
+        run: node scripts/test-five-path-blockade-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: five-path-blockade-${{ matrix.browser }}
+          path: five-proof
+          if-no-files-found: ignore
