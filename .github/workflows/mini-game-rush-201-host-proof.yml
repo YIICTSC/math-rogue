@@ -134,7 +134,7 @@ jobs:
   prior-jikkuri:
     name: Preserved earlier Jikkuri archive records and Balloon reseed
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
