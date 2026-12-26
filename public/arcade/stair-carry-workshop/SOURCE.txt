@@ -1,0 +1,10 @@
+Stair Carry Workshop / 積み段の運搬小屋
+Entirely original Learning Rogue program, levels, graphics, interface and rules parameters.
+Factual inspiration: the hand-carried block staircase concept documented in the Block Dude public Arduboy adaptation by Albert Filice, 2015. Albert Filice's independent port is BSD-2-Clause; it does not establish permission to distribute another edition's program, music or expressive content.
+Verified reference: https://github.com/albertfilice/arduboy-block-dude/tree/99926d2ce0a73100ac6a9353997f3de4ab431819
+Pinned tree f6e8e4dbe64b43da785c0cad3262982b71ebb011
+README blob 872a9f843d756778d1020f456db6346f06519967
+LICENSE blob 942c3f734b4bf504f4b53ee40e1fe62d5bada64b
+Primary publisher factual operational description: https://detachedsolutions.com/puzzpack/blockdude.php
+The factual concept is one carried adjacent block moved into a usable stair, allowing a one-height climb. The port's COPYING text is retained for provenance only; no port or TI/Detached code, levels, graphics, names of characters, fonts, sounds, music, ROM, or other original expression is incorporated. No original level solutions were used; all eight height maps were independently designed and proved by a separate state-space search. Gameplay is silent.
+Original cabin assets and core are at vendor/learning-rogue-stair-carry/carry.c and src/mini-games/after-school-rush/pocket/stair-carry-workshop/.

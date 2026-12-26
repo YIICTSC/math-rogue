@@ -195,4 +195,8 @@ export const RUSH_OBJECTIVES = {
   "lab/pocket-timed-signal-junction": ["信号の道筋と時間差を調整し、指定順に届けよう。","Route signals to arrive in order.","みちと じかんを あわせて、とどけよう。"],
   "lab/pocket-knight-caravan-crossing": ["すべての旅駒を向こう端へ。","Guide every courier to its far gate.","すべての たびごまを むこうへ。"],
   "lab/pocket-symmetry-ring-workshop": ["同じ文様を対称に重ね、輪紋を作ろう。","Match patterns to form a symmetric ring.","おなじ もようを さゆうで かさね、わを しあげよう。"],
+  "lab/pocket-dividing-pond-lab": ["観察球を囲み、池を区切ろう。","Divide the pond around the beads.","たまを かこみ、いけを わけよう。"],
+  "yard/pocket-five-path-blockade": ["相手の駒の動きをふさごう。","Block the opponent's stones.","あいての こまを ふさごう。"],
+  "lab/pocket-stair-carry-workshop": ["木箱で足場を作り、出口へ。","Carry boxes and reach the exit.","はこで あしばを つくり、でぐちへ。"],
+  "yard/pocket-wind-sway-tower-lab": ["揺れを読み、観測塔を完成させよう。","Build a stable tower.","ゆれを よみ、とうを つくろう。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

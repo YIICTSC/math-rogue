@@ -1,0 +1,15 @@
+Five-Path Blockade / ポンハウキ 五つ路のふさぎ合い
+Learning Rogue original graphical, software and tactical arrangement.
+Reference: PongHauKi (Arduboy), databhor (2024), pinned bcbc762078cc05db5d02458498eaea7a7be5d297, tree f4087527dcfd29598fca40b7439e5ac0353471b7.
+https://github.com/databhor/PongHauKi/blob/bcbc762078cc05db5d02458498eaea7a7be5d297/README.md
+README Git blob bf8d06d86b1da69ad330a79d3c1623e64a4fd107
+LICENSE Git blob 30e657c38e13a7cbb09b7c81075402dff6c4dc7f (MIT and the separately listed BSD-3 Font4x6 notice).
+https://github.com/databhor/PongHauKi/blob/bcbc762078cc05db5d02458498eaea7a7be5d297/LICENSE
+
+Traditional game facts independently verified:
+Penn Museum object 17833, Korean Umul Gonu, recorded in 1893; the collection also identifies the Chinese historical name Pong Hau K'i.
+https://collections.penn.museum/collections/object/265287
+UC Berkeley GamesCrafters formal facts: five nodes, classic seven edges, one vacant node, a legal slide along an edge, win by opponent's immobilization.
+https://gamescrafters.berkeley.edu/games.php?game=ponghauki
+
+This is an original implementation informed only by those factual rules: five nodes, two stones per side, one vacancy, alternating legal slide into the vacancy, no capture. Eight short blockade starts and eight full independent tactical boards; traditional seven-edge graph free CPU and local pass-and-play modes. Different initial positions/edge layouts made for this edition, deterministic exact legal CPU search, explicitly documented threefold position-and-turn repetition or 64-move draw (not a historical rule claim). No upstream game source, ROM, font, sound, original art, museum object image, branding, or board graphics were acquired or reused. No endorsement implied. COPYING.txt reproduces the upstream project's entire license for provenance; its separate Font4x6 notice is included for completeness, though Font4x6 itself is not used. Learning Rogue's own shared pixel kana and original geometric marks render the LCD. Silent game: no generated or imported music/SE.

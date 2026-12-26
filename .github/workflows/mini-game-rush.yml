@@ -29,6 +29,12 @@ on:
       - 'scripts/fixtures/rush-181-batch.mjs'
       - 'scripts/fixtures/rush-185-batch.mjs'
       - 'scripts/fixtures/rush-189-batch.mjs'
+      - 'scripts/fixtures/rush-193-batch.mjs'
+      - 'scripts/fixtures/dividing-pond-driver.mjs'
+      - 'scripts/fixtures/dividing-pond-reference.mjs'
+      - 'scripts/fixtures/five-path-blockade-rush-driver.mjs'
+      - 'scripts/fixtures/stair-carry-driver.mjs'
+      - 'scripts/fixtures/wind-sway-driver.mjs'
       - 'scripts/fixtures/klein-corridor-driver.mjs'
       - 'scripts/fixtures/timed-signal-driver.mjs'
       - 'scripts/fixtures/knight-caravan-driver.mjs'
@@ -726,7 +732,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The full modulo partition retains 1300 real paths (216 or 217 each).
+        # The full modulo partition retains 1332 real paths (222 each).
         shard: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     env:
       NODE_OPTIONS: --max-old-space-size=4096

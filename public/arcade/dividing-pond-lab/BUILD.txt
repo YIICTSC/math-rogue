@@ -1,0 +1,5 @@
+Independent native/WASM kernel: vendor/learning-rogue-dividing-pond-lab/pond.c
+Build reproducibly: sh scripts/build-dividing-pond-lab.sh public/arcade/dividing-pond-lab/core.wasm
+Official build toolchain: clang and lld 19, wasm32, freestanding, no imports, stripped, export pond_begin, pond_tick, pond_get, pond_cell, pond_bead. Native trace: POND_NATIVE=1 sh scripts/build-dividing-pond-lab.sh /tmp/pond-trace
+Test: node scripts/test-dividing-pond-native.mjs /tmp/pond-trace public/arcade/dividing-pond-lab/core.wasm
+The browser fixture tests physical control, rendered LCD, three actual locales and the lossless nearest-neighbor 256×128 real gameplay thumbnail. The user-owned GAKURO POCKET shell is reused. Silent; no source music or sound assets.

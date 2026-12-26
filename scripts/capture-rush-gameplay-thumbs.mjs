@@ -8,6 +8,7 @@ import {createServer} from 'vite';
 import sharp from 'sharp';
 import {legacyThumbRecipes} from './fixtures/rush-thumb-legacy.mjs';
 import {recentThumbRecipes} from './fixtures/rush-thumb-recent.mjs';
+import {fields as windProofFields,projectedOffset,makeWindDriver} from './fixtures/wind-sway-driver.mjs';
 
 const output=process.env.RUSH_CAPTURE_OUTPUT??'tmp/rush-gameplay-thumbs',f=process.env.RUSH_CAPTURE_ONLY?.split(',').filter(Boolean);
 const shard=/^(\d+)\/(\d+)$/.exec(process.env.RUSH_CAPTURE_SHARD||'1/1');
@@ -23,8 +24,8 @@ const out=new Map();
 const selected=recipes.filter(r=>!f||f.includes(r.id)||f.includes(r.id.split('/')[1])).filter((_,i)=>i%(+shard[2])===+shard[1]-1);
 assert(selected.length,'no matching recipes');
 const canonical=process.env.RUSH_CAPTURE_CANONICAL==='1';
-const exactIds=new Set(["yard/pocket-klein-corridor-trail","lab/pocket-timed-signal-junction","lab/pocket-knight-caravan-crossing","lab/pocket-symmetry-ring-workshop"]);
-if(canonical)assert(f?.length&&selected.every(r=>exactIds.has(r.id)&&['pocket','original'].includes(r.palette)),'canonical replay is opt-in only for the four verified 186–189 recipes');
+const exactIds=new Set(["yard/pocket-klein-corridor-trail","lab/pocket-timed-signal-junction","lab/pocket-knight-caravan-crossing","lab/pocket-symmetry-ring-workshop","lab/pocket-dividing-pond-lab","yard/pocket-five-path-blockade","lab/pocket-stair-carry-workshop"]);
+if(canonical)assert(f?.length&&selected.every(r=>exactIds.has(r.id)&&['pocket','original'].includes(r.palette)),'canonical replay is opt-in only for the explicitly verified 186–193 recipes');
 const work=await mkdtemp(join(tmpdir(),'rush-gameplay-thumb-'));
 await mkdir(output,{recursive:true});
 const route='/rush-capture', entry='.rush-gameplay-capture-'+basename(work)+'.tsx';
@@ -38,15 +39,15 @@ const fixture=[
  "const status={id:null,ends:[],ready:0,entries:[],failure:null,open:null};",
  "Object.assign(window,{__rushCapture:status});",
  "const onPlayable=()=>status.ready++;const onTrialEnd=result=>status.ends.push(result);",
- "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);const mount=createRoot(document.getElementById('root'));let serial=0;status.open=({id,mode,language,seed=1})=>{const embedded=mode!=='full', languageMode=language??'JAPANESE';localStorage.clear();sessionStorage.clear();status.id=id;status.ends=[];status.ready=0;mount.render(<div className='asr-root' data-rush-capture-id={id} key={++serial}><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);};}).catch(error=>{status.failure=String(error);console.error(error);});"
+ "Promise.all([import('./src/mini-games/after-school-rush/pocket/LicensedPocketGame'),import('./src/mini-games/after-school-rush/pocket/spire/SpirePilot'),import('./src/mini-games/after-school-rush/pocket/genreCatalog')]).then(([{LicensedPocketGame},{SpirePilot},{pocketList}])=>{status.entries=pocketList().map(e=>e.key);const mount=createRoot(document.getElementById('root'));let serial=0;status.open=({id,mode,language,seed=1,exactStart=false})=>{const embedded=mode!=='full', languageMode=language??'JAPANESE';localStorage.clear();sessionStorage.clear();status.id=id;status.ends=[];status.ready=0;const serialKey=++serial;const render=paused=>mount.render(<div className='asr-root' data-rush-capture-id={id} key={serialKey}><div className='asr-native-cabinet'><div className='asr-cabinet-content'>{id==='roof/hopper-spire-pilot'?<SpirePilot onBack={()=>{}} embedded={embedded} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>:<LicensedPocketGame id={id} onBack={()=>{}} embedded={embedded} paused={paused} palette='pocket' seed={seed} languageMode={languageMode} onPlayable={onPlayable} onTrialEnd={onTrialEnd}/>}</div></div></div>);status.resume=()=>render(false);render(exactStart);};}).catch(error=>{status.failure=String(error);console.error(error);});"
 ].join('\n');
 try{
  let generatedFixture=fixture;
  if(canonical){
   const before="palette='pocket' seed={seed} languageMode={languageMode}";
   assert.equal(fixture.split(before).length,3,'two exact cabinet palette defaults');
-  assert(fixture.includes("status.open=({id,mode,language,seed=1})"));
-  generatedFixture=fixture.replace("status.open=({id,mode,language,seed=1})","status.open=({id,mode,language,palette='pocket',seed=1})").replaceAll(before,"palette={palette} seed={seed} languageMode={languageMode}");
+  assert(fixture.includes("status.open=({id,mode,language,seed=1,exactStart=false})"));
+  generatedFixture=fixture.replace("status.open=({id,mode,language,seed=1,exactStart=false})","status.open=({id,mode,language,palette='pocket',seed=1,exactStart=false})").replaceAll(before,"palette={palette} seed={seed} languageMode={languageMode}");
  }
  await writeFile(entry,generatedFixture,{flag:'wx'});
  vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',cacheDir:join(work,'vite-cache'),
@@ -81,8 +82,8 @@ try{
   running=r.id;errors=[];
   try{
    assert(registered.includes(r.id),'active title in live registry '+r.id);
-   if(canonical)await p.evaluate(({id,mode,language,palette,seed})=>window.__rushCapture.open({id,mode,language,palette,seed}),r);
-   else await p.evaluate(({id,mode,language,seed})=>window.__rushCapture.open({id,mode,language,seed}),r);
+   if(canonical)await p.evaluate(({id,mode,language,palette,seed,exactStart})=>window.__rushCapture.open({id,mode,language,palette,seed,exactStart}),r);
+   else await p.evaluate(({id,mode,language,seed,exactStart})=>window.__rushCapture.open({id,mode,language,seed,exactStart}),r);
    const mount=p.locator('[data-rush-capture-id="'+r.id+'"]');
    for(let attempt=0;attempt<40&&!await mount.count();attempt++){await p.clock.runFor(25);await new Promise(r=>setTimeout(r,5));}
    assert(await mount.count(),'fresh real cabinet did not mount '+r.id);
@@ -91,6 +92,7 @@ try{
    const advance=ms=>p.clock.runFor(ms);
    const runUntil=async(fn,limit=8500)=>{for(let total=0;total<limit;total+=40){if(await fn())return;await advance(40);await new Promise(r=>setTimeout(r,4));}throw Error('cabinet did not reach measurable state: '+r.id);};
    await runUntil(async()=>await lcd.isVisible()&&(!(r.ready?.attr)||(await host.count()&&await host.getAttribute(r.ready.attr)===r.ready.equals)));
+   if(r.exactStart){await runUntil(async()=>{const a=await host.getAttribute(r.tickAttr);return a==='0';});await p.evaluate(()=>window.__rushCapture.resume());await new Promise(r=>setTimeout(r,35));}
    await advance(r.initialMs??120);
    await runUntil(async()=>await p.evaluate(()=>{const root=document.querySelector('.asr-cabinet-content');return !!root?.querySelector('button:not([disabled]),[role=button]:not([aria-disabled=true])');}));
    const hardware=lcd.locator('canvas').first();
@@ -117,7 +119,11 @@ try{
    };
    const at=r.keep??r.input.length;
    let taken,changed;
-   for(const [idx,s] of r.input.entries()){
+   if(r.windReplay){
+    const probe=()=>host.evaluate((el,f)=>Object.fromEntries(f.map(k=>[k,Number(el.getAttribute('data-wind-'+k.replace(/[A-Z]/g,x=>'-'+x.toLowerCase())))])),windProofFields);
+    async function tick(_held=0,edge=0){if(edge){const k=edge===16?'z':'x';await p.keyboard.down(k);await p.keyboard.up(k);}const before=await probe();for(let j=0;j<5;j++){await advance(17);const s=await probe();if(s.age!==before.age||s.phase!==before.phase){assert(s.age<=before.age+1);return s;}}return probe();}
+    const d=makeWindDriver(probe,tick);if(r.windWarmup!==undefined)await d.wait(q=>q.age===r.windWarmup);await p.keyboard.down('x');await advance(136);await p.keyboard.up('x');await d.wait(q=>!q.fall&&!q.settle&&Math.abs(projectedOffset(q))<=2);const first=await d.drop();assert.equal(first.after.level,1);const second=await d.drop();assert.equal(second.after.level,2);const sway=second.after.sway;await d.wait(q=>q.sway!==sway,60);await d.wait(q=>!q.fall&&!q.settle&&Math.abs(projectedOffset(q))<=2);const active=await tick(16,16);assert.equal(active.fall,1);taken=await snap();
+   }else for(const [idx,s] of r.input.entries()){
     await step(s);
     if(idx+1===at){taken=await snap();break;}
    }
@@ -140,7 +146,7 @@ try{
     assert.deepEqual([replay.info.width,replay.info.height,replay.info.channels],[256,128,4]);
     for(let y=0;y<128;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4,j=(Math.floor(y/2)*128+Math.floor(x/2))*4;assert(replay.data.subarray(i,i+4).equals(source.data.subarray(j,j+4)),'exact nearest actual LCD RGBA');}
     const published=await readFile('public/sprites/after-school-rush/gameplay-thumbs/'+r.id.replace('/','--')+'.webp');
-    assert.deepEqual(result,published,'canonical replay reproduces the independently proven official packaged bytes '+r.id);
+    if(!result.equals(published)){const expected=await sharp(published).ensureAlpha().raw().toBuffer();let diff=0,nonText=0;for(let y=0;y<128;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;if(!replay.data.subarray(i,i+4).equals(expected.subarray(i,i+4))){diff++;if(y>=22&&y<116&&!(x<76&&y>=70&&y<104))nonText++;}}console.error('RUSH_CANONICAL_DIFFERENCE',r.id,diff,nonText,digest(result),digest(published));}assert(result.equals(published),'canonical replay must reproduce exact independently verified official bytes '+r.id);
     console.log('RUSH_CANONICAL_RGBA '+r.id+' '+digest(result)+' '+replay.data.length+' exact bytes');
    }else{
     result=await sharp(taken).resize(256,128,{fit:'fill',kernel:'nearest'}).webp({quality:83,effort:4}).toBuffer();
