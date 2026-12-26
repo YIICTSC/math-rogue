@@ -1,0 +1,2 @@
+# Wall-Latch Survey
+Independent noncombat school exercise using physical sidewall contact, stationary attachment, away departure, bounded flight, distinct paper observation marks and a landing mat. No upstream implementation, level, art, audio, combat, device or ROM is included. Native and freestanding WASM use the same new C17 rule core. Positions are integer eighth-pixels; proof uses an independently written JS reference.
