@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import HeroBuilder from "../HeroBuilder";
 import ConversationVoiceSettings from "../ConversationVoiceSettings";
+import {createdResidentChibiProfile} from "../residentChibi";
 import { DEFAULT_CONVERSATION_VOICE } from "../conversationVoice";
 import { RESIDENTS, PERSONALITIES, copy } from "./catalog";
 import type { World, Action } from "../engine";
@@ -110,6 +111,7 @@ export default function ResidentBuilder({
           "じゅうみんのかいわおんせい",
         )}
         voice={voice}
+        residentProfile={createdResidentChibiProfile(hero?.portrait || portrait,hero || undefined,personality,voice)}
         onChange={setVoice}
         languageMode={languageMode}
       />

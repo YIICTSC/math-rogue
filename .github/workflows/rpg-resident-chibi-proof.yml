@@ -1,0 +1,76 @@
+name: RPG resident ChibiTTS checks
+on:
+  push:
+    branches: ['codex/rpg-resident-chibi']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rpg-resident-chibi-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  state:
+    name: Types, authored lines, save and real online residents
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-rpg-resident-chibi-state.mjs
+      - run: node scripts/test-rpg-world-save.mjs
+      - run: pnpm run server:build
+      - run: node scripts/test-rpg-resident-chibi-network.mjs
+  chromium:
+    name: Actual Chibi PCM, RPG encounter and retained voice regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-resident-chibi.mjs
+      - run: node scripts/test-rpg-resident-chibi-browser.mjs
+      - run: node scripts/test-rpg-conversation-voice.mjs
+      - run: node scripts/test-rpg-resident-voice.mjs
+      - run: node scripts/test-kotoba-chibi.mjs
+  webkit:
+    name: Actual Chibi PCM and RPG encounter in WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: RPG_CHIBI_ENGINE=webkit node scripts/test-rpg-resident-chibi.mjs
+      - run: RPG_CHIBI_ENGINE=webkit node scripts/test-rpg-resident-chibi-browser.mjs
