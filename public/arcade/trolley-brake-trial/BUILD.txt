@@ -1,0 +1,8 @@
+Independent native/WASM proof, Ubuntu 24.04, clang/lld 19.
+From Learning Rogue root:
+  sh scripts/build-trolley-brake-trial.sh /tmp/trolley.wasm
+  TROLLEY_NATIVE=1 sh scripts/build-trolley-brake-trial.sh /tmp/trolley-native
+  node scripts/test-trolley-brake-trial-native.mjs /tmp/trolley-native /tmp/trolley.wasm
+  TROLLEY_PROOF=/tmp/trolley-proof node scripts/test-trolley-brake-trial-browser.mjs
+  TROLLEY_ENGINE=webkit TROLLEY_PROOF=/tmp/trolley-webkit node scripts/test-trolley-brake-trial-browser.mjs
+WebP is a real canonical LCD capture, scaled strictly 2x with nearest pixels. No sound tracks. Fixed native integer simulation; browser has no independent alternate physics.

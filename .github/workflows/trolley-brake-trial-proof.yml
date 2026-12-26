@@ -1,0 +1,95 @@
+name: Trolley Brake Trial independent three phase inertia proof
+on:
+  push:
+    branches: ['codex/rush-trolley-brake-trial-201']
+permissions:
+  contents: read
+concurrency:
+  group: trolley-brake-trial-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-trolley-brake-trial
+            public/arcade/trolley-brake-trial
+            scripts/build-trolley-brake-trial.sh
+            scripts/test-trolley-brake-trial-native.mjs
+            scripts/fixtures/trolley-brake-trial-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify factual README/MIT distinction and exact native, WASM and independent fixed point route reference
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/jaychugstein/Minecart-Mayhem/3c5b54b15ef8565be77a97601353bb6c439c7dea
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/trolley-port-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/trolley-port-readme"
+          test "$(git hash-object "$RUNNER_TEMP/trolley-port-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/trolley-port-readme")" = c733f11a58f1ba2581303857720338da97562fbc
+          cmp "$RUNNER_TEMP/trolley-port-license" public/arcade/trolley-brake-trial/COPYING.txt
+          sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley.wasm"
+          sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley-repeat.wasm"
+          cmp "$RUNNER_TEMP/trolley.wasm" "$RUNNER_TEMP/trolley-repeat.wasm"
+          TROLLEY_NATIVE=1 sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley-native"
+          node scripts/test-trolley-brake-trial-native.mjs "$RUNNER_TEMP/trolley-native" "$RUNNER_TEMP/trolley.wasm"
+          if [ -f public/arcade/trolley-brake-trial/core.wasm ]; then cmp "$RUNNER_TEMP/trolley.wasm" public/arcade/trolley-brake-trial/core.wasm; else printf 'TROLLEY_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/trolley.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/trolley.wasm"
+          git hash-object "$RUNNER_TEMP/trolley.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-trolley-brake-trial/
+            /public/arcade/trolley-brake-trial/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-trolley-brake-trial.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/trolley-brake-trial/TrolleyBrakeTrial.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real launch/ride/brake, held jump trajectory, true gap/early/weak/overshoot loss, late untimed clear, full save and exact LCD capture
+        run: |
+          set -euo pipefail
+          sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley-screen.wasm"
+          if [ -f public/arcade/trolley-brake-trial/core.wasm ]; then cmp "$RUNNER_TEMP/trolley-screen.wasm" public/arcade/trolley-brake-trial/core.wasm; else export TROLLEY_TEMP_WASM="$RUNNER_TEMP/trolley-screen.wasm";fi
+          node scripts/test-trolley-brake-trial-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-trolley-brake-trial.webp
+          real=trolley-proof/yard--pocket-trolley-brake-trial.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'TROLLEY_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          TROLLEY_ENGINE: ${{ matrix.engine }}
+          TROLLEY_PROOF: trolley-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trolley-proof-${{ matrix.engine }}
+          path: trolley-proof
+          if-no-files-found: ignore
