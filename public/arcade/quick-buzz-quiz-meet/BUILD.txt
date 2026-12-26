@@ -1,0 +1,4 @@
+Independent core in vendor/learning-rogue-quick-buzz/buzz.c and answers.h.
+From repository root: sh scripts/build-quick-buzz-quiz-meet.sh
+clang/lld 19 target wasm32, -Oz, no imports or C standard library; debug CLI: BUZZ_NATIVE=1 sh scripts/build-quick-buzz-quiz-meet.sh /tmp/buzz-native
+The authored questions.json is in src/mini-games/after-school-rush/pocket/quick-buzz-quiz-meet. answers.h is checked byte-for-byte against its 120 correct choices. No original game binaries, soundtrack, art, question corpus, or proprietary content are required.

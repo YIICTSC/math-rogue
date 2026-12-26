@@ -1,0 +1,102 @@
+name: Quick-Buzz Quiz Meet independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-quick-buzz-quiz-meet-204']
+permissions:
+  contents: read
+concurrency:
+  group: buzz-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-quick-buzz
+            public/arcade/quick-buzz-quiz-meet
+            src/mini-games/after-school-rush/pocket/quick-buzz-quiz-meet
+            scripts/build-quick-buzz-quiz-meet.sh
+            scripts/test-quick-buzz-quiz-meet-core.mjs
+            scripts/fixtures/quick-buzz-quiz-meet-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact public rules reference, question answers and independent core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/poevoid/arduboyTrivia/f54ecfed9b355c044ced6f7aa4d1e356b9657e49
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/buzz-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/buzz-readme"
+          test "$(git hash-object "$RUNNER_TEMP/buzz-license")" = 747ac934fc6546ad5aa39007918db45efa047bd1
+          test "$(git hash-object "$RUNNER_TEMP/buzz-readme")" = d7e1a20080ecddbe8163f09096e63163c2a549fa
+          cmp "$RUNNER_TEMP/buzz-license" public/arcade/quick-buzz-quiz-meet/COPYING.txt
+          grep -F d7e1a20080ecddbe8163f09096e63163c2a549fa public/arcade/quick-buzz-quiz-meet/SOURCE.txt
+          sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz.wasm"
+          sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz-repeat.wasm"
+          cmp "$RUNNER_TEMP/buzz.wasm" "$RUNNER_TEMP/buzz-repeat.wasm"
+          BUZZ_NATIVE=1 sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz-native"
+          node scripts/test-quick-buzz-quiz-meet-core.mjs "$RUNNER_TEMP/buzz-native" "$RUNNER_TEMP/buzz.wasm"
+          if [ -f public/arcade/quick-buzz-quiz-meet/core.wasm ]; then
+            cmp "$RUNNER_TEMP/buzz.wasm" public/arcade/quick-buzz-quiz-meet/core.wasm
+          else
+            printf 'BUZZ_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/buzz.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/buzz.wasm"
+          git hash-object "$RUNNER_TEMP/buzz.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-quick-buzz/
+            /public/arcade/quick-buzz-quiz-meet/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-quick-buzz-quiz-meet.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/quick-buzz-quiz-meet/QuickBuzzQuizMeet.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True first-right race, answer choice/CPU/tie/timeout, all 8 rounds and real LCD nearest thumbnail
+        run: |
+          set -euo pipefail
+          sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz-screen.wasm"
+          if [ -f public/arcade/quick-buzz-quiz-meet/core.wasm ]; then cmp "$RUNNER_TEMP/buzz-screen.wasm" public/arcade/quick-buzz-quiz-meet/core.wasm; else export BUZZ_TEMP_WASM="$RUNNER_TEMP/buzz-screen.wasm"; fi
+          node scripts/test-quick-buzz-quiz-meet-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-quick-buzz-quiz-meet.webp
+          real=buzz-proof/lab--pocket-quick-buzz-quiz-meet.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'BUZZ_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          BUZZ_ENGINE: ${{ matrix.engine }}
+          BUZZ_PROOF: buzz-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: buzz-proof-${{ matrix.engine }}
+          path: buzz-proof
+          if-no-files-found: ignore
+# Isolated proof only, no deployment or main update.
