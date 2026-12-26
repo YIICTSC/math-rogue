@@ -1,0 +1,109 @@
+name: Restoring Floor Courier rules-only reference and native cabinet
+on:
+  push:
+    branches: ['codex/rush-restoring-floor-courier-199']
+    paths:
+      - '.github/workflows/restoring-floor-courier-proof.yml'
+      - 'vendor/learning-rogue-restoring-floor-courier/**'
+      - 'public/arcade/restoring-floor-courier/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-restoring-floor-courier.webp'
+      - 'src/mini-games/after-school-rush/pocket/restoring-floor-courier/**'
+      - 'scripts/build-restoring-floor-courier.sh'
+      - 'scripts/test-restoring-floor-*.mjs'
+      - 'scripts/fixtures/restoring-floor-*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: restoring-floor-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-restoring-floor-courier
+            public/arcade/restoring-floor-courier
+            scripts/build-restoring-floor-courier.sh
+            scripts/test-restoring-floor-native.mjs
+            scripts/fixtures/restoring-floor-reference.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned major compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact primary provenance documents only
+        run: |
+          set -euo pipefail
+          original=https://raw.githubusercontent.com/Press-Play-On-Tape/LodeRunner_FX/6296bf1f1e815fd47bc7146e03ceb9bdca2fed8e
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/upstream-license"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = db05a35866f7f1e2bc78bdfe9e7048e779552d8c
+          cmp "$RUNNER_TEMP/upstream-license" public/arcade/restoring-floor-courier/COPYING.txt
+          echo 'BSD-3-Clause documentary reference only; no original code, commercial 150 maps, art, audio or ROM imported.'
+      - name: Reproduce independent core and compare every native/WASM/reference transition
+        run: |
+          set -euo pipefail
+          sh scripts/build-restoring-floor-courier.sh "$RUNNER_TEMP/floor.wasm"
+          sh scripts/build-restoring-floor-courier.sh "$RUNNER_TEMP/floor-repeat.wasm"
+          cmp "$RUNNER_TEMP/floor.wasm" "$RUNNER_TEMP/floor-repeat.wasm"
+          FLOOR_NATIVE=1 sh scripts/build-restoring-floor-courier.sh "$RUNNER_TEMP/floor-native"
+          node scripts/test-restoring-floor-native.mjs "$RUNNER_TEMP/floor-native" "$RUNNER_TEMP/floor.wasm"
+          if [ -f public/arcade/restoring-floor-courier/core.wasm ]; then
+            cmp "$RUNNER_TEMP/floor.wasm" public/arcade/restoring-floor-courier/core.wasm
+          else
+            printf 'FLOOR_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/floor.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/floor.wasm"
+          git hash-object "$RUNNER_TEMP/floor.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/restoring-floor-courier/RestoringFloorCourier.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True real cabinets, gameplay, saved active draft and original LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-restoring-floor-courier.sh "$RUNNER_TEMP/floor-screen.wasm"
+          if [ -f public/arcade/restoring-floor-courier/core.wasm ]; then
+            cmp "$RUNNER_TEMP/floor-screen.wasm" public/arcade/restoring-floor-courier/core.wasm
+          else
+            export FLOOR_TEMP_WASM="$RUNNER_TEMP/floor-screen.wasm"
+          fi
+          node scripts/test-restoring-floor-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-restoring-floor-courier.webp
+          proof=floor-browser-proof/yard--pocket-restoring-floor-courier.webp
+          test -s "$proof"
+          if [ "$FLOOR_ENGINE" = chromium ]; then
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'FLOOR_GAMEPLAY_WEBP='; base64 -w0 "$proof"; printf '\n'; fi
+          fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+        env:
+          FLOOR_ENGINE: ${{ matrix.engine }}
+          FLOOR_PROOF: floor-browser-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: restoring-floor-real-${{ matrix.engine }}
+          path: floor-browser-proof
+          if-no-files-found: ignore
