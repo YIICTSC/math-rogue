@@ -54,7 +54,7 @@ try {
         rows.forEach(([a,b],i)=>assert.deepEqual(pool.slice(i*2,i*2+2).map(q=>q.answer),kind==='history'?[a,b]:[b,a]));
       }
       assert.equal(api.getUnitBoardSummary(mode).pages.flatMap(p=>p.points).length,rows.length);
-      assert.equal(pool.length,rows.length*(kind==='element'?6:kind==='kanji'?1:2));
+      assert.equal(pool.length,rows.length*(kind==='element'?6:kind==='kanji'?1:2) + (mode === 'ATLAS_PHYS_DERIVED' ? 3 : 0));
       for (const {question,answer,options,hint} of pool) {
         assert(!questions.has(question),question);
         questions.add(question);

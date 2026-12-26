@@ -1,3 +1,4 @@
+import { addElectricityCases } from './subjects/electricityCases';
 import { registerAtlas } from './subjects/atlas';
 
 import { EXTENDED_UPPER_DATA } from './subjects/extendedUpper';
@@ -193,3 +194,4 @@ export const SUBJECT_DATA: Record<string, GeneralProblem[]> = Object.fromEntries
     ])
 );
 registerAtlas(SUBJECT_DATA);
+addElectricityCases(SUBJECT_DATA);

@@ -12,6 +12,7 @@ try {
     export { classroomUnit, classroomPracticeAssignment } from './src/study-progress/classroomUnits';
     export { studyProgressUnitLabel } from './src/study-progress/progressTelemetry';
     export { encodeAssignmentPayload, decodeAssignmentPayload, getAssignmentModePool } from './src/utils/assignmentUtils';
+    export { electricityCases } from './src/data/subjects/electricityCases';
     export { SUBJECT_DATA } from './src/data/subjectData';
     export { PROFESSIONAL_CATEGORIES } from './src/data/studyUnitCatalog';
     export { examChapters } from './src/data/subjects/examChapters';
@@ -22,6 +23,23 @@ try {
     export { matchesSchoolAnswer,schoolAnswerOptions,schoolQuestionNeedsChoices } from './src/utils/schoolAnswer';
   `},bundle:true,platform:'node',format:'esm',outfile,define:{'import.meta.env':'{}'}});
   const api=await import(pathToFileURL(outfile).href);
+  const cases = Object.entries(api.electricityCases);
+  const seen = new Set();
+  for (const [mode, pool] of cases) {
+    for (const {question, answer, options, hint} of pool) {
+      assert(!seen.has(question));
+      seen.add(question);
+      assert.equal(api.SUBJECT_DATA[mode].filter(p => p.question === question).length, 1, question);
+      assert(hint && api.schoolQuestionNeedsChoices(question), question);
+      assert.equal(new Set(options).size, 4);
+      const config = api.schoolAnswerOptions(mode, question);
+      assert.deepEqual(options.filter(x => api.matchesSchoolAnswer(x, answer, config)), [answer], question);
+    }
+  }
+  assert.equal(seen.size, 23);
+  const answers = mode => api.electricityCases[mode].map(p => p.answer);
+  assert.deepEqual(answers('PRO_ELEC_CIRCUIT_A'), ['4/3 A', 2*0.2*5+' V', '3/4倍']);
+  assert.deepEqual(answers('PRO_ELEC_CIRCUIT_B'), [100*5*0.8*0.5/1000+' kWh', 100/Math.hypot(6,8)+' A', '4/9倍']);
   const modes=new Set(Object.keys(api.professionalConcepts)), questions=new Set();
   assert.equal(api.PROFESSIONAL_CATEGORIES.length,13);
   for(const {mode,sections} of api.examChapters) {
@@ -82,7 +100,7 @@ try {
   }
   assert.equal(modes.size,0);
   assert.equal(count,78);
-  assert.equal(questions.size,1276);
+  assert.equal(questions.size,1286);
   assert.equal(calculations,384);
   console.log({count,questions:questions.size,calculations});
 } finally {await rm(temp,{recursive:true,force:true});}

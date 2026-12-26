@@ -1,3 +1,4 @@
+import { electricityCases } from './electricityCases';
 import { ATLAS_CATEGORIES } from '../atlasCatalog';
 import type { GeneralProblem } from './utils';
 import { atlasIndex, type AtlasKind } from './atlasIndex';
@@ -91,6 +92,6 @@ function generate(mode: string, title: string): GeneralProblem[] {
 export function registerAtlas(bank: Record<string, GeneralProblem[]>) {
   for (const [mode,title] of titles) {
     let pool: GeneralProblem[] | undefined;
-    Object.defineProperty(bank, mode, {enumerable:true, get: () => pool ??= generate(mode,title)});
+    Object.defineProperty(bank, mode, {enumerable:true, get: () => pool ??= [...generate(mode,title), ...(electricityCases[mode] ?? [])]});
   }
 }
