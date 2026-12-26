@@ -1,0 +1,122 @@
+name: Instruction Sorting Desk standalone proof
+on:
+  push:
+    branches: ['codex/rush-instruction-sorting-desk-210']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: instruction-desk-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-instruction-desk
+            public/arcade/instruction-sorting-desk
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned LLVM toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact upstream public rules and license, native and repeatable WASM
+        run: |
+          set -euo pipefail
+          origin=https://raw.githubusercontent.com/Physics-Dude/AI_Arduboy/29037d782cc67ef80387fa5a92ea566fc1bbf6b9
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/instruction-desk-license"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/README.md" -o "$RUNNER_TEMP/instruction-desk-readme"
+          test "$(git hash-object "$RUNNER_TEMP/instruction-desk-license")" = 0ad25db4bd1d86c452db3f9602ccdbe172438f52
+          test "$(git hash-object "$RUNNER_TEMP/instruction-desk-readme")" = 4c6464b00c947bb184c6e33bd3496a02b9e0035c
+          cmp "$RUNNER_TEMP/instruction-desk-license" public/arcade/instruction-sorting-desk/COPYING.txt
+          sh scripts/build-instruction-desk.sh "$RUNNER_TEMP/instruction-desk.wasm"
+          sh scripts/build-instruction-desk.sh "$RUNNER_TEMP/instruction-desk-repeat.wasm"
+          cmp "$RUNNER_TEMP/instruction-desk.wasm" "$RUNNER_TEMP/instruction-desk-repeat.wasm"
+          DESK_NATIVE=1 sh scripts/build-instruction-desk.sh "$RUNNER_TEMP/instruction-desk-native"
+          node scripts/test-instruction-desk-native.mjs "$RUNNER_TEMP/instruction-desk-native" "$RUNNER_TEMP/instruction-desk.wasm"
+          if [ -f public/arcade/instruction-sorting-desk/core.wasm ]; then
+            cmp "$RUNNER_TEMP/instruction-desk.wasm" public/arcade/instruction-sorting-desk/core.wasm
+          else
+            printf 'DESK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/instruction-desk.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/instruction-desk.wasm"
+          git hash-object "$RUNNER_TEMP/instruction-desk.wasm"
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/instruction-sorting-desk
+            public/sprites/after-school-rush/gameplay-thumbs
+            vendor/learning-rogue-instruction-desk
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/instruction-sorting-desk/InstructionSortingDesk.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real input and representative FIFO paper-machine LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-instruction-desk.sh "$RUNNER_TEMP/instruction-desk-web.wasm"
+          if [ -f public/arcade/instruction-sorting-desk/core.wasm ]; then cmp "$RUNNER_TEMP/instruction-desk-web.wasm" public/arcade/instruction-sorting-desk/core.wasm; else export DESK_TEMP_WASM="$RUNNER_TEMP/instruction-desk-web.wasm"; fi
+          node scripts/test-instruction-desk-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-instruction-sorting-desk.webp
+          proof=instruction-desk-proof/lab--pocket-instruction-sorting-desk.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'DESK_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: instruction-desk-actual-chromium-cabinets
+          path: instruction-desk-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/instruction-sorting-desk
+            vendor/learning-rogue-instruction-desk
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real WebKit handheld with exact native core
+        run: |
+          set -euo pipefail
+          sh scripts/build-instruction-desk.sh "$RUNNER_TEMP/instruction-desk-webkit.wasm"
+          if [ -f public/arcade/instruction-sorting-desk/core.wasm ]; then cmp "$RUNNER_TEMP/instruction-desk-webkit.wasm" public/arcade/instruction-sorting-desk/core.wasm; else export DESK_TEMP_WASM="$RUNNER_TEMP/instruction-desk-webkit.wasm"; fi
+          DESK_ENGINE=webkit DESK_PROOF=instruction-desk-webkit-proof node scripts/test-instruction-desk-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: instruction-desk-actual-webkit-cabinets
+          path: instruction-desk-webkit-proof
+          if-no-files-found: ignore

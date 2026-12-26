@@ -1,0 +1,7 @@
+Independent freestanding C paper-machine core, 20 simulation ticks/second; two trays, first-item extended reading interval, actual FIFO loads and output pages.
+Rebuild: sh scripts/build-instruction-desk.sh public/arcade/instruction-sorting-desk/core.wasm
+Compiler clang-19/lld-19 wasm32. Native:
+DESK_NATIVE=1 sh scripts/build-instruction-desk.sh /tmp/instruction-desk-native
+node scripts/test-instruction-desk-native.mjs /tmp/instruction-desk-native public/arcade/instruction-sorting-desk/core.wasm
+Browser: node scripts/test-instruction-desk-browser.mjs
+No sound.

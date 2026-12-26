@@ -1,0 +1,5 @@
+Instruction Sorting Desk is an independent Learning Rogue game.
+Rules reference only: AI_Arduboy by Physics-Dude.
+https://github.com/Physics-Dude/AI_Arduboy/tree/29037d782cc67ef80387fa5a92ea566fc1bbf6b9
+README.md Git 4c6464b00c947bb184c6e33bd3496a02b9e0035c, LICENSE Git 0ad25db4bd1d86c452db3f9602ccdbe172438f52 (AGPLv3).
+Public README describes a skill game of incoming modules, two classifications, unmarked auto-loading with a score penalty, and independently visible corruption for wrong judgments. Only these narrow facts informed the new independent paper-print machine. No original source code, firmware, ROM, module vocabulary, data, game layout, graphics, film expression, sound, music or protected presentation used. The new FIFO card queues, paper order operations, invented goals, actual output pages, scoring, corruption and integrity, diagrams, values, all source and UI are independent. Not a real AI service or tool. Silent. COPYING records the exact upstream reference license; no claim over commercial or independent author's assets, and no endorsement implied.
