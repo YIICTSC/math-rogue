@@ -1,4 +1,5 @@
 import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
+import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { readPoints } from '../point-exchange/store';
@@ -116,6 +117,18 @@ export const CATEGORY_LABELS: Record<SubjectCategoryType, string> = {
   UPPER_SCIENCE: '理科',
   UPPER_SOCIETY: '地歴・公民',
   UPPER_ESSAY: '小論文・探究',
+  ATLAS_ART: '文化と思想',
+  ATLAS_SCI: '周期表',
+  ATLAS_KAN: '常用漢字辞典',
+  ATLAS_JP: '日本地名辞典',
+  ATLAS_WORLD: '世界の国・地域',
+  ATLAS_LANG1: '世界の言葉 1',
+  ATLAS_LANG2: '世界の言葉 2',
+  ATLAS_LANG3: '世界の言葉 3',
+  ATLAS_LANG4: '世界の言葉 4',
+  ATLAS_LANG5: '世界の言葉 5',
+  ATLAS_HIST: '歴史年表',
+  ATLAS_PHYS: '科学と単位',
   PRO_PHARM: '薬剤師・登録販売者',
   PRO_HEALTH: '医療・福祉',
   PRO_FOOD: '食品衛生・調理',
@@ -386,6 +399,19 @@ const getCategoryIcon = (id: SubjectCategoryType) => {
     case 'UPPER_SCIENCE': return <FlaskConical size={20} />;
     case 'UPPER_SOCIETY': return <Globe size={20} />;
     case 'UPPER_ESSAY': return <Book size={20} />;
+    case 'ATLAS_ART':
+    case 'ATLAS_SCI':
+    case 'ATLAS_KAN':
+    case 'ATLAS_JP':
+    case 'ATLAS_WORLD':
+    case 'ATLAS_LANG1':
+    case 'ATLAS_LANG2':
+    case 'ATLAS_LANG3':
+    case 'ATLAS_LANG4':
+    case 'ATLAS_LANG5':
+    case 'ATLAS_HIST':
+    case 'ATLAS_PHYS':
+      return <Book size={20} />;
     case 'PRO_PHARM':
     case 'PRO_HEALTH':
     case 'PRO_FOOD':
@@ -537,6 +563,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
     if (problemSetView === 'nativeEnglish') {
       return NATIVE_ENGLISH_PROBLEM_CATEGORIES;
     }
+    if (problemSetView === 'atlas') return ATLAS_CATEGORIES;
     if (problemSetView === 'professional') return PROFESSIONAL_CATEGORIES;
     if (problemSetView === 'upper') {
       return kanjiCategory
@@ -1195,7 +1222,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
         </button>
       </dialog>}
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
-        <ProblemSetTabs view={problemSetView} languageMode={languageMode} onChange={view => {
+        <ProblemSetTabs onPick={(cat,unit)=>{ handleCategorySelect(cat); setSelectedSubModeId(unit.id); }} view={problemSetView} languageMode={languageMode} onChange={view => {
           changeProblemSetView(view);
           audioService.playSound('select');
         }} />

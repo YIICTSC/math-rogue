@@ -1,4 +1,5 @@
 import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
+import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Clipboard, Copy, Download, ExternalLink, Plus, Send, Trash2, Upload } from 'lucide-react';
@@ -22,7 +23,7 @@ interface AssignmentCreateScreenProps {
 
 const isGradeUnitCategory = (categoryId: SubjectCategoryType) =>
   ['MATH_GRADES', 'KOKUGO_GRADES', 'ENGLISH', 'LIFE', 'SCIENCE', 'SOCIAL', 'SUMMARY', 'NATIVE_ELA', 'NATIVE_MATH', 'NATIVE_SCIENCE', 'NATIVE_SOCIAL', 'NATIVE_JAPANESE'].includes(categoryId);
-type AssignmentProblemSetView = 'standard' | 'professional' | 'upper' | 'nativeEnglish';
+type AssignmentProblemSetView = 'atlas' | 'standard' | 'professional' | 'upper' | 'nativeEnglish';
 const DEFAULT_TARGET_CORRECT = 10;
 const CUSTOM_OPTION_COUNT = 3;
 const CUSTOM_PROBLEM_TEMPLATE_HEADERS = ['問題文', '正解', '誤答候補1', '誤答候補2', '誤答候補3', 'メモ'];
@@ -168,6 +169,7 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
   const [problemSetView, setProblemSetView] = useState<AssignmentProblemSetView>(initialProblemSetView);
   const customProblemFileInputRef = useRef<HTMLInputElement | null>(null);
   const categories = useMemo<SubjectCategoryConfig[]>(() => {
+    if (problemSetView === 'atlas') return ATLAS_CATEGORIES;
     if (problemSetView === 'professional') return PROFESSIONAL_CATEGORIES;
     if (problemSetView === 'upper') return UPPER_PROBLEM_CATEGORIES;
     if (problemSetView === 'nativeEnglish') return NATIVE_ENGLISH_PROBLEM_CATEGORIES;
@@ -215,7 +217,7 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
   const formatUnitName = (name: string) => formatProblemUnitName(name, languageMode, selectedCategoryId);
 
   const changeProblemSetView = (view: AssignmentProblemSetView) => {
-    const nextCategories = view === 'professional' ? PROFESSIONAL_CATEGORIES : view === 'upper'
+    const nextCategories = view === 'atlas' ? ATLAS_CATEGORIES : view === 'professional' ? PROFESSIONAL_CATEGORIES : view === 'upper'
       ? UPPER_PROBLEM_CATEGORIES
       : view === 'nativeEnglish'
         ? NATIVE_ENGLISH_PROBLEM_CATEGORIES
@@ -445,7 +447,9 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
           </section>
 
           <section className="assignment-create-units flex min-h-0 flex-col rounded-xl border border-slate-700 bg-black/35 p-3">
-            <ProblemSetTabs view={problemSetView} languageMode={languageMode} onChange={changeProblemSetView} />
+            <ProblemSetTabs onPick={(cat,unit)=>{ setSelectedCategoryId(cat.id);
+              const id = cat.id + ':' + unit.id;
+              setSelectedUnits(prev => prev.some(item=>item.id===id) ? prev : [...prev, {id,name:unit.name,modes:[unit.mode],targetCorrect:DEFAULT_TARGET_CORRECT}]); }} view={problemSetView} languageMode={languageMode} onChange={changeProblemSetView} />
             <div className="mb-2 grid grid-cols-3 gap-1 sm:grid-cols-4 max-h-32 overflow-y-auto shrink-0">
               {categories.map((cat, index) => (
                 <button key={`${cat.id}-${index}`} onClick={() => { setSelectedCategoryId(cat.id); setSelectedGrade(getSelectableGrades(cat.id)[0] || 1); }} className={`rounded-lg border px-2 py-2 text-xs font-black ${selectedCategoryId === cat.id ? 'border-cyan-300 bg-cyan-500 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>

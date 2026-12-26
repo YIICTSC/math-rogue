@@ -1,4 +1,5 @@
 import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
+import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
@@ -620,7 +621,7 @@ export interface DebugProblemUnitOption {
   name: string;
   mode: GameMode;
   modePool?: string[];
-  level: 'LOWER' | 'UPPER' | 'PRO';
+  level: 'LOWER' | 'UPPER' | 'PRO' | 'ATLAS';
   gradeLabel: string;
 }
 
@@ -696,6 +697,12 @@ export const getDebugProblemUnitGroups = (): DebugProblemUnitGroup[] => {
         name: category.name,
         units: category.subModes.map(unit => ({ id: `${category.id}-${unit.id}`, name: unit.name, mode: unit.mode, level: 'UPPER' as const, gradeLabel: '高校以上' })),
       })),
+    ...ATLAS_CATEGORIES
+      .map(category => ({
+        id: category.id,
+        name: category.name,
+        units: category.subModes.map(unit => ({ id: `${category.id}-${unit.id}`, name: unit.name, mode: unit.mode, level: 'ATLAS' as const, gradeLabel: '百科' })),
+      })),
     ...PROFESSIONAL_CATEGORIES
       .map(category => ({
         id: category.id,
@@ -745,6 +752,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
     if (problemSetView === 'nativeEnglish') {
       return NATIVE_ENGLISH_PROBLEM_CATEGORIES;
     }
+    if (problemSetView === 'atlas') return ATLAS_CATEGORIES;
     if (problemSetView === 'professional') return PROFESSIONAL_CATEGORIES;
     if (problemSetView === 'upper') {
       return kanjiCategory
@@ -1244,7 +1252,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
       <div className="absolute inset-0 texture-dark-matter opacity-30 pointer-events-none"></div>
 
       <div className="problem-challenge-safe-content relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
-        <ProblemSetTabs view={problemSetView} languageMode={languageMode} onChange={view => {
+        <ProblemSetTabs onPick={(cat,unit)=>{ handleCategorySelect(cat); setSelectedSubMode(unit); }} view={problemSetView} languageMode={languageMode} onChange={view => {
           changeProblemSetView(view);
           setSelectedMathUnitIds([]);
           audioService.playSound('select');

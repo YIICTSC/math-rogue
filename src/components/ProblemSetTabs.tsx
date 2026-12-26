@@ -1,3 +1,4 @@
+import { AtlasSearch, type AtlasPick } from './AtlasSearch';
 import React from 'react';
 import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 import type { LanguageMode } from '../types';
@@ -7,11 +8,13 @@ const tracks = [
   ['standard', '小中', 'しょうちゅう', 'Grades 1–9'],
   ['upper', '高校以上', 'こうこういじょう', 'High school+'],
   ['professional', '社会人', 'しゃかいじん', 'Careers'],
+  ['atlas', '百科', 'ひゃっか', 'Atlas'],
   ['nativeEnglish', '英語圏児童向け', 'えいごけんじどうむけ', 'Native English'],
 ] as const;
 
-export function ProblemSetTabs({view, languageMode, onChange}: {
+export function ProblemSetTabs({view, languageMode, onChange, onPick}: {
   view: ProblemSetView;
+  onPick: AtlasPick;
   languageMode: LanguageMode;
   onChange: (view: ProblemSetView) => void;
 }) {
@@ -25,6 +28,7 @@ export function ProblemSetTabs({view, languageMode, onChange}: {
         {languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? kana : ja}
       </button>
     ))}
+    {view==='atlas' && <AtlasSearch language={languageMode} onPick={onPick}/>}
   </div>;
 }
 

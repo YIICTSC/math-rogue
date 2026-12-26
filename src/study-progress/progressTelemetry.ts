@@ -1,3 +1,4 @@
+import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { SUBJECT_CATEGORIES } from '../subjectConfig';
 import { ENGLISH_GRADE_UNITS } from '../englishUnitConfig';
 import { NATIVE_ENGLISH_GRADE_UNITS } from '../nativeEnglishUnitConfig';
@@ -17,7 +18,7 @@ type Binding = {
 };
 
 const labels = new Map<string, string>();
-for (const category of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES,...PROFESSIONAL_CATEGORIES]) {
+for (const category of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES,...PROFESSIONAL_CATEGORIES,...ATLAS_CATEGORIES]) {
   for (const subMode of category.subModes) {
     if (!labels.has(subMode.mode)) labels.set(subMode.mode, subMode.name);
   }

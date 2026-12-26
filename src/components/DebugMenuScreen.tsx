@@ -106,7 +106,7 @@ const enemyVoiceAuditKey = (profile: HumanoidEnemyVoiceProfile) =>
     `${profile.voiceSet ?? 'standard'}:${profile.theme}:${profile.id}`;
 
 const DEBUG_PROBLEM_UNIT_GROUPS = getDebugProblemUnitGroups();
-type ProblemDebugLevel = 'ALL' | 'LOWER' | 'UPPER' | 'PRO';
+type ProblemDebugLevel = 'ALL' | 'LOWER' | 'UPPER' | 'PRO' | 'ATLAS';
 
 const DYNAMIC_MATH_DEBUG_META: Partial<Record<GameMode, { range: string; examples: Array<{ question: string; answer: string; options: string[] }> }>> = {
     [GameMode.ADD_1DIGIT]: {
@@ -200,7 +200,9 @@ type IllustratedProblemDebugEntry = {
 
 const ILLUSTRATED_PROBLEM_DEBUG_ENTRIES: IllustratedProblemDebugEntry[] = (() => {
     const entries = new Map<string, IllustratedProblemDebugEntry>();
-    Object.entries(SUBJECT_DATA).forEach(([mode, problems]) => {
+    Object.keys(SUBJECT_DATA).forEach(mode => {
+        if (mode.startsWith('ATLAS_')) return; // Text-only lessons are generated on demand.
+        const problems = SUBJECT_DATA[mode];
         problems.forEach((problem, index) => {
             if (!problem.visual) return;
             const key = `${mode}\u0000${problem.question}\u0000${problem.answer}\u0000${index}`;
@@ -1601,6 +1603,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                                             >
                                                 <option value="ALL">すべて</option>
                                                 <option value="LOWER">小中学校</option>
+                                                <option value="ATLAS">百科</option>
                                                 <option value="PRO">社会人</option>
                                                 <option value="UPPER">高校以上</option>
                                             </select>

@@ -1,3 +1,4 @@
+import { atlasSummary } from './subjects/atlas';
 import { examChapters } from './subjects/examChapters';
 import { upperConcepts } from './subjects/upperConcepts';
 import { professionalConcepts } from './subjects/professionalConcepts';
@@ -6031,6 +6032,7 @@ const genericKeyForMode = (mode: string): keyof typeof GENERIC_SUMMARIES | null 
 
 export const getUnitBoardSummary = (mode?: string, unitLabel?: string): UnitBoardSummary | null => {
   const normalizedMode = normalizeMode(mode);
+  if (normalizedMode.startsWith('ATLAS_')) return atlasSummary(normalizedMode);
   if (!normalizedMode && !unitLabel) return null;
   const grade = inferGradeForMode(normalizedMode);
 

@@ -1,3 +1,4 @@
+import { registerAtlas } from './subjects/atlas';
 
 import { EXTENDED_UPPER_DATA } from './subjects/extendedUpper';
 import { GeneralProblem, normalizeProblemQuestionLabels } from './subjects/utils';
@@ -191,3 +192,4 @@ export const SUBJECT_DATA: Record<string, GeneralProblem[]> = Object.fromEntries
         attachLanguageVisual(mode, problems).map((problem) => normalizeProblemQuestionLabels(problem)),
     ])
 );
+registerAtlas(SUBJECT_DATA);

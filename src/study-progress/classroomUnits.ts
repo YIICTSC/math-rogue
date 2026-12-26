@@ -1,3 +1,4 @@
+import { ATLAS_CATEGORIES } from '../data/atlasCatalog';
 import { SUBJECT_CATEGORIES, type SubjectCategoryType } from '../subjectConfig';
 import { KOKUGO_GRADE_UNITS, MATH_GRADE_UNITS, PROFESSIONAL_CATEGORIES, UPPER_PROBLEM_CATEGORIES } from '../data/studyUnitCatalog';
 import { ENGLISH_GRADE_UNITS } from '../englishUnitConfig';
@@ -19,7 +20,7 @@ const graded:Partial<Record<SubjectCategoryType,Record<number,readonly Option[]>
 };
 const nativeLabels={NATIVE_ELA:'English Language Arts',NATIVE_MATH:'Math',NATIVE_SCIENCE:'Science',NATIVE_SOCIAL:'Social Studies',NATIVE_JAPANESE:'Japanese'};
 const subjects=new Map<SubjectCategoryType,{id:SubjectCategoryType;name:string;subModes:readonly Option[]}>();
-for(const cat of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES,...PROFESSIONAL_CATEGORIES])subjects.set(cat.id,cat);
+for(const cat of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES,...PROFESSIONAL_CATEGORIES,...ATLAS_CATEGORIES])subjects.set(cat.id,cat);
 for(const [id,name] of Object.entries(nativeLabels))subjects.set(id as SubjectCategoryType,{id:id as SubjectCategoryType,name,subModes:[]});
 // Only actual, existing practice units. Map tools and cross-subject review groups are not individual lesson units.
 export const classroomUnitGroups=[...subjects.values()].filter(group=>group.id!=='MAP_PREF'&&group.id!=='SUMMARY').map(group=>{
