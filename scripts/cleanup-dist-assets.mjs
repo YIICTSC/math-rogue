@@ -3,6 +3,7 @@ import path from 'node:path';
 import { sourceAssetDirectories, sourceAssetFiles } from './source-asset-exclusions.mjs';
 
 import { pocketNoticePaths } from './pocket-dist-notices.mjs';
+const releaseNoticePaths = new Set([...pocketNoticePaths, 'kotoba-chibi/NOTICE.txt']);
 
 const distDir = path.resolve('dist');
 
@@ -14,7 +15,7 @@ async function removeFilesByExtension(directory, extensions) {
     if (entry.isDirectory()) {
       await removeFilesByExtension(target, extensions);
     } else if (extensions.has(path.extname(entry.name).toLowerCase())
-      && !pocketNoticePaths.has(path.relative(distDir, target).split(path.sep).join('/'))) {
+      && !releaseNoticePaths.has(path.relative(distDir, target).split(path.sep).join('/'))) {
       await rm(target);
     }
   }));

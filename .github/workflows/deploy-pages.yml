@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - codex/chibi-notice-pages-preserve
       - codex/rush-debug-only
       - codex/mini-game-rush-debug-startup
       - codex/mini-game-rush-native-only
@@ -247,6 +248,7 @@ jobs:
       - name: Verify packaged Pocket notices and production subpath
         run: |
           node scripts/verify-pocket-dist-notices.mjs
+          cmp public/kotoba-chibi/NOTICE.txt dist/kotoba-chibi/NOTICE.txt
           node scripts/test-rush-built-thumb-manifests.mjs
           node scripts/test-pocket-production-subpath.mjs
 
