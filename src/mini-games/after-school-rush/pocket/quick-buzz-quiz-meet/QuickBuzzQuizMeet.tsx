@@ -10,7 +10,7 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const copy={
  title:['早押しひらめき大会','Quick-Buzz Quiz Meet','はやおし ひらめき たいかい'],
  goal:['相手より先に早押しし、正解数で勝とう。','Buzz before your rival and win with correct answers.','あいてより さきに はやおしし、せいかいして かとう。'],
- guide:['問題を読んで合図を待とう。Aで早押し、十字で答え、Bで決定。相手の番は答えられない。正解+2、誤答・時間切れ−1。双方早押ししないと各−1。','Read the question and wait for the signal. A buzzes, D-pad selects, B confirms. Only the first buzzer answers. Right +2; wrong or answer timeout −1; neither buzzes: both −1.','もんだいを よんで あいずを まつ。Aで はやおし、じゅうじで こたえを えらび、Bで きめる。あいての ばんは こたえられない。せいかいは +2、まちがい と じかんぎれは −1。ふたりとも おさないと −1 ずつ。'],
+ guide:['問題を読んで合図を待とう。Aで早押し、十字で答え、Bで決定。相手の番は答えられない。正解+2、誤答・時間切れ−1。双方早押ししないと各−1。正の得点で相手より高ければ勝利。','Read the question and wait for the signal. A buzzes, D-pad selects, B confirms. Only the first buzzer answers. Right +2; wrong or answer timeout −1; neither buzzes: both −1. Win by a positive score higher than your rival.','もんだいを よんで あいずを まつ。Aで はやおし、じゅうじで こたえを えらび、Bで きめる。あいての ばんは こたえられない。せいかいは +2、まちがい と じかんぎれは −1。ふたりとも おさないと −1 ずつ。てんすうが ゼロより おおく、あいてより たかいと かち。'],
  select:['十字で大会を選び、Aで開始・続き、Bで説明。','D-pad selects a round. A starts or resumes; B opens the guide.','じゅうじで たいかいを えらび、Aで はじめる・つづき、Bで せつめい。'],
  read:['まず問題を読もう。合図の前の早押しは無効。','Read first. Buzzing before the signal does not count.','まず もんだいを よもう。あいずの まえは おせない。'],
  race:['今だ！ Aで先に早押し。','Now! Press A to buzz first.','いまだ！ Aで さきに はやおし。'],
@@ -23,7 +23,9 @@ const copy={
  rivalWrong:['相手が不正解、1点減点。','Rival is wrong. They lose 1 point.','あいてが まちがい、1てん へった。'],
  nobody:['早押しなし。双方1点減点。','No buzzer. Both lose 1 point.','はやおし なし。ふたりとも 1てん へった。'],
  win:['大会クリア！','Quiz meet clear!','たいかい クリア！'],
- lose:['相手の勝ち、または同点。','Your rival wins, or the result is tied.','あいての かち、または どうてん。'],
+ lose:['相手の勝ち。','Your rival wins.','あいての かち。'],
+ tie:['同点。勝利にならない。','Tied. No clear.','どうてん。かちに ならない。'],
+ insufficient:['得点不足。正の得点が必要。','Score too low. A positive score is required.','てんが たりない。ゼロより おおくしよう。'],
  next:['Aで次の大会、Bで一覧。','A: next round; B: list.','Aで つぎの たいかい、Bで えらぶ。'],
  retry:['Aで再挑戦、Bで一覧。','A: retry; B: list.','Aで もういちど、Bで えらぶ。'],
  complete:['8大会すべてクリア！','All eight rounds complete!','やっつの たいかい、ぜんぶ クリア！'],
@@ -120,7 +122,7 @@ export function QuickBuzzQuizMeet({embedded=false,paused=false,palette='original
  const state=v.core&&v.scene==='field'?readBuzz(v.core):undefined,phase=short&&hostTimedOut?3:state?.phase??0;
  const outcomeCopy=state?.result===3?'right':state?.result===4?'wrong':state?.result===5?'timeout':state?.result===6?'rivalRight':state?.result===7?'rivalWrong':'nobody';
  const activeCopy=state?.step===0?'read':state?.step===1?'race':state?.step===2?state.owner===1?'answer':'rival':outcomeCopy;
- const caption=status==='wait'?'loading':status==='error'?'error':v.scene==='title'?'goal':v.scene==='guide'?'guide':v.scene==='levels'?'select':v.scene==='complete'?'complete':phase===3?'cutoff':v.freeze?'pause':phase===1?'win':phase===2?'lose':activeCopy;
+ const caption=status==='wait'?'loading':status==='error'?'error':v.scene==='title'?'goal':v.scene==='guide'?'guide':v.scene==='levels'?'select':v.scene==='complete'?'complete':phase===3?'cutoff':v.freeze?'pause':phase===1?'win':phase===2?(state?.player===state?.cpu?'tie':state&&state.player>state.cpu?'insufficient':'lose'):activeCopy;
  useLayoutEffect(()=>{if(status!=='ok')return;const c=screen.current?.getContext('2d');if(c)drawBuzz(c,v.scene,state,short?8:v.stage,v.open,v.best,v.records,v.resume?.stage??-1,lang,palette,v.freeze,short&&hostTimedOut);},[revision,status,lang,palette,v.scene,v.stage,v.open,v.best,v.freeze,phase,short,hostTimedOut,state?.ticks]);
  function keyEvent(e:KeyboardEvent<HTMLElement>,down:boolean){
   const k=keys[e.key.length===1?e.key.toLowerCase():e.key];

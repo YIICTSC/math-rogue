@@ -127,6 +127,18 @@ try{
   s=await a.checked(0,READ+RACE);assert.equal(s.result,8);assert.equal(s.player,-1);assert.equal(s.cpu,1);s=await next(a,s);
   while(!s.phase)s=await rivalRound(a);assert.equal(s.phase,2);assert(s.cpucorrect>0&&s.cpu>s.player);assert.deepEqual((await qa(a.page)).ends,[false]);assert.equal((await qa(a.page)).found,0);assert.deepEqual(a.errors,[]);await a.page.close();
  }
+ // A score-valence loss must not falsely say that the CPU outscored the
+ // human. With seed 1 and neither human claim nor points, real P=-1/C=-2.
+ {
+  const a=await harness(844,390,'?short&host&seed=1&en&color');let s=await a.state();
+  while(!s.phase)s=await rivalRound(a);
+  assert.equal(s.phase,2);assert.equal(s.player,-1);assert.equal(s.cpu,-2);assert.equal(s.started,0);
+  assert.equal((await a.root.locator('figcaption').innerText()).trim(),'Score too low. A positive score is required.');
+  const en=await a.lcd.evaluate(c=>c.toDataURL());await a.page.locator('#lang').click();assert.equal((await a.root.locator('figcaption').innerText()).trim(),'得点不足。正の得点が必要。');
+  const ja=await a.lcd.evaluate(c=>c.toDataURL());assert.notEqual(ja,en);await a.page.locator('#lang').click();assert.equal((await a.root.locator('figcaption').innerText()).trim(),'てんが たりない。ゼロより おおくしよう。');assert.notEqual(await a.lcd.evaluate(c=>c.toDataURL()),ja);
+  assert.deepEqual((await qa(a.page)).ends,[false]);assert.equal((await qa(a.page)).found,0);assert.equal((await qa(a.page)).audio,0);
+  assert.deepEqual(a.errors,[]);await a.page.close();
+ }
  // Actual tie is not a win. Intentional wrong response and independent
  // answer deadline for the first-right holder.
  for(const mode of ['tie','wrong','timeout']){

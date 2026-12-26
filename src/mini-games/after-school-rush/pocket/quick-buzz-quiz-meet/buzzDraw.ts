@@ -21,7 +21,7 @@ const words={
  timeout:['回答時間切れ','ANSWER TIME OVER','こたえ じかんぎれ'],
  cright:['相手正解','RIVAL RIGHT','あいて せいかい'],cwrong:['相手不正解','RIVAL WRONG','あいて まちがい'],
  nobody:['双方無回答 各-1','NO BUZZ: BOTH -1','ふたり おさず -1'],
- win:['勝利！','YOU WIN!','かち！'],lose:['相手の勝ち／同点','RIVAL WINS OR TIED','まけ または どうてん'],
+ win:['勝利！','YOU WIN!','かち！'],lose:['相手の勝ち','RIVAL WINS','あいての かち'],tie:['同点','TIED - NO CLEAR','どうてん'],insufficient:['得点不足','SCORE TOO LOW','てんが たりない'],
  next:['A 次の大会　B 一覧','A NEXT  B LIST','A つぎ B えらぶ'],
  retry:['A 再挑戦　B 一覧','A RETRY  B LIST','A もういちど B えらぶ'],
  pause:['一時停止','PAUSED','おやすみ'],resume2:['A 再開 B 一覧','A RESUME B LIST','A つづき B えらぶ'],
@@ -101,7 +101,7 @@ export function drawBuzz(c:CanvasRenderingContext2D,scene:BuzzScene,s:BuzzState|
  }
  if(s.phase||freeze||cut){
   fill(4,16,120,33,p.dark);fill(4,16,120,1,p.line);fill(4,48,120,1,p.line);
-  centered(cut||s.phase===3?w('cutoff'):freeze?w('pause'):s.phase===1?w('win'):w('lose'),20,p.yellow);
+  centered(cut||s.phase===3?w('cutoff'):freeze?w('pause'):s.phase===1?w('win'):s.player===s.cpu?w('tie'):s.player>s.cpu?w('insufficient'):w('lose'),20,p.yellow);
   pixel('P'+signed(s.player)+' C'+signed(s.cpu),38,31,p.text);
   centered(stage===8?'':freeze?w('resume2'):s.phase===1?w('next'):w('retry'),40,p.human);
  }
