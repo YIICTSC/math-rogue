@@ -1,0 +1,6 @@
+Foliage Observation Album / 木陰の観察写真帳
+Learning Rogue original independent observation game.
+Rule reference: Cryptid Cam by Jay Chugstein (jaychugstein), MIT, Arduboy FX/FX-C.
+https://github.com/jaychugstein/Cryptid-Cam/tree/d0cc1b02d46faec3d408779c56fd61c5e974256c
+README.md git blob 3dfca94a4c7037a03f0c932bfa5d6020d374544e; LICENSE git blob bd1560bca414c4fea38f5817508f22d29cd35d53.
+The public facts of a movable viewfinder, finite film, visible subject pixels after occlusion, and patience/retreat inspired this independently authored peaceful foliage observation game. All source, shapes, habitats, data, numeric parameters, behavior, renderer, UI, scoring and terminology here are new. No original code, maps, images, sprites, sound/music, ROM, characters, branding or assets were obtained or used; no endorsement implied. COPYING.txt preserves the reference author's exact license. No sound assets/production in this game.

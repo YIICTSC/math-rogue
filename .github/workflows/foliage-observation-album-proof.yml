@@ -1,0 +1,122 @@
+name: Foliage Observation Album standalone proof
+on:
+  push:
+    branches: ['codex/rush-foliage-observation-album-200']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: foliage-album-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/jaychugstein-foliage-observation
+            public/arcade/foliage-observation-album
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned LLVM toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact upstream public rules and license, native and repeatable WASM
+        run: |
+          set -euo pipefail
+          origin=https://raw.githubusercontent.com/jaychugstein/Cryptid-Cam/d0cc1b02d46faec3d408779c56fd61c5e974256c
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/foliage-license"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/README.md" -o "$RUNNER_TEMP/foliage-readme"
+          test "$(git hash-object "$RUNNER_TEMP/foliage-license")" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object "$RUNNER_TEMP/foliage-readme")" = 3dfca94a4c7037a03f0c932bfa5d6020d374544e
+          cmp "$RUNNER_TEMP/foliage-license" public/arcade/foliage-observation-album/COPYING.txt
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage.wasm"
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-repeat.wasm"
+          cmp "$RUNNER_TEMP/foliage.wasm" "$RUNNER_TEMP/foliage-repeat.wasm"
+          FOLIAGE_NATIVE=1 sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-native"
+          node scripts/test-foliage-album-native.mjs "$RUNNER_TEMP/foliage-native" "$RUNNER_TEMP/foliage.wasm"
+          if [ -f public/arcade/foliage-observation-album/core.wasm ]; then
+            cmp "$RUNNER_TEMP/foliage.wasm" public/arcade/foliage-observation-album/core.wasm
+          else
+            printf 'FOLIAGE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/foliage.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/foliage.wasm"
+          git hash-object "$RUNNER_TEMP/foliage.wasm"
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/arduboy
+            src/mini-games/after-school-rush/pocket/foliage-observation-album
+            public/arcade/foliage-observation-album
+            public/sprites/after-school-rush/gameplay-thumbs
+            vendor/jaychugstein-foliage-observation
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/foliage-observation-album/FoliageObservationAlbum.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real input and representative album LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-web.wasm"
+          if [ -f public/arcade/foliage-observation-album/core.wasm ]; then cmp "$RUNNER_TEMP/foliage-web.wasm" public/arcade/foliage-observation-album/core.wasm; else export FOLIAGE_TEMP_WASM="$RUNNER_TEMP/foliage-web.wasm"; fi
+          node scripts/test-foliage-album-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-foliage-observation-album.webp
+          proof=foliage-proof/yard--pocket-foliage-observation-album.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'FOLIAGE_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: foliage-actual-chromium-cabinets
+          path: foliage-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/arduboy
+            src/mini-games/after-school-rush/pocket/foliage-observation-album
+            public/arcade/foliage-observation-album
+            vendor/jaychugstein-foliage-observation
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real WebKit handheld with exact native core
+        run: |
+          set -euo pipefail
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-webkit.wasm"
+          if [ -f public/arcade/foliage-observation-album/core.wasm ]; then cmp "$RUNNER_TEMP/foliage-webkit.wasm" public/arcade/foliage-observation-album/core.wasm; else export FOLIAGE_TEMP_WASM="$RUNNER_TEMP/foliage-webkit.wasm"; fi
+          FOLIAGE_ENGINE=webkit FOLIAGE_PROOF=foliage-webkit-proof node scripts/test-foliage-album-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: foliage-actual-webkit-cabinets
+          path: foliage-webkit-proof
+          if-no-files-found: ignore
