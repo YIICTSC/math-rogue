@@ -1,0 +1,2 @@
+# Specimen Hoist Workshop
+Independent fictional Learning Rogue observation game, inspired only by documented generic fixed-pivot angle selection, first-contact pickup, and load-dependent return facts. No original upstream source, graphics, audio, ROM, values, layouts, commercial brands or assets were used. See public/arcade/specimen-hoist-workshop/SOURCE.txt. Native and freestanding WASM use the same authored kernel; independent JS oracle validates trace. Silent cabinet.

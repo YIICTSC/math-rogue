@@ -1,0 +1,6 @@
+Star Assembly Survey / 星組みの観測競争
+Original Learning Rogue noncombat observation contest.
+Inspiration (general gameplay facts only): ArduSTAR by UtMan88.
+https://github.com/UtMan88/ardustar/tree/f29ea8cec5d839d5bacd96553e92b237282c7bc6
+README.md Git blob 756bedddaf749db5c08725c804e669d6f714de3d; LICENSE Git blob 9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc (GPL-3.0; reference license reproduced separately).
+The general idea of rival agents gathering shared resources and progressively creating an actor, and temporary interruption of that actor, also appears in the commercial ancestor. Its protected code, art, characters, audio, voices, ROMs, levels, timing, brands and other expression are not used. The source adaptation's GPL program and assets are not used. This game has wholly independent code, names, geometry, balance and art. It is a peaceful collection and observation contest, not a reproduction of the commercial game. The upstream name appears here only to credit the factual inspiration; no affiliation or endorsement is asserted. No original or generated music or sound.

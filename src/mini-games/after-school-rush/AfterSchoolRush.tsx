@@ -1,7 +1,7 @@
 import {readPocketPalette,savePocketPalette} from './pocket/appearance';
 import { LicensedPocketGame } from './pocket/LicensedPocketGame';
 import { ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, HOLLOW_KEY, INCHER_KEY, JUMP_BOY_2_KEY, PACKER_KEY, STELLAR_KEY, TILES_MOSAIC_KEY, UNDERTOW_BEACON_KEY } from './pocket/licensedEntries';
-import {KLONDIKE_WORKSHOP_KEY,OBSERVATORY_BALLOON_KEY,SWING_CLOUD_RELAY_KEY,DIVIDING_POND_LAB_KEY,FIVE_PATH_BLOCKADE_KEY,isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
+import {KLONDIKE_WORKSHOP_KEY,OBSERVATORY_BALLOON_KEY,SWING_CLOUD_RELAY_KEY,DIVIDING_POND_LAB_KEY,FIVE_PATH_BLOCKADE_KEY,BIT_SIGNAL_SURVEY_KEY,SPECIMEN_HOIST_WORKSHOP_KEY,isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
 import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
@@ -460,7 +460,7 @@ function AfterSchoolRushScene({
           {pocketActive&&stage.tag==='ready'&&<div className="asr-round-showcase" aria-hidden="true"><RushGameplayThumb id={pocketActive} opening/></div>}
           {pocketActive&&stage.tag!=='ready' ? pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={()=>encounterSpire()} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>resolvePocket(SPIRE_KEY,roundNumber,session,won)}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
-              seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:(pocketActive===OBSERVATORY_BALLOON_KEY||pocketActive===SWING_CLOUD_RELAY_KEY||pocketActive===DIVIDING_POND_LAB_KEY||pocketActive===FIVE_PATH_BLOCKADE_KEY)?(stage.run.seed+stage.run.number)>>>0:1} untimedTrial={untimed} hostTimedOut={!untimed&&stage.tag==='feedback'&&stage.outcome==='time'}
+              seed={pocketActive===KLONDIKE_WORKSHOP_KEY?stage.run.seed:(pocketActive===OBSERVATORY_BALLOON_KEY||pocketActive===SWING_CLOUD_RELAY_KEY||pocketActive===DIVIDING_POND_LAB_KEY||pocketActive===FIVE_PATH_BLOCKADE_KEY||pocketActive===BIT_SIGNAL_SURVEY_KEY||pocketActive===SPECIMEN_HOIST_WORKSHOP_KEY)?(stage.run.seed+stage.run.number)>>>0:1} untimedTrial={untimed} hostTimedOut={!untimed&&stage.tag==='feedback'&&stage.outcome==='time'}
               onPlayable={()=>encounterPocket(pocketActive)}
               onTrialEnd={won=>resolvePocket(pocketActive,roundNumber,session,won)}
               languageMode={languageMode}/> : null}

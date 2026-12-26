@@ -1,0 +1,7 @@
+Learning Rogue original Bit Signal Survey native rule core / ABI v1
+Native: BIT_NATIVE=1 CXX=clang++-19 sh scripts/build-bit-signal-survey.sh /tmp/bit-native
+WASM: sh scripts/build-bit-signal-survey.sh public/arcade/bit-signal-survey/core.wasm
+Compiler: Clang/LLD 19, -Oz, no libc, no audio or network.
+Native trace and independent JS arithmetic/state oracle:
+node scripts/test-bit-signal-survey-native.mjs /tmp/bit-native public/arcade/bit-signal-survey/core.wasm
+Browser: BIT_ENGINE=chromium (or webkit) BIT_PROOF=/tmp/proof node scripts/test-bit-signal-survey-browser.mjs

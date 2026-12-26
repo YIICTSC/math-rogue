@@ -1,0 +1,6 @@
+Independent original C engine: vendor/learning-rogue-specimen-hoist-workshop/hoist.c.
+Official Ubuntu 24.04: install clang-19 and lld-19; do not fetch or compile upstream source.
+sh scripts/build-specimen-hoist-workshop.sh public/arcade/specimen-hoist-workshop/core.wasm
+HOIST_NATIVE=1 sh scripts/build-specimen-hoist-workshop.sh /tmp/hoist-native
+node scripts/test-specimen-hoist-native.mjs /tmp/hoist-native public/arcade/specimen-hoist-workshop/core.wasm
+Repeat build and compare exact bytes. React native cabinet validation: scripts/test-specimen-hoist-browser.mjs (actual touch, Chromium and WebKit). Source facts and license: SOURCE.txt and COPYING.txt. No generated audio.

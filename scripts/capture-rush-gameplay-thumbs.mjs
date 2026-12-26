@@ -9,6 +9,8 @@ import sharp from 'sharp';
 import {legacyThumbRecipes} from './fixtures/rush-thumb-legacy.mjs';
 import {recentThumbRecipes} from './fixtures/rush-thumb-recent.mjs';
 import {fields as windProofFields,projectedOffset,makeWindDriver} from './fixtures/wind-sway-driver.mjs';
+import {batch197Modes} from './fixtures/rush-197-batch.mjs';
+import {choose as surveyChoice,route as surveyRoute,bots as surveyBots} from './fixtures/star-assembly-driver.mjs';
 
 const output=process.env.RUSH_CAPTURE_OUTPUT??'tmp/rush-gameplay-thumbs',f=process.env.RUSH_CAPTURE_ONLY?.split(',').filter(Boolean);
 const shard=/^(\d+)\/(\d+)$/.exec(process.env.RUSH_CAPTURE_SHARD||'1/1');
@@ -119,7 +121,16 @@ try{
    };
    const at=r.keep??r.input.length;
    let taken,changed;
-   if(r.windReplay){
+   if(r.batch197Replay){
+    const mode=batch197Modes.find(m=>m.type===r.batch197Replay);assert(mode&&mode.id===r.id);
+    const reach=(fn,label)=>runUntil(fn,18000),hold=async mask=>{const ks=Object.keys(mode.keys).map(Number).filter(k=>mask&k).map(k=>mode.keys[k]);for(const k of ks)await p.keyboard.down(k);return async()=>{for(const k of [...ks].reverse())await p.keyboard.up(k);};};
+    const g=mode.driver({host,page:p,touch:false,hold,reach,advance});
+    if(r.batch197Replay==='bitsignal'){await g.partial();const cy=await g.n('cycle'),per=await g.n('period'),age=(cy+1)*per+Math.ceil(72*per/112);for(let i=0;i<300&&await g.n('age')<age;i++)await advance(17);await g.want('ready',1);await g.want('reads',1);}
+    else if(r.batch197Replay==='dicearchive'){await g.transfer([[2,1,0],[3,0,0]]);await g.pick(1,0);await g.destination(0,false);await g.want('load',3);await g.want('archives',1);}
+    else if(r.batch197Replay==='specimenhoist'){const tape=[[0,15],[16,1],[0,24],[0,75],[16,1],[0,19],[0,8]],age=await g.n('age');assert(age<=15,'initial real hoist tick');tape[0][1]-=age;await g.play(tape.filter(x=>x[1]>0));await g.want('credit',3);await g.want('load',1);}
+    else {await g.mark();await g.wait(q=>q.own>=1,800,q=>surveyChoice(q,{ignorePause:true}));await g.wait(q=>q.assembly>0&&q.assembly<q.assemblyGoal&&surveyBots(q).some(b=>b.c>=0)&&q.px>2,500,q=>[surveyRoute(q,{x:6,y:2}),0]);}
+    taken=await snap();
+   }else if(r.windReplay){
     const probe=()=>host.evaluate((el,f)=>Object.fromEntries(f.map(k=>[k,Number(el.getAttribute('data-wind-'+k.replace(/[A-Z]/g,x=>'-'+x.toLowerCase())))])),windProofFields);
     async function tick(_held=0,edge=0){if(edge){const k=edge===16?'z':'x';await p.keyboard.down(k);await p.keyboard.up(k);}const before=await probe();for(let j=0;j<5;j++){await advance(17);const s=await probe();if(s.age!==before.age||s.phase!==before.phase){assert(s.age<=before.age+1);return s;}}return probe();}
     const d=makeWindDriver(probe,tick);if(r.windWarmup!==undefined)await d.wait(q=>q.age===r.windWarmup);await p.keyboard.down('x');await advance(136);await p.keyboard.up('x');await d.wait(q=>!q.fall&&!q.settle&&Math.abs(projectedOffset(q))<=2);const first=await d.drop();assert.equal(first.after.level,1);const second=await d.drop();assert.equal(second.after.level,2);const sway=second.after.sway;await d.wait(q=>q.sway!==sway,60);await d.wait(q=>!q.fall&&!q.settle&&Math.abs(projectedOffset(q))<=2);const active=await tick(16,16);assert.equal(active.fall,1);taken=await snap();

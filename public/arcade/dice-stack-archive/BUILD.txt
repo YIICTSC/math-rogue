@@ -1,0 +1,6 @@
+Deterministic original numbered-cube shelf puzzle; no external game binary.
+Use clang-19 and lld-19, wasm32, no imports, no libc: sh scripts/build-dice-archive.sh /tmp/dice.wasm
+Native cross-check: DICE_NATIVE=1 sh scripts/build-dice-archive.sh /tmp/dice-native
+node scripts/test-dice-archive-core.mjs /tmp/dice-native /tmp/dice.wasm
+Browser: DICE_TEMP_WASM=/tmp/dice.wasm DICE_PROOF=dice-proof node scripts/test-dice-archive-browser.mjs
+All rendering original pixel drawing, no sound, external assets or ROM.

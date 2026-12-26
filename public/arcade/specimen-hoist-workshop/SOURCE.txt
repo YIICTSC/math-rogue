@@ -1,0 +1,8 @@
+Specimen Hoist Workshop (Learning Rogue / GAKURO POCKET)
+Historical rule inspiration only: Old Miner, Jason Altekruse, Arduboy. Author's canonical repository jaltekruse/OldMiner.
+Pinned commit f9605f7b4a7d4b1a1a1fa6559d1fdfdafaab95d0
+README.md Git blob d17a5d0f3881e6d2894bb2eb8a32211ec26ae388
+LICENSE.txt Git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+https://github.com/jaltekruse/OldMiner/blob/f9605f7b4a7d4b1a1a1fa6559d1fdfdafaab95d0/README.md
+https://github.com/jaltekruse/OldMiner/blob/f9605f7b4a7d4b1a1a1fa6559d1fdfdafaab95d0/LICENSE.txt
+The author describes an Arduboy adaptation of an older Flash game, with GNU GPL 3 or later. The port license is not an authorization to copy commercial game expression. General rule facts were corroborated through textual instructions at https://www.crazygames.com/game/gold-miner (linked in the author's README) and https://www.memory-improvement-tips.com/gold-miner-claw-game.html. No game was launched. Original port code, executable/ROM, graphics, sounds, levels, numeric constants, branding, and expressive text were not read or reused. This cabinet is a newly authored, silent, fictional school specimen game with its own geometry, samples, quota, effort, timing, art, menus, records, and rules. No money or prizes. COPYING.txt is the upstream license document reproduced unmodified for provenance; it does not assert that this independent program incorporates GPL code or that the original commercial assets were licensed.

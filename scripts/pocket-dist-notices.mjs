@@ -174,6 +174,18 @@ export const pocketDistributions = [
   { core: 'arcade/wind-sway-tower-lab/core.wasm', required: true, notices: [
     'arcade/wind-sway-tower-lab/COPYING.txt', 'arcade/wind-sway-tower-lab/SOURCE.txt', 'arcade/wind-sway-tower-lab/BUILD.txt',
   ]},
+  { core: 'arcade/bit-signal-survey/core.wasm', required: true, notices: [
+    'arcade/bit-signal-survey/COPYING.txt', 'arcade/bit-signal-survey/SOURCE.txt', 'arcade/bit-signal-survey/BUILD.txt',
+  ]},
+  { core: 'arcade/dice-stack-archive/core.wasm', required: true, notices: [
+    'arcade/dice-stack-archive/COPYING.txt', 'arcade/dice-stack-archive/SOURCE.txt', 'arcade/dice-stack-archive/BUILD.txt',
+  ]},
+  { core: 'arcade/specimen-hoist-workshop/core.wasm', required: true, notices: [
+    'arcade/specimen-hoist-workshop/COPYING.txt', 'arcade/specimen-hoist-workshop/SOURCE.txt', 'arcade/specimen-hoist-workshop/BUILD.txt',
+  ]},
+  { core: 'arcade/star-assembly-survey/core.wasm', required: true, notices: [
+    'arcade/star-assembly-survey/COPYING.txt', 'arcade/star-assembly-survey/SOURCE.txt', 'arcade/star-assembly-survey/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },
