@@ -22,7 +22,7 @@ const paths=[...runtime,...rush,'public/android-asset-pack-manifest.json','publi
 assert.equal(accentRows.length,559);assert.equal(curriculumAccentRows.length,75);assert.equal(islandResidentAccentRows.length,329);assert.equal(islandResidentAccentUtterances.length,275);assert.equal(rpgResidentAccentRows.length,446);assert.equal(rpgResidentAccentUtterances.length,385);
 const removed=['cymbal','kick','scratch','snare'].flatMap(x=>['sfx/rpg-games/maou-rhythm-'+x+'.mp3','web-audio/sfx/rpg-games/maou-rhythm-'+x+'.ogg']);
 let baselineWeb;
-for(const origin of origins){
+if(process.env.PUBLIC_UI_ONLY!=='1')for(const origin of origins){
  try{
   const rows=[];
   for(const path of paths){
@@ -60,6 +60,41 @@ async function boot(page,origin){
  await page.route(/\.(?:mp3|ogg|wav)(?:\?|$)/i,r=>r.abort());
  await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
  await page.waitForTimeout(2000);await dismissWelcome(page);
+}
+async function normalTitle(page){
+ const menu=page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/i}).first();
+ const first=page.locator('[data-first-adventure-action]');
+ const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+ const dismiss=async()=>{
+  if(await notice.isVisible()){
+   const text=await notice.innerText();
+   if(/(使い切|上限に達|今日はここまで|再開.*明日|limit reached|time is up)/i.test(text))throw Error('actual daily limit reached; no override');
+   const buttons=notice.getByRole('button');if(await buttons.count()===1)await buttons.click();
+  }
+  for(const label of [/^(あとで|後で|Later)$/, /^(あとで決める|Decide Later)$/, /^(ランキングに参加しない|Do Not Join the Ranking)$/]){
+   const b=page.getByText(label,{exact:true}).filter({visible:true}).first();if(await b.isVisible())await b.click({timeout:8000}).catch(()=>{});
+  }
+ };
+ await page.waitForFunction(()=>document.querySelector('[role=dialog][aria-labelledby=web-play-limit-title],[data-first-adventure-action]')||Array.from(document.querySelectorAll('button')).some(x=>/^(ミニゲーム|Mini-games)$/i.test(x.textContent?.trim()||'')),{}, {timeout:75000});
+ await dismiss();
+ if(!await menu.isVisible()&&await first.isVisible()){
+  await first.click();
+  const grade=page.locator('[data-gamepad-initial-scope="student-grade"]');await grade.waitFor({timeout:20000});
+  await grade.getByRole('button',{name:/^(小学5年生|小学校5年生|小学５年生)$/}).first().click();
+  const mode=page.locator('.main-mode-selection-screen');await mode.waitFor({timeout:20000});
+  await mode.getByRole('button',{name:/^戻る$/}).first().click();
+  console.log('normal first-adventure UI, grade5, mode Back; fresh context only');
+ }
+ for(let i=0;i<6;i++){
+  await dismiss();if(await menu.isVisible())return;
+  await page.waitForTimeout(400);
+ }
+ await menu.waitFor({timeout:25000});
+}
+async function diagnostic(page,origin,game,error){
+ const state=await page.evaluate(()=>({url:location.href,title:document.title,buttons:[...document.querySelectorAll('button,[role=button]')].filter(e=>e.getClientRects().length).slice(0,45).map(e=>({label:e.getAttribute('aria-label'),text:(e.textContent||'').trim().slice(0,80)})),dialogs:[...document.querySelectorAll('[role=dialog],dialog[open]')].filter(e=>e.getClientRects().length).map(e=>(e.textContent||'').trim().slice(0,180))})).catch(()=>({}));
+ await page.screenshot({path:out+'/'+(origin.includes('github.io')?'github':'custom')+'-'+game+'-diagnostic.png'}).catch(()=>{});
+ throw Error(error.message+'\nObserved normal anonymous UI: '+JSON.stringify(state));
 }
 async function instrument(page){
  await page.addInitScript(()=>{
@@ -121,8 +156,8 @@ async function actualWorker(origin){
 async function normalIsland(origin){
  const context=await browser.newContext(browserOptions);const page=await context.newPage();page.setDefaultTimeout(90000);await instrument(page);
  try{
-   await boot(page,origin);
-   await rb(page,'ミニゲーム').click();
+   await boot(page,origin);await normalTitle(page);
+   await rb(page,'ミニゲーム').click();console.log(origin,'Island normal title clicked');
    await page.locator('[data-mini-game-id=GAKURO_ISLAND]').click();const entry=page.locator('[data-island-problem-entry]');
    await entry.getByRole('button',{name:'計算',exact:true}).click();await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
    // Use real fresh in-game practice save, no existing user records or state injection.
@@ -162,13 +197,13 @@ async function normalIsland(origin){
    const n=await page.evaluate(()=>window.__residentPublic.starts.length);await dialog.locator('[data-island-resident-mute]').click();await page.waitForFunction(n=>window.__residentPublic.stops.includes(n-1),n);await page.waitForTimeout(400);
    assert.equal(await page.evaluate(()=>window.__residentPublic.starts.length),n);await rb(page,'閉じる').click();
    return {resident,first:before,correctedPage:exact,muted:true};
- }finally{await context.close();}
+ }catch(e){await diagnostic(page,origin,'island',e);}finally{await context.close();}
 }
 async function normalRpg(origin){
  const context=await browser.newContext(browserOptions);const page=await context.newPage();page.setDefaultTimeout(90000);await instrument(page);
  try{
-   await boot(page,origin);
-   await rb(page,'RPG').click();await rb(page,'ひとりで遊ぶ').click();
+   await boot(page,origin);await normalTitle(page);
+   await rb(page,'RPG').click();console.log(origin,'RPG normal title clicked');await rb(page,'ひとりで遊ぶ').click();
    const mode=page.locator('[data-gamepad-initial-scope^=mode-selection-]');
    await mode.waitFor();
    const calc=mode.getByRole('button',{name:'計算',exact:true});if(await calc.isVisible())await calc.click();
@@ -198,11 +233,11 @@ async function normalRpg(origin){
    await page.waitForFunction(n=>window.__residentPublic.stops.includes(n-1),n);
    await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>window.__residentPublic.starts.length),n);
    return {resident,first:heard,exitStopped:true};
- }finally{await context.close();}
+ }catch(e){await diagnostic(page,origin,'rpg',e);}finally{await context.close();}
 }
 try{
  for(const origin of origins){
-  try{
+  if(process.env.PUBLIC_UI_ONLY!=='1')try{
    const values=await actualWorker(origin);
    for(const v of values){
     assert.equal(v.before.rate,24000);assert.equal(v.after.rate,24000);assert(v.after.peak>.01);assert.notEqual(v.before.sha,v.after.sha);

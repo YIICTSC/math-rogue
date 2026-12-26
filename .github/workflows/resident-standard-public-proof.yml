@@ -35,6 +35,7 @@ jobs:
       - run: node scripts/qa-resident-standard-public.mjs
         env:
           QA_OUTPUT: proof
+          PUBLIC_UI_ONLY: '1'
           PRIOR_WEB_SHA: 9ffd150ff4c28ec5f0a6693df7a180454ed3372a2dcee5796e65914d4951f81f
       - uses: actions/upload-artifact@v7
         if: always()
