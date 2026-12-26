@@ -1,0 +1,44 @@
+name: Read-only public resident standard accent verification
+on:
+  push:
+    branches: ['codex/resident-standard-public-5085-proof']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/kotoba-chibi
+            public/arcade/dividing-pond-lab
+            public/arcade/five-path-blockade
+            public/arcade/stair-carry-workshop
+            public/arcade/wind-sway-tower-lab
+            public/sprites/after-school-rush/gameplay-thumbs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/qa-resident-standard-public.mjs
+        env:
+          QA_OUTPUT: proof
+          PRIOR_WEB_SHA: 9ffd150ff4c28ec5f0a6693df7a180454ed3372a2dcee5796e65914d4951f81f
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: resident-standard-public-receipt
+          path: proof
+          if-no-files-found: ignore
