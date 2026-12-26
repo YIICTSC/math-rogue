@@ -1,0 +1,123 @@
+name: Air Tag Relay standalone proof
+on:
+  push:
+    branches: ['codex/rush-air-tag-relay-206']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: air-tag-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-air-tag
+            public/arcade/air-tag-relay
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned LLVM toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact upstream public rules and license, native and repeatable WASM
+        run: |
+          set -euo pipefail
+          origin=https://raw.githubusercontent.com/wuuff/joustish/18d3988a6a2001c5c1a3e6e366727f5c794e1677
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/air-tag-license"
+          test "$(git hash-object "$RUNNER_TEMP/air-tag-license")" = 94a9ed024d3859793618152ea559a168bbcbb5e2
+          cmp "$RUNNER_TEMP/air-tag-license" public/arcade/air-tag-relay/COPYING.txt
+          grep -F '9c955f42d84507130e83518e08e6f3f8565634f8' public/arcade/air-tag-relay/SOURCE.txt
+          grep -F '5ad83a2058c9d932503042689b7efaf53515ff99' public/arcade/air-tag-relay/SOURCE.txt
+          grep -F '444ed9a6bb0a46b10c79115adfa6b401b0d2b93e' public/arcade/air-tag-relay/SOURCE.txt
+          sh scripts/build-air-tag.sh "$RUNNER_TEMP/air-tag.wasm"
+          sh scripts/build-air-tag.sh "$RUNNER_TEMP/air-tag-repeat.wasm"
+          cmp "$RUNNER_TEMP/air-tag.wasm" "$RUNNER_TEMP/air-tag-repeat.wasm"
+          AIR_TAG_NATIVE=1 sh scripts/build-air-tag.sh "$RUNNER_TEMP/air-tag-native"
+          node scripts/test-air-tag-native.mjs "$RUNNER_TEMP/air-tag-native" "$RUNNER_TEMP/air-tag.wasm"
+          if [ -f public/arcade/air-tag-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/air-tag.wasm" public/arcade/air-tag-relay/core.wasm
+          else
+            printf 'AIR_TAG_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/air-tag.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/air-tag.wasm"
+          git hash-object "$RUNNER_TEMP/air-tag.wasm"
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/air-tag-relay
+            public/sprites/after-school-rush/gameplay-thumbs
+            vendor/learning-rogue-air-tag
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/air-tag-relay/AirTagRelay.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real input and representative height-tag LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-air-tag.sh "$RUNNER_TEMP/air-tag-web.wasm"
+          if [ -f public/arcade/air-tag-relay/core.wasm ]; then cmp "$RUNNER_TEMP/air-tag-web.wasm" public/arcade/air-tag-relay/core.wasm; else export AIR_TAG_TEMP_WASM="$RUNNER_TEMP/air-tag-web.wasm"; fi
+          node scripts/test-air-tag-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/gym--pocket-air-tag-relay.webp
+          proof=air-tag-proof/gym--pocket-air-tag-relay.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'AIR_TAG_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: air-tag-actual-chromium-cabinets
+          path: air-tag-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/air-tag-relay
+            vendor/learning-rogue-air-tag
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real WebKit handheld with exact native core
+        run: |
+          set -euo pipefail
+          sh scripts/build-air-tag.sh "$RUNNER_TEMP/air-tag-webkit.wasm"
+          if [ -f public/arcade/air-tag-relay/core.wasm ]; then cmp "$RUNNER_TEMP/air-tag-webkit.wasm" public/arcade/air-tag-relay/core.wasm; else export AIR_TAG_TEMP_WASM="$RUNNER_TEMP/air-tag-webkit.wasm"; fi
+          AIR_TAG_ENGINE=webkit AIR_TAG_PROOF=air-tag-webkit-proof node scripts/test-air-tag-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: air-tag-actual-webkit-cabinets
+          path: air-tag-webkit-proof
+          if-no-files-found: ignore

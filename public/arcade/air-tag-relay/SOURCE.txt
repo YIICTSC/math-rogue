@@ -1,0 +1,12 @@
+Air Tag Relay is an independently authored Learning Rogue sports game.
+Rule reference only: Joustish by wuuff, exact Arduboy repository
+https://github.com/wuuff/joustish/tree/18d3988a6a2001c5c1a3e6e366727f5c794e1677
+Reference LICENSE GPLv3, Git 94a9ed024d3859793618152ea559a168bbcbb5e2. The original project has no README.
+Author public commit prose (facts only, no original source patches used):
+https://github.com/wuuff/joustish/commit/9c955f42d84507130e83518e08e6f3f8565634f8 relative altitude at contact
+https://github.com/wuuff/joustish/commit/5ad83a2058c9d932503042689b7efaf53515ff99 unattended released object reactivates, contact collection
+https://github.com/wuuff/joustish/commit/ec1017624b195c887f7e3f77e9d8dd8b15ac7b4f release momentum and settling
+https://github.com/wuuff/joustish/commit/444ed9a6bb0a46b10c79115adfa6b401b0d2b93e discrete taps, not hold
+https://github.com/wuuff/joustish/commit/7a3f39795502270b360112f578f02646db839ddb tapping and records
+https://github.com/wuuff/joustish/commit/bd8cacd48df0e27acaf9a1d4b8842cc03f29bff1 released active object behavior
+The reference is a commercial-heritage adaptation; no original implementation, code, ROM, layouts, graphical characters, marks, audio, music, or protected presentation copied. COPYING records the exact reference license, not a license claim over the independent new implementation. All geometry, physics, values, rendering, rules presentation, and school paper wind-ball exercise authored independently. Silent. No endorsement implied.
