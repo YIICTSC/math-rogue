@@ -1,0 +1,7 @@
+Drifting Footbridge Relay / 流れ足場の渡り便
+Independent Learning Rogue original noncombat school paper-float observation exercise.
+Factual rules reference only: Why Did the Chicken Cross the Road, TEAM a.r.g. / JO3RI, 2026.
+https://github.com/T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road/tree/2344d8483b6b1d3e4928fc79cb7e328e808ca17d
+Primary author manual (published readable rules only): https://t-arg.github.io/ID-39-Why-Did-The-Chicken-Cross-The-Road/
+Exact README Git e2497b49ac885326f40c1a40fd5d0e9de07d94d, MIT LICENSE Git 8506e4ad787540e7a5ce64fd91d5e62b27e3207f, copyright 2026 JO3RI, documentary license in COPYING.txt. Rules facts: tile hop, next hop buffer, moving support transport, time-dependent transient supports, overtaking front. No ROM, upstream code, game layouts, graphics, character, sound, music, commercial expression or branding used.
+All new authored noncombat school room geometry, integer support trajectory, opposite-flow physical landing, two independent marks, finite collapsing support, safe intermediate pads, record and save. No vehicles, injury or sound. Local save only.

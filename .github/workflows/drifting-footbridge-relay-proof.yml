@@ -1,0 +1,111 @@
+name: Drifting Footbridge Relay rules-only reference and native cabinet
+on:
+  push:
+    branches: ['codex/rush-drifting-footbridge-relay-211']
+    paths:
+      - '.github/workflows/drifting-footbridge-relay-proof.yml'
+      - 'vendor/learning-rogue-drifting-footbridge-relay/**'
+      - 'public/arcade/drifting-footbridge-relay/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-drifting-footbridge-relay.webp'
+      - 'src/mini-games/after-school-rush/pocket/drifting-footbridge-relay/**'
+      - 'scripts/build-drifting-footbridge-relay.sh'
+      - 'scripts/test-drifting-footbridge-*.mjs'
+      - 'scripts/fixtures/drifting-footbridge-*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: drifting-footbridge-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-drifting-footbridge-relay
+            public/arcade/drifting-footbridge-relay
+            scripts/build-drifting-footbridge-relay.sh
+            scripts/test-drifting-footbridge-native.mjs
+            scripts/fixtures/drifting-footbridge-reference.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned major compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact primary provenance documents only
+        run: |
+          set -euo pipefail
+          original=https://raw.githubusercontent.com/T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road/2344d8483b6b1d3e4928fc79cb7e328e808ca17d
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/upstream-license"
+          node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/upstream-readme"
+          test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = 8506e4ad787540e7a5ce64fd91d5e62b27e3207f
+          test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = e2497b49ac885326f40c1a40fd5d0e9de07d94d
+          cmp "$RUNNER_TEMP/upstream-license" public/arcade/drifting-footbridge-relay/COPYING.txt
+          echo 'MIT documentary reference only; independent noncombat school water-table support rules. No upstream code, game layouts, art, audio or ROM imported.'
+      - name: Reproduce independent core and compare every native/WASM/reference transition
+        run: |
+          set -euo pipefail
+          sh scripts/build-drifting-footbridge-relay.sh "$RUNNER_TEMP/drift.wasm"
+          sh scripts/build-drifting-footbridge-relay.sh "$RUNNER_TEMP/drift-repeat.wasm"
+          cmp "$RUNNER_TEMP/drift.wasm" "$RUNNER_TEMP/drift-repeat.wasm"
+          BRIDGE_NATIVE=1 sh scripts/build-drifting-footbridge-relay.sh "$RUNNER_TEMP/drift-native"
+          node scripts/test-drifting-footbridge-native.mjs "$RUNNER_TEMP/drift-native" "$RUNNER_TEMP/drift.wasm"
+          if [ -f public/arcade/drifting-footbridge-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/drift.wasm" public/arcade/drifting-footbridge-relay/core.wasm
+          else
+            printf 'DRIFT_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/drift.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/drift.wasm"
+          git hash-object "$RUNNER_TEMP/drift.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/drifting-footbridge-relay/DriftingFootbridgeRelay.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True real cabinets, gameplay, saved active draft and original LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-drifting-footbridge-relay.sh "$RUNNER_TEMP/drift-screen.wasm"
+          if [ -f public/arcade/drifting-footbridge-relay/core.wasm ]; then
+            cmp "$RUNNER_TEMP/drift-screen.wasm" public/arcade/drifting-footbridge-relay/core.wasm
+          else
+            export DRIFT_TEMP_WASM="$RUNNER_TEMP/drift-screen.wasm"
+          fi
+          node scripts/test-drifting-footbridge-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-drifting-footbridge-relay.webp
+          proof=drift-browser-proof/yard--pocket-drifting-footbridge-relay.webp
+          test -s "$proof"
+          if [ "$DRIFT_ENGINE" = chromium ]; then
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'DRIFT_GAMEPLAY_WEBP='; base64 -w0 "$proof"; printf '\n'; fi
+          fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+        env:
+          DRIFT_ENGINE: ${{ matrix.engine }}
+          DRIFT_PROOF: drift-browser-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: drifting-footbridge-real-${{ matrix.engine }}
+          path: drift-browser-proof
+          if-no-files-found: ignore
