@@ -1,0 +1,9 @@
+Independent deterministic C core for Learning Rogue.
+Rebuild: sh scripts/build-misfiled-specimen.sh
+Official tools: clang-19, lld-19, wasm32 target, -Oz, no imported runtime,
+no entry, no original ROM or assets. Exports specimen_begin, specimen_act,
+specimen_tick, specimen_get. Native testing: SPECIMEN_NATIVE=1 sh
+scripts/build-misfiled-specimen.sh /tmp/specimen-native
+Tests: node scripts/test-misfiled-specimen-native.mjs /tmp/specimen-native public/arcade/misfiled-specimen-recovery/core.wasm
+Real cabinet: scripts/test-misfiled-specimen-browser.mjs (Chromium/WebKit).
+Actual 128x64 LCD is captured and doubled pixel-for-pixel to 256x128 lossless WebP.

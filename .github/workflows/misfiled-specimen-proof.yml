@@ -1,0 +1,95 @@
+name: Misfiled Specimen Recovery independent custody proof
+on:
+  push:
+    branches: ['codex/rush-misfiled-specimen-213']
+permissions:
+  contents: read
+concurrency:
+  group: specimen-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-misfiled-specimen
+            public/arcade/misfiled-specimen-recovery
+            scripts/build-misfiled-specimen.sh
+            scripts/test-misfiled-specimen-native.mjs
+            scripts/fixtures/misfiled-specimen-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned primary reference, exact native and WASM independent custody traces
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/ImMrShrike/Cursed-Mansion-1300/9089962b1629109c5547519090742e1f947cb9ac
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/specimen-reference-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/specimen-reference-readme"
+          test "$(git hash-object "$RUNNER_TEMP/specimen-reference-license")" = 0ad25db4bd1d86c452db3f9602ccdbe172438f52
+          test "$(git hash-object "$RUNNER_TEMP/specimen-reference-readme")" = aa9e5a03b3877919084554a2e5480c846d425ed1
+          cmp "$RUNNER_TEMP/specimen-reference-license" public/arcade/misfiled-specimen-recovery/COPYING.txt
+          sh scripts/build-misfiled-specimen.sh "$RUNNER_TEMP/specimen.wasm"
+          sh scripts/build-misfiled-specimen.sh "$RUNNER_TEMP/specimen-repeat.wasm"
+          cmp "$RUNNER_TEMP/specimen.wasm" "$RUNNER_TEMP/specimen-repeat.wasm"
+          SPECIMEN_NATIVE=1 sh scripts/build-misfiled-specimen.sh "$RUNNER_TEMP/specimen-native"
+          node scripts/test-misfiled-specimen-native.mjs "$RUNNER_TEMP/specimen-native" "$RUNNER_TEMP/specimen.wasm"
+          if [ -f public/arcade/misfiled-specimen-recovery/core.wasm ]; then cmp "$RUNNER_TEMP/specimen.wasm" public/arcade/misfiled-specimen-recovery/core.wasm; else printf 'SPECIMEN_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/specimen.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/specimen.wasm"
+          git hash-object "$RUNNER_TEMP/specimen.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-misfiled-specimen/
+            /public/arcade/misfiled-specimen-recovery/
+            /public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-misfiled-specimen-recovery.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/misfiled-specimen-recovery/MisfiledSpecimenRecovery.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Real cabinet moves actual specimen IDs, both short routes, natural losses and active cart-held save
+        run: |
+          set -euo pipefail
+          sh scripts/build-misfiled-specimen.sh "$RUNNER_TEMP/specimen-screen.wasm"
+          if [ -f public/arcade/misfiled-specimen-recovery/core.wasm ]; then cmp "$RUNNER_TEMP/specimen-screen.wasm" public/arcade/misfiled-specimen-recovery/core.wasm; else export SPECIMEN_TEMP_WASM="$RUNNER_TEMP/specimen-screen.wasm";fi
+          node scripts/test-misfiled-specimen-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-misfiled-specimen-recovery.webp
+          real=specimen-proof/yard--pocket-misfiled-specimen-recovery.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'SPECIMEN_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          SPECIMEN_ENGINE: ${{ matrix.engine }}
+          SPECIMEN_PROOF: specimen-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: specimen-proof-${{ matrix.engine }}
+          path: specimen-proof
+          if-no-files-found: ignore
