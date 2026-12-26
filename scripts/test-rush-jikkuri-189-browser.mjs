@@ -15,7 +15,7 @@ const expectedGoals={
   ],
   "timedsignal": [
     "信号の道筋と時間差を調整し、指定順に届けよう。",
-    "Route and delay the signals to deliver them in order.",
+    "Route signals to arrive in order.",
     "みちと じかんを あわせて、とどけよう。"
   ],
   "knightcaravan": [
@@ -25,7 +25,7 @@ const expectedGoals={
   ],
   "symmetryring": [
     "同じ文様を対称に重ね、輪紋を作ろう。",
-    "Fold matching patterns into a symmetrical paper wreath.",
+    "Match patterns to form a symmetric ring.",
     "おなじ もようを さゆうで かさね、わを しあげよう。"
   ]
 };
