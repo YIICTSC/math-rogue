@@ -1108,5 +1108,29 @@
     "digest": "cc0c62593b48b6184d4d478e0b001c5ab18cf2b3e2ef62c0940a51ad00d9570d",
     "bytes": 560,
     "evidence": "Actual short seed0, tick58 phase1 flight5, releases1 transfers0, guide1, x8482/y7955/vx703/vy-61, kana pocket, real official canvas."
+  },
+  "yard/pocket-klein-corridor-trail": {
+    "file": "yard--pocket-klein-corridor-trail.webp",
+    "digest": "1225e978b7452f1f624635f17cb6ba15eb6674a17754d8f9f94ee2829b2e9c0e",
+    "bytes": 1604,
+    "evidence": "Actual short after A starts the continuous trail, three rightward steps cross from (11,2) to (0,5), mirror1/orient1, collected1, length4, guide1; JP pocket LCD. Canonical official pixels."
+  },
+  "lab/pocket-timed-signal-junction": {
+    "file": "lab--pocket-timed-signal-junction.webp",
+    "digest": "a099cf0882ab309b2eabc58937c022d8ce9a2ad5be2fc2a42a26b7a695ec82e7",
+    "bytes": 2386,
+    "evidence": "Actual short kana original LCD clock4, 3 moving packets tags1,3,2 at (3,2),(7,4),(2,3); split1 detected1 and gate not yet open. Canonical official raw nearest2x."
+  },
+  "lab/pocket-knight-caravan-crossing": {
+    "file": "lab--pocket-knight-caravan-crossing.webp",
+    "digest": "51d168eb34b9b5012c1ef86e5227d60af2c853fd36b1229031f9dfff1b8ecc5f",
+    "bytes": 1992,
+    "evidence": "Actual short stage8, three genuine spatial moves: one courier at far gate and one neutral obstacle relocated; selected12, arrived1, blockmoves1, moves3, phase0; kana pocket LCD."
+  },
+  "lab/pocket-symmetry-ring-workshop": {
+    "file": "lab--pocket-symmetry-ring-workshop.webp",
+    "digest": "321f9f2f791ab235cd0257be1449fbaeb762812d08d3d7761a29eb099001fe69",
+    "bytes": 850,
+    "evidence": "Actual short R×3, B, A; parked rank5, ring 3,2,1,1,2,3,6, cursor3, moves2, preview3, phase0; kana pocket canvas. Three-fold opportunity is still playable."
   }
 }

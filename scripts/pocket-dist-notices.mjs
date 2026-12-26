@@ -150,6 +150,18 @@ export const pocketDistributions = [
   { core: 'arcade/swing-cloud-relay/core.wasm', required: true, notices: [
     'arcade/swing-cloud-relay/COPYING.txt', 'arcade/swing-cloud-relay/SOURCE.txt', 'arcade/swing-cloud-relay/BUILD.txt', 'arcade/swing-cloud-relay/ORIGINAL-LICENSE.txt',
   ]},
+  { core: 'arcade/klein-corridor-trail/core.wasm', required: true, notices: [
+    'arcade/klein-corridor-trail/COPYING.txt', 'arcade/klein-corridor-trail/SOURCE.txt', 'arcade/klein-corridor-trail/BUILD.txt',
+  ]},
+  { core: 'arcade/timed-signal-junction/core.wasm', required: true, notices: [
+    'arcade/timed-signal-junction/COPYING.txt', 'arcade/timed-signal-junction/SOURCE.txt', 'arcade/timed-signal-junction/BUILD.txt',
+  ]},
+  { core: 'arcade/knight-caravan-crossing/core.wasm', required: true, notices: [
+    'arcade/knight-caravan-crossing/COPYING.txt', 'arcade/knight-caravan-crossing/SOURCE.txt', 'arcade/knight-caravan-crossing/BUILD.txt',
+  ]},
+  { core: 'arcade/symmetry-ring-workshop/core.wasm', required: true, notices: [
+    'arcade/symmetry-ring-workshop/COPYING.txt', 'arcade/symmetry-ring-workshop/SOURCE.txt', 'arcade/symmetry-ring-workshop/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

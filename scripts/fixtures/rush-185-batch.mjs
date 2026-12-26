@@ -111,7 +111,7 @@ const rotaryQuiet=async g=>{await g.want('left',-1);await g.want('untimed',1);};
 const mosaicQuiet=async g=>{await g.want('left',-1);await g.want('untimed',1);};
 const mosaicOrdinary=async g=>{await g.want('left',-1);await g.want('untimed',0);};
 const swingQuiet=async g=>{await g.want('cut',0);await g.parameters();};
-export const swingNaturalSeeds=Object.freeze({"0":636862,"1":268543,"2":467360,"3":326209,"4":512802,"5":182435,"6":354412,"7":497997});
+export const swingNaturalSeeds=Object.freeze({"0":167646,"1":600007,"2":13440,"3":764633,"4":27970,"5":57107,"6":21276,"7":209117});
 export const batch185Modes=[
  {...basic('elastic-wheel-lab','wheel'),id:'yard/pocket-elastic-wheel-lab',type:'elasticwheel',titleName:'Tire Tester',author:'Jay Chugstein (jaychugstein)',titleDisplay:'Elastic Wheel Lab',driver:wheel,save:'learning-rogue:elastic-wheel-lab:v1',discoverOnReady:true,lateMs:45_000,fullKind:'wheel',progressBeforeWait:true,
   trials:['short-loss','marker-loss','one-pass-miss','setup-only','idle','host-clock'],nativeFails:['short-loss','marker-loss'],qualifiedTests:[],

@@ -3383,6 +3383,592 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "yard/pocket-klein-corridor-trail",
+ "shell": ".klein-corridor-trail",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-klein-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-klein-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short after A starts the continuous trail, three rightward steps cross from (11,2) to (0,5), mirror1/orient1, collected1, length4, guide1; JP pocket LCD. Canonical official pixels.",
+ "witness": {
+  "attr": "data-klein-mirror",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 150,
+   "until": {
+    "attr": "data-klein-guide",
+    "equals": "0"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 150,
+   "until": {
+    "attr": "data-klein-guide",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 150,
+   "until": {
+    "attr": "data-klein-mode",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 2000,
+   "until": {
+    "attr": "data-klein-steps",
+    "equals": "3"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-timed-signal-junction",
+ "shell": ".timed-signal-junction",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-signal-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-signal-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short kana original LCD clock4, 3 moving packets tags1,3,2 at (3,2),(7,4),(2,3); split1 detected1 and gate not yet open. Canonical official raw nearest2x.",
+ "witness": {
+  "attr": "data-signal-clock",
+  "values": [
+   "4"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "30"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "31"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "32"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "33"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "24"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "33"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "2"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "42"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "3"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "4"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-cursor",
+    "equals": "43"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "5"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "6"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-edits",
+    "equals": "7"
+   },
+   "after": 0
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 300,
+   "until": {
+    "attr": "data-signal-running",
+    "equals": "1"
+   },
+   "after": 0
+  },
+  {
+   "keys": [],
+   "ms": 1200,
+   "until": {
+    "attr": "data-signal-clock",
+    "equals": "4"
+   },
+   "after": 0
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-knight-caravan-crossing",
+ "shell": ".knight-caravan-crossing",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-caravan-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-caravan-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short stage8, three genuine spatial moves: one courier at far gate and one neutral obstacle relocated; selected12, arrived1, blockmoves1, moves3, phase0; kana pocket LCD.",
+ "witness": {
+  "attr": "data-caravan-selected",
+  "values": [
+   "12"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowUp"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowLeft"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowDown"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  }
+ ]
+},
+ {
+ "id": "lab/pocket-symmetry-ring-workshop",
+ "shell": ".symmetry-ring-workshop",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-ring-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-ring-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual short R×3, B, A; parked rank5, ring 3,2,1,1,2,3,6, cursor3, moves2, preview3, phase0; kana pocket canvas. Three-fold opportunity is still playable.",
+ "witness": {
+  "attr": "data-ring-preview",
+  "values": [
+   "3"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "ArrowRight"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "x"
+   ],
+   "ms": 35,
+   "after": 35
+  },
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 35,
+   "after": 35
+  }
+ ]
+},
+ {
  "id": "yard/pocket-elastic-wheel-lab",
  "shell": ".elastic-wheel-lab",
  "mode": "short",
