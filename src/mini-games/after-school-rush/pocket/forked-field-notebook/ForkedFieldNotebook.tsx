@@ -11,10 +11,12 @@ const keys:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D
 const copy={
  title:['分岐調査の旅手帳','Forked Field Notebook','ぶんき ちょうさの たびてちょう'],
  purpose:['二つの地域を調べ、補給と記録を残して帰ろう。','Explore two regions, record your findings and return with supplies.','ふたつの ちいきを しらべ、もちものと きろくを のこして かえろう。'],
+ purposeFull:['地域を調べ、補給と記録を残して帰ろう。','Explore regions, record your findings and return with supplies.','ちいきを しらべ、もちものと きろくを のこして かえろう。'],
  guide:['十字で一方の観測所を選びA。Aで印を振る。明るい印からAで追加、空白なら未記録分をすべて失う。Bで記録しAで補給を使って進む。','Choose one station with D-pad and A. Roll with A. A bright mark allows an extra roll; blank erases the unbanked report. B banks, A pays supplies to cross.','じゅうじで ひとつの ばしょを えらび A。Aで ためす。あかるい しるしなら Aで もういちど。からなら きろくまえの しるしが きえる。Bで きろくし Aで すすむ。'],
  choose:['十字でコースを選びA。Bで遊び方。','D-pad selects a course, A begins, B opens the guide.','じゅうじで コース、Aで はじめる、Bで あそびかた。'],
  resume:['Aで保存した調査から再開。Bで遊び方。','A resumes your saved survey; B shows the guide.','Aで ほぞんした ちょうさの つづき。Bで あそびかた。'],
  fork:['片方の道しか調べられない。目標、補給の出入り、級の成長を見てAで決定。','Choose exactly one route. Compare goal, supply cost and rank gain; A commits.','ひとつの みちだけ えらぶ。めあて、もちもの、きゅうを みて Aで きめる。'],
+ forkShort:['二つの地域を調査。目標・補給・級の成長を比べ、片方の道をAで決定。','Explore two regions. Compare goals, supplies and rank gain; A commits one route.','ふたつの ちいきを しらべる。めあて、もちもの、きゅうを みて Aで ひとつの みちを きめる。'],
  ready:['Aで級の数だけ印を振ろう。','Press A to roll as many marks as your rank.','Aで きゅうの かずの しるしを ためす。'],
  rolled:['Bで記録。明るい印があればAで追加可能。空白は未記録分がすべて消える。','B banks the report; a bright mark allows A to extend it. Blank erases all unbanked marks.','Bで きろく。あかるい しるしが あれば Aで ふやせる。からなら きろくまえの しるしが きえる。'],
  retry:['不足・失効。Aは補給1を使い同じ場所で再調査、Bで終了。','Report lost or too low. A spends one supply to retry here; B ends the expedition.','しるしが たりないか きえた。Aで もちものを 1つ つかい もういちど、Bで おわる。'],
@@ -146,7 +148,7 @@ export function ForkedFieldNotebook({embedded=false,paused=false,palette='origin
  useEffect(()=>{if(paused||cut)clear();},[paused,cut]);
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0,t=(k:keyof typeof copy)=>copy[k][lang];
  const state=m.core&&m.scene==='field'?readNotebook(m.core):undefined,phase=cut?7:state?.phase??0;
- const caption=status==='wait'?'loading':status==='error'?'error':m.scene==='title'?(m.resumable?'resume':'purpose'):m.scene==='info'?'guide':m.scene==='levels'?'choose':m.scene==='complete'?'complete':cut?'time':m.pause?'pause':phase===5?'clear':phase===6?state&&[1,2,3].includes(state.reason)?'shortage':state?.reason===5?'time':'loss':phase===4?'review':phase===3?'retry':phase===2?'rolled':phase===1?'ready':'fork';
+ const caption=status==='wait'?'loading':status==='error'?'error':m.scene==='title'?(m.resumable?'resume':short?'purpose':'purposeFull'):m.scene==='info'?'guide':m.scene==='levels'?'choose':m.scene==='complete'?'complete':cut?'time':m.pause?'pause':phase===5?'clear':phase===6?state&&[1,2,3].includes(state.reason)?'shortage':state?.reason===5?'time':'loss':phase===4?'review':phase===3?'retry':phase===2?'rolled':phase===1?'ready':short?'forkShort':'fork';
  useLayoutEffect(()=>{
   if(status!=='ok')return;const context=lcd.current?.getContext('2d');if(!context)return;
   drawNotebook(context,m.scene,state,short?8:m.stage,m.open,m.best,m.scores,lang,palette,m.pause,cut,m.resumable);

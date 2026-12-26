@@ -74,8 +74,8 @@ try{
  for(let i=0;i<sizes.length;i++){
   const [w,h]=sizes[i],v=await harness(w,h);
   await scene(v,'title');await geometry(v);
-  const kana=await raw(v.lcd);await setButton(v,'lang');const en=await raw(v.lcd);
-  await setButton(v,'lang');const ja=await raw(v.lcd);assert.notDeepEqual(kana,en);assert.notDeepEqual(en,ja);
+  const kana=await raw(v.lcd);assert.match(await v.root.locator('figcaption').innerText(),/^ちいきを しらべ/);await setButton(v,'lang');const en=await raw(v.lcd);assert.match(await v.root.locator('figcaption').innerText(),/^Explore regions,/);
+  await setButton(v,'lang');const ja=await raw(v.lcd);assert.match(await v.root.locator('figcaption').innerText(),/^地域を調べ/);assert.notDeepEqual(kana,en);assert.notDeepEqual(en,ja);
   await v.d.press(B);await scene(v,'info');await v.d.press(A);await scene(v,'levels');await v.d.press(A);await scene(v,'field');
   await geometry(v);
   const menu=await v.root.locator('[data-notebook-control="64"]').boundingBox();assert.ok(menu&&menu.width>=43.9&&menu.height>=43.9&&menu.x>=-1&&menu.y>=-1&&menu.x+menu.width<=w+1&&menu.y+menu.height<=h+1,'full MENU in viewport '+w+' '+JSON.stringify(menu));
@@ -88,7 +88,10 @@ try{
  // retry; other ordinary proofs separately cover kana and Japanese.
  {
   const v=await harness(844,390,'?short&seed=0');
-  await setButton(v,'lang');assert.equal(await v.lcd.getAttribute('data-notebook-lang'),'1');
+  assert.match(await v.root.locator('figcaption').innerText(),/^ふたつの ちいきを/);
+  await setButton(v,'lang');assert.equal(await v.lcd.getAttribute('data-notebook-lang'),'1');assert.match(await v.root.locator('figcaption').innerText(),/^Explore two regions/);
+  await setButton(v,'lang');assert.match(await v.root.locator('figcaption').innerText(),/^二つの地域を調査/);
+  await setButton(v,'lang');await setButton(v,'lang');assert.equal(await v.lcd.getAttribute('data-notebook-lang'),'1');
   await v.d.win(0,true,0).then(s=>assertWin(v,s));await v.page.close();
  }
 
