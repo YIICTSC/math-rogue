@@ -1,7 +1,10 @@
-import {useLayoutEffect,useRef,useState,type KeyboardEvent,type CSSProperties} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent,type CSSProperties} from 'react';
 import {assetUrl} from '../../utils/assetPaths';
 import {tutorialStories,type TutorialText} from './tutorialContent';
 import {tutorialCurriculum} from './tutorialCurriculum';
+import {tutorialVisuals} from './tutorialVisuals';
+import {visualItem,type VisualItem,type VisualScene,type VisualTone} from './tutorialVisualModel';
+import {planDiagram,type MotionItem,type MotionRow} from './tutorialVisualMotion';
 import {RECOMMENDED_CLUB_IDS} from './recommendedModel';
 import {tutorialHosts,tutorialPairs,withPersonality,type TutorialHostId} from './tutorialHosts';
 import {primeTutorialVoice,useTutorialVoice} from './useTutorialVoice';
@@ -14,12 +17,121 @@ const originalKinds=['intro','goal','turn','example','quiz','tip','trivia'] as c
 const originalSteps=originalKinds.map((kind,i)=>({kind,id:kind,side:i%2 as 0|1,name:stepNames[i]}));
 const termsName=['新しい用語と復習','Card terms','あたらしい ようごと ふくしゅう'] as const;
 const recommendedName=['おすすめ','Recommended','おすすめ'] as const;
+const visualLabels={
+ title:['会話の図解','Conversation diagram','かいわの ずかい'],
+ board:['解説用の図です。対戦中の札や情報ではありません。','A teaching diagram, not live match information.','せつめいようの ずです。たいせんちゅうの ふだや じょうほうでは ありません。'],
+ focus:['注目','Focus','ちゅうもく'],good:['有効・有利・成功例','Valid, favourable or successful','ゆうこう ゆうり または せいこう'],
+ blocked:['注意・不利・不可','Caution, unfavourable or not allowed','ちゅうい ふり または できない'],
+ forward:['次へ','Then','つぎへ'],equal:['等しい','Equals','ひとしい'],
+ plus:['足す','Plus','たす'],minus:['引く','Minus','ひく'],
+ showAll:['図をすぐ表示','Show all diagram','ずを すぐ ひょうじ'],replay:['図をもう一度','Replay diagram','ずを もういちど'],
+ hintSkip:['タップで全表示','Tap to show all','タップで ぜんひょうじ'],hintReplay:['タップで再生','Tap to replay','タップで さいせい'],
+} as const satisfies Record<string,TutorialText>;
+const toneMark={focus:'◆',good:'✓',blocked:'×'} as const;
+const toneText=(tone:VisualTone,index:number)=>tone==='normal'?'':'・'+visualLabels[tone][index];
 const suits={S:['♠','スペード','Spades'],H:['♥','ハート','Hearts'],C:['♣','クラブ','Clubs'],D:['♦','ダイヤ','Diamonds']} as const;
-function Card({token,index}:{token:string;index:number}){
- if(token==='BACK')return <span className="cc-tutorial-card cc-tutorial-back-card" role="img" aria-label={labels.backCard[index]} data-card={token}><span aria-hidden="true">✦</span></span>;
- if(token==='JK')return <span className="cc-tutorial-card cc-tutorial-joker" role="img" aria-label={labels.joker[index]} data-card={token}><b>JK</b><strong>★</strong></span>;
+function Card({token,index,tone='normal'}:{token:string;index:number;tone?:VisualTone}){
+ const styled=tone!=='normal'?' cc-tutorial-tone-'+tone:'';
+ const mark=tone==='normal'?null:<small className="cc-tutorial-mark" aria-hidden="true">{toneMark[tone]}</small>;
+ if(token==='BACK')return <span className={"cc-tutorial-card cc-tutorial-back-card"+styled} role="img" aria-label={labels.backCard[index]+toneText(tone,index)} data-card={token}><span aria-hidden="true">✦</span>{mark}</span>;
+ if(token==='JK')return <span className={"cc-tutorial-card cc-tutorial-joker"+styled} role="img" aria-label={labels.joker[index]+toneText(tone,index)} data-card={token}><b>JK</b><strong>★</strong>{mark}</span>;
  const suit=suits[token[0] as keyof typeof suits];const rank=token.slice(1);
- return <span className={'cc-tutorial-card '+('HD'.includes(token[0])?'cc-tutorial-red':'')} role="img" aria-label={rank+' '+suit[index===1?2:1]} data-card={token}><b>{rank}</b><strong>{suit[0]}</strong></span>
+ return <span className={'cc-tutorial-card '+('HD'.includes(token[0])?'cc-tutorial-red':'')+styled} role="img" aria-label={rank+' '+suit[index===1?2:1]+toneText(tone,index)} data-card={token}><b>{rank}</b><strong>{suit[0]}</strong>{mark}</span>
+}
+function useReducedDiagramMotion(){
+ const [reduced,setReduced]=useState(()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ useEffect(()=>{
+  if(typeof matchMedia!=='function')return;
+  const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(media.matches);
+  change();media.addEventListener?.('change',change);return ()=>media.removeEventListener?.('change',change);
+ },[]);
+ return reduced;
+}
+function useDiagramMotion(scene:VisualScene,replay:number,animated:boolean){
+ const reduced=useReducedDiagramMotion();
+ const plan=useMemo(()=>planDiagram(scene,animated),[scene,animated]);
+ const [frame,setFrame]=useState(()=>reduced?plan.last:0),[restart,setRestart]=useState(0);
+ const cancelRef=useRef<(()=>void)|null>(null);
+ useLayoutEffect(()=>{
+  cancelRef.current?.();cancelRef.current=null;
+  if(reduced||!animated||!plan.last){setFrame(plan.last);return;}
+  let cancelled=false,raf=0;
+  const cancel=()=>{cancelled=true;cancelAnimationFrame(raf);};
+  cancelRef.current=cancel;setFrame(0);
+  const start=performance.now();
+  const tick=(now:number)=>{
+   if(cancelled)return;
+   // Absolute elapsed time prevents cumulative delays under a busy browser,
+   // and a resumed hidden tab jumps safely to its correct teaching stage.
+   const next=Math.min(plan.last,Math.max(0,Math.floor((now-start)/plan.interval)));
+   setFrame(old=>old===next?old:next);
+   if(next<plan.last)raf=requestAnimationFrame(tick);
+   else if(cancelRef.current===cancel)cancelRef.current=null;
+  };
+  raf=requestAnimationFrame(tick);
+  return ()=>{cancel();if(cancelRef.current===cancel)cancelRef.current=null;};
+ },[plan,reduced,replay,restart,animated]);
+ const shownFrame=reduced?plan.last:frame;
+ const playing=shownFrame<plan.last;
+ const control=()=>{
+  if(reduced||!animated)return;
+  if(playing){cancelRef.current?.();cancelRef.current=null;setFrame(plan.last);}
+  else setRestart(x=>x+1);
+ };
+ return {plan,frame:shownFrame,playing,reduced,control,state:reduced?'reduced':playing?'playing':'complete'};
+}
+const motionAttrs=(m:MotionItem,frame:number)=>({
+ 'data-motion-effect':m.effect,'data-motion-reveal':m.beat<=frame?'shown':'waiting',
+ 'data-motion-current':m.beat===frame?'true':undefined,'data-motion-order':m.order,
+});
+const rowAttrs=(m:MotionRow,frame:number)=>({
+ 'data-motion-row-ready':m.ready<=frame?'true':'false','data-motion-group':m.group?'true':undefined,
+ 'data-motion-result':m.result?'true':undefined,
+});
+function DiagramItem({item,index,motion,frame}:{item:VisualItem;index:number;motion:MotionItem;frame:number}){
+ const attrs={'data-visual-token':item.raw,'data-visual-tone':item.tone,...motionAttrs(motion,frame)};
+ if(item.type==='card')return <span className="cc-tutorial-visual-card cc-tutorial-motion-item" {...attrs}><Card token={item.card} index={index} tone={item.tone}/></span>;
+ if(item.type==='glyph'){
+  const label=item.glyph==='>'?visualLabels.forward:item.glyph==='='?visualLabels.equal:item.glyph==='+'?visualLabels.plus:visualLabels.minus;
+  return <span className="cc-tutorial-visual-glyph cc-tutorial-motion-item" role="img" aria-label={label[index]} {...attrs}>{item.glyph==='>'?'→':item.glyph==='-'?'−':item.glyph}</span>;
+ }
+ return <span className={'cc-tutorial-visual-chip cc-tutorial-motion-item cc-tutorial-chip-'+item.tone} {...attrs}>{item.tone!=='normal'&&<span aria-hidden="true" className="cc-tutorial-chip-mark">{toneMark[item.tone]} </span>}{item.text[index]}{item.tone!=='normal'&&<span className="cc-tutorial-sr-only">{toneText(item.tone,index)}</span>}</span>;
+}
+type VisualAnimation=ReturnType<typeof useDiagramMotion>;
+function DiagramHeading({title,original,index,animation,enabled}:{title:TutorialText;original:boolean;index:number;animation:VisualAnimation;enabled:boolean}){
+ const hint=enabled&&!animation.reduced?(animation.playing?visualLabels.hintSkip:visualLabels.hintReplay)[index]:null;
+ return <div className="cc-tutorial-table-heading"><span>{(original?labels.scenario:visualLabels.title)[index]}{hint&&<span className="cc-tutorial-motion-hint"> · {hint}</span>}</span><strong>{title[index]}</strong></div>;
+}
+function DiagramControl({animation,enabled,index}:{animation:VisualAnimation;enabled:boolean;index:number}){
+ if(!enabled||animation.reduced)return null;
+ const label=(animation.playing?visualLabels.showAll:visualLabels.replay)[index];
+ return <button type="button" className="cc-tutorial-diagram-control" data-tutorial-visual-control aria-label={label} title={label} onClick={animation.control}/>;
+}
+function StepDiagram({scene,index,stepId,replay}:{scene:VisualScene;index:number;stepId:string;replay:number}){
+ const animation=useDiagramMotion(scene,replay,true);
+ return <div className={'cc-tutorial-table cc-tutorial-scene cc-tutorial-scene-'+scene.kind} aria-label={visualLabels.board[index]} data-tutorial-diagram data-tutorial-visual={stepId} data-tutorial-visual-kind={scene.kind} data-visual-motion-state={animation.state} data-visual-motion-frame={animation.frame} data-visual-motion-last={animation.plan.last}>
+  <div className="cc-tutorial-felt"><DiagramHeading title={scene.title} original={false} index={index} animation={animation} enabled/>
+   <div className="cc-tutorial-rows cc-tutorial-visual-rows" style={{'--cc-board-rows':scene.rows.length} as CSSProperties}>
+    {scene.rows.map((row,i)=><div className="cc-tutorial-visual-row cc-tutorial-motion-row" key={i} data-visual-row={i} {...rowAttrs(animation.plan.rows[i],animation.frame)}><span className="cc-tutorial-visual-label">{row.label[index]}</span>
+     <div className="cc-tutorial-visual-items">{row.items.map((item,j)=><DiagramItem key={j} item={item} index={index} motion={animation.plan.rows[i].items[j]} frame={animation.frame}/>)}</div></div>)}
+   </div>
+   <DiagramControl animation={animation} enabled index={index}/>
+  </div>
+ </div>;
+}
+function OriginalDiagram({diagram,index,stepId,replay,animated}:{diagram:(typeof tutorialStories)[string]['diagram'];index:number;stepId:string;replay:number;animated:boolean}){
+ // The old demonstration and quiz keep exactly the same labels and cards.
+ // Only the example conversation is animated; a quiz never reveals or cues an answer.
+ const scene=useMemo<VisualScene>(()=>({kind:'cards',title:diagram.label,rows:diagram.rows.map(r=>({label:r.label,items:r.cards.map(visualItem)}))}),[diagram]);
+ const animation=useDiagramMotion(scene,replay,animated);
+ return <div className="cc-tutorial-table" aria-label={labels.board[index]} data-tutorial-diagram data-tutorial-visual={stepId} data-tutorial-visual-kind="original" data-visual-motion-state={animation.state} data-visual-motion-frame={animation.frame} data-visual-motion-last={animation.plan.last}>
+  <div className="cc-tutorial-felt"><DiagramHeading title={diagram.label} original index={index} animation={animation} enabled={animated}/>
+   <div className="cc-tutorial-rows" style={{'--cc-board-rows':diagram.rows.length} as CSSProperties}>
+    {diagram.rows.map((row,i)=><div className="cc-tutorial-row cc-tutorial-motion-row" key={i} data-card-count={row.cards.length} {...rowAttrs(animation.plan.rows[i],animation.frame)}><span>{row.label[index]}</span><div className="cc-tutorial-cards">{row.cards.map((card,j)=><span key={j} className="cc-tutorial-visual-card cc-tutorial-motion-item" {...motionAttrs(animation.plan.rows[i].items[j],animation.frame)}><Card token={card} index={index}/></span>)}</div></div>)}
+   </div>
+   <DiagramControl animation={animation} enabled={animated} index={index}/>
+  </div>
+ </div>;
 }
 function HostPortrait({id,active,index}:{id:TutorialHostId;active:boolean;index:number}){
  const host=tutorialHosts[id];
@@ -36,13 +148,14 @@ export function CardClubTutorial({game,title,languageMode,onClose}:{game:string;
 function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:string;title:string;languageMode:string;onClose:()=>void;story:(typeof tutorialStories)[string];pair:readonly [TutorialHostId,TutorialHostId]}){
  const idx=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const t=(a:TutorialText)=>a[idx];
- const [step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null);
+ const [step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null),[diagramReplay,setDiagramReplay]=useState(0);
  const lesson=tutorialCurriculum[game];
  const curriculumNumber=RECOMMENDED_CLUB_IDS.findIndex(id=>id===game)+1;
  const termsSteps=lesson?.lines.map((text,i)=>({kind:'terms' as const,id:'terms-'+(i+1),text,side:i%2 as 0|1,name:termsName}))??[];
  const steps=[originalSteps[0],...termsSteps,...originalSteps.slice(1)];
  const current=steps[step];
  const kind=current.kind;
+ const visual=tutorialVisuals[game]?.[current.id];
  const selectedHost=pair[current.side];
  const spokenHost=kind==='quiz'&&answer!==null?pair[1]:selectedHost;
  const host=tutorialHosts[spokenHost];
@@ -75,16 +188,14 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  return <dialog className="cc-tutorial" ref={dialog} aria-label={title+'・'+t(labels.guide)} aria-modal="true" data-tutorial-game={game} data-tutorial-step={current.id} data-tutorial-curriculum-index={curriculumNumber||undefined} data-voice-state={voice.state} onCancel={e=>{e.preventDefault();close();}} onKeyDown={handleKeys}>
   <div className="cc-tutorial-shell" data-gamepad-navigation-root>
    <header className="cc-tutorial-top"><div className="cc-tutorial-title"><span>{t(labels.guide)}{curriculumNumber>0?' · '+t(recommendedName)+' '+curriculumNumber+'/'+RECOMMENDED_CLUB_IDS.length:''}</span><h1>{title}</h1></div><div className="cc-tutorial-actions">
-    <button type="button" aria-label={t(labels.replay)} title={t(labels.replay)} onClick={voice.replayLine} disabled={!voice.enabled} data-tutorial-replay>↻ <span>{t(labels.replay)}</span></button>
+    <button type="button" aria-label={t(labels.replay)} title={t(labels.replay)} onClick={()=>{voice.replayLine();setDiagramReplay(n=>n+1);}} disabled={!voice.enabled} data-tutorial-replay>↻ <span>{t(labels.replay)}</span></button>
     <button type="button" aria-pressed={voice.enabled} aria-label={t(voice.enabled?labels.soundOn:labels.soundOff)} onClick={voice.toggle} data-tutorial-voice>{voice.enabled?'♪':'×♪'} <span>{t(voice.enabled?labels.soundOn:labels.soundOff)}</span></button>
     <button ref={initial} type="button" data-gamepad-back data-tutorial-close aria-label={t(labels.skip)} onClick={close}>× <span>{t(labels.close)}</span></button>
    </div></header>
    <div className="cc-tutorial-progress" aria-label={t(labels.steps)}><span>{step+1}/{steps.length} · {t(current.name)}</span><div role="progressbar" aria-label={t(labels.steps)} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step+1}>{steps.map((s,i)=><i key={s.id} className={i<=step?'cc-tutorial-progress-on':''}/>)}</div></div>
    <div className="cc-tutorial-stage">
     <HostPortrait id={pair[0]} active={spokenHost===pair[0]} index={idx}/>
-    <div className="cc-tutorial-table" aria-label={t(labels.board)} data-tutorial-diagram><div className="cc-tutorial-felt"><div className="cc-tutorial-table-heading"><span>{t(labels.scenario)}</span><strong>{t(story.diagram.label)}</strong></div>
-     <div className="cc-tutorial-rows" style={{'--cc-board-rows':story.diagram.rows.length} as CSSProperties}>{story.diagram.rows.map((row,i)=><div className="cc-tutorial-row" key={i} data-card-count={row.cards.length}><span>{t(row.label)}</span><div className="cc-tutorial-cards">{row.cards.map((card,j)=><Card key={j} token={card} index={idx}/>)}</div></div>)}</div>
-    </div></div>
+    {visual?<StepDiagram key={current.id} scene={visual} index={idx} stepId={game+'/'+current.id} replay={diagramReplay}/>:<OriginalDiagram key={current.id} diagram={story.diagram} index={idx} stepId={game+'/'+current.id} replay={diagramReplay} animated={kind==='example'}/>}
     <HostPortrait id={pair[1]} active={spokenHost===pair[1]} index={idx}/>
     <section className="cc-tutorial-dialogue" aria-label={host.name[idx]} data-tutorial-speaker={spokenHost}>
      <div className="cc-tutorial-speaker"><b>{t(host.name)}</b><small role="status">{voice.state==='preparing'?'◌ '+t(labels.preparing):voice.state==='speaking'?'♪ '+t(labels.speaking):voice.state==='unavailable'?t(labels.unavailable):voice.state==='muted'?t(labels.muted):idx===1?t(labels.spoken):''}</small></div>

@@ -1,0 +1,81 @@
+name: Every Card Club conversation has a scene-specific visual
+on:
+  push:
+    branches: ['codex/card-club-step-visuals']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-step-visuals-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  model:
+    name: 317 visuals, production rule witnesses, preserved curriculum and voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: python -m pip install haqumei==0.12.4
+      - run: node scripts/test-card-club-tutorial-data.mjs
+      - run: node scripts/test-card-club-tutorial-visual-witnesses.mjs
+      - run: node scripts/test-card-club-tutorial-motion.mjs
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-card-club-curriculum-accents.mjs
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+      - run: node scripts/test-kotoba-life.mjs
+      - run: pnpm run typecheck
+  chromium:
+    name: Chromium all 356 steps in five layouts, three languages, real voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: TUTORIAL_PROOF=step-visuals-proof node scripts/test-card-club-tutorial-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-club-step-visuals-real-screens
+          path: step-visuals-proof
+          if-no-files-found: ignore
+  webkit:
+    name: WebKit all 356 steps and responsive locales, real voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: TUTORIAL_BROWSER=webkit node scripts/test-card-club-tutorial-browser.mjs
