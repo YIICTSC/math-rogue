@@ -1,12 +1,12 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent,type CSSProperties} from 'react';
 import {assetUrl} from '../../utils/assetPaths';
-import {tutorialStories,type TutorialText} from './tutorialContent';
+import type {TutorialText} from './tutorialContent';
+import {allTutorialStories as tutorialStories,allTutorialVisuals as tutorialVisuals,allTutorialPairs as tutorialPairs} from './tutorialAll';
 import {tutorialCurriculum} from './tutorialCurriculum';
-import {tutorialVisuals} from './tutorialVisuals';
 import {visualItem,type VisualItem,type VisualScene,type VisualTone} from './tutorialVisualModel';
 import {planDiagram,type MotionItem,type MotionRow} from './tutorialVisualMotion';
 import {RECOMMENDED_CLUB_IDS} from './recommendedModel';
-import {tutorialHosts,tutorialPairs,withPersonality,type TutorialHostId} from './tutorialHosts';
+import {tutorialHosts,withPersonality,type TutorialHostId} from './tutorialHosts';
 import {primeTutorialVoice,useTutorialVoice} from './useTutorialVoice';
 import './cardClubTutorial.css';
 const labels={
@@ -160,7 +160,7 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const spokenHost=kind==='quiz'&&answer!==null?pair[1]:selectedHost;
  const host=tutorialHosts[spokenHost];
  const line=current.kind==='terms'?current.text:current.kind==='quiz'?(answer===null?story.quiz.prompt:answer===story.quiz.correct?story.quiz.success:story.quiz.retry):withPersonality(selectedHost,current.kind,story[current.kind]);
- const voice=useTutorialVoice(spokenHost,line[2],line[0]);
+ const voice=useTutorialVoice(spokenHost,line[2],line[0],curriculumNumber>0?undefined:'card-club-all');
  const dialog=useRef<HTMLDialogElement>(null);
  const initial=useRef<HTMLButtonElement>(null);
  const scroll=useRef<HTMLDivElement>(null);

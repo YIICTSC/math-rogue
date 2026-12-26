@@ -15,6 +15,8 @@ export const cast: Record<Cast, Profile> = {
   station: ['yamato', .86,  .82],
 };
 
+export type TutorialAccentScope = 'card-club-all' | 'traditional-table-guide';
+
 type Clip = {audio: Float32Array; sampleRate: number; rate: number};
 export class KotobaSpeaker {
   private worker?: Worker;
@@ -27,7 +29,7 @@ export class KotobaSpeaker {
     this.worker = undefined;
   }
 
-  render(actor: Cast, text: string, signal: AbortSignal, context?: string): Promise<Clip | null> {
+  render(actor: Cast, text: string, signal: AbortSignal, context?: string, accentScope?: TutorialAccentScope): Promise<Clip | null> {
     this.cancel?.();
     if (signal.aborted) return Promise.resolve(null);
     return new Promise(resolve => {
@@ -53,7 +55,7 @@ export class KotobaSpeaker {
           if (!data.audio?.length || !data.sampleRate) return this.dispose();
           finish({audio:data.audio, sampleRate:data.sampleRate, rate});
         };
-        worker.postMessage({id, text, voice, speed:tempo / rate, context});
+        worker.postMessage({id, text, voice, speed:tempo / rate, context, ...(accentScope?{accentScope}:{})});
       } catch {
         this.dispose();
       }

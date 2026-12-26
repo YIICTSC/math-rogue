@@ -1,0 +1,131 @@
+name: All 104 Card Club games have conversation guides
+on:
+  push:
+    branches: ['codex/card-club-all-guides-104']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-all-guide-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  model:
+    name: Actual rules, 104 guides, old 39 and independent scope accents
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club/tutorial
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: python -m pip install haqumei==0.12.4
+      - run: node scripts/test-card-club-all-tutorial-data.mjs
+      - run: node scripts/test-card-club-tutorial-data.mjs
+      - run: node scripts/test-card-club-tutorial-visual-witnesses.mjs
+      - run: node scripts/test-card-club-tutorial-motion.mjs
+      - run: node scripts/test-card-club-all-accents.mjs --verify-runtime
+      - run: node scripts/test-chibi-context-accents.mjs
+      - run: node scripts/test-card-club-curriculum-accents.mjs
+      - run: node scripts/test-island-resident-accents.mjs
+      - run: node scripts/test-rpg-resident-standard-accents.mjs --verify-runtime
+      - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: node scripts/test-card-club-recommended-declarations.mjs
+      - run: node scripts/test-card-club-world.mjs
+      - run: node scripts/test-card-club-popular.mjs
+      - run: node scripts/test-card-club-traditional.mjs
+      - run: node scripts/test-card-club-diversity.mjs
+      - run: node scripts/test-card-club-practice-save.mjs
+      - run: node scripts/test-kotoba-life.mjs
+      - run: pnpm run typecheck
+  old:
+    name: Original 39 unchanged — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club/tutorial
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: TUTORIAL_BROWSER=${{ matrix.browser }} node scripts/test-card-club-tutorial-browser.mjs
+  full:
+    name: Additional 65 — ${{ matrix.browser }} shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club/tutorial
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/test-card-club-all-tutorial-browser.mjs
+        env:
+          TUTORIAL_BROWSER: ${{ matrix.browser }}
+          GUIDE_SHARDS: '2'
+          GUIDE_SHARD: ${{ matrix.shard }}
+          ALL_GUIDE_PROOF: card-all-guide-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-all-guides-${{ matrix.browser }}-${{ matrix.shard }}
+          path: card-all-guide-proof
+          if-no-files-found: ignore
+
