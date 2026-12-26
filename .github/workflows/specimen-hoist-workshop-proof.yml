@@ -1,0 +1,111 @@
+name: Specimen Hoist Workshop rules-only reference and native cabinet
+on:
+  push:
+    branches: ['codex/rush-specimen-hoist-workshop-196']
+    paths:
+      - '.github/workflows/specimen-hoist-workshop-proof.yml'
+      - 'vendor/learning-rogue-specimen-hoist-workshop/**'
+      - 'public/arcade/specimen-hoist-workshop/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-specimen-hoist-workshop.webp'
+      - 'src/mini-games/after-school-rush/pocket/specimen-hoist-workshop/**'
+      - 'scripts/build-specimen-hoist-workshop.sh'
+      - 'scripts/test-specimen-hoist-*.mjs'
+      - 'scripts/fixtures/specimen-hoist-*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: specimen-hoist-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-specimen-hoist-workshop
+            public/arcade/specimen-hoist-workshop
+            scripts/build-specimen-hoist-workshop.sh
+            scripts/test-specimen-hoist-native.mjs
+            scripts/fixtures/specimen-hoist-reference.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned major compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact primary provenance documents only
+        run: |
+          set -euo pipefail
+          original=https://raw.githubusercontent.com/jaltekruse/OldMiner/f9605f7b4a7d4b1a1a1fa6559d1fdfdafaab95d0
+          node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/original-readme"
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE.txt" > "$RUNNER_TEMP/original-license"
+          test "$(git hash-object "$RUNNER_TEMP/original-readme")" = d17a5d0f3881e6d2894bb2eb8a32211ec26ae388
+          test "$(git hash-object "$RUNNER_TEMP/original-license")" = f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+          cmp "$RUNNER_TEMP/original-license" public/arcade/specimen-hoist-workshop/COPYING.txt
+          echo 'GPLv3+ reference only; no old port or commercial game source, assets, levels, music or ROM imported.'
+      - name: Reproduce independent core and compare every native/WASM/reference transition
+        run: |
+          set -euo pipefail
+          sh scripts/build-specimen-hoist-workshop.sh "$RUNNER_TEMP/hoist.wasm"
+          sh scripts/build-specimen-hoist-workshop.sh "$RUNNER_TEMP/hoist-repeat.wasm"
+          cmp "$RUNNER_TEMP/hoist.wasm" "$RUNNER_TEMP/hoist-repeat.wasm"
+          HOIST_NATIVE=1 sh scripts/build-specimen-hoist-workshop.sh "$RUNNER_TEMP/hoist-native"
+          node scripts/test-specimen-hoist-native.mjs "$RUNNER_TEMP/hoist-native" "$RUNNER_TEMP/hoist.wasm"
+          if [ -f public/arcade/specimen-hoist-workshop/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hoist.wasm" public/arcade/specimen-hoist-workshop/core.wasm
+          else
+            printf 'HOIST_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/hoist.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/hoist.wasm"
+          git hash-object "$RUNNER_TEMP/hoist.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/specimen-hoist-workshop/SpecimenHoistWorkshop.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True real cabinets, gameplay, saved active draft and original LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-specimen-hoist-workshop.sh "$RUNNER_TEMP/hoist-screen.wasm"
+          if [ -f public/arcade/specimen-hoist-workshop/core.wasm ]; then
+            cmp "$RUNNER_TEMP/hoist-screen.wasm" public/arcade/specimen-hoist-workshop/core.wasm
+          else
+            export HOIST_TEMP_WASM="$RUNNER_TEMP/hoist-screen.wasm"
+          fi
+          node scripts/test-specimen-hoist-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-specimen-hoist-workshop.webp
+          proof=hoist-browser-proof/yard--pocket-specimen-hoist-workshop.webp
+          test -s "$proof"
+          if [ "$HOIST_ENGINE" = chromium ]; then
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'HOIST_GAMEPLAY_WEBP='; base64 -w0 "$proof"; printf '\n'; fi
+          fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+        env:
+          HOIST_ENGINE: ${{ matrix.engine }}
+          HOIST_PROOF: hoist-browser-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: specimen-hoist-real-${{ matrix.engine }}
+          path: hoist-browser-proof
+          if-no-files-found: ignore
