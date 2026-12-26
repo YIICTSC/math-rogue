@@ -1,3 +1,5 @@
+import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
+import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 
 import React, { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { OFFLINE_DISTRIBUTABLE } from '../config/runtime';
@@ -618,7 +620,7 @@ export interface DebugProblemUnitOption {
   name: string;
   mode: GameMode;
   modePool?: string[];
-  level: 'LOWER' | 'UPPER';
+  level: 'LOWER' | 'UPPER' | 'PRO';
   gradeLabel: string;
 }
 
@@ -694,6 +696,12 @@ export const getDebugProblemUnitGroups = (): DebugProblemUnitGroup[] => {
         name: category.name,
         units: category.subModes.map(unit => ({ id: `${category.id}-${unit.id}`, name: unit.name, mode: unit.mode, level: 'UPPER' as const, gradeLabel: '高校以上' })),
       })),
+    ...PROFESSIONAL_CATEGORIES
+      .map(category => ({
+        id: category.id,
+        name: category.name,
+        units: category.subModes.map(unit => ({ id: `${category.id}-${unit.id}`, name: unit.name, mode: unit.mode, level: 'PRO' as const, gradeLabel: '社会人' })),
+      })),
   ].filter(group => group.units.length > 0);
 };
 
@@ -737,6 +745,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
     if (problemSetView === 'nativeEnglish') {
       return NATIVE_ENGLISH_PROBLEM_CATEGORIES;
     }
+    if (problemSetView === 'professional') return PROFESSIONAL_CATEGORIES;
     if (problemSetView === 'upper') {
       return kanjiCategory
         ? [
@@ -1235,38 +1244,11 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
       <div className="absolute inset-0 texture-dark-matter opacity-30 pointer-events-none"></div>
 
       <div className="problem-challenge-safe-content relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => {
-            changeProblemSetView(problemSetView === 'upper' ? 'standard' : 'upper');
-            setSelectedMathUnitIds([]);
-            audioService.playSound('select');
-          }}
-          className={`problem-challenge-top-action ios-safe-edge-left absolute left-3 top-3 z-20 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-black shadow-lg transition-colors sm:left-4 sm:top-4 sm:text-xs ${
-            problemSetView === 'upper'
-              ? 'border-yellow-300 bg-yellow-500 text-slate-950 hover:bg-yellow-400'
-              : 'border-emerald-300/60 bg-slate-900/85 text-emerald-100 hover:border-emerald-200 hover:bg-emerald-950'
-          }`}
-        >
-          <GraduationCap size={14} />
-          {trans(problemSetView === 'upper' ? '通常問題へ' : '高校生以上', languageMode)}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            changeProblemSetView(problemSetView === 'nativeEnglish' ? 'standard' : 'nativeEnglish');
-            setSelectedMathUnitIds([]);
-            audioService.playSound('select');
-          }}
-          className={`problem-challenge-top-action ios-safe-edge-right absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-black shadow-lg transition-colors sm:right-4 sm:top-4 sm:text-xs ${
-            problemSetView === 'nativeEnglish'
-              ? 'border-yellow-300 bg-yellow-500 text-slate-950 hover:bg-yellow-400'
-              : 'border-indigo-300/60 bg-slate-900/85 text-indigo-100 hover:border-indigo-200 hover:bg-indigo-950'
-          }`}
-        >
-          <Languages size={14} />
-          {trans(problemSetView === 'nativeEnglish' ? '通常問題へ' : '英語圏児童向け', languageMode)}
-        </button>
+        <ProblemSetTabs view={problemSetView} languageMode={languageMode} onChange={view => {
+          changeProblemSetView(view);
+          setSelectedMathUnitIds([]);
+          audioService.playSound('select');
+        }} />
 
         {/* Header - Fixed */}
         <div className="text-center border-b border-slate-800 p-3 shrink-0">
@@ -1407,7 +1389,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
                             key={sub.id}
                             data-gamepad-initial-choice
                             onClick={() => { setSelectedSubMode(sub); audioService.playSound('select'); }}
-                            className={`group relative min-h-[3.2rem] overflow-hidden rounded-lg border px-2 py-1.5 pr-14 text-left text-[10px] font-bold leading-snug transition-colors md:text-xs sm:pr-16 ${isSelected ? `${theme.bg} border-white text-white` : 'bg-slate-700 border-slate-600 text-gray-300 hover:bg-slate-600'}`}
+                            className={`group relative ${examClass(sub.mode)} min-h-[3.2rem] overflow-hidden rounded-lg border px-2 py-1.5 pr-14 text-left text-[10px] font-bold leading-snug transition-colors md:text-xs sm:pr-16 ${isSelected ? `${theme.bg} border-white text-white` : 'bg-slate-700 border-slate-600 text-gray-300 hover:bg-slate-600'}`}
                           >
                             <span
                               className={`absolute inset-y-0 left-0 transition-[width] duration-300 ${isSelected ? 'bg-white/18' : 'bg-emerald-500/30 group-hover:bg-emerald-400/35'}`}
@@ -1416,7 +1398,7 @@ const ProblemChallengeScreen: React.FC<ProblemChallengeScreenProps> = ({
                             />
                             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.08),transparent_36%,rgba(0,0,0,0.22))]" aria-hidden="true" />
                             <div className="relative z-10 flex justify-between items-start mb-2 w-full gap-2">
-                                <span className={isSelected ? 'text-white' : ''} data-allow-japanese="true">{getSubLabel(sub)}</span>
+                                <span className={isSelected ? 'text-white' : ''} data-allow-japanese="true">{examLabel(sub.mode, getSubLabel(sub), languageMode)}</span>
                                 {isSelected && <CheckCircle size={12} className="text-white animate-pulse shrink-0" />}
                             </div>
                             <span className="absolute bottom-1.5 left-2 z-10 h-1 w-[calc(100%-4.5rem)] overflow-hidden rounded-full bg-black/45 sm:w-[calc(100%-5rem)]">

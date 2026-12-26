@@ -1,9 +1,9 @@
 import type { LanguageMode } from '../types';
 
-export type ProblemSetView = 'standard' | 'upper' | 'nativeEnglish';
+export type ProblemSetView = 'standard' | 'professional' | 'upper' | 'nativeEnglish';
 
 export const isProblemSetView = (value: string | null): value is ProblemSetView =>
-  value === 'standard' || value === 'upper' || value === 'nativeEnglish';
+  value === 'standard' || value === 'professional' || value === 'upper' || value === 'nativeEnglish';
 
 const normalizeLocale = (locale: string | null | undefined) => (locale || '').trim().toLowerCase();
 

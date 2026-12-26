@@ -1,3 +1,5 @@
+import { ProblemSetTabs, examLabel, examClass } from './ProblemSetTabs';
+import { PROFESSIONAL_CATEGORIES } from '../data/studyUnitCatalog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { readPoints } from '../point-exchange/store';
 import { checkUnitRotation, configuredUnitGrade, inferredUnitGrade, readUnitRotation, writeUnitRotation } from '../utils/unitRotation';
@@ -114,6 +116,19 @@ export const CATEGORY_LABELS: Record<SubjectCategoryType, string> = {
   UPPER_SCIENCE: '理科',
   UPPER_SOCIETY: '地歴・公民',
   UPPER_ESSAY: '小論文・探究',
+  PRO_PHARM: '薬剤師・登録販売者',
+  PRO_HEALTH: '医療・福祉',
+  PRO_FOOD: '食品衛生・調理',
+  PRO_ELEC: '電気・設備・保安',
+  PRO_BUILD: '建設・不動産',
+  PRO_CRAFT: '製造・整備・安全',
+  PRO_MOVE: '運輸・物流・観光',
+  PRO_LAW: '法律・労務',
+  PRO_FIN: '会計・経営・金融',
+  PRO_INFO: 'IT・通信',
+  PRO_EDU: '教育・相談支援',
+  PRO_SERVICE: '生活・接客サービス',
+  PRO_GREEN: '農林水産・環境',
   UPPER_ARTS: '高校・芸術と表現',
   UPPER_WELL: '高校・保健体育と家庭',
   UPPER_CAREER: '高校・専門教科',
@@ -371,6 +386,19 @@ const getCategoryIcon = (id: SubjectCategoryType) => {
     case 'UPPER_SCIENCE': return <FlaskConical size={20} />;
     case 'UPPER_SOCIETY': return <Globe size={20} />;
     case 'UPPER_ESSAY': return <Book size={20} />;
+    case 'PRO_PHARM':
+    case 'PRO_HEALTH':
+    case 'PRO_FOOD':
+    case 'PRO_ELEC':
+    case 'PRO_BUILD':
+    case 'PRO_CRAFT':
+    case 'PRO_MOVE':
+    case 'PRO_LAW':
+    case 'PRO_FIN':
+    case 'PRO_INFO':
+    case 'PRO_EDU':
+    case 'PRO_SERVICE':
+    case 'PRO_GREEN':
     case 'UPPER_ARTS':
     case 'UPPER_WELL':
     case 'UPPER_CAREER':
@@ -509,6 +537,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
     if (problemSetView === 'nativeEnglish') {
       return NATIVE_ENGLISH_PROBLEM_CATEGORIES;
     }
+    if (problemSetView === 'professional') return PROFESSIONAL_CATEGORIES;
     if (problemSetView === 'upper') {
       return kanjiCategory
         ? [
@@ -621,7 +650,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
       <button
         key={sub.id}
         onClick={options.onClick}
-        className={`group relative min-h-[3.1rem] w-full overflow-hidden rounded-lg border px-2 py-1.5 pr-14 text-left text-[10px] font-bold leading-snug transition-colors md:text-xs sm:pr-16 ${
+        className={`group relative ${examClass(sub.mode)} min-h-[3.1rem] w-full overflow-hidden rounded-lg border px-2 py-1.5 pr-14 text-left text-[10px] font-bold leading-snug transition-colors md:text-xs sm:pr-16 ${
           selectedClass || options.className || 'bg-slate-700 border-slate-600 text-gray-300 hover:bg-slate-600'
         }`}
       >
@@ -633,7 +662,7 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
         <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.08),transparent_36%,rgba(0,0,0,0.22))]" aria-hidden="true" />
         <span className="relative z-10 block pr-1" data-allow-japanese="true">
           {renderMasteryPrefix(sub.mode)}
-          {getSubLabel(sub.id, sub.name)}
+          {examLabel(sub.mode, getSubLabel(sub.id, sub.name), languageMode)}
         </span>
         <span className="absolute bottom-1.5 left-2 z-10 h-1 w-[calc(100%-4.5rem)] overflow-hidden rounded-full bg-black/45 sm:w-[calc(100%-5rem)]">
           <span
@@ -1166,36 +1195,10 @@ const ModeSelectionScreen: React.FC<ModeSelectionScreenProps> = ({
         </button>
       </dialog>}
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col flex-1 min-h-0 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => {
-            changeProblemSetView(problemSetView === 'upper' ? 'standard' : 'upper');
-            audioService.playSound('select');
-          }}
-          className={`ios-safe-edge-left absolute left-3 top-3 z-20 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-black shadow-lg transition-colors sm:left-4 sm:top-4 sm:text-xs ${
-            problemSetView === 'upper'
-              ? 'border-yellow-300 bg-yellow-500 text-slate-950 hover:bg-yellow-400'
-              : 'border-cyan-300/60 bg-slate-900/85 text-cyan-100 hover:border-cyan-200 hover:bg-cyan-950'
-          }`}
-        >
-          <GraduationCap size={14} />
-          {trans(problemSetView === 'upper' ? '通常問題へ' : '高校生以上', languageMode)}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            changeProblemSetView(problemSetView === 'nativeEnglish' ? 'standard' : 'nativeEnglish');
-            audioService.playSound('select');
-          }}
-          className={`ios-safe-edge-right absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-black shadow-lg transition-colors sm:right-4 sm:top-4 sm:text-xs ${
-            problemSetView === 'nativeEnglish'
-              ? 'border-yellow-300 bg-yellow-500 text-slate-950 hover:bg-yellow-400'
-              : 'border-indigo-300/60 bg-slate-900/85 text-indigo-100 hover:border-indigo-200 hover:bg-indigo-950'
-          }`}
-        >
-          <Languages size={14} />
-          {trans(problemSetView === 'nativeEnglish' ? '通常問題へ' : '英語圏児童向け', languageMode)}
-        </button>
+        <ProblemSetTabs view={problemSetView} languageMode={languageMode} onChange={view => {
+          changeProblemSetView(view);
+          audioService.playSound('select');
+        }} />
         <div className="text-center border-b border-slate-800 p-4 shrink-0">
           <h2 className="text-2xl md:text-3xl font-bold text-yellow-400 tracking-widest">{trans('モード選択', languageMode)}</h2>
           {problemSetView === 'upper' && (

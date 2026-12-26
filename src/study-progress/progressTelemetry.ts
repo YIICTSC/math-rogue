@@ -4,7 +4,7 @@ import { NATIVE_ENGLISH_GRADE_UNITS } from '../nativeEnglishUnitConfig';
 import { SCIENCE_GRADE_UNITS } from '../scienceUnitConfig';
 import { SOCIAL_GRADE_UNITS } from '../socialUnitConfig';
 import type { AssignmentAnswerRecord } from '../types';
-import { KOKUGO_GRADE_UNITS, MATH_GRADE_UNITS, UPPER_PROBLEM_CATEGORIES } from '../data/studyUnitCatalog';
+import { KOKUGO_GRADE_UNITS, MATH_GRADE_UNITS, PROFESSIONAL_CATEGORIES, UPPER_PROBLEM_CATEGORIES } from '../data/studyUnitCatalog';
 
 export type StudyProgressSummary = { unit: string; correct: number; gameProgress: number };
 type ProgressBaseline = Omit<StudyProgressSummary, 'unit'> & {unit?:string};
@@ -17,7 +17,7 @@ type Binding = {
 };
 
 const labels = new Map<string, string>();
-for (const category of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES]) {
+for (const category of [...SUBJECT_CATEGORIES,...UPPER_PROBLEM_CATEGORIES,...PROFESSIONAL_CATEGORIES]) {
   for (const subMode of category.subModes) {
     if (!labels.has(subMode.mode)) labels.set(subMode.mode, subMode.name);
   }
