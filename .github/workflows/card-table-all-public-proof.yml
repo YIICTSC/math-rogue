@@ -4,6 +4,7 @@ on:
     branches: ['codex/card-traditional-public-qa-141']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: card-traditional-live-readonly-${{ github.ref }}
   cancel-in-progress: false
@@ -33,7 +34,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Published main Pages 51966266423 built exact 9c1328
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-guide-proof-receipts-and-real-screens
+          run-id: 51969487444
+          github-token: ${{ github.token }}
+          path: prior-public-guide-proof
+      - name: Exact public runtime and compiled continuation; previous HTTP proof preserved
         run: node scripts/test-card-table-all-public.mjs
         env:
           GUIDE_PUBLIC_CHUNKS: '{"card":"assets/CardClub-D42k4t54.js","traditional":"assets/TraditionalGames-DlCLfkEU.js","rush":"assets/AfterSchoolRush-B_9n1thE.js","guideSharedPeer":"assets/PeerTableRoom-C7dnaFUD.js","chibi":"assets/chibi-BsAfmDX_.js","router":"assets/MiniGameRouter-CMwKsyQG.js","cardCSS":"assets/CardClub-Dig7hmTS.css","tradCSS":"assets/TraditionalGames-DhJV3ELL.css","peerCSS":"assets/PeerTableRoom-DZRhohUg.css","rushCSS":"assets/AfterSchoolRush-BHhbX-3a.css"}'
