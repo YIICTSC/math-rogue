@@ -1,0 +1,121 @@
+name: Dividing Pond Lab rules-only reference and native cabinet
+on:
+  push:
+    branches: ['codex/rush-dividing-pond-lab-190']
+    paths:
+      - '.github/workflows/dividing-pond-lab-proof.yml'
+      - 'vendor/learning-rogue-dividing-pond-lab/**'
+      - 'public/arcade/dividing-pond-lab/**'
+      - 'public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dividing-pond-lab.webp'
+      - 'src/mini-games/after-school-rush/pocket/dividing-pond-lab/**'
+      - 'scripts/build-dividing-pond-lab.sh'
+      - 'scripts/test-dividing-pond-*.mjs'
+      - 'scripts/fixtures/dividing-pond-*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: dividing-pond-proof-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-dividing-pond-lab
+            public/arcade/dividing-pond-lab
+            scripts/build-dividing-pond-lab.sh
+            scripts/test-dividing-pond-native.mjs
+            scripts/fixtures/dividing-pond-reference.mjs
+            scripts/ci-fetch-pinned-github.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install pinned major compiler
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact primary provenance documents only
+        run: |
+          set -euo pipefail
+          original=https://raw.githubusercontent.com/ThomasPietrzak/gamebuino-jezzball/72997fd80a2eeb6e6593156de7afe4300f48290f
+          port=https://raw.githubusercontent.com/ArduboyCollection/gamebuino-jezzball/d51e949ed609a0035e0b2e72e4c62ae8bf25fcf3
+          catalog=https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Jezzball
+          node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/original-readme"
+          node scripts/ci-fetch-pinned-github.mjs "$port/README.md" > "$RUNNER_TEMP/port-readme"
+          node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/original-license"
+          node scripts/ci-fetch-pinned-github.mjs "$port/LICENSE" > "$RUNNER_TEMP/port-license"
+          node scripts/ci-fetch-pinned-github.mjs "$catalog/game.ini" > "$RUNNER_TEMP/catalog-ini"
+          node scripts/ci-fetch-pinned-github.mjs "$catalog/source.url" > "$RUNNER_TEMP/catalog-url"
+          test "$(git hash-object "$RUNNER_TEMP/original-readme")" = 25f619c83c2bf3a78bdabf3610add44e67034358
+          test "$(git hash-object "$RUNNER_TEMP/port-readme")" = aad38c4e6665bc9a1fb63401a11cec23b82f7f59
+          test "$(git hash-object "$RUNNER_TEMP/port-license")" = 94a9ed024d3859793618152ea559a168bbcbb5e2
+          test "$(git hash-object "$RUNNER_TEMP/catalog-ini")" = d51ab9cc23f1d7e68320aa90f4d3845335a5748f
+          test "$(git hash-object "$RUNNER_TEMP/catalog-url")" = e3bc210e5dca98021268a81d756c5b058aeeb5b3
+          cmp "$RUNNER_TEMP/original-license" "$RUNNER_TEMP/port-license"
+          cmp "$RUNNER_TEMP/port-license" public/arcade/dividing-pond-lab/COPYING.txt
+          echo 'GPLv3 reference only; no source/game code, art, levels, music or ROM imported.'
+      - name: Reproduce independent core and compare every native/WASM/reference transition
+        run: |
+          set -euo pipefail
+          sh scripts/build-dividing-pond-lab.sh "$RUNNER_TEMP/pond.wasm"
+          sh scripts/build-dividing-pond-lab.sh "$RUNNER_TEMP/pond-repeat.wasm"
+          cmp "$RUNNER_TEMP/pond.wasm" "$RUNNER_TEMP/pond-repeat.wasm"
+          POND_NATIVE=1 sh scripts/build-dividing-pond-lab.sh "$RUNNER_TEMP/pond-native"
+          node scripts/test-dividing-pond-native.mjs "$RUNNER_TEMP/pond-native" "$RUNNER_TEMP/pond.wasm"
+          if [ -f public/arcade/dividing-pond-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pond.wasm" public/arcade/dividing-pond-lab/core.wasm
+          else
+            printf 'POND_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/pond.wasm"; printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/pond.wasm"
+          git hash-object "$RUNNER_TEMP/pond.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Strict standalone TypeScript
+        run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/dividing-pond-lab/DividingPondLab.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: True real cabinets, gameplay, saved active draft and original LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-dividing-pond-lab.sh "$RUNNER_TEMP/pond-screen.wasm"
+          if [ -f public/arcade/dividing-pond-lab/core.wasm ]; then
+            cmp "$RUNNER_TEMP/pond-screen.wasm" public/arcade/dividing-pond-lab/core.wasm
+          else
+            export POND_TEMP_WASM="$RUNNER_TEMP/pond-screen.wasm"
+          fi
+          node scripts/test-dividing-pond-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-dividing-pond-lab.webp
+          proof=pond-browser-proof/lab--pocket-dividing-pond-lab.webp
+          test -s "$proof"
+          if [ "$POND_ENGINE" = chromium ]; then
+            if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'POND_GAMEPLAY_WEBP='; base64 -w0 "$proof"; printf '\n'; fi
+          fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+        env:
+          POND_ENGINE: ${{ matrix.engine }}
+          POND_PROOF: pond-browser-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dividing-pond-real-${{ matrix.engine }}
+          path: pond-browser-proof
+          if-no-files-found: ignore

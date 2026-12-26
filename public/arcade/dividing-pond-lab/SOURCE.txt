@@ -1,0 +1,10 @@
+DIVIDING POND LAB / 区画しるしの観察池
+Original Learning Rogue implementation, based only on the factual rules of growing orthogonal boundaries, collision before completion, and isolation.
+Arduboy reference: Jezz Ball / Jezzball (Arcade/Jezzball.hex), Thomas Pietrzak (RackhamLeNoir), Arduboy compatibility adaptation credited to akkera102.
+Gamebuino author README pin 72997fd80a2eeb6e6593156de7afe4300f48290f, README 25f619c83c2bf3a78bdabf3610add44e67034358.
+https://github.com/ThomasPietrzak/gamebuino-jezzball/tree/72997fd80a2eeb6e6593156de7afe4300f48290f
+Arduboy port documentation pin d51e949ed609a0035e0b2e72e4c62ae8bf25fcf3, README aad38c4e6665bc9a1fb63401a11cec23b82f7f59, upstream GPLv3 LICENSE 94a9ed024d3859793618152ea559a168bbcbb5e2.
+https://github.com/ArduboyCollection/gamebuino-jezzball/tree/d51e949ed609a0035e0b2e72e4c62ae8bf25fcf3
+Historical distribution metadata only: eried/ArduboyCollection pin 42baf168715119bb450591e0e5739665f50e8b58, Arcade/Jezzball game.ini d51ab9cc23f1d7e68320aa90f4d3845335a5748f, source.url e3bc210e5dca98021268a81d756c5b058aeeb5b3.
+Primary rule references: Thomas Pietrzak personal site https://thomaspietrzak.com/index.shtml ; archived Microsoft support article Q98938 (June 1999) https://jeffpar.github.io/kbarchive/kb/098/Q98938/.
+Upstream GPLv3 COPYING is supplied as provenance reference only. No original firmware/source/audio/ROM/maps/visuals/font/brand material is incorporated. The separate original C kernel, visual design, score, stage plans, target and resource rules belong to Learning Rogue's implementation. No endorsement implied. No original music or sound is reproduced; this cabinet is intentionally silent.
