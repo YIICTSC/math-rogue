@@ -1,4 +1,5 @@
 
+import { EXTENDED_UPPER_DATA } from './subjects/extendedUpper';
 import { GeneralProblem, normalizeProblemQuestionLabels } from './subjects/utils';
 import { LIFE_G1_DATA } from './subjects/life_g1';
 import { LIFE_G2_DATA } from './subjects/life_g2';
@@ -155,6 +156,7 @@ const GENERALIZED_KANJI_DATA: Record<string, GeneralProblem[]> = Object.fromEntr
 GENERALIZED_KANJI_DATA.KANJI_MIXED = Object.values(GENERALIZED_KANJI_DATA).flat();
 
 const RAW_SUBJECT_DATA: Record<string, GeneralProblem[]> = {
+    ...EXTENDED_UPPER_DATA,
     ...BASE_SUBJECT_DATA,
     ...SCIENCE_UNIT_ALIAS_DATA,
     ...SOCIAL_UNIT_ALIAS_DATA,

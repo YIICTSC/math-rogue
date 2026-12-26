@@ -106,7 +106,7 @@ const enemyVoiceAuditKey = (profile: HumanoidEnemyVoiceProfile) =>
     `${profile.voiceSet ?? 'standard'}:${profile.theme}:${profile.id}`;
 
 const DEBUG_PROBLEM_UNIT_GROUPS = getDebugProblemUnitGroups();
-type ProblemDebugLevel = 'ALL' | 'LOWER' | 'UPPER';
+type ProblemDebugLevel = 'ALL' | 'LOWER' | 'UPPER' | 'PRO';
 
 const DYNAMIC_MATH_DEBUG_META: Partial<Record<GameMode, { range: string; examples: Array<{ question: string; answer: string; options: string[] }> }>> = {
     [GameMode.ADD_1DIGIT]: {
@@ -1601,6 +1601,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                                             >
                                                 <option value="ALL">すべて</option>
                                                 <option value="LOWER">小中学校</option>
+                                                <option value="PRO">社会人</option>
                                                 <option value="UPPER">高校以上</option>
                                             </select>
                                         </label>

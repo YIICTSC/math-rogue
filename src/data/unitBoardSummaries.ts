@@ -1,4 +1,20 @@
+import { examChapters } from './subjects/examChapters';
+import { upperConcepts } from './subjects/upperConcepts';
+import { professionalConcepts } from './subjects/professionalConcepts';
 import { DEDICATED_UNIT_BOARD_SUMMARIES } from './unitBoardDedicatedSummaries';
+
+type ConceptUnit = {title: string; entries: readonly (readonly [string,string])[]};
+const studyConcepts: Record<string, ConceptUnit> = { ...upperConcepts, ...professionalConcepts };
+for (const {mode, sections} of examChapters) {
+  const unit = professionalConcepts[mode];
+  const size = unit.entries.length / 2;
+  sections.forEach(({mode: sectionMode, topic}, index) => {
+    studyConcepts[sectionMode] = {
+      title: unit.title + '／' + topic,
+      entries: unit.entries.slice(index * size, (index + 1) * size),
+    };
+  });
+}
 
 export interface UnitBoardSummary {
   id: string;
@@ -6017,6 +6033,21 @@ export const getUnitBoardSummary = (mode?: string, unitLabel?: string): UnitBoar
   const normalizedMode = normalizeMode(mode);
   if (!normalizedMode && !unitLabel) return null;
   const grade = inferGradeForMode(normalizedMode);
+
+  if (Object.prototype.hasOwnProperty.call(studyConcepts, normalizedMode)) {
+    const unit = studyConcepts[normalizedMode as keyof typeof studyConcepts];
+    const half = unit.entries.length <= 3 ? unit.entries.length : Math.ceil(unit.entries.length / 2);
+    const points = unit.entries.map(([term, meaning]) => term + ' … ' + meaning);
+    const goal = '説明から用語を選び、用語からも意味を説明できるようにしよう。';
+    const mistakes = ['選択肢を隠し、似た用語との違いを自分の言葉で確認しよう。'];
+    return {
+      id: normalizedMode, title: unitLabel || unit.title, subtitle: '重要語句', goal, mistakes, grade,
+      points, pages: (points.length <= 3 ? [0] : [0, half]).map(start => ({
+        id: normalizedMode + '-' + start, label: unit.title + ' ' + (start / half + 1),
+        goal, points: points.slice(start, start + half), mistakes,
+      })),
+    };
+  }
 
   const exact = DEDICATED_UNIT_BOARD_SUMMARIES[normalizedMode] ?? EXACT_SUMMARIES[normalizedMode];
   if (exact) {
