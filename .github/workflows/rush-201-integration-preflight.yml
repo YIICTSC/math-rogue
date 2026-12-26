@@ -1,0 +1,165 @@
+name: Rush 201 targeted integration preflight (older genuine routes, canonical media and WebKit)
+on:
+  push:
+    branches: [codex/rush-201-integration-preflight]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-201-preflight-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  assets:
+    name: Actual LCD images and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-201-images
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 16
+          sparse-checkout: |
+            .agents
+            src
+            build-tools
+            scripts
+            vendor/jaychugstein-foliage-observation
+            vendor/learning-rogue-trolley-brake-trial
+            public/android-asset-pack-manifest.json
+            public/sprites/after-school-rush/gameplay-thumbs
+            public/arcade/soil-link-survey
+            public/arcade/restoring-floor-courier
+            public/arcade/foliage-observation-album
+            public/arcade/trolley-brake-trial
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-rush-gameplay-thumbs.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Canonical independently proven real LCD replays and exact bytes
+        run: |
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage.wasm"
+          sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-repeat.wasm"
+          cmp "$RUNNER_TEMP/foliage.wasm" "$RUNNER_TEMP/foliage-repeat.wasm"
+          cmp "$RUNNER_TEMP/foliage.wasm" public/arcade/foliage-observation-album/core.wasm
+          FOLIAGE_NATIVE=1 sh scripts/build-foliage-album.sh "$RUNNER_TEMP/foliage-native"
+          node scripts/test-foliage-album-native.mjs "$RUNNER_TEMP/foliage-native" "$RUNNER_TEMP/foliage.wasm"
+          sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley.wasm"
+          sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley-repeat.wasm"
+          cmp "$RUNNER_TEMP/trolley.wasm" "$RUNNER_TEMP/trolley-repeat.wasm"
+          cmp "$RUNNER_TEMP/trolley.wasm" public/arcade/trolley-brake-trial/core.wasm
+          TROLLEY_NATIVE=1 sh scripts/build-trolley-brake-trial.sh "$RUNNER_TEMP/trolley-native"
+          node scripts/test-trolley-brake-trial-native.mjs "$RUNNER_TEMP/trolley-native" "$RUNNER_TEMP/trolley.wasm"
+          SOIL_PROOF=tmp/rush-201-replay node scripts/test-soil-link-survey-browser.mjs
+          FLOOR_PROOF=tmp/rush-201-replay node scripts/test-restoring-floor-browser.mjs
+          FOLIAGE_PROOF=tmp/rush-201-replay node scripts/test-foliage-album-browser.mjs
+          TROLLEY_PROOF=tmp/rush-201-replay node scripts/test-trolley-brake-trial-browser.mjs
+          cmp tmp/rush-201-replay/lab--pocket-soil-link-survey.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-soil-link-survey.webp
+          cmp tmp/rush-201-replay/yard--pocket-restoring-floor-courier.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-restoring-floor-courier.webp
+          cmp tmp/rush-201-replay/yard--pocket-foliage-observation-album.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-foliage-observation-album.webp
+          cmp tmp/rush-201-replay/yard--pocket-trolley-brake-trial.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-trolley-brake-trial.webp
+      - run: node scripts/test-rush-asset-manifest-scope.mjs 10a6efec28c754580b65632f4fd5ec7a8447db3a
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-201-authentic-games-contact-sheet
+          path: |
+            tmp/rush-201-images/*.png
+            tmp/rush-201-replay/*.webp
+            tmp/rush-201-replay/manifest-*.json
+          if-no-files-found: ignore
+
+  care-witness:
+    name: Established eight-round Care study and return proof (20-title shelf)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-mini-game-rush-browser.mjs
+
+  prior-jikkuri:
+    name: Preserved earlier Jikkuri archive records and Balloon reseed
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: POCKET_NATURAL_ONLY=observatoryballoon node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: POCKET_NATURAL_ONLY=swingcloud node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: POCKET_NATURAL_ONLY=dividingpond node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: POCKET_NATURAL_ONLY=fivepath node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: POCKET_NATURAL_ONLY=bitsignal node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: POCKET_NATURAL_ONLY=specimenhoist node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - run: node scripts/test-rush-jikkuri-173-browser.mjs
+      - run: node scripts/test-rush-jikkuri-177-browser.mjs
+      - run: node scripts/test-rush-jikkuri-181-browser.mjs
+      - run: node scripts/test-rush-jikkuri-185-browser.mjs
+      - run: node scripts/test-rush-jikkuri-189-browser.mjs
+      - run: node scripts/test-rush-jikkuri-193-browser.mjs
+      - run: node scripts/test-rush-jikkuri-197-browser.mjs
+
+  objective-webkit:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/fonts
+            public/sprites/after-school-rush
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: node scripts/test-rush-round-objectives-browser.mjs
+        env:
+          RUSH_OBJECTIVE_BROWSER: webkit
+          RUSH_OBJECTIVE_OUTPUT: /tmp/rush-objective-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-201-preflight-goals-webkit
+          path: /tmp/rush-objective-proof
+          if-no-files-found: warn
