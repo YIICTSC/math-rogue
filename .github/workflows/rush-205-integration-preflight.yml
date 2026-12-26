@@ -1,0 +1,236 @@
+name: Rush 205 narrow actual integration preflight
+'on':
+  push:
+    branches:
+    - codex/rush-205-integration-preflight
+permissions:
+  contents: read
+concurrency:
+  group: rush-205-preflight-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-host:
+    name: Ordinary and Jikkuri actual host (${{ matrix.game }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        game:
+        - stackleap
+        - hiddenglimmer
+        - quickbuzz
+        - forkednotebook
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: ${{ matrix.game }}
+      QA_OUTPUT: tmp/rush-205-proof
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-205-browser.mjs
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-205-${{ matrix.game }}-real-cabinets
+        path: tmp/rush-205-proof/*.png
+        if-no-files-found: ignore
+  assets:
+    name: Actual LCD images, independent native proof and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-205-images
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+        fetch-depth: 16
+        sparse-checkout: |
+          .agents
+          src
+          build-tools
+          scripts
+          vendor/learning-rogue-forked-field-notebook
+          vendor/learning-rogue-hidden-glimmer-survey
+          vendor/learning-rogue-quick-buzz
+          vendor/learning-rogue-stack-leap
+          public/android-asset-pack-manifest.json
+          public/sprites/after-school-rush/gameplay-thumbs
+          public/fonts
+          public/arcade/stack-leap-relay
+          public/arcade/hidden-glimmer-survey
+          public/arcade/quick-buzz-quiz-meet
+          public/arcade/forked-field-notebook
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: node scripts/test-rush-gameplay-thumbs.mjs
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19
+        lld-19
+    - name: Exact pinned facts, native/WASM/reference and genuine Chromium LCD replays
+      run: |
+        set -euo pipefail
+        set -euo pipefail
+        origin=https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f
+        node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/stack-license"
+        node scripts/ci-fetch-pinned-github.mjs "$origin/README.md" -o "$RUNNER_TEMP/stack-readme"
+        test "$(git hash-object "$RUNNER_TEMP/stack-license")" = 4b0387f94bd7ed6d90c49615c1f21acb150fb8df
+        test "$(git hash-object "$RUNNER_TEMP/stack-readme")" = 462a2cb1eac77fdddb64a14b08dead23622c03c2
+        cmp "$RUNNER_TEMP/stack-license" public/arcade/stack-leap-relay/COPYING.txt
+        original=https://raw.githubusercontent.com/abagames/crisp-game-lib-11-games/6fea4eefe2deaa42706051d96a04ec9e36104696
+        node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE.txt" -o "$RUNNER_TEMP/stack-original-license"
+        node scripts/ci-fetch-pinned-github.mjs "$original/README.md" -o "$RUNNER_TEMP/stack-original-readme"
+        test "$(git hash-object "$RUNNER_TEMP/stack-original-license")" = b7c96c78d9df140fae32174c2044c128c8e7fff8
+        test "$(git hash-object "$RUNNER_TEMP/stack-original-readme")" = 5077580c727b88301907240ad2522ac4728a4af6
+        sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack.wasm"
+        sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-repeat.wasm"
+        cmp "$RUNNER_TEMP/stack.wasm" "$RUNNER_TEMP/stack-repeat.wasm"
+        STACK_NATIVE=1 sh scripts/build-stack-leap.sh "$RUNNER_TEMP/stack-native"
+        cc -std=c99 -O2 -Wall -Wextra -Werror -DSTACK_NATIVE -DSTACK_DISABLED vendor/learning-rogue-stack-leap/stack.c -o "$RUNNER_TEMP/stack-disabled"
+        node scripts/test-stack-leap-native.mjs "$RUNNER_TEMP/stack-native" "$RUNNER_TEMP/stack.wasm" "$RUNNER_TEMP/stack-disabled"
+        if [ -f public/arcade/stack-leap-relay/core.wasm ]; then
+          cmp "$RUNNER_TEMP/stack.wasm" public/arcade/stack-leap-relay/core.wasm
+        else
+          printf 'STACK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/stack.wasm";printf '\n'
+        fi
+        sha256sum "$RUNNER_TEMP/stack.wasm"
+        git hash-object "$RUNNER_TEMP/stack.wasm"
+        test -f public/arcade/stack-leap-relay/core.wasm
+        cmp "$RUNNER_TEMP/stack.wasm" public/arcade/stack-leap-relay/core.wasm
+        STACK_PROOF=tmp/rush-205-replay/stack node scripts/test-stack-leap-browser.mjs
+        cmp tmp/rush-205-replay/stack/yard--pocket-stack-leap-relay.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-stack-leap-relay.webp
+        set -euo pipefail
+        original=https://raw.githubusercontent.com/d371ed/i4arduboy/60e156f4a01d1db1a71d990f2577496eebd43bdb
+        node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/upstream-license"
+        node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/upstream-readme"
+        node scripts/ci-fetch-pinned-github.mjs "$original/README_JP.md" > "$RUNNER_TEMP/upstream-readme-jp"
+        test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = d2b17d0bcbf36d0ddde8b97dc3de2a6179ef1d89
+        test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = 0b494f837ba3bdcf9841aea5c836cffd8cb97f10
+        test "$(git hash-object "$RUNNER_TEMP/upstream-readme-jp")" = 8927d731dfebae99b13a96b3cd0f6ee66290d258
+        cmp "$RUNNER_TEMP/upstream-license" public/arcade/hidden-glimmer-survey/COPYING.txt
+        echo 'MIT documentary reference only; independent noncombat classroom symbol/card rules. No upstream code, game layouts, art, audio or ROM imported.'
+        set -euo pipefail
+        sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer.wasm"
+        sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer-repeat.wasm"
+        cmp "$RUNNER_TEMP/glimmer.wasm" "$RUNNER_TEMP/glimmer-repeat.wasm"
+        GLIMMER_NATIVE=1 sh scripts/build-hidden-glimmer-survey.sh "$RUNNER_TEMP/glimmer-native"
+        node scripts/test-hidden-glimmer-native.mjs "$RUNNER_TEMP/glimmer-native" "$RUNNER_TEMP/glimmer.wasm"
+        if [ -f public/arcade/hidden-glimmer-survey/core.wasm ]; then
+          cmp "$RUNNER_TEMP/glimmer.wasm" public/arcade/hidden-glimmer-survey/core.wasm
+        else
+          printf 'GLIMMER_WASM_BASE64='; base64 -w0 "$RUNNER_TEMP/glimmer.wasm"; printf '\n'
+        fi
+        sha256sum "$RUNNER_TEMP/glimmer.wasm"
+        git hash-object "$RUNNER_TEMP/glimmer.wasm"
+        test -f public/arcade/hidden-glimmer-survey/core.wasm
+        cmp "$RUNNER_TEMP/glimmer.wasm" public/arcade/hidden-glimmer-survey/core.wasm
+        GLIMMER_PROOF=tmp/rush-205-replay/glimmer node scripts/test-hidden-glimmer-browser.mjs
+        cmp tmp/rush-205-replay/glimmer/lab--pocket-hidden-glimmer-survey.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-hidden-glimmer-survey.webp
+        set -euo pipefail
+        u=https://raw.githubusercontent.com/poevoid/arduboyTrivia/f54ecfed9b355c044ced6f7aa4d1e356b9657e49
+        node scripts/ci-fetch-pinned-github.mjs "$u/LICENSE" -o "$RUNNER_TEMP/buzz-license"
+        node scripts/ci-fetch-pinned-github.mjs "$u/README.md" -o "$RUNNER_TEMP/buzz-readme"
+        test "$(git hash-object "$RUNNER_TEMP/buzz-license")" = 747ac934fc6546ad5aa39007918db45efa047bd1
+        test "$(git hash-object "$RUNNER_TEMP/buzz-readme")" = d7e1a20080ecddbe8163f09096e63163c2a549fa
+        cmp "$RUNNER_TEMP/buzz-license" public/arcade/quick-buzz-quiz-meet/COPYING.txt
+        grep -F d7e1a20080ecddbe8163f09096e63163c2a549fa public/arcade/quick-buzz-quiz-meet/SOURCE.txt
+        sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz.wasm"
+        sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz-repeat.wasm"
+        cmp "$RUNNER_TEMP/buzz.wasm" "$RUNNER_TEMP/buzz-repeat.wasm"
+        BUZZ_NATIVE=1 sh scripts/build-quick-buzz-quiz-meet.sh "$RUNNER_TEMP/buzz-native"
+        node scripts/test-quick-buzz-quiz-meet-core.mjs "$RUNNER_TEMP/buzz-native" "$RUNNER_TEMP/buzz.wasm"
+        if [ -f public/arcade/quick-buzz-quiz-meet/core.wasm ]; then
+          cmp "$RUNNER_TEMP/buzz.wasm" public/arcade/quick-buzz-quiz-meet/core.wasm
+        else
+          printf 'BUZZ_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/buzz.wasm";printf '\n'
+        fi
+        sha256sum "$RUNNER_TEMP/buzz.wasm"
+        git hash-object "$RUNNER_TEMP/buzz.wasm"
+        test -f public/arcade/quick-buzz-quiz-meet/core.wasm
+        cmp "$RUNNER_TEMP/buzz.wasm" public/arcade/quick-buzz-quiz-meet/core.wasm
+        BUZZ_PROOF=tmp/rush-205-replay/buzz node scripts/test-quick-buzz-quiz-meet-browser.mjs
+        cmp tmp/rush-205-replay/buzz/lab--pocket-quick-buzz-quiz-meet.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-quick-buzz-quiz-meet.webp
+        set -euo pipefail
+        upstream=https://raw.githubusercontent.com/Press-Play-On-Tape/MiniRogue/e1309ddbf1ed8d3b5e944dee9f4559ca7a830dfc
+        node scripts/ci-fetch-pinned-github.mjs "$upstream/LICENSE" -o "$RUNNER_TEMP/notebook-reference-license"
+        node scripts/ci-fetch-pinned-github.mjs "$upstream/README.md" -o "$RUNNER_TEMP/notebook-reference-readme"
+        test "$(git hash-object "$RUNNER_TEMP/notebook-reference-license")" = 71571dcf6371c49b06accff8f5e30c90a2d8c2c4
+        test "$(git hash-object "$RUNNER_TEMP/notebook-reference-readme")" = 37ced6da37d7276719e4f0f4ca56e955389f2537
+        cmp "$RUNNER_TEMP/notebook-reference-license" public/arcade/forked-field-notebook/COPYING.txt
+        sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook.wasm"
+        sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook-repeat.wasm"
+        cmp "$RUNNER_TEMP/notebook.wasm" "$RUNNER_TEMP/notebook-repeat.wasm"
+        NOTEBOOK_NATIVE=1 sh scripts/build-forked-field-notebook.sh "$RUNNER_TEMP/notebook-native"
+        node scripts/test-forked-field-notebook-native.mjs "$RUNNER_TEMP/notebook-native" "$RUNNER_TEMP/notebook.wasm"
+        if [ -f public/arcade/forked-field-notebook/core.wasm ]; then cmp "$RUNNER_TEMP/notebook.wasm" public/arcade/forked-field-notebook/core.wasm; else printf 'NOTEBOOK_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/notebook.wasm";printf '\n';fi
+        sha256sum "$RUNNER_TEMP/notebook.wasm"
+        git hash-object "$RUNNER_TEMP/notebook.wasm"
+        test -f public/arcade/forked-field-notebook/core.wasm
+        cmp "$RUNNER_TEMP/notebook.wasm" public/arcade/forked-field-notebook/core.wasm
+        NOTEBOOK_PROOF=tmp/rush-205-replay/notebook node scripts/test-forked-field-notebook-browser.mjs
+        cmp tmp/rush-205-replay/notebook/lab--pocket-forked-field-notebook.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-forked-field-notebook.webp
+    - run: node scripts/test-rush-asset-manifest-scope.mjs 037be9520ca974a82d35ef270df0ba56f32d360e
+        --assert-four-new-only
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-205-authentic-games-contact-sheet
+        path: |
+          tmp/rush-205-images/*.png
+          tmp/rush-205-replay/**/*.webp
+          tmp/rush-205-replay/**/*.json
+        if-no-files-found: ignore
+  objectives:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine:
+        - chromium
+        - webkit
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          scripts
+          public/arcade
+          public/fonts
+          public/sprites/after-school-rush
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+    - run: node scripts/test-rush-round-objectives-browser.mjs
+      env:
+        RUSH_OBJECTIVE_BROWSER: ${{ matrix.engine }}
+        RUSH_OBJECTIVE_OUTPUT: /tmp/rush-objective-proof
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-goals-${{ matrix.engine }}
+        path: /tmp/rush-objective-proof
+        if-no-files-found: warn
