@@ -49,7 +49,10 @@ function verifyManifest(p,b){const expected=previousManifests[p];assert.equal(b.
 const officialEntries=JSON.parse(process.env.GUIDE_OFFICIAL_ENTRIES||'[]'),htmlEntries=[];
 for(const origin of Object.keys(origins)){
  const html=await (await request(origin,'index.html')).text();
- const hits=[...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']*\/?assets\/index-[A-Za-z0-9_-]+\.js)["'][^>]*>/g)].map(x=>'assets/'+x[1].split('/').at(-1));assert.equal(new Set(hits).size,1,origin+' HTML entry not uniquely identified');assert(officialEntries.includes(hits[0]),'entry not from exact successful official Pages build: '+hits[0]);htmlEntries.push(hits[0])
+ // Production's normal startup reads the actual embedded startup-config JSON.
+ const tags=[...html.matchAll(/<script\b(?=[^>]*\bid\s*=\s*(?:"startup-config"|'startup-config'|startup-config(?=\s|>)))[^>]*>([\s\S]*?)<\/script>/gi)];assert.equal(tags.length,1,origin+' exactly one official startup-config');
+ const config=JSON.parse(tags[0][1]);assert(typeof config.entry==='string'&&Array.isArray(config.resources)&&config.resources.length>0,'actual startup resource plan');
+ const u=new URL(config.entry,origins[origin]);assert.equal(u.origin,new URL(origins[origin]).origin);const entry='assets/'+u.pathname.split('/').at(-1);assert(officialEntries.includes(entry),'entry not from exact successful official Pages build: '+entry);htmlEntries.push(entry)
 }
 assert.equal(htmlEntries[0],htmlEntries[1]);chunks.entry=htmlEntries[0];console.log('Actual both HTML entry from successful Pages:',chunks.entry);
 const receipt=[],mapByOrigin={};
