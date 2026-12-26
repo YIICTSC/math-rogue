@@ -1,0 +1,6 @@
+All implementation files are original: vendor/learning-rogue-wind-sway/wind.c, native.c, and src/mini-games/after-school-rush/pocket/wind-sway-tower-lab/.
+Compile reproducible WASM: sh scripts/build-wind-sway.sh (clang/LLD 19; freestanding, no runtime imports).
+Native reference: WIND_NATIVE=1 sh scripts/build-wind-sway.sh /tmp/wind-native
+Proof: node scripts/test-wind-sway-native.mjs /tmp/wind-native public/arcade/wind-sway-tower-lab/core.wasm
+Browser: node scripts/test-wind-sway-browser.mjs (Chromium/WebKit; actual canvas thumbnail; no media playback).
+COPYING.txt records the exact upstream Apache-2.0 license as provenance evidence only. No upstream source incorporated.

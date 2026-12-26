@@ -1,0 +1,8 @@
+Wind-Sway Tower Lab / Learning Rogue original.
+Mechanical inspiration only: ARDUBLOXX by NoobGeek (NoobGeek-Ilia, formerly NoobGeek-Ilya).
+Primary repository: https://github.com/NoobGeek-Ilia/ARDUBLOXX
+Pinned commit eec69d9f66e0f7b03b820ea1acf81835badcaa18
+README.md Git2024f8948f24f527dff75cda968f3069cc8144d2
+LICENSE Git261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 (Apache-2.0)
+Developer's release: https://noobgeek.itch.io/ardubloxx-remake-of-city-bloxx
+The source identifies City Bloxx lineage. No claim of permissions to any commercial predecessor or endorsement. Narrow facts only: placement accuracy, swaying stack, wind and finite resources. No upstream code, images, ROMs, levels, audio, expressive design, tracking or branding used. All game code, art, rules parameters, levels, state, user interface and testing are independently authored for Learning Rogue; silent.
