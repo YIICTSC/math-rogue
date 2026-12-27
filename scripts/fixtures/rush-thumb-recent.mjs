@@ -3383,6 +3383,150 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "gym/pocket-air-tag-relay",
+ "shell": ".air-tag-relay",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-air-tag-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-air-tag-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual high contact against a moving rival with gap23, real falling tagged rival, before the separate ground ribbon pickup.",
+ "witness": {
+  "attr": "data-air-tag-tags",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch209Replay": "airtag"
+},
+ {
+ "id": "yard/pocket-wall-latch-survey",
+ "shell": ".wall-latch-survey",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-wall-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-wall-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual static latch to the left wall with first reading and duplicate prevention demonstrated; x120 y271, one distinct mark.",
+ "witness": {
+  "attr": "data-wall-mode",
+  "values": [
+   "3"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch209Replay": "walllatch"
+},
+ {
+ "id": "lab/pocket-two-stage-lab-contest",
+ "shell": ".two-stage-lab-contest",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-lab-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-lab-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual second measurement report: opponent protection blocks a real higher reading; first seal and retained energy shown.",
+ "witness": {
+  "attr": "data-lab-result",
+  "values": [
+   "5"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch209Replay": "twostagelab"
+},
+ {
+ "id": "lab/pocket-perimeter-envelope-archive",
+ "shell": ".perimeter-envelope-archive",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-envelope-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-envelope-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual first filed hidden card after completing four unique edges, shared edge and partly revealed second folder, mobile cart visible.",
+ "witness": {
+  "attr": "data-envelope-filed",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch209Replay": "perimeterenvelope"
+},
+ {
  "id": "yard/pocket-stack-leap-relay",
  "shell": ".stack-leap-relay",
  "mode": "short",

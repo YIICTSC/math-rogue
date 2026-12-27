@@ -1,0 +1,6 @@
+Original source: vendor/learning-rogue-two-stage-lab/lab.c
+Build reproducibly with LLVM clang-19/lld-19: sh scripts/build-two-stage-lab-contest.sh
+Native test build: LAB_NATIVE=1 sh scripts/build-two-stage-lab-contest.sh /tmp/lab-native
+Independent deterministic reference: scripts/fixtures/two-stage-lab-contest-driver.mjs
+Controls, actual cabinet and screenshot proof: scripts/test-two-stage-lab-contest-browser.mjs
+No asset from the reference game is required. The only binary is compiled original core.wasm.

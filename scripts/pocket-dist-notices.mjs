@@ -210,6 +210,18 @@ export const pocketDistributions = [
   { core: 'arcade/forked-field-notebook/core.wasm', required: true, notices: [
     'arcade/forked-field-notebook/COPYING.txt', 'arcade/forked-field-notebook/SOURCE.txt', 'arcade/forked-field-notebook/BUILD.txt',
   ]},
+  { core: 'arcade/air-tag-relay/core.wasm', required: true, notices: [
+    'arcade/air-tag-relay/COPYING.txt', 'arcade/air-tag-relay/SOURCE.txt', 'arcade/air-tag-relay/BUILD.txt',
+  ]},
+  { core: 'arcade/wall-latch-survey/core.wasm', required: true, notices: [
+    'arcade/wall-latch-survey/COPYING.txt', 'arcade/wall-latch-survey/SOURCE.txt', 'arcade/wall-latch-survey/BUILD.txt',
+  ]},
+  { core: 'arcade/two-stage-lab-contest/core.wasm', required: true, notices: [
+    'arcade/two-stage-lab-contest/COPYING.txt', 'arcade/two-stage-lab-contest/SOURCE.txt', 'arcade/two-stage-lab-contest/BUILD.txt',
+  ]},
+  { core: 'arcade/perimeter-envelope-archive/core.wasm', required: true, notices: [
+    'arcade/perimeter-envelope-archive/COPYING.txt', 'arcade/perimeter-envelope-archive/SOURCE.txt', 'arcade/perimeter-envelope-archive/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

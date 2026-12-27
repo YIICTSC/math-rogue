@@ -1,0 +1,10 @@
+.air-tag-relay{width:100%;min-width:0;outline:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+.air-tag-relay header{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.air-tag-relay h1{font-size:clamp(13px,2.4vw,21px);line-height:1.15;margin:0;text-align:center}
+.air-tag-relay figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.air-tag-relay canvas{display:block;aspect-ratio:2/1;width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
+.air-tag-relay figcaption{font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;max-width:min(95%,680px)}
+.air-tag-relay footer{font-size:10px;text-align:center;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.air-tag-relay .arduboy-control,.air-tag-relay .arduboy-case-reset{touch-action:none;min-width:44px;min-height:44px}
+.air-tag-relay .tag-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation:landscape) and (max-height:420px){.air-tag-relay header,.air-tag-relay footer{line-height:1;font-size:9px}.air-tag-relay h1{font-size:13px}.air-tag-relay figcaption{font-size:10px;line-height:1.1}.air-tag-relay{gap:2px}.air-tag-relay figure{gap:2px}}

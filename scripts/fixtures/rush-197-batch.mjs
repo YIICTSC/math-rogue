@@ -1,4 +1,4 @@
-export const batch197NaturalSeeds=Object.freeze({"yard/pocket-bit-signal-survey":{"0":198846,"1":575167,"2":369240,"3":258113,"4":46650,"5":359731,"6":589220,"7":63205},"yard/pocket-specimen-hoist-workshop":{"0":254974,"1":466967,"2":40480,"3":1769,"4":7642,"5":475323,"6":137516,"7":305813}});
+export const batch197NaturalSeeds=Object.freeze({"yard/pocket-bit-signal-survey":{"0":123606,"1":580687,"2":68720,"3":58033,"4":3106,"5":850403,"6":306996,"7":361813},"yard/pocket-specimen-hoist-workshop":{"0":44102,"1":760207,"2":181504,"3":158049,"4":244690,"5":185731,"6":87388,"7":6869}});
 import assert from 'node:assert/strict';
 import {bitAnswer,bitDigit,bitKeys,bitSolve} from './bit-signal-survey-rush-driver.mjs';
 import {unpackDiceAttrs,oracleDice,planDice,pickCommands,destinationCommands,diceCommands,assertDice} from './dice-archive-driver.mjs';

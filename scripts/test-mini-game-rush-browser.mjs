@@ -195,6 +195,10 @@ const expected=[
  "lab/pocket-hidden-glimmer-survey",
  "lab/pocket-quick-buzz-quiz-meet",
  "lab/pocket-forked-field-notebook",
+ "gym/pocket-air-tag-relay",
+ "yard/pocket-wall-latch-survey",
+ "lab/pocket-two-stage-lab-contest",
+ "lab/pocket-perimeter-envelope-archive",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
