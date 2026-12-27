@@ -1,0 +1,30 @@
+{
+  "id": "wt-000039",
+  "name": "乳しぼりの低い腰掛け",
+  "category": "farm",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000039-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7894736842105263
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-82f888fb-797d-463e-87b1-abea58bcc50c",
+  "sha256": "0a5d737e445f0f8e376e85a5fda6ecaafbbe8c1f4e93d2cf31b6d63d25e2bf57",
+  "revision": 2,
+  "revises": "a88509cda4db80becf88791b25df086f222f8765bed01160fd08bacd9bdbcdf1"
+}
