@@ -1,0 +1,28 @@
+{
+  "id": "wt-000056",
+  "name": "街角の石彫り道標",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000056.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7814992025518341
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-ac5bdcfa-ac06-4c50-b74a-a0f85afd71c2",
+  "sha256": "8de02d23d9a941c5f54da0659dca2f7edbacfcb27c7c4a4c3fdd9f646bbf324f"
+}

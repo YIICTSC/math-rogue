@@ -1,0 +1,28 @@
+{
+  "id": "wt-000065",
+  "name": "岩間のシダ",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000065.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7974481658692185
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-b79c2668-22d1-49ea-a0d5-ffd25b4f6e4b",
+  "sha256": "9da8eee877979abae487550e795b286fdb024e4948b4585f3f417feb6ccb0140"
+}

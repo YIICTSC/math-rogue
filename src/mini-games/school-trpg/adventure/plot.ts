@@ -41,7 +41,18 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 {"id":10000184,"file":"wataame/wt-000046","name":["宿の客室用ベッド","Bed","べっど"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.7496012759170654],"span":[2,1],"order":[0,1,2,3]},
 {"id":10000196,"file":"wataame/wt-000049","name":["本棚と図書板","Bookcase","ほんだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8452950558213717],"span":[1,1],"order":[1,0,2,3]},
 {"id":10000200,"file":"wataame/wt-000050","name":["裁縫道具の作業箱","Sewing kit","さいほうばこ"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.7416267942583732],"span":[1,1],"order":[0,1,2,3]},
-{"id":10000204,"file":"wataame/wt-000051","name":["陶器を並べた陳列棚","Pottery shelf","うつわだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8293460925039873],"span":[1,1],"order":[1,0,2,3]}
+{"id":10000204,"file":"wataame/wt-000051","name":["陶器を並べた陳列棚","Pottery shelf","うつわだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8293460925039873],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000212,"file":"wataame/wt-000053","name":["宿屋の吊り看板","Inn sign","やどの かんばん"],"size":92,"cost":2,"span":[1,1],"anchor":[0.5,0.8771929824561403],"order":[1,0,2,3]},
+{"id":10000216,"file":"wataame/wt-000054","name":["交易所の帳簿机","Ledger desk","ちょうぼづくえ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8389154704944178],"order":[0,1,2,3]},
+{"id":10000224,"file":"wataame/wt-000056","name":["街角の石彫り道標","Stone marker","みちしるべ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[0,1,2,3]},
+{"id":10000228,"file":"wataame/wt-000057","name":["広場の小さな石像","Plaza statue","ひろばの せきぞう"],"size":92,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8692185007974481],"order":[0,1,2,3]},
+{"id":10000232,"file":"wataame/wt-000058","name":["通りの石水盤","Basin","みずばち"],"size":92,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7113237639553429],"order":[1,0,2,3]},
+{"id":10000248,"file":"wataame/wt-000062","name":["桟橋の係船柱","Mooring post","ふねつなぎ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7575757575757576],"order":[0,1,2,3]},
+{"id":10000252,"file":"wataame/wt-000063","name":["柳の若木","Willow","やなぎ"],"size":115,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8293460925039873],"order":[0,1,2,3]},
+{"id":10000256,"file":"wataame/wt-000064","name":["赤葉のカエデ","Maple","かえで"],"size":115,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8293460925039873],"order":[0,1,2,3]},
+{"id":10000260,"file":"wataame/wt-000065","name":["岩間のシダ","Fern","しだ"],"size":52,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[0,1,2,3]},
+{"id":10000264,"file":"wataame/wt-000066","name":["黄色い野花の株","Wildflowers","のばな"],"size":52,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8373205741626795],"order":[0,1,2,3]},
+{"id":10000272,"file":"wataame/wt-000068","name":["木製の掲示用小立札","Notice stand","たてふだ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.5,0.7974481658692185],"order":[1,0,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

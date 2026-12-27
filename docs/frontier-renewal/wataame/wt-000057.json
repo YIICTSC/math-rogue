@@ -1,0 +1,28 @@
+{
+  "id": "wt-000057",
+  "name": "広場の小さな石像",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000057.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8692185007974481
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-7e923672-8cb2-435f-a5c7-1e5b41d0cb85",
+  "sha256": "9b7bbc82f707157a0810eba17a38580190f47a457db430d44892967343eface2"
+}

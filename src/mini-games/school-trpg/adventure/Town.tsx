@@ -375,6 +375,82 @@ export function TownOverview({
 }
 
 const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
+function TradeList({state:s,t,send}:PanelProps){
+ return (<div className="sa-market">
+              {GOOD_IDS.map((good) => {
+                const buy = marketPrice(s, good, false),
+                  sell = marketPrice(s, good, true);
+                return (
+                  <div key={good} data-good={good}>
+                    <span>
+                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={s.gold < buy}
+                      onClick={() => send({ type: 'trade', good, sell: false })}
+                    >
+                      {t(['買う', 'Buy'])} {buy} G
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!s.goods[good]}
+                      onClick={() => send({ type: 'trade', good, sell: true })}
+                    >
+                      {t(['売る', 'Sell'])} {sell} G
+                    </button>
+                  </div>
+                );
+              })}
+            </div>);
+}
+
+function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
+ const [shop,open]=useState<'inn'|'market'|null>(null);
+ const [slept,rested]=useState(false);
+ const inn=t(['月灯りの宿','Moonlit Inn','つきあかりの やど']);
+ const trade=t(['交易所','Trading post','こうえきじょ']);
+ const town=t(['町の広場','Town square','まちの ひろば']);
+ const sheet=(n:number)=>assetUrl('sprites/frontier-quarter/wataame/wt-'+String(n).padStart(6,'0')+'.png');
+ const prop=(n:number,x:number,y:number,size:number,frame=0)=><svg x={x-size/2} y={y-size} width={size} height={size} viewBox={`${frame%2} ${Math.floor(frame/2)} 1 1`} overflow="hidden" pointerEvents="none">
+   <image width={2} height={2} href={sheet(n)}/>
+ </svg>;
+ return <section data-plaza={shop??'square'} className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
+ <div className="sa-section-row">
+ <strong>{shop==='inn'?inn:shop==='market'?trade:town}</strong>
+ <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
+ <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
+ </div>
+ {!shop&&<>
+ <svg viewBox="0 0 480 290" style={{display:'block',width:'100%',maxHeight:'54dvh',touchAction:'manipulation'}}>
+ <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
+ <g clipPath="url(#fr-court)">
+ <image href={assetUrl('sprites/frontier-quarter/codex/cx-000001.png')} x={-4} y={-213} width={984} height={504} preserveAspectRatio="none"/>
+ </g>
+ {prop(64,237,113,110)}
+ <svg data-market-stall="" role="button" tabIndex={0} aria-label={trade} x={52} y={40} width={150} height={150} viewBox="0 0 1 1" overflow="hidden" style={{cursor:'pointer'}}
+ onClick={()=>open('market')} onKeyDown={e=>{if(e.key==='Enter')open('market')}}>
+ <image width={2} height={2} href={sheet(10)}/>
+ </svg>
+ <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);open('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);open('inn')}}}
+ x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/cx-000003.png')}/>
+ {prop(54,154,208,69)}{prop(53,303,201,85)}{prop(66,101,210,49)}{prop(65,363,209,54)}
+ <svg x={195} y={151} width={90} height={90} overflow="hidden" viewBox="1 0 1 1">
+ <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
+ </svg>
+ </svg>
+ <div className="sa-inline"><button type="button" onClick={()=>open('market')}>{trade}</button>
+ <button type="button" onClick={()=>{rested(false);open('inn')}}>{inn}</button></div>
+ </>}
+ {shop==='market'&&<TradeList state={s} send={send} t={t}/>}
+ {shop==='inn'&&<>
+ <p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
+ <button type="button" data-sleep="" disabled={s.gold<7} onClick={()=>{if(send({type:'rest',rest:'inn'}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · 7 G · 8h</button>
+ <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):s.gold<7?t(['所持金不足','Not enough gold','おかねが たりない']):null}</p>
+ </>}
+ </section>
+}
+
 function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:boolean}){
  const [cell,move]=useState(event?2:12);
  const [prior,report]=useState<Goods|null>(null);
@@ -388,6 +464,8 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const point=trailPoint;
  const adjacent=(i:number)=>beside(cell,i);
  const [kitchen,visit]=useState(false);
+ const [plaza,go]=useState(false);
+ if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
  if(kitchen)return <section className="sa-panel" data-trail-kitchen="" style={{overflow:'auto',maxHeight:'100%'}}>
@@ -452,6 +530,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <small>{timeLabel(s.time)}</small>
  </div>
@@ -1149,33 +1228,7 @@ export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: 
               <Leaf size={19} />
               {t(['市場', 'Market', 'いちば'])}
             </h2>
-            <div className="sa-market">
-              {GOOD_IDS.map((good) => {
-                const buy = marketPrice(s, good, false),
-                  sell = marketPrice(s, good, true);
-                return (
-                  <div key={good}>
-                    <span>
-                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={s.gold < buy}
-                      onClick={() => send({ type: 'trade', good, sell: false })}
-                    >
-                      {t(['買う', 'Buy'])} {buy} G
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!s.goods[good]}
-                      onClick={() => send({ type: 'trade', good, sell: true })}
-                    >
-                      {t(['売る', 'Sell'])} {sell} G
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            <TradeList state={s} t={t} send={send}/>
           </section>
         )}
         {panel === 'craft' && (

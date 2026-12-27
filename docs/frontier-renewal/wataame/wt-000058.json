@@ -1,0 +1,28 @@
+{
+  "id": "wt-000058",
+  "name": "通りの石水盤",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000058.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7113237639553429
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-52a9e898-3194-4142-82a2-f9969e06b717",
+  "sha256": "310a9cc985ee99ce7751210d61e2fdd8e8ffe5118b6f481ad9771c72630f7b40"
+}

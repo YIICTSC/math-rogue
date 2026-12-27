@@ -106,6 +106,8 @@ window.travelMap=()=>{
    s=startAdventure({...defaultCharacter(),name:'Kai',portrait:'f1'},'coastal-test');
    for(let x=0;x<500&&townAt(s.location).biome!=='coast';x++)s.location={...s.location,x};
    if(townAt(s.location).biome!=='coast')throw Error('no coast');
+   s.gold=100;
+   window.wallet=()=>[s.gold,s.goods.grain,s.time];
    s.goods.fish=0;s.goods.grain=1;s.lastMealAt=s.time-8;
    window.catchState=()=>[s.goods.fish,s.goods.grain,s.journey.meals['tide-rice']??0,mealEffect(s,'travel'),mealEffect(s,'finesse')];
    render();
@@ -267,6 +269,28 @@ try {
   await p.locator('[data-back-trail]').tap();
   assert.match(await p.locator('[data-trail-meal]').innerText(),/20h/);
   if(width===1200)await reportView('meal',p.locator('[data-trail]').locator('..'));
+  await p.locator('[data-visit-plaza]').tap();
+  await p.locator('[data-plaza="square"]').waitFor();
+  await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-plaza] image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
+  if(width===1200||width===568)await reportView('plaza'+width,p.locator('[data-plaza]'));
+  const [money,,time]=await p.evaluate(()=>window.wallet());
+  await p.locator('[data-market-stall]').tap();
+  const grain=p.locator('[data-good="grain"]');
+  await grain.getByRole('button',{name:/買う/}).tap();
+  const [spent,qty]=await p.evaluate(()=>window.wallet());
+  assert.ok(spent<money&&qty===1);
+  await grain.getByRole('button',{name:/売る/}).tap();
+  const [paid,left]=await p.evaluate(()=>window.wallet());
+  assert.ok(paid>spent&&paid<=money&&left===0);
+  const back=p.locator('[data-plaza-back]');
+  await back.tap();
+  await p.locator('[data-inn]').tap();
+  await p.locator('[data-sleep]').tap();
+  assert.deepEqual(await p.evaluate(()=>window.wallet()),[paid-7,0,time+8]);
+  await back.tap();
+  await back.tap();
+  await p.locator('[data-trail="2"]').waitFor();
+  assert.match(await p.locator('[data-trail-meal]').innerText(),/12h/);
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
   for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});

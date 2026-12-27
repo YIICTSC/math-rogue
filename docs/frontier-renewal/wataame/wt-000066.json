@@ -1,0 +1,28 @@
+{
+  "id": "wt-000066",
+  "name": "黄色い野花の株",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000066.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8373205741626795
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-4347eb78-a7c3-40e4-a857-ab8b6e5ba62b",
+  "sha256": "1190f37a5e372162e099613072c5e9e570a6dd11a2507269852b1771c4dcbe79"
+}
