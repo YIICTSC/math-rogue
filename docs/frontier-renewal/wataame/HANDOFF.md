@@ -18,3 +18,6 @@ wt-000023 機織り台、wt-000039 三脚低椅子、wt-000046 ベッドの前�
 
 ## 現況
 制作側は順次ready台帳を追記する。ゲームへの追加・実配置・CIはCodex担当。個別ファイルを受領したら元ID・版を記録して次回以降の差分を追跡する。
+
+## 方向再検品用の改訂版（v2 以降）
+Codexが方向判定を保留した素材の原画・個別台帳を保全する。新規の別版原画は `public/sprites/frontier-quarter/wataame/revisions/wt-000012-v2.png`、別版台帳は `docs/frontier-renewal/wataame/revisions/wt-000012-v2.json` のように保存する。台帳の `id` は従来の wt-000012、`revision` は2、`revises` は旧原画のSHA256、ほかの属性とSHA256は新版原画に対応する。別版は新種でも新保存IDでもない。既存台帳の `revisionCandidate` は新版台帳への参照であり、既存の `path`/`sha256` と原画は変更しない。現行 `scripts/frontier-proofs.py` は旧wt-*.jsonのみ・旧PNG名を厳密検査するので、Codexが別版台帳のスキャン、同IDの新版選択、SHA検査と4方向比較を追加し、採用後に実装側の登録を更新する。既に登録された版を勝手に差し替えない。旧版原画と台帳は消さない。
