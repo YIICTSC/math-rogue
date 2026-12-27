@@ -57,6 +57,9 @@ try {
     const library = page.getByRole('button', { name: '図鑑', exact: true });
     await page.goto(root, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.asr-root').count(), 0);
+    // Startup may paint the menu before its real web-play notice is ready.
+    // Wait for the existing startup curtain before the helper acknowledges it.
+    await page.locator('#startup-status').waitFor({ state: 'hidden', timeout: 90_000 });
     await openRushLauncher(page, activate);
 
     const ids = await page.locator('.mini-launch-grid button[data-mini-game-id]')
