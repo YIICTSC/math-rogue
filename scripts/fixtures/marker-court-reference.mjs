@@ -29,7 +29,7 @@ export class CourtReference {
  motion(f,d){const t=this.turn,prior=this.mills(t),fly=f>=0&&this.mark(t).length===3&&!graph[f].includes(d);this.quiet++;
   if(f>=0){this.b[f]=0;if(!t){this.moved++;this.flew+=Number(fly);}}
   else{this.reserve[t]--;this.placements[t]++;this.quiet=0;this.history=[];}
-  this.b[d]=t+1;const fresh=[...this.mills(t)].filter(x=>!prior.has(x));
+  this.b[d]=t+1;this.selected=-1;const fresh=[...this.mills(t)].filter(x=>!prior.has(x));
   if(!t){this.played++;this.lastLines=fresh.length;this.dual+=Number(fresh.length>1);this.own=[f,d,-1];}else this.cpuLast=[f,d,-1];
   this.pending=fresh.length>0&&this.mark(t^1).length>0;if(!this.pending)this.endTurn();
  }

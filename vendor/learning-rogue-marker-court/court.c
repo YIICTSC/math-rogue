@@ -47,7 +47,7 @@ static void finish(int winner,int reason){g.phase=winner==0?1:winner==1?2:3;g.re
 static void endTurn(void){g.pending=0;g.selected=-1;g.turn^=1;g.turns++;if(!g.reserve[0]&&!g.reserve[1]&&count(g.turn)<3){finish(g.turn^1,1);return;}if(!canMove(g.turn)){finish(g.turn^1,2);return;}uint h=repeatKey();int repeats=1;for(int i=0;i<g.historyN;i++)repeats+=g.hashes[i]==h;if(repeats>=3){finish(2,3);return;}if(g.historyN<HISTORY)g.hashes[g.historyN++]=h;if(g.quiet>=42||g.turns>=130){finish(2,4);}}
 static void motion(int f,int d){int t=g.turn,old=mills(t),flying=(f>=0&&count(t)==3&&!adjacent(f,d));g.quiet++;
  if(f>=0){g.b[f]=0;if(t==0){g.moved++;g.flew+=flying;}}else{g.reserve[t]--;g.placements[t]++;g.quiet=0;g.historyN=0;}
- g.b[d]=t+1;int made=mills(t)&~old;
+ g.b[d]=t+1;g.selected=-1;int made=mills(t)&~old;
  if(t==0){g.played++;g.lastLines=pop(made);g.dual+=g.lastLines>1;g.lastOwnFrom=f;g.lastOwnTo=d;g.lastOwnRet=-1;}else{g.lastCpuFrom=f;g.lastCpuTo=d;g.lastCpuRet=-1;}
  g.pending=made&&count(t^1);if(!g.pending)endTurn();}
 static void retire(int x){int t=g.turn;g.b[x]=0;g.retired[t]++;g.quiet=0;g.historyN=0;if(t==0)g.lastOwnRet=x;else g.lastCpuRet=x;endTurn();}

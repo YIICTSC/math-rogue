@@ -31,6 +31,9 @@ for(let i=0;i<9;i++)win(i);
 begin(0,true);tick(2);assert.equal(r.played,0);go(winRoutes[8][0][1]);tick(16);assert.ok(r.pending&&r.lastLines>0);const held=r.retired[0];for(let i=0;i<16;i++)tick(0,16);assert.equal(r.retired[0],held);assert.equal(r.pending,true);tick(32);assert.equal(r.pending,true);const wrong=r.mark(1).find(x=>!r.retirable(1).includes(x));if(wrong!==undefined){click(wrong);assert.equal(r.retired[0],held);}
 const log=r.log.slice(),old=r.fields(),age=r.age;
 begin(0,true);for(const n of log)compare(W.court_replay(n),r.click(n),[2,n,0,0]);compare(W.court_restore_age(age),r.restoreAge(age),[3,age,0,0]);assert.deepEqual(snapshot().filter((_,i)=>i!==6),old.filter((_,i)=>i!==6));assert.equal(r.pending,true);click(winRoutes[8][0][2]);for(const a of winRoutes[8].slice(1))act(a);assert.equal(r.phase,1);coverage.add('mid-retire-resume');
+// Separately restore a real movement-induced triple while its required retirement is pending.
+// The obsolete source point must never be treated as a selected marker during restoration.
+begin(1);const [moveFrom,moveTo,ret]=winRoutes[1][0];click(moveFrom);click(moveTo);assert.equal(r.pending,true);assert.equal(r.selected,-1);const savedMove=r.log.slice(),savedAge=r.age,mid=r.fields();begin(1);for(const n of savedMove)compare(W.court_replay(n),r.click(n),[2,n,0,0]);compare(W.court_restore_age(savedAge),r.restoreAge(savedAge),[3,savedAge,0,0]);assert.deepEqual(r.fields(),mid);click(ret);for(const a of winRoutes[1].slice(1))act(a);assert.equal(r.phase,1);coverage.add('mid-moved-retire-resume');
 // Late host-owned Jikkuri does not disable game rules, only the external clock.
 begin(0,true,true);for(let i=0;i<1370;i++)tick();assert.equal(r.phase,0);assert.equal(r.played,0);for(const a of winRoutes[8])act(a);assert.equal(r.phase,1);console.log('late age',r.age);
 begin(0,true,false);for(let i=0;i<1100;i++)tick();assert.equal(r.reason,5);assert.equal(r.played,0);
@@ -51,5 +54,5 @@ for(let q=0;q<400;q++){
  }
  if(r.phase===2||r.phase===3){const key=r.phase+'-'+r.reason;if(!lossRoutes[key])lossRoutes[key]={stage,route};}
 }
-for(const x of ['pending','dual','fly','all-protected','protected-reject','reserve-no-move','four-no-fly','old-no-repeat','terminal-1-1','terminal-1-2','terminal-2-1','terminal-3-3','mid-retire-resume'])assert.ok(coverage.has(x),'missing '+x+' '+[...coverage]);
+for(const x of ['pending','dual','fly','all-protected','protected-reject','reserve-no-move','four-no-fly','old-no-repeat','terminal-1-1','terminal-1-2','terminal-2-1','terminal-3-3','mid-retire-resume','mid-moved-retire-resume'])assert.ok(coverage.has(x),'missing '+x+' '+[...coverage]);
 const out=spawnSync(binary,{input:commands.join('\n')+'\n',encoding:'utf8',maxBuffer:95*1024*1024});assert.equal(out.status,0,out.stderr);assert.deepEqual(out.stdout.trim().split('\n'),frames);console.log('native/WASM/independent graph',frames.length,'x104 fields; coverage',Array.from(coverage).sort().join(','));console.log('natural loss routes',JSON.stringify(lossRoutes));
