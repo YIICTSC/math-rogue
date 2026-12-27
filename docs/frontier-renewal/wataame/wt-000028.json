@@ -1,0 +1,21 @@
+{
+  "id": "wt-000028",
+  "name": "焼き菓子の小さな窯",
+  "category": "craft",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000028.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

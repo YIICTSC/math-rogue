@@ -1,0 +1,21 @@
+{
+  "id": "wt-000032",
+  "name": "旅人の革の荷箱",
+  "category": "interior",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000032.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wt-000035",
+  "name": "植木の木製プランター",
+  "category": "garden",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000035.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

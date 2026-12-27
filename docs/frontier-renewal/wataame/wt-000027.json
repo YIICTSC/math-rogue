@@ -1,0 +1,21 @@
+{
+  "id": "wt-000027",
+  "name": "魚を冷やす石の販売台",
+  "category": "shop",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000027.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

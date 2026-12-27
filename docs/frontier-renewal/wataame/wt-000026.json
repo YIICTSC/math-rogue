@@ -1,0 +1,21 @@
+{
+  "id": "wt-000026",
+  "name": "吊り秤の計量台",
+  "category": "shop",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000026.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
