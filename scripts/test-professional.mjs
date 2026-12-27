@@ -36,7 +36,7 @@ try {
       assert.deepEqual(options.filter(x => api.matchesSchoolAnswer(x, answer, config)), [answer], question);
     }
   }
-  assert.equal(seen.size, 23);
+  assert.equal(seen.size, 29);
   const answers = mode => api.electricityCases[mode].map(p => p.answer);
   assert.deepEqual(answers('PRO_ELEC_CIRCUIT_A'), ['4/3 A', 2*0.2*5+' V', '3/4倍']);
   assert.deepEqual(answers('PRO_ELEC_CIRCUIT_B'), [100*5*0.8*0.5/1000+' kWh', 100/Math.hypot(6,8)+' A', '4/9倍']);
@@ -100,7 +100,7 @@ try {
   }
   assert.equal(modes.size,0);
   assert.equal(count,78);
-  assert.equal(questions.size,1286);
+  assert.equal(questions.size,1288);
   assert.equal(calculations,384);
   console.log({count,questions:questions.size,calculations});
 } finally {await rm(temp,{recursive:true,force:true});}
