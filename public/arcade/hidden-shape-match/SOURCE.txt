@@ -1,0 +1,9 @@
+Hidden Shape Match / 伏せ図形の照合競技
+Original independent Learning Rogue school paper-geometry board game.
+Primary factual reference: Atsuro Ida (iserlown-y), PlainRadarWar (2022).
+Pinned author repository: https://github.com/iserlown-y/PlainRadarWar/tree/ce8b08dd49200fbb9fb019b6d85fea15457a0b62
+Commit: ce8b08dd49200fbb9fb019b6d85fea15457a0b62
+Tree: 546d525d68cbc9fe5ea92a1347c38e69e17e9852
+README.md Git blob: 68e67d2351d1dd5b8ceff9bd2ede4ea8af3be53a
+LICENSE Git blob: edaed899421dce32bd236d3cbcded6c90868f71d (MIT; exact attribution in COPYING.txt).
+Reference scope only: two concealed geometric arrangements; rotation, illegal placement rejection; alternating coordinate checks; fully checked component identity; first all identified. This is an independent educational paper-notebook arrangement and matching competition, not the original game or a reproduction of its presentation. Row/column count clues, original 5/6 by 5 arrangements, new scoring and limits, original pixel art, new deterministic CPU and persistence logic are Learning Rogue's independent work. No original code, board design, numerical layout, artwork, branding, characters, ROM, music/audio or other media copied, obtained or used. No real-world sensing systems, combat, or weapon implementation. Original reference license is provided for attribution; it does not assert any rights to third-party commercial expression or assets.

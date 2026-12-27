@@ -1,0 +1,8 @@
+Independent native C and WebAssembly core. Exact reproducibility: Ubuntu 24.04, clang-19/lld-19, -Oz, wasm32, freestanding, strip-all, explicit exports shape_begin/shape_act/shape_tick/shape_get only (exported linear memory is the standard WASM module memory, not a public game UI). No imports or runtime dependency, no original code or assets. No music or sound.
+Run at repository root:
+  sh scripts/build-hidden-shape.sh
+  SHAPE_NATIVE=1 sh scripts/build-hidden-shape.sh /tmp/shape-native
+  node scripts/test-hidden-shape-native.mjs /tmp/shape-native public/arcade/hidden-shape-match/core.wasm
+  SHAPE_ENGINE=chromium SHAPE_PROOF=shape-proof node scripts/test-hidden-shape-browser.mjs
+  SHAPE_ENGINE=webkit SHAPE_PROOF=shape-proof node scripts/test-hidden-shape-browser.mjs
+Repeated compile and lossless 256×128 nearest-cell capture from actual original 128×64 LCD must match tracked media.

@@ -1,0 +1,95 @@
+name: Hidden Shape Match independent paper geometry proof
+on:
+  push:
+    branches: ['codex/rush-hidden-shape-217']
+permissions:
+  contents: read
+concurrency:
+  group: shape-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-hidden-shape
+            public/arcade/hidden-shape-match
+            scripts/build-hidden-shape.sh
+            scripts/test-hidden-shape-native.mjs
+            scripts/fixtures/hidden-shape-reference.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify pinned primary reference, exact native and WASM independent geometry/observation traces
+        run: |
+          set -euo pipefail
+          upstream=https://raw.githubusercontent.com/iserlown-y/PlainRadarWar/ce8b08dd49200fbb9fb019b6d85fea15457a0b62
+          curl -fsSL --retry 2 "$upstream/LICENSE" -o "$RUNNER_TEMP/shape-reference-license"
+          curl -fsSL --retry 2 "$upstream/README.md" -o "$RUNNER_TEMP/shape-reference-readme"
+          test "$(git hash-object "$RUNNER_TEMP/shape-reference-license")" = edaed899421dce32bd236d3cbcded6c90868f71d
+          test "$(git hash-object "$RUNNER_TEMP/shape-reference-readme")" = 68e67d2351d1dd5b8ceff9bd2ede4ea8af3be53a
+          cmp "$RUNNER_TEMP/shape-reference-license" public/arcade/hidden-shape-match/COPYING.txt
+          sh scripts/build-hidden-shape.sh "$RUNNER_TEMP/shape.wasm"
+          sh scripts/build-hidden-shape.sh "$RUNNER_TEMP/shape-repeat.wasm"
+          cmp "$RUNNER_TEMP/shape.wasm" "$RUNNER_TEMP/shape-repeat.wasm"
+          SHAPE_NATIVE=1 sh scripts/build-hidden-shape.sh "$RUNNER_TEMP/shape-native"
+          node scripts/test-hidden-shape-native.mjs "$RUNNER_TEMP/shape-native" "$RUNNER_TEMP/shape.wasm"
+          if [ -f public/arcade/hidden-shape-match/core.wasm ]; then cmp "$RUNNER_TEMP/shape.wasm" public/arcade/hidden-shape-match/core.wasm; else printf 'SHAPE_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/shape.wasm";printf '\n';fi
+          sha256sum "$RUNNER_TEMP/shape.wasm"
+          git hash-object "$RUNNER_TEMP/shape.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /scripts/
+            /build-tools/
+            /vendor/learning-rogue-hidden-shape/
+            /public/arcade/hidden-shape-match/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-hidden-shape-match.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/hidden-shape-match/HiddenShapeMatch.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Real two-notebook cabinet, genuine public-clue checks, natural losses and exact active private replay
+        run: |
+          set -euo pipefail
+          sh scripts/build-hidden-shape.sh "$RUNNER_TEMP/shape-screen.wasm"
+          if [ -f public/arcade/hidden-shape-match/core.wasm ]; then cmp "$RUNNER_TEMP/shape-screen.wasm" public/arcade/hidden-shape-match/core.wasm; else export SHAPE_TEMP_WASM="$RUNNER_TEMP/shape-screen.wasm";fi
+          node scripts/test-hidden-shape-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-hidden-shape-match.webp
+          real=shape-proof/lab--pocket-hidden-shape-match.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real";else printf 'SHAPE_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          SHAPE_ENGINE: ${{ matrix.engine }}
+          SHAPE_PROOF: shape-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shape-proof-${{ matrix.engine }}
+          path: shape-proof
+          if-no-files-found: ignore
