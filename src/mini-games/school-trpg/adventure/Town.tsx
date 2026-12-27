@@ -378,7 +378,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const [result,report]=useState('');
  const biome=townAt(s.location).biome;
  const ground=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
- const trees=[1,5,8,15,19];
+ const trees=[1,5,6,15,19];
  const pond=[3,4,9];
  const cells=Array.from({length:25},(_,i)=>i);
  const point=(i:number)=>({x:240+46*(i%5-Math.floor(i/5)),y:102+23*(i%5+Math.floor(i/5))});
@@ -390,12 +390,13 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <button type="button" data-leave-trail="" onClick={leave}>{t(['地図へ戻る','Back to map','ちずへ もどる'])}</button></div>
  <svg data-trail={cell} viewBox="0 0 480 326" style={{display:'block',width:'100%',maxHeight:'55dvh',background:'#122c31',touchAction:'manipulation'}}>
  <defs>
- {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="240" height="120">
+ {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
+ {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
  <svg width="240" height="120" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
  <image href={assetUrl('sprites/frontier-quarter/'+(id>=4?'joins.png':'codex/cx-000001.png'))} width={1254} height={1254}/>
- </svg></pattern>)}
+ </svg></g>)}</pattern>)}
  <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194Z"/></clipPath>
- <filter id="trail-soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="3"/></filter>
  </defs>
  <g clipPath="url(#trail-land)">
  <rect width={480} height={326} fill={'url(#trail-'+ground+')'}/>
@@ -405,17 +406,17 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  {cells.map(i=>{
  const {x,y}=point(i);
  const enabled=adjacent(i)&&!trees.includes(i)&&!pond.includes(i);
- return <polygon key={i} data-step={i} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
+ return <polygon key={i} data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
  fill={enabled?'#fff8bf33':'transparent'} stroke={enabled?'#fff5ae':'transparent'}
  role="button" aria-disabled={!enabled} tabIndex={enabled?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(i%5+1)+','+(Math.floor(i/5)+1)}
  onClick={()=>{if(enabled){move(i);report('')}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move(i);report('')}}}/>
  })}
  {[...trees,cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
- const size=hero?66:115;
+ const size=hero?82:106;
  const dir=hero?1:i%4;
  return <svg key={i} x={x-size/2} y={y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
- opacity={!hero&&y>point(cell).y&&Math.abs(x-point(cell).x)<59?0.46:1}
+ opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'nest-apple.png'))}/>
  </svg>})}
