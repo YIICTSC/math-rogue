@@ -1,0 +1,21 @@
+{
+  "id": "wt-000017",
+  "name": "落ち葉の堆肥箱",
+  "category": "garden",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000017.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
