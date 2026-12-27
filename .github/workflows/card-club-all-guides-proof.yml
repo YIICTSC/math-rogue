@@ -1,7 +1,7 @@
 name: All 104 Card Club games have conversation guides
 on:
   push:
-    branches: ['codex/card-club-all-guides-104', 'codex/card-traditional-all-guides-141', 'codex/card-club-recommended-default-42']
+    branches: ['codex/card-club-all-guides-104', 'codex/card-traditional-all-guides-141', 'codex/card-club-recommended-default-42', 'codex/card-club-beginner-genre-order']
 permissions:
   contents: read
 concurrency:
@@ -55,6 +55,8 @@ jobs:
       - run: node scripts/test-card-club-diversity.mjs
       - run: node scripts/test-card-club-practice-save.mjs
       - run: node scripts/test-kotoba-life.mjs
+      - run: node scripts/test-card-club-beginner-genre-data.mjs
+      - run: node scripts/test-card-club-beginner-accents.mjs --verify-runtime
       - run: pnpm run typecheck
   old:
     name: Original 39 unchanged — ${{ matrix.browser }}
@@ -189,4 +191,47 @@ jobs:
         with:
           name: default-recommended-real-peer-receipt
           path: card-default-online
+          if-no-files-found: ignore
+
+  beginner:
+    name: All 42 genre routes, 31 new lessons and warm-cache actual speech — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club
+            public/sprites/after-school-poker/portraits
+            public/sprites/mini-game-titles
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/test-card-club-beginner-genre-browser.mjs
+        env:
+          TUTORIAL_BROWSER: ${{ matrix.browser }}
+          BEGINNER_PROOF: card-beginner-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-beginner-genre-${{ matrix.browser }}
+          path: card-beginner-proof
           if-no-files-found: ignore

@@ -7,7 +7,7 @@ const token=randomUUID();const file='.card-tutorial-'+token+'.tsx';
 const screenshots=process.env.TUTORIAL_PROOF;
 let server,browser;
 try{
- await fs.writeFile(file,`import React from 'react';import {createRoot} from 'react-dom/client';import CardClub from './src/mini-games/card-club/CardClub';import {audioService} from './src/services/audioService';import {tutorialStories} from './src/mini-games/card-club/tutorialContent';import {tutorialCurriculum} from './src/mini-games/card-club/tutorialCurriculum';import {tutorialVisuals} from './src/mini-games/card-club/tutorialVisuals';import {RECOMMENDED_CLUB_IDS,RECOMMENDED_CURRICULUM_IDS} from './src/mini-games/card-club/recommendedModel';import {tutorialPairs} from './src/mini-games/card-club/tutorialHosts';const u=new URLSearchParams(location.search);audioService.playBGM=async()=>{};(window as any).testVoiceVolume=(n:number)=>audioService.setVoiceVolume(n);(window as any).testStories=tutorialStories;(window as any).testCurriculum=tutorialCurriculum;(window as any).testVisuals=tutorialVisuals;(window as any).testRecommended=RECOMMENDED_CURRICULUM_IDS;(window as any).testListed=RECOMMENDED_CLUB_IDS;(window as any).testPairs=tutorialPairs;audioService.setVoiceVolume(u.has('voice')?1:0);createRoot(document.getElementById('root')!).render(<CardClub languageMode={(u.get('lang')||'ENGLISH') as any} onBack={()=>{}}/>);`);
+ await fs.writeFile(file,`import React from 'react';import {createRoot} from 'react-dom/client';import CardClub from './src/mini-games/card-club/CardClub';import {audioService} from './src/services/audioService';import {tutorialStories} from './src/mini-games/card-club/tutorialContent';import {tutorialCurriculum} from './src/mini-games/card-club/tutorialCurriculum';import {tutorialVisuals} from './src/mini-games/card-club/tutorialVisuals';import {beginnerLessonsFor} from './src/mini-games/card-club/recommendedBeginnerLessons';import {RECOMMENDED_CLUB_IDS,RECOMMENDED_CURRICULUM_IDS} from './src/mini-games/card-club/recommendedModel';import {tutorialPairs} from './src/mini-games/card-club/tutorialHosts';const u=new URLSearchParams(location.search);audioService.playBGM=async()=>{};(window as any).testVoiceVolume=(n:number)=>audioService.setVoiceVolume(n);(window as any).testStories=tutorialStories;(window as any).testCurriculum=tutorialCurriculum;(window as any).testVisuals=tutorialVisuals;(window as any).testBeginner=beginnerLessonsFor;(window as any).testRecommended=RECOMMENDED_CURRICULUM_IDS;(window as any).testListed=RECOMMENDED_CLUB_IDS;(window as any).testPairs=tutorialPairs;audioService.setVoiceVolume(u.has('voice')?1:0);createRoot(document.getElementById('root')!).render(<CardClub languageMode={(u.get('lang')||'ENGLISH') as any} onBack={()=>{}}/>);`);
  server=await createServer({cacheDir:'.vite/tutorial-'+token,optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','peerjs']},server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'card-tutorial-browser-proof',configureServer(s){s.middlewares.use('/__tutorial-proof',async(req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/__tutorial-proof',`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/${file}"></script>`));});}}],logLevel:'error'});
  await server.listen();const url='http://127.0.0.1:'+server.httpServer.address().port+'/__tutorial-proof';
  browser=process.env.TUTORIAL_BROWSER==='webkit'?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
@@ -18,8 +18,8 @@ try{
    const original=window.Worker,voices=[],samples=[],starts=[],ends=[],activeVoices=new Set();
    window.__tutorialProof={voices,samples,starts,ends,deviceSpeech:0,overlap:0};
    class TrackedWorker extends original{
-    constructor(resource,options){super(resource,options);this.tutorialWorker=String(resource).includes('kotoba-chibi/worker.js');if(this.tutorialWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let max=0;for(let i=0;i<d.audio.length;i+=17)max=Math.max(max,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,max});}else samples.push({failed:true});});}
-    postMessage(data,...rest){if(this.tutorialWorker)voices.push({voice:data.voice,speed:data.speed,text:data.text});return super.postMessage(data,...rest);}
+    constructor(resource,options){super(resource,options);this.workerPath=String(resource);this.tutorialWorker=this.workerPath.includes('kotoba-chibi/worker.js')||this.workerPath.includes('kotoba-chibi/card-club-beginner-worker.js');if(this.tutorialWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let max=0;for(let i=0;i<d.audio.length;i+=17)max=Math.max(max,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,max});}else samples.push({failed:true});});}
+    postMessage(data,...rest){if(this.tutorialWorker)voices.push({worker:this.workerPath,scope:data.accentScope??null,context:data.context,voice:data.voice,speed:data.speed,text:data.text});return super.postMessage(data,...rest);}
    }
    window.Worker=TrackedWorker;
    const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;
@@ -27,7 +27,7 @@ try{
    AudioBufferSourceNode.prototype.stop=function(...args){if(this.__tutorialVoice){activeVoices.delete(this);ends.push({stopped:true,at:performance.now()});}return stop.apply(this,args);};
    if(window.speechSynthesis){const native=window.speechSynthesis.speak.bind(window.speechSynthesis);window.speechSynthesis.speak=(u)=>{window.__tutorialProof.deviceSpeech++;return native(u);};}
   });
-  await page.goto(url+query);await page.locator('.cc-title-modes .cc-primary').click();await page.locator('.cc-picker-actions .cc-primary').click();return {page,errors};
+  await page.goto(url+query,{waitUntil:'domcontentloaded',timeout:120000});await page.locator('.cc-title-modes .cc-primary').click({timeout:90000});await page.locator('.cc-picker-actions .cc-primary').click({timeout:90000});await page.locator('.cc-recommended-filter button').waitFor({timeout:90000});return {page,errors};
  }
  async function filter(page){const button=page.locator('.cc-recommended-filter button');assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.cc-games [data-game-id]').count(),42);assert.deepEqual(await page.locator('.cc-games [data-game-id]').evaluateAll(els=>els.map(x=>x.dataset.gameId)),await page.evaluate(()=>window.testListed));}
  async function select(page,id,header=false){await page.locator('[data-game-id="'+id+'"]').click();await (header?page.locator('.cc-header button').last():page.locator('.cc-tutorial-open')).click();const d=page.locator('dialog.cc-tutorial[open]');await d.waitFor();assert.equal(await d.getAttribute('data-tutorial-game'),id);return d;}
@@ -59,14 +59,15 @@ try{
  async function closeBack(page,d){await d.locator('[data-tutorial-close]').click();await d.waitFor({state:'detached'});assert.equal(await page.locator('.cc-connection .cc-primary').count(),1);await page.locator('.cc-header button').first().click();await page.locator('.cc-games').waitFor();await filter(page);}
  if(process.env.TUTORIAL_ONLY_VOICE!=='1'&&process.env.TUTORIAL_ONLY_MOTION!=='1'){
  const {page,errors}=await pageFor();await filter(page);
- const listed=await page.locator('.cc-games [data-game-id]').evaluateAll(els=>els.map(x=>x.dataset.gameId));const ids=await page.evaluate(()=>window.testRecommended);assert.deepEqual(listed.slice(0,39),ids);assert.deepEqual(listed.slice(39),['blacklady','yaniv','royalcassino']);
+ const listed=await page.locator('.cc-games [data-game-id]').evaluateAll(els=>els.map(x=>x.dataset.gameId));const ids=await page.evaluate(()=>window.testRecommended);assert.deepEqual(listed,["spar","put","heart2","blacklady","cansellation","nap","fipsen","pitch","500","solow","99","mizerka","schnapsen","sheepshead","mittlere","piquet","spady","belote","coinche","botifarra","hombre","skat2","ulti","bridge","vira","scopone","cuarenta","royalcassino","ginrummy","500rummy","jamaicankaluki","canasta","yaniv","newmarket","daihinmin","doudizhu","cribbage","poker","golf","eleusis","pontoon","speculation"]);assert.deepEqual([...listed].sort(),[...ids,'blacklady','yaniv','royalcassino'].sort());
  for(const [i,id] of ids.entries()){
-  const d=await select(page,id,i%2===1);const story=await page.evaluate(id=>window.testStories[id],id);const pair=await page.evaluate(id=>window.testPairs[id],id);const lesson=await page.evaluate(id=>window.testCurriculum[id],id);const visuals=await page.evaluate(id=>window.testVisuals[id],id);assert.equal(await d.getAttribute('data-tutorial-curriculum-index'),String(i+1));
+  const d=await select(page,id,i%2===1);const story=await page.evaluate(id=>window.testStories[id],id);const pair=await page.evaluate(id=>window.testPairs[id],id);const lesson=await page.evaluate(id=>window.testCurriculum[id],id);const basics=await page.evaluate(id=>window.testBeginner(id),id);const visuals={...(await page.evaluate(id=>window.testVisuals[id],id)),...Object.fromEntries(basics.map(x=>[x.id,x.visual]))};assert.equal(await d.getAttribute('data-tutorial-curriculum-index'),String(i+1));
   await d.locator('.cc-tutorial-figure img').first().evaluate(x=>x.decode());await d.locator('.cc-tutorial-figure img').last().evaluate(x=>x.decode());
   assert.deepEqual(await d.locator('[data-tutorial-host]').evaluateAll(x=>x.map(e=>e.dataset.tutorialHost)),pair);
   await assertVisual(d,id,'intro',1,story,visuals);
   for(const [w,h] of dimensions)await checkGeometry(page,d,w,h);
   if(screenshots&&i===0){await page.setViewportSize({width:1280,height:800});await d.screenshot({path:screenshots+'/intro-'+id+'.png'});}
+  for(const [k,row] of basics.entries()){await d.locator('[data-tutorial-next]').click();await pStep(page,row.id);assert.equal(await d.locator('.cc-tutorial-line').innerText(),row.text[1]);assert.equal(await d.locator('[data-tutorial-speaker]').getAttribute('data-tutorial-speaker'),pair[k%2]);await assertVisual(d,id,row.id,1,story,visuals);for(const [w,h] of dimensions)await checkGeometry(page,d,w,h);}
   for(const [lineIndex,line] of lesson.lines.entries()){
    await d.locator('[data-tutorial-next]').click();await pStep(page,'terms-'+(lineIndex+1));
    assert.equal(await d.locator('.cc-tutorial-line').innerText(),line[1]);assert.equal(await d.locator('[data-tutorial-speaker]').getAttribute('data-tutorial-speaker'),pair[lineIndex%2]);
@@ -88,12 +89,13 @@ try{
   const {page:p,errors:e}=await pageFor('?lang='+lang);await filter(p);const index=lang==='HIRAGANA'?2:0;
   const langIds=await p.evaluate(()=>window.testRecommended);
   for(const id of langIds){
-   const d=await select(p,id);const story=await p.evaluate(id=>window.testStories[id],id),lesson=await p.evaluate(id=>window.testCurriculum[id],id),visuals=await p.evaluate(id=>window.testVisuals[id],id);
+   const d=await select(p,id);const story=await p.evaluate(id=>window.testStories[id],id),lesson=await p.evaluate(id=>window.testCurriculum[id],id),basics=await p.evaluate(id=>window.testBeginner(id),id),visuals={...(await p.evaluate(id=>window.testVisuals[id],id)),...Object.fromEntries(basics.map(x=>[x.id,x.visual]))};
    await d.locator('.cc-tutorial-figure img').first().evaluate(x=>x.decode());await d.locator('.cc-tutorial-figure img').last().evaluate(x=>x.decode());
-   const order=['intro',...lesson.lines.map((_,i)=>'terms-'+(i+1)),'goal','turn','example','quiz','tip','trivia'];
+   const order=['intro',...basics.map(x=>x.id),...lesson.lines.map((_,i)=>'terms-'+(i+1)),'goal','turn','example','quiz','tip','trivia'];
    for(const [i,step] of order.entries()){
     if(i){await d.locator('[data-tutorial-next]').click();await pStep(p,step);}
     await assertVisual(d,id,step,index,story,visuals);for(const [w,h] of dimensions)await checkGeometry(p,d,w,h);
+    if(basics.some(x=>x.id===step))assert.equal(await d.locator('.cc-tutorial-line').innerText(),basics.find(x=>x.id===step).text[index]);
     if(step.startsWith('terms-'))assert.equal(await d.locator('.cc-tutorial-line').innerText(),lesson.lines[Number(step.slice(6))-1][index]);
     if(screenshots&&['nap','fipsen','schnapsen','bridge','doudizhu','golf','eleusis'].includes(id)&&['terms-1','terms-2'].includes(step)){
      await d.screenshot({path:screenshots+'/'+id+'-'+step+'-'+lang+'-landscape.png'});await checkGeometry(p,d,390,844);await d.screenshot({path:screenshots+'/'+id+'-'+step+'-'+lang+'-portrait.png'});
@@ -181,18 +183,18 @@ try{
    // Let the original intro speak, then exercise both *new* authored sides. Their
    // dialogue style and actual existing pitch/rate stay tied to the correct host.
    await p.waitForFunction(n=>window.__tutorialProof.starts.length>=n,before+1,{timeout:15000});
-   await d.locator('[data-tutorial-next]').click();await pStep(p,'terms-1');
+   for(const row of await p.evaluate(id=>window.testBeginner(id),id)){const n=await p.evaluate(()=>window.__tutorialProof.starts.length);await d.locator('[data-tutorial-next]').click();await pStep(p,row.id);await p.waitForFunction(n=>window.__tutorialProof.starts.length>n,n,{timeout:20000});const voice=await p.evaluate(()=>window.__tutorialProof.voices.at(-1));assert.equal(voice.scope,'card-club-beginner');assert.equal(voice.context,row.text[0]);assert.equal(voice.text,row.text[2]);}let oldStart=await p.evaluate(()=>window.__tutorialProof.starts.length);await d.locator('[data-tutorial-next]').click();await pStep(p,'terms-1');
    for(let side=0;side<2;side++){
-    const goal=before+side+2;
+    const goal=Math.max(before+side+2,oldStart+1);
     const expected=await p.evaluate(({id,side})=>window.testCurriculum[id].lines[side][0],{id,side});
     assert.equal(await d.locator('.cc-tutorial-line').innerText(),expected);
     await p.waitForFunction(n=>window.__tutorialProof.starts.length>=n,goal,{timeout:15000});
     const receipt=await p.evaluate(()=>({voice:window.__tutorialProof.voices.at(-1),sample:window.__tutorialProof.samples.at(-1),play:window.__tutorialProof.starts.at(-1),device:window.__tutorialProof.deviceSpeech}));
     assert(receipt.sample.max>.001&&receipt.sample.length>100&&receipt.sample.sampleRate>0&&receipt.device===0,JSON.stringify(receipt));
-    assert(['mio','yamato'].includes(receipt.voice.voice));assert.equal(await d.locator('[data-tutorial-speaker]').getAttribute('data-tutorial-speaker'),pair[side]);allHosts.add(pair[side]);profile.add(JSON.stringify([receipt.voice.voice,receipt.voice.speed,receipt.play.rate]));
+    assert(['mio','yamato'].includes(receipt.voice.voice));assert.equal(receipt.voice.scope,null);assert(receipt.voice.worker.includes('kotoba-chibi/worker.js'));assert.equal(receipt.voice.context,expected);assert.equal(receipt.voice.text,await p.evaluate(({id,side})=>window.testCurriculum[id].lines[side][2],{id,side}));assert.equal(await d.locator('[data-tutorial-speaker]').getAttribute('data-tutorial-speaker'),pair[side]);allHosts.add(pair[side]);profile.add(JSON.stringify([receipt.voice.voice,receipt.voice.speed,receipt.play.rate]));
     if(screenshots&&!pair.slice(0,side).includes(pair[side])&&['gyaru','senior-man','geek','office'].includes(pair[side])){await p.setViewportSize({width:side===0&&id==='put'?844:1280,height:side===0&&id==='put'?390:800});await d.screenshot({path:screenshots+'/speaking-'+pair[side]+'.png'});}
     console.log('REAL chibi '+pair[side]+' '+JSON.stringify({voice:receipt.voice.voice,speed:receipt.voice.speed,rate:receipt.play.rate,nonzero:receipt.sample.max,length:receipt.sample.length}));
-    if(side===0){await d.locator('[data-tutorial-next]').click();await pStep(p,'terms-2');}
+    if(side===0){oldStart=await p.evaluate(()=>window.__tutorialProof.starts.length);await d.locator('[data-tutorial-next]').click();await pStep(p,'terms-2');}
    }
    if(id==='nap'){
     const start=await p.evaluate(()=>window.__tutorialProof.starts.length);await p.evaluate(()=>window.testVoiceVolume(0));await p.waitForFunction(()=>document.querySelector('dialog.cc-tutorial')?.dataset.voiceState==='muted');await d.locator('[data-tutorial-replay]').click();await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>window.__tutorialProof.starts.length),start);await p.evaluate(()=>window.testVoiceVolume(1));await d.locator('[data-tutorial-replay]').click();await p.waitForFunction(n=>window.__tutorialProof.starts.length>n,start,{timeout:15000});await d.locator('[data-tutorial-voice]').click();await p.waitForFunction(()=>document.querySelector('dialog.cc-tutorial')?.dataset.voiceState==='muted');await d.locator('[data-tutorial-voice]').click();}

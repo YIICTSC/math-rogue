@@ -12,7 +12,7 @@ const shard=Number(process.env.GUIDE_SHARD??0),shards=Number(process.env.GUIDE_S
 assert(Number.isInteger(shard)&&shard>=0&&shard<shards);
 let server,browser;
 try{
- await fs.writeFile(file,`import React from 'react';import {createRoot} from 'react-dom/client';import CardClub from './src/mini-games/card-club/CardClub';import {audioService} from './src/services/audioService';import {CLUB_GAMES} from './src/mini-games/card-club/catalog';import {RECOMMENDED_CURRICULUM_IDS} from './src/mini-games/card-club/recommendedModel';import {extraTutorialStories,extraTutorialVisuals,allTutorialPairs} from './src/mini-games/card-club/tutorialAll';import {withPersonality} from './src/mini-games/card-club/tutorialHosts';const u=new URLSearchParams(location.search);audioService.playBGM=async()=>{};audioService.setVoiceVolume(u.has('voice')?1:0);(window as any).testVoiceVolume=(n:number)=>audioService.setVoiceVolume(n);(window as any).guideProof={ids:CLUB_GAMES.map(x=>x.id).filter(x=>!(RECOMMENDED_CURRICULUM_IDS as readonly string[]).includes(x)),stories:extraTutorialStories,visuals:extraTutorialVisuals,pairs:allTutorialPairs,withPersonality};createRoot(document.getElementById('root')!).render(<CardClub languageMode={(u.get('lang')||'ENGLISH') as any} onBack={()=>{}}/>);`);
+ await fs.writeFile(file,`import React from 'react';import {createRoot} from 'react-dom/client';import CardClub from './src/mini-games/card-club/CardClub';import {audioService} from './src/services/audioService';import {CLUB_GAMES} from './src/mini-games/card-club/catalog';import {RECOMMENDED_CURRICULUM_IDS} from './src/mini-games/card-club/recommendedModel';import {extraTutorialStories,extraTutorialVisuals,allTutorialPairs} from './src/mini-games/card-club/tutorialAll';import {beginnerLessonsFor} from './src/mini-games/card-club/recommendedBeginnerLessons';import {withPersonality} from './src/mini-games/card-club/tutorialHosts';const u=new URLSearchParams(location.search);audioService.playBGM=async()=>{};audioService.setVoiceVolume(u.has('voice')?1:0);(window as any).testVoiceVolume=(n:number)=>audioService.setVoiceVolume(n);(window as any).guideProof={ids:CLUB_GAMES.map(x=>x.id).filter(x=>!(RECOMMENDED_CURRICULUM_IDS as readonly string[]).includes(x)),stories:extraTutorialStories,visuals:extraTutorialVisuals,pairs:allTutorialPairs,withPersonality,beginner:beginnerLessonsFor};createRoot(document.getElementById('root')!).render(<CardClub languageMode={(u.get('lang')||'ENGLISH') as any} onBack={()=>{}}/>);`);
  server=await createServer({cacheDir:'.vite/card-all-guide-'+token,optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','peerjs']},server:{host:'127.0.0.1',port:0,hmr:false},plugins:[{name:'card-all-guide-browser-proof',configureServer(s){s.middlewares.use('/__all-guide-proof',async(req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/__all-guide-proof',`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/${file}"></script>`));});}}],logLevel:'error'});
  await server.listen();const base='http://127.0.0.1:'+server.httpServer.address().port+'/__all-guide-proof';
  browser=process.env.TUTORIAL_BROWSER==='webkit'?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
@@ -23,8 +23,8 @@ try{
    const orig=window.Worker,requests=[],samples=[],starts=[],ends=[],active=new Set();
    window.__allGuideProof={requests,samples,starts,ends,overlap:0,device:0};
    class GuideWorker extends orig{
-    constructor(resource,options){super(resource,options);this.guideWorker=String(resource).includes('kotoba-chibi/worker.js');if(this.guideWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let peak=0;for(let i=0;i<d.audio.length;i+=11)peak=Math.max(peak,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,peak});}else samples.push({failed:true});});}
-    postMessage(data,...rest){if(this.guideWorker)requests.push({scope:data.accentScope,context:data.context,text:data.text,voice:data.voice,speed:data.speed});return super.postMessage(data,...rest);}
+    constructor(resource,options){super(resource,options);this.guideWorker=String(resource).includes('kotoba-chibi/worker.js')||String(resource).includes('kotoba-chibi/card-club-beginner-worker.js');this.workerPath=String(resource);if(this.guideWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let peak=0;for(let i=0;i<d.audio.length;i+=11)peak=Math.max(peak,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,peak});}else samples.push({failed:true});});}
+    postMessage(data,...rest){if(this.guideWorker)requests.push({worker:this.workerPath,scope:data.accentScope,context:data.context,text:data.text,voice:data.voice,speed:data.speed});return super.postMessage(data,...rest);}
    }
    window.Worker=GuideWorker;
    const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;
@@ -48,24 +48,24 @@ try{
  }
  async function compare(d,id,k,idx,data){
   const board=d.locator('[data-tutorial-diagram]');assert.equal(await board.getAttribute('data-tutorial-visual'),id+'/'+k);
-  const scene=data.visuals[k],story=data.story;
+  const scene=data.visuals[k]??data.basics.find(x=>x.id===k)?.visual,story=data.story;
   assert.equal(await board.getAttribute('data-tutorial-visual-kind'),scene?.kind??'original');
   assert.equal(await board.locator('.cc-tutorial-table-heading strong').innerText(),(scene?.title??story.diagram.label)[idx]);
   assert.equal(await board.locator('[data-motion-reveal=waiting]').count(),0);
   if(scene){assert.deepEqual(await board.locator('[data-visual-row]').evaluateAll(nodes=>nodes.map(n=>[n.querySelector('.cc-tutorial-visual-label').textContent,[...n.querySelectorAll('[data-visual-token]')].map(e=>e.dataset.visualToken)])),scene.rows.map(r=>[r.label[idx],r.items.map(i=>i.raw)]));assert.deepEqual(await board.locator('[data-card]').evaluateAll(x=>x.map(e=>e.dataset.card)),scene.rows.flatMap(r=>r.items.filter(i=>i.type==='card').map(i=>i.card)));}
   else {assert.equal(k,'quiz');assert.deepEqual(await board.locator('[data-card]').evaluateAll(x=>x.map(e=>e.dataset.card)),story.diagram.rows.flatMap(r=>r.cards));assert.equal(await board.locator('[data-tutorial-visual-control]').count(),0);}
-  if(k!=='quiz'){const line=await d.locator('.cc-tutorial-line').innerText();assert(line.includes(story[k][idx]),id+'/'+k+' caption');}
+  if(k!=='quiz'){const line=await d.locator('.cc-tutorial-line').innerText();const foundation=data.basics.find(x=>x.id===k);assert(line.includes((foundation?.text??story[k])[idx]),id+'/'+k+' caption');}
  }
  const locales=process.env.GUIDE_LOCALE?[process.env.GUIDE_LOCALE]:['ENGLISH','JAPANESE','HIRAGANA'];
  let layouts=0,games=0;
  if(process.env.GUIDE_ONLY_VOICE!=='1')for(const lang of locales){
   const {page,errors,ids}=await enter(lang);const idx=lang==='ENGLISH'?1:lang==='HIRAGANA'?2:0;
   for(const [i,id] of ids.entries()){
-   const data=await page.evaluate(id=>({story:window.guideProof.stories[id],visuals:window.guideProof.visuals[id],pair:window.guideProof.pairs[id]}),id);
+   const data=await page.evaluate(id=>({story:window.guideProof.stories[id],visuals:window.guideProof.visuals[id],pair:window.guideProof.pairs[id],basics:window.guideProof.beginner(id)}),id);
    const d=await select(page,id,i);
    await d.locator('.cc-tutorial-host img').first().evaluate(x=>x.decode());await d.locator('.cc-tutorial-host img').last().evaluate(x=>x.decode());
    assert.deepEqual(await d.locator('[data-tutorial-host]').evaluateAll(x=>x.map(e=>e.dataset.tutorialHost)),data.pair);
-   for(const [n,k] of steps.entries()){
+   for(const [n,k] of ['intro',...data.basics.map(x=>x.id),...steps.slice(1)].entries()){
     if(n)await d.locator('[data-tutorial-next]').click();
     assert.equal(await d.getAttribute('data-tutorial-step'),k);await compare(d,id,k,idx,data);
     if(k==='quiz'){const q=data.story.quiz;await d.locator('[data-tutorial-answer="'+((q.correct+1)%3)+'"]').click();await d.locator('[data-tutorial-correct=false]').waitFor();await d.locator('[data-tutorial-answer="'+q.correct+'"]').click();await d.locator('[data-tutorial-correct=true]').waitFor();}
@@ -86,6 +86,10 @@ try{
    const d=await select(page,id,i),board=d.locator('[data-tutorial-diagram]');
    await page.waitForFunction(n=>window.__allGuideProof.starts.length>n,old.n,{timeout:20000});
    const a=await page.evaluate(()=>({scope:window.__allGuideProof.requests.at(-1)?.scope,sample:window.__allGuideProof.samples.at(-1)}));assert.equal(a.scope,'card-club-all');assert(a.sample.sampleRate===24000&&a.sample.peak>.01,id+' real PCM');
+   const basics=await page.evaluate(id=>window.guideProof.beginner(id),id);
+   let newStart=await page.evaluate(()=>window.__allGuideProof.requests.length);
+   for(const row of basics){const n=await page.evaluate(()=>window.__allGuideProof.starts.length);await d.locator('[data-tutorial-next]').click();assert.equal(await d.getAttribute('data-tutorial-step'),row.id);await page.waitForFunction(n=>window.__allGuideProof.starts.length>n,n,{timeout:25000});const request=await page.evaluate(()=>window.__allGuideProof.requests.at(-1));assert.equal(request.scope,'card-club-beginner');assert(request.worker.includes('card-club-beginner-worker.js'));assert.equal(request.context,row.text[0]);assert.equal(request.text,row.text[2]);}
+   const afterBasics=await page.evaluate(()=>window.__allGuideProof.requests.length);
    const before=await page.evaluate(()=>window.__allGuideProof.starts.length);
    await d.locator('[data-tutorial-next]').click();assert.equal(await d.getAttribute('data-tutorial-step'),'goal');
    await page.waitForFunction(n=>window.__allGuideProof.starts.length>n,before,{timeout:20000});
@@ -106,7 +110,7 @@ try{
    // Every closure must finish the current voice even if a render is pending.
    await closeReturn(page,d);await page.waitForFunction(()=>window.__guideActive()===0);
    const stats=await page.evaluate(()=>window.__allGuideProof);assert.equal(stats.overlap,0,id+' voices overlapped');assert.equal(stats.device,0,id+' device voice fallback');
-   assert(stats.requests.slice(old.r).every(t=>t.scope==='card-club-all'),id+' scope crossed');
+   assert(stats.requests.slice(old.r,newStart).every(t=>t.scope==='card-club-all'),id+' old intro scope crossed');assert(stats.requests.slice(newStart,afterBasics).every(t=>t.scope==='card-club-beginner'),id+' new scope crossed');assert(stats.requests.slice(afterBasics).every(t=>t.scope==='card-club-all'),id+' old later scope crossed');
    console.log('PASS '+id+' two voiced speakers, actual PCM, motion skip/replay/reduced+cancel and return');
   }
   // Explicit mute and repeat through actual game menu.

@@ -1,0 +1,23 @@
+/* A genre heading occupies a full grid row without altering the existing
+ * game-button grid, chooser filtering or the Safari scroll-panel fix. */
+.cc-games>.cc-recommended-genre-heading {
+ grid-column: 1 / -1;
+ margin: .3rem 0 0;
+ padding: .3rem .45rem;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: .5rem;
+ font-size: clamp(.84rem, 1.7vw, 1rem);
+ font-weight: 700;
+ border-bottom: 1px solid currentColor;
+ min-width: 0;
+}
+.cc-recommended-genre-heading>span { font-size: .8em; opacity: .76; }
+.cc-recommended-first-label {
+ display: inline-block;
+ margin-inline-start: .45em;
+ font-weight: 700;
+ text-decoration: underline;
+ text-underline-offset: .18em;
+}

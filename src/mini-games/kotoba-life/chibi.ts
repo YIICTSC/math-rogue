@@ -15,11 +15,12 @@ export const cast: Record<Cast, Profile> = {
   station: ['yamato', .86,  .82],
 };
 
-export type TutorialAccentScope = 'card-club-all' | 'traditional-table-guide';
+export type TutorialAccentScope = 'card-club-all' | 'traditional-table-guide' | 'card-club-beginner';
 
 type Clip = {audio: Float32Array; sampleRate: number; rate: number};
 export class KotobaSpeaker {
   private worker?: Worker;
+  private workerKind?: 'legacy' | 'beginner';
   private serial = 0;
   private cancel?: () => void;
 
@@ -27,6 +28,7 @@ export class KotobaSpeaker {
     this.cancel?.();
     this.worker?.terminate();
     this.worker = undefined;
+    this.workerKind = undefined;
   }
 
   render(actor: Cast, text: string, signal: AbortSignal, context?: string, accentScope?: TutorialAccentScope): Promise<Clip | null> {
@@ -46,9 +48,14 @@ export class KotobaSpeaker {
       this.cancel = cancel;
       signal.addEventListener('abort', cancel, {once:true});
       try {
+        const kind=accentScope==='card-club-beginner'?'beginner':'legacy';
+        // The new scope has a distinct URL so an already cached legacy worker
+        // cannot silently ignore it. Keep only one worker/model alive at a time.
+        if(this.worker&&this.workerKind!==kind){this.worker.terminate();this.worker=undefined;}
         const worker = this.worker ??= new Worker(
-          import.meta.env.BASE_URL + 'kotoba-chibi/worker.js', {type:'module'}
+          import.meta.env.BASE_URL + (kind==='beginner'?'kotoba-chibi/card-club-beginner-worker.js':'kotoba-chibi/worker.js'), {type:'module'}
         );
+        this.workerKind=kind;
         worker.onerror = worker.onmessageerror = () => this.dispose();
         worker.onmessage = ({data}) => {
           if (data.id !== id || signal.aborted) return;
