@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - codex/card-club-recommended-default-42
       - codex/chibi-notice-pages-preserve
       - codex/rush-debug-only
       - codex/mini-game-rush-debug-startup

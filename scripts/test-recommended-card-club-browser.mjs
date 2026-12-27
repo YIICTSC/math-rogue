@@ -38,14 +38,14 @@ try{
   const entry=p.locator('[data-mini-game-id="CARD_CLUB"]');assert.equal(await entry.getAttribute('data-mini-game-locked'),null);await entry.click();await p.locator('.cc-title-modes').waitFor();
  }
  context=await profile();host=await context.newPage();await enter(host);
- const modes=await host.evaluate(async()=>{const c=await import('/src/mini-games/card-club/catalog.ts'),r=await import('/src/mini-games/card-club/recommendedModel.ts');return {total:c.CLUB_GAMES.length,ids:r.RECOMMENDED_CLUB_IDS.filter(c.isPlayable),newIds:r.RECOMMENDED_NEW_IDS.filter(c.isPlayable),definitions:c.CLUB_GAMES.map(x=>({id:x.id,players:x.players,defaultPlayers:x.defaultPlayers}))}});
- assert.equal(modes.total,104);assert.equal(modes.ids.length,39);assert.equal(modes.newIds.length,26);
+ const modes=await host.evaluate(async()=>{const c=await import('/src/mini-games/card-club/catalog.ts'),r=await import('/src/mini-games/card-club/recommendedModel.ts');return {total:c.CLUB_GAMES.length,ids:r.RECOMMENDED_CLUB_IDS.filter(c.isPlayable),curriculum:r.RECOMMENDED_CURRICULUM_IDS,added:r.RECOMMENDED_ADDITIONAL_IDS,newIds:r.RECOMMENDED_NEW_IDS.filter(c.isPlayable),definitions:c.CLUB_GAMES.map(x=>({id:x.id,players:x.players,defaultPlayers:x.defaultPlayers}))}});
+ assert.equal(modes.total,104);assert.equal(modes.ids.length,42);assert.equal(modes.newIds.length,26);assert.equal(modes.curriculum.length,39);assert.deepEqual(modes.ids.slice(0,39),modes.curriculum);assert.deepEqual(modes.added,['blacklady','yaniv','royalcassino']);assert.deepEqual(modes.ids.slice(39),modes.added);
  const rec=p=>p.locator('.cc-recommended-filter button');
  const rows=p=>p.locator('.cc-games>button');
  async function recommended(p){await rec(p).waitFor();if(await rec(p).getAttribute('aria-pressed')!=='true')await rec(p).click();}
  const proof={catalog:modes.total,recommended:modes.ids.length,opened:[],accepted:[],sizes:[],mode:online?'online':'cpu'};
  if(!online){
-  await button(host,'CPUと遊ぶ').click();await host.getByLabel('参加名').fill('QA テスト');await button(host,/このキャラクターでゲーム選択/).click();await recommended(host);
+  await button(host,'CPUと遊ぶ').click();await host.getByLabel('参加名').fill('QA テスト');await button(host,/このキャラクターでゲーム選択/).click();await rec(host).waitFor();assert.equal(await rec(host).getAttribute('aria-pressed'),'true','Default CPU recommendation list opens selected');await recommended(host);
   assert.deepEqual(await rows(host).evaluateAll(xs=>xs.map(x=>x.dataset.gameId)),modes.ids);
   for(const [width,height] of [[1280,800],[1024,600],[390,844],[844,390],[320,568],[568,320]]){
    await host.setViewportSize({width,height});await host.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await rec(host).scrollIntoViewIfNeeded();
@@ -119,7 +119,7 @@ try{
   const invite=await host.getByLabel('招待リンク').inputValue();const gc=await profile(390,844);guest=await gc.newPage();guest.on('pageerror',e=>errors.push(e.message));guest.setDefaultTimeout(45000);
   await guest.goto(invite,{waitUntil:'domcontentloaded'});await notice(guest);await guest.locator('.cc-online-entry').waitFor({timeout:90000});await notice(guest);await guest.getByLabel('参加名').fill('QAGuest');await button(guest,'参加する').click();
   await host.waitForFunction(()=>globalThis.__recommendedProof?.packet?.members?.length===2);await guest.locator('.cc-lobby').waitFor();
-  await button(host,'ゲームを探す').click();await recommended(host);
+  await button(host,'ゲームを探す').click();await rec(host).waitFor();assert.equal(await rec(host).getAttribute('aria-pressed'),'true','Default online chooser opens selected');await recommended(host);
   assert.equal(await rows(host).count(),modes.ids.filter(id=>modes.definitions.find(x=>x.id===id).players.some(n=>n>=2)).length);
   await host.locator('[data-game-id="poker"]').click();await guest.waitForFunction(()=>globalThis.__recommendedProof?.packet?.game==='poker');
   await host.getByLabel('対戦の席数').selectOption('2');await button(host,'このメンバーで開始').click();

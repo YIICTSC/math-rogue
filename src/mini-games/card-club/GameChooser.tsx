@@ -5,7 +5,7 @@ import {GENRES,GENRE_LABELS,searchGames,genreMatches,RECOMMENDED_GENRE} from './
 export function GameChooser({english,l,onChoose,people,selected}:{
   english:boolean;l:(jp:string,en:string)=>string;onChoose:(id:GameId,seats?:number)=>void;people?:number;selected?:GameId;
 }){
-  const [query,setQuery]=useState(''),[genre,setGenre]=useState('');
+  const [query,setQuery]=useState(''),[genre,setGenre]=useState(RECOMMENDED_GENRE);
   const [seatCount,setSeatCount]=useState<number>();
   const [sort,setSort]=useState('default');
   const available=useMemo(()=>searchGames('','','available').map(g=>({

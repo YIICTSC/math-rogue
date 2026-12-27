@@ -111,6 +111,7 @@ try{
   await host.getByRole('searchbox').fill('gin rummy');
   await host.locator('.cc-empty-search').waitFor();
   await playerCount.selectOption('4');
+  const recommendations=host.locator('.cc-recommended-filter button');assert.equal(await recommendations.getAttribute('aria-pressed'),'true');await recommendations.click();
   await host.getByRole('searchbox').fill('old maid');
   await host.locator('.cc-games>button').first().click();
   assert.equal(await host.getByLabel('Match seats').inputValue(),'4');
@@ -217,7 +218,7 @@ try{
    assert(menu&&menu.y>height*.65&&menu.y+menu.height<=height,`Title actions stay in view near the bottom at ${width}×${height}: ${JSON.stringify(menu)}`);
   }
  }
- await page.setViewportSize({width:1280,height:900});await page.getByRole('button',{name:'CPUと遊ぶ'}).click();await page.getByRole('button',{name:'このキャラクターでゲーム選択'}).click();const implemented=await page.evaluate(()=>window.implemented);assert.match(await page.locator('.cc-search-count').innerText(),new RegExp(String(implemented)));assert.equal(await page.locator('.cc-games>button').count(),implemented);
+ await page.setViewportSize({width:1280,height:900});await page.getByRole('button',{name:'CPUと遊ぶ'}).click();await page.getByRole('button',{name:'このキャラクターでゲーム選択'}).click();const implemented=await page.evaluate(()=>window.implemented);const recommendation=page.locator('.cc-recommended-filter button');assert.equal(await recommendation.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.cc-games>button').count(),42);await recommendation.click();assert.match(await page.locator('.cc-search-count').innerText(),new RegExp(String(implemented)));assert.equal(await page.locator('.cc-games>button').count(),implemented);
  assert.equal(await page.locator('.cc-reference').count(),0);assert(!/467|未対応|Reference entries/.test(await page.locator('.cc-search-count').innerText()));await page.locator('input[type=search]').fill('faro');await page.locator('.cc-empty-search').waitFor();assert.equal(await page.locator('.cc-games>button').count(),0);assert.equal(await page.locator('a[href*=faro]').count(),0);await page.locator('input[type=search]').fill('');
  const load=async(game,n)=>{await page.evaluate(({game,n})=>window.__club.load(game,n||window.definition(game).defaultPlayers),{game,n});await page.waitForFunction(g=>document.querySelector('[data-club-game]')?.getAttribute('data-club-game')===g,game);};
  const snapshot=async(path)=>{await page.waitForFunction(()=>!document.querySelector('.cc-flight-layer'));await page.screenshot({path});};

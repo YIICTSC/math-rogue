@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const result=await build({stdin:{contents:`
  export {CLUB_GAMES,REFERENCE_GAMES,isPlayable} from './src/mini-games/card-club/catalog';
- export {RECOMMENDED_CLUB_IDS} from './src/mini-games/card-club/recommendedModel';
+ export {RECOMMENDED_CURRICULUM_IDS} from './src/mini-games/card-club/recommendedModel';
  export {tutorialStories} from './src/mini-games/card-club/tutorialContent';
  export {tutorialVisuals} from './src/mini-games/card-club/tutorialVisuals';
  export {tutorialCurriculum} from './src/mini-games/card-club/tutorialCurriculum';
@@ -22,7 +22,7 @@ const result=await build({stdin:{contents:`
  export {dogProof} from './src/mini-games/card-club/deductionAndTotals';
 `,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,logLevel:'error'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
-const ids=m.CLUB_GAMES.map(x=>x.id),recommended=[...m.RECOMMENDED_CLUB_IDS],newIds=ids.filter(id=>!recommended.includes(id)),sort=x=>[...x].sort();
+const ids=m.CLUB_GAMES.map(x=>x.id),recommended=[...m.RECOMMENDED_CURRICULUM_IDS],newIds=ids.filter(id=>!recommended.includes(id)),sort=x=>[...x].sort();
 assert.equal(ids.length,104);assert.equal(new Set(ids).size,104);assert.equal(recommended.length,39);assert.equal(newIds.length,65);
 for(const map of [m.allTutorialStories,m.allTutorialVisuals,m.allTutorialPairs])assert.deepEqual(sort(Object.keys(map)),sort(ids));
 for(const map of [m.extraTutorialStories,m.extraTutorialVisuals])assert.deepEqual(sort(Object.keys(map)),sort(newIds));

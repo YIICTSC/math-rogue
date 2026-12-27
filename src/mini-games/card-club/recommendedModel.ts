@@ -15,5 +15,10 @@ export interface RecommendedView {
 }
 export const RECOMMENDED_NEW_IDS=["fipsen","500","bridge","hombre","solow","vira","piquet","sheepshead","skat2","ulti","spady","belote","coinche","mittlere","botifarra","cansellation","99","mizerka","jamaicankaluki","500rummy","canasta","cuarenta","doudizhu","newmarket","poker","eleusis"] as const;
 export type RecommendedGameId=typeof RECOMMENDED_NEW_IDS[number];
-export const RECOMMENDED_CLUB_IDS=["nap","fipsen","500","bridge","hombre","solow","vira","piquet","put","sheepshead","skat2","schnapsen","ulti","spady","belote","coinche","mittlere","botifarra","pitch","heart2","cansellation","99","mizerka","spar","cribbage","ginrummy","jamaicankaluki","500rummy","canasta","scopone","cuarenta","daihinmin","doudizhu","newmarket","poker","pontoon","speculation","golf","eleusis"] as const;
+// Preserve the original 39-game teaching sequence and its stable lesson numbers.
+export const RECOMMENDED_CURRICULUM_IDS=["nap","fipsen","500","bridge","hombre","solow","vira","piquet","put","sheepshead","skat2","schnapsen","ulti","spady","belote","coinche","mittlere","botifarra","pitch","heart2","cansellation","99","mizerka","spar","cribbage","ginrummy","jamaicankaluki","500rummy","canasta","scopone","cuarenta","daihinmin","doudizhu","newmarket","poker","pontoon","speculation","golf","eleusis"] as const;
+// Additional curated picks already have their own complete conversation guides.
+// They are recommendations, not new numbered lessons or engine extensions.
+export const RECOMMENDED_ADDITIONAL_IDS=['blacklady','yaniv','royalcassino'] as const;
+export const RECOMMENDED_CLUB_IDS=[...RECOMMENDED_CURRICULUM_IDS,...RECOMMENDED_ADDITIONAL_IDS] as const;
 export const isRecommendedClubGame=(id:string)=>RECOMMENDED_CLUB_IDS.some(g=>g===id);

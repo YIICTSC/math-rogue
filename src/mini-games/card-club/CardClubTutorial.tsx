@@ -5,7 +5,7 @@ import {allTutorialStories as tutorialStories,allTutorialVisuals as tutorialVisu
 import {tutorialCurriculum} from './tutorialCurriculum';
 import {visualItem,type VisualItem,type VisualScene,type VisualTone} from './tutorialVisualModel';
 import {planDiagram,type MotionItem,type MotionRow} from './tutorialVisualMotion';
-import {RECOMMENDED_CLUB_IDS} from './recommendedModel';
+import {RECOMMENDED_CURRICULUM_IDS,isRecommendedClubGame} from './recommendedModel';
 import {tutorialHosts,withPersonality,type TutorialHostId} from './tutorialHosts';
 import {primeTutorialVoice,useTutorialVoice} from './useTutorialVoice';
 import './cardClubTutorial.css';
@@ -150,7 +150,7 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const t=(a:TutorialText)=>a[idx];
  const [step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null),[diagramReplay,setDiagramReplay]=useState(0);
  const lesson=tutorialCurriculum[game];
- const curriculumNumber=RECOMMENDED_CLUB_IDS.findIndex(id=>id===game)+1;
+ const curriculumNumber=RECOMMENDED_CURRICULUM_IDS.findIndex(id=>id===game)+1;
  const termsSteps=lesson?.lines.map((text,i)=>({kind:'terms' as const,id:'terms-'+(i+1),text,side:i%2 as 0|1,name:termsName}))??[];
  const steps=[originalSteps[0],...termsSteps,...originalSteps.slice(1)];
  const current=steps[step];
@@ -187,7 +187,7 @@ function TutorialDialog({game,title,languageMode,onClose,story,pair}:{game:strin
  const feedbackText=t(line).startsWith(feedbackLabel)?t(line).slice(feedbackLabel.length).trimStart():t(line);
  return <dialog className="cc-tutorial" ref={dialog} aria-label={title+'・'+t(labels.guide)} aria-modal="true" data-tutorial-game={game} data-tutorial-step={current.id} data-tutorial-curriculum-index={curriculumNumber||undefined} data-voice-state={voice.state} onCancel={e=>{e.preventDefault();close();}} onKeyDown={handleKeys}>
   <div className="cc-tutorial-shell" data-gamepad-navigation-root>
-   <header className="cc-tutorial-top"><div className="cc-tutorial-title"><span>{t(labels.guide)}{curriculumNumber>0?' · '+t(recommendedName)+' '+curriculumNumber+'/'+RECOMMENDED_CLUB_IDS.length:''}</span><h1>{title}</h1></div><div className="cc-tutorial-actions">
+   <header className="cc-tutorial-top"><div className="cc-tutorial-title"><span>{t(labels.guide)}{curriculumNumber>0?' · '+t(recommendedName)+' '+curriculumNumber+'/'+RECOMMENDED_CURRICULUM_IDS.length:isRecommendedClubGame(game)?' · '+t(recommendedName):''}</span><h1>{title}</h1></div><div className="cc-tutorial-actions">
     <button type="button" aria-label={t(labels.replay)} title={t(labels.replay)} onClick={()=>{voice.replayLine();setDiagramReplay(n=>n+1);}} disabled={!voice.enabled} data-tutorial-replay>↻ <span>{t(labels.replay)}</span></button>
     <button type="button" aria-pressed={voice.enabled} aria-label={t(voice.enabled?labels.soundOn:labels.soundOff)} onClick={voice.toggle} data-tutorial-voice>{voice.enabled?'♪':'×♪'} <span>{t(voice.enabled?labels.soundOn:labels.soundOff)}</span></button>
     <button ref={initial} type="button" data-gamepad-back data-tutorial-close aria-label={t(labels.skip)} onClick={close}>× <span>{t(labels.close)}</span></button>
