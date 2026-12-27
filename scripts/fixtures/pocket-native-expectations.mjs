@@ -1,6 +1,6 @@
 // The expected shelf order is an independent acceptance fixture, not imported from the game.
 // Update only when a reviewed addition intentionally changes a shelf.
-export const EXPECTED_RUSH_COUNT=213;
+export const EXPECTED_RUSH_COUNT=217;
 export const EXPECTED_RUSH_SHELVES=Object.freeze({
   action:Object.freeze([
     'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball',
@@ -40,6 +40,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'yard/pocket-stack-leap-relay',
     'yard/pocket-wall-latch-survey',
     'yard/pocket-drifting-footbridge-relay',
+    'lab/pocket-linked-notch-record-race',
   ]),
   care:Object.freeze([
     'yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box',
@@ -138,6 +139,9 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
     'lab/pocket-perimeter-envelope-archive',
     'lab/pocket-instruction-sorting-desk',
     'lab/pocket-reopening-corridor-survey',
+    'lab/pocket-three-line-marker-court',
+    'lab/pocket-falling-twin-cluster-lab',
+    'lab/pocket-hidden-shape-match',
   ]),
   race:Object.freeze([
     'yard/pocket-research-rally','yard/pocket-ardubuggy-lunar-relay','yard/pocket-fast-aurora-circuit',
@@ -160,7 +164,7 @@ export const EXPECTED_RUSH_SHELVES=Object.freeze({
 });
 
 export const NATURAL_RUSH_OPENING='yard/pocket-cloudgarden';
-// At 213 entries the actual Clockwork Arc Lab opening witness appears at seed 335371.
+// At 217 entries the last actual Tailwind Handoff witness appears at seed 330325; the inherited 340000 bound still covers every title.
 export const NATURAL_RUSH_SEED_LIMIT=340_000;
 
 export function genuineSecondRoundSeeds(select,requested){

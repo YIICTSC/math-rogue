@@ -1276,5 +1276,29 @@
     "digest": "d1d20112ac0d993c8e338d0494d847b1d1bb030c34fd7df18fcf1168407d73e5",
     "bytes": 736,
     "evidence": "Actual moving cart has carried ID1 away from player, one real fault, awaiting different-shelf refile and recovery."
+  },
+  "lab/pocket-three-line-marker-court": {
+    "file": "lab--pocket-three-line-marker-court.webp",
+    "digest": "d656a55611ff3aa1f70c0be47d1db29d129444b17dbd897dfaf8469aefdd91aa",
+    "bytes": 2248,
+    "evidence": "Actual final reserve placement on point 5 makes a new marked triple; separate mandatory legal retirement pending, no removal yet."
+  },
+  "lab/pocket-falling-twin-cluster-lab": {
+    "file": "lab--pocket-falling-twin-cluster-lab.webp",
+    "digest": "605cd50e2aca0deeb5256d0909faede33e935aff8266c2efc8e70c0266d029a8",
+    "bytes": 3114,
+    "evidence": "Actual second airborne pair over the next unequal tray after one real two-step cascade, independent individual settling and eight uniquely cleared IDs."
+  },
+  "lab/pocket-linked-notch-record-race": {
+    "file": "lab--pocket-linked-notch-record-race.webp",
+    "digest": "ed196080aeb30b48dafc516e6f5ddab29d893a8d03bec7e8b4e2bf95a96c93fc",
+    "bytes": 812,
+    "evidence": "Actual gauge-refilled cards used at three stations, oldest occupied display stand removed by FIFO, player walks through reopened G path while independent CPU moves."
+  },
+  "lab/pocket-hidden-shape-match": {
+    "file": "lab--pocket-hidden-shape-match.webp",
+    "digest": "94a5c37631c9939ae82620bdf1072025fc943e300fa5ebb6980eabb306b5d0bf",
+    "bytes": 604,
+    "evidence": "Actual human and independent CPU checked four cells; one whole shape each confirmed, one additional partial occupied cell; private geometry not shown."
   }
 }

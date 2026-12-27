@@ -203,6 +203,10 @@ const expected=[
  "yard/pocket-drifting-footbridge-relay",
  "lab/pocket-reopening-corridor-survey",
  "yard/pocket-misfiled-specimen-recovery",
+ "lab/pocket-three-line-marker-court",
+ "lab/pocket-falling-twin-cluster-lab",
+ "lab/pocket-linked-notch-record-race",
+ "lab/pocket-hidden-shape-match",
 ];
 
 const archiveEntries = page => page.locator('[data-asr-library-entry]');
