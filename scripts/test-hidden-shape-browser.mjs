@@ -41,7 +41,9 @@ try{
  const url='http://127.0.0.1:'+server.address().port+sub;
  async function harness(w,h,flags='',touch=w<=930){
   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('actual UI error:',e.message);});
-  const now=new Date('2026-12-26T00:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));await page.goto(url+flags);
+  const now=new Date('2026-12-26T00:00:00Z');await page.clock.install({time:now});// Pause the blank page far enough ahead to tolerate concurrent CI load; the
+  // game mounts afterward, so its actual elapsed time is unchanged.
+  await page.clock.pauseAt(new Date(now.getTime()+30_000));await page.goto(url+flags);
   const root=page.locator('.hidden-shape-match'),lcd=root.locator('canvas');
   const advance=ms=>page.clock.runFor(ms),hold=async key=>{await page.keyboard.down(key);return()=>page.keyboard.up(key);};
   const reach=async(f,name,delta=24)=>{for(let i=0;i<170;i++){if(await f())return;assert.deepEqual(errors,[],'page error at '+name);await advance(delta);}throw Error(name+' missing');};
