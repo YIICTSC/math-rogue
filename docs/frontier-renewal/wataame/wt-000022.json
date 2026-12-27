@@ -2,10 +2,16 @@
   "id": "wt-000022",
   "name": "石臼の製粉台",
   "category": "craft",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000022.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.773524720893142
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-7f661337-dde4-488e-9de3-fd6c6584d193",
+  "sha256": "9fad2dc5d37196e31f73de327cbd05156fb19d216331e1e5cf2b9aca81118d12"
 }
