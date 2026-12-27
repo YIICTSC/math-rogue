@@ -1,3 +1,4 @@
+import {gardenFacilities,marketPrice,nextHarvest} from './life';
 import React,{useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {GOODS,type Text} from './content';
@@ -9,6 +10,8 @@ const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','�
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
 export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
+ const {tray,stall}=gardenFacilities(s);
+ const ripe=nextHarvest(s);
  const [walker,walk]=useState<number|null>(null);
  const [cell,select]=useState(12);
  const [mat,material]=useState(0);
@@ -37,6 +40,16 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
  </select>
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
+ {(tray||stall)&&walker===null&&<div className="sa-inline" data-garden-services="">
+ <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
+ {tray&&<>
+ <span>{t(['育苗トレー · 収穫時に穀物＋1／区画','Seedling tray · +1 grain per plot at harvest','なえどこ · ひとくかく ごとに こくもつ＋1'])}</span>
+ <button type="button" data-sow="" disabled={!s.goods.seed||home.planted.length>=home.level*2} onClick={()=>send({type:'build',mode:'plant'})}>{t(['種まき','Sow','たねまき'])} · {s.goods.seed}</button>
+ <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
+ {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
+ </>}
+ {stall&&<button type="button" data-sell-grain="" disabled={!s.goods.grain} onClick={()=>send({type:'trade',good:'grain',sell:true})}>{t(['露店で穀物を売る','Sell grain at stall','みせで こくもつを うる'])} · +{marketPrice(s,'grain',true)} G</button>}
+ </div>}
  <div style={{overflow:'auto'}}>
  <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
  <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/buildkit.png')} width={1254} height={1254}/></defs>

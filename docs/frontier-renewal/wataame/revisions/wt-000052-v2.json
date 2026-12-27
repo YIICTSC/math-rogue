@@ -1,0 +1,30 @@
+{
+  "id": "wt-000052",
+  "name": "小さな木桶の洗面台",
+  "category": "interior",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000052-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7496012759170654
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-3eec1057-9cbb-4eab-8956-9558da22e097",
+  "sha256": "5d7ddff4c80f790fb6967dd04cd5b46827f65369b510f848b148cbf6c4edda97",
+  "revision": 2,
+  "revises": "97afe6fa5e523abd0b2ce2ce3df00405b7a3040f7fa196cb2fcf8ef0b1bba7dc"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "wt-000043",
+  "name": "果実の保存甕",
+  "category": "interior",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000043-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8213716108452951
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-fcacb472-f4e0-4e7c-adc2-dde5be20e0a5",
+  "sha256": "461d892cf3e1db7b2a2b065c2c19aefe2520f4e93c2f15b92ad1857c5bf42edc",
+  "revision": 2,
+  "revises": "a279a59555c71cc054ea97e08390341c8e69ceb401b0ceacd8eef7eda0383140"
+}

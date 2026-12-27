@@ -1,0 +1,30 @@
+{
+  "id": "wt-000055",
+  "name": "両替所の金貨箱",
+  "category": "shop",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000055-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7081339712918661
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-ea8e60dc-eaa5-465a-8e1e-df10c2439a6a",
+  "sha256": "a2961675507b3583be2f05bef2d3a429120fddfb9fd7c92ff208641f41b547fc",
+  "revision": 2,
+  "revises": "9dad539d31cff88aaf57f594e7ab4c817a729d3035b25c45eb7a0f0169ca30fe"
+}

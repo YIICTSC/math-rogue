@@ -1,4 +1,4 @@
-import {editPlot} from './plot';
+import {editPlot,propFor} from './plot';
 import { TALES, type Boon } from './tales';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
 import { relicPower, regionalMastery } from './journeyState';
@@ -94,6 +94,11 @@ export const ownDwelling = (s: Adventure) => s.workshop[addressKey(s.location)];
 export const homePrice = (s: Adventure) => 45 + BIOMES[townAt(s.location).biome].risk * 7;
 export const nextHarvest = (s: Adventure) =>
   ownDwelling(s)?.planted.filter((time) => s.time >= time).length ?? 0;
+
+export function gardenFacilities(s:Adventure){
+  const ids=new Set(ownDwelling(s)?.plot?.map(stack=>propFor(stack.at(-1)??-1)?.id));
+  return {tray:ids.has(10000056),stall:ids.has(10000040)};
+}
 
 export function marketPrice(s: Adventure, good: Good, sell: boolean) {
   const region = townAt(s.location).biome;
@@ -462,7 +467,7 @@ function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode']) {
       const amount = nextHarvest(s);
       if (!amount) return false;
       home.planted = home.planted.filter((time) => time > s.time);
-      s.goods.grain += amount * (home.level + 1 + Number(localBoon(s) === 'garden') + Number(hasImprovement(s, 'greenhouse')));
+      s.goods.grain += amount * (home.level + 1 + Number(gardenFacilities(s).tray) + Number(localBoon(s) === 'garden') + Number(hasImprovement(s, 'greenhouse')));
       s.goods.herb += amount;
       s.goods.seed += amount;
       s.counters.harvests += amount;

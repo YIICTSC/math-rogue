@@ -64,7 +64,16 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 {"id":10000140,"file":"wataame/revisions/wt-000035-v2","name":["植木の木製プランター","Planter","うえきばこ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8293460925039873],"order":[0,1,2,3]},
 {"id":10000144,"file":"wataame/revisions/wt-000036-v2","name":["竹垣の低い柵","Bamboo fence","たけがき"],"size":122,"cost":3,"span":[2,1],"anchor":[0.5,0.7496012759170654],"order":[0,1,2,3]},
 {"id":10000148,"file":"wataame/revisions/wt-000037-v2","name":["木製の家畜用エサ台","Feed trough","えさだい"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7256778309409888],"order":[0,1,2,3]},
-{"id":10000164,"file":"wataame/revisions/wt-000041-v2","name":["果物の籠を載せた台","Fruit stand","くだものだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[0,1,2,3]}
+{"id":10000164,"file":"wataame/revisions/wt-000041-v2","name":["果物の籠を載せた台","Fruit stand","くだものだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[0,1,2,3]},
+{"id":10000108,"file":"wataame/revisions/wt-000027-v3","name":["魚を冷やす石の販売台","Fish counter","さかなだい"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7256778309409888],"order":[0,1,2,3]},
+{"id":10000124,"file":"wataame/revisions/wt-000031-v3","name":["機織り用の糸巻き棚","Thread rack","いとだな"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8325358851674641],"order":[1,0,3,2]},
+{"id":10000172,"file":"wataame/revisions/wt-000043-v2","name":["果実の保存甕","Fruit jar","くだものがめ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8213716108452951],"order":[0,1,2,3]},
+{"id":10000188,"file":"wataame/revisions/wt-000047-v2","name":["木の長食卓","Dining table","しょくたく"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7017543859649122],"order":[1,0,3,2]},
+{"id":10000192,"file":"wataame/revisions/wt-000048-v2","name":["料理用の吊り鍋台","Cooking pot","つりなべ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[1,0,3,2]},
+{"id":10000208,"file":"wataame/revisions/wt-000052-v2","name":["小さな木桶の洗面台","Washstand","せんめんだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7496012759170654],"order":[0,1,2,3]},
+{"id":10000220,"file":"wataame/revisions/wt-000055-v2","name":["両替所の金貨箱","Coin chest","きんかばこ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7081339712918661],"order":[1,0,3,2]},
+{"id":10000236,"file":"wataame/revisions/wt-000059-v2","name":["漁師の網干し台","Net rack","あみほしだい"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7894736842105263],"order":[0,1,2,3]},
+{"id":10000240,"file":"wataame/revisions/wt-000060-v2","name":["釣り竿立て","Rod stand","さおたて"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8006379585326954],"order":[1,0,3,2]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

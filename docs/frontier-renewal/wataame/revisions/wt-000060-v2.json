@@ -1,0 +1,30 @@
+{
+  "id": "wt-000060",
+  "name": "釣り竿立て",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000060-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8006379585326954
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-c8897a2b-5fe0-4a79-92ef-be95dfc92041",
+  "sha256": "bf7db3f4b43dad73ecc27ad2256095b1a62b0a91bca558d8b847f23645b9de51",
+  "revision": 2,
+  "revises": "33f0de6af7652fd2e62b4870d2e311fb27317b7449b6c6357609860be8d642a6"
+}

@@ -22,6 +22,7 @@ for(const {trees,pond,road} of Object.values(trails)){
  if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
+import {marketPrice} from './life';
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot,footprint,owner} from './plot';
 import {WorldMap} from './Town';
@@ -91,6 +92,19 @@ window.buildCheck=()=>{
  }
  root.render(<PlotBuilder home={a.workshop[key]} s={a} t={v=>v[0]} send={noop}/>);
  return balance;
+};
+window.gardenTrip=()=>{
+ let a=startAdventure({...defaultCharacter(),name:'Mina',portrait:'f1'},'garden-trip');
+ const key=addressKey(a.location);
+ a.workshop[key]={level:1,planted:[]};
+ a.goods.seed=2;a.goods.grain=0;a.goods.timber=20;
+ const send=action=>{a=play(a,action);render();return true};
+ const render=()=>root.render(<PlotBuilder key="farm" home={a.workshop[key]} s={a} t={v=>v[0]} send={send}/>);
+ window.ledger=()=>[a.goods.grain,a.gold,marketPrice(a,'grain',true),a.goods.timber];
+ window.ripen=()=>{a.time=a.workshop[key].planted[0];render()};
+ window.reclaim=cell=>send({type:'plot',cell,piece:null});
+ for(const [cell,piece] of [[0,10000041],[8,10000058],[15,10000059],[22,10000221]])a=play(a,{type:'plot',cell,piece});
+ render();
 };
 window.travelMap=()=>{
  const main=document.querySelector('main');
@@ -207,6 +221,20 @@ try {
   await p.locator('[data-frame="10000029"]').waitFor();
   await p.evaluate(()=>Promise.all([...document.querySelectorAll('.sa-build-yard image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
   if(width===1200)await reportView('yard',p.locator('.sa-build-yard > div > svg').first());
+  await p.evaluate(()=>window.gardenTrip());
+  await p.locator('[data-sow]').tap();
+  assert.ok(await p.locator('[data-reap]').isDisabled());
+  await p.evaluate(()=>window.ripen());
+  await p.locator('[data-reap]').tap();
+  await p.locator('[data-sell-grain]:enabled').waitFor();
+  const [crop,cash,price]=await p.evaluate(()=>window.ledger());
+  assert.equal(crop,3);
+  if(width===1200)await reportView('farm',p.locator('.sa-build-yard'));
+  await p.locator('[data-sell-grain]').tap();
+  assert.deepEqual((await p.evaluate(()=>window.ledger())).slice(0,2),[2,cash+price]);
+  await p.evaluate(()=>{window.reclaim(6);window.reclaim(8);window.reclaim(15);window.reclaim(22)});
+  await p.locator('[data-garden-services]').waitFor({state:'detached'});
+  assert.equal((await p.evaluate(()=>window.ledger()))[3],20);
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();
   await p.locator('[data-trail="12"]').waitFor();
