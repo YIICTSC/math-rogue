@@ -13,6 +13,7 @@ import {batch197Modes} from './fixtures/rush-197-batch.mjs';
 import {batch201Modes} from './fixtures/rush-201-batch.mjs';
 import {batch205Modes} from './fixtures/rush-205-batch.mjs';
 import {batch209Modes} from './fixtures/rush-209-batch.mjs';
+import {batch213Modes} from './fixtures/rush-213-batch.mjs';
 import {choose as surveyChoice,route as surveyRoute,bots as surveyBots} from './fixtures/star-assembly-driver.mjs';
 
 const output=process.env.RUSH_CAPTURE_OUTPUT??'tmp/rush-gameplay-thumbs',f=process.env.RUSH_CAPTURE_ONLY?.split(',').filter(Boolean);
@@ -124,7 +125,13 @@ try{
    };
    const at=r.keep??r.input.length;
    let taken,changed;
-   if(r.batch209Replay){
+   if(r.batch213Replay){
+    const mode=batch213Modes.find(m=>m.type===r.batch213Replay);assert(mode&&mode.id===r.id);
+    const reach=(fn,label)=>runUntil(fn,18000),hold=async mask=>{const ks=Object.keys(mode.keys).map(Number).filter(k=>mask&k).map(k=>mode.keys[k]);for(const k of ks)await p.keyboard.down(k);return async()=>{for(const k of [...ks].reverse())await p.keyboard.up(k);};};
+    const g=mode.driver({host,page:p,touch:false,hold,reach,advance});
+    await mode.canonical(g);
+    taken=await snap();
+   }else if(r.batch209Replay){
     const mode=batch209Modes.find(m=>m.type===r.batch209Replay);assert(mode&&mode.id===r.id);
     const reach=(fn,label)=>runUntil(fn,18000),hold=async mask=>{const ks=Object.keys(mode.keys).map(Number).filter(k=>mask&k).map(k=>mode.keys[k]);for(const k of ks)await p.keyboard.down(k);return async()=>{for(const k of [...ks].reverse())await p.keyboard.up(k);};};
     const g=mode.driver({host,page:p,touch:false,hold,reach,advance});

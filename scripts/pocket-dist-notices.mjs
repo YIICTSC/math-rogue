@@ -222,6 +222,18 @@ export const pocketDistributions = [
   { core: 'arcade/perimeter-envelope-archive/core.wasm', required: true, notices: [
     'arcade/perimeter-envelope-archive/COPYING.txt', 'arcade/perimeter-envelope-archive/SOURCE.txt', 'arcade/perimeter-envelope-archive/BUILD.txt',
   ]},
+  { core: 'arcade/instruction-sorting-desk/core.wasm', required: true, notices: [
+    'arcade/instruction-sorting-desk/COPYING.txt', 'arcade/instruction-sorting-desk/SOURCE.txt', 'arcade/instruction-sorting-desk/BUILD.txt',
+  ]},
+  { core: 'arcade/drifting-footbridge-relay/core.wasm', required: true, notices: [
+    'arcade/drifting-footbridge-relay/COPYING.txt', 'arcade/drifting-footbridge-relay/SOURCE.txt', 'arcade/drifting-footbridge-relay/BUILD.txt',
+  ]},
+  { core: 'arcade/reopening-corridor-survey/core.wasm', required: true, notices: [
+    'arcade/reopening-corridor-survey/COPYING.txt', 'arcade/reopening-corridor-survey/SOURCE.txt', 'arcade/reopening-corridor-survey/BUILD.txt',
+  ]},
+  { core: 'arcade/misfiled-specimen-recovery/core.wasm', required: true, notices: [
+    'arcade/misfiled-specimen-recovery/COPYING.txt', 'arcade/misfiled-specimen-recovery/SOURCE.txt', 'arcade/misfiled-specimen-recovery/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },
