@@ -2,10 +2,16 @@
   "id": "wt-000074",
   "name": "森の枯れ木の切り株",
   "category": "nature",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000074.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.6858054226475279
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-25a04a92-9c2c-44e6-ae6c-64947e023a0a",
+  "sha256": "d9eba46dc76673ba70c30b37646243a43c8c574d70c12c06a8e4d66d631cc14a"
 }
