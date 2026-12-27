@@ -74,7 +74,20 @@ try{
   const v=await harness(w,h);await scene(v,'title');await geometry(v);
   const kana=await raw(v.lcd);await setButton(v,'lang');const en=await raw(v.lcd);await setButton(v,'lang');const ja=await raw(v.lcd);
   assert.notDeepEqual(kana,en);assert.notDeepEqual(en,ja);assert.notDeepEqual(kana,ja);
-  await v.d.press(B);await scene(v,'info');await v.d.press(A);await scene(v,'levels');await v.d.press(A);await scene(v,'field');await geometry(v,true);
+  await v.d.press(B);await scene(v,'info');
+  // The full localized guide may wrap on the smallest portrait cabinet.
+  // The actual text's glyph bounds must stay inside its caption and viewport.
+  for(let language=0;language<3;language++){
+   await geometry(v);
+   const bounds=await v.root.locator('figcaption').evaluate(e=>{
+    const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const t=range.getBoundingClientRect();
+    const cabinet=e.closest('figure').querySelector('.arduboy-case-well').getBoundingClientRect();
+    return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,textTop:t.top,textBottom:t.bottom,textLeft:t.left,textRight:t.right,cabinetBottom:cabinet.bottom};
+   });
+   assert.ok(bounds.textTop>=bounds.top-1&&bounds.textBottom<=bounds.bottom+1&&bounds.textLeft>=bounds.left-1&&bounds.textRight<=bounds.right+1&&bounds.top>=bounds.cabinetBottom-1&&bounds.top>=-1&&bounds.bottom<=h+1,'localized guide fits actual cabinet/viewport '+JSON.stringify({w,h,language,bounds}));
+   await setButton(v,'lang');
+  }
+  await v.d.press(A);await scene(v,'levels');await v.d.press(A);await scene(v,'field');await geometry(v,true);
   const s=begin(0,false,0);await v.d.apply(s,[R,R,R,R,A]);assert.equal(await v.d.n('placed'),0);assert.equal(await v.d.n('event'),1);
   await v.d.apply(s,[B,A]);assert.equal(await v.d.n('placed'),1);assert.deepEqual((await v.d.read()).own.flatMap((v,j)=>v?[j]:[]),[4,9]);
   await v.d.apply(s,[A]);assert.equal(await v.d.n('event'),1);

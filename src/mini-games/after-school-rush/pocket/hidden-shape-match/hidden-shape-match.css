@@ -3,6 +3,7 @@
 .hidden-shape-match h1{margin:0;font-size:clamp(14px,3vw,21px)}
 .hidden-shape-match figure{display:grid;justify-items:center;width:100%;max-width:680px;margin:0;min-width:0}
 .hidden-shape-match figcaption{height:48px;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;font-size:12px;line-height:14px}
+.hidden-shape-match[data-shape-scene="info"] figcaption{height:auto;min-height:48px}
 .hidden-shape-match canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .hidden-shape-match button{touch-action:none}
 .hidden-shape-match footer{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:2px 4px;font-size:10px}
