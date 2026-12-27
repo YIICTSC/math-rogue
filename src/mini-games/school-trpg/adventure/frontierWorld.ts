@@ -1,6 +1,6 @@
 import { BIOMES, GOODS, type Biome, type Good, type Text } from './content';
 import { SITE_TITLES, type Liquid, type Terrain } from './frontierContent';
-import { alterationAt, fieldCondition, fieldSkill } from './frontierState';
+import { alterationAt, fieldCondition, fieldRecipeBonus, fieldSkill } from './frontierState';
 import { circuitAt, ruinFloor } from './ruinSystems';
 import { consumeFieldRecipe, type Adventure } from './state';
 import {
@@ -245,6 +245,41 @@ export function igniteOilAt(s: Adventure, cell: number, floor: Floor) {
   return true;
 }
 
+function exposure(s: Adventure, terrain: Terrain) {
+  if (terrain === 'floor' || terrain === 'steam' || terrain === 'resin') return 'safe';
+  if (fieldCondition(s, 'ward') ||
+      (fieldCondition(s, 'wing') && ['puddle', 'ice', 'oil'].includes(terrain))) return 'protected';
+  return fieldRecipeBonus(s, 'hazard') ? 'meal' : 'exposed';
+}
+
+function entryDamage(s: Adventure, terrain: Terrain) {
+  if (terrain === 'wire') return fieldCondition(s, 'soaked') ? 5 : 2;
+  return terrain === 'fire' ? 4 : terrain === 'heat' ? 2 : 0;
+}
+
+export function groundForecast(s: Adventure, cell: number, depth: number, terrain: Terrain) {
+  const until = alterationAt(s, depth)?.patches[cell]?.until;
+  const hours = until && until > s.time ? until - s.time : 0;
+  const status = exposure(s, terrain);
+  const damage = status === 'exposed' ? entryDamage(s, terrain) : 0;
+  const fatigue = s.fatigue < 9 && (terrain === 'oil' || (terrain === 'ice' && !fieldSkill(s,'stance')));
+  const effects: Record<Terrain, Text> = {
+    floor: ['影響なし','No entry effect','えいきょうなし'],
+    steam: ['影響なし','No entry effect','えいきょうなし'],
+    resin: ['影響なし','No entry effect','えいきょうなし'],
+    puddle: ['濡れ','Soaked','ぬれ'],
+    ice: ['冷え','Chill','ひえ'],
+    heat: ['やけど','Burn'],
+    fire: ['やけど','Burn'],
+    wire: ['感電','Shock','かんでん'],
+    moss: ['胞子','Spores','ほうし'],
+    oil: ['滑る','Slip','すべる'],
+  };
+  const effect: Text = status === 'protected' ? ['防護中','Protected','ぼうごちゅう']
+    : status === 'meal' ? ['料理を消費','Uses meal','りょうりを つかう'] : effects[terrain];
+  return {hours, effect, damage, fatigue: status === 'exposed' && fatigue};
+}
+
 export function fieldHazard(
   s: Adventure,
   cell: number,
@@ -252,12 +287,8 @@ export function fieldHazard(
   floor = fieldFloor(s, depth),
 ): Text | null {
   const terrain = terrainAt(s, cell, depth, floor);
-  if (terrain === 'floor' || terrain === 'steam' || terrain === 'resin') return null;
-  if (
-    fieldCondition(s, 'ward') ||
-    (fieldCondition(s, 'wing') && ['puddle', 'ice', 'oil'].includes(terrain))
-  )
-    return null;
+  const status = exposure(s, terrain);
+  if (status === 'safe' || status === 'protected') return null;
   if (consumeFieldRecipe(s, 'hazard'))
     return ['野営料理の効果で、足元の危険をしのいだ。', 'Your meal wards off the terrain hazard.'];
   switch (terrain) {
@@ -273,7 +304,7 @@ export function fieldHazard(
       return ['薄氷で足が冷えた。', 'The thin ice chills your feet.'];
     case 'fire':
     case 'heat':
-      s.hp = Math.max(0, s.hp - (terrain === 'fire' ? 4 : 2));
+      s.hp = Math.max(0, s.hp - entryDamage(s, terrain));
       s.frontier.conditions.burn = s.time + 5;
       return ['熱した床でやけどをした。', 'The hot floor scorches you.'];
     case 'moss':
@@ -284,7 +315,7 @@ export function fieldHazard(
       ];
     case 'wire': {
       const soaked = fieldCondition(s, 'soaked');
-      s.hp = Math.max(0, s.hp - (soaked ? 5 : 2));
+      s.hp = Math.max(0, s.hp - entryDamage(s, terrain));
       s.frontier.conditions.static = s.time + 4;
       for (const item of s.frontier.devices) {
         if (Object.values(s.frontier.sockets).includes(item.serial) && item.mod !== 'insulation')

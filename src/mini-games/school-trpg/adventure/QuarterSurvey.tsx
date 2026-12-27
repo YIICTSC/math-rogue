@@ -57,8 +57,9 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field,terrain,scouted}:{
+export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
   floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+  forecast?:(cell:number,kind:Terrain)=>string;
   terrain:(cell:number)=>Terrain; scouted?:number;
   field?:{portrait:string; direction:number; exit:()=>void};
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
@@ -76,6 +77,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
   const focus=ground(goal);
   const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
+  const detail=surfaceName && forecast?.(goal,focus);
   const underfoot=active(cell);
   const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
     if(!cells.includes(next)||!floor.open.has(next))return false;
@@ -126,13 +128,14 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
       <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
         {t(DIRECTIONS[field.direction])}{surfaceName && ' · '+surfaceName}
+        {detail && <span style={{display:'block',color:'#ffdfa2'}}>{detail}</span>}
         {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
       </span>
       {stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
       <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
-        {surfaceName && surfaceName+' · '}
+        {surfaceName && <strong style={{display:'block'}}>{surfaceName} · {detail}</strong>}
         {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
           : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
           : !path.length ? t(['自動移動できる道がありません','No automatic route','じどうで すすめません'])

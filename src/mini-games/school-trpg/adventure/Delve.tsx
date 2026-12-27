@@ -34,7 +34,7 @@ import { RuinFixture } from './FieldworkPanel';
 import { FieldStatus, FieldSupplies } from './FrontierPanel';
 import { TERRAIN } from './frontierContent';
 import { fieldSkill } from './frontierState';
-import { fieldFloor, glancingSight, plannedWalk, terrainAt } from './frontierWorld';
+import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } from './frontierWorld';
 import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
@@ -504,6 +504,11 @@ export default function DelveView({
   const expedition = s.journey.expedition;
   const explore = battle ? null : explorationChoices(s, floor);
   const terrain=(i:number)=>terrainAt(s,i,d.floor,floor);
+  const forecast=(i:number,kind:ReturnType<typeof terrainAt>)=>{
+    const {hours,effect,damage,fatigue}=groundForecast(s,i,d.floor,kind);
+    return [t(effect),damage && 'HP −'+damage,fatigue && t(['疲労 +1','Fatigue +1','ひろう +1']),
+      hours && t(['残り','Left ','のこり'])+hours+'h'].filter(Boolean).join(' · ');
+  };
   const scouted=fieldSkill(s,'wayfinding') ? neighbor(d.cell,d.direction) : undefined;
   const auto = !battle && plannedWalk(s).length > 0;
   const actionLabel = t(
@@ -599,7 +604,7 @@ export default function DelveView({
           quarter && !battle && sheet!=='map' ? <QuarterSurvey
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false)}}
-            floor={floor} cell={d.cell} t={t} terrain={terrain} scouted={scouted}
+            floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
             plan={target=>plannedWalk(s,target)}
             walk={target=>{if(!blocked && !animating) send({type:'auto-walk',target})}}
@@ -753,7 +758,7 @@ export default function DelveView({
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
               <QuarterSurvey
-                floor={floor} cell={d.cell} t={t} terrain={terrain} scouted={scouted}
+                floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
                 plan={(target) => plannedWalk(s, target)}

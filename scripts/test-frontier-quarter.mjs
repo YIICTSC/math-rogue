@@ -24,7 +24,7 @@ window.test=()=>({
 });
 const root=createRoot(document.querySelector('main'));
 const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
-window.renderScene=(direction,cell=40,cleared=[],scouted)=>root.render(<QuarterSurvey scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[],scouted)=>root.render(<QuarterSurvey forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -86,6 +86,7 @@ assert.equal(await p.locator('[data-ground=wire]').count(),1);
 await p.evaluate(()=>window.renderScene(0,20,[],19));
 await p.waitForFunction(()=>document.querySelectorAll('[data-ground=wire]').length===2);
 await p.getByText(/水たまり/).waitFor({timeout:2000});
+await p.getByText('ぬれ · 4h',{exact:true}).waitFor({timeout:2000});
 for(const direction of [0,1,2,3]){
  await p.evaluate(d=>window.renderScene(d),direction);
  const frame=[direction%2*256,Math.floor(direction/2)*256,256,256].join(' ');

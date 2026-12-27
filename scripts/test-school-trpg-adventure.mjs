@@ -722,7 +722,14 @@ try {
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'oil', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'fire');
   assert.equal(fieldWorld.terrainAt(liquidKit, neighboringCell, 1), 'fire');
+  const beforeForecast = JSON.stringify(liquidKit);
+  const guarded = fieldWorld.groundForecast(liquidKit, currentCell, 1, 'fire');
+  assert.equal(guarded.effect[1], 'Uses meal');
+  assert.equal(guarded.damage, 0);
+  assert(guarded.hours > 0);
+  assert.equal(JSON.stringify(liquidKit), beforeForecast);
   assert(fieldWorld.fieldHazard(liquidKit, currentCell, 1)[1].includes('meal'));
+  assert.equal(fieldWorld.groundForecast(liquidKit, currentCell, 1, 'fire').damage, 4);
   assert.equal(liquidKit.frontier.recipe, null);
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'water', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'steam');
@@ -731,6 +738,19 @@ try {
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'brine', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'wire');
 
+  for (const soaked of [false, true]) {
+    const probe = structuredClone(liquidKit);
+    probe.frontier.conditions.soaked = soaked ? probe.time + 4 : probe.time;
+    probe.hp = 20;
+    const predicted = fieldWorld.groundForecast(probe, currentCell, 1, 'wire');
+    assert.equal(predicted.damage, soaked ? 5 : 2);
+    fieldWorld.fieldHazard(probe, currentCell, 1);
+    assert.equal(20 - probe.hp, predicted.damage);
+    probe.frontier.conditions.ward = probe.time + 1;
+    assert.equal(fieldWorld.groundForecast(probe, currentCell, 1, 'wire').damage, 0);
+    probe.time += 6;
+    assert.equal(fieldWorld.groundForecast(probe, currentCell, 1, 'wire').hours, 0);
+  }
   let cook = newGame();
   cook.goods.grain = 1;
   cook.frontier.liquids.sap = 1;
