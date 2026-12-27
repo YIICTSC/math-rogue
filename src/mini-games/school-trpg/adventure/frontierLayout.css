@@ -789,3 +789,15 @@
 .sa-nearby .sa-town-piece[aria-pressed=true] .sa-town-model {filter:drop-shadow(0 0 4px #ffcf6b)}
 .sa-nearby .sa-town-piece[aria-pressed=true] > :last-child {background:#ffdf95;color:#132127}
 .sa-nearby .sa-town-piece[data-expedition] > :last-child {outline:2px solid #75e8db}
+
+/* Reserve the actual wrapped header height before sizing the map. */
+.sa-map-board .sa-atlas, .sa-map-board .sa-nearby {
+  max-height:100%;
+  min-height:0;
+}
+.sa-map-board .sa-atlas-switch {display:flex;gap:4px;flex-wrap:wrap}
+@container (max-height: 280px) {
+  .sa-map-board .sa-section-row .sa-gold {display:none}
+  .sa-map-board .sa-section-row h1 {font-size:14px; margin:0}
+  .sa-map-board .sa-atlas-switch button {font-size:12px;padding:3px 5px}
+}
