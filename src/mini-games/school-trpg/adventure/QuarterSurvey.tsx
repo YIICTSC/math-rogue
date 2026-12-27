@@ -7,6 +7,7 @@ import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './worl
 import {project, survey, wallEdges} from './quarter';
 import type { Local } from './ui';
 
+import type { CircuitMode } from './fieldworkState';
 import type { Biome } from './content';
 
 const regionTiles = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5} satisfies Record<Biome,number>;
@@ -72,7 +73,8 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({landmarksAt,biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+  circuit?: CircuitMode | null;
   landmarksAt?:(cell:number)=>'device'|'inscription'|'shortcut'|undefined;
   biome:Biome; floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
@@ -96,7 +98,10 @@ export default function QuarterSurvey({landmarksAt,biome,floor,cell,seen,cleared
   const marker=(i:number)=>floors.includes(i) ? landmarksAt?.(i) : undefined;
   const selected=marker(goal);
   const markerName=(kind:NonNullable<typeof selected>)=>kind==='device'
-    ? t(['仕掛け','Mechanism','しかけ'])
+    ? circuit==='channel' ? t(['仕掛け・通電','Mechanism on','しかけ・つうでん'])
+      : circuit==='isolate' ? t(['仕掛け・遮断','Mechanism isolated','しかけ・しゃだん'])
+      : circuit===null ? t(['仕掛け・調査済','Mechanism inspected','しらべた しかけ'])
+      : t(['仕掛け','Mechanism','しかけ'])
     : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : t(['近道','Shortcut','ちかみち']);
   const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)).map(i=>project(i));
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
@@ -197,10 +202,10 @@ export default function QuarterSurvey({landmarksAt,biome,floor,cell,seen,cleared
         const Icon=kind==='device' ? Cog : kind==='inscription' ? ScrollText : Signpost;
         return <g key={i} transform={`translate(${p.x} ${p.y})`}>
           {id && <Sprite id={id}/>}
-          <g data-landmark={kind} pointerEvents="none" transform={id?'translate(9 -18)':'translate(-10 -13)'}>
+          <g data-landmark={kind} data-circuit={kind==='device' ? circuit : undefined} pointerEvents="none" transform={id?'translate(9 -18)':'translate(-10 -13)'}>
             <title>{markerName(kind)}</title>
             <Icon size={20} strokeWidth={4} color="#10242e"/>
-            <Icon size={20} color={kind==='shortcut'?'#8afae5':'#ffdf95'}/>
+            <Icon size={20} color={kind==='shortcut'||(kind==='device'&&circuit==='channel')?'#8afae5':'#ffdf95'}/>
           </g>
         </g>;
       })}
