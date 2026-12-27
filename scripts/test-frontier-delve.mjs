@@ -11,6 +11,8 @@ import DelveView from './Delve.tsx';
 import {adventureTransition as play} from './engine';
 import {defaultCharacter,startAdventure} from './state';
 import {plannedWalk} from './frontierWorld';
+import {ruinLayout,circuitAt} from './ruinSystems';
+import {fieldFloor} from './frontierWorld';
 import {project} from './quarter';
 const root=createRoot(document.querySelector('main'));
 const noop=()=>{};
@@ -22,9 +24,19 @@ window.points=[next,home].map(i=>project(i));
 function send(action){
  if(action)s=play(s,action);
  window.cell=s.delve?.cell;
+ if(s.delve){
+  window.mode=circuitAt(s)?.mode;
+  window.open=fieldFloor(s).open.has(ruinLayout(s.location,s.delve.floor).shortcut);
+ }
  root.render(s.delve?<DelveView state={s} t={v=>v[0]} send={send} modalOpen={false}
   onCampViewChange={noop} declare={noop} showStats={noop}/>:<div>Returned</div>);
 }
+window.visitFixture=which=>{
+ const layout=ruinLayout(s.location,s.delve.floor);
+ s={...s,delve:{...s.delve,cell:layout[which]}};
+ send();
+ return layout.savedMoves;
+};
 send();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -72,6 +84,26 @@ try {
   assert.equal(await p.evaluate(()=>window.cell),home);
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
+  // Place the player at fixtures; use real UI and transition logic for each interaction.
+  await p.reload();
+  for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});
+  await p.addScriptTag({content:outputFiles[0].text});
+  const tap=async name=>p.getByRole('button',{name}).first().tap();
+  await p.evaluate(()=>window.visitFixture('inscription'));
+  await tap('刻印を見る');
+  await tap(/^刻印を読む/);
+  await p.getByRole('button',{name:/記録済み/}).waitFor();
+  const saving=await p.evaluate(()=>window.visitFixture('device'));
+  await tap('仕掛けを見る');
+  await tap('配線を調べる');
+  if(saving>0)await p.locator('[data-shortcut-saving="'+saving+'"]').waitFor();
+  await tap('土地の記録を使う');
+  await p.waitForFunction(()=>window.mode==='channel');
+  assert.equal(await p.evaluate(()=>window.open),saving>0);
+  await p.getByRole('group',{name:'仕掛けの設定'}).getByRole('button').nth(1).tap();
+  await tap(/^切り替える/);
+  await p.waitForFunction(()=>window.mode==='isolate');
+  assert.equal(await p.evaluate(()=>window.open),false);
   await p.close();
   console.log('PASS delve round trip',width,height);
  }
