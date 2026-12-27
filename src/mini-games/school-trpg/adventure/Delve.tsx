@@ -885,6 +885,7 @@ export default function DelveView({
                   send={send}
                   fixture={fixture}
                   shortcut={layout.shortcut >= 0}
+                  savedMoves={layout.savedMoves}
                   declare={declareFromMenu}
                 />
               ) : (
