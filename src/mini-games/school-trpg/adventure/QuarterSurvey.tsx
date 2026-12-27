@@ -3,7 +3,7 @@ import React, {useState} from 'react';
 import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
 import { DIRECTIONS, FEATURES, type Feature, type Floor } from './world';
-import {project, survey} from './quarter';
+import {project, survey, wallEdges} from './quarter';
 import type { Local } from './ui';
 
 const atlas=assetUrl('sprites/frontier-quarter/ruins.webp');
@@ -11,7 +11,7 @@ const atlas=assetUrl('sprites/frontier-quarter/ruins.webp');
 const sprites={
   slate:[10,65,300,178,98,24], moss:[320,65,303,178,98,24],
   sand:[634,65,298,178,98,24], path:[944,65,299,178,98,24],
-  wall:[25,287,278,298,83,21], vein:[326,291,283,279,65,16],
+  wall:[25,287,278,298,60,16], vein:[326,291,283,279,65,16],
   stairs:[636,292,295,288,76,18], cache:[955,302,286,264,58,14],
   pack:[10,625,298,258,68,12], guardian:[322,595,291,289,78,12],
   runes:[629,588,306,298,78,15], sanctum:[947,579,291,311,62,15],
@@ -51,9 +51,11 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   React.useLayoutEffect(()=>pick(cell),[cell]);
   const {explored,cells}=survey(seen,cell);
   const path=goal===cell ? [] : plan(goal);
+  const floors=cells.filter(i=>floor.open.has(i));
   const stop=path.at(-1);
   const partial=stop!==undefined && stop!==goal;
   const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
+  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)).map(i=>project(i));
   const underfoot=active(cell);
   const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
     if(!cells.includes(next)||!floor.open.has(next))return false;
@@ -65,13 +67,23 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
       <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/></defs>
-      {cells.map(i=>{
+      {floors.map(i=>{
         const p=project(i);
         return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)?1:0.52}>
           <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/>
         </g>;
       })}
-      {cells.map(i=>{
+      {[
+        ...floors.map(i=>({y:project(i).y,cell:i})),
+        ...wallEdges(explored,floor.open).map(edge=>({y:edge.y,edge})),
+      ].sort((a,b)=>a.y-b.y).map(entry=>{
+        if('edge' in entry){
+          const {key,x,y,mirror,front}=entry.edge;
+          const covers=landmarks.some(p=>Math.abs(p.x-x)<51 && p.y<y && y-p.y<61);
+          return <g key={key} data-wall={key} transform={`translate(${x} ${y}) scale(${mirror?-1:1} 1)`}
+            opacity={covers?0.23:front?0.68:1}><Sprite id="wall"/></g>;
+        }
+        const i=entry.cell;
         const p=project(i);
         if(i===cell && field){
           const frame=field.direction;
@@ -83,10 +95,8 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
               : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
           </g>;
         }
-        const id=i===cell?'beacon':floor.open.has(i)?active(i):'wall';
-        if(!id)return null;
-        const covers=id==='wall'&&cells.some(j=>j!==i&&(j===cell||j===goal||path.includes(j)||active(j))&&Math.abs(project(j).x-p.x)<55&&project(j).y<p.y&&p.y-project(j).y<=72);
-        return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={covers?0.24:id==='wall'?0.72:1}><Sprite id={id}/></g>;
+        const id=i===cell?'beacon':active(i);
+        return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
       })}
     </svg>
     {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>

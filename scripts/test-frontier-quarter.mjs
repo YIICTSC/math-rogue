@@ -6,12 +6,13 @@ const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',co
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import QuarterSurvey from '${dir}/QuarterSurvey';
-import {project,unproject,survey} from '${dir}/quarter';
+import {project,unproject,survey,wallEdges} from '${dir}/quarter';
 import {walkRoute} from '${dir}/frontierWorld';
 const seen=[20,21,22,29,31,32,38,39,40,41,42,49,51,58,59,60];
 const floor={open:new Set([...seen,19,23]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
 const plan=(target,cleared=[],cell=40,previous=null,pass=()=>true)=>walkRoute(floor,{cell,previous},{seen,cleared},target,pass);
 window.test=()=>({
+ edges:wallEdges(new Set([0,1]),new Set([0,1,2])),
  valid:[-1,0,1,2].every(h=>Array.from({length:81},(_,i)=>project(i,h)).every(({x,y},i)=>unproject(x,y,h)===i)),
  path:plan(58,[60]),
  cleared:plan(58,[49]),
@@ -33,6 +34,8 @@ await p.goto('http://localhost/');
 await p.addScriptTag({content:outputFiles[0].text});
 const v=await p.evaluate(()=>window.test());
 assert(v.valid&&!v.hidden);
+assert.deepEqual(v.edges.map(e=>e.key),["0:0","0:2","0:3","1:0","1:2"]);
+assert.deepEqual(v.edges.map(e=>[e.x,e.y,e.mirror]),[[24,-12,true],[-24,12,true],[-24,-12,false],[72,12,true],[24,36,true]]);
 assert.deepEqual(v.blocked,[]);
 assert.deepEqual(v.unknown,[]);
 assert.deepEqual(v.retreat,[40]);
