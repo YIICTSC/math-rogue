@@ -56,7 +56,14 @@ try{
   // Real browser wheel scrolling at desktop and touch-sized viewports. Keep
   // the existing root scroll and sticky header, and reach the last actual game.
   await p.mouse.move(Math.min(width-12,box.x+box.width*.5),Math.max(head.y+head.height+4,Math.min(height-16,box.y+Math.min(box.height*.5,height*.5))));
-  for(let i=0;i<5;i++){await p.mouse.wheel(0,200000);await p.waitForTimeout(75);if(await root.evaluate(x=>x.scrollTop+x.clientHeight>=x.scrollHeight-3))break}
+  for(let i=0;i<5;i++){
+   const remaining=await root.evaluate(x=>x.scrollHeight-x.clientHeight-x.scrollTop);if(remaining<=3)break;
+   // A native wheel event may start an asynchronous WebKit scroll. Wait for
+   // the real endpoint, then send another wheel event for the actual remaining
+   // pixels if it has not arrived. Never set scrollTop to simulate success.
+   await p.mouse.wheel(0,Math.max(120,Math.ceil(remaining)+96));
+   try{await p.waitForFunction(()=>{const x=document.querySelector('.card-club');return x&&x.scrollTop+x.clientHeight>=x.scrollHeight-3},null,{timeout:2500});break;}catch(error){if(error.name!=='TimeoutError')throw error;}
+  }
   const end=await root.evaluate(x=>({top:x.scrollTop,height:x.clientHeight,total:x.scrollHeight}));assert(end.top>0&&end.top+end.height>=end.total-3,'Native wheel reaches bottom '+width+'×'+height+' '+JSON.stringify(end));
   if(!(await root.getAttribute('class')).includes('cc-page-lobby')){
    const last=await rows(p).last().boundingBox();assert(last&&last.y<height&&last.y+last.height>head.y+head.height,'Last actual game can be seen after native wheel scrolling');

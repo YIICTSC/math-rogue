@@ -1,0 +1,50 @@
+name: Exact WebKit Card Club catalogue and original curriculum proof
+on:
+  push:
+    branches: ['codex/card-club-recommended-default-42-wheel']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-default-webkit-wheel-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  webkit:
+    name: Original 39 unchanged and real default 42 chooser — WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club
+            public/sprites/after-school-poker/portraits
+            public/sprites/mini-game-titles
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: TUTORIAL_BROWSER=webkit node scripts/test-card-club-tutorial-browser.mjs
+      - name: Real default 42 chooser and three existing CPU games
+        run: node scripts/test-card-club-default-recommendations.mjs
+        env:
+          CARD_DEFAULT_ENGINE: webkit
+          CARD_DEFAULT_PROOF: card-default-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: default-recommended-webkit-final
+          path: card-default-proof
+          if-no-files-found: ignore
