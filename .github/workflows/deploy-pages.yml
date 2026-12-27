@@ -6,6 +6,7 @@ on:
       - main
       - codex/card-club-recommended-default-42
       - codex/card-club-beginner-genre-order
+      - codex/card-club-yaniv-rummy-213
       - codex/chibi-notice-pages-preserve
       - codex/rush-debug-only
       - codex/mini-game-rush-debug-startup
@@ -118,6 +119,8 @@ on:
       - codex/mini-game-rush-audio-visual-205-four-cabinet-batch
       - codex/mini-game-rush-audio-visual-205-four-cabinet-batch-rebase
       - codex/mini-game-rush-audio-visual-209-four-cabinet-batch-rebase
+      - codex/mini-game-rush-audio-visual-213-four-cabinet-batch
+      - codex/mini-game-rush-audio-visual-213-four-cabinet-batch-rebase
       - codex/mini-game-rush-audio-visual-82-cloud-notebook-codex
       - codex/mini-game-rush-audio-visual-82-ios-layout
       - codex/mini-game-rush-audio-visual-81-komorebi-shadow-press-codex
@@ -257,6 +260,9 @@ jobs:
           cmp public/kotoba-chibi/card-club-beginner-worker.js dist/kotoba-chibi/card-club-beginner-worker.js
           cmp public/kotoba-chibi/card-club-beginner-accent-context.mjs dist/kotoba-chibi/card-club-beginner-accent-context.mjs
           cmp public/kotoba-chibi/card-club-beginner-accent-data.mjs dist/kotoba-chibi/card-club-beginner-accent-data.mjs
+          cmp public/kotoba-chibi/card-club-beginner-worker-v2.js dist/kotoba-chibi/card-club-beginner-worker-v2.js
+          cmp public/kotoba-chibi/card-club-beginner-accent-context-v2.mjs dist/kotoba-chibi/card-club-beginner-accent-context-v2.mjs
+          cmp public/kotoba-chibi/card-club-beginner-accent-data-v2.mjs dist/kotoba-chibi/card-club-beginner-accent-data-v2.mjs
           node scripts/test-rush-built-thumb-manifests.mjs
           node scripts/test-pocket-production-subpath.mjs
 

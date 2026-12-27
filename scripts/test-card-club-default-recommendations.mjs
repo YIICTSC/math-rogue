@@ -14,7 +14,7 @@ const added=['blacklady','yaniv','royalcassino'];
 const curriculum=['nap','fipsen','500','bridge','hombre','solow','vira','piquet','put','sheepshead','skat2','schnapsen','ulti','spady','belote','coinche','mittlere','botifarra','pitch','heart2','cansellation','99','mizerka','spar','cribbage','ginrummy','jamaicankaluki','500rummy','canasta','scopone','cuarenta','daihinmin','doudizhu','newmarket','poker','pontoon','speculation','golf','eleusis'];
 const names={blacklady:'ブラックレディー',yaniv:'ヤニブ',royalcassino:'ロイヤルカシノ'};
 const seats={blacklady:4,yaniv:2,royalcassino:2};
-const expected=["spar","put","heart2","blacklady","cansellation","nap","fipsen","pitch","500","solow","99","mizerka","schnapsen","sheepshead","mittlere","piquet","spady","belote","coinche","botifarra","hombre","skat2","ulti","bridge","vira","scopone","cuarenta","royalcassino","ginrummy","500rummy","jamaicankaluki","canasta","yaniv","newmarket","daihinmin","doudizhu","cribbage","poker","golf","eleusis","pontoon","speculation"];const saveKey='learning-rogue:card-club:practice:v1';
+const expected=["spar","put","heart2","blacklady","cansellation","nap","fipsen","pitch","500","solow","99","mizerka","schnapsen","sheepshead","mittlere","piquet","spady","belote","coinche","botifarra","hombre","skat2","ulti","bridge","vira","scopone","cuarenta","royalcassino","ginrummy","yaniv","500rummy","jamaicankaluki","canasta","newmarket","daihinmin","doudizhu","cribbage","poker","golf","eleusis","pontoon","speculation"];const saveKey='learning-rogue:card-club:practice:v1';
 await mkdir(output,{recursive:true});
 let signaling,turn,server,browser;const errors=[],proof={engine,online,expected,views:[],games:[]};
 try{

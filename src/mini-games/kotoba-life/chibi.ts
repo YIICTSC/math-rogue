@@ -53,7 +53,7 @@ export class KotobaSpeaker {
         // cannot silently ignore it. Keep only one worker/model alive at a time.
         if(this.worker&&this.workerKind!==kind){this.worker.terminate();this.worker=undefined;}
         const worker = this.worker ??= new Worker(
-          import.meta.env.BASE_URL + (kind==='beginner'?'kotoba-chibi/card-club-beginner-worker.js':'kotoba-chibi/worker.js'), {type:'module'}
+          import.meta.env.BASE_URL + (kind==='beginner'?'kotoba-chibi/card-club-beginner-worker-v2.js':'kotoba-chibi/worker.js'), {type:'module'}
         );
         this.workerKind=kind;
         worker.onerror = worker.onmessageerror = () => this.dispose();

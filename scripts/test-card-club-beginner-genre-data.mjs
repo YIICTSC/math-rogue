@@ -14,6 +14,7 @@ const compiled=await build({stdin:{contents:`
  export {createClubGame,legalActions,applyAction} from './src/mini-games/card-club/engine';
  export {isMeld} from './src/mini-games/card-club/rummy';
  export {ginHand} from './src/mini-games/card-club/gin';
+ export {usesSeatedTable} from './src/mini-games/card-club/seatedTable.ts';
  export {yanivValue,yanivDiscard} from './src/mini-games/card-club/newRequestedGames';
  export {ladderCardStrength} from './src/mini-games/card-club/ladder';
  export {cribPeg} from './src/mini-games/card-club/cribbage';
@@ -25,7 +26,7 @@ const compiled=await build({stdin:{contents:`
  export {worldPenalty} from './src/mini-games/card-club/worldPenalties';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node',logLevel:'error'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
-const expected=[{"category":"トリックテイキング","ids":["spar","put","heart2","blacklady","cansellation","nap","fipsen","pitch","500","solow","99","mizerka","schnapsen","sheepshead","mittlere","piquet","spady","belote","coinche","botifarra","hombre","skat2","ulti","bridge","vira"]},{"category":"カシノ系のゲーム","ids":["scopone","cuarenta","royalcassino"]},{"category":"ラミー系のゲーム","ids":["ginrummy","500rummy","jamaicankaluki","canasta"]},{"category":"手札出しきりゲーム","ids":["yaniv","newmarket"]},{"category":"大貧民の仲間","ids":["daihinmin","doudizhu"]},{"category":"クリベッジの仲間","ids":["cribbage"]},{"category":"ポーカーの仲間","ids":["poker"]},{"category":"レイアウトゲーム","ids":["golf","eleusis"]},{"category":"加算ゲーム","ids":["pontoon"]},{"category":"マネージメントゲーム","ids":["speculation"]}];const sequence=expected.flatMap(g=>g.ids);
+const expected=[{"category":"トリックテイキング","ids":["spar","put","heart2","blacklady","cansellation","nap","fipsen","pitch","500","solow","99","mizerka","schnapsen","sheepshead","mittlere","piquet","spady","belote","coinche","botifarra","hombre","skat2","ulti","bridge","vira"]},{"category":"カシノ系のゲーム","ids":["scopone","cuarenta","royalcassino"]},{"category":"ラミー系のゲーム","ids":["ginrummy","yaniv","500rummy","jamaicankaluki","canasta"]},{"category":"手札出しきりゲーム","ids":["newmarket"]},{"category":"大貧民の仲間","ids":["daihinmin","doudizhu"]},{"category":"クリベッジの仲間","ids":["cribbage"]},{"category":"ポーカーの仲間","ids":["poker"]},{"category":"レイアウトゲーム","ids":["golf","eleusis"]},{"category":"加算ゲーム","ids":["pontoon"]},{"category":"マネージメントゲーム","ids":["speculation"]}];const sequence=expected.flatMap(g=>g.ids);
 assert.equal(m.CLUB_GAMES.length,104);assert.equal(m.REFERENCE_GAMES.length,469);assert.equal(Object.keys(m.allTutorialStories).length,104);
 assert.deepEqual(m.RECOMMENDED_GENRE_GROUPS.map(g=>({category:g.category,ids:[...g.ids]})),expected);
 assert.deepEqual([...m.RECOMMENDED_CLUB_IDS],sequence);assert.equal(new Set(sequence).size,42);assert.equal(m.RECOMMENDED_CURRICULUM_IDS.length,39);
@@ -37,6 +38,7 @@ for(const g of expected)for(const [i,id] of g.ids.entries()){
 }
 for(const g of m.CLUB_GAMES.filter(x=>!sequence.includes(x.id)))assert.equal(m.recommendedGenrePosition(g.id),undefined);
 assert.deepEqual(m.searchGames('ヤニブ','おすすめゲーム','available').map(x=>x.id),['yaniv']);
+assert.deepEqual(m.searchGames('ヤニブ','ラミー系のゲーム','available').map(x=>x.id),['yaniv']);assert.deepEqual(m.searchGames('ヤニブ','手札出しきりゲーム','available'),[]);assert(m.usesSeatedTable('yaniv'));assert(m.usesSeatedTable('newmarket'));
 const oldTerms=new Set(Object.values(m.tutorialCurriculum).flatMap(x=>x.introduced));assert.equal(oldTerms.size,155);
 assert.equal(Object.values(m.tutorialCurriculum).reduce((sum,x)=>sum+x.lines.length,0),83);
 const seen=new Set();for(const row of m.genreTermLedger){
@@ -44,11 +46,11 @@ const seen=new Set();for(const row of m.genreTermLedger){
  for(const word of row.review){assert(seen.has(word),row.game+' review before first '+word);assert(text.includes(word),row.game+' missing review '+word);}
  for(const word of row.introduced){assert(!seen.has(word),word+' duplicated');assert(text.includes(word),row.game+' missing first-use '+word);seen.add(word);}
 }
-assert.deepEqual([...seen].sort(),[...oldTerms].sort());assert.equal(m.genreTermLedger.flatMap(x=>x.review).length,89);assert.equal(Object.keys(m.RELOCATED_FIRST_DEFINITIONS).length,11);
-for(const [term,game] of Object.entries({'スート':'spar','トリック':'spar','切札':'spar','ノートランプ':'spar','マストフォロー':'spar','タロン':'mizerka','スカート':'fipsen','レイオフ':'500rummy','出し切り':'yaniv','ダブル':'coinche'}))assert(m.genreTermLedger.find(x=>x.game===game).introduced.includes(term),game+'/'+term);
+assert.deepEqual([...seen].sort(),[...oldTerms].sort());assert.equal(m.genreTermLedger.flatMap(x=>x.review).length,92);assert.equal(Object.keys(m.RELOCATED_FIRST_DEFINITIONS).length,11);
+for(const [term,game] of Object.entries({'スート':'spar','トリック':'spar','切札':'spar','ノートランプ':'spar','マストフォロー':'spar','タロン':'mizerka','スカート':'fipsen','レイオフ':'500rummy','出し切り':'newmarket','ダブル':'coinche'}))assert(m.genreTermLedger.find(x=>x.game===game).introduced.includes(term),game+'/'+term);
 assert.deepEqual(m.genreTermLedger.filter(x=>x.introduced.includes('スカート')).map(x=>x.game),['fipsen']);assert(m.genreTermLedger.find(x=>x.game==='schnapsen').review.includes('タロン'));
-const expectedCounts={spar:3,scopone:2,ginrummy:2,yaniv:3,daihinmin:2,cribbage:3,poker:4,golf:2,pontoon:2,speculation:2,mizerka:1,'500rummy':1,coinche:1,blacklady:1,royalcassino:2};
-assert.equal(m.beginnerLessons.length,31);assert.equal(new Set(m.beginnerLessons.map(x=>x.game+'/'+x.id)).size,31);
+const expectedCounts={spar:3,scopone:2,ginrummy:2,yaniv:3,newmarket:1,daihinmin:2,cribbage:3,poker:4,golf:2,pontoon:2,speculation:2,mizerka:1,'500rummy':1,coinche:1,blacklady:1,royalcassino:2};
+assert.equal(m.beginnerLessons.length,32);assert.equal(new Set(m.beginnerLessons.map(x=>x.game+'/'+x.id)).size,32);
 const kana=/[一-龯A-Za-z]/u;let visualRows=0,visualItems=0;
 const bodies=new Map();
 for(const row of m.beginnerLessons){
@@ -78,6 +80,9 @@ const unchanged={
  'public/kotoba-chibi/traditional-guide-accent-data.mjs':'3e052f7dbfc6f284204469e88c10b254d844f5d7',
  'public/kotoba-chibi/worker.js':'7e584fc310a5df5b8287a17afba675cb2039a58b',
  'public/kotoba-chibi/accent-context.mjs':'c07f3e7771852cda80762f404b9448f17bae69eb',
+ 'public/kotoba-chibi/card-club-beginner-worker.js':'6ed93a194e3174492a3a3620cfd9bc790cecbfc1',
+ 'public/kotoba-chibi/card-club-beginner-accent-context.mjs':'2f3acf76802365cb2e13c9f39dec0dcc2a0c670a',
+ 'public/kotoba-chibi/card-club-beginner-accent-data.mjs':'bfb04dc4baec03ef70819f68b7cfb7151f237e9f',
  'public/kotoba-chibi/NOTICE.txt':'ab41fbc6784849dc4c00ed0591a063f38b708473'
 };for(const [path,hash] of Object.entries(unchanged)){const data=readFileSync(path);assert.equal(createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),hash,path);}
 const code=s=>s==='JK'?52:'CDHS'.indexOf(s[0])*13+['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(s.slice(1));
@@ -96,8 +101,9 @@ const witness=(g,id,row)=>m.beginnerLessons.find(x=>x.game===g&&x.id===id).visua
 assert(m.isMeld(witness('ginrummy','basics-1',0)));assert(m.isMeld(witness('ginrummy','basics-1',1)));assert(!m.isMeld(witness('ginrummy','basics-1',2)));
 assert.equal(m.ginHand(cs('C7','D7','H7','H4','H5','H6','D4')).points,4);
 {
- assert(m.yanivDiscard(cs('H8','H9','H10')));assert(!m.yanivDiscard(cs('H8','H9')));assert.equal(m.yanivValue(code('CA')),1);assert.equal(m.yanivValue(code('HJ')),10);assert.equal(m.yanivValue(52),0);
- for(const [rival,score] of [['H3',-35],['H6',0]]){const s=state('yaniv',2);s.turn=0;s.players[0].hand=cs('CA','D4');s.players[1].hand=cs(rival);assert(m.legalActions(s).some(a=>a.type==='knock'));assert(m.applyAction(s,0,{type:'knock'}));assert(s.players[0].score===score);}
+ assert(m.yanivDiscard(witness('yaniv','basics-2',0)));assert(m.yanivDiscard(witness('yaniv','basics-2',1)));assert(m.yanivDiscard(cs('H8','H9','H10')));assert(!m.yanivDiscard(cs('H8','H9')));assert.equal(m.yanivValue(code('CA')),1);assert.equal(m.yanivValue(code('HJ')),10);assert.equal(m.yanivValue(52),0);
+ const d=state('yaniv',2);d.turn=0;d.players[0].hand=cs('C7','D7');d.table=cs('C2','C3','C4');assert(m.applyAction(d,0,{type:'discard',cards:cs('C7','D7')}));assert.equal(d.phase,'play');assert.equal(d.extra.step,'yanivDraw');assert.equal(d.players[0].hand.length,0);assert.deepEqual(m.legalActions(d).map(a=>a.type),['draw','pick','pick']);assert(!m.applyAction(d,0,{type:'knock'}));assert(!m.applyAction(d,0,{type:'pick',index:code('C3')}));assert(m.applyAction(d,0,{type:'pick',index:code('C2')}));assert.deepEqual(d.players[0].hand,cs('C2'));assert.equal(d.phase,'play');
+ for(const [rival,score] of [['H3',-35],['H5',-35],['H6',0]]){const s=state('yaniv',2);s.turn=0;s.players[0].hand=cs('CA','D4');s.players[1].hand=cs(rival);assert(m.legalActions(s).some(a=>a.type==='knock'));assert(m.applyAction(s,0,{type:'knock'}));assert(s.players[0].score===score);}
 }
 {
  assert(m.ladderCardStrength(code('C3'),false)<m.ladderCardStrength(code('C2'),false));assert(m.ladderCardStrength(code('C3'),true)>m.ladderCardStrength(code('C2'),true));assert(m.ladderCardStrength(52,false)>m.ladderCardStrength(code('C2'),false));
@@ -126,10 +132,12 @@ assert(m.speculationStrength(code('SK'))>m.speculationStrength(code('HK'))&&m.sp
  const s=state('mizerka',3);assert(s.players.every(p=>p.hand.length===6));assert(m.applyAction(s,s.turn,m.legalActions(s).find(a=>a.type==='bid'&&a.value===0)));assert.equal(s.extra.step,'talonExchange');assert.equal(s.stock.length,13);assert(s.players.every(p=>p.hand.length===13));assert.deepEqual([...s.extra.recommended.quotas].sort((a,b)=>a-b),[1,5,7]);
  const oldCount=s.stock.length,oldHand=[...s.players[s.turn].hand],seat=s.turn;const discard=m.legalActions(s).find(a=>a.type==='discard');assert(discard&&m.applyAction(s,seat,discard));const accept=m.legalActions(s).find(a=>a.type==='accept');assert(accept&&m.applyAction(s,seat,accept));assert.equal(s.stock.length,oldCount-1);assert.equal(s.players[seat].hand.length,oldHand.length);
 }
+// Newmarket is the actual first shedding recommendation. The last card scores rival hand counts.
+{ const s=state('newmarket',3);s.turn=0;s.players.forEach(p=>p.score=0);s.players[0].hand=witness('newmarket','basics-1',0);const rivals=witness('newmarket','basics-1',1);s.players[1].hand=rivals.slice(0,1);s.players[2].hand=rivals.slice(1);assert(m.applyAction(s,0,{type:'play',cards:cs('H9')}));assert.equal(s.players[0].hand.length,0);assert.equal(s.phase,'round');assert.equal(s.players[0].score,3);assert.deepEqual(s.players.map(p=>p.score),[3,-1,-2]); }
 // 500 Rummy needs a real meld and legal layoff, not a generic Rummy example.
 {
  const s=state('500rummy',2);s.turn=0;s.extra.step='meld';s.players[0].hand=cs('H4','H5','H6','H7','C7','D2');
  const meld=m.legalActions(s).find(a=>a.type==='meld'&&a.cards?.length===3&&cs('H4','H5','H6').every(c=>a.cards.includes(c)));
  assert(meld&&m.applyAction(s,0,meld));const add=m.legalActions(s).find(a=>a.type==='layoff'&&a.cards?.[0]===code('H7'));assert(add);assert(!m.legalActions(s).some(a=>a.type==='layoff'&&a.cards?.[0]===code('C7')));assert(m.applyAction(s,0,add));assert(s.extra.melds[0].cards.includes(code('H7')));
 }
-console.log('PASS exact 42 in 10 real genres, all 104 guides, 155 distinct first terms / 83 old lines / 89 review refs; 31 distinct new localized animated scenes, '+visualRows+' rows / '+visualItems+' tokens; production teaching action witnesses and all prior audio/source hashes.');
+console.log('PASS exact 42 in 10 real genres, all 104 guides, 155 distinct first terms / 83 old lines / 92 review refs; 32 distinct new localized animated scenes, '+visualRows+' rows / '+visualItems+' tokens; production teaching action witnesses and all prior audio/source hashes.');
