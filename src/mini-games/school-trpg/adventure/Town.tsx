@@ -428,14 +428,15 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <image href={assetUrl('sprites/frontier-quarter/codex/cx-000001.png')} x={-4} y={-213} width={984} height={504} preserveAspectRatio="none"/>
  </g>
  {prop(64,237,113,110)}
- <svg data-market-stall="" role="button" tabIndex={0} aria-label={trade} x={52} y={40} width={150} height={150} viewBox="0 0 1 1" overflow="hidden" style={{cursor:'pointer'}}
- onClick={()=>open('market')} onKeyDown={e=>{if(e.key==='Enter')open('market')}}>
+ <svg x={52} y={40} width={150} height={150} viewBox="0 0 1 1" overflow="hidden" pointerEvents="none">
  <image width={2} height={2} href={sheet(10)}/>
  </svg>
+ <rect data-market-stall="" role="button" tabIndex={0} aria-label={trade} x={58} y={48} width={138} height={136} fill="transparent" style={{cursor:'pointer'}}
+ onClick={()=>open('market')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('market')}}}/>
  <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);open('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);open('inn')}}}
  x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/cx-000003.png')}/>
  {prop(54,154,208,69)}{prop(53,303,201,85)}{prop(66,101,210,49)}{prop(65,363,209,54)}
- <svg x={195} y={151} width={90} height={90} overflow="hidden" viewBox="1 0 1 1">
+ <svg pointerEvents="none" x={195} y={151} width={90} height={90} overflow="hidden" viewBox="1 0 1 1">
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
  </svg>
  </svg>
