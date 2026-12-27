@@ -5,13 +5,14 @@ const dir='./src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import QuarterSurvey from '${dir}/QuarterSurvey';
+import QuarterSurvey, {quarterPortraits} from '${dir}/QuarterSurvey';
 import {project,unproject,survey,wallEdges} from '${dir}/quarter';
 import {walkRoute} from '${dir}/frontierWorld';
 const seen=[20,21,22,29,31,32,38,39,40,41,42,49,51,58,59,60];
 const floor={open:new Set([...seen,19,23]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
 const plan=(target,cleared=[],cell=40,previous=null,pass=()=>true)=>walkRoute(floor,{cell,previous},{seen,cleared},target,pass);
 window.test=()=>({
+ portraits:quarterPortraits,
  edges:wallEdges(new Set([0,1]),new Set([0,1,2])),
  valid:[-1,0,1,2].every(h=>Array.from({length:81},(_,i)=>project(i,h)).every(({x,y},i)=>unproject(x,y,h)===i)),
  path:plan(58,[60]),
@@ -30,7 +31,12 @@ window.renderScene();
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
 const p=await browser.newPage({hasTouch:true,isMobile:true});
-await p.route('**/*',r=>r.request().url().endsWith('f1.webp')?r.fulfill({path:'public/sprites/frontier-quarter/f1.webp',contentType:'image/webp'}):r.request().url().endsWith('ground.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ground.webp',contentType:'image/webp'}):r.request().url().endsWith('m20.webp')?r.fulfill({path:'public/sprites/frontier-quarter/m20.webp',contentType:'image/webp'}):r.request().url().endsWith('ruins.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ruins.webp',contentType:'image/webp'}):r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'}));
+await p.route('**/*',r=>{
+ const file=new URL(r.request().url()).pathname;
+ if(/^\/sprites\/(frontier-quarter|school-adventure)\/\w+\.webp$/.test(file))
+   return r.fulfill({path:'public'+file,contentType:'image/webp'});
+ return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'});
+});
 await p.goto('http://localhost/');
 await p.addScriptTag({content:outputFiles[0].text});
 const v=await p.evaluate(()=>window.test());
@@ -116,6 +122,24 @@ await p.evaluate(()=>window.renderScene(1,41,[],undefined,'f1'));
 await p.locator('svg[viewBox="256 0 256 256"] > image[href$="f1.webp"]').waitFor({state:'attached'});
 assert.equal(await field.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);
 if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/f1-field.png'});
+assert.equal(new Set(v.portraits).size,v.portraits.length);
+for(const id of v.portraits){
+ const src='/sprites/frontier-quarter/'+id+'.webp';
+ assert.deepEqual(await p.evaluate(async url=>{
+   const img=new Image();
+   img.src=url;
+   await img.decode();
+   return [img.naturalWidth,img.naturalHeight];
+ },src),[512,512],id);
+ for(const dir of [0,1,2,3]){
+   await p.evaluate(([dir,id])=>window.renderScene(dir,41,[],undefined,id),[dir,id]);
+   const box=[dir%2*256,Math.floor(dir/2)*256,256,256].join(' ');
+   await p.locator('svg[viewBox="'+box+'"] > image[href$="'+src+'"]').waitFor({state:'attached',timeout:2000});
+ }
+ if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
+}
+await p.evaluate(()=>window.renderScene(1,41,[],undefined,'f20'));
+await p.locator('image[href$="school-adventure/f20.webp"]').waitFor({state:'attached',timeout:2000});
 await p.getByRole('button',{name:'一人称'}).click();
 assert.equal(await p.evaluate(()=>window.exited),true);
 console.log('Projection, fog, trap routing, touch selection, zoom/reset passed');

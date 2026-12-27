@@ -8,6 +8,9 @@ import type { Local } from './ui';
 
 import { TERRAIN, type Terrain } from './frontierContent';
 
+export const quarterPortraits = ['f1','f2','f3','f4','f5','m1','m2','m3','m4','m20'];
+const directional = new Set(quarterPortraits);
+
 const frames = {
   puddle:0, ice:1, heat:2, steam:3, moss:4, wire:5, fire:6, resin:7, oil:8,
 } satisfies Record<Exclude<Terrain,'floor'>,number>;
@@ -136,7 +139,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
           const frame=field.direction;
           return <g key={i} transform={`translate(${p.x} ${p.y})`}>
             <g ref={actor}>
-            {field.portrait==='m20'||field.portrait==='f1'
+            {directional.has(field.portrait)
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
                   <image href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
                 </svg>

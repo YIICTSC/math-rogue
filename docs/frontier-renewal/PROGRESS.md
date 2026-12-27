@@ -68,3 +68,8 @@
 
 - school-adventure/f1.webp を参照し ImageGen 原画 exec-94d4b3ad-ba2d-4a9f-9191-6ab92e654284 を生成。frontier-quarter/f1.webp は透過512角・各256角、m20と同じ北東南西の順、1マス人物層、足元基準。f1-field.png は検証用配置。方向による鞄の位置と足の差分は改善余地あり。
 - 隣接移動の描画だけ190ms補間、移動中は地形レイヤーの逆変換でタップ判定。動きを減らす設定と非隣接移動では省略。SHOTS=/tmp node scripts/test-frontier-quarter.mjs、144階、型、英語監査、前回同様の省容量Web、server:build 通過。実機の連続入力、交互の足運び、残る38人、地点内探索の展開は未完。
+
+## 方向別の主人公 10/40 人
+
+- 元絵は school-adventure の同ID。ImageGen原画 exec-18962436（m1,f2,m2,f3）、exec-1d35c43d（m3,f4,m4,f5）を人物別の透過WebPへ。各512角、2×2北東南西、各256角、高さ224、足元240、1マス人物層。8人32方向を追加。待機画で手足の交互差分は未制作。持ち手や鞘の左右差は要調整。
+- SHOTS=/tmp node scripts/test-frontier-quarter.mjs で10人の画像デコードと寸法、全40方向の参照、f20の肖像へのフォールバック、動作軽減を検証。actors.webp は検証用配置を撮影した一覧。144階回帰通過。今回は全体ビルド・実機は未確認。次はm5以降とf6以降。f20対応時はテストの代替表示対象を変更する。
