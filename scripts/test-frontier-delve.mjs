@@ -43,6 +43,12 @@ try {
   const field=p.getByRole('img',{name:'探索経路'});
   await field.waitFor();
   const home=await p.evaluate(()=>window.cell);
+  const initial=await field.getAttribute('viewBox');
+  for(const name of ['拡大','縮小']){
+   await p.getByRole('button',{name,exact:true}).tap();
+   await p.waitForFunction(([v,reset])=>(document.querySelector('svg[aria-label="探索経路"]').getAttribute('viewBox')===v)===reset,[initial,name==='縮小'],{timeout:2500});
+   assert.equal(await p.evaluate(()=>window.cell),home);
+  }
   for(const i of [0,1]){
    if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/delve-'+width+'-'+i+'.png'});
    const point=await field.evaluate((el,index)=>{

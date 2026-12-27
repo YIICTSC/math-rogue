@@ -117,3 +117,6 @@ ImageGen で弓使い16コマ追加。m7 は利用上限で未生成。WALK_SHOT
 ## 斜め視点の歩行 40/40
 既存の方向別原画を参照してImageGenでm7〜19、f8〜20の26人を追加。4方向×4コマ、透過WebP。立ち絵と名簿を共通化。[6人のゲーム画面](walk40.webp)。
 WALK_SHOTS=m7,f8,m12,f15,m19,f20 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で全640コマの透過面積・接地、方向転換と交代を確認。前節のdelve、adventure、英語監査、省容量Web、serverビルドも成功。全コマの衣装細部や左右の足運びは目視精査の余地あり。次は探索画面で片手ズームを可能にする。
+
+## 歩行版main 131a6eca の次
+探索の現在地ボタン下に拡大・縮小を追加。横画面で右下の探索操作がタップを遮ったため位置修正。test-frontier-delve.mjs で3画面のタップ、倍率復帰と座標不変を検証。test-frontier-quarter.mjs 再通過。次は低い横画面と長い地形情報の重なり確認、地域別の描き分け。
