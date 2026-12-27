@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: scripts
       - uses: actions/checkout@v4
         with:
-          ref: 177086d68e4addd130c5cbe11cfd1d5a6c6c2300
+          ref: 55756283f79fdf124d90ff260983de1a2ea37f3d
           path: incoming
           persist-credentials: false
           sparse-checkout: |

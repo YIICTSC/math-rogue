@@ -17,20 +17,29 @@ def emit():
 def blob(path):
     return subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD:'+str(path.relative_to(root))],text=True).strip()
 
-for path in sorted((root/'docs/frontier-renewal/wataame').glob('wt-*.json')):
+ledgers = root/'docs/frontier-renewal/wataame'
+for path in sorted(ledgers.glob('wt-*.json')) + sorted((ledgers/'revisions').glob('wt-*.json')):
     m = json.loads(path.read_text())
     if m['status'] != 'ready':
         continue
-    k = path.stem
-    assert re.fullmatch(r'wt-[0-9]{6}',k) and m['id']==k
-    assert m['path']=='public/sprites/frontier-quarter/wataame/'+k+'.png'
+    k = m['id']
+    assert re.fullmatch(r'wt-[0-9]{6}',k)
+    relative = k
+    if path.parent != ledgers:
+        version = m['revision']
+        assert type(version) is int and version>=2
+        original = json.loads((ledgers/(k+'.json')).read_text())
+        assert original['status']=='ready' and original['sha256']==m['revises']
+        relative = f'revisions/{k}-v{version}'
+    assert path == ledgers/(relative+'.json')
+    assert m['path']=='public/sprites/frontier-quarter/wataame/'+relative+'.png'
     png = root/m['path']
     assert not png.is_symlink() and hashlib.sha256(png.read_bytes()).hexdigest()==m['sha256']
     im = Image.open(png)
     assert im.size==(1254,1254) and im.mode=='RGBA' and m['frameSize']==[627,627]
     assert m['directions']==list('↘↙↖↗') and all(0<=v<=1 for v in m['anchor'])
     x,y = count%2*480,count//2*94
-    draw.text((x,y+35),k[-3:],fill='white')
+    draw.text((x,y+35),k[-3:]+('v'+str(m['revision']) if path.parent!=ledgers else ''),fill='white')
     frames=set()
     for i in range(4):
         u,v=i%2*627,i//2*627
