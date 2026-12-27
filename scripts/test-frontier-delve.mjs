@@ -12,7 +12,8 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {addressKey,dayAt} from './world';
+import {mealEffect} from './provisions';
+import {addressKey,dayAt,townAt} from './world';
 import {trails,beside} from './trails';
 for(const {trees,pond,road} of Object.values(trails)){
  const blocked=new Set([...trees,...pond]);
@@ -86,6 +87,14 @@ window.travelMap=()=>{
    render();
    return true;
  }}/>);
+ window.coastalTrip=()=>{
+   s=startAdventure({...defaultCharacter(),name:'Kai',portrait:'f1'},'coastal-test');
+   for(let x=0;x<500&&townAt(s.location).biome!=='coast';x++)s.location={...s.location,x};
+   if(townAt(s.location).biome!=='coast')throw Error('no coast');
+   s.goods.fish=0;s.goods.grain=1;s.lastMealAt=s.time-8;
+   window.catchState=()=>[s.goods.fish,s.goods.grain,s.journey.meals['tide-rice']??0,mealEffect(s,'travel'),mealEffect(s,'finesse')];
+   render();
+ };
  window.beforeNorthTrip=()=>{
    // First nearby tile is north. Pick a departure day, then use real travel.
    const n=s.location;
@@ -221,6 +230,23 @@ try {
   if(width===1200)await reportView('pool',p.locator('[data-trail]').locator('..'));
   await p.locator('[data-leave-trail]').tap();
   await pieces.first().waitFor();
+  await p.evaluate(()=>window.coastalTrip());
+  await p.locator('[data-enter-trail]').tap();
+  for(const i of [7,2])await p.locator('[data-step="'+i+'"]').tap();
+  await p.locator('[data-task="fish"]').tap();
+  await p.locator('[data-loot]').waitFor();
+  const [fish]=await p.evaluate(()=>window.catchState());
+  assert.ok(fish>0);
+  await p.locator('[data-stall]').tap();
+  await p.locator('[data-trail-kitchen] summary').tap();
+  const rice=p.locator('[data-dish="tide-rice"]');
+  await rice.getByRole('button',{name:/作る/}).tap();
+  assert.deepEqual(await p.evaluate(()=>window.catchState()),[fish-1,0,1,0,0]);
+  await rice.getByRole('button',{name:'食べる'}).tap();
+  assert.deepEqual(await p.evaluate(()=>window.catchState()),[fish-1,0,0,1,1]);
+  await p.locator('[data-back-trail]').tap();
+  assert.match(await p.locator('[data-trail-meal]').innerText(),/20h/);
+  if(width===1200)await reportView('meal',p.locator('[data-trail]').locator('..'));
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
   for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});

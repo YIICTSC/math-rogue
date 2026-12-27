@@ -388,6 +388,8 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const point=trailPoint;
  const adjacent=(i:number)=>beside(cell,i);
  const [kitchen,visit]=useState(false);
+ const meal=s.journey.meal;
+ const openKitchen=()=>{report(null);visit(true)};
  if(kitchen)return <section className="sa-panel" data-trail-kitchen="" style={{overflow:'auto',maxHeight:'100%'}}>
  <div className="sa-section-row"><h2>{t(['町の台所','Town kitchen','まちの だいどころ'])}</h2>
  <button type="button" data-back-trail="" onClick={()=>visit(false)}>{t(['探索に戻る','Back to trail','たんけんに もどる'])}</button></div>
@@ -437,6 +439,11 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'nest-apple.png'))}/>
  </svg>})}
+ <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/cx-000002.png')}
+   x={6} y={42} width={104} height={104} role="button" tabIndex={0}
+   aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
+   style={{cursor:'pointer'}} onClick={openKitchen}
+   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
  </svg>
  <div className="sa-inline"><button type="button" data-task={activity} disabled={!canActivity(s,activity)} onClick={()=>{
  const snapshot={...s.goods};
@@ -445,9 +452,13 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
- <button type="button" data-visit-kitchen="" onClick={()=>{report(null);visit(true)}}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
+ <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <small>{timeLabel(s.time)}</small>
  </div>
+ {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active">
+   <strong>{t(mealRecipe(meal.id).name)} · {meal.until-s.time}h</strong>
+   <small>{t(mealRecipe(meal.id).benefit)}</small>
+ </div>}
  <div role="status" data-trail-info="">
  {loot&&<strong data-loot="">{loot} · </strong>}
  {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['光るマスで移動。木の隣で食材探し、水辺で釣り。','Step on lit tiles. Forage by trees or fish by water.','ひかる ますで いどう。きの そばで さがす。みずべで つり。'])}</div>
@@ -853,7 +864,7 @@ function RegionalKitchen({ state: s, send, t }: PanelProps) {
             const recipe = mealRecipe(id);
             const portions = s.journey.meals[id] ?? 0;
             return (
-              <article key={id} className="sa-dish">
+              <article key={id} className="sa-dish" data-dish={id}>
                 <img src={art('expedition/' + id)} alt="" loading="lazy" />
                 <div><strong>{t(recipe.name)} · ×{portions}</strong><small>{t(recipe.benefit)} · {recipe.hours}h</small><small>{costList(recipe.cost, t)}</small></div>
                 <div className="sa-inline">
