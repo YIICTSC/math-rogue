@@ -788,3 +788,8 @@
  * control; the gold chevron replaces only the platform appearance. */
 .card-club .cc-search-tools label{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;}
 .card-club .cc-search-tools select{display:block;appearance:none;-webkit-appearance:none;inline-size:100%;max-inline-size:100%;min-inline-size:0;padding-inline-end:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background-color:#0b2433eb;background-image:linear-gradient(45deg,transparent 50%,#f1d191 50%),linear-gradient(135deg,#f1d191 50%,transparent 50%);background-repeat:no-repeat;background-position:right 15px center,right 9px center;background-size:6px 6px,6px 6px;}
+
+/* The long game chooser must account for its native vertical scrollbar
+ * on the first WebKit layout, not after the compact hero/room view grows.
+ * Reserve the existing scrollbar without changing the header or game panel. */
+.card-club:is(.cc-page-games,.cc-page-lobby:has(.cc-games)){overflow-y:scroll;}
