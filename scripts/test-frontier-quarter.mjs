@@ -90,6 +90,24 @@ for(const [width,height] of [[390,844],[844,390],[1200,850]]){
 }
 assert.equal(await p.locator('[data-ground]').count(),9);
 assert.equal(await p.locator('[data-ground=wire]').count(),1);
+// Keep the first walk sheet pending across a real one-cell move.
+const delayed='**/f2_walk.webp';
+let releaseWalk;
+const gate=new Promise(resolve=>{releaseWalk=resolve});
+await p.route(delayed,async route=>{await gate;await route.fallback()});
+const pending=p.waitForRequest(delayed);
+await p.evaluate(()=>window.renderScene(1,40,[],undefined,'f2'));
+await pending;
+await p.evaluate(()=>window.renderScene(1,41,[],undefined,'f2'));
+await p.waitForFunction(()=>document.querySelector('svg > g').getAnimations().length>0,undefined,{timeout:2000});
+assert.deepEqual(await p.evaluate(()=>['f2','f2_walk'].map(name=>{
+ const img=document.querySelector('image[href$="/'+name+'.webp"]');
+ return [getComputedStyle(img).opacity,img.getAnimations().length];
+})),[['1',0],['0',0]]);
+const loaded=p.waitForResponse(delayed);
+releaseWalk();
+await loaded;
+await p.unroute(delayed);
 await p.evaluate(()=>window.renderScene(0,20,[],19));
 await p.waitForFunction(()=>document.querySelectorAll('[data-ground=wire]').length===2);
 await p.getByText(/水たまり/).waitFor({timeout:2000});
@@ -172,7 +190,7 @@ for(const id of v.portraits){
  if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
 }
 await p.emulateMedia({reducedMotion:'no-preference'});
-for(const id of ['m1','f1']){
+for(const id of ['m1','f1','m2','f2']){
  await p.evaluate(id=>window.renderScene(0,41,[],undefined,id),id);
  const sprite=p.locator('image[href$="'+id+'_walk.webp"]');
  await sprite.evaluate(async el=>{
@@ -183,8 +201,8 @@ for(const id of ['m1','f1']){
  });
  await p.evaluate(id=>window.renderScene(3,40,[],undefined,id),id);
  await p.waitForFunction(id=>document.querySelector('image[href$="'+id+'_walk.webp"]')?.getAnimations().length>0,id,{timeout:2000});
- await p.evaluate(()=>window.renderScene(3,40,[],undefined,'m2'));
- await p.locator('image[href$="m2.webp"]').waitFor({state:'attached'});
+ await p.evaluate(()=>window.renderScene(3,40,[],undefined,'m3'));
+ await p.locator('image[href$="m3.webp"]').waitFor({state:'attached'});
  assert.equal(await sprite.count(),0);
  assert.equal(await field.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);
 }

@@ -9,7 +9,7 @@ import type { Local } from './ui';
 import { TERRAIN, type Terrain } from './frontierContent';
 
 export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
-const walkers = new Set(['m1','f1','m20']);
+const walkers = new Set(['m1','f1','m2','f2','m20']);
 const directional = new Set(quarterPortraits);
 
 const frames = {

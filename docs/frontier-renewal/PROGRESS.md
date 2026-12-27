@@ -90,3 +90,6 @@ m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納�
 
 ### 歩行 f1・m1
 各探索用立ち絵を ImageGen に参照し各16コマ追加。歩行画像のロード完了前は立ち絵を維持。交代でアニメーション解除。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で2人の歩行と途中交代を確認、node scripts/test-school-trpg-adventure.mjs 成功。歩行3/40。足の交替が弱い点、回線遅延時の実機確認、残り37人、全体ビルドは未完。
+
+### 歩行 f2・m2
+各立ち絵を参照して ImageGen で4方向各4コマ追加。SHOTS=/tmp node scripts/test-frontier-quarter.mjs に f2_walk 配信保留中の一歩で立ち絵の不透明度と歩行画像の非表示を確認する試験を追加。配信後の歩行、交代、node scripts/test-school-trpg-adventure.mjs 成功。歩行5/40。次は f3・m3（テスト交代先を更新）、左右の足運びと装備位置の整合、実機と全体ビルド。
