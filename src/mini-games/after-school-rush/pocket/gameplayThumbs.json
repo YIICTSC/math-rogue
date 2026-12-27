@@ -1252,5 +1252,29 @@
     "digest": "f14f3163620ad65e5189a789adc9d0bb2f763c90e7f4edeca04b92812d7a4fd2",
     "bytes": 694,
     "evidence": "Actual first filed hidden card after completing four unique edges, shared edge and partly revealed second folder, mobile cart visible."
+  },
+  "lab/pocket-instruction-sorting-desk": {
+    "file": "lab--pocket-instruction-sorting-desk.webp",
+    "digest": "ac79b6e903770f6a6bd327026b7276a348e6d2891bfccaa6f2cb6c874362d648",
+    "bytes": 3296,
+    "evidence": "Actual FIFO scheduler after two physical loads, next command 5/7 SWAP and real accepted sorted output page."
+  },
+  "yard/pocket-drifting-footbridge-relay": {
+    "file": "yard--pocket-drifting-footbridge-relay.webp",
+    "digest": "45427ac4e77c0691d8595d04e50a0c6c21d8147c06033cf920f8a4b511e7d75c",
+    "bytes": 1508,
+    "evidence": "Actual attached rider carried with conserved offset, opposite-flow transfer, first distinct mark and occupied folding support."
+  },
+  "lab/pocket-reopening-corridor-survey": {
+    "file": "lab--pocket-reopening-corridor-survey.webp",
+    "digest": "1d56a9e3c5757eb0eb629839cd3594adc5236ee4dcdc3dc99babf425d90c56b3",
+    "bytes": 558,
+    "evidence": "Actual traversable folding panel opened by consumed switch, first sampled mark and remaining live timer."
+  },
+  "yard/pocket-misfiled-specimen-recovery": {
+    "file": "yard--pocket-misfiled-specimen-recovery.webp",
+    "digest": "d1d20112ac0d993c8e338d0494d847b1d1bb030c34fd7df18fcf1168407d73e5",
+    "bytes": 736,
+    "evidence": "Actual moving cart has carried ID1 away from player, one real fault, awaiting different-shelf refile and recovery."
   }
 }

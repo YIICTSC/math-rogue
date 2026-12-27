@@ -3383,6 +3383,150 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "lab/pocket-instruction-sorting-desk",
+ "shell": ".instruction-sorting-desk",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-desk-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-desk-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual FIFO scheduler after two physical loads, next command 5/7 SWAP and real accepted sorted output page.",
+ "witness": {
+  "attr": "data-desk-loads",
+  "values": [
+   "2"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch213Replay": "instructiondesk"
+},
+ {
+ "id": "yard/pocket-drifting-footbridge-relay",
+ "shell": ".drifting-footbridge-relay",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-drift-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-drift-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual attached rider carried with conserved offset, opposite-flow transfer, first distinct mark and occupied folding support.",
+ "witness": {
+  "attr": "data-drift-marks",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch213Replay": "driftingbridge"
+},
+ {
+ "id": "lab/pocket-reopening-corridor-survey",
+ "shell": ".reopening-corridor-survey",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-fold-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-fold-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual traversable folding panel opened by consumed switch, first sampled mark and remaining live timer.",
+ "witness": {
+  "attr": "data-fold-found",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch213Replay": "reopeningfold"
+},
+ {
+ "id": "yard/pocket-misfiled-specimen-recovery",
+ "shell": ".misfiled-specimen-recovery",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-specimen-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-specimen-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual moving cart has carried ID1 away from player, one real fault, awaiting different-shelf refile and recovery.",
+ "witness": {
+  "attr": "data-specimen-cartheld",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch213Replay": "misfiledspecimen"
+},
+ {
  "id": "gym/pocket-air-tag-relay",
  "shell": ".air-tag-relay",
  "mode": "short",

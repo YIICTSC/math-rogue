@@ -1,0 +1,21 @@
+Misfiled Specimen Recovery / 置き直された標本の回収
+Learning Rogue original fictional school specimen-collection exercise.
+Rules reference: Cursed Mansion 1300, Claudio (ImMrShrike), Arduboy.
+https://github.com/ImMrShrike/Cursed-Mansion-1300/tree/9089962b1629109c5547519090742e1f947cb9ac
+Commit 9089962b1629109c5547519090742e1f947cb9ac
+Tree 73442937a1563502f62fe7acdfb0db4e4ed5991e
+README.md aa9e5a03b3877919084554a2e5480c846d425ed1
+LICENSE 0ad25db4bd1d86c452db3f9602ccdbe172438f52 (AGPL version 3)
+The author's published text describes collecting items and a roaming entity
+that takes an item carried by the player and hides it elsewhere.
+Only this general rule fact is referenced. The original is itself a demake
+of the commercial Atari 2600 Haunted House. No permission is assumed for
+that commercial work or any third-party expression.
+No source code, compiled ROM, map, room arrangement, character, text,
+artwork, sound, music or original branding from either work was accessed,
+copied or reproduced. No game binary or audiovisual material is needed.
+This is a separate, nonviolent, silent, independently authored paper
+specimen exercise. Item ownership, cart track, movement and drop rules,
+courses, geometry, scores, code, graphics and language are new.
+COPYING.txt preserves the exact upstream repository license for reference,
+not a claim of license for third-party works. No upstream code is included.

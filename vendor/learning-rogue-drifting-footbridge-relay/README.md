@@ -1,0 +1,2 @@
+# Drifting Footbridge Relay
+New fictional school water-table exercise. A carried paper rover inherits actual integer world-x displacement of its support. Hop interpolation, one input buffer, opposite-moving support transfer, finite occupied-triggered folding float, advancing inspection front, two independent evidence marks and real safe-pad arrival. Original C17 native/WASM, independent JS reference. No source game code, levels, ROM, graphics, names, commercial expression or audio.

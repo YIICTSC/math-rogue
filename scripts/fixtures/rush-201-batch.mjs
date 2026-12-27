@@ -1,4 +1,4 @@
-export const batch201NaturalSeeds=Object.freeze({"yard/pocket-restoring-floor-courier":{"0":188374,"1":42783,"2":329368,"3":119201,"4":57786,"5":403171,"6":66492,"7":351269},"yard/pocket-trolley-brake-trial":{"0":30614,"1":374207,"2":2009264,"3":197265,"4":1506570,"5":273875,"6":343964,"7":392893}});
+export const batch201NaturalSeeds=Object.freeze({"yard/pocket-restoring-floor-courier":{"0":350374,"1":678463,"2":226944,"3":76321,"4":774170,"5":726763,"6":941996,"7":373661},"yard/pocket-trolley-brake-trial":{"0":35710,"1":27551,"2":1268904,"3":623953,"4":297698,"5":109331,"6":459812,"7":239493}});
 import assert from 'node:assert/strict';
 import {unpackSoilAttrs,oracleSoil,assertSoil,PLANS,BOARDS,beginSoil} from './soil-link-survey-driver.mjs';
 
