@@ -196,6 +196,7 @@ try {
   await p.locator('[data-visit-kitchen]').tap();
   await p.locator('[data-trail-kitchen] summary').tap();
   await p.locator('[data-trail-kitchen] details[open]').waitFor();
+  if(width===1200)await reportView('kitchen',p.locator('[data-trail-kitchen]'));
   await p.locator('[data-back-trail]').tap();
   await p.locator('[data-trail="2"]').waitFor();
   await p.locator('[data-trail-rest]').tap();

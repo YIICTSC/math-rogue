@@ -407,12 +407,18 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <image href={assetUrl('sprites/frontier-quarter/'+(id>=4?'joins.png':'codex/cx-000001.png'))} width={1254} height={1254}/>
  </svg></g>)}</pattern>)}
  <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194Z"/></clipPath>
- <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="2"/></filter>
+ <mask id="trail-bank" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
+ <path d={shoreline(pond)} fill="white" filter="url(#trail-soft)"/>
+ </mask>
+ <mask id="trail-road" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
+ <path d={footpath(road)} strokeLinejoin="round" strokeLinecap="round" stroke="white" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
+ </mask>
  </defs>
  <g clipPath="url(#trail-land)">
  <rect width={480} height={326} fill={'url(#trail-'+ground+')'}/>
- <path d={footpath(road)} strokeLinejoin="round" strokeLinecap="round" stroke="url(#trail-2)" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
- <path d={shoreline(pond)} filter="url(#trail-soft)" fill="url(#trail-4)"/>
+ <rect width="480" height="326" fill="url(#trail-2)" mask="url(#trail-road)"/>
+ <rect width="480" height="326" fill="url(#trail-4)" mask="url(#trail-bank)"/>
  </g>
  {cells.map(i=>{
  const {x,y}=point(i);
