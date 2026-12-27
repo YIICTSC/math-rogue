@@ -1,0 +1,21 @@
+{
+  "id": "wt-000006",
+  "name": "庭師の道具棚",
+  "category": "furniture",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000006.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

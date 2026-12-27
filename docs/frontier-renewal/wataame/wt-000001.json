@@ -1,0 +1,21 @@
+{
+  "id": "wt-000001",
+  "name": "黄灯の街灯",
+  "category": "street",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000001.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
