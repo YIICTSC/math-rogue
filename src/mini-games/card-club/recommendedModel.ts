@@ -82,6 +82,7 @@ export const RECOMMENDED_GENRE_GROUPS=[
   ],
   "ids": [
    "ginrummy",
+   "yaniv",
    "500rummy",
    "jamaicankaluki",
    "canasta"
@@ -95,7 +96,6 @@ export const RECOMMENDED_GENRE_GROUPS=[
    "てふだ だしきり ゲーム"
   ],
   "ids": [
-   "yaniv",
    "newmarket"
   ]
  },

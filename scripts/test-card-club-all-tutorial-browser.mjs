@@ -23,7 +23,7 @@ try{
    const orig=window.Worker,requests=[],samples=[],starts=[],ends=[],active=new Set();
    window.__allGuideProof={requests,samples,starts,ends,overlap:0,device:0};
    class GuideWorker extends orig{
-    constructor(resource,options){super(resource,options);this.guideWorker=String(resource).includes('kotoba-chibi/worker.js')||String(resource).includes('kotoba-chibi/card-club-beginner-worker.js');this.workerPath=String(resource);if(this.guideWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let peak=0;for(let i=0;i<d.audio.length;i+=11)peak=Math.max(peak,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,peak});}else samples.push({failed:true});});}
+    constructor(resource,options){super(resource,options);this.guideWorker=String(resource).includes('kotoba-chibi/worker.js')||String(resource).includes('kotoba-chibi/card-club-beginner-worker-v2.js');this.workerPath=String(resource);if(this.guideWorker)this.addEventListener('message',e=>{const d=e.data;if(d?.audio?.length){let peak=0;for(let i=0;i<d.audio.length;i+=11)peak=Math.max(peak,Math.abs(d.audio[i]));samples.push({length:d.audio.length,sampleRate:d.sampleRate,peak});}else samples.push({failed:true});});}
     postMessage(data,...rest){if(this.guideWorker)requests.push({worker:this.workerPath,scope:data.accentScope,context:data.context,text:data.text,voice:data.voice,speed:data.speed});return super.postMessage(data,...rest);}
    }
    window.Worker=GuideWorker;
@@ -88,7 +88,7 @@ try{
    const a=await page.evaluate(()=>({scope:window.__allGuideProof.requests.at(-1)?.scope,sample:window.__allGuideProof.samples.at(-1)}));assert.equal(a.scope,'card-club-all');assert(a.sample.sampleRate===24000&&a.sample.peak>.01,id+' real PCM');
    const basics=await page.evaluate(id=>window.guideProof.beginner(id),id);
    let newStart=await page.evaluate(()=>window.__allGuideProof.requests.length);
-   for(const row of basics){const n=await page.evaluate(()=>window.__allGuideProof.starts.length);await d.locator('[data-tutorial-next]').click();assert.equal(await d.getAttribute('data-tutorial-step'),row.id);await page.waitForFunction(n=>window.__allGuideProof.starts.length>n,n,{timeout:25000});const request=await page.evaluate(()=>window.__allGuideProof.requests.at(-1));assert.equal(request.scope,'card-club-beginner');assert(request.worker.includes('card-club-beginner-worker.js'));assert.equal(request.context,row.text[0]);assert.equal(request.text,row.text[2]);}
+   for(const row of basics){const n=await page.evaluate(()=>window.__allGuideProof.starts.length);await d.locator('[data-tutorial-next]').click();assert.equal(await d.getAttribute('data-tutorial-step'),row.id);await page.waitForFunction(n=>window.__allGuideProof.starts.length>n,n,{timeout:25000});const request=await page.evaluate(()=>window.__allGuideProof.requests.at(-1));assert.equal(request.scope,'card-club-beginner');assert(request.worker.includes('card-club-beginner-worker-v2.js'));assert.equal(request.context,row.text[0]);assert.equal(request.text,row.text[2]);}
    const afterBasics=await page.evaluate(()=>window.__allGuideProof.requests.length);
    const before=await page.evaluate(()=>window.__allGuideProof.starts.length);
    await d.locator('[data-tutorial-next]').click();assert.equal(await d.getAttribute('data-tutorial-step'),'goal');
