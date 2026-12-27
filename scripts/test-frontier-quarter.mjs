@@ -21,12 +21,14 @@ window.test=()=>({
  hazard:plan(41,[],40,null,i=>i!==41),
  hidden:survey(seen,40).cells.includes(0)
 });
-createRoot(document.querySelector('main')).render(<QuarterSurvey floor={floor} cell={40} seen={seen} cleared={[]} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+const root=createRoot(document.querySelector('main'));
+window.renderScene=direction=>root.render(<QuarterSurvey field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={40} seen={seen} cleared={[]} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
 const p=await browser.newPage({hasTouch:true,isMobile:true});
-await p.route('**/*',r=>r.request().url().endsWith('ruins.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ruins.webp',contentType:'image/webp'}):r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'}));
+await p.route('**/*',r=>r.request().url().endsWith('m20.webp')?r.fulfill({path:'public/sprites/frontier-quarter/m20.webp',contentType:'image/webp'}):r.request().url().endsWith('ruins.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ruins.webp',contentType:'image/webp'}):r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'}));
 await p.goto('http://localhost/');
 await p.addScriptTag({content:outputFiles[0].text});
 const v=await p.evaluate(()=>window.test());
@@ -75,5 +77,12 @@ for(const [width,height] of [[390,844],[844,390],[1200,850]]){
  if(process.env.SHOTS)await p.waitForTimeout(350);
  if(process.env.SHOTS)await svg.screenshot({path:process.env.SHOTS+'/quarter-'+width+'.png'});
 }
+for(const direction of [0,1,2,3]){
+ await p.evaluate(d=>window.renderScene(d),direction);
+ const frame=[direction%2*256,Math.floor(direction/2)*256,256,256].join(' ');
+ await p.locator('svg[viewBox="'+frame+'"] > image[href$="m20.webp"]').waitFor({state:'attached'});
+}
+await p.getByRole('button',{name:'一人称'}).click();
+assert.equal(await p.evaluate(()=>window.exited),true);
 console.log('Projection, fog, trap routing, touch selection, zoom/reset passed');
 }finally{await browser.close()}

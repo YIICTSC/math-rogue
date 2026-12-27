@@ -14,13 +14,13 @@ const limits = (c:Camera): Camera => {
   return {x:48*(col-row),y:24*(col+row),zoom:clamp(c.zoom,0.5,3)};
 };
 
-export function useSurveyCamera(cell:number, select:(cell:number)=>boolean) {
+export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radius=390) {
   const svg=useRef<SVGSVGElement>(null);
   const [camera,setCamera]=useState(()=>home(cell));
   const pointers=useRef(new Map<number,Point>());
   const drag=useRef(false);
   const origin=useRef<Point>({x:0,y:0});
-  const size=390/camera.zoom;
+  const size=radius/camera.zoom;
   const scaleBy=(factor:number)=>setCamera(c=>limits({...c,zoom:c.zoom*factor}));
   useEffect(()=>{
     const el=svg.current;

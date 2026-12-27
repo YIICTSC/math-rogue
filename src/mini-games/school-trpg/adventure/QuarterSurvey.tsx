@@ -2,7 +2,7 @@ import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
 import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
-import { FEATURES, type Feature, type Floor } from './world';
+import { DIRECTIONS, FEATURES, type Feature, type Floor } from './world';
 import {project, survey} from './quarter';
 import type { Local } from './ui';
 
@@ -41,8 +41,9 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk}:{
+export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field}:{
   floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+  field?:{portrait:string; direction:number; exit:()=>void};
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
   const [goal,pick]=useState(cell);
@@ -56,10 +57,10 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk}:{
     if(!cells.includes(next)||!floor.open.has(next))return false;
     pick(next);
     return true;
-  });
+  },field?174:390);
   const label=t(['探索経路','Survey route','たんさくけいろ']);
-  return <section style={{gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
-    <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
+  return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
+    <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
       <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/></defs>
       {cells.map(i=>{
@@ -70,13 +71,28 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk}:{
       })}
       {cells.map(i=>{
         const p=project(i);
+        if(i===cell && field){
+          const frame=field.direction;
+          return <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            {field.portrait==='m20'
+              ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
+                  <image href={assetUrl('sprites/frontier-quarter/m20.webp')} width={512} height={512}/>
+                </svg>
+              : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
+          </g>;
+        }
         const id=i===cell?'beacon':floor.open.has(i)?active(i):'wall';
         if(!id)return null;
         const covers=id==='wall'&&cells.some(j=>j!==i&&(j===cell||j===goal||path.includes(j)||active(j))&&Math.abs(project(j).x-p.x)<55&&project(j).y<p.y&&p.y-project(j).y<=72);
         return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={covers?0.24:id==='wall'?0.72:1}><Sprite id={id}/></g>;
       })}
     </svg>
-    <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
+    {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
+      <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
+      <span style={{flex:1}}>{t(DIRECTIONS[field.direction])}</span>
+      {stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
+      <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
+    </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
         {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
           : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
@@ -90,6 +106,6 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk}:{
       <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} {...cameraButton(()=>scaleBy(0.8))}><ZoomOut size={20}/></button>
       <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
       <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['拡大','Zoom in'])} disabled={zoom>=3} {...cameraButton(()=>scaleBy(1.25))}><ZoomIn size={20}/></button>
-    </div>
+    </div>}
   </section>;
 }

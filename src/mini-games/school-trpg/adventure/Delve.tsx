@@ -427,6 +427,7 @@ export default function DelveView({
     d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
   const manual = Boolean(battle?.tactics);
+  const [quarter,setQuarter] = useState(false);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | null>(null);
@@ -593,7 +594,14 @@ export default function DelveView({
             cue={cue}
           />
         ) : (
-          <DungeonScene
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey
+            key={d.floor + '/' + d.cell}
+            field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false)}}
+            floor={floor} cell={d.cell} t={t}
+            seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
+            plan={target=>plannedWalk(s,target)}
+            walk={target=>{if(!blocked && !animating) send({type:'auto-walk',target})}}
+          /> : <DungeonScene
             s={s}
             floor={floor}
             t={t}
@@ -604,7 +612,7 @@ export default function DelveView({
             showStats={showStats}
           />
         )}
-        {!battle && (
+        {!battle && !quarter && (
           <aside className="sa-delve-overview" aria-hidden="true">
             <LabyrinthMap s={s} floor={floor} t={t} layout={layout} />
           </aside>
@@ -739,6 +747,9 @@ export default function DelveView({
         >
           {sheet === 'map' ? (
             <div className="sa-delve-map-detail">
+              <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
+                {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
+              </button>
               <QuarterSurvey
                 floor={floor} cell={d.cell} t={t}
                 seen={recordFor(s, d.floor).seen}
