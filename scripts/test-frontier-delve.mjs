@@ -26,7 +26,7 @@ function send(action){
  window.cell=s.delve?.cell;
  if(s.delve){
   window.mode=circuitAt(s)?.mode;
-  window.open=fieldFloor(s).open.has(ruinLayout(s.location,s.delve.floor).shortcut);
+  window.shortcutOpen=fieldFloor(s).open.has(ruinLayout(s.location,s.delve.floor).shortcut);
  }
  root.render(s.delve?<DelveView state={s} t={v=>v[0]} send={send} modalOpen={false}
   onCampViewChange={noop} declare={noop} showStats={noop}/>:<div>Returned</div>);
@@ -99,11 +99,11 @@ try {
   if(saving>0)await p.locator('[data-shortcut-saving="'+saving+'"]').waitFor();
   await tap('土地の記録を使う');
   await p.waitForFunction(()=>window.mode==='channel');
-  assert.equal(await p.evaluate(()=>window.open),saving>0);
+  assert.equal(await p.evaluate(()=>window.shortcutOpen),saving>0);
   await p.getByRole('group',{name:'仕掛けの設定'}).getByRole('button').nth(1).tap();
   await tap(/^切り替える/);
   await p.waitForFunction(()=>window.mode==='isolate');
-  assert.equal(await p.evaluate(()=>window.open),false);
+  assert.equal(await p.evaluate(()=>window.shortcutOpen),false);
   await p.close();
   console.log('PASS delve round trip',width,height);
  }
