@@ -757,3 +757,35 @@
     justify-self: end;
   }
 }
+
+.sa-map-board .sa-section-row {flex-wrap:wrap}
+.sa-map-board .sa-atlas-switch button {min-height:38px;padding:4px 8px;font-size:13px}
+.sa-nearby {
+  position:relative;
+  width:min(100%, 116cqh);
+  height:100%;
+  justify-self:center;
+  background:radial-gradient(ellipse,#33555188,transparent 72%);
+}
+.sa-app .sa-nearby .sa-town-piece {
+  position:absolute;transform:translate(-50%,-50%);
+  width:30%;height:46%;min-height:0;
+  padding:0;margin:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:end;
+  border:0;box-shadow:none;background:transparent;
+}
+.sa-town-piece .sa-town-model {
+  position:relative;height:100%;aspect-ratio:1;max-width:100%;
+  overflow:hidden;pointer-events:none;
+}
+.sa-town-piece .sa-town-model img {
+  position:absolute;width:300%;height:300%;max-width:none;max-height:none;
+}
+.sa-nearby .sa-town-piece > span:last-child,.sa-nearby .sa-town-piece > svg {
+  position:absolute;bottom:0;max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:#fff;background:#0b212bed;border-radius:7px;
+  font-size:12px;padding:2px 4px;
+}
+.sa-nearby .sa-town-piece[aria-pressed=true] .sa-town-model {filter:drop-shadow(0 0 4px #ffcf6b)}
+.sa-nearby .sa-town-piece[aria-pressed=true] > :last-child {background:#ffdf95;color:#132127}
+.sa-nearby .sa-town-piece[data-expedition] > :last-child {outline:2px solid #75e8db}

@@ -7,6 +7,7 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {WorldMap} from './Town';
 import DelveView from './Delve.tsx';
 import {adventureTransition as play} from './engine';
 import {defaultCharacter,startAdventure} from './state';
@@ -31,6 +32,19 @@ function send(action){
  root.render(s.delve?<DelveView state={s} t={v=>v[0]} send={send} modalOpen={false}
   onCampViewChange={noop} declare={noop} showStats={noop}/>:<div>Returned</div>);
 }
+window.travelMap=()=>{
+ const main=document.querySelector('main');
+ delete main.dataset.delve;
+ main.dataset.townView='map';
+ const render=()=>root.render(<WorldMap state={s} t={v=>v[0]} send={a=>{
+   s=play(s,a);
+   window.travelled=s.location.x!==start.x||s.location.y!==start.y;
+   render();
+   return true;
+ }}/>);
+ const start=s.location;
+ render();
+};
 window.visitFixture=which=>{
  const layout=ruinLayout(s.location,s.delve.floor);
  s={...s,delve:{...s.delve,cell:layout[which]}};
@@ -84,6 +98,17 @@ try {
   assert.equal(await p.evaluate(()=>window.cell),home);
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
+  await p.evaluate(()=>window.travelMap());
+  const pieces=p.locator('.sa-town-piece');
+  await pieces.first().waitFor();
+  assert.equal(await pieces.count(),5);
+  await pieces.first().locator('img').evaluate(img=>img.decode());
+  await p.getByRole('button',{name:'広域地図'}).tap();
+  assert.equal(await p.locator('.sa-map-tile').count(),25);
+  await p.getByRole('button',{name:'周辺の町'}).tap();
+  await pieces.first().tap();
+  await p.getByRole('button',{name:/ここへ向かう/}).tap();
+  await p.waitForFunction(()=>window.travelled);
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
   for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});

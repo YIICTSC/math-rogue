@@ -1,3 +1,4 @@
+import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
 import ScreenDialog from './ScreenDialog';
 import PanelNavigation from './PanelNavigation';
@@ -370,7 +371,11 @@ export function TownOverview({
   );
 }
 
+const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
 export function WorldMap({ state: s, send, t }: PanelProps) {
+  const [local, setLocal] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const nearby = local && !missing;
   const [code, setCode] = useState('');
   const [detail, setDetail] = useState<Address | null>(null);
   const [mark, setMark] = useState('');
@@ -412,14 +417,21 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
           <span className="sa-gold">
             {t(['訪れた町', 'Towns visited'])} {currentRealmTownCount}
           </span>
+          <div className="sa-atlas-switch">
+          {!missing && <button type="button" onClick={()=>{
+            if(!nearby) {setDetail(location);setMark(s.frontier.marks[addressKey(location)]?.label ?? '');}
+            setLocal(!local);
+          }}>{nearby ? t(['広域地図','Atlas','こういきちず']) : t(['周辺の町','Nearby towns','まわりの まち'])}</button>}
+          </div>
         </div>
-        <div className="sa-atlas" role="group" aria-label={t(['世界地図', 'World map'])}>
+        <div className={nearby?'sa-nearby':'sa-atlas'} role="group" aria-label={t(['世界地図', 'World map'])}>
           {cells.map((cell) => {
             const key = addressKey(cell);
             const here = sameAddress(cell, location);
             const rumored = Boolean(s.frontier.rumors[key]);
             const known = here || Boolean(s.knownTowns[key]) || rumored;
             const near = Math.abs(cell.x - location.x) + Math.abs(cell.y - location.y) === 1;
+            if(nearby && !near && !here)return null;
             const place = townAt(cell);
             const marked = target && sameAddress(target, cell) && (known || near);
             const researched = Boolean(s.fieldwork.histories[key]);
@@ -439,7 +451,11 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
               <button
                 type="button"
                 key={key}
-                className="sa-map-tile"
+                className={nearby?'sa-town-piece':'sa-map-tile'}
+                style={nearby?{
+                  left:(50+31*((cell.x-location.x)-(cell.y-location.y)))+'%',
+                  top:(50+24*((cell.x-location.x)+(cell.y-location.y)))+'%',
+                }:undefined}
                 data-known={known || near || undefined}
                 data-biome={known || near ? place.biome : undefined}
                 data-here={here || undefined}
@@ -454,6 +470,10 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                   setMark(s.frontier.marks[key]?.label ?? '');
                 }}
               >
+                {nearby && <span className="sa-town-model" aria-hidden="true">
+                  <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/towns.png')}
+                    style={{left:-(townFrame[place.biome]%3)*100+'%',top:-Math.floor(townFrame[place.biome]/3)*100+'%'}}/>
+                </span>}
                 {here ? (
                   <MapPin size={18} />
                 ) : known || near ? (
@@ -470,7 +490,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 ) : (
                   <span aria-hidden="true">·</span>
                 )}
-                {(here || near) && (
+                {!nearby && (here || near) && (
                   <small>
                     {cell.x}, {cell.y}
                   </small>
