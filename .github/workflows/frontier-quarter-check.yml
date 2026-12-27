@@ -13,6 +13,23 @@ concurrency:
   group: frontier-quarter-check
   cancel-in-progress: true
 jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@v4
+        with:
+          ref: 177086d68e4addd130c5cbe11cfd1d5a6c6c2300
+          path: incoming
+          persist-credentials: false
+          sparse-checkout: |
+            docs/frontier-renewal/wataame
+            public/sprites/frontier-quarter/wataame
+      - run: python -m pip install Pillow
+      - run: python scripts/frontier-proofs.py
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 45
