@@ -94,7 +94,7 @@ const CHRONICLE_TITLES: Text[] = [
 export const historyTitle = (place: Address) => CHRONICLE_TITLES[hash(addressKey(place) + '/chronicle') % CHRONICLE_TITLES.length];
 export const historyParts = (place: Address) => CHAPTERS[townAt(place).biome].map((copy, i) => ({ title: CHAPTER_TYPES[i], copy, bit: 1 << i }));
 
-type Layout = { device: number; inscription: number; shortcut: number };
+type Layout = { device: number; inscription: number; shortcut: number; savedMoves: number };
 const cache = new Map<string, Layout>();
 
 function distance(open: Set<number>, from: number, to: number) {
@@ -130,7 +130,7 @@ export function ruinLayout(place: Address, depth: number, floor = generateFloor(
       if (saving > savedMoves) { shortcut = cell; savedMoves = saving; }
     }
   }
-  const layout = { device: empty[0], inscription: empty[1], shortcut };
+  const layout = { device: empty[0], inscription: empty[1], shortcut, savedMoves: shortcut < 0 ? 0 : savedMoves };
   if (cache.size >= 128) cache.delete(cache.keys().next().value!);
   cache.set(key, layout);
   return layout;

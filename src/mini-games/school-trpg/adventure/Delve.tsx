@@ -425,6 +425,12 @@ export default function DelveView({
   const carved = s.frontier.alterations[`${address}/${d.floor}`]?.dug.length ?? 0;
   const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved]);
   const layout = useMemo(() => ruinLayout(s.location, d.floor), [address, d.floor]);
+  const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|undefined => {
+    if (i === layout.device) return 'device';
+    if (i === layout.inscription) return 'inscription';
+    if (setting === 'channel' && i === layout.shortcut) return 'shortcut';
+    return undefined;
+  };
   const fixture =
     d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
@@ -616,7 +622,7 @@ export default function DelveView({
             cue={cue}
           />
         ) : (
-          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome}
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
               step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
@@ -776,7 +782,7 @@ export default function DelveView({
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
-              <QuarterSurvey biome={town.biome}
+              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
                 floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
@@ -879,6 +885,7 @@ export default function DelveView({
                   send={send}
                   fixture={fixture}
                   shortcut={layout.shortcut >= 0}
+                  savedMoves={layout.savedMoves}
                   declare={declareFromMenu}
                 />
               ) : (
