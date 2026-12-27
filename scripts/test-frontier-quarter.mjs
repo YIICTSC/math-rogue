@@ -22,7 +22,7 @@ window.test=()=>({
  hidden:survey(seen,40).cells.includes(0)
 });
 const root=createRoot(document.querySelector('main'));
-window.renderScene=direction=>root.render(<QuarterSurvey field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={40} seen={seen} cleared={[]} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[])=>root.render(<QuarterSurvey field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -82,6 +82,21 @@ for(const direction of [0,1,2,3]){
  const frame=[direction%2*256,Math.floor(direction/2)*256,256,256].join(' ');
  await p.locator('svg[viewBox="'+frame+'"] > image[href$="m20.webp"]').waitFor({state:'attached'});
 }
+const field=p.getByRole('img',{name:'探索経路'});
+await field.evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100})));
+await p.waitForFunction(()=>document.querySelector('svg').viewBox.baseVal.width<231);
+const zoomWidth=await field.evaluate(el=>el.viewBox.baseVal.width);
+await p.evaluate(()=>window.renderScene(2,49));
+await p.getByText('床の仕掛け').waitFor({timeout:3000});
+const [cx,cy,w]=await field.evaluate(el=>{
+ const b=el.viewBox.baseVal;
+ return [b.x+b.width/2,b.y+b.height/2,b.width];
+});
+assert.equal(w,zoomWidth);
+assert(Math.abs(cx+48)<0.01 && Math.abs(cy-196)<0.01);
+assert.equal(await p.getByRole('button',{name:/移動/}).count(),0);
+await p.evaluate(()=>window.renderScene(2,49,[49]));
+await p.getByText('床の仕掛け').waitFor({state:'detached',timeout:3000});
 await p.getByRole('button',{name:'一人称'}).click();
 assert.equal(await p.evaluate(()=>window.exited),true);
 console.log('Projection, fog, trap routing, touch selection, zoom/reset passed');

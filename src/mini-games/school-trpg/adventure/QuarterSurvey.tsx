@@ -48,11 +48,13 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
 }) {
   const [goal,pick]=useState(cell);
 
+  React.useLayoutEffect(()=>pick(cell),[cell]);
   const {explored,cells}=survey(seen,cell);
   const path=goal===cell ? [] : plan(goal);
   const stop=path.at(-1);
   const partial=stop!==undefined && stop!==goal;
   const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
+  const underfoot=active(cell);
   const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
     if(!cells.includes(next)||!floor.open.has(next))return false;
     pick(next);
@@ -89,7 +91,10 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
     </svg>
     {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
-      <span style={{flex:1}}>{t(DIRECTIONS[field.direction])}</span>
+      <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
+        {t(DIRECTIONS[field.direction])}
+        {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
+      </span>
       {stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
       <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>

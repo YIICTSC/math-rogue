@@ -595,7 +595,7 @@ export default function DelveView({
           />
         ) : (
           quarter && !battle && sheet!=='map' ? <QuarterSurvey
-            key={d.floor + '/' + d.cell}
+            key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false)}}
             floor={floor} cell={d.cell} t={t}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}

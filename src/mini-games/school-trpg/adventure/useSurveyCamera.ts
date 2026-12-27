@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { SIDE } from './world';
 import { project, unproject } from './quarter';
 
@@ -20,6 +20,11 @@ export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radi
   const pointers=useRef(new Map<number,Point>());
   const drag=useRef(false);
   const origin=useRef<Point>({x:0,y:0});
+  useLayoutEffect(()=>{
+    // A move invalidates a gesture begun over the previous tile.
+    pointers.current.clear();
+    setCamera(c=>({...c,...project(cell)}));
+  },[cell]);
   const size=radius/camera.zoom;
   const scaleBy=(factor:number)=>setCamera(c=>limits({...c,zoom:c.zoom*factor}));
   useEffect(()=>{
