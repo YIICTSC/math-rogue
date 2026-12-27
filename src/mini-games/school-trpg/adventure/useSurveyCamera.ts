@@ -15,6 +15,7 @@ const limits = (c:Camera): Camera => {
 };
 
 export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radius=390) {
+  const world=useRef<SVGGElement>(null);
   const svg=useRef<SVGSVGElement>(null);
   const [camera,setCamera]=useState(()=>home(cell));
   const pointers=useRef(new Map<number,Point>());
@@ -39,14 +40,15 @@ export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radi
   },[]);
   const finish=(e:React.PointerEvent<SVGSVGElement>)=>{
     if(!pointers.current.delete(e.pointerId) || pointers.current.size || drag.current || e.type!=='pointerup')return;
-    const matrix=e.currentTarget.getScreenCTM();
+    // Include the tracking layer's current offset when tapping mid-step.
+    const matrix=world.current?.getScreenCTM();
     if(!matrix || distance(origin.current,{x:e.clientX,y:e.clientY})>6)return;
     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
     const target=unproject(p.x,p.y);
     if(target>=0 && select(target))setCamera(c=>({...c,...project(target)}));
   };
   return {
-    zoom:camera.zoom, scaleBy, reset:()=>setCamera(home(cell)),
+    world,zoom:camera.zoom, scaleBy, reset:()=>setCamera(home(cell)),
     bindings:{
       ref:svg,
       viewBox:[camera.x-size,camera.y-size*0.65-20,size*2,size*1.3].join(' '),

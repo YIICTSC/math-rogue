@@ -64,6 +64,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   field?:{portrait:string; direction:number; exit:()=>void};
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
+
   const [goal,pick]=useState(cell);
 
   React.useLayoutEffect(()=>pick(cell),[cell]);
@@ -79,16 +80,37 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
   const detail=surfaceName && forecast?.(goal,focus);
   const underfoot=active(cell);
-  const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
+  const {bindings,zoom,scaleBy,reset,world}=useSurveyCamera(cell,next=>{
     if(!cells.includes(next)||!floor.open.has(next))return false;
     pick(next);
     return true;
   },field?174:390);
+  const actor=React.useRef<SVGGElement>(null);
+  const previous=React.useRef(cell);
+  React.useLayoutEffect(()=>{
+    const from=project(previous.current), to=project(cell);
+    previous.current=cell;
+    const dx=to.x-from.x, dy=to.y-from.y;
+    if(!world.current || !actor.current || Math.abs(dx)!==48 || Math.abs(dy)!==24 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Counter-move the actor inside the tracking layer. Logical movement is instant.
+    const timing={duration:190,easing:'ease-in-out'};
+    const pan=world.current.animate([
+      {transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}
+    ],timing);
+    const step=actor.current.animate([
+      {transform:`translate(${-dx}px,${-dy}px)`},
+      {transform:`translate(${-dx/2}px,${-dy/2-3}px)`},
+      {transform:'translate(0,0)'}
+    ],timing);
+    return ()=>{pan.cancel();step.cancel()};
+  },[cell]);
   const label=t(['探索経路','Survey route','たんさくけいろ']);
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
       <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
+      <g ref={world}>
       {floors.map(i=>{
         const p=project(i);
         const kind=ground(i);
@@ -113,16 +135,19 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
         if(i===cell && field){
           const frame=field.direction;
           return <g key={i} transform={`translate(${p.x} ${p.y})`}>
-            {field.portrait==='m20'
+            <g ref={actor}>
+            {field.portrait==='m20'||field.portrait==='f1'
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
-                  <image href={assetUrl('sprites/frontier-quarter/m20.webp')} width={512} height={512}/>
+                  <image href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
                 </svg>
               : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
+            </g>
           </g>;
         }
         const id=i===cell?'beacon':active(i);
         return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
       })}
+      </g>
     </svg>
     {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
