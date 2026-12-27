@@ -9,6 +9,7 @@ export const supplies=['timber','ore','ore','relic'] as const;
 export const props: {id:number;file:string;name:Text;size:number;cost:number}[]=[
  {id:32,file:'sun-chair',name:['陽だまりの椅子','Sun chair','ひだまりの いす'],size:76,cost:2},
  {id:36,file:'bakery-sign',name:['パン屋の看板','Bakery sign','ぱんやの かんばん'],size:88,cost:1},
+ {id:40,file:'nest-apple',name:['巣箱のリンゴの木','Birdhouse apple tree','すばこの りんごのき'],size:108,cost:3},
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

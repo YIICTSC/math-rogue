@@ -126,7 +126,7 @@ try {
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
   assert.equal(await p.evaluate(()=>window.buildCheck()),10);
-  for(const id of [32,36]){
+  for(const id of [32,36,40]){
    await p.locator('[data-object="'+id+'"]').tap();
    for(let d=0;d<4;d++){
     const frame=p.locator('[data-frame="'+(id+d)+'"]');
@@ -134,7 +134,20 @@ try {
     assert.equal(await frame.getAttribute('viewBox'),[d%2,Math.floor(d/2),1,1].join(' '));
     if(!d)await frame.locator('image').evaluate(async el=>{
      const img=new Image();img.src=el.href.baseVal;await img.decode();
-     if(img.width!==img.height)throw Error('not square');
+     if(img.width!==img.height||img.width%2)throw Error('bad sheet');
+     const canvas=document.createElement('canvas');
+     canvas.width=canvas.height=64;
+     const ctx=canvas.getContext('2d');
+     const seen=new Set();
+     const half=img.width/2;
+     for(let k=0;k<4;k++){
+      ctx.clearRect(0,0,64,64);
+      ctx.drawImage(img,k%2*half,Math.floor(k/2)*half,half,half,0,0,64,64);
+      const pixels=ctx.getImageData(0,0,64,64).data;
+      if(pixels[3]>32||pixels[(32*64+32)*4+3]<128)throw Error('bad alpha');
+      seen.add(canvas.toDataURL());
+     }
+     if(seen.size!==4)throw Error('duplicate view');
     });
     await p.locator('[data-turn]').tap();
    }
