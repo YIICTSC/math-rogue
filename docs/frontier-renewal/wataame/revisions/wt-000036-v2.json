@@ -1,0 +1,36 @@
+{
+  "id": "wt-000036",
+  "name": "竹垣の低い柵",
+  "category": "garden",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000036-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7496012759170654
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-4f22d09b-33a7-4deb-bfac-da561439c297",
+  "sha256": "c812af4b85b65063f2d8bfc76288afa7948b2679b178f97222a2b3d799e37e4b",
+  "sourceFrameOrder": [
+    1,
+    2,
+    3,
+    0
+  ],
+  "revision": 2,
+  "revises": "6fb65493f9d4e353a1808d046f0f2408275e6f4bbc4bc58d6f7085fa5459cffe"
+}
