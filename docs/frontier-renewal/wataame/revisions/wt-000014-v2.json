@@ -1,0 +1,30 @@
+{
+  "id": "wt-000014",
+  "name": "野菜の育苗トレー",
+  "category": "garden",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000014-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.6858054226475279
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-aae061a3-6cfc-4337-afbe-059f75e2f1cb",
+  "sha256": "f037bcc16ea7aa9ab44d7fc9e07af6551cd88078788ef6cd6980f3a12317ff8e",
+  "revision": 2,
+  "revises": "737c30e6897e4c9359a90ca48bcbe7f3ea39006de0518c6f05ae8d52c5fb075e"
+}

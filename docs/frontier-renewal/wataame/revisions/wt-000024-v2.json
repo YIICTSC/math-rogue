@@ -1,0 +1,30 @@
+{
+  "id": "wt-000024",
+  "name": "陶工のろくろ",
+  "category": "craft",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000024-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.733652312599681
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-1c991073-9b5b-4ac0-b842-c4b9f3675a2b",
+  "sha256": "76927fede8addab0d99d19cc70d2d71e58b5f2691310686a0330600456f06c2c",
+  "revision": 2,
+  "revises": "70336cf4f2305f6c3e38eca0b5948ea681357347a4e28e8d6da8ad53deb17ec8"
+}

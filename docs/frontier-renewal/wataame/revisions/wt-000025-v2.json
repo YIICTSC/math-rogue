@@ -1,0 +1,36 @@
+{
+  "id": "wt-000025",
+  "name": "パンの木製陳列台",
+  "category": "shop",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000025-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7878787878787878
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-f500248b-aa27-4aea-9e43-77347de13d6e",
+  "sha256": "ad774942745450037239d4120e4d1b57b3a8fee950d25572bc16b4466ff6d051",
+  "sourceFrameOrder": [
+    1,
+    0,
+    3,
+    2
+  ],
+  "revision": 2,
+  "revises": "a0aeac05475b5b4dcffcc3fa72876cb0fb29cea69cf3ac3192917906ad4bbe9f"
+}

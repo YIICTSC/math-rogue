@@ -1,0 +1,36 @@
+{
+  "id": "wt-000029",
+  "name": "薪の収納台",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000029-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7432216905901117
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-a8fdf92d-ab7d-4a83-b967-bb21b730ecbd",
+  "sha256": "98ef51311873c2818037085e8a9666530e43604acea57d9496971909d28983ef",
+  "sourceFrameOrder": [
+    3,
+    0,
+    2,
+    1
+  ],
+  "revision": 2,
+  "revises": "25faa8051228bce37040616fcb1ec2c0a053df1638dd502f8af771fc53ea9122"
+}

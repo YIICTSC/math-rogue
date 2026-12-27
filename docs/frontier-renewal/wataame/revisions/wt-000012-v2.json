@@ -1,0 +1,30 @@
+{
+  "id": "wt-000012",
+  "name": "石造りの水飲み樋",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000012-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7416267942583732
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-95589328-189e-45a9-afba-4a4f1e601f13",
+  "sha256": "2a987a984cc5314e941186142367e6b08366dbb70c19601eee851ac7ed9531bf",
+  "revision": 2,
+  "revises": "80a2996df142899e31af90951c12f86db7a0f2052cee1e8f4478413ea554038f"
+}
