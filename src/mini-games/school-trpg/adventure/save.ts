@@ -1,3 +1,4 @@
+import {validPlot} from './plot';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
   SCHOOL_ADVENTURE_PENDING_KEY as PENDING,
@@ -105,7 +106,7 @@ function validSlot(slot: Adventure) {
     !slot.floors ||
     !slot.workshop ||
     !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||

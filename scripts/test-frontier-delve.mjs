@@ -7,6 +7,8 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {addressKey} from './world';
+import {canWalk} from './plot';
 import {WorldMap} from './Town';
 import DelveView from './Delve.tsx';
 import {adventureTransition as play} from './engine';
@@ -32,6 +34,22 @@ function send(action){
  root.render(s.delve?<DelveView state={s} t={v=>v[0]} send={send} modalOpen={false}
   onCampViewChange={noop} declare={noop} showStats={noop}/>:<div>Returned</div>);
 }
+window.buildCheck=()=>{
+ let a=startAdventure({...defaultCharacter(),name:'Hana',portrait:'f1'},'test-build');
+ const key=addressKey(a.location);
+ a.workshop[key]={level:1,planted:[]};
+ a.goods.timber=10;
+ const edit=(cell,piece)=>{a=play(a,{type:'plot',cell,piece})};
+ edit(7,2);
+ const pass=()=>canWalk(a.workshop[key].plot,12,7);
+ if(pass())throw Error('cliff');
+ edit(12,3);
+ if(!pass()||!canWalk(a.workshop[key].plot,7,12))throw Error('stairs');
+ edit(7,1);
+ if(pass())throw Error('wall');
+ edit(7,null);edit(12,null);edit(7,null);
+ return a.goods.timber;
+};
 window.travelMap=()=>{
  const main=document.querySelector('main');
  delete main.dataset.delve;
@@ -98,6 +116,7 @@ try {
   assert.equal(await p.evaluate(()=>window.cell),home);
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
+  assert.equal(await p.evaluate(()=>window.buildCheck()),10);
   await p.evaluate(()=>window.travelMap());
   const pieces=p.locator('.sa-town-piece');
   await pieces.first().waitFor();

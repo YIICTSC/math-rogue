@@ -93,6 +93,7 @@ export type Check = {
   inspiration: boolean;
 };
 export type Garden = {
+  plot?: number[][];
   level: number;
   planted: number[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -257,6 +258,7 @@ export type Action =
   | { type: 'trade'; good: Good; sell: boolean }
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
+  | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest' }
   | { type: 'craft'; recipe: Good | Slot }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }

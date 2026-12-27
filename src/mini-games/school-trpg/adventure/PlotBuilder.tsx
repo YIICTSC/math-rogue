@@ -1,0 +1,68 @@
+import React,{useState} from 'react';
+import {assetUrl} from '../../../utils/assetPaths';
+import {GOODS,type Text} from './content';
+import type {Garden,Adventure} from './state';
+import type {Local,Send} from './ui';
+import {canWalk,supports,costOf,resourceOf,frameOf,shapeOf,LIMIT} from './plot';
+
+const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
+const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
+const rise=[5,42,21,21];
+export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
+ const [walker,walk]=useState<number|null>(null);
+ const [cell,select]=useState(12);
+ const [mat,material]=useState(0);
+ const [part,shape]=useState(1);
+ const [flip,turn]=useState(false);
+ const [preview,show]=useState(true);
+ const piece=mat*4+part+(flip?16:0);
+ const top=home.plot?.[cell]??[];
+ const resource=resourceOf(piece);
+ const cost=costOf(piece);
+ const ok=supports(top,piece);
+ const can=ok&&s.goods[resource]>=cost;
+ const slots=Array.from({length:25},(_,i)=>({i,x:i%5,y:Math.floor(i/5)})).sort((a,b)=>a.x+a.y-b.x-b.y);
+ return <section className="sa-build-yard">
+ <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {cell%5+1},{Math.floor(cell/5)+1} · {top.length}/{LIMIT}</h3>
+ <button type="button" disabled={walker===null&&top.some(n=>shapeOf(n)===1)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
+ {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
+ <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}</div>
+ <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={part===i} onClick={()=>shape(i)}>{t(name)}</button>)}</div>
+ <div style={{overflow:'auto'}}>
+ <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
+ <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/buildkit.png')} width={1254} height={1254}/></defs>
+ {slots.map(({i,x,y})=>{
+   const stack=home.plot?.[i]??[];
+   const items=walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
+   let h=0;
+   return <g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>
+     <polygon points="-40,0 0,-20 40,0 0,20" fill={i===cell?(can?'#3b8069':'#8e4345'):'#1b3538'} stroke="#82958a"/>
+     {items.map((n,j)=>{
+       const f=frameOf(n),k=shapeOf(n),base=h;
+       h+=rise[k];
+       const ghost=j===stack.length;
+       return <g key={j} opacity={ghost?0.55:1} transform={`translate(0 ${-base}) scale(${n>=16?-1:1} 1)`}>
+        <svg x={-40} y={20-rise[k]-40} width={80} height={40+rise[k]} preserveAspectRatio="none" overflow="hidden"
+          viewBox={`${k*313.5+[30,34,9,7][k]} ${Math.floor(f/4)*313.5+[104,26,49,24][k]} ${[274,245,294,277][k]} ${[169,285,253,285][k]}`}>
+          <use href="#yard-kit"/>
+        </svg>
+       </g>
+     })}
+     {walker===i&&<svg x={-30} y={-h-52} width={60} height={60} viewBox="256 0 256 256" overflow="hidden">
+       <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={512} height={512}/>
+     </svg>}
+   </g>
+ })}
+ {slots.map(({i,x,y})=><polygon key={i} data-plot={i} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
+  transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke={i===cell?'#ffdc74':'transparent'} strokeWidth={2}
+  onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
+ </svg></div>
+ <div className="sa-inline">
+ <button type="button" aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>
+ <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
+ <button type="button" disabled={walker!==null||!can} onClick={()=>send({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
+ <button type="button" disabled={walker!==null||!top.length} onClick={()=>send({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
+ </div>
+ <small role="status">{!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ </section>
+}

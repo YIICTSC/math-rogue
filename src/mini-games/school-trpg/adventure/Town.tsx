@@ -1,3 +1,4 @@
+import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
 import ScreenDialog from './ScreenDialog';
@@ -890,6 +891,7 @@ export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: 
             </h2>
             {home ? (
               <>
+                <PlotBuilder home={home} s={s} send={send} t={t}/>
                 <p>
                   {t(['作業場', 'Workshop'])} Lv. {home.level} · {t(['畑', 'Plots'])}{' '}
                   {home.planted.length}/{home.level * 2}
