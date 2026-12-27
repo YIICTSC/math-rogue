@@ -247,6 +247,10 @@ for(const id of v.walkers){
        }
      });
      await field.screenshot({path:process.env.SHOTS+'/stride-'+id+'-'+direction+'.png'});
+     if(direction===1)for(const ms of [20,70,120,165]){
+       await field.evaluate((svg,t)=>svg.getAnimations({subtree:true}).forEach(a=>{a.currentTime=t}),ms);
+       await field.screenshot({path:process.env.SHOTS+'/cycle-'+id+'-'+ms+'.png'});
+     }
    }
  }
  await p.evaluate(()=>window.renderScene(3,41,[],undefined,'future'));

@@ -105,3 +105,6 @@ m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納�
 
 ### 歩行 f6・m6
 探索立ち絵から ImageGen で32コマを追加。WALK_SHOTS=f6,m6 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で指定者の移動110ms時点を4方向で保存可能にした。[Chromium 比較](stride6.webp)。13人208コマの検査と node scripts/test-school-trpg-adventure.mjs 成功。次は f7・m7。工具の左右や足運び、実機と全体ビルドは要確認。
+
+### 歩行 f7
+ImageGen で弓使い16コマ追加。m7 は利用上限で未生成。WALK_SHOTS=f7 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で南東の20/70/120/165msを撮影。[比較](cycle7.webp)。14人224コマと node scripts/test-school-trpg-adventure.mjs 成功。次はm7、足運び調整、実機とビルド。
