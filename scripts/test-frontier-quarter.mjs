@@ -213,6 +213,7 @@ for(const id of v.portraits){
  if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
 }
 await p.emulateMedia({reducedMotion:'no-preference'});
+assert.deepEqual(v.walkers,v.portraits);
 const sheets=readdirSync('public/sprites/frontier-quarter')
  .filter(name=>name.endsWith('_walk.webp')).map(name=>name.split('_')[0]);
 assert.deepEqual([...v.walkers].sort(),sheets.sort());

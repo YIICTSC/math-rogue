@@ -113,3 +113,7 @@ ImageGen で弓使い16コマ追加。m7 は利用上限で未生成。WALK_SHOT
 斜め視点を探索開始時の標準にした。隣接床をタップして「一歩進む」で未探索・遭遇・階段にも手動移動。罠・ルーンの退路制限と遠距離自動移動の危険回避は維持。戦闘は従来の戦闘画面。一人称へ切替後は地図から斜め視点へ戻れる。
 [探索画面](delve.webp)。SHOTS=/tmp node scripts/test-frontier-delve.mjs で実コンポーネントと遷移処理を Chromium 390×844、844×390、1200×850 で入場・一歩・引き返し・地上帰還。node scripts/test-frontier-quarter.mjs と node scripts/test-school-trpg-adventure.mjs 成功。守護者・階段への移動で従来操作と状態を比較。型検査・英語監査・省容量Webビルド（静的一括コピーとpre/post除外）・server:build 成功。依存同期と大きなチャンクの警告あり。
 全体は開発継続。歩行14/40、残りは方向別立ち絵で移動。次はm7。全編通し、実機、長時間、地域別素材と拠点は未完。
+
+## 斜め視点の歩行 40/40
+既存の方向別原画を参照してImageGenでm7〜19、f8〜20の26人を追加。4方向×4コマ、透過WebP。立ち絵と名簿を共通化。[6人のゲーム画面](walk40.webp)。
+WALK_SHOTS=m7,f8,m12,f15,m19,f20 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で全640コマの透過面積・接地、方向転換と交代を確認。前節のdelve、adventure、英語監査、省容量Web、serverビルドも成功。全コマの衣装細部や左右の足運びは目視精査の余地あり。次は探索画面で片手ズームを可能にする。

@@ -9,8 +9,7 @@ import type { Local } from './ui';
 import { TERRAIN, type Terrain } from './frontierContent';
 
 export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
-export const walkers = new Set(['m1','f1','m2','f2','m3','f3','m4','f4','m5','f5','m6','f6','f7','m20']);
-const directional = new Set(quarterPortraits);
+export const walkers = new Set(quarterPortraits);
 
 const frames = {
   puddle:0, ice:1, heat:2, steam:3, moss:4, wire:5, fire:6, resin:7, oil:8,
@@ -157,17 +156,17 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
           const frame=field.direction;
           return <g key={i} transform={`translate(${p.x} ${p.y})`}>
             <g ref={actor}>
-            {directional.has(field.portrait)
+            {walkers.has(field.portrait)
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
                   <image ref={idle} href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
-                  {walkers.has(field.portrait) &&
-                    <svg x={frame%2*256} y={Math.floor(frame/2)*256} width={256} height={256}
-                      overflow="hidden" viewBox={`0 ${frame*128} 128 128`}>
-                      <image key={field.portrait} ref={stride} opacity={0}
-                        onLoad={()=>{readyWalk.current=field.portrait}}
-                        onError={()=>{readyWalk.current=null}} width={512} height={512}
-                        href={assetUrl('sprites/frontier-quarter/'+field.portrait+'_walk.webp')}/>
-                    </svg>}
+
+                  <svg x={frame%2*256} y={Math.floor(frame/2)*256} width={256} height={256}
+                    overflow="hidden" viewBox={`0 ${frame*128} 128 128`}>
+                    <image key={field.portrait} ref={stride} opacity={0}
+                      onLoad={()=>{readyWalk.current=field.portrait}}
+                      onError={()=>{readyWalk.current=null}} width={512} height={512}
+                      href={assetUrl('sprites/frontier-quarter/'+field.portrait+'_walk.webp')}/>
+                  </svg>
                 </svg>
               : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
             </g>
