@@ -219,9 +219,15 @@ for(const id of v.walkers){
    }
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  });
- await p.evaluate(id=>window.renderScene(3,40,[],undefined,id),id);
- await p.waitForFunction(id=>document.querySelector('image[href$="'+id+'_walk.webp"]')?.getAnimations().length>0,id,{timeout:2000});
- await p.evaluate(()=>window.renderScene(3,40,[],undefined,'future'));
+ // Circle a square, turning before the previous stride ends.
+ for(const [direction,cell] of [[3,40],[0,31],[1,32],[2,41]]){
+   await p.evaluate(([d,c,id])=>window.renderScene(d,c,[],undefined,id),[direction,cell,id]);
+   await p.waitForFunction(([id,row])=>{
+     const image=document.querySelector('image[href$="/'+id+'_walk.webp"]');
+     return image?.ownerSVGElement.viewBox.baseVal.y===row && image.getAnimations().length===1;
+   },[id,direction*128],{timeout:2000});
+ }
+ await p.evaluate(()=>window.renderScene(3,41,[],undefined,'future'));
  await p.locator('image[href$="future.webp"]').waitFor({state:'attached'});
  assert.equal(await sprite.count(),0);
  assert.equal(await field.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);

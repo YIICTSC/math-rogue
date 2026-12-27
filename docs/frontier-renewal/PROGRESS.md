@@ -96,3 +96,6 @@ m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納�
 
 ### 歩行 f3・m3
 各探索立ち絵を ImageGen に参照し32コマを追加。SHOTS=/tmp node scripts/test-frontier-quarter.mjs は walkers とファイル一覧を照合し全登録者の歩行・途中交代と全112コマの不透明面積・足位置を検査。node scripts/test-school-trpg-adventure.mjs ともに成功。歩行7/40。次は f4・m4。左右脚の交替や装備の連続性は目視調整が必要。実機・全体ビルド未確認。
+
+### 歩行 f4・m4
+探索立ち絵から ImageGen で32コマを追加。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で9人144コマ検査、通行可能な41→40→31→32→41の連続移動で表示行とアニメーション数を確認。node scripts/test-school-trpg-adventure.mjs 成功。次は f5・m5。左右の足運び、楽器の形、実機、全体ビルドは要確認。
