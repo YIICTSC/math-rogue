@@ -24,3 +24,6 @@ Codexが方向判定を保留した素材の原画・個別台帳を保全する
 
 ## 2026-12-28 08:53 JST・WebP統合のCI診断（読み取りのみ）
 継続branch `730f841c04477ea497c43bce9024b5ea2d70a974`、CI [52189755645](https://github.com/YIICTSC/math-rogue/actions/runs/52189755645) の artwork、adventure、delve は成功したが、quarter testの168行で `data-masonry="academy"` を待ちタイムアウト。実装 `QuarterSurvey.tsx` は `codex/webp/joins.webp` と `codex/webp/masonry.webp` に変更済み、後者の onLoad が masonryReady を立てる。一方 `scripts/test-frontier-quarter.mjs` 43–46行のPlaywright routeは旧PNGと直下WebPのみ許可し、ネストしたWebP要求をHTMLで応答する。テスト単独実行も変換import未追加。Codex再開時の候補修正：冒頭に `import './frontier-webp.mjs';`（既存delve testと同じ）を追加し、`/sprites/frontier-quarter/codex/webp/(joins|masonry).webp` を確実に実ファイル `public` + URL path から `image/webp` として応答、従来のmasonryReady・壁・扉等の全アサーションを保持。全回帰・Web+serverビルド・CI完了後のみ64種のmain反映を判定。これは原因候補のコード照合であって、修正・実行は未実施。共有実装担当Codexが修正する。
+
+## 新規自然素材の通行属性
+wt-000073（キノコ群）/000075（葦群）は `collision: passable` の小型地表装飾。現行のplot.tsはpropsに通行属性がなく、`canWalk` が `owner(plot,from/to)>=0` と `n>=32` で全装飾の歩行を塞ぐ。したがって、passableを無断でsolidとして登録しない。Codexが明示的に `collision` を登録表へ採用し、歩行判定用と設置・回収用の占有判定を分離するまで保留。owner/fits/validPlotの既存衝突・複数マス・回収保護は維持し、canWalkではpassable装飾のみ例外にし、床の高さ/壁/階段の判定はそのまま。旧solidの保存互換、上を歩けること、設置重複を許さないこと、回収、非通行の壁と水、四方向を検証する。水上装飾は歩行可能床に変化させない。原画のreadyとゲーム登録は別である。
