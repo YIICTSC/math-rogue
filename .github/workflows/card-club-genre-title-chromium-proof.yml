@@ -1,0 +1,60 @@
+name: Card Club complete equivalent Chromium title proof
+on:
+  push:
+    branches: ['codex/card-club-beginner-genre-title-proof']
+permissions:
+  contents: read
+concurrency:
+  group: card-club-genre-title-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  old:
+    name: Original 39 unchanged — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club
+            public/sprites/after-school-poker/portraits
+            public/sprites/mini-game-titles
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: TUTORIAL_BROWSER=${{ matrix.browser }} node scripts/test-card-club-tutorial-browser.mjs
+      - name: Real default 42 chooser and three existing CPU games
+        run: node scripts/test-card-club-default-recommendations.mjs
+        env:
+          CARD_DEFAULT_ENGINE: ${{ matrix.browser }}
+          CARD_DEFAULT_PROOF: card-default-proof
+      - name: All 42 exact localized titles and unchanged actual Dou Dizhu table
+        if: matrix.browser == 'chromium'
+        run: node scripts/test-card-club-doudizhu-title.mjs
+      - name: Existing 26 recommended engine tables and CPU save regression
+        if: matrix.browser == 'chromium'
+        run: node scripts/test-recommended-card-club-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: default-recommended-${{ matrix.browser }}
+          path: card-default-proof
+          if-no-files-found: ignore
