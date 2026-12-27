@@ -1,3 +1,8 @@
+async function reportView(name,element){
+ if(process.env.GITHUB_ACTIONS!=='true')return;
+ const jpg=await element.screenshot({type:'jpeg',quality:82});
+ for(const chunk of jpg.toString('base64').match(/.{1,3000}/g))console.log('FrontierView-'+name+' '+chunk);
+}
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {existsSync} from 'node:fs';
@@ -56,8 +61,12 @@ window.buildCheck=()=>{
    if(plot[7][1]!==p.id+d||!validPlot(plot)||pass())throw Error('placement');
    edit(7,null);edit(7,null);
  }
+ const balance=a.goods.timber;
+ if(window.innerWidth>=1000){
+   edit(6,40);edit(8,37);edit(16,32);edit(18,2);edit(18,35);edit(23,3);
+ }
  root.render(<PlotBuilder home={a.workshop[key]} s={a} t={v=>v[0]} send={noop}/>);
- return a.goods.timber;
+ return balance;
 };
 window.travelMap=()=>{
  const main=document.querySelector('main');
@@ -129,7 +138,7 @@ try {
   for(const id of [32,36,40]){
    await p.locator('[data-object="'+id+'"]').tap();
    for(let d=0;d<4;d++){
-    const frame=p.locator('[data-frame="'+(id+d)+'"]');
+    const frame=p.locator('[data-frame="'+(id+d)+'"][opacity="0.55"]');
     await frame.waitFor();
     assert.equal(await frame.getAttribute('viewBox'),[d%2,Math.floor(d/2),1,1].join(' '));
     if(!d)await frame.locator('image').evaluate(async el=>{
@@ -152,6 +161,7 @@ try {
     await p.locator('[data-turn]').tap();
    }
   }
+  if(width===1200)await reportView('yard',p.locator('.sa-build-yard > div > svg').first());
   await p.evaluate(()=>window.travelMap());
   const pieces=p.locator('.sa-town-piece');
   await pieces.first().waitFor();

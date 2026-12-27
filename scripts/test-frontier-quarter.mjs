@@ -1,3 +1,8 @@
+async function reportView(name,element){
+ if(process.env.GITHUB_ACTIONS!=='true')return;
+ const jpg=await element.screenshot({type:'jpeg',quality:82});
+ for(const chunk of jpg.toString('base64').match(/.{1,3000}/g))console.log('FrontierView-'+name+' '+chunk);
+}
 import {readdirSync} from 'node:fs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -164,6 +169,7 @@ for(const biome of ["academy","coast","alpine","ember","sky","grove"]){
  assert.equal(await field.locator('[data-join=snow]').count(),biome==='alpine'?1:0);
  assert.equal(await field.locator('[data-gate]').count(),1);
  assert.equal(await field.locator('[data-gate]').getAttribute('data-masonry'),biome);
+ if(biome==='alpine')await reportView('alpine',field);
  if(process.env.REGION_SHOTS)await field.screenshot({path:process.env.REGION_SHOTS+"/floor-"+biome+".png"});
 }
 await p.evaluate(()=>window.renderScene(3,40,[60]));
