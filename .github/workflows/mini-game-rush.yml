@@ -34,6 +34,15 @@ on:
       - 'scripts/fixtures/rush-201-batch.mjs'
       - 'scripts/fixtures/rush-205-batch.mjs'
       - 'scripts/fixtures/rush-209-batch.mjs'
+      - 'scripts/fixtures/rush-213-batch.mjs'
+      - 'scripts/fixtures/rush-213-*-adapter.mjs'
+      - 'scripts/fixtures/instruction-desk-driver.mjs'
+      - 'scripts/fixtures/instruction-desk-reference.mjs'
+      - 'scripts/fixtures/drifting-footbridge-driver.mjs'
+      - 'scripts/fixtures/drifting-footbridge-reference.mjs'
+      - 'scripts/fixtures/reopening-corridor-survey-driver.mjs'
+      - 'scripts/fixtures/misfiled-specimen-driver.mjs'
+      - 'scripts/fixtures/misfiled-specimen-reference.mjs'
       - 'scripts/fixtures/rush-209-*-adapter.mjs'
       - 'scripts/fixtures/air-tag-driver.mjs'
       - 'scripts/fixtures/air-tag-reference.mjs'
@@ -695,7 +704,7 @@ jobs:
   regressions:
     name: Rush typecheck and existing regressions
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -759,6 +768,11 @@ jobs:
       - run: node --check scripts/fixtures/puddle-park-rush-driver.mjs
       - run: node --check scripts/fixtures/farkle-rush-driver.mjs
       - run: node scripts/test-atlas-touch.mjs
+      - name: Preserve the latest external Frontier core, quarter view and delve
+        run: |
+          node scripts/test-school-trpg-adventure.mjs
+          node scripts/test-frontier-quarter.mjs
+          node scripts/test-frontier-delve.mjs
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
 

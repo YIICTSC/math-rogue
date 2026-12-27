@@ -1,0 +1,10 @@
+.instruction-sorting-desk{width:100%;min-width:0;outline:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+.instruction-sorting-desk header{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.instruction-sorting-desk h1{font-size:clamp(13px,2.4vw,21px);line-height:1.15;margin:0;text-align:center}
+.instruction-sorting-desk figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.instruction-sorting-desk canvas{display:block;aspect-ratio:2/1;width:100%;height:auto;object-fit:contain;image-rendering:pixelated}
+.instruction-sorting-desk figcaption{font-size:clamp(10px,1.5vw,14px);line-height:1.25;text-align:center;max-width:min(95%,680px)}
+.instruction-sorting-desk footer{font-size:10px;text-align:center;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.instruction-sorting-desk .arduboy-control,.instruction-sorting-desk .arduboy-case-reset{touch-action:none;min-width:44px;min-height:44px}
+.instruction-sorting-desk .desk-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (orientation:landscape) and (max-height:420px){.instruction-sorting-desk header,.instruction-sorting-desk footer{line-height:1;font-size:9px}.instruction-sorting-desk h1{font-size:13px}.instruction-sorting-desk figcaption{font-size:10px;line-height:1.1}.instruction-sorting-desk{gap:2px}.instruction-sorting-desk figure{gap:2px}}

@@ -1,0 +1,6 @@
+Source: vendor/learning-rogue-reopening-corridor/fold.c
+Reproducible LLVM clang-19/lld-19 build: sh scripts/build-reopening-corridor-survey.sh
+Native proof: FOLD_NATIVE=1 sh scripts/build-reopening-corridor-survey.sh /tmp/fold-native
+Core and independent model: scripts/test-reopening-corridor-survey-core.mjs, scripts/fixtures/reopening-corridor-survey-driver.mjs
+Actual browser cabinet tests: scripts/test-reopening-corridor-survey-browser.mjs
+Only original source is compiled; no reference game media or source is required.

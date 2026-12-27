@@ -1,0 +1,373 @@
+name: Rush four cabinet host and asset proof (210–213)
+permissions:
+  contents: read
+concurrency:
+  group: rush-213-host-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-host:
+    name: Ordinary and Jikkuri actual host (${{ matrix.game }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        game:
+        - instructiondesk
+        - driftingbridge
+        - reopeningfold
+        - misfiledspecimen
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: ${{ matrix.game }}
+      QA_OUTPUT: tmp/rush-213-proof
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-213-browser.mjs
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-213-${{ matrix.game }}-real-cabinets
+        path: tmp/rush-213-proof/*.png
+        if-no-files-found: ignore
+  assets:
+    name: Actual LCD images, independent native proof and scoped Android manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      RUSH_THUMB_PROOF_OUTPUT: tmp/rush-213-images
+      DESK_ENGINE: chromium
+      DESK_PROOF: instruction-desk-proof
+      DRIFT_ENGINE: chromium
+      DRIFT_PROOF: drift-browser-proof
+      FOLD_ENGINE: chromium
+      FOLD_PROOF: fold-proof
+      SPECIMEN_ENGINE: chromium
+      SPECIMEN_PROOF: specimen-proof
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+        fetch-depth: 16
+        sparse-checkout: '.agents
+
+          src
+
+          build-tools
+
+          scripts
+
+          vendor/learning-rogue-drifting-footbridge-relay
+
+          vendor/learning-rogue-instruction-desk
+
+          vendor/learning-rogue-misfiled-specimen
+
+          vendor/learning-rogue-reopening-corridor
+
+          public/android-asset-pack-manifest.json
+
+          public/sprites/after-school-rush/gameplay-thumbs
+
+          public/sprites/frontier-quarter
+
+          public/fonts
+
+          public/arcade/instruction-sorting-desk
+
+          public/arcade/drifting-footbridge-relay
+
+          public/arcade/reopening-corridor-survey
+
+          public/arcade/misfiled-specimen-recovery
+
+          '
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: node scripts/test-rush-gameplay-thumbs.mjs
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+    - name: Exact pinned facts, native/WASM/reference and genuine Chromium LCD replays
+      run: "set -euo pipefail\norigin=https://raw.githubusercontent.com/Physics-Dude/AI_Arduboy/29037d782cc67ef80387fa5a92ea566fc1bbf6b9\nnode scripts/ci-fetch-pinned-github.mjs \"$origin/LICENSE\" -o \"$RUNNER_TEMP/instruction-desk-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$origin/README.md\" -o \"$RUNNER_TEMP/instruction-desk-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/instruction-desk-license\")\" = 0ad25db4bd1d86c452db3f9602ccdbe172438f52\ntest \"$(git hash-object \"$RUNNER_TEMP/instruction-desk-readme\")\" = 4c6464b00c947bb184c6e33bd3496a02b9e0035c\ncmp \"$RUNNER_TEMP/instruction-desk-license\" public/arcade/instruction-sorting-desk/COPYING.txt\nsh scripts/build-instruction-desk.sh \"$RUNNER_TEMP/instruction-desk.wasm\"\nsh scripts/build-instruction-desk.sh \"$RUNNER_TEMP/instruction-desk-repeat.wasm\"\ncmp \"$RUNNER_TEMP/instruction-desk.wasm\" \"$RUNNER_TEMP/instruction-desk-repeat.wasm\"\nDESK_NATIVE=1 sh scripts/build-instruction-desk.sh \"$RUNNER_TEMP/instruction-desk-native\"\
+        \nnode scripts/test-instruction-desk-native.mjs \"$RUNNER_TEMP/instruction-desk-native\" \"$RUNNER_TEMP/instruction-desk.wasm\"\nif [ -f public/arcade/instruction-sorting-desk/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/instruction-desk.wasm\" public/arcade/instruction-sorting-desk/core.wasm\nelse\n  printf 'DESK_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/instruction-desk.wasm\";printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/instruction-desk.wasm\"\ngit hash-object \"$RUNNER_TEMP/instruction-desk.wasm\"\n\nset -euo pipefail\nsh scripts/build-instruction-desk.sh \"$RUNNER_TEMP/instruction-desk-web.wasm\"\nif [ -f public/arcade/instruction-sorting-desk/core.wasm ]; then cmp \"$RUNNER_TEMP/instruction-desk-web.wasm\" public/arcade/instruction-sorting-desk/core.wasm; else export DESK_TEMP_WASM=\"$RUNNER_TEMP/instruction-desk-web.wasm\"; fi\nnode scripts/test-instruction-desk-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-instruction-sorting-desk.webp\nproof=instruction-desk-proof/lab--pocket-instruction-sorting-desk.webp\n\
+        test -s \"$proof\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$proof\"; else printf 'DESK_GAMEPLAY_WEBP=';base64 -w0 \"$proof\";printf '\\n'; fi\nsha256sum \"$proof\"\ngit hash-object \"$proof\"\n\ntest -s public/arcade/instruction-sorting-desk/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-instruction-sorting-desk.webp\ncmp instruction-desk-proof/lab--pocket-instruction-sorting-desk.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-instruction-sorting-desk.webp\n\nset -euo pipefail\noriginal=https://raw.githubusercontent.com/T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road/2344d8483b6b1d3e4928fc79cb7e328e808ca17d\nnode scripts/ci-fetch-pinned-github.mjs \"$original/LICENSE\" > \"$RUNNER_TEMP/upstream-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$original/README.md\" > \"$RUNNER_TEMP/upstream-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/upstream-license\")\" = 8506e4ad787540e7a5ce64fd91d5e62b27e3207f\ntest \"$(git hash-object\
+        \ \"$RUNNER_TEMP/upstream-readme\")\" = e2497b49ac885326f40c1a40fd5fd0e9de07d94d\ncmp \"$RUNNER_TEMP/upstream-license\" public/arcade/drifting-footbridge-relay/COPYING.txt\necho 'MIT documentary reference only; independent noncombat school water-table support rules. No upstream code, game layouts, art, audio or ROM imported.'\n\nset -euo pipefail\nsh scripts/build-drifting-footbridge-relay.sh \"$RUNNER_TEMP/drift.wasm\"\nsh scripts/build-drifting-footbridge-relay.sh \"$RUNNER_TEMP/drift-repeat.wasm\"\ncmp \"$RUNNER_TEMP/drift.wasm\" \"$RUNNER_TEMP/drift-repeat.wasm\"\nBRIDGE_NATIVE=1 sh scripts/build-drifting-footbridge-relay.sh \"$RUNNER_TEMP/drift-native\"\nnode scripts/test-drifting-footbridge-native.mjs \"$RUNNER_TEMP/drift-native\" \"$RUNNER_TEMP/drift.wasm\"\nif [ -f public/arcade/drifting-footbridge-relay/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/drift.wasm\" public/arcade/drifting-footbridge-relay/core.wasm\nelse\n  printf 'DRIFT_WASM_BASE64='; base64 -w0 \"$RUNNER_TEMP/drift.wasm\"\
+        ; printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/drift.wasm\"\ngit hash-object \"$RUNNER_TEMP/drift.wasm\"\n\nset -euo pipefail\nsh scripts/build-drifting-footbridge-relay.sh \"$RUNNER_TEMP/drift-screen.wasm\"\nif [ -f public/arcade/drifting-footbridge-relay/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/drift-screen.wasm\" public/arcade/drifting-footbridge-relay/core.wasm\nelse\n  export DRIFT_TEMP_WASM=\"$RUNNER_TEMP/drift-screen.wasm\"\nfi\nnode scripts/test-drifting-footbridge-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-drifting-footbridge-relay.webp\nproof=drift-browser-proof/yard--pocket-drifting-footbridge-relay.webp\ntest -s \"$proof\"\nif [ \"$DRIFT_ENGINE\" = chromium ]; then\n  if [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$proof\"; else printf 'DRIFT_GAMEPLAY_WEBP='; base64 -w0 \"$proof\"; printf '\\n'; fi\nfi\nsha256sum \"$proof\"\ngit hash-object \"$proof\"\n\ntest -s public/arcade/drifting-footbridge-relay/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-drifting-footbridge-relay.webp\n\
+        cmp drift-browser-proof/yard--pocket-drifting-footbridge-relay.webp public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-drifting-footbridge-relay.webp\n\nset -euo pipefail\nu=https://raw.githubusercontent.com/T-arg/ID-22-YUM-YUM/9a7974d22ad1b0f388c006c2ee893eedf5d744f6\nnode scripts/ci-fetch-pinned-github.mjs \"$u/LICENSE\" -o \"$RUNNER_TEMP/fold-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$u/README.md\" -o \"$RUNNER_TEMP/fold-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/fold-license\")\" = 552626b3f708381770aa99ec85a47f118791cdbc\ntest \"$(git hash-object \"$RUNNER_TEMP/fold-readme\")\" = a4233957e5c793eb6c3e7342063104198509936f\ncmp \"$RUNNER_TEMP/fold-license\" public/arcade/reopening-corridor-survey/COPYING.txt\ngrep -F a4233957e5c793eb6c3e7342063104198509936f public/arcade/reopening-corridor-survey/SOURCE.txt\nsh scripts/build-reopening-corridor-survey.sh \"$RUNNER_TEMP/fold.wasm\"\nsh scripts/build-reopening-corridor-survey.sh \"$RUNNER_TEMP/fold-repeat.wasm\"\
+        \ncmp \"$RUNNER_TEMP/fold.wasm\" \"$RUNNER_TEMP/fold-repeat.wasm\"\nFOLD_NATIVE=1 sh scripts/build-reopening-corridor-survey.sh \"$RUNNER_TEMP/fold-native\"\nnode scripts/test-reopening-corridor-survey-core.mjs \"$RUNNER_TEMP/fold-native\" \"$RUNNER_TEMP/fold.wasm\"\nif [ -f public/arcade/reopening-corridor-survey/core.wasm ]; then\n  cmp \"$RUNNER_TEMP/fold.wasm\" public/arcade/reopening-corridor-survey/core.wasm\nelse\n  printf 'FOLD_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/fold.wasm\";printf '\\n'\nfi\nsha256sum \"$RUNNER_TEMP/fold.wasm\"\ngit hash-object \"$RUNNER_TEMP/fold.wasm\"\n\nset -euo pipefail\nsh scripts/build-reopening-corridor-survey.sh \"$RUNNER_TEMP/fold-screen.wasm\"\nif [ -f public/arcade/reopening-corridor-survey/core.wasm ]; then cmp \"$RUNNER_TEMP/fold-screen.wasm\" public/arcade/reopening-corridor-survey/core.wasm; else export FOLD_TEMP_WASM=\"$RUNNER_TEMP/fold-screen.wasm\"; fi\nnode scripts/test-reopening-corridor-survey-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-reopening-corridor-survey.webp\n\
+        real=fold-proof/lab--pocket-reopening-corridor-survey.webp\ntest -s \"$real\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$real\"; else printf 'FOLD_GAMEPLAY_WEBP=';base64 -w0 \"$real\";printf '\\n';fi\nsha256sum \"$real\"\ngit hash-object \"$real\"\n\ntest -s public/arcade/reopening-corridor-survey/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-reopening-corridor-survey.webp\ncmp fold-proof/lab--pocket-reopening-corridor-survey.webp public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-reopening-corridor-survey.webp\n\nset -euo pipefail\nupstream=https://raw.githubusercontent.com/ImMrShrike/Cursed-Mansion-1300/9089962b1629109c5547519090742e1f947cb9ac\nnode scripts/ci-fetch-pinned-github.mjs \"$upstream/LICENSE\" -o \"$RUNNER_TEMP/specimen-reference-license\"\nnode scripts/ci-fetch-pinned-github.mjs \"$upstream/README.md\" -o \"$RUNNER_TEMP/specimen-reference-readme\"\ntest \"$(git hash-object \"$RUNNER_TEMP/specimen-reference-license\")\"\
+        \ = 0ad25db4bd1d86c452db3f9602ccdbe172438f52\ntest \"$(git hash-object \"$RUNNER_TEMP/specimen-reference-readme\")\" = aa9e5a03b3877919084554a2e5480c846d425ed1\ncmp \"$RUNNER_TEMP/specimen-reference-license\" public/arcade/misfiled-specimen-recovery/COPYING.txt\nsh scripts/build-misfiled-specimen.sh \"$RUNNER_TEMP/specimen.wasm\"\nsh scripts/build-misfiled-specimen.sh \"$RUNNER_TEMP/specimen-repeat.wasm\"\ncmp \"$RUNNER_TEMP/specimen.wasm\" \"$RUNNER_TEMP/specimen-repeat.wasm\"\nSPECIMEN_NATIVE=1 sh scripts/build-misfiled-specimen.sh \"$RUNNER_TEMP/specimen-native\"\nnode scripts/test-misfiled-specimen-native.mjs \"$RUNNER_TEMP/specimen-native\" \"$RUNNER_TEMP/specimen.wasm\"\nif [ -f public/arcade/misfiled-specimen-recovery/core.wasm ]; then cmp \"$RUNNER_TEMP/specimen.wasm\" public/arcade/misfiled-specimen-recovery/core.wasm; else printf 'SPECIMEN_WASM_BASE64=';base64 -w0 \"$RUNNER_TEMP/specimen.wasm\";printf '\\n';fi\nsha256sum \"$RUNNER_TEMP/specimen.wasm\"\ngit hash-object \"\
+        $RUNNER_TEMP/specimen.wasm\"\n\nset -euo pipefail\nsh scripts/build-misfiled-specimen.sh \"$RUNNER_TEMP/specimen-screen.wasm\"\nif [ -f public/arcade/misfiled-specimen-recovery/core.wasm ]; then cmp \"$RUNNER_TEMP/specimen-screen.wasm\" public/arcade/misfiled-specimen-recovery/core.wasm; else export SPECIMEN_TEMP_WASM=\"$RUNNER_TEMP/specimen-screen.wasm\";fi\nnode scripts/test-misfiled-specimen-browser.mjs\nthumb=public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-misfiled-specimen-recovery.webp\nreal=specimen-proof/yard--pocket-misfiled-specimen-recovery.webp\ntest -s \"$real\"\nif [ -f \"$thumb\" ]; then cmp \"$thumb\" \"$real\";else printf 'SPECIMEN_GAMEPLAY_WEBP=';base64 -w0 \"$real\";printf '\\n';fi\nsha256sum \"$real\"\ngit hash-object \"$real\"\n\ntest -s public/arcade/misfiled-specimen-recovery/core.wasm\ntest -s public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-misfiled-specimen-recovery.webp\ncmp specimen-proof/yard--pocket-misfiled-specimen-recovery.webp\
+        \ public/sprites/after-school-rush/gameplay-thumbs/yard--pocket-misfiled-specimen-recovery.webp\n"
+    - run: node scripts/test-rush-asset-manifest-scope.mjs f3a700074c71cd105f684424e12af49d7345523e --reconcile-frontier-quarter
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: rush-213-authentic-games-contact-sheet
+        path: 'tmp/rush-213-images/*.png
+
+          instruction-desk-proof/**/*.webp
+
+          drift-browser-proof/**/*.webp
+
+          fold-proof/**/*.webp
+
+          specimen-proof/**/*.webp
+
+          '
+        if-no-files-found: ignore
+  care-witness:
+    name: Established eight-round Care study and return proof (20-title shelf)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: node scripts/test-mini-game-rush-browser.mjs
+  prior-jikkuri:
+    name: Preserved earlier Jikkuri archive records and Balloon reseed
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=observatoryballoon node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=swingcloud node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=dividingpond node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=fivepath node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=bitsignal node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=specimenhoist node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-173-browser.mjs
+    - run: node scripts/test-rush-jikkuri-177-browser.mjs
+    - run: node scripts/test-rush-jikkuri-181-browser.mjs
+    - run: node scripts/test-rush-jikkuri-185-browser.mjs
+    - run: node scripts/test-rush-jikkuri-189-browser.mjs
+    - run: node scripts/test-rush-jikkuri-193-browser.mjs
+    - run: node scripts/test-rush-jikkuri-197-browser.mjs
+  prior-201-host:
+    name: Preserve all previous 201 wave real host routes (40)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=soillink node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=restoringfloor node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=foliagealbum node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=trolleybrake node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-201-browser.mjs
+  prior-205-host:
+    name: Preserve all previous 205 wave real host routes (40)
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=stackleap node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=hiddenglimmer node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=quickbuzz node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=forkednotebook node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-205-browser.mjs
+  prior-209-host:
+    name: Preserve all previous 209 wave real host routes (40)
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 11.19.0
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm exec playwright install --with-deps chromium
+    - run: POCKET_NATURAL_ONLY=airtag node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=walllatch node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=twostagelab node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: POCKET_NATURAL_ONLY=perimeterenvelope node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+    - run: node scripts/test-rush-jikkuri-209-browser.mjs
+  card-default-preserve:
+    name: Original 39, genre 42, beginner 31 and warm-cache speech — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club
+            public/sprites/after-school-poker/portraits
+            public/sprites/mini-game-titles
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: TUTORIAL_BROWSER=${{ matrix.browser }} node scripts/test-card-club-tutorial-browser.mjs
+      - name: Real default 42 chooser and three existing CPU games
+        run: node scripts/test-card-club-default-recommendations.mjs
+        env:
+          CARD_DEFAULT_ENGINE: ${{ matrix.browser }}
+          CARD_DEFAULT_PROOF: card-default-proof
+      - name: All 42 exact localized titles and unchanged actual Dou Dizhu table
+        if: matrix.browser == 'chromium'
+        run: node scripts/test-card-club-doudizhu-title.mjs
+      - name: Existing 26 recommended engine tables and CPU save regression
+        if: matrix.browser == 'chromium'
+        run: node scripts/test-recommended-card-club-browser.mjs
+      - name: Exact 104 playable guides, original 39 and latest genre data
+        if: matrix.browser == 'chromium'
+        run: |
+          node scripts/test-card-club-all-tutorial-data.mjs
+          node scripts/test-card-club-tutorial-data.mjs
+          node scripts/test-card-club-beginner-genre-data.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: default-recommended-${{ matrix.browser }}
+          path: card-default-proof
+          if-no-files-found: ignore
+      - run: node scripts/test-card-club-beginner-genre-browser.mjs
+        env:
+          TUTORIAL_BROWSER: ${{ matrix.browser }}
+          BEGINNER_PROOF: card-beginner-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: card-beginner-genre-${{ matrix.browser }}
+          path: card-beginner-proof
+          if-no-files-found: ignore
+  card-online-preserve:
+    name: Real online lobby default recommendations and three existing game pairs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            vendor
+            build-tools
+            public/kotoba-chibi
+            public/sprites/card-club
+            public/sprites/after-school-poker/portraits
+            public/sprites/mini-game-titles
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Three real local peer matches through the default browser chooser
+        run: CARD_DEFAULT_ONLINE=1 CARD_DEFAULT_PROOF=card-default-online node scripts/test-card-club-default-recommendations.mjs
+      - name: Existing recommended Poker and privacy/revision regression
+        run: CARD_RECOMMENDED_ONLINE=1 node scripts/test-recommended-card-club-browser.mjs
+      - name: Existing lobby discovery, nonrecommended search, CPU and voice regression
+        run: |
+          CHROMIUM_PATH="$(node --input-type=module -e 'import {chromium} from "playwright"; console.log(chromium.executablePath())')" node scripts/test-card-club-browser.mjs --lobby
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: default-recommended-real-peer-receipt
+          path: card-default-online
+          if-no-files-found: ignore
+
+'on':
+  push:
+    branches:
+    - codex/mini-game-rush-audio-visual-213-four-cabinet-batch
+  workflow_dispatch: null
