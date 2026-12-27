@@ -1,0 +1,35 @@
+import sharp from 'sharp';
+import {mkdir,readFile,stat,writeFile} from 'node:fs/promises';
+import {dirname} from 'node:path';
+import {build} from 'esbuild';
+import assert from 'node:assert/strict';
+
+// Read only registered props. Never rewrite the source artwork or its manifest.
+const {outputFiles}=await build({entryPoints:['src/mini-games/school-trpg/adventure/plot.ts'],bundle:true,write:false,format:'esm'});
+const {props}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+const root='public/sprites/frontier-quarter/';
+const ids=new Set([...props.map(p=>p.file),'buildkit','joins','masonry','towns',
+ 'codex/cx-000001','codex/cx-000002','codex/cx-000003']);
+let before=0,after=0;
+for(const id of ids){
+ const src=root+id+'.png', dst=root+'codex/webp/'+id+'.webp';
+ const info=await stat(src);
+ before+=info.size;
+ const cached=await stat(dst).catch(()=>null);
+ if(!cached||cached.mtimeMs<info.mtimeMs||process.env.CI){
+  const original=await readFile(src);
+  const encoded=await sharp(original).webp({lossless:true,effort:3}).toBuffer();
+  const decode=data=>sharp(data).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const a=await decode(original),b=await decode(encoded);
+  assert.equal(a.info.width,b.info.width,id);
+  assert.equal(a.info.height,b.info.height,id);
+  for(let i=0;i<a.data.length;i+=4){
+   if(a.data[i+3]!==b.data[i+3]||a.data[i+3]&&a.data.readUInt32LE(i)!==b.data.readUInt32LE(i))
+    throw Error('WebP pixel mismatch '+id+' '+i);
+  }
+  await mkdir(dirname(dst),{recursive:true});
+  await writeFile(dst,encoded);
+ }
+ after+=(await stat(dst)).size;
+}
+console.log('Frontier WebP',ids.size,before,after);

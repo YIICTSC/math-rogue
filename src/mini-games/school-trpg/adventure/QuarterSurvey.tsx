@@ -172,7 +172,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
       <defs>
-        <image id="fr-join-sheet" href={assetUrl('sprites/frontier-quarter/joins.png')} width={1254} height={1254}/>
+        <image id="fr-join-sheet" href={assetUrl('sprites/frontier-quarter/codex/webp/joins.webp')} width={1254} height={1254}/>
         <filter id="fr-soft" filterUnits="userSpaceOnUse" x="-480" y="-96" width="960" height="960">
           <feGaussianBlur stdDeviation="4"/>
         </filter>
@@ -186,7 +186,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
             <path d={d} fill="none" stroke="white" strokeLinecap="round" strokeWidth={kind==='snow'?34:51} filter="url(#fr-soft)"/>
           </mask>
         </React.Fragment>)}
-        <image id="frontier-masonry" href={assetUrl('sprites/frontier-quarter/masonry.png')}
+        <image id="frontier-masonry" href={assetUrl('sprites/frontier-quarter/codex/webp/masonry.webp')}
           width={1448} height={1086} onLoad={()=>setMasonryReady(true)} onError={()=>setMasonryReady(false)}/>
         <image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       <g ref={world}>

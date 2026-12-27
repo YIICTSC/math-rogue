@@ -106,3 +106,5 @@ scripts/lantern-war/__pycache__/
 assets/lantern-war/*.lock
 
 scripts/quiz-show/__pycache__/
+
+/public/sprites/frontier-quarter/codex/webp/

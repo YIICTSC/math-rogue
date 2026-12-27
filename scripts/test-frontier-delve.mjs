@@ -1,3 +1,4 @@
+import './frontier-webp.mjs';
 async function reportView(name,element){
  if(process.env.GITHUB_ACTIONS!=='true')return;
  const jpg=await element.screenshot({type:'jpeg',quality:82});

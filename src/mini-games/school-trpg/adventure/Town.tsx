@@ -434,7 +434,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const inn=t(['月灯りの宿','Moonlit Inn','つきあかりの やど']);
  const trade=t(['交易所','Trading post','こうえきじょ']);
  const town=t(['町の広場','Town square','まちの ひろば']);
- const sheet=(n:number)=>assetUrl('sprites/frontier-quarter/wataame/wt-'+String(n).padStart(6,'0')+'.png');
+ const sheet=(n:number)=>assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(n).padStart(6,'0')+'.webp');
  const prop=(n:number,x:number,y:number,size:number,frame=0)=><svg x={x-size/2} y={y-size} width={size} height={size} viewBox={`${frame%2} ${Math.floor(frame/2)} 1 1`} overflow="hidden" pointerEvents="none">
    <image width={2} height={2} href={sheet(n)}/>
  </svg>;
@@ -448,7 +448,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <svg viewBox="0 0 480 290" style={{display:'block',width:'100%',maxHeight:'54dvh',touchAction:'manipulation'}}>
  <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
  <g clipPath="url(#fr-court)">
- <image href={assetUrl('sprites/frontier-quarter/codex/cx-000001.png')} x={-4} y={-213} width={984} height={504} preserveAspectRatio="none"/>
+ <image href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000001.webp')} x={-4} y={-213} width={984} height={504} preserveAspectRatio="none"/>
  </g>
  {prop(64,237,113,110)}
  <svg x={52} y={40} width={150} height={150} viewBox="0 0 1 1" overflow="hidden" pointerEvents="none">
@@ -457,7 +457,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <rect data-market-stall="" role="button" tabIndex={0} aria-label={trade} x={58} y={48} width={138} height={136} fill="transparent" style={{cursor:'pointer'}}
  onClick={()=>approach('market')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approach('market')}}}/>
  <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);approach('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);approach('inn')}}}
- x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/cx-000003.png')}/>
+ x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000003.webp')}/>
  {prop(54,154,208,69)}{prop(53,303,201,85)}{prop(66,101,210,49)}{prop(65,363,209,54)}
  <svg pointerEvents="none" data-walker={x} x={x-45} y={151-Math.abs(x-240)/2} width={90} height={90} overflow="hidden" viewBox={`${facing%2} ${Math.floor(facing/2)} 1 1`}>
  <image opacity={target&&walkReady?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
@@ -510,7 +510,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
  <svg width="240" height="120" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
- <image href={assetUrl('sprites/frontier-quarter/'+(id>=4?'joins.png':'codex/cx-000001.png'))} width={1254} height={1254}/>
+ <image href={assetUrl('sprites/frontier-quarter/codex/webp/'+(id>=4?'joins.webp':'codex/cx-000001.webp'))} width={1254} height={1254}/>
  </svg></g>)}</pattern>)}
  <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194 56 171 10 148 102 102 148 125Z"/></clipPath>
  <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="2"/></filter>
@@ -541,9 +541,9 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  return <svg key={i} x={x-size/2} y={y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
  opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
- <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'nest-apple.png'))}/>
+ <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg>})}
- <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/cx-000002.png')}
+ <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
    style={{cursor:'pointer'}} onClick={openKitchen}
@@ -678,7 +678,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 }}
               >
                 {nearby && <span className="sa-town-model" aria-hidden="true">
-                  <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/towns.png')}
+                  <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')}
                     style={{left:-(townFrame[place.biome]%3)*100+'%',top:-Math.floor(townFrame[place.biome]/3)*100+'%'}}/>
                 </span>}
                 {here ? (

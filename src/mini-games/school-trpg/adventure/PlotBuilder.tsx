@@ -52,7 +52,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </div>}
  <div style={{overflow:'auto'}}>
  <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
- <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/buildkit.png')} width={1254} height={1254}/></defs>
+ <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')} width={1254} height={1254}/></defs>
  {slots.map(({i,x,y})=><g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>     <polygon points="-40,0 0,-20 40,0 0,20" fill={i===cell?(can?'#3b8069':'#8e4345'):'#1b3538'} stroke="#82958a"/></g>)}
  {slots.map(({i,x,y})=>{
    const stack=home.plot?.[i]??[];
@@ -70,7 +70,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
          return <svg key={j} data-frame={n} opacity={j===stack.length?0.55:1}
            x={20*(w-h)-prop.size*ax} y={10*(w+h-2)-base-prop.size*ay} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
-           <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+prop.file+'.png')}/>
+           <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/'+prop.file+'.webp')}/>
          </svg>
        }
        h+=rise[k];

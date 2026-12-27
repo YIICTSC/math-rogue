@@ -198,3 +198,6 @@ CI 52152798341 で4画面の台所往復とWeb・serverビルド成功。Frontie
 
 ## 庭で生産と販売
 素材 02de2a8b0fa1c106524c69849cf90f25f0346e4f のCI 52189237029で改訂を比較。27・31のv3と43,47,48,52,55,59,60のv2を登録（累計64）。39,44,61,67は後ろ姿の区別が弱く保留。庭の育苗トレーで収量+1（重複なし）、露店で穀物を時価売却。scripts/test-frontier-delve.mjs のgardenTripで播種、成熟時刻へ進めて収穫、売却、撤去を確認する。次は庭から町への出荷と生活連携。
+
+## 配信用WebP
+node scripts/frontier-webp.mjs で登録済み装飾・街・地形等を原寸の可逆WebPへ変換し、全画素のアルファと透明でない部分のRGBAを照合。生成先は public/sprites/frontier-quarter/codex/webp/。pnpm dev、各版のprebuild、探索テストで自動生成。原画と台帳は維持。直接viteを呼ぶ場合は先に変換する。配布物の原画除外は別途確認。
