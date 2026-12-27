@@ -1,8 +1,9 @@
+import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
 import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
 import { FEATURES, type Feature, type Floor } from './world';
-import {project, survey, unproject} from './quarter';
+import {project, survey} from './quarter';
 import type { Local } from './ui';
 
 const atlas=assetUrl('sprites/frontier-quarter/ruins.webp');
@@ -25,48 +26,70 @@ function Sprite({id}:{id:keyof typeof sprites}) {
   </svg>;
 }
 
-export default function QuarterSurvey({floor,cell,seen,cleared,t}:{
+// Chromium can suppress the compatibility click immediately after a pinch.
+// Use pointer release for direct touches and keep click for keyboard and mouse.
+function cameraButton(action:()=>void) {
+  return {
+    onPointerUp(e:React.PointerEvent<HTMLButtonElement>) {
+      if(e.pointerType!=='touch'||!e.isPrimary)return;
+      const box=e.currentTarget.getBoundingClientRect();
+      if(e.clientX>=box.left && e.clientX<=box.right && e.clientY>=box.top && e.clientY<=box.bottom)action();
+    },
+    onClick(e:React.MouseEvent<HTMLButtonElement>) {
+      if(e.detail===0 || (e.nativeEvent as PointerEvent).pointerType!=='touch')action();
+    },
+  };
+}
+
+export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk}:{
   floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+  plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
   const [goal,pick]=useState(cell);
-  const [zoom,setZoom]=useState(1.5);
-  const {explored,routes,cells}=survey(floor,seen,cleared,cell);
-  const path=routes.get(goal);
+
+  const {explored,cells}=survey(seen,cell);
+  const path=goal===cell ? [] : plan(goal);
+  const stop=path.at(-1);
+  const partial=stop!==undefined && stop!==goal;
   const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
-  const focus=project(goal);
-  const size=390/zoom;
+  const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
+    if(!cells.includes(next)||!floor.open.has(next))return false;
+    pick(next);
+    return true;
+  });
   const label=t(['探索経路','Survey route','たんさくけいろ']);
-  return <section style={{gridColumn:'1/-1',minWidth:0}}>
-    <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'manipulation'}}
-      viewBox={[focus.x-size,focus.y-size*0.65-20,size*2,size*1.3].join(' ')}
-      onClick={e=>{
-        const matrix=e.currentTarget.getScreenCTM();
-        if(!matrix)return;
-        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-        const next=unproject(point.x,point.y);
-        if(cells.includes(next)&&floor.open.has(next))pick(next);
-      }}>
+  return <section style={{gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
+    <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
+      {...bindings}>
       <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/></defs>
       {cells.map(i=>{
         const p=project(i);
         return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)?1:0.52}>
-          <Sprite id={path?.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/>
+          <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/>
         </g>;
       })}
       {cells.map(i=>{
         const p=project(i);
         const id=i===cell?'beacon':floor.open.has(i)?active(i):'wall';
         if(!id)return null;
-        const covers=id==='wall'&&cells.some(j=>j!==i&&(j===cell||j===goal||path?.includes(j)||active(j))&&Math.abs(project(j).x-p.x)<55&&project(j).y<p.y&&p.y-project(j).y<=72);
+        const covers=id==='wall'&&cells.some(j=>j!==i&&(j===cell||j===goal||path.includes(j)||active(j))&&Math.abs(project(j).x-p.x)<55&&project(j).y<p.y&&p.y-project(j).y<=72);
         return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={covers?0.24:id==='wall'?0.72:1}><Sprite id={id}/></g>;
       })}
     </svg>
     <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
-      <span aria-live="polite" style={{flex:1,fontSize:13}}>{goal===cell?t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう']):path?
-        [active(goal)?t(FEATURES[active(goal)!]):label,path.length+t(['歩',' steps','ほ'])].join(' · '):t(['経路未確認','Route unknown','みちが わかりません'])}</span>
-      <button type="button" aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} onClick={()=>setZoom(zoom-0.25)}><ZoomOut size={20}/></button>
-      <button type="button" aria-label={t(['現在地','Center on me'])} onClick={()=>{pick(cell);setZoom(1.5)}}><LocateFixed size={20}/></button>
-      <button type="button" aria-label={t(['拡大','Zoom in'])} disabled={zoom>=2} onClick={()=>setZoom(zoom+0.25)}><ZoomIn size={20}/></button>
+      <span aria-live="polite" style={{flex:1,fontSize:13}}>
+        {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
+          : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
+          : !path.length ? t(['自動移動できる道がありません','No automatic route','じどうで すすめません'])
+          : [partial ? t(['途中まで','Partway','とちゅうまで']) : active(goal) ? t(FEATURES[active(goal)!]) : label,
+            path.length+t(['歩',' steps','ほ'])].join(' · ')}
+      </span>
+      {stop!==undefined && <button type="button" style={{minHeight:44}} onClick={()=>walk(goal)}>
+        {t(['移動','Walk','いどう'])}
+      </button>}
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} {...cameraButton(()=>scaleBy(0.8))}><ZoomOut size={20}/></button>
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['拡大','Zoom in'])} disabled={zoom>=3} {...cameraButton(()=>scaleBy(1.25))}><ZoomIn size={20}/></button>
     </div>
   </section>;
 }

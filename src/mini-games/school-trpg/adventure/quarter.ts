@@ -1,4 +1,4 @@
-import { cellPoint, neighbor, SIDE, type Floor } from './world';
+import { cellPoint, neighbor, SIDE } from './world';
 
 export function project(cell:number, level=0) {
   const {x,y}=cellPoint(cell);
@@ -11,19 +11,16 @@ export function unproject(x:number,y:number,level=0) {
   return col>=0 && row>=0 && col<SIDE && row<SIDE ? row*SIDE+col : -1;
 }
 
-// Only reveal the same frontier as the paper map. Don't route through unresolved events.
-export function survey(floor:Floor, seen:number[], cleared:number[], start:number) {
-  const explored=new Set([...seen,start]);
-  const fringe=new Set(explored);
-  const adjacent=(cell:number)=>[0,1,2,3].map(i=>neighbor(cell,i)).filter(i=>i>=0);
-  for(const cell of explored) for(const next of adjacent(cell)) fringe.add(next);
-  const routes=new Map<number,number[]>([[start,[]]]);
-  for(const [cell,path] of routes) {
-    const event=floor.features[cell];
-    if(!explored.has(cell) || (event && !cleared.includes(cell) && ['runes','trap','guardian','pack'].includes(event))) continue;
-    for(const next of adjacent(cell)) {
-      if(floor.open.has(next) && !routes.has(next)) routes.set(next,[...path,next]);
+// Reveal only the same fringe as the existing paper map.
+export function survey(seen: number[], start: number) {
+  const explored = new Set([...seen, start]);
+  const fringe = new Set(explored);
+  for (const cell of explored) {
+    for (let dir = 0; dir < 4; dir++) {
+      const next = neighbor(cell, dir);
+      if (next >= 0) fringe.add(next);
     }
   }
-  return {explored,routes,cells:[...fringe].sort((a,b)=>project(a).y-project(b).y || a-b)};
+  const cells = [...fringe].sort((a,b) => project(a).y - project(b).y || a - b);
+  return { explored, cells };
 }

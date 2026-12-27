@@ -127,6 +127,17 @@ export function plannedWalk(s: Adventure, destination?: number) {
   const floor = fieldFloor(s);
   const record = s.floors[floorKey(s.location, d.floor)];
   if (!record) return [];
+  return walkRoute(floor, d, record, destination,
+    cell => !s.frontier.rules.safeWalk || terrainAt(s, cell, d.floor, floor) === 'floor');
+}
+
+export function walkRoute(
+  floor: Floor,
+  d: { cell: number; previous: number | null },
+  record: { seen: number[]; cleared: number[] },
+  destination: number | undefined,
+  passable: (cell: number) => boolean,
+) {
   const seen = new Set(record.seen);
   const avoid = (cell: number) => {
     const type = floor.features[cell];
@@ -143,7 +154,7 @@ export function plannedWalk(s: Adventure, destination?: number) {
       seen.has(from) &&
       (!avoid(from) || (from === d.cell && cell === d.previous)) &&
       !avoid(cell) &&
-      (!s.frontier.rules.safeWalk || terrainAt(s, cell, d.floor, floor) === 'floor'),
+      passable(cell),
   );
   const target = destination ?? [...paths.keys()].find((cell) => !seen.has(cell));
   if (target === undefined || (destination !== undefined && !seen.has(destination))) return [];
