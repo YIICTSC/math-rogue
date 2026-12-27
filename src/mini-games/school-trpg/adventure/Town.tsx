@@ -408,7 +408,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <svg width="240" height="120" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
  <image href={assetUrl('sprites/frontier-quarter/'+(id>=4?'joins.png':'codex/cx-000001.png'))} width={1254} height={1254}/>
  </svg></g>)}</pattern>)}
- <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194Z"/></clipPath>
+ <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194 56 171 10 148 102 102 148 125Z"/></clipPath>
  <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="2"/></filter>
  <mask id="trail-bank" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
  <path d={shoreline(pond)} fill="white" filter="url(#trail-soft)"/>
@@ -440,7 +440,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'nest-apple.png'))}/>
  </svg>})}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/cx-000002.png')}
-   x={6} y={42} width={104} height={104} role="button" tabIndex={0}
+   x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
@@ -455,7 +455,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <small>{timeLabel(s.time)}</small>
  </div>
- {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active">
+ {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active" style={{display:"flex",flexWrap:"wrap",gap:"4px 12px"}}>
    <strong>{t(mealRecipe(meal.id).name)} · {meal.until-s.time}h</strong>
    <small>{t(mealRecipe(meal.id).benefit)}</small>
  </div>}
