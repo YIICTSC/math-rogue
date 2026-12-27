@@ -6,12 +6,15 @@ root = Path('incoming')
 sheet = Image.new('RGB', (960, 18*94), '#414756')
 draw = ImageDraw.Draw(sheet)
 count = 0
+page = 0
 def emit():
+    global page
+    page += 1
     buf = io.BytesIO()
     sheet.save(buf, 'JPEG', quality=87)
     data = base64.b64encode(buf.getvalue()).decode()
     for start in range(0,len(data),3000):
-        print('FrontierSheet',count,data[start:start+3000])
+        print('FrontierSheet',page,data[start:start+3000])
     draw.rectangle((0,0,*sheet.size),fill='#414756')
 
 def blob(path):
