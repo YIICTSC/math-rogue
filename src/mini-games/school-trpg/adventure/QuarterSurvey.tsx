@@ -1,7 +1,7 @@
 import { TERRAIN, type Terrain } from "./frontierContent";
 import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
-import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
+import { Cog, ScrollText, Signpost, LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
 import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
 import {project, survey, wallEdges} from './quarter';
@@ -72,7 +72,8 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+export default function QuarterSurvey({landmarksAt,biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+  landmarksAt?:(cell:number)=>'device'|'inscription'|'shortcut'|undefined;
   biome:Biome; floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
   terrain:(cell:number)=>Terrain; scouted?:number;
@@ -91,7 +92,13 @@ export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk
   const stop=path.at(-1);
   const partial=stop!==undefined && stop!==goal;
   const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
-  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)).map(i=>project(i));
+  // Match the paper map: only the visited floor and its one-cell fringe.
+  const marker=(i:number)=>floors.includes(i) ? landmarksAt?.(i) : undefined;
+  const selected=marker(goal);
+  const markerName=(kind:NonNullable<typeof selected>)=>kind==='device'
+    ? t(['仕掛け','Mechanism','しかけ'])
+    : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : t(['近道','Shortcut','ちかみち']);
+  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)).map(i=>project(i));
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
   const focus=ground(goal);
   const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
@@ -185,7 +192,17 @@ export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk
           </g>;
         }
         const id=i===cell?'beacon':active(i);
-        return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
+        const kind=marker(i);
+        if(!kind || i===cell) return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
+        const Icon=kind==='device' ? Cog : kind==='inscription' ? ScrollText : Signpost;
+        return <g key={i} transform={`translate(${p.x} ${p.y})`}>
+          {id && <Sprite id={id}/>}
+          <g data-landmark={kind} pointerEvents="none" transform={id?'translate(9 -18)':'translate(-10 -13)'}>
+            <title>{markerName(kind)}</title>
+            <Icon size={20} strokeWidth={4} color="#10242e"/>
+            <Icon size={20} color={kind==='shortcut'?'#8afae5':'#ffdf95'}/>
+          </g>
+        </g>;
       })}
       </g>
     </svg>
@@ -196,7 +213,7 @@ export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk
       </div>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
       <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
-        {t(DIRECTIONS[field.direction])}{surfaceName && ' · '+surfaceName}
+        {t(DIRECTIONS[field.direction])}{selected && ' · '+markerName(selected)}{surfaceName && ' · '+surfaceName}
         {detail && <span style={{display:'block',color:'#ffdfa2'}}>{detail}</span>}
         {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
       </span>
@@ -207,6 +224,7 @@ export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
         {surfaceName && <strong style={{display:'block'}}>{surfaceName} · {detail}</strong>}
+        {selected && markerName(selected)+' · '}
         {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
           : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
           : !path.length ? t(['自動移動できる道がありません','No automatic route','じどうで すすめません'])
