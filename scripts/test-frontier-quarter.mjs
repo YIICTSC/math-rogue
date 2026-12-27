@@ -33,6 +33,7 @@ try {
 const p=await browser.newPage({hasTouch:true,isMobile:true});
 await p.route('**/*',r=>{
  const file=new URL(r.request().url()).pathname;
+ if(file==='/sprites/school-adventure/future.webp')return r.fulfill({path:'public/sprites/school-adventure/f20.webp',contentType:'image/webp'});
  if(/^\/sprites\/(frontier-quarter|school-adventure)\/\w+\.webp$/.test(file))
    return r.fulfill({path:'public'+file,contentType:'image/webp'});
  return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'});
@@ -153,8 +154,8 @@ for(const id of v.portraits){
  }
  if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
 }
-await p.evaluate(()=>window.renderScene(1,41,[],undefined,'f20'));
-await p.locator('image[href$="school-adventure/f20.webp"]').waitFor({state:'attached',timeout:2000});
+await p.evaluate(()=>window.renderScene(1,41,[],undefined,'future'));
+await p.locator('image[href$="school-adventure/future.webp"]').waitFor({state:'attached',timeout:2000});
 await p.getByRole('button',{name:'一人称'}).click();
 assert.equal(await p.evaluate(()=>window.exited),true);
 console.log('Projection, fog, trap routing, touch selection, zoom/reset passed');

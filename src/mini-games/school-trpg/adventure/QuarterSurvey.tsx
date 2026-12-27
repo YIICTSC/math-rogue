@@ -8,7 +8,7 @@ import type { Local } from './ui';
 
 import { TERRAIN, type Terrain } from './frontierContent';
 
-export const quarterPortraits = ['f1','f2','f3','f4','f5','f6','f7','f8','f9','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','f10','f11','f12','f13','m20'];
+export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
 const directional = new Set(quarterPortraits);
 
 const frames = {

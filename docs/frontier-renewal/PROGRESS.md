@@ -81,3 +81,6 @@
 
 ### 方向別立ち絵 第3組
 school-adventure の m9〜12、f10〜13 の原画を参照。ImageGen 2シートを4方向に分割して足元を揃え、探索画面に登録。計26/40人。[Chromium 描画](actors3.webp)を確認。SHOTS=/tmp node scripts/test-frontier-quarter.mjs と node scripts/test-school-trpg-adventure.mjs が成功。次は m13〜19、f14〜20 と未登録時テスト対象の変更。動作差分、全体ビルド、実機検証は残る。
+
+### 方向別立ち絵 第4組
+school-adventure 原画 m13〜19、f14〜20 を参照し ImageGen 4シートから56コマを追加。f18〜20 は外周の白背景を除去。全40人の探索用立ち絵4方向が登録済み。[Chromium 描画](actors4.webp)。未登録の代替表示はテスト用 future で確認。SHOTS=/tmp node scripts/test-frontier-quarter.mjs と node scripts/test-school-trpg-adventure.mjs 成功。次は歩行中の動作差分と操作連携。左右での持ち物の整合、全体ビルド、実機検証は未完。
