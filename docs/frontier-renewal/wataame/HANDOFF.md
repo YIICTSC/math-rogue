@@ -21,3 +21,6 @@ wt-000023 機織り台、wt-000039 三脚低椅子、wt-000046 ベッドの前�
 
 ## 方向再検品用の改訂版（v2 以降）
 Codexが方向判定を保留した素材の原画・個別台帳を保全する。新規の別版原画は `public/sprites/frontier-quarter/wataame/revisions/wt-000012-v2.png`、別版台帳は `docs/frontier-renewal/wataame/revisions/wt-000012-v2.json` のように保存する。台帳の `id` は従来の wt-000012、`revision` は2、`revises` は旧原画のSHA256、ほかの属性とSHA256は新版原画に対応する。別版は新種でも新保存IDでもない。既存台帳の `revisionCandidate` は新版台帳への参照であり、既存の `path`/`sha256` と原画は変更しない。現行 `scripts/frontier-proofs.py` は旧wt-*.jsonのみ・旧PNG名を厳密検査するので、Codexが別版台帳のスキャン、同IDの新版選択、SHA検査と4方向比較を追加し、採用後に実装側の登録を更新する。既に登録された版を勝手に差し替えない。旧版原画と台帳は消さない。
+
+## 2026-12-28 08:53 JST・WebP統合のCI診断（読み取りのみ）
+継続branch `730f841c04477ea497c43bce9024b5ea2d70a974`、CI [52189755645](https://github.com/YIICTSC/math-rogue/actions/runs/52189755645) の artwork、adventure、delve は成功したが、quarter testの168行で `data-masonry="academy"` を待ちタイムアウト。実装 `QuarterSurvey.tsx` は `codex/webp/joins.webp` と `codex/webp/masonry.webp` に変更済み、後者の onLoad が masonryReady を立てる。一方 `scripts/test-frontier-quarter.mjs` 43–46行のPlaywright routeは旧PNGと直下WebPのみ許可し、ネストしたWebP要求をHTMLで応答する。テスト単独実行も変換import未追加。Codex再開時の候補修正：冒頭に `import './frontier-webp.mjs';`（既存delve testと同じ）を追加し、`/sprites/frontier-quarter/codex/webp/(joins|masonry).webp` を確実に実ファイル `public` + URL path から `image/webp` として応答、従来のmasonryReady・壁・扉等の全アサーションを保持。全回帰・Web+serverビルド・CI完了後のみ64種のmain反映を判定。これは原因候補のコード照合であって、修正・実行は未実施。共有実装担当Codexが修正する。
