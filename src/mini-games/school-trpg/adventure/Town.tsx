@@ -1,3 +1,4 @@
+import {trails,trailPoint,beside,shoreline,footpath} from './trails';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -382,11 +383,17 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const timeLabel=(time:number)=>t(['第'+dayAt(time)+'日','Day '+dayAt(time),dayAt(time)+'にちめ'])+' '+hourAt(time)+':00';
  const biome=townAt(s.location).biome;
  const ground=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
- const trees=[1,5,6,15,19];
- const pond=[3,4,9];
+ const {trees,pond,road}=trails[biome];
  const cells=Array.from({length:25},(_,i)=>i);
- const point=(i:number)=>({x:240+46*(i%5-Math.floor(i/5)),y:102+23*(i%5+Math.floor(i/5))});
- const adjacent=(i:number)=>Math.abs(i%5-cell%5)+Math.abs(Math.floor(i/5)-Math.floor(cell/5))===1;
+ const point=trailPoint;
+ const adjacent=(i:number)=>beside(cell,i);
+ const [kitchen,visit]=useState(false);
+ if(kitchen)return <section className="sa-panel" data-trail-kitchen="" style={{overflow:'auto',maxHeight:'100%'}}>
+ <div className="sa-section-row"><h2>{t(['町の台所','Town kitchen','まちの だいどころ'])}</h2>
+ <button type="button" data-back-trail="" onClick={()=>visit(false)}>{t(['探索に戻る','Back to trail','たんけんに もどる'])}</button></div>
+ <p>{GOOD_IDS.filter(id=>MEAL_IDS.some(m=>id in mealRecipe(m).cost)).map(id=>t(GOODS[id].name)+' ×'+s.goods[id]).join(' · ')}</p>
+ <RegionalKitchen state={s} send={send} t={t}/>
+ </section>;
  const activity=pond.some(adjacent)?'fish':trees.some(adjacent)?'forage':'gather';
  const task=ACTIVITIES[activity];
  return <section className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
@@ -404,8 +411,8 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  </defs>
  <g clipPath="url(#trail-land)">
  <rect width={480} height={326} fill={'url(#trail-'+ground+')'}/>
- <path d="M0 215 Q130 235 240 194 T480 180" stroke="url(#trail-2)" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
- <path d="M333 151 Q300 167 359 187 T401 224 Q451 233 483 190L350 119Z" fill="url(#trail-4)"/>
+ <path d={footpath(road)} strokeLinejoin="round" strokeLinecap="round" stroke="url(#trail-2)" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
+ <path d={shoreline(pond)} filter="url(#trail-soft)" fill="url(#trail-4)"/>
  </g>
  {cells.map(i=>{
  const {x,y}=point(i);
@@ -432,6 +439,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ <button type="button" data-visit-kitchen="" onClick={()=>{report(null);visit(true)}}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <small>{timeLabel(s.time)}</small>
  </div>
  <div role="status" data-trail-info="">

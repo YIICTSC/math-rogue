@@ -13,6 +13,14 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {addressKey,dayAt} from './world';
+import {trails,beside} from './trails';
+for(const {trees,pond,road} of Object.values(trails)){
+ const blocked=new Set([...trees,...pond]);
+ const reached=new Set([12]);
+ for(const i of reached)for(let j=0;j<25;j++)if(!blocked.has(j)&&beside(i,j))reached.add(j);
+ if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
+   !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
+}
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot} from './plot';
 import {WorldMap} from './Town';
@@ -185,6 +193,11 @@ try {
   await p.locator('[data-task="fish"]:disabled').waitFor();
   await p.locator('[data-loot]').waitFor();
   assert.match(await p.locator('[data-trail-info]').innerText(),/次の採集.*:00/);
+  await p.locator('[data-visit-kitchen]').tap();
+  await p.locator('[data-trail-kitchen] summary').tap();
+  await p.locator('[data-trail-kitchen] details[open]').waitFor();
+  await p.locator('[data-back-trail]').tap();
+  await p.locator('[data-trail="2"]').waitFor();
   await p.locator('[data-trail-rest]').tap();
   await p.locator('[data-task="fish"]:disabled').waitFor();
   await p.locator('[data-trail-rest]').tap();
