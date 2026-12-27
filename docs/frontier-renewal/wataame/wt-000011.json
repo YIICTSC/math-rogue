@@ -2,10 +2,16 @@
   "id": "wt-000011",
   "name": "花売りの手押し車",
   "category": "street",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000011.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7814992025518341
+  ],
   "footprint": [
     2,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-3575b3ba-3c6e-4588-b30a-0405ad0d1d11",
+  "sha256": "bc8a7245e398f357adde0eac850b5811b345886fc21f0761e05da7e4bacd706b"
 }

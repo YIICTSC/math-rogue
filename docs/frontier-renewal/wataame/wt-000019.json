@@ -2,10 +2,16 @@
   "id": "wt-000019",
   "name": "木苺の低木",
   "category": "nature",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000019.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7017543859649122
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-3250d788-a3ec-40e3-bae1-e2aaa80f1276",
+  "sha256": "eee7c3646b38af5e7ae48c25b40614a9715b428b3227217cb0a56cef1ba6b44a"
 }
