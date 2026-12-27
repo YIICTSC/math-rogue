@@ -274,7 +274,7 @@ export type Action =
   | { type: 'declare'; statement: string; stat: Stat; inspiration: boolean; target?: number }
   | { type: 'enter'; floor?: number }
   | { type: 'leave-delve' }
-  | { type: 'move'; direction: DelveMove }
+  | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }
   | { type: 'combat'; move: CombatMove; target: number }
   | { type: 'auto-combat'; target: number };

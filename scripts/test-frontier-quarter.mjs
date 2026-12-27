@@ -26,7 +26,7 @@ window.test=()=>({
 });
 const root=createRoot(document.querySelector('main'));
 const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
-window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20")=>root.render(<QuarterSurvey forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20")=>root.render(<QuarterSurvey forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -132,6 +132,15 @@ for(const direction of [0,1,2,3]){
  await p.locator('svg[viewBox="'+frame+'"] > image[href$="m20.webp"]').waitFor({state:'attached'});
 }
 const field=p.getByRole('img',{name:'探索経路'});
+// A trap cannot be reached by auto-walk. Explicitly confirm a single step.
+const trapPoint=await field.evaluate(el=>{
+ const pt=new DOMPoint(-48,216).matrixTransform(el.getScreenCTM());
+ return [pt.x,pt.y];
+});
+await p.touchscreen.tap(...trapPoint);
+await p.getByRole('button',{name:'一歩進む'}).tap({timeout:3000});
+assert.equal(await p.evaluate(()=>window.stepped),49);
+await p.getByRole('button',{name:'現在地'}).tap();
 await field.evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100})));
 await p.waitForFunction(()=>document.querySelector('svg').viewBox.baseVal.width<231);
 const zoomWidth=await field.evaluate(el=>el.viewBox.baseVal.width);

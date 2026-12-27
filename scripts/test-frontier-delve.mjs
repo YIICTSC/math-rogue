@@ -1,0 +1,62 @@
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import {existsSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+const dir='src/mini-games/school-trpg/adventure';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import DelveView from './Delve.tsx';
+import {adventureTransition as play} from './engine';
+import {defaultCharacter,startAdventure} from './state';
+import {plannedWalk} from './frontierWorld';
+import {project} from './quarter';
+const root=createRoot(document.querySelector('main'));
+const noop=()=>{};
+let s=play(startAdventure({...defaultCharacter(),name:'Aoi',portrait:'f1'},'test-adventure'),{type:'enter'});
+const home=s.delve.cell;
+const next=plannedWalk(s)[0];
+window.points=[next,home].map(i=>project(i));
+function send(action){
+ if(action)s=play(s,action);
+ window.cell=s.delve?.cell;
+ root.render(s.delve?<DelveView state={s} t={v=>v[0]} send={send} modalOpen={false}
+  onCampViewChange={noop} declare={noop} showStats={noop}/>:<div>Returned</div>);
+}
+send();
+`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try {
+ for(const [width,height] of [[390,844],[844,390],[1200,850]]){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  p.setDefaultTimeout(3500);
+  p.on('pageerror',e=>console.error(e.message));
+  await p.route('**/*',r=>{
+   const path='public'+new URL(r.request().url()).pathname;
+   if(path==='public/')return r.fulfill({contentType:'text/html',body:'<style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main" data-delve="true"></main></div>'});
+   return existsSync(path)?r.fulfill({path}):r.abort();
+  });
+  await p.goto('http://localhost/');
+  for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});
+  await p.addScriptTag({content:outputFiles[0].text});
+  const field=p.getByRole('img',{name:'探索経路'});
+  await field.waitFor();
+  const home=await p.evaluate(()=>window.cell);
+  for(const i of [0,1]){
+   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/delve-'+width+'-'+i+'.png'});
+   const point=await field.evaluate((el,index)=>{
+    const {x,y}=window.points[index];
+    const pt=new DOMPoint(x,y).matrixTransform(el.getScreenCTM());
+    return [pt.x,pt.y];
+   },i);
+   await p.touchscreen.tap(...point);
+   await p.getByRole('button',{name:'一歩進む'}).tap();
+   assert.equal(await p.evaluate(()=>window.cell)===home,i===1);
+  }
+  await p.getByRole('button',{name:'地上へ戻る'}).tap();
+  await p.getByText('Returned').waitFor();
+  await p.close();
+  console.log('PASS delve round trip',width,height);
+ }
+}finally{await browser.close()}

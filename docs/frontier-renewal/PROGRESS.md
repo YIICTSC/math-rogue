@@ -1,6 +1,6 @@
 # 学習ローグ フロンティア開発手帳
 
-基点 6c71c46f。作業ブランチ frontier-quarter-renewal。完成条件の検証前は main に統合しない。前回ファイルを上書きする前にリモートの作業ブランチと最新 main を取得し、既存の作業と競合しないことを確認する。
+基点 6c71c46f。作業ブランチ frontier-quarter-renewal。ダンジョン探索の動作確認版を先行して main に統合し、その後も全体完成まで開発を続ける。前回ファイルを上書きする前にリモートの作業ブランチと最新 main を取得し、既存の作業と競合しないことを確認する。
 
 ## 設計調査と優先順位
 
@@ -108,3 +108,8 @@ m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納�
 
 ### 歩行 f7
 ImageGen で弓使い16コマ追加。m7 は利用上限で未生成。WALK_SHOTS=f7 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で南東の20/70/120/165msを撮影。[比較](cycle7.webp)。14人224コマと node scripts/test-school-trpg-adventure.mjs 成功。次はm7、足運び調整、実機とビルド。
+
+### ダンジョン探索の先行確認版
+斜め視点を探索開始時の標準にした。隣接床をタップして「一歩進む」で未探索・遭遇・階段にも手動移動。罠・ルーンの退路制限と遠距離自動移動の危険回避は維持。戦闘は従来の戦闘画面。一人称へ切替後は地図から斜め視点へ戻れる。
+[探索画面](delve.webp)。SHOTS=/tmp node scripts/test-frontier-delve.mjs で実コンポーネントと遷移処理を Chromium 390×844、844×390、1200×850 で入場・一歩・引き返し・地上帰還。node scripts/test-frontier-quarter.mjs と node scripts/test-school-trpg-adventure.mjs 成功。守護者・階段への移動で従来操作と状態を比較。型検査・英語監査・省容量Webビルド（静的一括コピーとpre/post除外）・server:build 成功。依存同期と大きなチャンクの警告あり。
+全体は開発継続。歩行14/40、残りは方向別立ち絵で移動。次はm7。全編通し、実機、長時間、地域別素材と拠点は未完。

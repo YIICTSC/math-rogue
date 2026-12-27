@@ -427,7 +427,7 @@ export default function DelveView({
     d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
   const manual = Boolean(battle?.tactics);
-  const [quarter,setQuarter] = useState(false);
+  const [quarter,setQuarter] = useState(true);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | null>(null);
@@ -603,7 +603,10 @@ export default function DelveView({
         ) : (
           quarter && !battle && sheet!=='map' ? <QuarterSurvey
             key={d.floor}
-            field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false)}}
+            field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
+              step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
+              retreat:!recordFor(s,d.floor).cleared.includes(d.cell) &&
+                ['trap','runes'].includes(floor.features[d.cell] ?? '') ? d.previous : undefined}}
             floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
             plan={target=>plannedWalk(s,target)}

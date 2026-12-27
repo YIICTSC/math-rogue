@@ -260,7 +260,10 @@ try {
         current = play(current, { type: 'move', direction: 'right' });
       if (!current.delve.light && current.goods.lantern)
         current = play(current, { type: 'use', good: 'lantern' });
+      const tapped = play(current, {type:'move',direction:'forward',target:world.neighbor(here,direction)});
       current = play(current, { type: 'move', direction: 'forward' });
+      assert.deepEqual(tapped.delve,current.delve);
+      assert.equal(tapped.hp,current.hp);
       assert(!current.delve.encounter, 'Route keeps the lamp lit and avoids optional fights');
     }
     return current;
@@ -792,6 +795,12 @@ try {
   let exploring = play(newGame(), { type: 'enter' });
   const planned = fieldWorld.plannedWalk(exploring);
   assert(planned.length > 0);
+  const oneStep = play(exploring, {type:'move',direction:'forward',target:planned[0]});
+  assert.equal(oneStep.delve.cell,planned[0]);
+  assert.equal(oneStep.delve.previous,exploring.delve.cell);
+  assert.equal(oneStep.delve.threat,exploring.delve.threat+1);
+  assert.equal(transition(exploring,{type:'move',direction:'forward',target:exploring.delve.cell}),exploring);
+  assert.equal(transition(exploring,{type:'move',direction:'forward',target:999}),exploring);
   exploring = play(exploring, { type: 'auto-walk' });
   assert.equal(exploring.delve.cell, planned.at(-1));
   exploring = play(exploring, { type: 'auto-walk', target: world.ENTRY_CELL });

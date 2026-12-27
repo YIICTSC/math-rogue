@@ -2,7 +2,7 @@ import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
 import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
-import { DIRECTIONS, FEATURES, type Feature, type Floor } from './world';
+import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
 import {project, survey, wallEdges} from './quarter';
 import type { Local } from './ui';
 
@@ -65,7 +65,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
   terrain:(cell:number)=>Terrain; scouted?:number;
-  field?:{portrait:string; direction:number; exit:()=>void};
+  field?:{portrait:string; direction:number; exit:()=>void; step:(target:number)=>void; retreat?:number|null};
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
 
@@ -73,7 +73,9 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
 
   React.useLayoutEffect(()=>pick(cell),[cell]);
   const {explored,cells}=survey(seen,cell);
-  const path=goal===cell ? [] : plan(goal);
+  const adjacent=field && floor.open.has(goal) && [0,1,2,3].some(dir=>neighbor(cell,dir)===goal)
+    && (field.retreat===undefined || field.retreat===goal);
+  const path=goal===cell ? [] : adjacent ? [goal] : plan(goal);
   const floors=cells.filter(i=>floor.open.has(i));
   const stop=path.at(-1);
   const partial=stop!==undefined && stop!==goal;
@@ -183,7 +185,9 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
         {detail && <span style={{display:'block',color:'#ffdfa2'}}>{detail}</span>}
         {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
       </span>
-      {stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
+      {adjacent && field ? <button type="button" style={{minHeight:44}} onClick={()=>field.step(goal)}>
+        {t(['一歩進む','Step here','いっぽ すすむ'])}
+      </button> : stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
       <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
