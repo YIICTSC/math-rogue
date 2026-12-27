@@ -1,0 +1,21 @@
+{
+  "id": "wt-000050",
+  "name": "裁縫道具の作業箱",
+  "category": "craft",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000050.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

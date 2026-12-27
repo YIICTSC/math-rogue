@@ -1,0 +1,21 @@
+{
+  "id": "wt-000047",
+  "name": "木の長食卓",
+  "category": "interior",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000047.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

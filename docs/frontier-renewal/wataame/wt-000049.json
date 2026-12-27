@@ -1,0 +1,21 @@
+{
+  "id": "wt-000049",
+  "name": "本棚と図書板",
+  "category": "interior",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000049.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wt-000045",
+  "name": "宿屋の受付カウンター",
+  "category": "shop",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000045.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

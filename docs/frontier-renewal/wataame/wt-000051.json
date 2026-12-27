@@ -1,0 +1,21 @@
+{
+  "id": "wt-000051",
+  "name": "陶器を並べた陳列棚",
+  "category": "shop",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000051.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

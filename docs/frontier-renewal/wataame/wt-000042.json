@@ -1,0 +1,21 @@
+{
+  "id": "wt-000042",
+  "name": "藁を積んだ荷車",
+  "category": "farm",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000042.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wt-000038",
+  "name": "鶏の小さな巣箱",
+  "category": "farm",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000038.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
