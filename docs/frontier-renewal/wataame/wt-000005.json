@@ -2,10 +2,16 @@
   "id": "wt-000005",
   "name": "木工の作業台",
   "category": "furniture",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000005.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7655502392344498
+  ],
   "footprint": [
     2,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-0123b1ad-2dc2-482c-a3e6-37c6665958c0",
+  "sha256": "0766ca3ef9facbca304799856d88a4e6d668dcc074102aeeecac3b7019b8909d"
 }

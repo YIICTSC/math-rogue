@@ -2,10 +2,16 @@
   "id": "wt-000010",
   "name": "青白縞の露店",
   "category": "street",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000010.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8452950558213717
+  ],
   "footprint": [
     2,
     2
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-f4832df2-6f65-4a92-8707-73e1c2b85132",
+  "sha256": "d90dfe70306006eb9c6be0e97b65220f1f98a3ef0cf3e4b39e6ede3825a351de"
 }
