@@ -10,7 +10,7 @@ import QuarterSurvey, {quarterPortraits,walkers} from '${dir}/QuarterSurvey';
 import {project,unproject,survey,wallEdges} from '${dir}/quarter';
 import {walkRoute} from '${dir}/frontierWorld';
 const seen=[20,21,22,29,31,32,38,39,40,41,42,49,51,58,59,60];
-const floor={open:new Set([...seen,19,23]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
+const floor={open:new Set([...seen,19,23,0]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
 const plan=(target,cleared=[],cell=40,previous=null,pass=()=>true)=>walkRoute(floor,{cell,previous},{seen,cleared},target,pass);
 window.test=()=>({
  portraits:quarterPortraits, walkers:[...walkers],
@@ -26,7 +26,7 @@ window.test=()=>({
 });
 const root=createRoot(document.querySelector('main'));
 const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
-window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20",biome="grove")=>root.render(<QuarterSurvey biome={biome} forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20",biome="grove")=>root.render(<QuarterSurvey landmarksAt={i=>({19:'device',42:'inscription',58:'shortcut',0:'device'})[i]} biome={biome} forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -132,6 +132,9 @@ for(const direction of [0,1,2,3]){
  await p.locator('svg[viewBox="'+frame+'"] > image[href$="m20.webp"]').waitFor({state:'attached'});
 }
 const field=p.getByRole('img',{name:'探索経路'});
+// One adjacent device, two known markers and no duplicate device behind fog.
+assert.deepEqual(await field.locator('[data-landmark]').evaluateAll(nodes=>nodes.map(n=>n.dataset.landmark).sort()),
+ ['device','inscription','shortcut']);
 await p.evaluate(async()=>{
  const img=new Image();
  img.src=document.querySelector('#frontier-regions').href.baseVal;
