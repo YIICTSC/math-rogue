@@ -84,3 +84,6 @@ school-adventure の m9〜12、f10〜13 の原画を参照。ImageGen 2シート
 
 ### 方向別立ち絵 第4組
 school-adventure 原画 m13〜19、f14〜20 を参照し ImageGen 4シートから56コマを追加。f18〜20 は外周の白背景を除去。全40人の探索用立ち絵4方向が登録済み。[Chromium 描画](actors4.webp)。未登録の代替表示はテスト用 future で確認。SHOTS=/tmp node scripts/test-frontier-quarter.mjs と node scripts/test-school-trpg-adventure.mjs 成功。次は歩行中の動作差分と操作連携。左右での持ち物の整合、全体ビルド、実機検証は未完。
+
+### 歩行の試作 m20
+m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納。128px角、1歩190ms。移動時のみ立ち絵と交代し、動きの軽減時は停止。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で Chromium の描画オフセット4点と終了時透過を確認。node scripts/test-school-trpg-adventure.mjs 成功。左右脚の交替が弱い箇所の再作画、他39人、実機、ビルドが残る。

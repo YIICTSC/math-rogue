@@ -103,7 +103,24 @@ const field=p.getByRole('img',{name:'探索経路'});
 await field.evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100})));
 await p.waitForFunction(()=>document.querySelector('svg').viewBox.baseVal.width<231);
 const zoomWidth=await field.evaluate(el=>el.viewBox.baseVal.width);
+const walk=p.locator('image[href$="m20_walk.webp"]');
+await walk.evaluate(async el=>{
+ const img=new Image();
+ img.src=el.href.baseVal;
+ await img.decode();
+ if(img.width!==512 || img.height!==512)throw Error('Invalid walk atlas');
+});
 await p.evaluate(()=>window.renderScene(2,49));
+await p.waitForFunction(()=>document.querySelector('image[href$="m20_walk.webp"]').getAnimations().length>0);
+assert.deepEqual(await walk.evaluate(el=>{
+ const animation=el.getAnimations()[0];
+ const offsets=[10,60,110,160].map(ms=>{
+   animation.currentTime=ms;
+   return new DOMMatrix(getComputedStyle(el).transform).m41;
+ });
+ animation.finish();
+ return [...offsets,getComputedStyle(el).opacity];
+}),[0,-128,-256,-384,'0']);
 await p.getByText('床の仕掛け').waitFor({timeout:3000});
 const [cx,cy,w]=await field.evaluate(el=>{
  const b=el.viewBox.baseVal;

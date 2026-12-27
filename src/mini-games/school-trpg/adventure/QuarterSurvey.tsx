@@ -89,6 +89,8 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
     return true;
   },field?174:390);
   const actor=React.useRef<SVGGElement>(null);
+  const idle=React.useRef<SVGImageElement>(null);
+  const stride=React.useRef<SVGImageElement>(null);
   const previous=React.useRef(cell);
   React.useLayoutEffect(()=>{
     const from=project(previous.current), to=project(cell);
@@ -106,7 +108,18 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
       {transform:`translate(${-dx/2}px,${-dy/2-3}px)`},
       {transform:'translate(0,0)'}
     ],timing);
-    return ()=>{pan.cancel();step.cancel()};
+    const animations=[pan,step];
+    if(stride.current && idle.current){
+      const cycle={duration:timing.duration,easing:'steps(4, end)'};
+      animations.push(
+        idle.current.animate([{opacity:0},{opacity:0}],cycle),
+        stride.current.animate([
+          {opacity:1,transform:'translateX(0px)'},
+          {opacity:1,transform:'translateX(-512px)'}
+        ],cycle)
+      );
+    }
+    return ()=>animations.forEach(animation=>animation.cancel());
   },[cell]);
   const label=t(['探索経路','Survey route','たんさくけいろ']);
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
@@ -141,7 +154,13 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
             <g ref={actor}>
             {directional.has(field.portrait)
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
-                  <image href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
+                  <image ref={idle} href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
+                  {field.portrait==='m20' &&
+                    <svg x={frame%2*256} y={Math.floor(frame/2)*256} width={256} height={256}
+                      overflow="hidden" viewBox={`0 ${frame*128} 128 128`}>
+                      <image ref={stride} opacity={0} width={512} height={512}
+                        href={assetUrl('sprites/frontier-quarter/m20_walk.webp')}/>
+                    </svg>}
                 </svg>
               : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
             </g>
