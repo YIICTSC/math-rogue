@@ -1,0 +1,54 @@
+name: Rush title reel responsive proof
+
+on:
+  push:
+    branches: [main, codex/rush-title-portrait-reel]
+    paths:
+      - 'src/mini-games/after-school-rush/RushTitle.tsx'
+      - 'src/mini-games/after-school-rush/rush-title.css'
+      - 'scripts/fixtures/rush-title-reel.mjs'
+      - 'scripts/test-rush-public-launch-browser.mjs'
+      - '.github/workflows/rush-title-reel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rush-title-reel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  responsive:
+    name: Real production title on Chromium and WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Build with strict types and English checks
+        run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+      - name: Real menu, continuous reels, rotation, and save privacy
+        run: |
+          RUSH_TITLE_FULL_QA=1 RUSH_TITLE_ENGINE=chromium QA_OUTPUT=rush-title-proof/chromium node scripts/test-rush-public-launch-browser.mjs
+          RUSH_TITLE_FULL_QA=1 RUSH_TITLE_ENGINE=webkit QA_OUTPUT=rush-title-proof/webkit node scripts/test-rush-public-launch-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rush-title-reel-real-browsers
+          path: rush-title-proof
+          if-no-files-found: ignore
