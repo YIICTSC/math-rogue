@@ -8,7 +8,8 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {addressKey} from './world';
-import {canWalk} from './plot';
+import {PlotBuilder} from './PlotBuilder';
+import {canWalk,props,validPlot} from './plot';
 import {WorldMap} from './Town';
 import DelveView from './Delve.tsx';
 import {adventureTransition as play} from './engine';
@@ -48,6 +49,14 @@ window.buildCheck=()=>{
  edit(7,1);
  if(pass())throw Error('wall');
  edit(7,null);edit(12,null);edit(7,null);
+ if(new Set(props.map(p=>p.id)).size!==props.length)throw Error('duplicate');
+ for(const p of props)for(let d=0;d<4;d++){
+   edit(7,0);edit(7,p.id+d);
+   const plot=JSON.parse(JSON.stringify(a.workshop[key].plot));
+   if(plot[7][1]!==p.id+d||!validPlot(plot)||pass())throw Error('placement');
+   edit(7,null);edit(7,null);
+ }
+ root.render(<PlotBuilder home={a.workshop[key]} s={a} t={v=>v[0]} send={noop}/>);
  return a.goods.timber;
 };
 window.travelMap=()=>{
@@ -117,6 +126,19 @@ try {
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
   assert.equal(await p.evaluate(()=>window.buildCheck()),10);
+  for(const id of [32,36]){
+   await p.locator('[data-object="'+id+'"]').tap();
+   for(let d=0;d<4;d++){
+    const frame=p.locator('[data-frame="'+(id+d)+'"]');
+    await frame.waitFor();
+    assert.equal(await frame.getAttribute('viewBox'),[d%2,Math.floor(d/2),1,1].join(' '));
+    if(!d)await frame.locator('image').evaluate(async el=>{
+     const img=new Image();img.src=el.href.baseVal;await img.decode();
+     if(img.width!==img.height)throw Error('not square');
+    });
+    await p.locator('[data-turn]').tap();
+   }
+  }
   await p.evaluate(()=>window.travelMap());
   const pieces=p.locator('.sa-town-piece');
   await pieces.first().waitFor();
