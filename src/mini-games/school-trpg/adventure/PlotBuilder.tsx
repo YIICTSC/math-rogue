@@ -3,7 +3,7 @@ import {assetUrl} from '../../../utils/assetPaths';
 import {GOODS,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,canWalk,supports,costOf,resourceOf,frameOf,shapeOf,LIMIT} from './plot';
+import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT} from './plot';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
@@ -18,10 +18,11 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [object,choose]=useState<number|null>(null);
  const [dir,rotate]=useState(0);
  const piece=object!==null?object+dir:mat*4+part+(flip?16:0);
- const top=home.plot?.[cell]??[];
+ const anchor=owner(home.plot,cell);
+ const top=home.plot?.[anchor>=0?anchor:cell]??[];
  const resource=resourceOf(piece);
  const cost=costOf(piece);
- const ok=supports(top,piece);
+ const ok=fits(home.plot,cell,piece);
  const can=ok&&s.goods[resource]>=cost;
  const slots=Array.from({length:25},(_,i)=>({i,x:i%5,y:Math.floor(i/5)})).sort((a,b)=>a.x+a.y-b.x-b.y);
  return <section className="sa-build-yard">
@@ -30,24 +31,31 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
  <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
- <div className="sa-inline">{props.map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
+ <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
+ <select aria-label={t(['家具と装飾','Furniture and decor','かぐと かざり'])} value={object!==null&&object>43?object:''} onChange={e=>choose(Number(e.target.value)||null)} style={{maxWidth:'100%',color:'#232729',background:'#fff',minHeight:40}}>
+ <option value="">{t(['家具と装飾','Furniture and decor','かぐと かざり'])}</option>
+ {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
+ </select>
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
  <div style={{overflow:'auto'}}>
  <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
  <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/buildkit.png')} width={1254} height={1254}/></defs>
+ {slots.map(({i,x,y})=><g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>     <polygon points="-40,0 0,-20 40,0 0,20" fill={i===cell?(can?'#3b8069':'#8e4345'):'#1b3538'} stroke="#82958a"/></g>)}
  {slots.map(({i,x,y})=>{
    const stack=home.plot?.[i]??[];
    const items=walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
    let h=0;
    return <g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>
-     <polygon points="-40,0 0,-20 40,0 0,20" fill={i===cell?(can?'#3b8069':'#8e4345'):'#1b3538'} stroke="#82958a"/>
+
      {items.map((n,j)=>{
        const f=frameOf(n),k=shapeOf(n),base=h;
        const prop=propFor(n);
        if(prop){
-         const d=n-prop.id;
+         const d=prop.order?.[n-prop.id]??n-prop.id;
+         const [w,h]=spanOf(n);
+         const [ax,ay]=prop.anchor??[0.5,1-14/prop.size];
          return <svg key={j} data-frame={n} opacity={j===stack.length?0.55:1}
-           x={-prop.size/2} y={14-base-prop.size} width={prop.size} height={prop.size}
+           x={20*(w-h)-prop.size*ax} y={10*(w+h-2)-base-prop.size*ay} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
            <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+prop.file+'.png')}/>
          </svg>
@@ -67,7 +75,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    </g>
  })}
  {slots.map(({i,x,y})=><polygon key={i} data-plot={i} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
-  transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke={i===cell?'#ffdc74':'transparent'} strokeWidth={2}
+  transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke={i===cell||walker===null&&preview&&footprint(cell,piece).includes(i)?'#ffdc74':'transparent'} strokeWidth={2}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
  </svg></div>
  <div className="sa-inline">

@@ -1,0 +1,28 @@
+{
+  "id": "wt-000013",
+  "name": "果樹園の収穫梯子",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000013.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8771929824561403
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-052f1899-3b28-480a-9964-ab67113d4e2c",
+  "sha256": "b2ceafea02de5410b84f2d0f7c5f31db23c663342e83845e7920715d30911aed"
+}

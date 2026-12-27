@@ -1,0 +1,28 @@
+{
+  "id": "wt-000023",
+  "name": "手織りの織機",
+  "category": "craft",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000023.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.759170653907496
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-acc355e2-fa85-4f84-bd8c-c13b87915aca",
+  "sha256": "75a93d3e584383635b0f3f31b65eaf62e3383b7fa61ac199ceac9b7abf94d942"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "wt-000008",
+  "name": "穀物の保存戸棚",
+  "category": "interior",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000008.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.8213716108452951
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-f4297ae8-c220-46d0-a8a2-81fdc7b869fa",
+  "sha256": "5cd46a3fb2d9ec3d4e24a17355360e43c1a9535350f64ce309999f8e900e5728"
+}

@@ -23,7 +23,7 @@ for(const {trees,pond,road} of Object.values(trails)){
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
 import {PlotBuilder} from './PlotBuilder';
-import {canWalk,props,validPlot} from './plot';
+import {canWalk,props,validPlot,footprint,owner} from './plot';
 import {WorldMap} from './Town';
 import DelveView from './Delve.tsx';
 import {adventureTransition as play} from './engine';
@@ -65,14 +65,29 @@ window.buildCheck=()=>{
  edit(7,null);edit(12,null);edit(7,null);
  if(new Set(props.map(p=>p.id)).size!==props.length)throw Error('duplicate');
  for(const p of props)for(let d=0;d<4;d++){
-   edit(7,0);edit(7,p.id+d);
+   const cells=footprint(7,p.id+d);
+   if(cells.length>1){
+     edit(24,p.id+d);
+     if(a.workshop[key].plot[24].length)throw Error('boundary');
+     edit(7,0);edit(7,p.id+d);
+     if(a.workshop[key].plot[7].length!==1)throw Error('uneven');
+     edit(7,null);
+   }
+   for(const i of cells)edit(i,0);
+   edit(7,p.id+d);
    const plot=JSON.parse(JSON.stringify(a.workshop[key].plot));
    if(plot[7][1]!==p.id+d||!validPlot(plot)||pass())throw Error('placement');
-   edit(7,null);edit(7,null);
+   for(const i of cells){
+     if(owner(plot,i)!==7||canWalk(plot,i,i+5))throw Error('collision');
+     edit(i,1);
+     if(owner(a.workshop[key].plot,i)!==7)throw Error('overlay');
+   }
+   edit(cells.at(-1),null);
+   for(const i of cells)edit(i,null);
  }
  const balance=a.goods.timber;
  if(window.innerWidth>=1000){
-   edit(6,40);edit(8,37);edit(16,32);edit(18,2);edit(18,35);edit(23,3);
+   a.goods.timber+=20;edit(0,10000040);edit(3,10000004);edit(15,10000036);edit(19,10000080);edit(22,10000008);a.goods.timber=balance;
  }
  root.render(<PlotBuilder home={a.workshop[key]} s={a} t={v=>v[0]} send={noop}/>);
  return balance;
@@ -184,6 +199,11 @@ try {
     await p.locator('[data-turn]').tap();
    }
   }
+  await p.locator('.sa-build-yard select').selectOption('10000028');
+  await p.locator('[data-frame="10000028"]').waitFor();
+  await p.locator('[data-turn]').tap();
+  await p.locator('[data-frame="10000029"]').waitFor();
+  await p.evaluate(()=>Promise.all([...document.querySelectorAll('.sa-build-yard image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
   if(width===1200)await reportView('yard',p.locator('.sa-build-yard > div > svg').first());
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();

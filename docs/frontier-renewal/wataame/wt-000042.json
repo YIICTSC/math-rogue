@@ -1,0 +1,28 @@
+{
+  "id": "wt-000042",
+  "name": "藁を積んだ荷車",
+  "category": "farm",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000042.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.6985645933014354
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-8e47445f-111e-4da6-8831-6c6c8a177891",
+  "sha256": "62d40231407e9cc41a6bf8a286c7fc39310f96e6589f8339c1d17ea1da60eed4"
+}

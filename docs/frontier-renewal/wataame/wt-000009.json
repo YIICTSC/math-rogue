@@ -1,0 +1,28 @@
+{
+  "id": "wt-000009",
+  "name": "坂道の休憩長椅子",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000009.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7543859649122807
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-47c08e80-0de4-47e0-b71c-6cb162e0b878",
+  "sha256": "f3ac755aaeb2cde3d3072a2c6a288493588417816ec1c51b6c0c0230a1cf6b64"
+}

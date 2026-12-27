@@ -1,0 +1,28 @@
+{
+  "id": "wt-000004",
+  "name": "藍屋根の石井戸",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000004.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8293460925039873
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-26890f15-79f8-4e98-ad23-8d803a103394",
+  "sha256": "45f47176d4eb5feeb151b26049e14515af0b6b659d16c7bc69d208f237b1f06b"
+}

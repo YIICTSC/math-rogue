@@ -1,0 +1,28 @@
+{
+  "id": "wt-000002",
+  "name": "青屋根の郵便箱",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000002.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.8452950558213717
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-5ff910a6-c677-4b55-a773-ad76883d5602",
+  "sha256": "6679ee70739387963c7fb38a8012dab7be057ec49d7617ee8a38cbbde410fc83"
+}

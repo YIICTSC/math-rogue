@@ -1,0 +1,28 @@
+{
+  "id": "wt-000015",
+  "name": "雨水の木樽",
+  "category": "garden",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000015.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8070175438596491
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-80b53fa5-88f6-4c73-bf4b-a8568a6514ad",
+  "sha256": "3fcdd874661e9413b2a529ad862a7a9c86890f413ce977ecae7e3ca3e4228164"
+}

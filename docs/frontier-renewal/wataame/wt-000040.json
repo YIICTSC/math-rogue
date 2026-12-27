@@ -1,0 +1,28 @@
+{
+  "id": "wt-000040",
+  "name": "収穫野菜の木箱",
+  "category": "farm",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000040.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7496012759170654
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-10cffb0e-5cbf-4dc6-8a69-16f00e9fa873",
+  "sha256": "118f6c0f8df291a0cec8adacf41667b8d5c3ab155a9cc74e95bb45b262e39a9d"
+}

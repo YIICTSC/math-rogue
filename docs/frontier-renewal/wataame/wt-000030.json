@@ -1,0 +1,28 @@
+{
+  "id": "wt-000030",
+  "name": "鍛冶屋の金床",
+  "category": "craft",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000030.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7607655502392344
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-37f8e20e-4068-4ffc-a9e5-3502ea88e67f",
+  "sha256": "6ed88824cd9333d7e5dd38e6c9ba2bc265f12234c386b239877810357b1d555b"
+}

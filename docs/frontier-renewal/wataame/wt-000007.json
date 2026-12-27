@@ -1,0 +1,28 @@
+{
+  "id": "wt-000007",
+  "name": "薬草の小引き出し棚",
+  "category": "interior",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000007.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.8213716108452951
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-60fdb01d-3601-4bc0-a131-91703733c3ce",
+  "sha256": "7bb0e49db8f829472868032300c45c92562b3c069a41423802e924e3d51149fe"
+}

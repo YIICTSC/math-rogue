@@ -6,10 +6,42 @@ export const LIMIT=5;
 export const supplies=['timber','ore','ore','relic'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
-export const props: {id:number;file:string;name:Text;size:number;cost:number}[]=[
+export const props: {id:number;file:string;name:Text;size:number;cost:number;anchor?:number[];span?:number[];order?:number[]}[]=[
  {id:32,file:'sun-chair',name:['陽だまりの椅子','Sun chair','ひだまりの いす'],size:76,cost:2},
  {id:36,file:'bakery-sign',name:['パン屋の看板','Bakery sign','ぱんやの かんばん'],size:88,cost:1},
  {id:40,file:'nest-apple',name:['巣箱のリンゴの木','Birdhouse apple tree','すばこの りんごのき'],size:108,cost:3},
+{"id":10000004,"file":"wataame/wt-000001","name":["黄灯の街灯","Lantern","がいとう"],"size":112,"cost":2,"anchor":[0.5,0.8771929824561403],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000008,"file":"wataame/wt-000002","name":["青屋根の郵便箱","Mailbox","ゆうびんばこ"],"size":83,"cost":2,"anchor":[0.5,0.8452950558213717],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000012,"file":"wataame/wt-000003","name":["町の調査掲示板","Notice board","けいじばん"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8771929824561403],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000016,"file":"wataame/wt-000004","name":["藍屋根の石井戸","Well","いど"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8293460925039873],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000020,"file":"wataame/wt-000005","name":["木工の作業台","Workbench","さぎょうだい"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.7655502392344498],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000024,"file":"wataame/wt-000006","name":["庭師の道具棚","Garden tools","どうぐだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8771929824561403],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000028,"file":"wataame/wt-000007","name":["薬草の小引き出し棚","Herb drawers","くすりだな"],"size":83,"cost":2,"anchor":[0.5,0.8213716108452951],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000032,"file":"wataame/wt-000008","name":["穀物の保存戸棚","Grain cabinet","こくもつだな"],"size":83,"cost":2,"anchor":[0.5,0.8213716108452951],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000036,"file":"wataame/wt-000009","name":["坂道の休憩長椅子","Bench","ながいす"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.7543859649122807],"span":[2,1],"order":[1,0,2,3]},
+{"id":10000040,"file":"wataame/wt-000010","name":["青白縞の露店","Striped stall","しまの みせ"],"size":154,"cost":5,"anchor":[0.49920255183413076,0.8452950558213717],"span":[2,2],"order":[1,0,2,3]},
+{"id":10000044,"file":"wataame/wt-000011","name":["花売りの手押し車","Flower cart","はなぐるま"],"size":118,"cost":3,"anchor":[0.5,0.7814992025518341],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000052,"file":"wataame/wt-000013","name":["果樹園の収穫梯子","Orchard ladder","はしご"],"size":112,"cost":2,"anchor":[0.49920255183413076,0.8771929824561403],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000060,"file":"wataame/wt-000015","name":["雨水の木樽","Rain barrel","あまみずだる"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8070175438596491],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000064,"file":"wataame/wt-000016","name":["野外の乾燥棚","Drying rack","ほしだな"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.8133971291866029],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000068,"file":"wataame/wt-000017","name":["落ち葉の堆肥箱","Compost bin","たいひばこ"],"size":83,"cost":2,"anchor":[0.5,0.8133971291866029],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000072,"file":"wataame/wt-000018","name":["蜜蜂の飼育箱","Beehive","すばこ"],"size":83,"cost":2,"anchor":[0.5,0.8452950558213717],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000076,"file":"wataame/wt-000019","name":["木苺の低木","Berry bush","きいちご"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.7017543859649122],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000080,"file":"wataame/wt-000020","name":["花咲く梅の木","Plum tree","うめのき"],"size":112,"cost":2,"anchor":[0.49920255183413076,0.8325358851674641],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000088,"file":"wataame/wt-000022","name":["石臼の製粉台","Millstone","いしうす"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.773524720893142],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000092,"file":"wataame/wt-000023","name":["手織りの織機","Loom","はたおりき"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.759170653907496],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000112,"file":"wataame/wt-000028","name":["焼き菓子の小さな窯","Oven","かまど"],"size":83,"cost":2,"anchor":[0.5,0.7974481658692185],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000120,"file":"wataame/wt-000030","name":["鍛冶屋の金床","Anvil","かなとこ"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.7607655502392344],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000128,"file":"wataame/wt-000032","name":["旅人の革の荷箱","Travel chest","にもつばこ"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.7814992025518341],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000132,"file":"wataame/wt-000033","name":["読書用の傾斜書見台","Lectern","しょけんだい"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8532695374800638],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000152,"file":"wataame/wt-000038","name":["鶏の小さな巣箱","Nest box","にわとりのす"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8213716108452951],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000160,"file":"wataame/wt-000040","name":["収穫野菜の木箱","Vegetable crate","やさいばこ"],"size":83,"cost":2,"anchor":[0.5,0.7496012759170654],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000168,"file":"wataame/wt-000042","name":["藁を積んだ荷車","Hay cart","わらぐるま"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.6985645933014354],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000180,"file":"wataame/wt-000045","name":["宿屋の受付カウンター","Inn counter","うけつけ"],"size":118,"cost":3,"anchor":[0.5,0.7814992025518341],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000184,"file":"wataame/wt-000046","name":["宿の客室用ベッド","Bed","べっど"],"size":118,"cost":3,"anchor":[0.49920255183413076,0.7496012759170654],"span":[2,1],"order":[0,1,2,3]},
+{"id":10000196,"file":"wataame/wt-000049","name":["本棚と図書板","Bookcase","ほんだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8452950558213717],"span":[1,1],"order":[1,0,2,3]},
+{"id":10000200,"file":"wataame/wt-000050","name":["裁縫道具の作業箱","Sewing kit","さいほうばこ"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.7416267942583732],"span":[1,1],"order":[0,1,2,3]},
+{"id":10000204,"file":"wataame/wt-000051","name":["陶器を並べた陳列棚","Pottery shelf","うつわだな"],"size":83,"cost":2,"anchor":[0.49920255183413076,0.8293460925039873],"span":[1,1],"order":[1,0,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -27,20 +59,55 @@ export function supports(stack:number[],piece:number){
   if(shapeOf(top)===1)return (top>=16)=== (piece>=16) && shapeOf(piece)===1;
   return shapeOf(top)!==0||shapeOf(piece)===1;
 }
+export function spanOf(n:number){
+ const [w,h]=propFor(n)?.span??[1,1];
+ return n%2?[h,w]:[w,h];
+}
+export function footprint(cell:number,n:number){
+ const [w,h]=spanOf(n);
+ if(cell%5+w>5||Math.floor(cell/5)+h>5)return [];
+ return Array.from({length:w*h},(_,i)=>cell+i%w+5*Math.floor(i/w));
+}
+export function owner(plot:Garden['plot'],cell:number){
+ return plot?.findIndex((s,i)=>s.length>0&&s[s.length-1]>=32&&footprint(i,s[s.length-1]).includes(cell))??-1;
+}
+const height=(stack:number[])=>stack.reduce((sum,n)=>sum+[5,42,21,21][shapeOf(n)],0);
+export function fits(plot:Garden['plot'],cell:number,n:number){
+ if(!validPiece(n))return false;
+ const cells=footprint(cell,n);
+ return cells.length>0&&cells.every(i=>{
+   const stack=plot?.[i]??[];
+   return owner(plot,i)<0&&supports(stack,n)&&height(stack)===height(plot?.[cell]??[]);
+ });
+}
+function occupiedCorrectly(plot:number[][]){
+ const used=new Set<number>();
+ return plot.every((stack,i)=>{
+   const n=stack.at(-1);
+   if(n===undefined||n<32)return true;
+   const cells=footprint(i,n),base=height(stack.slice(0,-1));
+   for(const c of cells){
+     if(used.has(c)||(c!==i&&(!supports(plot[c],n)||height(plot[c])!==base)))return false;
+     used.add(c);
+   }
+   return cells.length>0;
+ });
+}
 export function validPlot(plot:unknown){
   return plot===undefined || (Array.isArray(plot)&&plot.length===25&&plot.every(stack=>
-    Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))));
+    Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))))&&occupiedCorrectly(plot);
 }
 export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   if(!Number.isInteger(cell)||cell<0||cell>=25)return false;
   const plot=home.plot??Array.from({length:25},():number[]=>[]);
-  const stack=plot[cell];
+  const anchor=owner(plot,cell);
+  const stack=plot[piece===null&&anchor>=0?anchor:cell];
   if(piece===null){
     const top=stack.pop();
     if(top===undefined)return false;
     goods[resourceOf(top)]+=costOf(top);
   }else{
-    if(!supports(stack,piece)||goods[resourceOf(piece)]<costOf(piece))return false;
+    if(!fits(plot,cell,piece)||goods[resourceOf(piece)]<costOf(piece))return false;
     goods[resourceOf(piece)]-=costOf(piece);
     stack.push(piece);
   }
@@ -49,6 +116,7 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
 }
 
 export function canWalk(plot:Garden['plot'],from:number,to:number){
+ if(owner(plot,from)>=0||owner(plot,to)>=0)return false;
  const delta=to-from;
  if(to<0||to>=25||![1,-1,5,-5].includes(delta)||
    (Math.abs(delta)===1&&Math.floor(from/5)!==Math.floor(to/5)))return false;

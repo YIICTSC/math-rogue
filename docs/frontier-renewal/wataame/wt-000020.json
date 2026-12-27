@@ -1,0 +1,28 @@
+{
+  "id": "wt-000020",
+  "name": "花咲く梅の木",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000020.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8325358851674641
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-50228c7b-d5c1-4d55-980b-2022ea41c743",
+  "sha256": "04ddf04311558dcc089a5d9d4386ece37e1be4d774a5ee6ae72011a57e7bdb19"
+}

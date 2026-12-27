@@ -1,0 +1,28 @@
+{
+  "id": "wt-000003",
+  "name": "町の調査掲示板",
+  "category": "street",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000003.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8771929824561403
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-8678ef37-fccc-4fb7-9140-3f1f037c087c",
+  "sha256": "0bbcce5d6c50cb9ab8ac2b167907eb0f3f2b354780d70f968bb835552961d3af"
+}
