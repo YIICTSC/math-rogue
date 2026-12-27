@@ -2,10 +2,16 @@
   "id": "wt-000075",
   "name": "河原の葦の群生",
   "category": "nature",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000075.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7814992025518341
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,7 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-289c8841-7757-4c9e-a110-13c443f97601",
+  "sha256": "e87fe04f6118f45985b25dc40f6570de0b865532831697e3d4eb8fac50360975",
+  "integrationNote": "Decorative reed clump; requires passable nonblocking ground decoration support. Do not silently register as solid."
 }
