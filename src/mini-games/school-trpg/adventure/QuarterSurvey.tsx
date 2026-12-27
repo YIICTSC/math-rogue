@@ -1,0 +1,209 @@
+import { useSurveyCamera } from './useSurveyCamera';
+import React, {useState} from 'react';
+import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
+import { assetUrl } from '../../../utils/assetPaths';
+import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
+import {project, survey, wallEdges} from './quarter';
+import type { Local } from './ui';
+
+import { TERRAIN, type Terrain } from './frontierContent';
+
+export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
+export const walkers = new Set(['m1','f1','m2','f2','m3','f3','m4','f4','m5','f5','m6','f6','f7','m20']);
+const directional = new Set(quarterPortraits);
+
+const frames = {
+  puddle:0, ice:1, heat:2, steam:3, moss:4, wire:5, fire:6, resin:7, oil:8,
+} satisfies Record<Exclude<Terrain,'floor'>,number>;
+
+function Surface({kind}:{kind:keyof typeof frames}){
+  const frame=frames[kind];
+  // Leave room above the diamond for steam and flames.
+  return <svg data-ground={kind} x={-49} y={-35} width={98} height={60}
+    viewBox={`${frame%3*256} ${Math.floor(frame/3)*256+30} 256 184`}
+    preserveAspectRatio="none" overflow="hidden">
+    <use href="#frontier-ground"/>
+  </svg>;
+}
+
+const atlas=assetUrl('sprites/frontier-quarter/ruins.webp');
+// x, y, crop width, crop height, rendered width, anchor above the baseline
+const sprites={
+  slate:[10,65,300,178,98,24], moss:[320,65,303,178,98,24],
+  sand:[634,65,298,178,98,24], path:[944,65,299,178,98,24],
+  wall:[25,287,278,298,60,16], vein:[326,291,283,279,65,16],
+  stairs:[636,292,295,288,76,18], cache:[955,302,286,264,58,14],
+  pack:[10,625,298,258,68,12], guardian:[322,595,291,289,78,12],
+  runes:[629,588,306,298,78,15], sanctum:[947,579,291,311,62,15],
+  trap:[7,958,310,234,64,16], beacon:[354,908,193,299,33,6],
+} as const satisfies Record<Feature|string,readonly number[]>;
+
+function Sprite({id}:{id:keyof typeof sprites}) {
+  const [x,y,w,h,width,anchor]=sprites[id];
+  const height=width*(id==='slate'||id==='moss'||id==='sand'||id==='path'?0.5:h/w);
+  return <svg x={-width/2} y={anchor-height} width={width} height={height} viewBox={[x,y,w,h].join(' ')} preserveAspectRatio="none" overflow="hidden">
+    <use href="#frontier-survey-sheet"/>
+  </svg>;
+}
+
+// Chromium can suppress the compatibility click immediately after a pinch.
+// Use pointer release for direct touches and keep click for keyboard and mouse.
+function cameraButton(action:()=>void) {
+  return {
+    onPointerUp(e:React.PointerEvent<HTMLButtonElement>) {
+      if(e.pointerType!=='touch'||!e.isPrimary)return;
+      const box=e.currentTarget.getBoundingClientRect();
+      if(e.clientX>=box.left && e.clientX<=box.right && e.clientY>=box.top && e.clientY<=box.bottom)action();
+    },
+    onClick(e:React.MouseEvent<HTMLButtonElement>) {
+      if(e.detail===0 || (e.nativeEvent as PointerEvent).pointerType!=='touch')action();
+    },
+  };
+}
+
+export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+  floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+  forecast?:(cell:number,kind:Terrain)=>string;
+  terrain:(cell:number)=>Terrain; scouted?:number;
+  field?:{portrait:string; direction:number; exit:()=>void; step:(target:number)=>void; retreat?:number|null};
+  plan:(destination:number)=>number[]; walk:(destination:number)=>void;
+}) {
+
+  const [goal,pick]=useState(cell);
+
+  React.useLayoutEffect(()=>pick(cell),[cell]);
+  const {explored,cells}=survey(seen,cell);
+  const adjacent=field && floor.open.has(goal) && [0,1,2,3].some(dir=>neighbor(cell,dir)===goal)
+    && (field.retreat===undefined || field.retreat===goal);
+  const path=goal===cell ? [] : adjacent ? [goal] : plan(goal);
+  const floors=cells.filter(i=>floor.open.has(i));
+  const stop=path.at(-1);
+  const partial=stop!==undefined && stop!==goal;
+  const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
+  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)).map(i=>project(i));
+  const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
+  const focus=ground(goal);
+  const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
+  const detail=surfaceName && forecast?.(goal,focus);
+  const underfoot=active(cell);
+  const {bindings,zoom,scaleBy,reset,world}=useSurveyCamera(cell,next=>{
+    if(!cells.includes(next)||!floor.open.has(next))return false;
+    pick(next);
+    return true;
+  },field?174:390);
+  const actor=React.useRef<SVGGElement>(null);
+  const idle=React.useRef<SVGImageElement>(null);
+  const stride=React.useRef<SVGImageElement>(null);
+  const readyWalk=React.useRef<string | null>(null);
+  const portrait=field?.portrait;
+  const previous=React.useRef(cell);
+  React.useLayoutEffect(()=>{
+    const from=project(previous.current), to=project(cell);
+    previous.current=cell;
+    const dx=to.x-from.x, dy=to.y-from.y;
+    if(!world.current || !actor.current || Math.abs(dx)!==48 || Math.abs(dy)!==24 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Counter-move the actor inside the tracking layer. Logical movement is instant.
+    const timing={duration:190,easing:'ease-in-out'};
+    const pan=world.current.animate([
+      {transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}
+    ],timing);
+    const step=actor.current.animate([
+      {transform:`translate(${-dx}px,${-dy}px)`},
+      {transform:`translate(${-dx/2}px,${-dy/2-3}px)`},
+      {transform:'translate(0,0)'}
+    ],timing);
+    const animations=[pan,step];
+    if(stride.current && idle.current && readyWalk.current===portrait){
+      const cycle={duration:timing.duration,easing:'steps(4, end)'};
+      animations.push(
+        idle.current.animate([{opacity:0},{opacity:0}],cycle),
+        stride.current.animate([
+          {opacity:1,transform:'translateX(0px)'},
+          {opacity:1,transform:'translateX(-512px)'}
+        ],cycle)
+      );
+    }
+    return ()=>animations.forEach(animation=>animation.cancel());
+  },[cell,portrait]);
+  const label=t(['探索経路','Survey route','たんさくけいろ']);
+  return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
+    <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
+      {...bindings}>
+      <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
+      <g ref={world}>
+      {floors.map(i=>{
+        const p=project(i);
+        const kind=ground(i);
+        return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)||i===scouted?1:0.52}>
+          {kind!=='floor' && <Surface kind={kind}/>}
+          {(kind==='floor'||path.includes(i)) && <g opacity={kind==='floor'?1:0.35}>
+          <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/></g>}
+        </g>;
+      })}
+      {[
+        ...floors.map(i=>({y:project(i).y,cell:i})),
+        ...wallEdges(explored,floor.open).map(edge=>({y:edge.y,edge})),
+      ].sort((a,b)=>a.y-b.y).map(entry=>{
+        if('edge' in entry){
+          const {key,x,y,mirror,front}=entry.edge;
+          const covers=landmarks.some(p=>Math.abs(p.x-x)<51 && p.y<y && y-p.y<61);
+          return <g key={key} data-wall={key} transform={`translate(${x} ${y}) scale(${mirror?-1:1} 1)`}
+            opacity={covers?0.23:front?0.68:1}><Sprite id="wall"/></g>;
+        }
+        const i=entry.cell;
+        const p=project(i);
+        if(i===cell && field){
+          const frame=field.direction;
+          return <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            <g ref={actor}>
+            {directional.has(field.portrait)
+              ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
+                  <image ref={idle} href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
+                  {walkers.has(field.portrait) &&
+                    <svg x={frame%2*256} y={Math.floor(frame/2)*256} width={256} height={256}
+                      overflow="hidden" viewBox={`0 ${frame*128} 128 128`}>
+                      <image key={field.portrait} ref={stride} opacity={0}
+                        onLoad={()=>{readyWalk.current=field.portrait}}
+                        onError={()=>{readyWalk.current=null}} width={512} height={512}
+                        href={assetUrl('sprites/frontier-quarter/'+field.portrait+'_walk.webp')}/>
+                    </svg>}
+                </svg>
+              : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
+            </g>
+          </g>;
+        }
+        const id=i===cell?'beacon':active(i);
+        return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
+      })}
+      </g>
+    </svg>
+    {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
+      <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
+      <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
+        {t(DIRECTIONS[field.direction])}{surfaceName && ' · '+surfaceName}
+        {detail && <span style={{display:'block',color:'#ffdfa2'}}>{detail}</span>}
+        {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
+      </span>
+      {adjacent && field ? <button type="button" style={{minHeight:44}} onClick={()=>field.step(goal)}>
+        {t(['一歩進む','Step here','いっぽ すすむ'])}
+      </button> : stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
+      <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
+    </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
+      <span aria-live="polite" style={{flex:1,fontSize:13}}>
+        {surfaceName && <strong style={{display:'block'}}>{surfaceName} · {detail}</strong>}
+        {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
+          : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
+          : !path.length ? t(['自動移動できる道がありません','No automatic route','じどうで すすめません'])
+          : [partial ? t(['途中まで','Partway','とちゅうまで']) : active(goal) ? t(FEATURES[active(goal)!]) : label,
+            path.length+t(['歩',' steps','ほ'])].join(' · ')}
+      </span>
+      {stop!==undefined && <button type="button" style={{minHeight:44}} onClick={()=>walk(goal)}>
+        {t(['移動','Walk','いどう'])}
+      </button>}
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} {...cameraButton(()=>scaleBy(0.8))}><ZoomOut size={20}/></button>
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
+      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['拡大','Zoom in'])} disabled={zoom>=3} {...cameraButton(()=>scaleBy(1.25))}><ZoomIn size={20}/></button>
+    </div>}
+  </section>;
+}

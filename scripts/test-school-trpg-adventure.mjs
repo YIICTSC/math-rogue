@@ -260,7 +260,10 @@ try {
         current = play(current, { type: 'move', direction: 'right' });
       if (!current.delve.light && current.goods.lantern)
         current = play(current, { type: 'use', good: 'lantern' });
+      const tapped = play(current, {type:'move',direction:'forward',target:world.neighbor(here,direction)});
       current = play(current, { type: 'move', direction: 'forward' });
+      assert.deepEqual(tapped.delve,current.delve);
+      assert.equal(tapped.hp,current.hp);
       assert(!current.delve.encounter, 'Route keeps the lamp lit and avoids optional fights');
     }
     return current;
@@ -722,7 +725,14 @@ try {
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'oil', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'fire');
   assert.equal(fieldWorld.terrainAt(liquidKit, neighboringCell, 1), 'fire');
+  const beforeForecast = JSON.stringify(liquidKit);
+  const guarded = fieldWorld.groundForecast(liquidKit, currentCell, 1, 'fire');
+  assert.equal(guarded.effect[1], 'Uses meal');
+  assert.equal(guarded.damage, 0);
+  assert(guarded.hours > 0);
+  assert.equal(JSON.stringify(liquidKit), beforeForecast);
   assert(fieldWorld.fieldHazard(liquidKit, currentCell, 1)[1].includes('meal'));
+  assert.equal(fieldWorld.groundForecast(liquidKit, currentCell, 1, 'fire').damage, 4);
   assert.equal(liquidKit.frontier.recipe, null);
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'water', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'steam');
@@ -731,6 +741,19 @@ try {
   liquidKit = operate(liquidKit, { kind: 'pour', id: 'brine', cell: currentCell });
   assert.equal(fieldWorld.terrainAt(liquidKit, currentCell, 1), 'wire');
 
+  for (const soaked of [false, true]) {
+    const probe = structuredClone(liquidKit);
+    probe.frontier.conditions.soaked = soaked ? probe.time + 4 : probe.time;
+    probe.hp = 20;
+    const predicted = fieldWorld.groundForecast(probe, currentCell, 1, 'wire');
+    assert.equal(predicted.damage, soaked ? 5 : 2);
+    fieldWorld.fieldHazard(probe, currentCell, 1);
+    assert.equal(20 - probe.hp, predicted.damage);
+    probe.frontier.conditions.ward = probe.time + 1;
+    assert.equal(fieldWorld.groundForecast(probe, currentCell, 1, 'wire').damage, 0);
+    probe.time += 6;
+    assert.equal(fieldWorld.groundForecast(probe, currentCell, 1, 'wire').hours, 0);
+  }
   let cook = newGame();
   cook.goods.grain = 1;
   cook.frontier.liquids.sap = 1;
@@ -772,6 +795,12 @@ try {
   let exploring = play(newGame(), { type: 'enter' });
   const planned = fieldWorld.plannedWalk(exploring);
   assert(planned.length > 0);
+  const oneStep = play(exploring, {type:'move',direction:'forward',target:planned[0]});
+  assert.equal(oneStep.delve.cell,planned[0]);
+  assert.equal(oneStep.delve.previous,exploring.delve.cell);
+  assert.equal(oneStep.delve.threat,exploring.delve.threat+1);
+  assert.equal(transition(exploring,{type:'move',direction:'forward',target:exploring.delve.cell}),exploring);
+  assert.equal(transition(exploring,{type:'move',direction:'forward',target:999}),exploring);
   exploring = play(exploring, { type: 'auto-walk' });
   assert.equal(exploring.delve.cell, planned.at(-1));
   exploring = play(exploring, { type: 'auto-walk', target: world.ENTRY_CELL });

@@ -1,3 +1,4 @@
+import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
@@ -33,7 +34,7 @@ import { RuinFixture } from './FieldworkPanel';
 import { FieldStatus, FieldSupplies } from './FrontierPanel';
 import { TERRAIN } from './frontierContent';
 import { fieldSkill } from './frontierState';
-import { fieldFloor, glancingSight, plannedWalk, terrainAt } from './frontierWorld';
+import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } from './frontierWorld';
 import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
@@ -426,6 +427,7 @@ export default function DelveView({
     d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
   const manual = Boolean(battle?.tactics);
+  const [quarter,setQuarter] = useState(true);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | null>(null);
@@ -501,6 +503,13 @@ export default function DelveView({
   const condition = ruinCondition(s.location, d.floor);
   const expedition = s.journey.expedition;
   const explore = battle ? null : explorationChoices(s, floor);
+  const terrain=(i:number)=>terrainAt(s,i,d.floor,floor);
+  const forecast=(i:number,kind:ReturnType<typeof terrainAt>)=>{
+    const {hours,effect,damage,fatigue}=groundForecast(s,i,d.floor,kind);
+    return [t(effect),damage && 'HP −'+damage,fatigue && t(['疲労 +1','Fatigue +1','ひろう +1']),
+      hours && t(['残り','Left ','のこり'])+hours+'h'].filter(Boolean).join(' · ');
+  };
+  const scouted=fieldSkill(s,'wayfinding') ? neighbor(d.cell,d.direction) : undefined;
   const auto = !battle && plannedWalk(s).length > 0;
   const actionLabel = t(
     battle
@@ -592,7 +601,17 @@ export default function DelveView({
             cue={cue}
           />
         ) : (
-          <DungeonScene
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey
+            key={d.floor}
+            field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
+              step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
+              retreat:!recordFor(s,d.floor).cleared.includes(d.cell) &&
+                ['trap','runes'].includes(floor.features[d.cell] ?? '') ? d.previous : undefined}}
+            floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
+            seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
+            plan={target=>plannedWalk(s,target)}
+            walk={target=>{if(!blocked && !animating) send({type:'auto-walk',target})}}
+          /> : <DungeonScene
             s={s}
             floor={floor}
             t={t}
@@ -603,7 +622,7 @@ export default function DelveView({
             showStats={showStats}
           />
         )}
-        {!battle && (
+        {!battle && !quarter && (
           <aside className="sa-delve-overview" aria-hidden="true">
             <LabyrinthMap s={s} floor={floor} t={t} layout={layout} />
           </aside>
@@ -738,6 +757,19 @@ export default function DelveView({
         >
           {sheet === 'map' ? (
             <div className="sa-delve-map-detail">
+              <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
+                {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
+              </button>
+              <QuarterSurvey
+                floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
+                seen={recordFor(s, d.floor).seen}
+                cleared={recordFor(s, d.floor).cleared}
+                plan={(target) => plannedWalk(s, target)}
+                walk={(target) => {
+                  setSheet(null);
+                  send({ type: 'auto-walk', target });
+                }}
+              />
               <LabyrinthMap s={s} floor={floor} t={t} layout={layout} />
               <div className="sa-stack">
                 <span>

@@ -1118,7 +1118,15 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (action.type === 'inspect-circuit' || action.type === 'set-circuit' || action.type === 'read-inscription')
     return applyRuinAction(s, action);
-  if (action.type === 'move') return step(s, d, action.direction);
+  if (action.type === 'move') {
+    if (action.target !== undefined) {
+      const facing = [0,1,2,3].find(dir => neighbor(d.cell, dir) === action.target);
+      if (action.direction !== 'forward' || facing === undefined ||
+          !currentFloor(s).open.has(action.target)) return false;
+      d.direction = facing;
+    }
+    return step(s, d, action.direction);
+  }
   if (action.type === 'feature') return featureAction(s, d, action);
   if (action.type === 'leave-delve') {
     s.delve = null;
