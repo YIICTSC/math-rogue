@@ -6,7 +6,8 @@ const sharedBoards = new Set<GameId>(['fantan', 'durak2', 'perevodnoy', 'newmark
 
 export function usesSeatedTable(game: GameId) {
   const { family } = definition(game);
-  return family === 'TRICK' || family === 'SHED' || game === 'war' || game === '99add';
+  // Yaniv is a draw-and-discard Rummy game, but still uses its original seated discard-pile layout.
+  return family === 'TRICK' || family === 'SHED' || game === 'yaniv' || game === 'war' || game === '99add';
 }
 
 export function seatPosition(seat: number, self: number, playerCount: number) {

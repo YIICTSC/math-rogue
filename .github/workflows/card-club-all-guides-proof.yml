@@ -1,7 +1,7 @@
 name: All 104 Card Club games have conversation guides
 on:
   push:
-    branches: ['codex/card-club-all-guides-104', 'codex/card-traditional-all-guides-141', 'codex/card-club-recommended-default-42', 'codex/card-club-beginner-genre-order']
+    branches: ['codex/card-club-all-guides-104', 'codex/card-traditional-all-guides-141', 'codex/card-club-recommended-default-42', 'codex/card-club-beginner-genre-order', 'codex/card-club-yaniv-rummy']
 permissions:
   contents: read
 concurrency:
@@ -48,6 +48,7 @@ jobs:
       - run: node scripts/test-island-resident-accents.mjs
       - run: node scripts/test-rpg-resident-standard-accents.mjs --verify-runtime
       - run: node scripts/test-card-club-recommended-foundation.mjs
+      - run: node scripts/test-requested-games.mjs
       - run: node scripts/test-card-club-recommended-declarations.mjs
       - run: node scripts/test-card-club-world.mjs
       - run: node scripts/test-card-club-popular.mjs
@@ -194,7 +195,7 @@ jobs:
           if-no-files-found: ignore
 
   beginner:
-    name: All 42 genre routes, 31 new lessons and warm-cache actual speech — ${{ matrix.browser }}
+    name: All 42 genre routes, 32 beginner lessons and warm-cache actual speech — ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
