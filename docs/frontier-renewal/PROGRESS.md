@@ -102,3 +102,6 @@ m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納�
 
 ### 歩行 f5・m5
 各探索立ち絵を ImageGen に参照して32コマ追加。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で m5_walk の404時に移動中の立ち絵が不透明なこと、復旧後の歩行、11人176コマと4方向切替を確認。node scripts/test-school-trpg-adventure.mjs 成功。次は f6・m6。足運びや持ち物の連続性、実機、全体ビルドは要確認。
+
+### 歩行 f6・m6
+探索立ち絵から ImageGen で32コマを追加。WALK_SHOTS=f6,m6 SHOTS=/tmp node scripts/test-frontier-quarter.mjs で指定者の移動110ms時点を4方向で保存可能にした。[Chromium 比較](stride6.webp)。13人208コマの検査と node scripts/test-school-trpg-adventure.mjs 成功。次は f7・m7。工具の左右や足運び、実機と全体ビルドは要確認。

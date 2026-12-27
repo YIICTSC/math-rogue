@@ -239,6 +239,15 @@ for(const id of v.walkers){
      const image=document.querySelector('image[href$="/'+id+'_walk.webp"]');
      return image?.ownerSVGElement.viewBox.baseVal.y===row && image.getAnimations().length===1;
    },[id,direction*128],{timeout:2000});
+   if(process.env.SHOTS && process.env.WALK_SHOTS?.split(',').includes(id)){
+     await field.evaluate(svg=>{
+       for(const animation of svg.getAnimations({subtree:true})){
+         animation.pause();
+         animation.currentTime=110;
+       }
+     });
+     await field.screenshot({path:process.env.SHOTS+'/stride-'+id+'-'+direction+'.png'});
+   }
  }
  await p.evaluate(()=>window.renderScene(3,41,[],undefined,'future'));
  await p.locator('image[href$="future.webp"]').waitFor({state:'attached'});
