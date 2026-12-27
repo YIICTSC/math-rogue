@@ -18,7 +18,12 @@ def blob(path):
     return subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD:'+str(path.relative_to(root))],text=True).strip()
 
 ledgers = root/'docs/frontier-renewal/wataame'
-for path in sorted(ledgers.glob('wt-*.json')) + sorted((ledgers/'revisions').glob('wt-*.json')):
+revisions = sorted((ledgers/'revisions').glob('wt-*.json'))
+pairs = [p for rev in revisions for p in (ledgers/(rev.stem.split('-v')[0]+'.json'),rev)]
+for path in sorted(ledgers.glob('wt-*.json')) + pairs:
+    if pairs and path == pairs[0] and count and path.parent==ledgers and path is pairs[0]:
+        emit()
+        count=0
     m = json.loads(path.read_text())
     if m['status'] != 'ready':
         continue
@@ -49,7 +54,7 @@ for path in sorted(ledgers.glob('wt-*.json')) + sorted((ledgers/'revisions').glo
         f.thumbnail((92,92))
         sheet.paste(f,(x+38+102*i,y),f)
     assert len(frames)==4
-    print('ReadyManifest',json.dumps([m,blob(path),blob(png)],ensure_ascii=True))
+    if not any(path is orig for orig in pairs[::2]): print('ReadyManifest',json.dumps([m,blob(path),blob(png)],ensure_ascii=True))
     count+=1
     if count==36:
         emit()
