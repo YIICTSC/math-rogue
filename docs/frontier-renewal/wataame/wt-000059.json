@@ -1,0 +1,21 @@
+{
+  "id": "wt-000059",
+  "name": "漁師の網干し台",
+  "category": "outdoor",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000059.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

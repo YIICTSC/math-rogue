@@ -1,0 +1,21 @@
+{
+  "id": "wt-000062",
+  "name": "桟橋の係船柱",
+  "category": "outdoor",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000062.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

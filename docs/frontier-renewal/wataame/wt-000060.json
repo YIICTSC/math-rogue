@@ -1,0 +1,21 @@
+{
+  "id": "wt-000060",
+  "name": "釣り竿立て",
+  "category": "outdoor",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000060.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
