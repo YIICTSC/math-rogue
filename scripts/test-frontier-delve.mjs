@@ -163,6 +163,21 @@ try {
   }
   if(width===1200)await reportView('yard',p.locator('.sa-build-yard > div > svg').first());
   await p.evaluate(()=>window.travelMap());
+  await p.locator('[data-enter-trail]').tap();
+  await p.locator('[data-trail="12"]').waitFor();
+  await p.locator('[data-step="7"]').tap();
+  await p.locator('[data-task="forage"]').waitFor();
+  await p.locator('[data-step="2"]').tap();
+  await p.locator('[data-task="fish"]').waitFor();
+  if(width===1200){
+   await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-trail] image')].map(el=>{
+    const img=new Image();img.src=el.href.baseVal;return img.decode();
+   })));
+   await reportView('trail',p.locator('[data-trail]'));
+  }
+  await p.locator('[data-task="fish"]').tap();
+  await p.locator('[data-task="fish"]:disabled').waitFor();
+  await p.locator('[data-leave-trail]').tap();
   const pieces=p.locator('.sa-town-piece');
   await pieces.first().waitFor();
   assert.equal(await pieces.count(),5);
