@@ -1,0 +1,8 @@
+Three-line Marker Court / 三連札の配置競技
+An independently authored Learning Rogue school-board contest.
+Traditional Morris rule inspiration: All Men's Morris (Jujuyeh), a completed Arduboy/FX game.
+https://github.com/Jujuyeh/all-mens-morris/tree/2c41ed8c5faa4aa01c3459b570d84f4990b0bc74
+Pinned README SHA d48fbcaa5f13902ea0f11e70cfeb3530df86d81d; license f6cdd22a6c1fbc887e08a215cb4beb3c47048041 GPL-3.0-or-later; license scope LICENSES/README.md d8e8e49aa9d96245700e779c80474c14faa7e408 distinguishes source from CC-BY-SA assets/docs and reserved name/logo. COPYing is the source-license notice for reference, not a claim that we copied code.
+Only abstract facts: placement, legal adjacent movement, exactly-three flying, a newly formed triple demands one legal opponent retirement, protected lines except when all protected, blocked or reduced-piece victory, repeated-state draw. 
+Traditional rule corroboration: National Museum of Ireland, Nine Men's Morris educational facts; Hyland House Museum, Nine Men's Morris Game; Jamestown-Yorktown Foundation.
+No original implementation, board/diagrams, expression, branding, names as product title, graphics, sprites, music, sounds, firmware, ROM or other assets copied or used. New graph, histories, CPU, artwork, interface and code. Silent. No endorsement implied.

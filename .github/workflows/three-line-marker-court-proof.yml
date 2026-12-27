@@ -1,0 +1,124 @@
+name: Three-line Marker Court standalone proof
+on:
+  push:
+    branches: ['codex/rush-three-line-marker-court-214']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marker-court-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-marker-court
+            public/arcade/three-line-marker-court
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned LLVM toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Exact upstream public rules and license, native and repeatable WASM
+        run: |
+          set -euo pipefail
+          origin=https://raw.githubusercontent.com/Jujuyeh/all-mens-morris/2c41ed8c5faa4aa01c3459b570d84f4990b0bc74
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSE" -o "$RUNNER_TEMP/marker-court-license"
+          node scripts/ci-fetch-pinned-github.mjs "$origin/README.md" -o "$RUNNER_TEMP/marker-court-readme"
+          test "$(git hash-object "$RUNNER_TEMP/marker-court-license")" = f6cdd22a6c1fbc887e08a215cb4beb3c47048041
+          test "$(git hash-object "$RUNNER_TEMP/marker-court-readme")" = d48fbcaa5f13902ea0f11e70cfeb3530df86d81d
+          node scripts/ci-fetch-pinned-github.mjs "$origin/LICENSES/README.md" -o "$RUNNER_TEMP/marker-court-license-scope"
+          test "$(git hash-object "$RUNNER_TEMP/marker-court-license-scope")" = d8e8e49aa9d96245700e779c80474c14faa7e408
+          cmp "$RUNNER_TEMP/marker-court-license" public/arcade/three-line-marker-court/COPYING.txt
+          sh scripts/build-marker-court.sh "$RUNNER_TEMP/marker-court.wasm"
+          sh scripts/build-marker-court.sh "$RUNNER_TEMP/marker-court-repeat.wasm"
+          cmp "$RUNNER_TEMP/marker-court.wasm" "$RUNNER_TEMP/marker-court-repeat.wasm"
+          COURT_NATIVE=1 sh scripts/build-marker-court.sh "$RUNNER_TEMP/marker-court-native"
+          node scripts/test-marker-court-native.mjs "$RUNNER_TEMP/marker-court-native" "$RUNNER_TEMP/marker-court.wasm"
+          if [ -f public/arcade/three-line-marker-court/core.wasm ]; then
+            cmp "$RUNNER_TEMP/marker-court.wasm" public/arcade/three-line-marker-court/core.wasm
+          else
+            printf 'COURT_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/marker-court.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/marker-court.wasm"
+          git hash-object "$RUNNER_TEMP/marker-court.wasm"
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/three-line-marker-court
+            public/sprites/after-school-rush/gameplay-thumbs
+            vendor/learning-rogue-marker-court
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/three-line-marker-court/ThreeLineMarkerCourt.tsx
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real input and representative mandatory-retirement LCD
+        run: |
+          set -euo pipefail
+          sh scripts/build-marker-court.sh "$RUNNER_TEMP/marker-court-web.wasm"
+          if [ -f public/arcade/three-line-marker-court/core.wasm ]; then cmp "$RUNNER_TEMP/marker-court-web.wasm" public/arcade/three-line-marker-court/core.wasm; else export COURT_TEMP_WASM="$RUNNER_TEMP/marker-court-web.wasm"; fi
+          node scripts/test-marker-court-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-three-line-marker-court.webp
+          proof=marker-court-proof/lab--pocket-three-line-marker-court.webp
+          test -s "$proof"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$proof"; else printf 'COURT_GAMEPLAY_WEBP=';base64 -w0 "$proof";printf '\n'; fi
+          sha256sum "$proof"
+          git hash-object "$proof"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: marker-court-actual-chromium-cabinets
+          path: marker-court-proof
+          if-no-files-found: ignore
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            public/arcade/three-line-marker-court
+            vendor/learning-rogue-marker-court
+            scripts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Real WebKit handheld with exact native core
+        run: |
+          set -euo pipefail
+          sh scripts/build-marker-court.sh "$RUNNER_TEMP/marker-court-webkit.wasm"
+          if [ -f public/arcade/three-line-marker-court/core.wasm ]; then cmp "$RUNNER_TEMP/marker-court-webkit.wasm" public/arcade/three-line-marker-court/core.wasm; else export COURT_TEMP_WASM="$RUNNER_TEMP/marker-court-webkit.wasm"; fi
+          COURT_ENGINE=webkit COURT_PROOF=marker-court-webkit-proof node scripts/test-marker-court-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: marker-court-actual-webkit-cabinets
+          path: marker-court-webkit-proof
+          if-no-files-found: ignore
