@@ -128,3 +128,7 @@ WALK_SHOTS=m7,f8,m12,f15,m19,f20 SHOTS=/tmp node scripts/test-frontier-quarter.m
 - [6地域の同じ配置での比較](regions.webp) REGION_SHOTS=/tmp node scripts/test-frontier-quarter.mjs で画像の四隅と中心、地図、罠、40人の歩行を検証。node scripts/test-school-trpg-adventure.mjs で144フロア・セーブ移行など成功。
 - 次は地域別の壁と扉、入口から各遺跡の仕掛けを見つける導線、屋外・生活・建築。全仕様と実機・長時間検証は未完。
 - 型検査・英語監査（実行時含む）・server:build成功。Webは静的一括コピーとpre/postを省略したViteビルド。OOM後にGOMEMLIMIT=510MiB GOMAXPROCS=1 NODE_OPTIONS=--max-old-space-size=4400で成功。既存の別ゲームCSS・チャンクサイズ・依存同期の警告あり。
+
+## 探索の目印（検証待ち）
+斜め視点・地図に既知の仕掛け、刻印、通電時の近道を表示。紙地図と同じ隣接範囲で選択時に名称を表示。GitHub経由で継続ブランチへ保存。判定関数のみV8で81マス×3状態を検証。実行環境が environment_startup_failed のためブラウザ、型、ビルド、CIは未確認。mainへは未反映。
+次回は scripts/test-frontier-quarter.mjs（霧境界の検査を追加）とtest-frontier-delve.mjsを実行。実際の仕掛けの点灯前後、現在地、画面幅、未発見情報の非表示を検査してから統合。地域別の壁・扉は未着手。
