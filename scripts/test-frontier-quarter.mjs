@@ -171,6 +171,23 @@ for(const id of v.portraits){
  }
  if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
 }
+await p.emulateMedia({reducedMotion:'no-preference'});
+for(const id of ['m1','f1']){
+ await p.evaluate(id=>window.renderScene(0,41,[],undefined,id),id);
+ const sprite=p.locator('image[href$="'+id+'_walk.webp"]');
+ await sprite.evaluate(async el=>{
+   const img=new Image();
+   img.src=el.href.baseVal;
+   await img.decode();
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ });
+ await p.evaluate(id=>window.renderScene(3,40,[],undefined,id),id);
+ await p.waitForFunction(id=>document.querySelector('image[href$="'+id+'_walk.webp"]')?.getAnimations().length>0,id,{timeout:2000});
+ await p.evaluate(()=>window.renderScene(3,40,[],undefined,'m2'));
+ await p.locator('image[href$="m2.webp"]').waitFor({state:'attached'});
+ assert.equal(await sprite.count(),0);
+ assert.equal(await field.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);
+}
 await p.evaluate(()=>window.renderScene(1,41,[],undefined,'future'));
 await p.locator('image[href$="school-adventure/future.webp"]').waitFor({state:'attached',timeout:2000});
 await p.getByRole('button',{name:'一人称'}).click();

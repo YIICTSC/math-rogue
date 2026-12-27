@@ -87,3 +87,6 @@ school-adventure 原画 m13〜19、f14〜20 を参照し ImageGen 4シートか�
 
 ### 歩行の試作 m20
 m20.webp を ImageGen に参照し 4方向×4コマを m20_walk.webp に格納。128px角、1歩190ms。移動時のみ立ち絵と交代し、動きの軽減時は停止。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で Chromium の描画オフセット4点と終了時透過を確認。node scripts/test-school-trpg-adventure.mjs 成功。左右脚の交替が弱い箇所の再作画、他39人、実機、ビルドが残る。
+
+### 歩行 f1・m1
+各探索用立ち絵を ImageGen に参照し各16コマ追加。歩行画像のロード完了前は立ち絵を維持。交代でアニメーション解除。SHOTS=/tmp node scripts/test-frontier-quarter.mjs で2人の歩行と途中交代を確認、node scripts/test-school-trpg-adventure.mjs 成功。歩行3/40。足の交替が弱い点、回線遅延時の実機確認、残り37人、全体ビルドは未完。

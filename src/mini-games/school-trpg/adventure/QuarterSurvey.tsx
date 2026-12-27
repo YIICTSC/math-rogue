@@ -9,6 +9,7 @@ import type { Local } from './ui';
 import { TERRAIN, type Terrain } from './frontierContent';
 
 export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
+const walkers = new Set(['m1','f1','m20']);
 const directional = new Set(quarterPortraits);
 
 const frames = {
@@ -91,6 +92,8 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   const actor=React.useRef<SVGGElement>(null);
   const idle=React.useRef<SVGImageElement>(null);
   const stride=React.useRef<SVGImageElement>(null);
+  const readyWalk=React.useRef<string | null>(null);
+  const portrait=field?.portrait;
   const previous=React.useRef(cell);
   React.useLayoutEffect(()=>{
     const from=project(previous.current), to=project(cell);
@@ -109,7 +112,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
       {transform:'translate(0,0)'}
     ],timing);
     const animations=[pan,step];
-    if(stride.current && idle.current){
+    if(stride.current && idle.current && readyWalk.current===portrait){
       const cycle={duration:timing.duration,easing:'steps(4, end)'};
       animations.push(
         idle.current.animate([{opacity:0},{opacity:0}],cycle),
@@ -120,7 +123,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
       );
     }
     return ()=>animations.forEach(animation=>animation.cancel());
-  },[cell]);
+  },[cell,portrait]);
   const label=t(['探索経路','Survey route','たんさくけいろ']);
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
@@ -155,11 +158,13 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
             {directional.has(field.portrait)
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
                   <image ref={idle} href={assetUrl('sprites/frontier-quarter/'+field.portrait+'.webp')} width={512} height={512}/>
-                  {field.portrait==='m20' &&
+                  {walkers.has(field.portrait) &&
                     <svg x={frame%2*256} y={Math.floor(frame/2)*256} width={256} height={256}
                       overflow="hidden" viewBox={`0 ${frame*128} 128 128`}>
-                      <image ref={stride} opacity={0} width={512} height={512}
-                        href={assetUrl('sprites/frontier-quarter/m20_walk.webp')}/>
+                      <image key={field.portrait} ref={stride} opacity={0}
+                        onLoad={()=>{readyWalk.current=field.portrait}}
+                        onError={()=>{readyWalk.current=null}} width={512} height={512}
+                        href={assetUrl('sprites/frontier-quarter/'+field.portrait+'_walk.webp')}/>
                     </svg>}
                 </svg>
               : <image href={assetUrl('sprites/school-adventure/'+field.portrait+'.webp')} x={-20} y={-50} width={40} height={50} preserveAspectRatio="xMidYMin slice"/>}
