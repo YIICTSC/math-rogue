@@ -1,0 +1,36 @@
+{
+  "id": "wt-000021",
+  "name": "竹のつる植物棚",
+  "category": "garden",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000021-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7814992025518341
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-794e214a-eae9-442c-bc7a-72a6409ec125",
+  "sha256": "868efadfe7123477d808d370c24bdef9175d223fd865f8f98a1467dfe03ab19d",
+  "sourceFrameOrder": [
+    1,
+    2,
+    3,
+    0
+  ],
+  "revision": 2,
+  "revises": "4850b2874b1d94f9ca8fa0d16f083c21df665230c503ee6d842a7182dcd01d64"
+}

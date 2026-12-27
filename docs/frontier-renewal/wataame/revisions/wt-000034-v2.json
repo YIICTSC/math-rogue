@@ -1,0 +1,30 @@
+{
+  "id": "wt-000034",
+  "name": "小さな礼拝堂の供物台",
+  "category": "interior",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000034-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7416267942583732
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-06b62dda-6ee2-4cfc-b7f2-8e82a38bbd70",
+  "sha256": "0e9e559a12d94fa9de62342008d3c7189052fb9938cc8608673ec38bf656fd38",
+  "revision": 2,
+  "revises": "c17a234c1847aa70365b588d28ba2b71f30b20820b4a7b6b3d555a12558d16b3"
+}

@@ -407,6 +407,29 @@ function TradeList({state:s,t,send}:PanelProps){
 
 function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const [shop,open]=useState<'inn'|'market'|null>(null);
+ const [x,step]=useState(240);
+ const [target,seek]=useState<'market'|'inn'|null>(null);
+ const [stride,frame]=useState(0);
+ const [walkReady,loaded]=useState(false);
+ const [facing,face]=useState(1);
+ function approach(to:'inn'|'market'){
+   const end=to==='market'?195:285;
+   if(x===end||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     seek(null);step(end);open(to);face(to==='market'?3:0);
+   }else seek(to);
+ }
+ React.useEffect(()=>{
+   if(!target)return;
+   const end=target==='market'?195:285;
+   const timer=window.setInterval(()=>{
+     const delta=Math.sign(end-x);
+     if(!delta){seek(null);open(target);return}
+     face(delta<0?(x<=240?3:2):(x>=240?0:1));
+     frame(n=>(n+1)%4);
+     step(x+delta*9);
+   },55);
+   return ()=>window.clearInterval(timer);
+ },[target,x]);
  const [slept,rested]=useState(false);
  const inn=t(['月灯りの宿','Moonlit Inn','つきあかりの やど']);
  const trade=t(['交易所','Trading post','こうえきじょ']);
@@ -432,16 +455,18 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <image width={2} height={2} href={sheet(10)}/>
  </svg>
  <rect data-market-stall="" role="button" tabIndex={0} aria-label={trade} x={58} y={48} width={138} height={136} fill="transparent" style={{cursor:'pointer'}}
- onClick={()=>open('market')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('market')}}}/>
- <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);open('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);open('inn')}}}
+ onClick={()=>approach('market')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approach('market')}}}/>
+ <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);approach('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);approach('inn')}}}
  x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/cx-000003.png')}/>
  {prop(54,154,208,69)}{prop(53,303,201,85)}{prop(66,101,210,49)}{prop(65,363,209,54)}
- <svg pointerEvents="none" x={195} y={151} width={90} height={90} overflow="hidden" viewBox="1 0 1 1">
- <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
+ <svg pointerEvents="none" data-walker={x} x={x-45} y={151-Math.abs(x-240)/2} width={90} height={90} overflow="hidden" viewBox={`${facing%2} ${Math.floor(facing/2)} 1 1`}>
+ <image opacity={target&&walkReady?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
+ <image onLoad={()=>loaded(true)} onError={()=>loaded(false)} opacity={target&&walkReady?1:0} x={facing%2-stride} y={Math.floor(facing/2)-facing}
+ width={4} height={4} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>
  </svg>
  </svg>
- <div className="sa-inline"><button type="button" onClick={()=>open('market')}>{trade}</button>
- <button type="button" onClick={()=>{rested(false);open('inn')}}>{inn}</button></div>
+ <div className="sa-inline"><button type="button" onClick={()=>approach('market')}>{trade}</button>
+ <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button></div>
  </>}
  {shop==='market'&&<TradeList state={s} send={send} t={t}/>}
  {shop==='inn'&&<>

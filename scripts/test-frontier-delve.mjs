@@ -87,7 +87,7 @@ window.buildCheck=()=>{
  }
  const balance=a.goods.timber;
  if(window.innerWidth>=1000){
-   a.goods.timber+=20;edit(0,10000040);edit(3,10000004);edit(15,10000036);edit(19,10000080);edit(22,10000008);a.goods.timber=balance;
+   a.goods.timber+=20;edit(0,10000100);edit(3,10000116);edit(15,10000048);edit(19,10000140);edit(22,10000144);a.goods.timber=balance;
  }
  root.render(<PlotBuilder home={a.workshop[key]} s={a} t={v=>v[0]} send={noop}/>);
  return balance;
@@ -274,6 +274,7 @@ try {
   await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-plaza] image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
   if(width===1200||width===568)await reportView('plaza'+width,p.locator('[data-plaza]'));
   const [money,,time]=await p.evaluate(()=>window.wallet());
+  if(width===1200)await p.emulateMedia({reducedMotion:'no-preference'});
   await p.locator('[data-market-stall]').tap();
   const grain=p.locator('[data-good="grain"]');
   await grain.getByRole('button',{name:/買う/}).tap();
@@ -284,10 +285,13 @@ try {
   assert.ok(paid>spent&&paid<=money&&left===0);
   const back=p.locator('[data-plaza-back]');
   await back.tap();
+  await p.locator('[data-walker="195"]').waitFor();
+  if(width===1200)await reportView('walk',p.locator('[data-plaza]'));
   await p.locator('[data-inn]').tap();
   await p.locator('[data-sleep]').tap();
   assert.deepEqual(await p.evaluate(()=>window.wallet()),[paid-7,0,time+8]);
   await back.tap();
+  await p.locator('[data-walker="285"]').waitFor();
   await back.tap();
   await p.locator('[data-trail="2"]').waitFor();
   assert.match(await p.locator('[data-trail-meal]').innerText(),/12h/);

@@ -1,0 +1,30 @@
+{
+  "id": "wt-000037",
+  "name": "木製の家畜用エサ台",
+  "category": "farm",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/revisions/wt-000037-v2.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7256778309409888
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-e83f0d22-0ff0-4e31-82c7-ccfac596243e",
+  "sha256": "00d48cbef1564558baceda1ed3a414e14996371aa7dcfbb97f742c84859a3c49",
+  "revision": 2,
+  "revises": "6424e74d513ff94b8d75b587a0bf364357aea0f0d7bb21ca174cb6882c0bfc15"
+}

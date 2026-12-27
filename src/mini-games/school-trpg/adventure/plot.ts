@@ -52,7 +52,19 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 {"id":10000256,"file":"wataame/wt-000064","name":["赤葉のカエデ","Maple","かえで"],"size":115,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8293460925039873],"order":[0,1,2,3]},
 {"id":10000260,"file":"wataame/wt-000065","name":["岩間のシダ","Fern","しだ"],"size":52,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[0,1,2,3]},
 {"id":10000264,"file":"wataame/wt-000066","name":["黄色い野花の株","Wildflowers","のばな"],"size":52,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8373205741626795],"order":[0,1,2,3]},
-{"id":10000272,"file":"wataame/wt-000068","name":["木製の掲示用小立札","Notice stand","たてふだ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.5,0.7974481658692185],"order":[1,0,2,3]}
+{"id":10000272,"file":"wataame/wt-000068","name":["木製の掲示用小立札","Notice stand","たてふだ"],"size":92,"cost":2,"span":[1,1],"anchor":[0.5,0.7974481658692185],"order":[1,0,2,3]},
+{"id":10000048,"file":"wataame/revisions/wt-000012-v2","name":["石造りの水飲み樋","Water trough","みずおけ"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7416267942583732],"order":[0,1,2,3]},
+{"id":10000056,"file":"wataame/revisions/wt-000014-v2","name":["野菜の育苗トレー","Seedling tray","なえどこ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.6858054226475279],"order":[0,1,2,3]},
+{"id":10000084,"file":"wataame/revisions/wt-000021-v2","name":["竹のつる植物棚","Trellis","つるだな"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[0,1,2,3]},
+{"id":10000096,"file":"wataame/revisions/wt-000024-v2","name":["陶工のろくろ","Pottery wheel","ろくろ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.733652312599681],"order":[0,1,2,3]},
+{"id":10000100,"file":"wataame/revisions/wt-000025-v2","name":["パンの木製陳列台","Bread shelf","ぱんだな"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7878787878787878],"order":[1,0,3,2]},
+{"id":10000104,"file":"wataame/revisions/wt-000026-v2","name":["吊り秤の計量台","Scales","はかり"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.810207336523126],"order":[1,0,3,2]},
+{"id":10000116,"file":"wataame/revisions/wt-000029-v2","name":["薪の収納台","Wood rack","まきだな"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7432216905901117],"order":[1,0,3,2]},
+{"id":10000136,"file":"wataame/revisions/wt-000034-v2","name":["小さな礼拝堂の供物台","Offering table","そなえだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7416267942583732],"order":[0,1,2,3]},
+{"id":10000140,"file":"wataame/revisions/wt-000035-v2","name":["植木の木製プランター","Planter","うえきばこ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8293460925039873],"order":[0,1,2,3]},
+{"id":10000144,"file":"wataame/revisions/wt-000036-v2","name":["竹垣の低い柵","Bamboo fence","たけがき"],"size":122,"cost":3,"span":[2,1],"anchor":[0.5,0.7496012759170654],"order":[0,1,2,3]},
+{"id":10000148,"file":"wataame/revisions/wt-000037-v2","name":["木製の家畜用エサ台","Feed trough","えさだい"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7256778309409888],"order":[0,1,2,3]},
+{"id":10000164,"file":"wataame/revisions/wt-000041-v2","name":["果物の籠を載せた台","Fruit stand","くだものだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7974481658692185],"order":[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
