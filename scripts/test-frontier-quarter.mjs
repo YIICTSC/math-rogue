@@ -35,6 +35,7 @@ const p=await browser.newPage({hasTouch:true,isMobile:true});
 await p.route('**/*',r=>{
  const file=new URL(r.request().url()).pathname;
  if(file==='/sprites/school-adventure/future.webp')return r.fulfill({path:'public/sprites/school-adventure/f20.webp',contentType:'image/webp'});
+ if(file==='/sprites/frontier-quarter/masonry.png')return r.fulfill({path:'public'+file,contentType:'image/png'});
  if(/^\/sprites\/(frontier-quarter|school-adventure)\/\w+\.webp$/.test(file))
    return r.fulfill({path:'public'+file,contentType:'image/webp'});
  return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'});
@@ -157,8 +158,15 @@ await p.evaluate(async()=>{
 for(const biome of ["academy","coast","alpine","ember","sky","grove"]){
  await p.evaluate(b=>window.renderScene(3,40,[],undefined,"m20",b),biome);
  await field.locator("[data-region="+biome+"]").first().waitFor({state:"attached"});
+ await field.locator('[data-wall] [data-masonry="'+biome+'"]').first().waitFor({state:'attached'});
+ assert.equal(await field.locator('[data-gate]').count(),1);
+ assert.equal(await field.locator('[data-gate]').getAttribute('data-masonry'),biome);
  if(process.env.REGION_SHOTS)await field.screenshot({path:process.env.REGION_SHOTS+"/floor-"+biome+".png"});
 }
+await p.evaluate(()=>window.renderScene(3,40,[60]));
+await p.waitForFunction(()=>!document.querySelector('[data-gate]'));
+await p.evaluate(()=>window.renderScene(3));
+await field.locator('[data-gate]').waitFor({state:'attached'});
 // A trap cannot be reached by auto-walk. Explicitly confirm a single step.
 const trapPoint=await field.evaluate(el=>{
  const pt=new DOMPoint(-48,216).matrixTransform(el.getScreenCTM());

@@ -12,6 +12,18 @@ import type { Biome } from './content';
 
 const regionTiles = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5} satisfies Record<Biome,number>;
 
+// ImageGen sheet, paired masonry and doorway in region order.
+function RegionWall({biome,gate=false}:{biome:Biome;gate?:boolean}) {
+  const frame=regionTiles[biome]*2+Number(gate);
+  const size=gate?52:60;
+  return <svg data-masonry={biome} data-gate={gate||undefined}
+    x={-size/2} y={gate?-48:-49} width={size} height={gate?52:68}
+    viewBox={`${frame%4*362} ${Math.floor(frame/4)*362} 362 362`}
+    preserveAspectRatio="none" overflow="hidden" pointerEvents="none">
+    <use href="#frontier-masonry"/>
+  </svg>;
+}
+
 function RegionFloor({biome}:{biome:Biome}) {
   const index=regionTiles[biome];
   return <svg data-region={biome} x={-49} y={-24.5} width={98} height={49}
@@ -83,6 +95,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
 
+  const [masonryReady,setMasonryReady]=useState(false);
   const [goal,pick]=useState(cell);
 
   React.useLayoutEffect(()=>pick(cell),[cell]);
@@ -153,7 +166,10 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
-      <defs><image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
+      <defs>
+        <image id="frontier-masonry" href={assetUrl('sprites/frontier-quarter/masonry.png')}
+          width={1448} height={1086} onLoad={()=>setMasonryReady(true)} onError={()=>setMasonryReady(false)}/>
+        <image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       <g ref={world}>
       {floors.map(i=>{
         const p=project(i);
@@ -172,7 +188,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           const {key,x,y,mirror,front}=entry.edge;
           const covers=landmarks.some(p=>Math.abs(p.x-x)<51 && p.y<y && y-p.y<61);
           return <g key={key} data-wall={key} transform={`translate(${x} ${y}) scale(${mirror?-1:1} 1)`}
-            opacity={covers?0.23:front?0.68:1}><Sprite id="wall"/></g>;
+            opacity={covers?0.23:front?0.68:1}>{masonryReady ? <RegionWall biome={biome}/> : <Sprite id="wall"/>}</g>;
         }
         const i=entry.cell;
         const p=project(i);
@@ -197,6 +213,11 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           </g>;
         }
         const id=i===cell?'beacon':active(i);
+        if(id==='stairs' && masonryReady) return <g key={i} transform={`translate(${p.x} ${p.y})`}>
+          <title>{t(FEATURES.stairs)}</title>
+          <g transform="translate(0 6) scale(.74)"><Sprite id="stairs"/></g>
+          <RegionWall biome={biome} gate/>
+        </g>;
         const kind=marker(i);
         if(!kind || i===cell) return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;
         const Icon=kind==='device' ? Cog : kind==='inscription' ? ScrollText : Signpost;
