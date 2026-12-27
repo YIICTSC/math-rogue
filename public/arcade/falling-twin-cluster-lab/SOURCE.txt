@@ -1,0 +1,6 @@
+Falling Twin Cluster Lab / 双片の連鎖実験
+Independent original Learning Rogue school specimen tray puzzle; factual rule reference only: Blob Attack, TEAM a.r.g. / JO3RI (2015 work; MIT copyright 2016 TEAM a.r.g.; original art by CastPixel is not used).
+https://github.com/T-arg/ID-28-Blob-Attack/tree/5c18e6886db837bfb6d12d95c8a905dcef09553e
+Published author rule text: https://t-arg.github.io/ID-28-Blob-Attack/
+Exact lowercase license Git 552626b3f708381770aa99ec85a47f118791cdbc; README Git efabc0bce57638c9cf40cf7666e43903967fb2fc. Factual linked two-piece drop, opposite rotation, orthogonal groups, individual fall and successive cascade. The original title's Puyo commercial reference is not adopted; no rights claimed to any commercial expression.
+No original source code, boards, diagrams, visual assets, music, sound, ROM or branding reused. New C17 authored mechanics, geometric specimen marks, boards, queues, scoring, independent proof and same-mark four-cell threshold. Completely silent.

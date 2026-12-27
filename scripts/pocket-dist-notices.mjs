@@ -234,6 +234,18 @@ export const pocketDistributions = [
   { core: 'arcade/misfiled-specimen-recovery/core.wasm', required: true, notices: [
     'arcade/misfiled-specimen-recovery/COPYING.txt', 'arcade/misfiled-specimen-recovery/SOURCE.txt', 'arcade/misfiled-specimen-recovery/BUILD.txt',
   ]},
+  { core: 'arcade/three-line-marker-court/core.wasm', required: true, notices: [
+    'arcade/three-line-marker-court/COPYING.txt', 'arcade/three-line-marker-court/SOURCE.txt', 'arcade/three-line-marker-court/BUILD.txt',
+  ]},
+  { core: 'arcade/falling-twin-cluster-lab/core.wasm', required: true, notices: [
+    'arcade/falling-twin-cluster-lab/COPYING.txt', 'arcade/falling-twin-cluster-lab/SOURCE.txt', 'arcade/falling-twin-cluster-lab/BUILD.txt',
+  ]},
+  { core: 'arcade/linked-notch-record-race/core.wasm', required: true, notices: [
+    'arcade/linked-notch-record-race/COPYING.txt', 'arcade/linked-notch-record-race/SOURCE.txt', 'arcade/linked-notch-record-race/BUILD.txt',
+  ]},
+  { core: 'arcade/hidden-shape-match/core.wasm', required: true, notices: [
+    'arcade/hidden-shape-match/COPYING.txt', 'arcade/hidden-shape-match/SOURCE.txt', 'arcade/hidden-shape-match/BUILD.txt',
+  ]},
   { core: 'arcade/keykat-it-uptime-desk/core.wasm', required: true, notices: [
     'arcade/keykat-it-uptime-desk/COPYING.txt', 'arcade/keykat-it-uptime-desk/SOURCE.txt', 'arcade/keykat-it-uptime-desk/BUILD.txt',
   ] },

@@ -219,4 +219,8 @@ export const RUSH_OBJECTIVES = {
   "yard/pocket-drifting-footbridge-relay": ["流れる足場で、二つの印を届けよう。","Ride the drift; deliver both marks.","ながれる あしばで しるしを ふたつ とどけよう。"],
   "lab/pocket-reopening-corridor-survey": ["開く壁で2つの印を測り、戻ろう。","Read both marks and return.","ひらく かべで しるしを ふたつ。もどろう。"],
   "yard/pocket-misfiled-specimen-recovery": ["二つの標本を机に持ち帰ろう。","Return both specimens to the desk.","ふたつの ひょうほんを つくえに もどそう。"],
+  "lab/pocket-three-line-marker-court": ["三連を作り、相手の札を減らそう。","Form lines and retire rival markers.","さんれんを つくり、ふだを へらそう。"],
+  "lab/pocket-falling-twin-cluster-lab": ["双片を回し、二段の連鎖を作ろう。","Rotate twins; make a two-step cascade.","そうへんを まわし、にだん れんさ。"],
+  "lab/pocket-linked-notch-record-race": ["継ぎ印で先に二つの記録を作ろう。","Link tags; finish both records first.","つぎじるしで さきに ふたつの きろく。"],
+  "lab/pocket-hidden-shape-match": ["相手の伏せ図形を先に見つけよう。","Find all rival shapes first.","あいての ふせずけいを さきに ぜんぶ。"],
 } as const satisfies Record<LicensedPocketKey, Local>;

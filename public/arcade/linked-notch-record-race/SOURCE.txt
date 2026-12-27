@@ -1,0 +1,7 @@
+Linked-Notch Record Race / 継ぎ印カードの研究競争
+A new nonviolent school stationery and research race made for Learning Rogue GAKURO POCKET.
+Abstract rule reference: BattleNetBoy, by SUMA (SUMA-EXE), 2018.
+https://github.com/SUMA-EXE/BattleNetBoy/tree/9ac5ee339763ba325af82ab0e9d6a32155fd9a90
+Tree 93c4281007a80464cca0a586ff65001faf1aa444
+LICENSE blob 9cb538f155ae733cf46b6d70802cedfce0008e27 (MIT), README blob 03b992fdb61a755055adcfb3bb73708d221613a3, READ_ME_Japanese.txt blob 537d971805170424442b48d0112bf531d0c1dcee.
+The rule facts consulted are timed finite-hand refill, consecutive tag bonus, spatial movement, bounded placement occupancy with the oldest removed, and independent CPU competition. No upstream game source, original characters, names, weapons/combat mechanics, original card artwork, grid layout, numerical balance, ROM, original copyrighted expression, music or audio used. Independent new school tasks, safe portable display stands, finite identity queues, numeric timers, deterministic legal rival, save and designs. COPYING.txt reproduces only the reference MIT license. Silent; no real-world weapons or targeting.

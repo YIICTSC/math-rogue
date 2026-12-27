@@ -3383,6 +3383,150 @@ const later165Thumbs=[
 ];
 export const recentThumbRecipes=[
  {
+ "id": "lab/pocket-three-line-marker-court",
+ "shell": ".three-line-marker-court",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-court-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-court-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual final reserve placement on point 5 makes a new marked triple; separate mandatory legal retirement pending, no removal yet.",
+ "witness": {
+  "attr": "data-court-pending",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch217Replay": "markercourt"
+},
+ {
+ "id": "lab/pocket-falling-twin-cluster-lab",
+ "shell": ".falling-twin-cluster-lab",
+ "mode": "short",
+ "seed": 0,
+ "language": "JAPANESE",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-twin-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-twin-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual second airborne pair over the next unequal tray after one real two-step cascade, independent individual settling and eight uniquely cleared IDs.",
+ "witness": {
+  "attr": "data-twin-markcount",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch217Replay": "fallingtwin"
+},
+ {
+ "id": "lab/pocket-linked-notch-record-race",
+ "shell": ".linked-notch-record-race",
+ "mode": "short",
+ "seed": 0,
+ "language": "ENGLISH",
+ "palette": "original",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-notch-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-notch-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual gauge-refilled cards used at three stations, oldest occupied display stand removed by FIFO, player walks through reopened G path while independent CPU moves.",
+ "witness": {
+  "attr": "data-notch-hprepared",
+  "values": [
+   "7"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch217Replay": "linkednotch"
+},
+ {
+ "id": "lab/pocket-hidden-shape-match",
+ "shell": ".hidden-shape-match",
+ "mode": "short",
+ "seed": 0,
+ "language": "HIRAGANA",
+ "palette": "pocket",
+ "initialMs": 0,
+ "ready": {
+  "attr": "data-shape-scene",
+  "equals": "field"
+ },
+ "phase": {
+  "attr": "data-shape-phase",
+  "values": [
+   "0"
+  ]
+ },
+ "evidence": "Actual human and independent CPU checked four cells; one whole shape each confirmed, one additional partial occupied cell; private geometry not shown.",
+ "witness": {
+  "attr": "data-shape-mine",
+  "values": [
+   "1"
+  ]
+ },
+ "input": [
+  {
+   "keys": [
+    "z"
+   ],
+   "ms": 34,
+   "after": 0
+  }
+ ],
+ "batch217Replay": "hiddenshape"
+},
+ {
  "id": "lab/pocket-instruction-sorting-desk",
  "shell": ".instruction-sorting-desk",
  "mode": "short",

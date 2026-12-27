@@ -1,0 +1,6 @@
+Original independent source: vendor/learning-rogue-linked-notch/notch.c
+Reproducible LLVM clang-19/lld-19 build: sh scripts/build-linked-notch-record-race.sh
+Native test: NOTCH_NATIVE=1 sh scripts/build-linked-notch-record-race.sh /tmp/notch-native
+Independent model: scripts/fixtures/linked-notch-record-race-driver.mjs
+Test native/WASM and real cabinet: scripts/test-linked-notch-record-race-core.mjs and scripts/test-linked-notch-record-race-browser.mjs
+No upstream game source or assets required.

@@ -3,7 +3,7 @@ import {airTagMode,assertAirTagFullSave} from './rush-209-air-tag-adapter.mjs';
 import {wallLatchMode,assertWallFullSave} from './rush-209-wall-adapter.mjs';
 import {labMode,assertLabFullSave,assertLabPartialSave,assertLabRestored} from './rush-209-lab-adapter.mjs';
 import {envelopeMode,assertEnvelopeFullSave,assertEnvelopeActiveSave,assertEnvelopeRestored} from './rush-209-envelope-adapter.mjs';
-export const batch209NaturalSeeds=Object.freeze({"yard/pocket-wall-latch-survey":{"0":1016798,"1":89255,"2":107232,"3":48881,"4":438746,"5":388947,"6":732564,"7":307133},"lab/pocket-two-stage-lab-contest":{"0":44030,"1":1159871,"2":15488,"3":621881,"4":76826,"5":19995,"6":1418276,"7":788029},"lab/pocket-perimeter-envelope-archive":{"0":138894,"1":149055,"2":40184,"3":776345,"4":312570,"5":134283,"6":336044,"7":202813}});
+export const batch209NaturalSeeds=Object.freeze({"yard/pocket-wall-latch-survey":{"0":244550,"1":18239,"2":88408,"3":3769,"4":879722,"5":466643,"6":337108,"7":783381},"lab/pocket-two-stage-lab-contest":{"0":241158,"1":398415,"2":25424,"3":499337,"4":458866,"5":504803,"6":35660,"7":944053},"lab/pocket-perimeter-envelope-archive":{"0":117974,"1":55679,"2":1185232,"3":73465,"4":133538,"5":982659,"6":1213572,"7":495293}});
 export const batch209Modes=[{...airTagMode,jikkuriFail:'idle'},{...wallLatchMode,jikkuriFail:'fuel'},{...labMode,jikkuriFail:'cpu'},{...envelopeMode}];
 export function batch209Cases(){
  const touch=[[390,844,true],[320,568,true],[844,390,true],[414,896,true],[1280,800,false],[932,430,true]];

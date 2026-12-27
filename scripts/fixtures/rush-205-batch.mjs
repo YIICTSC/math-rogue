@@ -3,7 +3,7 @@ import {stackLeapMode,assertStackLeapFullSave} from './rush-205-stack-adapter.mj
 import {glimmerMode,assertGlimmerFullSave} from './rush-205-glimmer-adapter.mjs';
 import {buzzMode,assertBuzzFullSave,assertBuzzRestored} from './rush-205-buzz-adapter.mjs';
 import {notebookMode,assertNotebookFullSave,assertNotebookFullNext} from './rush-205-notebook-adapter.mjs';
-export const batch205NaturalSeeds=Object.freeze({"lab/pocket-hidden-glimmer-survey":{"0":177398,"1":137663,"2":24416,"3":1375081,"4":302202,"5":552123,"6":36604,"7":20621},"lab/pocket-quick-buzz-quiz-meet":{"0":1101390,"1":542591,"2":122320,"3":78353,"4":585530,"5":139611,"6":323932,"7":67941},"lab/pocket-forked-field-notebook":{"0":444974,"1":64679,"2":326592,"3":282929,"4":34530,"5":315523,"6":62404,"7":279813}});
+export const batch205NaturalSeeds=Object.freeze({"lab/pocket-hidden-glimmer-survey":{"0":153734,"1":532847,"2":93904,"3":204225,"4":411242,"5":69179,"6":528836,"7":336917},"lab/pocket-quick-buzz-quiz-meet":{"0":867054,"1":285319,"2":319688,"3":103185,"4":125698,"5":117075,"6":387292,"7":275077},"lab/pocket-forked-field-notebook":{"0":764774,"1":83439,"2":523936,"3":82641,"4":302258,"5":715107,"6":143500,"7":135069}});
 export const batch205Modes=[{...stackLeapMode},{...glimmerMode},{...buzzMode},{...notebookMode,fullPhase:5}];
 export function batch205Cases(){
  const touch=[[390,844,true],[320,568,true],[844,390,true],[414,896,true],[1280,800,false],[932,430,true]];

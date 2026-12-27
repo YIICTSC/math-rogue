@@ -4,7 +4,7 @@ import {driftingFootbridgeMode,assertDriftFullSave} from './rush-213-drift-adapt
 import {foldMode,assertFoldFullSave,assertFoldPartialSave,assertFoldRestored} from './rush-213-fold-adapter.mjs';
 import {specimenMode,assertSpecimenFullSave,assertSpecimenActiveSave,assertSpecimenRestored} from './rush-213-specimen-adapter.mjs';
 import {beginBridge,stepBridge,vector as driftVector} from './drifting-footbridge-reference.mjs';
-export const batch213NaturalSeeds=Object.freeze({"yard/pocket-drifting-footbridge-relay":{"0":217142,"1":522599,"2":460080,"3":63513,"4":70354,"5":44603,"6":455260,"7":147805},"lab/pocket-reopening-corridor-survey":{"0":114166,"1":465991,"2":104968,"3":222401,"4":263842,"5":939563,"6":759524,"7":6069},"yard/pocket-misfiled-specimen-recovery":{"0":1416238,"1":328119,"2":394872,"3":540545,"4":88970,"5":82459,"6":258924,"7":1986597}});
+export const batch213NaturalSeeds=Object.freeze({"yard/pocket-drifting-footbridge-relay":{"0":353270,"1":187391,"2":329816,"3":33097,"4":168586,"5":46019,"6":42348,"7":893965},"lab/pocket-reopening-corridor-survey":{"0":202526,"1":435015,"2":460904,"3":204745,"4":225722,"5":327747,"6":718124,"7":225621},"yard/pocket-misfiled-specimen-recovery":{"0":88846,"1":477407,"2":212664,"3":234769,"4":108370,"5":207947,"6":130500,"7":61085}});
 export const batch213Modes=[{...deskMode,jikkuriFail:'idle'},{...driftingFootbridgeMode,jikkuriFail:'missing'},{...foldMode,jikkuriFail:'seals'},{...specimenMode}];
 export function batch213Cases(){
  const touch=[[390,844,true],[320,568,true],[844,390,true],[414,896,true],[1280,800,false],[932,430,true]];
