@@ -17,7 +17,7 @@ const MODIFIER_COPY = {
 
 type PanelProps = { s: Adventure; send: Send; t: Local };
 
-export function RuinFixture({ s, send, t, fixture, shortcut, declare }: PanelProps & { fixture: 'device' | 'inscription'; shortcut: boolean; declare: () => void }) {
+export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves, declare }: PanelProps & { fixture: 'device' | 'inscription'; shortcut: boolean; savedMoves?: number; declare: () => void }) {
   const [picked, setPicked] = useState<CircuitMode>('channel');
   const town = townAt(s.location);
   const declaration = <button type="button" className="sa-text-button" onClick={declare}>{t(['自由宣言', 'Declare', 'じゆうせんげん'])}</button>;
@@ -57,6 +57,11 @@ export function RuinFixture({ s, send, t, fixture, shortcut, declare }: PanelPro
         <ul className="sa-fixture-effects">
           {Object.entries(option.effects).map(([effect, value]) => <li key={effect}>{t(MODIFIER_COPY[effect as keyof typeof MODIFIER_COPY])} {value > 0 ? '+' : ''}{value}</li>)}
           {shortcut && <li>{picked === 'channel' ? t(['抜け道が開く', 'Opens a shortcut', 'ぬけみちが ひらく']) : t(['抜け道を閉じる', 'Closes the shortcut', 'ぬけみちを とじる'])}</li>}
+          {shortcut && picked === 'channel' && savedMoves !== undefined && savedMoves > 0 && (
+            <li data-shortcut-saving={savedMoves}>
+              {t(['元の地形で両端の間を '+savedMoves+'歩短縮', 'Save '+savedMoves+' steps between the ends on the original floor', 'もとの みちより '+savedMoves+'ほ みじかい'])}
+            </li>
+          )}
         </ul>
         {record.mode ? (
           <button type="button" disabled={record.mode === picked} className="sa-primary" onClick={() => send({ type: 'set-circuit', mode: picked, method: 'check' })}>
