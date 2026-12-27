@@ -1,0 +1,104 @@
+name: Linked-Notch Record Race independent cabinet proof
+on:
+  push:
+    branches: ['codex/rush-linked-notch-record-race-216']
+permissions:
+  contents: read
+concurrency:
+  group: notch-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/learning-rogue-linked-notch
+            public/arcade/linked-notch-record-race
+            src/mini-games/after-school-rush/pocket/linked-notch-record-race
+            scripts/build-linked-notch-record-race.sh
+            scripts/test-linked-notch-record-race-core.mjs
+            scripts/fixtures/linked-notch-record-race-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y clang-19 lld-19
+      - name: Verify exact rule reference and independent core parity
+        run: |
+          set -euo pipefail
+          u=https://raw.githubusercontent.com/SUMA-EXE/BattleNetBoy/9ac5ee339763ba325af82ab0e9d6a32155fd9a90
+          curl -fsSL --retry 2 "$u/LICENSE" -o "$RUNNER_TEMP/notch-license"
+          curl -fsSL --retry 2 "$u/README.md" -o "$RUNNER_TEMP/notch-readme"
+          test "$(git hash-object "$RUNNER_TEMP/notch-license")" = 9cb538f155ae733cf46b6d70802cedfce0008e27
+          test "$(git hash-object "$RUNNER_TEMP/notch-readme")" = 03b992fdb61a755055adcfb3bb73708d221613a3
+          curl -fsSL --retry 2 "$u/READ_ME_Japanese.txt" -o "$RUNNER_TEMP/notch-manual"
+          test "$(git hash-object "$RUNNER_TEMP/notch-manual")" = 537d971805170424442b48d0112bf531d0c1dcee
+          cmp "$RUNNER_TEMP/notch-license" public/arcade/linked-notch-record-race/COPYING.txt
+          grep -F 03b992fdb61a755055adcfb3bb73708d221613a3 public/arcade/linked-notch-record-race/SOURCE.txt
+          sh scripts/build-linked-notch-record-race.sh "$RUNNER_TEMP/notch.wasm"
+          sh scripts/build-linked-notch-record-race.sh "$RUNNER_TEMP/notch-repeat.wasm"
+          cmp "$RUNNER_TEMP/notch.wasm" "$RUNNER_TEMP/notch-repeat.wasm"
+          NOTCH_NATIVE=1 sh scripts/build-linked-notch-record-race.sh "$RUNNER_TEMP/notch-native"
+          node scripts/test-linked-notch-record-race-core.mjs "$RUNNER_TEMP/notch-native" "$RUNNER_TEMP/notch.wasm"
+          if [ -f public/arcade/linked-notch-record-race/core.wasm ]; then
+            cmp "$RUNNER_TEMP/notch.wasm" public/arcade/linked-notch-record-race/core.wasm
+          else
+            printf 'NOTCH_WASM_BASE64=';base64 -w0 "$RUNNER_TEMP/notch.wasm";printf '\n'
+          fi
+          sha256sum "$RUNNER_TEMP/notch.wasm"
+          git hash-object "$RUNNER_TEMP/notch.wasm"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /build-tools/
+            /scripts/
+            /vendor/learning-rogue-linked-notch/
+            /public/arcade/linked-notch-record-race/
+            /public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-linked-notch-record-race.webp
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --lib es2022,dom,dom.iterable --jsx react-jsx src/vite-env.d.ts src/mini-games/after-school-rush/pocket/linked-notch-record-race/LinkedNotchRecordRace.tsx
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk clang-19 lld-19
+      - name: Actual real-time stock and physical FIFO passage, independent CPU race, late/full8, exact LCD thumbnail
+        run: |
+          set -euo pipefail
+          sh scripts/build-linked-notch-record-race.sh "$RUNNER_TEMP/notch-screen.wasm"
+          if [ -f public/arcade/linked-notch-record-race/core.wasm ]; then cmp "$RUNNER_TEMP/notch-screen.wasm" public/arcade/linked-notch-record-race/core.wasm; else export NOTCH_TEMP_WASM="$RUNNER_TEMP/notch-screen.wasm"; fi
+          node scripts/test-linked-notch-record-race-browser.mjs
+          thumb=public/sprites/after-school-rush/gameplay-thumbs/lab--pocket-linked-notch-record-race.webp
+          real=notch-proof/lab--pocket-linked-notch-record-race.webp
+          test -s "$real"
+          if [ -f "$thumb" ]; then cmp "$thumb" "$real"; else printf 'NOTCH_GAMEPLAY_WEBP=';base64 -w0 "$real";printf '\n';fi
+          sha256sum "$real"
+          git hash-object "$real"
+        env:
+          NOTCH_ENGINE: ${{ matrix.engine }}
+          NOTCH_PROOF: notch-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: notch-proof-${{ matrix.engine }}
+          path: notch-proof
+          if-no-files-found: ignore
+# Isolated proof only, no deployment or main update.
