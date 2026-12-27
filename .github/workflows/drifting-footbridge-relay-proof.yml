@@ -43,7 +43,7 @@ jobs:
           node scripts/ci-fetch-pinned-github.mjs "$original/LICENSE" > "$RUNNER_TEMP/upstream-license"
           node scripts/ci-fetch-pinned-github.mjs "$original/README.md" > "$RUNNER_TEMP/upstream-readme"
           test "$(git hash-object "$RUNNER_TEMP/upstream-license")" = 8506e4ad787540e7a5ce64fd91d5e62b27e3207f
-          test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = e2497b49ac885326f40c1a40fd5d0e9de07d94d
+          test "$(git hash-object "$RUNNER_TEMP/upstream-readme")" = e2497b49ac885326f40c1a40fd5fd0e9de07d94d
           cmp "$RUNNER_TEMP/upstream-license" public/arcade/drifting-footbridge-relay/COPYING.txt
           echo 'MIT documentary reference only; independent noncombat school water-table support rules. No upstream code, game layouts, art, audio or ROM imported.'
       - name: Reproduce independent core and compare every native/WASM/reference transition
