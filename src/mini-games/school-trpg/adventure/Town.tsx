@@ -68,6 +68,7 @@ import {
   addressKey,
   atOffset,
   dayAt,
+  hourAt,
   isNight,
   missionsAt,
   realmName,
@@ -374,8 +375,11 @@ export function TownOverview({
 
 const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
 function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:boolean}){
- const [cell,move]=useState(12);
- const [result,report]=useState('');
+ const [cell,move]=useState(event?2:12);
+ const [prior,report]=useState<Goods|null>(null);
+ const loot=prior?GOOD_IDS.filter(id=>s.goods[id]>prior[id]).map(id=>t(GOODS[id].name)+' +'+(s.goods[id]-prior[id])).join(' · '):'';
+ const ready=(s.lastGather?.time??s.time)+4;
+ const timeLabel=(time:number)=>t(['第'+dayAt(time)+'日','Day '+dayAt(time),dayAt(time)+'にちめ'])+' '+hourAt(time)+':00';
  const biome=townAt(s.location).biome;
  const ground=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
  const trees=[1,5,6,15,19];
@@ -409,7 +413,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  return <polygon key={i} data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
  fill={enabled?'#fff8bf33':'transparent'} stroke={enabled?'#fff5ae':'transparent'}
  role="button" aria-disabled={!enabled} tabIndex={enabled?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(i%5+1)+','+(Math.floor(i/5)+1)}
- onClick={()=>{if(enabled){move(i);report('')}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move(i);report('')}}}/>
+ onClick={()=>{if(enabled){move(i);report(null)}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move(i);report(null)}}}/>
  })}
  {[...trees,cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
@@ -422,9 +426,17 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  </svg>})}
  </svg>
  <div className="sa-inline"><button type="button" data-task={activity} disabled={!canActivity(s,activity)} onClick={()=>{
- if(send({type:'life',activity}))report(t(task.name)+' ✓');
+ const snapshot={...s.goods};
+ if(send({type:'life',activity}))report(snapshot);
  }}>{t(task.name)} · {activityHours(s,task.hours)}h</button>
- <small role="status">{result||!canActivity(s,activity)?(result||t(['採集後は4時間おきに利用可','Gather once every four hours','よじかん あけよう'])):t(['光るマスで移動。木の隣で食材探し、水辺で釣り。','Step on lit tiles. Forage by trees or fish by water.','ひかる ますで いどう。きの そばで さがす。みずべで つり。'])}</small></div>
+ {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
+ if(send({type:'rest',rest:'bench',hours:2}))report(null)
+ }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ <small>{timeLabel(s.time)}</small>
+ </div>
+ <div role="status" data-trail-info="">
+ {loot&&<strong data-loot="">{loot} · </strong>}
+ {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['光るマスで移動。木の隣で食材探し、水辺で釣り。','Step on lit tiles. Forage by trees or fish by water.','ひかる ますで いどう。きの そばで さがす。みずべで つり。'])}</div>
  </section>
 }
 

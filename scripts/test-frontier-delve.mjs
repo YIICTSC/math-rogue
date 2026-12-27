@@ -12,7 +12,7 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {addressKey} from './world';
+import {addressKey,dayAt} from './world';
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot} from './plot';
 import {WorldMap} from './Town';
@@ -78,6 +78,12 @@ window.travelMap=()=>{
    render();
    return true;
  }}/>);
+ window.beforeNorthTrip=()=>{
+   // First nearby tile is north. Pick a departure day, then use real travel.
+   const n=s.location;
+   while((n.x+2*(n.y-1)+dayAt(s.time))%3!==0)s.time+=24;
+   render();
+ };
  const start=s.location;
  render();
 };
@@ -177,7 +183,14 @@ try {
   }
   await p.locator('[data-task="fish"]').tap();
   await p.locator('[data-task="fish"]:disabled').waitFor();
+  await p.locator('[data-loot]').waitFor();
+  assert.match(await p.locator('[data-trail-info]').innerText(),/次の採集.*:00/);
+  await p.locator('[data-trail-rest]').tap();
+  await p.locator('[data-task="fish"]:disabled').waitFor();
+  await p.locator('[data-trail-rest]').tap();
+  await p.locator('[data-task="fish"]:enabled').waitFor();
   await p.locator('[data-leave-trail]').tap();
+  await p.evaluate(()=>window.beforeNorthTrip());
   const pieces=p.locator('.sa-town-piece');
   await pieces.first().waitFor();
   assert.equal(await pieces.count(),5);
@@ -188,6 +201,12 @@ try {
   await pieces.first().tap();
   await p.getByRole('button',{name:/ここへ向かう/}).tap();
   await p.waitForFunction(()=>window.travelled);
+  await p.getByText('旅の途中で水辺を発見').waitFor();
+  await p.locator('[data-task="fish"]').tap();
+  await p.locator('[data-loot]').waitFor();
+  if(width===1200)await reportView('pool',p.locator('[data-trail]').locator('..'));
+  await p.locator('[data-leave-trail]').tap();
+  await pieces.first().waitFor();
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
   for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});
