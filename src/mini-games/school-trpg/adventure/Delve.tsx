@@ -622,7 +622,7 @@ export default function DelveView({
             cue={cue}
           />
         ) : (
-          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt}
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
               step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
@@ -782,7 +782,7 @@ export default function DelveView({
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
-              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt}
+              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
                 floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
