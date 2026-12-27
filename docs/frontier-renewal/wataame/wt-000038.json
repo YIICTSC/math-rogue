@@ -2,10 +2,16 @@
   "id": "wt-000038",
   "name": "鶏の小さな巣箱",
   "category": "farm",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000038.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8213716108452951
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-45c9d053-4849-49d8-9a2a-6b90ab01eb0b",
+  "sha256": "f5bd11fde14fe0defa921243509afe3fd3cbc908f6a19311f1a4498efc911b81"
 }

@@ -2,10 +2,16 @@
   "id": "wt-000041",
   "name": "果物の籠を載せた台",
   "category": "farm",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000041.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7974481658692185
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-e5d06e38-b497-496f-9a29-05fa16e83eef",
+  "sha256": "f2586db87a2deb04a6faf53d119bd915773eb079d072e488db3b3bb924cada57"
 }

@@ -2,10 +2,16 @@
   "id": "wt-000046",
   "name": "宿の客室用ベッド",
   "category": "interior",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000046.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7496012759170654
+  ],
   "footprint": [
     2,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-8fdbb319-b6b2-4d0d-be62-93217549c956",
+  "sha256": "665b065704ff1e6e4d11e489f358a6cbca25cf35ccb6bbd66b425fdb718ddd83"
 }

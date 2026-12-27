@@ -2,10 +2,16 @@
   "id": "wt-000044",
   "name": "木製の飼料樽",
   "category": "farm",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000044.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7655502392344498
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-5cf3fe1c-92e9-4134-93ac-995287d58342",
+  "sha256": "434e1cfd11fbe264d64f7e194f266cf03b3114632d12eb27b34166ee352090d6"
 }

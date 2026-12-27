@@ -2,10 +2,16 @@
   "id": "wt-000048",
   "name": "料理用の吊り鍋台",
   "category": "craft",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000048.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7974481658692185
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-bf8540a6-aa3d-4450-ba15-e2aa5593bf3c",
+  "sha256": "9a765ef0853ad4666ce9b0e362e682e3ca0ab7cb2add21490a108fa7ba44e94e"
 }
