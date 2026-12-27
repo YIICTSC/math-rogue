@@ -2,10 +2,16 @@
   "id": "wt-000053",
   "name": "宿屋の吊り看板",
   "category": "street",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000053.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.8771929824561403
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-63516287-b862-46b9-808e-5c0c2cd01fa5",
+  "sha256": "bbc7e87d9023ed989f96208aefbda4882904a690b4ede05813c5c667895f5416"
 }

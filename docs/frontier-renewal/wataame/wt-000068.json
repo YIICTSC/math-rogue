@@ -2,10 +2,16 @@
   "id": "wt-000068",
   "name": "木製の掲示用小立札",
   "category": "street",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000068.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7974481658692185
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-97c6e8b7-3678-4cdc-9f1e-6649bd748013",
+  "sha256": "742864c170a4ed2fc6ec3d1dcf2499b47d8e80169a7a415ced1631618686819d"
 }

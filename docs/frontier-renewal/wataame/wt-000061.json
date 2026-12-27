@@ -2,10 +2,16 @@
   "id": "wt-000061",
   "name": "魚籠の編み籠",
   "category": "outdoor",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000061.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8133971291866029
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-5d50d29c-f2df-4766-a0a6-a1048e866c02",
+  "sha256": "87d3e2b9e7a32ef72d3ebb434e223dab0cda46f4a18392f445ab9148b63cc48d"
 }

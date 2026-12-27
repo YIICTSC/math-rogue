@@ -2,10 +2,16 @@
   "id": "wt-000054",
   "name": "交易所の帳簿机",
   "category": "shop",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000054.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8389154704944178
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-5282db9e-556b-41a8-a846-5ccea8dcd395",
+  "sha256": "866470c56006f6803a5c977190061c966645f2f3cef5a7dce89169bcd80725d1"
 }

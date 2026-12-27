@@ -2,10 +2,16 @@
   "id": "wt-000067",
   "name": "石灯籠",
   "category": "street",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000067.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.8452950558213717
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-07907d2a-d75d-479c-9db7-af22fc6c56c9",
+  "sha256": "3d5dcebfa2e57448a793af5bb35b90ba97f70119d3627bb1257ea9755b193f0c"
 }

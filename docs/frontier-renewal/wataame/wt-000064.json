@@ -2,10 +2,16 @@
   "id": "wt-000064",
   "name": "赤葉のカエデ",
   "category": "nature",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000064.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8293460925039873
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-238e7d48-cb6a-400b-9e9d-ec74ae23dd5a",
+  "sha256": "8570b0abd9f7c04eecaf3549f205ec427464f780f25c240b5e121504c00c2aaa"
 }

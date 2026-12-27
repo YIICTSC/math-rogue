@@ -2,10 +2,16 @@
   "id": "wt-000063",
   "name": "柳の若木",
   "category": "nature",
-  "status": "reserved",
+  "status": "ready",
   "path": "public/sprites/frontier-quarter/wataame/wt-000063.png",
-  "frameSize": null,
-  "anchor": null,
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.8293460925039873
+  ],
   "footprint": [
     1,
     1
@@ -17,5 +23,6 @@
     "↖",
     "↗"
   ],
-  "source": "ImageGen (pending generation and acceptance)"
+  "source": "ImageGen exec-0b359bd7-943b-44a4-9521-89a4a61fb69b",
+  "sha256": "93d11b3618e37e4a74ff4a1a39d0de62c75682c5a4f2f0677b2483b0b47a1261"
 }
