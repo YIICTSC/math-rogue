@@ -503,6 +503,8 @@ export default function DelveView({
   const condition = ruinCondition(s.location, d.floor);
   const expedition = s.journey.expedition;
   const explore = battle ? null : explorationChoices(s, floor);
+  const terrain=(i:number)=>terrainAt(s,i,d.floor,floor);
+  const scouted=fieldSkill(s,'wayfinding') ? neighbor(d.cell,d.direction) : undefined;
   const auto = !battle && plannedWalk(s).length > 0;
   const actionLabel = t(
     battle
@@ -597,7 +599,7 @@ export default function DelveView({
           quarter && !battle && sheet!=='map' ? <QuarterSurvey
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false)}}
-            floor={floor} cell={d.cell} t={t}
+            floor={floor} cell={d.cell} t={t} terrain={terrain} scouted={scouted}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
             plan={target=>plannedWalk(s,target)}
             walk={target=>{if(!blocked && !animating) send({type:'auto-walk',target})}}
@@ -751,7 +753,7 @@ export default function DelveView({
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
               <QuarterSurvey
-                floor={floor} cell={d.cell} t={t}
+                floor={floor} cell={d.cell} t={t} terrain={terrain} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
                 plan={(target) => plannedWalk(s, target)}

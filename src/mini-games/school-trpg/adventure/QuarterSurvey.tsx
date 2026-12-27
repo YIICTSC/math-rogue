@@ -6,6 +6,22 @@ import { DIRECTIONS, FEATURES, type Feature, type Floor } from './world';
 import {project, survey, wallEdges} from './quarter';
 import type { Local } from './ui';
 
+import { TERRAIN, type Terrain } from './frontierContent';
+
+const frames = {
+  puddle:0, ice:1, heat:2, steam:3, moss:4, wire:5, fire:6, resin:7, oil:8,
+} satisfies Record<Exclude<Terrain,'floor'>,number>;
+
+function Surface({kind}:{kind:keyof typeof frames}){
+  const frame=frames[kind];
+  // Leave room above the diamond for steam and flames.
+  return <svg data-ground={kind} x={-49} y={-35} width={98} height={60}
+    viewBox={`${frame%3*256} ${Math.floor(frame/3)*256+30} 256 184`}
+    preserveAspectRatio="none" overflow="hidden">
+    <use href="#frontier-ground"/>
+  </svg>;
+}
+
 const atlas=assetUrl('sprites/frontier-quarter/ruins.webp');
 // x, y, crop width, crop height, rendered width, anchor above the baseline
 const sprites={
@@ -41,8 +57,9 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field}:{
+export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field,terrain,scouted}:{
   floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+  terrain:(cell:number)=>Terrain; scouted?:number;
   field?:{portrait:string; direction:number; exit:()=>void};
   plan:(destination:number)=>number[]; walk:(destination:number)=>void;
 }) {
@@ -56,6 +73,9 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   const partial=stop!==undefined && stop!==goal;
   const active=(i:number)=>explored.has(i)&&!cleared.includes(i)?floor.features[i]:undefined;
   const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)).map(i=>project(i));
+  const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
+  const focus=ground(goal);
+  const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
   const underfoot=active(cell);
   const {bindings,zoom,scaleBy,reset}=useSurveyCamera(cell,next=>{
     if(!cells.includes(next)||!floor.open.has(next))return false;
@@ -66,11 +86,14 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
-      <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/></defs>
+      <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       {floors.map(i=>{
         const p=project(i);
-        return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)?1:0.52}>
-          <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/>
+        const kind=ground(i);
+        return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)||i===scouted?1:0.52}>
+          {kind!=='floor' && <Surface kind={kind}/>}
+          {(kind==='floor'||path.includes(i)) && <g opacity={kind==='floor'?1:0.35}>
+          <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/></g>}
         </g>;
       })}
       {[
@@ -102,13 +125,14 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
     {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
       <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
-        {t(DIRECTIONS[field.direction])}
+        {t(DIRECTIONS[field.direction])}{surfaceName && ' · '+surfaceName}
         {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
       </span>
       {stop!==undefined && <button type="button" onClick={()=>walk(goal)}>{t(['移動','Walk','いどう'])} · {path.length}</button>}
       <button type="button" aria-label={t(['現在地','Center on me'])} {...cameraButton(()=>{pick(cell);reset()})}><LocateFixed size={20}/></button>
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
+        {surfaceName && surfaceName+' · '}
         {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])
           : !explored.has(goal) ? t(['未探索。手動で進もう','Unexplored. Move manually.','まだ しらべていないよ'])
           : !path.length ? t(['自動移動できる道がありません','No automatic route','じどうで すすめません'])

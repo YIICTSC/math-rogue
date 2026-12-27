@@ -23,13 +23,14 @@ window.test=()=>({
  hidden:survey(seen,40).cells.includes(0)
 });
 const root=createRoot(document.querySelector('main'));
-window.renderScene=(direction,cell=40,cleared=[])=>root.render(<QuarterSurvey field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
+window.renderScene=(direction,cell=40,cleared=[],scouted)=>root.render(<QuarterSurvey scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait:'m20',direction,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
 const p=await browser.newPage({hasTouch:true,isMobile:true});
-await p.route('**/*',r=>r.request().url().endsWith('m20.webp')?r.fulfill({path:'public/sprites/frontier-quarter/m20.webp',contentType:'image/webp'}):r.request().url().endsWith('ruins.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ruins.webp',contentType:'image/webp'}):r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'}));
+await p.route('**/*',r=>r.request().url().endsWith('ground.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ground.webp',contentType:'image/webp'}):r.request().url().endsWith('m20.webp')?r.fulfill({path:'public/sprites/frontier-quarter/m20.webp',contentType:'image/webp'}):r.request().url().endsWith('ruins.webp')?r.fulfill({path:'public/sprites/frontier-quarter/ruins.webp',contentType:'image/webp'}):r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'}));
 await p.goto('http://localhost/');
 await p.addScriptTag({content:outputFiles[0].text});
 const v=await p.evaluate(()=>window.test());
@@ -80,6 +81,11 @@ for(const [width,height] of [[390,844],[844,390],[1200,850]]){
  if(process.env.SHOTS)await p.waitForTimeout(350);
  if(process.env.SHOTS)await svg.screenshot({path:process.env.SHOTS+'/quarter-'+width+'.png'});
 }
+assert.equal(await p.locator('[data-ground]').count(),9);
+assert.equal(await p.locator('[data-ground=wire]').count(),1);
+await p.evaluate(()=>window.renderScene(0,20,[],19));
+await p.waitForFunction(()=>document.querySelectorAll('[data-ground=wire]').length===2);
+await p.getByText(/水たまり/).waitFor({timeout:2000});
 for(const direction of [0,1,2,3]){
  await p.evaluate(d=>window.renderScene(d),direction);
  const frame=[direction%2*256,Math.floor(direction/2)*256,256,256].join(' ');
