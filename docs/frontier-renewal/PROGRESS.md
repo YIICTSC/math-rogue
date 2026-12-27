@@ -120,3 +120,11 @@ WALK_SHOTS=m7,f8,m12,f15,m19,f20 SHOTS=/tmp node scripts/test-frontier-quarter.m
 
 ## 歩行版main 131a6eca の次
 探索の現在地ボタン下に拡大・縮小を追加。横画面で右下の探索操作がタップを遮ったため位置修正。test-frontier-delve.mjs で3画面のタップ、倍率復帰と座標不変を検証。test-frontier-quarter.mjs 再通過。次は低い横画面と長い地形情報の重なり確認、地域別の描き分け。
+
+## ダンジョンの十字移動と地域床
+- 斜め視点で上下左右は地図の北南西東。タッチ、矢印、WASDは隣の通行可能な床に直接一歩移動し、向きも変更。罠・ルーンは退路だけ有効。一人称は旋回を維持。片手ズームを可変長の地形情報の下に配置し、568×320で右手前の床が自動探索ボタンに隠れる問題を修正。
+- ImageGen 76a74daf-e6a4-4291-a9d9-24d34069ad08 から地域別の既知の通常床6種を切り出し、透過WebPに集約。未踏、経路、特殊地形を優先。壁はまだ共通。
+- [操作画面](dpad.webp) SHOTS=/tmp node scripts/test-frontier-delve.mjs で568×320、390×844、844×390、1200×850の入場・ズーム・床選択・十字移動・キー復帰・一人称旋回・帰還を確認。
+- [6地域の同じ配置での比較](regions.webp) REGION_SHOTS=/tmp node scripts/test-frontier-quarter.mjs で画像の四隅と中心、地図、罠、40人の歩行を検証。node scripts/test-school-trpg-adventure.mjs で144フロア・セーブ移行など成功。
+- 次は地域別の壁と扉、入口から各遺跡の仕掛けを見つける導線、屋外・生活・建築。全仕様と実機・長時間検証は未完。
+- 型検査・英語監査（実行時含む）・server:build成功。Webは静的一括コピーとpre/postを省略したViteビルド。OOM後にGOMEMLIMIT=510MiB GOMAXPROCS=1 NODE_OPTIONS=--max-old-space-size=4400で成功。既存の別ゲームCSS・チャンクサイズ・依存同期の警告あり。

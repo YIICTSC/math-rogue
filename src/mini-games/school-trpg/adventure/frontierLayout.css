@@ -749,3 +749,11 @@
     height: 26px;
   }
 }
+
+/* Keep the two near-side exits tappable on short phones. */
+@media (orientation: landscape) and (max-width: 740px) {
+  .sa-delve[data-mode='explore']:has(#frontier-regions) .sa-delve-actions {
+    max-width: 24vw;
+    justify-self: end;
+  }
+}

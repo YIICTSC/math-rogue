@@ -1,3 +1,4 @@
+import { TERRAIN, type Terrain } from "./frontierContent";
 import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
 import { LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
@@ -6,7 +7,18 @@ import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './worl
 import {project, survey, wallEdges} from './quarter';
 import type { Local } from './ui';
 
-import { TERRAIN, type Terrain } from './frontierContent';
+import type { Biome } from './content';
+
+const regionTiles = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5} satisfies Record<Biome,number>;
+
+function RegionFloor({biome}:{biome:Biome}) {
+  const index=regionTiles[biome];
+  return <svg data-region={biome} x={-49} y={-24.5} width={98} height={49}
+    overflow="hidden" viewBox={`${index%3*256} ${Math.floor(index/3)*128} 256 128`}>
+    <use href="#frontier-regions"/>
+  </svg>;
+}
+
 
 export const quarterPortraits = ['f', 'm'].flatMap(prefix => Array.from({ length: 20 }, (_, i) => prefix + (i + 1)));
 export const walkers = new Set(quarterPortraits);
@@ -60,8 +72,8 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
-  floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
+export default function QuarterSurvey({biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+  biome:Biome; floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
   terrain:(cell:number)=>Terrain; scouted?:number;
   field?:{portrait:string; direction:number; exit:()=>void; step:(target:number)=>void; retreat?:number|null};
@@ -129,7 +141,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
   return <section style={{position:field?'absolute':'relative',inset:field?0:undefined,gridColumn:'1/-1',minWidth:0,touchAction:'manipulation'}}>
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
-      <defs><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
+      <defs><image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       <g ref={world}>
       {floors.map(i=>{
         const p=project(i);
@@ -137,7 +149,7 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
         return <g key={i} transform={`translate(${p.x} ${p.y})`} opacity={explored.has(i)||i===scouted?1:0.52}>
           {kind!=='floor' && <Surface kind={kind}/>}
           {(kind==='floor'||path.includes(i)) && <g opacity={kind==='floor'?1:0.35}>
-          <Sprite id={path.includes(i)||cell===i?'path':!explored.has(i)?'sand':i%3?'slate':'moss'}/></g>}
+          {path.includes(i)||cell===i ? <Sprite id="path"/> : explored.has(i) ? <RegionFloor biome={biome}/> : <Sprite id="sand"/>}</g>}
         </g>;
       })}
       {[
@@ -177,11 +189,11 @@ export default function QuarterSurvey({floor,cell,seen,cleared,t,plan,walk,field
       })}
       </g>
     </svg>
-    {field && <div style={{position:"absolute",top:56,right:4,display:"flex",gap:4}}>
-      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} {...cameraButton(()=>scaleBy(0.8))}><ZoomOut size={20}/></button>
-      <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['拡大','Zoom in'])} disabled={zoom>=3} {...cameraButton(()=>scaleBy(1.25))}><ZoomIn size={20}/></button>
-    </div>}
     {field ? <div style={{position:'absolute',top:3,left:4,right:4,display:'flex',gap:4,alignItems:'center'}}>
+      <div style={{position:"absolute",top:"100%",right:0,display:"flex",gap:4}}>
+        <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['縮小','Zoom out'])} disabled={zoom<=0.5} {...cameraButton(()=>scaleBy(0.8))}><ZoomOut size={20}/></button>
+        <button type="button" style={{minWidth:44,minHeight:44}} aria-label={t(['拡大','Zoom in'])} disabled={zoom>=3} {...cameraButton(()=>scaleBy(1.25))}><ZoomIn size={20}/></button>
+      </div>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
       <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
         {t(DIRECTIONS[field.direction])}{surfaceName && ' · '+surfaceName}

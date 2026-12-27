@@ -2,6 +2,8 @@ import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
   ArrowUpToLine,
   Backpack,
@@ -468,6 +470,19 @@ export default function DelveView({
     }, 850);
     return () => window.clearInterval(timer);
   }, [battle, manual, blocked, paused, target, send]);
+  const retreat = !recordFor(s,d.floor).cleared.includes(d.cell) &&
+    ['trap','runes'].includes(floor.features[d.cell] ?? '') ? d.previous : undefined;
+  const destination = (direction: DelveMove) => {
+    const heading = { forward:0, right:1, backward:2, left:3 }[direction];
+    const target = neighbor(d.cell,heading);
+    return floor.open.has(target) && (retreat === undefined || retreat === target) ? target : -1;
+  };
+  const move = (direction: DelveMove) => {
+    if (blocked || battle) return;
+    if (!quarter) return send({ type:'move', direction });
+    const target = destination(direction);
+    if (target >= 0) send({ type:'move', direction:'forward', target });
+  };
   useEffect(() => {
     if (battle || blocked) return;
     const keys: Record<string, DelveMove> = {
@@ -480,7 +495,7 @@ export default function DelveView({
       arrowright: 'right',
       d: 'right',
     };
-    const move = (event: KeyboardEvent) => {
+    const handleKey = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
         event.altKey ||
@@ -493,11 +508,11 @@ export default function DelveView({
       const key = event.key.toLowerCase();
       if (!Object.hasOwn(keys, key)) return;
       event.preventDefault();
-      send({ type: 'move', direction: keys[key] });
+      move(keys[key]);
     };
-    window.addEventListener('keydown', move);
-    return () => window.removeEventListener('keydown', move);
-  }, [battle, blocked, send]);
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [battle, blocked, send, quarter, floor, d.cell, retreat]);
   const town = townAt(s.location);
   const biome = BIOMES[town.biome];
   const condition = ruinCondition(s.location, d.floor);
@@ -535,7 +550,7 @@ export default function DelveView({
     setSheet(null);
     showStats(id);
   };
-  const move = (direction: DelveMove) => send({ type: 'move', direction });
+
   const interact = (option: NonNullable<typeof explore>['options'][number]) =>
     send({ type: 'feature', verb: option.verb, symbol: option.symbol });
 
@@ -601,12 +616,11 @@ export default function DelveView({
             cue={cue}
           />
         ) : (
-          quarter && !battle && sheet!=='map' ? <QuarterSurvey
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome}
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
               step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
-              retreat:!recordFor(s,d.floor).cleared.includes(d.cell) &&
-                ['trap','runes'].includes(floor.features[d.cell] ?? '') ? d.previous : undefined}}
+              retreat}}
             floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
             plan={target=>plannedWalk(s,target)}
@@ -639,33 +653,35 @@ export default function DelveView({
             <button
               className="sa-step-front"
               type="button"
-              disabled={delveDestination(s, floor) < 0}
-              aria-label={t(['前進', 'Step forward', 'ぜんしん'])}
+              disabled={quarter ? destination('forward') < 0 : delveDestination(s, floor) < 0}
+              aria-label={quarter ? t(['上へ移動','Move north','うえへ いどう']) : t(['前進', 'Step forward', 'ぜんしん'])}
               onClick={() => move('forward')}
             >
               <ArrowUp size={22} />
             </button>
             <button
               className="sa-turn-left"
+              disabled={quarter && destination('left') < 0}
               type="button"
-              aria-label={t(['左を向く', 'Turn left', 'ひだりを むく'])}
+              aria-label={quarter ? t(['左へ移動','Move west','ひだりへ いどう']) : t(['左を向く', 'Turn left', 'ひだりを むく'])}
               onClick={() => move('left')}
             >
-              <RotateCcw size={20} />
+              {quarter ? <ArrowLeft size={22} /> : <RotateCcw size={20} />}
             </button>
             <button
               className="sa-turn-right"
+              disabled={quarter && destination('right') < 0}
               type="button"
-              aria-label={t(['右を向く', 'Turn right', 'みぎを むく'])}
+              aria-label={quarter ? t(['右へ移動','Move east','みぎへ いどう']) : t(['右を向く', 'Turn right', 'みぎを むく'])}
               onClick={() => move('right')}
             >
-              <RotateCw size={20} />
+              {quarter ? <ArrowRight size={22} /> : <RotateCw size={20} />}
             </button>
             <button
               className="sa-step-back"
               type="button"
-              disabled={delveDestination(s, floor, true) < 0}
-              aria-label={t(['後退', 'Step backward', 'こうたい'])}
+              disabled={quarter ? destination('backward') < 0 : delveDestination(s, floor, true) < 0}
+              aria-label={quarter ? t(['下へ移動','Move south','したへ いどう']) : t(['後退', 'Step backward', 'こうたい'])}
               onClick={() => move('backward')}
             >
               <ArrowDown size={22} />
@@ -760,7 +776,7 @@ export default function DelveView({
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
-              <QuarterSurvey
+              <QuarterSurvey biome={town.biome}
                 floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}

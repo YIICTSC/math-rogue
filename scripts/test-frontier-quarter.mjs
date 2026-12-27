@@ -26,7 +26,7 @@ window.test=()=>({
 });
 const root=createRoot(document.querySelector('main'));
 const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
-window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20")=>root.render(<QuarterSurvey forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20",biome="grove")=>root.render(<QuarterSurvey biome={biome} forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -132,6 +132,25 @@ for(const direction of [0,1,2,3]){
  await p.locator('svg[viewBox="'+frame+'"] > image[href$="m20.webp"]').waitFor({state:'attached'});
 }
 const field=p.getByRole('img',{name:'探索経路'});
+await p.evaluate(async()=>{
+ const img=new Image();
+ img.src=document.querySelector('#frontier-regions').href.baseVal;
+ await img.decode();
+ const canvas=document.createElement('canvas');
+ canvas.width=768; canvas.height=256;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(img,0,0);
+ for(let i=0;i<6;i++){
+  const alpha=(x,y)=>ctx.getImageData(i%3*256+x,Math.floor(i/3)*128+y,1,1).data[3];
+  if(alpha(128,64)<250 || alpha(1,1)||alpha(254,1)||alpha(1,126)||alpha(254,126))
+   throw Error('Incorrect regional tile mask '+i);
+ }
+});
+for(const biome of ["academy","coast","alpine","ember","sky","grove"]){
+ await p.evaluate(b=>window.renderScene(3,40,[],undefined,"m20",b),biome);
+ await field.locator("[data-region="+biome+"]").first().waitFor({state:"attached"});
+ if(process.env.REGION_SHOTS)await field.screenshot({path:process.env.REGION_SHOTS+"/floor-"+biome+".png"});
+}
 // A trap cannot be reached by auto-walk. Explicitly confirm a single step.
 const trapPoint=await field.evaluate(el=>{
  const pt=new DOMPoint(-48,216).matrixTransform(el.getScreenCTM());

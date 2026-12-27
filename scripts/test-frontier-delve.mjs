@@ -17,6 +17,7 @@ const noop=()=>{};
 let s=play(startAdventure({...defaultCharacter(),name:'Aoi',portrait:'f1'},'test-adventure'),{type:'enter'});
 const home=s.delve.cell;
 const next=plannedWalk(s)[0];
+window.next=next;window.delta=next-home;
 window.points=[next,home].map(i=>project(i));
 function send(action){
  if(action)s=play(s,action);
@@ -28,7 +29,7 @@ send();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
- for(const [width,height] of [[390,844],[844,390],[1200,850]]){
+ for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
   p.setDefaultTimeout(3500);
   p.on('pageerror',e=>console.error(e.message));
@@ -60,6 +61,15 @@ try {
    await p.getByRole('button',{name:'一歩進む'}).tap();
    assert.equal(await p.evaluate(()=>window.cell)===home,i===1);
   }
+  const delta=await p.evaluate(()=>window.delta);
+  const [label,key]=new Map([[1,["右","ArrowLeft"]],[-1,["左","ArrowRight"]],[9,["下","ArrowUp"]],[-9,["上","ArrowDown"]]]).get(delta);
+  await p.getByRole("button",{name:label+"へ移動",exact:true}).tap();
+  assert.equal(await p.evaluate(()=>window.cell),home+delta);
+  await p.keyboard.press(key);
+  assert.equal(await p.evaluate(()=>window.cell),home);
+  await p.getByRole("button",{name:"一人称",exact:true}).tap();
+  await p.getByRole("button",{name:"左を向く",exact:true}).tap();
+  assert.equal(await p.evaluate(()=>window.cell),home);
   await p.getByRole('button',{name:'地上へ戻る'}).tap();
   await p.getByText('Returned').waitFor();
   await p.close();
