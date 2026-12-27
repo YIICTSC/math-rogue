@@ -1,0 +1,21 @@
+{
+  "id": "wt-000078",
+  "name": "海辺の風よけ低石垣",
+  "category": "outdoor",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000078.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    2,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

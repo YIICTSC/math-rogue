@@ -1,0 +1,21 @@
+{
+  "id": "wt-000076",
+  "name": "睡蓮の葉の小群生",
+  "category": "nature",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000076.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "passable",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

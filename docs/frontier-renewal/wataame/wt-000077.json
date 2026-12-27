@@ -1,0 +1,21 @@
+{
+  "id": "wt-000077",
+  "name": "海岸の巻貝の寄せ集め",
+  "category": "nature",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000077.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "passable",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}

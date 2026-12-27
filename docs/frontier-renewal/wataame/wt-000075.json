@@ -1,0 +1,21 @@
+{
+  "id": "wt-000075",
+  "name": "河原の葦の群生",
+  "category": "nature",
+  "status": "reserved",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000075.png",
+  "frameSize": null,
+  "anchor": null,
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "passable",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen (pending generation and acceptance)"
+}
