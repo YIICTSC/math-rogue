@@ -1,3 +1,4 @@
+import {readdirSync} from 'node:fs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -5,14 +6,14 @@ const dir='./src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import QuarterSurvey, {quarterPortraits} from '${dir}/QuarterSurvey';
+import QuarterSurvey, {quarterPortraits,walkers} from '${dir}/QuarterSurvey';
 import {project,unproject,survey,wallEdges} from '${dir}/quarter';
 import {walkRoute} from '${dir}/frontierWorld';
 const seen=[20,21,22,29,31,32,38,39,40,41,42,49,51,58,59,60];
 const floor={open:new Set([...seen,19,23]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
 const plan=(target,cleared=[],cell=40,previous=null,pass=()=>true)=>walkRoute(floor,{cell,previous},{seen,cleared},target,pass);
 window.test=()=>({
- portraits:quarterPortraits,
+ portraits:quarterPortraits, walkers:[...walkers],
  edges:wallEdges(new Set([0,1]),new Set([0,1,2])),
  valid:[-1,0,1,2].every(h=>Array.from({length:81},(_,i)=>project(i,h)).every(({x,y},i)=>unproject(x,y,h)===i)),
  path:plan(58,[60]),
@@ -190,19 +191,38 @@ for(const id of v.portraits){
  if(process.env.SHOTS)await field.screenshot({path:process.env.SHOTS+'/actor-'+id+'.png'});
 }
 await p.emulateMedia({reducedMotion:'no-preference'});
-for(const id of ['m1','f1','m2','f2']){
+const sheets=readdirSync('public/sprites/frontier-quarter')
+ .filter(name=>name.endsWith('_walk.webp')).map(name=>name.split('_')[0]);
+assert.deepEqual([...v.walkers].sort(),sheets.sort());
+for(const id of v.walkers){
+ assert.ok(v.portraits.includes(id),id);
  await p.evaluate(id=>window.renderScene(0,41,[],undefined,id),id);
  const sprite=p.locator('image[href$="'+id+'_walk.webp"]');
  await sprite.evaluate(async el=>{
    const img=new Image();
    img.src=el.href.baseVal;
    await img.decode();
+   if(img.width!==512 || img.height!==512)throw Error(img.src);
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=128;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   for(let frame=0;frame<16;frame++){
+     ctx.clearRect(0,0,128,128);
+     ctx.drawImage(img,frame%4*128,Math.floor(frame/4)*128,128,128,0,0,128,128);
+     const pixels=ctx.getImageData(0,0,128,128).data;
+     let opaque=0,foot=-1;
+     for(let i=3;i<pixels.length;i+=4){
+       if(pixels[i]>128){opaque++;foot=Math.floor(i/512)}
+     }
+     if(opaque<1800 || opaque>12500 || Math.abs(foot-119)>2)
+       throw Error([img.src,frame,opaque,foot].join(' '));
+   }
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  });
  await p.evaluate(id=>window.renderScene(3,40,[],undefined,id),id);
  await p.waitForFunction(id=>document.querySelector('image[href$="'+id+'_walk.webp"]')?.getAnimations().length>0,id,{timeout:2000});
- await p.evaluate(()=>window.renderScene(3,40,[],undefined,'m3'));
- await p.locator('image[href$="m3.webp"]').waitFor({state:'attached'});
+ await p.evaluate(()=>window.renderScene(3,40,[],undefined,'future'));
+ await p.locator('image[href$="future.webp"]').waitFor({state:'attached'});
  assert.equal(await sprite.count(),0);
  assert.equal(await field.evaluate(svg=>svg.getAnimations({subtree:true}).length),0);
 }
