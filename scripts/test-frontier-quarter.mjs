@@ -26,7 +26,7 @@ window.test=()=>({
 });
 const root=createRoot(document.querySelector('main'));
 const surfaces=['puddle','ice','heat','steam','moss','wire','fire','resin','oil'];
-window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20",biome="grove")=>root.render(<QuarterSurvey landmarksAt={i=>({19:'device',42:'inscription',58:'shortcut',0:'device'})[i]} biome={biome} forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
+window.renderScene=(direction,cell=40,cleared=[],scouted,portrait="m20",biome="grove",circuit="channel")=>root.render(<QuarterSurvey circuit={circuit} landmarksAt={i=>({19:'device',42:'inscription',58:circuit==='channel'?'shortcut':undefined,0:'device'})[i]} biome={biome} forecast={()=>'ぬれ · 4h'} scouted={scouted} terrain={i=>seen.includes(i)?surfaces[seen.indexOf(i)]||'floor':'wire'} field={direction===undefined?undefined:{portrait,direction,step:i=>window.stepped=i,exit:()=>window.exited=true}} floor={floor} cell={cell} seen={seen} cleared={cleared} plan={plan} walk={i=>window.destination=i} t={v=>v[0]}/>);
 window.renderScene();
 `},bundle:true,write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -135,6 +135,11 @@ const field=p.getByRole('img',{name:'探索経路'});
 // One adjacent device, two known markers and no duplicate device behind fog.
 assert.deepEqual(await field.locator('[data-landmark]').evaluateAll(nodes=>nodes.map(n=>n.dataset.landmark).sort()),
  ['device','inscription','shortcut']);
+for(const [mode,label] of [[null,'仕掛け・調査済'],['isolate','仕掛け・遮断'],['channel','仕掛け・通電']]){
+ await p.evaluate(m=>window.renderScene(3,40,[],undefined,'m20','grove',m),mode);
+ await p.waitForFunction(text=>document.querySelector('[data-landmark="device"] title')?.textContent===text,label);
+ assert.equal(await field.locator('[data-landmark="shortcut"]').count(),Number(mode==='channel'));
+}
 await p.evaluate(async()=>{
  const img=new Image();
  img.src=document.querySelector('#frontier-regions').href.baseVal;
