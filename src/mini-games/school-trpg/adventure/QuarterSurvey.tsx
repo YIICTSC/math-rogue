@@ -4,7 +4,7 @@ import React, {useState} from 'react';
 import { Cog, ScrollText, Signpost, LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
 import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
-import {project, survey, wallEdges} from './quarter';
+import {project, survey, surfaceLinks, wallEdges} from './quarter';
 import type { Local } from './ui';
 
 import type { CircuitMode } from './fieldworkState';
@@ -15,9 +15,9 @@ const regionTiles = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5} sati
 // ImageGen sheet, paired masonry and doorway in region order.
 function RegionWall({biome,gate=false}:{biome:Biome;gate?:boolean}) {
   const frame=regionTiles[biome]*2+Number(gate);
-  const size=gate?52:60;
+  const size=gate?52:68;
   return <svg data-masonry={biome} data-gate={gate||undefined}
-    x={-size/2} y={gate?-48:-49} width={size} height={gate?52:68}
+    x={-size/2} y={gate?-48:-60} width={size} height={gate?52:76}
     viewBox={`${frame%4*362} ${Math.floor(frame/4)*362} 362 362`}
     preserveAspectRatio="none" overflow="hidden" pointerEvents="none">
     <use href="#frontier-masonry"/>
@@ -118,6 +118,11 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
     : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : t(['近道','Shortcut','ちかみち']);
   const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)).map(i=>project(i));
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
+  const joins=(['puddle','ice','snow','moss'] as const).map((kind,index)=>{
+    const ids=floors.filter(i=>(explored.has(i)||i===scouted)&&
+      (kind==='snow'?biome==='alpine'&&ground(i)==='floor':ground(i)===kind));
+    return {kind,index,d:surfaceLinks(ids)};
+  }).filter(j=>j.d);
   const focus=ground(goal);
   const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
   const detail=surfaceName && forecast?.(goal,focus);
@@ -167,6 +172,20 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
     <svg role="img" aria-label={label} style={{display:'block',width:'100%',height:field?'100%':'clamp(190px,44dvh,460px)',background:'radial-gradient(ellipse,#23444a,#091721)',borderRadius:12,touchAction:'none',cursor:'grab'}}
       {...bindings}>
       <defs>
+        <image id="fr-join-sheet" href={assetUrl('sprites/frontier-quarter/joins.png')} width={1254} height={1254}/>
+        <filter id="fr-soft" filterUnits="userSpaceOnUse" x="-480" y="-96" width="960" height="960">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+        {joins.map(({kind,index,d})=><React.Fragment key={kind}>
+          <pattern id={'fr-fill-'+kind} patternUnits="userSpaceOnUse" width="384" height="384">
+            {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?384:0} ${k>1?384:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
+              <svg width="192" height="192" overflow="hidden" viewBox={`${index%2*627+4} ${Math.floor(index/2)*627+4} 619 619`}><use href="#fr-join-sheet"/></svg>
+            </g>)}
+          </pattern>
+          <mask id={'fr-band-'+kind} maskUnits="userSpaceOnUse" x="-480" y="-96" width="960" height="960">
+            <path d={d} fill="none" stroke="white" strokeLinecap="round" strokeWidth={kind==='snow'?34:51} filter="url(#fr-soft)"/>
+          </mask>
+        </React.Fragment>)}
         <image id="frontier-masonry" href={assetUrl('sprites/frontier-quarter/masonry.png')}
           width={1448} height={1086} onLoad={()=>setMasonryReady(true)} onError={()=>setMasonryReady(false)}/>
         <image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
@@ -180,6 +199,10 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           {path.includes(i)||cell===i ? <Sprite id="path"/> : explored.has(i) ? <RegionFloor biome={biome}/> : <Sprite id="sand"/>}</g>}
         </g>;
       })}
+      <g transform="scale(1 .5)" pointerEvents="none">
+        {joins.map(({kind})=><rect key={kind} data-join={kind} x="-480" y="-96" width="960" height="960"
+          fill={'url(#fr-fill-'+kind+')'} mask={'url(#fr-band-'+kind+')'} opacity={kind==='snow'?0.72:0.94}/>)}
+      </g>
       {[
         ...floors.map(i=>({y:project(i).y,cell:i})),
         ...wallEdges(explored,floor.open).map(edge=>({y:edge.y,edge})),

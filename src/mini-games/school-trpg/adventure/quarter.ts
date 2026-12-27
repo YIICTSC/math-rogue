@@ -45,3 +45,21 @@ export function wallEdges(explored: Set<number>, open: ReadonlySet<number>) {
   }
   return edges;
 }
+
+// Only join known, orthogonally adjacent cells. Fill the interior of a
+// complete 2x2 patch without bridging a missing or unexplored corner.
+export function surfaceLinks(cells: readonly number[]) {
+  const known=new Set(cells);
+  const links:string[]=[];
+  for(const i of cells){
+    const p=project(i);
+    const east=neighbor(i,1),south=neighbor(i,2);
+    const point=(n:number)=>{const {x,y}=project(n);return x+' '+(2*y)};
+    for(const next of [east,south]){
+      if(known.has(next))links.push('M'+point(i)+'L'+point(next));
+    }
+    if(known.has(east)&&known.has(south)&&known.has(neighbor(east,2)))
+      links.push('M'+p.x+' '+(2*p.y)+'v96');
+  }
+  return links.join(' ');
+}

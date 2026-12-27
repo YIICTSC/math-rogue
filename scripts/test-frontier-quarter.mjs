@@ -7,13 +7,14 @@ const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',co
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import QuarterSurvey, {quarterPortraits,walkers} from '${dir}/QuarterSurvey';
-import {project,unproject,survey,wallEdges} from '${dir}/quarter';
+import {project,unproject,survey,surfaceLinks,wallEdges} from '${dir}/quarter';
 import {walkRoute} from '${dir}/frontierWorld';
 const seen=[20,21,22,29,31,32,38,39,40,41,42,49,51,58,59,60];
 const floor={open:new Set([...seen,19,23,0]),features:{21:'cache',32:'pack',38:'sanctum',59:'vein',60:'stairs',49:'trap'}};
 const plan=(target,cleared=[],cell=40,previous=null,pass=()=>true)=>walkRoute(floor,{cell,previous},{seen,cleared},target,pass);
 window.test=()=>({
  portraits:quarterPortraits, walkers:[...walkers],
+ joins:[[8,9],[0,10],[0,1,9],[0,1,9,10]].map(ids=>surfaceLinks(ids).split('M').length-1),
  edges:wallEdges(new Set([0,1]),new Set([0,1,2])),
  valid:[-1,0,1,2].every(h=>Array.from({length:81},(_,i)=>project(i,h)).every(({x,y},i)=>unproject(x,y,h)===i)),
  path:plan(58,[60]),
@@ -35,7 +36,7 @@ const p=await browser.newPage({hasTouch:true,isMobile:true});
 await p.route('**/*',r=>{
  const file=new URL(r.request().url()).pathname;
  if(file==='/sprites/school-adventure/future.webp')return r.fulfill({path:'public/sprites/school-adventure/f20.webp',contentType:'image/webp'});
- if(file==='/sprites/frontier-quarter/masonry.png')return r.fulfill({path:'public'+file,contentType:'image/png'});
+ if(file==='/sprites/frontier-quarter/joins.png'||file==='/sprites/frontier-quarter/masonry.png')return r.fulfill({path:'public'+file,contentType:'image/png'});
  if(/^\/sprites\/(frontier-quarter|school-adventure)\/\w+\.webp$/.test(file))
    return r.fulfill({path:'public'+file,contentType:'image/webp'});
  return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'});
@@ -44,6 +45,7 @@ await p.goto('http://localhost/');
 await p.addScriptTag({content:outputFiles[0].text});
 const v=await p.evaluate(()=>window.test());
 assert(v.valid&&!v.hidden);
+assert.deepEqual(v.joins,[0,0,2,5]);
 assert.deepEqual(v.edges.map(e=>e.key),["0:0","0:2","0:3","1:0","1:2"]);
 assert.deepEqual(v.edges.map(e=>[e.x,e.y,e.mirror]),[[24,-12,true],[-24,12,true],[-24,-12,false],[72,12,true],[24,36,true]]);
 assert.deepEqual(v.blocked,[]);
@@ -159,6 +161,7 @@ for(const biome of ["academy","coast","alpine","ember","sky","grove"]){
  await p.evaluate(b=>window.renderScene(3,40,[],undefined,"m20",b),biome);
  await field.locator("[data-region="+biome+"]").first().waitFor({state:"attached"});
  await field.locator('[data-wall] [data-masonry="'+biome+'"]').first().waitFor({state:'attached'});
+ assert.equal(await field.locator('[data-join=snow]').count(),biome==='alpine'?1:0);
  assert.equal(await field.locator('[data-gate]').count(),1);
  assert.equal(await field.locator('[data-gate]').getAttribute('data-masonry'),biome);
  if(process.env.REGION_SHOTS)await field.screenshot({path:process.env.REGION_SHOTS+"/floor-"+biome+".png"});
