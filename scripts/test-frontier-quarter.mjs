@@ -100,15 +100,28 @@ const pending=p.waitForRequest(delayed);
 await p.evaluate(()=>window.renderScene(1,40,[],undefined,'f2'));
 await pending;
 await p.evaluate(()=>window.renderScene(1,41,[],undefined,'f2'));
+async function checkIdleDuringStep(id){
 await p.waitForFunction(()=>document.querySelector('svg > g').getAnimations().length>0,undefined,{timeout:2000});
-assert.deepEqual(await p.evaluate(()=>['f2','f2_walk'].map(name=>{
+assert.deepEqual(await p.evaluate(id=>[id,id+'_walk'].map(name=>{
  const img=document.querySelector('image[href$="/'+name+'.webp"]');
  return [getComputedStyle(img).opacity,img.getAnimations().length];
-})),[['1',0],['0',0]]);
+}),id),[['1',0],['0',0]]);
+ }
+await checkIdleDuringStep('f2');
 const loaded=p.waitForResponse(delayed);
 releaseWalk();
 await loaded;
 await p.unroute(delayed);
+// A missing sheet should still allow the character to cross the tile.
+const missing='**/m5_walk.webp';
+await p.route(missing,route=>route.fulfill({status:404,body:''}));
+const failed=p.waitForResponse(missing);
+await p.evaluate(()=>window.renderScene(3,41,[],undefined,'m5'));
+assert.equal((await failed).status(),404);
+await p.evaluate(()=>window.renderScene(3,40,[],undefined,'m5'));
+await p.locator('image[href$="/m5.webp"]').waitFor({state:'attached'});
+await checkIdleDuringStep('m5');
+await p.unroute(missing);
 await p.evaluate(()=>window.renderScene(0,20,[],19));
 await p.waitForFunction(()=>document.querySelectorAll('[data-ground=wire]').length===2);
 await p.getByText(/水たまり/).waitFor({timeout:2000});
