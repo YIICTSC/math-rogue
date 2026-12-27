@@ -129,6 +129,21 @@ for(const id of v.portraits){
    const img=new Image();
    img.src=url;
    await img.decode();
+   const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+   ctx.canvas.width=ctx.canvas.height=256;
+   for(let frame=0;frame<4;frame++){
+     ctx.clearRect(0,0,256,256);
+     ctx.drawImage(img,frame%2*256,Math.floor(frame/2)*256,256,256,0,0,256,256);
+     const data=ctx.getImageData(0,0,256,256).data;
+     let count=0, bottom=0;
+     for(let i=0;i<65536;i++){
+       if(data[i*4+3]<128)continue;
+       count++;
+       bottom=Math.floor(i/256);
+     }
+     if(count<8000 || count>40000 || bottom<216 || bottom>251)
+       throw Error(url+' frame '+frame+' opaque pixels '+count+' baseline '+bottom);
+   }
    return [img.naturalWidth,img.naturalHeight];
  },src),[512,512],id);
  for(const dir of [0,1,2,3]){

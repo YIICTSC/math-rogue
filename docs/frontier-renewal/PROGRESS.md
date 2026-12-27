@@ -73,3 +73,8 @@
 
 - 元絵は school-adventure の同ID。ImageGen原画 exec-18962436（m1,f2,m2,f3）、exec-1d35c43d（m3,f4,m4,f5）を人物別の透過WebPへ。各512角、2×2北東南西、各256角、高さ224、足元240、1マス人物層。8人32方向を追加。待機画で手足の交互差分は未制作。持ち手や鞘の左右差は要調整。
 - SHOTS=/tmp node scripts/test-frontier-quarter.mjs で10人の画像デコードと寸法、全40方向の参照、f20の肖像へのフォールバック、動作軽減を検証。actors.webp は検証用配置を撮影した一覧。144階回帰通過。今回は全体ビルド・実機は未確認。次はm5以降とf6以降。f20対応時はテストの代替表示対象を変更する。
+
+## 方向別の主人公 18/40 人
+
+- 元絵は school-adventure の同ID。ImageGen exec-a0cfa9bb（m5〜8）、exec-a9ddcec0（f6〜9）を人物別に透過調整・切り出し。各512角WebP、北東南西4方向、各256角、高さ224、足元240、人物層1マス。actors2.webp は今回の地下テスト配置。
+- SHOTS=/tmp node scripts/test-frontier-quarter.mjs で全72方向の参照、画像デコード、追加した不透明画素数・足元位置の範囲検査を通過。node scripts/test-school-trpg-adventure.mjs も144階通過。全体ビルドと実機は今回未実施。m9〜19、f10〜20の22人、持ち手の左右確認、歩行の足差分が残る。
