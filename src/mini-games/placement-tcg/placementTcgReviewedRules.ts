@@ -1189,4 +1189,60 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のライフが10以下なら、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、左から最初の味方ユニット（自身も対象）の体力を1回復（最大体力まで）。",
     en: "Rush: this unit can attack on the turn it is deployed. Unique (at the end of your turn, once per turn for this copy): If your Life is 10 or lower, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health).",
   },
+  MTCG_ELEMENTARY_ENEMY_008: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方の空きレーンがあれば、このターン中、このユニットの攻撃力+1。さらに隣接する空きレーンに移動し、攻撃可能になる（左右が空いていれば左を優先、離れた枠へは移動しない）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (at the start of your turn, once per turn for this copy): If you have an empty allied lane, give this unit +1 Attack for this turn. Then move to an adjacent empty lane and become ready to attack (left first if both are free; never jump over an occupied lane).",
+  },
+  MTCG_ELEMENTARY_ENEMY_015: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方の空きレーンがあれば、このユニットの体力を1回復（最大体力まで）し、このターン中、このユニットの攻撃力+1。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If you have an empty allied lane, restore 1 Health to this unit (up to maximum Health), then give this unit +1 Attack for this turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_017: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方の空きレーンがあれば、隣接する空きレーンに移動し、攻撃可能になる（左右が空いていれば左を優先、離れた枠へは移動しない）。奇数ターンなら移動できなくてもカードを1枚引く。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (at the start of your turn, once per turn for this copy): If you have an empty allied lane, move to an adjacent empty lane and become ready to attack (left first if both are free; never jump over an occupied lane). On odd turns, draw 1 card. Drawing does not require a successful move.",
+  },
+  MTCG_ELEMENTARY_ENEMY_024: {
+    jp: "敵ユニットを倒した時、各ターン1回カードを1枚引く。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、SPを1得る（上限8）。中央レーンならカードを1枚引く。",
+    en: "When this unit defeats an enemy unit, draw 1 card once per turn. Unique (at the start of your turn, once per turn for this copy): After your turn-start SP refill, if you have more SP than your opponent, gain 1 SP (maximum 8). In the center lane, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_026: {
+    jp: "貫通2。攻撃時、攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、左から最初の敵ユニットに1ダメージ。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (each time your turn starts): After your turn-start SP refill, if you have more SP than your opponent, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_ELEMENTARY_ENEMY_030: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが10以下ならカードを1枚引く。ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の味方ユニット（自身も対象）の攻撃力+1（このターン中）。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (at the start of your turn, once per turn for this copy): If your Life is 10 or lower, draw 1 card. After your turn-start SP refill, if you have more SP than your opponent, give +1 Attack to your leftmost allied unit (this one can be the target) for this turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_056: {
+    jp: "貫通2。攻撃時、攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（自分のターン開始時、毎回）：中央レーンならこの個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (each time your turn starts): In the center lane, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), stun the leftmost enemy unit, preventing its attack on the opponent’s next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_058: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンなら左から最初の敵ユニットに1ダメージを与え、実際にダメージが通れば自分のライフを1回復（上限20）。味方の空きレーンがあれば、隣接する空きレーンに移動し、攻撃可能になる（左右が空いていれば左を優先、離れた枠へは移動しない）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (at the start of your turn, once per turn for this copy): In the center lane, deal 1 damage to the leftmost enemy unit, and if damage actually reaches its Health, restore 1 Life (maximum 20). If you have an empty allied lane, move to an adjacent empty lane and become ready to attack (left first if both are free; never jump over an occupied lane).",
+  },
+  MTCG_ELEMENTARY_ENEMY_069: {
+    jp: "登場時、同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、相手ライフを1減らし、自分のライフを1回復（上限20）。さらにこのターン中、このユニットの攻撃力+1。",
+    en: "Deploy: deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): After your turn-start SP refill, if you have more SP than your opponent, reduce enemy Life by 1 and restore 1 of your Life (maximum 20), then give this unit +1 Attack for this turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_086: {
+    jp: "貫通2。攻撃時、攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンなら自身を含む味方ユニットすべてにシールド1。正面に敵ユニットがいれば1ダメージ。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (at the start of your turn, once per turn for this copy): In the center lane, give all allied units including this one 1 shield. Deal 1 damage to the opposing unit if present.",
+  },
+  MTCG_ELEMENTARY_ENEMY_088: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、敵ユニットすべてに1ダメージ。自分のライフが10以下ならカードを1枚引く。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (at the start of your turn, once per turn for this copy): After your turn-start SP refill, if you have more SP than your opponent, deal 1 damage to all enemy units. If your Life is 10 or lower, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_100: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンなら自身を含む味方ユニットすべての攻撃力+1（このターン中）。ターン開始のSP補充後、自分のSPが相手より多ければ、自身を含む味方ユニットすべてにシールド1。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (at the start of your turn, once per turn for this copy): In the center lane, give all allied units including this one +1 Attack for this turn. After your turn-start SP refill, if you have more SP than your opponent, give all allied units including this one 1 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_108: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方の空きレーンがあれば、隣接する空きレーンに移動し、攻撃可能になる（左右が空いていれば左を優先、離れた枠へは移動しない）。ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (at the start of your turn, once per turn for this copy): If you have an empty allied lane, move to an adjacent empty lane and become ready to attack (left first if both are free; never jump over an occupied lane). After your turn-start SP refill, if you have more SP than your opponent, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_112: {
+    jp: "棘2。戦闘で体力にダメージを受けると攻撃した敵に2ダメージ（シールドが全て吸収した時は発動しない）。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方の空きレーンがあれば、左から最初の敵ユニットに1ダメージを与え、実際にダメージが通れば自分のライフを1回復（上限20）。中央レーンならこのユニットにシールド1。",
+    en: "Thorns 2: when combat damage reaches this unit’s Health, deal 2 damage to the attacking enemy (not if the shield absorbs all damage). Unique (at the start of your turn, once per turn for this copy): If you have an empty allied lane, deal 1 damage to the leftmost enemy unit, and if damage actually reaches its Health, restore 1 Life (maximum 20). In the center lane, give this unit 1 shield.",
+  },
 };
