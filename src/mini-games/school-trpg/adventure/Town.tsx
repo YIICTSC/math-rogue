@@ -491,8 +491,10 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const adjacent=(i:number)=>beside(cell,i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
+ const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
  const [face,turn]=useState(1);
+ const stride=route.length%4;
  const walkTo=(i:number)=>{
   report(null);
   const steps=trailRoute(biome,cell,i);
@@ -503,9 +505,9 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  React.useEffect(()=>{
   if(plaza||kitchen){if(route.length)plan([]);return}
   if(!route.length)return;
+  const delta=route[0]-cell;
+  turn(delta===1?0:delta===5?1:delta===-1?2:3);
   const timer=window.setTimeout(()=>{
-   const delta=route[0]-cell;
-   turn(delta===1?0:delta===5?1:delta===-1?2:3);
    move(route[0]);plan(route.slice(1));
   },110);
   return ()=>window.clearTimeout(timer);
@@ -576,7 +578,10 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  return <svg key={i} x={x-size/2} y={anchor?y-size*anchor:y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
  opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
- <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
+ {hero&&<image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
+   x={dir%2-stride} y={Math.floor(dir/2)-dir} width={4} height={4}
+   href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
+ <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg>})}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
@@ -601,7 +606,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  </div>}
  <div role="status" data-trail-info="">
  {loot&&<strong data-loot="">{loot} · </strong>}
- {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['光るマスで移動。木の隣で食材探し、水辺で釣り。','Step on lit tiles. Forage by trees or fish by water.','ひかる ますで いどう。きの そばで さがす。みずべで つり。'])}</div>
+ {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['行き先をタップ。道中は停止や行き先の変更もできます。','Tap a destination. Stop or change paths along the way.','いきさきを タップ。とちゅうで とまったり いきさきを かえたり できるよ。'])}</div>
  </section>
 }
 
@@ -641,6 +646,16 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
   const direction = DIRECTIONS.findIndex((_, index) =>
     sameAddress(atOffset(location, index), selected),
   );
+  const pins = Object.entries(s.frontier.marks).flatMap(([key,note])=>{
+    const place=s.knownTowns[key] ?? s.frontier.rumors[key];
+    if(!place||place.world!==location.world)return [];
+    const distance=Math.abs(place.x-location.x)+Math.abs(place.y-location.y);
+    return [{key,place,distance,label:note.label}];
+  }).sort((a,b)=>a.distance-b.distance);
+  const guide=pins.find(pin=>pin.key===selectedKey);
+  const dx=selected.x-location.x,dy=selected.y-location.y;
+  const turn=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
+  const nextStop=atOffset(location,turn);
   const gate = worldCode(code);
   const ownWorld = realmName(location.world);
   const currentRealmTownCount = Object.values(s.knownTowns).filter(
@@ -694,12 +709,13 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 type="button"
                 key={key}
                 className={nearby?'sa-town-piece':'sa-map-tile'}
-                style={nearby?{
+                style={{...(guide?.distance && sameAddress(nextStop,cell)?{outline:'3px solid #f7d77d',outlineOffset:'-3px'}:{}),...nearby?{
                   left:(50+31*((cell.x-location.x)-(cell.y-location.y)))+'%',
                   top:(50+24*((cell.x-location.x)+(cell.y-location.y)))+'%',
-                }:undefined}
+                }:{}}}
                 data-known={known || near || undefined}
                 data-biome={known || near ? place.biome : undefined}
+                data-next-stop={guide?.distance && sameAddress(nextStop,cell) || undefined}
                 data-here={here || undefined}
                 data-expedition={marked || undefined}
                 data-surveyed={researched || undefined}
@@ -753,7 +769,12 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
             </small>
             {s.frontier.marks[selectedKey] && <small>{s.frontier.marks[selectedKey].label}</small>}
           </div>
-          {direction >= 0 ? (
+          {guide && guide.distance>0 ? (
+            <button type="button" data-follow-pin={guide.distance} className="sa-primary"
+              onClick={()=>travel(turn)}>
+              {t(DIRECTIONS[turn])} · {travelHours(s,nextStop)}h · {t(['残り','Left','のこり'])} {guide.distance}
+            </button>
+          ) : direction >= 0 ? (
             <button
               type="button"
               className="sa-primary"
@@ -792,6 +813,16 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
         >
           {panel === 'roads' ? (
             <div className="sa-stack">
+              {pins.length>0&&<label className="sa-field">
+                <span>{t(['目印への道案内','Directions to a pin','めじるしへの みちあんない'])}</span>
+                <select data-pin-list="" value="" onChange={e=>{
+                  const pin=pins.find(p=>p.key===e.target.value);
+                  if(pin){setDetail(pin.place);setMark(pin.label);setPanel(null)}
+                }}>
+                  <option value="">{t(['行き先を選ぶ','Choose destination','いきさきを えらぶ'])}</option>
+                  {pins.map(p=><option key={p.key} value={p.key}>{p.label} · {p.place.x}, {p.place.y} · {p.distance}</option>)}
+                </select>
+              </label>}
               {(observed || rumor) && (
                 <form
                   className="sa-inline sa-map-mark"

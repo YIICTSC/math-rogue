@@ -137,6 +137,7 @@ window.travelMap=()=>{
    render();
  };
  window.beforeNorthTrip=()=>{
+   s=play(s,{type:'field',operation:{kind:'mark',place:s.location,label:'Base'}});
    // First nearby tile is north. Pick a departure day, then use real travel.
    const n=s.location;
    while((n.x+2*(n.y-1)+dayAt(s.time))%3!==0)s.time+=24;
@@ -295,6 +296,14 @@ try {
   await p.locator('[data-loot]').waitFor();
   if(width===1200)await reportView('pool',p.locator('[data-trail]').locator('..'));
   await p.locator('[data-leave-trail]').tap();
+  await pieces.first().waitFor();
+  await p.getByRole('button',{name:'街道と目印'}).tap();
+  await p.locator('[data-pin-list]').selectOption({index:1});
+  await p.locator('[data-next-stop]').waitFor();
+  if(width===1200)await reportView('guide',p.locator('.sa-travel-screen'));
+  await p.locator('[data-follow-pin="1"]').tap();
+  await p.waitForFunction(()=>window.travelled===false);
+  if(await p.locator('[data-leave-trail]').count())await p.locator('[data-leave-trail]').tap();
   await pieces.first().waitFor();
   if(width===1200)for(const region of ['academy','alpine','grove','coast','sky','ember']){
    await p.evaluate(region=>window.coastalTrip(region),region);
