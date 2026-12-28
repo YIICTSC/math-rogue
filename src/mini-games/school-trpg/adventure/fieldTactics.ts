@@ -1,4 +1,5 @@
 import { type Intent } from './content';
+import type { Terrain } from './frontierContent';
 import { techniqueFor } from './battleTechniques';
 import { fieldCondition, fieldSkill } from './frontierState';
 import {
@@ -105,28 +106,34 @@ export function moveRange(s: Adventure, move: CombatMove) {
   return weapon === 'bow' ? 3 + Number(fieldSkill(s, 'marksman')) : weapon === 'spear' ? 2 : 1;
 }
 
-export function tacticalTarget(s: Adventure, move: CombatMove, index: number, floor?: Floor) {
-  const d = s.delve;
-  const battle = d?.encounter;
-  if (!battle?.tactics) return true;
-  if (move === 'guard' || move === 'retreat' || techniqueFor(move)?.range === 0) return true;
-  if (!(battle.enemies[index]?.hp > 0) || borrowedCreature(battle) === index) return false;
-  const from = actionPosition(s);
-  const target = battle.tactics.cells[index];
+export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';
+export function tacticalSight(s: Adventure, move: CombatMove, from:number, target:number, floor:Floor):SightReason {
+  if (!Number.isInteger(target)||target<0) return 'unavailable';
   if (techniqueFor(move)?.straight) {
-    const a = cellPoint(from), b = cellPoint(target);
-    if (a.x !== b.x && a.y !== b.y) return false;
+    const a=cellPoint(from),b=cellPoint(target);
+    if(a.x!==b.x&&a.y!==b.y)return 'straight';
   }
-  return glancingSight(
-    floor ?? fieldFloor(s),
-    from,
-    target,
-    moveRange(s, move),
-  );
+  const range=moveRange(s,move);
+  if(distance(from,target)>range)return 'range';
+  return glancingSight(floor,from,target,range)?'clear':'blocked';
 }
 
+export function tacticalTarget(s: Adventure, move: CombatMove, index: number, floor?: Floor) {
+  const d=s.delve,battle=d?.encounter;
+  if(!battle?.tactics)return true;
+  if(move==='guard'||move==='retreat'||techniqueFor(move)?.range===0)return true;
+  if(!(battle.enemies[index]?.hp>0)||borrowedCreature(battle)===index)return false;
+  return tacticalSight(s,move,actionPosition(s),battle.tactics.cells[index],floor??fieldFloor(s))==='clear';
+}
+
+export const enemyReach=(intent:Intent)=>intent==='hex'||intent==='drain'?3:1;
+export const enemyTerrainEffect=(terrain:Terrain,turn:number)=>({
+  damage:terrain==='fire'?5:terrain==='wire'?3:terrain==='heat'?2:0,
+  stagger:terrain==='wire'&&turn%2===1,
+});
+
 export function enemyCanHit(battle: Encounter, index: number, intent: Intent, target: number, floor: Floor) {
-  const range = intent === 'hex' || intent === 'drain' ? 3 : 1;
+  const range = enemyReach(intent);
   return !battle.tactics || glancingSight(floor, battle.tactics.cells[index], target, range);
 }
 
@@ -149,7 +156,20 @@ export function approachParty(
   const target = [...reached.keys()].find((cell) => party.has(cell));
   if (target === undefined) return;
   const path = pathTo(reached, point, target);
-  if (path.length > 1) battle.tactics.cells[index] = path[0];
+  if(path.length<=1)return;
+  const danger=(cell:number)=>enemyTerrainEffect(terrainAt(s,cell,d.floor,floor),battle.turn+1).damage;
+  let next=path[0];
+  // Keep the existing shortest path and target selection. Only when the
+  // default first step is damaging, choose a safer equally short route;
+  // never take extra turns or pass through another unit to avoid danger.
+  if(danger(next)>0){
+    for(const candidate of neighbors(point)){
+      if(!floor.open.has(candidate)||party.has(candidate)||occupied(battle,candidate,index)||danger(candidate)>=danger(next))continue;
+      const alternative=pathsFrom(candidate,(cell,from)=>floor.open.has(cell)&&!party.has(from)&&!occupied(battle,cell,index),path.length-1);
+      if(alternative.get(target)?.steps===path.length-1)next=candidate;
+    }
+  }
+  battle.tactics.cells[index]=next;
 }
 
 export function shoveFoe(s: Adventure, battle: Encounter, index: number, tiles: number, floor: Floor) {
@@ -181,8 +201,12 @@ export function shoveFoe(s: Adventure, battle: Encounter, index: number, tiles: 
 
 export function coverBonus(s: Adventure, floor: Floor) {
   const d = s.delve!;
-  const walls = neighbors(d.cell).filter((cell) => !floor.open.has(cell)).length;
-  const vapor = terrainAt(s, d.cell, d.floor, floor) === 'steam';
+  return coverAt(s,floor,d.cell);
+}
+
+export function coverAt(s:Adventure,floor:Floor,cell:number){
+  const walls=neighbors(cell).filter(next=>!floor.open.has(next)).length;
+  const vapor=terrainAt(s,cell,s.delve!.floor,floor)==='steam';
   return (
     Math.min(2, walls) +
     Number(vapor) * 2 +

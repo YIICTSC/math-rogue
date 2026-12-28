@@ -124,7 +124,7 @@ window.prepareTravel=()=>{
   proof(plan.built,region);
  }
  const old=structuredClone(plan.initial);old.version=2;delete old.tickets;delete old.tripSerial;delete old.successfulTrips;delete old.activeTrip;delete old.receipts;
- const upgraded=migrateOneBlock(old);assert(upgraded?.version===3&&upgraded.residents.koharu.workCount===old.residents.koharu.workCount&&upgraded.revision===old.revision,'v2 migration retains resident');
+ const upgraded=migrateOneBlock(old);assert(upgraded?.version===4&&upgraded.residents.koharu.workCount===old.residents.koharu.workCount&&upgraded.revision===old.revision,'v2 migration retains resident');
  localStorage.setItem('${KEY}',JSON.stringify(old));
  const ordinary=startAdventure({...defaultCharacter(),name:'通常の冒険'},'normal-travel');
  assert(saveAdventure(ordinary,null)==='saved','ordinary setup');
@@ -178,7 +178,7 @@ try{
   if(width===1200)await shot('flight-desk-desktop',p);
   await click('[data-ob-depart]');
   await p.locator('[data-ob-expedition='+region+']').waitFor();const after=await saved(p);
-  assert.equal(after.tickets,0);assert.equal(after.activeTrip.returnCell,before.player);assert.equal(after.version,3);assert.deepEqual(after.stock,before.stock);
+  assert.equal(after.tickets,0);assert.equal(after.activeTrip.returnCell,before.player);assert.equal(after.version,4);assert.deepEqual(after.stock,before.stock);
   assert.equal(await p.locator('[data-ob-trip-gather]').isEnabled(),false);
   await click('[data-ob-trip-select="3"]');assert.equal(await p.locator('[data-ob-trip-walk]').isEnabled(),false);
   const target=await p.evaluate(({region,serial})=>window.targetFor(region,serial),{region,serial:after.tripSerial});

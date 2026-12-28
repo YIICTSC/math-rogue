@@ -179,3 +179,35 @@
  .sa-app .ob-trip-returnbar button {min-height:31px;font-size:10px;padding:3px}
  .ob-trip-returnbar {padding:3px}
 }
+.ob-defense-map {background:radial-gradient(ellipse at 15% 10%,#f2dda4bf,transparent 42%),linear-gradient(160deg,#65788c,#b7a6ae 75%,#597f8d);border-color:#e9c494}
+.ob-defense-warning {display:flex;align-items:center;gap:6px;padding:7px;border-radius:6px;background:#764b3f;color:#ffeed5}
+.ob-defense-monster {display:flex;gap:10px;align-items:center;padding:5px;background:#203a41;border-radius:8px}
+.ob-defense-monster img {width:84px;height:72px;object-fit:contain}
+.ob-defense-monster>div {display:grid;gap:4px;flex:1;min-width:0}
+.ob-defense-stats progress {width:100%}
+.ob-defense-stats>b {display:flex;align-items:center;gap:5px}
+.ob-defense-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.sa-app .ob-defense-actions button {display:flex;gap:5px;text-align:start;justify-content:flex-start;white-space:normal;padding:6px;min-width:0}
+.ob-defense-actions button span {display:grid;min-width:0}
+.ob-defense-actions button small {font-size:10px;line-height:1.2}
+.ob-defense-actions button>svg {flex:none}
+.ob-defense-retreat {display:grid;gap:3px;padding:5px;border-top:1px solid #657d7a;background:#1e3038;flex:none}
+.ob-defense-retreat small {font-size:10px;color:#c1d5cf;text-align:center}
+.ob-defense-receipt {display:grid;gap:4px;padding:8px;border-radius:7px;border:1px solid #b58c75;background:#553d39;color:#f6dbbd}
+.ob-defense-success {background:#23483d;border-color:#83b197}
+.ob-defense-flash {animation:ob-defense-flash 480ms ease-out both}
+@keyframes ob-defense-flash {0%{opacity:1;transform:scale(.7)} 25%{opacity:1;transform:scale(1.14)} 100%{opacity:0;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.ob-defense-flash{animation:none}}
+@media (orientation:landscape) and (max-height:420px){.ob-defense-monster img{width:48px;height:44px}.ob-defense-controls .ob-control-body{padding-top:4px}.ob-defense-retreat button{min-height:30px;font-size:11px}}
+.ob-defense-commandbar {flex:none;margin:0 5px;border-top:1px solid #657d7a;padding:5px}
+@media (orientation:landscape) and (max-height:420px) {
+ .ob-defense-controls .ob-control-body {min-height:0;flex:1 1 auto}
+ .ob-defense-commandbar h2,.ob-defense-commandbar>small,.ob-defense-retreat small {display:none}
+ .ob-defense-commandbar {padding:2px;margin:0 3px}
+ .sa-app .ob-defense-actions button {padding:3px;font-size:10px;min-height:30px;line-height:1.1}
+ .ob-defense-actions button small{font-size:8px}
+ .ob-defense-actions button svg{width:13px;height:13px}
+}
+.ob-core-badge {position:absolute;left:8px;bottom:8px;z-index:1;background:#483a3bea;border:1px solid #f8c994;border-radius:7px;color:#ffedcf;padding:4px 7px;display:grid;gap:3px;font-size:11px;pointer-events:none}
+.ob-core-badge progress {width:62px;height:6px}
+@media(orientation:landscape) and (max-height:420px){.ob-core-badge{left:4px;bottom:4px;font-size:10px;padding:3px;gap:1px}.ob-core-badge progress{width:50px}}

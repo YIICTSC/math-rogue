@@ -14,6 +14,12 @@ export const EDGE_DIRECTIONS:readonly EdgeDirection[]=[-5,-1,5,1];
 export type EdgeWall={material:number;kind:'wall'|'window'}|{material:number;kind:'door';open:boolean};
 export type EdgeWalls=Record<number,EdgeWall>;
 export type EdgeOperation='place'|'door'|'window'|'plain'|'toggle'|'remove';
+export const ROOM_USES=['living','workshop','storage','guest','garden'] as const;
+export type RoomUse=typeof ROOM_USES[number];
+export type RoomRoof='auto'|0|1|2|3;
+export type RoomSetting={name:string;purpose:RoomUse;roof:RoomRoof};
+export type RoomSettings=Record<string,RoomSetting>;
+export const DEFAULT_ROOM:RoomSetting={name:'',purpose:'living',roof:'auto'};
 export const supplies=['timber','ore','ore','relic'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
@@ -326,13 +332,13 @@ export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeD
    }
   }
  }
- home.walls=edges;return true;
+ home.walls=edges;pruneRoomSettings(home);return true;
 }
 export function canEditEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeDirection,operation:EdgeOperation,material?:number){
  return editEdgeWall({...home},{...goods},cell,direction,operation,material);
 }
 export type YardRoom={cells:number[];boundary:number[];material:number;roofHeight:number|null};
-export function yardRooms(home:Garden):YardRoom[]{
+export function yardRooms(home:Pick<Garden,'plot'|'terrain'|'water'|'walls'>):YardRoom[]{
  if(!home.walls||!Object.keys(home.walls).length)return [];
  const visited=new Set<number>(),rooms:YardRoom[]=[];
  for(let start=0;start<25;start++){
@@ -358,6 +364,40 @@ export function yardRooms(home:Garden):YardRoom[]{
   rooms.push({cells:queue.sort((a,b)=>a-b),boundary:ids,material,roofHeight});
  }
  return rooms;
+}
+// Names and finishes attach to a complete, exact room footprint. Splitting or
+// merging an enclosure does not transfer a name to a different room.
+export const roomKey=(room:YardRoom)=>room.cells.join('-');
+function validRoomSetting(value:unknown):value is RoomSetting{
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ const s=value as RoomSetting;
+ return typeof s.name==='string'&&s.name===s.name.trim()&&s.name.length<=24&&!/[\u0000-\u001f\u007f]/.test(s.name)&&
+  ROOM_USES.includes(s.purpose)&&[0,1,2,3,'auto'].includes(s.roof)&&Object.keys(value).every(k=>['name','purpose','roof'].includes(k));
+}
+type RoomHome=Pick<Garden,'plot'|'terrain'|'water'|'walls'>;
+export function validRoomSettings(value:unknown,home:RoomHome):value is Garden['roomSettings']{
+ if(value===undefined)return true;
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>25)return false;
+ const rooms=new Set(yardRooms(home).map(roomKey));
+ return Object.entries(value).every(([key,setting])=>rooms.has(key)&&validRoomSetting(setting));
+}
+function pruneRoomSettings(home:Garden){
+ if(!home.roomSettings)return;
+ const rooms=new Set(yardRooms(home).map(roomKey));
+ const next=Object.fromEntries(Object.entries(home.roomSettings).filter(([key])=>rooms.has(key)));
+ if(Object.keys(next).length)home.roomSettings=next;else delete home.roomSettings;
+}
+export function editRoomSetting(home:Garden,room:string,name:string,purpose:RoomUse,roof:RoomRoof){
+ if(typeof room!=='string'||typeof name!=='string'||!yardRooms(home).some(r=>roomKey(r)===room)||!validRoomSettings(home.roomSettings,home))return false;
+ const setting={name:name.trim(),purpose,roof};
+ if(!validRoomSetting(setting))return false;
+ const old=home.roomSettings?.[room]??DEFAULT_ROOM;
+ if(old.name===setting.name&&old.purpose===setting.purpose&&old.roof===setting.roof)return false;
+ const next={...home.roomSettings};
+ if(!setting.name&&setting.purpose===DEFAULT_ROOM.purpose&&setting.roof===DEFAULT_ROOM.roof)delete next[room];
+ else next[room]=setting;
+ if(Object.keys(next).length)home.roomSettings=next;else delete home.roomSettings;
+ return true;
 }
 export function wallPosts(home:Garden,id:number){
  const g=edgeGeometry(id),wall=home.walls?.[id];

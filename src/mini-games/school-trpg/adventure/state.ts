@@ -97,9 +97,11 @@ export type Garden = {
   terrain?: number[];
   water?: number[];
   walls?: import('./plot').EdgeWalls;
+  roomSettings?: import('./plot').RoomSettings;
   level: number;
   planted: number[];
   apiary?: import('./apiary').ApiaryCycle;
+  hens?: import('./livestock').Hens;
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
 export type Friend = {
@@ -210,6 +212,7 @@ export type Adventure = {
   surfaceTrip?: import('./outdoor').SurfaceTrip;
   surfaceClears?: Record<string, number>;
   landmarkTrail?: import('./landmarks').LandmarkTrail;
+  ecologyTrail?: import('./ecology').EcologyTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
   goals: Array<{ id: string; text: string; complete: boolean }>;
@@ -272,9 +275,12 @@ export type Action =
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
+  | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
+  | { type: 'yard-undo' | 'yard-redo'; revision:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
   | { type: 'craft'; recipe: Good | Slot; worker?: string }
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
+  | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
@@ -293,6 +299,8 @@ export type Action =
   | { type: 'leave-surface' }
   | import('./landmarks').LandmarkAction
   | { type: 'leave-landmark' }
+  | import('./ecology').EcologyAction
+  | { type: 'leave-ecology' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }

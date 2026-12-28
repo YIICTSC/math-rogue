@@ -26,6 +26,8 @@ import { QuarterBattleGround, QuarterCombatHero } from './QuarterBattleGround';
 import { actorImpactRise, companionProfile, creatureProfile, QuarterCreature, QuarterCompanion } from './quarterActors';
 import { formParty } from './party';
 import { art, type Local, type Send } from './ui';
+import { tacticalCellForecast, visibleFoeForecast, tacticalTargetForecast } from './combatForecast';
+import { QuarterTacticalLayer, TacticalForecastControl, TacticalForecastSummary, sightText, type TacticalOverlay } from './QuarterTacticalForecast';
 
 type Props = {
   s: Adventure;
@@ -124,10 +126,11 @@ function CombatTargetStrip({s,t,target,select,canTarget}:{s:Adventure;t:Local;ta
    </button>:null)}
  </div>;
 }
-function QuarterCombatControls({camera,s,t,target,select,canTarget}:{camera:ReturnType<typeof useCombatCamera>;s:Adventure;t:Local;target:number;select:(i:number)=>void;canTarget:(i:number)=>boolean}){
+function QuarterCombatControls({camera,s,t,target,select,canTarget,extra}:{camera:ReturnType<typeof useCombatCamera>;s:Adventure;t:Local;target:number;select:(i:number)=>void;canTarget:(i:number)=>boolean;extra?:React.ReactNode}){
  return <div className="sa-quarter-control-strip">
   <CombatCameraControls camera={camera} t={t}/>
   <CombatTargetStrip s={s} t={t} target={target} select={select} canTarget={canTarget}/>
+  {extra}
  </div>;
 }
 function pointRise(s:Adventure,point:BattlePoint){
@@ -168,6 +171,11 @@ export function TacticalView({
   const d = s.delve!;
   const battle = d.encounter!;
   const grid = battle.tactics!;
+  const [overlay,setOverlay]=useState<TacticalOverlay>('strike');
+  const [inspected,setInspected]=useState<number|null>(null);
+  const forecastFoes=visibleFoeForecast(s,floor);
+  const forecastMoves=[...new Set<CombatMove>(['strike','spark','study',...loadoutTechniques(s,true)])].filter(m=>moveRange(s,m)>0);
+  const mode=overlay==='none'||overlay==='inspect'||overlay==='threat'||forecastMoves.includes(overlay)?overlay:'strike';
   const seen = new Set(recordFor(s, d.floor).seen);
   const hero = d.cell;
   const from = actionPosition(s);
@@ -194,6 +202,7 @@ export function TacticalView({
   const pointCell=(point:BattlePoint)=>combatPointCell(point,hero,grid.cells,positions);
   const pointAnchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
 
+  useEffect(()=>setInspected(null),[battle.turn]);
   useEffect(() => {
     if (modalOpen) return;
     const directions: Record<string, number> = {
@@ -220,11 +229,11 @@ export function TacticalView({
       if (!Object.hasOwn(directions, key)) return;
       event.preventDefault();
       const cell = neighbor(from, directions[key]);
-      if (canTacticalStep(s, cell, floor)) send({ type: 'tactical-step', cell });
+      if (canTacticalStep(s, cell, floor)) {if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });}
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [from, s, floor, send, modalOpen]);
+  }, [from, s, floor, send, modalOpen,mode]);
 
   return (
     <section
@@ -244,7 +253,8 @@ export function TacticalView({
         </b>
       </div>
       <QuarterCombatControls camera={camera} s={s} t={t} target={target}
-        select={i=>{select(i);camera.lookAt();}} canTarget={i=>i!==linked&&canSee(grid.cells[i])}/>
+        select={i=>{select(i);camera.lookAt();}} canTarget={i=>i!==linked&&canSee(grid.cells[i])}
+        extra={<TacticalForecastControl s={s} t={t} moves={forecastMoves} mode={mode} choose={m=>{setOverlay(m);setInspected(null);}}/>}/>
       {linked >= 0 && (
         <p className="sa-gold">
           {t(['影渡しで操作中', 'Steering via Shadow Steering', 'かげわたしで そうさちゅう'])} ·{' '}
@@ -260,6 +270,7 @@ export function TacticalView({
       >
         <QuarterBattleGround frame={frame} cells={visibleCells} floor={floor} biome={townAt(s.location).biome}
           terrain={cell=>terrainAt(s,cell,d.floor,floor)} actors={actors} surface={surface} blocked={blocked}/>
+        <QuarterTacticalLayer s={s} t={t} floor={floor} mode={mode} target={target} frame={frame} cells={visibleCells} foes={forecastFoes} inspected={inspected} busy={busy}/>
         {visibleCells.filter(cell=>isInCamera(frame,cell)).map(cell => {
           const open = floor.open.has(cell);
           const visible = canSee(cell);
@@ -291,6 +302,8 @@ export function TacticalView({
           const step = !busy && canTacticalStep(s, cell, floor);
           const terrain =
             open && (visible || seen.has(cell)) ? terrainAt(s, cell, d.floor, floor) : null;
+          const forecast=step?tacticalCellForecast(s,floor,cell,forecastFoes):null;
+          const danger=forecast&&!forecast.linked&&(forecast.ground.damage>0||forecast.ground.fatigue);
           const name =
             unit >= 0
               ? t(battle.enemies[unit].epithets ?? FOES[battle.enemies[unit].template].name)
@@ -341,7 +354,7 @@ export function TacticalView({
                 )}
               </span>
             ) : terrain ? (
-              step ? <span className="sa-quarter-step-mark" aria-hidden="true">◆</span> : null
+              step ? <span className="sa-quarter-step-mark" aria-hidden="true">{danger?forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!':'◆'}{mode==='threat'&&forecast?.threat?' · '+forecast.threat: ''}</span> : null
             ) : (
               ' '
             );
@@ -376,11 +389,13 @@ export function TacticalView({
               data-borrowed={borrowed || undefined}
               data-fog={!terrain || undefined}
               data-step={step || undefined}
+              data-step-risk={danger||undefined}
+              data-step-preview={inspected===cell||undefined}
               data-hurt={
                 hurt >= 0 && (cell === hero || shown >= 0 || ally) ? cue?.revision : undefined
               }
               aria-pressed={unit >= 0 ? unit === target : undefined}
-              aria-label={label + ' ' + coords + (terrain ? ' · ' + t(TERRAIN[terrain].name) : '')}
+              aria-label={label + ' ' + coords + (terrain ? ' · ' + t(TERRAIN[terrain].name) : '')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')}
               style={
                 {
                   ...quarterCombatStyle(frame,cell,cell===hero||shown>=0||!!ally),
@@ -392,7 +407,7 @@ export function TacticalView({
               }
               onClick={() => {
                 if (unit >= 0) {select(unit);camera.lookAt();}
-                else if (step) send({ type: 'tactical-step', cell });
+                else if (step) {if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });}
                 else if (ally) showStats(ally.id);
               }}
             >
@@ -403,7 +418,7 @@ export function TacticalView({
         })}
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
-      <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
+      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
     </section>
   );
 }
@@ -439,7 +454,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         {chosen.known&&' · '+t(['弱点','Weak','じゃくてん'])+' '+t(damageNames[template.weak])+' · '+t(['耐性','Resist','たいせい'])+' '+t(damageNames[template.resist])}
         {(chosen.markedUntil??0)>=battle.turn&&' · '+t(['目印あり','Marked','めじるし あり'])}</small>
     </div>}
-    <div className="sa-quarter-combat sa-auto-combat-grid" role="group" aria-label={t(['攻撃対象','Combat targets','こうげき たいしょう'])} style={frameStyle(frame)} data-quarter-combat="automatic" data-surface={surface||undefined} data-zoom={camera.zoom} data-motion-enabled={camera.motion}>
+    <div className="sa-quarter-combat sa-auto-combat-grid" role="group" aria-label={t(['攻撃対象','Combat targets','こうげき たいしょう'])} style={frameStyle(frame)} data-quarter-combat="automatic" data-preview-overlay="automatic" data-surface={surface||undefined} data-zoom={camera.zoom} data-motion-enabled={camera.motion}>
       <QuarterBattleGround frame={frame} cells={cells} floor={floor} biome={townAt(s.location).biome}
         terrain={cell=>terrainAt(s,cell,d.floor,floor)} actors={actors} surface={surface} blocked={blocked}/>
       {isInCamera(frame,d.cell)&&<button className="sa-quarter-auto-unit" type="button" disabled data-hero data-quarter-actor data-tile={d.cell}
@@ -473,7 +488,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       })}
       {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion}/>}
     </div>
-    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/></div>
+    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
   </section>;
 }
 
@@ -547,6 +562,8 @@ export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) 
         const technique = COMBAT_MOVES[move];
         const special = techniqueFor(move);
         const range = special || move === 'strike' || move === 'spark' ? moveRange(s, move) : 0;
+        const availability=!busy&&canCombatMove(s,move,target,floor);
+        const reason=range>0&&!availability?tacticalTargetForecast(s,floor,move,target):null;
         const rangeLabel = t(['射程', 'Range', 'しゃてい']);
         const focusLabel = t(['集中', 'Focus', 'しゅうちゅう']);
         return (
@@ -554,9 +571,10 @@ export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) 
             key={move}
             type="button"
             aria-label={t(technique.name)}
-            title={t(technique.hint)}
+            title={t(technique.hint)+(reason&&reason!=='clear'?' · '+t(sightText[reason]):'')}
+            data-unavailable-reason={reason??undefined}
             data-technique={special ? move : undefined}
-            disabled={busy || !canCombatMove(s, move, target, floor)}
+            disabled={!availability}
             onClick={() => send({ type: 'combat', move, target })}
           >
             <span>

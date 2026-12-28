@@ -1,5 +1,6 @@
+import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editPlot,editTerrain,editWater,editEdgeWall,propFor} from './plot';
+import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -633,7 +634,7 @@ function eatMeal(s: Adventure, inn: boolean) {
 
 export const knowsMeal = (s: Adventure, id: MealId) =>
   Object.hasOwn(MEALS, id) &&
-  (id==='honey-tea'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
+  (id==='honey-tea'||id==='egg-soup'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
 function cookDish(s: Adventure, id: MealId) {
   const count = s.journey.meals[id] ?? 0;
@@ -730,6 +731,38 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'livestock': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
+      const h=home.hens,facilities=henFacilities(home);
+      if(!facilities.capacity)return false;
+      if(action.mode==='adopt'){
+        if(action.worker!==undefined||h?.cycle||(h?.count??0)>=facilities.capacity||s.gold<HEN_PRICE)return false;
+        s.gold-=HEN_PRICE;
+        home.hens={count:(h?.count??0)+1,comfort:h?henComfort(h,s.time):2,cared:s.time};
+        advance(s,1);
+        note(s,['庭に鶏を迎えた。−'+HEN_PRICE+' G','A hen joins your garden. −'+HEN_PRICE+' G','にわに にわとりを むかえたよ。'],'good');
+        return true;
+      }
+      if(!h)return false;
+      if(action.mode==='feed'){
+        if(action.worker!==undefined||h.cycle||!spendGoods(s,{grain:h.count}))return false;
+        const plan=henPlan(h,s.time);
+        h.cared=s.time;h.comfort=plan.comfort;h.cycle={ready:s.time+plan.hours,eggs:plan.eggs};
+        advance(s,1);
+        note(s,['鶏に穀物を与え、巣を整えた。','You feed the hens and make their nest comfortable.','にわとりに えさを あげて すを ととのえたよ。'],'good');
+        return true;
+      }
+      if(action.mode!=='collect'||!h.cycle||s.time<h.cycle.ready)return false;
+      const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
+      if(action.worker!==undefined&&(!worker||s.gold<1))return false;
+      const eggs=h.cycle.eggs;delete h.cycle;s.goods.egg+=eggs;
+      recordFacility(s,'livestock',eggs,0,!!worker);
+      if(worker){s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);
+        note(s,[worker.name[0]+'が卵を'+eggs+'個集めた。−1 G',worker.name[1]+' collected '+eggs+' eggs. −1 G'],'good');}
+      else{advance(s,1);awardExperience(s,3);note(s,['卵を'+eggs+'個集めた。','Collected '+eggs+' eggs.'],'good');}
+      return true;
+    }
     case 'apiary': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||!apiaryFacilities(home).hive)return false;
@@ -874,7 +907,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
            action.courier!==undefined||!gardenFacilities(s).stall||s.goods[action.good]<1)return false;
         const market=stallMarket(s);
         const offer=market.offers.find(v=>v.good===action.good);
-        if(action.good!=='grain'&&action.good!=='honey'&&!offer)return false;
+        if(action.good!=='grain'&&action.good!=='honey'&&action.good!=='egg'&&!offer)return false;
         if(action.stallOrder!==undefined){
           if(!offer?.bonus||market.id!==action.stallOrder)return false;
         }else if(offer?.bonus)return false; // a stale daily-price selection cannot silently change its terms
@@ -950,6 +983,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'yard-room': {
+      const home=ownDwelling(s);
+      return Boolean(home&&editRoomSetting(home,action.room,action.name,action.purpose,action.roof));
+    }
     case 'edge-wall': {
       const home=ownDwelling(s);
       return Boolean(home&&editEdgeWall(home,s.goods,action.cell,action.direction,action.operation,action.material));

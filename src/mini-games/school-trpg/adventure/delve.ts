@@ -24,7 +24,7 @@ import type { BodyZone } from './frontierContent';
 import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt } from './frontierWorld';
 import {
-  approachParty, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, partyAt,
+  approachParty, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
   partyPositions, startTactics, tacticalTarget,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
@@ -618,12 +618,12 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     if (enemy.hp <= 0) continue;
     if (floor && battle.tactics) {
       const terrain = terrainAt(s, battle.tactics.cells[index], d.floor, floor);
-      const hazard = terrain === 'fire' ? 5 : terrain === 'wire' ? 3 : terrain === 'heat' ? 2 : 0;
+      const {damage:hazard,stagger}=enemyTerrainEffect(terrain,battle.turn);
       if (hazard) {
         const lost = hurtFoe(battle, index, hazard, terrain === 'wire' ? 'shock' : 'fire', foePoint(battle, index), events);
         note(s, ['足元の危険で魔物に' + lost + 'ダメージ。', 'A terrain hazard deals ' + lost + ' damage to the creature.'], 'good');
       }
-      if (terrain === 'wire' && battle.turn % 2 === 1) enemy.stagger = true;
+      if(stagger)enemy.stagger=true;
     }
     if (enemy.hp <= 0 || linked === index) continue;
     if (enemy.stagger) {

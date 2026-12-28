@@ -85,3 +85,8 @@ jobs:
       - run: node scripts/test-frontier-landmarks.mjs
       - run: node scripts/test-frontier-one-block-expedition.mjs
       - run: node scripts/test-frontier-yard-walls.mjs
+      - run: node scripts/test-frontier-ecology.mjs
+      - run: node scripts/test-frontier-livestock.mjs
+      - run: node scripts/test-frontier-one-block-defense.mjs
+      - run: node scripts/test-frontier-quarter-tactics.mjs
+      - run: node scripts/test-frontier-yard-history.mjs

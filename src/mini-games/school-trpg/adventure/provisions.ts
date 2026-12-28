@@ -76,6 +76,11 @@ export const MEALS = {
     benefit: ['回復量＋2、採集量＋1', '+2 recovery and +1 gathering yield', 'かいふく＋2、さいしゅう＋1'],
     biome: 'academy', cost: { honey: 1, herb: 1 }, hours: 14, effect: { recovery: 2, gather: 1 },
   },
+  'egg-soup': {
+    name: ['庭の卵スープ', 'Garden egg soup', 'にわの たまごスープ'],
+    benefit: ['防御＋1、回復量＋2', '+1 armor and +2 recovery', 'ぼうぎょ＋1、かいふく＋2'],
+    biome: 'academy', cost: { egg: 1, herb: 1 }, hours: 16, effect: {armor:1,recovery:2},
+  },
 } satisfies Record<string, MealRecipe>;
 export type MealId = keyof typeof MEALS;
 export const MEAL_IDS = Object.keys(MEALS) as MealId[];
@@ -86,4 +91,4 @@ export function mealEffect(s: Adventure, key: keyof MealEffect) {
   return meal && meal.until > s.time ? (mealRecipe(meal.id).effect[key] ?? 0) : 0;
 }
 
-export const FOOD_GOODS: readonly Good[] = ['herb', 'fish', 'meat', 'grain', 'ration', 'seed', 'honey'];
+export const FOOD_GOODS: readonly Good[] = ['herb', 'fish', 'meat', 'grain', 'ration', 'seed', 'honey', 'egg'];

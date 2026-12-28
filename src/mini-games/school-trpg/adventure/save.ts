@@ -1,5 +1,7 @@
+import {validEcologyRecord} from './ecology';
+import {BIOMES} from './content';
 import {landmarkCell} from './landmarks';
-import {validPlot,validTerrain,validWater,validWalls} from './plot';
+import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
 import {surfaceFloor,surfaceEncounterMembers,surfaceFoeIndex,surfaceFoeIndices,validTrailCell} from './outdoor';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
@@ -21,6 +23,7 @@ import { SLOT_IDS } from './inventory';
 import { MAX_MASTERY_USES } from './battleTechniques';
 import { BUILDINGS, MAX_HOME_LEVEL } from './building';
 import { newFieldwork, validFieldwork } from './fieldworkState';
+import {validHens} from './livestock';
 import {validApiary} from './apiary';
 import {validFacilityLedger} from './facilityEconomy';
 import { ADDRESS_NAMES } from './frontierContent';
@@ -111,7 +114,7 @@ function validSlot(slot: Adventure) {
     !slot.floors ||
     !slot.workshop ||
     !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validApiary(home.apiary,slot.time) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -145,6 +148,12 @@ function validSlot(slot: Adventure) {
     const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
+  }
+  const ecology=slot.fieldwork.ecology;
+  if(ecology!==undefined&&(!ecology||typeof ecology!=='object'||Array.isArray(ecology)||Object.entries(ecology).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validEcologyRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
+  if(slot.ecologyTrail!==undefined){
+   const trail=slot.ecologyTrail,record=ecology?.[townAt(slot.location).biome];
+   if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!record||addressKey(record.place)!==addressKey(slot.location)||record.cell!==trail.cell||record.day!==trail.day||typeof trail.event!=='boolean'||slot.delve||slot.surfaceTrip||slot.landmarkTrail)return false;
   }
   if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]))return false;
   const trip=slot.surfaceTrip;
@@ -222,7 +231,7 @@ function validSlot(slot: Adventure) {
 function migrateSlot(entry: unknown): Adventure | null {
   if (!entry || typeof entry !== 'object' || !('version' in entry)) return null;
   const original = entry as Adventure;
-  const slot = original.goods && !Object.hasOwn(original.goods, 'honey') ? {...original,goods:{...original.goods,honey:0}} : original;
+  const slot = original.goods && (!Object.hasOwn(original.goods,'honey')||!Object.hasOwn(original.goods,'egg')) ? {...original,goods:{honey:0,egg:0,...original.goods}} : original;
   if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time) };
   if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), fieldwork: newFieldwork() };
   if (entry.version === 2) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), journey: newJourney(), fieldwork: newFieldwork() };

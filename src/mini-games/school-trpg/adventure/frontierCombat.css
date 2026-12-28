@@ -668,3 +668,28 @@
  z-index:1;
  text-shadow:0 1px 2px #080909,1px 0 2px #080909,-1px 0 2px #080909,0 -1px 2px #080909;
 }
+
+/* Read-only tactical planning: range, threat and footstep hazards are
+   projected on the same tiles as the existing combat actors. */
+.sa-tactical-forecast-select {
+ min-width:0;max-width:132px;height:29px;padding:2px 5px;
+ border:1px solid #76998e;border-radius:5px;background:#203b3a;color:#e7f4d9;
+ font:inherit;font-size:clamp(10px,1.7vw,13px);
+}
+.sa-quarter-tactical-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;}
+.sa-tactical-forecast-summary{display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:center;align-items:center;font-size:clamp(10px,2vw,13px);line-height:1.25;color:#d9ead0;text-align:center;min-width:0;}
+.sa-tactical-forecast-summary [data-sight-result]{color:#ffd09b;font-weight:700;}
+.sa-tactical-forecast-summary [data-sight-result=clear][data-ready=true]{color:#b0f7c8;}
+.sa-app .sa-tactical-forecast-summary button{min-height:24px;padding:2px 7px;font-size:inherit;background:#284c3d;color:#f4ffe2;border-color:#8ccbac;}
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-step-risk]:not([data-quarter-actor]){background:#d7724270;color:#fff2d4;}
+.sa-quarter-combat [data-step-risk] .sa-quarter-step-mark{font-weight:900;opacity:1;}
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-step-preview]:not([data-quarter-actor]){background:#d2b65085;color:#fffbd4;}
+.sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) .sa-quarter-combat {--sa-board-inset:126px;}
+.sa-delve[data-mode='tactical'] .sa-tactical:has(>p) .sa-quarter-combat {--sa-board-inset:146px;}
+@media (orientation:landscape) and (max-height:400px){
+ .sa-tactical-forecast-select{height:24px;font-size:10px;max-width:110px;}
+ .sa-tactical-forecast-summary{font-size:9px;gap:2px 4px;}
+ .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) .sa-quarter-combat{--sa-board-inset:107px;}
+ .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-target-strip) .sa-quarter-combat{--sa-board-inset:111px;}
+}
+.sa-quarter-tactical-ray{position:absolute;inset:0;width:100%;height:100%;z-index:950;pointer-events:none;}

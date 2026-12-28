@@ -71,7 +71,7 @@ try {
     ...provisions.MEAL_IDS,
     ...content.BIOME_IDS.flatMap((id) => ['faction-', 'history-', 'mechanism-'].map((prefix) => prefix + id)),
   ];
-  assert.equal(newArt.length, 85);
+  assert.equal(newArt.length, 86);
   const newArtHashes = await Promise.all(newArt.map(async (name) => {
     const image = await readFile('public/sprites/school-adventure/expedition/' + name + '.webp');
     assert.equal(image.subarray(8, 12).toString(), 'WEBP', name);

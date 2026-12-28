@@ -1,4 +1,5 @@
 import { applyDelveAction, enterSurface } from './delve';
+import {applyEcology,dailyEcology,ecologyTrailHere} from './ecology';
 import { applyLandmark, landmarkTrailHere } from './landmarks';
 import { surfaceKey, surfaceTripHere } from './outdoor';
 import type { BattleEvent } from './battleFeedback';
@@ -13,18 +14,31 @@ import { applyField } from './frontierActions';
 import { FORMATIONS } from './journeyState';
 import { fileHistory } from './ruinSystems';
 import { finishDefeat, note, type Action, type Adventure } from './state';
+import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
   if (state.fallenAt !== null) return state;
   const next = structuredClone(state);
   let changed: boolean;
   switch (action.type) {
+    case 'yard-undo':
+    case 'yard-redo':
+      changed = restoreYardEdit(state,next,action);
+      break;
     case 'surface-encounter':
       changed = !next.delve && enterSurface(next,action.cell,action.event);
       break;
     case 'landmark':
       changed=applyLandmark(next,action);
-      if(changed)delete next.surfaceTrip;
+      if(changed){delete next.surfaceTrip;delete next.ecologyTrail}
+      break;
+    case 'ecology':
+      changed=applyEcology(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail}
+      break;
+    case 'leave-ecology':
+      changed=!next.delve&&Boolean(next.ecologyTrail);
+      if(changed)delete next.ecologyTrail;
       break;
     case 'leave-landmark':
       changed=!next.delve&&Boolean(next.landmarkTrail);
@@ -93,7 +107,9 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   if(next.surfaceTrip && (!surfaceTripHere(next) || next.fallenAt !== null || next.defeats>state.defeats || next.delve && !next.delve.surface))
     delete next.surfaceTrip;
   if(next.landmarkTrail&&(!landmarkTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.landmarkTrail;
-  observeExpedition(state, next, action);
+  if(next.ecologyTrail&&(!ecologyTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.ecologyTrail;
+  const gathered=action.type==='ecology'&&action.choice==='harvest'?dailyEcology(state)?.resource.activity:undefined;
+  observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),
   );
@@ -103,5 +119,6 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     learned.map((tech) => tech.name[2] ?? tech.name[0]).join('、') + 'を おぼえた。',
   ], 'good');
   next.revision++;
+  advanceYardHistory(state,next,action);
   return next;
 }
