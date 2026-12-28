@@ -1,5 +1,5 @@
 import {BundleOrder,CourierOrders} from './CourierOrders';
-import {gardenFacilities,marketPrice,nextHarvest} from './life';
+import {courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
 import React,{useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {GOODS,type Text} from './content';
@@ -47,6 +47,13 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <span>{t(['育苗トレー · 収穫時に穀物＋1／区画','Seedling tray · +1 grain per plot at harvest','なえどこ · ひとくかく ごとに こくもつ＋1'])}</span>
  <button type="button" data-sow="" disabled={!s.goods.seed||home.planted.length>=home.level*2} onClick={()=>send({type:'build',mode:'plant'})}>{t(['種まき','Sow','たねまき'])} · {s.goods.seed}</button>
  <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
+ {ripe>0&&<details data-harvest-jobs="">
+  <summary>{t(['収穫を頼む','Request harvest','しゅうかくを たのむ'])} · 1 G · 0h</summary>
+  <small>{t(['勤務中の友達に依頼。配達と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including deliveries. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はいたつと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
+  {courierShifts(s).map(({person,time})=><button type="button" key={person.id} data-harvest-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>send({type:'build',mode:'harvest',worker:person.id})}>
+   {t(person.name)} · {time===s.time?ripe:'+'+(time-s.time)+'h'}
+  </button>)}
+ </details>}
  {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
  </>}
  {stall&&<button type="button" data-sell-grain="" disabled={!s.goods.grain} onClick={()=>send({type:'trade',good:'grain',sell:true})}>{t(['露店で穀物を売る','Sell grain at stall','みせで こくもつを うる'])} · +{marketPrice(s,'grain',true)} G</button>}

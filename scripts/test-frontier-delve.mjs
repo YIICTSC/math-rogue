@@ -145,6 +145,28 @@ window.gardenTrip=()=>{
  const send=action=>{a=play(a,action);render();return true};
  const render=()=>root.render(<PlotBuilder key="farm" home={a.workshop[key]} s={a} t={v=>v[0]} send={send}/>);
  window.ledger=()=>[a.goods.grain,a.gold,marketPrice(a,'grain',true),a.goods.timber];
+ window.farmShift=()=>{
+  a.time+=(14-a.time%24+24)%24;
+  a.workshop[key].planted=[a.time,a.time+5];
+  a.gold=5;
+  const resident=residentsAt(a.location).find(r=>residentRoutine(r,a.time).working);
+  a.friends[resident.id]={resident,trust:4,offeredDay:0,visitedDay:0};
+  const job={type:'build',mode:'harvest',worker:resident.id};
+  const poor={...a,gold:0};
+  if(play(poor,job)!==poor)throw Error('free harvest');
+  const {good}=supplyOrder(a);
+  a.exploredLandmarks[key]=true;
+  a.goods[good]++;
+  const delivery={type:'trade',supply:true,sell:true,good,courier:resident.id};
+  const shipped=play(a,delivery);
+  if(shipped===a||play(shipped,job)!==shipped)throw Error('double shift');
+  const before=[a.time,a.xp,a.goods.grain+3,4,1];
+  window.farmDone=()=>{
+   if(play(a,delivery)!==a)throw Error('second job');
+   return [a.time,a.xp,a.goods.grain,a.gold,a.workshop[key].planted.length];
+  };
+  render();return before;
+ };
  window.ripen=()=>{a.time=a.workshop[key].planted[0];render()};
  window.reclaim=cell=>send({type:'plot',cell,piece:null});
  for(const [cell,piece] of [[0,10000041],[8,10000058],[15,10000059],[22,10000221],[4,10000276],[19,10000292]])a=play(a,{type:'plot',cell,piece});
@@ -363,6 +385,12 @@ try {
   if(width===1200)await reportView('farm',p.locator('.sa-build-yard'));
   await p.locator('[data-sell-grain]').tap();
   assert.deepEqual((await p.evaluate(()=>window.ledger())).slice(0,2),[2,cash+price]);
+  const expectedFarm=await p.evaluate(()=>window.farmShift());
+  await p.locator('[data-harvest-jobs] summary').tap();
+  if(width===1200)await reportView('farm-shift',p.locator('.sa-build-yard'));
+  await p.locator('[data-harvest-worker]:enabled').tap();
+  await p.locator('[data-harvest-jobs]').waitFor({state:'detached'});
+  assert.deepEqual(await p.evaluate(()=>window.farmDone()),expectedFarm);
   await p.evaluate(()=>{window.reclaim(6);window.reclaim(8);window.reclaim(15);window.reclaim(22);window.reclaim(4);window.reclaim(19)});
   await p.locator('[data-garden-services]').waitFor({state:'detached'});
   assert.equal((await p.evaluate(()=>window.ledger()))[3],20);

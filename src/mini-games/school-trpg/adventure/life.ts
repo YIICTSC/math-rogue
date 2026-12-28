@@ -472,7 +472,8 @@ export function claimMission(s: Adventure) {
   return true;
 }
 
-function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode']) {
+function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode'], workerId?:string) {
+  if(workerId!==undefined&&mode!=='harvest')return false;
   const home = ownDwelling(s);
   if (mode === 'buy' || mode === 'raise') {
     if (home) return false;
@@ -512,6 +513,9 @@ function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode']) {
       advance(s, 1);
       note(s, ['種をまいた。旅の間にも育つ。', 'You plant a seed. It grows while you travel.']);
     } else {
+      if(mode!=='harvest')return false;
+      const worker=workerId===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===workerId)?.person;
+      if(workerId!==undefined&&(!worker||!gardenFacilities(s).tray||s.gold<1))return false;
       const amount = nextHarvest(s);
       if (!amount) return false;
       home.planted = home.planted.filter((time) => time > s.time);
@@ -519,6 +523,12 @@ function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode']) {
       s.goods.herb += amount;
       s.goods.seed += amount;
       s.counters.harvests += amount;
+      if(worker){
+        s.gold--;
+        s.friends[worker.id].dispatchDay=dayAt(s.time);
+        note(s,[worker.name[0]+'が'+amount+'区画を収穫した。−1 G',worker.name[1]+' harvested '+amount+' plots. −1 G'],'good');
+        return true;
+      }
       advance(s, 1);
       awardExperience(s, 3 * amount);
       note(s, [`${amount}区画を収穫した。`, `You harvest ${amount} garden plots.`], 'good');
@@ -832,7 +842,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return Boolean(home && editPlot(home,s.goods,action.cell,action.piece));
     }
     case 'build':
-      return build(s, action.mode);
+      return build(s, action.mode, action.worker);
     case 'craft':
       return craft(s, action.recipe);
     case 'fabricate':
