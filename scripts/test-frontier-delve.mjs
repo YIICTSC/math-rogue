@@ -31,7 +31,7 @@ import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
 import {addressKey,dayAt,townAt} from './world';
 import {landscape,neighbors,worldCell} from './landscape';
-for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12]]){
+for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12],...Array.from({length:32},(_,x)=>[x,0])]){
  const {cells,trees,pond,path,available}=landscape(region,x,y);
  if(new Set(cells).size!==625||new Set([...trees,...pond]).size!==trees.length+pond.length)throw Error('invalid field');
  for(const [gx,gy] of [[2,-10],[14,2],[-10,2],[2,14]]){

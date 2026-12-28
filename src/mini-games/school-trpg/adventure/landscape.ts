@@ -56,6 +56,16 @@ export function landscape(biome:Biome,tx:number,ty:number){
  for(const [x,y] of [[2,-offset],[max,2],[2,max],[-offset,2]]){
   const gate=worldCell(x,y);
   trees.delete(gate);pond.delete(gate);
+  // A bank can block the inner east or west exit. Only clear the
+  // outer connection when no natural crossing exists.
+  if(!search(12).has(gate)){
+   const side=x<2?-1:5;
+   for(let j=2;j<=5;j++){
+    for(const i of [worldCell(side,j),worldCell(x<2?4-j:j,5)]){
+     trees.delete(i);pond.delete(i);
+    }
+   }
+  }
   const way=path(12,gate);
   if(way.length)roads.push([12,...way]);
  }
