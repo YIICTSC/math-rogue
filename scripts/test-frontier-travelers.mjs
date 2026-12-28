@@ -105,7 +105,8 @@ try{
   await p.locator('[data-trail="'+before.site.cell+'"]').waitFor();
   await p.locator('[data-traveler-marker]').waitFor();
   await p.locator('[data-trail]').evaluate(svg=>Promise.all([...svg.querySelectorAll('image')].map(el=>{const image=new Image();image.src=el.href.baseVal;return image.decode()})));
-  const portrait=await p.locator('[data-traveler-portrait]').getAttribute('href');assert(portrait.endsWith('resident-'+before.site.resident.art+'.webp'));
+  const portrait=await p.locator('[data-traveler-portrait]').getAttribute('href');assert(portrait.endsWith('residents-atlas.png'));
+  const role=before.site.resident.art;assert.equal(await p.locator('[data-traveler-role]').getAttribute('viewBox'),`${role%3} ${Math.floor(role/3)} 1 1`);
   assert.equal(await p.locator('[data-traveler-marker]').getAttribute('data-traveler-marker'),before.site.resident.id);
   await target.tap();const panel=p.locator('[data-traveler-panel]');await panel.waitFor();
   assert.equal(await panel.getAttribute('data-traveler-panel'),before.region);

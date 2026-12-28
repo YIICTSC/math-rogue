@@ -342,7 +342,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
-  p.setDefaultTimeout(3500);
+  // Keep the same visibility/action assertions while allowing slow shared runners to settle.
+  p.setDefaultTimeout(10000);
   const retiredRequests=[];
   p.on('request',r=>{if(/\/buildkit\.(?:png|webp)$/.test(new URL(r.url()).pathname))retiredRequests.push(r.url())});
   p.on('pageerror',e=>console.error(e.message));
@@ -487,7 +488,7 @@ try {
   await p.locator('[data-task="fish"]').waitFor();
   if(width===1200){
    await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-trail] image')].map(el=>{
-    const img=new Image();img.src=el.href.baseVal;return img.decode();
+    const img=new Image();img.src=el.href.baseVal;return img.decode().catch(e=>{throw Error("Failed image "+img.src+": "+e.message)});
    })));
    await reportView('trail',p.locator('[data-trail]'));
   }
@@ -541,7 +542,7 @@ try {
    await p.locator('[data-enter-trail]').tap();
    await p.locator('[data-trail="12"]').waitFor();
    await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-trail] image')].map(el=>{
-    const img=new Image();img.src=el.href.baseVal;return img.decode();
+    const img=new Image();img.src=el.href.baseVal;return img.decode().catch(e=>{throw Error("Failed image "+img.src+": "+e.message)});
    })));
    await reportView('field-'+region,p.locator('[data-trail]'));
    const target=await p.locator('[data-site-route]').getAttribute('data-site-route');

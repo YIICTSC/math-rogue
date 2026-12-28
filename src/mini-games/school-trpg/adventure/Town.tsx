@@ -93,7 +93,7 @@ import {
   type Mission,
 } from './world';
 import { BOONS, TALES } from './tales';
-import { art, FormationChoice, ResidentPortrait, type Local, type Send } from './ui';
+import { art, atlasUrl, FormationChoice, ResidentPortrait, type Local, type Send } from './ui';
 
 type PanelProps = { state: Adventure; send: Send; t: Local };
 const directionIcons = [ArrowUp, ArrowRight, ArrowDown, ArrowLeft];
@@ -826,7 +826,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
      <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(travelerSpot.tale.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
    </svg>
    <defs><clipPath id="trail-visitor-face"><circle cx={26} cy={-62} r={25}/></clipPath></defs>
-   <image data-traveler-portrait="" href={art('resident-'+travelerSpot.resident.art)} x={0} y={-88} width={52} height={52} preserveAspectRatio="xMidYMid slice" clipPath="url(#trail-visitor-face)"/>
+   <g clipPath="url(#trail-visitor-face)">
+    <svg data-traveler-role={travelerSpot.resident.art} x={0} y={-88} width={52} height={52} viewBox={`${travelerSpot.resident.art%3} ${Math.floor(travelerSpot.resident.art/3)} 1 1`} overflow="hidden">
+     <image data-traveler-portrait="" href={atlasUrl('residents')} width={3} height={2} preserveAspectRatio="none"/>
+    </svg>
+   </g>
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
  </g>}
@@ -882,7 +886,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </section>}
  {showTraveler&&travelerSpot&&cell===travelerSpot.cell&&!route.length&&<section data-traveler-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #8dbbc9',background:'#243b40'}}>
   <div className="sa-section-row"><h3><Compass size={18}/> {t(travelerSpot.tale.title)}</h3><button type="button" data-traveler-close="" onClick={()=>setShowTraveler(false)}>{t(['閉じる','Close','とじる'])}</button></div>
-  <div style={{display:'flex',alignItems:'center',gap:'10px'}}><img src={art('resident-'+travelerSpot.resident.art)} alt="" width={64} height={64} style={{objectFit:'cover',borderRadius:8}}/>
+  <div style={{display:'flex',alignItems:'center',gap:'10px'}}><svg aria-hidden="true" width={64} height={64} style={{borderRadius:8,flexShrink:0}} viewBox={`${travelerSpot.resident.art%3} ${Math.floor(travelerSpot.resident.art/3)} 1 1`} overflow="hidden"><image href={atlasUrl('residents')} width={3} height={2} preserveAspectRatio="none"/></svg>
    <div><strong>{t(travelerSpot.resident.name)}</strong> · {t(RESIDENT_ROLES[travelerSpot.resident.role].job)}<br/><small>{t(townAt(travelerSpot.origin).name)} · {t(seasonAt(s.time).name)} · {t(['親密度','Trust','しんらい'])} {s.friends[travelerSpot.resident.id]?.trust??0}/8</small></div>
   </div>
   <p>{t(travelerSpot.tale.message)}</p>
