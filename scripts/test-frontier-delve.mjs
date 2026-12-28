@@ -315,6 +315,7 @@ try {
   assert.equal(await p.locator('.sa-map-tile').count(),25);
   await p.locator('[data-world-scale="5"]').tap();
   assert.equal(await p.locator('.sa-map-tile').count(),225);
+  assert.equal(await p.locator('.sa-map-tile > span[aria-hidden="true"]').first().evaluate(el=>getComputedStyle(el).backgroundSize),'300% 300%');
   if(width===1200)await reportView('atlas',p.locator('.sa-atlas'));
   await p.locator('[data-world-scale="15"]').tap();
   await p.getByRole('button',{name:'周辺の町'}).tap();

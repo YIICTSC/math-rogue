@@ -844,7 +844,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                   setMark(s.frontier.marks[key]?.label ?? '');
                 }}
               >
-                {wide&&<span aria-hidden="true" style={{position:'absolute',inset:0,backgroundImage:'url('+assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')+')',backgroundSize:'300% 200%',backgroundPosition:(townFrame[place.biome]%3)*50+'% '+Math.floor(townFrame[place.biome]/3)*100+'%',opacity:known||near?1:.38}}/>}
+                {wide&&<span aria-hidden="true" style={{position:'absolute',inset:0,backgroundImage:'url('+assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')+')',backgroundSize:'300% 300%',backgroundPosition:(townFrame[place.biome]%3)*50+'% '+Math.floor(townFrame[place.biome]/3)*50+'%',opacity:known||near?1:.38}}/>}
                 {nearby && <span className="sa-town-model" aria-hidden="true">
                   <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')}
                     style={{left:-(townFrame[place.biome]%3)*100+'%',top:-Math.floor(townFrame[place.biome]/3)*100+'%'}}/>
