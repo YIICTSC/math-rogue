@@ -1,5 +1,5 @@
 import {shorePath,routePreview,footpath} from './trails';
-import {fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
+import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -48,6 +48,7 @@ import {
   canClaimMission,
   equipmentCost,
   homePrice,
+  supplyOrder,
   marketPrice,
   missionProgress,
   nextHarvest,
@@ -603,8 +604,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const [scale,zoom]=useState(1);
  const pinch=useFieldPinch(zoom);
  const point=fieldPoint;
- const focus=point(scale===3?12:cell);
  const width=[480,740,1210,2400][scale],height=width*.61;
+ const focus=scale===3?point(12):fieldCamera(cell,width,height);
  const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
  const cells=field.cells.filter(inView);
  const {trees,pond}=field;
@@ -666,6 +667,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    ember:{name:t(['火花谷','Spark Valley','ひばなだに']),tile:worldCell(2,14)},
    sky:{name:t(['雲の港','Cloud Harbor','くもの みなと']),tile:worldCell(14,2)},
  }[biome];
+ const order=supplyOrder(s);
  const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
@@ -684,6 +686,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
  <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
  {site.name} · {distanceToSite}{t(['歩',' steps','ほ'])}</button>}
+ {cell===site.tile&&order.unlocked&&<button type="button" data-supply={order.good} data-pay={order.price}
+ disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
+ {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
+ {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>

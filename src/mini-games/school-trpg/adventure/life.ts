@@ -116,6 +116,21 @@ export function marketPrice(s: Adventure, good: Good, sell: boolean) {
   return sell ? Math.max(1, Math.min(buy - 1, Math.floor(base * 0.57))) : buy;
 }
 
+const supplyOrders:Record<keyof typeof BIOMES,[Good,Text]>={
+ academy:['grain',['学園食堂','Campus canteen','がくえんしょくどう']],
+ grove:['herb',['森の薬局','Forest apothecary','もりの やっきょく']],
+ coast:['fish',['浜の干物店','Dried fish shop','はまの ひものてん']],
+ alpine:['timber',['峠の薪小屋','Pass woodshed','とうげの まきごや']],
+ ember:['ore',['谷の鍛冶場','Valley forge','たにの かじば']],
+ sky:['grain',['空港の弁当店','Skyport lunch shop','くうこうの べんとうてん']],
+};
+export function supplyOrder(s:Adventure){
+ const [good,name]=supplyOrders[townAt(s.location).biome];
+ const stall=gardenFacilities(s).stall;
+ return {good,name,stall,hours:stall?1:2,price:marketPrice(s,good,true)+4,
+   unlocked:!!s.exploredLandmarks[addressKey(s.location)]};
+}
+
 export function travelHours(s: Adventure, to: Address) {
   const road = roadBetween(s.location, to);
   return Math.max(1, activityHours(s,
@@ -735,6 +750,16 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'trade': {
       if (!Object.hasOwn(GOODS, action.good)) return false;
+      if(action.supply){
+        const order=supplyOrder(s);
+        if(!action.sell||!order.unlocked||action.good!==order.good||s.goods[order.good]<1)return false;
+        s.goods[order.good]--;
+        s.gold+=order.price;
+        s.counters.trades++;
+        advance(s,order.hours);
+        note(s,[order.name[0]+'へ納品。+'+order.price+' G','Delivered to '+order.name[1]+'. +'+order.price+' G'],'good');
+        return true;
+      }
       const price = marketPrice(s, action.good, action.sell);
       if (action.sell ? s.goods[action.good] <= 0 : s.gold < price) return false;
       s.gold += action.sell ? price : -price;

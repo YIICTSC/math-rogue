@@ -80,3 +80,16 @@ export function landscape(biome:Biome,tx:number,ty:number){
  }).join(' ')).join(' ');
  return {cells,trees:[...trees],pond:[...pond],water,paths,path,available};
 }
+
+export function fieldCamera(i:number,width:number,height:number){
+ const p=fieldPoint(i);
+ const dx=p.x-240,dy=p.y-194;
+ const edge=Math.abs(dx)/1150+Math.abs(dy)/575;
+ const limit=Math.max(0,1-width/2300-height/1150);
+ const shift=edge?Math.max(0,1-limit/edge):0;
+ const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
+ return {
+  x:p.x-clamp(dx*shift,52-width/2,width/2-52),
+  y:p.y-clamp(dy*shift,92-height/2,height/2-38),
+ };
+}

@@ -30,9 +30,13 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
 import {addressKey,dayAt,townAt} from './world';
-import {landscape,neighbors,worldCell} from './landscape';
+import {fieldCamera,fieldPoint,landscape,neighbors,worldCell} from './landscape';
 for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12],...Array.from({length:32},(_,x)=>[x,0])]){
  const {cells,trees,pond,path,available}=landscape(region,x,y);
+ for(const i of cells)for(const w of [480,740,1210]){
+  const h=w*.61,p=fieldPoint(i),c=fieldCamera(i,w,h);
+  if(!(Math.abs(p.x-c.x)<=w/2-51&&p.y-c.y>=91-h/2&&p.y-c.y<=h/2-37))throw Error('camera cropped hero');
+ }
  if(new Set(cells).size!==625||new Set([...trees,...pond]).size!==trees.length+pond.length)throw Error('invalid field');
  for(const [gx,gy] of [[2,-10],[14,2],[-10,2],[2,14]]){
   const gate=worldCell(gx,gy),route=path(12,gate);
@@ -61,7 +65,7 @@ for(const [region,{trees,pond,road}] of Object.entries(trails)){
  if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
-import {marketPrice} from './life';
+import {supplyOrder,marketPrice} from './life';
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot,footprint,owner} from './plot';
 import {WorldMap} from './Town';
@@ -160,6 +164,13 @@ window.travelMap=()=>{
    for(let x=0;x<500&&townAt(s.location).biome!==region;x++)s.location={...s.location,x};
    if(townAt(s.location).biome!==region)throw Error('no coast');
    s.gold=100;
+   window.stockOrder=()=>{
+     s.exploredLandmarks[addressKey(s.location)]=true;
+     const {good}=supplyOrder(s);
+     s.goods[good]=1;
+     window.invoice=()=>[s.gold,s.time,s.goods[good]];
+     render();
+   };
    window.wallet=()=>[s.gold,s.goods.grain,s.time];
    s.goods.fish=0;s.goods.grain=1;s.lastMealAt=s.time-8;
    window.catchState=()=>[s.goods.fish,s.goods.grain,s.journey.meals['tide-rice']??0,mealEffect(s,'travel'),mealEffect(s,'finesse')];
@@ -359,6 +370,15 @@ try {
    const before=await p.evaluate(()=>window.wallet()[2]);
    await p.locator('[data-site-survey]').tap();
    await p.waitForFunction(t=>window.wallet()[2]>t,before);
+   await p.evaluate(()=>window.stockOrder());
+   const ship=p.locator('[data-supply]:enabled');
+   await ship.waitFor();
+   const [cash,clock]=await p.evaluate(()=>window.invoice());
+   const pay=Number(await ship.getAttribute('data-pay'));
+   if(region==='grove')await reportView('delivery',p.locator('[data-trail]').locator('..'));
+   await ship.tap();
+   await p.locator('[data-supply]:disabled').waitFor();
+   assert.deepEqual(await p.evaluate(()=>window.invoice()),[cash+pay,clock+2,0]);
    await p.locator('[data-center-trail]').tap();
    await p.locator('[data-trail="12"]').waitFor({timeout:20000});
    await p.locator('[data-leave-trail]').tap();
