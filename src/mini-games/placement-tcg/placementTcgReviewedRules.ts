@@ -1801,4 +1801,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。攻撃元が中央レーンなら移動後もSPを1得る（上限8）。",
     en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If the original attacking lane was the center, gain 1 SP even after moving (maximum 8).",
   },
+  MTCG_MAGIC_HERO_KOHARU_AFTER: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：中央レーンからの攻撃なら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく正面に残った敵ユニットに1ダメージ。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 1 damage to the opposing remaining unit even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_MINATO_AFTER: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のライフが10以下なら残っている敵ユニットすべてを気絶（次の相手手番の攻撃を封じる）。味方に空きレーンがあれば左端の味方ユニット（自身を含む）にシールド1。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, stun all remaining enemy units (prevent attacks during the next enemy turn). If any allied lane is empty, give the leftmost allied unit (possibly this one) 1 shield.",
+  },
+  MTCG_MAGIC_HERO_SAKUYA_AFTER: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく残っている左端の敵ユニットに1ダメージ。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 1 damage to the leftmost remaining enemy unit even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_008: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身の最大・現在体力+1（現在の自分のターン中）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks give this unit +1 maximum and current Health for the current own turn even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_018: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身を含む味方ユニットすべての攻撃力+1（現在の自分のターン中）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks give all allied units including this one +1 Attack for the current own turn even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_028: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが残っていればすべて気絶させる（次の相手手番の攻撃を封じる）。自分のSPが相手より多ければ自身にシールド1。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy units remain, stun all of them (prevent attacks during the next enemy turn). If your SP exceeds the opponent’s, give this unit 1 shield.",
+  },
+  MTCG_MAGIC_ENEMY_038: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：中央レーンからの攻撃で生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。奇数ターンなら移動後の左端の味方ユニット（自身を含む）にシールド1。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, if this unit survives, move into an adjacent empty lane (left first; can attack again). On odd-numbered turns, give the leftmost allied unit after movement (possibly this one) 1 shield.",
+  },
+  MTCG_MAGIC_ENEMY_048: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく敵サポートの左端1枚の耐久を1減らす。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks reduce the leftmost enemy Support’s durability by 1 even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_058: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ残っている敵ユニットすべてに1ダメージ。自分のライフが10以下ならSPを1得る（上限8）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, deal 1 damage to all remaining enemy units. If your Life is 10 or lower, gain 1 SP (maximum 8).",
+  },
+  MTCG_MAGIC_HERO_TSUBASA_VACATION: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく残っている敵ユニットすべてに1ダメージ。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 1 damage to all remaining enemy units even if the marking condition is no longer met.",
+  },
 };
