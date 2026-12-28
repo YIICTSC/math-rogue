@@ -1489,4 +1489,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "同じレーンに味方サポートがあれば攻撃力+1。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：敵ユニットが1体以上いれば自身の攻撃力+1（次に行動できる自分のターンまで）。自分のSPが相手より多ければ自身にシールド1。",
     en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If any enemy unit is present, gain +1 Attack for the next available own-turn action window. If your SP exceeds the opponent’s, give this unit 1 shield.",
   },
+  MTCG_ELEMENTARY_ENEMY_050: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（被弾処理後に生存するたび、全吸収も含む）：奇数ターンならこの個体に刻印1つ。この個体に刻印があれば偶数ターンでも左から最初の敵サポートの耐久を1減らす。",
+    en: "Rush: can attack on the turn deployed. Unique (after every damage event while surviving, including fully absorbed hits): On odd turns, add 1 mark to this copy. If it has a mark, reduce the durability of the leftmost enemy Support by 1, even on even turns.",
+  },
+  MTCG_ELEMENTARY_ENEMY_052: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら自身にシールド2。自分のSPが相手より多ければ左から最初の敵ユニットに1ダメージ。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, give this unit 2 shield. If your SP exceeds the opponent’s, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_ELEMENTARY_ENEMY_063: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存するたび、全吸収も含む）：自分のライフが10以下ならこの個体に刻印1つ。この個体に刻印があればライフ回復後でも相手ライフを1減らし、自分のライフを1回復（上限20）。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after every damage event while surviving, including fully absorbed hits): If your Life is 10 or lower, add 1 mark to this copy. If it has a mark, reduce enemy Life by 1 and restore 1 of your Life (maximum 20), even after your Life recovers.",
+  },
+  MTCG_ELEMENTARY_ENEMY_071: {
+    jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のライフが10以下なら相手ライフを1減らして自分のライフを1回復（上限20）。その回復後もライフ10以下なら自身の最大・現在体力+2（次に行動できる自分のターンまで）。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your Life is 10 or lower, reduce enemy Life by 1 and restore 1 of your Life (maximum 20). If your Life is still 10 or lower after this recovery, gain +2 current and maximum Health for the next available own-turn action window.",
+  },
+  MTCG_ELEMENTARY_ENEMY_076: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ相手ライフを1減らす。自分のライフが10以下ならカードを1枚引く（手札上限9枚）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, reduce enemy Life by 1. If your Life is 10 or lower, draw 1 card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_092: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のライフが10以下なら自身にシールド1。奇数ターンならカードを1枚引く（手札上限9枚）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your Life is 10 or lower, give this unit 1 shield. On odd turns, draw 1 card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_097: {
+    jp: "相手ライフを直接攻撃した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：敵ユニットがいれば敵ユニットすべてに1ダメージ。自分のライフが10以下なら自身にシールド2。",
+    en: "When directly attacking enemy Life, restore 1 of your Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If any enemy unit is present, deal 1 damage to every enemy unit. If your Life is 10 or lower, give this unit 2 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_102: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む左から最初の味方ユニットの体力を1回復（最大体力まで）。奇数ターンなら相手ライフを1減らす。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Restore 1 Health to the leftmost allied unit, possibly this one (up to maximum Health). On odd turns, reduce enemy Life by 1.",
+  },
+  MTCG_ELEMENTARY_ENEMY_107: {
+    jp: "相手ライフを直接攻撃した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む味方ユニットすべてにシールド1。中央レーンなら自身の体力を1回復（最大体力まで）。",
+    en: "When directly attacking enemy Life, restore 1 of your Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Give every allied unit including this one 1 shield. In the center lane, restore 1 Health to this unit (up to maximum Health).",
+  },
+  MTCG_ELEMENTARY_ENEMY_116: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：奇数ターンなら敵ユニットすべてに1ダメージ。中央レーンならSPを1得る（上限8）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): On odd turns, deal 1 damage to every enemy unit. In the center lane, gain 1 SP (maximum 8).",
+  },
 };
