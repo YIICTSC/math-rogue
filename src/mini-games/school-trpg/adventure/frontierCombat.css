@@ -388,3 +388,175 @@
     padding-block: 3px;
   }
 }
+
+/* Shared projection for automatic and tactical combat. Each absolute actor is
+   registered to the same point as its diamond; no separate hit-coordinate grid. */
+.sa-delve[data-mode='tactical'] .sa-tactical-grid.sa-quarter-combat,
+.sa-quarter-combat {
+  --board-ratio: 1.4;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: min(100%,calc((100cqh - var(--sa-board-inset, 0px))*var(--board-ratio)),900px);
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 48% 52%,#2c4140,#102125 66%,#071316);
+  border-radius: 9px;
+}
+.sa-auto-quarter {
+  container-type: size;
+  --sa-board-inset: 49px;
+}
+.sa-delve .sa-auto-quarter[data-combat] {
+  grid-template-rows: auto auto minmax(0,1fr);
+  align-content: stretch;
+  gap: 0;
+}
+.sa-auto-quarter > .sa-scene-line { justify-content: space-between; padding: 4px 7px; min-height: 23px; z-index: 1; }
+.sa-auto-quarter > .sa-scene-line .sa-battle-allies { margin: 0; width: auto; }
+.sa-quarter-combat-ground { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sa-app .sa-quarter-combat.sa-tactical-grid > button,
+.sa-app .sa-quarter-combat.sa-auto-combat-grid > button {
+  position: absolute;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+  opacity: 1;
+  pointer-events: none;
+}
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-step]:not([data-quarter-actor]) {
+  clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  background: #6bd4b33c;
+  color: #e3ffd6;
+  pointer-events: auto;
+}
+.sa-app .sa-quarter-combat > button[data-quarter-actor] {
+  transform: translate(-50%, -83%);
+  pointer-events: auto;
+  background: none;
+}
+.sa-app .sa-quarter-combat > button:disabled:not([data-step]):not([data-quarter-actor]) { visibility: hidden; }
+.sa-app .sa-quarter-combat > button[data-quarter-actor]:disabled { pointer-events: none; }
+.sa-quarter-combat > button[data-quarter-actor]::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 8%;
+  height: 18%;
+  border-radius: 50%;
+  background: #0a1119b3;
+  border: 1px solid #a2b6a266;
+  pointer-events: none;
+}
+.sa-quarter-combat > button[data-hero]::before { border: 2px solid #a1edda; background: #33b6bd42; }
+.sa-quarter-combat > button[data-foe]::before { border: 1px solid #e5826a; }
+.sa-quarter-combat > button[data-foe][aria-pressed='true']::before { border: 2px solid #ffe18a; background: #dcae5050; box-shadow: 0 0 8px #ffdb8266; }
+.sa-quarter-combat > button[data-borrowed]::before { border: 2px solid #cfabff; }
+.sa-quarter-combat > button[data-tactical-ally]::before { border: 1px solid #a3ebaa; }
+.sa-quarter-combat .sa-quarter-hero { position: absolute; inset: 2% 6% auto; width: 88%; height: 90%; object-fit: contain; filter: drop-shadow(0 2px 2px #000d); }
+.sa-quarter-combat .sa-tactical-unit { inset: 0 7% 8%; }
+.sa-quarter-combat .sa-tactical-unit > img { object-fit: contain; object-position: center bottom; width: 100%; height: 94%; }
+.sa-quarter-combat .sa-tactical-unit .sa-resident-portrait { position: absolute; bottom: 0; inset-inline: 15%; width: 70%; height: 80%; background-repeat: no-repeat; }
+.sa-quarter-combat .sa-tactical-unit progress { inset: auto 10% 1%; }
+.sa-quarter-combat .sa-quarter-step-mark { font-size: clamp(8px,2vw,13px); opacity: .8; }
+.sa-quarter-combat .sa-quarter-auto-unit.sa-foe > img { position: absolute; inset: 0 7% auto; height: 87%; width: 86%; object-fit: contain; object-position: center bottom; }
+.sa-quarter-combat .sa-quarter-auto-unit > .sa-foe-name { position:absolute; left:-12%;right:-12%;bottom: -3%; font-size: clamp(8px,1.5vw,12px); display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; text-align:center; line-height:1.2; text-shadow:0 1px #132120,0 2px 2px #000; }
+.sa-quarter-combat .sa-quarter-auto-unit > .sa-foe-name strong { font-size: inherit; }
+.sa-quarter-combat .sa-quarter-auto-unit > .sa-foe-name span { margin-inline-start: 3px; font-size: inherit; }
+.sa-quarter-combat .sa-quarter-auto-unit > progress { position:absolute; width:70%; left:15%; bottom:10%; height:3px; }
+.sa-quarter-combat .sa-battle-effects { z-index: 1200; --travel-art-size: min(25cqmin,136px); --strike-size: min(34cqmin,158px); }
+.sa-quarter-combat > button:focus-visible { outline: 2px solid #fff1aa; outline-offset: -3px; }
+
+.sa-quarter-combat-target { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; column-gap:6px; padding:0 5px;color:#f5e3b8;font-size:clamp(10px,2.4vw,13px);line-height:1.15; }
+.sa-quarter-combat-target small { color:#c6dbd2; }
+.sa-quarter-combat > button[data-foe] .sa-tactical-unit > img,
+.sa-quarter-combat .sa-quarter-auto-unit.sa-foe > img {
+  mask-image: radial-gradient(ellipse closest-side at 50% 52%,#000 88%,#0009 104%,transparent 145%);
+}
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-tactical-ally] {
+  border: 0;
+  background: transparent;
+}
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-quarter-actor],
+.sa-app .sa-quarter-combat.sa-auto-combat-grid > button[data-quarter-actor] {
+  border: 0;
+  background: transparent;
+}
+.sa-quarter-combat > button[data-foe][aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: 1%;
+  left: 44%;
+  width: 12%;
+  height: 8%;
+  background: #ffe18a;
+  clip-path: polygon(0 0,100% 0,50% 100%);
+  filter: drop-shadow(0 1px #161e1b);
+}
+.sa-quarter-combat .sa-tactical-ally .sa-resident-portrait {
+  mask-image: radial-gradient(ellipse closest-side at 50% 52%,#000 88%,#0009 104%,transparent 145%);
+}
+
+/* The battlefield itself owns the full stage, rather than floating inside a
+   second rectangular panel. The camera controls keep all legal cells available
+   in fit mode and allow a close-up/pan when viewing on narrow screens. */
+.sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
+  grid-template-rows: auto auto minmax(0,1fr) auto;
+  align-content: stretch;
+  background: radial-gradient(ellipse at 50% 49%,#2d4342 0%,#142629 46%,#0c1b1e 100%);
+}
+.sa-delve[data-mode='tactical'] .sa-tactical:has(>p):has(.sa-quarter-combat) {
+  grid-template-rows: auto auto auto minmax(0,1fr) auto;
+}
+.sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) .sa-quarter-combat {
+  --sa-board-inset: 108px;
+  background: transparent;
+}
+.sa-delve[data-mode='tactical'] .sa-tactical:has(>p) .sa-quarter-combat { --sa-board-inset: 132px; }
+.sa-quarter-camera { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
+.sa-app .sa-quarter-camera button { min-width:29px; min-height:28px; padding:3px 5px; border-color:#61817b; color:#e3f5db; background:#203b3a; }
+.sa-app .sa-quarter-camera button:disabled { opacity:.45; }
+.sa-quarter-combat-caption { display:grid; gap:3px; min-width:0; padding:3px 5px; color:#bed5cb; }
+.sa-quarter-combat-caption > small { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:#e0d3a7; font-size:clamp(10px,2vw,13px); text-align:center; }
+.sa-quarter-vitals { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; padding:4px; min-width:0; border-top:1px solid #7da69b4f; }
+.sa-quarter-vitals > span { min-width:0; display:grid; align-content:center; gap:2px; font-size:clamp(10px,2.5vw,13px); line-height:1.1; }
+.sa-quarter-vitals b,.sa-quarter-vitals small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sa-quarter-vitals progress { width:100%; min-width:0; height:5px; accent-color:#8cdbaf; }
+.sa-quarter-vitals > span:nth-child(2) progress { accent-color:#8bb9e0; }
+.sa-delve .sa-auto-quarter[data-combat] { --sa-board-inset: 100px; grid-template-rows: auto auto auto minmax(0,1fr) auto; background:radial-gradient(ellipse at center,#2b4240,#102126 64%,#07181c); }
+.sa-auto-quarter .sa-quarter-combat { background:transparent; }
+.sa-quarter-combat[data-surface] { border-radius:0; }
+.sa-quarter-combat[data-surface] .sa-quarter-combat-ground { filter:drop-shadow(0 7px 8px #101d1755); }
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 540px) {
+  .sa-app .sa-main .sa-delve[data-mode='tactical'] { grid-template: 'heading heading' auto 'stage actions' minmax(0,1fr) / minmax(0,1fr) minmax(265px,27%); }
+  .sa-app .sa-main .sa-delve[data-mode='tactical'] .sa-delve-actions { align-self:center; }
+  .sa-app .sa-main .sa-delve[data-mode='tactical'] .sa-tactical-grid.sa-quarter-combat { max-width:100%; }
+  .sa-quarter-camera button { min-height:36px !important; min-width:36px !important; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .sa-quarter-combat-caption > small { display:none; }
+  .sa-quarter-vitals { gap:4px; padding:2px; }
+  .sa-quarter-vitals > span { font-size:10px; }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) .sa-quarter-combat { --sa-board-inset: 85px; }
+  .sa-delve .sa-auto-quarter[data-combat] { --sa-board-inset: 88px; }
+  .sa-app .sa-quarter-camera button { min-height:24px;padding:2px 4px; }
+}
+
+.sa-quarter-combat[data-surface] > button[data-foe] .sa-tactical-unit > img,
+.sa-quarter-combat[data-surface] .sa-quarter-auto-unit.sa-foe > img {
+  mask-image: radial-gradient(ellipse closest-side at 50% 55%,#000 73%,#000c 91%,transparent 116%);
+}

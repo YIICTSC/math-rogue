@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, Compass, FolderOpen, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Cloud, ChevronRight, Compass, FolderOpen, Plus, Trash2 } from 'lucide-react';
 import { FRONTIER_TITLE } from './frontierTitle';
 import ScreenDialog from './adventure/ScreenDialog';
 import { CALLINGS } from './adventure/content';
 import { ADVENTURE_SLOTS } from './adventure/save';
 import type { Adventure } from './adventure/state';
+import type { OneBlock } from './adventure/oneBlockState';
 import { art, Portrait, type Local } from './adventure/ui';
 import { dayAt, townAt } from './adventure/world';
 
@@ -12,6 +13,8 @@ type Props = {
   t: Local;
   slots: Adventure[];
   hasStory: boolean;
+  island?: OneBlock | null;
+  oneBlock: () => void;
   back: () => void;
   create: () => void;
   story: () => void;
@@ -23,6 +26,8 @@ export default function FrontierTitleScreen({
   t,
   slots,
   hasStory,
+  island,
+  oneBlock,
   back,
   create,
   story,
@@ -86,6 +91,14 @@ export default function FrontierTitleScreen({
               </small>
             </button>
           )}
+          <button type="button" className="sa-frontier-one-block" data-ob-entry onClick={oneBlock}>
+            <Cloud size={19} />
+            <span>
+              {t(['ワンブロック', 'One Block', 'ワンブロック'])}
+              <small>{island ? island.character.name + ' · ' + t(['続きから', 'Continue', 'つづきから']) : t(['空の1マスから拠点づくり','Build a sky settlement from one tile','そらの1マスから きょてんづくり'])}</small>
+            </span>
+            <ChevronRight size={17} className="sa-frontier-chevron" />
+          </button>
         </div>
         <button type="button" className="sa-frontier-campaign" onClick={story}>
           <BookOpen size={19} />

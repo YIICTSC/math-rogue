@@ -1,0 +1,130 @@
+import React from 'react';
+
+// Original procedural materials: one small repeat pattern per finish, projected onto each
+// face. No bitmap is required for terrain, floors, blocks, stairs or walls.
+export type QuarterMaterial='timber'|'stone'|'brick'|'celadon'|'grass'|'soil';
+type Face='top'|'left'|'right';
+const palette:Record<QuarterMaterial,readonly [string,string,string,string]> = {
+ timber:['#a88459','#765837','#c39b67','#987246'],
+ stone:['#929b8e','#626b66','#bbc2ad','#889385'],
+ brick:['#a96955','#744e43','#c88669','#955946'],
+ celadon:['#699e8c','#427569','#a1bca0','#598d7a'],
+ grass:['#63834e','#48613d','#8eaa64','#557646'],
+ soil:['#827052','#5a4938','#a18c67','#74624b'],
+};
+export const quarterFinishes:readonly QuarterMaterial[]=['timber','stone','brick','celadon'];
+const transforms:Record<Face,string> = {
+ top:'matrix(1 .5 -1 .5 0 -20)',
+ left:'matrix(1 .5 0 1 -40 0)',
+ right:'matrix(1 -.5 0 1 0 20)',
+};
+const materialId=(prefix:string,m:QuarterMaterial,face:Face)=>prefix+'-'+m+'-'+face;
+const fill=(prefix:string,m:QuarterMaterial,face:Face)=>'url(#'+materialId(prefix,m,face)+')';
+const meadowOffsets=[[0,0],[7,13],[21,3],[13,29]] as const;
+const meadowId=(prefix:string,variant:number)=>prefix+'-meadow-'+variant;
+
+function Grain({m}:{m:QuarterMaterial}){
+ const [base,shadow,light,mid]=palette[m];
+ return <>
+  <rect width="40" height="40" fill={base}/>
+  {m==='timber'?<>
+   <rect y="0" width="40" height="1" fill={shadow}/><rect y="1" width="40" height="1" fill={light}/>
+   <rect y="10" width="40" height="1" fill={shadow}/><rect y="11" width="40" height="1" fill={light}/>
+   <rect y="20" width="40" height="1" fill={shadow}/><rect y="21" width="40" height="1" fill={light}/>
+   <rect y="30" width="40" height="1" fill={shadow}/><rect y="31" width="40" height="1" fill={light}/>
+   <path d="M15 1v9M31 11v9M8 21v9M23 31v9" fill="none" stroke={shadow} strokeWidth=".8"/>
+   <path d="M3 6h7m8-2h13M19 8h4M2 14h17m10 2h8M5 25h12m7 2h10M4 34h10m14 2h8" fill="none" stroke={mid} strokeWidth="1"/>
+   <path d="M28 4h4l3 2-3 2h-4l-2-2zM15 24h3l3 2-3 2h-3l-2-2z" fill="none" stroke={shadow} strokeWidth=".6"/>
+  </>:m==='stone'||m==='brick'?<>
+   <path d={m==='brick'?'M0 0H40M0 10H40M0 20H40M0 30H40M10 0V10M30 0V10M0 10V20M20 10V20M10 20V30M30 20V30M0 30V40M20 30V40':'M0 0H40M0 20H40M20 0V20M0 20V40M30 20V40'} stroke={shadow} strokeWidth="1.15" fill="none"/>
+   <path d={m==='brick'?'M1 2h8m2 0h18m2 0h8M1 12h18m2 0h18M1 22h8m2 0h18m2 0h8M1 32h18m2 0h18':'M2 2h17m3 0h17M2 22h27m3 0h7M22 3v12M2 23v12'} stroke={light} strokeWidth=".9" fill="none"/>
+   <path d="M4 6h3m8 2h5m10-2h4m-22 9h6m11 3h5M2 25h6m11 3h7m5-3h5M7 37h4m18-2h4" stroke={mid} strokeWidth="1.3" fill="none"/>
+  </>:m==='celadon'?<>
+   <path d="M0 0h40v40M20 0v40M0 20h40M0 40h40" stroke={shadow} strokeWidth="1" fill="none"/>
+   <path d="M2 2h16v16H2zM22 2h16v16H22zM2 22h16v16H2zM22 22h16v16H22z" stroke={light} strokeWidth=".85" fill="none"/>
+   <path d="M5 5h9L5 14zm20 0h9l-9 9zM5 25h9l-9 9zm20 0h9l-9 9z" fill={light} opacity=".24"/>
+   <path d="M12 13h4m16 16h4M8 31h3m18-17h4" stroke={shadow} opacity=".4" fill="none"/>
+  </>:<>
+   {/* Seamless little pigment patches and tuft/pebble flecks, never random per render. */}
+   <path d="M1 4h5v3H1zM14 0h4v4h-4zM29 4h8v3h-8zM9 14h6v4H9zM23 15h7v4h-7zM1 25h7v4H1zM14 31h7v5h-7zM31 26h8v5h-8zM30 38h6v2h-6z" fill={mid}/>
+   <path d="M5 12h3v2H5zM15 9h2v3h-2zM34 13h4v1h-4zM5 34h2v2H5zM19 25h4v2h-4zM27 34h3v2h-3z" fill={shadow} opacity=".77"/>
+   {m==='grass'?<path d="M8 7v4l-3-2m17 2v4l3-3m11 7v4l-3-2M13 25v4l-3-2M26 28v5l3-3M6 37l2-4 2 3" stroke={light} strokeWidth="1" fill="none"/>
+    :<path d="M7 9h3v1H7zM14 5h2v2h-2zM25 10h5v1h-5zM4 19h2v2H4zM20 34h4v1h-4zM32 27h2v2h-2zM34 36h4v1h-4z" fill={light} opacity=".67"/>}
+  </>}
+ </>;
+}
+
+export function QuarterMaterialDefs({prefix}:{prefix:string}){
+ return <defs>{(Object.keys(palette) as QuarterMaterial[]).map(m=>(Object.keys(transforms) as Face[]).map(face=>
+  <pattern key={materialId(prefix,m,face)} id={materialId(prefix,m,face)} patternUnits="userSpaceOnUse"
+   width="40" height="40" patternTransform={transforms[face]}>
+   <Grain m={m}/>
+  </pattern>
+ ))}
+ {meadowOffsets.map(([u,v],i)=><pattern key={meadowId(prefix,i)} id={meadowId(prefix,i)} patternUnits="userSpaceOnUse"
+  width="40" height="40" patternTransform={`matrix(1 .5 -1 .5 ${u-v} ${(u+v)/2-20})`}><Grain m="grass"/></pattern>)}
+ </defs>;
+}
+const topPoints='-40,0 0,-20 40,0 0,20';
+const points=(coords:readonly (readonly [number,number])[])=>coords.map(p=>p.join(',')).join(' ');
+function side(prefix:string,material:QuarterMaterial,face:'left'|'right',p:string,amount:number){
+ return <g><polygon points={p} fill={fill(prefix,material,face)}/><polygon points={p} fill="#24332e" opacity={amount}/><polygon points={p} fill="none" stroke="#293329" strokeOpacity=".48" strokeWidth=".55"/></g>;
+}
+/** Tile coordinates are relative to the finished top surface. Exposed soil walls only
+ * extend to the lower neighbour; flat neighbouring grass has no artificial grid wall. */
+export function QuarterGroundTile({prefix,depthLeft=0,depthRight=0,material='grass',variation=0}:{
+ prefix:string;depthLeft?:number;depthRight?:number;material?:QuarterMaterial;variation?:number;
+}){
+ return <g pointerEvents="none">
+  {depthLeft>0&&side(prefix,'soil','left',points([[-40,0],[0,20],[0,20+depthLeft],[-40,depthLeft]]),.13)}
+  {depthRight>0&&side(prefix,'soil','right',points([[0,20],[40,0],[40,depthRight],[0,20+depthRight]]),.29)}
+  <polygon points={topPoints} fill={material==='grass'?'url(#'+meadowId(prefix,((Math.imul(variation,17)^(variation>>1))>>>0)%meadowOffsets.length)+')':fill(prefix,material,'top')}/>
+  <polygon points={topPoints} fill={variation%3===0?'#203e35':'#c6c983'} opacity={variation%3===0?.045:variation%3===1?.025:0}/>
+  {material==='grass'&&depthLeft>0&&<path d="M-40 0 0 20 0 23-13 15-25 10-40 3Z" fill="#516b42"/>}
+  {material==='grass'&&depthRight>0&&<path d="M0 20 40 0 40 3 27 10 16 15 0 23Z" fill="#47633b"/>}
+  {(depthLeft>0||depthRight>0)&&<path d="M-40 0 0 20 40 0" stroke={palette[material][2]} opacity=".64" strokeWidth="1" fill="none"/>}
+ </g>;
+}
+
+function Solid({prefix,material,height}:{prefix:string;material:QuarterMaterial;height:number}){
+ return <>
+  {side(prefix,material,'left',points([[-40,-height],[0,20-height],[0,20],[-40,0]]),.12)}
+  {side(prefix,material,'right',points([[0,20-height],[40,-height],[40,0],[0,20]]),.30)}
+  <polygon points={topPoints} transform={`translate(0 ${-height})`} fill={fill(prefix,material,'top')}/>
+  <path d={`M-40 ${-height} 0 ${-20-height} 40 ${-height} 0 ${20-height}Z`} stroke={palette[material][2]} strokeWidth=".85" fill="none"/>
+ </>;
+}
+function Wall({prefix,material,joinStart,joinEnd}:{prefix:string;material:QuarterMaterial;joinStart:boolean;joinEnd:boolean}){
+ const h=42;
+ return <>
+  {side(prefix,material,'left',points([[-40,-h],[0,20-h],[0,20],[-40,0]]),.07)}
+  {side(prefix,material,'right',points([[0,20-h],[6,17-h],[6,17],[0,20]]),.33)}
+  <polygon points={points([[-40,-h],[0,20-h],[6,17-h],[-34,-3-h]])} fill={fill(prefix,material,'top')}/>
+  <path d={`M-40 ${-h} 0 ${20-h} 6 ${17-h}`} stroke={palette[material][2]} strokeWidth="1" fill="none"/>
+  {!joinStart&&<path d={`M-40 0v${-h}l6-3v${h}l-6 3`} fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
+  {!joinEnd&&<path d={`M-4 18v${-h}l8 4v${h}z`} fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
+ </>;
+}
+const uv=(u:number,v:number,h:number):[number,number]=>[u-v,(u+v)/2-20-h];
+function Steps({prefix,material}:{prefix:string;material:QuarterMaterial}){
+ return <>{[0,1,2,3].map(i=>{
+  const h=[21,16,11,5][i],v=i*10;
+  return <g key={i}>
+   {side(prefix,material,'right',points([uv(40,v,h),uv(40,v+10,h),uv(40,v+10,0),uv(40,v,0)]),.3)}
+   {side(prefix,material,'left',points([uv(0,v+10,h),uv(40,v+10,h),uv(40,v+10,0),uv(0,v+10,0)]),.1)}
+   <polygon points={points([uv(0,v,h),uv(40,v,h),uv(40,v+10,h),uv(0,v+10,h)])} fill={fill(prefix,material,'top')}/>
+   <path d={`M${uv(0,v+10,h).join(' ')}L${uv(40,v+10,h).join(' ')}`} stroke={palette[material][2]} strokeWidth=".9"/>
+  </g>
+ })}</>;
+}
+
+export function QuarterConstructedPiece({prefix,material,shape,flip=false,joinStart=false,joinEnd=false}:{
+ prefix:string;material:QuarterMaterial;shape:number;flip?:boolean;joinStart?:boolean;joinEnd?:boolean;
+}){
+ return <g transform={flip?'scale(-1 1)':undefined} pointerEvents="none">
+  {shape===0?<Solid prefix={prefix} material={material} height={5}/>:shape===2?
+   <Solid prefix={prefix} material={material} height={21}/>:shape===1?
+   <Wall prefix={prefix} material={material} joinStart={joinStart} joinEnd={joinEnd}/>:
+   <Steps prefix={prefix} material={material}/>}
+ </g>;
+}

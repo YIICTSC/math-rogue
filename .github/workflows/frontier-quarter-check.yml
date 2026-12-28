@@ -4,6 +4,9 @@ on:
     branches: [frontier-quarter-renewal]
     paths:
       - 'src/mini-games/school-trpg/adventure/**'
+      - 'src/mini-games/school-trpg/SchoolTrpgEntry.tsx'
+      - 'src/mini-games/school-trpg/FrontierTitleScreen.tsx'
+      - 'scripts/test-school-trpg-browser.mjs'
       - 'public/sprites/frontier-quarter/**'
       - 'scripts/test-frontier-*.mjs'
       - 'scripts/frontier-webp.mjs'
@@ -66,3 +69,7 @@ jobs:
       - run: node scripts/test-school-trpg-adventure.mjs
       - run: node scripts/test-frontier-delve.mjs
       - run: node scripts/test-frontier-quarter.mjs
+      - run: node scripts/test-frontier-yard-terrain.mjs
+      - run: node scripts/test-frontier-one-block.mjs
+      - run: node scripts/test-frontier-quarter-combat.mjs
+      - run: node scripts/test-frontier-surface.mjs

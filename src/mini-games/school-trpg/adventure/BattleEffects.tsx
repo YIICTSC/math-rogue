@@ -10,6 +10,7 @@ import {
 import type { Adventure, Ally } from './state';
 import { art, CompanionPortrait, Portrait, type Local } from './ui';
 import { SIDE } from './world';
+import { QuarterCombatHero } from './QuarterBattleGround';
 
 const ATTACK_SOUNDS = {
   slash: 'slash',
@@ -88,16 +89,18 @@ function Impact({
   from,
   to,
   sprite,
+  aspect = 1,
 }: {
   event: BattleEvent;
   delay: number;
   from: Point;
   to: Point;
   sprite?: React.ReactNode;
+  aspect?: number;
 }) {
   const { art: effect, outcome, hp } = event;
   const flies = from.x !== to.x || from.y !== to.y;
-  const angle = flies ? (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI : 0;
+  const angle = flies ? (Math.atan2(to.y - from.y, (to.x - from.x)*aspect) * 180) / Math.PI : 0;
   const movement = outcome === 'push' || outcome === 'move';
   const style = {
     '--from-x': from.x + '%',
@@ -151,11 +154,15 @@ export function BattleEffects({
   cue,
   grid,
   creatures,
+  pointAnchor,
+  aspect = 1,
 }: {
   s: Adventure;
   cue: BattleCue;
   grid?: boolean;
   creatures: string[];
+  pointAnchor?: (point: BattlePoint) => Point;
+  aspect?: number;
 }) {
   const overlay = useRef<HTMLDivElement>(null);
   const [anchors, setAnchors] = useState<Record<string, Point>>({});
@@ -187,6 +194,7 @@ export function BattleEffects({
     return () => observer.disconnect();
   }, [grid, creatures]);
   const anchor = (point: BattlePoint): Point => {
+    if (pointAnchor) return pointAnchor(point);
     if (grid && point.cell !== undefined) return gridAnchor(point.cell);
     if (point.side === 'foe') return anchors[point.index] ?? { x: 50, y: 48 };
     if (point.side === 'party') return anchors[point.id] ?? { x: 33, y: 93 };
@@ -203,7 +211,7 @@ export function BattleEffects({
             ) : user.side === 'party' ? (
               <CompanionPortrait s={s} id={user.id} />
             ) : (
-              <Portrait id={s.character.portrait} />
+              pointAnchor ? <QuarterCombatHero portrait={s.character.portrait} direction={s.delve?.direction??1}/> : <Portrait id={s.character.portrait} />
             )
           ) : undefined;
         return (
@@ -214,6 +222,7 @@ export function BattleEffects({
             from={anchor(user)}
             to={anchor(event.to)}
             sprite={sprite}
+            aspect={aspect}
           />
         );
       })}

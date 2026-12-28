@@ -1,4 +1,4 @@
-import {editPlot,propFor} from './plot';
+import {editPlot,editTerrain,propFor} from './plot';
 import { TALES, type Boon } from './tales';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
 import { relicPower, regionalMastery } from './journeyState';
@@ -891,6 +891,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'terrain': {
+      const home=ownDwelling(s);
+      return Boolean(home && editTerrain(home,action.cell,action.radius,action.mode));
+    }
     case 'plot': {
       const home=ownDwelling(s);
       return Boolean(home && editPlot(home,s.goods,action.cell,action.piece));

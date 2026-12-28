@@ -2,6 +2,7 @@ import { BIOMES, GOODS, type Biome, type Good, type Text } from './content';
 import { SITE_TITLES, type Liquid, type Terrain } from './frontierContent';
 import { alterationAt, fieldCondition, fieldRecipeBonus, fieldSkill } from './frontierState';
 import { circuitAt, ruinFloor } from './ruinSystems';
+import { surfaceFloor, surfaceKey } from './outdoor';
 import { consumeFieldRecipe, type Adventure } from './state';
 import {
   addressKey,
@@ -26,7 +27,11 @@ const HABITAT: Record<Biome, readonly Terrain[]> = {
   sky: ['wire', 'ice', 'moss'],
 };
 
+const battleFloorKey=(s:Adventure,depth:number)=>s.delve?.surface&&s.surfaceTrip&&s.delve.floor===depth?surfaceKey(s.surfaceTrip):floorKey(s.location,depth);
+const battleAlterations=(s:Adventure,depth:number)=>s.frontier.alterations[battleFloorKey(s,depth)];
+
 export function fieldFloor(s: Adventure, depth = s.delve!.floor): Floor {
+  if(s.delve?.surface&&s.surfaceTrip&&s.delve.floor===depth)return surfaceFloor(s.surfaceTrip);
   const floor = ruinFloor(
     s.location,
     depth,
@@ -42,7 +47,7 @@ export function terrainAt(
   depth: number,
   base = fieldFloor(s, depth),
 ): Terrain {
-  const patch = alterationAt(s, depth)?.patches[cell];
+  const patch = battleAlterations(s, depth)?.patches[cell];
   if (patch && (patch.until === null || patch.until > s.time)) return patch.terrain;
   if (
     !s.frontier.rules.weather ||
@@ -51,13 +56,13 @@ export function terrainAt(
     base.features[cell]
   )
     return 'floor';
-  const seed = hash(floorKey(s.location, depth) + '/terrain/' + cell);
+  const seed = hash(battleFloorKey(s, depth) + '/terrain/' + cell);
   const options = HABITAT[townAt(s.location).biome];
   return seed % 7 < 2 ? options[(seed >>> 16) % options.length] : 'floor';
 }
 
 function mutableFloor(s: Adventure) {
-  return (s.frontier.alterations[floorKey(s.location, s.delve!.floor)] ??= {
+  return (s.frontier.alterations[battleFloorKey(s,s.delve!.floor)] ??= {
     dug: [],
     patches: {},
   });
@@ -65,7 +70,7 @@ function mutableFloor(s: Adventure) {
 
 export const canDig = (s: Adventure) => {
   const d = s.delve;
-  if (!d || d.encounter) return false;
+  if (!d || d.encounter || d.surface) return false;
   const cell = neighbor(d.cell, d.direction);
   if (cell < 0) return false;
   const point = cellPoint(cell);
@@ -258,7 +263,7 @@ function entryDamage(s: Adventure, terrain: Terrain) {
 }
 
 export function groundForecast(s: Adventure, cell: number, depth: number, terrain: Terrain) {
-  const until = alterationAt(s, depth)?.patches[cell]?.until;
+  const until = battleAlterations(s, depth)?.patches[cell]?.until;
   const hours = until && until > s.time ? until - s.time : 0;
   const status = exposure(s, terrain);
   const damage = status === 'exposed' ? entryDamage(s, terrain) : 0;

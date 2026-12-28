@@ -2,6 +2,7 @@ import {BundleOrder,CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
+import {dailySurface,surfaceTripHere} from './outdoor';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
 import ScreenDialog from './ScreenDialog';
@@ -29,6 +30,8 @@ import {
 } from 'lucide-react';
 import {
   BIOMES,
+  FOES,
+  creatureArt,
   COMPANION_ROLES,
   GOODS,
   GOOD_IDS,
@@ -601,7 +604,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
 });
 
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(event?2:12);
+ const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
@@ -620,6 +623,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
  const cells=scale===3?field.cells:field.cells.filter(inView);
  const {trees,pond}=field;
+ const hunt=React.useMemo(()=>dailySurface(s),[field,dayAt(s.time),s.surfaceClears?.[addressKey(s.location)]]);
  const around=neighbors(cell),adjacent=(i:number)=>around.includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
@@ -630,6 +634,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const walkTo=(i:number)=>{
   report(null);
   const steps=field.path(cell,i);
+  if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -706,6 +711,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <button type="button" data-zoom-out="" disabled={scale===3} onClick={()=>zoom(scale+1)}>{t(['縮小','Zoom out','しゅくしょう'])}</button>
  <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
  <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
+ {hunt&&<button type="button" data-surface-hunt={hunt.cell} disabled={!!route.length&&cell===hunt.cell}
+  onClick={()=>{if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}>
+  {t(FOES[hunt.template].name)} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creature','まものの ばしょへ'])}
+ </button>}
  {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
  {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
  <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
@@ -737,7 +746,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
  </g>
- {[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
+  {hunt&&inView(hunt.foeCell)&&<g data-surface-creature={hunt.template} role="button" tabIndex={0} aria-label={t(FOES[hunt.template].name)}
+   transform={'translate('+point(hunt.foeCell).x+' '+point(hunt.foeCell).y+')'} style={{cursor:'pointer'}}
+   onClick={()=>{if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}
+   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}}>
+  <ellipse rx={25} ry={11} fill="#c44b47" opacity={.7} stroke="#ffcf9c" strokeWidth={2}/>
+  <image href={art(creatureArt(FOES[hunt.template]))} x={-39} y={-83} width={78} height={78} preserveAspectRatio="xMidYMax meet"/>
+  <circle cx={0} cy={-72} r={7} fill="#963d38" stroke="#ffe0aa"/>
+  <text x={0} y={-69} fontSize={10} fill="#fff" textAnchor="middle" fontWeight="bold">!</text>
+ </g>}
+{[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
  const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
  const size=hero?82:prop===73?58:prop===75?84:106;
@@ -801,7 +819,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 }
 
 export function WorldMap({ state: s, send, t }: PanelProps) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(null);
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s);return trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
@@ -861,7 +879,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
       setDetail(null);
       enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>enterTrail(null)} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});enterTrail(null)}} event={trail==='event'}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">

@@ -1,4 +1,5 @@
-import { applyDelveAction } from './delve';
+import { applyDelveAction, enterSurface } from './delve';
+import { surfaceKey, surfaceTripHere } from './outdoor';
 import type { BattleEvent } from './battleFeedback';
 import { ADVANCED_IDS } from './advancedTechniques';
 import { meetsTechniqueUnlock, techniqueFor } from './battleTechniques';
@@ -17,6 +18,13 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const next = structuredClone(state);
   let changed: boolean;
   switch (action.type) {
+    case 'surface-encounter':
+      changed = !next.delve && enterSurface(next,action.cell,action.event);
+      break;
+    case 'leave-surface':
+      changed = !next.delve && Boolean(next.surfaceTrip);
+      if(changed) delete next.surfaceTrip;
+      break;
     case 'field':
       changed = next.delve ? applyDelveAction(next, action, events) : applyField(next, action.operation);
       break;
@@ -71,6 +79,10 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   }
   if (!changed) return state;
   finishDefeat(next);
+  if(state.delve?.surface && state.surfaceTrip && !next.delve)
+    delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];
+  if(next.surfaceTrip && (!surfaceTripHere(next) || next.fallenAt !== null || next.defeats>state.defeats || next.delve && !next.delve.surface))
+    delete next.surfaceTrip;
   observeExpedition(state, next, action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),

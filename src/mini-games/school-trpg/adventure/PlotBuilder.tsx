@@ -1,12 +1,13 @@
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {stallMarket,workshopYield,courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
-import React,{useState} from 'react';
+import React,{useState,useId} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT} from './plot';
+import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,TERRAIN_STEP,type TerrainMode,type TerrainRadius} from './plot';
+import {QuarterMaterialDefs,QuarterGroundTile,QuarterConstructedPiece,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
@@ -24,18 +25,65 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [preview,show]=useState(true);
  const [object,choose]=useState<number|null>(null);
  const [dir,rotate]=useState(0);
+ const [grading,setGrading]=useState(false);
+ const [brush,setBrush]=useState<TerrainRadius>(0);
+ const [gradeMode,setGradeMode]=useState<TerrainMode>('raise');
+ const uid='yard'+useId().replace(/[^a-zA-Z0-9]/g,'');
+ const grade=grading?terrainPreview(home,cell,brush,gradeMode):null;
+ const ground=grade?.next??home.terrain;
+ const survey=grade?.changed??[];
+ const groundAt=(i:number)=>terrainLevel(ground,i)*TERRAIN_STEP;
+ const neighbor=(i:number,delta:number)=>{
+  const j=i+delta;
+  return j<0||j>=25||(Math.abs(delta)===1&&Math.floor(j/5)!==Math.floor(i/5))?null:j;
+ };
+ const exposed=(i:number,delta:number)=>{
+  const j=neighbor(i,delta);
+  return Math.max(0,groundAt(i)-(j===null?-10:groundAt(j)));
+ };
+ function joint(i:number,n:number,base:number,side:number){
+  const j=neighbor(i,side*(n>=16?5:1));
+  if(j===null)return false;
+  let h=groundAt(j);
+  return (home.plot?.[j]??[]).some(piece=>{
+   const joins=piece===n&&h===base;
+   h+=rise[shapeOf(piece)]??0;
+   return joins;
+  });
+ }
+
  const piece=object!==null?object+dir:mat*4+part+(flip?16:0);
  const anchor=owner(home.plot,cell);
  const top=home.plot?.[anchor>=0?anchor:cell]??[];
  const resource=resourceOf(piece);
  const cost=costOf(piece);
- const ok=fits(home.plot,cell,piece);
+ const ok=fits(home.plot,cell,piece,home.terrain);
  const can=ok&&s.goods[resource]>=cost;
  const slots=Array.from({length:25},(_,i)=>({i,x:i%5,y:Math.floor(i/5)})).sort((a,b)=>a.x+a.y-b.x-b.y);
+ const minY=Math.min(180,...slots.map(({i,x,y})=>{
+  const stack=home.plot?.[i]??[];
+  const items=!grading&&walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
+  const top=items.reduce((n,p)=>n+(propFor(p)?.size??rise[shapeOf(p)]??0),0);
+  return 236+20*(x+y)-groundAt(i)-top-30;
+ }));
  return <section className="sa-build-yard">
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {cell%5+1},{Math.floor(cell/5)+1} · {top.length}/{LIMIT}</h3>
- <button type="button" disabled={walker===null&&top.some(n=>shapeOf(n)===1||n>=32)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
- {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
+ <button type="button" disabled={grading||walker===null&&(anchor>=0||top.some(n=>shapeOf(n)===1||n>=32))} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
+ {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step,home.terrain)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
+ {walker===null&&<div className="sa-inline">
+ <button type="button" aria-pressed={!grading} onClick={()=>setGrading(false)}>{t(['建築','Build','けんちく'])}</button>
+ <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>setGrading(true)}>{t(['整地','Grade terrain','せいち'])}</button>
+ </div>}
+ {grading&&<div className="sa-inline" role="group" aria-label={t(['整地ブラシ','Terrain brush','せいち ブラシ'])} data-terrain-controls="">
+ <strong>{t(['地面の高さ','Ground height','じめんの たかさ'])} {terrainLevel(home.terrain,cell)}{grade&&terrainLevel(ground,cell)!==terrainLevel(home.terrain,cell)?' → '+terrainLevel(ground,cell):''}</strong>
+ <span>{t(['範囲','Size','はんい'])}</span>
+ {([0,1,2] as const).map(r=><button key={r} type="button" data-grade-radius={r} aria-pressed={brush===r} onClick={()=>setBrush(r)}>{r*2+1}×{r*2+1}</button>)}
+ {([['raise',['上げる','Raise','あげる']],['lower',['下げる','Lower','さげる']],['level',['平らにする','Level here','そろえる']]] as const).map(([mode,name])=><button key={mode} type="button" aria-pressed={gradeMode===mode} data-grade-operation={mode} onClick={()=>setGradeMode(mode)}>{t([...name] as Text)}</button>)}
+ <button type="button" data-grade-apply="" disabled={!survey.length} onClick={()=>send({type:'terrain',cell,radius:brush,mode:gradeMode})}>{t(['整地する','Apply terrain','せいちする'])} · {survey.length}</button>
+ <button type="button" onClick={()=>setGrading(false)}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
+ <small style={{flexBasis:'100%'}}>{t(['範囲内の空き地を整地します。家具や建物は動かず、高さが1段違う場所は階段で接続できます。','Grade empty plots in the brush. Furniture stays in place; stairs connect a single level of height difference.','あきちを せいちするよ。かぐや たてものは うごかず、かいだんで ひとだん のぼれるよ。'])}</small>
+ </div>}
+ {!grading&&<>
  <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
@@ -89,17 +137,17 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   </div>
  </details>}
  {stall&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t} atStall/></>}
- </div>}
+ </div>}</>}
  <div style={{overflow:'auto'}}>
- <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
- <defs><image id="yard-kit" href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')} width={1254} height={1254}/></defs>
- {slots.map(({i,x,y})=><g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>     <polygon points="-40,0 0,-20 40,0 0,20" fill={i===cell?(can?'#3b8069':'#8e4345'):'#1b3538'} stroke="#82958a"/></g>)}
+ <svg viewBox={`0 ${minY} 420 ${442-minY}`} data-yard-view="" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>
+ <QuarterMaterialDefs prefix={uid}/>
  {slots.map(({i,x,y})=>{
    const stack=home.plot?.[i]??[];
-   const items=walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
+   const items=!grading&&walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
+   const gy=groundAt(i);
    let h=0;
-   return <g key={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`}>
-
+   return <g key={i} data-terrain-level={terrainLevel(ground,i)} data-ground-cell={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)-gy})`}>
+     <QuarterGroundTile prefix={uid} depthLeft={exposed(i,5)} depthRight={exposed(i,1)} variation={i}/>
      {items.map((n,j)=>{
        const f=frameOf(n),k=shapeOf(n),base=h;
        const prop=propFor(n);
@@ -115,11 +163,9 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
        }
        h+=rise[k];
        const ghost=j===stack.length;
-       return <g key={j} opacity={ghost?0.55:1} transform={`translate(0 ${-base}) scale(${n>=16?-1:1} 1)`}>
-        <svg x={-40} y={20-rise[k]-40} width={80} height={40+rise[k]} preserveAspectRatio="none" overflow="hidden"
-          viewBox={`${k*313.5+[30,34,9,7][k]} ${Math.floor(f/4)*313.5+[104,26,49,24][k]} ${[274,245,294,277][k]} ${[169,285,253,285][k]}`}>
-          <use href="#yard-kit"/>
-        </svg>
+       return <g key={j} data-piece={n} opacity={ghost?0.55:1} transform={`translate(0 ${-base})`}>
+        <QuarterConstructedPiece prefix={uid} material={quarterFinishes[Math.floor(f/4)]} shape={k} flip={n>=16}
+         joinStart={k===1&&joint(i,n,gy+base,-1)} joinEnd={k===1&&joint(i,n,gy+base,1)}/>
        </g>
      })}
      {walker===i&&<svg x={-30} y={-h-52} width={60} height={60} viewBox="256 0 256 256" overflow="hidden">
@@ -128,15 +174,16 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    </g>
  })}
  {slots.map(({i,x,y})=><polygon key={i} data-plot={i} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
-  transform={`translate(${210+40*(x-y)} ${236+20*(x+y)})`} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke={i===cell||walker===null&&preview&&footprint(cell,piece).includes(i)?'#ffdc74':'transparent'} strokeWidth={2}
+  transform={`translate(${210+40*(x-y)} ${236+20*(x+y)-groundAt(i)})`} points="-40,0 0,-20 40,0 0,20"
+  data-terrain-preview={survey.includes(i)?'change':undefined} fill={survey.includes(i)?'#d6ed8f38':'transparent'} stroke={i===cell||!grading&&walker===null&&preview&&footprint(cell,piece).includes(i)?'#ffdc74':survey.includes(i)?'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
  </svg></div>
- <div className="sa-inline">
+ {!grading&&<div className="sa-inline">
  <button type="button" disabled={object!==null} aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>
  <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
  <button type="button" disabled={walker!==null||!can} onClick={()=>send({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
  <button type="button" disabled={walker!==null||!top.length} onClick={()=>send({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
- </div>
- <small role="status">{!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ </div>}
+ <small role="status">{grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
  </section>
 }

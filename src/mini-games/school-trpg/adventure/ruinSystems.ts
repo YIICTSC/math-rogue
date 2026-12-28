@@ -136,7 +136,7 @@ export function ruinLayout(place: Address, depth: number, floor = generateFloor(
   return layout;
 }
 
-export const circuitAt = (s: Adventure) => s.delve ? s.fieldwork.circuits[floorKey(s.location, s.delve.floor)] : undefined;
+export const circuitAt = (s: Adventure) => s.delve && !s.delve.surface ? s.fieldwork.circuits[floorKey(s.location, s.delve.floor)] : undefined;
 export function circuitEffects(s: Adventure): Effects {
   const mode = circuitAt(s)?.mode;
   return mode ? MECHANISMS[townAt(s.location).biome][mode].effects : {};

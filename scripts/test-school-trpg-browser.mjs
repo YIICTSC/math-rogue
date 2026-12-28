@@ -689,8 +689,15 @@ try {
   await pulse.tap();
   const impact = view.locator(`.sa-tactical-grid [data-battle-art="arcane"][data-hit-cell="${foeCell}"]`).first();
   await impact.waitFor({ state: 'attached', timeout: 3000 });
-  const aim = await impact.evaluate((event) => parseFloat(event.style.getPropertyValue('--to-x')));
-  assert.equal(aim, ((Number(foeCell) % model.SIDE) + 0.5) * (100 / model.SIDE));
+  const aim = await impact.evaluate((event) => {
+    const stage=event.closest('[data-quarter-combat]');
+    const tile=stage.querySelector('[data-tile="'+event.dataset.hitCell+'"]');
+    return [parseFloat(event.style.getPropertyValue('--to-x')),parseFloat(tile.style.left),
+      parseFloat(event.style.getPropertyValue('--to-y')),parseFloat(tile.style.top)];
+  });
+  assert(Math.abs(aim[0]-aim[1])<0.001, 'The hit uses its foe tile’s projected horizontal coordinate');
+  assert(aim[2]<aim[3], 'The effect is anchored to its foe body above the tile');
+
   await impact.locator('.sa-strike-landing > img').evaluate((image) => image.decode(), null, { timeout: 3000 });
   await view.waitForFunction((count) => window.frontierBattleSounds.slice(count).includes('flash'), priorSounds);
   await view.waitForTimeout(135);

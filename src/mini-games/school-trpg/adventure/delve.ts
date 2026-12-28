@@ -30,6 +30,7 @@ import {
 import { bestiaryRecord, relicPower } from './journeyState';
 import { mealEffect } from './provisions';
 import { ruinCondition } from './ruinConditions';
+import { dailySurface, SURFACE_CENTER, surfaceFoeIndex, surfaceKey } from './outdoor';
 import { applyRuinAction, circuitEffects } from './ruinSystems';
 import {
   advance,
@@ -61,6 +62,7 @@ import {
 import {
   ENTRY_CELL,
   addressKey,
+  dayAt,
   floorKey,
   hash,
   neighbor,
@@ -165,6 +167,7 @@ export const foeIntent = (encounter: Encounter, enemy: Enemy): Intent => {
 };
 
 export function recordFor(s: Adventure, depth: number): DungeonRecord {
+  if(s.delve?.surface && s.delve.floor===depth)return {seen:[...fieldFloor(s,depth).open],cleared:[],inspected:[]};
   return s.floors[floorKey(s.location, depth)] ?? { seen: [], cleared: [], inspected: [] };
 }
 const currentFloor = (s: Adventure) => fieldFloor(s);
@@ -172,6 +175,7 @@ const currentRecord = (s: Adventure) => recordFor(s, s.delve!.floor);
 export const runeClue = (floor: Floor) => RUNE_CLUES[floor.answer];
 function mapCell(s: Adventure) {
   const d = s.delve!;
+  if(d.surface)return recordFor(s,d.floor);
   const key = floorKey(s.location, d.floor);
   const record = (s.floors[key] ??= { seen: [], cleared: [], inspected: [] });
   if (!record.seen.includes(d.cell)) record.seen.push(d.cell);
@@ -217,7 +221,18 @@ export function delveDestination(s: Adventure, floor: Floor, backwards = false) 
     return -1;
   return next;
 }
-function startEncounter(s: Adventure, guardian: boolean, bound: boolean) {
+export function enterSurface(s: Adventure, cell: number, event: boolean) {
+  if(s.delve || typeof event!=='boolean')return false;
+  const trip=dailySurface(s);
+  if(!trip||trip.cell!==cell)return false;
+  s.surfaceTrip={...trip,event};
+  const foe=surfaceFoeIndex(trip);
+  const direction=[0,1,2,3].find(dir=>neighbor(SURFACE_CENTER,dir)===foe)??1;
+  s.delve={surface:true,floor:1,cell:SURFACE_CENTER,previous:null,direction,light:MAX_LIGHT,threat:0,encounter:null};
+  startEncounter(s,false,false,trip.template);
+  return true;
+}
+function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surfaceTemplate?:number) {
   const d = s.delve!;
   const biome = townAt(s.location).biome;
   const options = FOES.flatMap((enemy, index) =>
@@ -227,14 +242,14 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean) {
   const tier = squareRootTier(d.floor);
   const risk = BIOMES[biome].risk;
   const threat = expeditionThreat(s);
-  const patrol = ruinCondition(s.location, d.floor).patrol + (circuitEffects(s).patrol ?? 0);
+  const patrol = d.surface ? 0 : ruinCondition(s.location, d.floor).patrol + (circuitEffects(s).patrol ?? 0);
   const resonance = alertLevel(s);
   const baseCount = bound && (d.floor >= 3 || s.followers.length >= 3)
     ? 1 + nextRandom(s, d.floor >= 9 || s.followers.length >= 4 ? 3 : 2)
     : 1;
-  const count = guardian ? 1 : Math.max(1, Math.min(4, baseCount + patrol + Number(threat >= 4) + Number(resonance >= 8)));
+  const count = guardian || d.surface ? 1 : Math.max(1, Math.min(4, baseCount + patrol + Number(threat >= 4) + Number(resonance >= 8)));
   const enemies = Array.from({ length: count }, (_, i): Enemy => {
-    const template = guardian ? regionalWardenIndex(biome) : options[nextRandom(s, options.length)];
+    const template = surfaceTemplate ?? (guardian ? regionalWardenIndex(biome) : options[nextRandom(s, options.length)]);
     const base = FOES[template];
     const scale = tier * (guardian ? 8 : 5) + threat * 2;
     const hp = base.hp + scale + risk * (guardian ? 3 : 2);
@@ -260,19 +275,22 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean) {
     allies: formParty(s),
     combo: 0,
     guard: false,
-    surprise: !bound,
+    surprise: !bound && !d.surface,
     ...(s.frontier.rules.tactical ? { tactics: startTactics(s, enemies.length) } : {}),
   };
-  if (d.encounter.tactics) d.encounter.tactics.party = partyPositions(s, d.encounter);
+  if(d.encounter.tactics) {
+    if(d.surface&&s.surfaceTrip)d.encounter.tactics.cells=[surfaceFoeIndex(s.surfaceTrip)];
+    d.encounter.tactics.party=partyPositions(s,d.encounter);
+  }
   note(
     s,
     [
-      guardian
+      d.surface ? '野外で魔物と対峙した。' : guardian
         ? '境界の守護者が道をふさいだ。'
         : bound
           ? '魔物と対峙した。'
           : '闇の中から魔物が飛び出した。',
-      guardian
+      d.surface ? 'You face a creature in the open field.' : guardian
         ? 'A warden bars the passage.'
         : bound
           ? 'You face the creatures.'
@@ -569,10 +587,20 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
   ], 'good', check);
   awardExperience(s, battle.guardian ? 21 + scale * 2 : 8 + battle.enemies.length * 3);
   d.encounter = null;
+  if(d.surface){
+    (s.surfaceClears??={})[addressKey(s.location)] = dayAt(s.time);
+    s.delve=null;
+  }
 }
 
 function escape(s: Adventure) {
   const d = s.delve!;
+  if(d.surface){
+    s.delve=null;
+    advance(s,2);
+    note(s,['野外の足場に退いた。','You withdraw to your spot on the trail.']);
+    return;
+  }
   setFloor(s, d.floor);
   advance(s, 2);
   note(s, [
@@ -812,7 +840,7 @@ export function canCombatMove(s: Adventure, move: CombatMove, index: number, flo
   const guest = battle.enemies[index];
   return !battle.guardian && Boolean(guest.epithets || fieldSkill(s, 'diplomacy')) &&
     s.followers.length < MAX_PARTY_SIZE - 1 && s.frontier.liquids.water >= 2 &&
-    !s.followers.includes(floorKey(s.location, d.floor) + '/guest/' + battle.cell);
+    !s.followers.includes((d.surface&&s.surfaceTrip?surfaceKey(s.surfaceTrip):floorKey(s.location,d.floor)) + '/guest/' + battle.cell);
 }
 
 function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, events?: BattleEvent[]) {
@@ -852,7 +880,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
     note(s, ['退路を阻まれた。', 'The retreat is cut off.'], 'risk', check);
   } else if (move === 'parley' || move === 'befriend') {
     const guest = move === 'befriend' ? battle.enemies[action.target] : null;
-    const pactId = floorKey(s.location, d.floor) + '/guest/' + battle.cell;
+    const pactId = (d.surface&&s.surfaceTrip?surfaceKey(s.surfaceTrip):floorKey(s.location,d.floor)) + '/guest/' + battle.cell;
     if (guest) s.frontier.liquids.water -= 2;
     const known = battle.enemies.every((enemy) => enemy.hp <= 0 || enemy.known);
     const favor = battle.guardian ? standing(s, townAt(s.location).biome) : 0;

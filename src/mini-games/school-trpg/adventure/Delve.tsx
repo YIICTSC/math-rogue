@@ -43,7 +43,7 @@ import { formParty } from './party';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
 import { MECHANISMS, circuitAt, historyTitle, ruinLayout } from './ruinSystems';
-import { TacticalMoves, TacticalTarget, TacticalView } from './TacticalView';
+import { AutomaticQuarterBattle, TacticalMoves, TacticalTarget, TacticalView } from './TacticalView';
 import ScreenDialog from './ScreenDialog';
 import DungeonCorridor from './DungeonCorridor';
 import { encounterImage, stairsImage, stairsName } from './encounterArt';
@@ -420,19 +420,21 @@ export default function DelveView({
   modalOpen: boolean;
 }) {
   const d = s.delve!;
+  const surface=d.surface===true;
   const address = addressKey(s.location);
   const setting = circuitAt(s)?.mode;
   const carved = s.frontier.alterations[`${address}/${d.floor}`]?.dug.length ?? 0;
-  const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved]);
+  const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved, surface, s.surfaceTrip?.cell]);
   const layout = useMemo(() => ruinLayout(s.location, d.floor), [address, d.floor]);
   const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|undefined => {
+    if (surface) return undefined;
     if (i === layout.device) return 'device';
     if (i === layout.inscription) return 'inscription';
     if (setting === 'channel' && i === layout.shortcut) return 'shortcut';
     return undefined;
   };
   const fixture =
-    d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
+    surface ? null : d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
   const manual = Boolean(battle?.tactics);
   const [quarter,setQuarter] = useState(true);
@@ -565,10 +567,10 @@ export default function DelveView({
       data-party-turn={animating || undefined} inert={ending || undefined}>
       <header className="sa-delve-head">
         <h1>
-          {t(biome.ruin)} <strong>B{d.floor}</strong>
+          {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong></>}
         </h1>
         <div className="sa-delve-tools">
-          <button
+          {!surface&&<button
             type="button"
             className="sa-lamp"
             aria-label={t(GOODS.lantern.name) + ' ×' + s.goods.lantern}
@@ -578,7 +580,7 @@ export default function DelveView({
           >
             <Flame size={16} />
             <span>{d.light}</span>
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() => setSheet('supplies')}
@@ -587,14 +589,14 @@ export default function DelveView({
           >
             <Backpack size={17} />
           </button>
-          <button
+          {!surface&&<button
             type="button"
             aria-label={mapLabel}
             title={mapLabel}
             onClick={() => setSheet('map')}
           >
             <Map size={17} />
-          </button>
+          </button>}
           {!battle && (
             <button
               type="button"
@@ -621,6 +623,8 @@ export default function DelveView({
             showStats={showStats}
             cue={cue}
           />
+        ) : battle ? (
+          <AutomaticQuarterBattle s={s} floor={floor} t={t} target={target} select={setPicked} cue={cue} showStats={showStats}/>
         ) : (
           quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
             key={d.floor}

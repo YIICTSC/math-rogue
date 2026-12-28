@@ -3,6 +3,10 @@ import type {Goods,Text} from './content';
 
 export const SIDE_LENGTH=5;
 export const LIMIT=5;
+export const TERRAIN_MAX=4;
+export const TERRAIN_STEP=21;
+export type TerrainMode='raise'|'lower'|'level';
+export type TerrainRadius=0|1|2;
 export const supplies=['timber','ore','ore','relic'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
@@ -109,12 +113,15 @@ export function owner(plot:Garden['plot'],cell:number){
  return plot?.findIndex((s,i)=>s.length>0&&s[s.length-1]>=32&&footprint(i,s[s.length-1]).includes(cell))??-1;
 }
 const height=(stack:number[])=>stack.reduce((sum,n)=>sum+[5,42,21,21][shapeOf(n)],0);
-export function fits(plot:Garden['plot'],cell:number,n:number){
+export function terrainLevel(terrain:Garden['terrain'],cell:number){
+ return terrain?.[cell]??0;
+}
+export function fits(plot:Garden['plot'],cell:number,n:number,terrain?:Garden['terrain']){
  if(!validPiece(n))return false;
  const cells=footprint(cell,n);
  return cells.length>0&&cells.every(i=>{
    const stack=plot?.[i]??[];
-   return owner(plot,i)<0&&supports(stack,n)&&height(stack)===height(plot?.[cell]??[]);
+   return owner(plot,i)<0&&supports(stack,n)&&height(stack)===height(plot?.[cell]??[])&&terrainLevel(terrain,i)===terrainLevel(terrain,cell);
  });
 }
 function occupiedCorrectly(plot:number[][]){
@@ -134,6 +141,43 @@ export function validPlot(plot:unknown){
   return plot===undefined || (Array.isArray(plot)&&plot.length===25&&plot.every(stack=>
     Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))))&&occupiedCorrectly(plot);
 }
+// Ground remains an independent, optional layer. Legacy yards without it are flat.
+export function validTerrain(value:unknown,plot?:Garden['plot']):value is Garden['terrain']{
+ if(value===undefined)return true;
+ if(!Array.isArray(value)||value.length!==SIDE_LENGTH**2||
+  Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>TERRAIN_MAX))return false;
+ return !plot||plot.every((stack,i)=>{
+  const n=stack.at(-1);
+  return n===undefined||n<32||footprint(i,n).every(c=>value[c]===value[i]);
+ });
+}
+export function terrainBrush(cell:number,radius:TerrainRadius){
+ if(!Number.isInteger(cell)||cell<0||cell>=25||![0,1,2].includes(radius))return [];
+ const x=cell%5,y=Math.floor(cell/5);
+ return Array.from({length:25},(_,i)=>i).filter(i=>Math.abs(i%5-x)<=radius&&Math.abs(Math.floor(i/5)-y)<=radius);
+}
+export function terrainPreview(home:Garden,cell:number,radius:TerrainRadius,mode:TerrainMode){
+ if(!validTerrain(home.terrain,home.plot)||!['raise','lower','level'].includes(mode))return null;
+ const cells=terrainBrush(cell,radius);
+ if(!cells.length)return null;
+ const next=home.terrain?.slice()??Array<number>(25).fill(0);
+ const level=next[cell];
+ // Never move placed structures or multi-cell furniture: the brush skips occupied ground.
+ const changed:number[]=[];
+ for(const i of cells){
+  if(home.plot?.[i]?.length||owner(home.plot,i)>=0)continue;
+  const height=mode==='level'?level:Math.max(0,Math.min(TERRAIN_MAX,next[i]+(mode==='raise'?1:-1)));
+  if(height!==next[i]){next[i]=height;changed.push(i)}
+ }
+ return {next,changed,cells};
+}
+export function editTerrain(home:Garden,cell:number,radius:TerrainRadius,mode:TerrainMode){
+ const result=terrainPreview(home,cell,radius,mode);
+ if(!result?.changed.length)return false;
+ home.terrain=result.next;
+ return true;
+}
+
 export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   if(!Number.isInteger(cell)||cell<0||cell>=25)return false;
   const plot=home.plot??Array.from({length:25},():number[]=>[]);
@@ -144,7 +188,7 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
     if(top===undefined)return false;
     goods[resourceOf(top)]+=costOf(top);
   }else{
-    if(!fits(plot,cell,piece)||goods[resourceOf(piece)]<costOf(piece))return false;
+    if(!fits(plot,cell,piece,home.terrain)||goods[resourceOf(piece)]<costOf(piece))return false;
     goods[resourceOf(piece)]-=costOf(piece);
     stack.push(piece);
   }
@@ -152,19 +196,19 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   return true;
 }
 
-export function canWalk(plot:Garden['plot'],from:number,to:number){
+export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain']){
  if(owner(plot,from)>=0||owner(plot,to)>=0)return false;
  const delta=to-from;
- if(to<0||to>=25||![1,-1,5,-5].includes(delta)||
+ if(from<0||from>=25||to<0||to>=25||![1,-1,5,-5].includes(delta)||
    (Math.abs(delta)===1&&Math.floor(from/5)!==Math.floor(to/5)))return false;
  const a=plot?.[from]??[],b=plot?.[to]??[];
- function edge(stack:number[],step:number){
+ function edge(stack:number[],step:number,cell:number){
    const last=stack.at(-1);
-   const level=stack.filter(n=>shapeOf(n)===2).length;
+   const level=terrainLevel(terrain,cell)+stack.filter(n=>shapeOf(n)===2).length;
    if(last===undefined||shapeOf(last)!==3)return level;
    const up=last>=16?-1:-5;
    return step===up?level+1:step===-up?level:null;
  }
- const height=edge(a,delta);
- return ![...a,...b].some(n=>shapeOf(n)===1||n>=32)&&height!==null&&height===edge(b,-delta);
+ const height=edge(a,delta,from);
+ return ![...a,...b].some(n=>shapeOf(n)===1||n>=32)&&height!==null&&height===edge(b,-delta,to);
 }

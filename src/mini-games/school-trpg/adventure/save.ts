@@ -1,4 +1,5 @@
-import {validPlot} from './plot';
+import {validPlot,validTerrain} from './plot';
+import {surfaceFloor,surfaceFoeIndex,validTrailCell} from './outdoor';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
   SCHOOL_ADVENTURE_PENDING_KEY as PENDING,
@@ -23,7 +24,7 @@ import { ADDRESS_NAMES } from './frontierContent';
 import { newFrontier, twoHanded, validFrontier } from './frontierState';
 import { newJourney, validJourney } from './journeyState';
 import { ADVENTURE_VERSION, DEATH_RULES, MAX_LIGHT, MAX_PARTY_SIZE, PORTRAIT_IDS, type Adventure } from './state';
-import { addressKey, dayAt, hash, SIDE, type Address } from './world';
+import { addressKey, dayAt, hash, SIDE, townAt, type Address } from './world';
 
 export const ADVENTURE_SLOTS = 8;
 
@@ -106,7 +107,7 @@ function validSlot(slot: Adventure) {
     !slot.floors ||
     !slot.workshop ||
     !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -141,9 +142,19 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  const trip=slot.surfaceTrip;
+  if(trip!==undefined && (!trip || !validAddress(trip.location) || addressKey(trip.location)!==addressKey(slot.location) ||
+    !validTrailCell(trip.cell) || !validTrailCell(trip.foeCell) || ![31,39,41,49].includes(surfaceFoeIndex(trip)) || !surfaceFloor(trip).open.has(surfaceFoeIndex(trip)) || typeof trip.event!=='boolean' || !integer(trip.day,1,dayAt(slot.time)) ||
+    !integer(trip.template,0,FOES.length-1) || FOES[trip.template].warden ||
+    FOES[trip.template].theme!==townAt(slot.location).biome || !surfaceFloor(trip).open.size))return false;
+  if(slot.surfaceClears!==undefined && (!slot.surfaceClears || typeof slot.surfaceClears!=='object' || Array.isArray(slot.surfaceClears) ||
+    Object.entries(slot.surfaceClears).some(([key,day])=>key.length>90||!integer(day,1,dayAt(slot.time)))))return false;
   const d = slot.delve;
   if (!d) return d === null;
   const e = d.encounter;
+  if(trip && !d.surface)return false;
+  if(d.surface!==undefined && (d.surface!==true || !trip || d.floor!==1 || !e || e.guardian || e.bound || !Array.isArray(e.enemies) ||
+    e.enemies.length!==1 || e.enemies[0]?.template!==trip.template || !surfaceFloor(trip).open.has(d.cell)))return false;
   const positions = e?.tactics?.party;
   if (positions !== undefined) {
     if (!positions || Array.isArray(positions) || typeof positions !== 'object' ||

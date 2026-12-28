@@ -94,6 +94,7 @@ export type Check = {
 };
 export type Garden = {
   plot?: number[][];
+  terrain?: number[];
   level: number;
   planted: number[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -138,6 +139,7 @@ export type Encounter = {
   tactics?: Tactics;
 };
 export type Delve = {
+  surface?: true;
   floor: number;
   cell: number;
   previous: number | null;
@@ -201,6 +203,8 @@ export type Adventure = {
   floors: Record<string, DungeonRecord>;
   deepest: Record<string, number>;
   delve: Delve | null;
+  surfaceTrip?: import('./outdoor').SurfaceTrip;
+  surfaceClears?: Record<string, number>;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
   goals: Array<{ id: string; text: string; complete: boolean }>;
@@ -260,6 +264,7 @@ export type Action =
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'plot'; cell:number; piece:number|null }
+  | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
   | { type: 'craft'; recipe: Good | Slot; worker?: string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
@@ -276,6 +281,8 @@ export type Action =
   | { type: 'complete-goal'; id: string }
   | { type: 'declare'; statement: string; stat: Stat; inspiration: boolean; target?: number }
   | { type: 'enter'; floor?: number }
+  | { type: 'surface-encounter'; cell: number; event: boolean }
+  | { type: 'leave-surface' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }

@@ -9,6 +9,8 @@ import { useBattleSound } from './adventure/BattleEffects';
 import { battleTiming, finalBattleFrame, type BattleCue, type BattleEvent } from './adventure/battleFeedback';
 import Creator from './adventure/Creator';
 import AdventurePlay from './adventure/Play';
+import OneBlock from './adventure/OneBlock';
+import { loadOneBlock, saveOneBlock, startOneBlock, type OneBlock as Island, type IslandSave } from './adventure/oneBlockState';
 import { adventureTransition } from './adventure/engine';
 import { deleteAdventure, loadAdventures, saveAdventure, type SaveResult } from './adventure/save';
 import { startAdventure, type Action, type Adventure, type Character } from './adventure/state';
@@ -31,12 +33,15 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
     onAnswerResult,
   } = props;
   const t = copyFor(languageMode);
-  const [mode, setMode] = useState<'title' | 'create' | 'play' | 'story'>('title');
+  const [mode, setMode] = useState<'title' | 'create' | 'play' | 'story' | 'oneBlock'>('title');
   const [slots, setSlots] = useState(loadAdventures);
+  const [createKind, setCreateKind] = useState<'adventure' | 'oneBlock'>('adventure');
+  const [island, setIsland] = useState<Island | null>(loadOneBlock);
+  const [islandSave, setIslandSave] = useState<IslandSave>('saved');
   const [campaign, setCampaign] = useState<Adventure | null>(null);
   const [adventureMusic, setAdventureMusic] = useState<FrontierBgmScene>('town');
   const [storyMusic, setStoryMusic] = useState<FrontierBgmScene>('storyTitle');
-  useRecentMiniGameGameplay(mode === 'play' && Boolean(campaign));
+  useRecentMiniGameGameplay((mode === 'play' && Boolean(campaign)) || (mode === 'oneBlock' && Boolean(island)));
   const [battleCue, setBattleCue] = useState<BattleCue | null>(null);
   const [saveResult, setSaveResult] = useState<SaveResult>('saved');
   const current = useRef<Adventure | null>(null);
@@ -44,7 +49,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
   const savedRevision = useRef<number | null>(null);
   const [hasStory, setHasStory] = useState(() => Boolean(loadSchoolTrpgCampaign()));
 
-  useFrontierSoundtrack(mode === 'play' ? adventureMusic : mode === 'story' ? storyMusic : 'title');
+  useFrontierSoundtrack(mode === 'play' || mode === 'oneBlock' ? adventureMusic : mode === 'story' ? storyMusic : 'title');
   useBattleSound(battleCue);
   useEffect(() => {
     if (!battleCue) return;
@@ -98,6 +103,8 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
     setCampaign(null);
     setBattleCue(null);
     setSlots(loadAdventures());
+    setIsland(loadOneBlock());
+    setIslandSave('saved');
     setHasStory(Boolean(loadSchoolTrpgCampaign()));
     setMode('title');
   }
@@ -117,6 +124,17 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
     const id =
       globalThis.crypto?.randomUUID?.() ??
       Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    if (createKind === 'oneBlock') {
+      const fresh = startOneBlock(character, id);
+      if (fresh) {
+        setIslandSave(saveOneBlock(fresh, null));
+        setIsland(fresh);
+        setAdventureMusic('town');
+        setMode('oneBlock');
+        audioService.playSound('select');
+      }
+      return;
+    }
     const slot = startAdventure(character, id);
     if (slot) open(slot, false);
   }
@@ -144,6 +162,10 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
     >
       {mode === 'create' ? (
         <Creator t={t} onBack={goToTitle} onBegin={begin} />
+      ) : mode === 'oneBlock' && island ? (
+        <OneBlock initial={island} initialResult={islandSave} t={t} back={goToTitle}
+          language={languageMode} mode={problemMode} modePool={problemModePool} answerMode={answerMode}
+          assignment={assignment} onAnswerResult={onAnswerResult} onMusicScene={setAdventureMusic} />
       ) : mode === 'play' && campaign ? (
         <AdventurePlay
           state={campaign}
@@ -169,7 +191,13 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
           slots={slots}
           hasStory={hasStory}
           back={onBack}
-          create={() => setMode('create')}
+          create={() => {setCreateKind('adventure');setMode('create');}}
+          island={island}
+          oneBlock={() => {
+            const latest = loadOneBlock();
+            if (latest) {setIsland(latest);setIslandSave('saved');setAdventureMusic('town');setMode('oneBlock');}
+            else {setCreateKind('oneBlock');setMode('create');}
+          }}
           story={() => { setStoryMusic('storyTitle'); setMode('story'); }}
           resume={(slot) => open(slot, true)}
           remove={(id) => {
