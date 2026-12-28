@@ -194,6 +194,12 @@ window.travelMap=()=>{
        if(play(copy,action)!==copy)throw Error('repeat delivery');
        copy.time+=24;
        if(play(copy,action)===copy)throw Error('next day blocked');
+       const b=dailyBundle(copy);
+       copy.goods[b.good]=copy.goods[b.extra]=2;
+       const parcel={...action,bundleId:b.id};
+       const out=play(copy,parcel);
+       if(out.time!==copy.time||out.gold!==copy.gold+b.price-1||out.goods[b.good]!==1||out.goods[b.extra]!==1||!dailyBundle(out).claimed)throw Error('courier bundle');
+       if(play(out,action)!==out||play(out,{...parcel,courier:undefined})!==out)throw Error('dispatch or bundle reused');
      };
      render();
    };
@@ -229,10 +235,10 @@ window.travelMap=()=>{
          if(play(next,action)!==next)throw Error('first town reset');
        }
        s.time+=24;
-       if(play(s,action)!==s)throw Error('stale order');
        const tomorrow=dailyBundle(s);
        if(tomorrow.extra===extra||tomorrow.claimed)throw Error('daily rotation');
        s.goods[tomorrow.extra]=1;
+       if(play(s,action)!==s)throw Error('stale order');
        render();
      };
      render();
@@ -371,7 +377,15 @@ try {
   await p.locator('[data-trail="2"]').waitFor();
   await p.keyboard.press('ArrowDown');
   await p.locator('[data-trail="7"]').waitFor();
-  await p.locator('[data-step="12"]').tap();
+  if(width===1200){
+   await p.keyboard.press('Tab');
+   await p.locator('[data-step="12"]').focus();
+   await p.keyboard.press('Enter');
+   await p.locator('[data-trail="12"]').waitFor();
+   assert.equal(await p.locator('[data-step="12"]').evaluate(node=>
+    document.activeElement===node&&node.style.stroke!==''&&
+    !node.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}))),true);
+  }else await p.locator('[data-step="12"]').tap();
   await p.locator('[data-trail="12"]').waitFor();
   await p.locator('[data-step="7"]').tap();
   await p.locator('[data-task="forage"]').waitFor();

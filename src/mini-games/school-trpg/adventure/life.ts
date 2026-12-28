@@ -150,7 +150,7 @@ export function dailyBundle(s:Adventure){
 function recordBoardJob(s:Adventure,id:string){
  const today='/board/'+dayAt(s.time)+'/';
  s.fulfilled.unshift(id);
- s.fulfilled=s.fulfilled.filter(key=>key.includes(today));
+ s.fulfilled=s.fulfilled.filter(key=>typeof key==='string'&&key.includes(today));
 }
 
 /** At most one parcel per local friend and day, independent of their social actions. */

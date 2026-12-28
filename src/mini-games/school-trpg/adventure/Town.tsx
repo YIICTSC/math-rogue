@@ -595,7 +595,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
  i:number;enabled:boolean;near:boolean;onPath:boolean;label:string;
 }){
  const {x,y}=fieldPoint(i),at=grid(i);
- return <polygon data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
+ return <polygon data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible')){e.currentTarget.style.strokeWidth='3';e.currentTarget.style.stroke='#fff5ae'}}} onBlur={e=>{e.currentTarget.style.strokeWidth='';e.currentTarget.style.stroke=''}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
  fill={onPath?'#ffcb6080':enabled&&near?'#fff8bf33':'transparent'} stroke={enabled&&(near||onPath)?'#fff5ae':'transparent'}
  role="button" aria-disabled={!enabled} tabIndex={enabled&&near?0:-1} aria-label={label+' '+(at.x-2)+','+(at.y-2)}/>;
 });
@@ -687,8 +687,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    if('key' in e&&e.key!=='Enter'&&e.key!==' ')return;
    const tile=e.target as SVGElement;
    const id=tile.getAttribute('data-step');
-   if(id===null||tile.getAttribute('aria-disabled')==='true')return;
+   if(id===null)return;
    if('key' in e)e.preventDefault();
+   if(tile.getAttribute('aria-disabled')==='true')return;
    walkTo(Number(id));
  };
  const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
