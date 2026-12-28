@@ -1337,4 +1337,64 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。奇数ターンなら敵の有無に関係なくカードを1枚引く。",
     en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): In the center lane, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. On odd turns, draw 1 card even if no enemy is present.",
   },
+  MTCG_MAGIC_HERO_MADOKA_AFTER: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：隣接する空きレーンへ移動して攻撃可能になる（左右が空いていれば左を優先、遠い空き枠には移動しない）。移動の成否や他の味方の有無に関係なくSPを1得る（上限8）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): Move to an adjacent empty allied lane and become ready to attack (left first if both are free; never jump across an occupied lane). Gain 1 SP (maximum 8) even if no move is possible or no other ally is present.",
+  },
+  MTCG_MAGIC_HERO_SOMA_AFTER: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンならこの個体に刻印1つを付ける。この個体に刻印があれば自身を含む左から最初の味方ユニットにシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, add 1 mark to this copy. If this copy has a mark, give the leftmost allied unit (possibly this one) 1 shield.",
+  },
+  MTCG_MAGIC_HERO_ELLIOT_AFTER: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンなら自身を含む味方ユニット全体にシールド1。敵ユニットが1体以上いれば左から最初の味方ユニット（自身も対象）に追加のシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, give every allied unit including this one 1 shield. If any enemy unit is present, give the leftmost allied unit (possibly this one) 1 additional shield.",
+  },
+  MTCG_MAGIC_ENEMY_006: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンならこの個体に刻印1つを付ける。この個体に刻印があれば自身にシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, add 1 mark to this copy. If this copy has a mark, give this unit 1 shield.",
+  },
+  MTCG_MAGIC_ENEMY_016: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（このターンと次の自ターン）。自分のライフが10以下なら味方ユニットすべてにシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, give every allied unit including this one +1 Attack for this turn and your next turn. If your Life is 10 or lower, give every allied unit 1 shield.",
+  },
+  MTCG_MAGIC_ENEMY_026: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンなら相手ライフを1減らし、自分のライフを1回復（上限20）。敵ユニットが1体以上いればSPを1得る（上限8）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, reduce enemy Life by 1 and restore 1 of your Life (maximum 20). If any enemy unit is present, gain 1 SP (maximum 8).",
+  },
+  MTCG_MAGIC_ENEMY_036: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンならこの個体に刻印1つを付ける。この個体に刻印があれば左から最初の味方ユニット（自身も対象）の攻撃力+1（このターン中）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, add 1 mark to this copy. If this copy has a mark, give the leftmost allied unit (possibly this one) +1 Attack this turn.",
+  },
+  MTCG_MAGIC_ENEMY_046: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：自分のライフが10以下なら敵ユニットすべてに1ダメージ。配置後に味方の空きレーンがあれば左から最初の味方ユニット（自身も対象）にシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): If your Life is 10 or lower, deal 1 damage to every enemy unit. If an allied lane remains empty after deployment, give the leftmost allied unit (possibly this one) 1 shield.",
+  },
+  MTCG_MAGIC_ENEMY_056: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：敵ユニットが1体以上いれば、この個体に刻印1つを付ける。この個体に刻印があれば自身の最大・現在体力+1（このターン中）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): If any enemy unit is present, add 1 mark to this copy. If this copy has a mark, give it +1 current and maximum Health for this turn.",
+  },
+  MTCG_MAGIC_ENEMY_066: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：奇数ターンならこの個体に刻印1つを付ける。この個体に刻印があれば自身を含む味方ユニットすべてにシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): On odd turns, add 1 mark to this copy. If this copy has a mark, give all allied units including this one 1 shield.",
+  },
+  MTCG_MAGIC_HERO_REN_VACATION: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方がいるためこの個体に刻印1つを付ける。この個体に刻印があれば左から最初の味方ユニット（自身も対象）にシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): Add 1 mark to this copy (this unit itself satisfies the allied unit requirement). If this copy has a mark, give the leftmost allied unit (possibly this one) 1 shield.",
+  },
+  MTCG_MAGIC_HERO_AKARI_VACATION_AFTER: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（配置時、この個体につき1戦1回）：敵ユニットが1体以上いれば、この個体に刻印1つを付ける。この個体に刻印があれば敵ユニットすべてを気絶させ、次の相手ターンの攻撃を封じる（2ターン連続ではない）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (on deploy, once per battle for this copy): If any enemy unit is present, add 1 mark to this copy. If this copy has a mark, stun every enemy unit, preventing its attack on the opponent’s next turn (not for two consecutive turns).",
+  },
+  MTCG_MAGIC_HERO_MADOKA_VACATION_AFTER: {
+    jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（配置時、この個体につき1戦1回）：配置後に味方の空きレーンがあれば、この個体に刻印1つを付ける。この個体に刻印があればカードを2枚引く（手札上限9枚）。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (on deploy, once per battle for this copy): If an allied lane remains empty after deployment, add 1 mark to this copy. If this copy has a mark, draw 2 cards (hand limit 9).",
+  },
+  MTCG_MAGIC_HERO_SOMA_VACATION_AFTER: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ（敵ユニットがいなくても）この個体に刻印1つを付ける。この個体に刻印があれば敵ユニットすべてを気絶させ、次の相手ターンの攻撃を封じる（2ターン連続ではない）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, add 1 mark to this copy even if no enemy is present. If this copy has a mark, stun every enemy unit, preventing its attack on the opponent’s next turn (not for two consecutive turns).",
+  },
+  MTCG_MAGIC_HERO_ELLIOT_VACATION_AFTER: {
+    jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方がいるためこの個体に刻印1つを付ける。この個体に刻印があれば自身を含む味方ユニットすべてにシールド2。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (on deploy, once per battle for this copy): Add 1 mark to this copy (this unit itself satisfies the allied unit requirement). If this copy has a mark, give all allied units including this one 2 shield.",
+  },
 };
