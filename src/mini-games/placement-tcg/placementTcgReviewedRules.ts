@@ -1057,4 +1057,52 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：味方ユニットの空き枠があればカードを1枚引く。ターン終了時点で自分のSPが相手より多ければ、左から最初の味方ユニットの体力を1回復する（自身も対象、最大体力まで）。",
     en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (at the end of your turn, once per turn for this copy): If an allied unit slot is empty, draw 1 card. If you have more SP than your opponent at turn end, restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health).",
   },
+  MTCG_HIGH_SCHOOL_HERO_LIBRARIAN: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンならカードを1枚引く。ターン終了時点で自分のSPが相手より多ければ、左から最初の味方ユニット（自身も対象）の最大体力と現在体力+1、次の自分のターン終了まで持続。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): In the center lane, draw 1 card. If you have more SP than your opponent at turn end, give +1 maximum and current Health to the leftmost allied unit (including this one as a possible target) through your next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_001: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、相手ライフを1減らす。奇数ターンなら、SPに関係なくカードを1枚引く。",
+    en: "Rush. This unit can attack on the turn it is deployed. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, reduce enemy Life by 1. On odd turns, draw 1 card regardless of SP.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_010: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、左から最初の敵サポートの耐久を1減らす。中央レーンならSPの優劣に関係なくSPを2得る（上限8）。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, reduce the leftmost enemy Support’s Durability by 1. In the center lane, gain 2 SP (maximum 8) regardless of SP comparison.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_013: {
+    jp: "反撃の棘2。ユニット戦でシールドなどを差し引いたダメージを受けた時、相手ユニットの体力を2減らす。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、敵ユニットすべてを気絶させる。自分のライフが10以下なら、SPに関係なく相手ライフを2減らす。気絶した敵は直後の相手ターン開始時に攻撃可能へ戻らない。",
+    en: "Thorns 2. When this unit takes positive combat damage after shields or wards, reduce the opposing unit’s Health by 2. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, stun all enemy units. If your Life is 10 or less, reduce enemy Life by 2 regardless of SP. Stunned enemies do not ready at the immediately following enemy turn start.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_017: {
+    jp: "貫通2。対ユニット戦で攻撃力が戦闘前の敵体力＋シールドを上回れば、差を相手ライフに与える（上限2）。 固有効果（自分のターン終了時、毎回）：ターン終了時点で自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印済みならSPで劣っても相手ライフを2減らし、減らせた場合自分のライフを2回復（上限20）。刻印は同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2. In unit combat, deal the excess of your Attack over the defender’s pre-combat Health plus Shield to enemy Life, up to 2. Unique (each time your turn ends): If you have more SP than your opponent at turn end, mark this unit. If marked, reduce enemy Life by 2; if it decreases, restore 2 of your Life (maximum 20), even with tied or lower SP. Marks remain on the same copy during the battle, not other copies.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_024: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、このユニットを含む味方ユニットすべての攻撃力+2、次の自分のターン終了まで持続。中央レーンならSPに関係なく相手ライフを2減らす。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, give all allied units, including this one, +2 Attack through your next turn. In the center lane, reduce enemy Life by 2 regardless of SP.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_032: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンなら敵ユニットすべてを気絶させる。ターン終了時点で自分のSPが相手より多ければ、レーンに関係なくSPを2得る（上限8）。気絶した敵は直後の相手ターン開始時に攻撃可能へ戻らない。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): In the center lane, stun all enemy units. If you have more SP than your opponent at turn end, gain 2 SP (maximum 8) regardless of lane. Stunned enemies do not ready at the immediately following enemy turn start.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_040: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、このユニットを含む味方ユニットすべての攻撃力+1、次の自分のターン終了まで持続。奇数ターンなら手札の末尾から1枚捨てる（手札がある場合）。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, give all allied units, including this one, +1 Attack through your next turn. On odd turns, discard the last card in your hand, if any.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_050: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、この個体につき各ターン1回）：味方ユニットの空き枠があれば敵ユニットすべてに1ダメージ。ターン終了時点で自分のSPが相手より多ければ、空き枠に関係なく自身にシールド1。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the end of your turn, once per turn for this copy): If an allied unit slot is empty, deal 1 damage to all enemy units. If you have more SP than your opponent at turn end, give this unit 1 Shield regardless of empty slots.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_054: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンならカードを1枚引く。ターン終了時点で自分のSPが相手より多ければ、左から最初の敵サポートの耐久を1減らす。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): In the center lane, draw 1 card. If you have more SP than your opponent at turn end, reduce the leftmost enemy Support’s Durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_062: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、自身を含む味方ユニットすべてにシールド1。中央レーンならSPに関係なくカードを1枚引く。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, give all allied units, including this one, 1 Shield. In the center lane, draw 1 card regardless of SP.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_069: {
+    jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンなら自身を含む味方ユニットすべてにシールド1。敵ユニットがいればレーンに関係なくカードを1枚引く。",
+    en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (at the end of your turn, once per turn for this copy): In the center lane, give all allied units, including this one, 1 Shield. If any enemy unit is present, draw 1 card regardless of lane.",
+  },
 };
