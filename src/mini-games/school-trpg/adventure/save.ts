@@ -1,7 +1,10 @@
+import {validFestivalHistory} from './festival';
+import {validCache} from './cacheTrail';
 import {validShelterRecord} from './shelter';
 import {validTravelerRecord} from './traveler';
 import {validEcologyRecord} from './ecology';
 import {BIOMES} from './content';
+import {validBattleResearch} from './combatResearch';
 import {guardianTrophyRegion} from './guardianTrophies';
 import {landmarkCell} from './landmarks';
 import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
@@ -115,6 +118,7 @@ function validSlot(slot: Adventure) {
     !Object.values(slot.gates).every(validAddress) ||
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
+    !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
     !slot.floors ||
     !slot.workshop ||
@@ -154,6 +158,8 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  const caches=slot.fieldwork.caches;
+  if(caches!==undefined&&(!caches||typeof caches!=='object'||Array.isArray(caches)||Object.entries(caches).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validCache(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress,slot))))return false;
   const shelters=slot.fieldwork.shelters;
   if(shelters!==undefined&&(!shelters||typeof shelters!=='object'||Array.isArray(shelters)||Object.entries(shelters).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validShelterRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),slot.time,validAddress))))return false;
   if(slot.shelterTrail!==undefined){
@@ -225,7 +231,7 @@ function validSlot(slot: Adventure) {
     integer(d.light, 0, MAX_LIGHT) &&
     integer(d.threat) &&
     (e === null ||
-      (integer(e.turn, 1) &&
+      (integer(e.turn, 1) && validBattleResearch(e) &&
         (e.guardianCountered===undefined||(e.guardianCountered===true&&e.guardian===true&&e.bound===true&&!d.surface&&Array.isArray(e.enemies)&&e.enemies.length===1&&
           guardianTrophyRegion(e.enemies[0]?.template)!==undefined&&(slot.journey.bestiary[e.enemies[0].template]?.signatureCounters??0)>0)) &&
         (e.allies === undefined ||

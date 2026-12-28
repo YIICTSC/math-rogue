@@ -1,3 +1,4 @@
+import {CombatResearchPanel} from './CombatResearchPanel';
 import React, { useState } from 'react';
 import { ArrowRight, BookOpen, Check, Compass, MapPin, Sparkles, Utensils } from 'lucide-react';
 import { BIOMES, BIOME_IDS, FOES, GOODS, STATS, creatureArt } from './content';
@@ -188,6 +189,7 @@ export function JourneyCollection({ s, send, t }: PanelProps) {
         </div>
       </section>
       <GuardianTrophyPanel s={s} t={t} send={send}/>
+      <CombatResearchPanel s={s} t={t}/>
       <section className="sa-panel">
         <div className="sa-section-row">
           <h2><BookOpen size={20} />{t(['魔物図鑑', 'Bestiary', 'まもの ずかん'])} {known}/{creatures.length}</h2>

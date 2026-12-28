@@ -29,6 +29,7 @@ import {
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
+import {awardCombatResearch,recordCounter,recordStudy} from './combatResearch';
 import { awardGuardianTrophy, guardianTrophyActive } from './guardianTrophies';
 import { mealEffect } from './provisions';
 import { ruinCondition } from './ruinConditions';
@@ -555,6 +556,7 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
     // A saved encounter can predate the bestiary.
     record.encounters = Math.max(record.encounters, record.victories + record.accords);
   }
+  if(method==='fight')awardCombatResearch(s,battle);
   if (battle.guardian) {
     const key = addressKey(s.location);
     if ((s.deepest[key] ?? 0) < d.floor) {
@@ -704,6 +706,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     } else {
       takeHit(s, damage);
       damageTaken += lost;
+      if(s.hp>0&&guarded&&intent==='heavy'&&lost>0)recordCounter(s,battle,'brace',index);
       if (floor && !guarded && damage >= 4 && (intent === 'heavy' || intent === 'hex')) {
         const zone: BodyZone = intent === 'hex' ? 'head' : (battle.turn + index) % 2 ? 'grip' : 'feet';
         s.frontier.injuries[zone] = Math.max(s.frontier.injuries[zone] ?? 0, s.time + 8);
@@ -820,6 +823,8 @@ function attack(
       (intent === 'brace' && move !== 'heavy' && move !== 'spark' && !technique?.attack?.ignoreBrace ? 3 : 0),
   ) + (marked ? 3 : 0);
   const lost = hurtFoe(battle, index, damage, art, from, events);
+  if(lost>0&&weakness&&battle.research?.studied?.includes(index))recordCounter(s,battle,'insight',index);
+  if(lost>0&&move==='quick'&&intent==='heavy'&&enemy.hp>0)recordCounter(s,battle,'interrupt',index);
   if (weapon?.weapon && lost > 0 && (
     move === 'strike' || move === 'heavy' || technique?.weapon === weapon.weapon ||
     (technique?.unlock?.kind === 'equipment' && weapon.masterwork === technique.unlock.item)
@@ -887,7 +892,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
     note(s, ['構えを固め、敵を待った。', 'You brace for the incoming attack.']);
   } else if (move === 'study') {
     battle.enemies.forEach((enemy, index) => {
-      if (tacticalTarget(s, 'study', index, floor)) enemy.known = true;
+      if (tacticalTarget(s, 'study', index, floor)) {enemy.known = true;recordStudy(battle,index);}
     });
     battle.guard = true;
     if(guardianTrophyActive(s,'academy'))recover(s,0,1);

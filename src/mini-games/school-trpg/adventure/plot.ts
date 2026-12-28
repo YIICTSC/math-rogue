@@ -497,6 +497,42 @@ export function moveFurniture(home:Garden,from:number,target:number,direction:nu
  return true;
 }
 
+// Refinish a placed structural layer or edge without demolition. The existing
+// material frame IDs encode the new finish, so legacy saves need no migration.
+export type FinishTarget={kind:'piece';cell:number;layer:number;expected:number}|{kind:'edge';edge:number;expected:number};
+export type FinishPreview={home:Garden;goods:Goods;charge:number;refund:number;pay:typeof supplies[number];recover:typeof supplies[number]};
+export function finishPreview(home:Garden,goods:Goods,target:FinishTarget,material:number):FinishPreview|null{
+ if(!target||typeof target!=='object'||!Number.isInteger(material)||material<0||material>3||
+  !validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
+ let old:number,next:number;const h={...home};
+ if(target.kind==='piece'){
+  if(!validCell(target.cell,yardSide(home.plot))||!Number.isInteger(target.layer)||target.layer<0)return null;
+  old=home.plot?.[target.cell]?.[target.layer]??-1;
+  if(old<0||old!==target.expected||shapeOf(old)>3)return null;
+  next=shapeOf(old)===3?stairPiece(material,stairDirection(old)):material*4+shapeOf(old)+(old>=16?16:0);
+  if(old===next)return null;
+  h.plot=home.plot!.map(stack=>stack.slice());h.plot[target.cell][target.layer]=next;
+ }else if(target.kind==='edge'){
+  const wall=home.walls?.[target.edge];
+  if(!Number.isInteger(target.edge)||!wall||wall.material!==target.expected||wall.material===material)return null;
+  old=wall.material*4+1;next=material*4+1;h.walls={...home.walls,[target.edge]:{...wall,material}};
+ }else return null;
+ if(!validPlot(h.plot)||!validWalls(h.walls,h)||!validRoomSettings(h.roomSettings,h))return null;
+ const pay=resourceOf(next),recover=resourceOf(old),charge=costOf(next),refund=costOf(old);
+ const result={...goods};
+ if(!Number.isSafeInteger(result[pay])||!Number.isSafeInteger(result[recover])||
+  result[pay]<0||result[recover]<0||result[pay]+(pay===recover?refund:0)<charge)return null;
+ result[recover]+=refund;result[pay]-=charge;
+ if(!Number.isSafeInteger(result[recover]))return null;
+ return {home:h,goods:result,charge,refund,pay,recover};
+}
+export function finishYard(home:Garden,goods:Goods,target:FinishTarget,material:number){
+ const p=finishPreview(home,goods,target,material);if(!p)return false;
+ if(target.kind==='edge')home.walls=p.home.walls;else home.plot=p.home.plot;
+ goods[p.pay]=p.goods[p.pay];goods[p.recover]=p.goods[p.recover];
+ return true;
+}
+
 export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain'],water?:Garden['water'],walls?:Garden['walls']){
  if(!canStand(plot,from,water)||!canStand(plot,to,water))return false;
  const side=yardSide(plot),delta=EDGE_DIRECTIONS.find(d=>yardNeighbor(from,d,side)===to);

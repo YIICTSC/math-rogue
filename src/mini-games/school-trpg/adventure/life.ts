@@ -1,9 +1,10 @@
+import {festivalAvailable} from './festival';
 import {preparedShelterRoute,consumeShelterRoute} from './shelter';
 import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropYield} from './crops';
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,expandYard,YARD_EXPANSION_PRICE} from './plot';
+import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -734,6 +735,19 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'festival': {
+      const offer=festivalAvailable(s),key=addressKey(s.location);
+      if(action.town!==key||action.revision!==s.revision||action.week!==offer.week||!offer.open||offer.visit||!offer.stocked||
+        (action.mode!=='sale'&&action.mode!=='share'))return false;
+      s.goods[offer.produce]-=2;s.goods[offer.craft]--;
+      (s.festivalHistory??={})[key]={week:offer.week,mode:action.mode};
+      if(action.mode==='sale'){s.gold+=offer.price;recordFacility(s,'festival',3,offer.price,false);s.counters.trades++;addTrust(s,offer.host,1);
+        note(s,['地域のお祭りで商品を販売した。＋'+offer.price+' G','Sold your goods at the community fair. +'+offer.price+' G'],'good');
+      }else{addTrust(s,offer.host,2);changeStanding(s,townAt(s.location).biome,1);
+        note(s,['町のみんなと品物を分け合った。地域の評判＋1。','Shared your goods with the community. Regional standing +1.'],'good');
+      }
+      advance(s,1);return true;
+    }
     case 'crop': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!CROP_TYPES.includes(action.kind))return false;
@@ -1042,6 +1056,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       s.gold-=YARD_EXPANSION_PRICE;
       note(s,['隣の土地を購入し、庭を7×7へ拡張した。','Bought adjoining land, expanding the yard to 7×7.'],'good');
       return true;
+    }
+    case 'yard-finish': {
+      const home=ownDwelling(s);
+      return Boolean(home&&action.revision===s.revision&&finishYard(home,s.goods,action.target,action.material));
     }
     case 'yard-move': {
       const home=ownDwelling(s);

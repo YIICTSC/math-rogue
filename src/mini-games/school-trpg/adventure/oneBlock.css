@@ -279,3 +279,5 @@
  .ob-architecture {gap:3px}
  .sa-app .ob-edge-select button{min-height:28px}
 }
+
+.ob-workshop-option{display:grid;gap:5px;padding:8px;border:1px solid #b8a27666;border-radius:8px;background:#b49a6b19}.ob-workshop-option button{width:100%}

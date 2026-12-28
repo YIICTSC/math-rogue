@@ -101,3 +101,8 @@ jobs:
       - run: node scripts/test-frontier-crops.mjs
       - run: node scripts/test-frontier-one-block-architecture.mjs
       - run: node scripts/test-frontier-guardian-trophies.mjs
+      - run: node scripts/test-frontier-yard-finishes.mjs
+      - run: node scripts/test-frontier-festival.mjs
+      - run: node scripts/test-frontier-cache-trails.mjs
+      - run: node scripts/test-frontier-one-block-workshop.mjs
+      - run: node scripts/test-frontier-combat-research.mjs

@@ -18,13 +18,13 @@ import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
+import {props,propFor,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
 import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
-const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう']} satisfies Record<string,Text>;
+const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう']} satisfies Record<string,Text>;
 const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
@@ -62,13 +62,15 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [preview,show]=useState(true);
  const [object,choose]=useState<number|null>(null);
  const [dir,rotate]=useState(0);
- const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'>('build');
+ const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'>('build');
  const [draft,setDraft]=useState<{source:number;piece:number;direction:number;revision:number}|null>(null);
  const moving=editor==='move'&&draft!==null;
- const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',shaping=grading||watering||edging||moving;
+ const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',finishing=editor==='finish',shaping=grading||watering||edging||moving||finishing;
+ const [finishKind,setFinishKind]=useState<'piece'|'edge'>('piece');
+ const [finishLayer,setFinishLayer]=useState(0);
  const cancelMove=()=>{setDraft(null);setEditor('build');show(false);};
  useEffect(()=>{if(draft&&draft.revision!==s.revision)cancelMove();},[draft,s.revision]);
- const switchEditor=(mode:'build'|'terrain'|'water'|'edge')=>{if(draft)show(false);setDraft(null);setEditor(mode);};
+ const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish')=>{if(draft)show(false);setDraft(null);setEditor(mode);};
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(-5);
  const [roofView,setRoofView]=useState<'hidden'|'transparent'|'solid'>('transparent');
  const [brush,setBrush]=useState<TerrainRadius>(0);
@@ -77,7 +79,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [historyReview,setHistoryReview]=useState(false);
  // Show the confirmed restored state, not a ghost of the next brush/placement,
  // until the player chooses to resume previewing or changes an editor control.
- useEffect(()=>setHistoryReview(false),[cell,editor,brush,gradeMode,waterMode,edgeDirection,mat,part,flip,stairFacing,object,dir,preview]);
+ useEffect(()=>setHistoryReview(false),[cell,editor,brush,gradeMode,waterMode,edgeDirection,mat,part,flip,stairFacing,object,dir,preview,finishKind,finishLayer]);
  useEffect(()=>{if(!editHistory.undo&&!editHistory.redo)setHistoryReview(false);},[editHistory.undo,editHistory.redo]);
  const applyEdit:Send=action=>{const applied=send(action);if(applied)setHistoryReview(false);return applied;};
  const historyStep=(type:'yard-undo'|'yard-redo')=>{if(send({type,revision:s.revision}))setHistoryReview(true);};
@@ -91,23 +93,27 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const rooms=yardRooms(home),selectedRoom=rooms.find(room=>room.cells.includes(cell)),walkRoom=walker===null?undefined:rooms.find(room=>room.cells.includes(walker));
  const selectedSetting=selectedRoom?home.roomSettings?.[roomKey(selectedRoom)]??DEFAULT_ROOM:undefined;
  const selectedEdge=edgeId(cell,edgeDirection,side),selectedWall=home.walls?.[selectedEdge];
+ const finishStack=home.plot?.[cell]??[];
+ const finishTarget:FinishTarget=finishKind==='piece'?{kind:'piece',cell,layer:finishLayer,expected:finishStack[finishLayer]??-1}:{kind:'edge',edge:selectedEdge,expected:selectedWall?.material??-1};
+ const finish=finishing?finishPreview(home,s.goods,finishTarget,mat):null;
+ const finishDrawing=!historyReview?finish:null;
  const wallPiece=mat*4+1,wallResource=resourceOf(wallPiece);
  const edgeCan=(operation:EdgeOperation)=>canEditEdgeWall(home,s.goods,cell,edgeDirection,operation,mat);
  const edgeSend=(operation:EdgeOperation)=>applyEdit({type:'edge-wall',cell,direction:edgeDirection,operation,material:mat});
- const wallEntries:{id:number;wall:EdgeWall;ghost:boolean}[]=Object.entries(home.walls??{}).map(([id,wall])=>({id:Number(id),wall,ghost:false}));
+ const wallEntries:{id:number;wall:EdgeWall;ghost:boolean}[]=Object.entries(finishDrawing?.home.walls??home.walls??{}).map(([id,wall])=>({id:Number(id),wall,ghost:false}));
  if(edging&&!historyReview&&!selectedWall&&edgeCan('place'))wallEntries.push({id:selectedEdge,wall:{kind:'wall',material:mat},ghost:true});
  function edgeDraw(id:number,wall:EdgeWall,ghost:boolean,i:number){
   const g=edgeGeometry(id,side)!;
   const base=edgeSupport(home,id);
   if(base===null)return null;
-  const [p1,p2]=wallPosts(home,id);
+  const [p1,p2]=wallPosts(finishDrawing?.home??home,id);
   const c=cellXY(i);
   const x=40*(g.x-g.y-c.x+c.y)+(g.horizontal?40:-40);
   const y=20*(g.x+g.y-c.x-c.y)-20-base+groundAt(i);
   const visibleRoom=walkRoom??(roofView!=='solid'?selectedRoom:undefined);
   const cutaway=!ghost&&visibleRoom?.boundary.includes(id)&&!visibleRoom.cells.includes(g.front??-1);
   return <g key={id} data-edge-wall={ghost?undefined:id} data-edge-ghost={ghost?id:undefined} data-edge-kind={wall.kind}
-   data-edge-open={wall.kind==='door'?String(wall.open):undefined} data-edge-posts={p1+','+p2} opacity={ghost?.55:cutaway?wall.kind==='door'&&wall.open?.56:.27:1}
+   data-finish-preview={finishDrawing&&finishKind==='edge'&&id===selectedEdge?'edge':undefined} data-edge-material-value={wall.material} data-edge-open={wall.kind==='door'?String(wall.open):undefined} data-edge-posts={p1+','+p2} opacity={ghost?.55:cutaway?wall.kind==='door'&&wall.open?.56:.27:1}
    transform={`translate(${x} ${y})`}>
     <QuarterEdgeWall prefix={uid} material={quarterFinishes[wall.material]} kind={wall.kind} open={wall.kind==='door'&&wall.open}
      flip={!g.horizontal} postStart={p1} postEnd={p2}/>
@@ -136,7 +142,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   const j=neighbor(i,side*(n>=16?5:1));
   if(j===null)return false;
   let h=groundAt(j);
-  return (home.plot?.[j]??[]).some(piece=>{
+  return (finishDrawing?.home.plot?.[j]??home.plot?.[j]??[]).some(piece=>{
    const joins=piece===n&&h===base;
    h+=rise[shapeOf(piece)]??0;
    return joins;
@@ -171,7 +177,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   }
  };
  const renderItems=(i:number)=>{
-  const stack=home.plot?.[i]??[];
+  const stack=finishDrawing?.home.plot?.[i]??home.plot?.[i]??[];
   const items=stack.map((n,j)=>({n,ghost:false,source:!!(relocation&&i===relocation.source&&j===stack.length-1)}));
   if(relocation&&relocation.source===relocation.target&&i===cell)items.pop();
   if(relocation&&i===cell)items.push({n:relocation.piece,ghost:true,source:false});
@@ -219,13 +225,26 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <button type="button" data-yard-undo="" disabled={moving||!editHistory.undo} onClick={()=>historyStep('yard-undo')}>{t(['取り消し','Undo edit','もとに もどす'])}{editHistory.undoKind&&<> · {t(historyNames[editHistory.undoKind])}</>} · {editHistory.undo}</button>
  <button type="button" data-yard-redo="" disabled={moving||!editHistory.redo} onClick={()=>historyStep('yard-redo')}>{t(['やり直し','Redo edit','やりなおす'])}{editHistory.redoKind&&<> · {t(historyNames[editHistory.redoKind])}</>} · {editHistory.redo}</button>
  {historyReview&&<button type="button" data-yard-resume-preview="" onClick={()=>setHistoryReview(false)}>{t(['プレビューを再開','Resume preview','みほんを さいかい'])}</button>}
- <small style={{flexBasis:'100%'}}>{t(['建築・整地・水辺・壁・部屋設定の確定操作を20回まで戻せます。取引や移動など別の行動、終了・再開で履歴は消えます。','Undo up to 20 confirmed building, terrain, water, wall or room edits. Other actions, travel or reopening the game clear the edit history.','けんちくなどの きめた そうさを20かいまで もどせるよ。とりひきや いどう、ゲームを とじると きろくは きえるよ。'])}</small>
+ <small style={{flexBasis:'100%'}}>{t(['建築・整地・水辺・壁・部屋設定・素材変更の確定操作を20回まで戻せます。取引や移動など別の行動、終了・再開で履歴は消えます。','Undo up to 20 confirmed building, terrain, water, wall, room or finish edits. Other actions, travel or reopening the game clear the edit history.','けんちくなどの きめた そうさを20かいまで もどせるよ。とりひきや いどう、ゲームを とじると きろくは きえるよ。'])}</small>
  </div>}
  {walker===null&&<div className="sa-inline">
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
  <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>switchEditor('terrain')}>{t(['整地','Grade terrain','せいち'])}</button>
  <button type="button" aria-pressed={watering} data-water-mode="" onClick={()=>switchEditor('water')}>{t(['水辺','Water','みずべ'])}</button>
  <button type="button" aria-pressed={edging} data-edge-mode="" onClick={()=>switchEditor('edge')}>{t(['壁・扉','Walls & doors','かべ・とびら'])}</button>
+ <button type="button" aria-pressed={finishing} data-finish-mode="" onClick={()=>switchEditor('finish')}>{t(['素材の変更','Refinish','そざいの へんこう'])}</button>
+ </div>}
+ {finishing&&<div className="sa-inline" data-finish-controls="" style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
+ <strong>{t(['形を変えずに素材を交換','Replace material without changing shape','かたちは そのまま そざいを かえる'])}</strong>
+ <button type="button" data-finish-kind="piece" aria-pressed={finishKind==='piece'} onClick={()=>setFinishKind('piece')}>{t(['床・積層建築','Floor / stacked structure','ゆか・つみかさね'])}</button>
+ <button type="button" data-finish-kind="edge" aria-pressed={finishKind==='edge'} onClick={()=>setFinishKind('edge')}>{t(['境界の壁・扉','Edge wall / door','さかいの かべ・とびら'])}</button>
+ {finishKind==='edge'?EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-finish-direction={direction} aria-pressed={edgeDirection===direction} onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>):
+ finishStack.map((n,i)=>shapeOf(n)<4&&<button type="button" key={i} data-finish-layer={i} aria-pressed={finishLayer===i} onClick={()=>setFinishLayer(i)}>{i+1} · {t(shapes[shapeOf(n)])} · {t(materials[Math.floor(frameOf(n)/4)])}</button>)}
+ {materials.map((name,i)=><button key={i} type="button" data-finish-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {finish&&<small data-finish-cost="" style={{flexBasis:'100%'}}>{t(['交換に使う','Use','つかう'])} {t(GOODS[finish.pay].name)} ×{finish.charge} / {t(['旧素材を回収','Recover old','ふるい そざいを もどす'])} {t(GOODS[finish.recover].name)} ×{finish.refund}</small>}
+ <button type="button" data-finish-apply="" disabled={!finish||historyReview} onClick={()=>applyEdit({type:'yard-finish',target:finishTarget,material:mat,revision:s.revision})}>{t(['素材を確定','Confirm finish','そざいを きめる'])}</button>
+ <button type="button" data-finish-cancel="" onClick={()=>{switchEditor('build');show(false);}}>{t(['交換をやめる','Cancel refinish','へんこうを やめる'])}</button>
+ <small style={{flexBasis:'100%'}}>{finish?t(['新素材のプレビュー中。家具、階段の向き、扉の開閉はそのまま。','Previewing new material. Furniture, stair direction and door state remain unchanged.','みほんを ひょうじ。かぐ・かいだんの むき・とびらは そのまま。']):t(['交換できる層か壁と、異なる素材を選び、材料を確認してください。','Select an existing layer or wall, a different material and sufficient supplies.','かえられる ばしょと ちがう そざいを えらぼう。'])}</small>
  </div>}
  {moving&&draft&&moveProp&&<div className="sa-inline" data-yard-move-panel="" role="group" aria-label={t(['家具の移動と回転','Move and rotate furniture','かぐの いどうと かいてん'])}
   style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
@@ -342,7 +361,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
          </svg>
        }
        h+=rise[k];
-       return <g key={j} data-piece={n} opacity={ghost?0.55:1} transform={`translate(0 ${-base})`}>
+       return <g key={j} data-piece={n} data-finish-preview={finishDrawing&&finishKind==='piece'&&i===cell&&j===finishLayer?'piece':undefined} opacity={ghost?0.55:1} transform={`translate(0 ${-base})`}>
         {depth>0&&base===0&&(k===2||k===0)?<QuarterBridgePiece prefix={uid} material={quarterFinishes[Math.floor(f/4)]} high={k===2}/>:
         <QuarterConstructedPiece prefix={uid} material={quarterFinishes[Math.floor(f/4)]} shape={k} flip={k===3?Math.abs(stairDirection(n))===1:n>=16} stairReverse={k===3&&stairDirection(n)>0}
          joinStart={k===1&&joint(i,n,gy+base,-1)} joinEnd={k===1&&joint(i,n,gy+base,1)}/>}
@@ -357,7 +376,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    </g>
  })}
  {roofView!=='hidden'&&rooms.map((room,k)=>{
- const chosen=home.roomSettings?.[roomKey(room)]?.roof??'auto',finish=chosen==='auto'?room.material:chosen;
+ const chosen=home.roomSettings?.[roomKey(room)]?.roof??'auto',finish=chosen==='auto'?(finishDrawing?yardRooms(finishDrawing.home).find(r=>roomKey(r)===roomKey(room))?.material??room.material:room.material):chosen;
  return room.roofHeight!==null&&<g key={'roof'+k} data-yard-roof={k} data-roof-material={finish}
   opacity={roofView==='solid'&&!walkRoom?.cells.some(c=>room.cells.includes(c))?1:.32} pointerEvents="none">
   {room.cells.map(i=><g key={i} data-roof-cell={i} transform={`translate(${center+40*(cellXY(i).x-cellXY(i).y)} ${236+20*(cellXY(i).x+cellXY(i).y)-room.roofHeight!})`}>
@@ -374,7 +393,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   fill={moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
   stroke={moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
- {edging&&Array.from({length:yardEdgeCount(side)},(_,id)=><g key={id}>
+ {(edging||finishing&&finishKind==='edge')&&Array.from({length:yardEdgeCount(side)},(_,id)=><g key={id}>
   <path d={edgeSegment(id)} stroke={id===selectedEdge?selectedWall||edgeCan('place')?'#ffdc74':'#e89483':'#b6c8bd'} strokeOpacity={id===selectedEdge?1:.40} strokeWidth={id===selectedEdge?3:1} fill="none" pointerEvents="none"/>
   <path d={edgeSegment(id)} data-edge-hit={id} role="button" tabIndex={0} aria-label={t(['境界','Edge','さかい'])+' '+(id+1)}
    fill="none" stroke="transparent" strokeWidth="12" style={{cursor:'pointer'}} onClick={()=>pickEdge(id)}
@@ -389,6 +408,6 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {selectedFurniture&&<button type="button" data-yard-move-start="" onClick={beginMove}>{t(['家具を移動・回転','Move / rotate furniture','かぐを いどう・かいてん'])}</button>}
  <button type="button" disabled={walker!==null||!reclaim} onClick={()=>applyEdit({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
  </div>}
- <small role="status">{historyReview&&walker===null?t(['履歴を反映しました。現在の建築を表示しています。','Edit history applied; showing the confirmed layout.','きろくを もどした いまの かたちを うつしているよ。']):walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):moving?t(['家具の移動は確定するまで建築や材料に影響しません。','Moving furniture does not change buildings or materials until confirmed.','かぐの いどうを きめるまでは そのままだよ。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ <small role="status">{historyReview&&walker===null?t(['履歴を反映しました。現在の建築を表示しています。','Edit history applied; showing the confirmed layout.','きろくを もどした いまの かたちを うつしているよ。']):walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):moving?t(['家具の移動は確定するまで建築や材料に影響しません。','Moving furniture does not change buildings or materials until confirmed.','かぐの いどうを きめるまでは そのままだよ。']):finishing?t(['素材と交換対象を選んでください。','Choose a finish and target.','そざいと ばしょを えらぼう。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
  </section>
 }
