@@ -666,6 +666,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    ember:{name:t(['火花谷','Spark Valley','ひばなだに']),tile:worldCell(2,14)},
    sky:{name:t(['雲の港','Cloud Harbor','くもの みなと']),tile:worldCell(14,2)},
  }[biome];
+ const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
    const snapshot={...s.goods};
@@ -682,7 +683,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
  {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
  <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
- {site.name} · {field.path(cell,site.tile).length}{t(['歩',' steps','ほ'])}</button>}
+ {site.name} · {distanceToSite}{t(['歩',' steps','ほ'])}</button>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>

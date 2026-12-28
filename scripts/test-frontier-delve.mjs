@@ -353,13 +353,14 @@ try {
    await reportView('field-'+region,p.locator('[data-trail]'));
    const target=await p.locator('[data-site-route]').getAttribute('data-site-route');
    await p.locator('[data-site-route]').tap();
-   await p.locator('[data-trail="'+target+'"]').waitFor();
+   // The river detour may exceed 32 steps at 110 ms per tile.
+   await p.locator('[data-trail="'+target+'"]').waitFor({timeout:20000});
    if(region==='grove')await reportView('survey',p.locator('[data-trail]').locator('..'));
    const before=await p.evaluate(()=>window.wallet()[2]);
    await p.locator('[data-site-survey]').tap();
    await p.waitForFunction(t=>window.wallet()[2]>t,before);
    await p.locator('[data-center-trail]').tap();
-   await p.locator('[data-trail="12"]').waitFor();
+   await p.locator('[data-trail="12"]').waitFor({timeout:20000});
    await p.locator('[data-leave-trail]').tap();
   }
   await p.evaluate(()=>window.coastalTrip());
