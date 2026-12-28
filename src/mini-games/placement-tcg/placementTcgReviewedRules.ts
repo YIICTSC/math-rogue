@@ -857,4 +857,96 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "敵ユニットを退場させた時、カードを1枚引く。各ターン1回。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、敵ユニットすべてを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、カードを1枚引く。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
     en: "Once each turn, draw a card after defeating an enemy unit. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun all enemy units. If you have more SP than your opponent after the turn-start refill, draw 1 card. Stunned enemies do not ready at the start of their own next turn.",
   },
+  MTCG_MAGIC_HERO_TSUBASA_BEFORE: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても、敵サポートすべての耐久を1減らす。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, even with tied or lower SP, reduce every enemy Support’s Durability by 1. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_REI_BEFORE: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンなら左から最初の敵ユニットを気絶させる。奇数ターンなら、レーンに関係なく敵ユニットすべてに2ダメージ。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun the leftmost enemy unit. On odd turns, deal 2 damage to all enemy units regardless of lane. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_HERO_SERA_BEFORE: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが10以下なら、このユニットにシールド1。味方ユニットの空き枠があれば、ライフに関係なく敵ユニットすべてに2ダメージ。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): If your Life is 10 or less, give this unit 1 Shield. If an allied unit slot is empty, deal 2 damage to all enemy units regardless of Life.",
+  },
+  MTCG_MAGIC_HERO_REN_BEFORE: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても、このユニットの体力を1回復する（最大体力まで）。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, even with tied or lower SP, restore 1 Health to this unit (up to its maximum). Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_YAMATO_BEFORE: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：敵ユニットがいれば、左から最初の1体を気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、敵ユニットの有無に関係なく敵サポートすべての耐久を1減らす。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): If any enemy units are present, stun the leftmost one. If you have more SP than your opponent after the turn-start refill, reduce every enemy Support’s Durability by 1 whether or not enemy units are present. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_HERO_LEON_BEFORE: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットにシールド1。自分のライフが10以下なら、SPに関係なく左から最初の敵サポートの耐久を2減らす。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, give this unit 1 Shield. If your Life is 10 or less, reduce the leftmost enemy Support’s Durability by 2 regardless of SP.",
+  },
+  MTCG_MAGIC_ENEMY_001: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：このユニットを含む味方ユニットすべてにシールド1を付ける。中央レーンにいるなら、敵サポートすべての耐久を1減らす。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): Give all allied units, including this one, 1 Shield. If this unit is in the center lane, reduce every enemy Support’s Durability by 1.",
+  },
+  MTCG_MAGIC_ENEMY_003: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても、左から最初の敵サポートの耐久を2減らす。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, even with tied or lower SP, reduce the leftmost enemy Support’s Durability by 2. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_011: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが10以下なら、左から最初の敵ユニットを気絶させる。味方ユニットの空き枠があれば、ライフに関係なく左から最初の敵サポートの耐久を2減らす。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): If your Life is 10 or less, stun the leftmost enemy unit. If an allied unit slot is empty, reduce the leftmost enemy Support’s Durability by 2 regardless of Life. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_013: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方ユニットの空き枠があれば、このユニットを含む味方ユニットすべてにシールド1を付ける。空き枠の有無に関係なく、このユニットの体力を1回復する（最大体力まで）。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If an allied unit slot is empty, give all allied units, including this one, 1 Shield. Restore 1 Health to this unit (up to its maximum) whether or not any allied unit slots are empty.",
+  },
+  MTCG_MAGIC_ENEMY_021: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても、相手のライフを1減らし、減らせた場合は自分のライフを1回復する（上限20）。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, even with tied or lower SP, reduce your opponent’s Life by 1; if it decreases, restore 1 of your Life (maximum 20). Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_023: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させる。自分のライフが10以下なら、SPに関係なく敵ユニットすべてに2ダメージ。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, stun the leftmost enemy unit. If your Life is 10 or less, deal 2 damage to all enemy units regardless of SP. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_031: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンなら敵ユニットすべてを気絶させる。奇数ターンなら、レーンに関係なく敵ユニットすべてに2ダメージ。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun all enemy units. On odd turns, deal 2 damage to all enemy units regardless of lane. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_041: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：味方ユニットの空き枠があれば敵ユニットすべてに1ダメージ。このユニットがいる限り、空き枠の有無に関係なく敵サポートすべての耐久を1減らす。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): If an allied unit slot is empty, deal 1 damage to all enemy units. Reduce every enemy Support’s Durability by 1 whether or not any allied unit slots are empty.",
+  },
+  MTCG_MAGIC_ENEMY_043: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：このユニットを含む味方ユニットすべてにシールド1。中央レーンなら左から最初の敵サポートの耐久を2減らす。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): Give all allied units, including this one, 1 Shield. If this unit is in the center lane, reduce the leftmost enemy Support’s Durability by 2.",
+  },
+  MTCG_MAGIC_ENEMY_051: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても正面の敵ユニットに2ダメージ。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, deal 2 damage to the opposing unit, even with tied or lower SP. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_053: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：自分のライフが10以下なら敵サポートすべての耐久を1減らす。味方ユニットの空き枠があれば、ライフに関係なくこのユニットの体力を1回復する（最大体力まで）。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If your Life is 10 or less, reduce every enemy Support’s Durability by 1. If an allied unit slot is empty, restore 1 Health to this unit (up to its maximum) regardless of Life.",
+  },
+  MTCG_MAGIC_ENEMY_061: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら敵ユニットすべてに1ダメージ。その後、敵ユニットが残っていれば、偶数ターンでもこのユニットの体力を1回復する（最大体力まで）。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the start of your turn, once per turn for this copy): On odd turns, deal 1 damage to all enemy units. Then, if any enemy unit remains, restore 1 Health to this unit (up to its maximum), even on even turns.",
+  },
+  MTCG_MAGIC_ENEMY_063: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、毎回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても敵ユニットすべてに2ダメージ。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (each time your turn begins): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, deal 2 damage to all enemy units, even with tied or lower SP. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_SHIZUKU_VACATION: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンならこのユニットに刻印を付ける。刻印があれば、端のレーンに移っても敵ユニットすべてを気絶させる。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Rush. This unit can attack on the turn it is deployed. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, mark this unit. If marked, stun all enemy units, even after moving to an outside lane. Marks remain on the same copy during the battle and are not shared by other copies. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_HERO_SERA_VACATION: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（自分のターン開始時、毎回）：敵ユニットがいればこのユニットに刻印を付ける。刻印があれば、敵がいなくなってもSPを1得る（上限8）。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (each time your turn begins): If any enemy unit is present, mark this unit. If marked, gain 1 SP (maximum 8) even if no enemy units remain. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_SOMA_VACATION: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このユニットに刻印を付ける。刻印があれば、SPが同じか少なくても敵サポートすべての耐久を1減らす。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, mark this unit. If marked, reduce every enemy Support’s Durability by 1 even with tied or lower SP. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_RIKU_VACATION: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン開始時、毎回）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも通常のドローに加えてカードを1枚引く。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (each time your turn begins): On odd turns, mark this unit. If marked, draw 1 extra card in addition to the normal turn-start draw, even on even turns. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
 };
