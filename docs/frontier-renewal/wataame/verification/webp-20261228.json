@@ -1,0 +1,3401 @@
+{
+  "source_branch": "wataame/frontier-props",
+  "source_commit": "c75565578db51a9373fef805edf22c7dbfbb1f8b",
+  "main_commit": "cea05c8e58919e781c9e176b3501a27c54dc3fb9",
+  "candidate_commit": "730f841c04477ea497c43bce9024b5ea2d70a974",
+  "note": "Conversion alone does not constitute gameplay integration. Candidate CI failed; preserve originals. Generated deployment files correspond to Codex canonical output convention but no changes to shared code or registry. Latest candidate is not automatically registered.",
+  "summary": {
+    "all_versions": {
+      "files": 102,
+      "png_bytes": 126412783,
+      "webp_bytes": 93876602,
+      "all_rgba_identical_count": 102
+    },
+    "latest_candidates": {
+      "files": 75,
+      "png_bytes": 93089990,
+      "webp_bytes": 69037096,
+      "all_rgba_identical_count": 75
+    },
+    "main": {
+      "files": 55,
+      "png_bytes": 68821219,
+      "webp_bytes": 50962700,
+      "all_rgba_identical_count": 55
+    },
+    "candidate": {
+      "files": 64,
+      "png_bytes": 80381575,
+      "webp_bytes": 59456368,
+      "all_rgba_identical_count": 64
+    }
+  },
+  "files": [
+    {
+      "id": "wt-000001",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000001.png",
+      "source_sha256": "830c2c1211ea46ac06cfc2778529a509f48a86432fadf46633fb763ebb7a27f7",
+      "source_git_blob": "ede296db49b3b2bee4bda9b45ca87d747fe3bdcf",
+      "metadata_git_blob": "33abd3ed2a70c34cb7bbc2ccbf5da71320967851",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000001.webp",
+      "webp_sha256": "ab7c0dd0ca84793de9d6780d294b581dbecc64683af77029fa17d2755f276457",
+      "png_bytes": 717143,
+      "webp_bytes": 540678,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8771929824561403
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000002",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000002.png",
+      "source_sha256": "6679ee70739387963c7fb38a8012dab7be057ec49d7617ee8a38cbbde410fc83",
+      "source_git_blob": "5bedd9ecb826f2673946efec385de4bc4243386a",
+      "metadata_git_blob": "6ec9aef1b3f8dbcb73539c5bb9d2a825bf54d420",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000002.webp",
+      "webp_sha256": "6ab1dcc623c08990e24f467dbb176b1fe8742f23418728a3b7dbff397d0bce87",
+      "png_bytes": 1275762,
+      "webp_bytes": 931730,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000003",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000003.png",
+      "source_sha256": "0bbcce5d6c50cb9ab8ac2b167907eb0f3f2b354780d70f968bb835552961d3af",
+      "source_git_blob": "44c7d08eadc1440ef3f484c4439d85babc8748bc",
+      "metadata_git_blob": "e0fdb82cc54046899384518f446704214e1dac43",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000003.webp",
+      "webp_sha256": "744155c22b4cfb6676a2640ad1f54fe418c4d0c39b1c522e750668e1e0a2e9d5",
+      "png_bytes": 1252509,
+      "webp_bytes": 950298,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8771929824561403
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000004",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000004.png",
+      "source_sha256": "45f47176d4eb5feeb151b26049e14515af0b6b659d16c7bc69d208f237b1f06b",
+      "source_git_blob": "5682d364cef3b90bb013f08228dba6bdaaa9d9c1",
+      "metadata_git_blob": "c4e86adc8281b5a6273de7c8cab9fc0e8591a4b3",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000004.webp",
+      "webp_sha256": "1e5f4fd650149411a8a4c69192b14a08cbf0d6a7f5c267f02e3b0a3da748999f",
+      "png_bytes": 1447089,
+      "webp_bytes": 1093046,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8293460925039873
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000005",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000005.png",
+      "source_sha256": "0766ca3ef9facbca304799856d88a4e6d668dcc074102aeeecac3b7019b8909d",
+      "source_git_blob": "b1c7c0dd0b601f29c75373d6cc76749a7a9a6e20",
+      "metadata_git_blob": "d92bb86f4f4f3ebb7ee3128ff12bbf24440078eb",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000005.webp",
+      "webp_sha256": "7a089ee6f0b8ff4b1e1358cc13b7cd94b7e2b9c39b7bf7bfe461049737a4283d",
+      "png_bytes": 927721,
+      "webp_bytes": 687594,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7655502392344498
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000006",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000006.png",
+      "source_sha256": "46ce639c8f04a7e34944fd7d6eaa490a14bc0fe388e984ef17d07cfe40a29471",
+      "source_git_blob": "c18ea036052f99955c9b73c1f1b4bf7bf916b02f",
+      "metadata_git_blob": "9871fb08ce4f48639e80a21fcedb433d979d803b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000006.webp",
+      "webp_sha256": "b9db02aee959924204eaa97decb14b15bb9466953a802a8923b7d000bba8ce49",
+      "png_bytes": 1083927,
+      "webp_bytes": 792408,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8771929824561403
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000007",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000007.png",
+      "source_sha256": "7bb0e49db8f829472868032300c45c92562b3c069a41423802e924e3d51149fe",
+      "source_git_blob": "b2d970a073fbd5990701598abbfe00bb7c703f77",
+      "metadata_git_blob": "c34b49ac47ddaf5c256c21e91d6d80403b74dbab",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000007.webp",
+      "webp_sha256": "16b5bdf47cbf3848f7c6e5b80a99b1583797b47364138625e2459810023fb9e9",
+      "png_bytes": 1628667,
+      "webp_bytes": 1224422,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8213716108452951
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000008",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000008.png",
+      "source_sha256": "5cd46a3fb2d9ec3d4e24a17355360e43c1a9535350f64ce309999f8e900e5728",
+      "source_git_blob": "b5e03bf751c97af74631164107c83f602f938337",
+      "metadata_git_blob": "e80f30a55ce232d8057acb904e55a5c67d61efa1",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000008.webp",
+      "webp_sha256": "486a68f645c18687fa070a900de9ced3e7859abdaf5e1820ba89a1c7012b6edf",
+      "png_bytes": 1502244,
+      "webp_bytes": 1100340,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8213716108452951
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000009",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000009.png",
+      "source_sha256": "f3ac755aaeb2cde3d3072a2c6a288493588417816ec1c51b6c0c0230a1cf6b64",
+      "source_git_blob": "6d5b631bd9e3cc3a374b2eaace88049a366b1aa0",
+      "metadata_git_blob": "6569d4e63ddbe11a5c8af3523af7309923ed4552",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000009.webp",
+      "webp_sha256": "9f4eb235611212ce8a489e8e1055f8ad777e0af5b479775c9f7a32124c6f25ac",
+      "png_bytes": 1041347,
+      "webp_bytes": 739652,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7543859649122807
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000010",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000010.png",
+      "source_sha256": "d90dfe70306006eb9c6be0e97b65220f1f98a3ef0cf3e4b39e6ede3825a351de",
+      "source_git_blob": "a73f991d655641db57b7ad18d026f594ba5079a5",
+      "metadata_git_blob": "ade3cd7cac0aaf15096397dfa25fbc13757d8a52",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000010.webp",
+      "webp_sha256": "fb34caaa6159c168727c43ec1c8835f9c06bf3ccd6abee85c505041a07d0a02f",
+      "png_bytes": 1539229,
+      "webp_bytes": 1150408,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8452950558213717
+      ],
+      "footprint": [
+        2,
+        2
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000011",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000011.png",
+      "source_sha256": "bc8a7245e398f357adde0eac850b5811b345886fc21f0761e05da7e4bacd706b",
+      "source_git_blob": "016d93b1e05942e91f245b84f2ddcbba269366e6",
+      "metadata_git_blob": "32aef39050a532c162871bbb36f3fd1c71aba087",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000011.webp",
+      "webp_sha256": "81d6dcae0ba632603897680ff8f5bcab008152b94aa3c6d217575a428d108228",
+      "png_bytes": 1474457,
+      "webp_bytes": 1161476,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000012",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000012.png",
+      "source_sha256": "80a2996df142899e31af90951c12f86db7a0f2052cee1e8f4478413ea554038f",
+      "source_git_blob": "9c6679ca9e6e3cd73cdb37484de933f5ef293f49",
+      "metadata_git_blob": "3846055f5e532df9b517055e1586b8f14803ba61",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000012.webp",
+      "webp_sha256": "f67f5071114f89758b6a7e29354a9690069887826b141b36bcd6a50532519532",
+      "png_bytes": 1097895,
+      "webp_bytes": 796810,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000012",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000012-v2.png",
+      "source_sha256": "2a987a984cc5314e941186142367e6b08366dbb70c19601eee851ac7ed9531bf",
+      "source_git_blob": "7728b518900bb2db6cfcd51be1ae11a75d5e5652",
+      "metadata_git_blob": "487a089824aed23c2e2c3dcbf3447b5d48a97a53",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000012-v2.webp",
+      "webp_sha256": "3bd08b35ae44ff01b20daca4a6b6778148246fe00a50cd155f41917f3ea35efc",
+      "png_bytes": 1034435,
+      "webp_bytes": 768654,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7416267942583732
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000013",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000013.png",
+      "source_sha256": "b2ceafea02de5410b84f2d0f7c5f31db23c663342e83845e7920715d30911aed",
+      "source_git_blob": "ac40373dc6cd88e0cd8b46abb0ecc1b35fe370b3",
+      "metadata_git_blob": "6c3ba9c3eec38963a7d47527d0ef25b7fa49d1be",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000013.webp",
+      "webp_sha256": "89bfa24687d0cd751d60a30ed4ca4a3b92bcc5af4cbe6ecfebfc2fbadc99e384",
+      "png_bytes": 1018631,
+      "webp_bytes": 803116,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8771929824561403
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000014",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000014.png",
+      "source_sha256": "737c30e6897e4c9359a90ca48bcbe7f3ea39006de0518c6f05ae8d52c5fb075e",
+      "source_git_blob": "cfd67a47a15523ace737322a034a066dd535d204",
+      "metadata_git_blob": "1dbbcffda4b2c132eb9e04f02c42b6005e4f8821",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000014.webp",
+      "webp_sha256": "33f5d08dc077a7b10486391cb3c4549efc5a23a9e1734a1b8afd7bbecf163a9f",
+      "png_bytes": 727275,
+      "webp_bytes": 530950,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7655502392344498
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000014",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000014-v2.png",
+      "source_sha256": "f037bcc16ea7aa9ab44d7fc9e07af6551cd88078788ef6cd6980f3a12317ff8e",
+      "source_git_blob": "c7ace453e39ce68799761617629818db21be7457",
+      "metadata_git_blob": "e65aa9e61561cb9aa19c63bedadf596938a146b0",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000014-v2.webp",
+      "webp_sha256": "a33eab6880ffdc190ba36a87de47cc202c91c48255d01eb94b3dca748aa94297",
+      "png_bytes": 1397886,
+      "webp_bytes": 1030142,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.6858054226475279
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000015",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000015.png",
+      "source_sha256": "3fcdd874661e9413b2a529ad862a7a9c86890f413ce977ecae7e3ca3e4228164",
+      "source_git_blob": "0fe230e89e84aac0809cd5769f7c3910122ae6e2",
+      "metadata_git_blob": "f82b48cafc6740222cc8272b917f4d382a053409",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000015.webp",
+      "webp_sha256": "6d0a8c42cb622fa52e3200cffd787bc22fd46e60adadf6b8c886498427a339f6",
+      "png_bytes": 1752938,
+      "webp_bytes": 1239390,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8070175438596491
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000016",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000016.png",
+      "source_sha256": "58f49ec2fcbe9a567bb1b54be4b310f5ba57286bc40f3a8ff783a50bd9d7cc44",
+      "source_git_blob": "680d384821137bc79acf21c290efef8480cfb5d8",
+      "metadata_git_blob": "fc96a01287022a0e3682d9b79fad6df1e9a90c64",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000016.webp",
+      "webp_sha256": "87109dfe897b987ec8cda59d12abc932a3a1636f52899ec85793ce53eb8ad018",
+      "png_bytes": 970276,
+      "webp_bytes": 703604,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8133971291866029
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000017",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000017.png",
+      "source_sha256": "bdf9313bd53717a925f826babbec48b52a0f5f8e9c5c99f629aaf2493edf7e62",
+      "source_git_blob": "7bc7aaa57c28b3e24f1940c1f6117d26b69fdb99",
+      "metadata_git_blob": "e4cd2b2d0776978e93f8509132a1696d9a1df43b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000017.webp",
+      "webp_sha256": "32e5f429ddcbf094758c2cc86074ef7666394c57153fb6d61c831467d727c0d1",
+      "png_bytes": 1788976,
+      "webp_bytes": 1317758,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8133971291866029
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000018",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000018.png",
+      "source_sha256": "030a31ceab57e28bbf74a8e9bf635fef733bc9d6b93f0c27ee610f6b4112b8d4",
+      "source_git_blob": "613aefe838fc973583fa9894ba315b8bb0a53681",
+      "metadata_git_blob": "891405843b10fba715a11d901368073acb7ec56a",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000018.webp",
+      "webp_sha256": "fca9a57b2bfa29b7efda87bc48f0527e9b5c4073bc73ad499f45ebd08bb33fa5",
+      "png_bytes": 1387776,
+      "webp_bytes": 1020392,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000019",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000019.png",
+      "source_sha256": "eee7c3646b38af5e7ae48c25b40614a9715b428b3227217cb0a56cef1ba6b44a",
+      "source_git_blob": "7fffdc7afcd83c83fc4ec48e14da6773082cb3d3",
+      "metadata_git_blob": "c46d7ac26ac3ab7d81ccb45ed3c2f33a0bde0e96",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000019.webp",
+      "webp_sha256": "7c47a8c34ca75012e96b80bb54109d7b43c64655cff5914b067ede7d91397cc3",
+      "png_bytes": 1327295,
+      "webp_bytes": 1029282,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7017543859649122
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000020",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000020.png",
+      "source_sha256": "04ddf04311558dcc089a5d9d4386ece37e1be4d774a5ee6ae72011a57e7bdb19",
+      "source_git_blob": "466b5f25d887af56e4c1ce07249682740684c80f",
+      "metadata_git_blob": "c0977b0af2968ec631f6dca0212d40a09e2f2f2b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000020.webp",
+      "webp_sha256": "129037db02e0f17f94ea17b67b7ddcc79ce9dbe0522adf7d623de5535af0d10e",
+      "png_bytes": 859777,
+      "webp_bytes": 650490,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8325358851674641
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000021",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000021.png",
+      "source_sha256": "4850b2874b1d94f9ca8fa0d16f083c21df665230c503ee6d842a7182dcd01d64",
+      "source_git_blob": "ab1f44f43f8c455baae44ddaa790ba55f615c021",
+      "metadata_git_blob": "09ca373dc90ae9acdc12af7d278b3dc0a265cc5a",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000021.webp",
+      "webp_sha256": "ad27c26fbf6443b63ae84dce350b64266500189166ed28dde15f2e00cde58ab6",
+      "png_bytes": 1130306,
+      "webp_bytes": 935276,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000021",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000021-v2.png",
+      "source_sha256": "868efadfe7123477d808d370c24bdef9175d223fd865f8f98a1467dfe03ab19d",
+      "source_git_blob": "63f22778b31d60017b9a56c78b545f8d106e1cf8",
+      "metadata_git_blob": "74c28058eb45533fb1e57f4693f55b66173289f5",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000021-v2.webp",
+      "webp_sha256": "87766f1ee3df55c8e23164590eaf8ffafbd39034fc34b6b6ab52521b79d10561",
+      "png_bytes": 1052784,
+      "webp_bytes": 810718,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000022",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000022.png",
+      "source_sha256": "9fad2dc5d37196e31f73de327cbd05156fb19d216331e1e5cf2b9aca81118d12",
+      "source_git_blob": "652f84700df0b05feacb1ffcf36b6c7009562907",
+      "metadata_git_blob": "105bfdc234d8adee4f1c1ccb8e492e035c7973a8",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000022.webp",
+      "webp_sha256": "795491053cf94dcdfc218c10c99badda4dfdc35800c102ca13210969862eac0d",
+      "png_bytes": 1020529,
+      "webp_bytes": 749800,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.773524720893142
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000023",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000023.png",
+      "source_sha256": "75a93d3e584383635b0f3f31b65eaf62e3383b7fa61ac199ceac9b7abf94d942",
+      "source_git_blob": "a7686a8ff30bf4aba26128739adf907aabcdd9d6",
+      "metadata_git_blob": "42b40f57365c42e698d0f823edecdf9a3ecd5b42",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000023.webp",
+      "webp_sha256": "0fa465204a0ccfa75e34811d64c56c8be04f169c97423c152985e183ebdaaba9",
+      "png_bytes": 1242390,
+      "webp_bytes": 878458,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.759170653907496
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000024",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000024.png",
+      "source_sha256": "70336cf4f2305f6c3e38eca0b5948ea681357347a4e28e8d6da8ad53deb17ec8",
+      "source_git_blob": "e1d86796446c20887c2596970c632e961cf44429",
+      "metadata_git_blob": "fb308993b7020f63774c2a8d31ed9f9ea8e09094",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000024.webp",
+      "webp_sha256": "8e01288a42a22213db8a6e646b9f65b6a0e7105339d8e031b8bd436ad09d9e70",
+      "png_bytes": 1497400,
+      "webp_bytes": 1085550,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000024",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000024-v2.png",
+      "source_sha256": "76927fede8addab0d99d19cc70d2d71e58b5f2691310686a0330600456f06c2c",
+      "source_git_blob": "25415a53e64d4333f552008b6d687fb3a191d218",
+      "metadata_git_blob": "ba594b7982ab725a732b1e71d32d7f6e92a373a5",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000024-v2.webp",
+      "webp_sha256": "39855de665a8ebf1e1c4a7f38d2e2a918b547e09765215fd1ee0727efdd7f197",
+      "png_bytes": 1261080,
+      "webp_bytes": 885162,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.733652312599681
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000025",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000025.png",
+      "source_sha256": "a0aeac05475b5b4dcffcc3fa72876cb0fb29cea69cf3ac3192917906ad4bbe9f",
+      "source_git_blob": "f41d51cead7f2c7e4f003d8fb283e86bddf9d0e9",
+      "metadata_git_blob": "56050e55f938832039a9a70f1bede10d35b7bf3b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000025.webp",
+      "webp_sha256": "f5dc7fe4785ee37c41ece670e9fc5fec1bc8790cc74cfa01f2a54ec19d22c35e",
+      "png_bytes": 928229,
+      "webp_bytes": 656844,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000025",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000025-v2.png",
+      "source_sha256": "ad774942745450037239d4120e4d1b57b3a8fee950d25572bc16b4466ff6d051",
+      "source_git_blob": "cc89e48db08fa00e2073355998bb1cd3db62f3a2",
+      "metadata_git_blob": "c187b8fbe1a141e9647fce50f27f16b8ce12b41f",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000025-v2.webp",
+      "webp_sha256": "caf09c4269d94e36f077791440f683f6afcb4fe0f842ba54929e2c9c3e3dace3",
+      "png_bytes": 1518253,
+      "webp_bytes": 1073840,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7878787878787878
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000026",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000026.png",
+      "source_sha256": "f488f7b7dc103fcf9d16b98f5d65d76bf925095d4fe50a5cf819e39603ef12e0",
+      "source_git_blob": "925d2cd0fceac0f462f3337b7b5c25aeabf780fd",
+      "metadata_git_blob": "fcba2b953dc789ea8b7ff7690a69259ab8843141",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000026.webp",
+      "webp_sha256": "eec01274dd3e01508c23a1170b939557cb9faadc9578a1cc8106d0abe0aeecaf",
+      "png_bytes": 924739,
+      "webp_bytes": 719264,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000026",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000026-v2.png",
+      "source_sha256": "1140c46d779b050219061d91f05474d7f654b0a10c0cbf7f7ec20cec0707a2b7",
+      "source_git_blob": "39870bc597221afd5ee33e3f6df4f7ec0cb2cac0",
+      "metadata_git_blob": "c936bdf6405e64ca38998a692ccb105e8d293bd2",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000026-v2.webp",
+      "webp_sha256": "f407ca6cbcd8db916d36051ad395e58d760d2a868ec4214f40600bcde6aa6183",
+      "png_bytes": 1051660,
+      "webp_bytes": 770336,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.810207336523126
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000027",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000027.png",
+      "source_sha256": "5299a20bafc44ee4e251c53f2a6b13ae5296fb6f475f53dc3752357502ec24de",
+      "source_git_blob": "4b7cac14490457cf10a78a4d4b56403d56fd788e",
+      "metadata_git_blob": "e63fb74a3f11130298448f82d09d0dc63ae5df88",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000027.webp",
+      "webp_sha256": "e955c74c47a6506cc2b1bc21ca6c21f7ae9b7492f2e42071b46fcb4e71041668",
+      "png_bytes": 1180516,
+      "webp_bytes": 834188,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000027",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000027-v2.png",
+      "source_sha256": "6e4a74cf99aa03c9a806e2ea755c36eb9d34b16ae9d5f797d1075cbe15e171a6",
+      "source_git_blob": "bca065947922a2a42a4384b4238454389ed7502d",
+      "metadata_git_blob": "40780a4c51934bb1e01e84daab78a2273619df2d",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000027-v2.webp",
+      "webp_sha256": "df0296e7c7b65f0f65db832d37e47aa2333f776a0471d53cfaa70ae0419bc0ad",
+      "png_bytes": 1547281,
+      "webp_bytes": 1124078,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7017543859649122
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000027",
+      "revision": 3,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000027-v3.png",
+      "source_sha256": "7c0bef11a1c4cf660baa4a94cd16160b8ca1d7e0fc4add97c1b7e78b4275aadd",
+      "source_git_blob": "b29265c76a4f64f3f08f57857a52f6ddeced3dd8",
+      "metadata_git_blob": "72747495298db8927458ef3f48f2c83e4f9ab9e3",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000027-v3.webp",
+      "webp_sha256": "48dfeecd212f2551e751ff70672d065295f1d9f0922f489797cd3ea4e8111735",
+      "png_bytes": 1343917,
+      "webp_bytes": 959600,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7256778309409888
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000028",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000028.png",
+      "source_sha256": "ec73f55b506f3f0721219f9d6388b9cd57bc5fc45c5dde8431dec56401e00e16",
+      "source_git_blob": "dabcca1eab2659af7a9265e0edc893e3dda2a73b",
+      "metadata_git_blob": "e8c0b2803d3e32e9eac9e04494216a344a7c117f",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000028.webp",
+      "webp_sha256": "ef4aa3b2f8279d9de4bf9e469c7d353e519ee699ebc998e8e1a1528286b7bb70",
+      "png_bytes": 1776976,
+      "webp_bytes": 1249184,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000029",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000029.png",
+      "source_sha256": "25faa8051228bce37040616fcb1ec2c0a053df1638dd502f8af771fc53ea9122",
+      "source_git_blob": "f6907105dab4fe5e1f5acbbc078b8d41d1daf21d",
+      "metadata_git_blob": "7e5530da19a05891d4cc2650971263d843487439",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000029.webp",
+      "webp_sha256": "3f1252a5452515bb47dcd7578a25a2704a2bdf252ab76c04cb0eac56f51b37b2",
+      "png_bytes": 1434137,
+      "webp_bytes": 1043534,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000029",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000029-v2.png",
+      "source_sha256": "98ef51311873c2818037085e8a9666530e43604acea57d9496971909d28983ef",
+      "source_git_blob": "505251da9367a0c7187b6e98f2d22ae019d075a3",
+      "metadata_git_blob": "a7efe575f3db5c3df3b4da0bcdef0925d967377e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000029-v2.webp",
+      "webp_sha256": "5e231f8a261cb98de4bbbe1a7e4c4f8ea709fa7c13f78f7f2f3bbfc619b6d36f",
+      "png_bytes": 1827714,
+      "webp_bytes": 1379096,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7432216905901117
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000030",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000030.png",
+      "source_sha256": "6ed88824cd9333d7e5dd38e6c9ba2bc265f12234c386b239877810357b1d555b",
+      "source_git_blob": "1c00d9632ae2083b4587fd3d7cbaf0f615fefe77",
+      "metadata_git_blob": "a5d96177a00414d7bd3d43fce09bf84e36769d88",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000030.webp",
+      "webp_sha256": "b310748931228161bc82c3695a45b3480fc43a89f0c1d79e7aa0808a9dfbac9d",
+      "png_bytes": 676802,
+      "webp_bytes": 499208,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7607655502392344
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000031",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000031.png",
+      "source_sha256": "211b6eb4cc2e3863cebd53fec010ce1a62ac436e25d0ff883f03fdbef627806e",
+      "source_git_blob": "a6cda585597c539649e27331ce51eed7a4241388",
+      "metadata_git_blob": "ea8114d2f65115bbf7d02f495e1c97333498cefe",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000031.webp",
+      "webp_sha256": "ff63daa9aed7d18f13459c0bccf10c2b5764ac1a05ccf8cd698585872bbc5c06",
+      "png_bytes": 1409597,
+      "webp_bytes": 1057988,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8054226475279107
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000031",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000031-v2.png",
+      "source_sha256": "2349904ed7fcdae21043268809ba0fa7263d16ad7cf68db9a30cac50f2c59849",
+      "source_git_blob": "3fcf0e3ccfb7a146158d83c91bd7d9222da0e45c",
+      "metadata_git_blob": "910fe838da413fcb7e16f35b84bdcd55b8f038ec",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000031-v2.webp",
+      "webp_sha256": "f53e5d0eb0032e76df5bf6033e3b0a69bcaf886ff0446ecafec0c76421cad91a",
+      "png_bytes": 1711888,
+      "webp_bytes": 1275122,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8149920255183413
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000031",
+      "revision": 3,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000031-v3.png",
+      "source_sha256": "bb6091979f223388731650157afa3050b318e021fef0cefd8f468b43d214a761",
+      "source_git_blob": "a9563128e0de5d739719fdeb454196eadad84bd2",
+      "metadata_git_blob": "b528f40b1180da6d37a3e8b2c0de6647a360418b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000031-v3.webp",
+      "webp_sha256": "2dd93516e35627a0df73b5fd55ec97c6f4ae710ed066980d6a0c767e883002d2",
+      "png_bytes": 1564838,
+      "webp_bytes": 1106410,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8325358851674641
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000032",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000032.png",
+      "source_sha256": "86ea22157fcf777155658250a820cc30c4f326643bd89935f2b8efe911149bdc",
+      "source_git_blob": "4ba0de96d572bd3665bb96a458e5c5b0433bfb7f",
+      "metadata_git_blob": "9e22cf706fbee933c344df9c29c48d99e4c20f99",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000032.webp",
+      "webp_sha256": "c44560a03112dc088a92fd64100d8aa79448ed8f844c938210f65432a11277cb",
+      "png_bytes": 1488602,
+      "webp_bytes": 1084488,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000033",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000033.png",
+      "source_sha256": "dcd933f2363e8dd1ee4151243bd5d46ff3466b7f1020061411d34514b1d5ad2f",
+      "source_git_blob": "1f68fd183f055491ed2c703e2d03632a857713bc",
+      "metadata_git_blob": "45caa9bc3819185f7745f49b52435e96c6cdc0e8",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000033.webp",
+      "webp_sha256": "9e3e42f9a2bd2546ddf2e29ce6a1b3d2d1a2caf7fa6737b12a90e7a9ca75e8df",
+      "png_bytes": 1597998,
+      "webp_bytes": 1204500,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8532695374800638
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000034",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000034.png",
+      "source_sha256": "c17a234c1847aa70365b588d28ba2b71f30b20820b4a7b6b3d555a12558d16b3",
+      "source_git_blob": "71105a86fa692d39b23a1bf263491004303ce8d6",
+      "metadata_git_blob": "48e9599f4eb7db7220d5081368d2621dd839bb8e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000034.webp",
+      "webp_sha256": "3faa15d77b2cffea7916093f91497ae622b67d86d3404d43866e55422056a701",
+      "png_bytes": 1216429,
+      "webp_bytes": 902568,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7256778309409888
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000034",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000034-v2.png",
+      "source_sha256": "0e9e559a12d94fa9de62342008d3c7189052fb9938cc8608673ec38bf656fd38",
+      "source_git_blob": "59b1a00a6d7d36c866c915c8372d5fe1c88a9009",
+      "metadata_git_blob": "d5806de17ee6efe67e01ff3ba7ef89f69a4378ef",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000034-v2.webp",
+      "webp_sha256": "ab0167afe53138b985b07318babb0d9a0e0b423d499f1deea08e6f70f500d47a",
+      "png_bytes": 1266009,
+      "webp_bytes": 939312,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7416267942583732
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000035",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000035.png",
+      "source_sha256": "739c1fac0c83b57b544682b29da1e36980ea6289b9670ae10f03b49b45e01944",
+      "source_git_blob": "7bd5e0cee1bb06bc4cfa903f67daeb2510157dbf",
+      "metadata_git_blob": "dc51792f708cf41eb9b33c69080961f59ec9d714",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000035.webp",
+      "webp_sha256": "0bfc75ba77a6feb42c43d160d4798255f2a5a06362f6d2951c0c854de8fa7e33",
+      "png_bytes": 1508770,
+      "webp_bytes": 1105042,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7177033492822966
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000035",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000035-v2.png",
+      "source_sha256": "65b38bb45ba03e297f6e8911047a2a8c6a3fa49fc845a7eec506c6a10439b7a1",
+      "source_git_blob": "4e220a7cd5e08804618241a4dd0eb601f992a8e2",
+      "metadata_git_blob": "7677692175eb31e243a92633e02a41804792f32e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000035-v2.webp",
+      "webp_sha256": "a50e70348f049e52c2f5ca2f727f1b2db50f0b10e6d5aed318dcefbcb87b1a93",
+      "png_bytes": 1436612,
+      "webp_bytes": 1020386,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8293460925039873
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000036",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000036.png",
+      "source_sha256": "6fb65493f9d4e353a1808d046f0f2408275e6f4bbc4bc58d6f7085fa5459cffe",
+      "source_git_blob": "40d12a4b345fd582bf286ba57c5e5c9e910025d3",
+      "metadata_git_blob": "8a3cc8eb7c23c1559ad5a4b7116d7f335fe692ea",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000036.webp",
+      "webp_sha256": "0dcd057b8d20fc8569bc30b75025a754f345030e87453f4eb3c743db3811b19e",
+      "png_bytes": 1083121,
+      "webp_bytes": 817594,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7862838915470495
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000036",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000036-v2.png",
+      "source_sha256": "c812af4b85b65063f2d8bfc76288afa7948b2679b178f97222a2b3d799e37e4b",
+      "source_git_blob": "4527e9b1bdd23a6a0671474bf682fdbcc53a2e34",
+      "metadata_git_blob": "7ef4ef4b34f3ca3ecc7e3a279927cf131da35749",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000036-v2.webp",
+      "webp_sha256": "7acc9d0269fd31adf47e22f7884c24a83238ff1e3dd97e924f10922c9b155eb9",
+      "png_bytes": 1064871,
+      "webp_bytes": 793276,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7496012759170654
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000037",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000037.png",
+      "source_sha256": "6424e74d513ff94b8d75b587a0bf364357aea0f0d7bb21ca174cb6882c0bfc15",
+      "source_git_blob": "fc5401c4ae36b91b289f51a0f87c8b6dd274c38c",
+      "metadata_git_blob": "c4087704cc3cdf82c263ab23a0ad59a1cec430fa",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000037.webp",
+      "webp_sha256": "6f71753deae0ace5ea1d0a18e6823dc9d8f1b382ca0a5d1d3f38b04a6f023efa",
+      "png_bytes": 1068099,
+      "webp_bytes": 823854,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000037",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000037-v2.png",
+      "source_sha256": "00d48cbef1564558baceda1ed3a414e14996371aa7dcfbb97f742c84859a3c49",
+      "source_git_blob": "680dc82ad2d94a1b28426f4955719e745660862d",
+      "metadata_git_blob": "1ba791f1cd7199be43c5dcf03c9bb97daebccade",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000037-v2.webp",
+      "webp_sha256": "4fc406b812dea447f4ce898b3ec5dcc4252f5b05c814119f26ea8b434bc6a8ce",
+      "png_bytes": 1303443,
+      "webp_bytes": 903240,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7256778309409888
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000038",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000038.png",
+      "source_sha256": "f5bd11fde14fe0defa921243509afe3fd3cbc908f6a19311f1a4498efc911b81",
+      "source_git_blob": "6a46cbf2b8b7579e5afbbb489f3c52b67ebc9ba6",
+      "metadata_git_blob": "4caf00a06dbb5364fa14669867c95a513db21f3e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000038.webp",
+      "webp_sha256": "00e63653d23b65a9eb9a15affe6c1eec50ca06f4bed54de41957c40fc7f42f8c",
+      "png_bytes": 1185056,
+      "webp_bytes": 871670,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8213716108452951
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000039",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000039.png",
+      "source_sha256": "a88509cda4db80becf88791b25df086f222f8765bed01160fd08bacd9bdbcdf1",
+      "source_git_blob": "37f6476a030b67809dc76582c1445bc4d542513b",
+      "metadata_git_blob": "d6c8f3c187fd93eb85824d275ac3ddcf5e8f023b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000039.webp",
+      "webp_sha256": "073756dc4ca8dd46d37edc343986e4c13c7eb9668f8bce7408d774a3410bc971",
+      "png_bytes": 938987,
+      "webp_bytes": 715598,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000039",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000039-v2.png",
+      "source_sha256": "0a5d737e445f0f8e376e85a5fda6ecaafbbe8c1f4e93d2cf31b6d63d25e2bf57",
+      "source_git_blob": "788c9b4478ca8c16b7ceb2570a9b22c5bcb901fd",
+      "metadata_git_blob": "1886f9ee1ff9a6ebb49e8c925c145a1e2477a9a5",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000039-v2.webp",
+      "webp_sha256": "0aeb1cf6c2f71b687e861428fb9453e3627454bc185dcb83b8762bda2bc113af",
+      "png_bytes": 1274084,
+      "webp_bytes": 954376,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7894736842105263
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000040",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000040.png",
+      "source_sha256": "118f6c0f8df291a0cec8adacf41667b8d5c3ab155a9cc74e95bb45b262e39a9d",
+      "source_git_blob": "bbe2073450a8904129c50db98638651e583cdb53",
+      "metadata_git_blob": "141251541c8f11a73d338d7765a50b27036cdef6",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000040.webp",
+      "webp_sha256": "13dddaf884f9a1b2b835b10cdda59fbff0e45e253cf922ec25b8955266c7e902",
+      "png_bytes": 1456332,
+      "webp_bytes": 1092710,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7496012759170654
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000041",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000041.png",
+      "source_sha256": "f2586db87a2deb04a6faf53d119bd915773eb079d072e488db3b3bb924cada57",
+      "source_git_blob": "55cb72b9309a8114bc5490f2325d28448802b722",
+      "metadata_git_blob": "af39277db41475bda17c984b5544c2a093cf442d",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000041.webp",
+      "webp_sha256": "6e8523137d99f35537ab0bb4be8bef22944322e03b1c63495694bc88084037a6",
+      "png_bytes": 1119730,
+      "webp_bytes": 871160,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000041",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000041-v2.png",
+      "source_sha256": "e4eeef9b5674aafd65d9d810202a1615d38fc156c4cab432f83338a23e620a3e",
+      "source_git_blob": "3ac558372cc08df6e664c5c44d08f1e3b5461a9e",
+      "metadata_git_blob": "abd2bace753af6d66f8fdd4b2c8fb27c618f94bf",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000041-v2.webp",
+      "webp_sha256": "c2960d7d3f7171f3b6ddffe0b06cf5de8263c4c8a6d0a119d33891bc6afb4234",
+      "png_bytes": 1503201,
+      "webp_bytes": 1137468,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000042",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000042.png",
+      "source_sha256": "62d40231407e9cc41a6bf8a286c7fc39310f96e6589f8339c1d17ea1da60eed4",
+      "source_git_blob": "ee6592112384ffd1d186c1a0e3ccd816812d881f",
+      "metadata_git_blob": "6ae8b40ce904112b610dffa196d90fa451226096",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000042.webp",
+      "webp_sha256": "5c986d17ebcb38e86eb065fff3861ba55c348225b5c2ad39aae90deecdfa3417",
+      "png_bytes": 1312813,
+      "webp_bytes": 953800,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.6985645933014354
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000043",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000043.png",
+      "source_sha256": "a279a59555c71cc054ea97e08390341c8e69ceb401b0ceacd8eef7eda0383140",
+      "source_git_blob": "326669e97e133d65a1ab08a46da737b7352d6932",
+      "metadata_git_blob": "b477d852e41bdb291d284955cb342bd1fb402637",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000043.webp",
+      "webp_sha256": "92c56e12dd285a32d5e782f8553b4a276108e4a36d6e80e7f1d5552604e57a70",
+      "png_bytes": 1402677,
+      "webp_bytes": 1042036,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8373205741626795
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000043",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000043-v2.png",
+      "source_sha256": "461d892cf3e1db7b2a2b065c2c19aefe2520f4e93c2f15b92ad1857c5bf42edc",
+      "source_git_blob": "e6c02e460980e1c3dbb29e1be8aa74e7425e408c",
+      "metadata_git_blob": "1b44428017aba0163babe3b7c953a5ae19ddd581",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000043-v2.webp",
+      "webp_sha256": "9a84e2c18a3f2003c5be8711a8526e1cf4e4b53754ae12de5a02f2da18d14752",
+      "png_bytes": 1259236,
+      "webp_bytes": 925406,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8213716108452951
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000044",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000044.png",
+      "source_sha256": "434e1cfd11fbe264d64f7e194f266cf03b3114632d12eb27b34166ee352090d6",
+      "source_git_blob": "cfb719c935c3dc410c95b6e509f306507afdfc55",
+      "metadata_git_blob": "c8f4203eec08cf478f88e28b128083666505c02d",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000044.webp",
+      "webp_sha256": "a9cb4a460b788e6df36add82aa1919d241344e7c916b59d8a2405e793b1870be",
+      "png_bytes": 1547229,
+      "webp_bytes": 1198456,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7655502392344498
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000044",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000044-v2.png",
+      "source_sha256": "2f8d5af52dd83c72f99c89caa6e951b804f6c300186f7008f259de93d8c6dd54",
+      "source_git_blob": "0de78ee2eb61e67e36b2665c2dd45202e093bb85",
+      "metadata_git_blob": "0bee10a1f786e793fc1b59f923d15b92060d156f",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000044-v2.webp",
+      "webp_sha256": "ab0528214d9e2747a5131c9bc09317ea40e87e8bacaa52f8a17cd0e05acb4d7d",
+      "png_bytes": 1435328,
+      "webp_bytes": 1086674,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7655502392344498
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000045",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000045.png",
+      "source_sha256": "2f98be2b2c2fcdad5b6f0f79c6664dae82594a19166297fcd29ec74fab100655",
+      "source_git_blob": "4a4d41cff9514df3f277b6ab563d947e32d3a03c",
+      "metadata_git_blob": "637d471b06dfbf363d13944844bf04ca15aed5a7",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000045.webp",
+      "webp_sha256": "eb1df0f2d79aa85d4a3ea696c1917ea53a74640afd5f5a651116da151450c088",
+      "png_bytes": 1069969,
+      "webp_bytes": 777804,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000046",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000046.png",
+      "source_sha256": "665b065704ff1e6e4d11e489f358a6cbca25cf35ccb6bbd66b425fdb718ddd83",
+      "source_git_blob": "141aa0b0bb0b3cc9334973ead296fec8e982d457",
+      "metadata_git_blob": "b6530024e42f4593703278f28aa854b33e35c688",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000046.webp",
+      "webp_sha256": "55895d383e2fb3e58c2dedf8bf44b6990b8e0d6839c6c45840816d6e61458de5",
+      "png_bytes": 1091828,
+      "webp_bytes": 787104,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7496012759170654
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000047",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000047.png",
+      "source_sha256": "5660614fdf8800f8147565ba2cae2c3c0f643bffe3a5b99d427abc3c1654f944",
+      "source_git_blob": "099dbf8498a95724b044b2f3de4d4d89789d08fc",
+      "metadata_git_blob": "5003d01e15a53ee83518892e7ddda675c5a62747",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000047.webp",
+      "webp_sha256": "79343f7dc739f26a0af055ec8739241e23a5fdb91c31a26b57ffe7ea11c411ad",
+      "png_bytes": 1159525,
+      "webp_bytes": 848442,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7575757575757576
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000047",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000047-v2.png",
+      "source_sha256": "7a75b29d079a03bc4497b530a21d044c3f172c68ec9fc6fc8f7c1af425bc542a",
+      "source_git_blob": "b2ee5584255e2af0046f5fc66db054cbe96536e6",
+      "metadata_git_blob": "a6bcb785dc93435d19b9ccf7cacd68f10dfca5be",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000047-v2.webp",
+      "webp_sha256": "a7a1e6e28ff2fb116d66f4feadd207e84f1bac647ed158e0840bd7f5a4be6fef",
+      "png_bytes": 1082680,
+      "webp_bytes": 777736,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7017543859649122
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000048",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000048.png",
+      "source_sha256": "9a765ef0853ad4666ce9b0e362e682e3ca0ab7cb2add21490a108fa7ba44e94e",
+      "source_git_blob": "c1afeb0a40c5325c2dabb5370d947297795d388d",
+      "metadata_git_blob": "4b5e67d7ad3d86475fe991d21486be8ffc276893",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000048.webp",
+      "webp_sha256": "3d69963436148fca6aefd1265e21c3ef6792e52cdbbe6245b20871a496db1b53",
+      "png_bytes": 936528,
+      "webp_bytes": 686036,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000048",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000048-v2.png",
+      "source_sha256": "5aeb785fa6f92fe90704e78e7a69acfd33ca6b1ad9f07807b3ecb37bfe0c1787",
+      "source_git_blob": "3b340a23b3116aded14b0e4afa2d111d69852e8c",
+      "metadata_git_blob": "3884d4f7ba2d50b9dc24e6ad90db9ae25de21603",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000048-v2.webp",
+      "webp_sha256": "526bc61a1a3fc0237dd6c7f2f1dacd00f8b36c7f702d3d043e9abd8799d41b8d",
+      "png_bytes": 1248310,
+      "webp_bytes": 943596,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000049",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000049.png",
+      "source_sha256": "4f8c1472482d86ad1c521d9f2d779c9b55b8dcf16973b89aae3b7b61183f372c",
+      "source_git_blob": "4392a4c6b70ac53baab2cdbedf7c38e82c1182e8",
+      "metadata_git_blob": "85de036e7ecf0693f47f8d64b4dbd37ea2ad5c50",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000049.webp",
+      "webp_sha256": "75ef4891d30ac67efe0b76513c96c219c794267232e123134d4ed85836281685",
+      "png_bytes": 1435931,
+      "webp_bytes": 1081256,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000050",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000050.png",
+      "source_sha256": "f2fef723a00cb4ca0c59296d3a2282fa54965ff91c14448e74d972cfb046ee82",
+      "source_git_blob": "01d1141640fa58fa34e28e936396267e90509876",
+      "metadata_git_blob": "f41a89a68ea10c10a62961679b3cdadb68aa9694",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000050.webp",
+      "webp_sha256": "75c097873cd1a1b7f0ab3b4d4795f4aa59aa048cb26d785e776c8c3283f9a6cf",
+      "png_bytes": 958301,
+      "webp_bytes": 674238,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7416267942583732
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000051",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000051.png",
+      "source_sha256": "6281c54e71549b289666008833a1dd5ad00995562b0f255c896e1986429ee2ab",
+      "source_git_blob": "621995e201f291be5b402b596335b7e8dbad02a3",
+      "metadata_git_blob": "e9772b7bfd98ad5d3bd03126d4ed4779757f373e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000051.webp",
+      "webp_sha256": "e040a599233fff67d106ce6794ab912c6cad009773a99ac545f7d37a64796fcd",
+      "png_bytes": 1588130,
+      "webp_bytes": 1153792,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8293460925039873
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000052",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000052.png",
+      "source_sha256": "97afe6fa5e523abd0b2ce2ce3df00405b7a3040f7fa196cb2fcf8ef0b1bba7dc",
+      "source_git_blob": "3fb34b0fb4efb393daf6188486c5cb0fe72e838b",
+      "metadata_git_blob": "ad5408662cf52258ae23c36608ddf999b78747d2",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000052.webp",
+      "webp_sha256": "1d075ec9e6ea056029a608a920073923fb439bf5d5d62784d076cca3a9b5d52d",
+      "png_bytes": 1458299,
+      "webp_bytes": 1077126,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7655502392344498
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000052",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000052-v2.png",
+      "source_sha256": "5d7ddff4c80f790fb6967dd04cd5b46827f65369b510f848b148cbf6c4edda97",
+      "source_git_blob": "4012972f45e88ffea1d2c8d76b969bf1b96edb33",
+      "metadata_git_blob": "49b9392796c59b811db6d2602d3112c5b34a25ee",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000052-v2.webp",
+      "webp_sha256": "bcff4afec6dc6e62fde7917be29560533803e1508cdff201876bc1429d347e24",
+      "png_bytes": 1438093,
+      "webp_bytes": 1070018,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7496012759170654
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000053",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000053.png",
+      "source_sha256": "bbc7e87d9023ed989f96208aefbda4882904a690b4ede05813c5c667895f5416",
+      "source_git_blob": "9da882b3eabd70832fddd28d5c48552b6ac91701",
+      "metadata_git_blob": "399fde7f52a8b7e12674de69296e0db447b0242e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000053.webp",
+      "webp_sha256": "2f81108783cc5f505a04dd8f6c5c574100056a62afd00f700b5505d9c15b9733",
+      "png_bytes": 1117098,
+      "webp_bytes": 838902,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8771929824561403
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000054",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000054.png",
+      "source_sha256": "866470c56006f6803a5c977190061c966645f2f3cef5a7dce89169bcd80725d1",
+      "source_git_blob": "a094e0f2acb1cfd9b092bd38b5dca4a6f72661db",
+      "metadata_git_blob": "6000cbdd14332599734850df2ee787273cf69996",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000054.webp",
+      "webp_sha256": "848b5d21ed04440beeef01b4ea18939965d0de6dc92b05ebd99b61e08b547919",
+      "png_bytes": 1282832,
+      "webp_bytes": 929286,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8389154704944178
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000055",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000055.png",
+      "source_sha256": "9dad539d31cff88aaf57f594e7ab4c817a729d3035b25c45eb7a0f0169ca30fe",
+      "source_git_blob": "ba446f3c8838937274dedf665429cad4b80becd6",
+      "metadata_git_blob": "2948f963b6c40c25ecdaab8064b266a94f461901",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000055.webp",
+      "webp_sha256": "74feddd11096358be2a3937dd8fb05e71781f3f82ee2d6ce61a5bc25859196f7",
+      "png_bytes": 1645436,
+      "webp_bytes": 1209426,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7145135566188198
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000055",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000055-v2.png",
+      "source_sha256": "a2961675507b3583be2f05bef2d3a429120fddfb9fd7c92ff208641f41b547fc",
+      "source_git_blob": "87f04b0073e362bbb12ff01058cfae042aa136ed",
+      "metadata_git_blob": "a550ffece6b4eb1b95ccb87f561534f46db51c2e",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000055-v2.webp",
+      "webp_sha256": "0bece69f9df4d341c5fa2fb632554ea9627964ad3a8922065ce9485b7e608899",
+      "png_bytes": 1636053,
+      "webp_bytes": 1195668,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7081339712918661
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000056",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000056.png",
+      "source_sha256": "8de02d23d9a941c5f54da0659dca2f7edbacfcb27c7c4a4c3fdd9f646bbf324f",
+      "source_git_blob": "50baaa209b214834de644f113ddd03ea78c17828",
+      "metadata_git_blob": "32422294bd550996d33608a51e5f7227fedf36c2",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000056.webp",
+      "webp_sha256": "c29cc4a506254184f74aa02faeaa6b6834e6a1ed90e6b125d99b854e446216f7",
+      "png_bytes": 1317886,
+      "webp_bytes": 997434,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000057",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000057.png",
+      "source_sha256": "9b7bbc82f707157a0810eba17a38580190f47a457db430d44892967343eface2",
+      "source_git_blob": "f7715ab7f271657b072968b1499cc4a8ed730355",
+      "metadata_git_blob": "e99dd152b88927ddd24f8329232f38f4ee22838c",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000057.webp",
+      "webp_sha256": "dd1915d782350518f9b1db0fa234130985efa26ea0835426a42a785ef50f4982",
+      "png_bytes": 1003606,
+      "webp_bytes": 738618,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8692185007974481
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000058",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000058.png",
+      "source_sha256": "310a9cc985ee99ce7751210d61e2fdd8e8ffe5118b6f481ad9771c72630f7b40",
+      "source_git_blob": "2cd8771d838626104c09d0eb34b9671d6498ff3d",
+      "metadata_git_blob": "16477220f8d8f1dcded7e9f5d0c11ccfa6ca77c0",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000058.webp",
+      "webp_sha256": "222b79be30c49836745c56a431eac4f2050f69574d691c124f14eb66b485afc5",
+      "png_bytes": 1727313,
+      "webp_bytes": 1278276,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7113237639553429
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000059",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000059.png",
+      "source_sha256": "1db9be27def5bf7082ef06da6aec3a0bcf7252bcf13b3594f5dbe1439461c56c",
+      "source_git_blob": "dc10e524189cd056d3e18c1a488d7783d3e4f337",
+      "metadata_git_blob": "dd0d8630c39aa54968eea61925a2428f750e0d66",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000059.webp",
+      "webp_sha256": "d65fb19fed9c9f1225d5490e1701384865cce4ad48c5936b39187d3d617c3cfb",
+      "png_bytes": 1236277,
+      "webp_bytes": 963856,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000059",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000059-v2.png",
+      "source_sha256": "cc2a56bdaa3ac0015dfe8b0ee42050e6792152a6202cb177a10345d5ada0bb0a",
+      "source_git_blob": "254d11e668491fbadab1c55c2c9332c2a5b386a4",
+      "metadata_git_blob": "13411610826848618edcac0c102194f7511e554d",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000059-v2.webp",
+      "webp_sha256": "414d4a70d86c8b93155e854d571ff7214e517266fb473eb874b008c36e7d9b56",
+      "png_bytes": 1238846,
+      "webp_bytes": 954244,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7894736842105263
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000060",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000060.png",
+      "source_sha256": "33f0de6af7652fd2e62b4870d2e311fb27317b7449b6c6357609860be8d642a6",
+      "source_git_blob": "e272005fd43891e1a7ef2fd550bfadc09597a691",
+      "metadata_git_blob": "a225514e4c8594813aa9ee4494096b484efb9414",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000060.webp",
+      "webp_sha256": "7eea76bd03b7b058579dc5a2e3c11610c73f627a06b6c2a91cdaaa1a788a6316",
+      "png_bytes": 743965,
+      "webp_bytes": 554254,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8676236044657097
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000060",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000060-v2.png",
+      "source_sha256": "bf7db3f4b43dad73ecc27ad2256095b1a62b0a91bca558d8b847f23645b9de51",
+      "source_git_blob": "b807f7fb0f24a7993671a4bb98a79459f4b62e5b",
+      "metadata_git_blob": "c7427ecc0733c6a97cfb633dc12e56cc2e13fe7b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000060-v2.webp",
+      "webp_sha256": "60e1b2cd737452131812ae786c682f588f9982484627a1b4c22c557db1c6b60e",
+      "png_bytes": 748383,
+      "webp_bytes": 560990,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8006379585326954
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000061",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000061.png",
+      "source_sha256": "87d3e2b9e7a32ef72d3ebb434e223dab0cda46f4a18392f445ab9148b63cc48d",
+      "source_git_blob": "0a8c80fb15e4a0f4f7d2dcd828f191172a5cccf5",
+      "metadata_git_blob": "94b8ed530685ba132d0c2eeca6c8c90b5e5eacea",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000061.webp",
+      "webp_sha256": "5e865e0086570d605bbf88a4c2d2e1b8734d6f4dbe85c013368bf4dc32dcd0f8",
+      "png_bytes": 1527695,
+      "webp_bytes": 1132316,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8133971291866029
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000061",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000061-v2.png",
+      "source_sha256": "c32ed2eb3af446532cf92cad2f3ced58607267529e844f282bdedff0a91f0551",
+      "source_git_blob": "f93cfede66e716c34c968050ac5fc833a1d28708",
+      "metadata_git_blob": "5c5b592276654928db569f378bf202fc62acba99",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000061-v2.webp",
+      "webp_sha256": "095328569eaa34d211e91f7b95e6bf02442bae40f701d7a9b8c67625a9fcef4d",
+      "png_bytes": 1799472,
+      "webp_bytes": 1366722,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7990430622009569
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000062",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000062.png",
+      "source_sha256": "07fcafd189a27e51e6113d1d655df4144d8959cfd13c954198fa1332d5cd11bc",
+      "source_git_blob": "d325ee939365395ab37233b8c5c4dcc72dfedaa8",
+      "metadata_git_blob": "bbc46dd72e31a54442ed35b777d8bf3617b5cbc3",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000062.webp",
+      "webp_sha256": "79a47e3495b84539b2454aa6f16464d72a4efd5ff703e41967ffebd60fdc3135",
+      "png_bytes": 964911,
+      "webp_bytes": 704256,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7575757575757576
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000063",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000063.png",
+      "source_sha256": "93d11b3618e37e4a74ff4a1a39d0de62c75682c5a4f2f0677b2483b0b47a1261",
+      "source_git_blob": "4be93c152e2c769f51bd2a527f8d2c7ead9d6a67",
+      "metadata_git_blob": "78e17c522de1a297e4bc3741703dd9d0a282c9a9",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000063.webp",
+      "webp_sha256": "57943020801d916f91c1787168822a3871c7a0efbc33c9b2d99ea34b5632e287",
+      "png_bytes": 679648,
+      "webp_bytes": 545016,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8293460925039873
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000064",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000064.png",
+      "source_sha256": "8570b0abd9f7c04eecaf3549f205ec427464f780f25c240b5e121504c00c2aaa",
+      "source_git_blob": "954fcba8d1e182e06a2f88420e18809308c1dc18",
+      "metadata_git_blob": "4962fbd9ae6c483af1eb1346e72d8854ffc7369d",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000064.webp",
+      "webp_sha256": "ecbe3fe017e7628fc91be14e86aaac6e026cb45b158e6c4fc26de4422c9404f1",
+      "png_bytes": 862563,
+      "webp_bytes": 678204,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8293460925039873
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000065",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000065.png",
+      "source_sha256": "9da8eee877979abae487550e795b286fdb024e4948b4585f3f417feb6ccb0140",
+      "source_git_blob": "be9edf1f079233107ed8534ae97e89237c36714d",
+      "metadata_git_blob": "c804b6b53d1057af6c6785f018a9eb00f7379b4b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000065.webp",
+      "webp_sha256": "4a2d5f050b82b8cf9449fc2ec92bdde793ae0f0a0681138af4b314825d0dcca2",
+      "png_bytes": 1069872,
+      "webp_bytes": 837778,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000066",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000066.png",
+      "source_sha256": "1190f37a5e372162e099613072c5e9e570a6dd11a2507269852b1771c4dcbe79",
+      "source_git_blob": "081431c1ec9da66487f22c1083f65bd76b395ff6",
+      "metadata_git_blob": "2a6b35c6a094f487dd3285d6cc4e264857144fee",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000066.webp",
+      "webp_sha256": "946e7de1defa592fde7a9ac251a119d24d3a0e60af6af9b4c3dccaf48656657b",
+      "png_bytes": 1019389,
+      "webp_bytes": 817934,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.8373205741626795
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000067",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000067.png",
+      "source_sha256": "3d5dcebfa2e57448a793af5bb35b90ba97f70119d3627bb1257ea9755b193f0c",
+      "source_git_blob": "5b8788f5f199f4a4fb1a99950ee7aa03d8880853",
+      "metadata_git_blob": "b930c7c8c4176a7510a5f59d0c6e000e4de070ad",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000067.webp",
+      "webp_sha256": "ec5ccbe3848ec95038bf3c1c454a3da4f7344c61a2bed937cc0e267f79503b48",
+      "png_bytes": 1140763,
+      "webp_bytes": 832138,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": false
+    },
+    {
+      "id": "wt-000067",
+      "revision": 2,
+      "source": "public/sprites/frontier-quarter/wataame/revisions/wt-000067-v2.png",
+      "source_sha256": "38910a6da43b48aa820a650e2de90d8d9e800b6f7db697ba773620bdfac7483c",
+      "source_git_blob": "3c1fc28baa592cd9b29e4a3fa6ec8ce7510ad089",
+      "metadata_git_blob": "4c230a54109152f5ae04373edf9851ab11d52b45",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/revisions/wt-000067-v2.webp",
+      "webp_sha256": "f7f9b45551b83e46029150e142dd830528728ce33cf5ca4e6a9a0d6a8302b373",
+      "png_bytes": 1066308,
+      "webp_bytes": 824158,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.8452950558213717
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000068",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000068.png",
+      "source_sha256": "742864c170a4ed2fc6ec3d1dcf2499b47d8e80169a7a415ced1631618686819d",
+      "source_git_blob": "f1180167be040078b2180789b742e79cb4831725",
+      "metadata_git_blob": "0acade7bb3c7d8c6b8c7fe8c8069b171a2855fcb",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000068.webp",
+      "webp_sha256": "77c504df3347160ae310fb3b0bfdf242d749200fa21d7cf17c7a7651b8c4ea4e",
+      "png_bytes": 1160732,
+      "webp_bytes": 891270,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": true,
+      "registered_candidate": true,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000069",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000069.png",
+      "source_sha256": "8eaf5c0b1934f669de5425fecbd5dcc3ccb15d0a4f0dc08cfca78d8fdde39351",
+      "source_git_blob": "2097fb172d1ca7bc14625575bfd0f6844851f441",
+      "metadata_git_blob": "5ab9355e1640aca7054570eefb3b9e1158b55204",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000069.webp",
+      "webp_sha256": "e00b217005e5c4ee53030108146c3cd8950131f5d40e23ad36d0e3b0f8bb2274",
+      "png_bytes": 1166590,
+      "webp_bytes": 890730,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.861244019138756
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000070",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000070.png",
+      "source_sha256": "02ba5e7da5110ff8d512f847d3d60bba569443f30a4916bbf257fb0210167b94",
+      "source_git_blob": "314a8c9bd6f5b446851157ea3c938278cfb0b17c",
+      "metadata_git_blob": "6b8888c83d396f55f1967993b3cc4380aaef51d2",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000070.webp",
+      "webp_sha256": "a9a0054c63c0011f63ec72a23ef11b00b9e8dc15ad6e553e16daadfc19fa377a",
+      "png_bytes": 1399383,
+      "webp_bytes": 1061958,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000071",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000071.png",
+      "source_sha256": "7c705e2a5edebf26d575dab8dfe27a84b79a7fe9a963feb9b24232f290ce19db",
+      "source_git_blob": "25138e34d01fccdf314705eeeb6cd4dfc3026ab2",
+      "metadata_git_blob": "5c33db21e1d5866326aade46df86a2a9ac9db05b",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000071.webp",
+      "webp_sha256": "0de5a4b6e8a248ce6248fbcfdb963b67d415edfbef32227c9fc3a46c9f4c4fa2",
+      "png_bytes": 877259,
+      "webp_bytes": 636578,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.5,
+        0.7974481658692185
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000072",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000072.png",
+      "source_sha256": "0e7ea83974b5e5fe17b198637ada5bf26078f52f9642fb6bb8e2b35b9710fece",
+      "source_git_blob": "9fea2240bbcd42c6ded27b7524ff10804441719f",
+      "metadata_git_blob": "959cff831a4d56a7fe8e4ae7528d823cdef0d67c",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000072.webp",
+      "webp_sha256": "0df4788fab79417ca836fd9a84d2e41a91553b69d72a960c6ce4e0e5be65a1e8",
+      "png_bytes": 976112,
+      "webp_bytes": 727764,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7097288676236044
+      ],
+      "footprint": [
+        2,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000073",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000073.png",
+      "source_sha256": "06873a981d772a4216283a50c4ca6534d84115254cec542a3d63d1469368b128",
+      "source_git_blob": "d39510da08d96a7c91ed4baf7a4ce8778c82d605",
+      "metadata_git_blob": "d7e4a543859f29f9a81f1d0e0489c76ab973031a",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000073.webp",
+      "webp_sha256": "10aa9a71735a55db7e791d47c1dfc865ef3139e1ee800b94742c96e2ceda7e4f",
+      "png_bytes": 846354,
+      "webp_bytes": 622992,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.733652312599681
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "passable",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000074",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000074.png",
+      "source_sha256": "d9eba46dc76673ba70c30b37646243a43c8c574d70c12c06a8e4d66d631cc14a",
+      "source_git_blob": "a7ee90c6fbc93a097ca4c089a3e5cacd8d84470c",
+      "metadata_git_blob": "895389cef4381eb38af72050d016eb62d2422615",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000074.webp",
+      "webp_sha256": "ddfe41efb77127154f41c70642f514d5047c0f3b7ad188a3e409ac39f9b26155",
+      "png_bytes": 1042832,
+      "webp_bytes": 763624,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.6858054226475279
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "solid",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    },
+    {
+      "id": "wt-000075",
+      "revision": 1,
+      "source": "public/sprites/frontier-quarter/wataame/wt-000075.png",
+      "source_sha256": "e87fe04f6118f45985b25dc40f6570de0b865532831697e3d4eb8fac50360975",
+      "source_git_blob": "206d622298f70e6d1e0d5caa6a9f4d1a1daa6eaa",
+      "metadata_git_blob": "60d5de547950c7ba929c474d448d37f6e22b8350",
+      "webp": "public/sprites/frontier-quarter/codex/webp/wataame/wt-000075.webp",
+      "webp_sha256": "92eb9425d00446b41fb60dee26a1e13630084fbd6ff9d8f03584f341b4383738",
+      "png_bytes": 824693,
+      "webp_bytes": 645152,
+      "width": 1254,
+      "height": 1254,
+      "alpha_and_visible_rgba_identical": true,
+      "all_rgba_identical": true,
+      "frameSize": [
+        627,
+        627
+      ],
+      "anchor": [
+        0.49920255183413076,
+        0.7814992025518341
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "collision": "passable",
+      "registered_main": false,
+      "registered_candidate": false,
+      "candidate_ci_passed": false,
+      "latest_candidate": true
+    }
+  ]
+}
