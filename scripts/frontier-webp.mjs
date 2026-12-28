@@ -9,7 +9,7 @@ const {outputFiles}=await build({entryPoints:['src/mini-games/school-trpg/advent
 const {props}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 const root='public/sprites/frontier-quarter/';
 const ids=new Set([...props.map(p=>p.file),'buildkit','joins','masonry','towns',
- 'codex/cx-000001','codex/cx-000002','codex/cx-000003']);
+ 'codex/cx-000001','codex/cx-000002','codex/cx-000003','codex/cx-000004']);
 let before=0,after=0;
 for(const id of ids){
  const src=root+id+'.png', dst=root+'codex/webp/'+id+'.webp';

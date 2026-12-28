@@ -375,6 +375,10 @@ try {
    await ship.waitFor();
    const [cash,clock]=await p.evaluate(()=>window.invoice());
    const pay=Number(await ship.getAttribute('data-pay'));
+   await p.locator('[data-courier]').evaluate(async node=>{
+    const img=new Image();img.src=node.href.baseVal;await img.decode();
+    if(!img.naturalWidth)throw Error('missing courier');
+   });
    if(region==='grove')await reportView('delivery',p.locator('[data-trail]').locator('..'));
    await ship.tap();
    await p.locator('[data-supply]:disabled').waitFor();

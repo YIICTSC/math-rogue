@@ -731,10 +731,19 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
  <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg></g>})}
- {inView(site.tile)&&cell!==site.tile&&<g pointerEvents="none" transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'}>
+ {inView(site.tile)&&!order.unlocked&&cell!==site.tile&&<g pointerEvents="none" transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'}>
  <svg x={-38} y={-61} width={76} height={76} viewBox="0 0 1 1" overflow="hidden">
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000056.webp')}/>
  </svg></g>}
+ {inView(site.tile)&&order.unlocked&&<g transform={'translate('+(point(site.tile).x+(point(site.tile).x<240?-86:86))+' '+point(site.tile).y+')'}>
+ <svg x={-55} y={-25} width={110} height={60} viewBox="30 104 274 169" overflow="hidden" preserveAspectRatio="none">
+   <image width={1254} height={1254} href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')}/>
+ </svg>
+ <image data-courier="" x={-52} y={-86} width={104} height={104} role="button" tabIndex={0}
+   aria-label={t(['翼の集荷所','Wingpost','つばさの しゅうかじょ'])}
+   href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000004.webp')}
+   onClick={()=>walkTo(site.tile)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walkTo(site.tile)}}}/>
+ </g>}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
