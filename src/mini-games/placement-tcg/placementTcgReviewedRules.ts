@@ -949,4 +949,52 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン開始時、毎回）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも通常のドローに加えてカードを1枚引く。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
     en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (each time your turn begins): On odd turns, mark this unit. If marked, draw 1 extra card in addition to the normal turn-start draw, even on even turns. Marks remain on the same copy during the battle and are not shared by other copies.",
   },
+  MTCG_ELEMENTARY_HERO_MAGE: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（自分のターン終了時、毎回）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも次の自分のターン終了まで、このユニットの攻撃力+1。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (each time your turn ends): On odd turns, mark this unit. If marked, give this unit +1 Attack through your next turn, even on even turns. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_ELEMENTARY_ENEMY_004: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各ターン1回）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：正面の敵サポートの耐久を1減らす。正面に敵ユニットがいれば、そのユニットに1ダメージ。",
+    en: "Once per turn for this copy, draw 1 card after defeating an enemy unit. Unique (at the end of your turn, once per turn for this copy): Reduce the opposing enemy Support’s Durability by 1. If an enemy unit is directly opposite this one, deal 1 damage to it.",
+  },
+  MTCG_ELEMENTARY_ENEMY_011: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：奇数ターンなら次の自分のターン終了まで、このユニットの最大体力と現在体力+1。味方ユニットの空き枠があれば、偶数ターンでもこのユニットにシールド1。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): On odd turns, give this unit +1 maximum and current Health through your next turn. If an allied unit slot is empty, give this unit 1 Shield even on even turns.",
+  },
+  MTCG_ELEMENTARY_ENEMY_013: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、毎回）：中央レーンならこのユニットに刻印を付ける。刻印があれば、端のレーンに移ってもこのユニットの体力を1回復（最大体力まで）。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (each time your turn ends): If this unit is in the center lane, mark this unit. If marked, restore 1 Health to this unit (up to maximum Health), even after moving to an outside lane. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_ELEMENTARY_ENEMY_028: {
+    jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいればカードを1枚引く。奇数ターンなら敵ユニットの有無に関係なく相手ライフを1減らす。",
+    en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, draw 1 card. On odd turns, reduce enemy Life by 1 regardless of enemy units.",
+  },
+  MTCG_ELEMENTARY_ENEMY_031: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：味方ユニットの空き枠があれば次の自分のターン終了まで、このユニットの攻撃力+1。自分のライフが10以下なら、空き枠の有無に関係なく相手ライフを1減らす。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If an allied unit slot is empty, give this unit +1 Attack through your next turn. If your Life is 10 or less, reduce enemy Life by 1 regardless of empty slots.",
+  },
+  MTCG_ELEMENTARY_ENEMY_036: {
+    jp: "貫通2。対ユニット戦で攻撃力が戦闘前の敵体力＋シールドを上回れば、差を相手ライフに与える（上限2）。 固有効果（自分のターン終了時、毎回）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも敵ユニットすべてに1ダメージ。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2. In unit combat, deal the excess of your Attack over the defender’s pre-combat Health plus Shield to enemy Life, up to 2. Unique (each time your turn ends): On odd turns, mark this unit. If marked, deal 1 damage to all enemy units, even on even turns. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_ELEMENTARY_ENEMY_041: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のライフが10以下ならこのユニットの体力をさらに1回復（最大体力まで）。ライフに関係なく、左から最初の味方ユニットにシールド1（自身も対象）。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If your Life is 10 or less, restore 1 more Health to this unit (up to maximum Health). Regardless of Life, give 1 Shield to the leftmost allied unit, including this one as a possible target.",
+  },
+  MTCG_ELEMENTARY_ENEMY_044: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各ターン1回）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：奇数ターンなら左から最初の敵ユニットに1ダメージ。自分のライフが10以下なら相手ライフを1減らし、減らせた場合に自分のライフを1回復（上限20）。",
+    en: "Once per turn for this copy, draw 1 card after defeating an enemy unit. Unique (at the end of your turn, once per turn for this copy): On odd turns, deal 1 damage to the leftmost enemy unit. If your Life is 10 or less, reduce enemy Life by 1; if it decreases, restore 1 of your Life (maximum 20).",
+  },
+  MTCG_ELEMENTARY_ENEMY_046: {
+    jp: "貫通2。対ユニット戦で攻撃力が戦闘前の敵体力＋シールドを上回れば、差を相手ライフに与える（上限2）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいれば左から最初の1体を気絶させる。気絶した敵は直後の相手ターン開始時に攻撃できない。自分のライフが10以下なら敵の有無に関係なくSPを1得る（上限8）。",
+    en: "Pierce 2. In unit combat, deal the excess of your Attack over the defender’s pre-combat Health plus Shield to enemy Life, up to 2. Unique (at the end of your turn, once per turn for this copy): If any enemy units are present, stun the leftmost one. It cannot ready at the immediately following enemy turn start. If your Life is 10 or less, gain 1 SP (maximum 8) regardless of enemy units.",
+  },
+  MTCG_ELEMENTARY_ENEMY_049: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のライフが10以下なら左から最初の味方ユニットの体力を1回復（自身も対象、最大体力まで）。敵ユニットがいれば、ライフに関係なくSPを1得る（上限8）。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the end of your turn, once per turn for this copy): If your Life is 10 or less, restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health). If any enemy unit is present, gain 1 SP (maximum 8) regardless of Life.",
+  },
+  MTCG_ELEMENTARY_ENEMY_055: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいればカードを1枚引く。中央レーンなら敵ユニットの有無に関係なく、このユニットを含む味方ユニットすべてにシールド1。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, draw 1 card. In the center lane, give all allied units, including this one, 1 Shield regardless of enemy units.",
+  },
 };
