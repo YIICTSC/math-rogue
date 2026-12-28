@@ -1,3 +1,4 @@
+import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
 import {preparedShelterRoute,consumeShelterRoute} from './shelter';
 import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropYield} from './crops';
@@ -747,6 +748,26 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         note(s,['町のみんなと品物を分け合った。地域の評判＋1。','Shared your goods with the community. Regional standing +1.'],'good');
       }
       advance(s,1);return true;
+    }
+    case 'pantry': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!Object.hasOwn(GOODS,action.good)||
+        !Number.isSafeInteger(action.amount)||action.amount<=0||
+        (action.mode!=='deposit'&&action.mode!=='withdraw'))return false;
+      const {capacity,count}=pantryCapacity(home),stock=home.pantry?.[action.good]??0;
+      if(action.mode==='deposit'){
+        if(action.amount>capacity-count||action.amount>s.goods[action.good])return false;
+        s.goods[action.good]-=action.amount;
+        (home.pantry??={})[action.good]=stock+action.amount;
+      }else{
+        if(action.amount>stock||!Number.isSafeInteger(s.goods[action.good]+action.amount))return false;
+        s.goods[action.good]+=action.amount;
+        const remaining=stock-action.amount;
+        if(remaining)home.pantry![action.good]=remaining;
+        else delete home.pantry![action.good];
+        if(!Object.keys(home.pantry!).length)delete home.pantry;
+      }
+      return true;
     }
     case 'crop': {
       const home=ownDwelling(s);

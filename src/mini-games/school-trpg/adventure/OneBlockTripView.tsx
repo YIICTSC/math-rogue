@@ -8,6 +8,8 @@ import type { Local } from './ui';
 import { MATERIALS,MATERIAL_NAMES,nearFixture,type OneBlock,type IslandAction,type Stock,type Material } from './oneBlockState';
 import { LANDING,TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_RECIPES,expeditionOpen,routeBetween,expeditionNodes,remainingWindow,returnDistance,tripCargo,destinationNeighbors,type TravelRegion,type ExpeditionNode,type TicketMaterial } from './oneBlockExpedition';
 
+import {surveyMask,surveyCount,surveyDone,travelTicketCost} from './oneBlockSurvey';
+
 type Shared={s:OneBlock;t:Local;act:(a:IslandAction)=>boolean;allowed:(a:IslandAction)=>boolean};
 const materialCopy=(goods:Partial<Stock>,t:Local)=>MATERIALS.filter(key=>goods[key]).map(key=>t(MATERIAL_NAMES[key])+' '+goods[key]).join(' · ')||t(['なし','None','なし']);
 const visualData:Record<TravelRegion,{frame:number;tree:string;treeSize:number;anchor:number}>={
@@ -52,11 +54,15 @@ export function TravelDesk({s,t,act,allowed}:Shared){
    {!dock?<small>{t(['島14マス以上で発着桟橋を建設すると地上へ出発できます。','Build a landing pier at fourteen tiles to depart.','14マスから はっちゃくさんばしを つくって しゅっぱつ。'])}</small>:<>
     <h3>{t(['行き先を選ぶ','Choose your destination','いきさきを えらぶ'])}</h3>
     <div className="ob-route-list">{TRAVEL_REGIONS.map(key=><button type="button" key={key} data-ob-region={key} aria-pressed={region===key} onClick={()=>setRegion(key)}>
-      <span><b>{t(TRAVEL_ROUTES[key].name)}</b><small>{t(TRAVEL_ROUTES[key].hint)}</small></span><strong><Ticket size={15}/>{TRAVEL_ROUTES[key].cost}</strong>
+      <span><b>{t(TRAVEL_ROUTES[key].name)}</b><small>{t(TRAVEL_ROUTES[key].hint)}</small></span><strong><Ticket size={15}/>{travelTicketCost(s,key)}</strong>
     </button>)}</div>
+    <section className="ob-survey-card" data-ob-survey={region}><h3>{t(['航路の調査手帳','Route survey journal','こうろの ちょうさてちょう'])} · {surveyCount(surveyMask(s,region))}/{TRAVEL_ROUTES[region].nodes.length}</h3><small>{t(['資材の組み合わせ4種類を回収して帰島すると、以降この地域の必要な航路券が1枚減ります。','Recover all four distinct resource mixtures and return home to reduce this region’s ticket cost by one.','4しゅるいの ざいりょうを とって しまに もどると、けんが1まい すくなくなる。'])}</small>
+     {TRAVEL_ROUTES[region].nodes.map((node,i)=><div data-ob-survey-slot={i} data-ob-registered={!!(surveyMask(s,region)&(1<<i))} key={i}><span>{materialCopy(node.goods,t)}</span><b>{surveyMask(s,region)&(1<<i)?t(['調査済み','Recorded','ちょうさずみ']):t(['未調査','Unrecorded','まだ'])}</b></div>)}
+     {surveyDone(s,region)&&<strong>{t(['航路調査完了！ 必要な券 −1','Route surveyed! Ticket cost −1','ちょうさ かんりょう！けん −1'])}</strong>}
+    </section>
     {!nearFixture(s,'dock')&&<button type="button" data-ob-travel-near="dock" disabled={!allowed({type:'approach',cell:dock})} onClick={()=>act({type:'approach',cell:dock})}>{t(['桟橋へ移動','Go to landing pier','さんばしへ いどう'])}</button>}
     <small>{t(['券と体力1を消費。地上では指定地域以外へ移動できません。','Consumes tickets and 1 energy. Travel is limited to the selected region.','けんと たいりょく1を つかう。えらんだ ちいきで えんせい。'])}</small>
-    <button className="sa-primary" type="button" data-ob-depart disabled={!allowed({type:'depart',region})} onClick={()=>act({type:'depart',region})}><Cloud size={17}/>{t(['出発','Depart','しゅっぱつ'])} · {TRAVEL_ROUTES[region].cost} {t(['枚','tickets','まい'])}</button>
+    <button className="sa-primary" type="button" data-ob-depart disabled={!allowed({type:'depart',region})} onClick={()=>act({type:'depart',region})}><Cloud size={17}/>{t(['出発','Depart','しゅっぱつ'])} · {travelTicketCost(s,region)} {t(['枚','tickets','まい'])}</button>
    </>}
   </>}
   {latest&&<div className="ob-trip-receipt" data-ob-trip-receipt><b>{t(['最新の遠征記録','Latest expedition receipt','さいしんの えんせいきろく'])} · #{latest.serial}</b><span>{t(TRAVEL_ROUTES[latest.region].name)}</span><small>{t(['回収地点','Gathered sites','とった ばしょ'])} {latest.collected.length} · {t(['保管した資材','Delivered materials','ほかんした ざいりょう'])}</small><strong>{materialCopy(latest.delivered,t)}</strong><small>{t(['回収した総量','Total recovered','とった りょう'])} · {materialCopy(tripCargo(latest.region,latest.serial,latest.collected),t)} · {t(['保管上限を超える分は持ち帰れません。','Cargo exceeding storage capacity cannot be delivered.','ほかんの じょうげんを こえると もってかえれない。'])}</small></div>}
@@ -68,6 +74,7 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
  const [selected,select]=useState(trip.cell);
  useEffect(()=>select(trip.cell),[trip.cell]);
  const nodes=expeditionNodes(trip.region,trip.serial),cargo=tripCargo(trip.region,trip.serial,trip.collected);
+ const registered=surveyMask(s,trip.region);
  const selectedNode=nodes.find(n=>n.cell===selected),hereNode=nodes.find(n=>n.cell===trip.cell);
  const path=routeBetween(trip.region,trip.cell,selected);
  const safeReturn=returnDistance(trip.region,trip.cell);
@@ -104,6 +111,7 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
        {tree&&<Prop file={visual.tree} size={visual.treeSize} anchor={visual.anchor}/>}
        {i===LANDING&&<g pointerEvents="none"><ellipse cy="0" rx="25" ry="12" fill="#b8f0c8" opacity=".5"/><Prop file="wt-000062" size={73} anchor={.758} x={trip.cell===i?-20:0}/><text y="-45" textAnchor="middle" fontSize="10" fontWeight="bold" stroke="#1e4c50" strokeWidth="3" paintOrder="stroke fill" fill="#edf6cf">{t(['着地点','Landing','はっちゃくてん'])}</text></g>}
        {node&&!collected&&<NodeArt node={node} here={trip.cell===i}/>}
+       {node&&!collected&&!(registered&(1<<nodes.indexOf(node)))&&<g pointerEvents="none" data-ob-survey-new={i}><rect x="-19" y="-61" width="38" height="14" rx="4" fill="#26465b" stroke="#f4dc9d"/><text textAnchor="middle" y="-51" fontSize="9" fill="#fff1ba">{t(['未調査','New','まだ'])}</text></g>}
        {node&&collected&&<g transform="translate(-10 0)" pointerEvents="none"><circle r="8" fill="#24594f"/><path d="m-4 0 3 3 6-7" stroke="#bae5b1" strokeWidth="2" fill="none"/></g>}
        {trip.cell===i&&<g data-ob-trip-player={i} pointerEvents="none"><ellipse cy="2" rx="15" ry="6" fill="#25473d" opacity=".5"/><svg x="-34" y="-61" width="68" height="68" viewBox={`${trip.facing%2*256} ${Math.floor(trip.facing/2)*256} 256 256`} overflow="hidden"><image width={512} height={512} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/></svg></g>}
        <polygon data-ob-trip-select={i} aria-label={label+' '+i} aria-pressed={selected===i} role="button" tabIndex={0} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke={selected===i?'#ffdf8a':'transparent'} strokeWidth="2" className={expeditionOpen(trip.region,i)?'ob-reachable':'ob-far'} onClick={()=>{if(camera.canSelect())select(i);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(i);}}}/>
@@ -120,6 +128,7 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
     <section className="ob-task ob-trip-window"><h2><Route size={18}/>{t(['航路が開いている時間','Flight window','こうろの じかん'])}</h2><strong data-ob-trip-window>{remainingWindow(trip)} / {route.budget}h</strong><progress value={remainingWindow(trip)} max={route.budget}/><small>{t(['着地点への帰路','Return path','もどる みち'])} {safeReturn}h · {t(['自由行動','Free time','つかえる じかん'])} {remainingWindow(trip)-safeReturn}h</small></section>
     <section className="ob-task"><h2><Compass size={18}/>{t(['選んだ区画','Selected tile','えらんだ くかく'])} · {selected}</h2>
      <small>{selectedNode?t(MATERIAL_NAMES[selectedNode.kind])+' · '+(trip.collected.includes(selected)?t(['回収済み','Collected','かいしゅうずみ']):materialCopy(selectedNode.goods,t)):selected===LANDING?t(['着地点','Landing','はっちゃくてん']):expeditionOpen(trip.region,selected)?t(['歩ける道','Walkable trail','あるける みち']):t(['通行できません','Blocked terrain','あるけない'])}</small>
+     {selectedNode&&<small data-ob-survey-target={nodes.indexOf(selectedNode)}>{registered&(1<<nodes.indexOf(selectedNode))?t(['手帳に記録済み','Already recorded','てちょうに きろくずみ']):trip.collected.includes(selected)?t(['新しい資料：帰島後に登録','New evidence: records on return','しまに もどったら きろく']):t(['未調査の資料','Unrecorded evidence','まだ ちょうさしていない'])}</small>}
      <button type="button" data-ob-trip-walk disabled={!canWalk} onClick={()=>act({type:'expedition-move',cell:selected})}>{t(['ここへ移動','Walk here','ここへ いどう'])}{path?.length?' · '+path.length+'h':''}</button>
      <button className="sa-primary" type="button" data-ob-trip-gather disabled={!allowed({type:'expedition-collect'})} onClick={()=>act({type:'expedition-collect'})}><Pickaxe size={17}/>{t(['資材を回収','Gather resources','ざいりょうを とる'])}{hereNode&&!trip.collected.includes(trip.cell)?' · '+materialCopy(hereNode.goods,t):''} · 2h</button>
     </section>

@@ -1,3 +1,8 @@
+import {isNight} from './world';
+import {yardLighting,isYardLantern} from './yardLighting';
+import {YardLightingDefs,YardLanternAura,yardLightFilter} from './YardLightingArt';
+import {PantryPanel} from './PantryPanel';
+import {pantryCapacity} from './pantry';
 import {CropPanel} from './CropPanel';
 import {CropStageMarker} from './CropStageArt';
 import {cropFacilities,cropCells,cropStage,PLANTER_PROP,BERRY_PROP} from './crops';
@@ -42,6 +47,7 @@ function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local
  </details>;
 }
 export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
+ const showPantry=pantryCapacity(home);
  const side=yardSide(home.plot),center=side===7?290:210,bottom=side===7?522:442;
  const {tray,stall,recipes}=gardenFacilities(s);
  const plantedCells=cropCells(home);
@@ -72,6 +78,9 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  useEffect(()=>{if(draft&&draft.revision!==s.revision)cancelMove();},[draft,s.revision]);
  const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish')=>{if(draft)show(false);setDraft(null);setEditor(mode);};
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(-5);
+ const [lightView,setLightView]=useState<'auto'|'day'|'night'>('auto');
+ const night=lightView==='auto'?isNight(s.time):lightView==='night';
+ const illumination=yardLighting(home);
  const [roofView,setRoofView]=useState<'hidden'|'transparent'|'solid'>('transparent');
  const [brush,setBrush]=useState<TerrainRadius>(0);
  const [gradeMode,setGradeMode]=useState<TerrainMode>('raise');
@@ -221,6 +230,11 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {roofView==='solid'&&<small>{t(['屋内では屋根を半透明にします。','The roof fades while inside.','へやの なかでは やねが すけるよ。'])}</small>}
  {rooms.some(room=>room.roofHeight===null)&&<small>{t(['高さがそろった部屋に屋根を表示できます。','Roofs appear on rooms with level supporting surfaces.','たかさが そろう へやに やねが つくよ。'])}</small>}
  </div>}
+ <div className="sa-inline" role="group" aria-label={t(['庭の照明','Yard lighting','にわの あかり'])} data-yard-light-controls="">
+ <strong>{t(['照明','Lighting','あかり'])} · {night?t(['夜','Night','よる']):t(['昼','Day','ひる'])}</strong>
+ {(['auto','day','night'] as const).map((mode,i)=><button type="button" key={mode} data-yard-light-mode={mode} aria-pressed={lightView===mode} onClick={()=>setLightView(mode)}>{t(([['現在時刻','Current time','いまの じこく'],['昼の見本','Day preview','ひるの みほん'],['夜の見本','Night preview','よるの みほん']] as Text[])[i])}</button>)}
+ <small data-yard-light-summary="">{t(['設置済みの街灯','Placed lanterns','おいた がいとう'])} {illumination.lanterns.length}{night&&<> · {t(['照明範囲','Lit plots','あかるい マス'])} {illumination.strength.filter(n=>n>0).length}/{side**2}</>}</small>
+ </div>
  {walker===null&&<div className="sa-inline" data-yard-history="">
  <button type="button" data-yard-undo="" disabled={moving||!editHistory.undo} onClick={()=>historyStep('yard-undo')}>{t(['取り消し','Undo edit','もとに もどす'])}{editHistory.undoKind&&<> · {t(historyNames[editHistory.undoKind])}</>} · {editHistory.undo}</button>
  <button type="button" data-yard-redo="" disabled={moving||!editHistory.redo} onClick={()=>historyStep('yard-redo')}>{t(['やり直し','Redo edit','やりなおす'])}{editHistory.redoKind&&<> · {t(historyNames[editHistory.redoKind])}</>} · {editHistory.redo}</button>
@@ -296,7 +310,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {(object===PLANTER_PROP||object===BERRY_PROP)&&<small>{t(['季節の菜園の栽培場所です。','A seasonal crop bed.','きせつの さくもつを そだてる ばしょ。'])}</small>}
  {object===APIARY_PROP&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
- {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops)&&walker===null&&<div className="sa-inline" data-garden-services="">
+ {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops||showPantry.capacity>0||showPantry.count>0)&&walker===null&&<div className="sa-inline" data-garden-services="">
  <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
  {recipes.map(recipe=>{
   const cost:Partial<Goods>=RECIPES[recipe].cost;
@@ -326,6 +340,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </details>}
  {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
  </>}
+ {(showPantry.capacity>0||showPantry.count>0)&&<PantryPanel s={s} home={home} t={t} send={send}/>}
  {showCrops&&<CropPanel s={s} home={home} t={t} send={send}/>}
  {(apiaryFacilities(home).hive||home.apiary)&&<ApiaryPanel s={s} home={home} t={t} send={send}/>}
  {(henFacilities(home).nests>0||henFacilities(home).rack||home.hens)&&<LivestockPanel s={s} home={home} t={t} send={send}/>}
@@ -337,13 +352,14 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   <FacilityAccounts s={s} t={t}/>
  </div>}</>}
  <div style={{overflow:'auto',maxHeight:zoom?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
- <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" style={{display:'block',minWidth:zoom?740:370,width:'100%',maxHeight:zoom?undefined:510}}>
+ <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?740:370,width:'100%',maxHeight:zoom?undefined:510}}>
  <QuarterMaterialDefs prefix={uid}/>
+ {night&&<YardLightingDefs prefix={uid}/>}
  {slots.map(({i,x,y})=>{
    const items=renderItems(i);
    const gy=groundAt(i),depth=waterDepth(water,i);
    let h=0;
-   return <g key={i} data-terrain-level={terrainLevel(ground,i)} data-ground-cell={i} transform={`translate(${center+40*(x-y)} ${236+20*(x+y)-gy})`}>
+   return <g key={i} data-terrain-level={terrainLevel(ground,i)} data-ground-cell={i} data-yard-light-level={night?illumination.strength[i]:undefined} filter={night?yardLightFilter(uid,illumination.strength[i]):undefined} transform={`translate(${center+40*(x-y)} ${236+20*(x+y)-gy})`}>
      {depth>0?<QuarterWaterTile prefix={uid} depth={depth} bank={[-1,-5,1,5].map(d=>waterBank(ground,water,i,d,side))}
        neighborDepths={[-1,-5,1,5].map(d=>{const n=neighbor(i,d);return n===null?0:waterDepth(water,n);})} depthLeft={exposed(i,5)} depthRight={exposed(i,1)}/>:<QuarterGroundTile prefix={uid} depthLeft={exposed(i,5)} depthRight={exposed(i,1)} variation={i}/>}
      {wallEntries.filter(({id})=>edgeGeometry(id,side)!.front===i).map(({id,wall,ghost})=>edgeDraw(id,wall,ghost,i))}
@@ -354,11 +370,11 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
          const d=prop.order?.[n-prop.id]??n-prop.id;
          const [w,h]=spanOf(n);
          const [ax,ay]=prop.anchor??[0.5,1-14/prop.size];
-         return <svg key={j} data-frame={n} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
+         return <React.Fragment key={j}><svg data-frame={n} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
            x={20*(w-h)-prop.size*ax} y={10*(w+h-2)-base-prop.size*ay} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
            <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/'+prop.file+'.webp')}/>
-         </svg>
+         </svg>{night&&!ghost&&!source&&isYardLantern(n)&&<YardLanternAura prefix={uid} frame={d} size={prop.size} anchorY={ay} base={base}/>}</React.Fragment>
        }
        h+=rise[k];
        return <g key={j} data-piece={n} data-finish-preview={finishDrawing&&finishKind==='piece'&&i===cell&&j===finishLayer?'piece':undefined} opacity={ghost?0.55:1} transform={`translate(0 ${-base})`}>
@@ -377,7 +393,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  })}
  {roofView!=='hidden'&&rooms.map((room,k)=>{
  const chosen=home.roomSettings?.[roomKey(room)]?.roof??'auto',finish=chosen==='auto'?(finishDrawing?yardRooms(finishDrawing.home).find(r=>roomKey(r)===roomKey(room))?.material??room.material:room.material):chosen;
- return room.roofHeight!==null&&<g key={'roof'+k} data-yard-roof={k} data-roof-material={finish}
+ return room.roofHeight!==null&&<g key={'roof'+k} data-yard-roof={k} data-roof-material={finish} filter={night?yardLightFilter(uid,0):undefined}
   opacity={roofView==='solid'&&!walkRoom?.cells.some(c=>room.cells.includes(c))?1:.32} pointerEvents="none">
   {room.cells.map(i=><g key={i} data-roof-cell={i} transform={`translate(${center+40*(cellXY(i).x-cellXY(i).y)} ${236+20*(cellXY(i).x+cellXY(i).y)-room.roofHeight!})`}>
    <QuarterRoofTile prefix={uid} material={quarterFinishes[finish]} bank={[-1,-5,1,5].map(d=>{const n=neighbor(i,d);return n===null||!room.cells.includes(n);})}/>

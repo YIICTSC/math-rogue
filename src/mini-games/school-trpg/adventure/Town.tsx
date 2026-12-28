@@ -1,4 +1,6 @@
+import {TrailLandscape} from './TrailLandscape';
 import {FestivalPanel} from './FestivalPanel';
+import {festivalOffer} from './festival';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
@@ -527,6 +529,8 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const inn=t(['月灯りの宿','Moonlit Inn','つきあかりの やど']);
  const trade=t(['交易所','Trading post','こうえきじょ']);
  const town=t(['町の広場','Town square','まちの ひろば']);
+ const fair=festivalOffer(s.location,s.time);
+ const fairArt=assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000009.webp');
  const sheet=(n:number)=>assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(n).padStart(6,'0')+'.webp');
  const prop=(n:number,x:number,y:number,size:number,frame=0)=><svg x={x-size/2} y={y-size} width={size} height={size} viewBox={`${frame%2} ${Math.floor(frame/2)} 1 1`} overflow="hidden" pointerEvents="none">
    <image width={2} height={2} href={sheet(n)}/>
@@ -552,12 +556,19 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <image data-inn="" role="button" tabIndex={0} aria-label={inn} style={{cursor:'pointer'}} onClick={()=>{rested(false);approach('inn')}} onKeyDown={e=>{if(e.key==='Enter'){rested(false);approach('inn')}}}
  x={271} y={5} width={175} height={175} href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000003.webp')}/>
  {prop(54,154,208,69)}{prop(53,303,201,85)}{prop(66,101,210,49)}{prop(65,363,209,54)}
+ {fair.open&&<g data-festival-arch="" pointerEvents="none">
+  <svg x={181-56} y={234-100} width={112} height={112} viewBox="0 0 1 1" overflow="hidden">
+   <image href={fairArt} width={2} height={2}/>
+  </svg>
+ </g>}
+
  <svg pointerEvents="none" data-walker={x} x={x-45} y={151-Math.abs(x-240)/2} width={90} height={90} overflow="hidden" viewBox={`${facing%2} ${Math.floor(facing/2)} 1 1`}>
  <image opacity={target&&walkReady?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
  <image onLoad={()=>loaded(true)} onError={()=>loaded(false)} opacity={target&&walkReady?1:0} x={facing%2-stride} y={Math.floor(facing/2)-facing}
  width={4} height={4} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>
  </svg>
  </svg>
+ {fair.open&&<div className="sa-section-row" style={{background:'#334139',border:'1px solid #b8a26d',borderRadius:7,padding:'6px 9px',gap:6,flexWrap:'wrap'}}><strong>{t(fair.name)}</strong><button type="button" data-festival-plaza="" onClick={()=>approach('market')}>{t(['祭りへ行く','Visit the fair','まつりへ いく'])}</button></div>}
  <div className="sa-inline"><button type="button" onClick={()=>approach('market')}>{trade}</button>
  <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button></div>
  </>}
@@ -792,19 +803,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
- <svg width="240" height="120" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
+ <svg x={-.85} y={-.65} width="241.7" height="121.3" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
  <image href={assetUrl('sprites/frontier-quarter/codex/webp/'+(id>=4?'joins.webp':'codex/cx-000001.webp'))} width={1254} height={1254}/>
  </svg></g>)}</pattern>)}
  <clipPath id="trail-land"><path d="M240 -381L1390 194 240 769 -910 194Z"/></clipPath>
  </defs>
  {order.unlocked&&inView(site.tile)&&<QuarterMaterialDefs prefix="trail-facility-quarter"/>}
- <g clipPath="url(#trail-land)">
- <rect x={-910} y={-381} width={2300} height={1150} fill={'url(#trail-'+ground+')'}/>
- <path d={field.paths} stroke="#b89364" strokeWidth={42} strokeOpacity=".28" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
- <path d={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))} strokeLinejoin="round" strokeLinecap="round" stroke="url(#trail-2)" strokeWidth={32} fill="none"/>
- <path d={field.water} fill="none" stroke="#79c9bd" strokeOpacity=".35" strokeWidth={9} strokeLinejoin="round"/>
- <path d={field.water} fill="url(#trail-4)" stroke="url(#trail-4)" strokeWidth={1}/>
- </g>
+ <TrailLandscape field={field} biome={biome} ground={ground} road={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))}/>
  <g onClick={activateStep} onKeyDown={activateStep}>
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}

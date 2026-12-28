@@ -1,3 +1,4 @@
+import {validPantryStock} from './pantry';
 import {validFestivalHistory} from './festival';
 import {validCache} from './cacheTrail';
 import {validShelterRecord} from './shelter';
@@ -123,7 +124,7 @@ function validSlot(slot: Adventure) {
     !slot.floors ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||

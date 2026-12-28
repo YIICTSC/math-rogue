@@ -4,7 +4,8 @@ import { SCHOOL_ONE_BLOCK_SAVE_KEY } from '../schoolTrpgSave';
 import {freshArchitecture,buildArchitecture,validArchitecture,connectedArchitecture,normalizeHomes,openCrossedDoors,accessibleNeighbors,islandNear,hasHome,type Architecture,type ArchitectureAction} from './oneBlockArchitecture';
 import { freshMarket,marketTransition,validMarket,type MarketAction,type IslandMarket } from './oneBlockMarket';
 import { defend,validDefense,type IslandDefense,type DefenseReceipt,type DefenseAction } from './oneBlockDefense';
-import { LANDING, TRAVEL_ROUTES, TRAVEL_REGIONS, TICKET_RECIPES, TICKET_LIMIT, RECEIPT_LIMIT, expeditionMove, expeditionCollect, tripCargo, validTrip, validReceipt, type TravelRegion, type SkyTrip, type ExpeditionReceipt, type TicketMaterial } from './oneBlockExpedition';
+import {archiveSurvey,receiptSurveyMask,surveyDone,travelTicketCost,validSurvey,type IslandSurvey} from './oneBlockSurvey';
+import { LANDING, TRAVEL_REGIONS, TICKET_RECIPES, TICKET_LIMIT, RECEIPT_LIMIT, expeditionMove, expeditionCollect, tripCargo, validTrip, validReceipt, type TravelRegion, type SkyTrip, type ExpeditionReceipt, type TicketMaterial } from './oneBlockExpedition';
 
 /** Standalone island records: the ordinary adventure's save and inventory are never modified. */
 export const ONE_BLOCK_KEY = SCHOOL_ONE_BLOCK_SAVE_KEY;
@@ -21,7 +22,7 @@ export type OneBlock = {
   player: string; facing: number; improvedTool: boolean; studyDay?: number; log: Text;
   residents: Partial<Record<ResidentId, IslandResident>>;
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
-  market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;
+  market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
 export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
@@ -188,8 +189,8 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       return note(n,['余った資材を渡し、航路券を1枚受け取った。','Recycled materials for one travel ticket.','ざいりょうを わたして こうろけんを1まい もらった。']);
     }
     case 'depart': {
-      if(!TRAVEL_REGIONS.includes(a.region)||!hasFixture(s,'skyshop')||!nearFixture(s,'dock')||s.tickets<TRAVEL_ROUTES[a.region].cost||s.energy<1)return s;
-      const n=clone(s,2,1);n.tickets-=TRAVEL_ROUTES[a.region].cost;n.tripSerial++;
+      if(!TRAVEL_REGIONS.includes(a.region)||!hasFixture(s,'skyshop')||!nearFixture(s,'dock')||s.tickets<travelTicketCost(s,a.region)||s.energy<1)return s;
+      const n=clone(s,2,1);n.tickets-=travelTicketCost(s,a.region);n.tripSerial++;
       n.activeTrip={serial:n.tripSerial,region:a.region,returnCell:s.player,cell:LANDING,facing:0,spent:0,collected:[],startedAt:n.time};
       return note(n,['指定した地域へ到着した。資材を集め、航路が閉じる前に発着地点へ戻ろう。','Reached your chosen region. Gather resources and return to the landing before the flight window closes.','えらんだ ちいきに ついた。ざいりょうを とって もどろう。']);
     }
@@ -211,7 +212,12 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       for(const key of MATERIALS){const value=cargo[key]??0;if(value)delivered[key]=Math.min(value,stockLimit(n)-n.stock[key]);}
       gain(n,delivered);n.activeTrip=null;
       if(trip.collected.length){n.successfulTrips++;if(!n.market.known.includes(trip.region))n.market.known.push(trip.region);}
+      // Archive before dropping the oldest receipt, including old saves' evidence.
+      n.surveys=archiveSurvey(s);
+      const surveyed=receiptSurveyMask(trip);
+      if(surveyed)n.surveys[trip.region]=(n.surveys[trip.region]??0)|surveyed;
       n.receipts=[...n.receipts,{serial:trip.serial,region:trip.region,collected:[...trip.collected],delivered,returnedAt:n.time}].slice(-RECEIPT_LIMIT);
+      if(!surveyDone(s,trip.region)&&surveyDone(n,trip.region))return note(n,['地域の航路調査が完了！ 次回からこの地域への航路券が1枚少なくなる。','Regional survey completed! Future flights to this region cost one fewer ticket.','ちいきの こうろちょうさ かんりょう！つぎから こうろけんが1まい すくなくなる。']);
       return note(n,trip.collected.length?['空の島へ帰還した！回収した資材を保管した。','Returned safely to the sky island and stored the recovered materials.','そらの しまに もどった！ざいりょうを ほかんした。']:['資材を持たずに帰還した。次の航路を選べる。','Returned without cargo. Choose another route when ready.','ざいりょうを もたずに もどった。']);
     }
     case 'move': {
@@ -351,7 +357,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   const returned=s.tripSerial-Number(s.activeTrip!==null);
   if(returned<0||s.successfulTrips>returned||s.receipts.length!==Math.min(returned,RECEIPT_LIMIT)||
     s.receipts.some((r,i)=>!validReceipt(r,s.time)||r.serial!==returned-s.receipts.length+i+1||(i>0&&r.returnedAt<s.receipts[i-1].returnedAt)))return false;
-  if(!validDefense(s)||!validMarket(s))return false;
+  if(!validDefense(s)||!validMarket(s)||!validSurvey(s))return false;
   if(s.workshop!==undefined&&(!s.workshop||Array.isArray(s.workshop)||typeof s.workshop!=='object'||Object.entries(s.workshop).some(([k,v])=>!Object.hasOwn(WORKSHOP_UPGRADES,k)||v!==true||!hasFixture(s,'workbench')||!s.market.known.includes(WORKSHOP_UPGRADES[k as WorkshopUpgrade].region))))return false;
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   return true;

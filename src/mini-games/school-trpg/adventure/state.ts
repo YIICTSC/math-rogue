@@ -104,6 +104,7 @@ export type Garden = {
   apiary?: import('./apiary').ApiaryCycle;
   hens?: import('./livestock').Hens;
   artisanOrder?: import('./artisanOrders').ArtisanProgress;
+  pantry?: import('./pantry').PantryStock;
   crops?: import('./crops').Crop[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
@@ -294,6 +295,7 @@ export type Action =
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
   | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
+  | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }

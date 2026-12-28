@@ -1,3 +1,4 @@
+import {FoeIntentLine} from './FoeIntelView';
 import React, { useEffect, useState } from 'react';
 import { Anchor, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, LocateFixed, Activity, Sparkles, Swords, ZoomIn, ZoomOut } from 'lucide-react';
 import { FOES, INTENTS, creatureArt, type Text } from './content';
@@ -454,9 +455,8 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       select={i=>{select(i);camera.lookAt();}} canTarget={()=>true}/>
     {template&&chosen&&<div className="sa-quarter-combat-target">
       <strong>{t(chosen.epithets??template.name)} {chosen.hp}/{chosen.max}</strong>
-      <small>{t(chosen.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[foeIntent(battle,chosen)])}
-        {chosen.known&&' · '+t(['弱点','Weak','じゃくてん'])+' '+t(damageNames[template.weak])+' · '+t(['耐性','Resist','たいせい'])+' '+t(damageNames[template.resist])}
-        {(chosen.markedUntil??0)>=battle.turn&&' · '+t(['目印あり','Marked','めじるし あり'])}</small>
+      <FoeIntentLine s={s} index={target} t={t}/>
+      {chosen.known&&<small>{t(['弱点','Weak','じゃくてん'])} {t(damageNames[template.weak])} · {t(['耐性','Resist','たいせい'])} {t(damageNames[template.resist])}</small>}
     </div>}
     <div className="sa-quarter-combat sa-auto-combat-grid" role="group" aria-label={t(['攻撃対象','Combat targets','こうげき たいしょう'])} style={frameStyle(frame)} data-quarter-combat="automatic" data-preview-overlay="automatic" data-surface={surface||undefined} data-zoom={camera.zoom} data-motion-enabled={camera.motion}>
       <QuarterBattleGround frame={frame} cells={cells} floor={floor} biome={townAt(s.location).biome}
@@ -504,16 +504,6 @@ export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps)
   const enemy = battle.enemies[target];
   const targetCell = grid.cells[target];
   const template = enemy && enemy.hp > 0 && FOES[enemy.template];
-  const status: Text =
-    (enemy?.pinnedUntil ?? 0) >= battle.turn
-      ? ['足止め', 'Pinned', 'あしどめ']
-      : (enemy?.markedUntil ?? 0) >= battle.turn
-        ? ['目印あり', 'Marked', 'めじるし あり']
-        : enemy?.stagger
-          ? ['ひるみ', 'Staggered', 'ひるみ']
-          : enemy
-            ? INTENTS[foeIntent(battle, enemy)]
-            : ['不明', 'Unknown', 'ふめい'];
   return template && enemy && glancingSight(floor, actionPosition(s), targetCell, 6) ? (
     <div className="sa-tactical-target">
       <img src={art(creatureArt(template))} alt="" />
@@ -526,15 +516,10 @@ export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps)
             {enemy.hp}/{enemy.max}
           </b>
         </span>
-        <small>
-          {t(status)}{' '}
-          <span className="sa-tactical-distance">
-            · {t(['距離', 'Distance'])} {distanceToTarget(s, target)}
-          </span>
-        </small>
+        <FoeIntentLine s={s} index={target} t={t} floor={floor} distance={distanceToTarget(s,target)}/>
         {enemy.known && (
           <small>
-            {t(['弱点', 'Weakness'])} · {t(damageNames[template.weak])}
+            {t(['弱点', 'Weakness'])} · {t(damageNames[template.weak])} · {t(['耐性','Resist','たいせい'])} {t(damageNames[template.resist])}
           </small>
         )}
       </span>

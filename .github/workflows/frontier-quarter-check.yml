@@ -107,3 +107,9 @@ jobs:
       - run: node scripts/test-frontier-cache-trails.mjs
       - run: node scripts/test-frontier-one-block-workshop.mjs
       - run: node scripts/test-frontier-combat-research.mjs
+      - run: node scripts/test-frontier-festival-plaza.mjs
+      - run: node scripts/test-frontier-yard-lighting.mjs
+      - run: node scripts/test-frontier-trail-materials.mjs
+      - run: node scripts/test-frontier-pantry.mjs
+      - run: node scripts/test-frontier-one-block-survey.mjs
+      - run: node scripts/test-frontier-foe-intel.mjs

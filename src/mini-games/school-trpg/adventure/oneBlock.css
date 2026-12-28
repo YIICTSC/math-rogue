@@ -281,3 +281,5 @@
 }
 
 .ob-workshop-option{display:grid;gap:5px;padding:8px;border:1px solid #b8a27666;border-radius:8px;background:#b49a6b19}.ob-workshop-option button{width:100%}
+
+.ob-survey-card{display:grid;gap:5px;padding:9px;border:1px solid #a4bfa477;border-radius:8px;background:#2b574144}.ob-survey-card div{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:.8rem}.ob-survey-card div[data-ob-registered="true"] b,.ob-survey-card strong{color:#c9e89b}.ob-survey-card div[data-ob-registered="false"] b{color:#e6d4a4}

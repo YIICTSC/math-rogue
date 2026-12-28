@@ -718,3 +718,26 @@
 .sa-guardian-trophy-card .sa-guardian-trophy-result{color:#ebd3a0;font-weight:600;}
 .sa-guardian-tell [data-guardian-proof]{color:#f4d2a2;white-space:normal;}
 .sa-guardian-tell [data-guardian-proof=ready]{color:#d8ffb4;font-weight:bold;}
+
+
+/* Compact status labels do not replace the current turn cue. */
+.sa-foe-intent-line {display:flex;align-items:center;gap:2px 5px;min-width:0;flex-wrap:wrap;font-size:inherit}
+.sa-foe-intent-line span {display:inline-flex;align-items:center;gap:2px}
+.sa-foe-intent-line [data-intel-status] {color:#ffe3a0;white-space:nowrap}
+.sa-foe-intent-line [data-intent-next] {color:#a6d6c5}
+.sa-foe-intel-card {display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:start;padding:8px;min-width:0}
+.sa-foe-intel-card img {width:42px;height:42px;object-fit:contain}
+.sa-foe-intel-card > div {min-width:0;display:grid;gap:5px}
+.sa-foe-intel-card small {overflow-wrap:anywhere;line-height:1.35}
+.sa-tactical-target > span .sa-foe-intent-line {font-size:11px}
+@media(max-height:450px) and (orientation:landscape){
+ .sa-quarter-combat-target .sa-foe-intent-line {font-size:10px}
+ .sa-tactical-target > span .sa-foe-intent-line {font-size:10px;gap:1px 3px}
+}
+/* On the shortest landscape screens protect the board; the detail sheet
+   still shows the full next intent, duration, range and mitigation hints. */
+@media(max-height:380px) and (orientation:landscape){
+ .sa-tactical-target .sa-foe-intent-line,.sa-quarter-combat-target .sa-foe-intent-line {line-height:1;gap:1px 3px}
+ .sa-tactical-target .sa-foe-intent-line [data-intent-next],
+ .sa-quarter-combat-target .sa-foe-intent-line [data-intent-next] {display:none}
+}

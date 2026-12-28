@@ -1,3 +1,4 @@
+import {FoeIntelPanel} from './FoeIntelView';
 import {CombatResearchPanel} from './CombatResearchPanel';
 import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -842,7 +843,6 @@ export default function DelveView({
                 {t(['仲間', 'Party', 'なかま'])} · {s.followers.length + 1}/{MAX_PARTY_SIZE}
               </h3>
               <CombatParty s={s} t={t} showStats={statsFromMenu} />
-              <CombatResearchPanel s={s} t={t}/>
               <div className="sa-inline">
                 {!manual && (
                   <button
@@ -881,6 +881,8 @@ export default function DelveView({
                 </button>
               </div>
               <FormationChoice s={s} t={t} send={send} />
+              <FoeIntelPanel s={s} t={t} floor={manual?floor:undefined}/>
+              <CombatResearchPanel s={s} t={t}/>
             </div>
           ) : (
             <div className="sa-stack">
