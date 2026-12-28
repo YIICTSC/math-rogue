@@ -741,3 +741,91 @@
  .sa-tactical-target .sa-foe-intent-line [data-intent-next],
  .sa-quarter-combat-target .sa-foe-intent-line [data-intent-next] {display:none}
 }
+
+/* Battle command dock: the board is measured against its actual remaining
+   grid track, not a guessed height for a changing guardian/status HUD. */
+.sa-quarter-board-slot {
+  min-width:0; min-height:0; width:100%; height:100%;
+  container-type:size; display:grid; place-items:center; overflow:hidden;
+}
+.sa-app .sa-delve .sa-quarter-board-slot > .sa-quarter-combat {
+  width:min(100cqw,calc(100cqh * var(--board-ratio)),900px);
+  max-width:100%; max-height:100%; height:auto; margin:0;
+}
+.sa-delve .sa-auto-quarter[data-combat] {
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+}
+.sa-delve [data-battle-command-dock] {
+  min-height:0; align-content:start;
+}
+.sa-delve [data-battle-command-dock] .sa-tactical-target {
+  grid-template-columns:34px minmax(0,1fr) auto;
+  min-width:0; padding-inline:2px;
+}
+.sa-delve [data-battle-command-dock] .sa-tactical-target[data-auto-target] {
+  grid-template-columns:34px minmax(0,1fr);
+}
+.sa-delve [data-battle-command-dock] .sa-tactical-vitals strong {
+  text-overflow:clip; white-space:normal; overflow-wrap:anywhere;
+}
+.sa-delve [data-battle-command-dock] .sa-tactical-vitals {
+  justify-content:space-between;
+}
+.sa-delve [data-battle-command-dock] .sa-tactical-moves {
+  grid-template-columns:repeat(3,minmax(0,1fr)); margin:0;
+}
+.sa-delve [data-battle-command-dock] .sa-command-mode {
+  color:#c4dbcf; font-size:10px; line-height:1.15;
+}
+.sa-delve [data-battle-command-dock] .sa-command-options > span {
+  min-width:0; display:grid; gap:1px; line-height:1.14;
+}
+.sa-delve [data-battle-command-dock] .sa-command-options small {
+  color:#e8cb92; font-size:10px;
+}
+.sa-delve [data-battle-command-dock] .sa-delve-quick { width:100%; justify-self:stretch; }
+.sa-guardian-tell {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+}
+.sa-guardian-tell-title {grid-column:1;grid-row:1;}
+.sa-guardian-tell > span:nth-child(2) {grid-column:1/-1;grid-row:2;}
+.sa-guardian-tell .sa-guardian-counter-hint {grid-column:1/-1;grid-row:3;}
+.sa-app .sa-guardian-details-toggle {
+  grid-column:2;grid-row:1;min-height:24px;min-width:42px; padding:2px 4px;
+  font-size:inherit; line-height:1.1; background:#34483e; color:#f6e7c7; white-space:nowrap;
+}
+@media (orientation:landscape) {
+  .sa-app .sa-main .sa-delve[data-mode='battle'] {
+    grid-template:'heading heading' auto 'stage actions' minmax(0,1fr) / minmax(0,1fr) clamp(198px,24vw,280px);
+  }
+  .sa-delve[data-mode='battle'] [data-battle-command-dock] {
+    align-self:start; max-height:100%; overflow-y:auto;
+  }
+}
+@media (orientation:landscape) and (max-height:450px) {
+  .sa-app .sa-delve [data-battle-command-dock] .sa-tactical-target {
+    grid-template-columns:26px minmax(0,1fr) auto;
+  }
+  .sa-app .sa-delve [data-battle-command-dock] .sa-tactical-target[data-auto-target] {
+    grid-template-columns:26px minmax(0,1fr);
+  }
+  .sa-app .sa-delve [data-battle-command-dock] .sa-tactical-target > button {min-height:32px;width:34px;padding:3px;}
+  .sa-app .sa-delve [data-battle-command-dock] .sa-tactical-target > button > span {display:none;}
+  .sa-app .sa-delve [data-battle-command-dock] :is(.sa-tactical-moves button,.sa-delve-quick button){
+    min-height:33px;padding:3px 4px;font-size:11px;
+  }
+  .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-tactical-moves {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .sa-app .sa-guardian-details-toggle {min-height:20px;min-width:38px;padding:1px 3px;}
+}
+@media (orientation:landscape) {
+  .sa-delve[data-mode='tactical'] [data-battle-command-dock] {
+    max-height:100%; overflow-y:auto;
+  }
+}
+
+@media (orientation:landscape) and (max-width:650px) {
+  .sa-delve[data-mode='battle'] [data-battle-command-dock] .sa-delve-quick > button > svg {display:none;}
+}

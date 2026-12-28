@@ -194,10 +194,34 @@ try {
   assert(markerRecords.length>=2&&new Set(markerRecords.map(m=>m.cell)).size===markerRecords.length);
   await markers.evaluateAll(async nodes=>{await Promise.all(nodes.map(node=>{const img=new Image;img.src=node.querySelector('image').href.baseVal;return img.decode()}))});
   for(const m of markerRecords)assert.equal(await p.locator('[data-step="'+m.cell+'"]').getAttribute('aria-disabled'),'true','spatially occupied enemy tile');
-  if(shots&&width===1200)await p.locator('[data-trail]').screenshot({path:shots+'/surface-approach.jpg',type:'jpeg',quality:82});
+  const actorDisplay=await markers.evaluateAll(nodes=>nodes.map(node=>{
+    const svg=node.querySelector('[data-quarter-svg-art]'),image=svg.querySelector('image'),mode=svg.dataset.quarterSourceAlpha;
+    const foot=svg.dataset.quarterGroundAnchor.split(',').map(Number),size=Number(svg.getAttribute('width'));
+    const x=Number(svg.getAttribute('x')),y=Number(svg.getAttribute('y')),mask=image.getAttribute('mask');
+    const id=mask?.slice(5,-1),definition=id&&document.getElementById(id);
+    return {key:svg.dataset.quarterSvgArt,mode,mask,hasMask:Boolean(definition?.querySelector('path')&&definition.querySelector('path').getAttribute('d')),xDelta:Math.abs(x+size*foot[0]/100),lift:-(y+size*foot[1]/100),size};
+  }));
+  assert(actorDisplay.every(a=>a.xDelta<.01&&a.lift>=-.01&&a.lift<10&&a.size>=60&&a.size<90),'exact projected ground and flying lift');
+  assert(actorDisplay.every(a=>a.mode==='mask'?a.mask&&a.hasMask:!a.mask&&!a.hasMask),'hand-fit opaque masks versus unmodified native alpha');
+  assert.equal(new Set(actorDisplay.filter(a=>a.mask).map(a=>a.mask)).size,actorDisplay.filter(a=>a.mask).length,'unique per-actor mask ids');
+  const depth=await p.locator('[data-trail-actor-depth]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.trailActorDepth)));
+  assert(depth.every((y,i)=>i===0||y>=depth[i-1]),'field scenery, hero and actual creatures sorted in same depth pass '+JSON.stringify(depth));
+  // Verify actual SVG rasterization, not just the mask attribute: the legacy
+  // source is RGB and its corners become clear through the same fitted mask.
+  const pixels=await markers.evaluateAll(async nodes=>Promise.all(nodes.map(async node=>{
+    const svg=node.querySelector('[data-quarter-svg-art]'),source=svg.querySelector('image').href.baseVal;
+    const blob=await (await fetch(source)).blob(),data=await new Promise((resolve,reject)=>{const read=new FileReader();read.onload=()=>resolve(read.result);read.onerror=reject;read.readAsDataURL(blob)});
+    const sample=async url=>{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');c.width=c.height=100;const ctx=c.getContext('2d');ctx.drawImage(im,0,0,100,100);const px=ctx.getImageData(0,0,100,100).data;let transparent=0,opaque=0;for(let i=3;i<px.length;i+=4){if(px[i]<8)transparent++;if(px[i]>230)opaque++;}return {transparent,opaque}};
+    const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('x','0');copy.setAttribute('y','0');copy.setAttribute('width','100');copy.setAttribute('height','100');copy.removeAttribute('style');copy.querySelector('image').setAttribute('href',data);
+    const actual=await sample('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy)));
+    return {mode:svg.dataset.quarterSourceAlpha,original:await sample(data),actual};
+  })));
+  for(const v of pixels){if(v.mode==='mask')assert(v.actual.transparent>v.original.transparent+300&&v.actual.opaque>1500,'opaque card corners now genuinely transparent');else assert(Math.abs(v.actual.transparent-v.original.transparent)<120&&Math.abs(v.actual.opaque-v.original.opaque)<150,'native alpha art is retained');}
+
+  if(shots)await p.locator('[data-trail]').screenshot({path:shots+'/surface-approach-'+(manual?'tactical-':'')+width+'.jpg',type:'jpeg',quality:88});
   const before=await p.evaluate(()=>window.state());
   assert.equal(before.surface,false);
-  await target.tap();
+  await p.locator('[data-surface-hit="0"] circle').first().tap();
   await p.waitForFunction(()=>window.state().surface);
   const encounter=await p.evaluate(()=>window.state());
   assert.equal(encounter.template,template);assert.deepEqual(markerRecords.map(m=>({template:m.template,cell:m.cell})),encounter.members);assert(markerRecords.every((m,i)=>m.src.endsWith(encounter.arts[i]+'.webp')));
@@ -226,7 +250,7 @@ try {
   await board.locator('svg.sa-quarter-combat-ground').evaluate(async svg=>{
     await Promise.all([...svg.querySelectorAll('image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()}));
   });
-  if(shots&&(width===1200||width===390)){
+  if(shots){
     await p.evaluate(()=>window.previewLocale(true));await p.waitForTimeout(40);
     await p.screenshot({path:shots+'/surface-group-'+(manual?'tactical-':'')+width+'.jpg',type:'jpeg',quality:82});
     await p.evaluate(()=>window.previewLocale(false));
@@ -248,7 +272,7 @@ try {
   const after=await p.evaluate(()=>window.state());
   assert.equal(after.world,before.world);assert.equal(after.clears,before.clears+1);assert(after.gold>before.gold);
   assert.equal(await target.count(),0);
-  if(shots&&width===1200&&!manual){await p.evaluate(()=>window.previewLocale(true));await p.waitForTimeout(45);await p.locator('[data-trail]').screenshot({path:shots+'/surface-group-return.jpg',type:'jpeg',quality:82});await p.evaluate(()=>window.previewLocale(false));}
+  if(shots){await p.evaluate(()=>window.previewLocale(true));await p.waitForTimeout(45);await p.locator('[data-trail]').screenshot({path:shots+'/surface-group-return-'+(manual?'tactical-':'')+width+'.jpg',type:'jpeg',quality:88});await p.evaluate(()=>window.previewLocale(false));}
   await p.evaluate(()=>window.reopen());
   await p.locator('[data-trail="'+cell+'"]').waitFor();
   assert.equal(await target.count(),0);

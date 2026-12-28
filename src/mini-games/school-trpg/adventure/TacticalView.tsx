@@ -29,7 +29,7 @@ import { formParty } from './party';
 import { art, type Local, type Send } from './ui';
 import { tacticalCellForecast, visibleFoeForecast, tacticalTargetForecast } from './combatForecast';
 import { QuarterTacticalLayer, TacticalForecastControl, TacticalForecastSummary, sightText, type TacticalOverlay } from './QuarterTacticalForecast';
-import { GuardianTell, GuardianDangerLayer } from './GuardianTelegraph';
+import { GuardianDangerLayer } from './GuardianTelegraph';
 import { guardianSignature } from './guardianSignatures';
 
 type Props = {
@@ -264,6 +264,7 @@ export function TacticalView({
           {t(battle.enemies[linked].epithets ?? FOES[battle.enemies[linked].template].name)}
         </p>
       )}
+      <div className="sa-quarter-board-slot">
       <div
         className="sa-tactical-grid sa-quarter-combat"
         style={frameStyle(frame)}
@@ -423,7 +424,8 @@ export function TacticalView({
         })}
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
-      <div className="sa-quarter-combat-caption"><GuardianTell s={s} t={t} target={target}/><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
+      </div>
+      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
     </section>
   );
 }
@@ -445,7 +447,6 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
   const pointCell=(point:BattlePoint)=>combatPointCell(point,d.cell,foe,party);
   const anchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
   const reserve=allies.filter(a=>party[a.id]===undefined);
-  const chosen=battle.enemies[target],template=chosen&&FOES[chosen.template];
   return <section className="sa-dungeon-scene sa-auto-quarter" data-combat="true" data-dark={d.light<=0||undefined}>
     <div className="sa-scene-line">
       <span><Swords size={16}/>{t(['ターン','Turn','ターン'])} {battle.turn} · {t(['連携','Combo','れんけい'])} {battle.combo}</span>
@@ -453,11 +454,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
     </div>
     <QuarterCombatControls camera={camera} s={s} t={t} target={target}
       select={i=>{select(i);camera.lookAt();}} canTarget={()=>true}/>
-    {template&&chosen&&<div className="sa-quarter-combat-target">
-      <strong>{t(chosen.epithets??template.name)} {chosen.hp}/{chosen.max}</strong>
-      <FoeIntentLine s={s} index={target} t={t}/>
-      {chosen.known&&<small>{t(['弱点','Weak','じゃくてん'])} {t(damageNames[template.weak])} · {t(['耐性','Resist','たいせい'])} {t(damageNames[template.resist])}</small>}
-    </div>}
+    <div className="sa-quarter-board-slot">
     <div className="sa-quarter-combat sa-auto-combat-grid" role="group" aria-label={t(['攻撃対象','Combat targets','こうげき たいしょう'])} style={frameStyle(frame)} data-quarter-combat="automatic" data-preview-overlay="automatic" data-surface={surface||undefined} data-zoom={camera.zoom} data-motion-enabled={camera.motion}>
       <QuarterBattleGround frame={frame} cells={cells} floor={floor} biome={townAt(s.location).biome}
         terrain={cell=>terrainAt(s,cell,d.floor,floor)} actors={actors} surface={surface} blocked={blocked}/>
@@ -492,7 +489,8 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       })}
       {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion}/>}
     </div>
-    <div className="sa-quarter-combat-caption"><GuardianTell s={s} t={t} target={target}/><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
+    </div>
+    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
   </section>;
 }
 
@@ -500,12 +498,12 @@ type ActionProps = Omit<Props, 'select' | 'modalOpen' | 'cue' | 'showStats'>;
 
 export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps) {
   const battle = s.delve!.encounter!;
-  const grid = battle.tactics!;
+  const grid = battle.tactics;
   const enemy = battle.enemies[target];
-  const targetCell = grid.cells[target];
+  const targetCell = grid?.cells[target];
   const template = enemy && enemy.hp > 0 && FOES[enemy.template];
-  return template && enemy && glancingSight(floor, actionPosition(s), targetCell, 6) ? (
-    <div className="sa-tactical-target">
+  return template && enemy && (!grid || (targetCell!==undefined && glancingSight(floor, actionPosition(s), targetCell, 6))) ? (
+    <div className="sa-tactical-target" data-command-target={target} data-auto-target={!grid||undefined}>
       <img src={art(creatureArt(template))} alt="" />
       <span>
         <span className="sa-tactical-vitals">
@@ -516,25 +514,27 @@ export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps)
             {enemy.hp}/{enemy.max}
           </b>
         </span>
-        <FoeIntentLine s={s} index={target} t={t} floor={floor} distance={distanceToTarget(s,target)}/>
+        <FoeIntentLine s={s} index={target} t={t} floor={grid?floor:undefined} distance={grid?distanceToTarget(s,target):undefined}/>
         {enemy.known && (
           <small>
             {t(['弱点', 'Weakness'])} · {t(damageNames[template.weak])} · {t(['耐性','Resist','たいせい'])} {t(damageNames[template.resist])}
           </small>
         )}
       </span>
-      <button
+      {grid&&<button
         type="button"
+        aria-label={t(['狙いを定める', 'Aim', 'ねらいを さだめる'])}
+        title={t(['狙いを定める', 'Aim', 'ねらいを さだめる'])}
         disabled={busy || grid.aim === target || !tacticalTarget(s, 'spark', target, floor)}
         onClick={() => send({ type: 'tactical-aim', target })}
       >
         <Crosshair size={16} />
-        {t(['狙いを定める', 'Aim', 'ねらいを さだめる'])}
-      </button>
+        <span>{t(['狙いを定める', 'Aim', 'ねらいを さだめる'])}</span>
+      </button>}
     </div>
   ) : (
     <p className="sa-hint">
-      {t([
+      {t(!grid?['攻撃対象がいません。','No target remains.','こうげき たいしょうが いません。']:[
         '射線に入ると相手を選べます。',
         'Move into sight to select a foe.',
         'みえる ばしょに いどうしよう。',
@@ -545,12 +545,13 @@ export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps)
 
 export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) {
   const moves: CombatMove[] = [...ATTACKS, ...loadoutTechniques(s, true)];
+  const manual=!!s.delve?.encounter?.tactics;
   return (
     <div className="sa-tactical-moves">
       {moves.map((move) => {
         const technique = COMBAT_MOVES[move];
         const special = techniqueFor(move);
-        const range = special || move === 'strike' || move === 'spark' ? moveRange(s, move) : 0;
+        const range = manual&&(special || move === 'strike' || move === 'spark') ? moveRange(s, move) : 0;
         const availability=!busy&&canCombatMove(s,move,target,floor);
         const reason=range>0&&!availability?tacticalTargetForecast(s,floor,move,target):null;
         const rangeLabel = t(['射程', 'Range', 'しゃてい']);

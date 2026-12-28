@@ -1,7 +1,11 @@
+import {FacilityAccounts} from './StallEconomy';
+import {TownDaybook} from './TownDaybookView';
+import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
+import {QuarterCreatureSvg,creatureProfile,quarterSvgPlacement} from './quarterActors';
 import {FestivalPanel} from './FestivalPanel';
 import {festivalOffer} from './festival';
 import {BundleOrder,CourierOrders} from './CourierOrders';
@@ -19,7 +23,7 @@ import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
 import {landmarkHere,landmarkCell,landmarkTrailHere} from './landmarks';
 import {dailySurface,surfaceDanger,surfaceEncounterMembers,surfaceTrailPath,surfaceTripHere} from './outdoor';
 import { assetUrl } from '../../../utils/assetPaths';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ScreenDialog from './ScreenDialog';
 import PanelNavigation from './PanelNavigation';
 import { HYDRATION_MENU, SURVIVAL_GUIDE, SurvivalGuide, TownHydration } from './FrontierSurvival';
@@ -654,6 +658,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const hunt=React.useMemo(()=>dailySurface(s),[field,dayAt(s.time),s.surfaceClears?.[addressKey(s.location)]]);
  const huntMembers=hunt?surfaceEncounterMembers(hunt):[];
  const huntTiles=new Set(huntMembers.map(member=>member.cell));
+ // Large props may visually cover a nearby creature even though their hit
+ // cells differ. Fade only the overlapping prop's art; its marker stays solid.
+ const propOpacity=(tile:number,x:number,y:number,w:number,h:number)=>{
+   const origin=point(tile),left=origin.x+x,top=origin.y+y;
+   return huntMembers.some(member=>{const at=point(member.cell),p=quarterSvgPlacement(creatureProfile(creatureArt(FOES[member.template]))),ax=at.x+p.x,ay=at.y+p.y;
+     const overlap=Math.max(0,Math.min(left+w,ax+p.size)-Math.max(left,ax))*Math.max(0,Math.min(top+h,ay+p.size)-Math.max(top,ay));
+     return overlap>p.size*p.size*.3;
+   })?.48:1;
+ };
+
  const around=neighbors(cell),adjacent=(i:number)=>around.includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
@@ -855,25 +869,31 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
  </g>
- {huntMembers.map((member,index)=>({member,index})).filter(({member})=>inView(member.cell)).sort((a,b)=>point(a.member.cell).y-point(b.member.cell).y).map(({member,index})=>
-  <g key={member.cell} data-surface-creature={member.template} data-surface-member={index} data-surface-tile={member.cell} role="button" tabIndex={0}
-   aria-label={t(FOES[member.template].name)+' · '+(index+1)+'/'+huntMembers.length}
+ {[
+  ...huntMembers.map((member,index)=>({kind:'foe' as const,cell:member.cell,member,index})),
+  ...trees.map(i=>({kind:'terrain' as const,cell:i})),{kind:'hero' as const,cell}
+ ].filter(entry=>entry.kind==='hero'||inView(entry.cell)).sort((a,b)=>point(a.cell).y-point(b.cell).y||point(a.cell).x-point(b.cell).x).map(entry=>{
+ if(entry.kind==='foe'){
+  const {member,index}=entry,template=FOES[member.template],profile=creatureProfile(creatureArt(template));
+  const placement=quarterSvgPlacement(profile);
+  return <g key={'foe-'+member.cell} data-surface-creature={member.template} data-surface-member={index} data-surface-tile={member.cell} data-trail-actor-depth={point(member.cell).y} data-trail-actor="foe" role="button" tabIndex={0}
+   aria-label={t(template.name)+' · '+(index+1)+'/'+huntMembers.length}
    transform={'translate('+point(member.cell).x+' '+point(member.cell).y+')'} style={{cursor:'pointer'}}
    onClick={confront} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();confront()}}}>
-   <ellipse rx={24} ry={11} fill="#c44b47" opacity={.7} stroke="#ffcf9c" strokeWidth={2}/>
-   <image href={art(creatureArt(FOES[member.template]))} x={-32} y={-69} width={64} height={64} preserveAspectRatio="xMidYMax meet"/>
-   <circle cx={0} cy={-62} r={7} fill="#963d38" stroke="#ffe0aa"/>
-   <text x={0} y={-59} fontSize={10} fill="#fff" textAnchor="middle" fontWeight="bold">{index===0?'!':index+1}</text>
-  </g>)}
-{[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
- const {x,y}=point(i),hero=i===cell;
+   <ellipse rx={Math.max(18,placement.size*.29)} ry={8} fill="#091b17" opacity={.38} pointerEvents="none"/>
+   <ellipse rx={25} ry={11} fill="#a74c4020" stroke="#e6ab7e" strokeWidth={1.6}/>
+   <rect x={placement.x} y={placement.y} width={placement.size} height={placement.size} fill="transparent" pointerEvents="all"/>
+   <QuarterCreatureSvg template={template}/>
+  </g>;
+ }
+ const i=entry.cell,{x,y}=point(i),hero=entry.kind==='hero';
  const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
  const size=hero?82:prop===73?58:prop===75?84:106;
  const anchor=prop===69 ? 0.861 : prop===73 ? 0.734 : prop===71 ? 0.797 : prop ? 0.781 : null;
  const dir=hero?face:i%4;
- return <g key={hero?'player':i} style={{transform:'translate('+x+'px,'+y+'px)',transition:hero&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
+ return <g key={hero?'player':i} data-trail-actor-depth={y} data-trail-actor={hero?'hero':'terrain'} style={{transform:'translate('+x+'px,'+y+'px)',transition:hero&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
  <svg x={-size/2} y={anchor?-size*anchor:-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
- opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
+ opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:!hero&&huntMembers.some(m=>y>point(m.cell).y&&y-point(m.cell).y<86&&Math.abs(x-point(m.cell).x)<45)?0.45:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  {hero&&<image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
    x={dir%2-stride} y={Math.floor(dir/2)-dir} width={4} height={4}
@@ -936,10 +956,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    aria-label={t(shelterSpot.site.title)} transform={'translate('+point(shelterSpot.cell).x+' '+point(shelterSpot.cell).y+')'} style={{cursor:'pointer'}}
    onClick={openShelter} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openShelter()}}}>
    <ellipse rx={37} ry={17} fill="#e3b175" fillOpacity={.16} stroke="#f4d39d" strokeWidth={2}/>
-   <svg x={-94} y={-80} width={100} height={100} viewBox="0 0 1 1" overflow="hidden">
+   <svg x={-94} y={-80} width={100} height={100} viewBox="0 0 1 1" overflow="hidden" opacity={propOpacity(shelterSpot.cell,-94,-80,100,100)}>
       <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000009.webp')} width={2} height={2}/>
    </svg>
-   {shelterSpot.site.prop!==9&&<svg x={8} y={-shelterSpot.site.size*shelterSpot.site.anchor} width={shelterSpot.site.size} height={shelterSpot.site.size} viewBox="0 0 1 1" overflow="hidden">
+   {shelterSpot.site.prop!==9&&<svg x={8} y={-shelterSpot.site.size*shelterSpot.site.anchor} width={shelterSpot.site.size} height={shelterSpot.site.size} viewBox="0 0 1 1" overflow="hidden" opacity={propOpacity(shelterSpot.cell,8,-shelterSpot.site.size*shelterSpot.site.anchor,shelterSpot.site.size,shelterSpot.site.size)}>
      <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(shelterSpot.site.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
    </svg>}
    <circle cx={0} cy={-62} r={13} fill="#614d3b" stroke="#f4d39d" strokeWidth={2}/>
@@ -970,6 +990,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
+ {/* Danger pins remain a small reachable target even behind a foreground tree
+     or another place's tall scenery. The creature itself stays depth-sorted. */}
+ {huntMembers.map((member,index)=>({member,index})).filter(({member})=>inView(member.cell)).map(({member,index})=>{
+   const p=quarterSvgPlacement(creatureProfile(creatureArt(FOES[member.template]))),badgeY=Math.min(-54,p.y-7),at=point(member.cell);
+   return <g key={'danger-'+member.cell} data-surface-hit={index} aria-hidden="true" transform={'translate('+at.x+' '+(at.y+badgeY)+')'} onClick={confront} style={{cursor:'pointer'}}>
+    <circle r={11} fill="transparent" pointerEvents="all"/>
+    <circle r={8} fill="#963d38" stroke="#ffe0aa" strokeWidth={1.4} pointerEvents="none"/>
+    <text y={3.5} fontSize={11} fill="#fff" textAnchor="middle" fontWeight="bold" pointerEvents="none">{index===0?'!':index+1}</text>
+   </g>;
+ })}
  </svg>
  {showLandmark&&cell===site.tile&&!route.length&&<section data-landmark-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #c8a76b',background:'#263c39'}}>
    <div className="sa-section-row"><h3><BookOpen size={18}/> {t(landmark.title)}</h3><button type="button" data-landmark-close="" onClick={()=>setShowLandmark(false)}>{t(['閉じる','Close','とじる'])}</button></div>
@@ -1089,7 +1119,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </section>
 }
 
-export function WorldMap({ state: s, send, t }: PanelProps) {
+export function WorldMap({ state: s, send, t, destination }: PanelProps & {destination?:Address}) {
   const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
@@ -1097,16 +1127,17 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
     if(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0)enterTrail('event');
     return true;
   };
-  const [local, setLocal] = useState(true);
+  const destinationDistance=destination?.world===s.location.world?Math.abs(destination.x-s.location.x)+Math.abs(destination.y-s.location.y):0;
+  const [local, setLocal] = useState(destinationDistance<=1);
   const [missing, setMissing] = useState(false);
-  const [radius,expand]=useState(2);
+  const [radius,expand]=useState(destinationDistance>2?7:2);
   const nearby = local && !missing;
   const wide=!nearby&&radius>2;
   const side=nearby?5:radius*2+1;
   const [code, setCode] = useState('');
-  const [detail, setDetail] = useState<Address | null>(null);
+  const [detail, setDetail] = useState<Address | null>(destination?.world===s.location.world?destination:null);
   const [mark, setMark] = useState('');
-  const [panel, setPanel] = useState<'roads' | 'realms' | null>(null);
+  const [panel, setPanel] = useState<'roads' | 'realms' | null>(destination&&destination.world!==s.location.world?'realms':null);
   const location = s.location;
   const expedition = s.journey.expedition;
   const target =
@@ -1557,13 +1588,28 @@ const LIFE_PANELS = {
   craft: ['工房', 'Workshop', 'こうぼう'],
 } satisfies Record<string, Text>;
 
-export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: () => void }) {
-  const [panel, setPanel] = useState<keyof typeof LIFE_PANELS>('work');
+export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps & { lesson: () => void; destination?:LifeDestination }) {
+  const initial=destination==='home-visits'?'home':destination==='ledger'?'market':destination??'work';
+  const [panel, setPanel] = useState<keyof typeof LIFE_PANELS>(initial);
+  const workspace=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(!destination)return;
+    setPanel(initial);
+    if(destination!=='home-visits'&&destination!=='ledger')return;
+    const frame=requestAnimationFrame(()=>{
+      const details=workspace.current?.querySelector<HTMLDetailsElement>(destination==='home-visits'?'[data-home-visit-panel]':'[data-facility-ledger]');
+      if(!details)return;
+      details.open=true;
+      details.scrollIntoView({block:'start'});
+      details.querySelector('summary')?.focus({preventScroll:true});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[destination,initial]);
   const home = ownDwelling(s);
   const harvest = nextHarvest(s);
   const days = dayAt(s.time);
   return (
-    <div className="sa-workspace">
+    <div className="sa-workspace" ref={workspace}>
       <PanelNavigation
         labels={LIFE_PANELS}
         current={panel}
@@ -1820,6 +1866,7 @@ export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: 
               {t(['市場', 'Market', 'いちば'])}
             </h2>
             <TradeList state={s} t={t} send={send}/>
+            {(!home||destination==='ledger')&&<FacilityAccounts s={s} t={t}/>}
           </section>
         )}
         {panel === 'craft' && (
@@ -1864,14 +1911,35 @@ export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: 
 }
 
 const PEOPLE_PANELS = {
+  guide: ['町の手帳','Town daybook','まちの てちょう'],
   residents: ['住民', 'Residents', 'じゅうみん'],
   party: ['仲間と陣形', 'Party and formation', 'なかまと じんけい'],
 } satisfies Record<string, Text>;
 
-export function PeoplePanel({ state: s, send, t }: PanelProps) {
+export function PeoplePanel({ state: s, send, t, startGuide=false, showLife, showMap }: PanelProps & {startGuide?:boolean;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
   const people = residentsAt(s.location);
   const [picked, setPicked] = useState(people[0].id);
-  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>('residents');
+  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startGuide?'guide':'residents');
+  const peopleWorkspace=useRef<HTMLDivElement>(null);
+  const [route,setRoute]=useState<ResidentDestination|null>(null);
+  const go=(target:GuideDestination)=>{
+    if(target.type==='life'){showLife?.(target.target);return;}
+    setPicked(target.id);setRoute(target.target);setPanel('residents');
+  };
+  useEffect(()=>{
+    if(panel!=='residents'||!route)return;
+    const frame=requestAnimationFrame(()=>{
+      const selector=route==='talk'?'[data-resident-talk]':route==='wish'?'[data-resident-wish]':'.sa-resident-picker';
+      const element=peopleWorkspace.current?.querySelector<HTMLElement>(selector);
+      if(element){
+        element.scrollIntoView({block:'center'});
+        const button=element.matches('button')?element:element.querySelector<HTMLElement>('button:not(:disabled),select');
+        if(button&&!button.matches(':disabled'))button.focus({preventScroll:true});
+      }
+      setRoute(null);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[panel,picked,route]);
   const [showStats, setShowStats] = useState(false);
   const subject = people.find((person) => person.id === picked) ?? people[0];
   const friend = s.friends[subject.id];
@@ -1890,7 +1958,7 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
   const faction = FACTIONS[affiliation];
   const influence = standing(s, affiliation);
   return (
-    <div className="sa-workspace sa-people">
+    <div className="sa-workspace sa-people" ref={peopleWorkspace}>
       <PanelNavigation
         labels={PEOPLE_PANELS}
         current={panel}
@@ -1903,7 +1971,7 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
         <CompanionStats s={s} resident={subject} t={t} />
       </ScreenDialog>}
       <div className="sa-workspace-body" key={panel}>
-        {panel === 'residents' ? (
+        {panel === 'guide' ? <TownDaybook s={s} t={t} go={go} showMap={showMap}/> : panel === 'residents' ? (
           <section className="sa-panel">
             <label className="sa-field sa-resident-picker">
               <span>{t(['話す相手', 'Choose a resident', 'はなす あいて'])}</span>

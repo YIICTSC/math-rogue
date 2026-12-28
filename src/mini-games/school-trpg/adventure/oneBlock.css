@@ -283,3 +283,43 @@
 .ob-workshop-option{display:grid;gap:5px;padding:8px;border:1px solid #b8a27666;border-radius:8px;background:#b49a6b19}.ob-workshop-option button{width:100%}
 
 .ob-survey-card{display:grid;gap:5px;padding:9px;border:1px solid #a4bfa477;border-radius:8px;background:#2b574144}.ob-survey-card div{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:.8rem}.ob-survey-card div[data-ob-registered="true"] b,.ob-survey-card strong{color:#c9e89b}.ob-survey-card div[data-ob-registered="false"] b{color:#e6d4a4}
+
+/* Settlement journal: compact next-step route plus categorized records. */
+.ob-guide-shortcut {display:flex;gap:5px;align-items:stretch;min-width:0;flex-shrink:0}
+.sa-app .ob-guide-shortcut button {min-height:36px;min-width:0;white-space:normal;font-size:12px;padding:5px 8px;line-height:1.25}
+.ob-guide-shortcut button:first-child {flex:0 0 auto}
+.ob-guide-shortcut .ob-guide-next {flex:1;justify-content:space-between;background:#3e5548;border-color:#9ba87a;color:#fff0c5}
+.ob-guide-next span {min-width:0;overflow-wrap:anywhere}
+.ob-guide-heading {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ob-guide-heading h2 {display:flex;align-items:center;gap:6px}
+.ob-guide-heading p,.ob-guide-card p {font-size:12px;line-height:1.35;color:#c5d9d2;margin:4px 0 0}
+.ob-guide-heading strong {font-size:18px;color:#f3d995;flex:none}
+.ob-guide>progress {width:100%;height:7px;flex:none;margin:0;accent-color:#e3c078}
+.ob-guide-priorities,.ob-guide-phases,.ob-guide-phase-cards {display:grid;gap:6px;min-width:0}
+.ob-guide-phase-cards[hidden] {display:none}
+.ob-guide-priorities h3,.ob-guide-phases h3,.ob-guide-phase-cards h3 {font-size:13px;display:flex;align-items:center;gap:5px;margin:3px 0;color:#f0e3bc}
+.ob-guide-card {display:grid;gap:5px;min-width:0;padding:8px;border:1px solid #55726d;border-radius:9px;background:#243f43}
+.ob-guide-card.ob-guide-ready {border-color:#a8bd85;background:#30483e}
+.ob-guide-card.ob-guide-done {background:#21383b;border-color:#405c55}
+.ob-guide-card header {display:flex;align-items:center;gap:8px;min-width:0}
+.ob-guide-number {height:27px;width:27px;border-radius:50%;display:grid;place-items:center;background:#576a57;color:#ffefc5;font-weight:bold;flex:none;font-size:12px}
+.ob-guide-done .ob-guide-number {background:#3e6657;color:#c2ebae}
+.ob-guide-card header div {display:grid;gap:1px;min-width:0}
+.ob-guide-card header b {font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.ob-guide-card header small {font-size:11px;color:#c8d5be}
+.ob-guide-requirements {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ob-guide-requirements>span {display:grid;padding:4px 6px;background:#172e32;border:1px solid #405d5c;border-radius:5px;min-width:0;gap:2px}
+.ob-guide-requirements b {font-size:11px;font-weight:500;color:#c6d7ce;overflow-wrap:anywhere}
+.ob-guide-requirements strong {display:flex;gap:4px;align-items:center;justify-content:space-between;font-size:12px;color:#ffe5a0}
+.ob-guide-requirements strong small {font-size:10px;color:#f3b89e}
+.sa-app .ob-guide-card button {justify-content:space-between;padding:5px 8px;min-height:34px;font-size:12px;background:#38544b;color:#f7ecc8}
+.ob-guide-phase-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.sa-app .ob-guide-phase-tabs button {min-height:34px;min-width:0;font-size:12px;line-height:1.2;justify-content:space-between;padding:5px 7px;white-space:normal}
+.ob-guide-phase-tabs span {min-width:0;overflow-wrap:anywhere}
+.ob-guide-phase-tabs b {font-size:10px;color:#f3d795;flex:none}
+.ob-guide-complete {color:#e0eeb5;display:flex;gap:6px;align-items:center}
+@media (max-height:440px) and (orientation:landscape){.ob-guide-shortcut button{min-height:30px!important}.ob-guide-card{padding:6px}.ob-guide-card p{font-size:11px}.ob-guide-card header b{font-size:12px}}
+.ob-guide-priorities[hidden] {display:none}
+.ob-guide-phase-tabs {display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;flex-shrink:0;padding-bottom:4px;scrollbar-width:thin}
+.sa-app .ob-guide-phase-tabs button {flex:0 0 auto;white-space:nowrap;min-height:33px;justify-content:center;gap:5px}
+.sa-app .ob-guide-phase-tabs button[aria-pressed=true] {background:#596543;color:#fff3cc;border-color:#d8ca89}

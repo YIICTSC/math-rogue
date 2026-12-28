@@ -132,3 +132,8 @@ jobs:
       - run: node scripts/test-frontier-one-block-freight.mjs
       - run: node scripts/test-frontier-calling-practice.mjs
       - run: node scripts/test-frontier-cx-atelier-decor.mjs
+      - run: node scripts/test-frontier-furniture-catalog.mjs
+      - run: node scripts/test-frontier-town-daybook.mjs
+      - run: node scripts/test-frontier-one-block-guide.mjs
+      - run: node scripts/test-frontier-command-dock.mjs
+      - run: node scripts/test-frontier-cx-living-decor.mjs

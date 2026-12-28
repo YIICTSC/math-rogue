@@ -1,3 +1,4 @@
+import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
 import {FurnitureAlignment} from './FurnitureAlignment';
 import {CENTER,furnitureOffset,furniturePixelOffset} from './furnitureOffset';
 import {HouseholdPanel} from './HouseholdPanel';
@@ -71,6 +72,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const stairFacings:readonly StairDirection[]=[-5,-1,5,1];
  const [preview,show]=useState(true);
  const [object,choose]=useState<number|null>(null);
+ const [catalogOpen,setCatalogOpen]=useState(false);
  const [dir,rotate]=useState(0);
  const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'>('build');
  const [draft,setDraft]=useState<{source:number;piece:number;direction:number;revision:number}|null>(null);
@@ -307,6 +309,14 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {!shaping&&walker===null&&<>
  <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
+ <div className="sa-inline" style={{flexWrap:'wrap'}}>
+ <button type="button" data-open-furniture-catalog="" style={{minHeight:42,borderColor:'#d9c18b',fontWeight:700}} onClick={()=>setCatalogOpen(true)}>{t(['家具カタログから選ぶ','Browse furniture catalog','かぐ カタログで えらぶ'])} · {props.length}</button>
+ {object!==null&&<span data-selected-furniture={object} style={{display:'inline-flex',alignItems:'center',gap:5,maxWidth:'100%',minWidth:0}}>
+ <span style={{display:'inline-block',width:44,height:44,flex:'none'}}><FurniturePreview id={object} dir={dir}/></span>
+ <small>{t(propFor(object)!.name)}<br/>{t(GOODS[resourceOf(object+dir)].name)} {costOf(object+dir)} · {spanOf(object+dir).join('×')}</small>
+ </span>}
+ </div>
+ {catalogOpen&&<FurnitureCatalog s={s} t={t} selected={object} dir={dir} choose={(id,facing)=>{choose(id);rotate(facing);show(true);setCatalogOpen(false)}} close={()=>setCatalogOpen(false)}/>}
  <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
  <select aria-label={t(['家具と装飾','Furniture and decor','かぐと かざり'])} value={object!==null&&object>43?object:''} onChange={e=>choose(Number(e.target.value)||null)} style={{maxWidth:'100%',color:'#232729',background:'#fff',minHeight:40}}>
  <option value="">{t(['家具と装飾','Furniture and decor','かぐと かざり'])}</option>

@@ -125,7 +125,10 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000016,file:'codex/cx-000013',name:['青磁のお茶ワゴン','Jade tea cart','せいじの おちゃワゴン'],size:104,cost:3,anchorByDirection:[[.53,.75],[.47,.76],[.52,.74],[.46,.74]],span:[1,1],order:[0,1,2,3]},
  {id:20000020,file:'codex/cx-000014',name:['赤布の揺り椅子','Crimson rocking chair','あかぬのの ゆりいす'],size:90,cost:3,anchorByDirection:[[.52,.83],[.48,.83],[.51,.81],[.48,.82]],span:[1,1],order:[0,1,2,3]},
  {id:20000024,file:'codex/cx-000015',name:['花彫りの小竪琴','Floral lap harp','はなぼりの こと'],size:96,cost:2,anchorByDirection:[[.45,.85],[.52,.85],[.49,.83],[.48,.83]],span:[1,1],order:[0,1,2,3]},
- {id:20000028,file:'codex/cx-000016',name:['建築家の製図机','Architect drafting desk','けんちくかの せいずづくえ'],size:118,cost:4,anchorByDirection:[[.51,.83],[.50,.85],[.50,.81],[.52,.82]],span:[2,1],order:[0,1,2,3]}
+ {id:20000028,file:'codex/cx-000016',name:['建築家の製図机','Architect drafting desk','けんちくかの せいずづくえ'],size:118,cost:4,anchorByDirection:[[.51,.83],[.50,.85],[.50,.81],[.52,.82]],span:[2,1],order:[0,1,2,3]},
+ {id:20000032,file:'codex/cx-000017',name:['星飾りの大時計','Star grandfather clock','ほしかざりの おおどけい'],size:112,cost:4,anchorByDirection:[[.54,.89],[.46,.89],[.55,.90],[.44,.90]],span:[1,1],order:[0,1,2,3]},
+ {id:20000036,file:'codex/cx-000018',name:['冒険者の世界球','Adventurer globe','ぼうけんしゃの せかいきゅう'],size:112,cost:3,resource:'ore',anchorByDirection:[[.53,.73],[.48,.75],[.52,.75],[.48,.73]],span:[1,1],order:[0,1,2,3]},
+ {id:20000040,file:'codex/cx-000019',name:['青い花絵の衣装だんす','Blue floral wardrobe','あおい はなえの いしょうだんす'],size:108,cost:3,anchorByDirection:[[.53,.87],[.50,.87],[.52,.86],[.47,.86]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

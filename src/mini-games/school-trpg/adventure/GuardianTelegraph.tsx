@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react';
 import React from 'react';
 import { Shield, Sparkles } from 'lucide-react';
 import { INTENTS } from './content';
@@ -13,6 +14,13 @@ import type { Local } from './ui';
 import type { Floor } from './world';
 
 export function GuardianTell({s,t,target=0}:{s:Adventure;t:Local;target?:number}){
+ const compact=()=>typeof window!=='undefined'&&window.matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
+ const [expanded,setExpanded]=useState(()=>!compact());
+ useEffect(()=>{
+  const media=window.matchMedia('(orientation: landscape) and (max-height: 450px)');
+  const change=()=>setExpanded(!media.matches);
+  media.addEventListener('change',change);return()=>media.removeEventListener('change',change);
+ },[]);
  const d=s.delve,b=d?.encounter,e=b?.enemies[target];
  if(!b?.guardian||!e||e.hp<=0)return null;
  const profile=guardianProfile(e.template);
@@ -26,7 +34,10 @@ export function GuardianTell({s,t,target=0}:{s:Adventure;t:Local;target?:number}
    data-guardian-current={current} data-guardian-next={next} data-guardian-seen={seen} data-guardian-counters={counters}>
   <span className="sa-guardian-tell-title"><Shield size={14}/><strong>{t(profile.name)}</strong><b>{active?t(['発動の構え','Signature ready','はつどうの かまえ']):t(['あと','In','あと'])+' '+until+' '+t(['手番','turns','てばん'])}</b></span>
   <span>{t(['今','Now','いま'])}: {t(e.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[current])} · {t(['次','Next','つぎ'])}: {t(INTENTS[next])}</span>
-  <span className="sa-guardian-counter-hint">{t(profile.hint)}<small data-guardian-mastery={counters>0}>{counters>0?<>{' · '}{t(['攻略記録','Counters','こうりゃく'])} {counters}</>:<> · <Sparkles size={11}/>{t(['初攻略でひらめき+1','First counter: +1 Inspiration','はつこうりゃくで ひらめき+1'])}</>}</small> <small data-guardian-proof={earned?'earned':b.guardianCountered?'ready':'pending'}>{earned?t(['印獲得済','Seal earned','いん かくとくずみ']):b.guardianCountered?t(['印：勝利・和解で獲得','Seal: win or parley now','いん：かち・わかいで かくとく']):t(['印：攻略して勝利・和解','Seal: counter + resolve','いん：こうりゃく＋かち・わかい'])}</small></span>
+  <button type="button" className="sa-guardian-details-toggle" aria-expanded={expanded}
+  aria-label={expanded?t(['攻略の詳細を閉じる','Hide counter details','こうりゃくの くわしさを とじる']):t(['攻略の詳細を見る','Show counter details','こうりゃくの くわしさを みる'])}
+  onClick={()=>setExpanded(value=>!value)}>{t(['対策','Counter','たいさく'])} {expanded?'▴':'▾'}</button>
+  <span className="sa-guardian-counter-hint" hidden={!expanded}>{t(profile.hint)}<small data-guardian-mastery={counters>0}>{counters>0?<>{' · '}{t(['攻略記録','Counters','こうりゃく'])} {counters}</>:<> · <Sparkles size={11}/>{t(['初攻略でひらめき+1','First counter: +1 Inspiration','はつこうりゃくで ひらめき+1'])}</>}</small> <small data-guardian-proof={earned?'earned':b.guardianCountered?'ready':'pending'}>{earned?t(['印獲得済','Seal earned','いん かくとくずみ']):b.guardianCountered?t(['印：勝利・和解で獲得','Seal: win or parley now','いん：かち・わかいで かくとく']):t(['印：攻略して勝利・和解','Seal: counter + resolve','いん：こうりゃく＋かち・わかい'])}</small></span>
  </div>;
 }
 

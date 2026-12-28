@@ -21,10 +21,12 @@ import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST
   PROVISION_RECIPE, PROVISION_CAP, canBuildOven, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
   milestones, oneBlockTransition, saveOneBlock, stockLimit, tileLimit,
   type OneBlock as Island, type IslandAction, type IslandSave, type WorkshopUpgrade, type Stock, type Tile, type ResidentId } from './oneBlockState';
+import {islandGuide,type GuideRoute,type GuideTab} from './oneBlockGuide';
+import {OneBlockGuide,GuideShortcut} from './IslandJournal';
 import './oneBlock.css';
 
 const TITLE:Text=['ワンブロック','One Block','ワンブロック'];
-const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ'],['航路工房を建設','Build a navigation workshop','こうろ こうぼうを つくる'],['発着桟橋を建設','Build a landing pier','はっちゃくさんばしを つくる'],['地上から資材を持ち帰る','Bring home expedition cargo','ちじょうから ざいりょうを もってかえる'],['警戒灯を建設','Build a watch beacon','けいかいとうを つくる'],['星核を防衛','Defend the star core','ほしの かくを まもる'],['地上と初交易','Make your first trade','はじめての こうえき'],['住人へお届け','Deliver resident request','じゅうにんへ おとどけ'],['3地域と交易路開通','Connect all three regions','3ちいきと こうえき'],['囲いを建設','Build an enclosure edge','かこいを つくる'],['最初の住まいを指定','Designate a home','すまいを してい'],['共同のパン窯を建てる','Build a community oven','きょうどうの パンがまを つくる'],['住人へ保存食を届ける','Share baked provisions with a resident','じゅうにんに ほぞんしょくを わたす'],['堆肥箱を建てる','Build a compost bin','たいひばこを つくる'],['菜園に自家製の堆肥を使う','Fertilize a garden with homemade compost','たいひを さいえんで つかう'],['空の貨物便受付を建てる','Build a sky freight depot','そらの かもつびんを つくる'],['地上の貨物便を受け取る','Receive a ground shipment','ちじょうの かもつを うけとる']];
+
 const SAVE_TEXT: Record<IslandSave,Text>={saved:['保存済み','Saved','ほぞんずみ'],changed:['別の画面の記録が更新されました。ここでは一時的に遊べます。','The save changed in another window. This progress is temporary.','べつの がめんで きろくが かわりました。'],unavailable:['保存できません。再試行してください。','Could not save. Please retry.','ほぞんできません。もういちど ためしてね。']};
 const DIRECTIONS=['↘','↙','↖','↗'];
 const DIRECTION_DESCRIPTIONS: Text[]=[['南東へ','Southeast','なんとうへ'],['南西へ','Southwest','なんせいへ'],['北西へ','Northwest','ほくせいへ'],['北東へ','Northeast','ほくとうへ']];
@@ -167,7 +169,9 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const current=useRef(initial);
  const [result,setResult]=useState<IslandSave>(initialResult);
  const [selected,select]=useState(initial.player);
- const [tab,setTab]=useState<'actions'|'stock'|'goals'|'residents'|'market'|'build'>('actions');
+ const [tab,setTab]=useState<GuideTab>('actions');
+ const [guideJump,setGuideJump]=useState<GuideRoute|null>(null);
+ const appRef=useRef<HTMLElement>(null);
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(0);
  const [edgeKind,setEdgeKind]=useState<EdgeKind>('fence');
  const [leave,setLeave]=useState(false);
@@ -175,6 +179,18 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  useEffect(()=>onMusicScene(s.activeDefense?'battle':s.activeTrip?'delve':lesson?'study':'town'),[Boolean(s.activeDefense),Boolean(s.activeTrip),lesson,onMusicScene]);
  const study=(open:boolean)=>{setLesson(open);onMusicScene(open?'study':'town');};
  const [floor,setFloor]=useState<Tile['surface']>('soil');
+ useEffect(()=>{
+  if(!guideJump)return;
+  let inner=0;
+  const outer=requestAnimationFrame(()=>{
+   if(guideJump.choose)appRef.current?.querySelector<HTMLButtonElement>(guideJump.choose)?.click();
+   inner=requestAnimationFrame(()=>{
+    const target=appRef.current?.querySelector<HTMLElement>(guideJump.selector)??appRef.current?.querySelector<HTMLElement>('.ob-control-body');
+    target?.scrollIntoView({block:'center',inline:'nearest'});target?.focus({preventScroll:true});
+   });
+  });
+  return ()=>{cancelAnimationFrame(outer);cancelAnimationFrame(inner);};
+ },[guideJump]);
  function persist(next:Island) {const value=saveOneBlock(next,revision.current); if(value==='saved')revision.current=next.revision;setResult(value);return value;}
  function send(action:IslandAction){const prior=current.current,next=oneBlockTransition(prior,action);if(next===prior)return false;
   current.current=next;setIsland(next);persist(next);
@@ -186,10 +202,23 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const allowed=(a:IslandAction)=>oneBlockTransition(s,a)!==s;
  const chosen=s.tiles[selected];
  const progress=milestones(s);
+ const goals=useMemo(()=>s.activeTrip||s.activeDefense?[]:islandGuide(s),[s]);
+ function goGuide(route:GuideRoute){
+  // Move only along existing legal paths; a guide never purchases, gathers or
+  // commits a construction/flight on the user's behalf.
+  if(route.cell!==undefined){
+   if(route.walk)send({type:route.exact?'walk':'approach',cell:route.cell});
+   select(route.cell);
+  }
+  if(route.floor)setFloor(route.floor);
+  if(route.edgeDirection!==undefined)setEdgeDirection(route.edgeDirection);
+  if(route.edgeKind)setEdgeKind(route.edgeKind);
+  setTab(route.tab);setGuideJump({...route});
+ }
  const selectedEdge=edgeAt(s,selected,neighbors(selected)[edgeDirection]);
  const preview=tab==='build'&&s.tiles[selected]?{direction:edgeDirection,kind:edgeKind,valid:!!selectedEdge||allowed({type:'build-edge',cell:selected,direction:edgeDirection,kind:edgeKind})}:undefined;
  const currentBed=RESIDENT_IDS.find(id=>s.residents[id]?.bed===selected);
- return <main className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length}>
+ return <main ref={appRef} className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length}>
   <header className="ob-top">
    <button type="button" onClick={()=>result==='saved'?back():setLeave(true)} data-gamepad-back><ArrowLeft size={17}/>{t(['タイトルへ','Title','タイトルへ'])}</button>
    <div className="ob-avatar"><Portrait id={s.character.portrait}/><span><strong>{s.character.name}</strong><small>{t(TITLE)}</small></span></div>
@@ -203,7 +232,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
    </section>
    <aside className="ob-controls">
     <nav className={(s.market.known.length?'ob-market-nav ':'')+(hasFixture(s,'workbench')?'ob-build-nav':'')}>{(['actions','stock','residents',...(hasFixture(s,'workbench')?['build' as const]:[]),...(s.market.known.length?['market' as const]:[]),'goals'] as const).map(id=><button type="button" key={id} data-ob-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='actions'?<Hammer size={17}/>:id==='stock'?<Backpack size={17}/>:id==='residents'?<Users size={17}/>:id==='market'?<Handshake size={17}/>:id==='build'?<House size={17}/>:<Compass size={17}/>} {t(id==='actions'?['作業','Actions','さぎょう']:id==='stock'?['持ち物','Materials','もちもの']:id==='residents'?['住人','Residents','じゅうにん']:id==='market'?['交易','Trade','こうえき']:id==='build'?['建築','Build','けんちく']:['目標','Goals','もくひょう'])}{id==='goals'&&<small>{progress.filter(Boolean).length}/{progress.length}</small>}</button>)}</nav>
-    {tab==='actions'&&<div className="ob-control-body">
+    {tab==='actions'&&<div className="ob-control-body"><GuideShortcut goals={goals} t={t} go={goGuide} open={()=>setTab('goals')}/>
      <section className="ob-task"><h2><Pickaxe size={18}/>{t(['星核を調べる','Gather from star core','ほしの かくを しらべる'])}</h2><small>{t(['星核のそばで採取すると一時間を使い、資材を得ます。','Gather beside the core; each harvest takes one hour and yields materials.','ほしの かくで 1じかん かけて ざいりょうを とる。'])}</small>
       <button className="sa-primary" data-ob-action="gather" type="button" disabled={!allowed({type:'gather'})} onClick={()=>act({type:'gather'})}><Pickaxe size={17}/>{t(['資材を採取','Gather materials','ざいりょうを とる'])} · 1h</button>
      </section>
@@ -256,7 +285,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
     </section>}
     {tab==='build'&&<ArchitecturePanel s={s} t={t} selected={selected} direction={edgeDirection} chooseDirection={setEdgeDirection} kind={edgeKind} chooseKind={setEdgeKind} act={act} allowed={allowed}/>}
     {tab==='market'&&<OneBlockMarketView s={s} t={t} act={act} allowed={allowed}/>}
-    {tab==='goals'&&<section className="ob-control-body ob-goals"><h2>{t(['空の開拓記録','Sky settlement milestones','そらの かいたく きろく'])}</h2><ol>{JOURNEY.map((goal,i)=><li key={i} data-ob-goal={i} data-done={progress[i]||undefined}><span>{progress[i]?<Check size={18}/>:i+1}</span>{t(goal)}</li>)}</ol></section>}
+    {tab==='goals'&&<OneBlockGuide goals={goals} t={t} go={goGuide}/>}
     <footer className="ob-save">{t(SAVE_TEXT[result])} · {t(['空の拠点の記録','Separate island save','そらの きょてんの きろく'])}</footer>
    </aside>
   </div>}

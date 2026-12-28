@@ -1,3 +1,4 @@
+import type {LifeDestination} from './townDaybook';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -60,7 +61,7 @@ import { checkBonus, equipped, hoursUntilMeal, hungerPenalty, maxFocus, maxHp, s
 import type { SaveResult } from './save';
 import ScreenDialog from './ScreenDialog';
 import PanelNavigation from './PanelNavigation';
-import { addressKey, dayAt, hourAt, townAt, weatherAt } from './world';
+import { addressKey, dayAt, hourAt, townAt, weatherAt, type Address } from './world';
 import { art, DiceResult, Portrait, type Local, type Send } from './ui';
 
 export interface PlayProps {
@@ -628,6 +629,8 @@ export default function AdventurePlay(props: PlayProps) {
     onAnswerResult,
   } = props;
   const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)?'map':'town');
+  const [lifeDestination,setLifeDestination]=useState<LifeDestination>();
+  const [mapDestination,setMapDestination]=useState<Address>();
   const [journalView, setJournalView] = useState<JournalView>('journal');
   const [fieldView, setFieldView] = useState<FieldView>('sites');
   const [declare, setDeclare] = useState(false);
@@ -656,7 +659,9 @@ export default function AdventurePlay(props: PlayProps) {
     main.current?.scrollTo({ top: 0 });
   }, [tab, journalView, delving, lesson]);
   const openDeclaration = () => setDeclare(true);
-  const showMap = () => setTab('map');
+  const showMap = () => {setMapDestination(undefined);setTab('map');};
+  const showGuideMap=(address:Address)=>{setMapDestination(address);setTab('map');};
+  const showLife=(destination?:LifeDestination)=>{setLifeDestination(destination);setTab('life');};
   const showRoutes = () => {
     setJournalView('routes');
     setTab('journal');
@@ -674,7 +679,7 @@ export default function AdventurePlay(props: PlayProps) {
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} onClick={() => setTab(id)}>
+              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else setTab(id);}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -723,11 +728,11 @@ export default function AdventurePlay(props: PlayProps) {
             showField={showField}
           />
         ) : tab === 'map' ? (
-          <WorldMap state={s} t={t} send={send} />
+          <WorldMap state={s} t={t} send={send} destination={mapDestination}/>
         ) : tab === 'life' ? (
-          <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} />
+          <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (
-          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)} />
+          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)} startGuide showLife={showLife} showMap={showGuideMap}/>
         ) : tab === 'gear' ? (
           <GearPanel s={s} t={t} send={send} />
         ) : (
@@ -754,7 +759,7 @@ export default function AdventurePlay(props: PlayProps) {
                   t={t}
                   send={send}
                   showMap={showMap}
-                  showLife={() => setTab('life')}
+                  showLife={() => showLife()}
                 />
               ) : journalView === 'collection' ? (
                 <JourneyCollection s={s} t={t} send={send} />

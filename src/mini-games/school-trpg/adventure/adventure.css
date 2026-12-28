@@ -1814,3 +1814,15 @@
   border-radius: 7px;
 }
 .sa-fallen ol { display: grid; gap: 7px; }
+
+/* Compact town daybook roster and real resident schedule. */
+.sa-daybook-totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.sa-daybook-roster { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.sa-app .sa-daybook-person { text-align:start; display:flex; align-items:center; justify-content:flex-start; gap:6px; margin:0; padding:5px; min-width:0; min-height:76px; white-space:normal; }
+.sa-app .sa-daybook-person[aria-pressed=true] { border-color:var(--sa-gold); background:#334742; box-shadow:inset 0 0 0 1px var(--sa-gold); }
+.sa-daybook-person .sa-resident-portrait { width:36px;height:42px;border:1px solid #ad9471;border-radius:5px; }
+.sa-daybook-mini-copy { display:grid;gap:1px;min-width:0;overflow-wrap:anywhere;line-height:1.2; }
+.sa-daybook-mini-copy small { font-size:.74rem; }
+@media(max-width:560px) {
+ .sa-daybook-totals,.sa-daybook-roster { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

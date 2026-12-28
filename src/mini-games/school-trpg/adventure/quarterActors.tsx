@@ -123,6 +123,29 @@ export function QuarterCreature({template,className='',companion=false}:{templat
     <img className={'sa-quarter-actor-image'+(companion?' sa-portrait sa-creature-portrait':'')} src={art(key)} alt="" decoding="async" draggable={false} style={maskStyle(profile)}/>
   </span>;
 }
+/** The SVG trail uses the same artwork, source alpha and anchors as the
+ * combat carrier. Project to the ground in world units rather than stretching
+ * the opaque bestiary square into a card over the terrain. */
+export function quarterSvgPlacement(profile:ActorProfile,carrier=70){
+  const size=carrier*profile.width/100;
+  return {size,x:-size*profile.foot[0]/100,y:-size*profile.foot[1]/100-(profile.lift??0)*carrier/88};
+}
+export function QuarterCreatureSvg({template,carrier=70}:{template:EnemyTemplate;carrier?:number}){
+  const key=creatureArt(template),profile=creatureProfile(key),{x,y,size}=quarterSvgPlacement(profile,carrier);
+  const uid=React.useId(),maskId='trail-mask-'+uid,filterId='trail-soft-'+uid;
+  return <svg x={x} y={y} width={size} height={size} viewBox="0 0 100 100" overflow="visible" pointerEvents="none"
+    data-quarter-svg-art={key} data-quarter-source-alpha={profile.silhouette?'mask':'native'} data-quarter-ground-anchor={profile.foot.join(',')}
+    style={{filter:'drop-shadow(0 1.5px 1.4px #08120d99)'}}>
+    {profile.silhouette&&<defs>
+      <filter id={filterId} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x={-10} y={-10} width={120} height={120}>
+        <path d={profile.silhouette} fill="white" stroke="white" strokeWidth={1.1} filter={'url(#'+filterId+')'}/>
+      </mask>
+    </defs>}
+    <image href={art(key)} width={100} height={100} preserveAspectRatio="xMidYMid meet"
+      mask={profile.silhouette?'url(#'+maskId+')':undefined}/>
+  </svg>;
+}
 export function companionProfile(s:Adventure,id:string){
   const friend=s.friends[id];
   const creature=friend?.creature===undefined?undefined:FOES[friend.creature];

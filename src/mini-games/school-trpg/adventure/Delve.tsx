@@ -1,4 +1,6 @@
 import {FoeIntelPanel} from './FoeIntelView';
+import {FORMATIONS} from './journeyState';
+import {GuardianTell} from './GuardianTelegraph';
 import {CombatResearchPanel} from './CombatResearchPanel';
 import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -705,18 +707,18 @@ export default function DelveView({
 
       <section
         className="sa-delve-actions"
+        data-battle-command-dock={battle?(manual?'tactical':'auto'):undefined}
+        data-auto-paused={battle&&!manual?paused:undefined}
         aria-label={t(
           battle ? ['戦闘操作', 'Battle controls'] : ['探索操作', 'Exploration controls'],
         )}
       >
         {battle ? (
           <>
-            {manual && (
-              <>
-                <TacticalTarget s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
-                <TacticalMoves s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
-              </>
-            )}
+            <TacticalTarget s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
+            <GuardianTell s={s} t={t} target={target}/>
+            {!manual&&<small className="sa-command-mode">{paused?t(['停止中：技を選択','Paused: choose an action','ていしちゅう：わざを えらぶ']):t(['自動戦闘中：一時停止で操作','Auto combat: pause for direct control','じどうせんとう：いちじていしで そうさ'])}</small>}
+            <TacticalMoves s={s} t={t} target={target} floor={floor} send={send} busy={animating||(!manual&&(!paused||blocked))} />
             <div className="sa-delve-quick">
               {!manual && (
                 <button
@@ -733,9 +735,8 @@ export default function DelveView({
                 <Swords size={16} />
                 {techniquesLabel}
               </button>
-              <button type="button" onClick={() => setSheet('actions')}>
-                <List size={16} />
-                {actionLabel}
+              <button type="button" aria-label={actionLabel} className="sa-command-options" onClick={() => setSheet('actions')}>
+                <List size={16} /><span>{actionLabel}<small data-command-formation={s.journey.formation} title={t(['戦闘の方針','Combat formation','せんとうの ほうしん'])}>{t(FORMATIONS[s.journey.formation].name)}</small></span>
               </button>
             </div>
           </>
