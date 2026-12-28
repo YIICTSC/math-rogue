@@ -1,3 +1,5 @@
+import PublicWorksPanel from './PublicWorksPanel';
+import {marketPublicSaving} from './life';
 import CommunityCoopPanel from './CommunityCoopPanel';
 import {RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
@@ -418,11 +420,11 @@ function TradeList({state:s,t,send}:PanelProps){
  return (<><FestivalPanel s={s} t={t} send={send}/><div className="sa-market">
               {GOOD_IDS.map((good) => {
                 const buy = marketPrice(s, good, false),
-                  sell = marketPrice(s, good, true);
+                  sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good);
                 return (
                   <div key={good} data-good={good}>
                     <span>
-                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>
+                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>{saving>0&&<small className="sa-public-discount" data-public-saving={saving}> · {t(['公共事業','Public works','こうきょうじぎょう'])} −{saving} G</small>}
                     </span>
                     <button
                       type="button"
@@ -2145,6 +2147,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               {(promise||wishReady(friend))&&promise?.project?.openedAt===undefined&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
             </section>
             <CommunityCoopPanel s={s} resident={subject} t={t} send={send}/>
+            <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />
               <div>

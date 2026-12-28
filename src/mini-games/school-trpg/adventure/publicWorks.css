@@ -1,0 +1,13 @@
+.sa-public-works,.sa-public-project{display:grid;gap:.45rem;min-width:0}
+.sa-public-works :is(h3,h4,p){margin:0}
+.sa-public-project{border:1px solid #65716b;padding:.6rem;border-radius:.5rem;background:#1b3035}
+.sa-public-project h4{display:flex;justify-content:space-between;gap:.35rem;flex-wrap:wrap;color:#e3cf9e}
+.sa-public-benefits{display:grid;gap:.15rem;border-left:3px solid #b8ac71;background:#293e3a;padding:.35rem;font-size:.8rem}
+.sa-public-stages{display:grid;gap:.2rem;padding:0;margin:0;list-style:none}
+.sa-public-stages li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:.35rem;align-items:center;border-bottom:1px solid #52625b;padding:.3rem 0;font-size:.78rem;overflow-wrap:anywhere}
+.sa-public-stages li>div{display:grid;gap:.15rem}
+.sa-public-stages li[data-done=true]{color:#a5d3ad}
+.sa-public-discount{color:#a9dcae;font-size:.7rem;font-weight:normal}
+@media(max-height:440px) and (min-width:480px){.sa-public-project{gap:.25rem;padding:.4rem}.sa-public-works p,.sa-public-project p{font-size:.79rem}.sa-public-stages li{padding:.18rem 0}}
+.sa-public-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.5rem;align-items:start;min-width:0}
+.sa-public-choice-single{min-width:0}

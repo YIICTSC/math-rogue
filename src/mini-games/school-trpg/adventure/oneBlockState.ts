@@ -15,7 +15,7 @@ export const MAX_ENERGY = 8;
 export const MATERIALS = ['soil', 'wood', 'stone', 'plank', 'seed', 'grain'] as const;
 export type Material = typeof MATERIALS[number];
 export type Stock = Record<Material, number>;
-export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven' | 'composter' | 'freightpost' | 'canteen'; readyAt?: number; fertilized?:true };
+export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven' | 'composter' | 'freightpost' | 'canteen' | 'ceramics'; readyAt?: number; fertilized?:true };
 export type OneBlock = {
   schema: 'frontier-one-block'; version: 6; id: string; revision: number; character: Character;
   time: number; energy: number; gathers: number; crops: number; stock: Stock; tiles: Record<string, Tile>;
@@ -25,7 +25,8 @@ export type OneBlock = {
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
   bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[];staffed?:{day:number;batches:number;resident:ResidentId}};
-  canteen?:{builtAt:number;meals:number;shared:number;last?:{day:number;guests:ResidentId[];used:ResidentId[]}};
+  ceramics?:{builtAt:number;batches:number;startedDay?:number;readyAt?:number;stored:number;made:number;shipped:number;lastShipment?:{day:number;region:TravelRegion};pantry?:true};
+  canteen?:{builtAt:number;meals:number;shared:number;redeemed?:number;last?:{day:number;guests:ResidentId[];used:ResidentId[]}};
   compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
   freight?:{sent:number;delivered:number;expanded?:true;pending?:{region:TravelRegion;readyAt:number;loads?:2}};
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
@@ -45,6 +46,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' | 'freight-collect' }
   | {type:'freight-send';region:TravelRegion;loads?:1|2}
   | {type:'freight-expand'}
+  | {type:'ceramics-start'|'ceramics-collect'|'ceramics-pantry'}
+  | {type:'ceramics-sell';region:TravelRegion}
   | {type:'community-meal'}
   | {type:'bakery-open'}
   | {type:'bakery-sell';region:TravelRegion}
@@ -59,10 +62,10 @@ export const MATERIAL_NAMES: Record<Material, Text> = {
 export const FIXTURE_NAMES: Record<NonNullable<Tile['fixture']>, Text> = {
   workbench: ['作業台', 'Workbench', 'さぎょうだい'], chest: ['収納箱', 'Storage chest', 'しゅうのうばこ'],
   garden: ['菜園', 'Garden', 'さいえん'], bed: ['住人用の寝床', 'Resident bed', 'じゅうにんの ねどこ'],
-  skyshop:['航路工房','Sky navigation workshop','こうろ こうぼう'],dock:['空の発着桟橋','Sky landing pier','そらの はっちゃくさんばし'],lookout:['星核の警戒灯','Watch beacon','ほしの けいかいとう'],oven:['共同のパン窯','Community oven','きょうどうの パンがま'],composter:['落ち葉の堆肥箱','Crop compost bin','たいひばこ'],freightpost:['空の貨物便受付','Sky freight depot','そらの かもつびん うけつけ'],canteen:['共同食堂','Community kitchen','きょうどう しょくどう'],
+  skyshop:['航路工房','Sky navigation workshop','こうろ こうぼう'],dock:['空の発着桟橋','Sky landing pier','そらの はっちゃくさんばし'],lookout:['星核の警戒灯','Watch beacon','ほしの けいかいとう'],oven:['共同のパン窯','Community oven','きょうどうの パンがま'],composter:['落ち葉の堆肥箱','Crop compost bin','たいひばこ'],freightpost:['空の貨物便受付','Sky freight depot','そらの かもつびん うけつけ'],canteen:['共同食堂','Community kitchen','きょうどう しょくどう'],ceramics:['陶器工房','Ceramics studio','とうき こうぼう'],
 };
 export const FIXTURE_COST: Record<NonNullable<Tile['fixture']>, Partial<Stock>> = {
-  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1}, skyshop:{plank:2,wood:2,stone:2}, dock:{plank:2,wood:1,stone:2},lookout:{plank:2,stone:2},oven:{stone:5,plank:2,wood:2},composter:{stone:2,plank:3,wood:1},freightpost:{plank:3,stone:3,wood:2},canteen:{plank:4,stone:3,wood:3},
+  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1}, skyshop:{plank:2,wood:2,stone:2}, dock:{plank:2,wood:1,stone:2},lookout:{plank:2,stone:2},oven:{stone:5,plank:2,wood:2},composter:{stone:2,plank:3,wood:1},freightpost:{plank:3,stone:3,wood:2},canteen:{plank:4,stone:3,wood:3},ceramics:{plank:4,stone:5,wood:2},
 };
 // Permanent, independent island upgrades. Old v6 saves without the field retain
 // the original production rates. The region unlock requires real delivered cargo.
@@ -76,6 +79,8 @@ export const gardenHours=(s:OneBlock)=>s.workshop?.irrigation?2:4;
 // The oven is physical, not a menu upgrade. Only an established island with a
 // housed, trusted resident can build it, and every batch consumes supplies.
 export const PROVISION_CAP=12;
+export const PANTRY_CAP=18;
+export const provisionCapacity=(s:OneBlock)=>s.ceramics?.pantry===true?PANTRY_CAP:PROVISION_CAP;
 export const PROVISION_RECIPE={grain:2,wood:1} as const;
 export const emptyProvisions=()=>({stored:0,baked:0,shared:0});
 export const canBuildOven=(s:OneBlock)=>s.crops>0&&s.market.known.includes('coast')&&Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed));
@@ -102,6 +107,14 @@ export const CANTEEN_TILES=22;
 export const canBuildCanteen=(s:OneBlock)=>!!s.bakery?.staffed&&s.bakery.shipped>0&&Object.keys(s.tiles).length>=CANTEEN_TILES;
 export const mealServedToday=(s:OneBlock)=>s.canteen?.last?.day===islandDay(s);
 export const mealPrepaid=(s:OneBlock,id:ResidentId)=>s.canteen?.last?.day===islandDay(s)-1&&s.canteen.last.guests.includes(id)&&!s.canteen.last.used.includes(id);
+export const CERAMIC_TILES=24,CERAMIC_CAP=8,CERAMIC_HOURS=3;
+export const CERAMIC_RECIPE={soil:2,stone:1,wood:1} as const;
+export const PANTRY_COST={jars:4,boards:2,hours:2} as const;
+export const CERAMIC_ORDERS:Record<TravelRegion,Partial<Stock>>={grove:{wood:4,grain:1},coast:{grain:3,seed:2},alpine:{stone:5,wood:1}};
+export const canBuildCeramics=(s:OneBlock)=>!!s.canteen?.meals&&(s.canteen.redeemed??s.canteen.last?.used.length??0)>0&&Object.keys(s.tiles).length>=CERAMIC_TILES;
+export const ceramicStartedToday=(s:OneBlock)=>s.ceramics?.startedDay===islandDay(s);
+export const ceramicSoldToday=(s:OneBlock)=>s.ceramics?.lastShipment?.day===islandDay(s);
+
 
 
 // Crop residue is a separate renewable by-product, starting at zero when
@@ -397,11 +410,38 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0);n.stock.grain--;n.energy=Math.min(MAX_ENERGY,s.energy+5);
       return note(n,['穀物を食べて元気になった。','A grain meal restored your energy.','こくもつを たべて げんきに なった。']);
     }
+    case 'ceramics-start': {
+      const c=s.ceramics;
+      if(!c||!nearFixture(s,'ceramics')||c.readyAt!==undefined||ceramicStartedToday(s)||!canAfford(s,CERAMIC_RECIPE)||c.stored+2>CERAMIC_CAP)return s;
+      const n=clone(s,1);spend(n,CERAMIC_RECIPE);n.ceramics!.batches++;n.ceramics!.startedDay=islandDay(s);n.ceramics!.readyAt=s.time+CERAMIC_HOURS;
+      return note(n,['土・石材・木材から保存甕を仕込んだ。3時間後に完成。','Started two ceramic jars with soil, stone and wood. Ready in three hours.','つち・いし・もくざいで かめを つくる。3じかんで できる。']);
+    }
+    case 'ceramics-collect': {
+      const c=s.ceramics;
+      if(!c||!nearFixture(s,'ceramics')||c.readyAt===undefined||c.readyAt>s.time||c.stored+2>CERAMIC_CAP)return s;
+      const n=clone(s,1);delete n.ceramics!.readyAt;n.ceramics!.stored+=2;n.ceramics!.made+=2;
+      return note(n,['保存甕を2つ作った。食堂の保管設備や地上への出荷に使える。','Collected two jars. Use them for the kitchen pantry or ship to the ground.','ほぞんがめが2つ できた。しょくどうや ちじょうへの しゅっかに つかえる。']);
+    }
+    case 'ceramics-pantry': {
+      const c=s.ceramics;
+      if(!c||c.pantry||!nearFixture(s,'canteen')||c.stored<PANTRY_COST.jars||s.stock.plank<PANTRY_COST.boards)return s;
+      const n=clone(s,PANTRY_COST.hours);n.ceramics!.stored-=PANTRY_COST.jars;n.ceramics!.pantry=true;n.stock.plank-=PANTRY_COST.boards;
+      return note(n,['食堂に密閉保存甕を設置！保存食の保管上限が18になった。','Installed the sealed kitchen pantry! Provision capacity increased to 18.','しょくどうに かめを おいた！ほぞんしょくが18まで しまえる。']);
+    }
+    case 'ceramics-sell': {
+      const c=s.ceramics;
+      if(!c||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'dock')||ceramicSoldToday(s)||c.stored<2||s.stock.plank<1)return s;
+      const reward=CERAMIC_ORDERS[a.region];
+      if(!MATERIALS.every(key=>s.stock[key]+(reward[key]??0)<=stockLimit(s)))return s;
+      const n=clone(s,1);n.ceramics!.stored-=2;n.stock.plank--;gain(n,reward);n.ceramics!.shipped++;n.ceramics!.lastShipment={day:islandDay(s),region:a.region};
+      return note(n,['陶器を地上に出荷し、資材を受け取った。','Shipped ceramic jars and received the material payment.','とうきを ちじょうへ とどけ、ざいりょうを もらった。']);
+    }
     case 'community-meal': {
       const hour=s.time%24,guests=mealGuests(s),cost=guests.length+1;
       if(!s.canteen||!nearFixture(s,'canteen')||mealServedToday(s)||hour<17||hour>=21||!guests.length||!s.provisions||s.provisions.stored<cost)return s;
       const n=clone(s,0),day=islandDay(s);
       n.energy=MAX_ENERGY;n.provisions!.stored-=cost;n.provisions!.shared+=guests.length;
+      if(n.canteen!.redeemed===undefined&&n.canteen!.last?.used.length)n.canteen!.redeemed=n.canteen!.last.used.length;
       n.canteen!.meals++;n.canteen!.shared+=guests.length;n.canteen!.last={day,guests,used:[]};
       for(const id of guests)n.residents[id]!.trust=Math.min(5,n.residents[id]!.trust+1);
       return note(n,['共同の夕食を囲み、絆と体力が回復。住人の明日の仕事のお礼も支払い済み！','Shared supper restores energy, grows bonds, and prepays the residents’ next-day job fees!','みんなで ゆうごはん。たいりょくと きずなアップ。あすの しごとの おれいも はらった！']);
@@ -423,7 +463,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       return note(n,['今日のパンを地上へ出荷した。代金の資材が島に届いた。','Dispatched today’s bakery order and received the material payment.','きょうの パンを ちじょうへ おくり、だいきんの ざいりょうを もらった。']);
     }
     case 'bake-provisions': {
-      if(!nearFixture(s,'oven')||!canAfford(s,PROVISION_RECIPE)||(s.provisions?.stored??0)+3>PROVISION_CAP)return s;
+      if(!nearFixture(s,'oven')||!canAfford(s,PROVISION_RECIPE)||(s.provisions?.stored??0)+3>provisionCapacity(s))return s;
       const n=clone(s,2);spend(n,PROVISION_RECIPE);n.provisions??=emptyProvisions();n.provisions.stored+=3;n.provisions.baked+=3;
       return note(n,['パン窯で保存食を3つ焼いた。自分の食事や住人の仕事のお礼に使える。','Baked three provisions. Eat one yourself or pay a resident for their work.','パンがまで ほぞんしょくを3つ やいた。たべたり しごとの おれいに したり できる。']);
     }
@@ -487,10 +527,11 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       if(a.fixture==='composter'&&!canBuildComposter(s))return s;
       if(a.fixture==='freightpost'&&!canBuildFreightpost(s))return s;
       if(a.fixture==='canteen'&&!canBuildCanteen(s))return s;
+      if(a.fixture==='ceramics'&&!canBuildCeramics(s))return s;
       // Never block the only path back to the renewable core.
-      const n=clone(s,1); spend(n,FIXTURE_COST[a.fixture]); n.tiles[a.cell].fixture=a.fixture;if(a.fixture==='oven')n.provisions=emptyProvisions();if(a.fixture==='composter')n.compost=freshCompost();if(a.fixture==='freightpost')n.freight={sent:0,delivered:0};if(a.fixture==='canteen')n.canteen={builtAt:n.time,meals:0,shared:0};
+      const n=clone(s,1); spend(n,FIXTURE_COST[a.fixture]); n.tiles[a.cell].fixture=a.fixture;if(a.fixture==='oven')n.provisions=emptyProvisions();if(a.fixture==='composter')n.compost=freshCompost();if(a.fixture==='freightpost')n.freight={sent:0,delivered:0};if(a.fixture==='canteen')n.canteen={builtAt:n.time,meals:0,shared:0};if(a.fixture==='ceramics')n.ceramics={builtAt:n.time,batches:0,stored:0,made:0,shipped:0};
       if(neighbors(a.cell).some(c=>n.architecture.edges[[a.cell,c].sort().join('|')]?.kind==='door')||!connectedArchitecture(n))return s;normalizeHomes(n);
-      return note(n,a.fixture==='canteen'?['共同食堂が完成！夕方に保存食を持ち寄って夕食を囲もう。','Community kitchen complete! Share provisions for supper in the evening.','しょくどうが かんせい！ゆうがたに ほぞんしょくで ゆうごはん。']:a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='skyshop'?['航路工房が完成。余った資材と航路券を交換できる。','Navigation workshop complete. Exchange surplus resources for flight tickets.','こうろ こうぼうが できた。ざいりょうを こうろけんに かえよう。']:a.fixture==='dock'?['空の発着桟橋が完成。地上の地域へ限定遠征ができるようになった！','The sky landing pier is ready. Limited ground expeditions are unlocked!','そらの さんばしが できた。ちじょうへ えんせいできる！']:a.fixture==='lookout'?['警戒灯が完成。星核で任意の防衛戦に挑める。','Watch beacon ready. Start an optional defense at the core.','けいかいとうが できた。ほしの かくで ぼうえいせん。']:a.fixture==='freightpost'?['貨物便受付が完成！守った島へ地上から資材を届けてもらおう。','Sky freight depot complete! Arrange ground shipments to your protected island.','かもつびん うけつけが かんせい！ちじょうから ざいりょうを とどけてもらおう。']:a.fixture==='composter'?['堆肥箱が完成！これから収穫くずを集めて肥料にできる。','Compost bin complete! Harvest residue can now become fertilizer.','たいひばこが かんせい！しゅうかくの くずを ひりょうに できる。']:a.fixture==='oven'?['共同のパン窯が完成！穀物と木材から保存食を作ろう。','Community oven complete! Bake provisions from grain and wood.','パンがまが かんせい！こくもつと もくざいで ほぞんしょくを つくろう。']:a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
+      return note(n,a.fixture==='ceramics'?['陶器工房が完成！保存甕を作り、食堂の保管設備を拡張しよう。','Ceramics studio complete! Make jars to expand your kitchen pantry.','とうき こうぼうが かんせい！かめを つくり、しょくどうを ひろげよう。']:a.fixture==='canteen'?['共同食堂が完成！夕方に保存食を持ち寄って夕食を囲もう。','Community kitchen complete! Share provisions for supper in the evening.','しょくどうが かんせい！ゆうがたに ほぞんしょくで ゆうごはん。']:a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='skyshop'?['航路工房が完成。余った資材と航路券を交換できる。','Navigation workshop complete. Exchange surplus resources for flight tickets.','こうろ こうぼうが できた。ざいりょうを こうろけんに かえよう。']:a.fixture==='dock'?['空の発着桟橋が完成。地上の地域へ限定遠征ができるようになった！','The sky landing pier is ready. Limited ground expeditions are unlocked!','そらの さんばしが できた。ちじょうへ えんせいできる！']:a.fixture==='lookout'?['警戒灯が完成。星核で任意の防衛戦に挑める。','Watch beacon ready. Start an optional defense at the core.','けいかいとうが できた。ほしの かくで ぼうえいせん。']:a.fixture==='freightpost'?['貨物便受付が完成！守った島へ地上から資材を届けてもらおう。','Sky freight depot complete! Arrange ground shipments to your protected island.','かもつびん うけつけが かんせい！ちじょうから ざいりょうを とどけてもらおう。']:a.fixture==='composter'?['堆肥箱が完成！これから収穫くずを集めて肥料にできる。','Compost bin complete! Harvest residue can now become fertilizer.','たいひばこが かんせい！しゅうかくの くずを ひりょうに できる。']:a.fixture==='oven'?['共同のパン窯が完成！穀物と木材から保存食を作ろう。','Community oven complete! Bake provisions from grain and wood.','パンがまが かんせい！こくもつと もくざいで ほぞんしょくを つくろう。']:a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
     }
     case 'make-planks': {
       if(!nearFixture(s,'workbench')||!s.stock.wood||s.stock.plank+boardYield(s)>stockLimit(s))return s;
@@ -521,12 +562,12 @@ function completeResidentJob(s:OneBlock,a:Extract<IslandAction,{type:'commission
       if(a.job==='bake'){
         if(!a.cell||residentBakeryOven(s,a.id)!==a.cell||!s.bakery||bakeryStaffedToday(s)||!s.provisions||
             s.stock.grain<PROVISION_RECIPE.grain+Number(!prepaid&&!a.provision)||s.stock.wood<PROVISION_RECIPE.wood||
-            s.provisions.stored+3-Number(!prepaid&&a.provision===true)>PROVISION_CAP)return s;
+            s.provisions.stored+3-Number(!prepaid&&a.provision===true)>provisionCapacity(s))return s;
       }else if(a.job==='boards'){
         if(a.id!=='sora'||!hasFixture(s,'workbench')||!s.stock.wood||s.stock.plank+(hasHome(s,r.bed)?3:2)>stockLimit(s))return s;
       }else if(a.id!=='koharu'||tile?.fixture!=='garden'||(a.job==='plant'?(tile.readyAt!==undefined||!s.stock.seed):(tile.readyAt===undefined||tile.readyAt>s.time)))return s;
       if(automatic&&a.job==='harvest'&&(s.stock.grain+4+(tile?.fertilized?2:0)-Number(!prepaid&&!a.provision)>stockLimit(s)||s.stock.seed+2>stockLimit(s)))return s;
-      const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;if(automatic)resident.automaticDay=day;if(prepaid)n.canteen!.last!.used.push(a.id);else if(a.provision===true){n.provisions!.stored--;n.provisions!.shared++;}else n.stock.grain--;
+      const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;if(automatic)resident.automaticDay=day;if(prepaid){n.canteen!.redeemed=(s.canteen!.redeemed??s.canteen!.last!.used.length)+1;n.canteen!.last!.used.push(a.id);}else if(a.provision===true){n.provisions!.stored--;n.provisions!.shared++;}else n.stock.grain--;
       if(a.job==='bake'){
         spend(n,PROVISION_RECIPE);n.provisions!.stored+=3;n.provisions!.baked+=3;
         n.bakery!.staffed={day,batches:(s.bakery!.staffed?.batches??0)+1,resident:a.id};
@@ -546,9 +587,9 @@ export function validOneBlock(value: unknown): value is OneBlock {
     !MATERIALS.every(k=>int(s.stock[k],0,999))||!Array.isArray(s.log)||s.log.length<2||s.log.length>3||!s.log.every(t=>typeof t==='string'&&t.length<300)) return false;
   const tiles=Object.entries(s.tiles);
   if(tiles.length>289||tiles.some(([c,t])=>!bounded(c)||!t||!['soil','plank'].includes(t.surface)||
-      (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven','composter','freightpost','canteen'].includes(t.fixture))||
+      (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven','composter','freightpost','canteen','ceramics'].includes(t.fixture))||
       (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))||(t.fertilized!==undefined&&(t.fixture!=='garden'||t.fertilized!==true||!s.compost))))return false;
-  if(['workbench','chest','skyshop','dock','lookout','oven','composter','freightpost','canteen'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
+  if(['workbench','chest','skyshop','dock','lookout','oven','composter','freightpost','canteen','ceramics'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
   if(!s.residents||Array.isArray(s.residents)||typeof s.residents!=='object')return false;
   const reservedBeds=new Set<string>();
   for(const [id,r] of Object.entries(s.residents)){
@@ -569,7 +610,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(!validDefense(s)||!validMarket(s)||!validSurvey(s))return false;
   if(s.workshop!==undefined&&(!s.workshop||Array.isArray(s.workshop)||typeof s.workshop!=='object'||Object.entries(s.workshop).some(([k,v])=>!Object.hasOwn(WORKSHOP_UPGRADES,k)||v!==true||!hasFixture(s,'workbench')||!s.market.known.includes(WORKSHOP_UPGRADES[k as WorkshopUpgrade].region))))return false;
   if(hasFixture(s,'oven')!==Boolean(s.provisions))return false;
-  if(s.provisions!==undefined&&(!s.provisions||typeof s.provisions!=='object'||Array.isArray(s.provisions)||!int(s.provisions.stored,0,PROVISION_CAP)||!int(s.provisions.baked)||s.provisions.baked%3!==0||!int(s.provisions.shared)||s.provisions.shared+s.provisions.stored>s.provisions.baked))return false;
+  if(s.provisions!==undefined&&(!s.provisions||typeof s.provisions!=='object'||Array.isArray(s.provisions)||!int(s.provisions.stored,0,provisionCapacity(s))||!int(s.provisions.baked)||s.provisions.baked%3!==0||!int(s.provisions.shared)||s.provisions.shared+s.provisions.stored>s.provisions.baked))return false;
   if(s.bakery!==undefined){
     const b=s.bakery;
     if(!b||typeof b!=='object'||Array.isArray(b)||!s.provisions||!hasFixture(s,'dock')||Object.keys(s.tiles).length<BAKERY_LICENSE.tiles||
@@ -594,7 +635,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(s.canteen!==undefined){
     const c=s.canteen;
     if(!c||Array.isArray(c)||!s.provisions||!canBuildCanteen(s)||!int(c.builtAt,s.bakery!.openedAt,s.time)||!int(c.meals,0,islandDay(s)-Math.floor(c.builtAt/24))||
-       !int(c.shared,c.meals,c.meals*RESIDENT_IDS.length)||c.shared>s.provisions.shared||
+       !int(c.shared,c.meals,c.meals*RESIDENT_IDS.length)||c.shared>s.provisions.shared||(c.redeemed!==undefined&&!int(c.redeemed,c.last?.used?.length??0,c.shared))||
        s.bakery!.used+s.provisions.stored+s.provisions.shared+c.meals>s.provisions.baked||
        (c.meals===0)!==(c.last===undefined)||(c.meals>0&&(!c.last||typeof c.last!=='object'||Array.isArray(c.last))))return false;
     if(c.last){const j=c.last;
@@ -603,6 +644,18 @@ export function validOneBlock(value: unknown): value is OneBlock {
         !Array.isArray(j.used)||new Set(j.used).size!==j.used.length||!j.used.every(id=>j.guests.includes(id)&&islandDay(s)>j.day&&(s.residents[id]?.workDay??0)>=j.day+1)||
         c.shared<j.guests.length+c.meals-1||c.shared>j.guests.length+(c.meals-1)*RESIDENT_IDS.length)return false;
     }
+  }
+  if(hasFixture(s,'ceramics')!==Boolean(s.ceramics))return false;
+  if(s.ceramics!==undefined){
+    const c=s.ceramics;
+    if(!c||Array.isArray(c)||!s.canteen?.meals||(s.canteen.redeemed??s.canteen.last?.used.length??0)<1||Object.keys(s.tiles).length<CERAMIC_TILES||!int(c.builtAt,s.canteen.builtAt,s.time)||
+       !int(c.batches,0,islandDay(s)-Math.floor(c.builtAt/24))||!int(c.stored,0,CERAMIC_CAP)||!int(c.made)||
+       c.made!==2*(c.batches-Number(c.readyAt!==undefined))||!int(c.shipped,0,islandDay(s)-Math.floor(c.builtAt/24))||
+       c.stored+2*c.shipped+(c.pantry?PANTRY_COST.jars:0)!==c.made||(c.pantry!==undefined&&c.pantry!==true)||
+       (c.batches===0)!==(c.startedDay===undefined)||(c.shipped===0)!==(c.lastShipment===undefined)||
+       (c.startedDay!==undefined&&!int(c.startedDay,Math.floor(c.builtAt/24)+c.batches,islandDay(s)))||
+       (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+CERAMIC_HOURS,s.time+CERAMIC_HOURS-1)||Math.floor((c.readyAt-CERAMIC_HOURS)/24)+1!==c.startedDay||c.stored+2>CERAMIC_CAP)))return false;
+    if(c.shipped){const r=c.lastShipment;if(!r||!int(r.day,Math.floor(c.builtAt/24)+c.shipped,islandDay(s))||!TRAVEL_REGIONS.includes(r.region)||!s.market.known.includes(r.region))return false;}
   }
   if(hasFixture(s,'composter')!==Boolean(s.compost))return false;
   if(s.compost!==undefined&&(!s.compost||typeof s.compost!=='object'||Array.isArray(s.compost)||!int(s.compost.residue,0,RESIDUE_CAP)||!int(s.compost.stored,0,COMPOST_CAP)||!int(s.compost.made)||s.compost.made%2!==0||!int(s.compost.used)||s.compost.stored+s.compost.used!==s.compost.made||tiles.filter(([,t])=>t.fertilized).length>s.compost.used||(s.compost.readyAt!==undefined&&(!int(s.compost.readyAt,8,s.time+COMPOST_SEASON)||s.compost.stored+2>COMPOST_CAP))))return false;

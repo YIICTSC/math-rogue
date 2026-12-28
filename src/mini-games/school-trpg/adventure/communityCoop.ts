@@ -1,3 +1,4 @@
+import {validPublicProject,type PublicProjectRecord} from './publicWorks'
 // Shared public exchange, independent of one-time personal wishes and commissions.
 // A town earns its workshop with repeated contributions from different professions;
 // earned vouchers may be redeemed through any reachable participating local.
@@ -6,7 +7,7 @@ import {GOODS} from './content'
 import {advance,note,spendGoods,type Adventure} from './state'
 import {addressKey,dayAt,residentsAt,residentRoutine,type Address,type Resident} from './world'
 
-export type CommunityCoopRecord = {days:number;lastSupport:number;members:string[];issued:number;redeemed:number;lastRedeem?:number}
+export type CommunityCoopRecord = {days:number;lastSupport:number;members:string[];issued:number;redeemed:number;lastRedeem?:number;publicProject?:PublicProjectRecord}
 export type CommunityCoops = Record<string,CommunityCoopRecord>
 export type CoopOperation = 'work'|'donate'|'exchange'
 export type CoopAction = {type:'community-coop';id:string;operation:CoopOperation;revision:number}
@@ -76,5 +77,6 @@ export function validCommunityCoops(value:unknown,known:Record<string,Address>,t
   return int(r.days,1,maxDay)&&int(r.lastSupport,r.days,maxDay)&&Array.isArray(r.members)&&r.members.length>=1&&r.members.length<=Math.min(r.days,people.size)&&new Set(r.members).size===r.members.length&&r.members.every(id=>people.has(id))
    &&int(r.issued,1,r.days)&&int(r.redeemed,0,Math.floor(r.issued/COOP_COST))&&int(coopCredits(r),0,COOP_CAP)
    &&(r.redeemed===0?r.lastRedeem===undefined:coopOpen(r)&&int(r.lastRedeem!,1,maxDay))
+   &&validPublicProject(r.publicProject,r,address,time)
  })
 }

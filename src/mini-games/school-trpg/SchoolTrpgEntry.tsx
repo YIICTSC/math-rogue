@@ -20,6 +20,7 @@ import './adventure/adventure.css';
 import './adventure/frontierLayout.css';
 import './adventure/regionExpedition.css';
 import './adventure/communityCoop.css';
+import './adventure/publicWorks.css';
 import './adventure/workshopCatalog.css';
 import './adventure/townPlaza.css';
 import './adventure/frontierCombat.css';

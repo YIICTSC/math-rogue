@@ -7,7 +7,7 @@ const contents=`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {RegionDeparture,RegionExpeditionView} from './RegionExpedition';
-import {REGION_ENTRY,REGION_DEFS,regionCell,adjacent,canDepartRegion,regionCanStep,regionLowTide,regionVentHot,validRegionState} from './expeditionRegions';
+import {REGION_ENTRY,REGION_DEFS,SKY_SITES,regionCell,regionSide,regionAdjacency,regionEntry,canDepartRegion,regionCanStep,regionSecureReady,regionObserveReady,regionLowTide,regionVentHot,validRegionState} from './expeditionRegions';
 import {adventureTransition as play} from './engine';
 import {startAdventure,defaultCharacter} from './state';
 import {ACADEMY_WORLD,addressKey,townAt} from './world';
@@ -26,12 +26,12 @@ function create(biome){
 function clear(){localStorage.removeItem(SCHOOL_ADVENTURE_SAVE_KEY);localStorage.removeItem(SCHOOL_ADVENTURE_PENDING_KEY)}
 function render(){root.render(s.regionExpedition?<RegionExpeditionView s={s} t={t} send={send}/>:<RegionDeparture s={s} t={t} send={send}/>)}
 function send(a){const prior=s;s=play(s,a);if(s===prior)return false;check(saveAdventure(s,prior.revision)==='saved','runtime save');render();return true}
-function path(kind,from,to){const found=new Map([[from,-1]]);for(const a of found.keys())for(let b=0;b<49;b++)if(adjacent(a,b)&&regionCell(kind,b)!=='#'&&(kind!=='wetland'||regionCell(kind,b)!=='w')&&!found.has(b))found.set(b,a);check(found.has(to),'reachable');const trail=[];for(let i=to;i!==from;i=found.get(i))trail.unshift(i);return trail;}
-const starters={desert:'coast',cave:'grove',wetland:'coast',volcano:'alpine'};
-function walk(a,to){const kind=a.regionExpedition.kind;for(const cell of path(kind,a.regionExpedition.cell,to)){if(kind==='volcano'&&regionCell(kind,cell)==='v')while(regionVentHot(a.time))a=play(a,{type:'region-wait'});a=play(a,{type:'region-step',from:a.regionExpedition.cell,cell})}return a}
+function path(kind,from,to,secured=[]){const found=new Map([[from,-1]]);for(const a of found.keys())for(let b=0;b<regionSide(kind)**2;b++)if(regionAdjacency(kind,a,b)&&regionCell(kind,b)!=='#'&&(kind!=='wetland'||regionCell(kind,b)!=='w')&&(kind!=='skyreach'||regionCell(kind,b)!=='b'||secured.includes(b))&&!found.has(b))found.set(b,a);check(found.has(to),'reachable');const trail=[];for(let i=to;i!==from;i=found.get(i))trail.unshift(i);return trail;}
+const starters={desert:'coast',cave:'grove',wetland:'coast',volcano:'alpine',skyreach:'sky'};
+function walk(a,to){const kind=a.regionExpedition.kind;for(const cell of path(kind,a.regionExpedition.cell,to,a.regionExpedition.secured)){if(kind==='volcano'&&regionCell(kind,cell)==='v')while(regionVentHot(a.time))a=play(a,{type:'region-wait'});a=play(a,{type:'region-step',from:a.regionExpedition.cell,cell})}return a}
 window.reset=(kind,locale)=>{clear();n=locale;s=create(starters[kind]);check(saveAdventure(s,null)==='saved','initial save');render()};
 window.data=()=>s;
-window.road=(to)=>path(s.regionExpedition.kind,s.regionExpedition.cell,to);
+window.road=(to)=>path(s.regionExpedition.kind,s.regionExpedition.cell,to,s.regionExpedition.secured);
 window.reopen=()=>{s=loadAdventures()[0];render()};
 window.verify=()=>{
  for(const [kind,biomes] of [['desert',['coast','ember']],['cave',['grove','alpine']],['wetland',['grove','coast']],['volcano',['ember','alpine']]]){
@@ -81,12 +81,42 @@ window.verify=()=>{
  const safeHP=v.hp;v=play(v,{type:'region-step',from:45,cell:38});check(v.hp===safeHP,'dormant vent safe');
  const shelter=REGION_DEFS.volcano.terrain.join('').indexOf('c');v=walk(v,shelter);const oldFatigue=v.fatigue;v=play(v,{type:'region-rest'});check(v.regionExpedition.rested&&v.fatigue===Math.max(0,oldFatigue-2),'cool shelter rest');check(play(v,{type:'region-rest'})===v,'cool rest once');
 
+ for(const biome of ['sky','alpine']){
+  let sky=create(biome);sky.goods.timber=1;sky.goods.ration=2;check(regionSide('skyreach')===11&&regionEntry('skyreach')===115,'large map dimensions');
+  for(const old of ['desert','cave','wetland','volcano'])check(regionSide(old)===7&&regionEntry(old)===45,'old coordinate contract');
+  sky=play(sky,{type:'region-enter',kind:'skyreach'});check(sky.regionExpedition.cell===115&&sky.regionExpedition.secured.length===0,'large start');
+  check(play(sky,{type:'region-step',from:115,cell:108})===sky,'legacy delta is not legal in large map');
+  check(regionCanStep(sky,104),'large north step');
+  // Every observation and summit remains reachable without any repaired bridge.
+  for(const target of [5,34,38,63,14,49,78,103])check(path('skyreach',115,target).length>0,'all sites reachable without timber');
+  sky=walk(sky,78);sky=play(sky,{type:'region-rest'});check(sky.regionExpedition.rested&&sky.frontier.hydration===sky.time,'spring hydration');
+  sky=walk(sky,34);const q=sky.xp;sky=play(sky,{type:'region-observe'});check(sky.xp===q+6&&sky.regionDiscoveries.skyreach.includes(34),'actual survey reward');
+  check(play(sky,{type:'region-observe'})===sky,'no repeated survey reward');
+  sky=walk(sky,14);const meal=sky.time;sky=play(sky,{type:'region-camp'});check(sky.goods.ration===1&&sky.lastMealAt===meal&&sky.frontier.hydration===meal,'camp consumes meal');
+  sky=walk(sky,5);const thread=sky.goods.thread;sky=play(sky,{type:'region-gather'});check(sky.goods.thread===thread+3,'summit thread reward');
+  sky=walk(sky,16);check(!regionCanStep(sky,17),'unsecured bridge blocks');check(regionSecureReady(sky,17),'repair from adjacent');
+  check(play(sky,{type:'region-secure',cell:58})===sky,'cannot remotely build bridge');
+  const before=path('skyreach',5,38).length;sky=play(sky,{type:'region-secure',cell:17});check(sky.goods.timber===0&&sky.regionExpedition.secured.includes(17),'repair pays timber');check(path('skyreach',5,38,sky.regionExpedition.secured).length<before,'genuine shortcut');
+  check(play(sky,{type:'region-secure',cell:17})===sky,'no double cost');
+  sky=play(sky,{type:'region-step',from:16,cell:17});check(sky.regionExpedition.cell===17,'cross repaired bridge');
+  clear();check(saveAdventure(sky,null)==='saved','active large save');check(JSON.stringify(loadAdventures()[0].regionExpedition)===JSON.stringify(sky.regionExpedition),'large reload exact');
+  const bad=structuredClone(sky);bad.regionExpedition.secured.push(83);check(!validRegionState(bad),'reject remote bridge');const invalid=structuredClone(sky);invalid.regionDiscoveries.skyreach.push(34);check(!validRegionState(invalid),'reject duplicate discovery');
+  sky=walk(sky,38);check(regionObserveReady(sky),'observatory site');sky=play(sky,{type:'region-observe'});sky=walk(sky,49);sky=play(sky,{type:'region-camp'});check(sky.goods.ration===0,'second camp meal paid');
+  sky=walk(sky,63);sky=play(sky,{type:'region-observe'});check(sky.regionDiscoveries.skyreach.length===3,'all distinct surveys');
+  sky=walk(sky,115);sky=play(sky,{type:'region-return'});check(!sky.regionExpedition&&sky.regionDiscoveries.skyreach.length===3,'return preserves permanent discovery');
+  clear();check(saveAdventure(sky,null)==='saved'&&loadAdventures()[0].regionDiscoveries.skyreach.length===3,'persistent survey rewards');
+  sky.lastMealAt=sky.time;sky.frontier.hydration=sky.time;sky=play(sky,{type:'region-enter',kind:'skyreach'});sky=walk(sky,34);check(play(sky,{type:'region-observe'})===sky,'survey cannot be repeated after reentry');
+ }
+ let bare=create('sky');bare.goods.timber=0;bare.goods.ration=2;bare=play(bare,{type:'region-enter',kind:'skyreach'});
+ bare=walk(bare,78);bare=play(bare,{type:'region-rest'});bare=walk(bare,14);bare=play(bare,{type:'region-camp'});bare=walk(bare,5);bare=play(bare,{type:'region-gather'});
+ bare=walk(bare,78);bare=play(bare,{type:'region-camp'});bare=walk(bare,115);bare=play(bare,{type:'region-return'});
+ check(!bare.regionExpedition&&bare.defeats===0&&bare.goods.timber===0,'complete safe return with zero timber; no deadlock');
  return true;
 };
 `;
 if(process.env.MODEL_ONLY){
  const model=contents.replace("const root=createRoot(document.querySelector('main'));","globalThis.window=globalThis;const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const root=null;");
- const code=model+"\nif(!window.verify())throw Error('model checks'); console.log('PASS eight regional model routes, guards, and legacy state');";
+ const code=model+"\nif(!window.verify())throw Error('model checks'); console.log('PASS ten regional model routes, guards, and legacy state');";
  const result=await build({stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:code},resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],bundle:true,write:false,platform:'node',loader:{'.css':'empty'},define:{'import.meta.env':'{\"BASE_URL\":\"/\"}'}});
  Function(result.outputFiles[0].text)();process.exit(0);
 }
@@ -94,12 +124,12 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
- for(const kind of ['desert','cave','wetland','volcano'])for(const [width,height,locale] of [[390,844,0],[844,390,0],[568,320,2],[1200,850,1]]){
+ for(const kind of (process.env.REGION_ONLY==='skyreach'?[]:['desert','cave','wetland','volcano']))for(const [width,height,locale] of [[390,844,0],[844,390,0],[568,320,2],[1200,850,1]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
   await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/regionExpedition.css'});await p.addScriptTag({content:outputFiles[0].text});
-  assert.equal(await p.evaluate(()=>window.verify()),true);
+  if(kind==='desert'&&width===390)assert.equal(await p.evaluate(()=>window.verify()),true);
   await p.evaluate(([k,l])=>window.reset(k,l),[kind,locale]);
   await p.locator('.sa-region-departure [data-region="'+kind+'"] button').tap();
   await p.locator('.sa-region-view').waitFor();
@@ -139,5 +169,26 @@ try{
   await p.locator('[data-region-return]').tap();
   await p.locator('.sa-region-departure').waitFor();
   assert.deepEqual(errors,[]);console.log('PASS',kind,width,height,'actual region movement, resources, save/reload, return');await p.close();
+ }
+ for(const [width,height,locale] of (process.env.REGION_ONLY==='old'?[]:[[390,844,0],[844,390,0],[568,320,2],[1200,850,1]])){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
+  await p.goto('http://localhost/');
+  await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/regionExpedition.css'});await p.addScriptTag({content:outputFiles[0].text});
+  await p.evaluate(l=>window.reset('skyreach',l),locale);await p.locator('.sa-region-departure [data-region="skyreach"] button').tap();await p.locator('.sa-region-view[data-region="skyreach"]').waitFor();
+  assert.equal(await p.locator('[data-region-cell]').count(),121);
+  for(const [kind,file] of [['spruce','050'],['cairn','048'],['juniper','051'],['crystal','049'],['compass','052']]){const images=p.locator('[data-region-prop="'+kind+'"] image');assert.ok(await images.count()>0,kind);for(const href of await images.evaluateAll(nodes=>nodes.map(el=>el.href.baseVal)))assert.ok(href.endsWith('cx-000'+file+'.webp'),href);}
+  const view=p.locator('.sa-region-board>svg'),data=()=>p.evaluate(()=>window.data());
+  const move=async cell=>{await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};
+  const walk=async to=>{for(const cell of await p.evaluate(to=>window.road(to),to))await move(cell);};
+  const shot=async name=>{await p.locator('.sa-region-board image').evaluateAll(nodes=>Promise.all([...new Set(nodes.map(el=>el.href.baseVal))].map(src=>{const image=new Image();image.src=src;return image.decode()})));if(shots)await p.screenshot({path:shots+'/skyreach-'+name+'-'+width+'.jpg',type:'jpeg',quality:88});};
+  const follow=await view.getAttribute('viewBox');await p.locator('[data-region-overview]').tap();assert.notEqual(await view.getAttribute('viewBox'),follow);await shot('overview');await p.locator('[data-region-overview]').tap();
+  await walk(78);await p.locator('[data-region-spring]').tap();await walk(34);await p.locator('[data-region-observe]').tap();assert.deepEqual((await data()).regionDiscoveries.skyreach,[34]);assert(await p.locator('[data-region-observe]').isDisabled());await shot('cairn');await walk(14);const meals=(await data()).goods.ration;await p.locator('[data-region-camp]').tap();assert.equal((await data()).goods.ration,meals-1);
+  await walk(5);const thread=(await data()).goods.thread;await p.locator('[data-region-gather]').tap();assert.equal((await data()).goods.thread,thread+3);await shot('summit');
+  await walk(16);assert.equal(await p.locator('[data-region-cell="17"] [data-region-hit]').count(),0);const timber=(await data()).goods.timber;await p.locator('[data-region-secure="17"]').tap();assert.equal((await data()).goods.timber,timber-1);await move(17);await shot('bridge');
+  const before=await data();await p.evaluate(()=>window.reopen());assert.deepEqual((await data()).regionExpedition,before.regionExpedition);
+  await walk(38);await p.locator('[data-region-observe]').tap();await shot('observatory');await walk(49);await p.locator('[data-region-camp]').tap();await walk(63);await p.locator('[data-region-observe]').tap();assert.deepEqual((await data()).regionDiscoveries.skyreach,[34,38,63]);await shot('lookout');
+  await walk(115);await p.locator('[data-region-return]').tap();await p.locator('.sa-region-departure').waitFor();assert.equal((await data()).regionExpedition,undefined);assert.deepEqual((await data()).regionDiscoveries.skyreach,[34,38,63]);
+  assert.deepEqual(errors,[]);console.log('PASS skyreach',width,height,'121 cells, camera, camps, bridge, 3 surveys, thread, exact reload and return');await p.close();
  }
 }finally{await browser.close()}

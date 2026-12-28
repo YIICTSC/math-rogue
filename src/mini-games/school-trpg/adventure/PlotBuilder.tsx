@@ -22,13 +22,13 @@ import {APIARY_PROP,apiaryFacilities} from './apiary';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {FacilityAccounts,StallSales} from './StallEconomy';
 import {workshopYield,courierShifts,gardenFacilities,nextHarvest} from './life';
-import React,{useState,useId,useEffect} from 'react';
+import React,{useState,useId,useEffect,useRef} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,floorAreaPreview,type FloorAreaIssue,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
+import {props,propFor,floorAreaPreview,type FloorAreaIssue,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,LARGE_YARD_COST,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
 import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
@@ -61,7 +61,7 @@ function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local
 }
 export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
  const showPantry=pantryCapacity(home);
- const side=yardSide(home.plot),center=side===7?290:210,bottom=side===7?522:442;
+ const side=yardSide(home.plot),center=side*40+10,bottom=side*40+242;
  const {tray,stall,recipes}=gardenFacilities(s);
  const plantedCells=cropCells(home);
  const gardenCropFacilities=cropFacilities(home);
@@ -73,6 +73,18 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [confirmExpand,requestExpand]=useState(false);
  const [zoom,setZoom]=useState(false);
  const [cell,select]=useState(12);
+ const boardScroll=useRef<HTMLDivElement>(null);
+ // The larger estate can be panned without making the main page wider.
+ // Focus the current plot on zoom and keep the walker in view on a step.
+ useEffect(()=>{
+  const board=boardScroll.current;
+  if(!zoom||side!==9||!board)return;
+  const tile=board.querySelector('[data-plot="'+cell+'"]');
+  if(!tile)return;
+  const a=board.getBoundingClientRect(),b=tile.getBoundingClientRect();
+  board.scrollLeft+=(b.left+b.width/2)-(a.left+a.width/2);
+  board.scrollTop+=(b.top+b.height/2)-(a.top+a.height/2);
+ },[zoom,side,cell]);
  const [mat,material]=useState(0);
  const [part,shape]=useState(1);
  const [flip,turn]=useState(false);
@@ -236,8 +248,12 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </div>}
  <div className="sa-yard-workspace" data-yard-workspace="">
  <div className="sa-yard-board-pane" data-yard-board-pane="">
- <div style={{overflow:'auto',maxHeight:zoom?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
- <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} className="sa-yard-board-svg" style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?740:0,width:'100%',maxHeight:zoom?undefined:510}}>
+ {side===9&&<div data-yard-large-view-tools="" className="sa-inline" style={{justifyContent:'space-between',padding:'5px 8px'}}>
+ <button type="button" data-yard-zoom="" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?t(['全体を見る','Fit whole yard','ぜんたいを みる']):t(['拡大して建てる','Zoom for building','おおきく して つくる'])}</button>
+ <small>{zoom?t(['地図をスクロールして区画を選べます。','Pan the yard to select plots.','ちずを うごかして えらぼう。']):t(['81区画の全景 · 細かな操作は拡大','81-plot overview · Zoom for precise edits','81マスの ぜんけい。おおきくして えらぼう。'])}</small>
+ </div>}
+ <div ref={boardScroll} style={{overflow:'auto',maxHeight:zoom?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
+ <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} className="sa-yard-board-svg" style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?(side===9?960:740):0,width:'100%',maxHeight:zoom?undefined:510}}>
  <QuarterMaterialDefs prefix={uid}/>
  {night&&<YardLightingDefs prefix={uid}/>}
  {slots.map(({i,x,y})=>{
@@ -427,12 +443,19 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <div data-yard-size={side} className="sa-inline" style={{justifyContent:'space-between'}}>
  <strong>{t(['建築用地','Building land','けんちく ようち'])} · {side}×{side} ({side**2})</strong>
  {side===5&&walker===null&&!moving&&!confirmExpand&&<button type="button" data-yard-expand="" onClick={()=>requestExpand(true)}>{t(['隣の土地を購入','Buy adjoining land','となりの とちを かう'])} · {YARD_EXPANSION_PRICE} G</button>}
+ {side===7&&walker===null&&!moving&&!confirmExpand&&<button type="button" data-yard-expand-large="" onClick={()=>requestExpand(true)}>{t(['広い用地へ拡張','Expand to 9×9','ひろい とちに ひろげる'])} · {LARGE_YARD_COST.gold} G</button>}
  {side===7&&<button type="button" data-yard-zoom="" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?t(['全体を見る','Fit whole yard','ぜんたいを みる']):t(['拡大して建てる','Zoom for building','おおきく して つくる'])}</button>}
  </div>
  {side===5&&walker===null&&!moving&&confirmExpand&&<div className="sa-inline" data-yard-expand-confirm="" style={{margin:'4px 0',padding:8,border:'1px solid #afaa72',borderRadius:6}}>
   <p style={{flexBasis:'100%',margin:0}}>{t(['東と南へ24区画を追加し、7×7へ拡張します。現在の建築、地形、水辺、部屋は残ります。購入は一度きりで取り消せません。','Add 24 adjoining plots east and south. Buildings, terrain, water and rooms remain. This one-time purchase cannot be undone.','ひがしと みなみに24マス ひろげよう。いまの たてもの、じめん、みずべ、へやは そのまま。かうと もどせないよ。'])}</p>
   <button type="button" data-yard-expand-buy="" disabled={s.gold<YARD_EXPANSION_PRICE} onClick={()=>{if(send({type:'yard-expand'})){requestExpand(false);setHistoryReview(false);show(false);}}}>{t(['購入を確定','Confirm purchase','こうにゅう する'])} · {s.gold}/{YARD_EXPANSION_PRICE} G</button>
   <button type="button" onClick={()=>requestExpand(false)}>{t(['やめる','Cancel','やめる'])}</button>
+ </div>}
+ {side===7&&walker===null&&!moving&&confirmExpand&&<div className="sa-inline" data-yard-expand-large-confirm="" style={{margin:'4px 0',padding:8,border:'1px solid #afaa72',borderRadius:6}}>
+  <p style={{flexBasis:'100%',margin:0}}>{t(['東と南へ32区画を追加し、9×9へ拡張します。整備費として木材と鉱石も必要です。現在の建築・地形・水辺・部屋を残して施工し、この最終拡張は取り消せません。','Prepare 32 adjoining plots east and south, expanding to 9×9. Timber and ore are required for construction. Existing buildings, terrain, water and rooms remain. This final expansion cannot be undone.','ひがしと みなみに32マス ひろげよう。もくざいと こうせきも ひつようだよ。いまの たてもの、じめん、みずべ、へやは そのまま。さいごの こうじは もどせないよ。'])}</p>
+  <small data-yard-large-price="" style={{flexBasis:'100%'}}>{s.gold}/{LARGE_YARD_COST.gold} G · {t(GOODS.timber.name)} {s.goods.timber}/{LARGE_YARD_COST.timber} · {t(GOODS.ore.name)} {s.goods.ore}/{LARGE_YARD_COST.ore}</small>
+  <button type="button" data-yard-expand-large-buy="" disabled={s.gold<LARGE_YARD_COST.gold||s.goods.timber<LARGE_YARD_COST.timber||s.goods.ore<LARGE_YARD_COST.ore} onClick={()=>{if(send({type:'yard-expand-large',revision:s.revision})){requestExpand(false);setHistoryReview(false);show(false);setZoom(false);setAreaStart(null);}}}>{t(['整備と購入を確定','Confirm land preparation','こうじと こうにゅうを きめる'])}</button>
+  <button type="button" data-yard-expand-large-cancel="" onClick={()=>requestExpand(false)}>{t(['やめる','Cancel','やめる'])}</button>
  </div>}
  <h4>{t(['見え方・暮らし','View & household','みえかた・くらし'])}</h4>
  <HouseholdPanel s={s} home={home} walker={walker} t={t} send={send}/>

@@ -1,13 +1,14 @@
-import {advance,note,type Adventure} from './state';
+import {advance,awardExperience,recover,note,type Adventure} from './state';
 import {addressKey,dayAt,townAt,type Address} from './world';
 import {freightHere} from './trailFreight';
 import type {Text,Good} from './content';
 
-export const REGION_IDS=['desert','cave','wetland','volcano'] as const;
+export const REGION_IDS=['desert','cave','wetland','volcano','skyreach'] as const;
 export type RegionId=typeof REGION_IDS[number];
-export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean};
+export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[]};
 export type RegionHistory=Partial<Record<RegionId,number>>;
-export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'};
+export type RegionDiscoveries={skyreach?:number[]};
+export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number}|{type:'region-observe'}|{type:'region-camp'};
 export const REGION_SIDE=7, REGION_ENTRY=45;
 const copy=(ja:string,en:string,kana:string):Text=>[ja,en,kana];
 export const REGION_DEFS={
@@ -39,19 +40,40 @@ export const REGION_DEFS={
   good:'relic' as Good,
   quantity:1,
  },
+ skyreach:{
+  name:copy('風渡りの雲上稜線','Windcross Cloudridge','かぜわたりの うんじょうりょうせん'),
+  guide:copy('雲上の道を巡り、3つの観測地へ。橋は木材1個で架けると近道になる。野営地には弁当を持参しよう。','Explore three viewpoints. Secure a shortcut bridge with 1 timber, and bring meals for camps.','くもの みちに ある 3つの かんそくちへ。もくざい 1こで はしを なおそう。おべんとうを もっていこう。'),
+  terrain:['#####g#####','###r..b...#','###.###.#.#','#q..#a..#.#','#..##r#.#.#','#..b..#.n.#','#.###.###.#','#s..#.b...#','###.#.#.###','#...r.....#','#####e#####'],
+  good:'thread' as Good,
+  quantity:3,
+ },
 } as const;
-export const regionCell=(kind:RegionId,cell:number)=>Number.isSafeInteger(cell)&&cell>=0&&cell<49?REGION_DEFS[kind].terrain[Math.floor(cell/7)][cell%7]:'#';
-export const adjacent=(a:number,b:number)=>Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7))===1;
+export const regionSide=(kind:RegionId)=>REGION_DEFS[kind].terrain.length;
+export const regionEntry=(kind:RegionId)=>kind==='skyreach'?115:REGION_ENTRY;
+// The old adjacent(a,b) call style remains valid for the four original seven-cell regions.
+export const regionAdjacency=(kind:RegionId,a:number,b:number)=>adjacent(a,b,regionSide(kind));
+export const SKY_SITES={
+ 34:{name:copy('風見の石標','Wind-carved cairn','かぜみの せきひょう'),xp:6},
+ 38:{name:copy('遠空観測台','Distant-sky observatory','とおぞら かんそくだい'),xp:10},
+ 63:{name:copy('雲鳥の見晴らし','Cloudbird lookout','くもどりの みはらし'),xp:14},
+} as const;
+const skySite=(cell:number)=>SKY_SITES[cell as keyof typeof SKY_SITES];
+export const regionObserveReady=(s:Adventure)=>s.regionExpedition?.kind==='skyreach'&&Boolean(skySite(s.regionExpedition.cell))&&!s.regionDiscoveries?.skyreach?.includes(s.regionExpedition.cell);
+export const regionCampReady=(s:Adventure)=>s.regionExpedition?.kind==='skyreach'&&['r','s'].includes(regionCell('skyreach',s.regionExpedition.cell))&&s.goods.ration>0;
+export const regionSecureReady=(s:Adventure,cell:number)=>s.regionExpedition?.kind==='skyreach'&&regionCell('skyreach',cell)==='b'&&regionAdjacency('skyreach',s.regionExpedition.cell,cell)&&!s.regionExpedition.secured?.includes(cell)&&s.goods.timber>0;
+
+export const regionCell=(kind:RegionId,cell:number)=>Number.isSafeInteger(cell)&&cell>=0&&cell<regionSide(kind)**2?REGION_DEFS[kind].terrain[Math.floor(cell/regionSide(kind))][cell%regionSide(kind)]:'#';
+export const adjacent=(a:number,b:number,size=7)=>Math.abs(a%size-b%size)+Math.abs(Math.floor(a/size)-Math.floor(b/size))===1;
 export const regionVisible=(trip:RegionTrip,cell:number)=>trip.kind!=='cave'||trip.visited.includes(cell)||(trip.light>0&&Math.abs(cell%7-trip.cell%7)+Math.abs(Math.floor(cell/7)-Math.floor(trip.cell/7))<=2);
 export const regionLowTide=(time:number)=>time%6<3;
 export const regionVentHot=(time:number)=>time%4>=2;
 export function regionCanStep(s:Adventure,cell:number){
- const trip=s.regionExpedition;if(!trip||!adjacent(trip.cell,cell))return false;
+ const trip=s.regionExpedition;if(!trip||!regionAdjacency(trip.kind,trip.cell,cell))return false;
  const tile=regionCell(trip.kind,cell);
- return tile!=='#'&&!(trip.kind==='cave'&&!trip.light&&!trip.visited.includes(cell))&&!(trip.kind==='wetland'&&tile==='w'&&!regionLowTide(s.time));
+ return tile!=='#'&&!(trip.kind==='skyreach'&&tile==='b'&&!trip.secured?.includes(cell))&&!(trip.kind==='cave'&&!trip.light&&!trip.visited.includes(cell))&&!(trip.kind==='wetland'&&tile==='w'&&!regionLowTide(s.time));
 }
 const entryBiomes={
- desert:['coast','ember'],cave:['grove','alpine'],wetland:['grove','coast'],volcano:['ember','alpine'],
+ desert:['coast','ember'],cave:['grove','alpine'],wetland:['grove','coast'],volcano:['ember','alpine'],skyreach:['sky','alpine'],
 } as const;
 export const regionAllowedAt=(s:Adventure,kind:RegionId)=>(entryBiomes[kind] as readonly string[]).includes(townAt(s.location).biome);
 export function canDepartRegion(s:Adventure,kind:RegionId){
@@ -64,7 +86,7 @@ export function applyRegion(s:Adventure,action:RegionAction){
  if(action.type==='region-enter'){
   if(!REGION_IDS.includes(action.kind)||!canDepartRegion(s,action.kind))return false;
   if(action.kind==='cave')s.goods.lantern--;
-  s.regionExpedition={kind:action.kind,origin:{...s.location},cell:REGION_ENTRY,visited:[REGION_ENTRY],startedAt:s.time,steps:0,light:action.kind==='cave'?18:0,rested:false};
+  s.regionExpedition={kind:action.kind,origin:{...s.location},cell:regionEntry(action.kind),visited:[regionEntry(action.kind)],startedAt:s.time,steps:0,light:action.kind==='cave'?18:0,rested:false,...(action.kind==='skyreach'?{secured:[]}: {})};
   advance(s,1);note(s,copy('特別な探検地へ出発した。','Departed on a regional expedition.','とくべつな たんけんちへ しゅっぱつした。'));return true;
  }
  const trip=s.regionExpedition;if(!trip)return false;
@@ -84,6 +106,20 @@ export function applyRegion(s:Adventure,action:RegionAction){
   }
   advance(s,next==='m'?2:1);return true;
  }
+ case 'region-secure':{
+  if(!regionSecureReady(s,action.cell))return false;
+  s.goods.timber--;trip.secured??=[];trip.secured.push(action.cell);trip.secured.sort((a,b)=>a-b);
+  advance(s,1);note(s,copy('仮の板橋を架け、今回の近道を開いた。','Laid a temporary footbridge for this expedition.','かりの はしを かけ、ちかみちが ひらいた。'),'good');return true;
+ }
+ case 'region-observe':{
+  if(!regionObserveReady(s))return false;
+  const site=skySite(trip.cell);s.regionDiscoveries??={};s.regionDiscoveries.skyreach??=[];s.regionDiscoveries.skyreach.push(trip.cell);s.regionDiscoveries.skyreach.sort((a,b)=>a-b);
+  advance(s,1);awardExperience(s,site.xp);note(s,copy(site.name[0]+'を観測した。', 'Surveyed '+site.name[1]+'.',site.name[2]+'を かんそくした。'),'good');return true;
+ }
+ case 'region-camp':
+  if(!regionCampReady(s))return false;
+  s.goods.ration--;s.lastMealAt=s.time;s.frontier.hydration=s.time;advance(s,1);s.fatigue=Math.max(0,s.fatigue-2);recover(s,3,4);
+  note(s,copy('持参した弁当で休息した。','Ate a packed meal at camp.','おべんとうで やすんだ。'),'good');return true;
  case 'region-wait':
   if(trip.kind!=='wetland'&&trip.kind!=='volcano')return false;
   advance(s,1);return true;
@@ -94,25 +130,30 @@ export function applyRegion(s:Adventure,action:RegionAction){
   advance(s,1);note(s,copy('探検地の資源を採集した。','Gathered the expedition resource.','たんけんちの しげんを とった。'),'good');return true;
  }
  case 'region-rest':
-  if(trip.rested||!(trip.kind==='desert'&&tile==='o'||trip.kind==='volcano'&&tile==='c'))return false;
-  trip.rested=true;advance(s,1);if(trip.kind==='desert')s.frontier.hydration=s.time;s.fatigue=Math.max(0,s.fatigue-2);return true;
+  if(trip.rested||!(trip.kind==='desert'&&tile==='o'||trip.kind==='volcano'&&tile==='c'||trip.kind==='skyreach'&&tile==='s'))return false;
+  trip.rested=true;advance(s,1);if(trip.kind==='desert'||trip.kind==='skyreach')s.frontier.hydration=s.time;s.fatigue=Math.max(0,s.fatigue-2);return true;
  case 'region-refill':
   if(trip.kind!=='cave'||trip.light>8||s.goods.lantern<1)return false;
   s.goods.lantern--;trip.light=18;advance(s,1);return true;
  case 'region-return':
-  if(trip.cell!==REGION_ENTRY)return false;
+  if(trip.cell!==regionEntry(trip.kind))return false;
   delete s.regionExpedition;advance(s,1);note(s,copy('探検地から町に戻った。','Returned to town from the expedition.','たんけんちから まちに もどった。'));return true;
  }
 }
 export function validRegionState(s:Adventure){
  const history=s.regionHistory;
  if(history!==undefined&&(!history||typeof history!=='object'||Array.isArray(history)||Object.entries(history).some(([k,v])=>!REGION_IDS.includes(k as RegionId)||!Number.isSafeInteger(v)||v<1||v>dayAt(s.time))))return false;
+ const discoveries=s.regionDiscoveries;
+ if(discoveries!==undefined&&(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries)||Object.keys(discoveries).some(k=>k!=='skyreach')||discoveries.skyreach!==undefined&&(!Array.isArray(discoveries.skyreach)||new Set(discoveries.skyreach).size!==discoveries.skyreach.length||discoveries.skyreach.some(c=>!Number.isSafeInteger(c)||!skySite(c)))))return false;
  const trip=s.regionExpedition;if(trip===undefined)return true;
  if(!trip||!REGION_IDS.includes(trip.kind)||!trip.origin||!Number.isSafeInteger(trip.origin.x)||!Number.isSafeInteger(trip.origin.y)||typeof trip.origin.world!=='string'||addressKey(trip.origin)!==addressKey(s.location)||!regionAllowedAt(s,trip.kind)||s.delve||s.journey.expedition||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.fallenAt!==null||
   !Number.isSafeInteger(trip.startedAt)||trip.startedAt<0||trip.startedAt>=s.time||!Number.isSafeInteger(trip.steps)||trip.steps<0||trip.steps>s.time-trip.startedAt-1||
   !Number.isSafeInteger(trip.light)||trip.light<0||trip.light>(trip.kind==='cave'?18:0)||typeof trip.rested!=='boolean'||(trip.kind==='cave'||trip.kind==='wetland')&&trip.rested||
-  !Array.isArray(trip.visited)||trip.visited.length>trip.steps+1||new Set(trip.visited).size!==trip.visited.length||trip.visited[0]!==REGION_ENTRY||!trip.visited.includes(trip.cell)||
+  !Array.isArray(trip.visited)||trip.visited.length>trip.steps+1||new Set(trip.visited).size!==trip.visited.length||trip.visited[0]!==regionEntry(trip.kind)||!trip.visited.includes(trip.cell)||
   trip.visited.some(c=>regionCell(trip.kind,c)==='#'))return false;
- const reached=new Set<number>([REGION_ENTRY]);for(const a of reached)for(const b of trip.visited)if(adjacent(a,b))reached.add(b);
+ if(trip.kind==='skyreach'){
+  if(!Array.isArray(trip.secured)||new Set(trip.secured).size!==trip.secured.length||trip.secured.some(c=>regionCell(trip.kind,c)!=='b'||!trip.visited.some(v=>regionAdjacency(trip.kind,v,c)))||trip.visited.some(c=>regionCell(trip.kind,c)==='b'&&!trip.secured!.includes(c)))return false;
+ }else if(trip.secured!==undefined)return false;
+ const reached=new Set<number>([regionEntry(trip.kind)]);for(const a of reached)for(const b of trip.visited)if(regionAdjacency(trip.kind,a,b))reached.add(b);
  return reached.size===trip.visited.length;
 }

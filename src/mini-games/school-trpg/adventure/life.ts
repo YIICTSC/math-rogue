@@ -1,3 +1,4 @@
+import {applyPublicProject,publicSupplySaving} from './publicWorks';
 import {applyCommunityCoop} from './communityCoop';
 import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
 import {adjustFurnitureOffset} from './furnitureOffset';
@@ -12,7 +13,7 @@ import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cro
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE} from './plot';
+import {layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -125,7 +126,7 @@ export function gardenFacilities(s:Adventure){
   return {tray:ids.has(10000056),stall:ids.has(10000040),recipes};
 }
 
-export function marketPrice(s: Adventure, good: Good, sell: boolean) {
+function marketQuote(s: Adventure, good: Good) {
   const region = townAt(s.location).biome;
   const biome = BIOMES[region];
   const favor = standing(s, region);
@@ -138,8 +139,13 @@ export function marketPrice(s: Adventure, good: Good, sell: boolean) {
   const discount = tradeFriend && (s.friends[tradeFriend.id]?.trust ?? 0) >= 4 ? 1 : 0;
   const buy = Math.max(2, base - discount - (localBoon(s) === 'trade' ? 2 : 0) -
     Number(favor >= 3) - Number(favor >= 7) + Number(favor <= -3));
-  return sell ? Math.max(1, Math.min(buy - 1, Math.floor(base * 0.57))) : buy;
+  const sell = Math.max(1, Math.min(buy - 1, Math.floor(base * 0.57)));
+  const saving = publicSupplySaving(s,good,buy,sell);
+  return {buy:buy-saving,sell,saving};
 }
+
+export const marketPrice = (s:Adventure,good:Good,sell:boolean)=>sell?marketQuote(s,good).sell:marketQuote(s,good).buy;
+export const marketPublicSaving = (s:Adventure,good:Good)=>marketQuote(s,good).saving;
 
 const supplyOrders:Record<keyof typeof BIOMES,[Good,Text]>={
  academy:['grain',['学園食堂','Campus canteen','がくえんしょくどう']],
@@ -1213,6 +1219,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return resolveBond(s, action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
+    case 'public-project':
+      return applyPublicProject(s,action);
     case 'resident-wish':
       return resolveResidentWish(s,action);
     case 'yard-expand': {
@@ -1220,6 +1228,15 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(!home||s.gold<YARD_EXPANSION_PRICE||!expandYard(home))return false;
       s.gold-=YARD_EXPANSION_PRICE;
       note(s,['隣の土地を購入し、庭を7×7へ拡張した。','Bought adjoining land, expanding the yard to 7×7.'],'good');
+      return true;
+    }
+    case 'yard-expand-large': {
+      const home=ownDwelling(s),cost=LARGE_YARD_COST;
+      if(!home||action.revision!==s.revision||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.journey.expedition||
+        !Number.isSafeInteger(s.gold)||s.gold<cost.gold||!Number.isSafeInteger(s.goods.timber)||s.goods.timber<cost.timber||
+        !Number.isSafeInteger(s.goods.ore)||s.goods.ore<cost.ore||!expandYard(home,9))return false;
+      s.gold-=cost.gold;s.goods.timber-=cost.timber;s.goods.ore-=cost.ore;
+      note(s,['東と南の用地を整備し、庭を9×9へ拡張した。','Prepared adjoining land, expanding the yard to 9×9.','ひがしと みなみの とちを ととのえ、にわを9×9に ひろげた。'],'good');
       return true;
     }
     case 'yard-finish': {

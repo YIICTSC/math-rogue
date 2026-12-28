@@ -29,3 +29,6 @@
 }
 .sa-region-view[data-region=wetland]{background:radial-gradient(ellipse at top,#365f50,#172f36 72%);border-color:#8aa287}
 .sa-region-view[data-region=volcano]{background:radial-gradient(ellipse at top,#634038,#221d2d 72%);border-color:#bb8570}
+.sa-region-view[data-region=skyreach]{background:radial-gradient(ellipse at top,#527b96,#24374e 72%);border-color:#afccdc}
+.sa-region-view[data-region=skyreach] .sa-region-board>svg{overflow:hidden}
+.sa-region-skybar{display:flex;align-items:center;gap:7px;font-size:.73rem;width:100%}

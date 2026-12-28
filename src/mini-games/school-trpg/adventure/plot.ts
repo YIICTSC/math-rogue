@@ -1,16 +1,20 @@
-import {removeFurnitureOffset,transferFurnitureOffset} from './furnitureOffset';
+import {removeFurnitureOffset,transferFurnitureOffset,validFurnitureOffsets} from './furnitureOffset';
 import type {Garden} from './state';
 import type {Goods,Text} from './content';
 
 export const SIDE_LENGTH=5;
 export const EXPANDED_YARD_SIDE=7;
 export const YARD_EXPANSION_PRICE=60;
-export type YardSide=5|7;
+export const LARGE_YARD_SIDE=9;
+export const LARGE_YARD_COST={gold:180,timber:12,ore:8} as const;
+export type YardSide=5|7|9;
 // A contiguous east/south extension: all original cell IDs (and their
 // room keys, furniture anchors and wall IDs) remain unchanged.
-export const yardSide=(plot:Garden['plot']):YardSide=>plot?.length===49?7:5;
-const yardCoordinates=Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)}))
- .sort((a,b)=>Number(a.x>=5||a.y>=5)-Number(b.x>=5||b.y>=5)||a.y-b.y||a.x-b.x);
+export const yardSide=(plot:Garden['plot']):YardSide=>plot?.length===81?9:plot?.length===49?7:5;
+// Preserve the two earlier square rings in their exact original order.
+const tier=({x,y}:{x:number;y:number})=>x>=7||y>=7?2:x>=5||y>=5?1:0;
+const yardCoordinates=Array.from({length:81},(_,i)=>({x:i%9,y:Math.floor(i/9)}))
+ .sort((a,b)=>tier(a)-tier(b)||a.y-b.y||a.x-b.x);
 export function cellXY(cell:number){return yardCoordinates[cell]??{x:-1,y:-1};}
 export function cellAt(x:number,y:number,side:YardSide=5){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=side||y>=side)return -1;
@@ -150,7 +154,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000116,file:'codex/cx-000044',name:['火山の玄武岩柱','Volcanic basalt pillars','かざんの げんぶがんちゅう'],size:104,cost:3,resource:'ore',anchorByDirection:[[.48,.89],[.50,.88],[.53,.85],[.48,.86]],span:[1,1],order:[0,1,2,3]},
  {id:20000120,file:'codex/cx-000045',name:['青銅色の森茸','Bronze-capped forest mushrooms','せいどういろの もりきのこ'],size:90,cost:2,anchorByDirection:[[.50,.84],[.49,.87],[.51,.84],[.51,.84]],span:[1,1],order:[0,1,2,3]},
  {id:20000124,file:'codex/cx-000046',name:['薬草の乾燥戸棚','Herb drying cabinet','やくそうの かんそうとだな'],size:104,cost:4,anchorByDirection:[[.53,.94],[.47,.94],[.53,.92],[.46,.92]],span:[1,1],order:[0,1,2,3]},
- {id:20000128,file:'codex/cx-000047',name:['花蔓の鳥水盤','Flower-vine bird bath','はなづるの とりすいばん'],size:100,cost:3,resource:'ore',anchorByDirection:[[.52,.89],[.47,.89],[.52,.87],[.49,.87]],span:[1,1],order:[0,1,2,3]}
+ {id:20000128,file:'codex/cx-000047',name:['花蔓の鳥水盤','Flower-vine bird bath','はなづるの とりすいばん'],size:100,cost:3,resource:'ore',anchorByDirection:[[.52,.89],[.47,.89],[.52,.87],[.49,.87]],span:[1,1],order:[0,1,2,3]},
+ {id:20000132,file:'codex/cx-000048',name:['渦紋の古石門','Spiral dolmen','うずもんの こせきもん'],size:102,cost:3,resource:'ore',anchorByDirection:[[.47,.83],[.53,.85],[.49,.86],[.54,.88]],span:[1,1],order:[0,1,2,3]},
+ {id:20000136,file:'codex/cx-000049',name:['紫水晶の空晶柱','Amethyst sky crystal','むらさきずいしょうの くうしょうちゅう'],size:108,cost:3,resource:'ore',anchorByDirection:[[.49,.87],[.51,.86],[.49,.87],[.53,.89]],span:[1,1],order:[0,1,2,3]},
+ {id:20000140,file:'codex/cx-000050',name:['雪冠のトウヒ','Snow-crowned spruce','せっかんの トウヒ'],size:110,cost:2,anchorByDirection:[[.38,.84],[.63,.84],[.53,.89],[.45,.89]],span:[1,1],order:[0,1,2,3]},
+ {id:20000144,file:'codex/cx-000051',name:['風曲がりのネズ','Windswept juniper','かぜまがりの ネズ'],size:105,cost:2,anchorByDirection:[[.35,.91],[.67,.92],[.61,.93],[.44,.94]],span:[1,1],order:[0,1,2,3]},
+ {id:20000148,file:'codex/cx-000052',name:['銅羅針の測量標','Copper compass survey stone','どうらしんの そくりょうひょう'],size:103,cost:3,resource:'ore',anchorByDirection:[[.50,.88],[.49,.87],[.51,.90],[.50,.91]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -227,7 +236,7 @@ function occupiedCorrectly(plot:number[][]){
  });
 }
 export function validPlot(plot:unknown){
-  return plot===undefined || (Array.isArray(plot)&&[25,49].includes(plot.length)&&Array.from(plot).every(stack=>
+  return plot===undefined || (Array.isArray(plot)&&[25,49,81].includes(plot.length)&&Array.from(plot).every(stack=>
     Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))))&&occupiedCorrectly(plot);
 }
 // Ground remains an independent, optional layer. Legacy yards without it are flat.
@@ -314,14 +323,14 @@ export function waterBank(terrain:Garden['terrain'],water:Garden['water'],cell:n
 // boundary walls now shared with annex cells. Novel edges append to the table.
 type EdgePosition={x:number;y:number;horizontal:boolean};
 const edgePositions:EdgePosition[]=[];
-for(const side of [5,7]){
+for(const side of [5,7,9]){
  for(let axis=0;axis<2;axis++)for(let i=0;i<side*(side+1);i++){
   const horizontal=axis===0;
   const x=horizontal?i%side:Math.floor(i/side),y=horizontal?Math.floor(i/side):i%side;
   if(!edgePositions.some(p=>p.x===x&&p.y===y&&p.horizontal===horizontal))edgePositions.push({x,y,horizontal});
  }
 }
-const vertex=(x:number,y:number)=>x<6&&y<6?y*6+x:36+(y*8+x);
+const vertex=(x:number,y:number)=>x<6&&y<6?y*6+x:x<8&&y<8?36+(y*8+x):100+(y*10+x);
 export function edgeId(cell:number,direction:EdgeDirection,side:YardSide=5){
  if(!validCell(cell,side)||!EDGE_DIRECTIONS.includes(direction))return -1;
  const c=cellXY(cell),horizontal=Math.abs(direction)===5;
@@ -356,7 +365,9 @@ export function edgeSupport(home:YardSupport,id:number){
  const levels=heights as number[];
  // On the original outside east/south boundary, a retaining wall keeps
  // its higher support when the lower land beside it is purchased.
- const retaining=side===7&&id<60&&!!home.walls?.[id]&&((g.horizontal&&g.y===5)||(!g.horizontal&&g.x===5))&&levels[0]>=levels[1];
+ const oldBoundary=(side>5&&id<60&&((g.horizontal&&g.y===5)||(!g.horizontal&&g.x===5)))||
+   (side>7&&id<112&&((g.horizontal&&g.y===7)||(!g.horizontal&&g.x===7)));
+ const retaining=oldBoundary&&!!home.walls?.[id]&&levels[0]>=levels[1];
  return retaining||Math.max(...levels)-Math.min(...levels)<=5?Math.max(...levels):null;
 }
 export function validWalls(value:unknown,home:YardSupport):value is Garden['walls']{
@@ -624,14 +635,16 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
 
 // Land acquisition is permanent: the engine treats it as a non-edit action,
 // so no earlier build history can undo its purchase/refund materials.
-export function expandYard(home:Garden){
- if(yardSide(home.plot)!==5||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
-  !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return false;
- const plot=Array.from({length:49},(_,i)=>home.plot?.[i]?.slice()??[]);
- const terrain=home.terrain?Array.from({length:49},(_,i)=>home.terrain?.[i]??0):undefined;
- const water=home.water?Array.from({length:49},(_,i)=>home.water?.[i]??0):undefined;
+export function expandYard(home:Garden,target:7|9=7){
+ if((target!==7&&target!==9)||yardSide(home.plot)!==target-2||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
+  !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home)||
+  !validFurnitureOffsets(home.furnitureOffsets,home.plot))return false;
+ const plot=Array.from({length:target*target},(_,i)=>home.plot?.[i]?.slice()??[]);
+ const terrain=home.terrain?Array.from({length:target*target},(_,i)=>home.terrain?.[i]??0):undefined;
+ const water=home.water?Array.from({length:target*target},(_,i)=>home.water?.[i]??0):undefined;
  const next={...home,plot,terrain,water};
- if(!validPlot(plot)||!validTerrain(terrain,plot)||!validWater(water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next))return false;
+ if(!validPlot(plot)||!validTerrain(terrain,plot)||!validWater(water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next)||
+  !validFurnitureOffsets(home.furnitureOffsets,plot))return false;
  home.plot=plot;if(terrain)home.terrain=terrain;if(water)home.water=water;
  return true;
 }

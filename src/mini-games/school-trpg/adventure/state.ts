@@ -230,6 +230,7 @@ export type Adventure = {
   delve: Delve | null;
   regionExpedition?: import('./expeditionRegions').RegionTrip;
   regionHistory?: import('./expeditionRegions').RegionHistory;
+  regionDiscoveries?: import('./expeditionRegions').RegionDiscoveries;
   surfaceTrip?: import('./outdoor').SurfaceTrip;
   surfaceClears?: Record<string, number>;
   landmarkTrail?: import('./landmarks').LandmarkTrail;
@@ -294,6 +295,7 @@ export type Action =
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number }
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | import('./communityCoop').CoopAction
+  | import('./publicWorks').PublicProjectAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
@@ -303,6 +305,7 @@ export type Action =
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'yard-expand' }
+  | { type: 'yard-expand-large'; revision:number }
   | { type: 'yard-finish'; target:import('./plot').FinishTarget; material:number; revision:number }
   | { type: 'yard-offset'; anchor:number; piece:number; x:number; y:number; revision:number }
   | { type: 'yard-move'; source:number; target:number; direction:number; piece:number; revision:number }

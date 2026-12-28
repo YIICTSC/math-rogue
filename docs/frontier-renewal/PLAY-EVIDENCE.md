@@ -30,4 +30,10 @@
 - ワンブロック：実新規の21床到達/900操作、第14弾の定期仕事1028実操作、25床の有料貨物増便と保存。標準の10職とは別モード。
 - 学者：本物の新規作成 → 学習 → 海岸調査・報告 → B1刻印史解読・水門操作・実保存。4画面（統合追試中）。
 - 職人／建築家志向の複合実証：本物新規Gearwright → 学習 → 労働/採集/購入 → 実住居/矩形床・Undo/Redo/歩行 → 鍛冶・装備威力2→3 → 正確な途中/最終保存復帰、4画面。 [床施工](views/wave19-artisan/artisan-floor-1200x850.jpg)・[装備効果](views/wave19-artisan/artisan-power-390x844.jpg)。
-- 残る魔法使い・調教師・街の経営者の通常新規からの中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。
+- 魔法志向Relic Scholarの通常新規から実学習・採集・弱点研究・魔法撃破・戦闘途中と最終保存を4画面実証。[実魔法](views/wave20-magic/magic-cast-1200x850.jpg)。
+- 残る調教師・街の経営者の通常新規からの中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。
+
+## 第二十弾の追加実画面
+- 9×9建築 [全景](views/large-yard-1200.png)・[追従拡大](views/large-zoom-390.png)：実購入、旧セルを保った増築、操作・保存。
+- 11×11雲上稜線 [全景](views/skyreach-overview-1200.jpg)・[橋の架設](views/skyreach-bridge-390.jpg)・[観測](views/skyreach-observatory-1200.jpg)：独立地域の合法経路、天候景観と資材、観測と再訪保存。通常新規からの同地域全通しとは区別。
+- [公共事業](views/public-works-1200.jpg)・[陶工房](views/one-block-ceramics-firing-1200x850.jpg)：住民と実資源による継続経営。公開処理は別途記録。

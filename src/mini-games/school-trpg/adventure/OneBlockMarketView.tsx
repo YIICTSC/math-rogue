@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import { Package, ArrowRight, Ticket, Ship, Handshake, Check, MapPin } from 'lucide-react';
 import type { Local } from './ui';
 import { assetUrl } from '../../../utils/assetPaths';
-import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit,BAKERY_ORDERS,bakerySoldToday,MATERIALS, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
+import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit,BAKERY_ORDERS,bakerySoldToday,CERAMIC_ORDERS,ceramicSoldToday,MATERIALS, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
 import { TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_LIMIT,type TravelRegion } from './oneBlockExpedition';
 import { regionalOffer,marketKey,requestKey,residentRequest } from './oneBlockMarket';
 
@@ -55,6 +55,13 @@ export default function OneBlockMarketView({s,t,act,allowed}:Props){
      <small>{t(['窯で焼いた保存食と荷造り板材が必要。桟橋で受け付け、保管容量も確認します。','Requires baked provisions and packing boards. Deliver at the pier and leave room for the payment.','やいた ほぞんしょくと いたが ひつよう。さんばしで おくり、もちものに あきを つくろう。'])}</small>
    </article>}
 
+   {s.ceramics&&<article className="ob-market-offer" data-ob-ceramic-order={region}>
+    <b><Package size={17}/> {t(['今日の陶器注文','Daily ceramic order','きょうの とうきちゅうもん'])} · {ceramicSoldToday(s)?'0/1':'1/1'}</b>
+    <div className="ob-market-exchange"><span>{t(['保存甕','Storage jars','ほぞんがめ'])} ×2<small>{t(['所持','Have','もっている'])} {s.ceramics.stored}</small>{t(MATERIAL_NAMES.plank)} ×1<small>{t(['所持','Have','もっている'])} {s.stock.plank}</small></span><ArrowRight size={18}/><span>{MATERIALS.filter(k=>CERAMIC_ORDERS[region][k]).map(k=><React.Fragment key={k}>{t(MATERIAL_NAMES[k])} ×{CERAMIC_ORDERS[region][k]}<small>{s.stock[k]}/{stockLimit(s)}</small></React.Fragment>)}</span></div>
+    <button type="button" data-ob-ceramic-sell={region} disabled={!allowed({type:'ceramics-sell',region})} onClick={()=>act({type:'ceramics-sell',region})}>{t(['陶器を出荷する','Ship ceramic order','とうきを しゅっかする'])} · 1h</button>
+    <small>{t(['どの地域でも1日1件。実際の甕と荷造り板材が必要。','One daily shipment across all regions. Requires real jars and packing boards.','どの ちいきでも1にち1けん。かめと いたが ひつよう。'])}</small>
+    {s.ceramics.lastShipment&&<small data-ob-ceramic-ledger>{t(['最終出荷','Last shipment','さいごの しゅっか'])} {s.ceramics.lastShipment.day} · {t(TRAVEL_ROUTES[s.ceramics.lastShipment.region].name)} · #{s.ceramics.shipped}</small>}
+   </article>}
   </>}
   <div className="ob-ticket-count"><Ticket size={17}/>{t(['航路券','Tickets','こうろけん'])}<strong>{s.tickets}/{TICKET_LIMIT}</strong></div>
   <small>{t(['住人メニューでお届け依頼を引き受けると、航路券と絆が増えます。','Deliver requests from the Residents menu to earn tickets and improve bonds.','じゅうにんの おとどけ いらいで けんと きずなが ふえる。'])}</small>
