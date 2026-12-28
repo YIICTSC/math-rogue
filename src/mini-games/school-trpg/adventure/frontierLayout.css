@@ -801,3 +801,22 @@
   .sa-map-board .sa-section-row h1 {font-size:14px; margin:0}
   .sa-map-board .sa-atlas-switch button {font-size:12px;padding:3px 5px}
 }
+
+/* Device-local rendering quality, independent of adventure saves. */
+.sa-frontier-quality {
+  position: absolute; z-index: 3;
+  top: max(8px, env(safe-area-inset-top)); right: var(--sa-edge-right);
+  display:flex; align-items:center; gap:6px; color:#fff0cb;
+  background:#112521ed; border:1px solid #80a596; border-radius:7px;
+  padding:3px 6px; font-size:12px; white-space:nowrap;
+}
+.sa-frontier-quality select {
+  min-height:36px; color:#fff0cb; background:#243b34; border:1px solid #80a596;
+  border-radius:4px; font:inherit; padding:4px 8px;
+}
+
+/* A large composited shadow is purely decorative; the low preset keeps the
+   same battle ground, actors, effects, and status feedback without the filter. */
+.sa-quarter-combat[data-surface] .sa-quarter-combat-ground[data-render-quality="low"] {
+  filter: none;
+}

@@ -5,6 +5,7 @@ import {validPantryStock} from './pantry';
 import {validFestivalHistory} from './festival';
 import {validFreightRecord} from './trailFreight';
 import {validRareRecord} from './rareHarvest';
+import {validSubregionRecord} from './subregions';
 import {validRouteRecord} from './routeSurvey';
 import {validCache} from './cacheTrail';
 import {validShelterRecord} from './shelter';
@@ -174,6 +175,8 @@ function validSlot(slot: Adventure) {
   }
   const freights=slot.fieldwork.freights;
   if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
+  const subregions=slot.fieldwork.subregions;
+  if(subregions!==undefined&&(!subregions||typeof subregions!=='object'||Array.isArray(subregions)||Object.entries(subregions).some(([id,r])=>!validSubregionRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
   const rare=slot.fieldwork.rarePatches;
   if(rare!==undefined&&(!rare||typeof rare!=='object'||Array.isArray(rare)||Object.entries(rare).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validRareRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
   const surveys=slot.fieldwork.routeSurveys;

@@ -1,5 +1,6 @@
 import {applyTrailFreight,expireFreights} from './trailFreight';
 import {applyRareHarvest} from './rareHarvest';
+import {applySubregion} from './subregions';
 import {applyRouteSurvey} from './routeSurvey';
 import {applyCache} from './cacheTrail';
 import { applyDelveAction, enterSurface } from './delve';
@@ -50,6 +51,10 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'trail-freight':
     case 'trail-freight-step':
       changed=applyTrailFreight(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
+      break;
+    case 'subregion-harvest':
+      changed=applySubregion(next,action);
       if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'rare-harvest':

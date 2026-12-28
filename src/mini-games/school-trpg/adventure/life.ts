@@ -26,6 +26,8 @@ import { surveySite } from './frontierWorld';
 import {
   BIOMES,
   GOODS,
+  GOOD_IDS,
+  type Goods,
   RECIPES,
   RESIDENT_ROLES,
   STAT_IDS,
@@ -1204,8 +1206,21 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'build':
       return build(s, action.mode, action.worker);
-    case 'craft':
-      return craft(s, action.recipe, action.worker);
+    case 'craft': {
+      const count = action.count ?? 1;
+      if (!Number.isInteger(count) || count < 1 || count > 10) return false;
+      if (count === 1) return craft(s, action.recipe, action.worker);
+      // Only deterministic basic supplies may be queued. Recheck the full cost first,
+      // then execute the existing recipe once per hour; stop immediately on defeat.
+      if (action.worker !== undefined || !Object.hasOwn(RECIPES, action.recipe)) return false;
+      const entry = RECIPES[action.recipe as Recipe];
+      if (!GOOD_IDS.every(good => s.goods[good] >= ((entry.cost as Partial<Goods>)[good] ?? 0) * count)) return false;
+      let completed = 0;
+      while (completed < count && s.hp > 0 && craft(s, action.recipe)) completed++;
+      if (!completed) return false;
+      if (completed < count) note(s, [`製作を中断（${completed}/${count}）。`, `Crafting stopped (${completed}/${count}).`, `せいさくを ちゅうだん（${completed}/${count}）。`], 'risk');
+      return true;
+    }
     case 'fabricate':
       return fabricate(s, action.recipe);
     case 'build-improvement':

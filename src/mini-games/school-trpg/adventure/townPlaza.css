@@ -1,0 +1,15 @@
+/* Same square and actual resident actions, sized for the viewport rather than
+   shrinking the entire playfield to the width of the service buttons. */
+.sa-plaza {width:min(100%,920px);min-width:0;box-sizing:border-box;margin-inline:auto}
+.sa-plaza[data-plaza='resident'],.sa-plaza[data-plaza='districts'] {width:min(100%,1000px)}
+.sa-plaza-content{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.sa-plaza-map{display:block;width:100%;max-height:min(54dvh,520px);overflow:visible}
+.sa-plaza-services{display:grid;min-width:0;gap:7px;align-content:start}
+.sa-plaza-services .sa-inline{display:flex;gap:5px}
+.sa-plaza-services .sa-hint{margin:0;line-height:1.35}
+.sa-plaza-map [data-plaza-resident]:focus-visible>ellipse{stroke:#fff5ae;stroke-width:3}
+@media(orientation:landscape){
+ .sa-plaza-content{grid-template-columns:minmax(0,1.7fr) minmax(156px,1fr);align-items:center}
+ .sa-plaza-map{max-height:min(68dvh,520px)}
+ .sa-plaza-services{max-height:100%;overflow:auto}
+}

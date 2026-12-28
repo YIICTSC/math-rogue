@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, BookOpen, Cloud, ChevronRight, Compass, FolderOpen, Plus, Trash2 } from 'lucide-react';
 import { FRONTIER_TITLE } from './frontierTitle';
 import ScreenDialog from './adventure/ScreenDialog';
+import { FrontierGraphicsSelector } from './adventure/graphicsQuality';
 import { CALLINGS } from './adventure/content';
 import { ADVENTURE_SLOTS } from './adventure/save';
 import type { Adventure } from './adventure/state';
@@ -50,6 +51,7 @@ export default function FrontierTitleScreen({
         <ArrowLeft size={17} />
         {t(['ゲーム一覧', 'Minigames', 'ゲームいちらん'])}
       </button>
+      <FrontierGraphicsSelector t={t}/>
       <section className="sa-frontier-menu">
         <h1>{t(FRONTIER_TITLE)}</h1>
         <div className="sa-frontier-journeys">

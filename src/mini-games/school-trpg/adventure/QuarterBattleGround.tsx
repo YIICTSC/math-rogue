@@ -1,6 +1,7 @@
 import React from 'react';
 import { assetUrl } from '../../../utils/assetPaths';
 import type { Biome } from './content';
+import {useFrontierGraphics} from './graphicsQuality';
 import type { Terrain } from './frontierContent';
 import { project, wallEdges } from './quarter';
 import type { QuarterCombatFrame } from './quarterCombat';
@@ -14,8 +15,11 @@ const ruinsAtlas=assetUrl('sprites/frontier-quarter/ruins.webp');
 // Actual regional materials and terrain atlas are shared with QuarterSurvey.
 // Foreground walls remain lowered/faded during battle to preserve target access.
 export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surface=false,blocked={}}:{frame:QuarterCombatFrame; cells:readonly number[];floor:Floor;biome:Biome;terrain:(i:number)=>Terrain;actors:ReadonlySet<number>;surface?:boolean;blocked?:Record<number,'water'|'tree'|'edge'>}) {
+ const {quality}=useFrontierGraphics();
+ const low=quality==='low';
+ const colors={academy:"#71865e",grove:"#597843",coast:"#b4a16e",alpine:"#b7cbd1",ember:"#806557",sky:"#899b96"};
  const region=regions[biome];
- const walls=surface?[]:wallEdges(new Set(cells),floor.open);
+ const walls=surface?[]:wallEdges(new Set(cells),floor.open).filter(({x,y})=>x+30>=frame.left&&x-30<=frame.left+frame.width&&y+18>=frame.top&&y-52<=frame.top+frame.height);
  const outdoor=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
  const outdoorAtlas=assetUrl('sprites/frontier-quarter/codex/webp/'+(outdoor>=4?'joins.webp':'codex/cx-000001.webp'));
  const points=[...actors].map(i=>project(i));
@@ -27,19 +31,19 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
  const treeAtlas=assetUrl('sprites/frontier-quarter/codex/webp/'+(tree?'wataame/wt-'+String(tree).padStart(6,'0')+'.webp':'nest-apple.webp'));
  const waterAtlas=assetUrl('sprites/frontier-quarter/codex/webp/joins.webp');
  const diamond=(x:number,y:number)=>`M${x-48} ${y} ${x} ${y-24} ${x+48} ${y} ${x} ${y+24}z`;
- return <svg className="sa-quarter-combat-ground" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')} preserveAspectRatio="none" aria-hidden="true">
+ return <svg className="sa-quarter-combat-ground" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')} preserveAspectRatio="none" aria-hidden="true" data-render-quality={quality}>
     <defs>
       <image id="sa-qb-regions" href={regionAtlas} width={768} height={256}/>
       <image id="sa-qb-ground" href={groundAtlas} width={768} height={768}/>
       {!surface&&<image id="sa-qb-ruins" href={ruinsAtlas} width={1254} height={1254}/>}
-      {surface&&<pattern id="sa-qb-outdoor" patternUnits="userSpaceOnUse" width={384} height={192}>
+      {surface&&!low&&<pattern id="sa-qb-outdoor" patternUnits="userSpaceOnUse" width={384} height={192}>
         {[0,1,2,3].map(i=><g key={i} transform={`translate(${i%2?384:0} ${i>1?192:0}) scale(${i%2?-1:1} ${i>1?-1:1})`}>
           <svg width="192" height="96" preserveAspectRatio="none" overflow="hidden" viewBox={`${outdoor%2*627+5} ${Math.floor(outdoor%4/2)*627+5} 617 617`}>
             <image href={outdoorAtlas} width={1254} height={1254}/>
           </svg>
         </g>)}
       </pattern>}
-      {surface&&blockedCells.some(i=>blocked[i]==='water')&&<pattern id="sa-qb-water" patternUnits="userSpaceOnUse" width={384} height={192}>
+      {surface&&!low&&blockedCells.some(i=>blocked[i]==='water')&&<pattern id="sa-qb-water" patternUnits="userSpaceOnUse" width={384} height={192}>
         {[0,1,2,3].map(i=><g key={i} transform={`translate(${i%2?384:0} ${i>1?192:0}) scale(${i%2?-1:1} ${i>1?-1:1})`}>
           <svg width="192" height="96" viewBox="5 5 617 617" preserveAspectRatio="none" overflow="hidden">
             <image href={waterAtlas} width={1254} height={1254}/>
@@ -51,7 +55,7 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
       const {x,y}=project(i);
       const water=blocked[i]==='water';
       return <g key={'blocked/'+i} data-quarter-blocked={blocked[i]} data-cell={i}>
-        <path d={diamond(x,y)} fill={water?'url(#sa-qb-water)':'url(#sa-qb-outdoor)'}/>
+        <path d={diamond(x,y)} fill={water?(low?'#3e8295':'url(#sa-qb-water)'):(low?colors[biome]:'url(#sa-qb-outdoor)')}/>
         {water&&[0,1,2,3].map(dir=>{
           if(blocked[neighbor(i,dir)]==='water')return null;
           const vertices=[[x,y-24],[x+48,y],[x,y+24],[x-48,y]];
@@ -63,9 +67,10 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
     {cells.map(i=>{
       if(!floor.open.has(i))return null;
       const {x,y}=project(i);
+      if(x+49<frame.left||x-49>frame.left+frame.width||y+25<frame.top||y-35>frame.top+frame.height)return null;
       const kind=terrain(i);
       return <g key={i} data-quarter-terrain={i}>
-        {surface?<path d={diamond(x,y)} fill="url(#sa-qb-outdoor)" stroke="#b5d2b218" strokeWidth=".8"/>:<svg transform={`translate(${x} ${y})`} x={-49} y={-24.5} width={98} height={49} overflow="hidden" viewBox={`${region%3*256} ${Math.floor(region/3)*128} 256 128`}>
+        {surface?<path d={diamond(x,y)} fill={low?colors[biome]:"url(#sa-qb-outdoor)"} stroke="#b5d2b218" strokeWidth=".8"/>:<svg transform={`translate(${x} ${y})`} x={-49} y={-24.5} width={98} height={49} overflow="hidden" viewBox={`${region%3*256} ${Math.floor(region/3)*128} 256 128`}>
           <use href="#sa-qb-regions"/>
         </svg>}
         {kind!=='floor'&&<svg transform={`translate(${x} ${y})`} data-ground={kind} x={-49} y={-35} width={98} height={60} overflow="hidden" viewBox={`${surfaces[kind]%3*256} ${Math.floor(surfaces[kind]/3)*256+30} 256 184`} preserveAspectRatio="none">

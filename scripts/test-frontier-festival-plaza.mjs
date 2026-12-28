@@ -29,7 +29,7 @@ try{
   const err=[];p.on('pageerror',e=>err.push(e.message));
   await p.route('**/*',r=>{const f='public'+new URL(r.request().url()).pathname;if(f==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(f)?r.fulfill({path:f}):r.abort()});
   await p.goto('http://localhost/');
-  for(const css of ['adventure.css','frontierLayout.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
+  for(const css of ['adventure.css','frontierLayout.css','frontierParameters.css','townPlaza.css'])await p.addStyleTag({path:dir+'/'+css});
   await p.addScriptTag({content:outputFiles[0].text});await p.evaluate(([x,y])=>window.reset(x,y),[x,y]);
   await p.locator('[data-enter-trail]').tap();await p.locator('[data-visit-plaza]').tap();
   const plaza=p.locator('[data-plaza="square"]'),arch=p.locator('[data-festival-arch]');await arch.waitFor();

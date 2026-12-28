@@ -3,7 +3,8 @@ import {BedDouble, BriefcaseBusiness, Coffee, Footprints, MapPin, Users} from 'l
 import {BIOMES,RESIDENT_ROLES,type Text} from './content';
 import {actualNextRoutine,daybookWhen} from './townDaybook';
 import type {Adventure} from './state';
-import {ResidentPortrait,type Local} from './ui';
+import {QuarterResidentSvg} from './quarterActors';
+import type {Local} from './ui';
 import {residentRoutine,residentsAt,townAt,hourAt} from './world';
 
 const special={
@@ -32,7 +33,7 @@ export function TownDistrictView({s,t,visit}:{s:Adventure;t:Local;visit:(id:stri
  const available=towns.flatMap(g=>g.people).filter(p=>p.available).length;
  return <section data-town-districts className="sa-district-view">
   <header><h2>{t(['町を訪ねる','Visit the town','まちを たずねる'])}</h2><b className="sa-gold" data-district-available>{available}/6 · {String(hourAt(s.time)).padStart(2,'0')}:00</b></header>
-  <p className="sa-hint">{t(['町の各地区にいる住民を探そう。顔を選ぶとその住民との交流画面へ。時間が進むと、仕事場・食堂・広場・自宅へ移ります。','Find residents in their current districts. Select a portrait to open that resident’s interactions. As the clock advances they move between work, dining, the square, and home.','まちの ひとを さがそう。かおを えらぶと こうりゅうへ。じかんが すすむと しごとば・しょくどう・ひろば・いえへ いどうします。'])}</p>
+  <p className="sa-hint">{t(['町の各地区にいる住民を探そう。住民を選ぶとその住民との交流画面へ。時間が進むと、仕事場・食堂・広場・自宅へ移ります。','Find residents in their current districts. Select a resident to open that resident’s interactions. As the clock advances they move between work, dining, the square, and home.','まちの ひとを さがそう。ひとを えらぶと こうりゅうへ。じかんが すすむと しごとば・しょくどう・ひろば・いえへ いどうします。'])}</p>
   <div className="sa-district-grid">
    {towns.map(group=>{
     const Icon=group.id.startsWith('site-')?BriefcaseBusiness:icons[group.id as keyof typeof icons]??MapPin;
@@ -41,7 +42,7 @@ export function TownDistrictView({s,t,visit}:{s:Adventure;t:Local;visit:(id:stri
      {group.people.length===0?<small className="sa-district-empty">{t(['今はいません','No one here now','いまは いません'])}</small>:<div className="sa-district-residents">
       {group.people.map(p=><button data-district-resident={p.resident.role} data-available={p.available} type="button" key={p.resident.id}
         className="sa-district-resident" disabled={!p.available||!!s.delve} onClick={()=>visit(p.resident.id)}>
-        <ResidentPortrait role={p.resident.role}/><span><b>{t(p.resident.name)}</b><small>{p.follower?t(special.party):t(RESIDENT_ROLES[p.resident.role].job)}</small>
+        <svg viewBox="-44 -72 88 84" width={48} height={48} aria-hidden="true" style={{flex:'none'}}><ellipse rx={17} ry={6} fill="#0a272388"/><QuarterResidentSvg role={p.resident.role} carrier={68}/></svg><span><b>{t(p.resident.name)}</b><small>{p.follower?t(special.party):t(RESIDENT_ROLES[p.resident.role].job)}</small>
         {!p.follower&&<small>{t(daybookWhen(s.time,p.next))} {t(['まで','until','まで'])}</small>}</span>
       </button>)}
      </div>}

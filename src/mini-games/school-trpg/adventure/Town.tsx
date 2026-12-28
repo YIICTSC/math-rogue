@@ -1,11 +1,13 @@
+import {WorkshopCatalog} from './WorkshopCatalog';
 import {FacilityAccounts} from './StallEconomy';
 import {TownDaybook} from './TownDaybookView';
-import {TownDistrictView} from './TownDistrictView';
+import {TownDistrictView,townDistricts} from './TownDistrictView';
 import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
+import {subregionSite} from './subregions';
 import {TrailNavigator,TrailRouteLine} from './TrailNavigator';
 import {QuarterCreatureSvg,QuarterResidentSvg,creatureProfile,quarterSvgPlacement} from './quarterActors';
 import {RESIDENT_FULL_BODY} from './residentFullBody';
@@ -57,10 +59,7 @@ import {
   COMPANION_ROLES,
   GOODS,
   GOOD_IDS,
-  MASTERWORKS,
-  RECIPES,
   RESIDENT_ROLES,
-  SLOT_NAMES,
   STATS,
   type Goods,
   type Text,
@@ -72,7 +71,6 @@ import {
   canActivity,
   canEat,
   canClaimMission,
-  equipmentCost,
   homePrice,
   supplyOrder,
   marketPrice,
@@ -83,15 +81,14 @@ import {
   residentStory,
   travelHours,
 } from './life';
-import { BLUEPRINT_IDS, BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL, blueprint, hasImprovement } from './building';
+import { BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL, hasImprovement } from './building';
 import { FACTIONS, favorAvailable, residentFaction, standing, standingName } from './factions';
 import { FactionMediationView } from './FactionMediationView';
 import type { FieldView } from './FrontierPanel';
 import { FOLLOWER_ORDERS, type FollowerOrder } from './frontierContent';
 import { ROUTE_BY_ID, seasonAt, SEASONS } from './journeyContent';
-import { regionalMastery } from './journeyState';
 import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
-import { gearName, SLOT_IDS } from './inventory';
+import { gearName } from './inventory';
 import { MAX_PARTY_SIZE, affordable, freshWorldCode, hungerPenalty, worldCode, type Adventure, type LifeActivity } from './state';
 import {
   DIRECTIONS,
@@ -99,6 +96,7 @@ import {
   atOffset,
   dayAt,
   hourAt,
+  weatherIndexAt,
   isNight,
   missionsAt,
   realmName,
@@ -518,28 +516,50 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
  </svg>;
 }
 
+type PlazaDestination='inn'|'market'|{resident:string;x:number};
+const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
 function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const [shop,open]=useState<'inn'|'market'|null>(null);
+ const [residentId,selectResident]=useState<string|null>(null);
+ const [districts,viewDistricts]=useState(false);
+ const [party,viewParty]=useState(false);
  const [x,step]=useState(240);
- const [target,seek]=useState<'market'|'inn'|null>(null);
+ const groups=townDistricts(s),people=residentsAt(s.location);
+ const square=groups.find(g=>g.id==='square')!.people.map(p=>({resident:p.resident,follower:false,remote:false,...plazaPositions[people.findIndex(r=>r.id===p.resident.id)]}));
+ // Party members travel with the player, even if their home town is elsewhere.
+ // Remote companions have party/order controls; local-only social actions remain local.
+ const companions=s.followers.flatMap((id,i)=>{
+   const local=people.find(r=>r.id===id),resident=local??s.friends[id]?.resident;
+   if(!resident)return [];
+   const px=Math.max(160,Math.min(320,x))+[-38,38,-76,76,0][i%5];
+   return [{resident,follower:true,remote:!local,x:px,y:241-Math.abs(px-240)/2-(i<2?10:i<4?23:38)}];
+ });
+ const visitors=[...square,...companions].sort((a,b)=>a.y-b.y);
+ const elsewhere=groups.filter(g=>g.id!=='square'&&g.id!=='party');
+ const finish=(to:PlazaDestination)=>{
+   if(typeof to==='string')open(to);
+   else if(visitors.some(p=>p.resident.id===to.resident))selectResident(to.resident);
+ };
+ const destinationX=(to:PlazaDestination)=>typeof to==='object'?to.x:to==='market'?195:285;
+ const [target,seek]=useState<PlazaDestination|null>(null);
  const [stride,frame]=useState(0);
  const [walkReady,loaded]=useState(false);
  const [facing,face]=useState(1);
- function approach(to:'inn'|'market'){
-   const end=to==='market'?195:285;
+ function approach(to:PlazaDestination){
+   const end=destinationX(to);
    if(x===end||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-     seek(null);step(end);open(to);face(to==='market'?3:0);
+     seek(null);step(end);finish(to);face(end<x?3:0);
    }else seek(to);
  }
  React.useEffect(()=>{
    if(!target)return;
-   const end=target==='market'?195:285;
+   const end=destinationX(target);
    const timer=window.setInterval(()=>{
      const delta=Math.sign(end-x);
-     if(!delta){seek(null);open(target);return}
+     if(!delta){seek(null);finish(target);return}
      face(delta<0?(x<=240?3:2):(x>=240?0:1));
      frame(n=>(n+1)%4);
-     step(x+delta*9);
+     step(x+delta*Math.min(9,Math.abs(end-x)));
    },55);
    return ()=>window.clearInterval(timer);
  },[target,x]);
@@ -554,14 +574,32 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const prop=(n:number,x:number,y:number,size:number,frame=0)=><svg x={x-size/2} y={y-size} width={size} height={size} viewBox={`${frame%2} ${Math.floor(frame/2)} 1 1`} overflow="hidden" pointerEvents="none">
    <image width={2} height={2} href={sheet(n)}/>
  </svg>;
- return <section data-plaza={shop??'square'} className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
+ const visitResident=(p:typeof visitors[number])=>{
+   if(p.follower){seek(null);if(p.remote)viewParty(true);else selectResident(p.resident.id);}
+   else approach({resident:p.resident.id,x:p.x+(p.x<240?15:-15)});
+ };
+ const drawResident=(p:typeof visitors[number])=><g key={p.resident.id} data-plaza-resident={p.resident.role} data-plaza-resident-id={p.resident.id}
+  data-plaza-party={p.follower} data-plaza-remote={p.remote} role="button" tabIndex={0} aria-label={t(p.resident.name)}
+  transform={`translate(${p.x} ${p.y})`} style={{cursor:'pointer'}}
+  onClick={()=>visitResident(p)}
+  onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();visitResident(p)}}}>
+  <title>{t(p.resident.name)}</title><ellipse rx={17} ry={6} fill="#0a272388" stroke={p.follower?'#a4e3e9':'#ead9aa'} strokeWidth={p.follower?2:.7}/>
+  <QuarterResidentSvg role={p.resident.role} direction={p.x<240?0:1} carrier={71}/>
+  <rect x={-19} y={-67} width={38} height={71} fill="transparent"/>
+  {p.follower&&<circle cy={-55} r={3.5} fill="#a4e3e9" stroke="#183e3a"/>}
+ </g>;
+ if(residentId||districts||party)return <section data-plaza={residentId?'resident':party?'party':'districts'} className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}>
+  <div className="sa-section-row"><strong>{town}</strong><button type="button" data-plaza-back="" onClick={()=>{selectResident(null);viewDistricts(false);viewParty(false)}}>{town}</button></div>
+  <PeoplePanel key={residentId??(party?'party':'districts')} state={s} send={send} t={t} startDistricts={districts} startParty={party} initialResidentId={residentId??undefined}/>
+ </section>;
+ return <section data-plaza={shop??'square'} className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}>
  <div className="sa-section-row">
  <strong>{shop==='inn'?inn:shop==='market'?trade:town}</strong>
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
  <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>
- {!shop&&<>
- <svg viewBox="0 0 480 290" style={{display:'block',width:'100%',maxHeight:'54dvh',touchAction:'manipulation'}}>
+ {!shop&&<div className="sa-plaza-content">
+ <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>
  <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
  <g clipPath="url(#fr-court)">
  <image href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000001.webp')} x={-4} y={-213} width={984} height={504} preserveAspectRatio="none"/>
@@ -581,16 +619,22 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
   </svg>
  </g>}
 
+ {visitors.filter(p=>p.y<=241-Math.abs(x-240)/2).map(drawResident)}
  <svg pointerEvents="none" data-walker={x} x={x-45} y={151-Math.abs(x-240)/2} width={90} height={90} overflow="hidden" viewBox={`${facing%2} ${Math.floor(facing/2)} 1 1`}>
  <image opacity={target&&walkReady?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
  <image onLoad={()=>loaded(true)} onError={()=>loaded(false)} opacity={target&&walkReady?1:0} x={facing%2-stride} y={Math.floor(facing/2)-facing}
  width={4} height={4} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>
  </svg>
+ {visitors.filter(p=>p.y>241-Math.abs(x-240)/2).map(drawResident)}
  </svg>
+ <div className="sa-plaza-services">
  {fair.open&&<div className="sa-section-row" style={{background:'#334139',border:'1px solid #b8a26d',borderRadius:7,padding:'6px 9px',gap:6,flexWrap:'wrap'}}><strong>{t(fair.name)}</strong><button type="button" data-festival-plaza="" onClick={()=>approach('market')}>{t(['祭りへ行く','Visit the fair','まつりへ いく'])}</button></div>}
- <div className="sa-inline"><button type="button" onClick={()=>approach('market')}>{trade}</button>
- <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button></div>
- </>}
+ <div className="sa-inline" style={{flexWrap:'wrap'}}><button type="button" onClick={()=>approach('market')}>{trade}</button>
+ <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button>
+ <button type="button" data-plaza-districts onClick={()=>{seek(null);viewDistricts(true)}}>{t(['町の地区','Town districts','まちの ちく'])} · {elsewhere.reduce((n,g)=>n+g.people.length,0)}</button></div>
+ <p className="sa-hint" data-plaza-schedule>{visitors.length?t(['広場の住民へ歩いて話しかけます。同行中の仲間は直接選べます。','Choose someone in the square to walk over and talk. Nearby companions can be approached directly.','ひろばの ひとへ あるいて はなしかけます。なかまは すぐ えらべます。']):t(['今は広場に住民がいません。','No residents in the square now.','いまは ひろばに だれも いません。'])}</p>
+ <div className="sa-inline" style={{flexWrap:'wrap'}}>{visitors.map(p=><button type="button" key={p.resident.id} data-plaza-name={p.resident.role} onClick={()=>visitResident(p)}>{t(p.resident.name)}{p.follower?' · '+t(['同行中','Companion','どうこうちゅう']):''}</button>)}</div>
+ </div></div>}
  {shop&&<FacilityRoom t={t} night={hourAt(s.time)>=18||hourAt(s.time)<6} inn={shop==='inn'} portrait={s.character.portrait}
    label={shop==='inn'?t(['宿泊料金を見る','See room rate','りょうきんを みる']):t(['商品を見る','Browse goods','しょうひんを みる'])}
    activate={()=>services.current?.scrollIntoView({block:'nearest'})}/>}
@@ -705,6 +749,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const rareLast=rareRecord(s),rarePatch=RARE_PATCHES[biome];
  const rare=React.useMemo(()=>rareSite(s),[field,dayAt(s.time),rareLast,s.frontier.rules.weather,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.followers,s.surfaceClears,s.ecologyTrail,s.travelerTrail,s.shelterTrail,s.surfaceTrip]);
  const nextRare=nextRareWindow(s);
+ const subregion=React.useMemo(()=>subregionSite(s,field),[field,s]);
+
  const [showRare,setShowRare]=useState(false);
  const rarePanel=React.useRef<HTMLElement>(null);
  React.useEffect(()=>{if(showRare)rarePanel.current?.scrollIntoView({block:'nearest'});},[showRare]);
@@ -817,7 +863,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  };
  const destinations=[{cell:12,name:t(['町の入口','Town gate','まちの いりぐち'])},{cell:site.tile,name:site.name},
   ...[worldCell(2,-10),worldCell(14,2),worldCell(2,14),worldCell(-10,2)].map((cell,i)=>({cell,name:t(DIRECTIONS[i])+' · '+t(townAt(atOffset(s.location,i)).name)})),
-  ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
+  ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},subregion&&{cell:subregion.cell,name:t(subregion.spec.name)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
  const guidePreview=guideTarget===null||route.length?[]:surfaceTrailPath(field,cell,guideTarget,huntTiles);
  const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
  const confront=()=>{if(hunt){if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}};
@@ -858,6 +904,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {freightLast?.status==='carrying'&&!freight&&<small>{t(['荷物のある町：','Cargo town: ','にもつの まち：'])}{t(townAt(freightLast.place).name)}</small>}
  {freightLast?.status==='delivered'&&freightLast.through===dayAt(s.time)&&<small data-freight-done="">{t(['本日の配送完了 ✓','Delivery complete today ✓','きょうの はいそう かんりょう ✓'])}</small>}
  {freightLast?.status==='expired'&&freightLast.through===dayAt(s.time)&&<small data-freight-expired="">{t(['本日の配送期限切れ','Delivery window expired','きげんぎれ'])}</small>}
+ {subregion&&<button type="button" data-subregion-route={subregion.cell} style={{borderColor:'#91c7c5'}} onClick={()=>walkTo(subregion.cell)} disabled={cell===subregion.cell&&!route.length}>{t(subregion.spec.name)} · {subregion.done?t(['本日採集済み','Collected today','きょう とった']):subregion.open?t(['採集可能','Harvest open','さいしゅう できる']):t(['時間・天候待ち','Wait for conditions','じかん・てんき まち'])}</button>}
  {rare?<button type="button" data-rare-route={rare.cell} onClick={openRare} style={{borderColor:'#e9d69f'}}>{t(rarePatch.title)} · {t(['希少な採集','Rare harvest','めずらしい さいしゅう'])}</button>:
  <small data-rare-window="" style={{color:'#decf9c'}}>{t(rarePatch.title)} · {rareLast&&rareLast.recovery>dayAt(s.time)?t(['再生中','Recovering','さいせいちゅう']):t(['採集時期','Harvest window','さいしゅうの じき'])}：{t(SEASONS[rarePatch.season].name)}{' · '+t(BIOMES[biome].weather[rarePatch.weather])}{nextRare!==null?' · '+t(['次：第','Next: day ','つぎ：'])+nextRare+t(['日','','にち']):''}</small>}
  {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
@@ -880,7 +927,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <clipPath id="trail-land"><path d="M240 -381L1390 194 240 769 -910 194Z"/></clipPath>
  </defs>
  {order.unlocked&&inView(site.tile)&&<QuarterMaterialDefs prefix="trail-facility-quarter"/>}
- <TrailLandscape field={field} biome={biome} ground={ground} road={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))}/>
+ <TrailLandscape field={field} biome={biome} ground={ground} subregionOpen={subregion?.open} road={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))}/>
  <g onClick={activateStep} onKeyDown={activateStep}>
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
@@ -950,6 +997,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   <path d="M-6 -82H6V-73H-6Z M-6 -78H6 M0 -82V-73" fill="none" stroke="#e6f8f5" strokeWidth={1.5}/>
  </g>}
  {freight&&inView(cell)&&<g pointerEvents="none" transform={'translate('+(point(cell).x+26)+' '+(point(cell).y-42)+')'}><rect x={-9} y={-9} width={19} height={19} rx={3} fill="#725336" stroke="#e3d5b3" strokeWidth={2}/><path d="M-9 -4H10M0 -9V10" stroke="#f2debc" strokeWidth={1.5}/></g>}
+ {subregion&&inView(subregion.cell)&&<g data-subregion-marker={subregion.biome} role="button" tabIndex={0} aria-label={t(subregion.spec.name)} transform={'translate('+point(subregion.cell).x+' '+point(subregion.cell).y+')'} style={{cursor:'pointer'}} onClick={()=>walkTo(subregion.cell)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walkTo(subregion.cell)}}}>
+  <ellipse rx={33} ry={15} fill="#89d2c82c" stroke="#a1dbc9" strokeDasharray="4 3" strokeWidth={2}/>
+  <svg x={cell===subregion.cell?-69:-40} y={-80*subregion.spec.anchor} width={80} height={80} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(subregion.spec.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg>
+  <path d="M0 -73L9 -65L0 -57L-9 -65Z" fill={subregion.open&&!subregion.done?'#9fe4cc':'#9caaa5'} stroke="#23464b" strokeWidth={2}/>
+ </g>}
  {rare&&inView(rare.cell)&&<g data-rare-marker={biome} role="button" tabIndex={0} aria-label={t(rarePatch.title)} transform={'translate('+point(rare.cell).x+' '+point(rare.cell).y+')'} style={{cursor:'pointer'}} onClick={openRare} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRare()}}}>
   <ellipse rx={36} ry={15} fill="#e9d69f28" stroke="#e9d69f" strokeWidth={2} strokeDasharray="3 3"/>
   <svg x={cell===rare.cell?-rarePatch.size*.95:-rarePatch.size/2} y={-rarePatch.anchor*rarePatch.size} width={rarePatch.size} height={rarePatch.size} viewBox="0 0 1 1" overflow="hidden">
@@ -1062,6 +1114,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   <p>{t(freightSpec.receiver)} · {surfaceTrailPath(field,freightStart.start,freightStart.destination,huntTiles).length}{t(['歩（最短）',' steps (shortest)','ほ（さいたん）'])} · {t(GOODS[freightSpec.good].name)} ×2 ({s.goods[freightSpec.good]}/2)</p>
   <button type="button" data-freight-accept="" disabled={s.goods[freightSpec.good]<2} onClick={()=>{send({type:'trail-freight',operation:'accept',cell,day:freightStart.day});setShowFreight(false)}}>{t(['荷積みをする','Load goods','にづみをする'])} · 1h · +{freightPay(freightSpec)} G</button>
   </>:freight&&<><p>{t(['荷物が届いた。実際に歩いた距離：','Cargo arrived. Actual steps traveled: ','にもつが ついた。あるいた ほすう：'])}{freight.steps} · {t(['期限まで','Due in','きげんまで'])} {freight.deadline-s.time}h</p><button type="button" data-freight-deliver="" onClick={()=>{send({type:'trail-freight',operation:'deliver',cell,day:freight.day});setShowFreight(false)}}>{t(['荷渡し・運賃受取','Hand over cargo and collect payment','にもつを わたす'])} · +{freightPay(freightSpec)} G · 1h</button></>}
+ </section>}
+ {subregion&&cell===subregion.cell&&!route.length&&<section data-subregion-panel={subregion.biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #91c7c5',background:'#273d40'}}>
+ <h3>{t(subregion.spec.name)}</h3><p>{t(subregion.spec.story)}</p>
+ <p>{timeLabel(s.time)} · {t(BIOMES[biome].weather[weatherIndexAt(s.location,s.time)])}{subregion.next!==null&&subregion.next>s.time?' · '+t(['次の採集','Next harvest','つぎの さいしゅう'])+' '+timeLabel(subregion.next):''}</p>
+ <button type="button" data-subregion-collect="" disabled={subregion.done||!subregion.open||!subregion.rested} onClick={()=>send({type:'subregion-harvest',cell,time:s.time})}>{subregion.done?t(['採集済み','Collected today','さいしゅうずみ']):!subregion.open?t(['条件外','Conditions unsuitable','じょうけんが あわない']):!subregion.rested?t(['疲労が高い','Too exhausted','つかれすぎ']):t(['採集する','Collect','とる'])+' · '+t(subregion.biome==='coast'?['魚','Fish','さかな']:['鉱石','Ore','こうせき'])+' +'+subregion.spec.yield+' · '+subregion.spec.hours+'h'}</button>
  </section>}
  {showRare&&rare&&cell===rare.cell&&!route.length&&<section ref={rarePanel} data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
   <div className="sa-section-row"><h3><Sparkles size={18}/> {t(rarePatch.title)}</h3><button type="button" onClick={()=>setShowRare(false)}>{t(['閉じる','Close','とじる'])}</button></div>
@@ -1531,41 +1588,6 @@ const costList = (cost: Partial<Goods>, t: Local) =>
     ' · ',
   );
 
-function WorkshopBlueprints({ state: s, send, t }: PanelProps) {
-  const categories = [
-    ['weapon', ['武器の製作', 'Weapons', 'ぶきの せいさく']],
-    ['coat', ['防具の製作', 'Armor', 'ぼうぐの せいさく']],
-    ['charm', ['護符の製作', 'Charms', 'ごふの せいさく']],
-    ['supply', ['料理と道具', 'Meals and supplies', 'りょうりと どうぐ']],
-  ] as const;
-  return <div className="sa-blueprints">
-    {categories.map(([category, label]) => (
-      <details key={category} open={category === 'supply' || undefined}>
-        <summary>{t(label)}</summary>
-        <div className="sa-action-list">
-          {BLUEPRINT_IDS.filter((id) => {
-            const output = blueprint(id).output;
-            return ('slot' in output ? output.slot : 'supply') === category;
-          }).map((id) => {
-            const plan = blueprint(id);
-            const missing = plan.requires && !hasImprovement(s, plan.requires) ? plan.requires : null;
-            const needMastery = plan.mastery && regionalMastery(s, plan.mastery) < 2;
-            const masterwork = 'masterwork' in plan.output && plan.output.masterwork && MASTERWORKS[plan.output.masterwork];
-            return <button type="button" key={id} disabled={Boolean(missing || needMastery) || !affordable(s, plan.cost)}
-              onClick={() => send({ type: 'fabricate', recipe: id })}>
-              {masterwork && <img className="sa-blueprint-art" src={art('expedition/' + masterwork.art)} alt="" loading="lazy" />}
-              <span>{t(plan.name)}{masterwork && <small>{t(masterwork.hint)}</small>}{missing && <small>{t(BUILDINGS[missing].name)}</small>}
-                {needMastery && plan.mastery && <small>{t(BIOMES[plan.mastery].name)} · {t(['遠征2種類を報告', 'Complete two distinct routes', 'えんせい 2しゅるいを ほうこく'])}</small>}
-              </span>
-              <small>{costList(plan.cost, t)} · {plan.hours}h</small>
-            </button>;
-          })}
-        </div>
-      </details>
-    ))}
-  </div>;
-}
-
 function RegionalKitchen({ state: s, send, t }: PanelProps) {
   const dishes = MEAL_IDS.filter((id) => knowsMeal(s, id) || (s.journey.meals[id] ?? 0) > 0);
   const meal = s.journey.meal;
@@ -1894,34 +1916,7 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
               <Hammer size={19} />
               {t(['料理・工房', 'Kitchen and workshop', 'りょうり・こうぼう'])}
             </h2>
-            <div className="sa-action-list">
-              {Object.values(RECIPES).map((recipe) => (
-                <button
-                  type="button"
-                  key={recipe.good}
-                  disabled={!affordable(s, recipe.cost)}
-                  onClick={() => send({ type: 'craft', recipe: recipe.good })}
-                >
-                  <span>{t(recipe.name)}</span>
-                  <small>{costList(recipe.cost, t)}</small>
-                </button>
-              ))}
-              {SLOT_IDS.map((slot) => (
-                <button
-                  type="button"
-                  key={slot}
-                  disabled={!affordable(s, equipmentCost(s, slot))}
-                  onClick={() => send({ type: 'craft', recipe: slot })}
-                >
-                  <span>
-                    {t(SLOT_NAMES[slot])} ·{' '}
-                    {t(['おまかせ製作', 'Forge a random design', 'おまかせ せいさく'])}
-                  </span>
-                  <small>{costList(equipmentCost(s, slot), t)}</small>
-                </button>
-              ))}
-            </div>
-            <WorkshopBlueprints state={s} send={send} t={t} />
+            <WorkshopCatalog state={s} send={send} t={t}/>
           </section>
         )}
       </div>
@@ -1936,10 +1931,10 @@ const PEOPLE_PANELS = {
   party: ['仲間と陣形', 'Party and formation', 'なかまと じんけい'],
 } satisfies Record<string, Text>;
 
-export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, showLife, showMap }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
+export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, startParty=false, initialResidentId, showLife, showMap }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;startParty?:boolean;initialResidentId?:string;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
   const people = residentsAt(s.location);
-  const [picked, setPicked] = useState(people[0].id);
-  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startDistricts?'districts':startGuide?'guide':'residents');
+  const [picked, setPicked] = useState(initialResidentId??people[0].id);
+  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startParty?'party':startDistricts?'districts':startGuide?'guide':'residents');
   const peopleWorkspace=useRef<HTMLDivElement>(null);
   const [route,setRoute]=useState<ResidentDestination|null>(null);
   const go=(target:GuideDestination)=>{

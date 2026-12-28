@@ -15,14 +15,21 @@ import { adventureTransition } from './adventure/engine';
 import { deleteAdventure, loadAdventures, saveAdventure, type SaveResult } from './adventure/save';
 import { startAdventure, type Action, type Adventure, type Character } from './adventure/state';
 import { copyFor } from './adventure/ui';
+import { FrontierGraphicsProvider } from './adventure/graphicsQuality';
 import './adventure/adventure.css';
 import './adventure/frontierLayout.css';
+import './adventure/workshopCatalog.css';
+import './adventure/townPlaza.css';
 import './adventure/frontierCombat.css';
 import './adventure/frontierParameters.css';
 
 const LegacyCampaign = lazy(() => import('./SchoolTrpgGame'));
 
 export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
+  return <FrontierGraphicsProvider><FrontierEntryContent {...props}/></FrontierGraphicsProvider>;
+}
+
+function FrontierEntryContent(props: MiniGameComponentProps) {
   const {
     languageMode = 'JAPANESE',
     onBack,

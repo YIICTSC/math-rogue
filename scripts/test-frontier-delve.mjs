@@ -353,7 +353,7 @@ try {
    return existsSync(path)?r.fulfill({path}):r.abort();
   });
   await p.goto('http://localhost/');
-  for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});
+  for(const name of ['adventure','frontierLayout','frontierCombat','workshopCatalog','townPlaza'])await p.addStyleTag({path:dir+'/'+name+'.css'});
   await p.addScriptTag({content:outputFiles[0].text});
   const field=p.getByRole('img',{name:'探索経路'});
   await field.waitFor();
@@ -660,7 +660,7 @@ try {
   await p.locator('[data-leave-trail]').tap();
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
-  for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});
+  for(const name of ['adventure','frontierLayout','frontierCombat','workshopCatalog','townPlaza'])await p.addStyleTag({path:dir+'/'+name+'.css'});
   await p.addScriptTag({content:outputFiles[0].text});
   const tap=async name=>p.getByRole('button',{name}).first().tap();
   await p.evaluate(()=>window.visitFixture('inscription'));

@@ -131,7 +131,10 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000040,file:'codex/cx-000019',name:['青い花絵の衣装だんす','Blue floral wardrobe','あおい はなえの いしょうだんす'],size:108,cost:3,anchorByDirection:[[.53,.87],[.50,.87],[.52,.86],[.47,.86]],span:[1,1],order:[0,1,2,3]},
  {id:20000044,file:'codex/cx-000020',name:['紫檀の薬師棚','Rosewood apothecary','したんの やくしだな'],size:106,cost:4,anchorByDirection:[[.52,.90],[.49,.90],[.51,.87],[.48,.87]],span:[1,1],order:[0,1,2,3]},
  {id:20000048,file:'codex/cx-000021',name:['青金の室内灯','Blue and brass floor lantern','あおきんの しつないとう'],size:108,cost:3,resource:'ore',anchorByDirection:[[.49,.85],[.51,.85],[.50,.88],[.51,.87]],span:[1,1],order:[0,1,2,3]},
- {id:20000052,file:'codex/cx-000022',name:['花彫りの読書台','Floral reading stand','はなぼりの どくしょだい'],size:102,cost:3,anchorByDirection:[[.51,.84],[.51,.84],[.50,.83],[.50,.83]],span:[1,1],order:[0,1,2,3]}
+ {id:20000052,file:'codex/cx-000022',name:['花彫りの読書台','Floral reading stand','はなぼりの どくしょだい'],size:102,cost:3,anchorByDirection:[[.51,.84],[.51,.84],[.50,.83],[.50,.83]],span:[1,1],order:[0,1,2,3]},
+ {id:20000056,file:'codex/cx-000029',name:['手回し印刷機','Hand printing press','てまわし いんさつき'],size:112,cost:4,anchorByDirection:[[.5,.82],[.5,.82],[.52,.81],[.48,.81]],span:[1,1],order:[0,1,2,3]},
+ {id:20000060,file:'codex/cx-000030',name:['青葉の小型オルガン','Verdant chamber organ','あおばの オルガン'],size:108,cost:4,anchorByDirection:[[.53,.81],[.48,.81],[.50,.80],[.50,.80]],span:[1,1],order:[0,1,2,3]},
+ {id:20000064,file:'codex/cx-000031',name:['花紋の飾り屏風','Floral stained-glass screen','はなもんの かざりびょうぶ'],size:142,cost:5,anchorByDirection:[[.50,.76],[.50,.76],[.50,.75],[.50,.75]],span:[2,1],order:[1,0,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

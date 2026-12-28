@@ -81,6 +81,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-frontier-yard-terrain.mjs"
           node scripts/test-frontier-yard-terrain.mjs
           echo "::endgroup::"
@@ -141,11 +142,15 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-reading-decor.mjs"
           node scripts/test-frontier-cx-reading-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-culture-decor.mjs"
+          node scripts/test-frontier-cx-culture-decor.mjs
+          echo "::endgroup::"
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
         run: |
           set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-frontier-one-block.mjs"
           node scripts/test-frontier-one-block.mjs
           echo "::endgroup::"
@@ -190,6 +195,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-frontier-delve.mjs"
           node scripts/test-frontier-delve.mjs
           echo "::endgroup::"
@@ -243,6 +249,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-school-trpg-adventure.mjs"
           node scripts/test-school-trpg-adventure.mjs
           echo "::endgroup::"
@@ -326,6 +333,21 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-inventory.mjs"
           node scripts/test-frontier-gear-inventory.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-workshop-catalog.mjs"
+          node scripts/test-frontier-workshop-catalog.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-graphics-quality.mjs"
+          node scripts/test-frontier-graphics-quality.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-subregions.mjs"
+          node scripts/test-frontier-subregions.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-plaza-residents.mjs"
+          node scripts/test-frontier-plaza-residents.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-normal-journey.mjs"
+          node scripts/test-frontier-normal-journey.mjs
           echo "::endgroup::"
 
   check:

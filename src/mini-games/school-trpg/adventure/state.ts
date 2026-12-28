@@ -302,7 +302,7 @@ export type Action =
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
-  | { type: 'craft'; recipe: Good | Slot; worker?: string }
+  | { type: 'craft'; recipe: Good | Slot; worker?: string; count?: number }
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
@@ -338,6 +338,7 @@ export type Action =
   | import('./cacheTrail').CacheAction
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
+  | import('./subregions').SubregionAction
   | import('./trailFreight').FreightAction
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
