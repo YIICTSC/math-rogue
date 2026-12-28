@@ -235,6 +235,8 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
     {tab==='actions'&&<div className="ob-control-body"><GuideShortcut goals={goals} t={t} go={goGuide} open={()=>setTab('goals')}/>
      <section className="ob-task"><h2><Pickaxe size={18}/>{t(['星核を調べる','Gather from star core','ほしの かくを しらべる'])}</h2><small>{t(['星核のそばで採取すると一時間を使い、資材を得ます。','Gather beside the core; each harvest takes one hour and yields materials.','ほしの かくで 1じかん かけて ざいりょうを とる。'])}</small>
       <button className="sa-primary" data-ob-action="gather" type="button" disabled={!allowed({type:'gather'})} onClick={()=>act({type:'gather'})}><Pickaxe size={17}/>{t(['資材を採取','Gather materials','ざいりょうを とる'])} · 1h</button>
+      {hasFixture(s,'workbench')&&<button data-ob-action="gather-many" type="button" disabled={!allowed({type:'gather-many'})} onClick={()=>act({type:'gather-many'})}><Pickaxe size={17}/>{t(['まとめて採取','Gather repeatedly','まとめて とる'])} · ×{Math.min(3,s.energy)} / {Math.min(3,s.energy)}h</button>}
+
      </section>
      <section className="ob-task"><h2><Hammer size={18}/>{t(['足場と施設','Platforms & facilities','あしばと しせつ'])}</h2><div className="ob-target">{t(['選択区画','Selected tile','えらんだ くかく'])} · {selected} · {selected===CORE?t(['星核','Star core','ほしの かく']):chosen?.fixture?t(FIXTURE_NAMES[chosen.fixture]):chosen?t(['足場','Platform','あしば']):t(['空き','Empty','あき'])}</div>
       {!islandNear(s,s.player,selected)&&<button type="button" data-ob-action="approach" disabled={!allowed({type:'approach',cell:selected})} onClick={()=>act({type:'approach',cell:selected})}>{t(['隣まで移動','Walk nearby','となりまで いどう'])}</button>}

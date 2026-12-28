@@ -629,6 +629,7 @@ export default function AdventurePlay(props: PlayProps) {
     onAnswerResult,
   } = props;
   const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)?'map':'town');
+  const [peopleDistricts,setPeopleDistricts]=useState(false);
   const [lifeDestination,setLifeDestination]=useState<LifeDestination>();
   const [mapDestination,setMapDestination]=useState<Address>();
   const [journalView, setJournalView] = useState<JournalView>('journal');
@@ -679,7 +680,7 @@ export default function AdventurePlay(props: PlayProps) {
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else setTab(id);}}>
+              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else {if(id==='people')setPeopleDistricts(false);setTab(id);}}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -726,13 +727,14 @@ export default function AdventurePlay(props: PlayProps) {
             showMap={showMap}
             showRoutes={showRoutes}
             showField={showField}
+            showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
           />
         ) : tab === 'map' ? (
           <WorldMap state={s} t={t} send={send} destination={mapDestination}/>
         ) : tab === 'life' ? (
           <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (
-          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)} startGuide showLife={showLife} showMap={showGuideMap}/>
+          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)} startGuide startDistricts={peopleDistricts} showLife={showLife} showMap={showGuideMap}/>
         ) : tab === 'gear' ? (
           <GearPanel s={s} t={t} send={send} />
         ) : (

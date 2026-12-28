@@ -829,3 +829,10 @@
 @media (orientation:landscape) and (max-width:650px) {
   .sa-delve[data-mode='battle'] [data-battle-command-dock] .sa-delve-quick > button > svg {display:none;}
 }
+
+.sa-guardian-urgent-advice { display:block; color:#ffe5ac; font-weight:700; }
+.sa-guardian-tell[data-guardian-interrupted=true] .sa-guardian-tell-title > b{background:#365846;color:#e2f4cb;}
+.sa-combat-protection{display:flex;gap:3px;flex-wrap:wrap;align-items:center;min-width:0;}
+.sa-combat-protection > span{display:inline-flex;align-items:center;gap:3px;background:#2f5145;color:#d1f0b9;border:1px solid #628c70;border-radius:5px;padding:3px 5px;line-height:1.1;font-size:clamp(10px,1.7vw,12px);}
+.sa-combat-protection > span[data-danger]{background:#68372b;color:#ffe0be;border-color:#bf8260;}
+.sa-combat-protection small{font-size:.9em;color:inherit;}

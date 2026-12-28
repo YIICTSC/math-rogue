@@ -210,165 +210,17 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  }));
  return <section className="sa-build-yard" style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
- <div data-yard-size={side} className="sa-inline" style={{justifyContent:'space-between'}}>
- <strong>{t(['建築用地','Building land','けんちく ようち'])} · {side}×{side} ({side**2})</strong>
- {side===5&&walker===null&&!moving&&!confirmExpand&&<button type="button" data-yard-expand="" onClick={()=>requestExpand(true)}>{t(['隣の土地を購入','Buy adjoining land','となりの とちを かう'])} · {YARD_EXPANSION_PRICE} G</button>}
- {side===7&&<button type="button" data-yard-zoom="" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?t(['全体を見る','Fit whole yard','ぜんたいを みる']):t(['拡大して建てる','Zoom for building','おおきく して つくる'])}</button>}
- </div>
- {side===5&&walker===null&&!moving&&confirmExpand&&<div className="sa-inline" data-yard-expand-confirm="" style={{margin:'4px 0',padding:8,border:'1px solid #afaa72',borderRadius:6}}>
-  <p style={{flexBasis:'100%',margin:0}}>{t(['東と南へ24区画を追加し、7×7へ拡張します。現在の建築、地形、水辺、部屋は残ります。購入は一度きりで取り消せません。','Add 24 adjoining plots east and south. Buildings, terrain, water and rooms remain. This one-time purchase cannot be undone.','ひがしと みなみに24マス ひろげよう。いまの たてもの、じめん、みずべ、へやは そのまま。かうと もどせないよ。'])}</p>
-  <button type="button" data-yard-expand-buy="" disabled={s.gold<YARD_EXPANSION_PRICE} onClick={()=>{if(send({type:'yard-expand'})){requestExpand(false);setHistoryReview(false);show(false);}}}>{t(['購入を確定','Confirm purchase','こうにゅう する'])} · {s.gold}/{YARD_EXPANSION_PRICE} G</button>
-  <button type="button" onClick={()=>requestExpand(false)}>{t(['やめる','Cancel','やめる'])}</button>
- </div>}
- <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
- {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=>{const next=yardNeighbor(walker,step,side);return <button type="button" key={step} data-yard-walk={step} disabled={next<0||!canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)} onClick={()=>{select(next);walk(next)}}>{['↗','↖','↙','↘'][i]}</button>})}</div>}
- {walker!==null&&<div className="sa-inline" style={{minHeight:44}}>
- {!EDGE_DIRECTIONS.some(direction=>wallAt(home.walls,walker,direction,side)?.kind==='door')&&<small>{t(['近くに扉はありません。','No nearby door.','ちかくに とびらは ないよ。'])}</small>}
- {EDGE_DIRECTIONS.map((direction,i)=>{
-  const wall=wallAt(home.walls,walker,direction,side);
-  return wall?.kind==='door'&&<button type="button" key={direction} data-door-toggle={edgeId(walker,direction,side)}
-   onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
- })}
- </div>}
- <HouseholdPanel s={s} home={home} walker={walker} t={t} send={send}/>
- {!!rooms.length&&<div className="sa-inline" data-yard-rooms={rooms.length}>
- <strong>{t(['屋内','Rooms','へや'])} {rooms.length}</strong>
- {(['hidden','transparent','solid'] as const).map((mode,i)=><button type="button" data-yard-roof-mode={mode} key={mode} aria-pressed={roofView===mode}
-  onClick={()=>setRoofView(mode)}>{t(([['屋根なし','No roof','やねなし'],['半透明の屋根','Transparent roof','すける やね'],['屋根を表示','Show roof','やねを みる']] as const)[i])}</button>)}
- {roofView==='solid'&&<small>{t(['屋内では屋根を半透明にします。','The roof fades while inside.','へやの なかでは やねが すけるよ。'])}</small>}
- {rooms.some(room=>room.roofHeight===null)&&<small>{t(['高さがそろった部屋に屋根を表示できます。','Roofs appear on rooms with level supporting surfaces.','たかさが そろう へやに やねが つくよ。'])}</small>}
- </div>}
- <div className="sa-inline" role="group" aria-label={t(['庭の照明','Yard lighting','にわの あかり'])} data-yard-light-controls="">
- <strong>{t(['照明','Lighting','あかり'])} · {night?t(['夜','Night','よる']):t(['昼','Day','ひる'])}</strong>
- {(['auto','day','night'] as const).map((mode,i)=><button type="button" key={mode} data-yard-light-mode={mode} aria-pressed={lightView===mode} onClick={()=>setLightView(mode)}>{t(([['現在時刻','Current time','いまの じこく'],['昼の見本','Day preview','ひるの みほん'],['夜の見本','Night preview','よるの みほん']] as Text[])[i])}</button>)}
- <small data-yard-light-summary="">{t(['設置済みの街灯','Placed lanterns','おいた がいとう'])} {illumination.lanterns.length}{night&&<> · {t(['照明範囲','Lit plots','あかるい マス'])} {illumination.strength.filter(n=>n>0).length}/{side**2}</>}</small>
- </div>
- {walker===null&&<div className="sa-inline" data-yard-history="">
- <button type="button" data-yard-undo="" disabled={moving||!editHistory.undo} onClick={()=>historyStep('yard-undo')}>{t(['取り消し','Undo edit','もとに もどす'])}{editHistory.undoKind&&<> · {t(historyNames[editHistory.undoKind])}</>} · {editHistory.undo}</button>
- <button type="button" data-yard-redo="" disabled={moving||!editHistory.redo} onClick={()=>historyStep('yard-redo')}>{t(['やり直し','Redo edit','やりなおす'])}{editHistory.redoKind&&<> · {t(historyNames[editHistory.redoKind])}</>} · {editHistory.redo}</button>
- {historyReview&&<button type="button" data-yard-resume-preview="" onClick={()=>setHistoryReview(false)}>{t(['プレビューを再開','Resume preview','みほんを さいかい'])}</button>}
- <small style={{flexBasis:'100%'}}>{t(['建築・整地・水辺・壁・部屋設定・素材変更の確定操作を20回まで戻せます。取引や移動など別の行動、終了・再開で履歴は消えます。','Undo up to 20 confirmed building, terrain, water, wall, room or finish edits. Other actions, travel or reopening the game clear the edit history.','けんちくなどの きめた そうさを20かいまで もどせるよ。とりひきや いどう、ゲームを とじると きろくは きえるよ。'])}</small>
- </div>}
- {walker===null&&<div className="sa-inline">
+ {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
  <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>switchEditor('terrain')}>{t(['整地','Grade terrain','せいち'])}</button>
  <button type="button" aria-pressed={watering} data-water-mode="" onClick={()=>switchEditor('water')}>{t(['水辺','Water','みずべ'])}</button>
  <button type="button" aria-pressed={edging} data-edge-mode="" onClick={()=>switchEditor('edge')}>{t(['壁・扉','Walls & doors','かべ・とびら'])}</button>
  <button type="button" aria-pressed={finishing} data-finish-mode="" onClick={()=>switchEditor('finish')}>{t(['素材の変更','Refinish','そざいの へんこう'])}</button>
  </div>}
- {finishing&&<div className="sa-inline" data-finish-controls="" style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
- <strong>{t(['形を変えずに素材を交換','Replace material without changing shape','かたちは そのまま そざいを かえる'])}</strong>
- <button type="button" data-finish-kind="piece" aria-pressed={finishKind==='piece'} onClick={()=>setFinishKind('piece')}>{t(['床・積層建築','Floor / stacked structure','ゆか・つみかさね'])}</button>
- <button type="button" data-finish-kind="edge" aria-pressed={finishKind==='edge'} onClick={()=>setFinishKind('edge')}>{t(['境界の壁・扉','Edge wall / door','さかいの かべ・とびら'])}</button>
- {finishKind==='edge'?EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-finish-direction={direction} aria-pressed={edgeDirection===direction} onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>):
- finishStack.map((n,i)=>shapeOf(n)<4&&<button type="button" key={i} data-finish-layer={i} aria-pressed={finishLayer===i} onClick={()=>setFinishLayer(i)}>{i+1} · {t(shapes[shapeOf(n)])} · {t(materials[Math.floor(frameOf(n)/4)])}</button>)}
- {materials.map((name,i)=><button key={i} type="button" data-finish-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
- {finish&&<small data-finish-cost="" style={{flexBasis:'100%'}}>{t(['交換に使う','Use','つかう'])} {t(GOODS[finish.pay].name)} ×{finish.charge} / {t(['旧素材を回収','Recover old','ふるい そざいを もどす'])} {t(GOODS[finish.recover].name)} ×{finish.refund}</small>}
- <button type="button" data-finish-apply="" disabled={!finish||historyReview} onClick={()=>applyEdit({type:'yard-finish',target:finishTarget,material:mat,revision:s.revision})}>{t(['素材を確定','Confirm finish','そざいを きめる'])}</button>
- <button type="button" data-finish-cancel="" onClick={()=>{switchEditor('build');show(false);}}>{t(['交換をやめる','Cancel refinish','へんこうを やめる'])}</button>
- <small style={{flexBasis:'100%'}}>{finish?t(['新素材のプレビュー中。家具、階段の向き、扉の開閉はそのまま。','Previewing new material. Furniture, stair direction and door state remain unchanged.','みほんを ひょうじ。かぐ・かいだんの むき・とびらは そのまま。']):t(['交換できる層か壁と、異なる素材を選び、材料を確認してください。','Select an existing layer or wall, a different material and sufficient supplies.','かえられる ばしょと ちがう そざいを えらぼう。'])}</small>
- </div>}
- {moving&&draft&&moveProp&&<div className="sa-inline" data-yard-move-panel="" role="group" aria-label={t(['家具の移動と回転','Move and rotate furniture','かぐの いどうと かいてん'])}
-  style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
-  <strong style={{flexBasis:'100%'}}>{t(moveProp.name)} · {cellXY(draft.source).x+1},{cellXY(draft.source).y+1} → {selectedXY.x+1},{selectedXY.y+1}</strong>
-  <button type="button" data-yard-move-turn={draft.direction} onClick={()=>setDraft({...draft,direction:(draft.direction+1)%4})}>{t(['向きを変える','Rotate furniture','むきを かえる'])} · {['↘','↙','↖','↗'][draft.direction]}</button>
-  <button type="button" data-yard-move-apply="" disabled={!relocation} onClick={confirmMove}>{t(['この場所に確定','Confirm relocation','ここに きめる'])} · {t(['材料消費なし','No material cost','ざいりょう なし'])}</button>
-  <button type="button" data-yard-move-cancel="" onClick={cancelMove}>{t(['移動をやめる','Cancel movement','いどうを やめる'])}</button>
-  <small style={{flexBasis:'100%'}}>{unchangedMove?t(['置き場所か向きを変えてください。','Choose a new plot or direction.','ばしょか むきを かえよう。']):relocation?t(['青緑の範囲へ移動できます。確定までは元の家具が残ります。','The teal footprint is valid. The original remains until confirmed.','あおみどりの ばしょに おけるよ。きめるまでは もとの かぐが のこるよ。']):t(['赤い範囲には移動できません。空き地、同じ高さの支え、壁や水を確認しましょう。','The red footprint cannot be used. Check free space, level supports, walls and water.','あかい ばしょには おけないよ。あきち、たかさ、かべ、みずを みよう。'])}</small>
- </div>}
- {!shaping&&walker===null&&selectedRoom&&selectedSetting&&<RoomEditor key={roomKey(selectedRoom)} id={roomKey(selectedRoom)} settings={selectedSetting} t={t} send={applyEdit}/>}
- {grading&&<div className="sa-inline" role="group" aria-label={t(['整地ブラシ','Terrain brush','せいち ブラシ'])} data-terrain-controls="">
- <strong>{t(['地面の高さ','Ground height','じめんの たかさ'])} {terrainLevel(home.terrain,cell)}{grade&&terrainLevel(ground,cell)!==terrainLevel(home.terrain,cell)?' → '+terrainLevel(ground,cell):''}</strong>
- <span>{t(['範囲','Size','はんい'])}</span>
- {([0,1,2] as const).map(r=><button key={r} type="button" data-grade-radius={r} aria-pressed={brush===r} onClick={()=>setBrush(r)}>{r*2+1}×{r*2+1}</button>)}
- {([['raise',['上げる','Raise','あげる']],['lower',['下げる','Lower','さげる']],['level',['平らにする','Level here','そろえる']]] as const).map(([mode,name])=><button key={mode} type="button" aria-pressed={gradeMode===mode} data-grade-operation={mode} onClick={()=>setGradeMode(mode)}>{t([...name] as Text)}</button>)}
- <button type="button" data-grade-apply="" disabled={!survey.length} onClick={()=>applyEdit({type:'terrain',cell,radius:brush,mode:gradeMode})}>{t(['整地する','Apply terrain','せいちする'])} · {survey.length}</button>
- <button type="button" onClick={()=>switchEditor('build')}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
- <small style={{flexBasis:'100%'}}>{t(['範囲内の空き地を整地します。家具や建物は動かず、高さが1段違う場所は階段で接続できます。','Grade empty plots in the brush. Furniture stays in place; stairs connect a single level of height difference.','あきちを せいちするよ。かぐや たてものは うごかず、かいだんで ひとだん のぼれるよ。'])}</small>
- </div>}
- {watering&&<div className="sa-inline" role="group" aria-label={t(['水辺ブラシ','Water brush','みずべ ブラシ'])} data-water-controls="">
- <strong>{t(['水深','Water depth','みずの ふかさ'])} {waterDepth(home.water,cell)}{liquid&&waterDepth(water,cell)!==waterDepth(home.water,cell)?' → '+waterDepth(water,cell):''}</strong>
- <span>{t(['範囲','Size','はんい'])}</span>
- {([0,1,2] as const).map(r=><button key={r} type="button" data-water-radius={r} aria-pressed={brush===r} onClick={()=>setBrush(r)}>{r*2+1}×{r*2+1}</button>)}
- {([['fill',['注ぐ','Pour','みずを いれる']],['drain',['水量を減らす','Drain one level','みずを へらす']],['dry',['水を抜く','Dry out','みずを ぬく']]] as const).map(([mode,name])=><button key={mode} type="button" aria-pressed={waterMode===mode} data-water-operation={mode} onClick={()=>setWaterMode(mode)}>{t([...name] as Text)}</button>)}
- <button type="button" data-water-apply="" disabled={!survey.length} onClick={()=>applyEdit({type:'water',cell,radius:brush,mode:waterMode})}>{t(['水辺を調整する','Apply water','みずべを ととのえる'])} · {survey.length}</button>
- <button type="button" onClick={()=>switchEditor('build')}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
- <small style={{flexBasis:'100%'}}>{t(['水深0〜3。水には入れません。浅瀬は床、深い水には土台を置いて橋をつくり、岸から階段でつないでください。家具や建物のある区画は保護されます。','Depth 0–3. Water blocks walking. Use a floor on shallow water, platforms for deep bridges, and stairs on the banks. Occupied plots are protected.','みずの ふかさは0〜3。みずには はいれないよ。あさい みずには ゆか、ふかい みずには どだいを おき、きしから かいだんで つなごう。'])}</small>
- </div>}
- {edging&&<div className="sa-inline" role="group" aria-label={t(['壁と扉の編集','Wall and door editing','かべと とびら'])} data-edge-controls="">
- <strong>{selectedWall?t(selectedWall.kind==='door'?selectedWall.open?['扉（開）','Open door','あいた とびら']:['扉（閉）','Closed door','しまった とびら']:selectedWall.kind==='window'?['窓','Window','まど']:['壁','Wall','かべ']):t(['空いている辺','Empty edge','あいている へん'])}</strong>
- {EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-edge-direction={direction} aria-pressed={edgeDirection===direction}
-  onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>)}
- <span>{t(['素材','Material','そざい'])}</span>
- {materials.map((name,i)=><button key={i} type="button" data-edge-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
- {([['place',['壁を置く','Place wall','かべを おく']],['door',['扉をつける','Fit door','とびらを つける']],['window',['窓をつける','Fit window','まどを つける']],['plain',['壁に戻す','Restore wall','かべに もどす']],['toggle',selectedWall?.kind==='door'&&selectedWall.open?['扉を閉じる','Close door','とびらを しめる']:['扉を開く','Open door','とびらを あける']],['remove',['壁を回収','Reclaim wall','かべを はずす']]] as const).map(([operation,name])=>
-  <button type="button" key={operation} data-edge-operation={operation} disabled={!edgeCan(operation)} onClick={()=>edgeSend(operation)}>{t([...name] as Text)}</button>)}
- <small style={{flexBasis:'100%'}}>{t(['壁の材料','Wall materials','かべの ざいりょう'])} · {t(GOODS[wallResource].name)} {s.goods[wallResource]}/{costOf(wallPiece)} · {t(['扉：木材1／窓：鉱石1','Door: 1 timber / Window: 1 ore','とびら：もくざい1／まど：こうせき1'])}</small>
- <small style={{flexBasis:'100%'}}>{t(['マスの境界に壁を置き、扉や窓を取り付けます。閉じた囲いは部屋になり、扉を開けて通れます。高さの異なる場所や家具を貫く辺には置けません。','Build walls along tile borders and fit doors or windows. Enclosures become rooms; open doors let you pass. Uneven supporting ground or furniture crossing the edge prevents construction.','マスの さかいに かべを おき、とびらや まどを つけよう。かこむと へやになるよ。'])}</small>
- </div>}
- {!shaping&&walker===null&&<>
- <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
- <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
- <div className="sa-inline" style={{flexWrap:'wrap'}}>
- <button type="button" data-open-furniture-catalog="" style={{minHeight:42,borderColor:'#d9c18b',fontWeight:700}} onClick={()=>setCatalogOpen(true)}>{t(['家具カタログから選ぶ','Browse furniture catalog','かぐ カタログで えらぶ'])} · {props.length}</button>
- {object!==null&&<span data-selected-furniture={object} style={{display:'inline-flex',alignItems:'center',gap:5,maxWidth:'100%',minWidth:0}}>
- <span style={{display:'inline-block',width:44,height:44,flex:'none'}}><FurniturePreview id={object} dir={dir}/></span>
- <small>{t(propFor(object)!.name)}<br/>{t(GOODS[resourceOf(object+dir)].name)} {costOf(object+dir)} · {spanOf(object+dir).join('×')}</small>
- </span>}
- </div>
- {catalogOpen&&<FurnitureCatalog s={s} t={t} selected={object} dir={dir} choose={(id,facing)=>{choose(id);rotate(facing);show(true);setCatalogOpen(false)}} close={()=>setCatalogOpen(false)}/>}
- <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
- <select aria-label={t(['家具と装飾','Furniture and decor','かぐと かざり'])} value={object!==null&&object>43?object:''} onChange={e=>choose(Number(e.target.value)||null)} style={{maxWidth:'100%',color:'#232729',background:'#fff',minHeight:40}}>
- <option value="">{t(['家具と装飾','Furniture and decor','かぐと かざり'])}</option>
- {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
- </select>
- {(object===NEST_PROP||object===FEED_PROP)&&<small>{t(['巣箱とエサ台で鶏を飼えます。','Nest boxes and a feed rack let you raise hens.','すばこと えさだいで にわとりを そだてられるよ。'])}</small>}
- {(object===PLANTER_PROP||object===BERRY_PROP)&&<small>{t(['季節の菜園の栽培場所です。','A seasonal crop bed.','きせつの さくもつを そだてる ばしょ。'])}</small>}
- {object===APIARY_PROP&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
- {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
- {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops||showPantry.capacity>0||showPantry.count>0)&&walker===null&&<div className="sa-inline" data-garden-services="">
- <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
- {recipes.map(recipe=>{
-  const cost:Partial<Goods>=RECIPES[recipe].cost;
-  const ready=affordable(s,cost);
-  return <details key={recipe} data-work-order={recipe}>
-   <summary>{t(GOODS[recipe].name)} ×{workshopYield(s,recipe)} · {GOOD_IDS.filter(id=>cost[id]).map(id=>t(GOODS[id].name)+' '+s.goods[id]+'/'+cost[id]).join(' · ')}</summary>
-   <div className="sa-inline">
-    <button type="button" disabled={!ready} onClick={()=>send({type:'craft',recipe})}>{t(['自分で作る','Make it myself','じぶんで つくる'])} · 1h · +5 XP</button>
-    <small>{t(['加工を頼む（庭・養蜂・養鶏の収穫・配達・販売と合わせて1人1日1回）','Ask a friend (one job per day including garden/bee/hen harvests, deliveries and sales)','かこうを たのむ（にわ・はちみつ・たまごの しゅうかく・はいたつ・はんばいと あわせて ひとり いちにち いっかい）'])}</small>
-    {!shifts.length&&<span>{t(['町に残る友達が必要です。','Befriend a local who stays in town.','まちに のこる ともだちが ひつようです。'])}</span>}
-    {shifts.map(({person,time})=><button type="button" data-craft-worker={person.id} key={person.id} disabled={!ready||s.gold<1||time!==s.time} onClick={()=>send({type:'craft',recipe,worker:person.id})}>
-     {t(person.name)} · {time===s.time?'1 G · 0h':'+'+(time-s.time)+'h'}
-    </button>)}
-   </div>
-  </details>;
- })}
- {tray&&<>
- <span>{t(['育苗トレー · 収穫時に穀物＋1／区画','Seedling tray · +1 grain per plot at harvest','なえどこ · ひとくかく ごとに こくもつ＋1'])}</span>
- <button type="button" data-sow="" disabled={!s.goods.seed||home.planted.length>=home.level*2} onClick={()=>send({type:'build',mode:'plant'})}>{t(['種まき','Sow','たねまき'])} · {s.goods.seed}</button>
- <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
- {ripe>0&&<details data-harvest-jobs="">
-  <summary>{t(['収穫を頼む','Request harvest','しゅうかくを たのむ'])} · 1 G · 0h</summary>
-  <small>{t(['勤務中の友達に依頼。養蜂・養鶏・加工・配達・販売と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including beekeeping, poultry, production, deliveries and sales. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はちみつ・たまご・かこう・はいたつ・はんばいと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
-  {courierShifts(s).map(({person,time})=><button type="button" key={person.id} data-harvest-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>send({type:'build',mode:'harvest',worker:person.id})}>
-   {t(person.name)} · {time===s.time?ripe:'+'+(time-s.time)+'h'}
-  </button>)}
- </details>}
- {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
- </>}
- {(showPantry.capacity>0||showPantry.count>0)&&<PantryPanel s={s} home={home} t={t} send={send}/>}
- {showCrops&&<CropPanel s={s} home={home} t={t} send={send}/>}
- {(apiaryFacilities(home).hive||home.apiary)&&<ApiaryPanel s={s} home={home} t={t} send={send}/>}
- {(henFacilities(home).nests>0||henFacilities(home).rack||home.hens)&&<LivestockPanel s={s} home={home} t={t} send={send}/>}
- {(recipes.length>0||home.artisanOrder)&&<ArtisanPanel s={s} home={home} t={t} send={send}/>}
- {stall&&<StallSales s={s} t={t} send={send}/>}
- {stall&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t} atStall/></>}
- </div>}
- {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops||Object.keys(s.facilityLedger??{}).length>0)&&walker===null&&<div className="sa-inline" data-accounts-panel="">
-  <FacilityAccounts s={s} t={t}/>
- </div>}</>}
+ <div className="sa-yard-workspace" data-yard-workspace="">
+ <div className="sa-yard-board-pane" data-yard-board-pane="">
  <div style={{overflow:'auto',maxHeight:zoom?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
- <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?740:370,width:'100%',maxHeight:zoom?undefined:510}}>
+ <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} className="sa-yard-board-svg" style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?740:0,width:'100%',maxHeight:zoom?undefined:510}}>
  <QuarterMaterialDefs prefix={uid}/>
  {night&&<YardLightingDefs prefix={uid}/>}
  {slots.map(({i,x,y})=>{
@@ -435,15 +287,181 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickEdge(id)}}}/>
  </g>)}
  </svg></div>
+ </div>
+ <div className="sa-yard-tools" data-yard-tools="">
+ {walker!==null&&<>
+ <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
+ </>}
+ {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=>{const next=yardNeighbor(walker,step,side);return <button type="button" key={step} data-yard-walk={step} disabled={next<0||!canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)} onClick={()=>{select(next);walk(next)}}>{['↗','↖','↙','↘'][i]}</button>})}</div>}
+ {walker!==null&&<div className="sa-inline" style={{minHeight:44}}>
+ {!EDGE_DIRECTIONS.some(direction=>wallAt(home.walls,walker,direction,side)?.kind==='door')&&<small>{t(['近くに扉はありません。','No nearby door.','ちかくに とびらは ないよ。'])}</small>}
+ {EDGE_DIRECTIONS.map((direction,i)=>{
+  const wall=wallAt(home.walls,walker,direction,side);
+  return wall?.kind==='door'&&<button type="button" key={direction} data-door-toggle={edgeId(walker,direction,side)}
+   onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
+ })}
+ </div>}
+ {finishing&&<div className="sa-inline" data-finish-controls="" style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
+ <strong>{t(['形を変えずに素材を交換','Replace material without changing shape','かたちは そのまま そざいを かえる'])}</strong>
+ <button type="button" data-finish-kind="piece" aria-pressed={finishKind==='piece'} onClick={()=>setFinishKind('piece')}>{t(['床・積層建築','Floor / stacked structure','ゆか・つみかさね'])}</button>
+ <button type="button" data-finish-kind="edge" aria-pressed={finishKind==='edge'} onClick={()=>setFinishKind('edge')}>{t(['境界の壁・扉','Edge wall / door','さかいの かべ・とびら'])}</button>
+ {finishKind==='edge'?EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-finish-direction={direction} aria-pressed={edgeDirection===direction} onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>):
+ finishStack.map((n,i)=>shapeOf(n)<4&&<button type="button" key={i} data-finish-layer={i} aria-pressed={finishLayer===i} onClick={()=>setFinishLayer(i)}>{i+1} · {t(shapes[shapeOf(n)])} · {t(materials[Math.floor(frameOf(n)/4)])}</button>)}
+ {materials.map((name,i)=><button key={i} type="button" data-finish-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {finish&&<small data-finish-cost="" style={{flexBasis:'100%'}}>{t(['交換に使う','Use','つかう'])} {t(GOODS[finish.pay].name)} ×{finish.charge} / {t(['旧素材を回収','Recover old','ふるい そざいを もどす'])} {t(GOODS[finish.recover].name)} ×{finish.refund}</small>}
+ <button type="button" data-finish-apply="" disabled={!finish||historyReview} onClick={()=>applyEdit({type:'yard-finish',target:finishTarget,material:mat,revision:s.revision})}>{t(['素材を確定','Confirm finish','そざいを きめる'])}</button>
+ <button type="button" data-finish-cancel="" onClick={()=>{switchEditor('build');show(false);}}>{t(['交換をやめる','Cancel refinish','へんこうを やめる'])}</button>
+ <small style={{flexBasis:'100%'}}>{finish?t(['新素材のプレビュー中。家具、階段の向き、扉の開閉はそのまま。','Previewing new material. Furniture, stair direction and door state remain unchanged.','みほんを ひょうじ。かぐ・かいだんの むき・とびらは そのまま。']):t(['交換できる層か壁と、異なる素材を選び、材料を確認してください。','Select an existing layer or wall, a different material and sufficient supplies.','かえられる ばしょと ちがう そざいを えらぼう。'])}</small>
+ </div>}
+ {moving&&draft&&moveProp&&<div className="sa-inline" data-yard-move-panel="" role="group" aria-label={t(['家具の移動と回転','Move and rotate furniture','かぐの いどうと かいてん'])}
+  style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
+  <strong style={{flexBasis:'100%'}}>{t(moveProp.name)} · {cellXY(draft.source).x+1},{cellXY(draft.source).y+1} → {selectedXY.x+1},{selectedXY.y+1}</strong>
+  <button type="button" data-yard-move-turn={draft.direction} onClick={()=>setDraft({...draft,direction:(draft.direction+1)%4})}>{t(['向きを変える','Rotate furniture','むきを かえる'])} · {['↘','↙','↖','↗'][draft.direction]}</button>
+  <button type="button" data-yard-move-apply="" disabled={!relocation} onClick={confirmMove}>{t(['この場所に確定','Confirm relocation','ここに きめる'])} · {t(['材料消費なし','No material cost','ざいりょう なし'])}</button>
+  <button type="button" data-yard-move-cancel="" onClick={cancelMove}>{t(['移動をやめる','Cancel movement','いどうを やめる'])}</button>
+  <small style={{flexBasis:'100%'}}>{unchangedMove?t(['置き場所か向きを変えてください。','Choose a new plot or direction.','ばしょか むきを かえよう。']):relocation?t(['青緑の範囲へ移動できます。確定までは元の家具が残ります。','The teal footprint is valid. The original remains until confirmed.','あおみどりの ばしょに おけるよ。きめるまでは もとの かぐが のこるよ。']):t(['赤い範囲には移動できません。空き地、同じ高さの支え、壁や水を確認しましょう。','The red footprint cannot be used. Check free space, level supports, walls and water.','あかい ばしょには おけないよ。あきち、たかさ、かべ、みずを みよう。'])}</small>
+ </div>}
+ {!shaping&&walker===null&&selectedRoom&&selectedSetting&&<RoomEditor key={roomKey(selectedRoom)} id={roomKey(selectedRoom)} settings={selectedSetting} t={t} send={applyEdit}/>}
+ {grading&&<div className="sa-inline" role="group" aria-label={t(['整地ブラシ','Terrain brush','せいち ブラシ'])} data-terrain-controls="">
+ <strong>{t(['地面の高さ','Ground height','じめんの たかさ'])} {terrainLevel(home.terrain,cell)}{grade&&terrainLevel(ground,cell)!==terrainLevel(home.terrain,cell)?' → '+terrainLevel(ground,cell):''}</strong>
+ <span>{t(['範囲','Size','はんい'])}</span>
+ {([0,1,2] as const).map(r=><button key={r} type="button" data-grade-radius={r} aria-pressed={brush===r} onClick={()=>setBrush(r)}>{r*2+1}×{r*2+1}</button>)}
+ {([['raise',['上げる','Raise','あげる']],['lower',['下げる','Lower','さげる']],['level',['平らにする','Level here','そろえる']]] as const).map(([mode,name])=><button key={mode} type="button" aria-pressed={gradeMode===mode} data-grade-operation={mode} onClick={()=>setGradeMode(mode)}>{t([...name] as Text)}</button>)}
+ <button type="button" data-grade-apply="" disabled={!survey.length} onClick={()=>applyEdit({type:'terrain',cell,radius:brush,mode:gradeMode})}>{t(['整地する','Apply terrain','せいちする'])} · {survey.length}</button>
+ <button type="button" onClick={()=>switchEditor('build')}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
+ <small style={{flexBasis:'100%'}}>{t(['範囲内の空き地を整地します。家具や建物は動かず、高さが1段違う場所は階段で接続できます。','Grade empty plots in the brush. Furniture stays in place; stairs connect a single level of height difference.','あきちを せいちするよ。かぐや たてものは うごかず、かいだんで ひとだん のぼれるよ。'])}</small>
+ </div>}
+ {watering&&<div className="sa-inline" role="group" aria-label={t(['水辺ブラシ','Water brush','みずべ ブラシ'])} data-water-controls="">
+ <strong>{t(['水深','Water depth','みずの ふかさ'])} {waterDepth(home.water,cell)}{liquid&&waterDepth(water,cell)!==waterDepth(home.water,cell)?' → '+waterDepth(water,cell):''}</strong>
+ <span>{t(['範囲','Size','はんい'])}</span>
+ {([0,1,2] as const).map(r=><button key={r} type="button" data-water-radius={r} aria-pressed={brush===r} onClick={()=>setBrush(r)}>{r*2+1}×{r*2+1}</button>)}
+ {([['fill',['注ぐ','Pour','みずを いれる']],['drain',['水量を減らす','Drain one level','みずを へらす']],['dry',['水を抜く','Dry out','みずを ぬく']]] as const).map(([mode,name])=><button key={mode} type="button" aria-pressed={waterMode===mode} data-water-operation={mode} onClick={()=>setWaterMode(mode)}>{t([...name] as Text)}</button>)}
+ <button type="button" data-water-apply="" disabled={!survey.length} onClick={()=>applyEdit({type:'water',cell,radius:brush,mode:waterMode})}>{t(['水辺を調整する','Apply water','みずべを ととのえる'])} · {survey.length}</button>
+ <button type="button" onClick={()=>switchEditor('build')}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
+ <small style={{flexBasis:'100%'}}>{t(['水深0〜3。水には入れません。浅瀬は床、深い水には土台を置いて橋をつくり、岸から階段でつないでください。家具や建物のある区画は保護されます。','Depth 0–3. Water blocks walking. Use a floor on shallow water, platforms for deep bridges, and stairs on the banks. Occupied plots are protected.','みずの ふかさは0〜3。みずには はいれないよ。あさい みずには ゆか、ふかい みずには どだいを おき、きしから かいだんで つなごう。'])}</small>
+ </div>}
+ {edging&&<div className="sa-inline" role="group" aria-label={t(['壁と扉の編集','Wall and door editing','かべと とびら'])} data-edge-controls="">
+ <strong>{selectedWall?t(selectedWall.kind==='door'?selectedWall.open?['扉（開）','Open door','あいた とびら']:['扉（閉）','Closed door','しまった とびら']:selectedWall.kind==='window'?['窓','Window','まど']:['壁','Wall','かべ']):t(['空いている辺','Empty edge','あいている へん'])}</strong>
+ {EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-edge-direction={direction} aria-pressed={edgeDirection===direction}
+  onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>)}
+ <span>{t(['素材','Material','そざい'])}</span>
+ {materials.map((name,i)=><button key={i} type="button" data-edge-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {([['place',['壁を置く','Place wall','かべを おく']],['door',['扉をつける','Fit door','とびらを つける']],['window',['窓をつける','Fit window','まどを つける']],['plain',['壁に戻す','Restore wall','かべに もどす']],['toggle',selectedWall?.kind==='door'&&selectedWall.open?['扉を閉じる','Close door','とびらを しめる']:['扉を開く','Open door','とびらを あける']],['remove',['壁を回収','Reclaim wall','かべを はずす']]] as const).map(([operation,name])=>
+  <button type="button" key={operation} data-edge-operation={operation} disabled={!edgeCan(operation)} onClick={()=>edgeSend(operation)}>{t([...name] as Text)}</button>)}
+ <small style={{flexBasis:'100%'}}>{t(['壁の材料','Wall materials','かべの ざいりょう'])} · {t(GOODS[wallResource].name)} {s.goods[wallResource]}/{costOf(wallPiece)} · {t(['扉：木材1／窓：鉱石1','Door: 1 timber / Window: 1 ore','とびら：もくざい1／まど：こうせき1'])}</small>
+ <small style={{flexBasis:'100%'}}>{t(['マスの境界に壁を置き、扉や窓を取り付けます。閉じた囲いは部屋になり、扉を開けて通れます。高さの異なる場所や家具を貫く辺には置けません。','Build walls along tile borders and fit doors or windows. Enclosures become rooms; open doors let you pass. Uneven supporting ground or furniture crossing the edge prevents construction.','マスの さかいに かべを おき、とびらや まどを つけよう。かこむと へやになるよ。'])}</small>
+ </div>}
+ {!shaping&&walker===null&&<>
+ <div className="sa-inline sa-yard-primary" data-yard-primary="">
+ <button type="button" disabled={walker!==null||!can} onClick={()=>applyEdit({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
+ <button type="button" disabled={walker!==null||!reclaim} onClick={()=>applyEdit({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
+ </div>
+ <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
+ <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
+ <div className="sa-inline" style={{flexWrap:'wrap'}}>
+ <button type="button" data-open-furniture-catalog="" style={{minHeight:42,borderColor:'#d9c18b',fontWeight:700}} onClick={()=>setCatalogOpen(true)}>{t(['家具カタログから選ぶ','Browse furniture catalog','かぐ カタログで えらぶ'])} · {props.length}</button>
+ {object!==null&&<span data-selected-furniture={object} style={{display:'inline-flex',alignItems:'center',gap:5,maxWidth:'100%',minWidth:0}}>
+ <span style={{display:'inline-block',width:44,height:44,flex:'none'}}><FurniturePreview id={object} dir={dir}/></span>
+ <small>{t(propFor(object)!.name)}<br/>{t(GOODS[resourceOf(object+dir)].name)} {costOf(object+dir)} · {spanOf(object+dir).join('×')}</small>
+ </span>}
+ </div>
+ {catalogOpen&&<FurnitureCatalog s={s} t={t} selected={object} dir={dir} choose={(id,facing)=>{choose(id);rotate(facing);show(true);setCatalogOpen(false)}} close={()=>setCatalogOpen(false)}/>}
+ <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
+ <select aria-label={t(['家具と装飾','Furniture and decor','かぐと かざり'])} value={object!==null&&object>43?object:''} onChange={e=>choose(Number(e.target.value)||null)} style={{maxWidth:'100%',color:'#232729',background:'#fff',minHeight:40}}>
+ <option value="">{t(['家具と装飾','Furniture and decor','かぐと かざり'])}</option>
+ {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
+ </select>
+ {(object===NEST_PROP||object===FEED_PROP)&&<small>{t(['巣箱とエサ台で鶏を飼えます。','Nest boxes and a feed rack let you raise hens.','すばこと えさだいで にわとりを そだてられるよ。'])}</small>}
+ {(object===PLANTER_PROP||object===BERRY_PROP)&&<small>{t(['季節の菜園の栽培場所です。','A seasonal crop bed.','きせつの さくもつを そだてる ばしょ。'])}</small>}
+ {object===APIARY_PROP&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
+ {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
+ </>}
  {!shaping&&walker===null&&<div className="sa-inline">
  {object===null&&part===3?<button type="button" data-stair-direction={stairFacings[stairFacing]} onClick={()=>turnStair((stairFacing+1)%4)}>{t(['階段の上り方向','Stair ascent','かいだんの むき'])} · {['↗','↖','↙','↘'][stairFacing]}</button>:
  <button type="button" disabled={object!==null} aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>}
  <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
- <button type="button" disabled={walker!==null||!can} onClick={()=>applyEdit({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
  {selectedFurniture&&<FurnitureAlignment key={anchor} s={s} home={home} anchor={anchor} piece={top.at(-1)!} t={t} send={applyEdit}/>}
  {selectedFurniture&&<button type="button" data-yard-move-start="" onClick={beginMove}>{t(['家具を移動・回転','Move / rotate furniture','かぐを いどう・かいてん'])}</button>}
- <button type="button" disabled={walker!==null||!reclaim} onClick={()=>applyEdit({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
  </div>}
+ {walker===null&&<div className="sa-inline" data-yard-history="">
+ <button type="button" data-yard-undo="" disabled={moving||!editHistory.undo} onClick={()=>historyStep('yard-undo')}>{t(['取り消し','Undo edit','もとに もどす'])}{editHistory.undoKind&&<> · {t(historyNames[editHistory.undoKind])}</>} · {editHistory.undo}</button>
+ <button type="button" data-yard-redo="" disabled={moving||!editHistory.redo} onClick={()=>historyStep('yard-redo')}>{t(['やり直し','Redo edit','やりなおす'])}{editHistory.redoKind&&<> · {t(historyNames[editHistory.redoKind])}</>} · {editHistory.redo}</button>
+ {historyReview&&<button type="button" data-yard-resume-preview="" onClick={()=>setHistoryReview(false)}>{t(['プレビューを再開','Resume preview','みほんを さいかい'])}</button>}
+ <small style={{flexBasis:'100%'}}>{t(['建築・整地・水辺・壁・部屋設定・素材変更の確定操作を20回まで戻せます。取引や移動など別の行動、終了・再開で履歴は消えます。','Undo up to 20 confirmed building, terrain, water, wall, room or finish edits. Other actions, travel or reopening the game clear the edit history.','けんちくなどの きめた そうさを20かいまで もどせるよ。とりひきや いどう、ゲームを とじると きろくは きえるよ。'])}</small>
+ </div>}
+ {walker===null&&<>
+ <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
+ </>}
  <small role="status">{historyReview&&walker===null?t(['履歴を反映しました。現在の建築を表示しています。','Edit history applied; showing the confirmed layout.','きろくを もどした いまの かたちを うつしているよ。']):walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):moving?t(['家具の移動は確定するまで建築や材料に影響しません。','Moving furniture does not change buildings or materials until confirmed.','かぐの いどうを きめるまでは そのままだよ。']):finishing?t(['素材と交換対象を選んでください。','Choose a finish and target.','そざいと ばしょを えらぼう。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ </div>
+ </div>
+ <section className="sa-yard-secondary" data-yard-secondary="" aria-label={t(['用地・暮らし','Yard life','にわの くらし'])}>
+ <div data-yard-size={side} className="sa-inline" style={{justifyContent:'space-between'}}>
+ <strong>{t(['建築用地','Building land','けんちく ようち'])} · {side}×{side} ({side**2})</strong>
+ {side===5&&walker===null&&!moving&&!confirmExpand&&<button type="button" data-yard-expand="" onClick={()=>requestExpand(true)}>{t(['隣の土地を購入','Buy adjoining land','となりの とちを かう'])} · {YARD_EXPANSION_PRICE} G</button>}
+ {side===7&&<button type="button" data-yard-zoom="" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?t(['全体を見る','Fit whole yard','ぜんたいを みる']):t(['拡大して建てる','Zoom for building','おおきく して つくる'])}</button>}
+ </div>
+ {side===5&&walker===null&&!moving&&confirmExpand&&<div className="sa-inline" data-yard-expand-confirm="" style={{margin:'4px 0',padding:8,border:'1px solid #afaa72',borderRadius:6}}>
+  <p style={{flexBasis:'100%',margin:0}}>{t(['東と南へ24区画を追加し、7×7へ拡張します。現在の建築、地形、水辺、部屋は残ります。購入は一度きりで取り消せません。','Add 24 adjoining plots east and south. Buildings, terrain, water and rooms remain. This one-time purchase cannot be undone.','ひがしと みなみに24マス ひろげよう。いまの たてもの、じめん、みずべ、へやは そのまま。かうと もどせないよ。'])}</p>
+  <button type="button" data-yard-expand-buy="" disabled={s.gold<YARD_EXPANSION_PRICE} onClick={()=>{if(send({type:'yard-expand'})){requestExpand(false);setHistoryReview(false);show(false);}}}>{t(['購入を確定','Confirm purchase','こうにゅう する'])} · {s.gold}/{YARD_EXPANSION_PRICE} G</button>
+  <button type="button" onClick={()=>requestExpand(false)}>{t(['やめる','Cancel','やめる'])}</button>
+ </div>}
+ <h4>{t(['見え方・暮らし','View & household','みえかた・くらし'])}</h4>
+ <HouseholdPanel s={s} home={home} walker={walker} t={t} send={send}/>
+ {!!rooms.length&&<div className="sa-inline" data-yard-rooms={rooms.length}>
+ <strong>{t(['屋内','Rooms','へや'])} {rooms.length}</strong>
+ {(['hidden','transparent','solid'] as const).map((mode,i)=><button type="button" data-yard-roof-mode={mode} key={mode} aria-pressed={roofView===mode}
+  onClick={()=>setRoofView(mode)}>{t(([['屋根なし','No roof','やねなし'],['半透明の屋根','Transparent roof','すける やね'],['屋根を表示','Show roof','やねを みる']] as const)[i])}</button>)}
+ {roofView==='solid'&&<small>{t(['屋内では屋根を半透明にします。','The roof fades while inside.','へやの なかでは やねが すけるよ。'])}</small>}
+ {rooms.some(room=>room.roofHeight===null)&&<small>{t(['高さがそろった部屋に屋根を表示できます。','Roofs appear on rooms with level supporting surfaces.','たかさが そろう へやに やねが つくよ。'])}</small>}
+ </div>}
+ <div className="sa-inline" role="group" aria-label={t(['庭の照明','Yard lighting','にわの あかり'])} data-yard-light-controls="">
+ <strong>{t(['照明','Lighting','あかり'])} · {night?t(['夜','Night','よる']):t(['昼','Day','ひる'])}</strong>
+ {(['auto','day','night'] as const).map((mode,i)=><button type="button" key={mode} data-yard-light-mode={mode} aria-pressed={lightView===mode} onClick={()=>setLightView(mode)}>{t(([['現在時刻','Current time','いまの じこく'],['昼の見本','Day preview','ひるの みほん'],['夜の見本','Night preview','よるの みほん']] as Text[])[i])}</button>)}
+ <small data-yard-light-summary="">{t(['設置済みの街灯','Placed lanterns','おいた がいとう'])} {illumination.lanterns.length}{night&&<> · {t(['照明範囲','Lit plots','あかるい マス'])} {illumination.strength.filter(n=>n>0).length}/{side**2}</>}</small>
+ </div>
+ {!shaping&&walker===null&&<>
+ {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops||showPantry.capacity>0||showPantry.count>0)&&walker===null&&<div className="sa-inline" data-garden-services="">
+ <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
+ {recipes.map(recipe=>{
+  const cost:Partial<Goods>=RECIPES[recipe].cost;
+  const ready=affordable(s,cost);
+  return <details key={recipe} data-work-order={recipe}>
+   <summary>{t(GOODS[recipe].name)} ×{workshopYield(s,recipe)} · {GOOD_IDS.filter(id=>cost[id]).map(id=>t(GOODS[id].name)+' '+s.goods[id]+'/'+cost[id]).join(' · ')}</summary>
+   <div className="sa-inline">
+    <button type="button" disabled={!ready} onClick={()=>send({type:'craft',recipe})}>{t(['自分で作る','Make it myself','じぶんで つくる'])} · 1h · +5 XP</button>
+    <small>{t(['加工を頼む（庭・養蜂・養鶏の収穫・配達・販売と合わせて1人1日1回）','Ask a friend (one job per day including garden/bee/hen harvests, deliveries and sales)','かこうを たのむ（にわ・はちみつ・たまごの しゅうかく・はいたつ・はんばいと あわせて ひとり いちにち いっかい）'])}</small>
+    {!shifts.length&&<span>{t(['町に残る友達が必要です。','Befriend a local who stays in town.','まちに のこる ともだちが ひつようです。'])}</span>}
+    {shifts.map(({person,time})=><button type="button" data-craft-worker={person.id} key={person.id} disabled={!ready||s.gold<1||time!==s.time} onClick={()=>send({type:'craft',recipe,worker:person.id})}>
+     {t(person.name)} · {time===s.time?'1 G · 0h':'+'+(time-s.time)+'h'}
+    </button>)}
+   </div>
+  </details>;
+ })}
+ {tray&&<>
+ <span>{t(['育苗トレー · 収穫時に穀物＋1／区画','Seedling tray · +1 grain per plot at harvest','なえどこ · ひとくかく ごとに こくもつ＋1'])}</span>
+ <button type="button" data-sow="" disabled={!s.goods.seed||home.planted.length>=home.level*2} onClick={()=>send({type:'build',mode:'plant'})}>{t(['種まき','Sow','たねまき'])} · {s.goods.seed}</button>
+ <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
+ {ripe>0&&<details data-harvest-jobs="">
+  <summary>{t(['収穫を頼む','Request harvest','しゅうかくを たのむ'])} · 1 G · 0h</summary>
+  <small>{t(['勤務中の友達に依頼。養蜂・養鶏・加工・配達・販売と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including beekeeping, poultry, production, deliveries and sales. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はちみつ・たまご・かこう・はいたつ・はんばいと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
+  {courierShifts(s).map(({person,time})=><button type="button" key={person.id} data-harvest-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>send({type:'build',mode:'harvest',worker:person.id})}>
+   {t(person.name)} · {time===s.time?ripe:'+'+(time-s.time)+'h'}
+  </button>)}
+ </details>}
+ {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
+ </>}
+ {(showPantry.capacity>0||showPantry.count>0)&&<PantryPanel s={s} home={home} t={t} send={send}/>}
+ {showCrops&&<CropPanel s={s} home={home} t={t} send={send}/>}
+ {(apiaryFacilities(home).hive||home.apiary)&&<ApiaryPanel s={s} home={home} t={t} send={send}/>}
+ {(henFacilities(home).nests>0||henFacilities(home).rack||home.hens)&&<LivestockPanel s={s} home={home} t={t} send={send}/>}
+ {(recipes.length>0||home.artisanOrder)&&<ArtisanPanel s={s} home={home} t={t} send={send}/>}
+ {stall&&<StallSales s={s} t={t} send={send}/>}
+ {stall&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t} atStall/></>}
+ </div>}
+ {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||henFacilities(home).nests>0||henFacilities(home).rack||home.hens||home.artisanOrder||showCrops||Object.keys(s.facilityLedger??{}).length>0)&&walker===null&&<div className="sa-inline" data-accounts-panel="">
+  <FacilityAccounts s={s} t={t}/>
+ </div>}</>}
+ </section>
  </section>
 }

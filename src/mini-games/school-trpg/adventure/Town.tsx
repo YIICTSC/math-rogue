@@ -1,10 +1,12 @@
 import {FacilityAccounts} from './StallEconomy';
 import {TownDaybook} from './TownDaybookView';
+import {TownDistrictView} from './TownDistrictView';
 import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
+import {TrailNavigator,TrailRouteLine} from './TrailNavigator';
 import {QuarterCreatureSvg,creatureProfile,quarterSvgPlacement} from './quarterActors';
 import {FestivalPanel} from './FestivalPanel';
 import {festivalOffer} from './festival';
@@ -224,11 +226,13 @@ export function TownOverview({
   showMap,
   showRoutes,
   showField,
+  showResidents,
 }: PanelProps & {
   declare: () => void;
   showMap: () => void;
   showRoutes: () => void;
   showField: (view: FieldView) => void;
+  showResidents?:()=>void;
 }) {
   const town = townAt(s.location),
     biome = BIOMES[town.biome];
@@ -318,6 +322,9 @@ export function TownOverview({
           <MapPin size={19} />
           {t(['町の名所と物語', 'Town sights and story', 'まちの めいしょと ものがたり'])}
         </button>
+        {showResidents&&<button type="button" data-town-visit onClick={showResidents}>
+          <MapPin size={19}/>{t(['町を訪ねる','Visit the town','まちを たずねる'])}
+        </button>}
         <button type="button" onClick={declare}>
           <Sparkles size={19} />
           {t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}
@@ -732,9 +739,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
+ const [guideTarget,setGuideTarget]=useState<number|null>(null);
  const [face,turn]=useState(1);
  const stride=route.length%4;
- const walkTo=(i:number)=>{
+ const walkTo=(i:number,guided=false)=>{
+  setGuideTarget(i);
   report(null);
   const steps=surfaceTrailPath(field,cell,i,huntTiles);
   if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
@@ -743,7 +752,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
   if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
   if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false)}
-  if(!freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
+  if(!guided&&!freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
  };
@@ -755,13 +764,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   const timer=window.setTimeout(()=>{
    if(freight&&!send({type:'trail-freight-step',from:cell,cell:route[0]})){plan([]);return;}
    move(route[0]);plan(route.slice(1));
-  },freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?12:110);
+  },window.matchMedia('(prefers-reduced-motion: reduce)').matches?(freight?12:70):110);
   return ()=>window.clearTimeout(timer);
  },[cell,route,plaza,kitchen,hunt,freight]);
  React.useEffect(()=>{
   if(plaza||kitchen)return;
   const press=(e:KeyboardEvent)=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+   if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||(e.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)))return;
    const step:Record<string,number>={ArrowUp:0,ArrowDown:2,ArrowLeft:3,ArrowRight:1};
    const dest=neighbors(cell)[step[e.key]];
    if(e.key==='Escape'){plan([]);return}
@@ -804,6 +813,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    if(tile.getAttribute('aria-disabled')==='true')return;
    walkTo(Number(id));
  };
+ const destinations=[{cell:12,name:t(['町の入口','Town gate','まちの いりぐち'])},{cell:site.tile,name:site.name},
+  ...[worldCell(2,-10),worldCell(14,2),worldCell(2,14),worldCell(-10,2)].map((cell,i)=>({cell,name:t(DIRECTIONS[i])+' · '+t(townAt(atOffset(s.location,i)).name)})),
+  ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
+ const guidePreview=guideTarget===null||route.length?[]:surfaceTrailPath(field,cell,guideTarget,huntTiles);
  const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
  const confront=()=>{if(hunt){if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}};
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
@@ -854,6 +867,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
+ <TrailNavigator destinations={guideTarget!==null&&!destinations.some(d=>d.cell===guideTarget)?[...destinations,{cell:guideTarget,name:moveLabel+' '+(grid(guideTarget).x-2)+','+(grid(guideTarget).y-2)}]:destinations} cell={cell} selected={guideTarget} preview={guidePreview} route={route} t={t} select={v=>{plan([]);setGuideTarget(v);if(v!==null)zoom(3)}} walk={v=>{if(scale===3)zoom(1);walkTo(v,true)}} stop={()=>plan([])}/>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:showShelter?'39dvh':showTraveler?'43dvh':'62dvh',background:'#122c31',touchAction:'none'}}>
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
@@ -869,6 +883,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
  </g>
+ <TrailRouteLine cell={cell} steps={route.length?route:guidePreview} destination={route.at(-1)??guideTarget} walking={!!route.length} overview={scale===3}/>
  {[
   ...huntMembers.map((member,index)=>({kind:'foe' as const,cell:member.cell,member,index})),
   ...trees.map(i=>({kind:'terrain' as const,cell:i})),{kind:'hero' as const,cell}
@@ -1911,15 +1926,16 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
 }
 
 const PEOPLE_PANELS = {
+  districts: ['町の地区','Town districts','まちの ちく'],
   guide: ['町の手帳','Town daybook','まちの てちょう'],
   residents: ['住民', 'Residents', 'じゅうみん'],
   party: ['仲間と陣形', 'Party and formation', 'なかまと じんけい'],
 } satisfies Record<string, Text>;
 
-export function PeoplePanel({ state: s, send, t, startGuide=false, showLife, showMap }: PanelProps & {startGuide?:boolean;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
+export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, showLife, showMap }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
   const people = residentsAt(s.location);
   const [picked, setPicked] = useState(people[0].id);
-  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startGuide?'guide':'residents');
+  const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startDistricts?'districts':startGuide?'guide':'residents');
   const peopleWorkspace=useRef<HTMLDivElement>(null);
   const [route,setRoute]=useState<ResidentDestination|null>(null);
   const go=(target:GuideDestination)=>{
@@ -1971,7 +1987,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, showLife, sho
         <CompanionStats s={s} resident={subject} t={t} />
       </ScreenDialog>}
       <div className="sa-workspace-body" key={panel}>
-        {panel === 'guide' ? <TownDaybook s={s} t={t} go={go} showMap={showMap}/> : panel === 'residents' ? (
+        {panel==='districts'?<TownDistrictView s={s} t={t} visit={id=>go({type:'resident',id,target:'profile'})}/>:panel === 'guide' ? <TownDaybook s={s} t={t} go={go} showMap={showMap}/> : panel === 'residents' ? (
           <section className="sa-panel">
             <label className="sa-field sa-resident-picker">
               <span>{t(['話す相手', 'Choose a resident', 'はなす あいて'])}</span>

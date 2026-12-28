@@ -38,6 +38,7 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'invite' | 'talk' | 'gift'; id: ResidentId }
   | { type: 'commission'; id: ResidentId; job: IslandJob; cell?: string; provision?:boolean }
   | { type: 'lesson'; correct: number }
+  | { type: 'gather-many' }
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' | 'freight-collect' }
   | {type:'freight-send';region:TravelRegion}
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
@@ -294,6 +295,18 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       if(!Number.isInteger(a.correct)||a.correct<=0||s.gathers<1||s.studyDay===day)return s;
       const n=clone(s,0);n.studyDay=day;gain(n,{soil:1});
       return note(n,['学習の成果で星核が輝き、土を獲得した！','Your new knowledge resonated with the core and rewarded you with soil!','べんきょうの せいかで つちを てにいれた！']);
+    }
+    case 'gather-many': {
+      // Repeat existing legal harvests, in sequence. Do not alter the reward cycle,
+      // energy, time, inventory cap or construction unlocks.
+      if (!hasFixture(s,'workbench') || s.energy < 2) return s;
+      let n=s;
+      for(let i=0;i<3;i++){
+        const next=oneBlockTransition(n,{type:'gather'});
+        if(next===n)break;
+        n=next;
+      }
+      return n;
     }
     case 'gather': {
       if (!islandNear(s,s.player,CORE) || s.energy < 1) return s;

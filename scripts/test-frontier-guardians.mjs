@@ -22,14 +22,14 @@ import {guardianProfile,guardianPattern,guardianSignature} from './guardianSigna
 import {townAt,addressKey,neighbor} from './world';
 import {saveAdventure,loadAdventures} from './save';
 const root=createRoot(document.querySelector('main')),noop=()=>{};
-let state,cue=null,ja=false,collection=false;
+let state,cue=null,ja=false,collection=false,serial=0,allowAuto=true;
 const t=v=>ja?v[0]:(v[1]??v[0]);
 window.languageForProof=v=>{ja=v;render();};
 window.sounds=[];window.actions=[];
 audioService.playAttackEffectSound=sound=>window.sounds.push(sound);
 audioService.playStatusEffectSound=sound=>window.sounds.push(sound);
-function App(){useBattleSound(cue);return collection?<JourneyCollection s={state} t={t} send={send}/>:
- <DelveView state={cue?.ending??state} cue={cue} send={send} t={t} modalOpen={false} onCampViewChange={noop} declare={noop} showStats={noop}/>;}
+function App(){useBattleSound(cue);return collection||(!state.delve&&!cue?.ending)?<JourneyCollection s={state} t={t} send={send}/>:
+ <DelveView key={serial} state={cue?.ending??state} cue={cue} send={send} t={t} modalOpen={false} onCampViewChange={noop} declare={noop} showStats={noop}/>;}
 const render=()=>root.render(<App/>);
 function beforeWarden(biome,manual,seed){
  let s=startAdventure({...defaultCharacter(),name:'Aoi',deathRule:'return-town'},'guardian-proof-'+biome+'-'+seed);
@@ -51,6 +51,7 @@ function setup(biome,manual){
  throw Error('no natural regional guardian path '+biome);
 }
 function send(action){
+ if(action.type==='auto-combat'&&!allowAuto)return false;
  const prior=state,events=[],next=play(state,action,events);if(next===state)return false;
  state=next;const timing=battleTiming(events);
  cue=events.length?{revision:next.revision,events,...timing,ending:prior.delve?.encounter&&!next.delve?.encounter?finalBattleFrame(prior,events):undefined}:null;
@@ -60,6 +61,7 @@ function send(action){
  return true;
 }
 window.reset=manual=>{
+ serial++;allowAuto=true;
  localStorage.removeItem('learning_rogue_school_trpg_adventure_v1');
  localStorage.removeItem('learning_rogue_school_trpg_adventure_pending_v1');
  state=setup('coast',manual);cue=null;collection=false;window.actions=[];window.sounds=[];
@@ -71,6 +73,29 @@ window.info=()=>{
   template:e?.template,art:e?creatureArt(FOES[e.template]):null,rec,cell:state.delve.cell,foeCell:b?.tactics?.cells[0]};
 };
 window.restore=()=>{state=loadAdventures()[0];cue=null;render();};
+window.protectionFixture=(manual)=>{
+ window.reset(manual);allowAuto=false;
+ state=play(state,{type:'feature',verb:'confront'});
+ state.frontier.conditions.ward=state.time+1;
+ state.delve.encounter.enemies[0].stagger=true;
+ const prior=loadAdventures()[0];
+ if(saveAdventure(state,prior.revision)!=='saved')throw Error('protection setup');
+ cue=null;render();
+};
+window.recoveryFixture=(manual)=>{
+ window.reset(manual);allowAuto=false;
+ state=play(state,{type:'feature',verb:'confront'});state.hp=1;
+ for(let rng=0;rng<10000;rng++){
+  state.rng=rng;
+  const next=play(state,{type:'combat',move:'guard',target:0},[]);
+  if(next.defeats===state.defeats+1)break;
+  if(rng===9999)throw Error('no natural threat loss');
+ }
+ const prior=loadAdventures()[0];
+ if(saveAdventure(state,prior.revision)!=='saved')throw Error('loss setup');
+ cue=null;render();
+};
+window.recoveryInfo=()=>({defeats:state.defeats,hp:state.hp,delve:!!state.delve,fallenAt:state.fallenAt,gold:state.gold,conditions:Object.keys(state.frontier.conditions),time:state.time});
 window.collection=()=>{collection=true;cue=null;render();};
 function rngFor(n){for(let rng=0;rng<10000;rng++)if(1+nextRandom({rng},20)===n)return rng;throw Error('seed');}
 window.proveModels=()=>{
@@ -137,7 +162,7 @@ try{
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]].filter(([w])=>!process.env.COMBAT_VIEWPORT||w===Number(process.env.COMBAT_VIEWPORT))){
   for(const manual of [false,true]){
    const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
-   p.setDefaultTimeout(10000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   p.setDefaultTimeout(25000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.route('**/*',r=>{
     const path='public'+new URL(r.request().url()).pathname;
     if(path==='public/')return r.fulfill({contentType:'text/html',body:'<style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main" data-delve="true"></main></div>'});
@@ -157,6 +182,7 @@ try{
    assert.equal(await tell.getAttribute('data-guardian-active'),'true');
    assert.equal(await tell.getAttribute('data-guardian-current'),'drain');
    assert.equal(await tell.getAttribute('data-guardian-next'),'hex');
+   assert.equal(await tell.locator('[data-guardian-urgent]').innerText(),'Guard or study');
    const before=await p.evaluate(()=>window.info());
    const foe=board.locator('button[data-battle-foe="0"]');await foe.waitFor();
    assert.equal(await foe.getAttribute('data-guardian-signature'),'true');
@@ -184,7 +210,27 @@ try{
    await p.evaluate(()=>window.collection());const entry=p.locator('[data-guardian-bestiary="'+before.template+'"]');await entry.waitFor();
    assert((await entry.innerText()).includes('Counters 1'));
    if(process.env.SHOTS&&manual&&width===390){await p.evaluate(()=>window.languageForProof(true));await entry.scrollIntoViewIfNeeded();await entry.locator('xpath=..').screenshot({path:process.env.SHOTS+'/guardian-bestiary-390.jpg',type:'jpeg',quality:85});}
-   assert.deepEqual(errors,[]);console.log('PASS real coast guardian tell, actual guarded action, reward, audio plan, save and bestiary',width,height,manual?'tactical':'auto');
+   await p.evaluate(manual=>window.protectionFixture(manual),manual);
+   if(!manual){const pause=p.getByRole('button',{name:'Pause',exact:true});if(await pause.isVisible())await pause.tap();}
+   await p.locator('[data-combat-protection="ward"]').waitFor({timeout:25000});
+   await p.waitForFunction(()=>document.querySelector('[data-combat-protection=ward]')?.getAttribute('aria-label')?.includes('Hero defense +2'));
+   assert.equal(await tell.getAttribute('data-guardian-active'),'false');assert.equal(await tell.getAttribute('data-guardian-interrupted'),'true');
+   assert.equal(await tell.locator('[data-guardian-urgent]').count(),0);
+   assert.equal(await board.locator('[data-guardian-signature]').count(),0);
+   assert((await p.locator('[data-combat-protection=ward]').innerText()).includes('DEF +2'));
+   if(process.env.SHOTS){await p.evaluate(()=>window.languageForProof(true));await p.screenshot({path:process.env.SHOTS+'/guardian-protection-'+width+'-'+manual+'.jpg',type:'jpeg',quality:82});await p.evaluate(()=>window.languageForProof(false));}
+   await p.getByRole('button',{name:'Guard and counter',exact:true}).tap();
+   await p.waitForFunction(()=>window.actions.length===1);
+   await p.locator('[data-combat-protection="ward"]').waitFor({state:'detached'});
+   await p.evaluate(manual=>window.recoveryFixture(manual),manual);
+   if(!manual){const pause=p.getByRole('button',{name:'Pause',exact:true});if(await pause.isVisible())await pause.tap();}
+   const lossBefore=await p.evaluate(()=>window.recoveryInfo());
+   await p.getByRole('button',{name:'Guard and counter',exact:true}).tap();
+   await p.waitForFunction(()=>window.recoveryInfo().defeats===1);
+   const rescued=await p.evaluate(()=>window.recoveryInfo());
+   assert(!rescued.delve&&rescued.hp>0&&rescued.fallenAt===null&&rescued.gold<lossBefore.gold&&rescued.time>lossBefore.time);
+   await p.evaluate(()=>window.restore());assert.deepEqual(await p.evaluate(()=>window.recoveryInfo()),rescued);
+   assert.deepEqual(errors,[]);console.log('PASS real coast guardian tell, guarded counter and reward, ward expiry, interrupted turn, actual loss/recovery, audio and save',width,height,manual?'tactical':'auto');
    await p.close();
   }
  }

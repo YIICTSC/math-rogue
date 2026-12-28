@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import React from 'react';
 import { Shield, Sparkles } from 'lucide-react';
-import { INTENTS } from './content';
+import { INTENTS, type Text } from './content';
 import { guardianPattern, guardianProfile, guardianSignature } from './guardianSignatures';
 import { guardianTrophyRegion } from './guardianTrophies';
 import { actionPosition, enemyCanHit } from './fieldTactics';
@@ -26,14 +26,16 @@ export function GuardianTell({s,t,target=0}:{s:Adventure;t:Local;target?:number}
  const profile=guardianProfile(e.template);
  if(!profile)return null;
  const {current,next,upcoming}=guardianPattern(b,e);
- const active=!!guardianSignature(b,e,current);
+ const active=!!guardianSignature(b,e,current)&&!e.stagger;
+ const immediate=profile.intent===current;
+ const advice:Text=profile.waitOutside?['防御・ひるみ・射程外','Guard, stagger or leave range','ぼうぎょ・ひるみ・しゃていがい']:profile.weaknessBreak?(profile.guard?['弱点・防御・観察','Weakness, guard or study','じゃくてん・ぼうぎょ・かんさつ']:['弱点・ひるみ','Weakness or stagger','じゃくてん・ひるみ']):profile.guard?['防御・観察','Guard or study','ぼうぎょ・かんさつ']:['崩しを命中','Land a heavy attack','くずしを あてる'];
  const seen=s.journey.bestiary[e.template]?.signatureSeen??0,counters=s.journey.bestiary[e.template]?.signatureCounters??0;
  const until=upcoming.indexOf(profile.intent);
  const region=guardianTrophyRegion(e.template),earned=!!(region&&s.journey.guardianTrophies?.[region]);
  return <div className="sa-guardian-tell" role="status" data-guardian-tell={e.template} data-guardian-active={active}
-   data-guardian-current={current} data-guardian-next={next} data-guardian-seen={seen} data-guardian-counters={counters}>
-  <span className="sa-guardian-tell-title"><Shield size={14}/><strong>{t(profile.name)}</strong><b>{active?t(['発動の構え','Signature ready','はつどうの かまえ']):t(['あと','In','あと'])+' '+until+' '+t(['手番','turns','てばん'])}</b></span>
-  <span>{t(['今','Now','いま'])}: {t(e.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[current])} · {t(['次','Next','つぎ'])}: {t(INTENTS[next])}</span>
+   data-guardian-interrupted={immediate&&e.stagger} data-guardian-current={current} data-guardian-next={next} data-guardian-seen={seen} data-guardian-counters={counters}>
+  <span className="sa-guardian-tell-title"><Shield size={14}/><strong>{t(profile.name)}</strong><b>{immediate&&e.stagger?t(['ひるみで中断','Interrupted by stagger','ひるみで ちゅうだん']):active?t(['発動の構え','Signature ready','はつどうの かまえ']):t(['あと','In','あと'])+' '+until+' '+t(['手番','turns','てばん'])}</b></span>
+  <span>{t(['今','Now','いま'])}: {t(e.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[current])} · {t(['次','Next','つぎ'])}: {t(INTENTS[next])}{active&&<strong className="sa-guardian-urgent-advice" data-guardian-urgent>{t(advice)}</strong>}</span>
   <button type="button" className="sa-guardian-details-toggle" aria-expanded={expanded}
   aria-label={expanded?t(['攻略の詳細を閉じる','Hide counter details','こうりゃくの くわしさを とじる']):t(['攻略の詳細を見る','Show counter details','こうりゃくの くわしさを みる'])}
   onClick={()=>setExpanded(value=>!value)}>{t(['対策','Counter','たいさく'])} {expanded?'▴':'▾'}</button>

@@ -388,7 +388,7 @@ export function TacticalView({
               data-foe={unit >= 0 || undefined}
               data-battle-foe={shown>=0?shown:undefined}
               data-foe-template={shown>=0?battle.enemies[shown].template:undefined}
-              data-guardian-signature={unit>=0&&!!guardianSignature(battle,battle.enemies[unit],foeIntent(battle,battle.enemies[unit]))||undefined}
+              data-guardian-signature={unit>=0&&!battle.enemies[unit].stagger&&!!guardianSignature(battle,battle.enemies[unit],foeIntent(battle,battle.enemies[unit]))||undefined}
               data-tactical-ally={ally?.id}
               data-acting={active !== undefined ? cue?.revision : undefined}
               data-motion={motion >= 0 ? cue?.revision : undefined}
@@ -477,7 +477,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         const template=FOES[enemy.template],name=t(enemy.epithets??template.name);
         const hurt=cue?.events.findIndex(e=>e.to.side==='foe'&&e.to.index===index&&e.outcome==='hit')??-1;
         return <button className="sa-foe sa-quarter-auto-unit" key={index} type="button" disabled={down}
-          data-quarter-actor data-foe data-battle-foe={index} data-foe-template={enemy.template} data-guardian-signature={!!guardianSignature(battle,enemy,foeIntent(battle,enemy))||undefined} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
+          data-quarter-actor data-foe data-battle-foe={index} data-foe-template={enemy.template} data-guardian-signature={!enemy.stagger&&!!guardianSignature(battle,enemy,foeIntent(battle,enemy))||undefined} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
           aria-label={name+' · HP '+enemy.hp+'/'+enemy.max} title={name+' · '+t(enemy.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[foeIntent(battle,enemy)])}
           aria-pressed={index===target} onClick={()=>{select(index);camera.lookAt();}}
           style={{...quarterCombatStyle(frame,foe[index],true),'--hit-delay':battleCueDelay(cue,hurt)+110+'ms'} as React.CSSProperties}>

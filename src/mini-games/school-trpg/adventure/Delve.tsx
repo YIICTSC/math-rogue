@@ -1,5 +1,6 @@
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
+import {CombatProtection} from './CombatProtection';
 import {GuardianTell} from './GuardianTelegraph';
 import {CombatResearchPanel} from './CombatResearchPanel';
 import QuarterSurvey from './QuarterSurvey';
@@ -717,6 +718,7 @@ export default function DelveView({
           <>
             <TacticalTarget s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
             <GuardianTell s={s} t={t} target={target}/>
+            <CombatProtection s={s} t={t}/>
             {!manual&&<small className="sa-command-mode">{paused?t(['停止中：技を選択','Paused: choose an action','ていしちゅう：わざを えらぶ']):t(['自動戦闘中：一時停止で操作','Auto combat: pause for direct control','じどうせんとう：いちじていしで そうさ'])}</small>}
             <TacticalMoves s={s} t={t} target={target} floor={floor} send={send} busy={animating||(!manual&&(!paused||blocked))} />
             <div className="sa-delve-quick">

@@ -94,6 +94,9 @@ try{
   await p.evaluate(()=>window.craftMeal());
   await p.evaluate(()=>window.shift(104));
   await p.evaluate(()=>window.reload());
+  // React's asynchronous render can still show the pre-craft disabled button
+  // immediately after reload. Wait for the actual enabled DOM state, not a sleep.
+  await p.waitForFunction(()=>document.querySelector('[data-wish-deliver]')?.disabled===false);
   assert.equal(await p.locator('[data-wish-deliver]').isDisabled(),false);
   await p.locator('[data-wish-deliver]').tap();
   await p.locator('[data-wish-complete]').waitFor();
