@@ -1,5 +1,7 @@
+import {validResidentWish} from './residentWishes';
 import {validPantryStock} from './pantry';
 import {validFestivalHistory} from './festival';
+import {validRareRecord} from './rareHarvest';
 import {validRouteRecord} from './routeSurvey';
 import {validCache} from './cacheTrail';
 import {validShelterRecord} from './shelter';
@@ -130,7 +132,8 @@ function validSlot(slot: Adventure) {
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
-    !Object.values(slot.friends).every((friend) => friend &&
+    !Object.entries(slot.friends).every(([key,friend]) => friend &&
+      validResidentWish(friend,key,slot.knownTowns,slot.time) &&
       (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
       (friend.dispatchDay === undefined || integer(friend.dispatchDay, 1)) &&
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
@@ -162,6 +165,8 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  const rare=slot.fieldwork.rarePatches;
+  if(rare!==undefined&&(!rare||typeof rare!=='object'||Array.isArray(rare)||Object.entries(rare).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validRareRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
   const surveys=slot.fieldwork.routeSurveys;
   if(surveys!==undefined&&(!surveys||typeof surveys!=='object'||Array.isArray(surveys)||Object.entries(surveys).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validRouteRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress,slot))))return false;
   const caches=slot.fieldwork.caches;
@@ -238,6 +243,7 @@ function validSlot(slot: Adventure) {
     integer(d.threat) &&
     (e === null ||
       (integer(e.turn, 1) && validBattleResearch(e) &&
+        (e.rescueUsed===undefined || (e.rescueUsed===true && !!e.allies?.length)) &&
         (e.guardianCountered===undefined||(e.guardianCountered===true&&e.guardian===true&&e.bound===true&&!d.surface&&Array.isArray(e.enemies)&&e.enemies.length===1&&
           guardianTrophyRegion(e.enemies[0]?.template)!==undefined&&(slot.journey.bestiary[e.enemies[0].template]?.signatureCounters??0)>0)) &&
         (e.allies === undefined ||

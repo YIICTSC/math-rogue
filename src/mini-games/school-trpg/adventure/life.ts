@@ -1,3 +1,5 @@
+import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
+import { residentWish, wishReady, wishHasGoods } from './residentWishes';
 import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
@@ -402,6 +404,28 @@ function resolveBond(s: Adventure, action: Extract<Action, { type: 'bond' }>) {
   return true;
 }
 
+function resolveResidentWish(s:Adventure,action:Extract<Action,{type:'resident-wish'}>){
+ const person=residentsAt(s.location).find(r=>r.id===action.id);
+ if(!person||action.revision!==s.revision||!residentPresent(person,s.time))return false;
+ const friend=s.friends[person.id];
+ if(!friend)return false;
+ const wish=residentWish(s.location,person);
+ if(action.operation==='promise'){
+   if(!wishReady(friend)||friend.wish!==undefined)return false;
+   friend.wish={acceptedAt:s.time};
+   note(s,[person.name[0]+'と約束した。'+wish.title[0],'Made a promise with '+person.name[1]+': '+wish.title[1]],'story');
+   advance(s,1);
+   return true;
+ }
+ if(action.operation!=='deliver'||!friend.wish||friend.wish.completedAt!==undefined||
+   friend.wish.acceptedAt>=s.time||!residentRoutine(person,s.time).working||!wishHasGoods(s.goods,wish))return false;
+ if(!spendGoods(s,Object.fromEntries(wish.costs)))return false;
+ friend.wish.completedAt=s.time;
+ addTrust(s,person,2);
+ note(s,wish.success,'good');
+ advance(s,1);
+ return true;
+}
 function interact(s: Adventure, action: Extract<Action, { type: 'social' }>) {
   const id = action.id;
   if (action.verb === 'dismiss') {
@@ -449,6 +473,15 @@ function interact(s: Adventure, action: Extract<Action, { type: 'social' }>) {
       if(before!==ALL_MOMENTS && after===ALL_MOMENTS){
         awardInspiration(s);
         note(s,[resident.name[0]+'との日々の記録が完成した。', 'Completed the daily-life journal with '+resident.name[1]+'.'], 'good');
+      }
+    }
+    if(s.friends[id].wish?.completedAt!==undefined && (moment==='meal'||moment==='rest')){
+      const wish=residentWish(s.location,resident);
+      const beforeHp=s.hp,beforeFocus=s.focus;
+      recover(s,wish.hp,wish.focus);
+      if(s.hp>beforeHp||s.focus>beforeFocus){
+        const gained=(s.hp>beforeHp?'HP +'+(s.hp-beforeHp):'FOCUS +'+(s.focus-beforeFocus));
+        note(s,[resident.name[0]+'とのひと休みで力を取り戻した。 '+gained,'A break with '+resident.name[1]+' restores your strength. '+gained],'good');
       }
     }
     advance(s, 1);
@@ -642,10 +675,10 @@ function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
 export const canEat = (s: Adventure) =>
   s.time - s.lastMealAt >= 8 || s.fatigue > 0 || s.hp < maxHp(s) || s.focus < maxFocus(s);
 
-function eatMeal(s: Adventure, inn: boolean, atTable=false) {
+function eatMeal(s: Adventure, inn: boolean, atTable=false, cozy=false) {
   s.lastMealAt = s.time;
-  s.fatigue = Math.max(0, s.fatigue - (inn ? 5 : 3));
-  recover(s, inn ? 10 : 5, inn ? 6 : 4);
+  s.fatigue = Math.max(0, s.fatigue - (inn ? 5 : 3) - (cozy?COMFORT_MEAL_BONUS.fatigue:0));
+  recover(s, (inn ? 10 : 5)+(cozy?COMFORT_MEAL_BONUS.hp:0), (inn ? 6 : 4)+(cozy?COMFORT_MEAL_BONUS.focus:0));
   note(s, atTable
     ? ['食卓でゆっくり食事を取った。','Enjoyed a meal at the dining table.','しょくたくで ゆっくり たべた。']
     : inn
@@ -767,19 +800,22 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'household': {
       const home=ownDwelling(s);
-      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||
-        !householdSpots(home).some(p=>p.service===action.service&&p.cell===action.cell&&p.furniture===action.furniture&&p.room===action.room))return false;
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
+      const spot=householdSpots(home).find(p=>p.service===action.service&&p.cell===action.cell&&p.furniture===action.furniture&&p.room===action.room);
+      if(!spot)return false;
+      const cozy=roomComfort(home,spot,s.time).cozy;
       if(action.service==='sleep'){
         // A furnished sheltered bed makes the normal eight-hour home rest two hours shorter.
-        advance(s,6);
+        advance(s,cozy?COMFORT_REST_HOURS:ORDINARY_BED_HOURS);
         s.frontier.hydration=s.time;s.frontier.injuries={};delete s.frontier.conditions.spore;
         s.fatigue=0;recover(s,maxHp(s),maxFocus(s));
         if(hasImprovement(s,'shrine')||(s.character.calling==='bard'&&s.followers.length>0))awardInspiration(s);
-        note(s,['屋根のある寝台で休んだ。','Rested in a sheltered bed.','やねの ある ベッドで やすんだ。'],'good');
+        note(s,cozy?['快適な部屋でぐっすり休んだ。休息1時間短縮。','Slept soundly in the cozy room; rest shortened by one hour.','ここちよい へやで やすんだ。1じかん はやく なった。']:['屋根のある寝台で休んだ。','Rested in a sheltered bed.','やねの ある ベッドで やすんだ。'],'good');
         return true;
       }
       if(action.service!=='meal'||!s.goods.ration||!canEat(s))return false;
-      s.goods.ration--;advance(s,1);eatMeal(s,true,true);
+      s.goods.ration--;advance(s,1);eatMeal(s,true,true,cozy);
+      if(cozy)note(s,['快適な食卓で回復量が増えた。','The cozy dining area increased recovery.','ここちよい しょくたくで かいふくが ふえた。'],'good');
       return true;
     }
     case 'pantry': {
@@ -1104,6 +1140,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'resident-wish':
+      return resolveResidentWish(s,action);
     case 'yard-expand': {
       const home=ownDwelling(s);
       if(!home||s.gold<YARD_EXPANSION_PRICE||!expandYard(home))return false;

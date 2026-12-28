@@ -120,3 +120,9 @@ jobs:
       - run: node scripts/test-frontier-gear-tempering.mjs
       - run: TEMPER_PROOF=1 node scripts/test-frontier-foe-intel.mjs
       - run: node scripts/test-frontier-cx-decor.mjs
+      - run: node scripts/test-frontier-room-comfort.mjs
+      - run: node scripts/test-frontier-rare-harvest.mjs
+      - run: node scripts/test-frontier-resident-wishes.mjs
+      - run: node scripts/test-frontier-one-block-compost.mjs
+      - run: node scripts/test-frontier-companion-rescue.mjs
+      - run: node scripts/test-frontier-cx-study-decor.mjs

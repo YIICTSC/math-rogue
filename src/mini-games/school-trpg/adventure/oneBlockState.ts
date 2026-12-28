@@ -15,7 +15,7 @@ export const MAX_ENERGY = 8;
 export const MATERIALS = ['soil', 'wood', 'stone', 'plank', 'seed', 'grain'] as const;
 export type Material = typeof MATERIALS[number];
 export type Stock = Record<Material, number>;
-export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven'; readyAt?: number };
+export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven' | 'composter'; readyAt?: number; fertilized?:true };
 export type OneBlock = {
   schema: 'frontier-one-block'; version: 6; id: string; revision: number; character: Character;
   time: number; energy: number; gathers: number; crops: number; stock: Stock; tiles: Record<string, Tile>;
@@ -24,6 +24,7 @@ export type OneBlock = {
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
+  compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
 export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
@@ -36,10 +37,10 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'invite' | 'talk' | 'gift'; id: ResidentId }
   | { type: 'commission'; id: ResidentId; job: IslandJob; cell?: string; provision?:boolean }
   | { type: 'lesson'; correct: number }
-  | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' }
+  | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' }
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
   | { type: 'fixture'; cell: string; fixture: NonNullable<Tile['fixture']> }
-  | { type: 'plant' | 'harvest'; cell: string };
+  | { type: 'plant' | 'harvest' | 'fertilize'; cell: string };
 
 export const MATERIAL_NAMES: Record<Material, Text> = {
   soil: ['土', 'Soil', 'つち'], wood: ['木材', 'Wood', 'もくざい'], stone: ['石材', 'Stone', 'いし'],
@@ -48,10 +49,10 @@ export const MATERIAL_NAMES: Record<Material, Text> = {
 export const FIXTURE_NAMES: Record<NonNullable<Tile['fixture']>, Text> = {
   workbench: ['作業台', 'Workbench', 'さぎょうだい'], chest: ['収納箱', 'Storage chest', 'しゅうのうばこ'],
   garden: ['菜園', 'Garden', 'さいえん'], bed: ['住人用の寝床', 'Resident bed', 'じゅうにんの ねどこ'],
-  skyshop:['航路工房','Sky navigation workshop','こうろ こうぼう'],dock:['空の発着桟橋','Sky landing pier','そらの はっちゃくさんばし'],lookout:['星核の警戒灯','Watch beacon','ほしの けいかいとう'],oven:['共同のパン窯','Community oven','きょうどうの パンがま'],
+  skyshop:['航路工房','Sky navigation workshop','こうろ こうぼう'],dock:['空の発着桟橋','Sky landing pier','そらの はっちゃくさんばし'],lookout:['星核の警戒灯','Watch beacon','ほしの けいかいとう'],oven:['共同のパン窯','Community oven','きょうどうの パンがま'],composter:['落ち葉の堆肥箱','Crop compost bin','たいひばこ'],
 };
 export const FIXTURE_COST: Record<NonNullable<Tile['fixture']>, Partial<Stock>> = {
-  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1}, skyshop:{plank:2,wood:2,stone:2}, dock:{plank:2,wood:1,stone:2},lookout:{plank:2,stone:2},oven:{stone:5,plank:2,wood:2},
+  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1}, skyshop:{plank:2,wood:2,stone:2}, dock:{plank:2,wood:1,stone:2},lookout:{plank:2,stone:2},oven:{stone:5,plank:2,wood:2},composter:{stone:2,plank:3,wood:1},
 };
 // Permanent, independent island upgrades. Old v6 saves without the field retain
 // the original production rates. The region unlock requires real delivered cargo.
@@ -68,6 +69,17 @@ export const PROVISION_CAP=12;
 export const PROVISION_RECIPE={grain:2,wood:1} as const;
 export const emptyProvisions=()=>({stored:0,baked:0,shared:0});
 export const canBuildOven=(s:OneBlock)=>s.crops>0&&s.market.known.includes('coast')&&Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed));
+// Crop residue is a separate renewable by-product, starting at zero when
+// the composter is built. Fertilizer is charged upon application, not harvest.
+export const RESIDUE_CAP=12,COMPOST_CAP=8,COMPOST_SEASON=4;
+export const canBuildComposter=(s:OneBlock)=>s.crops>=3&&s.market.known.includes('grove')&&s.residents.koharu?.joinedAt!==undefined&&hasHome(s,s.residents.koharu.bed)&&s.residents.koharu.workCount>0;
+export const freshCompost=()=>({residue:0,stored:0,made:0,used:0});
+function harvestResidue(s:OneBlock,tile:Tile):number{
+  const boosted=tile.fertilized===true;
+  if(s.compost)s.compost.residue=Math.min(RESIDUE_CAP,s.compost.residue+2);
+  delete tile.fertilized;
+  return boosted?2:0;
+}
 export const TOOL_COST: Partial<Stock> = {wood: 2, stone: 3};
 export const coord = (x: number, y: number) => `${x},${y}`;
 export const xy = (cell: string) => cell.split(',').map(Number) as [number, number];
@@ -265,7 +277,7 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;if(a.provision===true){n.provisions!.stored--;n.provisions!.shared++;}else n.stock.grain--;
       if(a.job==='boards'){n.stock.wood--;gain(n,{plank:hasHome(s,r.bed)?3:2});}
       else if(a.job==='plant'){n.stock.seed--;n.tiles[a.cell!].readyAt=n.time+(hasHome(s,r.bed)?3:4);}
-      else{delete n.tiles[a.cell!].readyAt;gain(n,{grain:hasHome(s,r.bed)?4:3,seed:2});n.crops++;}
+      else{delete n.tiles[a.cell!].readyAt;const bonus=harvestResidue(n,n.tiles[a.cell!]);gain(n,{grain:(hasHome(s,r.bed)?4:3)+bonus,seed:2});n.crops++;}
       return note(n,['住人に仕事を頼んだ。頼んだ分は今日中に重複して依頼できない。','The resident completed the job. They cannot accept another request today.','じゅうにんに しごとを たのんだ。きょうは もう たのめない。']);
     }
     case 'lesson': {
@@ -301,6 +313,22 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0);n.provisions!.stored--;n.energy=MAX_ENERGY;
       return note(n,['焼いた保存食を食べ、体力が全回復した。','A baked provision completely restored your energy.','ほぞんしょくを たべて たいりょくが ぜんかいふくした。']);
     }
+    case 'start-compost': {
+      if(!nearFixture(s,'composter')||!s.compost||s.compost.readyAt!==undefined||s.compost.residue<3||!s.stock.soil||s.compost.stored+2>COMPOST_CAP)return s;
+      const n=clone(s,1);n.stock.soil--;n.compost!.residue-=3;n.compost!.readyAt=n.time+COMPOST_SEASON;
+      return note(n,['収穫くずと土を混ぜた。四時間後に堆肥が完成する。','Mixed crop residue with soil. Compost will be ready in four hours.','しゅうかくの くずと つちを まぜた。4じかんごに たいひが できる。']);
+    }
+    case 'collect-compost': {
+      if(!nearFixture(s,'composter')||!s.compost||s.compost.readyAt===undefined||s.compost.readyAt>s.time||s.compost.stored+2>COMPOST_CAP)return s;
+      const n=clone(s,1);delete n.compost!.readyAt;n.compost!.stored+=2;n.compost!.made+=2;
+      return note(n,['堆肥が二つできた。種をまく前の菜園に使おう。','Collected two compost. Apply it to an empty garden before planting.','たいひが 2つ できた。たねを まく まえに つかおう。']);
+    }
+    case 'fertilize': {
+      const tile=s.tiles[a.cell];
+      if(!s.compost?.stored||!tile||tile.fixture!=='garden'||tile.readyAt!==undefined||tile.fertilized||!islandNear(s,s.player,a.cell))return s;
+      const n=clone(s,1);n.compost!.stored--;n.compost!.used++;n.tiles[a.cell].fertilized=true;
+      return note(n,['菜園に堆肥を施した。次の収穫で穀物が二つ増える。','Fertilized this garden. The next harvest will yield two more grain.','たいひを まいた。つぎの しゅうかくで こくもつが2つ ふえる。']);
+    }
     case 'floor': {
       const material=a.surface==='soil'?'soil':'plank';
       if (!bounded(a.cell)||s.tiles[a.cell]||!neighbors(a.cell).some(c=>s.tiles[c])||!islandNear(s,s.player,a.cell)||occupied>=tileLimit(s)||!s.stock[material])return s;
@@ -318,10 +346,11 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       if(a.fixture==='lookout'&&(occupied<14||!s.successfulTrips))return s;
       if(a.fixture==='garden'&&tile.surface!=='soil')return s;
       if(a.fixture==='oven'&&!canBuildOven(s))return s;
+      if(a.fixture==='composter'&&!canBuildComposter(s))return s;
       // Never block the only path back to the renewable core.
-      const n=clone(s,1); spend(n,FIXTURE_COST[a.fixture]); n.tiles[a.cell].fixture=a.fixture;if(a.fixture==='oven')n.provisions=emptyProvisions();
+      const n=clone(s,1); spend(n,FIXTURE_COST[a.fixture]); n.tiles[a.cell].fixture=a.fixture;if(a.fixture==='oven')n.provisions=emptyProvisions();if(a.fixture==='composter')n.compost=freshCompost();
       if(neighbors(a.cell).some(c=>n.architecture.edges[[a.cell,c].sort().join('|')]?.kind==='door')||!connectedArchitecture(n))return s;normalizeHomes(n);
-      return note(n,a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='skyshop'?['航路工房が完成。余った資材と航路券を交換できる。','Navigation workshop complete. Exchange surplus resources for flight tickets.','こうろ こうぼうが できた。ざいりょうを こうろけんに かえよう。']:a.fixture==='dock'?['空の発着桟橋が完成。地上の地域へ限定遠征ができるようになった！','The sky landing pier is ready. Limited ground expeditions are unlocked!','そらの さんばしが できた。ちじょうへ えんせいできる！']:a.fixture==='lookout'?['警戒灯が完成。星核で任意の防衛戦に挑める。','Watch beacon ready. Start an optional defense at the core.','けいかいとうが できた。ほしの かくで ぼうえいせん。']:a.fixture==='oven'?['共同のパン窯が完成！穀物と木材から保存食を作ろう。','Community oven complete! Bake provisions from grain and wood.','パンがまが かんせい！こくもつと もくざいで ほぞんしょくを つくろう。']:a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
+      return note(n,a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='skyshop'?['航路工房が完成。余った資材と航路券を交換できる。','Navigation workshop complete. Exchange surplus resources for flight tickets.','こうろ こうぼうが できた。ざいりょうを こうろけんに かえよう。']:a.fixture==='dock'?['空の発着桟橋が完成。地上の地域へ限定遠征ができるようになった！','The sky landing pier is ready. Limited ground expeditions are unlocked!','そらの さんばしが できた。ちじょうへ えんせいできる！']:a.fixture==='lookout'?['警戒灯が完成。星核で任意の防衛戦に挑める。','Watch beacon ready. Start an optional defense at the core.','けいかいとうが できた。ほしの かくで ぼうえいせん。']:a.fixture==='composter'?['堆肥箱が完成！これから収穫くずを集めて肥料にできる。','Compost bin complete! Harvest residue can now become fertilizer.','たいひばこが かんせい！しゅうかくの くずを ひりょうに できる。']:a.fixture==='oven'?['共同のパン窯が完成！穀物と木材から保存食を作ろう。','Community oven complete! Bake provisions from grain and wood.','パンがまが かんせい！こくもつと もくざいで ほぞんしょくを つくろう。']:a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
     }
     case 'make-planks': {
       if(!nearFixture(s,'workbench')||!s.stock.wood||s.stock.plank+boardYield(s)>stockLimit(s))return s;
@@ -339,12 +368,12 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
     case 'harvest': {
       const tile=s.tiles[a.cell];
       if(!tile||tile.fixture!=='garden'||tile.readyAt===undefined||tile.readyAt>s.time||!islandNear(s,s.player,a.cell))return s;
-      const n=clone(s,1);delete n.tiles[a.cell].readyAt;gain(n,{grain:3,seed:2});n.crops++;return note(n,s.crops===0?['初収穫！さらに広い島づくりが解禁された。','First harvest! The full island area is now unlocked.','はつしゅうかく！もっと ひろい しまを つくれる。']:['穀物三つと種二つを収穫した。','Harvested three grain and two seeds.','こくもつ3つと たね2つを しゅうかくした。']);
+      const n=clone(s,1);delete n.tiles[a.cell].readyAt;const bonus=harvestResidue(n,n.tiles[a.cell]);gain(n,{grain:3+bonus,seed:2});n.crops++;return note(n,bonus?['堆肥のおかげで穀物5つと種2つを収穫した！','Fertilizer yielded five grain and two seeds!','たいひで こくもつ5つと たね2つを とった！']:s.crops===0?['初収穫！さらに広い島づくりが解禁された。','First harvest! The full island area is now unlocked.','はつしゅうかく！もっと ひろい しまを つくれる。']:['穀物三つと種二つを収穫した。','Harvested three grain and two seeds.','こくもつ3つと たね2つを しゅうかくした。']);
     }
   }
   return s;
 }
-export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0,s.market.trades>0,s.market.requests>0,s.market.known.length===3,Object.keys(s.architecture.edges).length>0,s.architecture.homes.length>0,hasFixture(s,'oven'),(s.provisions?.shared??0)>0];
+export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0,s.market.trades>0,s.market.requests>0,s.market.known.length===3,Object.keys(s.architecture.edges).length>0,s.architecture.homes.length>0,hasFixture(s,'oven'),(s.provisions?.shared??0)>0,hasFixture(s,'composter'),(s.compost?.used??0)>0];
 export function validOneBlock(value: unknown): value is OneBlock {
   if (!value || typeof value !== 'object') return false;
   const s=value as OneBlock;
@@ -355,9 +384,9 @@ export function validOneBlock(value: unknown): value is OneBlock {
     !MATERIALS.every(k=>int(s.stock[k],0,999))||!Array.isArray(s.log)||s.log.length<2||s.log.length>3||!s.log.every(t=>typeof t==='string'&&t.length<300)) return false;
   const tiles=Object.entries(s.tiles);
   if(tiles.length>289||tiles.some(([c,t])=>!bounded(c)||!t||!['soil','plank'].includes(t.surface)||
-      (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven'].includes(t.fixture))||
-      (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))))return false;
-  if(['workbench','chest','skyshop','dock','lookout','oven'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
+      (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven','composter'].includes(t.fixture))||
+      (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))||(t.fertilized!==undefined&&(t.fixture!=='garden'||t.fertilized!==true||!s.compost))))return false;
+  if(['workbench','chest','skyshop','dock','lookout','oven','composter'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
   if(!s.residents||Array.isArray(s.residents)||typeof s.residents!=='object')return false;
   const reservedBeds=new Set<string>();
   for(const [id,r] of Object.entries(s.residents)){
@@ -379,6 +408,8 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(s.workshop!==undefined&&(!s.workshop||Array.isArray(s.workshop)||typeof s.workshop!=='object'||Object.entries(s.workshop).some(([k,v])=>!Object.hasOwn(WORKSHOP_UPGRADES,k)||v!==true||!hasFixture(s,'workbench')||!s.market.known.includes(WORKSHOP_UPGRADES[k as WorkshopUpgrade].region))))return false;
   if(hasFixture(s,'oven')!==Boolean(s.provisions))return false;
   if(s.provisions!==undefined&&(!s.provisions||typeof s.provisions!=='object'||Array.isArray(s.provisions)||!int(s.provisions.stored,0,PROVISION_CAP)||!int(s.provisions.baked)||s.provisions.baked%3!==0||!int(s.provisions.shared)||s.provisions.shared+s.provisions.stored>s.provisions.baked))return false;
+  if(hasFixture(s,'composter')!==Boolean(s.compost))return false;
+  if(s.compost!==undefined&&(!s.compost||typeof s.compost!=='object'||Array.isArray(s.compost)||!int(s.compost.residue,0,RESIDUE_CAP)||!int(s.compost.stored,0,COMPOST_CAP)||!int(s.compost.made)||s.compost.made%2!==0||!int(s.compost.used)||s.compost.stored+s.compost.used!==s.compost.made||tiles.filter(([,t])=>t.fertilized).length>s.compost.used||(s.compost.readyAt!==undefined&&(!int(s.compost.readyAt,8,s.time+COMPOST_SEASON)||s.compost.stored+2>COMPOST_CAP))))return false;
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   return true;
 }

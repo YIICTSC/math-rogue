@@ -119,7 +119,9 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  // New original furnishings use a separate save-ID range; the existing WT registry is unchanged.
  {id:20000000,file:'codex/cx-000009',name:['祭りの花紋門','Festival arch','まつりの もん'],size:124,cost:4,anchor:[.5,.815],span:[2,1],order:[0,1,2,3]},
  {id:20000004,file:'codex/cx-000010',name:['月の石噴水','Moon fountain','つきの ふんすい'],size:102,cost:3,resource:'ore',anchorByDirection:[[.5,.81],[.5,.81],[.5,.68],[.5,.68]],span:[1,1],order:[0,1,2,3]},
- {id:20000008,file:'codex/cx-000011',name:['藤棚の読書庭','Wisteria reading arbor','ふじだなの どくしょにわ'],size:158,cost:5,anchor:[.5,.65],span:[2,2],order:[0,1,2,3]}
+ {id:20000008,file:'codex/cx-000011',name:['藤棚の読書庭','Wisteria reading arbor','ふじだなの どくしょにわ'],size:158,cost:5,anchor:[.5,.65],span:[2,2],order:[0,1,2,3]},
+ {id:20000012,file:'codex/cx-000012',name:['星見の望遠鏡','Stargazing telescope','ほしみの ぼうえんきょう'],size:112,cost:3,resource:'ore',anchorByDirection:[[.51,.77],[.48,.77],[.53,.75],[.47,.76]],span:[1,1],order:[0,1,2,3]},
+ {id:20000016,file:'codex/cx-000013',name:['青磁のお茶ワゴン','Jade tea cart','せいじの おちゃワゴン'],size:104,cost:3,anchorByDirection:[[.53,.75],[.47,.76],[.52,.74],[.46,.74]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

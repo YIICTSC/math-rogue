@@ -1,0 +1,95 @@
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {existsSync,mkdirSync} from 'node:fs';
+const dir='src/mini-games/school-trpg/adventure';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {PlotBuilder} from './PlotBuilder';
+import {adventureTransition as play} from './engine';
+import {defaultCharacter,startAdventure,maxFocus} from './state';
+import {saveAdventure,loadAdventures} from './save';
+import {addressKey} from './world';
+import {roomKey,yardRooms} from './plot';
+import {householdSpots,HOUSEHOLD_BED,HOUSEHOLD_TABLE} from './household';
+import {roomComfort} from './roomComfort';
+const check=(ok,label)=>{if(!ok)throw new Error(label)};
+const home=s=>s.workshop[addressKey(s.location)];
+function step(s,a){const n=play(s,a);check(n!==s,'step '+JSON.stringify(a));return n}
+function make(id,withFloor=true){
+ let s=startAdventure({...defaultCharacter(),name:'Mina',portrait:'f1'},id);
+ s.time=12;s.lastMealAt=12;s.workshop[addressKey(s.location)]={level:2,planted:[]};s.gold=100;
+ s.goods.timber=80;s.goods.ore=80;s.goods.ration=4;s.hp=2;s.focus=0;s.fatigue=8;
+ if(withFloor)for(const cell of [6,7,8,11,12,13,16,17,18])s=step(s,{type:'plot',cell,piece:0});
+ for(const [cell,piece] of [[6,HOUSEHOLD_BED],[16,HOUSEHOLD_TABLE],[13,32]])s=step(s,{type:'plot',cell,piece});
+ for(const [cell,direction] of [[6,-5],[7,-5],[8,-5],[6,-1],[11,-1],[16,-1],[8,1],[13,1],[18,1],[16,5],[17,5],[18,5]])s=step(s,{type:'edge-wall',cell,direction,operation:'place',material:2});
+ const r=yardRooms(home(s))[0];check(r.cells.length===9,'room9');
+ s=step(s,{type:'yard-room',room:roomKey(r),name:'陽だまりの間',purpose:'living',roof:2});
+ s=step(s,{type:'edge-wall',cell:11,direction:-1,operation:'door',material:2});
+ s=step(s,{type:'edge-wall',cell:6,direction:-5,operation:'window',material:2});
+ return s;
+}
+const spot=(s,service,cell)=>householdSpots(home(s)).find(p=>p.service===service&&p.cell===cell);
+const comfort=(s,service,cell)=>roomComfort(home(s),spot(s,service,cell),s.time);
+const cmd=(s,service,cell)=>({type:'household',...spot(s,service,cell),town:addressKey(s.location),revision:s.revision});
+let cozy=make('cozy');check(comfort(cozy,'sleep',11).cozy&&comfort(cozy,'meal',12).cozy,'cozy actual door/window/floor');
+let open=step(cozy,{type:'edge-wall',cell:11,direction:-1,operation:'toggle'});
+check(comfort(open,'sleep',11).score===2&&!comfort(open,'meal',12).cozy,'open door loses quiet');
+let bare=make('bare',false);check(!comfort(bare,'sleep',11).finished&&comfort(bare,'meal',12).score===2,'no floor');
+let dark=JSON.parse(JSON.stringify(cozy));dark.time=22;dark.lastMealAt=22;
+check(!comfort(dark,'sleep',12).light&&comfort(dark,'sleep',12).score===2,'night dark');
+let lit=step(dark,{type:'plot',cell:8,piece:10000004});
+check(comfort(lit,'sleep',12).lamplight&&comfort(lit,'meal',12).cozy,'lantern real light');
+let unlit=step(lit,{type:'plot',cell:8,piece:null});check(!comfort(unlit,'meal',12).cozy,'remove lantern');
+let sealedWindow=step(cozy,{type:'edge-wall',cell:6,direction:-5,operation:'plain'});
+check(!comfort(sealedWindow,'meal',12).light,'plain wall blocks daylight');
+let meal=step(cozy,cmd(cozy,'meal',12)),plainMeal=step(open,cmd(open,'meal',12));
+check(meal.goods.ration===cozy.goods.ration-1&&meal.time===cozy.time+1,'cozy real cost');
+check(meal.hp-plainMeal.hp===2&&meal.focus===Math.min(maxFocus(meal),plainMeal.focus+2)&&plainMeal.fatigue-meal.fatigue===1,'actual extra recovery '+JSON.stringify([meal.hp,plainMeal.hp,meal.focus,plainMeal.focus,meal.fatigue,plainMeal.fatigue]));
+check(play(meal,cmd(cozy,'meal',12))===meal,'stale revision blocked');
+let rested=step(cozy,cmd(cozy,'sleep',11)),ordinary=step(open,cmd(open,'sleep',11));
+check(rested.time===cozy.time+5&&ordinary.time===open.time+6&&rested.fatigue===0,'actual duration');
+check(saveAdventure(rested,null)==='saved','save');
+let recovered=loadAdventures().find(x=>x.id===rested.id);check(recovered.time===rested.time&&comfort(recovered,'sleep',11).cozy,'save continuity');
+let current=make('comfort-ui');
+const root=createRoot(document.querySelector('main'));
+function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[0]} send={a=>{const old=current;current=play(current,a);render();return old!==current}}/>)}
+window.model=()=>({hp:current.hp,focus:current.focus,time:current.time,ration:current.goods.ration,fatigue:current.fatigue});
+render();
+`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
+ if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{padding:8px;max-width:900px;margin:auto}button{margin:3px;padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'});
+ return existsSync(path)?r.fulfill({path}):r.abort();});
+ await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addScriptTag({content:outputFiles[0].text});
+ await p.locator('[data-household-life]').waitFor();
+ await p.locator('[data-plot="10"]').tap();
+ await p.getByRole('button',{name:'ここから試し歩き'}).tap();
+ await p.locator('[data-door-toggle]').tap();
+ await p.locator('[data-yard-walk="1"]').tap();
+ await p.locator('[data-household-service="sleep"]').waitFor();
+ assert.equal(await p.locator('[data-plot="11"][data-household-plot="true"]').count(),1);
+ await p.locator('[data-room-comfort="2"]').waitFor();
+ await p.locator('[data-door-toggle]').tap();
+ await p.locator('[data-room-comfort="3"]').waitFor();
+ assert.match(await p.locator('[data-household-service="sleep"]').innerText(),/5h/);
+ await p.locator('[data-yard-light-mode="night"]').tap();
+ await p.locator('[data-room-comfort="3"]').waitFor();
+ await p.locator('[data-yard-light-mode="auto"]').tap();
+ if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.locator('[data-household-life]').screenshot({path:process.env.SHOTS+'/comfort-bed-'+width+'.png'});await p.locator('[data-yard-view] image').evaluateAll(imgs=>Promise.all(imgs.map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));await p.locator('[data-yard-view]').screenshot({path:process.env.SHOTS+'/comfort-yard-'+width+'.png'});}
+ await p.locator('[data-yard-walk="1"]').tap();
+ await p.locator('[data-household-service="meal"]').waitFor();
+ if(process.env.SHOTS)await p.locator('[data-household-life]').screenshot({path:process.env.SHOTS+'/comfort-meal-'+width+'.png'});
+ const before=await p.evaluate(()=>window.model());
+ await p.locator('[data-household-service="meal"]').tap();
+ await p.waitForFunction(n=>window.model().ration===n,before.ration-1);
+ await p.locator('[data-household-service="sleep"]').tap();
+ await p.waitForFunction(n=>window.model().time===n,before.time+6);
+ assert.equal((await p.evaluate(()=>window.model())).fatigue,0);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.deepEqual(errors,[]);
+ await p.close();console.log('Room comfort '+width+'x'+height+' passed');
+}}finally{await browser.close();}

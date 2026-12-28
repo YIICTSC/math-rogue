@@ -42,6 +42,7 @@ import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } fro
 import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
+import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
 import { MECHANISMS, circuitAt, historyTitle, ruinLayout } from './ruinSystems';
@@ -843,6 +844,7 @@ export default function DelveView({
                 {t(['仲間', 'Party', 'なかま'])} · {s.followers.length + 1}/{MAX_PARTY_SIZE}
               </h3>
               <CombatParty s={s} t={t} showStats={statsFromMenu} />
+              <CompanionRescuePanel s={s} t={t} send={send} busy={animating} />
               <div className="sa-inline">
                 {!manual && (
                   <button

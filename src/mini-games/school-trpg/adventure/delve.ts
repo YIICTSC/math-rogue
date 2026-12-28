@@ -17,6 +17,7 @@ import { TECHNIQUES, techniqueFor, techniqueReady, trainWeapon, type TechniqueId
 import { forgeGear } from './inventory';
 import { eatDish, useSupply } from './life';
 import { companionParameters, companionTurn, formParty, targetOfEnemy } from './party';
+import { rescueCompanion } from './companionRescue';
 import { expeditionThreat } from './expeditions';
 import { changeStanding, standing } from './factions';
 import { applyField, findDevice } from './frontierActions';
@@ -747,8 +748,8 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   }
 }
 
-function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false) {
-  companionTurn(s, battle, events, negotiate);
+function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string) {
+  companionTurn(s, battle, events, negotiate, skipAlly);
   if (battle.enemies.every((foe) => foe.hp <= 0)) completeEncounter(s, 'fight');
   else enemyRound(s, d, battle, events);
 }
@@ -1114,6 +1115,11 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if (action.type === 'rescue-companion') {
+      if (!rescueCompanion(s, action.id, action.revision, events)) return false;
+      finishTurn(s, d, d.encounter, events, false, action.id);
+      return true;
+    }
     if (action.type === 'tactical-step' && canTacticalStep(s, action.cell)) {
       const battle = d.encounter;
       const from = actingPoint(s, battle);

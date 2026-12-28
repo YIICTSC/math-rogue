@@ -130,13 +130,14 @@ export function companionTurn(
   battle: Encounter,
   events?: BattleEvent[],
   negotiate = false,
+  skipAlly?: string,
 ) {
   const party = battleParty(s, battle);
   const floor = battle.tactics ? fieldFloor(s) : null;
   if (battle.tactics && floor) battle.tactics.party ??= partyPositions(s, battle, floor);
   const linked = borrowedCreature(battle);
   for (const ally of party) {
-    if (ally.hp <= 0 || s.frontier.orders[ally.id] === 'hold') continue;
+    if (ally.hp <= 0 || ally.id === skipAlly || s.frontier.orders[ally.id] === 'hold') continue;
     const targets = battle.enemies.flatMap((foe, index) =>
       foe.hp > 0 && index !== linked ? [index] : [],
     );

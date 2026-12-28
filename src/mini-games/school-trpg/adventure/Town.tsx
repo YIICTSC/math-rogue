@@ -1,3 +1,4 @@
+import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
 import {FestivalPanel} from './FestivalPanel';
@@ -9,6 +10,7 @@ import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
 import {dailyCache,cacheHours,cacheRecord} from './cacheTrail';
 import {routeRecord,routeSurvey,routeAnswers,ROUTE_SURVEYS} from './routeSurvey';
+import {rareRecord,rareSite,nextRareWindow,rareYield,rareRecovery,RARE_PATCHES} from './rareHarvest';
 import {dailyShelter,SHELTERS,shelterRecord,shelterTrailHere,shelterPlan,shelterDiscount,preparedShelterRoute} from './shelter';
 import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
@@ -76,7 +78,7 @@ import { BLUEPRINT_IDS, BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL
 import { FACTIONS, favorAvailable, residentFaction, standing, standingName } from './factions';
 import type { FieldView } from './FrontierPanel';
 import { FOLLOWER_ORDERS, type FollowerOrder } from './frontierContent';
-import { ROUTE_BY_ID, seasonAt } from './journeyContent';
+import { ROUTE_BY_ID, seasonAt, SEASONS } from './journeyContent';
 import { regionalMastery } from './journeyState';
 import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
 import { gearName, SLOT_IDS } from './inventory';
@@ -667,16 +669,24 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const shelterOptions=shelterPlan(s);
  const cacheLast=cacheRecord(s),cache=React.useMemo(()=>dailyCache(s),[field,dayAt(s.time),cacheLast]);
  const [showCache,setShowCache]=useState(false);
+ const rareLast=rareRecord(s),rarePatch=RARE_PATCHES[biome];
+ const rare=React.useMemo(()=>rareSite(s),[field,dayAt(s.time),rareLast,s.frontier.rules.weather,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.followers,s.surfaceClears,s.ecologyTrail,s.travelerTrail,s.shelterTrail,s.surfaceTrip]);
+ const nextRare=nextRareWindow(s);
+ const [showRare,setShowRare]=useState(false);
+ const rarePanel=React.useRef<HTMLElement>(null);
+ React.useEffect(()=>{if(showRare)rarePanel.current?.scrollIntoView({block:'nearest'});},[showRare]);
+ const openRare=()=>{if(!rare)return;if(cell!==rare.cell||route.length){walkTo(rare.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRare(true);};
+
  const surveyLast=routeRecord(s);
  const survey=React.useMemo(()=>routeSurvey(s),[field,dayAt(s.time),surveyLast,cacheLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,s.followers,s.surfaceClears]);
  const [showRouteSurvey,setShowRouteSurvey]=useState(false);
  const routeSurveyPanel=React.useRef<HTMLElement>(null);
  React.useEffect(()=>{if(showRouteSurvey)routeSurveyPanel.current?.scrollIntoView({block:"nearest"});},[showRouteSurvey]);
- const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
+ const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowRare(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
 
- const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
+ const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
 
- const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
+ const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
 
  const travelerLast=travelerRecord(s),travelerReturn=travelerTrailHere(s);
  const freshTraveler=React.useMemo(()=>dailyTraveler(s),[field,dayAt(s.time),travelerLast?.through,s.followers]);
@@ -686,7 +696,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const priorEcology=ecologyTrailHere(s);
  const traveler=travelerDone||priorEcology?.cell===freshTraveler?.cell?null:freshTraveler;
  const travelerSpot=travelerDone?{...travelerDone,tale:TRAVELER_TALES[biome][travelerDone.variant],resident:residentsAt(travelerDone.origin).find(r=>r.role===travelerDone.role)!}:traveler;
- const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
+ const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
 
  const ecologyLast=ecologyRecord(s);
  const freshEcology=React.useMemo(()=>dailyEcology(s),[field,dayAt(s.time),ecologyLast?.through,s.frontier.skills]);
@@ -694,7 +704,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
- const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
+ const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
@@ -708,7 +718,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
   if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false)}
+  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false)}
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -754,7 +764,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const site={name:t(landmark.name),tile:landmarkCell(s)};
  const record=s.fieldwork.landmarks?.[biome];
  const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
- const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowRouteSurvey(false);setShowLandmark(true);};
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowRare(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowRouteSurvey(false);setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -803,6 +813,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
  {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
  {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
+ {rare?<button type="button" data-rare-route={rare.cell} onClick={openRare} style={{borderColor:'#e9d69f'}}>{t(rarePatch.title)} · {t(['希少な採集','Rare harvest','めずらしい さいしゅう'])}</button>:
+ <small data-rare-window="" style={{color:'#decf9c'}}>{t(rarePatch.title)} · {rareLast&&rareLast.recovery>dayAt(s.time)?t(['再生中','Recovering','さいせいちゅう']):t(['採集時期','Harvest window','さいしゅうの じき'])}：{t(SEASONS[rarePatch.season].name)}{' · '+t(BIOMES[biome].weather[rarePatch.weather])}{nextRare!==null?' · '+t(['次：第','Next: day ','つぎ：'])+nextRare+t(['日','','にち']):''}</small>}
  {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
  {surveyLast?.phase==='ready'&&!survey&&<small>{t(['測量記録の報告先：','Survey report destination: ','ほうこくさき：'])}{t(townAt(surveyLast.place).name)}</small>}
  {surveyLast?.phase==='done'&&<small data-route-survey-complete="">{t(['地域の測量完了 ✓','Regional survey complete ✓','そくりょう かんりょう ✓'])}</small>}
@@ -875,6 +887,12 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    </g>
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
+ </g>}
+ {rare&&inView(rare.cell)&&<g data-rare-marker={biome} role="button" tabIndex={0} aria-label={t(rarePatch.title)} transform={'translate('+point(rare.cell).x+' '+point(rare.cell).y+')'} style={{cursor:'pointer'}} onClick={openRare} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRare()}}}>
+  <ellipse rx={36} ry={15} fill="#e9d69f28" stroke="#e9d69f" strokeWidth={2} strokeDasharray="3 3"/>
+  <svg x={cell===rare.cell?-rarePatch.size*.95:-rarePatch.size/2} y={-rarePatch.anchor*rarePatch.size} width={rarePatch.size} height={rarePatch.size} viewBox="0 0 1 1" overflow="hidden">
+    <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(rarePatch.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
+  </svg><path d="M0 -83L4 -75L12 -73L4 -69L0 -61L-4 -69L-12 -73L-4 -75Z" fill="#fff0b5" stroke="#726146" strokeWidth={1.5}/>
  </g>}
  {survey&&inView(survey.cell)&&<g data-route-survey-marker={survey.stage} role="button" tabIndex={0} aria-label={t(ROUTE_SURVEYS[biome])} transform={'translate('+point(survey.cell).x+' '+point(survey.cell).y+')'} style={{cursor:'pointer'}} onClick={openRouteSurvey} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRouteSurvey()}}}>
   <ellipse rx={35} ry={15} fill="#78d6df33" stroke="#78d6df" strokeDasharray="5 3" strokeWidth={2}/>
@@ -965,6 +983,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <button type="button" data-traveler-choice="guide" onClick={()=>send({type:'traveler',cell,event,day:traveler.day,choice:'guide'})}>{t(['道を一緒に確認','Check the route together','みちを かくにん'])} · {t(['親密度','Trust','しんらい'])} +1 · 2h</button>
   </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
   {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
+ </section>}
+ {showRare&&rare&&cell===rare.cell&&!route.length&&<section ref={rarePanel} data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
+  <div className="sa-section-row"><h3><Sparkles size={18}/> {t(rarePatch.title)}</h3><button type="button" onClick={()=>setShowRare(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+  <div style={{display:'flex',alignItems:'center',gap:8}}><svg aria-hidden="true" width={82} height={82} style={{flexShrink:0}} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(rarePatch.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg><div><p>{t(rarePatch.story)}</p><small>{t(seasonAt(s.time).name)} · {t(weatherAt(s.location,s.time))}</small></div></div>
+  <p>{t(['採集量と、資源が再び採れるまでの期間を選ぼう。生息環境は残す。','Choose how much to collect and how long the patch needs to recover. Leave the habitat intact.','とる りょうと もとに もどる ひにちを えらぼう。'])}</p>
+  <div style={{display:'grid',gap:6}}>{(['careful','full'] as const).map(choice=><button key={choice} type="button" data-rare-choice={choice} onClick={()=>{send({type:'rare-harvest',cell,day:rare.day,choice});setShowRare(false)}}>{choice==='careful'?t(['少量採集','Light harvest','すこし とる']):t(['多めに採集','Large harvest','おおめに とる'])} · {t(GOODS[rarePatch.good].name)} +{rareYield(choice)} · {choice==='careful'?1:2}h · {t(['再生','Recovery','さいせい'])} {rareRecovery(choice)}{t(['日',' days','にち'])}</button>)}</div>
+  {rareLast&&<small>{t(['地域の希少採集記録','Regional harvest record','ちいきの さいしゅう きろく'])} {rareLast.visits}</small>}
  </section>}
  {showRouteSurvey&&survey&&cell===survey.cell&&!route.length&&<section ref={routeSurveyPanel} data-route-survey-panel={survey.stage} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #78d6df',background:'#203a42'}}>
   <div className="sa-section-row"><h3><Compass size={18}/> {t(ROUTE_SURVEYS[biome])}</h3><button type="button" onClick={()=>setShowRouteSurvey(false)}>{t(['閉じる','Close','とじる'])}</button></div>
@@ -1828,6 +1853,8 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
   const memory = residentStory(s, subject);
   const dailyMoments = friend?.dailyMoments ?? 0;
   const currentMoment = residentMoment(subject,s.time);
+  const wish = residentWish(s.location,subject);
+  const promise = friend?.wish;
   const affiliation = residentFaction(s.location, subject);
   const faction = FACTIONS[affiliation];
   const influence = standing(s, affiliation);
@@ -1941,6 +1968,30 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
                 <small>{t(COMPANION_ROLES[subject.role].copy)}</small>
               </button>
             </div>
+            <section className="sa-memory" data-resident-wish>
+              <h3>{t(['ささやかな願い','A little wish','ささやかな ねがい'])} · {t(wish.title)}</h3>
+              {promise?.completedAt!==undefined ? (
+                <>
+                  <strong className="sa-gold" data-wish-complete>{t(['約束をかなえた','Wish fulfilled','やくそくを かなえた'])}</strong>
+                  <p>{t(wish.success)}</p>
+                </>
+              ) : promise || wishReady(friend) ? (
+                <>
+                  <p>{t(wish.ask)}</p>
+                  <div className="sa-inline" style={{flexWrap:'wrap'}}>
+                    {wish.costs.map(([id,n])=><small key={id} data-wish-good={id} className={s.goods[id]>=n?'sa-gold':''}>{t(GOODS[id].name)} {s.goods[id]}/{n}</small>)}
+                  </div>
+                  {promise ? <button type="button" data-wish-deliver disabled={!routine.working||promise.acceptedAt>=s.time||!wishHasGoods(s.goods,wish)}
+                    onClick={()=>send({type:'resident-wish',id:subject.id,operation:'deliver',revision:s.revision})}
+                  >{t(['仕事場で手渡す','Deliver at their workplace','しごとばで てわたす'])} · {t(['親しさ','Trust','したしさ'])} +2</button>:
+                    <button type="button" data-wish-promise disabled={!routine.present}
+                    onClick={()=>send({type:'resident-wish',id:subject.id,operation:'promise',revision:s.revision})}
+                    >{t(['手伝う約束をする','Promise to help','てつだう やくそくを する'])}</button>}
+                  {promise&&!routine.working&&<small>{t(['仕事の時間に届けてください。','Return during their working hours.','しごとの じかんに とどけてください。'])}</small>}
+                </>
+              ) : <p className="sa-hint">{t(['親しさ4と日々のひとこまで、願いを打ち明けてくれます。','At Trust 4 and one recorded everyday moment, they share a wish.','したしさ4と ひびの ひとこまで、ねがいを はなしてくれます。'])}</p>}
+              {(promise||wishReady(friend))&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
+            </section>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />
               <div>

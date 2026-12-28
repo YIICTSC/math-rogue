@@ -1,3 +1,5 @@
+import {RoomComfortView} from './RoomComfortView';
+import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS} from './roomComfort';
 import type {Adventure,Garden} from './state';
 import type {Local,Send} from './ui';
 import {householdSpots,HOUSEHOLD_BED,HOUSEHOLD_TABLE} from './household';
@@ -16,11 +18,11 @@ export function HouseholdPanel({s,home,walker,t,send}:{s:Adventure;home:Garden;w
  {walker===null?<small>{t(['試し歩きで利用できます。','Available during test walk.','ためしあるきで つかえるよ。'])}</small>:!here.length?<small>{t(['家具の使える場所に移動しよう。','Move to a usable spot beside the furniture.','かぐの そばに いこう。'])}</small>:null}
  {!!spots.length&&<small style={{display:'block'}}>{t(['利用位置（黄色）','Usable plots (yellow)','つかえる マス（きいろ）'])} · {Array.from(new Set(spots.map(p=>{const {x,y}=cellXY(p.cell);return (x+1)+','+(y+1)}))).join(' / ')}</small>}
  <div className="sa-inline">
- {here.map(p=><button key={p.service+'-'+p.furniture} type="button" data-household-service={p.service}
+ {here.map(p=>{const comfort=roomComfort(home,p,s.time);return <div key={p.service+'-'+p.furniture} style={{minWidth:0,flex:'1 1 220px'}}><button type="button" data-household-service={p.service}
  disabled={p.service==='meal'&&(!s.goods.ration||!canEat(s))}
  onClick={()=>send({type:'household',service:p.service,cell:p.cell,room:p.room,furniture:p.furniture,town:addressKey(s.location),revision:s.revision})}>
- {p.name&&p.name+' · '}{p.service==='sleep'?t(['寝台で休む','Rest in bed','ベッドで やすむ'])+' · 6h':t(['食卓で食事','Dine at table','しょくたくで たべる'])+' · '+t(['弁当','Ration','べんとう'])+' −1 ('+s.goods.ration+') · 1h'}
- </button>)}
+ {p.name&&p.name+' · '}{p.service==='sleep'?t(['寝台で休む','Rest in bed','ベッドで やすむ'])+' · '+(comfort.cozy?COMFORT_REST_HOURS:ORDINARY_BED_HOURS)+'h':t(['食卓で食事','Dine at table','しょくたくで たべる'])+' · '+t(['弁当','Ration','べんとう'])+' −1 ('+s.goods.ration+') · 1h'}
+ </button><RoomComfortView comfort={comfort} t={t}/></div>})}
  </div>
  <small>{t(['寝台：全回復・疲労0・通常休息より2時間短縮。食卓：宿と同じ回復、HP+10／集中+6／疲労−5。','Bed: full recovery, fatigue cleared, two hours faster than ordinary rest. Table: inn meal recovery, HP+10 / Focus+6 / Fatigue−5.','ベッド：ぜんかいふく、ひろう0、2じかん はやい。しょくたく：HP+10／しゅうちゅう+6／ひろう−5。'])}</small>
  </div>

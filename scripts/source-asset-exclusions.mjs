@@ -25,6 +25,8 @@ export const sourceAssetFiles = [
   'sprites/frontier-quarter/codex/cx-000009.png',
   'sprites/frontier-quarter/codex/cx-000010.png',
   'sprites/frontier-quarter/codex/cx-000011.png',
+  'sprites/frontier-quarter/codex/cx-000012.png',
+  'sprites/frontier-quarter/codex/cx-000013.png',
   'sprites/furai-sfc-v2-armor1-source.webp',
   'sprites/furai-sfc-v2-armor2-source.webp',
   'sprites/furai-sfc-v2-effects-source.webp',

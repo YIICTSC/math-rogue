@@ -118,6 +118,7 @@ export type Friend = {
   memories?: number;
   bondDay?: number;
   dailyMoments?: number;
+  wish?: import('./residentWishes').ResidentWishRecord;
   creature?: number;
 };
 export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[] };
@@ -139,6 +140,7 @@ export type Encounter = {
   guardian: boolean;
   guardianCountered?:true;
   research?:BattleResearch;
+  rescueUsed?: true;
   bound: boolean;
   turn: number;
   enemies: Enemy[];
@@ -282,6 +284,7 @@ export type Action =
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
+  | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver'; revision: number }
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
@@ -326,12 +329,14 @@ export type Action =
   | import('./shelter').ShelterAction
   | import('./cacheTrail').CacheAction
   | import('./routeSurvey').RouteSurveyAction
+  | import('./rareHarvest').RareHarvestAction
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }
   | { type: 'combat'; move: CombatMove; target: number }
-  | { type: 'auto-combat'; target: number };
+  | { type: 'auto-combat'; target: number }
+  | { type: 'rescue-companion'; id: string; revision: number };
 
 export function worldCode(input: string) {
   return input
