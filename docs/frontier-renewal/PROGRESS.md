@@ -248,3 +248,5 @@ CI [52232505002](https://github.com/YIICTSC/math-rogue/actions/runs/52232505002)
 
 ## 育苗トレーと収穫委任
 勤務中で信頼4以上の非同行の友達に1Gで成熟分を一括委任。配達と1日の仕事枠を共有し、手動収穫は従来どおり1時間・経験値あり。既存dispatchDayとトレーを使用。素材c298357b据え置き。scripts/test-frontier-delve.mjs に部分収穫、所持金不足、配達との両順序、4画面の委任操作を追加。次は工房の受注加工。
+
+CI [52234741822](https://github.com/YIICTSC/math-rogue/actions/runs/52234741822) 2abf885f 成功。Chromium 568×320・390×844・844×390・1200×850、育苗トレーの手動収穫、売却、時刻・友達・成熟状態を設定して委任、回収を確認。[庭の実画面](views/farm-shift.jpg)。実機未確認。
