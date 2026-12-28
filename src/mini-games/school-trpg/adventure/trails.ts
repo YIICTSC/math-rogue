@@ -39,3 +39,35 @@ export function trailRoute(biome:Biome,start:number,goal:number){
  }
  return [];
 }
+
+export function shorePath(biome:Biome,x:number,y:number){
+ const {road,pond,trees}=trails[biome];
+ const seen=new Set([...road,...pond,...trees]);
+ const queue=road.map(i=>[i]);
+ const banks:number[][]=[];
+ for(const path of queue){
+  if(path.length>=4)continue;
+  const i=path[path.length-1];
+  for(const j of [i-5,i+5,i-1,i+1]){
+   if(j<0||j>=25||!beside(i,j)||seen.has(j))continue;
+   seen.add(j);
+   const next=[...path,j];
+   if(pond.some(k=>beside(j,k)))banks.push(next);
+   else queue.push(next);
+  }
+ }
+ return banks[Math.abs(Math.imul(x,73856093)^Math.imul(y,19349663))%banks.length]??[];
+}
+export function routePreview(current:{x:number;y:number},goal:{x:number;y:number}){
+ const steps:string[]=[];
+ let {x,y}=current;
+ while(steps.length<4){
+  const dx=goal.x-x,dy=goal.y-y;
+  if(!dx&&!dy)break;
+  if(Math.abs(dx)>Math.abs(dy))x+=Math.sign(dx);
+  else y+=Math.sign(dy);
+  if(Math.abs(x-current.x)>2||Math.abs(y-current.y)>2)break;
+  steps.push(x+','+y);
+ }
+ return steps;
+}

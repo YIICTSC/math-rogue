@@ -1,4 +1,4 @@
-import {trails,trailRoute,trailPoint,beside,shoreline,footpath} from './trails';
+import {shorePath,routePreview,trails,trailRoute,trailPoint,beside,shoreline,footpath} from './trails';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -405,6 +405,46 @@ function TradeList({state:s,t,send}:PanelProps){
             </div>);
 }
 
+function FacilityRoom({inn,portrait,activate,label,night}:{night:boolean;inn:boolean;portrait:string;activate:()=>void;label:string}){
+ const root='sprites/frontier-quarter/codex/webp/';
+ const cells=Array.from({length:25},(_,i)=>i).sort((a,b)=>a%5+Math.floor(a/5)-b%5-Math.floor(b/5));
+ const at=(i:number)=>'translate('+(214+40*(i%5-Math.floor(i/5)))+' '+(90+20*(i%5+Math.floor(i/5)))+')';
+ const furniture:Record<number,[number,number,number]>=inn
+   ?{0:[49,92,1],2:[46,134,0],10:[45,125,0],19:[66,60,1],20:[54,74,1]}
+   :{0:[51,98,0],2:[40,81,1],4:[49,94,1],10:[45,120,0],15:[42,99,0],19:[65,68,0]};
+ return <svg data-room={inn?'inn':'market'} viewBox="0 0 428 286" style={{width:'100%',maxHeight:'36dvh',display:'block'}}>
+  <defs><image id="room-kit" href={assetUrl(root+'buildkit.webp')} width={1254} height={1254}/></defs>
+  {cells.map(i=><g key={i} transform={at(i)}>
+    <svg x={-41} y={-25} width={82} height={46} viewBox={inn?'30 104 274 169':'30 417.5 274 169'} preserveAspectRatio="none"><use href="#room-kit"/></svg>
+    {(i<5||i%5===0)&&<g transform={i<5?'translate(19 -12)':'translate(-19 -12) scale(-1 1)'}>
+      <svg x={-40} y={-62} width={80} height={82} viewBox="347.5 26 245 285" preserveAspectRatio="none"><use href="#room-kit"/></svg>
+    </g>}
+  </g>)}
+  {cells.map(i=>{
+   if(i===17)return <svg key={i} x={129} y={109} width={90} height={90} viewBox="1 1 1 1" overflow="hidden">
+     <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+portrait+'.webp')}/>
+   </svg>;
+   if(!furniture[i])return null;
+   const [n,size,d]=furniture[i];
+   const action=i===(inn?2:10);
+   return <g key={i} transform={at(i)} role={action?'button':undefined} tabIndex={action?0:undefined}
+     aria-label={action?label:undefined} style={{cursor:action?'pointer':undefined}} onClick={action?activate:undefined}
+     onKeyDown={e=>{if(action&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}}}>
+    <svg x={-size/2} y={-size*.78} width={size} height={size} viewBox={d+' 0 1 1'} overflow="hidden">
+      <image width={2} height={2} href={assetUrl(root+'wataame/wt-'+String(n).padStart(6,'0')+'.webp')}/>
+    </svg>
+   </g>
+  })}
+ {night&&<g pointerEvents="none">
+   <defs><radialGradient id="innNight" gradientUnits="userSpaceOnUse" cx="174" cy="150" r="180">
+    <stop stopColor="#ffc052" stopOpacity=".36"/><stop offset=".35" stopColor="#ef9137" stopOpacity=".14"/>
+    <stop offset="1" stopColor="#101435" stopOpacity=".5"/>
+   </radialGradient></defs>
+   <path d="M214 70 414 170 214 270 14 170Z" fill="url(#innNight)"/>
+ </g>}
+ </svg>;
+}
+
 function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  const [shop,open]=useState<'inn'|'market'|null>(null);
  const [x,step]=useState(240);
@@ -430,6 +470,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
    },55);
    return ()=>window.clearInterval(timer);
  },[target,x]);
+ const services=React.useRef<HTMLDivElement>(null);
  const [slept,rested]=useState(false);
  const inn=t(['月灯りの宿','Moonlit Inn','つきあかりの やど']);
  const trade=t(['交易所','Trading post','こうえきじょ']);
@@ -468,19 +509,27 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <div className="sa-inline"><button type="button" onClick={()=>approach('market')}>{trade}</button>
  <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button></div>
  </>}
+ {shop&&<FacilityRoom night={hourAt(s.time)>=18||hourAt(s.time)<6} inn={shop==='inn'} portrait={s.character.portrait}
+   label={shop==='inn'?t(['宿泊料金を見る','See room rate','りょうきんを みる']):t(['商品を見る','Browse goods','しょうひんを みる'])}
+   activate={()=>services.current?.scrollIntoView({block:'nearest'})}/>}
+ <div ref={services}>
  {shop==='market'&&<TradeList state={s} send={send} t={t}/>}
  {shop==='inn'&&<>
  <p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
  <button type="button" data-sleep="" disabled={s.gold<7} onClick={()=>{if(send({type:'rest',rest:'inn'}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · 7 G · 8h</button>
  <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):s.gold<7?t(['所持金不足','Not enough gold','おかねが たりない']):null}</p>
  </>}
+ </div>
  </section>
 }
 
-function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:boolean}){
+function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
  const [cell,move]=useState(event?2:12);
  const [prior,report]=useState<Goods|null>(null);
- const loot=prior?GOOD_IDS.filter(id=>s.goods[id]>prior[id]).map(id=>t(GOODS[id].name)+' +'+(s.goods[id]-prior[id])).join(' · '):'';
+ const loot=prior?GOOD_IDS.flatMap(id=>{
+   const amount=s.goods[id]-prior[id];
+   return amount>0?[t(GOODS[id].name)+' +'+amount]:[];
+ }).join(' · '):'';
  const ready=(s.lastGather?.time??s.time)+4;
  const timeLabel=(time:number)=>t(['第'+dayAt(time)+'日','Day '+dayAt(time),dayAt(time)+'にちめ'])+' '+hourAt(time)+':00';
  const biome=townAt(s.location).biome;
@@ -537,8 +586,15 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  </section>;
  const activity=pond.some(adjacent)?'fish':trees.some(adjacent)?'forage':'gather';
  const task=ACTIVITIES[activity];
+ const localGood=BIOMES[biome].local;
+ const exits=[cell<5,cell%5===4,cell>=20,cell%5===0];
+ const collect=(kind:'gather'|'forage'|'fish')=>{
+   if(route.length||!canActivity(s,kind))return;
+   const snapshot={...s.goods};
+   if(send({type:'life',activity:kind}))report(snapshot);
+ };
  return <section className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
- <div className="sa-section-row"><h2>{event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
+ <div className="sa-section-row"><h2>{t(townAt(s.location).name)} · {event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
  <button type="button" data-leave-trail="" onClick={leave}>{t(['地図へ戻る','Back to map','ちずへ もどる'])}</button></div>
  <svg data-trail={cell} viewBox="0 0 480 326" style={{display:'block',width:'100%',maxHeight:'55dvh',background:'#122c31',touchAction:'manipulation'}}>
  <defs>
@@ -553,7 +609,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  <path d={shoreline(pond)} fill="white" filter="url(#trail-soft)"/>
  </mask>
  <mask id="trail-road" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
- <path d={footpath(road)} strokeLinejoin="round" strokeLinecap="round" stroke="white" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
+ <path d={footpath(road)+' '+footpath(shorePath(biome,s.location.x,s.location.y))} strokeLinejoin="round" strokeLinecap="round" stroke="white" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
  </mask>
  </defs>
  <g clipPath="url(#trail-land)">
@@ -575,30 +631,37 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const size=hero?82:prop===73?58:prop===75?84:106;
  const anchor=prop===69 ? 0.861 : prop===73 ? 0.734 : prop===71 ? 0.797 : prop ? 0.781 : null;
  const dir=hero?face:i%4;
- return <svg key={i} x={x-size/2} y={anchor?y-size*anchor:y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
+ return <g key={hero?'player':i} style={{transform:'translate('+x+'px,'+y+'px)',transition:hero&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
+ <svg x={-size/2} y={anchor?-size*anchor:-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
  opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  {hero&&<image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
    x={dir%2-stride} y={Math.floor(dir/2)-dir} width={4} height={4}
    href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
  <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
- </svg>})}
+ </svg></g>})}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
  </svg>
- <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>{
- const snapshot={...s.goods};
- if(send({type:'life',activity}))report(snapshot);
- }}>{t(task.name)} · {activityHours(s,task.hours)}h</button>
+ <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
+ {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
+ {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
+ {activity==='fish'&&trees.some(adjacent)&&<button type="button" disabled={!!route.length||!canActivity(s,'forage')} onClick={()=>collect('forage')}>{t(ACTIVITIES.forage.name)} · {activityHours(s,ACTIVITIES.forage.hours)}h</button>}
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <small>{timeLabel(s.time)}</small>
+ {route.length===0&&exits.map((active,i)=>{
+  const next=atOffset(s.location,i);
+  return active&&<button type="button" key={i} data-exit-road={i} onClick={()=>cross(i)}>
+    {t(DIRECTIONS[i])} · {t(townAt(next).name)} · {travelHours(s,next)}h
+  </button>
+ })}
  </div>
  {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active" style={{display:"flex",flexWrap:"wrap",gap:"4px 12px"}}>
    <strong>{t(mealRecipe(meal.id).name)} · {meal.until-s.time}h</strong>
@@ -656,12 +719,19 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
   const dx=selected.x-location.x,dy=selected.y-location.y;
   const turn=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
   const nextStop=atOffset(location,turn);
+  const preview=guide?routePreview(location,selected):[];
   const gate = worldCode(code);
   const ownWorld = realmName(location.world);
   const currentRealmTownCount = Object.values(s.knownTowns).filter(
     (place) => place.world === location.world,
   ).length;
-  if(trail)return <Trail state={s} send={send} t={t} leave={()=>enterTrail(null)} event={trail==='event'}/>;
+  if(trail)return <Trail key={addressKey(location)} cross={dir=>{
+    const next=atOffset(location,dir);
+    if(travel(dir)){
+      setDetail(null);
+      enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
+    }
+  }} state={s} send={send} t={t} leave={()=>enterTrail(null)} event={trail==='event'}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">
@@ -685,6 +755,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
           {cells.map((cell) => {
             const key = addressKey(cell);
             const here = sameAddress(cell, location);
+            const sequence=preview.indexOf(cell.x+','+cell.y)+1;
             const rumored = Boolean(s.frontier.rumors[key]);
             const known = here || Boolean(s.knownTowns[key]) || rumored;
             const near = Math.abs(cell.x - location.x) + Math.abs(cell.y - location.y) === 1;
@@ -709,7 +780,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 type="button"
                 key={key}
                 className={nearby?'sa-town-piece':'sa-map-tile'}
-                style={{...(guide?.distance && sameAddress(nextStop,cell)?{outline:'3px solid #f7d77d',outlineOffset:'-3px'}:{}),...nearby?{
+                style={{...(sequence?{outline:sequence===1?'3px solid #f7d77d':'2px dashed #9cdcca',outlineOffset:'-3px'}:{}),...nearby?{
                   left:(50+31*((cell.x-location.x)-(cell.y-location.y)))+'%',
                   top:(50+24*((cell.x-location.x)+(cell.y-location.y)))+'%',
                 }:{}}}

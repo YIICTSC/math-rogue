@@ -1,4 +1,12 @@
 import './frontier-webp.mjs';
+async function reportRoom(p,name){
+ const room=p.locator('[data-room="'+name+'"]');
+ await room.waitFor();
+ await room.evaluate(el=>Promise.all(Array.from(el.querySelectorAll('image'),node=>{
+   const img=new Image();img.src=node.href.baseVal;return img.decode();
+ })));
+ await reportView(name,room);
+}
 async function reportView(name,element){
  if(process.env.GITHUB_ACTIONS!=='true')return;
  const jpg=await element.screenshot({type:'jpeg',quality:82});
@@ -342,6 +350,7 @@ try {
   const [money,,time]=await p.evaluate(()=>window.wallet());
   if(width===1200)await p.emulateMedia({reducedMotion:'no-preference'});
   await p.locator('[data-market-stall]').tap();
+  if(width===1200)await reportRoom(p,'market');
   const grain=p.locator('[data-good="grain"]');
   await grain.getByRole('button',{name:/買う/}).tap();
   const [spent,qty]=await p.evaluate(()=>window.wallet());
@@ -354,6 +363,7 @@ try {
   await p.locator('[data-walker="195"]').waitFor();
   if(width===1200)await reportView('walk',p.locator('[data-plaza]'));
   await p.locator('[data-inn]').tap();
+  if(width===1200)await reportRoom(p,'inn');
   await p.locator('[data-sleep]').tap();
   assert.deepEqual(await p.evaluate(()=>window.wallet()),[paid-7,0,time+8]);
   await back.tap();
@@ -361,6 +371,10 @@ try {
   await back.tap();
   await p.locator('[data-trail="2"]').waitFor();
   assert.match(await p.locator('[data-trail-meal]').innerText(),/12h/);
+  const departure=await p.evaluate(()=>window.wallet()[2]);
+  await p.locator('[data-exit-road="0"]').tap();
+  await p.waitForFunction(t=>window.wallet()[2]>t,departure);
+  await p.locator('[data-leave-trail]').tap();
   // Place the player at fixtures; use real UI and transition logic for each interaction.
   await p.reload();
   for(const name of ['adventure','frontierLayout','frontierCombat'])await p.addStyleTag({path:dir+'/'+name+'.css'});

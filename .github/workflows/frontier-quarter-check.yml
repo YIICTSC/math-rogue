@@ -31,6 +31,22 @@ jobs:
             public/sprites/frontier-quarter/wataame
       - run: python -m pip install Pillow
       - run: python scripts/frontier-proofs.py
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run server:build
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -49,5 +65,3 @@ jobs:
       - run: node scripts/test-school-trpg-adventure.mjs
       - run: node scripts/test-frontier-delve.mjs
       - run: node scripts/test-frontier-quarter.mjs
-      - run: pnpm run build
-      - run: pnpm run server:build
