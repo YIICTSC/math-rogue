@@ -103,6 +103,7 @@ export type Garden = {
   apiary?: import('./apiary').ApiaryCycle;
   hens?: import('./livestock').Hens;
   artisanOrder?: import('./artisanOrders').ArtisanProgress;
+  crops?: import('./crops').Crop[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
 export type Friend = {
@@ -132,6 +133,7 @@ export type Ally = { id: string; hp: number; max: number; braced?: boolean };
 export type Encounter = {
   cell: number;
   guardian: boolean;
+  guardianCountered?:true;
   bound: boolean;
   turn: number;
   enemies: Enemy[];
@@ -215,6 +217,7 @@ export type Adventure = {
   landmarkTrail?: import('./landmarks').LandmarkTrail;
   ecologyTrail?: import('./ecology').EcologyTrail;
   travelerTrail?: import('./traveler').TravelerTrail;
+  shelterTrail?: import('./shelter').ShelterTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
   goals: Array<{ id: string; text: string; complete: boolean }>;
@@ -278,6 +281,7 @@ export type Action =
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'yard-expand' }
+  | { type: 'yard-move'; source:number; target:number; direction:number; piece:number; revision:number }
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
@@ -285,6 +289,7 @@ export type Action =
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
+  | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
@@ -307,6 +312,8 @@ export type Action =
   | { type: 'leave-ecology' }
   | import('./traveler').TravelerAction
   | { type: 'leave-traveler' }
+  | import('./shelter').ShelterAction
+  | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }

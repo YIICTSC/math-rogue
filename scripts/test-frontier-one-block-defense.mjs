@@ -126,7 +126,7 @@ function returnFromTrip(s){
  s=go(s,{type:'expedition-move',cell:expeditionNodes('grove',s.tripSerial)[0].cell});
  s=go(s,{type:'expedition-collect'});
  const legacy=structuredClone(s);legacy.version=3;for(const k of ['defenseSerial','defenseWins','defenseNextDay','activeDefense','lastDefense'])delete legacy[k];
- const migrated=migrateOneBlock(legacy);assert(migrated?.version===5&&JSON.stringify(migrated.activeTrip)===JSON.stringify(s.activeTrip),'v3 active trip migration');
+ const migrated=migrateOneBlock(legacy);assert(migrated?.version===6&&JSON.stringify(migrated.activeTrip)===JSON.stringify(s.activeTrip),'v3 active trip migration');
  s=go(s,{type:'expedition-move',cell:LANDING});s=go(s,{type:'expedition-return'});
  return s;
 }
@@ -213,7 +213,7 @@ try{
   const before=await saved(p);
   if(width===1200)await shot('defense-warning-desktop',p);
   await click('[data-ob-defense-start]');await p.locator('[data-ob-defense]').waitFor();
-  let d=await saved(p);assert.equal(d.version,5);assert.equal(d.activeDefense.wave,0);
+  let d=await saved(p);assert.equal(d.version,6);assert.equal(d.activeDefense.wave,0);
   assert.equal(await p.locator('[data-ob-defense-action=defense-strike]').isEnabled(),false);
   await click('[data-ob-defense-action=defense-ward]');
   d=await saved(p);assert.equal(d.stock.stone,before.stock.stone-1);assert.equal(d.activeDefense.turns,1);

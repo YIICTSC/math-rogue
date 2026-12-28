@@ -1,5 +1,6 @@
 import type { OneBlock,Material,ResidentId } from './oneBlockState';
 import { islandDay,nearFixture,stockLimit,residentRoutine,near } from './oneBlockState';
+import {islandNear} from './oneBlockArchitecture';
 import {TRAVEL_REGIONS,TICKET_LIMIT,type TravelRegion,type ExpeditionReceipt} from './oneBlockExpedition';
 
 export type MarketOffer={give:Material;cost:number;get:Material;amount:number};
@@ -43,7 +44,7 @@ export function marketTransition(s:OneBlock,a:MarketAction):OneBlock{
  }else{
   if(!IDS.includes(a.id))return s;
   const resident=s.residents[a.id],routine=residentRoutine(s,a.id),request=residentRequest(s,a.id),key=requestKey(a.id);
-  if(!resident||resident.joinedAt===undefined||resident.trust<2||!routine?.present||!near(s.player,routine.position)||!request||
+  if(!resident||resident.joinedAt===undefined||resident.trust<2||!routine?.present||!islandNear(s,s.player,routine.position)||!request||
      s.market.uses[key]===day||s.stock[request.give]<request.cost||s.tickets+request.tickets>TICKET_LIMIT)return s;
   receipt={key,...request};
  }

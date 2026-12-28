@@ -132,7 +132,8 @@ function makeTrip(s,region){
  s=go(s,{type:'expedition-move',cell:expeditionNodes(region,s.tripSerial)[0].cell});
  s=go(s,{type:'expedition-collect'});
  const old=removeMarket(s),migrated=migrateOneBlock(old);
- assert(migrated?.version===5&&JSON.stringify(migrated.activeTrip)===JSON.stringify(s.activeTrip),'v4 active trip preserved');
+ assert(migrated?.version===6&&JSON.stringify(migrated.activeTrip)===JSON.stringify(s.activeTrip),'v4 active trip preserved');
+ const v5=structuredClone(s);v5.version=5;delete v5.architecture;const upgraded=migrateOneBlock(v5);assert(upgraded?.version===6&&JSON.stringify(upgraded.activeTrip)===JSON.stringify(s.activeTrip)&&JSON.stringify(upgraded.market)===JSON.stringify(s.market),'v5 trip and market preserved');
  assert(step(s,{type:'market-trade',region,slot:0})===s,'trade blocked on expedition');
  s=go(s,{type:'expedition-move',cell:LANDING});s=go(s,{type:'expedition-return'});
  assert(s.market.known.includes(region),'return established real trade contact');
@@ -166,6 +167,7 @@ function model(s){
  }
  assert(s.market.trades===6&&s.market.serial===6,'all three specialties');
  const receipt=s.market.receipts.at(-1);
+ const v5=structuredClone(s);v5.version=5;delete v5.architecture;assert(JSON.stringify(migrateOneBlock(v5)?.market)===JSON.stringify(s.market),'v5 sold-out ledger and quota preserved');
  const bad=structuredClone(s);bad.market.receipts.at(-1).amount+=1;assert(!validOneBlock(bad),'forged amount rejected');
  const bad2=structuredClone(s);bad2.market.receipts.at(-1).serial-=1;assert(!validOneBlock(bad2),'repeated receipt rejected');
  assert(saveOneBlock(s,null)==='saved','market save');let loaded=loadOneBlock();
@@ -198,7 +200,8 @@ function model(s){
  // Active defense in v4 migrates exactly, and ordinary trade stays blocked.
  let d=facility(original,'lookout').after;d=move(d,CORE);if(d.energy<3)d=go(d,{type:'rest'});
  d=go(d,{type:'defense-start'});const legacy=migrateOneBlock(removeMarket(d));
- assert(legacy?.version===5&&JSON.stringify(legacy.activeDefense)===JSON.stringify(d.activeDefense)&&legacy.market.known.length===3,'v4 active defense preserved');
+ assert(legacy?.version===6&&JSON.stringify(legacy.activeDefense)===JSON.stringify(d.activeDefense)&&legacy.market.known.length===3,'v4 active defense preserved');
+ const v5def=structuredClone(d);v5def.version=5;delete v5def.architecture;assert(JSON.stringify(migrateOneBlock(v5def)?.activeDefense)===JSON.stringify(d.activeDefense),'v5 active defense preserved');
  assert(step(legacy,{type:'market-trade',region:'grove',slot:0})===legacy,'market blocked in defense');
 }
 window.prepareMarket=()=>{
@@ -248,7 +251,7 @@ try{
   assert.equal(await p.locator('[data-ob-market-buy]').count(),2);
   const before=await saved(p),quote=await p.evaluate(({s,region})=>window.quote(s,region,0),{s:before,region});
   await click('[data-ob-market-buy="0"]');
-  let after=await saved(p);assert.equal(after.version,5);assert.equal(after.market.trades,1);
+  let after=await saved(p);assert.equal(after.version,6);assert.equal(after.market.trades,1);
   assert.equal(after.stock[quote.give],before.stock[quote.give]-quote.cost);assert.equal(after.stock[quote.get],before.stock[quote.get]+quote.amount);
   assert.equal(await p.locator('[data-ob-market-buy="0"]').isEnabled(),false);
   await p.locator('.ob-control-body').evaluate(el=>el.scrollTop=0);

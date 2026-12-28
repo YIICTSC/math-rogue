@@ -9,6 +9,7 @@ type MealRecipe = {
   cost: Partial<Goods>;
   hours: number;
   effect: MealEffect;
+  art?: string;
 };
 export const MEALS = {
   'bell-bento': {
@@ -81,14 +82,26 @@ export const MEALS = {
     benefit: ['防御＋1、回復量＋2', '+1 armor and +2 recovery', 'ぼうぎょ＋1、かいふく＋2'],
     biome: 'academy', cost: { egg: 1, herb: 1 }, hours: 16, effect: {armor:1,recovery:2},
   },
+  // Deliberately reuse the matching established food still lifes; no missing or duplicate asset paths.
+  'garden-root-stew': {
+    name: ['庭の根菜煮','Garden root stew','にわの こんさいに'],
+    benefit: ['防御＋1、採集量＋1','+1 armor and +1 gathering yield','ぼうぎょ＋1、さいしゅう＋1'],
+    art: 'root-broth', biome:'grove',cost:{vegetable:1,meat:1},hours:16,effect:{armor:1,gather:1},
+  },
+  'garden-berry-porridge': {
+    name:['木苺のおかゆ','Garden berry porridge','きいちごの おかゆ'],
+    benefit:['回復量＋2、魅力の判定＋1','+2 recovery and +1 Presence checks','かいふく＋2、みりょく＋1'],
+    art:'red-porridge',biome:'ember',cost:{berry:1,grain:1},hours:16,effect:{recovery:2,presence:1},
+  },
 } satisfies Record<string, MealRecipe>;
 export type MealId = keyof typeof MEALS;
 export const MEAL_IDS = Object.keys(MEALS) as MealId[];
 export const mealRecipe = (id: MealId): MealRecipe => MEALS[id];
+export const mealArt = (id:MealId) => mealRecipe(id).art??id;
 
 export function mealEffect(s: Adventure, key: keyof MealEffect) {
   const meal = s.journey.meal;
   return meal && meal.until > s.time ? (mealRecipe(meal.id).effect[key] ?? 0) : 0;
 }
 
-export const FOOD_GOODS: readonly Good[] = ['herb', 'fish', 'meat', 'grain', 'ration', 'seed', 'honey', 'egg'];
+export const FOOD_GOODS: readonly Good[] = ['herb', 'fish', 'meat', 'grain', 'ration', 'seed', 'honey', 'egg', 'vegetable', 'berry'];

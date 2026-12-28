@@ -96,3 +96,8 @@ jobs:
       - run: node scripts/test-frontier-yard-expansion.mjs
       - run: node scripts/test-frontier-guardians.mjs
       - run: node scripts/test-frontier-yard-hen-art.mjs
+      - run: node scripts/test-frontier-shelters.mjs
+      - run: node scripts/test-frontier-yard-furniture-move.mjs
+      - run: node scripts/test-frontier-crops.mjs
+      - run: node scripts/test-frontier-one-block-architecture.mjs
+      - run: node scripts/test-frontier-guardian-trophies.mjs

@@ -2,6 +2,7 @@ import React from 'react';
 import { Shield, Sparkles } from 'lucide-react';
 import { INTENTS } from './content';
 import { guardianPattern, guardianProfile, guardianSignature } from './guardianSignatures';
+import { guardianTrophyRegion } from './guardianTrophies';
 import { actionPosition, enemyCanHit } from './fieldTactics';
 import { visibleFoeForecast } from './combatForecast';
 import { glancingSight } from './frontierWorld';
@@ -20,11 +21,12 @@ export function GuardianTell({s,t,target=0}:{s:Adventure;t:Local;target?:number}
  const active=!!guardianSignature(b,e,current);
  const seen=s.journey.bestiary[e.template]?.signatureSeen??0,counters=s.journey.bestiary[e.template]?.signatureCounters??0;
  const until=upcoming.indexOf(profile.intent);
+ const region=guardianTrophyRegion(e.template),earned=!!(region&&s.journey.guardianTrophies?.[region]);
  return <div className="sa-guardian-tell" role="status" data-guardian-tell={e.template} data-guardian-active={active}
    data-guardian-current={current} data-guardian-next={next} data-guardian-seen={seen} data-guardian-counters={counters}>
   <span className="sa-guardian-tell-title"><Shield size={14}/><strong>{t(profile.name)}</strong><b>{active?t(['発動の構え','Signature ready','はつどうの かまえ']):t(['あと','In','あと'])+' '+until+' '+t(['手番','turns','てばん'])}</b></span>
   <span>{t(['今','Now','いま'])}: {t(e.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[current])} · {t(['次','Next','つぎ'])}: {t(INTENTS[next])}</span>
-  <span className="sa-guardian-counter-hint">{t(profile.hint)}<small data-guardian-mastery={counters>0}>{counters>0?<>{' · '}{t(['攻略記録','Counters','こうりゃく'])} {counters}</>:<> · <Sparkles size={11}/>{t(['初攻略でひらめき+1','First counter: +1 Inspiration','はつこうりゃくで ひらめき+1'])}</>}</small></span>
+  <span className="sa-guardian-counter-hint">{t(profile.hint)}<small data-guardian-mastery={counters>0}>{counters>0?<>{' · '}{t(['攻略記録','Counters','こうりゃく'])} {counters}</>:<> · <Sparkles size={11}/>{t(['初攻略でひらめき+1','First counter: +1 Inspiration','はつこうりゃくで ひらめき+1'])}</>}</small> <small data-guardian-proof={earned?'earned':b.guardianCountered?'ready':'pending'}>{earned?t(['印獲得済','Seal earned','いん かくとくずみ']):b.guardianCountered?t(['印：勝利・和解で獲得','Seal: win or parley now','いん：かち・わかいで かくとく']):t(['印：攻略して勝利・和解','Seal: counter + resolve','いん：こうりゃく＋かち・わかい'])}</small></span>
  </div>;
 }
 

@@ -5,11 +5,12 @@ import { damageNames } from './delve';
 import { atSource, atStation, canReportExpedition, expeditionDone, expeditionStageCopy, localRoutes, objectiveCost, scoutCost } from './expeditions';
 import { OBJECTIVES, RELICS, ROUTE_BY_ID, ROUTES } from './journeyContent';
 import { maxExpeditionRank, regionalMastery, totalRoutes, type Expedition } from './journeyState';
-import { MEAL_IDS, mealRecipe } from './provisions';
+import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
 import type { Adventure } from './state';
 import { realmName, townAt } from './world';
 import { art, type Local, type Send } from './ui';
 import { guardianProfile } from './guardianSignatures';
+import { GuardianTrophyPanel } from './GuardianTrophyPanel';
 
 type PanelProps = { s: Adventure; t: Local; send: Send };
 type BoardProps = PanelProps & { showMap: () => void; showLife: () => void };
@@ -168,17 +169,17 @@ export function JourneyCollection({ s, send, t }: PanelProps) {
           <h2><Sparkles size={20} />{t(['遠征の遺物', 'Expedition relics', 'えんせいの いぶつ'])}</h2>
           <span className="sa-gold">{t(['踏破', 'Routes completed', 'とうは'])} {cleared}/{ROUTES.length}</span>
         </div>
-        <p className="sa-hint">{t(['地方の遠征を1種類報告すると遺物を獲得し、3種類達成で効果が強くなります。装備できる遺物は1つです。', 'Complete one distinct route in a region to gain its relic, and three to strengthen it. Equip one relic at a time.', 'ちほうで 1しゅるい ほうこくすると いぶつを もらい、3しゅるいで つよくなる。そうびは ひとつ。'])}</p>
+        <p className="sa-hint">{t(['地方の遠征を1種類報告すると遺物を獲得し、3種類達成で効果が強くなります。守護者の攻略印と共通の1枠に装備します。', 'Complete one distinct route in a region to gain its relic, and three to strengthen it. Expedition relics and guardian seals share one equipment slot.', 'ちほうで 1しゅるい ほうこくすると いぶつを もらい、3しゅるいで つよくなる。そうびは ひとつ。'])}</p>
         <div className="sa-collection-grid">
           {BIOME_IDS.map((id) => {
             const relic = RELICS[id];
             const mastery = regionalMastery(s, id);
             const worn = s.journey.relic === id;
             return (
-              <article key={id} className="sa-collection-card" data-equipped={worn || undefined}>
+              <article key={id} className="sa-collection-card" data-expedition-relic={id} data-equipped={worn || undefined}>
                 <img src={art('expedition/' + relic.art)} alt="" loading="lazy" />
                 <span><strong>{t(relic.name)}</strong><small>{t(BIOMES[id].name)} · {mastery}/4</small><small>{t(relic.effect)}</small></span>
-                <button type="button" disabled={!mastery} aria-pressed={worn} onClick={() => send({ type: 'equip-relic', biome: worn ? null : id })}>
+                <button type="button" disabled={!mastery||!!s.delve} aria-pressed={worn} onClick={() => send({ type: 'equip-relic', biome: worn ? null : id })}>
                   {worn ? t(['外す', 'Unequip', 'はずす']) : mastery ? t(['装備する', 'Equip', 'そうびする']) : t(['未獲得', 'Locked', 'みかくとく'])}
                 </button>
               </article>
@@ -186,6 +187,7 @@ export function JourneyCollection({ s, send, t }: PanelProps) {
           })}
         </div>
       </section>
+      <GuardianTrophyPanel s={s} t={t} send={send}/>
       <section className="sa-panel">
         <div className="sa-section-row">
           <h2><BookOpen size={20} />{t(['魔物図鑑', 'Bestiary', 'まもの ずかん'])} {known}/{creatures.length}</h2>
@@ -219,7 +221,7 @@ export function JourneyCollection({ s, send, t }: PanelProps) {
           {MEAL_IDS.map((id) => {
             const recipe = mealRecipe(id);
             return <article className="sa-collection-card" key={id}>
-              <img src={art('expedition/' + id)} alt="" loading="lazy" />
+              <img src={art('expedition/' + mealArt(id))} alt="" loading="lazy" />
               <span><strong>{t(recipe.name)}</strong><small>{t(BIOMES[recipe.biome].name)} · {s.journey.tasted.includes(id) ? t(['食べた', 'Tasted', 'たべた']) : t(['まだ', 'Untasted', 'まだ'])}</small></span>
             </article>;
           })}

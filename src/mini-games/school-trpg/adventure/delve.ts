@@ -29,6 +29,7 @@ import {
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
+import { awardGuardianTrophy, guardianTrophyActive } from './guardianTrophies';
 import { mealEffect } from './provisions';
 import { ruinCondition } from './ruinConditions';
 import { dailySurface, SURFACE_CENTER, surfaceEncounterMembers, surfaceFoeIndex, surfaceFoeIndices, surfaceKey } from './outdoor';
@@ -564,6 +565,7 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
     if (s.character.ideal === 'ambition') awardInspiration(s);
     s.goods.relic += 2;
   }
+  const trophy=awardGuardianTrophy(s,battle,method);
   const scale = squareRootTier(d.floor);
   const coins =
     (battle.guardian ? 22 : 6) + 4 * scale + battle.enemies.length * (method === 'bypass' ? 0 : 3);
@@ -572,7 +574,7 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
     forgeGear(s, d.floor, battle.guardian ? (method === 'fight' ? 2 : 1) : 0);
   }
   s.goods.herb += Number(method === 'parley');
-  recover(s, 0, 2);
+  recover(s,method!=='bypass'&&guardianTrophyActive(s,'grove')?2:0,2);
   const phrases =
     method === 'fight'
       ? ['敵を退けた。', 'You defeat the enemies.']
@@ -583,8 +585,8 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
           ]
         : ['気づかれずに危険を抜けた。', 'You slip past the danger.'];
   note(s, [
-    phrases[0] + ' ' + coins + ' G' + (loot ? ' · ' + loot[0] : ''),
-    phrases[1] + ' ' + coins + ' G' + (loot ? ' · ' + loot[1] : ''),
+    phrases[0] + ' ' + coins + ' G' + (loot ? ' · ' + loot[0] : '')+(trophy?' · '+trophy.name[0]+'を獲得！':''),
+    phrases[1] + ' ' + coins + ' G' + (loot ? ' · ' + loot[1] : '')+(trophy?' · Earned '+trophy.name[1]+'!':''),
   ], 'good', check);
   awardExperience(s, battle.guardian ? 21 + scale * 2 : 8 + battle.enemies.length * 3);
   d.encounter = null;
@@ -625,6 +627,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     const markCounter=()=>{
       if(!record||!signature||countered)return;
       countered=true;
+      if(battle.bound)battle.guardianCountered=true;
       const first=!(record.signatureCounters??0);
       record.signatureCounters=Math.min(record.signatureSeen??0,(record.signatureCounters??0)+1);
       if(first){
@@ -678,11 +681,11 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     const guarded = battle.guard || battle.tideWard || Boolean(ally?.braced);
     if(signature?.guard&&guarded)markCounter();
     if (!ally && intent === 'hex' && !guarded) s.focus = Math.max(0, s.focus - 2);
-    if(intent==='drain')d.light=Math.max(0,d.light-(guarded?(signature?.preserveLight?0:1):3));
+    if(intent==='drain'){const loss=guarded?(signature?.preserveLight?0:1):3;d.light=Math.max(0,d.light-Math.max(0,loss-Number(guardianTrophyActive(s,'coast'))));}
     const frostguard = !ally && intent === 'heavy' && equipped(s, 'coat')?.masterwork === 'rimeCoat';
     const protection = (ally
       ? companionParameters(s, ally.id, s.friends[ally.id].resident.role).defense
-      : armor(s)) + (battle.tideWard ? 5 : battle.guard ? 3 : 0) + (ally?.braced ? 2 : 0) + (frostguard ? 3 : 0);
+      : armor(s)) + (battle.tideWard ? 5 : battle.guard ? 3 : 0) + (ally?.braced ? 2 : 0) + (frostguard ? 3 : 0) + Number(!ally&&guarded&&intent==='heavy'&&guardianTrophyActive(s,'alpine'));
     const attack =
       enemy.power +
       (intent === 'heavy' ? 4 : 0) -
@@ -783,7 +786,7 @@ function attack(
     stat,
     8 + Math.min(8, squareRootTier(s.delve!.floor)),
     false,
-    darkness + aimed + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0),
+    darkness + aimed + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0)+Number(guardianTrophyActive(s,'sky')&&enemy.known&&template.weak===damageType),
   );
   if (battle.tactics && (check.natural === 1 || (check.outcome === 'fail' && check.total <= check.target - 4))) {
     note(s, ['狙いが外れた。', 'Your attack misses.'], 'risk', check);
@@ -805,6 +808,7 @@ function attack(
     base +
     relicPower(s, 'ember') + mealEffect(s, 'damage') + (s.journey.formation === 'rush' ? 3 : 0) +
     edge + masteryDamage + (offhand ? Math.min(4, offhand.power) : 0) +
+    (guardianTrophyActive(s,'ember')&&move==='heavy'&&(intent==='brace'||intent==='heavy')?2:0)+
     (technique?.attack?.power ?? (move === 'heavy' ? 4 + battle.combo * 2 : move === 'spark' ? 3 : 1)) +
     (check.outcome === 'critical' ? 4 : 0);
   const penetrations = battle.tactics ? Math.min(2, Math.floor(Math.max(0, check.total - check.target) / 5)) : 0;
@@ -886,6 +890,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
       if (tacticalTarget(s, 'study', index, floor)) enemy.known = true;
     });
     battle.guard = true;
+    if(guardianTrophyActive(s,'academy'))recover(s,0,1);
     const point = heroPoint(s);
     events?.push({ art: 'guard', from: point, to: point, outcome: 'power' });
     note(s, [

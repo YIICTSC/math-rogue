@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Handshake, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
+import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Handshake, House, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 import AdventureProblemSheet from '../../shared/AdventureProblemSheet';
 import type { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode } from '../../../types';
 import type { FrontierBgmScene } from '../frontierSoundtrack';
@@ -10,6 +10,8 @@ import { Portrait, art, type Local } from './ui';
 import { QuarterGroundTile, QuarterMaterialDefs } from './QuarterMaterials';
 import { useIslandCamera } from './useIslandCamera';
 import OneBlockTripView,{TravelDesk} from './OneBlockTripView';
+import ArchitecturePanel,{IslandEdgeArt} from './OneBlockArchitectureView';
+import {edgeAt,islandNear,hasHome,roomForBed,type EdgeDirection,type EdgeKind} from './oneBlockArchitecture';
 import OneBlockMarketView,{ResidentRequestCard} from './OneBlockMarketView';
 import {DefenseDesk,DefensePanel} from './OneBlockDefenseView';
 import {DEFENSE_FOES} from './oneBlockDefense';
@@ -21,7 +23,7 @@ import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST
 import './oneBlock.css';
 
 const TITLE:Text=['ワンブロック','One Block','ワンブロック'];
-const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ'],['航路工房を建設','Build a navigation workshop','こうろ こうぼうを つくる'],['発着桟橋を建設','Build a landing pier','はっちゃくさんばしを つくる'],['地上から資材を持ち帰る','Bring home expedition cargo','ちじょうから ざいりょうを もってかえる'],['警戒灯を建設','Build a watch beacon','けいかいとうを つくる'],['星核を防衛','Defend the star core','ほしの かくを まもる'],['地上と初交易','Make your first trade','はじめての こうえき'],['住人へお届け','Deliver resident request','じゅうにんへ おとどけ'],['3地域と交易路開通','Connect all three regions','3ちいきと こうえき']];
+const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ'],['航路工房を建設','Build a navigation workshop','こうろ こうぼうを つくる'],['発着桟橋を建設','Build a landing pier','はっちゃくさんばしを つくる'],['地上から資材を持ち帰る','Bring home expedition cargo','ちじょうから ざいりょうを もってかえる'],['警戒灯を建設','Build a watch beacon','けいかいとうを つくる'],['星核を防衛','Defend the star core','ほしの かくを まもる'],['地上と初交易','Make your first trade','はじめての こうえき'],['住人へお届け','Deliver resident request','じゅうにんへ おとどけ'],['3地域と交易路開通','Connect all three regions','3ちいきと こうえき'],['囲いを建設','Build an enclosure edge','かこいを つくる'],['最初の住まいを指定','Designate a home','すまいを してい']];
 const SAVE_TEXT: Record<IslandSave,Text>={saved:['保存済み','Saved','ほぞんずみ'],changed:['別の画面の記録が更新されました。ここでは一時的に遊べます。','The save changed in another window. This progress is temporary.','べつの がめんで きろくが かわりました。'],unavailable:['保存できません。再試行してください。','Could not save. Please retry.','ほぞんできません。もういちど ためしてね。']};
 const DIRECTIONS=['↘','↙','↖','↗'];
 const DIRECTION_DESCRIPTIONS: Text[]=[['南東へ','Southeast','なんとうへ'],['南西へ','Southwest','なんせいへ'],['北西へ','Northwest','ほくせいへ'],['北東へ','Northeast','ほくとうへ']];
@@ -38,7 +40,7 @@ function Fixture({tile,time}:{tile:Tile;time:number}) {
   {kind==='garden'&&tile.readyAt!==undefined&&<g transform="translate(22 -21)"><circle r="10" fill={tile.readyAt<=time?'#ffe5a0':'#a7d3bc'} stroke="#536e50"/><path d="M-4 3v-5m4 6v-9m4 6v-5" stroke="#517542" strokeWidth="1.7" strokeLinecap="round"/></g>}
  </g>;
 }
-function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:string)=>void;t:Local}){
+function IslandMap({s,selected,select,t,preview}:{s:Island;selected:string;select:(cell:string)=>void;t:Local;preview?:{direction:EdgeDirection;kind:EdgeKind;valid:boolean}}){
  const prefix='sky'+useId().replace(/[^a-zA-Z0-9]/g,'');
  const defense=s.activeDefense;
  const creature=defense?creatureArt(FOES[DEFENSE_FOES[defense.wave]]):null;
@@ -54,6 +56,8 @@ function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:
  const drawCells=[...visible,...edges].filter(cell=>{const p=displayPoint(cell);return p.x>=view.left-100&&p.x<=view.right+100&&p.y>=view.top-100&&p.y<=view.bottom+120;}).sort((a,b)=>displayPoint(a).y-displayPoint(b).y || displayPoint(a).x-displayPoint(b).x);
  const skyId=prefix+'-sun';
  const playerFrame=[0,1,2,3][s.facing];
+ const roomCells=new Set(s.architecture.homes.flatMap(bed=>roomForBed(s,bed)?.cells??[]));
+ const proposedRoom=preview&&s.tiles[selected]?.fixture==='bed'?roomForBed(s,selected):null;
  return <div className={'ob-sky '+(defense?'ob-defense-map':'')} aria-label={t(['天空の島','Sky island','てんくうの しま'])}>
   <div className="ob-map-badge"><Cloud size={17}/><b>{defense?t(['防衛戦','Defense','ぼうえいせん']):t(['空の拠点','Sky settlement','そらの きょてん'])}</b><span>{defense?('WAVE '+(defense.wave+1)+'/2'):(visible.length+'/'+tileLimit(s))}</span></div>
   <div className="ob-camera" aria-label={t(['地図カメラ','Map camera','ちずカメラ'])}>
@@ -71,10 +75,18 @@ function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:
    <circle cx={left+24} cy={top+35} r="65" fill={`url(#${skyId})`} pointerEvents="none"/>
    {drawCells.map(cell=>{
     const p=displayPoint(cell),tile=s.tiles[cell];
-    const chosen=selected===cell,possible=near(s.player,cell),[cx,cy]=xy(cell);
+    const chosen=selected===cell,possible=islandNear(s,s.player,cell),[cx,cy]=xy(cell);
     const label=cell===CORE?t(['星核','Star core','ほしの かく']):tile?.fixture?t(FIXTURE_NAMES[tile.fixture]):tile?t(['足場','Platform','あしば']):t(['空き区画','Empty tile','あき くかく']);
+    const side=(d:EdgeDirection)=>{
+      if(!tile)return null;
+      const other=neighbors(cell)[d],edge=edgeAt(s,cell,other);
+      if(!edge||s.tiles[other]&&displayPoint(other).y>p.y)return null;
+      return <IslandEdgeArt key={d} prefix={prefix} side={d} edge={edge}/>;
+    };
     return <g key={cell} transform={`translate(${p.x} ${p.y})`} data-ob-cell={cell} data-ob-floor={tile?.surface??'air'}>
       {tile?<QuarterGroundTile prefix={prefix} material={tile.surface==='soil'?'grass':'timber'} variation={(cx+8)*17+cy+8} depthLeft={s.tiles[coord(cx,cy+1)]?0:25} depthRight={s.tiles[coord(cx+1,cy)]?0:25}/>:null}
+      {tile&&(roomCells.has(cell)||proposedRoom?.cells.includes(cell))&&<polygon points="-39,0 0,-19 39,0 0,19" fill="#a5d5af66" stroke="#d6f4c9" strokeWidth="1.2" pointerEvents="none"/>}
+      {side(2)}{side(3)}
       {!tile&&<polygon points="-40,0 0,-20 40,0 0,20" fill={chosen?'#eadcaa60':'#8ec3b933'} stroke={chosen?'#fff0a7':'#608984'} strokeWidth={chosen?'2.1':'.8'} strokeDasharray={chosen?undefined:'3 3'} pointerEvents="none"/>}
       {tile&&cell===CORE&&<g pointerEvents="none" transform={s.player===CORE?'translate(-17 3)':undefined}>
        <ellipse cy="1" rx="28" ry="12" fill="#fff0bd" opacity=".34"/>
@@ -82,6 +94,7 @@ function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:
        <path d="M-29 0l5-5 5 5-5 5zM24 -17l3-5 3 5-3 5z" fill="#fff0c8"/>
       </g>}
       {tile?.fixture&&<Fixture tile={tile} time={s.time}/>}
+      {tile?.fixture==='bed'&&hasHome(s,cell)&&<g pointerEvents="none" transform="translate(11 -32)"><rect x="-19" y="-9" width="38" height="14" rx="4" fill="#305c4b" stroke="#d4ecb0"/><text textAnchor="middle" y="1" fontSize="8.8" fill="#ecf7cc">{t(['住まい','Home','すまい'])}</text></g>}
       {tile?.fixture==='dock'&&s.market.known.length>0&&!defense&&<g pointerEvents="none" transform="translate(-17 -39)"><rect x="-18" y="-9" width="36" height="15" rx="4" fill="#24564d" stroke="#f1d69a"/><text textAnchor="middle" y="1" fontSize="9" fill="#fff1cb">{t(['交易','Trade','こうえき'])}</text></g>}
       {tile&&<polygon points="-40,0 0,-20 40,0 0,20" fill="none" stroke={chosen?'#ffe091':'transparent'} strokeWidth="1.8" pointerEvents="none"/>}
       {spots.filter(r=>r.position===cell).map((r,i)=><g key={r.id} data-ob-resident={r.id} pointerEvents="none" transform={`translate(${s.player===cell?-21:(i*24-5)} 0)`}>
@@ -105,6 +118,8 @@ function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:
         <image href={assetUrl(`sprites/frontier-quarter/${s.character.portrait}.webp`)} width={512} height={512}/>
        </svg>
       </g>}
+      {side(0)}{side(1)}
+      {preview&&chosen&&tile&&<IslandEdgeArt prefix={prefix} side={preview.direction} edge={edgeAt(s,cell,neighbors(cell)[preview.direction])??{kind:preview.kind}} preview valid={preview.valid}/>}
       <polygon data-ob-select={cell} aria-label={`${label} ${cell}`} aria-pressed={chosen} role="button" tabIndex={0} points="-40,0 0,-20 40,0 0,20" fill="transparent" stroke="transparent" className={possible?'ob-reachable':'ob-far'} onClick={()=>{if(camera.canSelect())select(cell);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(cell);}}} />
     </g>;
    })}
@@ -115,12 +130,12 @@ function IslandMap({s,selected,select,t}:{s:Island;selected:string;select:(cell:
 }
 function ResidentCard({s,id,t,act,allowed}:{s:Island;id:ResidentId;t:Local;act:(a:IslandAction)=>boolean;allowed:(a:IslandAction)=>boolean}){
  const r=s.residents[id]!,routine=residentRoutine(s,id)!;
- const info=ISLAND_RESIDENTS[id],joined=r.joinedAt!==undefined,day=islandDay(s),nearby=near(s.player,routine.position);
+ const info=ISLAND_RESIDENTS[id],joined=r.joinedAt!==undefined,day=islandDay(s),nearby=islandNear(s,s.player,routine.position);
  const jobs=residentJobChoices(s,id);
  const travel:IslandAction={type:'walk',cell:routine.position};
  const approach:IslandAction={type:'approach',cell:routine.position};
  return <section className="ob-resident-card" data-ob-resident-card={id}>
-  <header><Portrait id={residentPortrait(s,id)}/><div><h3>{t(info.name)} · {t(info.role)}</h3><small>{joined?t(['住人','Resident','じゅうにん']):t(['来訪中','Visitor','きている'])} · {t(routine.activity)}</small><small>{t(['寝床','Bed','ねどこ'])} {r.bed}</small></div></header>
+  <header><Portrait id={residentPortrait(s,id)}/><div><h3>{t(info.name)} · {t(info.role)}</h3><small>{joined?t(['住人','Resident','じゅうにん']):t(['来訪中','Visitor','きている'])} · {t(routine.activity)}</small><small>{t(['寝床','Bed','ねどこ'])} {r.bed}{hasHome(s,r.bed)?' · '+t(['住まい完成','Home ready','すまい かんせい']):''}</small></div></header>
   <div className="ob-bond"><b>{t(['絆','Bond','きずな'])} {r.trust}/5</b><progress value={r.trust} max="5"/></div>
   {!nearby&&<button type="button" data-ob-resident-approach={id} disabled={!allowed(travel)&&!allowed(approach)} onClick={()=>act(allowed(travel)?travel:approach)}>{t(['会いに行く','Go to resident','あいにいく'])}</button>}
   {!joined?<button type="button" className="sa-primary" data-ob-invite={id} disabled={!allowed({type:'invite',id})} onClick={()=>act({type:'invite',id})}>{t(['移住に招待','Invite to settle','すむように しょうたい'])}</button>:<>
@@ -145,7 +160,9 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const current=useRef(initial);
  const [result,setResult]=useState<IslandSave>(initialResult);
  const [selected,select]=useState(initial.player);
- const [tab,setTab]=useState<'actions'|'stock'|'goals'|'residents'|'market'>('actions');
+ const [tab,setTab]=useState<'actions'|'stock'|'goals'|'residents'|'market'|'build'>('actions');
+ const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(0);
+ const [edgeKind,setEdgeKind]=useState<EdgeKind>('fence');
  const [leave,setLeave]=useState(false);
  const [lesson,setLesson]=useState(false);
  useEffect(()=>onMusicScene(s.activeDefense?'battle':s.activeTrip?'delve':lesson?'study':'town'),[Boolean(s.activeDefense),Boolean(s.activeTrip),lesson,onMusicScene]);
@@ -162,6 +179,8 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const allowed=(a:IslandAction)=>oneBlockTransition(s,a)!==s;
  const chosen=s.tiles[selected];
  const progress=milestones(s);
+ const selectedEdge=edgeAt(s,selected,neighbors(selected)[edgeDirection]);
+ const preview=tab==='build'&&s.tiles[selected]?{direction:edgeDirection,kind:edgeKind,valid:!!selectedEdge||allowed({type:'build-edge',cell:selected,direction:edgeDirection,kind:edgeKind})}:undefined;
  const currentBed=RESIDENT_IDS.find(id=>s.residents[id]?.bed===selected);
  return <main className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length}>
   <header className="ob-top">
@@ -170,19 +189,19 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
    <div className="ob-status"><span>{t(['日','Day','にち'])} {Math.floor(s.time/24)+1} · {String(s.time%24).padStart(2,'0')}:00</span><span><Sparkles size={15}/>{t(['体力','Energy','たいりょく'])} {s.energy}/{MAX_ENERGY}<progress value={s.energy} max={MAX_ENERGY}/></span></div>
   </header>
   {result!=='saved'&&<p role="alert" className="ob-alert">{t(SAVE_TEXT[result])} <button onClick={()=>persist(current.current)}>{t(['保存を再試行','Retry saving','ほぞんを もういちど'])}</button></p>}
-  {s.activeDefense?<div className="ob-workspace ob-defense" data-ob-defense={s.activeDefense.serial}><section className="ob-scene"><IslandMap s={s} selected={selected} select={select} t={t}/><div className="ob-notice" aria-live="polite"><Sparkles size={17}/>{t(s.log)}</div><div className="ob-move"><div><b>{t(['1マス移動','Move one tile','1マス いどう'])}</b><small>{t(['敵も1ターン行動','Enemy acts each turn','てきも 1ターン こうどう'])}</small></div><div className="ob-directions">{neighbors(s.player).map((cell,i)=><button type="button" key={i} data-ob-defense-move={i} aria-label={t(DIRECTION_DESCRIPTIONS[i])} disabled={!allowed({type:'defense-move',cell})} onClick={()=>act({type:'defense-move',cell})}>{DIRECTIONS[i]}</button>)}</div></div></section><DefensePanel s={s} t={t} act={act} allowed={allowed} saveText={t(SAVE_TEXT[result])}/></div>:s.activeTrip?<OneBlockTripView s={s} t={t} act={act} allowed={allowed} saveText={t(SAVE_TEXT[result])}/>:<div className={'ob-workspace '+(tab==='market'?'ob-market-layout':'')}>
-   <section className="ob-scene"><IslandMap s={s} selected={selected} select={select} t={t}/>
+  {s.activeDefense?<div className="ob-workspace ob-defense" data-ob-defense={s.activeDefense.serial}><section className="ob-scene"><IslandMap s={s} selected={selected} select={select} t={t}/><div className="ob-notice" aria-live="polite"><Sparkles size={17}/>{t(s.log)}</div><div className="ob-move"><div><b>{t(['1マス移動','Move one tile','1マス いどう'])}</b><small>{t(['敵も1ターン行動','Enemy acts each turn','てきも 1ターン こうどう'])}</small></div><div className="ob-directions">{neighbors(s.player).map((cell,i)=><button type="button" key={i} data-ob-defense-move={i} aria-label={t(DIRECTION_DESCRIPTIONS[i])} disabled={!allowed({type:'defense-move',cell})} onClick={()=>act({type:'defense-move',cell})}>{DIRECTIONS[i]}</button>)}</div></div></section><DefensePanel s={s} t={t} act={act} allowed={allowed} saveText={t(SAVE_TEXT[result])}/></div>:s.activeTrip?<OneBlockTripView s={s} t={t} act={act} allowed={allowed} saveText={t(SAVE_TEXT[result])}/>:<div className={'ob-workspace '+(tab==='market'||tab==='build'?'ob-market-layout':'')}>
+   <section className="ob-scene"><IslandMap s={s} selected={selected} select={select} t={t} preview={preview}/>
     <div className="ob-notice" aria-live="polite"><Sparkles size={17}/>{t(s.log)}</div>
     <div className="ob-move"><div><b>{t(['移動','Move','いどう'])}</b><small>{t(['空中には移動できません','Cannot walk into the sky','そらには あるけない'])}</small></div><div className="ob-directions">{neighbors(s.player).map((cell,i)=><button type="button" key={i} data-ob-move={i} aria-label={t(DIRECTION_DESCRIPTIONS[i])} disabled={!allowed({type:'move',cell})} onClick={()=>act({type:'move',cell})}>{DIRECTIONS[i]}</button>)}</div></div>
    </section>
    <aside className="ob-controls">
-    <nav className={s.market.known.length?'ob-market-nav':''}>{(['actions','stock','residents',...(s.market.known.length?['market' as const]:[]),'goals'] as const).map(id=><button type="button" key={id} data-ob-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='actions'?<Hammer size={17}/>:id==='stock'?<Backpack size={17}/>:id==='residents'?<Users size={17}/>:id==='market'?<Handshake size={17}/>:<Compass size={17}/>} {t(id==='actions'?['作業','Actions','さぎょう']:id==='stock'?['持ち物','Materials','もちもの']:id==='residents'?['住人','Residents','じゅうにん']:id==='market'?['交易','Trade','こうえき']:['目標','Goals','もくひょう'])}{id==='goals'&&<small>{progress.filter(Boolean).length}/{progress.length}</small>}</button>)}</nav>
+    <nav className={(s.market.known.length?'ob-market-nav ':'')+(hasFixture(s,'workbench')?'ob-build-nav':'')}>{(['actions','stock','residents',...(hasFixture(s,'workbench')?['build' as const]:[]),...(s.market.known.length?['market' as const]:[]),'goals'] as const).map(id=><button type="button" key={id} data-ob-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{id==='actions'?<Hammer size={17}/>:id==='stock'?<Backpack size={17}/>:id==='residents'?<Users size={17}/>:id==='market'?<Handshake size={17}/>:id==='build'?<House size={17}/>:<Compass size={17}/>} {t(id==='actions'?['作業','Actions','さぎょう']:id==='stock'?['持ち物','Materials','もちもの']:id==='residents'?['住人','Residents','じゅうにん']:id==='market'?['交易','Trade','こうえき']:id==='build'?['建築','Build','けんちく']:['目標','Goals','もくひょう'])}{id==='goals'&&<small>{progress.filter(Boolean).length}/{progress.length}</small>}</button>)}</nav>
     {tab==='actions'&&<div className="ob-control-body">
      <section className="ob-task"><h2><Pickaxe size={18}/>{t(['星核を調べる','Gather from star core','ほしの かくを しらべる'])}</h2><small>{t(['星核のそばで採取すると一時間を使い、資材を得ます。','Gather beside the core; each harvest takes one hour and yields materials.','ほしの かくで 1じかん かけて ざいりょうを とる。'])}</small>
       <button className="sa-primary" data-ob-action="gather" type="button" disabled={!allowed({type:'gather'})} onClick={()=>act({type:'gather'})}><Pickaxe size={17}/>{t(['資材を採取','Gather materials','ざいりょうを とる'])} · 1h</button>
      </section>
      <section className="ob-task"><h2><Hammer size={18}/>{t(['足場と施設','Platforms & facilities','あしばと しせつ'])}</h2><div className="ob-target">{t(['選択区画','Selected tile','えらんだ くかく'])} · {selected} · {selected===CORE?t(['星核','Star core','ほしの かく']):chosen?.fixture?t(FIXTURE_NAMES[chosen.fixture]):chosen?t(['足場','Platform','あしば']):t(['空き','Empty','あき'])}</div>
-      {!near(s.player,selected)&&<button type="button" data-ob-action="approach" disabled={!allowed({type:'approach',cell:selected})} onClick={()=>act({type:'approach',cell:selected})}>{t(['隣まで移動','Walk nearby','となりまで いどう'])}</button>}
+      {!islandNear(s,s.player,selected)&&<button type="button" data-ob-action="approach" disabled={!allowed({type:'approach',cell:selected})} onClick={()=>act({type:'approach',cell:selected})}>{t(['隣まで移動','Walk nearby','となりまで いどう'])}</button>}
       {!chosen?<><div className="ob-segment">{(['soil','plank'] as const).map(kind=><button type="button" key={kind} data-ob-floor-kind={kind} aria-pressed={floor===kind} onClick={()=>setFloor(kind)}>{t(MATERIAL_NAMES[kind])} {s.stock[kind]}</button>)}</div>
        <button type="button" data-ob-action="expand" disabled={!allowed({type:'floor',cell:selected,surface:floor})} onClick={()=>act({type:'floor',cell:selected,surface:floor})}>{t(['足場を設置','Place platform','あしばを おく'])} · {t(MATERIAL_NAMES[floor])} 1</button><small>{t(['隣の空き区画を選んで広げよう。','Select an adjoining empty tile to expand.','となりの あきくかくを えらぼう。'])}</small></>:chosen.fixture==='garden'?<>
        {chosen.readyAt===undefined?<button data-ob-action="plant" type="button" disabled={!allowed({type:'plant',cell:selected})} onClick={()=>act({type:'plant',cell:selected})}><Leaf size={17}/>{t(['種まき','Plant seed','たねまき'])} · {s.stock.seed}</button>:<button data-ob-action="harvest" type="button" disabled={!allowed({type:'harvest',cell:selected})} onClick={()=>act({type:'harvest',cell:selected})}><Wheat size={17}/>{t(['収穫','Harvest','しゅうかく'])} {Math.max(0,chosen.readyAt-s.time)?`· ${Math.max(0,chosen.readyAt-s.time)}h`:''}</button>}
@@ -194,7 +213,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
        {!hasFixture(s,'workbench')&&<small>{t(['作業台は足場4マス以上で解禁。通路を塞がない場所に設置しよう。','Workbench unlocks at four tiles. Keep the path to the core open.','あしば4マスから さぎょうだい。みちを ふさがない ように。'])}</small>}
       </>:chosen.fixture==='bed'?<>
        <small>{currentBed?t(ISLAND_RESIDENTS[currentBed].name)+t(['の住まい','’s home','の すまい']):t(['空き寝床。住人の移住に必要です。','Vacant bed. Required for a new resident.','あきねどこ。あたらしい じゅうにんに ひつよう。'])}</small>
-       <button type="button" onClick={()=>setTab('residents')}>{t(['住人を確認','View residents','じゅうにんを みる'])}</button>
+       <button type="button" onClick={()=>setTab('residents')}>{t(['住人を確認','View residents','じゅうにんを みる'])}</button><button type="button" data-ob-open-build onClick={()=>setTab('build')}>{t(['住まいを建築','Build home','すまいを つくる'])}</button>
       </>:chosen.fixture==='lookout'?<small>{t(['警戒灯が星核への危険を知らせます。','The watch beacon warns of danger to the core.','けいかいとうが ほしの かくの きけんを しらせる。'])}</small>:chosen.fixture==='skyshop'||chosen.fixture==='dock'?<><small>{t(['下の限定遠征メニューで航路券の交換と行き先の選択ができます。','Use the excursion menu below for tickets and destinations.','したの えんせいメニューで けんと いきさきを えらべる。'])}</small>{s.market.known.length>0&&<button type="button" data-ob-market-open onClick={()=>setTab('market')}>{t(['地上との交易を開く','Open ground trade','ちじょうとの こうえき'])}</button>}</>:chosen.fixture==='chest'?<><small>{t(['資材の保管上限が999個になりました。','Material capacity increases to 999.','ざいりょうを 999こ ほかんできる。'])}</small><button type="button" onClick={()=>setTab('stock')}>{t(['持ち物を確認','View inventory','もちものを みる'])}</button></>:<small>{t(['作業台の隣で工作できます。','Stand next to the workbench to craft.','さぎょうだいの となりで つくれる。'])}</small>}
      </section>
      {hasFixture(s,'workbench')&&<section className="ob-task"><h2><Hammer size={18}/>{t(['工作','Crafting','こうさく'])}</h2><small>{t(['作業台の隣で加工できます。','Craft beside the workbench.','さぎょうだいの となりで つくれる。'])}</small><button type="button" data-ob-action="planks" disabled={!allowed({type:'make-planks'})} onClick={()=>act({type:'make-planks'})}>{t(['板材を作る','Make boards','いたを つくる'])} ×2 · {costCopy({wood:1},t)}</button><button type="button" data-ob-action="tool" disabled={!allowed({type:'make-tool'})} onClick={()=>act({type:'make-tool'})}>{s.improvedTool?t(['採取道具は改良済み','Gathering tool improved','どうぐは かいりょうずみ']):t(['採取道具を改良','Improve gathering tool','どうぐを かいりょう'])} · {costCopy(TOOL_COST,t)}</button></section>}
@@ -209,6 +228,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
       {RESIDENT_IDS.filter(id=>s.residents[id]).map(id=><ResidentCard key={id} s={s} id={id} t={t} act={act} allowed={allowed}/>)}
       {!s.residents.koharu?<p>{t(['最初の収穫を終え、8マス以上の島に寝床を置くと園芸家が来訪します。','A gardener visits after your first harvest, at least eight tiles and a resident bed.','はつしゅうかく・8マス・ねどこで えんげいかが きます。'])}</p>:!s.residents.sora?<p>{t(['島を16マスに広げ、コハルとの絆2以上と別の寝床で木工職人が来訪。','Expand to sixteen tiles, bond 2 with Koharu and another bed to attract a carpenter.','16マスと コハルのきずな2、べつのねどこで もっこうしょくにんが きます。'])}</p>:null}
     </section>}
+    {tab==='build'&&<ArchitecturePanel s={s} t={t} selected={selected} direction={edgeDirection} chooseDirection={setEdgeDirection} kind={edgeKind} chooseKind={setEdgeKind} act={act} allowed={allowed}/>}
     {tab==='market'&&<OneBlockMarketView s={s} t={t} act={act} allowed={allowed}/>}
     {tab==='goals'&&<section className="ob-control-body ob-goals"><h2>{t(['空の開拓記録','Sky settlement milestones','そらの かいたく きろく'])}</h2><ol>{JOURNEY.map((goal,i)=><li key={i} data-ob-goal={i} data-done={progress[i]||undefined}><span>{progress[i]?<Check size={18}/>:i+1}</span>{t(goal)}</li>)}</ol></section>}
     <footer className="ob-save">{t(SAVE_TEXT[result])} · {t(['空の拠点の記録','Separate island save','そらの きょてんの きろく'])}</footer>

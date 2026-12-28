@@ -68,10 +68,12 @@ try {
     ...content.FOES.flatMap((foe) => (foe.artKey ? [foe.artKey] : [])),
     ...Object.values(journeyContent.RELICS).map((relic) => relic.art),
     ...Object.values(content.MASTERWORKS).map((item) => item.art),
-    ...provisions.MEAL_IDS,
+    ...new Set(provisions.MEAL_IDS.map(provisions.mealArt)),
     ...content.BIOME_IDS.flatMap((id) => ['faction-', 'history-', 'mechanism-'].map((prefix) => prefix + id)),
   ];
   assert.equal(newArt.length, 86);
+  assert.equal(provisions.mealArt('garden-root-stew'),'root-broth');
+  assert.equal(provisions.mealArt('garden-berry-porridge'),'red-porridge');
   const newArtHashes = await Promise.all(newArt.map(async (name) => {
     const image = await readFile('public/sprites/school-adventure/expedition/' + name + '.webp');
     assert.equal(image.subarray(8, 12).toString(), 'WEBP', name);

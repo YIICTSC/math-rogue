@@ -1,4 +1,5 @@
-import { BIOMES, FOES, type Biome, type Text } from './content';
+import { BIOMES, FOES, regionalWardenIndex, type Biome, type Text } from './content';
+import type { GuardianTrophyRecord } from './guardianTrophies';
 import { ROUTE_BY_ID } from './journeyContent';
 import { MEALS, type MealId } from './provisions';
 import type { Adventure } from './state';
@@ -32,6 +33,8 @@ export type Journey = {
   expeditions: Record<string, { clears: number; best: number }>;
   expedition: Expedition | null;
   relic: Biome | null;
+  guardianTrophies?:Partial<Record<Biome,GuardianTrophyRecord>>;
+  guardianRelic?:Biome|null;
   formation: Formation;
   bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
@@ -41,7 +44,7 @@ export type Journey = {
 
 export const newJourney = (): Journey => ({
   expeditions: {}, expedition: null, relic: null,
-  formation: 'adaptive', bestiary: {}, meals: {}, tasted: [], meal: null,
+  formation: 'adaptive', bestiary: {}, meals: {}, tasted: [], meal: null, guardianTrophies:{}, guardianRelic:null,
 });
 
 export const routeClears = (s: Adventure, id: string) => s.journey.expeditions[id]?.clears ?? 0;
@@ -78,6 +81,14 @@ export function validJourney(
     typeof e.advantage === 'boolean' && integer(e.target, 1, 6) && integer(e.progress, 0, e.target) &&
     integer(e.floor, 1))) &&
     (journey.relic === null || Object.hasOwn(BIOMES, journey.relic)) &&
+    (journey.guardianTrophies===undefined||(journey.guardianTrophies&&typeof journey.guardianTrophies==='object'&&!Array.isArray(journey.guardianTrophies)&&
+      Object.entries(journey.guardianTrophies).every(([id,record])=>Object.hasOwn(BIOMES,id)&&record&&
+        record.template===regionalWardenIndex(id as Biome)&&integer(record.earnedAt,0,time)&&
+        (record.method==='fight'||record.method==='parley')&&
+        (journey.bestiary[record.template]?.signatureCounters??0)>0&&
+        (record.method==='fight'?(journey.bestiary[record.template]?.victories??0)>0:(journey.bestiary[record.template]?.accords??0)>0)))) &&
+    (journey.guardianRelic===undefined||journey.guardianRelic===null||
+      (journey.relic===null&&Object.hasOwn(BIOMES,journey.guardianRelic)&&!!journey.guardianTrophies?.[journey.guardianRelic])) &&
     Object.hasOwn(FORMATIONS, journey.formation) &&
     Object.entries(journey.expeditions).every(([id, entry]) => Object.hasOwn(ROUTE_BY_ID, id) &&
       entry && integer(entry.clears, 1) && integer(entry.best, 1, EXPEDITION_MAX_RANK)) &&

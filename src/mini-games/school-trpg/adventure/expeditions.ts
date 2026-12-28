@@ -1,4 +1,5 @@
-import { GOODS, type Good, type Text } from './content';
+import { BIOMES, GOODS, type Good, type Text } from './content';
+import { GUARDIAN_TROPHIES, guardianTrophyRegion } from './guardianTrophies';
 import { hasImprovement } from './building';
 import { changeStanding } from './factions';
 import { ROUTES, ROUTE_BY_ID, type RouteSpec } from './journeyContent';
@@ -10,7 +11,8 @@ export type ExpeditionAction =
   | { type: 'expedition-start'; id: string; rank: number }
   | { type: 'expedition-scout'; approach: 'supply' | 'test' }
   | { type: 'expedition-finish' | 'expedition-abandon' }
-  | { type: 'equip-relic'; biome: RouteSpec['biome'] | null };
+  | { type: 'equip-relic'; biome: RouteSpec['biome'] | null }
+  | { type: 'equip-guardian-relic'; biome: RouteSpec['biome'] | null };
 
 export const localRoutes = (s: Adventure) => ROUTES.filter((route) => route.biome === townAt(s.location).biome);
 export const scoutCost = (e: Expedition) => (e.rank >= 8 ? 2 : 1);
@@ -124,7 +126,7 @@ function report(s: Adventure, e: Expedition) {
   const food: Good = route.biome === 'coast' ? 'fish' : route.biome === 'grove' ? 'herb' : 'grain';
   s.goods[food] += 2 + Math.floor(e.rank / 4);
   awardExperience(s, 12 + e.rank * 4 + Number(e.advantage) * 6);
-  if (!s.journey.relic) s.journey.relic = route.biome;
+  if (!s.journey.relic&&!s.journey.guardianRelic) s.journey.relic = route.biome;
   if (first) changeStanding(s, route.biome, 2);
   note(s, [route.reward[0] + ' 報酬 ' + coins + ' G・' + GOODS[food].name[0] + '。',
     route.reward[1] + ' Reward: ' + coins + ' G and ' + GOODS[food].name[1] + '.'], 'good');
@@ -133,10 +135,19 @@ function report(s: Adventure, e: Expedition) {
 
 export function applyExpeditionAction(s: Adventure, action: ExpeditionAction) {
   if (s.delve) return false;
+  if(action.type==='equip-guardian-relic'){
+    const id=action.biome;
+    if(id!==null&&(!Object.hasOwn(BIOMES,id)||guardianTrophyRegion(s.journey.guardianTrophies?.[id]?.template??-1)!==id))return false;
+    if((s.journey.guardianRelic??null)===id)return false;
+    s.journey.guardianRelic=id;
+    if(id!==null){s.journey.relic=null;note(s,[GUARDIAN_TROPHIES[id].name[0]+'を装備した。','Equipped '+GUARDIAN_TROPHIES[id].name[1]+'.']);}
+    return true;
+  }
   if (action.type === 'equip-relic') {
     if (action.biome !== null && regionalMastery(s, action.biome) === 0) return false;
     if (s.journey.relic === action.biome) return false;
     s.journey.relic = action.biome;
+    if(action.biome!==null)s.journey.guardianRelic=null;
     return true;
   }
   if (action.type === 'expedition-start') return accept(s, action.id, action.rank);

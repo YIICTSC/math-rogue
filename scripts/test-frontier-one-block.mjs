@@ -42,7 +42,7 @@ window.modelTest=()=>{
  if(old===null)localStorage.removeItem('${KEY}');else localStorage.setItem('${KEY}',old);
  return true;
 };
-createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode="JAPANESE" onBack={()=>{window.closed=true}} problemMode="ADD_1DIGIT"/>);
+window.mount=()=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode="JAPANESE" onBack={()=>{window.closed=true}} problemMode="ADD_1DIGIT"/>);
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const javascript=outputFiles.find(x=>x.path.endsWith('.js')).text;
 const css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
@@ -72,6 +72,7 @@ try{
   await p.addStyleTag({content:css});
   await p.addScriptTag({content:javascript});
   assert(await p.evaluate(()=>window.modelTest()));
+  await p.evaluate(()=>window.mount());
   await p.locator('[data-ob-entry]').waitFor();
   const titleButton=await p.locator('[data-ob-entry]').boundingBox();
   assert(titleButton.y+titleButton.height<=height,'title One Block clipped');

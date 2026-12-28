@@ -14,7 +14,7 @@ const signed=(n:number)=>(n>0?'+':'')+n+' G';
 export function StallSales({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const market=stallMarket(s);
  const [selected,choose]=useState<Good>('grain');
- const choices:Good[]=['grain','honey','egg',...market.offers.map(v=>v.good)];
+ const choices:Good[]=['grain','honey','egg','herb','vegetable','berry',...market.offers.map(v=>v.good)];
  const grainPrice=marketPrice(s,'grain',true);
  const offer=market.offers.find(v=>v.good===selected);
  const price=offer?.price??marketPrice(s,selected,true);
@@ -33,6 +33,7 @@ export function StallSales({s,t,send}:{s:Adventure;t:Local;send:Send}){
    {t(['露店で蜂蜜を売る','Sell honey at stall','みせで はちみつを うる'])} · +{marketPrice(s,'honey',true)} G
   </button>
   <button type="button" data-sell-egg="" disabled={!s.goods.egg} onClick={()=>sale('egg')}>{t(['露店で卵を売る','Sell eggs at stall','みせで たまごを うる'])} · +{marketPrice(s,'egg',true)} G</button>
+  {(['herb','vegetable','berry'] as const).filter(good=>s.goods[good]>0).map(good=><button type="button" key={good} data-sell-crop={good} onClick={()=>sale(good)}>{t(GOODS[good].name)} · {t(['露店で売る','Sell at stall','みせで うる'])} +{marketPrice(s,good,true)} G</button>)}
   <details data-shop="" style={full}>
    <summary>{t(['加工品を売る','Sell crafted goods','つくったものを うる'])} · {t(GOODS[market.featured].name)} {market.claimed?t(['特別分完売','Special sold','とくべつぶん かんばい']):'+4 G'}</summary>
    <small>{t(['町ごとに本日の人気商品1個だけ＋4G。差額は1回分の完成品をすべて売る場合と材料を売る場合の比較（手数料を除く）。','One local favorite earns 4 G extra daily. Difference compares selling a whole batch with selling its ingredients before fees.','まちごとに にんきの しな ひとつだけ ＋4G。さがくは いっかいぶんの しなと ざいりょうの うりねの ちがい。てすうりょうは べつ。'])}</small>

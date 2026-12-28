@@ -88,7 +88,7 @@ window.prepare=()=>{
  const bad=structuredClone(s);bad.residents.sora.bed=bad.residents.koharu.bed;assert(!validOneBlock(bad),'duplicate housing validation');
  const broken=structuredClone(s);broken.residents.koharu.workDay=islandDay(s)+1;assert(!validOneBlock(broken),'future work day');
  const old=structuredClone(stage);old.version=1;delete old.residents;
- const upgraded=migrateOneBlock(old);assert(upgraded?.version===5&&upgraded.revision===old.revision&&upgraded.player===old.player&&!Object.keys(upgraded.residents).length,'v1 migration');
+ const upgraded=migrateOneBlock(old);assert(upgraded?.version===6&&upgraded.revision===old.revision&&upgraded.player===old.player&&!Object.keys(upgraded.residents).length,'v1 migration');
  localStorage.setItem('${KEY}',JSON.stringify(old));
  const ordinary=startAdventure({...defaultCharacter(),name:'普通の冒険'},'normal-proof');
  assert(saveAdventure(ordinary,null)==='saved','ordinary setup');
@@ -151,7 +151,7 @@ try{
   async function click(selector){const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);await b.tap();}
   await choose('0,-2');await click('[data-ob-action=expand]');
   await choose('1,-1');await click('[data-ob-action=bed]');
-  assert.equal((await saved(p)).version,5,'v1 migrated on first write');
+  assert.equal((await saved(p)).version,6,'v1 migrated on first write');
   await p.locator('[data-ob-tab=residents]').tap();
   const card=p.locator('[data-ob-resident-card=koharu]');
   assert.match(await card.innerText(),/来訪中/);

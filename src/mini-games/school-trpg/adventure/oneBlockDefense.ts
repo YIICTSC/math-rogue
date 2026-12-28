@@ -1,5 +1,6 @@
 import type { OneBlock, Stock } from './oneBlockState';
 import { CORE,neighbors,near,islandDay,hasFixture,stockLimit } from './oneBlockState';
+import {accessibleNeighbors,islandNear,openCrossedDoors} from './oneBlockArchitecture';
 import type { Text } from './content';
 
 export const DEFENSE_LIMIT=72;
@@ -15,7 +16,7 @@ const copy=(a:string,b:string,c:string):Text=>[a,b,c];
 const open=(s:OneBlock,c:string)=>!!s.tiles[c]&&!s.tiles[c].fixture;
 export function defenseDistance(s:OneBlock){
  const distances=new Map<string,number>([[CORE,0]]),queue=[CORE];
- for(const c of queue)for(const n of neighbors(c))if(open(s,n)&&!distances.has(n)){distances.set(n,distances.get(c)!+1);queue.push(n);}
+ for(const c of queue)for(const n of accessibleNeighbors(s,c))if(open(s,n)&&!distances.has(n)){distances.set(n,distances.get(c)!+1);queue.push(n);}
  return distances;
 }
 export function defenseSpawn(s:OneBlock,wave:number,serial:number,exclude?:string){
@@ -35,9 +36,9 @@ export function defend(s:OneBlock,a:DefenseAction):OneBlock{
   n.log=copy('警戒の鐘が鳴った！星核を守ろう。','The alarm rang! Protect the star core.','けいかいの かねが なった！ほしの かくを まもろう。');return n;
  }
  if(!d)return s;
- if(a.type==='defense-move'&&(!neighbors(s.player).includes(a.cell)||!open(s,a.cell)||d.enemy===a.cell))return s;
- if(a.type==='defense-strike'&&(!near(s.player,d.enemy)||s.energy<1))return s;
- if(a.type==='defense-ward'&&(!near(s.player,CORE)||d.ward||s.stock.stone<1))return s;
+ if(a.type==='defense-move'&&(!accessibleNeighbors(s,s.player).includes(a.cell)||!open(s,a.cell)||d.enemy===a.cell))return s;
+ if(a.type==='defense-strike'&&(!islandNear(s,s.player,d.enemy)||s.energy<1))return s;
+ if(a.type==='defense-ward'&&(!islandNear(s,s.player,CORE)||d.ward||s.stock.stone<1))return s;
  if(a.type==='defense-meal'&&(!s.stock.grain||s.energy>=8))return s;
  if(!['defense-move','defense-strike','defense-ward','defense-breathe','defense-meal','defense-retreat'].includes(a.type))return s;
  const n=structuredClone(s),r=n.activeDefense!;
@@ -50,7 +51,7 @@ export function defend(s:OneBlock,a:DefenseAction):OneBlock{
   return n;
  }
  if(a.type==='defense-retreat')return end(false);
- if(a.type==='defense-move'){n.facing=neighbors(s.player).indexOf(a.cell);n.player=a.cell;r.feedback='move';}
+ if(a.type==='defense-move'){n.facing=neighbors(s.player).indexOf(a.cell);n.player=a.cell;openCrossedDoors(n,s.player,[a.cell]);r.feedback='move';}
  if(a.type==='defense-strike'){
   n.energy--;r.hp-=s.improvedTool?2:1;r.feedback='strike';
   if(r.hp<=0){
@@ -65,12 +66,12 @@ export function defend(s:OneBlock,a:DefenseAction):OneBlock{
  if(a.type==='defense-breathe'){n.energy=Math.min(8,n.energy+1);r.feedback='breath';}
  if(a.type==='defense-meal'){n.stock.grain--;n.energy=Math.min(8,n.energy+4);r.feedback='meal';}
  const distance=defenseDistance(n);
- if(near(r.enemy,CORE)){
+ if(islandNear(n,r.enemy,CORE)){
   if(r.ward){r.ward=false;r.feedback='blocked';}
   else{r.coreHp--;r.feedback='core';}
  }else{
-  const next=neighbors(r.enemy).find(c=>c!==n.player&&(distance.get(c)??Infinity)<(distance.get(r.enemy)??Infinity));
-  if(next)r.enemy=next;
+  const next=accessibleNeighbors(n,r.enemy).find(c=>c!==n.player&&(distance.get(c)??Infinity)<(distance.get(r.enemy)??Infinity));
+  if(next){openCrossedDoors(n,r.enemy,[next]);r.enemy=next;}
  }
  if(r.coreHp<=0||r.turns>=DEFENSE_LIMIT)return end(false);
  n.log=r.feedback==='core'?copy('星核に一撃！残り耐久を確認しよう。','The core took a hit! Check its remaining integrity.','ほしの かくが こうげきを うけた！'):r.feedback==='blocked'?copy('護りの石が星核への攻撃を防いだ。','The ward absorbed a hit against the core.','まもりの いしで こうげきを ふせいだ。'):copy('敵は毎ターン星核へ近づく。先回りして守ろう。','The creature approaches the core each turn. Intercept it.','てきは まいターン ほしの かくへ。さきに まもろう。');

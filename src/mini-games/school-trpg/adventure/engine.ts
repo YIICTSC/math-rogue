@@ -1,4 +1,6 @@
 import { applyDelveAction, enterSurface } from './delve';
+import {applyShelter,shelterTrailHere,consumeShelterRoute} from './shelter';
+import {addressKey} from './world';
 import {applyTraveler,travelerTrailHere} from './traveler';
 import {applyEcology,dailyEcology,ecologyTrailHere} from './ecology';
 import { applyLandmark, landmarkTrailHere } from './landmarks';
@@ -31,15 +33,23 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
       break;
     case 'landmark':
       changed=applyLandmark(next,action);
-      if(changed){delete next.surfaceTrip;delete next.ecologyTrail;delete next.travelerTrail}
+      if(changed){delete next.surfaceTrip;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'ecology':
       changed=applyEcology(next,action);
-      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.travelerTrail}
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'traveler':
       changed=applyTraveler(next,action);
-      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail}
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.shelterTrail}
+      break;
+    case 'shelter':
+      changed=applyShelter(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail}
+      break;
+    case 'leave-shelter':
+      changed=!next.delve&&Boolean(next.shelterTrail);
+      if(changed)delete next.shelterTrail;
       break;
     case 'leave-traveler':
       changed=!next.delve&&Boolean(next.travelerTrail);
@@ -71,6 +81,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'expedition-finish':
     case 'expedition-abandon':
     case 'equip-relic':
+    case 'equip-guardian-relic':
       changed = applyExpeditionAction(next, action);
       break;
     case 'formation':
@@ -118,6 +129,10 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   if(next.landmarkTrail&&(!landmarkTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.landmarkTrail;
   if(next.ecologyTrail&&(!ecologyTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.ecologyTrail;
   if(next.travelerTrail&&(!travelerTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.travelerTrail;
+  if(next.shelterTrail&&(!shelterTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.shelterTrail;
+  if(addressKey(state.location)!==addressKey(next.location)||next.defeats>state.defeats){
+    consumeShelterRoute(next,state.location);
+  }
   const gathered=action.type==='ecology'&&action.choice==='harvest'?dailyEcology(state)?.resource.activity:undefined;
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>

@@ -1,7 +1,9 @@
+import {preparedShelterRoute,consumeShelterRoute} from './shelter';
+import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropYield} from './crops';
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,expandYard,YARD_EXPANSION_PRICE} from './plot';
+import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,expandYard,YARD_EXPANSION_PRICE} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -207,7 +209,7 @@ export function travelHours(s: Adventure, to: Address) {
     Number(weatherIndexAt(to, s.time) === 1) -
     Number(localBoon(s) === 'roads') -
     Number(hasImprovement(s, 'watchtower')) - Number(alliesWith(s, townAt(s.location).biome)) + travelLoad(s) -
-    Number(fieldSkill(s, 'wayfinding')) - Number(fieldCondition(s, 'wing')) - Number(fieldRecipeBonus(s, 'road')) * 2 + Number(fieldCondition(s, 'lost')) * 2));
+    Number(fieldSkill(s, 'wayfinding')) - Number(fieldCondition(s, 'wing')) - Number(fieldRecipeBonus(s, 'road')) * 2 + Number(fieldCondition(s, 'lost')) * 2 - (preparedShelterRoute(s,to)?.discount??0)));
 }
 
 function arrive(s: Adventure, to: Address, time: number, material?: Good) {
@@ -635,7 +637,7 @@ function eatMeal(s: Adventure, inn: boolean) {
 
 export const knowsMeal = (s: Adventure, id: MealId) =>
   Object.hasOwn(MEALS, id) &&
-  (id==='honey-tea'||id==='egg-soup'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
+  (id==='honey-tea'||id==='egg-soup'||id==='garden-root-stew'||id==='garden-berry-porridge'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
 function cookDish(s: Adventure, id: MealId) {
   const count = s.journey.meals[id] ?? 0;
@@ -732,6 +734,30 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'crop': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!CROP_TYPES.includes(action.kind))return false;
+      if(action.mode==='sow'){
+        if(action.cropId!==undefined||action.worker!==undefined||!cropCanSow(home,action.kind)||!spendGoods(s,{seed:1}))return false;
+        (home.crops??=[]).push(cropPlan(s,home,action.kind));advance(s,1);
+        note(s,[CROP_SPEC[action.kind].name[0]+'の種をまいた。', 'You sow '+CROP_SPEC[action.kind].name[1]+'.'],'good');return true;
+      }
+      const crop=home.crops?.find(c=>c.started===action.cropId&&c.kind===action.kind);
+      if(!crop||!cropAssigned(home,crop))return false;
+      if(action.mode==='water'){
+        if(action.worker!==undefined||crop.watered||s.time>=crop.ready||!cropFacilities(home).irrigation)return false;
+        crop.watered=true;advance(s,1);note(s,['畑に水をやった。収穫量＋1。','You water the crop. Harvest yield +1.','はたけに みずを あげたよ。とれる かず＋1。'],'good');return true;
+      }
+      if(action.mode!=='harvest'||s.time<crop.ready)return false;
+      const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
+      if(action.worker!==undefined&&(!worker||s.gold<1))return false;
+      const quantity=cropYield(crop);s.goods[CROP_SPEC[crop.kind].good]+=quantity;
+      home.crops=home.crops!.filter(c=>c.started!==crop.started);s.counters.harvests++;
+      recordFacility(s,'crops',quantity,0,!!worker);
+      if(worker){s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);note(s,[worker.name[0]+'が'+CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫。−1 G',worker.name[1]+' harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'. −1 G'],'good');}
+      else{advance(s,1);awardExperience(s,3);note(s,[CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫した。','You harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'.'],'good');}
+      return true;
+    }
     case 'artisan-order': {
       const home=ownDwelling(s),offer=artisanOffer(s.location,s.time);
       if(!home||action.town!==addressKey(s.location)||action.round!==offer.round||action.revision!==s.revision||!artisanStation(home,offer.good))return false;
@@ -858,8 +884,11 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       const to = atOffset(s.location, action.direction);
       if (!Number.isSafeInteger(to.x) || !Number.isSafeInteger(to.y)) return false;
       const time = travelHours(s, to);
+      const sheltered=Boolean(preparedShelterRoute(s,to));
+      consumeShelterRoute(s);
+      if(sheltered)note(s,['休憩所で記した道をたどった。','You follow the road marked at the shelter.'],'good');
       consumeFieldRecipe(s, 'road');
-      const poorVisibility = s.frontier.rules.weather && isNight(s.time) && weatherIndexAt(to, s.time) === 1 && !fieldSkill(s, 'wayfinding');
+      const poorVisibility = s.frontier.rules.weather && isNight(s.time) && weatherIndexAt(to, s.time) === 1 && !fieldSkill(s, 'wayfinding')&&!sheltered;
       arrive(s, to, time, roadBetween(s.location, to).material);
       if (poorVisibility && s.hp > 0) {
         s.frontier.conditions.lost = s.time + 6;
@@ -931,7 +960,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
            action.courier!==undefined||!gardenFacilities(s).stall||s.goods[action.good]<1)return false;
         const market=stallMarket(s);
         const offer=market.offers.find(v=>v.good===action.good);
-        if(action.good!=='grain'&&action.good!=='honey'&&action.good!=='egg'&&!offer)return false;
+        if(action.good!=='grain'&&action.good!=='honey'&&action.good!=='egg'&&action.good!=='vegetable'&&action.good!=='berry'&&action.good!=='herb'&&!offer)return false;
         if(action.stallOrder!==undefined){
           if(!offer?.bonus||market.id!==action.stallOrder)return false;
         }else if(offer?.bonus)return false; // a stale daily-price selection cannot silently change its terms
@@ -1013,6 +1042,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       s.gold-=YARD_EXPANSION_PRICE;
       note(s,['隣の土地を購入し、庭を7×7へ拡張した。','Bought adjoining land, expanding the yard to 7×7.'],'good');
       return true;
+    }
+    case 'yard-move': {
+      const home=ownDwelling(s);
+      return Boolean(home&&action.revision===s.revision&&moveFurniture(home,action.source,action.target,action.direction,action.piece));
     }
     case 'yard-room': {
       const home=ownDwelling(s);

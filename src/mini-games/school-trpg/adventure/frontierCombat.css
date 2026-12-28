@@ -711,3 +711,10 @@
  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-guardian-tell) .sa-quarter-combat{--sa-board-inset:150px;}
  .sa-delve .sa-auto-quarter[data-combat]:has(.sa-guardian-tell){--sa-board-inset:140px;}
 }
+
+.sa-guardian-trophy-slot{margin:.2rem 0;padding:6px 8px;color:#f4dfac;background:#273c34;border:1px solid #927c51;border-radius:6px;font-size:.88em;}
+.sa-guardian-trophy-panel .sa-guardian-trophy-card[data-guardian-trophy-owned=true]{border-color:#9caa7c;}
+.sa-guardian-trophy-panel .sa-guardian-trophy-card[data-equipped]{border-color:#eccc82;background:#5348314f;}
+.sa-guardian-trophy-card .sa-guardian-trophy-result{color:#ebd3a0;font-weight:600;}
+.sa-guardian-tell [data-guardian-proof]{color:#f4d2a2;white-space:normal;}
+.sa-guardian-tell [data-guardian-proof=ready]{color:#d8ffb4;font-weight:bold;}

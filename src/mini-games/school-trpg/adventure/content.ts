@@ -35,6 +35,8 @@ export const GOODS = {
   relic: { name: ['遺物片', 'Relic shard'], price: 21 },
   honey: { name: ['蜂蜜', 'Honey', 'はちみつ'], price: 9 },
   egg: { name: ['卵', 'Eggs', 'たまご'], price: 10 },
+  vegetable: { name: ['根菜', 'Root vegetables', 'こんさい'], price: 6 },
+  berry: { name: ['木苺', 'Berries', 'きいちご'], price: 8 },
 } satisfies Record<string, { name: Text; price: number }>;
 export type Good = keyof typeof GOODS;
 export const GOOD_IDS = Object.keys(GOODS) as Good[];

@@ -1,0 +1,295 @@
+{
+  "source": "public/sprites/frontier-quarter/codex/cx-000008.png",
+  "sourceSha256": "5a4ed2d54414657babdcffbe6376c14710aa95e6e0abe0a28da46ea14e9a4789",
+  "sourceBytes": 961552,
+  "generatedLosslessPath": "public/sprites/frontier-quarter/codex/webp/codex/cx-000008.webp",
+  "generatedBytes": 657344,
+  "width": 1448,
+  "height": 1086,
+  "columns": 4,
+  "rowBounds": [
+    0,
+    345,
+    660,
+    1086
+  ],
+  "art": "Original ImageGen plant-stage atlas; source untouched. Twelve transparent sprites, visually inspected and pixel-equivalent WebP verified.",
+  "cells": [
+    {
+      "kind": "grain",
+      "stage": "sprout",
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 362,
+        "height": 345
+      },
+      "alphaBounds": [
+        131,
+        160,
+        258,
+        285
+      ],
+      "footAnchor": [
+        194,
+        284
+      ],
+      "nontransparentPixels": 4787,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "e60847b08dc0cabc93d189bc508fc21aeb7893beab5450003a31de28d49a3428"
+    },
+    {
+      "kind": "herb",
+      "stage": "sprout",
+      "rect": {
+        "left": 362,
+        "top": 0,
+        "width": 362,
+        "height": 345
+      },
+      "alphaBounds": [
+        105,
+        157,
+        344,
+        284
+      ],
+      "footAnchor": [
+        224,
+        283
+      ],
+      "nontransparentPixels": 7785,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "648c6675e2685eb4d58ead3db01ae514c4e5309464a12d323e83fd3cf01a559b"
+    },
+    {
+      "kind": "vegetable",
+      "stage": "sprout",
+      "rect": {
+        "left": 724,
+        "top": 0,
+        "width": 362,
+        "height": 345
+      },
+      "alphaBounds": [
+        100,
+        162,
+        256,
+        284
+      ],
+      "footAnchor": [
+        178,
+        283
+      ],
+      "nontransparentPixels": 8814,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "a3606f55a1fcb4d48869de0562f77c850c078d515957c1f7ad040236f916e04c"
+    },
+    {
+      "kind": "berry",
+      "stage": "sprout",
+      "rect": {
+        "left": 1086,
+        "top": 0,
+        "width": 362,
+        "height": 345
+      },
+      "alphaBounds": [
+        94,
+        179,
+        265,
+        281
+      ],
+      "footAnchor": [
+        179,
+        280
+      ],
+      "nontransparentPixels": 7577,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "f0b96d387aab89abe159052bb6ed78b58ea407f9800a127874a0c520346e478c"
+    },
+    {
+      "kind": "grain",
+      "stage": "growing",
+      "rect": {
+        "left": 0,
+        "top": 345,
+        "width": 362,
+        "height": 315
+      },
+      "alphaBounds": [
+        82,
+        61,
+        284,
+        256
+      ],
+      "footAnchor": [
+        183,
+        255
+      ],
+      "nontransparentPixels": 13970,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "4368ce5a0637e5d4bbbfbba8ad008789df21dc4ab36bfa749efc7d5f5ba8caf9"
+    },
+    {
+      "kind": "herb",
+      "stage": "growing",
+      "rect": {
+        "left": 362,
+        "top": 345,
+        "width": 362,
+        "height": 315
+      },
+      "alphaBounds": [
+        77,
+        84,
+        281,
+        256
+      ],
+      "footAnchor": [
+        179,
+        255
+      ],
+      "nontransparentPixels": 18004,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "e68f159763f76b202ded48306272e610adbbdb2d486551702f0db926307f1aea"
+    },
+    {
+      "kind": "vegetable",
+      "stage": "growing",
+      "rect": {
+        "left": 724,
+        "top": 345,
+        "width": 362,
+        "height": 315
+      },
+      "alphaBounds": [
+        65,
+        57,
+        326,
+        269
+      ],
+      "footAnchor": [
+        195,
+        268
+      ],
+      "nontransparentPixels": 20342,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "c85122c476f325dfa93005beb30e79625213a8e8734a97dbf0e6f9b7474f6b06"
+    },
+    {
+      "kind": "berry",
+      "stage": "growing",
+      "rect": {
+        "left": 1086,
+        "top": 345,
+        "width": 362,
+        "height": 315
+      },
+      "alphaBounds": [
+        3,
+        84,
+        286,
+        256
+      ],
+      "footAnchor": [
+        144,
+        255
+      ],
+      "nontransparentPixels": 18564,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "e34c7998890fe2682581a9bdd63d97b59cdb1cb58751aa02effa2b0e13792aac"
+    },
+    {
+      "kind": "grain",
+      "stage": "mature",
+      "rect": {
+        "left": 0,
+        "top": 660,
+        "width": 362,
+        "height": 426
+      },
+      "alphaBounds": [
+        64,
+        49,
+        313,
+        307
+      ],
+      "footAnchor": [
+        188,
+        306
+      ],
+      "nontransparentPixels": 30976,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "1507b0b91f4b76b78b157bcf5846d4b99482621cf809d1bb2ca2f7ae6dae4be4"
+    },
+    {
+      "kind": "herb",
+      "stage": "mature",
+      "rect": {
+        "left": 362,
+        "top": 660,
+        "width": 362,
+        "height": 426
+      },
+      "alphaBounds": [
+        43,
+        58,
+        320,
+        325
+      ],
+      "footAnchor": [
+        181,
+        324
+      ],
+      "nontransparentPixels": 40234,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "2f908502dffc63b46a40e4b9186716530248e74fc492f667e7c0b0478a7d9cc7"
+    },
+    {
+      "kind": "vegetable",
+      "stage": "mature",
+      "rect": {
+        "left": 724,
+        "top": 660,
+        "width": 362,
+        "height": 426
+      },
+      "alphaBounds": [
+        33,
+        64,
+        348,
+        324
+      ],
+      "footAnchor": [
+        190,
+        323
+      ],
+      "nontransparentPixels": 42391,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "41e64f475cfc423d9a6b3c6dc0e41818a2312a0a368ce3b1279a03e3306909e6"
+    },
+    {
+      "kind": "berry",
+      "stage": "mature",
+      "rect": {
+        "left": 1086,
+        "top": 660,
+        "width": 362,
+        "height": 426
+      },
+      "alphaBounds": [
+        32,
+        61,
+        316,
+        309
+      ],
+      "footAnchor": [
+        174,
+        308
+      ],
+      "nontransparentPixels": 42713,
+      "borderMaxAlpha": 1,
+      "rgbaSha256": "776d20bc6f4d947c851b8d9acfde7acaf8de3519fa0f8edc56066dbbea7833ff"
+    }
+  ]
+}

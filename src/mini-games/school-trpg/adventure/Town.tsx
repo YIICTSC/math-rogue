@@ -3,6 +3,7 @@ import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
+import {dailyShelter,SHELTERS,shelterRecord,shelterTrailHere,shelterPlan,shelterDiscount,preparedShelterRoute} from './shelter';
 import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
 import {landmarkHere,landmarkCell,landmarkTrailHere} from './landmarks';
@@ -71,7 +72,7 @@ import type { FieldView } from './FrontierPanel';
 import { FOLLOWER_ORDERS, type FollowerOrder } from './frontierContent';
 import { ROUTE_BY_ID, seasonAt } from './journeyContent';
 import { regionalMastery } from './journeyState';
-import { MEAL_IDS, mealRecipe } from './provisions';
+import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
 import { gearName, SLOT_IDS } from './inventory';
 import { MAX_PARTY_SIZE, affordable, freshWorldCode, hungerPenalty, worldCode, type Adventure, type LifeActivity } from './state';
 import {
@@ -89,6 +90,7 @@ import {
   sameAddress,
   townArt,
   townAt,
+  weatherAt,
   type Address,
   type Mission,
 } from './world';
@@ -611,7 +613,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
 });
 
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??(event?2:12));
+ const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
@@ -639,6 +641,17 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const [showLandmark,setShowLandmark]=useState(Boolean(landmarkTrailHere(s)));
  const [showEcology,setShowEcology]=useState(Boolean(ecologyTrailHere(s)));
  const [showTraveler,setShowTraveler]=useState(Boolean(travelerTrailHere(s)));
+ const [showShelter,setShowShelter]=useState(Boolean(shelterTrailHere(s)));
+ const [shelterDirection,setShelterDirection]=useState(0);
+ const shelterLast=shelterRecord(s),shelterReturn=shelterTrailHere(s);
+ const freshShelter=React.useMemo(()=>dailyShelter(s),[field,dayAt(s.time),shelterLast?.through]);
+ const shelterDone=shelterReturn&&shelterLast&&shelterLast.cell===shelterReturn.cell&&shelterLast.through>=dayAt(s.time)?shelterLast:undefined;
+ const priorTile=ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell;
+ const shelter=shelterDone||priorTile===freshShelter?.cell?null:freshShelter;
+ const shelterSpot=shelterDone?{...shelterDone,site:SHELTERS[biome]}:shelter;
+ const shelterOptions=shelterPlan(s);
+ const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
+
  const travelerLast=travelerRecord(s),travelerReturn=travelerTrailHere(s);
  const freshTraveler=React.useMemo(()=>dailyTraveler(s),[field,dayAt(s.time),travelerLast?.through,s.followers]);
  const travelerDone=travelerReturn&&travelerLast&&travelerLast.cell===travelerReturn.cell&&travelerLast.through>=dayAt(s.time)?travelerLast:undefined;
@@ -647,7 +660,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const priorEcology=ecologyTrailHere(s);
  const traveler=travelerDone||priorEcology?.cell===freshTraveler?.cell?null:freshTraveler;
  const travelerSpot=travelerDone?{...travelerDone,tale:TRAVELER_TALES[biome][travelerDone.variant],resident:residentsAt(travelerDone.origin).find(r=>r.role===travelerDone.role)!}:traveler;
- const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(true);};
+ const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
 
  const ecologyLast=ecologyRecord(s);
  const freshEcology=React.useMemo(()=>dailyEcology(s),[field,dayAt(s.time),ecologyLast?.through,s.frontier.skills]);
@@ -655,7 +668,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
- const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowLandmark(false);setShowTraveler(false);setShowEcology(true);};
+ const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
@@ -668,7 +681,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&landmarkTrailHere(s))send({type:'leave-landmark'});
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false)}
+  if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
+  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false)}
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -714,7 +728,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const site={name:t(landmark.name),tile:landmarkCell(s)};
  const record=s.fieldwork.landmarks?.[biome];
  const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
- const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowLandmark(true);};
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -761,10 +775,12 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </button>
  {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
+ {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
+ {shelterLast?.route&&preparedShelterRoute(s,shelterLast.route)&&<small data-shelter-prepared="">{t(townAt(shelterLast.route).name)} −{shelterLast.discount}h · {t(['案内済み','Route marked','みちしるべあり'])}</small>}
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
- <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:showTraveler?'43dvh':'62dvh',background:'#122c31',touchAction:'none'}}>
+ <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:showShelter?'39dvh':showTraveler?'43dvh':'62dvh',background:'#122c31',touchAction:'none'}}>
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
@@ -834,6 +850,19 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
  </g>}
+ {shelterSpot&&inView(shelterSpot.cell)&&<g data-shelter-marker={biome} data-shelter-tile={shelterSpot.cell} role="button" tabIndex={0}
+   aria-label={t(shelterSpot.site.title)} transform={'translate('+point(shelterSpot.cell).x+' '+point(shelterSpot.cell).y+')'} style={{cursor:'pointer'}}
+   onClick={openShelter} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openShelter()}}}>
+   <ellipse rx={37} ry={17} fill="#e3b175" fillOpacity={.16} stroke="#f4d39d" strokeWidth={2}/>
+   <svg x={-94} y={-80} width={100} height={100} viewBox="0 0 1 1" overflow="hidden">
+      <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000009.webp')} width={2} height={2}/>
+   </svg>
+   {shelterSpot.site.prop!==9&&<svg x={8} y={-shelterSpot.site.size*shelterSpot.site.anchor} width={shelterSpot.site.size} height={shelterSpot.site.size} viewBox="0 0 1 1" overflow="hidden">
+     <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(shelterSpot.site.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
+   </svg>}
+   <circle cx={0} cy={-62} r={13} fill="#614d3b" stroke="#f4d39d" strokeWidth={2}/>
+   <path d="M-8 -60L0 -70L8 -60V-57H-8Z M0 -64L-3 -57H3Z" fill="none" stroke="#f4d39d" strokeWidth={1.5}/>
+ </g>}
  {inView(site.tile)&&<g data-landmark-marker={biome} role="button" tabIndex={0} aria-label={t(landmark.title)} transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'} style={{cursor:'pointer'}} onClick={openLandmark} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLandmark()}}}>
    <ellipse rx={36} ry={15} fill="transparent" stroke={record?.choice?'#88b9ad':'#e8cf90'} strokeWidth={3} strokeDasharray={record?.choice?'3 3':undefined}/>
    <rect x={-12} y={-89} width={24} height={24} rx={5} fill="#263c39" stroke="#e8cf90" strokeWidth={2}/>
@@ -896,6 +925,24 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
   {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
  </section>}
+ {showShelter&&shelterSpot&&cell===shelterSpot.cell&&!route.length&&<section data-shelter-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #d5b482',background:'#3c3931'}}>
+  <div className="sa-section-row"><h3><Home size={18}/> {t(shelterSpot.site.title)}</h3><button type="button" data-shelter-close="" onClick={()=>setShowShelter(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+  <p>{t(shelterSpot.site.hint)} · {t(weatherAt(s.location,s.time))} · {t(seasonAt(s.time).name)}</p>
+  <small>HP {s.hp} · {t(['集中','Focus','しゅうちゅう'])} {s.focus} · {t(['疲労','Fatigue','ひろう'])} {s.fatigue}{shelterOptions.harsh?' · '+t(['荒天：休息と食事 +1h','Harsh weather: rest and meal +1h','てんこう：やすみと しょくじ +1h']):''}</small>
+  {shelter?<div style={{display:'grid',gap:'6px'}}>
+   <div className="sa-inline">
+    <button type="button" data-shelter-choice="rest" disabled={!shelterOptions.canRest} onClick={()=>send({type:'shelter',cell,event,day:shelter.day,choice:'rest'})}>{t(['野営休息','Sheltered rest','やえい きゅうそく'])} · {t(GOODS.fieldKit.name)} −1 ({s.goods.fieldKit}) · HP+9 / {t(['集中','Focus','しゅうちゅう'])}+4 · {shelterOptions.restHours}h</button>
+    <button type="button" data-shelter-choice="meal" disabled={!shelterOptions.canMeal} onClick={()=>send({type:'shelter',cell,event,day:shelter.day,choice:'meal'})}>{t(['携帯食と水','Packed meal and water','べんとうと みず'])} · {t(GOODS.ration.name)} −1 ({s.goods.ration}) / {t(['水','Water','みず'])} −1 ({s.frontier.liquids.water}) · {shelterOptions.mealHours}h</button>
+   </div>
+   <div className="sa-inline">
+    <label>{t(['次の街道','Next road','つぎの かいどう'])} <select data-shelter-direction="" value={shelterDirection} onChange={e=>setShelterDirection(Number(e.target.value))}>
+     {DIRECTIONS.map((dir,i)=>{const to=atOffset(s.location,i),hours=travelHours(s,to);return <option key={i} value={i}>{t(dir)} · {t(townAt(to).name)} · {hours}→{Math.max(1,hours-shelterDiscount(s,to))}h</option>})}
+    </select></label>
+    <button type="button" data-shelter-choice="scout" disabled={!shelterOptions.canScout} onClick={()=>send({type:'shelter',cell,event,day:shelter.day,choice:'scout',direction:shelterDirection})}>{t(['道を記す','Mark route','みちを きろく'])} · {t(GOODS.lantern.name)} −1 ({s.goods.lantern}) · {shelterOptions.scoutHours}h</button>
+   </div>
+   <small>{t(['休憩所は1日一度。道を記すと今日の次の出発が短縮され、夜の雨で迷わない。','One shelter use per day. Marking a road shortens your next departure today and prevents getting lost in night rain.','1にち 1かい。みちを きろくすると つぎの しゅっぱつが はやくなる。'])}</small>
+  </div>:shelterDone&&<p data-shelter-complete={shelterDone.choice}>{t(['休憩所を利用した。明日また使える。','Shelter used. Available tomorrow.','きゅうけいじょを つかった。あした また つかえる。'])}{shelterDone.route&&' · '+t(townAt(shelterDone.route).name)+' −'+shelterDone.discount+'h'}</p>}
+ </section>}
  <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
@@ -924,7 +971,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 }
 
 export function WorldMap({ state: s, send, t }: PanelProps) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
@@ -984,7 +1031,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
       setDetail(null);
       enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});enterTrail(null)}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});enterTrail(null)}} event={trail==='event'}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">
@@ -1368,7 +1415,7 @@ function RegionalKitchen({ state: s, send, t }: PanelProps) {
             const portions = s.journey.meals[id] ?? 0;
             return (
               <article key={id} className="sa-dish" data-dish={id}>
-                <img src={art('expedition/' + id)} alt="" loading="lazy" />
+                <img src={art('expedition/' + mealArt(id))} alt="" loading="lazy" />
                 <div><strong>{t(recipe.name)} · ×{portions}</strong><small>{t(recipe.benefit)} · {recipe.hours}h</small><small>{costList(recipe.cost, t)}</small></div>
                 <div className="sa-inline">
                   <button type="button" disabled={!knowsMeal(s, id) || portions >= 20 || !affordable(s, recipe.cost)} onClick={() => send({ type: 'cook-dish', id })}>{t(['作る', 'Cook', 'つくる'])} · 1h</button>

@@ -466,6 +466,37 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
 }
 
 export function canReclaimPlot(home:Garden,goods:Goods,cell:number){return editPlot({...home},{...goods},cell,null);}
+
+// A furniture relocation is one edit, not reclaim then repurchase. The
+// original frame, anchor and every supporting stack remain untouched until
+// the entire destination (including its rotated footprint) is validated.
+export type FurnitureMove={plot:number[][];source:number;target:number;original:number;piece:number};
+export function furnitureMovePreview(home:Garden,from:number,target:number,direction:number,expected:number):FurnitureMove|null{
+ const side=yardSide(home.plot);
+ if(!home.plot||!validCell(from,side)||!validCell(target,side)||!Number.isInteger(direction)||direction<0||direction>3||
+  !validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
+ const source=owner(home.plot,from);
+ if(source<0)return null;
+ const original=home.plot[source].at(-1)!;
+ const prop=propFor(original);
+ if(!prop||expected!==original)return null;
+ const piece=prop.id+direction;
+ if(source===target&&original===piece)return null;
+ const plot=home.plot.map(stack=>stack.slice());
+ plot[source].pop();
+ if(!fits(plot,target,piece,home.terrain,home.water,home.walls))return null;
+ plot[target].push(piece);
+ const next={...home,plot};
+ if(!validPlot(plot)||!validTerrain(home.terrain,plot)||!validWater(home.water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next))return null;
+ return {plot,source,target,original,piece};
+}
+export function moveFurniture(home:Garden,from:number,target:number,direction:number,expected:number){
+ const move=furnitureMovePreview(home,from,target,direction,expected);
+ if(!move)return false;
+ home.plot=move.plot;
+ return true;
+}
+
 export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain'],water?:Garden['water'],walls?:Garden['walls']){
  if(!canStand(plot,from,water)||!canStand(plot,to,water))return false;
  const side=yardSide(plot),delta=EDGE_DIRECTIONS.find(d=>yardNeighbor(from,d,side)===to);
