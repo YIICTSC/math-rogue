@@ -1,0 +1,24 @@
+name: Frontier resident wishes isolated diagnostic
+on:
+  push:
+    branches: [codex/frontier-wishes-ci-diagnostic]
+permissions:
+  contents: read
+jobs:
+  exact-wish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify exact failing test
+        run: node scripts/test-frontier-resident-wishes.mjs
