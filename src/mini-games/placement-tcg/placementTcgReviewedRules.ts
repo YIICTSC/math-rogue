@@ -1985,4 +1985,56 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく残る敵ユニットすべてに2ダメージ。固有効果で退場させた場合も連鎖して再発動する。",
     en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats deal 2 damage to all remaining enemy units even when the marking condition is no longer met. Defeats caused by this effect can trigger it again in the same chain.",
   },
+  MTCG_HIGH_SCHOOL_HERO_ASSASSIN: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：自分のSPが相手より多ければ左端の敵サポートの耐久を1減らす。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Rush: can attack on the turn deployed. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If your SP exceeds the opponent’s, reduce the leftmost enemy Support’s durability by 1. Then move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_ELEMENTARY_ENEMY_007: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：隣接する空きレーンへ移動（左優先、再攻撃可能）。奇数ターンならカードを1枚引く（手札上限9）。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): Move into an adjacent empty lane (left first; can attack again). On odd-numbered turns, draw 1 card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_053: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：隣接する空きレーンへ移動（左優先、再攻撃可能）。移動できず中央に残った場合は自身の最大・現在体力+1（現在の自分のターン中）。移動成功時は元レーンに自身がいないため後続強化は不発。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): Move into an adjacent empty lane (left first; can attack again). If movement fails and this unit remains in the center, give it +1 maximum and current Health for the current own turn. After a successful move, the subsequent buff fails because it still targets the original lane.",
+  },
+  MTCG_ELEMENTARY_ENEMY_062: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：中央レーンから直接攻撃したなら敵ライフに追加で1ダメージ。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): When directly attacking from the center, deal 1 additional damage to enemy Life. Then move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_ELEMENTARY_ENEMY_096: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：自分のSPが相手より多ければカードを1枚引く（手札上限9）。中央レーンから直接攻撃したなら自身の攻撃力+1（現在の自分のターン中）。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If your SP exceeds the opponent’s, draw 1 card (hand limit 9). When directly attacking from the center, give this unit +1 Attack for the current own turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_106: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：味方に空きレーンがあればSPを1得る（上限8）。その後、自分のSPが相手より多ければ自身にシールド1。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If any allied lane is empty, gain 1 SP (maximum 8). Then, if your SP exceeds the opponent’s, give this unit 1 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_115: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：隣接する空きレーンへ移動（左優先、再攻撃可能）。奇数ターンかつ移動できず元のレーンに残った場合は自身にシールド1。移動成功時は元レーンに自身がいないため後続盾は不発。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): Move into an adjacent empty lane (left first; can attack again). On odd turns, if movement fails and this unit remains in the original lane, give it 1 shield. After a successful move, the shield fails because it still targets the original lane.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_016: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：中央レーンから直接攻撃したなら左端の敵サポートの耐久を2減らす。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): When directly attacking from the center, reduce the leftmost enemy Support’s durability by 2. Then move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_041: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：中央レーンから直接攻撃したなら敵ライフに追加で1ダメージし、その追加ダメージが通った場合だけ自分のライフを1回復（上限20）。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Rush: can attack on the turn deployed. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): When directly attacking from the center, deal 1 additional damage to enemy Life and restore 1 Life only if that additional damage actually lowers enemy Life (maximum 20). Then move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_057: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：自分のSPが相手より多ければ敵ライフに追加で1ダメージ。中央レーンから直接攻撃したなら自身を含む味方ユニットすべてにシールド1。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If your SP exceeds the opponent’s, deal 1 additional damage to enemy Life. When directly attacking from the center, give all allied units including this one 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_092: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): Move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_098: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多く、移動できず元のレーンに残った場合は自身の攻撃力+1（現在の自分のターン中）。移動成功時は後続強化が元レーンを参照するため不発。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): Move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s and movement fails, give this unit +1 Attack for the current own turn. After a successful move, the subsequent buff fails because it still targets the original lane.",
+  },
+  MTCG_HIGH_SCHOOL_HERO_ASSASSIN_VACATION: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：自分のSPが相手より多ければ敵サポートすべての耐久を1減らす。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If your SP exceeds the opponent’s, reduce every enemy Support’s durability by 1. Then move into an adjacent empty lane (left first; can attack again).",
+  },
 };
