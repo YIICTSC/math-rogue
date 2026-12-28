@@ -16,10 +16,10 @@ import { applyTownAction, declareInTown } from './life';
 import { claimBadge } from './guild';
 import { STAT_IDS } from './content';
 import { applyExpeditionAction, observeExpedition } from './expeditions';
-import { pledgeHelp } from './factions';
+import { mediateFactions, pledgeHelp } from './factions';
 import { applyField } from './frontierActions';
 import { FORMATIONS } from './journeyState';
-import { fileHistory } from './ruinSystems';
+import { fileHistory, traceHistory } from './ruinSystems';
 import { finishDefeat, note, type Action, type Adventure } from './state';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
@@ -91,8 +91,14 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'field':
       changed = next.delve ? applyDelveAction(next, action, events) : applyField(next, action.operation);
       break;
+    case 'trace-history':
+      changed=traceHistory(next,action.key,action.operation);
+      break;
     case 'file-history':
       changed = fileHistory(next, action.key, action.choice);
+      break;
+    case 'faction-mediation':
+      changed = mediateFactions(next,action.resident,action.revision);
       break;
     case 'faction-favor':
       changed = !next.delve && pledgeHelp(next, action.resident);

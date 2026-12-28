@@ -1,4 +1,5 @@
 import { BIOMES, type Biome } from './content';
+import { historyLink } from './historyLinks';
 import type { LandmarkRecord } from './landmarks';
 import { addressKey, townAt, type Address } from './world';
 
@@ -7,7 +8,7 @@ export type CircuitMode = (typeof CIRCUIT_MODES)[number];
 export type CircuitRecord = { mode: CircuitMode | null };
 export const ARCHIVE_CHOICES = ['publish', 'return'] as const;
 export type ArchiveChoice = (typeof ARCHIVE_CHOICES)[number];
-export type HistoryRecord = { place: Address; chapters: number; filed?: ArchiveChoice };
+export type HistoryRecord = { place: Address; chapters: number; filed?: ArchiveChoice; corroborated?: true };
 
 export type Fieldwork = {
   standing: Partial<Record<Biome, number>>;
@@ -42,5 +43,6 @@ export function validFieldwork(survey: Fieldwork, day: number, validAddress: (p:
       (value.mode === null || CIRCUIT_MODES.includes(value.mode))) &&
     Object.entries(survey.histories).every(([key, value]) => value && validAddress(value.place) &&
       key === addressKey(value.place) && integer(value.chapters, 1, 7) &&
-      (value.filed === undefined || (value.chapters === 7 && ARCHIVE_CHOICES.includes(value.filed))));
+      (value.filed === undefined || (value.chapters === 7 && ARCHIVE_CHOICES.includes(value.filed))) &&
+      (value.corroborated===undefined || (value.corroborated===true && Boolean(value.filed) && Boolean(historyLink(value.place) && (survey.histories[addressKey(historyLink(value.place)!.destination)]?.chapters ?? 0) & 1))));
 }

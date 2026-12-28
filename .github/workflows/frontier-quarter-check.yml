@@ -315,6 +315,18 @@ jobs:
           echo "::group::node scripts/test-frontier-town-districts.mjs"
           node scripts/test-frontier-town-districts.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-history-links.mjs"
+          node scripts/test-frontier-history-links.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-life-practice.mjs"
+          node scripts/test-frontier-life-practice.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-faction-mediation.mjs"
+          node scripts/test-frontier-faction-mediation.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-gear-inventory.mjs"
+          node scripts/test-frontier-gear-inventory.mjs
+          echo "::endgroup::"
 
   check:
     if: always()

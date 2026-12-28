@@ -118,7 +118,7 @@ try{
    })));
    assert.equal(new Set(allFoes.map(f=>f.cell)).size,allFoes.length,'distinct rendered native actor cells');
    assert(allFoes.every(f=>starting.enemies[f.index].template===f.template&&starting.enemies[f.index].art===f.art&&f.src.endsWith('/'+f.art+'.webp')));
-   assert(await board.locator('[data-quarter-art^="residents/"]').count()>0,'actual resident source role standees rendered');
+   assert(await board.locator('[data-quarter-art^="residents/"][data-quarter-source-alpha="native"][data-resident-full-body]').count()>0,'actual resident role full-body artwork rendered');
    assert.equal(await p.evaluate(()=>window.state().turn),starting.turn,'camera/target selection does not spend turn');
    const bbox=await board.boundingBox();
    assert(bbox.width>=100&&bbox.height>=50,'group board remains usable on all layouts');

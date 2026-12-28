@@ -1,3 +1,4 @@
+import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
 import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
@@ -265,6 +266,8 @@ function life(s: Adventure, activity: LifeActivity) {
   const check = rollCheck(s, stat, dc);
   const success = succeeded(check);
   const excellent = check.outcome === 'critical';
+  const practiceDay=dayAt(s.time);
+  const learnedBonus=Number(success&&lifePracticeMastered(s,activity));
   const tone = success ? 'good' : 'risk';
   advance(s, activityHours(s, hours));
   s.fatigue = Math.min(9, s.fatigue + (activity === 'work' ? 2 : 1));
@@ -280,7 +283,7 @@ function life(s: Adventure, activity: LifeActivity) {
     const season = seasonAt(s.time);
     const amount = 1 + Number(success) + Number(excellent) + Number(localBoon(s) === 'garden') +
       (activity === 'fish' ? season.fish : season.gather) + relicPower(s, 'grove') + mealEffect(s, 'gather') +
-      Number(equipped(s, 'coat')?.masterwork === 'groveVest');
+      Number(equipped(s, 'coat')?.masterwork === 'groveVest') + learnedBonus;
     s.goods[good] += amount;
     const extra = activity === 'gather' ? good === 'ore' ? 'timber' :
       hash(addressKey(s.location) + '/supply/' + dayAt(s.time)) % 2 ? 'timber' : 'ore' : undefined;
@@ -306,7 +309,7 @@ function life(s: Adventure, activity: LifeActivity) {
         const next = surveySite(s.location).sequel;
         s.frontier.rumors[addressKey(next)] = next;
       }
-      s.goods.relic += 1 + Number(excellent);
+      s.goods.relic += 1 + Number(excellent) + learnedBonus;
       awardInspiration(s);
       note(
         s,
@@ -329,7 +332,7 @@ function life(s: Adventure, activity: LifeActivity) {
       );
     }
   } else if (activity === 'practice') {
-    if (success) awardInspiration(s);
+    if (success) {awardInspiration(s); if(learnedBonus)awardInspiration(s);}
     note(
       s,
       ['読み書きと修練に時間を使った。', 'You spend time studying and training.'],
@@ -337,7 +340,7 @@ function life(s: Adventure, activity: LifeActivity) {
       check,
     );
   } else {
-    const money = (activity === 'work' ? 10 : 7) + (success ? 9 : 0) + (excellent ? 6 : 0);
+    const money = (activity === 'work' ? 10 : 7) + (success ? 9 : 0) + (excellent ? 6 : 0) + learnedBonus*2;
     s.gold += money;
     workCount(s);
     if (activity === 'performance' && success) {
@@ -348,6 +351,9 @@ function life(s: Adventure, activity: LifeActivity) {
     }
     note(s, [`${money} Gを稼いだ。`, `Earned ${money} G.`], tone, check);
   }
+  if(success&&earnLifePractice(s,activity,practiceDay))note(s,[
+    `${LIFE_PRACTICE[activity].name[0]}の実践を修めた！ 次の成功から ${LIFE_PRACTICE[activity].reward[0]}`,
+    `${LIFE_PRACTICE[activity].name[1]} mastered! From the next success: ${LIFE_PRACTICE[activity].reward[1]}`],'good');
   awardExperience(
     s,
     (activity === 'practice' ? (localBoon(s) === 'study' ? 12 : 7) : 4) + (success ? 3 : 0),

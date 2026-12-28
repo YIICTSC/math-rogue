@@ -2,6 +2,7 @@ import React from 'react';
 import { FOES, RESIDENT_ROLE_IDS, creatureArt, type EnemyTemplate, type ResidentRole } from './content';
 import type { Adventure } from './state';
 import { art, atlasPosition, atlasUrl } from './ui';
+import {fullBodyFrame} from './residentFullBody';
 
 /**
  * Presentation metadata for the illustrations already used by the encounter
@@ -9,8 +10,8 @@ import { art, atlasPosition, atlasUrl } from './ui';
  * the original RGB artwork — NOT a substituted illustration, generated avatar,
  * or new raster derivative. Existing expedition art has real alpha and keeps
  * it intact. All feet (or a flying creature's projected ground point) use the
- * same logical tile anchor. Resident source art is waist-up; keep it a portrait
- * standee rather than inventing unavailable full-body character art.
+ * same logical tile anchor. Resident roles with new matching full-body art
+ * use native RGBA; other roles retain their exact portrait standee.
  */
 export type ActorProfile = {
   /** Width relative to the 88 world-unit actor carrier. */
@@ -149,17 +150,37 @@ export function QuarterCreatureSvg({template,carrier=70}:{template:EnemyTemplate
 export function companionProfile(s:Adventure,id:string){
   const friend=s.friends[id];
   const creature=friend?.creature===undefined?undefined:FOES[friend.creature];
-  return creature?creatureProfile(creatureArt(creature)):QUARTER_RESIDENT_PROFILES[friend?.resident.role??'keeper']??fallback;
+  const role=friend?.resident.role??'keeper';
+  return creature?creatureProfile(creatureArt(creature)):fullBodyFrame(role,s.delve?.direction??0)??QUARTER_RESIDENT_PROFILES[role]??fallback;
 }
 export function QuarterCompanion({s,id}:{s:Adventure;id:string}){
   const friend=s.friends[id];
   const creature=friend?.creature===undefined?undefined:FOES[friend.creature];
   if(creature)return <QuarterCreature template={creature} companion/>;
   const role=friend?.resident.role??'keeper',profile=companionProfile(s,id);
+  const full=fullBodyFrame(role,s.delve?.direction??0);
+  if(full)return <span className="sa-quarter-actor-art sa-quarter-resident-standee" data-quarter-art={'residents/'+role}
+    data-quarter-source-alpha="native" data-resident-full-body={role} data-resident-direction={full.direction} style={quarterActorStyle(profile)}>
+    <span className="sa-portrait sa-resident-portrait sa-quarter-actor-image" aria-hidden="true"
+      style={{backgroundImage:'url("'+full.url+'")',backgroundSize:'200% 200%',backgroundPosition:(full.direction%2)*100+'% '+Math.floor(full.direction/2)*100+'%'}}/>
+  </span>;
   const index=RESIDENT_ROLE_IDS.indexOf(role);
   return <span className="sa-quarter-actor-art sa-quarter-resident-standee" data-quarter-art={'residents/'+role}
     data-quarter-source-alpha="mask" style={quarterActorStyle(profile)}>
     <span className="sa-portrait sa-resident-portrait sa-quarter-actor-image" aria-hidden="true"
       style={{backgroundImage:'url("'+atlasUrl('residents')+'")',backgroundPosition:atlasPosition(index),...maskStyle(profile)}}/>
   </span>;
+}
+
+/** Full-body travel representation, with original face art retained in the
+ * dialogue and for roles not yet produced. Both views share the exact role ID. */
+export function QuarterResidentSvg({role,direction=0,carrier=86}:{role:ResidentRole;direction?:number;carrier?:number}){
+ const frame=fullBodyFrame(role,direction);
+ if(!frame)return null;
+ const {x,y,size}=quarterSvgPlacement(frame,carrier);
+ return <svg x={x} y={y} width={size} height={size} viewBox={`${frame.direction%2} ${Math.floor(frame.direction/2)} 1 1`}
+   overflow="hidden" pointerEvents="none" data-resident-full-body={role} data-resident-direction={frame.direction}
+   data-quarter-ground-anchor={frame.foot.join(',')} style={{filter:'drop-shadow(0 1.5px 1.4px #08120d99)'}}>
+   <image data-traveler-full-body="" href={frame.url} width={2} height={2} preserveAspectRatio="none"/>
+ </svg>;
 }

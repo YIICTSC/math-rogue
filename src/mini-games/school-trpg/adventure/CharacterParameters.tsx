@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Swords } from 'lucide-react';
 import { ADVANCED_IDS } from './advancedTechniques';
+import { LifePracticePanel } from './LifePracticePanel';
 import { CallingPracticePanel } from './CallingPracticePanel';
 import {
   MAX_MASTERY_USES,
@@ -50,6 +51,7 @@ const TABS = {
   hero: ['主人公', 'Hero', 'しゅじんこう'],
   party: ['仲間', 'Companions', 'なかま'],
   techniques: ['技の習得', 'Learn techniques', 'わざを おぼえる'],
+  life: ['暮らしの実践', 'Life practice', 'くらしの じっせん'],
 } satisfies Record<string, Text>;
 
 export function techniqueImage(id: TechniqueId) {
@@ -321,6 +323,8 @@ export function CharacterParameters({
         <HeroParameters s={s} t={t} />
       ) : tab === 'techniques' ? (
         <TechniqueJournal s={s} t={t} />
+      ) : tab === 'life' ? (
+        <LifePracticePanel s={s} t={t} />
       ) : resident ? (
         <>
           <label className="sa-field">

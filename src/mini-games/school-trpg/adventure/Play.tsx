@@ -31,7 +31,6 @@ import {
   CALLINGS,
   DECLARATIONS,
   GOODS,
-  GOOD_IDS,
   MASTERWORKS,
   SLOT_NAMES,
   STATS,
@@ -55,6 +54,7 @@ import { twoHanded } from './frontierState';
 import { BADGES, badgeProgress, type BadgeId } from './guild';
 import { gearName, gearType, gearValue, SLOT_IDS } from './inventory';
 import { GearTemperPanel } from './GearTemperPanel';
+import { GearComparison, GearSymbol, GearToolbar, selectGear, selectMaterials, type GearSort, type GearLayout } from './GearInventoryControls';
 import { ExpeditionBoard, JourneyCollection } from './JourneyPanel';
 import { LifePanel, PeoplePanel, TownOverview, WorldMap } from './Town';
 import { checkBonus, equipped, hoursUntilMeal, hungerPenalty, maxFocus, maxHp, scoreFor, xpGoal, type Adventure } from './state';
@@ -183,6 +183,12 @@ const GEAR_PANELS = {
 export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
   const [panel, setPanel] = useState<keyof typeof GEAR_PANELS>('equipment');
   const [filter, setFilter] = useState<'all' | 'weapon' | 'coat' | 'charm'>('all');
+  const [query,setQuery]=useState('');
+  const [materialQuery,setMaterialQuery]=useState('');
+  const [sort,setSort]=useState<GearSort>('recent');
+  const [layout,setLayout]=useState<GearLayout>('list');
+  const visibleGear=selectGear(s,filter,query,sort);
+  const visibleMaterials=selectMaterials(s,materialQuery);
   const offhand = s.gear.find((gear) => gear.id === s.frontier.offhand);
   const canPair = !twoHanded(equipped(s, 'weapon')?.weapon);
   return (
@@ -256,9 +262,11 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
           <section className="sa-panel">
             <h2>{t(['素材と道具', 'Supplies and materials'])}</h2>
             <Supplies state={s} send={send} t={t} />
+            <label className="sa-gear-material-search"><span>{t(['素材を検索','Find materials','そざいを さがす'])}</span><input data-material-search type="search" value={materialQuery} onChange={event=>setMaterialQuery(event.target.value)}/></label>
             <div className="sa-goods-grid">
-              {GOOD_IDS.filter((id) => s.goods[id] > 0).map((id) => (
-                <span key={id}>
+              {!visibleMaterials.length&&<p>{t(['一致する素材はありません','No matching materials','いっちする そざいは ありません'])}</p>}
+              {visibleMaterials.map((id) => (
+                <span key={id} data-material={id}>
                   {t(GOODS[id].name)} <b>×{s.goods[id]}</b>
                 </span>
               ))}
@@ -271,24 +279,11 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
               <h2>
                 {t(['装備袋', 'Gear bag'])} <small>{s.gear.length}/120</small>
               </h2>
-              <label className="sa-field">
-                <span>{t(['種類', 'Type'])}</span>
-                <select
-                  value={filter}
-                  onChange={(event) => setFilter(event.target.value as typeof filter)}
-                >
-                  <option value="all">{t(['すべて', 'All gear'])}</option>
-                  {SLOT_IDS.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {t(SLOT_NAMES[slot])}
-                    </option>
-                  ))}
-                </select>
-              </label>
             </div>
-            <div className="sa-gear-list">
-              {s.gear
-                .filter((gear) => filter === 'all' || filter === gear.slot)
+            <GearToolbar filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} sort={sort} setSort={setSort} layout={layout} setLayout={setLayout} count={visibleGear.length} total={s.gear.length} t={t}/>
+            <div className="sa-gear-list" data-layout={layout}>
+              {!visibleGear.length&&<p>{t(['一致する装備はありません','No matching gear','いっちする そうびは ありません'])}</p>}
+              {visibleGear
                 .map((gear) => {
                   const worn = s.equipment[gear.slot] === gear.id;
                   const loaned = Object.values(s.frontier.lent).includes(gear.id);
@@ -297,9 +292,9 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                   return (
                     <div className="sa-gear" key={gear.id} data-rarity={gear.rarity} data-id={gear.id}>
                       <div className="sa-gear-summary">
-                        {masterwork && (
+                        {masterwork ? (
                           <img src={art('expedition/' + masterwork.art)} alt="" loading="lazy" />
-                        )}
+                        ) : <GearSymbol slot={gear.slot}/>}
                         <span>
                           <strong>
                             {t(gearName(gear))} +{gear.power}
@@ -311,6 +306,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                           {masterwork && <small className="sa-gold">{t(masterwork.hint)}</small>}
                         </span>
                       </div>
+                      {!loaned&&!paired&&!worn&&<GearComparison s={s} gear={gear} t={t}/>}
                       {loaned ? (
                         <small>
                           {t(['仲間が装備中', 'Loaned to a companion', 'なかまに かしだしちゅう'])}
@@ -766,7 +762,7 @@ export default function AdventurePlay(props: PlayProps) {
               ) : journalView === 'collection' ? (
                 <JourneyCollection s={s} t={t} send={send} />
               ) : journalView === 'survey' ? (
-                <FieldNotes s={s} t={t} send={send} />
+                <FieldNotes s={s} t={t} send={send} guideMap={showGuideMap} />
               ) : journalView === 'frontier' ? (
                 <FrontierPanel s={s} t={t} send={send} view={fieldView} changeView={setFieldView} />
               ) : (

@@ -1,3 +1,4 @@
+import './frontier-webp.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -10,6 +11,7 @@ import {createRoot} from 'react-dom/client';
 import {FOES,RESIDENT_ROLE_IDS,creatureArt} from './content';
 import {QUARTER_CREATURE_PROFILES,QUARTER_RESIDENT_PROFILES,QuarterCreature,QuarterCompanion,actorImpactRise,actorMask} from './quarterActors';
 import {startAdventure,defaultCharacter} from './state';
+import {fullBodyFrame} from './residentFullBody';
 import {battleSoundPlan} from './BattleEffects';
 import {battleTiming} from './battleFeedback';
 const expected=new Set(FOES.map(creatureArt));
@@ -21,6 +23,7 @@ for(const key of expected){
  if(!key.startsWith('expedition/')&&!actorMask(profile))throw Error('opaque artwork needs explicit silhouette '+key);
 }
 for(const role of RESIDENT_ROLE_IDS)if(!actorMask(QUARTER_RESIDENT_PROFILES[role]))throw Error('resident atlas cell lacks a profile '+role);
+for(const role of RESIDENT_ROLE_IDS)for(let dir=0;dir<4;dir++){const f=fullBodyFrame(role,dir);if(!f||f.direction!==dir||f.foot.some(v=>v<=0||v>100)||actorImpactRise(f)>=0)throw Error('resident native frame or anchor '+role+':'+dir);}
 const s=startAdventure({...defaultCharacter(),portrait:'f1',name:'Anchor proof'},'anchor-proof');
 for(const role of RESIDENT_ROLE_IDS)s.friends[role]={resident:{role,name:[role,role]},trust:5,offeredDay:0,visitedDay:0};
 const hero={side:'hero',cell:40},foe=(index)=>({side:'foe',index,cell:41+index}),party={side:'party',id:'companion',cell:39};
@@ -43,10 +46,12 @@ function Token({children,label}){
   </div><small>{label}</small>
  </article>
 }
-createRoot(document.querySelector('main')).render(<>
+const root=createRoot(document.querySelector('main'));
+root.render(<>
  {FOES.map((f,i)=><Token key={'f'+i} label={creatureArt(f)}><QuarterCreature template={f}/></Token>)}
  {RESIDENT_ROLE_IDS.map(role=><Token key={role} label={'residents/'+role}><QuarterCompanion s={s} id={role}/></Token>)}
 </>);
+window.poseProof=()=>root.render(<>{RESIDENT_ROLE_IDS.flatMap(role=>[0,1,2,3].map(direction=><Token key={role+direction} label={role+' / '+direction}><QuarterCompanion s={{...s,delve:{direction}}} id={role}/></Token>))}</>);
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
 try{
@@ -89,8 +94,17 @@ try{
   return out;
  });
  assert(results.every(r=>r.alpha==='native'?r.mask==='none':r.mask.includes('data:image/svg+xml')));
+ assert.equal(results.filter(r=>r.key.startsWith('residents/')&&r.alpha==='native').length,6);
+ assert.equal(await p.locator('[data-resident-full-body]').count(),6);
  assert(results.every(r=>r.footDelta<0.9),results.filter(r=>r.footDelta>=0.9));
  assert.deepEqual(errors,[]);
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/actor-qa.jpg',fullPage:true,type:'jpeg',quality:84});}
- console.log('PASS 31 exact creature illustrations, 6 exact resident portrait cells, native alpha preserved, anchors aligned, sound plan dedup');
+ await p.evaluate(()=>window.poseProof());await p.waitForFunction(()=>document.querySelectorAll('[data-resident-full-body]').length===24);
+ const rotations=await p.locator('[data-resident-full-body]').evaluateAll(async nodes=>{
+  const out=[];for(const node of nodes){const img=node.querySelector('.sa-resident-portrait'),style=getComputedStyle(img),image=new Image();const url=style.backgroundImage.slice(5,-2);image.src=url;await image.decode();out.push([node.dataset.residentFullBody,node.dataset.residentDirection,style.backgroundSize,style.backgroundPosition])}return out;
+ });
+ assert.equal(new Set(rotations.map(r=>r[0]+r[1])).size,24);assert(rotations.every(r=>r[2]==='200% 200%'&&r[3]===(Number(r[1])%2)*100+'% '+Math.floor(Number(r[1])/2)*100+'%'));
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/resident-directions-qa.jpg',fullPage:true,type:'jpeg',quality:90});
+ assert.deepEqual(errors,[]);
+ console.log('PASS 31 exact creature illustrations, 6 matching full-body residents, 24 independently displayed directions, native alpha preserved, anchors aligned, sound plan dedup');
 }finally{await browser.close();}

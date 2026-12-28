@@ -13,6 +13,7 @@ import {validEcologyRecord} from './ecology';
 import {BIOMES} from './content';
 import {validBattleResearch} from './combatResearch';
 import {CALLING_PRACTICE_GOAL} from './callingPractice';
+import {validLifePractice} from './lifePractice';
 import {guardianTrophyRegion} from './guardianTrophies';
 import {landmarkCell} from './landmarks';
 import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
@@ -143,6 +144,7 @@ function validSlot(slot: Adventure) {
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
       (friend.dailyMoments === undefined || integer(friend.dailyMoments, 0, 7)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
+    !validLifePractice(slot.lifePractice,slot.time) ||
     (slot.callingPractice !== undefined && !integer(slot.callingPractice,0,CALLING_PRACTICE_GOAL)) ||
     (slot.weaponTraining !== undefined &&
       (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||

@@ -5,7 +5,8 @@ import { FACTIONS, standing, standingName } from './factions';
 import { ARCHIVE_CHOICES, CIRCUIT_MODES, type CircuitMode } from './fieldworkState';
 import { MECHANISMS, canSetCircuit, circuitAt, historyParts, historyTitle, localHistoryChapter, type CircuitMethod } from './ruinSystems';
 import type { Adventure } from './state';
-import { addressKey, realmName, townAt } from './world';
+import { historyLink } from './historyLinks';
+import { addressKey, realmName, townAt, type Address } from './world';
 import { art, type Local, type Send } from './ui';
 
 const MODIFIER_COPY = {
@@ -80,11 +81,17 @@ export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves, declare
   </section>;
 }
 
-export function FieldNotes({ s, send, t }: PanelProps) {
+export function FieldNotes({ s, send, t, guideMap }: PanelProps & {guideMap?:(address:Address)=>void}) {
   const [place, select] = useState(addressKey(s.location));
   const entries = Object.values(s.fieldwork.histories).reverse();
   const entry = s.fieldwork.histories[place] ?? entries[0];
   const biome = entry ? townAt(entry.place).biome : townAt(s.location).biome;
+  const link=entry?.filed?historyLink(entry.place):undefined;
+  const destination=link?.destination;
+  const target=destination?addressKey(destination):'';
+  const known=Boolean(s.frontier.rumors[target]||s.knownTowns[target]);
+  const arrived=target===addressKey(s.location);
+  const read=Boolean((s.fieldwork.histories[target]?.chapters??0)&1);
   return (
     <div className="sa-town-grid">
       <section className="sa-panel sa-field-notes">
@@ -116,6 +123,18 @@ export function FieldNotes({ s, send, t }: PanelProps) {
                 </button>)}
               </div>
             ))}
+            {link&&destination&&<section className="sa-stack sa-panel" data-history-link={target}>
+              <h3><BookOpen size={16}/> {t(['歴史のつながり','Linked histories','れきしの つながり'])}</h3>
+              <p>{t(link.clue)}</p>
+              {entry.corroborated?<p className="sa-gold" data-history-compared="">{t(['照合完了 · 研究記録に登録済み','Compared · Research recorded','くらべおわった · きろくずみ'])}</p>:<>
+                <strong>{t(townAt(destination).name)} · {destination.x}, {destination.y}</strong>
+                <small>{t(['目的地でB1の刻印を読み、地上で照合しよう。','Read the first inscription at B1 there, then compare above ground.','いきさきの B1で こくいんを よみ、ちじょうで くらべよう。'])}</small>
+                <p data-history-link-progress="">{t(arrived?(read?['照合できる','Ready to compare','くらべられる']:['現地到着 · 刻印を探す','Arrived · Find inscription','とうちゃく · こくいんを さがす']):['現地へ向かう','Travel to the site','げんちへ むかう'])}</p>
+                {!known?<button type="button" data-history-reveal="" onClick={()=>send({type:'trace-history',key:addressKey(entry.place),operation:'reveal'})}>{t(['地図に記す','Mark on atlas','ちずに しるす'])}</button>:
+                  guideMap&&!arrived&&<button type="button" data-history-guide="" onClick={()=>guideMap(destination)}>{t(['実際の道順を確認','View route on atlas','みちじゅんを みる'])}</button>}
+                {arrived&&read&&<button type="button" data-history-compare="" onClick={()=>send({type:'trace-history',key:addressKey(entry.place),operation:'compare'})}>{t(['刻印を照合 · 経験値＋12・ひらめき','Compare inscriptions · XP +12 and inspiration','こくいんを くらべる · けいけんち＋12・ひらめき'])}</button>}
+              </>}
+            </section>}
           </>
         )}
       </section>

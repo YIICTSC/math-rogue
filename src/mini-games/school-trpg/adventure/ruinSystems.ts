@@ -1,3 +1,4 @@
+import { historyLink } from './historyLinks';
 import { type Biome, type Good, type Stat, type Text } from './content';
 import { FACTIONS, alliesWith, changeStanding } from './factions';
 import { ARCHIVE_CHOICES, CIRCUIT_MODES, type ArchiveChoice, type CircuitMode } from './fieldworkState';
@@ -155,7 +156,8 @@ export type CircuitMethod = 'materials' | 'history' | 'alliance' | 'check';
 export type RuinAction =
   | { type: 'read-inscription' | 'inspect-circuit' }
   | { type: 'set-circuit'; mode: CircuitMode; method: CircuitMethod }
-  | { type: 'file-history'; key: string; choice: ArchiveChoice };
+  | { type: 'file-history'; key: string; choice: ArchiveChoice }
+  | { type: 'trace-history'; key:string; operation:'reveal'|'compare' };
 
 export function canSetCircuit(s: Adventure, method: CircuitMethod) {
   const biome = townAt(s.location).biome;
@@ -167,7 +169,7 @@ export function canSetCircuit(s: Adventure, method: CircuitMethod) {
 
 export const localHistoryChapter = (depth: number) => (depth - 1) % CHAPTER_TYPES.length;
 
-export function applyRuinAction(s: Adventure, action: Exclude<RuinAction, { type: 'file-history' }>) {
+export function applyRuinAction(s: Adventure, action: Exclude<RuinAction, { type: 'file-history' | 'trace-history' }>) {
   const d = s.delve;
   if (!d || d.encounter) return false;
   const layout = ruinLayout(s.location, d.floor);
@@ -238,5 +240,27 @@ export function fileHistory(s: Adventure, key: string, choice: ArchiveChoice) {
     s.goods.relic += 3;
     note(s, ['土地の人に記録を返した。お礼に遺物片を受け取った。', 'You return the record to its custodians and receive relic shards in thanks.'], 'good');
   }
+  traceHistory(s,key,'reveal');
   return true;
+}
+
+// A complete filed account reveals a real town. A later field investigation
+// requires the player to travel there and read its first actual inscription.
+export function traceHistory(s:Adventure,key:string,operation:'reveal'|'compare'){
+ if(s.delve||!Object.hasOwn(s.fieldwork.histories,key))return false;
+ const source=s.fieldwork.histories[key],link=historyLink(source.place);
+ if(!source.filed||!link||source.corroborated)return false;
+ const target=addressKey(link.destination);
+ if(operation==='reveal'){
+  if(s.knownTowns[target]||s.frontier.rumors[target])return false;
+  s.frontier.rumors[target]={...link.destination};
+  note(s,['別の土地につながる手掛かりを地図に記した。','You mark a clue to a linked town on the map.','べつの とちへの てがかりを ちずに しるした。'],'story');
+  return true;
+ }
+ if(operation!=='compare'||addressKey(s.location)!==target||!((s.fieldwork.histories[target]?.chapters??0)&1))return false;
+ source.corroborated=true;
+ awardExperience(s,12);
+ awardInspiration(s);
+ note(s,['二つの土地の刻印を照合し、歴史のつながりを確かめた。','You compare the two inscriptions and establish their historical connection.','ふたつの とちの こくいんを くらべ、れきしの つながりを たしかめた。'],'good');
+ return true;
 }

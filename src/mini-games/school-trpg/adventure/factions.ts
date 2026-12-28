@@ -1,6 +1,6 @@
 import { BIOME_IDS, GOODS, type Biome, type Good, type Text } from './content';
-import { advance, note, spendGoods, type Adventure } from './state';
-import { dayAt, hash, residentPresent, residentsAt, townAt, type Address, type Resident } from './world';
+import { advance, affordable, note, spendGoods, type Adventure } from './state';
+import { dayAt, hash, residentPresent, residentRoutine, residentsAt, townAt, type Address, type Resident } from './world';
 
 export const FACTIONS = {
   academy: { name: ['鐘楼記録院', 'Belfry Archive', 'しょうろうきろくいん'], rival: 'ember', gift: 'thread',
@@ -54,5 +54,50 @@ export function pledgeHelp(s: Adventure, id: string) {
     faction.name[0] + 'に' + GOODS[faction.gift].name[0] + 'を届けた。' + rival.name[0] + 'は動向を気にしている。',
     'Delivered ' + GOODS[faction.gift].name[1] + ' to the ' + faction.name[1] + '. The ' + rival.name[1] + ' took notice.',
   ], 'story');
+  return true;
+}
+
+
+// A broker can mediate only between regions the player has actually visited.
+// Both sides consume their normal daily favor slot: mediation is an alternative,
+// not an extra daily source of reputation.
+export const JOINT_PROJECT: Record<Biome, Text> = {
+  academy: ['公開資料と安全な工房講習','Open records and safe workshop lessons','こうかい しりょうと あんぜんな こうぼう こうしゅう'],
+  ember: ['公開資料と安全な工房講習','Open records and safe workshop lessons','こうかい しりょうと あんぜんな こうぼう こうしゅう'],
+  grove: ['森林の保全と峠道の整備','Forest conservation and pass maintenance','しんりんの ほぜんと とうげみちの せいび'],
+  alpine: ['森林の保全と峠道の整備','Forest conservation and pass maintenance','しんりんの ほぜんと とうげみちの せいび'],
+  coast: ['海路と空路の共同配送','Joint sea and sky distribution','かいろと くうろの きょうどう はいそう'],
+  sky: ['海路と空路の共同配送','Joint sea and sky distribution','かいろと くうろの きょうどう はいそう'],
+};
+export function mediationQuote(s: Adventure, id:string) {
+  const broker=residentsAt(s.location).find(r=>r.id===id&&r.role==='broker');
+  if(!broker)return null;
+  const local=townAt(s.location).biome,rival=FACTIONS[local].rival;
+  const goods=[FACTIONS[local].gift,FACTIONS[rival].gift] as const;
+  const costs:Partial<Record<Good,number>>={};
+  for(const good of goods)costs[good]=(costs[good]??0)+1;
+  const visited=Object.values(s.knownTowns).some(a=>townAt(a).biome===rival);
+  const working=residentRoutine(broker,s.time).working&&!s.followers.includes(id);
+  const trust=(s.friends[id]?.trust??0)>=2;
+  const daily=favorAvailable(s,local)&&favorAvailable(s,rival);
+  const room=standing(s,local)<12||standing(s,rival)<12;
+  const ready=affordable(s,costs);
+  const inTown=!s.delve&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&s.fallenAt===null;
+  return {local,rival,costs,visited,working,trust,daily,room,ready,inTown,allowed:visited&&working&&trust&&daily&&room&&ready&&inTown};
+}
+export function mediateFactions(s:Adventure,id:string,revision:number) {
+  const q=mediationQuote(s,id);
+  if(revision!==s.revision||!q?.allowed||!spendGoods(s,q.costs))return false;
+  const day=dayAt(s.time);
+  s.fieldwork.lastFavor[q.local]=day;
+  s.fieldwork.lastFavor[q.rival]=day;
+  changeStanding(s,q.local,1);
+  changeStanding(s,q.rival,1);
+  advance(s,2);
+  note(s,[
+    JOINT_PROJECT[q.local][0]+'の協定を取り持った。'+FACTIONS[q.local].name[0]+'と'+FACTIONS[q.rival].name[0]+'の評判が上がった。',
+    'Brokered cooperation on '+JOINT_PROJECT[q.local][1]+'. Standing improved with both '+FACTIONS[q.local].name[1]+' and '+FACTIONS[q.rival].name[1]+'.',
+    JOINT_PROJECT[q.local][2]+'の きょうていを とりもった。'+FACTIONS[q.local].name[2]+'と'+FACTIONS[q.rival].name[2]+'の ひょうばんが あがった。',
+  ],'story');
   return true;
 }

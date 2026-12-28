@@ -210,6 +210,7 @@ export type Adventure = {
   equipment: Partial<Record<Slot, string>>;
   weaponTraining?: Partial<Record<Weapon, number>>;
   callingPractice?: number;
+  lifePractice?: import('./lifePractice').LifePractice;
   nextGear: number;
   workshop: Record<string, Garden>;
   friends: Record<string, Friend>;
@@ -277,6 +278,7 @@ export type Action =
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-aim'; target: number }
   | { type: 'faction-favor'; resident: string }
+  | { type: 'faction-mediation'; resident:string; revision:number }
   | { type: 'cook-dish' | 'eat-dish'; id: MealId }
   | { type: 'formation'; id: Formation }
   | { type: 'tale'; option: number }

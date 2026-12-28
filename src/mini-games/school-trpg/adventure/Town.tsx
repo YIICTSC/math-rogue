@@ -7,7 +7,8 @@ import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
 import {TrailNavigator,TrailRouteLine} from './TrailNavigator';
-import {QuarterCreatureSvg,creatureProfile,quarterSvgPlacement} from './quarterActors';
+import {QuarterCreatureSvg,QuarterResidentSvg,creatureProfile,quarterSvgPlacement} from './quarterActors';
+import {RESIDENT_FULL_BODY} from './residentFullBody';
 import {FestivalPanel} from './FestivalPanel';
 import {festivalOffer} from './festival';
 import {BundleOrder,CourierOrders} from './CourierOrders';
@@ -84,6 +85,7 @@ import {
 } from './life';
 import { BLUEPRINT_IDS, BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL, blueprint, hasImprovement } from './building';
 import { FACTIONS, favorAvailable, residentFaction, standing, standingName } from './factions';
+import { FactionMediationView } from './FactionMediationView';
 import type { FieldView } from './FrontierPanel';
 import { FOLLOWER_ORDERS, type FollowerOrder } from './frontierContent';
 import { ROUTE_BY_ID, seasonAt, SEASONS } from './journeyContent';
@@ -930,6 +932,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <svg x={cell===travelerSpot.cell?-travelerSpot.tale.size*.9:-travelerSpot.tale.size/2} y={-travelerSpot.tale.size*travelerSpot.tale.anchor} width={travelerSpot.tale.size} height={travelerSpot.tale.size} viewBox="0 0 1 1" overflow="hidden">
      <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(travelerSpot.tale.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
    </svg>
+   {RESIDENT_FULL_BODY[travelerSpot.resident.role]?<g transform="translate(32 0)"><ellipse rx={16} ry={7} fill="#122c3044"/><QuarterResidentSvg role={travelerSpot.resident.role} direction={0}/><path d="M-5 -86L0 -91L5 -86L0 -81Z" fill="#a4e3e9" stroke="#1b4c45"/></g>:<>
    <defs><clipPath id="trail-visitor-face"><circle cx={26} cy={-62} r={25}/></clipPath></defs>
    <g clipPath="url(#trail-visitor-face)">
     <svg data-traveler-role={travelerSpot.resident.art} x={0} y={-88} width={52} height={52} viewBox={`${travelerSpot.resident.art%3} ${Math.floor(travelerSpot.resident.art/3)} 1 1`} overflow="hidden">
@@ -938,6 +941,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    </g>
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
+ </>}
  </g>}
  {freightTarget!==undefined&&inView(freightTarget)&&<g data-freight-marker={freight?'receiver':'depot'} role="button" tabIndex={0} aria-label={t(freight?freightSpec.receiver:freightSpec.depot)} transform={'translate('+point(freightTarget).x+' '+point(freightTarget).y+')'} style={{cursor:'pointer'}} onClick={openFreight} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFreight()}}}>
   <ellipse rx={36} ry={15} fill="#b2d5d233" stroke="#b2d5d2" strokeWidth={2} strokeDasharray="5 3"/>
@@ -2134,6 +2138,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 <small>
                   {t(faction.name)} +2 · {t(FACTIONS[faction.rival].name)} −1
                 </small>
+                <FactionMediationView s={s} id={subject.id} t={t} send={send}/>
                 <button
                   type="button"
                   disabled={

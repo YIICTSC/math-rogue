@@ -144,7 +144,17 @@ function ready(){
  const freight=facility(s,'freightpost');return {s:freight.before,cell:freight.cell};
 }
 
-window.plan=()=>{fresh=loadOneBlock();assert(fresh&&fresh.gathers===0&&Object.keys(fresh.tiles).length===1,'actual fresh start');trace=[];const {s,cell}=ready();let n=trace.at(-1).expected;assert(n.tiles[cell].fixture==='freightpost','freightpost recorded');n=go(n,{type:'freight-send',region:'coast'});while(n.time<n.freight.pending.readyAt)n=go(n,{type:'rest'});n=go(n,{type:'freight-collect'});assert(n.freight.delivered===1,'natural freight');const grouped=[];let prior=fresh;for(let i=0;i<trace.length;i++){
+window.plan=()=>{fresh=loadOneBlock();assert(fresh&&fresh.gathers===0&&Object.keys(fresh.tiles).length===1,'actual fresh start');trace=[];const {s,cell}=ready();let n=trace.at(-1).expected;assert(n.tiles[cell].fixture==='freightpost','freightpost recorded');n=go(n,{type:'freight-send',region:'coast'});while(n.time<n.freight.pending.readyAt)n=go(n,{type:'rest'});n=go(n,{type:'freight-collect'});assert(n.freight.delivered===1,'natural freight');
+ // From the real developed island, schedule paid gardening, resume the save,
+ // verify two shifts, quota, payment, and cancellation with actual UI.
+ const meet=s=>{for(let i=0;i<60;i++){const r=residentRoutine(s,'koharu');if(r?.present&&islandNear(s,s.player,r.position))return s;if(r?.present&&walkRoute(s,r.position,true)!==null)s=approach(s,r.position);else s=go(s,{type:'rest'});}throw Error('cannot meet gardener')};
+ n=meet(n);const first=n.residents.koharu.workCount;assert(n.provisions.stored>=2,'existing freight leaves two paid jobs');
+ const paid=n.provisions.shared;n=go(n,{type:'work-plan',id:'koharu',payment:'provision'});assert(n.residents.koharu.workCount===first,'assignment itself creates no work or payment');
+ n=waitFor(n,p=>p.residents.koharu.workCount===first+1);assert(n.provisions.shared===paid+1&&n.residents.koharu.automaticDay===islandDay(n),'first scheduled work consumes actual provision');
+ assert(step(n,{type:'commission',id:'koharu',job:'harvest',cell:'-1,0'})===n,'shared daily quota');
+ n=waitFor(n,p=>p.residents.koharu.workCount===first+2);assert(n.provisions.shared===paid+2&&n.residents.koharu.automaticDay===islandDay(n),'second shift actual payment');
+ n=meet(n);n=go(n,{type:'work-plan',id:'koharu',payment:'off'});assert(n.residents.koharu.workPlan===undefined,'cancelled');const done=n.residents.koharu.workCount;n=waitFor(n,p=>islandDay(p)>islandDay(n));assert(n.residents.koharu.workCount===done,'no work after stop');
+ const grouped=[];let prior=fresh;for(let i=0;i<trace.length;i++){
  const item=trace[i],k=Math.min(3,prior.energy);
  const batch=item.a.type==='gather'&&k>1&&trace.slice(i,i+k).length===k&&trace.slice(i,i+k).every(v=>v.a.type==='gather')&&Object.values(prior.tiles).some(t=>t.fixture==='workbench');
  if(batch){const expected=trace[i+k-1].expected;assert(JSON.stringify(step(prior,{type:'gather-many'}))===JSON.stringify(expected),'exact same repeated costs and rewards');grouped.push({a:{type:'gather-many'},expected});prior=expected;i+=k-1;}
@@ -192,7 +202,7 @@ try{
   await shot('continuous-start-'+width+'x'+height,p);
   // Read the true newly created save to plan legal ordinary actions. Never inject inventory, state, or position.
   const trace=await p.evaluate(()=>window.plan()); console.log('planned',trace.length,'batch gathers',trace.filter(v=>v.a.type==='gather-many').length);
-  let count=0, resumed=false;
+  let count=0, resumed=false,planReload=false;
   for(const {a,expected} of trace){
    const prior=await saved(p);try{
    if(a.type.startsWith('expedition-')){
@@ -201,8 +211,8 @@ try{
    }else if(a.type.startsWith('defense-')){
      if(a.type==='defense-start'){await tab('actions');await click('[data-ob-defense-start]');}
      else await click('[data-ob-defense-action='+a.type+']');
-   }else if(['invite','talk','gift','commission'].includes(a.type)){
-    await tab('residents');await click(a.type==='commission'?'[data-ob-job='+a.id+'-'+a.job+']':'[data-ob-'+a.type+'='+a.id+']');
+   }else if(['invite','talk','gift','commission','work-plan'].includes(a.type)){
+    await tab('residents');await click(a.type==='commission'?'[data-ob-job='+a.id+'-'+a.job+']':a.type==='work-plan'?'[data-ob-plan='+a.id+'-'+a.payment+']':'[data-ob-'+a.type+'='+a.id+']');
    }else if(['build-edge','designate-home'].includes(a.type)){
     await tab('build');await select(a.cell??a.bed);
     if(a.type==='build-edge'){await click('[data-ob-edge-dir="'+a.direction+'"]');await click('[data-ob-edge-kind='+a.kind+']');await click('[data-ob-edge-place]');}
@@ -224,6 +234,11 @@ try{
    const now=await saved(p);assert.deepEqual(now,expected);
    }catch(e){console.error('Failed at',count,a,JSON.stringify(prior));throw e}
    count++;
+   if(a.type==='work-plan'&&a.payment==='provision'){
+    await shot('scheduled-plan-'+width+'x'+height,p);
+    await p.getByRole('button',{name:'タイトルへ',exact:true}).dispatchEvent('click');await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();assert.deepEqual(await saved(p),expected);planReload=true;
+   }
+   if(expected.residents.koharu?.automaticDay&&a.type==='rest'&&prior.residents.koharu?.automaticDay!==expected.residents.koharu.automaticDay){await tab('residents');await shot('scheduled-work-'+width+'x'+height,p);}
    if(!resumed&&expected.architecture.homes.length>0){
     await shot('continuous-home-'+width+'x'+height,p);
     await p.getByRole('button',{name:'タイトルへ',exact:true}).dispatchEvent('click');
@@ -231,7 +246,7 @@ try{
    }
    if(count%25===0)console.log('executed',count,'tiles',Object.keys(expected.tiles).length,'day',Math.floor(expected.time/24)+1);
   }
-  const end=await saved(p);assert.equal(Object.keys(end.tiles).length,21);assert.equal(end.freight.delivered,1);assert.equal(end.defenseWins,1);assert(resumed);
+  const end=await saved(p);assert.equal(Object.keys(end.tiles).length,21);assert.equal(end.freight.delivered,1);assert.equal(end.defenseWins,1);assert(resumed&&planReload);assert.equal(end.residents.koharu.workPlan,undefined);
   await shot('continuous-freight-'+width+'x'+height,p);
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),null);
   console.log('PASS continuous authentic island',width,height,count,'gathers',end.gathers,'days',Math.floor(end.time/24)+1);
