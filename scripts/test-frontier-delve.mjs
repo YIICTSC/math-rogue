@@ -101,7 +101,7 @@ window.buildCheck=()=>{
  let a=startAdventure({...defaultCharacter(),name:'Hana',portrait:'f1'},'test-build');
  const key=addressKey(a.location);
  a.workshop[key]={level:1,planted:[]};
- a.goods.timber=10;
+ a.goods.timber=10;a.goods.ore=10;
  const edit=(cell,piece)=>{a=play(a,{type:'plot',cell,piece})};
  edit(7,2);
  const pass=()=>canWalk(a.workshop[key].plot,12,7);

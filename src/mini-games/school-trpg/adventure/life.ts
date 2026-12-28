@@ -1,3 +1,4 @@
+import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
 import {preparedShelterRoute,consumeShelterRoute} from './shelter';
@@ -12,6 +13,7 @@ import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprov
 import { relicPower, regionalMastery } from './journeyState';
 import { seasonAt } from './journeyContent';
 import { FOOD_GOODS, MEALS, mealEffect, mealRecipe, type MealId } from './provisions';
+import { ALL_MOMENTS, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import { BOND_STORIES } from './bondStories';
 import { alliesWith, changeStanding, standing } from './factions';
 import { fieldCondition, fieldRecipeBonus, fieldSkill, travelLoad, twoHanded } from './frontierState';
@@ -29,6 +31,7 @@ import {
   type Text,
 } from './content';
 import { adjustGearCaps, forgeGear, gearName, gearValue, SLOT_IDS } from './inventory';
+import { temperGear } from './gearTempering';
 import {
   advance,
   MAX_LIGHT,
@@ -430,13 +433,24 @@ function interact(s: Adventure, action: Extract<Action, { type: 'social' }>) {
   }
   if (action.verb === 'talk') {
     if (friend?.visitedDay === day) return false;
+    const line=residentDialogue(s,resident);
+    const moment=residentMoment(resident,s.time);
     addTrust(
       s,
       resident,
       1 + Number(s.character.calling === 'envoy') + Number(localBoon(s) === 'trust'),
     );
     s.friends[id].visitedDay = day;
-    note(s, role.lines[Math.min(2, Math.floor(s.friends[id].trust / 3))]);
+    note(s, line ?? role.lines[Math.min(2, Math.floor(s.friends[id].trust / 3))]);
+    if(moment){
+      const before=s.friends[id].dailyMoments??0;
+      const after=before|momentBit(moment);
+      s.friends[id].dailyMoments=after;
+      if(before!==ALL_MOMENTS && after===ALL_MOMENTS){
+        awardInspiration(s);
+        note(s,[resident.name[0]+'との日々の記録が完成した。', 'Completed the daily-life journal with '+resident.name[1]+'.'], 'good');
+      }
+    }
     advance(s, 1);
     return true;
   }
@@ -628,11 +642,13 @@ function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
 export const canEat = (s: Adventure) =>
   s.time - s.lastMealAt >= 8 || s.fatigue > 0 || s.hp < maxHp(s) || s.focus < maxFocus(s);
 
-function eatMeal(s: Adventure, inn: boolean) {
+function eatMeal(s: Adventure, inn: boolean, atTable=false) {
   s.lastMealAt = s.time;
   s.fatigue = Math.max(0, s.fatigue - (inn ? 5 : 3));
   recover(s, inn ? 10 : 5, inn ? 6 : 4);
-  note(s, inn
+  note(s, atTable
+    ? ['食卓でゆっくり食事を取った。','Enjoyed a meal at the dining table.','しょくたくで ゆっくり たべた。']
+    : inn
     ? ['宿で温かい食事を取った。', 'You eat a hot meal at the inn.', 'やどで あたたかい しょくじを とった。']
     : ['弁当を食べた。', 'You eat a packed meal.', 'べんとうを たべた。'], 'good');
 }
@@ -748,6 +764,23 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         note(s,['町のみんなと品物を分け合った。地域の評判＋1。','Shared your goods with the community. Regional standing +1.'],'good');
       }
       advance(s,1);return true;
+    }
+    case 'household': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||
+        !householdSpots(home).some(p=>p.service===action.service&&p.cell===action.cell&&p.furniture===action.furniture&&p.room===action.room))return false;
+      if(action.service==='sleep'){
+        // A furnished sheltered bed makes the normal eight-hour home rest two hours shorter.
+        advance(s,6);
+        s.frontier.hydration=s.time;s.frontier.injuries={};delete s.frontier.conditions.spore;
+        s.fatigue=0;recover(s,maxHp(s),maxFocus(s));
+        if(hasImprovement(s,'shrine')||(s.character.calling==='bard'&&s.followers.length>0))awardInspiration(s);
+        note(s,['屋根のある寝台で休んだ。','Rested in a sheltered bed.','やねの ある ベッドで やすんだ。'],'good');
+        return true;
+      }
+      if(action.service!=='meal'||!s.goods.ration||!canEat(s))return false;
+      s.goods.ration--;advance(s,1);eatMeal(s,true,true);
+      return true;
     }
     case 'pantry': {
       const home=ownDwelling(s);
@@ -1114,6 +1147,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return fabricate(s, action.recipe);
     case 'build-improvement':
       return buildImprovement(s, action.improvement);
+    case 'temper-gear':
+      return temperGear(s, action.id, action.choice, action.revision);
     case 'equip':
     case 'salvage':
     case 'sell-gear': {

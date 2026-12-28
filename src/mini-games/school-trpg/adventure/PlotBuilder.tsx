@@ -1,3 +1,5 @@
+import {HouseholdPanel} from './HouseholdPanel';
+import {householdSpots} from './household';
 import {isNight} from './world';
 import {yardLighting,isYardLantern} from './yardLighting';
 import {YardLightingDefs,YardLanternAura,yardLightFilter} from './YardLightingArt';
@@ -42,7 +44,7 @@ function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['用途','Room purpose','へやの つかいみち'])}<select data-room-purpose="" value={purpose} onChange={e=>setPurpose(e.target.value as RoomUse)}>{ROOM_USES.map(use=><option key={use} value={use}>{t(roomUses[use])}</option>)}</select></label>
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['屋根の素材','Roof finish','やねの そざい'])}<select data-room-roof="" value={roof} onChange={e=>setRoof(e.target.value==='auto'?'auto':Number(e.target.value) as RoomRoof)}><option value="auto">{t(['壁に合わせる','Match walls','かべと おなじ'])}</option>{materials.map((m,i)=><option key={i} value={i}>{t(m)}</option>)}</select></label>
    <button type="button" data-room-save="" disabled={!changed} onClick={()=>send({type:'yard-room',room:id,name,purpose,roof})}>{t(['部屋設定を保存','Save room settings','へやの せっていを きめる'])}</button>
-   <small style={{flexBasis:'100%'}}>{t(['用途は部屋の名前と整理のための設定です。建物の外観を変えられます。部屋の境界が変わると設定は解除されます。','Purpose is for naming and organizing rooms. Roof finish changes their appearance. Changing the room boundaries resets its settings.','へやの なまえと つかいみち、やねを きめよう。さかいが かわると せっていは もどるよ。'])}</small>
+   <small style={{flexBasis:'100%'}}>{t(['用途を決めて家具を置くと住まいでの暮らしや収納に役立ちます。部屋の境界が変わると設定は解除されます。','Purpose and suitable furniture enable household life and storage. Changing the room boundaries resets its settings.','へやの つかいみちと かぐで くらしや しゅうのうに やくだつよ。さかいが かわると せっていは もどるよ。'])}</small>
   </div>
  </details>;
 }
@@ -99,6 +101,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const water=historyReview?home.water:liquid?.next??home.water;
  const survey=grade?.changed??liquid?.changed??[];
  const visibleSurvey=historyReview?[]:survey;
+ const householdPlots=new Set(walker===null?[]:householdSpots(home).map(p=>p.cell));
  const rooms=yardRooms(home),selectedRoom=rooms.find(room=>room.cells.includes(cell)),walkRoom=walker===null?undefined:rooms.find(room=>room.cells.includes(walker));
  const selectedSetting=selectedRoom?home.roomSettings?.[roomKey(selectedRoom)]??DEFAULT_ROOM:undefined;
  const selectedEdge=edgeId(cell,edgeDirection,side),selectedWall=home.walls?.[selectedEdge];
@@ -223,6 +226,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
  })}
  </div>}
+ <HouseholdPanel s={s} home={home} walker={walker} t={t} send={send}/>
  {!!rooms.length&&<div className="sa-inline" data-yard-rooms={rooms.length}>
  <strong>{t(['屋内','Rooms','へや'])} {rooms.length}</strong>
  {(['hidden','transparent','solid'] as const).map((mode,i)=><button type="button" data-yard-roof-mode={mode} key={mode} aria-pressed={roofView===mode}
@@ -369,7 +373,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
        if(prop){
          const d=prop.order?.[n-prop.id]??n-prop.id;
          const [w,h]=spanOf(n);
-         const [ax,ay]=prop.anchor??[0.5,1-14/prop.size];
+         const [ax,ay]=prop.anchorByDirection?.[d]??prop.anchor??[0.5,1-14/prop.size];
          return <React.Fragment key={j}><svg data-frame={n} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
            x={20*(w-h)-prop.size*ax} y={10*(w+h-2)-base-prop.size*ay} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
@@ -402,12 +406,13 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
 
  {slots.map(({i,x,y})=><polygon key={i} data-plot={i} data-yard-indoor={rooms.some(room=>room.cells.includes(i))?'true':undefined} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
   transform={`translate(${center+40*(x-y)} ${236+20*(x+y)-groundAt(i)})`} points="-40,0 0,-20 40,0 0,20"
+  data-household-plot={householdPlots.has(i)?'true':undefined}
   data-terrain-preview={grading&&visibleSurvey.includes(i)?'change':undefined}
   data-water-preview={watering&&visibleSurvey.includes(i)?'change':undefined}
   data-yard-move-origin={moving&&sourceCells.includes(i)?'true':undefined}
   data-yard-move-target={moving&&(targetCells.includes(i)||i===cell)?relocation?'valid':unchangedMove?'same':'invalid':undefined}
-  fill={moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
-  stroke={moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
+  fill={moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':householdPlots.has(i)?'#f9d76b40':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
+  stroke={moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':householdPlots.has(i)?'#f9d76b':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
  {(edging||finishing&&finishKind==='edge')&&Array.from({length:yardEdgeCount(side)},(_,id)=><g key={id}>
   <path d={edgeSegment(id)} stroke={id===selectedEdge?selectedWall||edgeCan('place')?'#ffdc74':'#e89483':'#b6c8bd'} strokeOpacity={id===selectedEdge?1:.40} strokeWidth={id===selectedEdge?3:1} fill="none" pointerEvents="none"/>

@@ -1,5 +1,6 @@
 import {validPantryStock} from './pantry';
 import {validFestivalHistory} from './festival';
+import {validRouteRecord} from './routeSurvey';
 import {validCache} from './cacheTrail';
 import {validShelterRecord} from './shelter';
 import {validTravelerRecord} from './traveler';
@@ -108,6 +109,7 @@ function validSlot(slot: Adventure) {
         SLOT_IDS.includes(gear.slot) &&
         Object.hasOwn(RARITIES, gear.rarity) &&
         integer(gear.power, 1) &&
+        (gear.tempered === undefined || (!gear.masterwork && (gear.tempered === "reinforced" || (gear.tempered === "refitted" && !!gear.affix)))) &&
         (!gear.affix || Object.hasOwn(AFFIXES, gear.affix)) &&
         (!gear.masterwork || (Object.hasOwn(MASTERWORKS, gear.masterwork) && MASTERWORKS[gear.masterwork].slot === gear.slot)) &&
         (gear.slot !== 'weapon' || (gear.weapon && Object.hasOwn(WEAPONS, gear.weapon))),
@@ -132,6 +134,7 @@ function validSlot(slot: Adventure) {
       (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
       (friend.dispatchDay === undefined || integer(friend.dispatchDay, 1)) &&
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
+      (friend.dailyMoments === undefined || integer(friend.dailyMoments, 0, 7)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
     (slot.weaponTraining !== undefined &&
       (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||
@@ -159,6 +162,8 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  const surveys=slot.fieldwork.routeSurveys;
+  if(surveys!==undefined&&(!surveys||typeof surveys!=='object'||Array.isArray(surveys)||Object.entries(surveys).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validRouteRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress,slot))))return false;
   const caches=slot.fieldwork.caches;
   if(caches!==undefined&&(!caches||typeof caches!=='object'||Array.isArray(caches)||Object.entries(caches).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validCache(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress,slot))))return false;
   const shelters=slot.fieldwork.shelters;

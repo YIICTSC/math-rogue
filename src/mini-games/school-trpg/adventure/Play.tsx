@@ -53,6 +53,7 @@ import { FieldStatus, FrontierPanel, type FieldView } from './FrontierPanel';
 import { twoHanded } from './frontierState';
 import { BADGES, badgeProgress, type BadgeId } from './guild';
 import { gearName, gearType, gearValue, SLOT_IDS } from './inventory';
+import { GearTemperPanel } from './GearTemperPanel';
 import { ExpeditionBoard, JourneyCollection } from './JourneyPanel';
 import { LifePanel, PeoplePanel, TownOverview, WorldMap } from './Town';
 import { checkBonus, equipped, hoursUntilMeal, hungerPenalty, maxFocus, maxHp, scoreFor, xpGoal, type Adventure } from './state';
@@ -178,7 +179,7 @@ const GEAR_PANELS = {
   materials: ['素材と道具', 'Materials', 'そざいと どうぐ'],
 } satisfies Record<string, Text>;
 
-function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
+export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
   const [panel, setPanel] = useState<keyof typeof GEAR_PANELS>('equipment');
   const [filter, setFilter] = useState<'all' | 'weapon' | 'coat' | 'charm'>('all');
   const offhand = s.gear.find((gear) => gear.id === s.frontier.offhand);
@@ -293,7 +294,7 @@ function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
                   const paired = gear.id === s.frontier.offhand;
                   const masterwork = gear.masterwork && MASTERWORKS[gear.masterwork];
                   return (
-                    <div className="sa-gear" key={gear.id} data-rarity={gear.rarity}>
+                    <div className="sa-gear" key={gear.id} data-rarity={gear.rarity} data-id={gear.id}>
                       <div className="sa-gear-summary">
                         {masterwork && (
                           <img src={art('expedition/' + masterwork.art)} alt="" loading="lazy" />
@@ -356,6 +357,7 @@ function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
                           </button>
                         </div>
                       )}
+                      <GearTemperPanel s={s} gear={gear} send={send} t={t} />
                     </div>
                   );
                 })}

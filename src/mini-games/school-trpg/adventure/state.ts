@@ -76,6 +76,7 @@ export type Gear = {
   affix?: Affix;
   masterwork?: import('./content').Masterwork;
   found: number;
+  tempered?: "reinforced" | "refitted";
 };
 export type Journal = {
   text: Text;
@@ -116,6 +117,7 @@ export type Friend = {
   dispatchDay?: number;
   memories?: number;
   bondDay?: number;
+  dailyMoments?: number;
   creature?: number;
 };
 export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[] };
@@ -295,9 +297,11 @@ export type Action =
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
   | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
+  | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
+  | { type: 'temper-gear'; id: string; revision: number; choice: 'reinforce' | Affix }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
   | { type: 'fabricate'; recipe: import('./building').BlueprintId }
@@ -321,6 +325,7 @@ export type Action =
   | { type: 'leave-traveler' }
   | import('./shelter').ShelterAction
   | import('./cacheTrail').CacheAction
+  | import('./routeSurvey').RouteSurveyAction
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }

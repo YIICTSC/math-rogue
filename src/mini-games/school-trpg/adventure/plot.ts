@@ -43,7 +43,7 @@ export const DEFAULT_ROOM:RoomSetting={name:'',purpose:'living',roof:'auto'};
 export const supplies=['timber','ore','ore','relic'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
-export const props: {id:number;file:string;name:Text;size:number;cost:number;anchor?:number[];span?:number[];order?:number[]}[]=[
+export const props: {id:number;file:string;name:Text;size:number;cost:number;anchor?:number[];anchorByDirection?:readonly number[][];span?:number[];order?:number[];resource?:'timber'|'ore'|'relic'}[]=[
  {id:32,file:'sun-chair',name:['陽だまりの椅子','Sun chair','ひだまりの いす'],size:76,cost:2},
  {id:36,file:'bakery-sign',name:['パン屋の看板','Bakery sign','ぱんやの かんばん'],size:88,cost:1},
  {id:40,file:'nest-apple',name:['巣箱のリンゴの木','Birdhouse apple tree','すばこの りんごのき'],size:108,cost:3},
@@ -115,7 +115,11 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 {"id":10000280,"file":"wataame/wt-000070","name":["層状の玄武岩群","Basalt columns","げんぶがん"],"size":95,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[0,1,2,3]},
 {"id":10000284,"file":"wataame/wt-000071","name":["山の岩積みケルン","Mountain cairn","つみいし"],"size":76,"cost":2,"span":[1,1],"anchor":[0.5,0.7974481658692185],"order":[0,1,2,3]},
 {"id":10000292,"file":"wataame/wt-000073","name":["林床のキノコ群","Woodland mushrooms","もりの きのこ"],"size":60,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.733652312599681],"order":[2,1,0,3]},
-{"id":10000300,"file":"wataame/wt-000075","name":["河原の葦の群生","River reeds","かわべの あし"],"size":81,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[1,0,3,2]}
+{"id":10000300,"file":"wataame/wt-000075","name":["河原の葦の群生","River reeds","かわべの あし"],"size":81,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[1,0,3,2]},
+ // New original furnishings use a separate save-ID range; the existing WT registry is unchanged.
+ {id:20000000,file:'codex/cx-000009',name:['祭りの花紋門','Festival arch','まつりの もん'],size:124,cost:4,anchor:[.5,.815],span:[2,1],order:[0,1,2,3]},
+ {id:20000004,file:'codex/cx-000010',name:['月の石噴水','Moon fountain','つきの ふんすい'],size:102,cost:3,resource:'ore',anchorByDirection:[[.5,.81],[.5,.81],[.5,.68],[.5,.68]],span:[1,1],order:[0,1,2,3]},
+ {id:20000008,file:'codex/cx-000011',name:['藤棚の読書庭','Wisteria reading arbor','ふじだなの どくしょにわ'],size:158,cost:5,anchor:[.5,.65],span:[2,2],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -133,7 +137,7 @@ export function stairDirection(piece:number):StairDirection{
 export const frameOf=(piece:number)=>reverseStair(piece)?Math.floor((piece-STAIR_TURN_BASE)/2)*4+3:piece%16;
 export const shapeOf=(piece:number)=>reverseStair(piece)?3:piece>=32?4:piece%4;
 export const costOf=(piece:number)=>propFor(piece)?.cost??[1,1,2,2][shapeOf(piece)]+Number(Math.floor(frameOf(piece)/4)===2);
-export const resourceOf=(piece:number)=>shapeOf(piece)===4?supplies[0]:supplies[Math.floor(frameOf(piece)/4)];
+export const resourceOf=(piece:number)=>shapeOf(piece)===4?(propFor(piece)?.resource??supplies[0]):supplies[Math.floor(frameOf(piece)/4)];
 const validPiece=(n:number)=>Number.isInteger(n)&&n>=0&&(n<32||reverseStair(n)||!!propFor(n));
 export function supports(stack:number[],piece:number){
   if(!validPiece(piece)||stack.length>=LIMIT)return false;

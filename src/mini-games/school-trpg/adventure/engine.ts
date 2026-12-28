@@ -1,3 +1,4 @@
+import {applyRouteSurvey} from './routeSurvey';
 import {applyCache} from './cacheTrail';
 import { applyDelveAction, enterSurface } from './delve';
 import {applyShelter,shelterTrailHere,consumeShelterRoute} from './shelter';
@@ -43,6 +44,10 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'traveler':
       changed=applyTraveler(next,action);
       if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.shelterTrail}
+      break;
+    case 'route-survey':
+      changed=applyRouteSurvey(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'cache-trail':
       changed=applyCache(next,action);

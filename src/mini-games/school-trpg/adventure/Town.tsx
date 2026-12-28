@@ -1,3 +1,4 @@
+import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
 import {FestivalPanel} from './FestivalPanel';
 import {festivalOffer} from './festival';
@@ -7,6 +8,7 @@ import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './lands
 import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
 import {dailyCache,cacheHours,cacheRecord} from './cacheTrail';
+import {routeRecord,routeSurvey,routeAnswers,ROUTE_SURVEYS} from './routeSurvey';
 import {dailyShelter,SHELTERS,shelterRecord,shelterTrailHere,shelterPlan,shelterDiscount,preparedShelterRoute} from './shelter';
 import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
@@ -665,9 +667,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const shelterOptions=shelterPlan(s);
  const cacheLast=cacheRecord(s),cache=React.useMemo(()=>dailyCache(s),[field,dayAt(s.time),cacheLast]);
  const [showCache,setShowCache]=useState(false);
- const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
+ const surveyLast=routeRecord(s);
+ const survey=React.useMemo(()=>routeSurvey(s),[field,dayAt(s.time),surveyLast,cacheLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,s.followers,s.surfaceClears]);
+ const [showRouteSurvey,setShowRouteSurvey]=useState(false);
+ const routeSurveyPanel=React.useRef<HTMLElement>(null);
+ React.useEffect(()=>{if(showRouteSurvey)routeSurveyPanel.current?.scrollIntoView({block:"nearest"});},[showRouteSurvey]);
+ const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
 
- const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
+ const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
+
+ const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
 
  const travelerLast=travelerRecord(s),travelerReturn=travelerTrailHere(s);
  const freshTraveler=React.useMemo(()=>dailyTraveler(s),[field,dayAt(s.time),travelerLast?.through,s.followers]);
@@ -677,7 +686,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const priorEcology=ecologyTrailHere(s);
  const traveler=travelerDone||priorEcology?.cell===freshTraveler?.cell?null:freshTraveler;
  const travelerSpot=travelerDone?{...travelerDone,tale:TRAVELER_TALES[biome][travelerDone.variant],resident:residentsAt(travelerDone.origin).find(r=>r.role===travelerDone.role)!}:traveler;
- const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
+ const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
 
  const ecologyLast=ecologyRecord(s);
  const freshEcology=React.useMemo(()=>dailyEcology(s),[field,dayAt(s.time),ecologyLast?.through,s.frontier.skills]);
@@ -685,7 +694,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
- const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
+ const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
@@ -699,7 +708,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
   if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false)}
+  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false)}
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -745,7 +754,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const site={name:t(landmark.name),tile:landmarkCell(s)};
  const record=s.fieldwork.landmarks?.[biome];
  const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
- const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowLandmark(true);};
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowRouteSurvey(false);setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -794,6 +803,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
  {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
  {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
+ {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
+ {surveyLast?.phase==='ready'&&!survey&&<small>{t(['測量記録の報告先：','Survey report destination: ','ほうこくさき：'])}{t(townAt(surveyLast.place).name)}</small>}
+ {surveyLast?.phase==='done'&&<small data-route-survey-complete="">{t(['地域の測量完了 ✓','Regional survey complete ✓','そくりょう かんりょう ✓'])}</small>}
+ {surveyLast?.phase==='miss'&&surveyLast.through>=dayAt(s.time)&&<small data-route-survey-retry="">{t(['横の歩数と縦の歩数を足す。明日再挑戦。','Add the horizontal and vertical steps. Try tomorrow.','よこの ほすうと たての ほすうを たす。あした ちょうせん。'])}</small>}
  {cacheLast?.through===dayAt(s.time)&&cacheLast.phase!=='clue'&&<small data-cache-complete={cacheLast.phase}>{t(['本日の道の調査完了','Trail investigation complete today','きょうの ちょうさ かんりょう'])}</small>}
  {shelterLast?.route&&preparedShelterRoute(s,shelterLast.route)&&<small data-shelter-prepared="">{t(townAt(shelterLast.route).name)} −{shelterLast.discount}h · {t(['案内済み','Route marked','みちしるべあり'])}</small>}
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
@@ -862,6 +875,15 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    </g>
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
+ </g>}
+ {survey&&inView(survey.cell)&&<g data-route-survey-marker={survey.stage} role="button" tabIndex={0} aria-label={t(ROUTE_SURVEYS[biome])} transform={'translate('+point(survey.cell).x+' '+point(survey.cell).y+')'} style={{cursor:'pointer'}} onClick={openRouteSurvey} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRouteSurvey()}}}>
+  <ellipse rx={35} ry={15} fill="#78d6df33" stroke="#78d6df" strokeDasharray="5 3" strokeWidth={2}/>
+  <g transform={survey.stage==='file'?'translate(26 -46)':'translate(0 -45)'}>
+   <path d="M0 -2V36" stroke="#273942" strokeWidth={6}/><path d="M0 -2V36" stroke="#dccaa4" strokeWidth={3}/>
+   <path d="M0 -3L22 4L0 14Z" fill="#5bced5" stroke="#173a48" strokeWidth={2}/>
+   <rect x={-12} y={14} width={24} height={20} rx={3} fill="#153d49" stroke="#8fe4ed" strokeWidth={2}/>
+   <path d="M-7 29L-1 21L3 26L8 19" fill="none" stroke="#e4faf5" strokeWidth={2}/>
+  </g>
  </g>}
  {cache&&inView(cache.cell)&&<g data-cache-marker={cache.stage} role="button" tabIndex={0} aria-label={t(cache.site.title)}
  transform={'translate('+point(cache.cell).x+' '+point(cache.cell).y+')'} style={{cursor:'pointer'}} onClick={openCache} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCache()}}}>
@@ -943,6 +965,25 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <button type="button" data-traveler-choice="guide" onClick={()=>send({type:'traveler',cell,event,day:traveler.day,choice:'guide'})}>{t(['道を一緒に確認','Check the route together','みちを かくにん'])} · {t(['親密度','Trust','しんらい'])} +1 · 2h</button>
   </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
   {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
+ </section>}
+ {showRouteSurvey&&survey&&cell===survey.cell&&!route.length&&<section ref={routeSurveyPanel} data-route-survey-panel={survey.stage} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #78d6df',background:'#203a42'}}>
+  <div className="sa-section-row"><h3><Compass size={18}/> {t(ROUTE_SURVEYS[biome])}</h3><button type="button" onClick={()=>setShowRouteSurvey(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+  {survey.stage==='answer'?<>
+   <p>{t(['障害物を考えず、横・縦に1マスずつ進むとき、名所までの最少歩数を求めよう。','Ignoring obstacles, moving one tile horizontally or vertically at a time, what is the fewest steps to the landmark?','じゃまな ものを かんがえず、よこ・たてに 1マスずつ。めいしょまで なんぽ？'])}</p>
+   <svg role="img" aria-label={t(['横・縦の距離','Horizontal and vertical distances','よこ・たての きょり'])} viewBox="0 0 250 126" width="100%" height="126">
+    <path d="M30 23H220V106" stroke="#6ccfce" strokeWidth={2} fill="none" strokeDasharray="5 4"/>
+    <circle cx={30} cy={23} r={7} fill="#7ee2ea"/><path d="M220 106l-9 -8l9 -8l9 8Z" fill="#ffe3a0"/>
+    <text x={125} y={16} textAnchor="middle" fill="#e6f6f8" fontSize={13}>{t(['横','Horizontal','よこ'])} {survey.dx}</text>
+    <text x={211} y={66} textAnchor="end" fill="#e6f6f8" fontSize={13}>{t(['縦','Vertical','たて'])} {survey.dy}</text>
+    <text x={30} y={42} textAnchor="middle" fill="#d4faf9" fontSize={11}>{t(['現在地','Start','いま'])}</text>
+    <text x={218} y={122} textAnchor="middle" fill="#ffe3a0" fontSize={11}>{t(['名所','Landmark','めいしょ'])}</text>
+   </svg>
+   <div className="sa-inline">{routeAnswers(survey).map(answer=><button type="button" key={answer} data-route-survey-answer={answer} onClick={()=>{send({type:'route-survey',cell,operation:'answer',answer});setShowRouteSurvey(false)}}>{answer} {t(['歩','steps','ほ'])}</button>)}</div>
+   <small>{t(['正解後は実際に名所まで歩き、調査記録を届けよう。障害物の回り道で実際の歩数は多くなる場合があるよ。','Once correct, walk to the landmark to deliver your survey. Real routes can be longer when detouring around obstacles.','せいかいしたら めいしょまで あるこう。じゃまな ものを よけて まわりみちも あるよ。'])}</small>
+  </>:<>
+   <p>{t(['測量の答え：','Survey answer: ','こたえ：'])}{survey.dx} + {survey.dy} = {survey.dx+survey.dy} {t(['歩','steps','ほ'])}</p>
+   <button type="button" data-route-survey-file="" onClick={()=>{send({type:'route-survey',cell,operation:'file'});setShowRouteSurvey(false)}}>{t(['地域地図に記録','File the regional map','ちいきの ちずに きろく'])} · {t(['信頼','Standing','しんらい'])} +2 · XP +4 · 1h</button>
+  </>}
  </section>}
  {showCache&&cache&&cell===cache.cell&&!route.length&&<section data-cache-panel={cache.stage} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e5c17b'}}>
  <div className="sa-section-row"><h3>{t(cache.site.title)}</h3><button onClick={()=>setShowCache(false)}>{t(['閉じる','Close','とじる'])}</button></div>
@@ -1785,6 +1826,8 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
   const routine = residentRoutine(subject, s.time);
   const present = isFollower || routine.present;
   const memory = residentStory(s, subject);
+  const dailyMoments = friend?.dailyMoments ?? 0;
+  const currentMoment = residentMoment(subject,s.time);
   const affiliation = residentFaction(s.location, subject);
   const faction = FACTIONS[affiliation];
   const influence = standing(s, affiliation);
@@ -1843,15 +1886,26 @@ export function PeoplePanel({ state: s, send, t }: PanelProps) {
             </div>
             <blockquote>
               {present
-                ? t(role.lines[Math.min(2, Math.floor(trust / 3))])
+                ? t(residentDialogue(s,subject) ?? role.lines[Math.min(2, Math.floor(trust / 3))])
                 : t([
                     '起きる時間を待つと会えます。',
                     'Come back after they wake up.',
                     'おきる じかんまで まつと あえます。',
                   ])}
             </blockquote>
+            <section className="sa-memory" data-resident-journal>
+              <h3>{t(['日々のひとこま','Everyday moments','ひびの ひとこま'])} <small>{MOMENTS.filter(m=>Boolean(dailyMoments&momentBit(m))).length}/3</small></h3>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:4}}>
+                {MOMENTS.map(m=><div key={m} data-resident-moment={m} data-seen={Boolean(dailyMoments&momentBit(m))}
+                  style={{padding:6,textAlign:'center',borderRadius:6,border:currentMoment===m?'1px solid var(--sa-gold)':'1px solid #78908a',fontSize:12}}>
+                  <span aria-hidden="true">{dailyMoments&momentBit(m)?'✓':'○'} </span>{t(MOMENT_NAMES[m])}
+                </div>)}
+              </div>
+              <p className="sa-hint">{dailyMoments===ALL_MOMENTS?t(['思い出完成！','Journal complete!','おもいで かんせい！']):t(['別の日に異なる時間を訪ね、思い出を集めよう。3つそろえるとひらめきを獲得。','Visit at different times on different days. Record all three moments for Inspiration.','べつの ひに ちがう じかんを たずねよう。3つで ひらめき。'])}</p>
+            </section>
             <div className="sa-action-list">
               <button
+                data-resident-talk
                 type="button"
                 disabled={!present || friend?.visitedDay === day}
                 onClick={() => send({ type: 'social', id: subject.id, verb: 'talk' })}

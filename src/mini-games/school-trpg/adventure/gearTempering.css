@@ -1,0 +1,6 @@
+.sa-temper-panel { flex: 0 0 100%; width: 100%; min-width: 0; padding: 6px 0; }
+.sa-temper-panel > summary { cursor:pointer; color: #e3bf75; font-weight: 600; }
+.sa-temper-panel > p { margin: 4px 0; }
+.sa-temper-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 150px),1fr)); gap:5px; margin-top:6px; }
+.sa-temper-choices button { display:flex; flex-direction:column; white-space:normal; gap:3px; min-width:0; text-align:start; align-items:flex-start; }
+.sa-temper-choices button small { opacity:.8; }

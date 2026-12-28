@@ -113,3 +113,10 @@ jobs:
       - run: node scripts/test-frontier-pantry.mjs
       - run: node scripts/test-frontier-one-block-survey.mjs
       - run: node scripts/test-frontier-foe-intel.mjs
+      - run: node scripts/test-frontier-household.mjs
+      - run: node scripts/test-frontier-resident-journal.mjs
+      - run: node scripts/test-frontier-route-surveys.mjs
+      - run: node scripts/test-frontier-one-block-oven.mjs
+      - run: node scripts/test-frontier-gear-tempering.mjs
+      - run: TEMPER_PROOF=1 node scripts/test-frontier-foe-intel.mjs
+      - run: node scripts/test-frontier-cx-decor.mjs

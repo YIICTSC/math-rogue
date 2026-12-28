@@ -36,6 +36,12 @@ function App(){useBattleSound(cue);return collection||!state.delve?<JourneyColle
 const render=()=>root.render(<App/>);
 function beforeWarden(biome,manual,seed){
  let s=startAdventure({...defaultCharacter(),name:'Aoi',calling:'scout',deathRule:'return-town'},'guardian-proof-'+biome+'-'+seed);
+ if(${process.env.TEMPER_PROOF==='1'}) {
+  const id=s.equipment.weapon, prior=s.gear.find(g=>g.id===id).power;
+  s.goods.ore=5;s.goods.timber=2;
+  const revision=s.revision;s=play(s,{type:'temper-gear',id,choice:'reinforce',revision});
+  if(s.gear.find(g=>g.id===id).power!==prior+1||s.gear.find(g=>g.id===id).tempered!=='reinforced')throw Error('weapon temper');
+ }
  const sites=Array.from({length:81},(_,i)=>({world:s.location.world,x:i%9-4,y:Math.floor(i/9)-4})).sort((a,b)=>Math.abs(a.x)+Math.abs(a.y)-Math.abs(b.x)-Math.abs(b.y));
  const site=sites.find(a=>townAt(a).biome===biome);if(!site)return null;s.location=site;s.knownTowns[addressKey(site)]=site;
  s.frontier.rules.tactical=manual;s.frontier.rules.weather=false;
@@ -75,6 +81,17 @@ window.info=()=>{
   research:state.journey.combatResearch??{},battleResearch:b?.research,template:e?.template,art:e?creatureArt(FOES[e.template]):null,rec,cell:state.delve?.cell,foeCell:b?.tactics?.cells[0]};
 };
 window.seedNext=()=>{state.rng=rngFor(20);};
+window.temperDamage=()=>{
+ const base=structuredClone(state),reinforced=structuredClone(state),gear=base.gear.find(g=>g.id===base.equipment.weapon);
+ if(gear.tempered!=='reinforced')throw Error('missing upgrade');
+ gear.power--;delete gear.tempered;
+ base.rng=reinforced.rng=rngFor(20);
+ const priorEvents=[],nextEvents=[],action={type:'combat',move:'strike',target:0};
+ play(base,action,priorEvents);play(reinforced,action,nextEvents);
+ const hit=events=>-events.find(e=>e.to.side==='foe'&&e.outcome==='hit')?.hp;
+ if(!Number.isFinite(hit(priorEvents))||hit(nextEvents)<hit(priorEvents))throw Error('power failed to change damage');
+ return [hit(priorEvents),hit(nextEvents)];
+};
 window.restore=()=>{state=loadAdventures()[0];cue=null;render();};
 window.collection=()=>{collection=true;cue=null;render();};
 function rngFor(n){for(let rng=0;rng<10000;rng++)if(1+nextRandom({rng},20)===n)return rng;throw Error('seed');}
@@ -138,6 +155,11 @@ try{
  if(process.env.SHOTS&&(width===390||width===1200)){await p.evaluate(()=>window.languageForProof(true));await card.scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/foe-intel-panel-'+(manual?'manual':'auto')+'-'+width+'.jpg',type:'jpeg',quality:82});await p.evaluate(()=>window.languageForProof(false));}
  await p.keyboard.press('Escape');if(await card.isVisible())await p.getByRole('button',{name:'Close',exact:true}).tap();
  if(process.env.SHOTS&&(width===390||width===1200)){await p.evaluate(()=>window.languageForProof(true));await p.waitForTimeout(40);await p.screenshot({path:process.env.SHOTS+'/foe-intel-hud-'+(manual?'manual':'auto')+'-'+width+'.jpg',type:'jpeg',quality:82});await p.evaluate(()=>window.languageForProof(false));}
+ if(process.env.TEMPER_PROOF==='1'){
+  const damage=await p.evaluate(()=>window.temperDamage());
+  assert(damage[1]>damage[0],JSON.stringify(damage));
+  console.log('PASS actual weapon power benefit',width,height,manual?'tactical':'auto',damage);
+ }
  await p.evaluate(()=>window.seedNext());await p.getByRole('button',{name:'Combat techniques',exact:true}).tap();await p.getByRole('button',{name:'Use · Strike',exact:true}).tap();
  await p.waitForFunction(()=>window.info().intel?.marked===0||!window.info().intel);
  const actions=await p.evaluate(()=>window.actions);const attack=actions.at(-1);
