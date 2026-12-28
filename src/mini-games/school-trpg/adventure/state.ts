@@ -290,7 +290,7 @@ export type Action =
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
-  | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver'; revision: number }
+  | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
@@ -312,6 +312,7 @@ export type Action =
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
+  | { type: 'recover-gear'; id: string; revision: number }
   | { type: 'temper-gear'; id: string; revision: number; choice: 'reinforce' | Affix }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }

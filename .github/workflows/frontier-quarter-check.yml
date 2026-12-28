@@ -145,6 +145,9 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-culture-decor.mjs"
           node scripts/test-frontier-cx-culture-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-scholar-decor.mjs"
+          node scripts/test-frontier-cx-scholar-decor.mjs
+          echo "::endgroup::"
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
@@ -307,6 +310,9 @@ jobs:
           echo "::group::node scripts/test-frontier-resident-wishes.mjs"
           node scripts/test-frontier-resident-wishes.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-resident-projects.mjs"
+          node scripts/test-frontier-resident-projects.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-freight.mjs"
           node scripts/test-frontier-trail-freight.mjs
           echo "::endgroup::"
@@ -318,6 +324,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-navigator.mjs"
           node scripts/test-frontier-trail-navigator.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-trail-controls.mjs"
+          node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-districts.mjs"
           node scripts/test-frontier-town-districts.mjs
@@ -334,6 +343,9 @@ jobs:
           echo "::group::node scripts/test-frontier-gear-inventory.mjs"
           node scripts/test-frontier-gear-inventory.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-gear-recovery.mjs"
+          node scripts/test-frontier-gear-recovery.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-workshop-catalog.mjs"
           node scripts/test-frontier-workshop-catalog.mjs
           echo "::endgroup::"
@@ -348,6 +360,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-normal-journey.mjs"
           node scripts/test-frontier-normal-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-farming-journey.mjs"
+          node scripts/test-frontier-farming-journey.mjs
           echo "::endgroup::"
 
   check:

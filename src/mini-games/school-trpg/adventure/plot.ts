@@ -134,7 +134,10 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000052,file:'codex/cx-000022',name:['花彫りの読書台','Floral reading stand','はなぼりの どくしょだい'],size:102,cost:3,anchorByDirection:[[.51,.84],[.51,.84],[.50,.83],[.50,.83]],span:[1,1],order:[0,1,2,3]},
  {id:20000056,file:'codex/cx-000029',name:['手回し印刷機','Hand printing press','てまわし いんさつき'],size:112,cost:4,anchorByDirection:[[.5,.82],[.5,.82],[.52,.81],[.48,.81]],span:[1,1],order:[0,1,2,3]},
  {id:20000060,file:'codex/cx-000030',name:['青葉の小型オルガン','Verdant chamber organ','あおばの オルガン'],size:108,cost:4,anchorByDirection:[[.53,.81],[.48,.81],[.50,.80],[.50,.80]],span:[1,1],order:[0,1,2,3]},
- {id:20000064,file:'codex/cx-000031',name:['花紋の飾り屏風','Floral stained-glass screen','はなもんの かざりびょうぶ'],size:142,cost:5,anchorByDirection:[[.50,.76],[.50,.76],[.50,.75],[.50,.75]],span:[2,1],order:[1,0,2,3]}
+ {id:20000064,file:'codex/cx-000031',name:['花紋の飾り屏風','Floral stained-glass screen','はなもんの かざりびょうぶ'],size:142,cost:5,anchorByDirection:[[.50,.76],[.50,.76],[.50,.75],[.50,.75]],span:[2,1],order:[1,0,2,3]},
+ {id:20000068,file:'codex/cx-000032',name:['真鍮の蓄音機','Brass phonograph','しんちゅうの ちくおんき'],size:98,cost:4,anchorByDirection:[[.51,.89],[.48,.89],[.49,.89],[.52,.89]],span:[1,1],order:[0,1,2,3]},
+ {id:20000072,file:'codex/cx-000033',name:['学者の顕微鏡机','Scholar microscope desk','がくしゃの けんびきょうづくえ'],size:102,cost:4,resource:'ore',anchorByDirection:[[.50,.85],[.50,.86],[.52,.84],[.48,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000076,file:'codex/cx-000034',name:['苔むす石の日時計','Mossy stone sundial','こけむす いしの ひどけい'],size:105,cost:3,resource:'ore',anchorByDirection:[[.53,.80],[.47,.80],[.52,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

@@ -41,7 +41,7 @@ function fixture(){
 }
 let s=fixture();
 const all=filterFurniture('all','');ok(all.length===props.length&&props.length>=80,'registered catalog entirety');
-ok([...CURATED_FURNITURE.keys()].every(id=>props.some(p=>p.id===id))&&CURATED_FURNITURE.size>=89,'curated 89 or more exact IDs');
+ok([...CURATED_FURNITURE.keys()].every(id=>props.some(p=>p.id===id))&&CURATED_FURNITURE.size>=92,'curated 92 or more exact IDs');
 let total=0;const ids=new Set();for(const c of FURNITURE_CATEGORIES){const items=filterFurniture(c,'');total+=items.length;for(const p of items){ok(!ids.has(p.id),'unique categorization');ids.add(p.id);ok(furnitureCategory(p)===c,'categorized');}}
 ok(total===props.length&&ids.size===props.length,'all categories cover all IDs');
 for(const p of props){const english=p.name[1];ok(filterFurniture('all',english).some(v=>v.id===p.id),'English search '+p.id);ok(filterFurniture('all',p.name[0]).some(v=>v.id===p.id),'Japanese search '+p.id);if(p.name[2])ok(filterFurniture('all',p.name[2]).some(v=>v.id===p.id),'Kana search '+p.id);}
@@ -98,11 +98,12 @@ try{
   }
   assert.equal(seen.size,registry.length);
   for(const [category,items] of await p.evaluate(()=>window.categories)){
-    await catalog.locator('[data-furniture-category="'+category+'"]').tap();
+    const categoryButton=catalog.locator('[data-furniture-category="'+category+'"]');
+    await categoryButton.tap();await p.waitForFunction(c=>document.querySelector('[data-furniture-category='+c+']')?.getAttribute('aria-pressed')==='true',category);
     assert.equal(Number(await catalog.locator('[data-furniture-match-count]').getAttribute('data-furniture-match-count')),items.length);
     assert.ok((await catalog.locator('[data-catalog-prop]').evaluateAll(els=>els.map(el=>Number(el.dataset.catalogProp)))).every(id=>items.includes(id)));
   }
-  await catalog.locator('[data-furniture-category="all"]').tap();
+  await catalog.locator('[data-furniture-category="all"]').tap();await p.waitForFunction(()=>document.querySelector('[data-furniture-category=all]')?.getAttribute('aria-pressed')==='true');
   assert.equal(await p.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().height<=innerHeight&&d.getBoundingClientRect().width<=innerWidth;}),true);
   if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.locator('dialog[open]').screenshot({path:process.env.SHOTS+'/catalog-all-'+width+'.png'});}
   await catalog.locator('[data-furniture-search]').fill('不存在');

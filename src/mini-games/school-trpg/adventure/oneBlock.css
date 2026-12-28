@@ -323,3 +323,13 @@
 .ob-guide-phase-tabs {display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;flex-shrink:0;padding-bottom:4px;scrollbar-width:thin}
 .sa-app .ob-guide-phase-tabs button {flex:0 0 auto;white-space:nowrap;min-height:33px;justify-content:center;gap:5px}
 .sa-app .ob-guide-phase-tabs button[aria-pressed=true] {background:#596543;color:#fff3cc;border-color:#d8ca89}
+
+.ob-freight-expansion{display:grid;gap:.45rem;padding:.7rem;border:1px solid #6c7860;border-radius:.6rem;background:#273d36;min-width:0}.ob-freight-expansion small{overflow-wrap:anywhere}.ob-freight-expansion button{white-space:normal}
+
+/* The six navigation labels remain visible in the shortest landscape panel.
+ * Stacking the icon above its caption avoids adjacent English text overlap
+ * without hiding actions or requiring a horizontally scrolling menu. */
+@media (orientation:landscape) and (max-height:420px) and (max-width:700px){
+  .sa-app .ob-controls nav button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:3px 1px;min-height:40px;min-width:0;font-size:9px;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .sa-app .ob-controls nav button svg {width:12px;height:12px;flex-shrink:0}
+}

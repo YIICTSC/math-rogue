@@ -6,11 +6,12 @@ import {chromium} from 'playwright';
 const KEY='learning_rogue_frontier_one_block_v1';
 const NORMAL='learning_rogue_school_trpg_adventure_v1';
 const dir='./src/mini-games/school-trpg/adventure';
+console.log('Building freight regression harness');
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
-import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,FREIGHT_CARGO,freightHours,canBuildFreightpost,canBuildOven} from '${dir}/oneBlockState';
+import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,FREIGHT_CARGO,FREIGHT_EXPANSION,freightHours,canBuildFreightpost,canBuildOven} from '${dir}/oneBlockState';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
 import {edgeAt,edgeKey,roomForBed,hasHome,connectedArchitecture,islandNear} from '${dir}/oneBlockArchitecture';
 import {marketKey,regionalOffer,residentRequest,requestKey} from '${dir}/oneBlockMarket';
@@ -203,19 +204,52 @@ function model(s,cell){
  surveyed=waitFor(surveyed,p=>p.time>=p.freight.pending.readyAt);
  const second=go(surveyed,{type:'freight-collect'});assert(second.stock.wood===surveyed.stock.wood+6&&second.stock.seed===surveyed.stock.seed+2&&second.freight.delivered===2,'second shipment region cargo');
  assert(saveOneBlock(second,departed.revision)==='saved'&&JSON.stringify(loadOneBlock().freight)===JSON.stringify(second.freight),'completed checkpoint');
+ assert(step(second,{type:'freight-expand'})===second,'needs 25 platforms');
+ assert(step(second,{type:'freight-send',region:'grove',loads:2})===second,'double needs expansion');
+ let expandedReady=prepareExpansion(second,cell);
+ assert(expandedReady.freight.delivered===2,'two delivered from real freight actions');
+ const short=structuredClone(expandedReady);short.stock.stone=9;assert(step(short,{type:'freight-expand'})===short,'investment requires materials');
+ const remote=move(expandedReady,Object.keys(expandedReady.tiles).find(c=>!near(c,cell)&&!expandedReady.tiles[c].fixture));
+ assert(step(remote,{type:'freight-expand'})===remote,'investment requires depot proximity');
+ let expanded=go(expandedReady,{type:'freight-expand'});
+ assert(expanded.stock.stone===expandedReady.stock.stone-10&&expanded.stock.plank===expandedReady.stock.plank-6&&expanded.stock.grain===expandedReady.stock.grain-4&&expanded.time===expandedReady.time+3,'exact investment');
+ assert(step(expanded,{type:'freight-expand'})===expanded,'no duplicate expansion');
+ const invalid=structuredClone(expanded);invalid.freight.expanded=false;assert(!validOneBlock(invalid),'reject invalid saved flag');
+ const limited=structuredClone(expanded);limited.tickets=1;assert(step(limited,{type:'freight-send',region:'grove',loads:2})===limited,'each load requires full fare');
+ assert(step(expanded,{type:'freight-send',region:'grove',loads:3})===expanded,'invalid load count');
+ let double=go(expanded,{type:'freight-send',region:'grove',loads:2});
+ assert(double.tickets===expanded.tickets-2&&double.stock.plank===expanded.stock.plank-2&&double.provisions.stored===expanded.provisions.stored-2&&double.freight.pending.loads===2&&double.freight.pending.readyAt===double.time+4,'double freight exact full fare');
+ assert(step(double,{type:'freight-send',region:'coast'})===double&&step(double,{type:'freight-collect'})===double,'no duplicate or early collect');
+ const forged=structuredClone(double);delete forged.freight.expanded;assert(!validOneBlock(forged),'reject double without expanded depot');
+ double=waitFor(double,p=>p.time>=p.freight.pending.readyAt);
+ const almostFull=structuredClone(double);almostFull.stock.wood=988;assert(step(almostFull,{type:'freight-collect'})===almostFull,'must have room for both loads');
+ const delivered=go(double,{type:'freight-collect'});
+ assert(delivered.stock.wood===double.stock.wood+12&&delivered.stock.seed===double.stock.seed+4&&delivered.freight.delivered===3&&!delivered.freight.pending,'two paid loads arrive atomically');
+ assert(step(delivered,{type:'freight-collect'})===delivered,'no double collection');
  localStorage.removeItem('${KEY}');
 }
+function prepareExpansion(s,cell){
+ s=grow(s,25);
+ for(let i=0;i<180&&(s.stock.wood<30||s.stock.stone<20||s.stock.grain<25);i++)s=gather(s);
+ assert(s.stock.wood>=30&&s.stock.stone>=20&&s.stock.grain>=25,'earned material stock for expansion');
+ s=approach(s,'1,0');while(s.stock.plank<15)s=go(s,{type:'make-planks'});
+ s=approach(s,site(s,'skyshop'));while(s.tickets<5)s=go(s,{type:'ticket',material:'grain'});
+ s=approach(s,site(s,'oven'));while(s.provisions.stored<8)s=go(s,{type:'bake-provisions'});
+ assert(s.stock.grain>=4&&s.stock.plank>=10,'retained full fare and upgrade budget');
+ return approach(s,cell);
+}
 window.prepareBuild=()=>{
- const {s,cell}=ready();model(s,cell);
+ let {s,cell}=ready();model(s,cell);s=prepareExpansion(s,cell);const prepared=facility(s,'freightpost');s=prepared.before;cell=prepared.cell;
  assert(saveOneBlock(s,null)==='saved','seed old record');
  const ordinary=startAdventure({...defaultCharacter(),name:'通常の冒険'},'normal-freight');
  assert(saveAdventure(ordinary,null)==='saved','ordinary setup');
  return cell;
 };
-window.mount=()=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode="JAPANESE" onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
+window.mount=(languageMode='JAPANESE')=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={languageMode} onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const javascript=outputFiles.find(x=>x.path.endsWith('.js')).text;
 const css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
+console.log('Launching Chromium for freight regression');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shotDir=process.env.SHOTS;
 if(shotDir)await mkdir(shotDir,{recursive:true});
@@ -243,10 +277,13 @@ try{
   });
   await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
 
-  const cell=await p.evaluate(()=>window.prepareBuild());const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
-  await p.evaluate(()=>window.mount());
+  console.log('Preparing earned freight resources',width,height);
+  const cell=await p.evaluate(()=>window.prepareBuild());
+  console.log('Starting actual freight interface',width,height);const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
+  const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';await p.evaluate(language=>window.mount(language),locale);
   const click=async selector=>{const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();};
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  if(width===568){const over=await p.locator('[data-one-block] .ob-controls nav button').evaluateAll(buttons=>buttons.flatMap(b=>{const box=b.getBoundingClientRect();const range=document.createRange();return [...b.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()).flatMap(n=>{range.selectNodeContents(n);return [...range.getClientRects()].filter(r=>r.left<box.left-.5||r.right>box.right+.5).map(()=>b.getAttribute('data-ob-tab'));});}));assert.deepEqual(over,[],'short landscape captions remain within each own tab');}
   await click('[data-ob-tab=actions]');
 
   await click('[data-ob-select="'+cell+'"]');await click('[data-ob-action=freightpost]');
@@ -260,7 +297,7 @@ try{
   assert.equal(await p.locator('[data-ob-action=freight-collect]').isEnabled(),false);
   await p.locator('[data-ob-freight-count]').scrollIntoViewIfNeeded();await shot('freight-waiting-'+width+'x'+height,p);
   // A shipment does not pause ordinary life: advance through the title and back.
-  await p.getByRole('button',{name:'タイトルへ',exact:true}).click();await click('[data-ob-entry]');await p.locator('[data-ob-tab=actions]').waitFor();
+  await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');await p.locator('[data-ob-tab=actions]').waitFor();
   assert.deepEqual((await saved(p)).freight,sent.freight);
   await click('[data-ob-select="'+cell+'"]');
   for(let i=0;i<hours/2;i++)await click('[data-ob-action=rest]');
@@ -271,8 +308,32 @@ try{
   const after=await saved(p);assert.equal(after.freight.delivered,1);assert.equal(after.freight.pending,undefined);
   if(region==='coast'){assert.equal(after.stock.soil,ready.stock.soil+8);assert.equal(after.stock.grain,ready.stock.grain+2);}
   else{assert.equal(after.stock.wood,ready.stock.wood+6);assert.equal(after.stock.seed,ready.stock.seed+2);}
+  assert.equal(await p.locator('[data-ob-freight-expand]').isEnabled(),false);
+  await click('[data-ob-freight-send='+region+']');
+  for(let i=0;i<hours/2;i++)await click('[data-ob-action=rest]');
+  await click('[data-ob-action=freight-collect]');
+  const beforeExpansion=await saved(p);assert.equal(beforeExpansion.freight.delivered,2);
+  await click('[data-ob-freight-expand]');
+  const upgraded=await saved(p);assert.equal(upgraded.freight.expanded,true);
+  assert.equal(upgraded.stock.stone,beforeExpansion.stock.stone-10);assert.equal(upgraded.stock.plank,beforeExpansion.stock.plank-6);assert.equal(upgraded.stock.grain,beforeExpansion.stock.grain-4);
+  assert.equal(upgraded.time,beforeExpansion.time+3);
+  assert.match(await p.locator('[data-ob-freight-expanded]').innerText(),locale==='ENGLISH'?/Expanded: two loads/:locale==='HIRAGANA'?/かくちょうずみ/:/拡張済み/);
+  await p.locator('[data-ob-freight-double='+region+']').scrollIntoViewIfNeeded();await shot('freight-expanded-'+width+'x'+height,p);
+  await click('[data-ob-freight-double='+region+']');
+  const twoLoads=await saved(p);assert.equal(twoLoads.freight.pending.loads,2);
+  assert.equal(twoLoads.tickets,upgraded.tickets-2);assert.equal(twoLoads.stock.plank,upgraded.stock.plank-2);assert.equal(twoLoads.provisions.stored,upgraded.provisions.stored-2);
+  assert.equal(twoLoads.freight.pending.readyAt,twoLoads.time+hours);
+  await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');await p.locator('[data-ob-tab=actions]').waitFor();
+  assert.deepEqual((await saved(p)).freight,twoLoads.freight);
+  await click('[data-ob-select="'+cell+'"]');
+  for(let i=0;i<hours/2;i++)await click('[data-ob-action=rest]');
+  await p.locator('[data-ob-action=freight-collect]').scrollIntoViewIfNeeded();await shot('freight-double-arrived-'+width+'x'+height,p);
+  const twoReady=await saved(p);await click('[data-ob-action=freight-collect]');const received=await saved(p);
+  assert.equal(received.freight.delivered,3);assert.equal(received.freight.pending,undefined);assert.equal(received.freight.expanded,true);
+  if(region==='coast'){assert.equal(received.stock.soil,twoReady.stock.soil+16);assert.equal(received.stock.grain,twoReady.stock.grain+4);}
+  else{assert.equal(received.stock.wood,twoReady.stock.wood+12);assert.equal(received.stock.seed,twoReady.stock.seed+4);}
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);
-  console.log('One Block freight depot / actual paid dispatch / surveyed duration / full cargo / save',width,height);
+  console.log('One Block freight depot / full paid double freight / atomic cargo / save',width,height,locale);
   await p.close();
  }
 }finally{await browser.close();}

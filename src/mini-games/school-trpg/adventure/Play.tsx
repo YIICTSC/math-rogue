@@ -54,6 +54,8 @@ import { twoHanded } from './frontierState';
 import { BADGES, badgeProgress, type BadgeId } from './guild';
 import { gearName, gearType, gearValue, SLOT_IDS } from './inventory';
 import { GearTemperPanel } from './GearTemperPanel';
+import { GearSalvagePanel } from './GearSalvagePanel';
+import { quickSalvageOre } from './gearSalvage';
 import { GearComparison, GearSymbol, GearToolbar, selectGear, selectMaterials, type GearSort, type GearLayout } from './GearInventoryControls';
 import { ExpeditionBoard, JourneyCollection } from './JourneyPanel';
 import { LifePanel, PeoplePanel, TownOverview, WorldMap } from './Town';
@@ -342,6 +344,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                           )}
                           <button
                             type="button"
+                            title={t(['回収する鉱石','Ore recovered','もらえる こうせき']) + ' ×' + quickSalvageOre(gear)}
                             onClick={() => send({ type: 'salvage', id: gear.id })}
                           >
                             {t(['分解', 'Salvage'])}
@@ -355,6 +358,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                         </div>
                       )}
                       <GearTemperPanel s={s} gear={gear} send={send} t={t} />
+                      <GearSalvagePanel s={s} gear={gear} send={send} t={t} />
                     </div>
                   );
                 })}

@@ -25,7 +25,7 @@ export type OneBlock = {
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
   compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
-  freight?:{sent:number;delivered:number;pending?:{region:TravelRegion;readyAt:number}};
+  freight?:{sent:number;delivered:number;expanded?:true;pending?:{region:TravelRegion;readyAt:number;loads?:2}};
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
 export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
@@ -41,7 +41,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'lesson'; correct: number }
   | { type: 'gather-many' }
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' | 'freight-collect' }
-  | {type:'freight-send';region:TravelRegion}
+  | {type:'freight-send';region:TravelRegion;loads?:1|2}
+  | {type:'freight-expand'}
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
   | { type: 'fixture'; cell: string; fixture: NonNullable<Tile['fixture']> }
   | { type: 'plant' | 'harvest' | 'fertilize'; cell: string };
@@ -89,6 +90,10 @@ function harvestResidue(s:OneBlock,tile:Tile):number{
 export const FREIGHT_CARGO:Record<TravelRegion,Partial<Stock>>={
   grove:{wood:6,seed:2},coast:{soil:8,grain:2},alpine:{stone:7,wood:1},
 };
+// Optional late-island investment: one extra cargo slot, but every load still pays
+// one full ticket, board and provision. Existing v6 shipments are single loads.
+export const FREIGHT_EXPANSION={tiles:25,delivered:2,cost:{stone:10,plank:6,grain:4},hours:3} as const;
+export const freightCargo=(region:TravelRegion,loads:1|2=1):Partial<Stock>=>Object.fromEntries(Object.entries(FREIGHT_CARGO[region]).map(([k,v])=>[k,v*loads])) as Partial<Stock>;
 export const freightHours=(s:OneBlock,region:TravelRegion)=>surveyDone(s,region)?4:6;
 export const canBuildFreightpost=(s:OneBlock)=>Object.keys(s.tiles).length>=20&&hasFixture(s,'oven')&&s.defenseWins>0&&s.market.trades>0&&Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed));
 export const TOOL_COST: Partial<Stock> = {wood: 2, stone: 3};
@@ -365,15 +370,21 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,1);n.compost!.stored--;n.compost!.used++;n.tiles[a.cell].fertilized=true;
       return note(n,['菜園に堆肥を施した。次の収穫で穀物が二つ増える。','Fertilized this garden. The next harvest will yield two more grain.','たいひを まいた。つぎの しゅうかくで こくもつが2つ ふえる。']);
     }
+    case 'freight-expand': {
+      if(!nearFixture(s,'freightpost')||!s.freight||s.freight.pending||s.freight.expanded||s.freight.delivered<FREIGHT_EXPANSION.delivered||occupied<FREIGHT_EXPANSION.tiles||!canAfford(s,FREIGHT_EXPANSION.cost))return s;
+      const n=clone(s,FREIGHT_EXPANSION.hours);spend(n,FREIGHT_EXPANSION.cost);n.freight!.expanded=true;
+      return note(n,['貨物受付を拡張した！ 2便分をまとめて注文できる。','Depot expanded! Order two loads in one shipment.','かもつうけつけを ひろげた！2びんぶんを まとめて おくれる。']);
+    }
     case 'freight-send': {
-      if(!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'freightpost')||!s.freight||s.freight.pending||!s.provisions?.stored||!s.stock.plank||!s.tickets)return s;
-      const n=clone(s,1);n.provisions!.stored--;n.stock.plank--;n.tickets--;n.freight!.sent++;n.freight!.pending={region:a.region,readyAt:n.time+freightHours(s,a.region)};
-      return note(n,['貨物便へ航路券・板材・保存食を渡した。到着まで島で自由に行動できる。','Paid a ticket, a board and a provision for a freight shipment. Continue island life until it arrives.','こうろけん・いた・ほぞんしょくを わたした。ついたら かもつを うけとろう。']);
+      const loads=a.loads===undefined?1:a.loads;
+      if((loads!==1&&loads!==2)||(loads===2&&!s.freight?.expanded)||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'freightpost')||!s.freight||s.freight.pending||(s.provisions?.stored??0)<loads||s.stock.plank<loads||s.tickets<loads)return s;
+      const n=clone(s,1);n.provisions!.stored-=loads;n.stock.plank-=loads;n.tickets-=loads;n.freight!.sent++;n.freight!.pending={region:a.region,readyAt:n.time+freightHours(s,a.region),...(loads===2?{loads:2 as const}:{})};
+      return note(n,loads===2?['2便分の料金を払い、まとめて貨物を注文した。','Paid both loads and dispatched a consolidated shipment.','2びんぶんの りょうきんで まとめて ちゅうもん。']:['貨物便へ航路券・板材・保存食を渡した。到着まで島で自由に行動できる。','Paid a ticket, a board and a provision for a freight shipment. Continue island life until it arrives.','こうろけん・いた・ほぞんしょくを わたした。ついたら かもつを うけとろう。']);
     }
     case 'freight-collect': {
       const shipment=s.freight?.pending;
       if(!nearFixture(s,'freightpost')||!shipment||shipment.readyAt>s.time)return s;
-      const cargo=FREIGHT_CARGO[shipment.region];
+      const cargo=freightCargo(shipment.region,shipment.loads);
       if(!MATERIALS.every(k=>s.stock[k]+(cargo[k]??0)<=stockLimit(s)))return s;
       const n=clone(s,1);gain(n,cargo);delete n.freight!.pending;n.freight!.delivered++;
       return note(n,['貨物便が到着した！荷物を島の持ち物に受け取った。','Freight has arrived! Collected all cargo into the island stock.','かもつびんが ついた！しまの もちものに うけとった。']);
@@ -478,8 +489,8 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(hasFixture(s,'freightpost')!==Boolean(s.freight))return false;
   if(s.freight!==undefined){
     const f=s.freight;
-    if(!f||typeof f!=='object'||Array.isArray(f)||!int(f.sent)||!int(f.delivered)||f.sent-f.delivered!==Number(f.pending!==undefined)||!hasFixture(s,'oven')||
-      (f.pending!==undefined&&(!f.pending||typeof f.pending!=='object'||!TRAVEL_REGIONS.includes(f.pending.region)||!s.market.known.includes(f.pending.region)||!int(f.pending.readyAt,8,s.time+6))))return false;
+    if(!f||typeof f!=='object'||Array.isArray(f)||!int(f.sent)||!int(f.delivered)||f.sent-f.delivered!==Number(f.pending!==undefined)||!hasFixture(s,'oven')||(f.expanded!==undefined&&(f.expanded!==true||f.delivered<FREIGHT_EXPANSION.delivered||tiles.length<FREIGHT_EXPANSION.tiles))||
+      (f.pending!==undefined&&(!f.pending||typeof f.pending!=='object'||!TRAVEL_REGIONS.includes(f.pending.region)||!s.market.known.includes(f.pending.region)||!int(f.pending.readyAt,8,s.time+6)||(f.pending.loads!==undefined&&(f.pending.loads!==2||!f.expanded)))))return false;
   }
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   return true;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {existsSync,createReadStream,statSync} from 'node:fs';
+import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
@@ -15,22 +16,37 @@ window.mount=()=>createRoot(document.querySelector('main')).render(<SchoolTrpgEn
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const js=outputFiles.find(x=>x.path.endsWith('.js')).text,css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
 const globalCSS=(await postcss([tailwindcss]).process(await readFile('src/styles.css','utf8'),{from:'src/styles.css'})).css;
+// Serve the full real entry bundle without repeatedly transferring the large JS
+// source as a Playwright protocol payload. Each browser context has independent
+// localStorage; only static project assets and the two compiled files are served.
+const origin='http://127.0.0.1';
+const server=createServer((req,res)=>{
+ const path=new URL(req.url,origin).pathname;
+ const send=(type,body)=>{res.writeHead(200,{'Content-Type':type});res.end(body);};
+ if(path==='/')return send('text/html; charset=utf-8','<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/test-journey.css"><main style="height:100dvh;position:relative;overflow:hidden"></main><script src="/test-journey.js"></script><script>window.mount()</script>');
+ if(path==='/test-journey.js')return send('application/javascript; charset=utf-8',js);
+ if(path==='/test-journey.css')return send('text/css; charset=utf-8',globalCSS+css);
+ const types={webp:'image/webp',png:'image/png',jpg:'image/jpeg',ogg:'audio/ogg'};
+ const type=types[path.split('.').at(-1)],file='public'+path;
+ if(type&&existsSync(file)&&statSync(file).isFile()){
+  res.writeHead(200,{'Content-Type':type,'Content-Length':statSync(file).size});
+  createReadStream(file).pipe(res);return;
+ }
+ res.writeHead(404);res.end();
+});
+await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+const url=origin+':'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 try {
  for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:[[1200,850],[390,844],[844,390],[568,320]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   // Fix only the creator UUID for repeatable generated terrain; the game itself creates every saved field.
   await page.addInitScript(()=>{crypto.randomUUID=()=>'8feb957a-c6f6-4b4b-87f2-1c47b85a7942';});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',async r=>{
-    const path=new URL(r.request().url()).pathname,file='public'+path;
-    if(path==='/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width, initial-scale=1"><main style="height:100dvh;position:relative;overflow:hidden"></main>'});
-    if(existsSync(file)&&/\.(webp|png|jpg|ogg)$/i.test(file))return r.fulfill({path:file});
-    return r.fulfill({status:404,body:''});
-  });
-  const mount=async()=>{await page.goto('http://localhost/');await page.addStyleTag({content:globalCSS+css});await page.addScriptTag({content:js});await page.evaluate(()=>window.mount());};
+  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  const mount=async()=>{await page.goto(url,{waitUntil:'domcontentloaded'});};
   const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.slots[0],KEY);
   const btn=name=>page.getByRole('button',{name,exact:typeof name==='string'});
   const click=async name=>btn(name).click();
@@ -98,4 +114,4 @@ try {
   console.log(width+'x'+height, 'real journey',start.time, learned.time, travelled.time, gathered.time, forged.time, equipped.time, item.id);
   await page.close();
  }
-}finally{await browser.close();}
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

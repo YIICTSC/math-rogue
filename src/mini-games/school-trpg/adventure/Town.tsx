@@ -5,6 +5,7 @@ import {TownDistrictView,townDistricts} from './TownDistrictView';
 import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
+import {ResidentProjectPanel} from './ResidentProjectPanel';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
 import {subregionSite} from './subregions';
@@ -742,8 +743,6 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const freightStart=React.useMemo(()=>freightOffer(s),[field,dayAt(s.time),freightLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.fieldwork.rarePatches,s.surfaceClears,s.followers,s.surfaceTrip,s.ecologyTrail,s.travelerTrail,s.shelterTrail]);
  const freightTarget=freight?.destination??freightStart?.start;
  const [showFreight,setShowFreight]=useState(false);
- const freightPanel=React.useRef<HTMLElement>(null);
- React.useEffect(()=>{if(showFreight)freightPanel.current?.scrollIntoView({block:'nearest'});},[showFreight]);
  const openFreight=()=>{if(freightTarget===undefined)return;if(cell!==freightTarget||route.length){walkTo(freightTarget);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowFreight(true);};
 
  const rareLast=rareRecord(s),rarePatch=RARE_PATCHES[biome];
@@ -752,15 +751,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const subregion=React.useMemo(()=>subregionSite(s,field),[field,s]);
 
  const [showRare,setShowRare]=useState(false);
- const rarePanel=React.useRef<HTMLElement>(null);
- React.useEffect(()=>{if(showRare)rarePanel.current?.scrollIntoView({block:'nearest'});},[showRare]);
  const openRare=()=>{if(!rare)return;if(cell!==rare.cell||route.length){walkTo(rare.cell);return;}setShowFreight(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRare(true);};
 
  const surveyLast=routeRecord(s);
  const survey=React.useMemo(()=>routeSurvey(s),[field,dayAt(s.time),surveyLast,cacheLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,s.followers,s.surfaceClears]);
  const [showRouteSurvey,setShowRouteSurvey]=useState(false);
- const routeSurveyPanel=React.useRef<HTMLElement>(null);
- React.useEffect(()=>{if(showRouteSurvey)routeSurveyPanel.current?.scrollIntoView({block:"nearest"});},[showRouteSurvey]);
  const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowFreight(false);setShowRare(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
 
  const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
@@ -829,6 +824,17 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   window.addEventListener('keydown',press);
   return ()=>window.removeEventListener('keydown',press);
  },[cell,plaza,kitchen,biome,hunt,freight]);
+ const actionPane=React.useRef<HTMLDivElement>(null);
+ React.useEffect(()=>{
+  const pane=actionPane.current;
+  if(!pane||plaza||kitchen||route.length)return;
+  // Opening a context panel or reaching a marked destination must expose
+  // its action, without scrolling the map/route/step controls out of view.
+  const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel]');
+  const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
+  const target=detail??marker;
+  if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-4;
+ },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen]);
  if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -872,52 +878,15 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    const snapshot={...s.goods};
    if(send({type:'life',activity:kind}))report(snapshot);
  };
- return <section className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
- <div className="sa-section-row"><h2>{t(townAt(s.location).name)} · {event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
+ return <section className="sa-panel sa-trail-workspace" data-trail-workspace="">
+ <div className="sa-section-row sa-trail-heading"><h2>{t(townAt(s.location).name)} · {event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
  <button type="button" data-leave-trail="" onClick={leave}>{t(['地図へ戻る','Back to map','ちずへ もどる'])}</button></div>
- <div className="sa-inline">
- <button type="button" data-zoom-in="" disabled={scale===0} onClick={()=>zoom(scale-1)}>{t(['拡大','Zoom in','かくだい'])}</button>
+ <div className="sa-trail-stage"> <div className="sa-trail-tools"><button type="button" data-zoom-in="" disabled={scale===0} onClick={()=>zoom(scale-1)}>{t(['拡大','Zoom in','かくだい'])}</button>
  <button type="button" data-zoom-out="" disabled={scale===3} onClick={()=>zoom(scale+1)}>{t(['縮小','Zoom out','しゅくしょう'])}</button>
  <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
  <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
- {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
-  disabled={!!route.length&&cell===hunt.cell} onClick={confront}>
-  {t(FOES[hunt.template].name)}{huntMembers.length>1?' +'+(huntMembers.length-1):''} · {huntMembers.length}{t(['体',' foes','たい'])} · {t(surfaceDanger(hunt))} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creatures','まものの ばしょへ'])}
- </button>}
- {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
- {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
- <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
- {site.name} · {distanceToSite}{t(['歩',' steps','ほ'])}</button>}
- {cell===site.tile&&order.unlocked&&<button type="button" data-supply={order.good} data-pay={order.price}
- disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
- {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
- {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
- <button type="button" data-landmark-route={site.tile} onClick={openLandmark} disabled={!!route.length&&cell===site.tile}>
-   {t(landmark.title)} · {record?.choice?t(['記録済み','Recorded','きろくずみ']):record?.solved?t(['報告待ち','Report ready','ほうこく まち']):t(['現地調査','Field study','げんち ちょうさ'])}
- </button>
- {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
- {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
- {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
- {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
- {freightTarget!==undefined&&<button type="button" data-freight-route={freightTarget} onClick={openFreight} style={{borderColor:'#b2d5d2'}}>{t(freightSpec.title)} · {freight?t(['荷受け場へ','Deliver cargo','にもつを とどける']):t(['荷積み','Load cargo','にづみ'])}</button>}
- {freight&&<small data-freight-carrying="" style={{color:'#b2d5d2'}}>{t(GOODS[freightSpec.good].name)} ×2 · {t(['運搬','Carrying','はこぶ'])} {freight.steps}{t(['歩',' steps','ほ'])} · {t(['期限まで','Due in','きげんまで'])} {freight.deadline-s.time}h</small>}
- {freightLast?.status==='carrying'&&!freight&&<small>{t(['荷物のある町：','Cargo town: ','にもつの まち：'])}{t(townAt(freightLast.place).name)}</small>}
- {freightLast?.status==='delivered'&&freightLast.through===dayAt(s.time)&&<small data-freight-done="">{t(['本日の配送完了 ✓','Delivery complete today ✓','きょうの はいそう かんりょう ✓'])}</small>}
- {freightLast?.status==='expired'&&freightLast.through===dayAt(s.time)&&<small data-freight-expired="">{t(['本日の配送期限切れ','Delivery window expired','きげんぎれ'])}</small>}
- {subregion&&<button type="button" data-subregion-route={subregion.cell} style={{borderColor:'#91c7c5'}} onClick={()=>walkTo(subregion.cell)} disabled={cell===subregion.cell&&!route.length}>{t(subregion.spec.name)} · {subregion.done?t(['本日採集済み','Collected today','きょう とった']):subregion.open?t(['採集可能','Harvest open','さいしゅう できる']):t(['時間・天候待ち','Wait for conditions','じかん・てんき まち'])}</button>}
- {rare?<button type="button" data-rare-route={rare.cell} onClick={openRare} style={{borderColor:'#e9d69f'}}>{t(rarePatch.title)} · {t(['希少な採集','Rare harvest','めずらしい さいしゅう'])}</button>:
- <small data-rare-window="" style={{color:'#decf9c'}}>{t(rarePatch.title)} · {rareLast&&rareLast.recovery>dayAt(s.time)?t(['再生中','Recovering','さいせいちゅう']):t(['採集時期','Harvest window','さいしゅうの じき'])}：{t(SEASONS[rarePatch.season].name)}{' · '+t(BIOMES[biome].weather[rarePatch.weather])}{nextRare!==null?' · '+t(['次：第','Next: day ','つぎ：'])+nextRare+t(['日','','にち']):''}</small>}
- {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
- {surveyLast?.phase==='ready'&&!survey&&<small>{t(['測量記録の報告先：','Survey report destination: ','ほうこくさき：'])}{t(townAt(surveyLast.place).name)}</small>}
- {surveyLast?.phase==='done'&&<small data-route-survey-complete="">{t(['地域の測量完了 ✓','Regional survey complete ✓','そくりょう かんりょう ✓'])}</small>}
- {surveyLast?.phase==='miss'&&surveyLast.through>=dayAt(s.time)&&<small data-route-survey-retry="">{t(['横の歩数と縦の歩数を足す。明日再挑戦。','Add the horizontal and vertical steps. Try tomorrow.','よこの ほすうと たての ほすうを たす。あした ちょうせん。'])}</small>}
- {cacheLast?.through===dayAt(s.time)&&cacheLast.phase!=='clue'&&<small data-cache-complete={cacheLast.phase}>{t(['本日の道の調査完了','Trail investigation complete today','きょうの ちょうさ かんりょう'])}</small>}
- {shelterLast?.route&&preparedShelterRoute(s,shelterLast.route)&&<small data-shelter-prepared="">{t(townAt(shelterLast.route).name)} −{shelterLast.discount}h · {t(['案内済み','Route marked','みちしるべあり'])}</small>}
- {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
- <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
- <TrailNavigator destinations={guideTarget!==null&&!destinations.some(d=>d.cell===guideTarget)?[...destinations,{cell:guideTarget,name:moveLabel+' '+(grid(guideTarget).x-2)+','+(grid(guideTarget).y-2)}]:destinations} cell={cell} selected={guideTarget} preview={guidePreview} route={route} t={t} select={v=>{plan([]);setGuideTarget(v);if(v!==null)zoom(3)}} walk={v=>{if(scale===3)zoom(1);walkTo(v,true)}} stop={()=>plan([])}/>
- <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:showShelter?'39dvh':showTraveler?'43dvh':'62dvh',background:'#122c31',touchAction:'none'}}>
+ <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} className="sa-trail-map">
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
@@ -1072,7 +1041,39 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    </g>;
  })}
  </svg>
- {showLandmark&&cell===site.tile&&!route.length&&<section data-landmark-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #c8a76b',background:'#263c39'}}>
+ <div className="sa-trail-movement" role="group" aria-label={t(['移動','Movement','いどう'])}>
+   {[3,0,2,1].map(dir=>{const n=around[dir];const rotation=[45,135,225,315][dir];return <button key={dir} type="button" data-trail-move={dir} aria-label={t(['移動','Move','いどう'])+' '+t(DIRECTIONS[dir])} title={t(DIRECTIONS[dir])} disabled={n<0||!field.available(n)||huntTiles.has(n)} onClick={()=>walkTo(n,true)}><ArrowUp size={21} aria-hidden="true" style={{transform:'rotate('+rotation+'deg)'}}/></button>})}
+   <button type="button" className="sa-trail-stop" data-stop-walk="" disabled={!route.length} onClick={()=>plan([])}>{t(['停止','Stop','とまる'])}</button>
+   <small data-trail-coordinate="" aria-label={t(['現在地','Position','いまの ばしょ'])}>{grid(cell).x-2}, {grid(cell).y-2}</small>
+ </div>
+ </div>
+ <TrailNavigator destinations={guideTarget!==null&&!destinations.some(d=>d.cell===guideTarget)?[...destinations,{cell:guideTarget,name:moveLabel+' '+(grid(guideTarget).x-2)+','+(grid(guideTarget).y-2)}]:destinations} cell={cell} selected={guideTarget} preview={guidePreview} route={route} t={t} select={v=>{plan([]);setGuideTarget(v);if(v!==null)zoom(3)}} walk={v=>{if(scale===3)zoom(1);walkTo(v,true)}} stop={()=>plan([])}/>
+ <div ref={actionPane} className="sa-trail-action-pane" data-trail-actions="">
+ <div className="sa-inline sa-trail-quick"><button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
+ {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
+ {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
+ {activity==='fish'&&trees.some(adjacent)&&<button type="button" disabled={!!route.length||!canActivity(s,'forage')} onClick={()=>collect('forage')}>{t(ACTIVITIES.forage.name)} · {activityHours(s,ACTIVITIES.forage.hours)}h</button>}
+ {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
+ if(send({type:'rest',rest:'bench',hours:2}))report(null)
+ }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
+ <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
+ <small>{timeLabel(s.time)}</small>
+ {route.length===0&&exits.map((active,i)=>{
+  const next=atOffset(s.location,i);
+  return active&&<button type="button" key={i} data-exit-road={i} onClick={()=>cross(i)}>
+    {t(DIRECTIONS[i])} · {t(townAt(next).name)} · {travelHours(s,next)}h
+  </button>
+ })}
+ </div>
+ {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active" style={{display:"flex",flexWrap:"wrap",gap:"4px 12px"}}>
+   <strong>{t(mealRecipe(meal.id).name)} · {meal.until-s.time}h</strong>
+   <small>{t(mealRecipe(meal.id).benefit)}</small>
+ </div>}
+ <div role="status" data-trail-info="">
+ {loot&&<strong data-loot="">{loot} · </strong>}
+ {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['行き先をタップ。道中は停止や行き先の変更もできます。','Tap a destination. Stop or change paths along the way.','いきさきを タップ。とちゅうで とまったり いきさきを かえたり できるよ。'])}</div>
+{showLandmark&&cell===site.tile&&!route.length&&<section data-landmark-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #c8a76b',background:'#263c39'}}>
    <div className="sa-section-row"><h3><BookOpen size={18}/> {t(landmark.title)}</h3><button type="button" data-landmark-close="" onClick={()=>setShowLandmark(false)}>{t(['閉じる','Close','とじる'])}</button></div>
    <p>{t(landmark.clue)}</p>
    {!record?<button type="button" data-landmark-observe="" onClick={()=>landmarkAction('observe')}>{t(['手帳に記録する','Record observations','てちょうに きろく'])} · 1h</button>:
@@ -1108,7 +1109,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
   {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
  </section>}
- {showFreight&&freightTarget===cell&&!route.length&&<section ref={freightPanel} data-freight-panel={freight?'receiver':'depot'} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #b2d5d2',background:'#263e41'}}>
+ {showFreight&&freightTarget===cell&&!route.length&&<section data-freight-panel={freight?'receiver':'depot'} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #b2d5d2',background:'#263e41'}}>
   <div className="sa-section-row"><h3>{t(freight?freightSpec.receiver:freightSpec.depot)}</h3><button type="button" onClick={()=>setShowFreight(false)}>{t(['閉じる','Close','とじる'])}</button></div>
   {freightStart&&!freight?<><p>{t(['今の所持品から物資を2つ積み、実際に荷受け場まで歩いて届けよう。4歩ごとに1時間。12時間内に到着すると運賃を受け取れる。期限切れでは荷物と運賃を失う。','Load two goods from your inventory and walk them to the receiver. Every four steps costs one hour. Arrive within 12 hours for payment. If the deadline passes, the goods and fee are lost.','もちものから ふたつ つみ、うけとりばまで はこぼう。4ほで 1じかん。12じかん いないに とどけよう。きげんぎれは にもつと おかねを うしなう。'])}</p>
   <p>{t(freightSpec.receiver)} · {surfaceTrailPath(field,freightStart.start,freightStart.destination,huntTiles).length}{t(['歩（最短）',' steps (shortest)','ほ（さいたん）'])} · {t(GOODS[freightSpec.good].name)} ×2 ({s.goods[freightSpec.good]}/2)</p>
@@ -1120,14 +1121,14 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <p>{timeLabel(s.time)} · {t(BIOMES[biome].weather[weatherIndexAt(s.location,s.time)])}{subregion.next!==null&&subregion.next>s.time?' · '+t(['次の採集','Next harvest','つぎの さいしゅう'])+' '+timeLabel(subregion.next):''}</p>
  <button type="button" data-subregion-collect="" disabled={subregion.done||!subregion.open||!subregion.rested} onClick={()=>send({type:'subregion-harvest',cell,time:s.time})}>{subregion.done?t(['採集済み','Collected today','さいしゅうずみ']):!subregion.open?t(['条件外','Conditions unsuitable','じょうけんが あわない']):!subregion.rested?t(['疲労が高い','Too exhausted','つかれすぎ']):t(['採集する','Collect','とる'])+' · '+t(subregion.biome==='coast'?['魚','Fish','さかな']:['鉱石','Ore','こうせき'])+' +'+subregion.spec.yield+' · '+subregion.spec.hours+'h'}</button>
  </section>}
- {showRare&&rare&&cell===rare.cell&&!route.length&&<section ref={rarePanel} data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
+ {showRare&&rare&&cell===rare.cell&&!route.length&&<section data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
   <div className="sa-section-row"><h3><Sparkles size={18}/> {t(rarePatch.title)}</h3><button type="button" onClick={()=>setShowRare(false)}>{t(['閉じる','Close','とじる'])}</button></div>
   <div style={{display:'flex',alignItems:'center',gap:8}}><svg aria-hidden="true" width={82} height={82} style={{flexShrink:0}} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(rarePatch.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg><div><p>{t(rarePatch.story)}</p><small>{t(seasonAt(s.time).name)} · {t(weatherAt(s.location,s.time))}</small></div></div>
   <p>{t(['採集量と、資源が再び採れるまでの期間を選ぼう。生息環境は残す。','Choose how much to collect and how long the patch needs to recover. Leave the habitat intact.','とる りょうと もとに もどる ひにちを えらぼう。'])}</p>
   <div style={{display:'grid',gap:6}}>{(['careful','full'] as const).map(choice=><button key={choice} type="button" data-rare-choice={choice} onClick={()=>{send({type:'rare-harvest',cell,day:rare.day,choice});setShowRare(false)}}>{choice==='careful'?t(['少量採集','Light harvest','すこし とる']):t(['多めに採集','Large harvest','おおめに とる'])} · {t(GOODS[rarePatch.good].name)} +{rareYield(choice)} · {choice==='careful'?1:2}h · {t(['再生','Recovery','さいせい'])} {rareRecovery(choice)}{t(['日',' days','にち'])}</button>)}</div>
   {rareLast&&<small>{t(['地域の希少採集記録','Regional harvest record','ちいきの さいしゅう きろく'])} {rareLast.visits}</small>}
  </section>}
- {showRouteSurvey&&survey&&cell===survey.cell&&!route.length&&<section ref={routeSurveyPanel} data-route-survey-panel={survey.stage} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #78d6df',background:'#203a42'}}>
+ {showRouteSurvey&&survey&&cell===survey.cell&&!route.length&&<section data-route-survey-panel={survey.stage} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #78d6df',background:'#203a42'}}>
   <div className="sa-section-row"><h3><Compass size={18}/> {t(ROUTE_SURVEYS[biome])}</h3><button type="button" onClick={()=>setShowRouteSurvey(false)}>{t(['閉じる','Close','とじる'])}</button></div>
   {survey.stage==='answer'?<>
    <p>{t(['障害物を考えず、横・縦に1マスずつ進むとき、名所までの最少歩数を求めよう。','Ignoring obstacles, moving one tile horizontally or vertically at a time, what is the fewest steps to the landmark?','じゃまな ものを かんがえず、よこ・たてに 1マスずつ。めいしょまで なんぽ？'])}</p>
@@ -1168,30 +1169,42 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <small>{t(['休憩所は1日一度。道を記すと今日の次の出発が短縮され、夜の雨で迷わない。','One shelter use per day. Marking a road shortens your next departure today and prevents getting lost in night rain.','1にち 1かい。みちを きろくすると つぎの しゅっぱつが はやくなる。'])}</small>
   </div>:shelterDone&&<p data-shelter-complete={shelterDone.choice}>{t(['休憩所を利用した。明日また使える。','Shelter used. Available tomorrow.','きゅうけいじょを つかった。あした また つかえる。'])}{shelterDone.route&&' · '+t(townAt(shelterDone.route).name)+' −'+shelterDone.discount+'h'}</p>}
  </section>}
- <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
- {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
- {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
- {activity==='fish'&&trees.some(adjacent)&&<button type="button" disabled={!!route.length||!canActivity(s,'forage')} onClick={()=>collect('forage')}>{t(ACTIVITIES.forage.name)} · {activityHours(s,ACTIVITIES.forage.hours)}h</button>}
- {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
- if(send({type:'rest',rest:'bench',hours:2}))report(null)
- }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
- <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
- <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
- <small>{timeLabel(s.time)}</small>
- {route.length===0&&exits.map((active,i)=>{
-  const next=atOffset(s.location,i);
-  return active&&<button type="button" key={i} data-exit-road={i} onClick={()=>cross(i)}>
-    {t(DIRECTIONS[i])} · {t(townAt(next).name)} · {travelHours(s,next)}h
-  </button>
- })}
+ <div className="sa-inline sa-trail-destinations"> {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
+  disabled={!!route.length&&cell===hunt.cell} onClick={confront}>
+  {t(FOES[hunt.template].name)}{huntMembers.length>1?' +'+(huntMembers.length-1):''} · {huntMembers.length}{t(['体',' foes','たい'])} · {t(surfaceDanger(hunt))} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creatures','まものの ばしょへ'])}
+ </button>}
+ {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
+ {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
+ <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
+ {site.name} · {distanceToSite}{t(['歩',' steps','ほ'])}</button>}
+ {cell===site.tile&&order.unlocked&&<button type="button" data-supply={order.good} data-pay={order.price}
+ disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
+ {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
+ {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
+ <button type="button" data-landmark-route={site.tile} onClick={openLandmark} disabled={!!route.length&&cell===site.tile}>
+   {t(landmark.title)} · {record?.choice?t(['記録済み','Recorded','きろくずみ']):record?.solved?t(['報告待ち','Report ready','ほうこく まち']):t(['現地調査','Field study','げんち ちょうさ'])}
+ </button>
+ {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
+ {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
+ {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
+ {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
+ {freightTarget!==undefined&&<button type="button" data-freight-route={freightTarget} onClick={openFreight} style={{borderColor:'#b2d5d2'}}>{t(freightSpec.title)} · {freight?t(['荷受け場へ','Deliver cargo','にもつを とどける']):t(['荷積み','Load cargo','にづみ'])}</button>}
+ {freight&&<small data-freight-carrying="" style={{color:'#b2d5d2'}}>{t(GOODS[freightSpec.good].name)} ×2 · {t(['運搬','Carrying','はこぶ'])} {freight.steps}{t(['歩',' steps','ほ'])} · {t(['期限まで','Due in','きげんまで'])} {freight.deadline-s.time}h</small>}
+ {freightLast?.status==='carrying'&&!freight&&<small>{t(['荷物のある町：','Cargo town: ','にもつの まち：'])}{t(townAt(freightLast.place).name)}</small>}
+ {freightLast?.status==='delivered'&&freightLast.through===dayAt(s.time)&&<small data-freight-done="">{t(['本日の配送完了 ✓','Delivery complete today ✓','きょうの はいそう かんりょう ✓'])}</small>}
+ {freightLast?.status==='expired'&&freightLast.through===dayAt(s.time)&&<small data-freight-expired="">{t(['本日の配送期限切れ','Delivery window expired','きげんぎれ'])}</small>}
+ {subregion&&<button type="button" data-subregion-route={subregion.cell} style={{borderColor:'#91c7c5'}} onClick={()=>walkTo(subregion.cell)} disabled={cell===subregion.cell&&!route.length}>{t(subregion.spec.name)} · {subregion.done?t(['本日採集済み','Collected today','きょう とった']):subregion.open?t(['採集可能','Harvest open','さいしゅう できる']):t(['時間・天候待ち','Wait for conditions','じかん・てんき まち'])}</button>}
+ {rare?<button type="button" data-rare-route={rare.cell} onClick={openRare} style={{borderColor:'#e9d69f'}}>{t(rarePatch.title)} · {t(['希少な採集','Rare harvest','めずらしい さいしゅう'])}</button>:
+ <small data-rare-window="" style={{color:'#decf9c'}}>{t(rarePatch.title)} · {rareLast&&rareLast.recovery>dayAt(s.time)?t(['再生中','Recovering','さいせいちゅう']):t(['採集時期','Harvest window','さいしゅうの じき'])}：{t(SEASONS[rarePatch.season].name)}{' · '+t(BIOMES[biome].weather[rarePatch.weather])}{nextRare!==null?' · '+t(['次：第','Next: day ','つぎ：'])+nextRare+t(['日','','にち']):''}</small>}
+ {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
+ {surveyLast?.phase==='ready'&&!survey&&<small>{t(['測量記録の報告先：','Survey report destination: ','ほうこくさき：'])}{t(townAt(surveyLast.place).name)}</small>}
+ {surveyLast?.phase==='done'&&<small data-route-survey-complete="">{t(['地域の測量完了 ✓','Regional survey complete ✓','そくりょう かんりょう ✓'])}</small>}
+ {surveyLast?.phase==='miss'&&surveyLast.through>=dayAt(s.time)&&<small data-route-survey-retry="">{t(['横の歩数と縦の歩数を足す。明日再挑戦。','Add the horizontal and vertical steps. Try tomorrow.','よこの ほすうと たての ほすうを たす。あした ちょうせん。'])}</small>}
+ {cacheLast?.through===dayAt(s.time)&&cacheLast.phase!=='clue'&&<small data-cache-complete={cacheLast.phase}>{t(['本日の道の調査完了','Trail investigation complete today','きょうの ちょうさ かんりょう'])}</small>}
+ {shelterLast?.route&&preparedShelterRoute(s,shelterLast.route)&&<small data-shelter-prepared="">{t(townAt(shelterLast.route).name)} −{shelterLast.discount}h · {t(['案内済み','Route marked','みちしるべあり'])}</small>}
+ {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
+  </div>
  </div>
- {meal&&meal.until>s.time&&<div data-trail-meal="" className="sa-meal-active" style={{display:"flex",flexWrap:"wrap",gap:"4px 12px"}}>
-   <strong>{t(mealRecipe(meal.id).name)} · {meal.until-s.time}h</strong>
-   <small>{t(mealRecipe(meal.id).benefit)}</small>
- </div>}
- <div role="status" data-trail-info="">
- {loot&&<strong data-loot="">{loot} · </strong>}
- {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['行き先をタップ。道中は停止や行き先の変更もできます。','Tap a destination. Stop or change paths along the way.','いきさきを タップ。とちゅうで とまったり いきさきを かえたり できるよ。'])}</div>
  </section>
 }
 
@@ -2088,6 +2101,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 <>
                   <strong className="sa-gold" data-wish-complete>{t(['約束をかなえた','Wish fulfilled','やくそくを かなえた'])}</strong>
                   <p>{t(wish.success)}</p>
+                  <ResidentProjectPanel s={s} resident={subject} t={t} send={send}/>
                 </>
               ) : promise || wishReady(friend) ? (
                 <>
@@ -2104,7 +2118,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                   {promise&&!routine.working&&<small>{t(['仕事の時間に届けてください。','Return during their working hours.','しごとの じかんに とどけてください。'])}</small>}
                 </>
               ) : <p className="sa-hint">{t(['親しさ4と日々のひとこまで、願いを打ち明けてくれます。','At Trust 4 and one recorded everyday moment, they share a wish.','したしさ4と ひびの ひとこまで、ねがいを はなしてくれます。'])}</p>}
-              {(promise||wishReady(friend))&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
+              {(promise||wishReady(friend))&&promise?.project?.openedAt===undefined&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
             </section>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />

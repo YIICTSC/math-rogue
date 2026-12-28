@@ -30,7 +30,7 @@ if(process.env.SHOTS)mkdirSync(process.env.SHOTS,{recursive:true})
 try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});const errors=[];p.setDefaultTimeout(60000);p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  await p.route('**/*',r=>{const f='public'+new URL(r.request().url()).pathname;return f==='public/'?r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'}):existsSync(f)?r.fulfill({path:f}):r.abort()})
- await p.goto('http://local.test/');for(const css of ['adventure','frontierLayout','frontierParameters','gearTempering','gearInventory'])await p.addStyleTag({path:dir+'/'+css+'.css'});await p.addScriptTag({content:outputFiles[0].text})
+ await p.goto('http://local.test/');for(const css of ['adventure','frontierLayout','frontierParameters','gearTempering','gearInventory','gearSalvage'])await p.addStyleTag({path:dir+'/'+css+'.css'});await p.addScriptTag({content:outputFiles[0].text})
  await p.locator('[data-gear-search]').waitFor();assert(await p.evaluate(()=>window.model()))
  await p.locator('[data-gear-filter]').selectOption('coat')
  await p.locator('[data-gear-sort]').selectOption('rarity')

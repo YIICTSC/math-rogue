@@ -13,6 +13,7 @@ const actions:Record<DaybookPerson['priority'],Text>={
  promise:['願いを聞きに行く','Hear their wish','ねがいを ききに いく'],
  talk:['会話へ進む','Go to conversation','かいわへ すすむ'],
  prepare:['必要な品を用意する','Prepare the needed goods','ひつような しなを よういする'],
+ project:['共同プロジェクトを進める','Continue the community project','きょうどう プロジェクトを すすめる'],
  profile:['住民の詳細を見る','View resident details','じゅうみんの くわしい じょうほう'],
 };
 const wishLabels:Record<DaybookPerson['wish'],Text>={
@@ -89,6 +90,7 @@ export function TownDaybook({s,t,go,showMap}:{s:Adventure;t:Local;go:(target:Gui
       {r.nextMoment&&<small style={{display:'block'}} data-daybook-moment>{t(MOMENT_NAMES[r.nextMoment.moment])} · {when(r.nextMoment.time)}</small>}
       <small style={{display:'block'}} data-daybook-wish>{t(wishLabels[r.wish])}{r.wish!=='locked'?' · '+t(r.wishTitle):''}
        {r.nextWish!==undefined?' · '+when(r.nextWish):''}</small>
+      {r.project&&<small data-daybook-project style={{display:'block'}}>{t(r.project.title)} · {r.project.stage}/3{r.project.next!==undefined?' · '+when(r.project.next):''}{r.project.missing.length?' · '+t(['不足：','Needed: ','たりない：'])+r.project.missing.map(([g,n])=>t(GOODS[g].name)+' ×'+n).join(' / '):''}</small>}
       {!!r.missing.length&&<small style={{display:'block',color:'#f0c38e'}} data-daybook-missing>{t(['不足','Needed','たりない もの'])}: {r.missing.map(([g,n])=>t(GOODS[g].name)+' ×'+n).join(' / ')}</small>}
       {r.tour&&<small style={{display:'block'}} data-daybook-tour>{t(VISIT_NAMES[r.tour.kind])} · {r.tour.recorded?t(['記念札あり','Recorded','きろくずみ']):r.tour.ready?t(['招待できる','Invite now','しょうたい できる']):r.tour.missing?t(['不足','Needed','たりない'])+' '+t(GOODS[r.tour.missing].name):r.tour.next!==undefined?when(r.tour.next):t(['条件を確認','Check requirements','じょうけんを みる'])}</small>}
      </div>

@@ -1,10 +1,39 @@
 // Personal projects, decided by the real resident's profession and home region.
 // No commission reset: the promise and its fulfillment belong to this named person.
 import type { Good, Goods, ResidentRole, Text } from './content';
-import type { Adventure, Friend } from './state';
-import { addressKey, residentRoutine, residentsAt, townAt, type Address, type Resident } from './world';
+import type { Friend } from './state';
+import { addressKey, dayAt, residentRoutine, residentsAt, townAt, type Address, type Resident } from './world';
 
-export type ResidentWishRecord={acceptedAt:number;completedAt?:number};
+export type CommunityProjectRecord={plannedAt:number;deliveredAt?:number;openedAt?:number};
+export type ResidentWishRecord={acceptedAt:number;completedAt?:number;project?:CommunityProjectRecord};
+export type ProjectOperation='plan-project'|'deliver-project'|'open-project';
+type Project={title:Text;ask:Text;delivery:Text;success:Text;costs:readonly (readonly [Good,number])[];reward:Good};
+const PROJECTS:Record<ResidentRole,Project>={
+ host:{title:['みんなの朝食会','A breakfast for the town','みんなの ちょうしょくかい'],ask:['前の準備を町の朝食会につなげよう。焼きたてを皆に届けたいんだ。','Let us turn our preparations into a town breakfast and share it fresh.','まえの じゅんびを まちの ちょうしょくかいに つなげよう。やきたてを みんなに とどけたいんだ。'],delivery:['明日の朝、みんなと食卓を囲もう。','Tomorrow, gather around the table with everyone.','あしたの あさ、みんなと しょくたくを かこもう。'],success:['一緒に食べる朝は温かいね。旅にもこのお弁当を持っていって。','A morning together is warmer. Take this meal on your travels.','いっしょに たべる あさは あたたかいね。たびにも この おべんとうを もっていって。'],costs:[['grain',2],['egg',1]],reward:'ration'},
+ broker:{title:['旅人の共同露店','The shared travelers’ stall','たびびとの きょうどう ろてん'],ask:['前の工夫を生かして、遠い町の品も並べられる共用棚を作ろう。','Let us build a shared shelf for goods from faraway towns.','まえの くふうを いかして、とおい まちの しなも ならべる きょうようだなを つくろう。'],delivery:['棚を組み立てるよ。明日はみんなで見よう。','I will assemble it. Let us see it together tomorrow.','たなを くみたてるよ。あしたは みんなで みよう。'],success:['旅の話まで並ぶ露店になったね。これは最初の記念品だよ。','Now even travel stories have a place here. Take this first keepsake.','たびの はなしまで ならぶ ろてんに なったね。これは さいしょの きねんひんだよ。'],costs:[['timber',2],['thread',1]],reward:'berry'},
+ smith:{title:['道具直しの体験会','A community repair day','どうぐなおしの たいけんかい'],ask:['前の工房を使って、小さな道具を直す方法を町のみんなに教えたい。','I want to use our workshop to teach everyone how to mend small tools.','まえの こうぼうを つかって、ちいさな どうぐを なおす ほうほうを まちの みんなに おしえたい。'],delivery:['準備ができたら明日、手順をみんなに伝えよう。','We will prepare and teach everyone tomorrow.','じゅんびが できたら あした、てじゅんを みんなに つたえよう。'],success:['みんなの道具を長く使えるようになったぞ。余った材料はきみに。','Everyone can use their tools longer now. Keep this spare material.','みんなの どうぐを ながく つかえるように なったぞ。あまった ざいりょうは きみに。'],costs:[['ore',2],['timber',1]],reward:'ore'},
+ keeper:{title:['みんなの道案内','A guide for every traveler','みんなの みちあんない'],ask:['前の場所を起点に、安全な帰り道を町の人たちと確かめたい。','I want us to check a safe way home starting from the place we made.','まえの ばしょを きてんに、あんぜんな かえりみちを まちの ひとたちと たしかめたい。'],delivery:['道案内を整えておく。明日、休憩中に会おう。','I will prepare the guide. Meet me on a break tomorrow.','みちあんないを ととのえておく。あした、きゅうけいちゅうに あおう。'],success:['誰でも戻る道を覚えられた。これは旅の備えに使ってくれ。','Everyone knows the way back. Use this to prepare for your travels.','だれでも もどる みちを おぼえられた。これは たびの そなえに つかってくれ。'],costs:[['lantern',1],['timber',2]],reward:'fieldKit'},
+ reader:{title:['思い出の小さな展示','A little exhibition of memories','おもいでの ちいさな てんじ'],ask:['前の取り組みをもとに、みんなの昔話と見つかった品を一緒に並べたい。','Let us build on our work and display stories beside discovered objects.','まえの とりくみを もとに、みんなの むかしばなしと みつかった しなを いっしょに ならべたい。'],delivery:['記録をまとめるね。明日ゆっくり展示を眺めよう。','I will gather the records. Let us look at the exhibit tomorrow.','きろくを まとめるね。あした ゆっくり てんじを ながめよう。'],success:['町のみんなの物語がつながったよ。ひとつ持ち帰ってね。','The town’s stories are connected now. Take one keepsake home.','まちの みんなの ものがたりが つながったよ。ひとつ もちかえってね。'],costs:[['relic',1],['thread',1]],reward:'thread'},
+ grower:{title:['季節の苗分け会','The seedling exchange','きせつの なえわけかい'],ask:['前に分けた実りが、また次の庭へつながるように。苗を育てて交換しよう。','Let our past harvest start new gardens. Raise seedlings to exchange.','まえに わけた みのりが、また つぎの にわへ つながるように。なえを そだてて こうかんしよう。'],delivery:['苗を仕分けるね。明日、みんなで分けよう。','I will sort the seedlings. Let us share them tomorrow.','なえを しわけるね。あした、みんなで わけよう。'],success:['小さな種がいろんな庭へ旅立ったね。きみにも種を分けるよ。','Our little seeds have set out for many gardens. Take some too.','ちいさな たねが いろんな にわへ たびだったね。きみにも たねを わけるよ。'],costs:[['seed',3],['herb',2]],reward:'seed'},
+};
+export const residentProject=(resident:Resident)=>PROJECTS[resident.role];
+const offDuty=(resident:Resident,time:number)=>{const r=residentRoutine(resident,time);return r.present&&!r.working;};
+export function projectOperation(friend:Friend|undefined,resident:Resident,time:number):ProjectOperation|undefined{
+ const wish=friend?.wish;
+ if(!friend||wish?.completedAt===undefined||friend.trust<6)return undefined;
+ const p=wish.project;
+ if(!p)return dayAt(time)>dayAt(wish.completedAt)&&offDuty(resident,time)?'plan-project':undefined;
+ if(p.deliveredAt===undefined)return time>p.plannedAt&&residentRoutine(resident,time).working?'deliver-project':undefined;
+ if(p.openedAt===undefined)return dayAt(time)>dayAt(p.deliveredAt)&&offDuty(resident,time)?'open-project':undefined;
+ return undefined;
+}
+export function projectNextTime(friend:Friend|undefined,resident:Resident,time:number){
+ if(friend?.wish?.completedAt===undefined||friend.wish.project?.openedAt!==undefined)return undefined;
+ for(let t=time;t<=time+48;t++)if(projectOperation(friend,resident,t))return t;
+ return undefined;
+}
+export const projectHasGoods=(goods:Goods,project:Project)=>project.costs.every(([id,n])=>goods[id]>=n);
+
 export type Wish={
   title:Text; ask:Text; success:Text;
   costs: readonly (readonly [Good,number])[];
@@ -96,5 +125,11 @@ export function validResidentWish(friend:Friend,key:string,known:Record<string,A
  if(!person||friend.resident?.id!==key||friend.resident.role!==person.role||friend.resident.art!==person.art||
     friend.resident.name[0]!==person.name[0]||friend.resident.name[1]!==person.name[1]||!residentRoutine(person,record.acceptedAt).present)return false;
  if(record.completedAt!==undefined&&(!Number.isSafeInteger(record.completedAt)||record.completedAt<=record.acceptedAt||record.completedAt>time||friend.trust<6||!residentRoutine(person,record.completedAt).working))return false;
+ const p=record.project;
+ if(p!==undefined){
+   if(record.completedAt===undefined||!p||typeof p!=='object'||Array.isArray(p)||!Number.isSafeInteger(p.plannedAt)||p.plannedAt>time||dayAt(p.plannedAt)<=dayAt(record.completedAt)||!offDuty(person,p.plannedAt))return false;
+   if(p.deliveredAt!==undefined&&(!Number.isSafeInteger(p.deliveredAt)||p.deliveredAt>time||p.deliveredAt<=p.plannedAt||!residentRoutine(person,p.deliveredAt).working))return false;
+   if(p.openedAt!==undefined&&(p.deliveredAt===undefined||friend.trust<7||!Number.isSafeInteger(p.openedAt)||p.openedAt>time||dayAt(p.openedAt)<=dayAt(p.deliveredAt)||!offDuty(person,p.openedAt)))return false;
+ }
  return true;
 }

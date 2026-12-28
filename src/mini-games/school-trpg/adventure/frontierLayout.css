@@ -157,6 +157,15 @@
   font-size: clamp(12px, 3.3vw, 14px);
   line-height: 1.15;
 }
+@media (max-width: 420px) {
+  .sa-app .sa-panel-navigation button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
 .sa-app[data-frontier-screen='create'] {
   display: flex;
   flex-direction: column;
@@ -819,4 +828,161 @@
    same battle ground, actors, effects, and status feedback without the filter. */
 .sa-quarter-combat[data-surface] .sa-quarter-combat-ground[data-render-quality="low"] {
   filter: none;
+}
+
+/* Local exploration is a stable playfield, not a long page of controls.
+   Only the contextual action rail scrolls; route, camera, and step controls
+   keep their positions whenever the destination or available activity changes. */
+.sa-main > .sa-trail-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding: 5px;
+  display: grid;
+  grid-template: "head head" auto "stage guide" auto "stage actions" minmax(0, 1fr) / minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 5px;
+}
+.sa-trail-heading { grid-area: head; flex-wrap: nowrap; gap: 5px; }
+.sa-trail-heading h2 { min-width: 0; font-size: clamp(14px, 3vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-app .sa-trail-heading button { flex: none; min-height: 34px; padding: 3px 7px; }
+.sa-trail-stage {
+  grid-area: stage;
+  min-width: 0; min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 3px;
+}
+.sa-trail-tools { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; }
+.sa-app .sa-trail-tools button { min-width: 0; min-height: 36px; padding: 3px 4px; font-size: 12px; line-height: 1.15; white-space: normal; }
+.sa-trail-map {
+  display: block;
+  width: 100%; height: 100%; min-width: 0; min-height: 0;
+  background: #122c31; touch-action: none;
+  border: 1px solid #45605a; border-radius: 7px;
+}
+.sa-trail-movement {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,44px)) minmax(0,58px) minmax(0,1fr);
+  align-items: center;
+  gap: 4px;
+}
+.sa-app .sa-trail-movement button {
+  min-height: 44px; padding: 3px;
+  font: 750 22px/1 system-ui,sans-serif;
+  touch-action: manipulation;
+  color: #fff2cf; border-color: #7a9685;
+  background: linear-gradient(155deg,#385047,#142823);
+}
+.sa-app .sa-trail-movement button.sa-trail-stop { font-size: 12px; line-height: 1.2; }
+.sa-trail-movement small { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sa-trail-navigator {
+  grid-area: guide;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  padding: 4px 6px;
+  background: #1d3536;
+  border: 1px solid #64877d;
+  border-radius: 6px;
+  line-height: 1.2;
+}
+.sa-trail-navigator strong { color:#c9e7d4; font-size: 12px; }
+.sa-trail-guide-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: stretch;
+  gap: 3px;
+}
+.sa-app .sa-trail-guide-controls :is(select,button) {
+  min-width: 0; min-height: 38px; font-size: 12px; line-height: 1.15;
+  padding: 3px 4px;
+}
+.sa-trail-guide-controls select { width: 100%; text-overflow: ellipsis; }
+.sa-trail-navigator [data-trail-guide-status] {
+  color: #f1d7a2; font-size: 12px;
+  min-height: 2.4em; max-height: 2.4em; overflow: auto;
+  overflow-wrap: anywhere;
+}
+.sa-trail-action-pane {
+  grid-area: actions;
+  min-width: 0; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  touch-action: pan-y;
+  display: flex; flex-direction: column;
+  gap: 6px;
+  padding: 3px;
+  background: #13282b;
+  border-radius: 6px; border: 1px solid var(--sa-line);
+}
+.sa-trail-action-pane > * { flex: none; }
+.sa-trail-action-pane .sa-trail-quick {
+  display: grid; align-items: stretch;
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
+}
+.sa-trail-quick small,
+.sa-trail-quick [data-exit-road] { grid-column: 1 / -1; }
+.sa-trail-destinations { align-items: stretch; gap: 4px; }
+.sa-trail-destinations > button { flex: 1 1 min(100%, 150px); }
+.sa-trail-destinations > :not(button) { flex: 1 1 100%; }
+.sa-app .sa-trail-action-pane :is(button,select) { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.sa-app .sa-trail-quick button,
+.sa-app .sa-trail-destinations > button { min-height: 40px; font-size: 12px; line-height: 1.2; padding: 4px 6px; }
+.sa-trail-action-pane > [data-trail-info] { color: var(--sa-muted); font-size: 12px; }
+@media (orientation: portrait) {
+  .sa-main > .sa-trail-workspace {
+    grid-template: "head" auto "guide" auto "stage" minmax(0,1.65fr) "actions" minmax(88px,1fr) / minmax(0,1fr);
+  }
+  .sa-trail-movement { grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.15fr) minmax(0,1fr); }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sa-main > .sa-trail-workspace { padding: 3px; gap: 3px; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+  .sa-app .sa-trail-heading button { min-height: 30px; }
+  .sa-trail-heading h2 { font-size: 15px; }
+  .sa-app .sa-trail-tools button { min-height: 29px; padding: 2px 3px; }
+  .sa-trail-movement { grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.2fr) auto; gap: 2px; }
+  .sa-app .sa-trail-movement button { min-height: 38px; font-size: 19px; }
+  .sa-app .sa-trail-movement button.sa-trail-stop { font-size: 11px; }
+  .sa-app .sa-trail-guide-controls button { min-height: 32px; padding: 2px 3px; font-size: 11px; }
+  .sa-app .sa-trail-guide-controls select { min-height: 32px; font-size: 11px; }
+  .sa-trail-navigator strong { display: none; }
+  .sa-trail-navigator [data-trail-guide-status] { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  /* The short phone places movement *beside* the map instead of stealing
+     another row of its scarce vertical space. Diagonal pairs reflect the
+     isometric axes; the two-by-two control bank stays clear of the map. */
+  .sa-trail-stage {
+    grid-template: "tools tools" auto "map movement" minmax(0,1fr) / minmax(0, 1fr) minmax(70px, min(20%, 100px));
+  }
+  .sa-trail-tools { grid-area: tools; }
+  .sa-trail-map { grid-area: map; }
+  .sa-trail-movement {
+    grid-area: movement;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(2,minmax(0,1fr)) minmax(0,.8fr) auto;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .sa-app .sa-trail-movement button { min-height: 0; }
+  .sa-app .sa-trail-movement button.sa-trail-stop, .sa-trail-movement small { grid-column: 1 / -1; }
+  .sa-trail-movement small {font-size:10px;text-align:center;line-height:1.1;}
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .sa-trail-navigator [data-trail-guide-status] {
+    min-height: 1.2em; max-height: 1.2em; white-space: nowrap;
+    overflow-x: auto; overflow-y: hidden;
+  }
+  .sa-trail-quick > [data-task] { grid-column: 1 / -1; }
+  .sa-app .sa-trail-quick button { min-height: 35px; }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  /* The pinned guide already has Stop; let the four step targets use
+     those precious extra pixels instead of showing a second copy. */
+  .sa-trail-movement {grid-template-rows: repeat(2,minmax(0,1fr)) auto;}
+  .sa-trail-movement .sa-trail-stop {display:none;}
 }

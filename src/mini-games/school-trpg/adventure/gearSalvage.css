@@ -1,0 +1,9 @@
+.sa-salvage-panel { flex:0 0 100%; width:100%; min-width:0; padding:6px 0; }
+.sa-salvage-panel summary { cursor:pointer; color:#85c6b5; font-weight:600; }
+.sa-salvage-panel p { margin:5px 0; }
+.sa-salvage-quote { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:5px; margin:6px 0; }
+.sa-salvage-quote > div { display:flex; flex-direction:column; gap:4px; min-width:0; border:1px solid #48645b; background:#16332f; border-radius:6px; padding:7px; overflow-wrap:anywhere; }
+.sa-salvage-quote > div:last-child { border-color:#85c6b5; }
+.sa-salvage-panel > small { display:block; margin:4px 0; overflow-wrap:anywhere; }
+.sa-salvage-panel > button { width:100%; min-width:0; white-space:normal; display:flex; align-items:center; justify-content:center; gap:5px; padding:8px; }
+.sa-salvage-panel .sa-salvage-warning { color:#ffc3b4; }

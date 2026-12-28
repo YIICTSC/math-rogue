@@ -1,5 +1,5 @@
 import type {Text} from './content';
-import {CORE,FIXTURE_COST,FIXTURE_NAMES,MATERIALS,MATERIAL_NAMES,RESIDENT_IDS,canAfford,hasFixture,frontierCells,islandDay,residentRoutine,residentJobChoices,oneBlockTransition,walkRoute,milestones,FREIGHT_CARGO,stockLimit,type OneBlock,type IslandAction,type Tile,type ResidentId,type Stock} from './oneBlockState';
+import {CORE,FIXTURE_COST,FIXTURE_NAMES,MATERIALS,MATERIAL_NAMES,RESIDENT_IDS,canAfford,hasFixture,frontierCells,islandDay,residentRoutine,residentJobChoices,oneBlockTransition,walkRoute,milestones,freightCargo,stockLimit,type OneBlock,type IslandAction,type Tile,type ResidentId,type Stock} from './oneBlockState';
 import {hasHome,roomForBed,islandNear} from './oneBlockArchitecture';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_RECIPES,type TravelRegion} from './oneBlockExpedition';
 import {travelTicketCost} from './oneBlockSurvey';
@@ -166,7 +166,8 @@ export function islandGuide(s:OneBlock):Goal[]{
  done(23,()=>{
   const depot=facility(s,'freightpost'),f=s.freight,region=s.market.known[0],requirements=[fixtureCheck(s,'freightpost'),check(wording('保存食','Provisions','ほぞんしょく'),s.provisions?.stored??0,1),check(wording('航路券','Tickets','こうろけん'),s.tickets,1),check(MATERIAL_NAMES.plank,s.stock.plank,1)];
   const oven=facility(s,'oven'),pending=f?.pending;
-  const room=pending?MATERIALS.filter(k=>FREIGHT_CARGO[pending.region][k]).map(k=>check(MATERIAL_NAMES[k],stockLimit(s)-s.stock[k],FREIGHT_CARGO[pending.region][k]!)):[];
+  const cargo=pending?freightCargo(pending.region,pending.loads):{};
+  const room=MATERIALS.filter(k=>cargo[k]).map(k=>check(MATERIAL_NAMES[k],stockLimit(s)-s.stock[k],cargo[k]!));
   const arrived=!!pending&&pending.readyAt<=s.time,full=arrived&&!checksPass(room);
   return {checks:pending?(arrived?room:[check(wording('到着まで（時間）','Hours until arrival','とうちゃくまで'),0,Math.max(0,pending.readyAt-s.time))]):requirements,ready:!!depot&&(pending?readyAt(s,depot,{type:'freight-collect'}):!!region&&readyAt(s,depot,{type:'freight-send',region})),
   route:depot?pending?full?{tab:'stock',selector:'.ob-inventory'}:arrived?actions('freight-collect',depot,true):actions('rest'):!s.provisions?.stored&&oven?actions('bake-provisions',oven,true):!s.tickets?trip(s,region??'grove').route:!s.stock.plank?materialRoute(s,{plank:1}):{tab:'actions',cell:depot,walk:true,selector:'[data-ob-freight-send='+region+']'}:previous(22)??expand(s),

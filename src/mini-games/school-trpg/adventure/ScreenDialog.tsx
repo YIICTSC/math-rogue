@@ -14,6 +14,7 @@ export default function ScreenDialog({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backdropPressed = useRef(false);
   const heading = useId();
   useEffect(() => {
     const dialog = ref.current;
@@ -31,8 +32,17 @@ export default function ScreenDialog({
         event.preventDefault();
         close();
       }}
+      onPointerDown={(event) => {
+        // Changing filters can shorten and recenter a dialog between a touch
+        // down and up. Close only an intentional backdrop press; a press
+        // that started inside must not turn into dismissal.
+        backdropPressed.current = event.currentTarget === event.target;
+      }}
+      onPointerCancel={() => { backdropPressed.current = false; }}
       onClick={(event) => {
-        if (event.currentTarget === event.target) close();
+        const backdrop = backdropPressed.current;
+        backdropPressed.current = false;
+        if (backdrop && event.currentTarget === event.target) close();
       }}
     >
       <div className="sa-screen-dialog-frame">

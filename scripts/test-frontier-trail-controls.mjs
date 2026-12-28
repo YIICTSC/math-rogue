@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import {existsSync,mkdirSync} from 'node:fs';
+const dir='src/mini-games/school-trpg/adventure';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {WorldMap} from './Town';
+import {adventureTransition as play} from './engine';
+import {freightOffer,freightHere,freightRecord,freightPay,FREIGHT_REGIONS} from './trailFreight';
+import {dailySurface,surfaceEncounterMembers,surfaceTrailPath} from './outdoor';
+import {startAdventure,defaultCharacter} from './state';
+
+import {ACADEMY_WORLD,addressKey,townAt,dayAt,atOffset,weatherIndexAt} from './world';
+import {landscape,neighbors,worldCell,fieldPoint} from './landscape';
+import {saveAdventure,loadAdventures} from './save';
+import { SCHOOL_ADVENTURE_SAVE_KEY,SCHOOL_ADVENTURE_PENDING_KEY } from '../schoolTrpgSave';
+const root=createRoot(document.querySelector('main'));
+let lang=1;const t=v=>v[lang]??v[0];
+function fresh(x=0,y=0){
+ const s=startAdventure({...defaultCharacter(),name:'Field study',portrait:'f1',deathRule:'return-town'},'shelter-proof');
+ s.location={world:ACADEMY_WORLD,x,y};s.knownTowns[addressKey(s.location)]={...s.location};s.homeGate={...s.location};s.frontier.anchor={...s.location};
+ s.time=9;s.lastMealAt=9;s.frontier.hydration=9;return s;
+}
+function clear(){localStorage.removeItem(SCHOOL_ADVENTURE_SAVE_KEY);localStorage.removeItem(SCHOOL_ADVENTURE_PENDING_KEY)}
+let s,key=0;function render(){root.render(<WorldMap key={key} state={s} t={t} send={send}/>);}
+function send(a){const p=s;s=play(s,a);if(s===p)return false;if(saveAdventure(s,p.revision)!=='saved')throw Error('runtime save');render();return true}
+window.reset=(x=0,y=0)=>{clear();s=fresh(x,y);s.goods[FREIGHT_REGIONS[townAt(s.location).biome].good]=5;s.goods.fieldKit=2;s.goods.ration=2;s.goods.lantern=2;s.frontier.liquids.water=2;s.hp-=8;s.focus-=3;s.fatigue=4;key++;saveAdventure(s,null);render()};
+window.locale=l=>{lang=l;render()};
+window.reopen=()=>{s=loadAdventures()[0];key++;render()};
+window.data=()=>({record:freightRecord(s),site:freightOffer(s),location:addressKey(s.location),goods:s.goods,time:s.time,gold:s.gold});
+window.guidePath=(a,b)=>{const map=landscape(townAt(s.location).biome,s.location.x,s.location.y),hunt=dailySurface(s),blocked=new Set(hunt?surfaceEncounterMembers(hunt).map(m=>m.cell):[]);return surfaceTrailPath(map,a,b,blocked)};
+window.points=(cells)=>cells.map(c=>{const p=fieldPoint(c);return p.x+','+p.y}).join(' ');
+window.gate=()=>worldCell(2,-10);window.neighbors=neighbors;
+window.reset();
+`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+
+
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
+try{
+ for(const [width,height,x,y,language] of [[390,844,-1,0,0],[844,390,1,0,2],[568,320,0,1,1],[1200,850,0,-1,0]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
+  p.setDefaultTimeout(60000);
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
+  await p.goto('http://localhost/');
+  for(const css of ['adventure.css','frontierLayout.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
+  await p.addScriptTag({content:outputFiles[0].text});
+  await p.evaluate(([x,y,lang])=>{window.reset(x,y);window.locale(lang)},[x,y,language]);await p.locator('[data-enter-trail]').tap();
+  const trail=p.locator('[data-trail]'),pane=p.locator('[data-trail-actions]'),steps=p.locator('[data-trail-move]');await trail.waitFor();
+  // Simulate the space consumed by the ordinary surrounding game HUD;
+  // the actual WorldMap component is untouched and still runs real transitions.
+  await p.addStyleTag({content:'.sa-main{margin-top:'+ (width<=height?118:height<541?104:94)+'px;margin-bottom:36px}'});
+  const mapBox=()=>trail.boundingBox();
+  const bounds=await mapBox();
+  const before=await p.evaluate(()=>window.data());
+  assert.equal(await steps.count(),4);
+  assert(bounds.width>=145 && bounds.height>=70,JSON.stringify({width,height,bounds}));
+  const playRects=()=>p.evaluate(()=>{const q=s=>document.querySelector(s), r=e=>{const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height]};
+    return {stage:r(q('[data-trail]')),guide:r(q('[data-trail-navigator]')),buttons:[...document.querySelectorAll('[data-trail-move]')].map(r),pane:r(q('[data-trail-actions]'))};});
+  const rects=await playRects();
+  for(const b of rects.buttons){assert(b[0]>=0&&b[1]>=0&&b[0]+b[2]<=width+1&&b[1]+b[3]<=height+1&&b[2]>=27&&b[3]>=25,JSON.stringify({width,height,b}));}
+  const canScroll=await pane.evaluate(e=>e.scrollHeight>e.clientHeight);
+  if(width<1200)assert(canScroll,'compact action rail not scrollable');
+  if(canScroll){await pane.evaluate(e=>e.scrollTop=e.scrollHeight);assert(await pane.evaluate(e=>e.scrollTop>0));}
+  assert.deepEqual(await playRects(),rects,'map or controls moved with content rail');
+  const button=p.locator('[data-trail-move]:enabled').first(),heading=Number(await button.getAttribute('data-trail-move'));
+  const next=await p.evaluate(d=>window.neighbors(12)[d],heading);
+  await button.tap();
+  await p.locator('[data-trail="'+next+'"]').waitFor();
+  assert.deepEqual(await playRects(),rects,'map or controls moved following a touch step');
+  assert.deepEqual(await p.evaluate(()=>window.data()),before,'ordinary step mutated adventure save');
+  // One adjacent real route preview and completion via the pinned controls.
+  const select=p.locator('[data-trail-destination]');
+  await select.selectOption('12');
+  await p.locator('[data-trail-guide-status="preview"]').waitFor();
+  await p.locator('[data-trail-follow]').tap();
+  await p.locator('[data-trail="12"]').waitFor();
+  assert.equal(await p.locator('[data-trail-guide-status]').getAttribute('data-trail-guide-status'),'arrived');
+  assert.deepEqual(await playRects(),rects,'map or controls moved on route completion');
+  if(shots){await pane.evaluate(e=>e.scrollTop=0);await p.screenshot({path:shots+'/trail-controls-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});}
+  // Interact with the real town gate/route destination from the contextual
+  // action rail. An actual survey changes time and earned goods, unlike walking.
+  const task=p.locator('[data-task]').first(),start=await p.evaluate(()=>window.data());
+  assert(await task.isEnabled());
+  await task.tap();
+  const after=await p.evaluate(()=>window.data());
+  assert(after.time>start.time);
+  assert(Object.keys(after.goods).some(k=>after.goods[k]>start.goods[k]));
+  assert.deepEqual(await playRects(),rects,'action displaced playfield');
+  await p.locator('[data-leave-trail]').click();await p.locator('[data-enter-trail]').waitFor();await p.locator('[data-enter-trail]').click();await trail.waitFor();
+  assert.equal((await p.evaluate(()=>window.data())).time,after.time);
+  assert.deepEqual(errors,[]);
+  console.log('PASS pinned map, independently scrolling action rail, touch step, route completion and saved harvest',width,height,language,JSON.stringify(bounds),JSON.stringify(rects.buttons));
+  await p.close();
+ }
+}finally{await browser.close()}

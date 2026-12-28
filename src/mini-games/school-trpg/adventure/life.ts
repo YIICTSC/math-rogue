@@ -2,7 +2,7 @@ import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractic
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
 import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
-import { residentWish, wishReady, wishHasGoods } from './residentWishes';
+import { residentWish, wishReady, wishHasGoods, residentProject, projectOperation, projectHasGoods } from './residentWishes';
 import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
@@ -39,6 +39,7 @@ import {
 } from './content';
 import { adjustGearCaps, forgeGear, gearName, gearValue, SLOT_IDS } from './inventory';
 import { temperGear } from './gearTempering';
+import { quickSalvageOre, recoverGear } from './gearSalvage';
 import {
   advance,
   MAX_LIGHT,
@@ -427,7 +428,26 @@ function resolveResidentWish(s:Adventure,action:Extract<Action,{type:'resident-w
    advance(s,1);
    return true;
  }
- if(action.operation!=='deliver'||!friend.wish||friend.wish.completedAt!==undefined||
+ if(action.operation!=='deliver'){
+   if(projectOperation(friend,person,s.time)!==action.operation||!friend.wish)return false;
+   const project=residentProject(person);
+   if(action.operation==='plan-project'){
+     friend.wish.project={plannedAt:s.time};
+     note(s,project.ask,'story');
+   }else if(action.operation==='deliver-project'){
+     if(!projectHasGoods(s.goods,project)||!spendGoods(s,Object.fromEntries(project.costs)))return false;
+     friend.wish.project!.deliveredAt=s.time;
+     note(s,project.delivery,'good');
+   }else if(action.operation==='open-project'){
+     friend.wish.project!.openedAt=s.time;
+     s.goods[project.reward]++;
+     addTrust(s,person,1);
+     note(s,project.success,'good');
+   }else return false;
+   advance(s,1);
+   return true;
+ }
+ if(!friend.wish||friend.wish.completedAt!==undefined||
    friend.wish.acceptedAt>=s.time||!residentRoutine(person,s.time).working||!wishHasGoods(s.goods,wish))return false;
  if(!spendGoods(s,Object.fromEntries(wish.costs)))return false;
  friend.wish.completedAt=s.time;
@@ -488,7 +508,8 @@ function interact(s: Adventure, action: Extract<Action, { type: 'social' }>) {
     if(s.friends[id].wish?.completedAt!==undefined && (moment==='meal'||moment==='rest')){
       const wish=residentWish(s.location,resident);
       const beforeHp=s.hp,beforeFocus=s.focus;
-      recover(s,wish.hp,wish.focus);
+      const bonus=Number(s.friends[id].wish?.project?.openedAt!==undefined);
+      recover(s,wish.hp+bonus*Number(wish.hp>0),wish.focus+bonus*Number(wish.focus>0));
       if(s.hp>beforeHp||s.focus>beforeFocus){
         const gained=(s.hp>beforeHp?'HP +'+(s.hp-beforeHp):'FOCUS +'+(s.focus-beforeFocus));
         note(s,[resident.name[0]+'とのひと休みで力を取り戻した。 '+gained,'A break with '+resident.name[1]+' restores your strength. '+gained],'good');
@@ -1225,6 +1246,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return fabricate(s, action.recipe);
     case 'build-improvement':
       return buildImprovement(s, action.improvement);
+    case 'recover-gear':
+      return recoverGear(s, action.id, action.revision);
     case 'temper-gear':
       return temperGear(s, action.id, action.choice, action.revision);
     case 'equip':
@@ -1239,7 +1262,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       } else {
         if (s.equipment[gear.slot] === gear.id || s.frontier.offhand === gear.id) return false;
         s.gear = s.gear.filter((item) => item.id !== gear.id);
-        if (action.type === 'salvage') s.goods.ore += Math.ceil(gear.power / 2);
+        if (action.type === 'salvage') s.goods.ore += quickSalvageOre(gear);
         else s.gold += gearValue(gear);
       }
       const name = gearName(gear);
