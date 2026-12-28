@@ -1,0 +1,28 @@
+{
+  "id": "wt-000069",
+  "name": "雪を載せた矮性トウヒ",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000069.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.861244019138756
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-fd01499f-5218-4d7a-9483-0f23e27e94d2",
+  "sha256": "8eaf5c0b1934f669de5425fecbd5dcc3ccb15d0a4f0dc08cfca78d8fdde39351"
+}

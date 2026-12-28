@@ -23,3 +23,19 @@ export function footpath(road:number[]){
   return (index?'L':'M')+x+' '+y;
  }).join(' ');
 }
+
+export function trailRoute(biome:Biome,start:number,goal:number){
+ const {trees,pond}=trails[biome];
+ const seen=new Set([...trees,...pond,start]);
+ const queue=[[start]];
+ for(const path of queue){
+  const at=path[path.length-1];
+  if(at===goal)return path.slice(1);
+  for(const i of [at-5,at+1,at+5,at-1]){
+   if(i<0||i>=25||seen.has(i)||!beside(at,i))continue;
+   seen.add(i);
+   queue.push([...path,i]);
+  }
+ }
+ return [];
+}

@@ -773,4 +773,88 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（この個体につき1戦1回）：どのレーンでも敵ユニットが1体以上残っていれば、このユニットを刻印し、このユニットを含む味方ユニットすべてにシールド1。最初のダメージで最後の敵が退場した場合は発動しない。",
     en: "Deploy: Deal 1 damage to the opposing unit. Unique (once per battle for this copy): If at least one enemy unit remains in any lane, mark this unit and give 1 Shield to every allied unit, including this one. If the initial damage defeats the last enemy unit, this does not trigger.",
   },
+  MTCG_MAGIC_HERO_REI_AFTER: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでもSPを1回復する（上限8）。奇数ターンなら、反撃で退場した場合もこの攻撃でSPが回復する。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): On odd turns, mark this unit. If marked, gain 1 SP even on even turns (maximum 8). On odd turns, this attack can still restore SP if the counterattack defeats this unit. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_HERO_REN_AFTER: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、この個体につき各ターン1回）：敵ユニットが残っていれば、左から最初の1体を気絶させる。自分のSPが相手より多ければ、気絶の成否に関係なくSPを1回復する（上限8）。 気絶した敵は、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, once per turn for this copy): If any enemy units remain, stun the leftmost one. If you have more SP than your opponent, gain 1 SP whether or not a unit was stunned (maximum 8). Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_HERO_LEON_AFTER: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：敵ユニットが残っていれば、このユニットに刻印を付ける。刻印があれば、敵が全滅しても、このユニットを含む味方全員の体力と最大体力を+1する。最大体力の強化は次の自分のターン開始時まで。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): If any enemy units remain, mark this unit. If marked, give all allied units, including this one, +1 Health and maximum Health even if no enemies remain. The maximum-Health bonus lasts until the start of your next turn. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_004: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、この個体につき各ターン1回）：自分のライフが10以下なら、このユニットを含む味方全員の体力と最大体力を+1する。最大体力の強化は次の自分のターン開始時まで。味方ユニットの空き枠があれば、ライフに関係なく、このユニットにシールド1を付ける。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, once per turn for this copy): If your Life is 10 or less, give all allied units, including this one, +1 Health and maximum Health. The maximum-Health bonus lasts until the start of your next turn. If an allied unit slot is empty, give this unit 1 Shield regardless of Life.",
+  },
+  MTCG_MAGIC_ENEMY_014: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、この個体につき各ターン1回）：敵ユニットが残っていれば、このユニットを含む味方全員にシールド1。自分のSPが相手より多ければ、敵の有無と関係なく、左から最初の味方ユニットにシールド1。両方が成立すれば、その味方には合計2。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, once per turn for this copy): If any enemy units remain, give all allied units, including this one, 1 Shield. If you have more SP than your opponent, give the leftmost allied unit 1 Shield whether or not any enemies remain. That unit gains 2 Shield if both apply.",
+  },
+  MTCG_MAGIC_ENEMY_024: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも左から最初の生き残った敵ユニットを気絶させる。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。 気絶した敵は、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): On odd turns, mark this unit. If marked, stun the leftmost surviving enemy unit even on even turns. Marks remain on the same copy during the battle and are not shared by other copies. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_MAGIC_ENEMY_034: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、この個体につき各ターン1回）：味方ユニットの空き枠があれば、相手のライフを1減らし、減らせた場合は自分のライフを1回復する。味方ユニットが1体以上いれば、このユニット自身を含めて数え、SPを1回復する（上限8）。空き枠の有無とは別に判定する。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, once per turn for this copy): If an allied unit slot is empty, reduce your opponent’s Life by 1; if it decreases, restore 1 of your Life. Independently, if any allied unit remains, including this one, gain 1 SP (maximum 8).",
+  },
+  MTCG_MAGIC_ENEMY_044: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：敵ユニットが残っていれば、このユニットに刻印を付ける。刻印があれば、敵ユニットがもういなくても、敵サポートすべての耐久を1減らす。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): If any enemy units remain, mark this unit. If marked, reduce every enemy Support’s Durability by 1, even if there are no enemy units left. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_054: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでもこのユニットにシールド1を付ける。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): On odd turns, mark this unit. If marked, give this unit 1 Shield even on even turns. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_MAGIC_ENEMY_064: {
+    jp: "貫通2：攻撃力が正面の敵ユニットの戦闘前の体力＋シールドを超えた分だけ、相手のライフを減らす（最大2）。 固有効果（敵ユニットとの戦闘・反撃の後、戦闘のたび）：中央レーンから攻撃した場合、このユニットに刻印を付ける。刻印があれば、別レーンから攻撃した場合でも、生き残った敵ユニットすべてを気絶させる。 刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。 気絶した敵は、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Pierce 2: If Attack exceeds the opposing unit’s pre-combat Health plus Shield, reduce your opponent’s Life by the excess, up to 2. Unique (after combat with an enemy unit and its counterattack, each time): If it attacks from the center lane, mark this unit. If marked, stun all surviving enemy units, including after attacks made from another lane. Marks remain on the same copy during the battle and are not shared by other copies. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_002: {
+    jp: "再生1。自分のターン終了時、体力を1回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、正面の敵ユニットを気絶させる。中央レーンにいるなら、このユニットにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Regenerate 1 at the end of your turn. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, stun the unit directly opposite this one, if any. If this unit is in the center lane, give it 1 Shield. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_018: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、敵ユニットすべてを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、このカードを含む味方ユニットすべてにシールド2を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "After a direct attack, restore 1 Life. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun all enemy units. If you have more SP than your opponent after the turn-start refill, give 2 Shield to all allied units, including this one. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_043: {
+    jp: "戦闘ダメージを受けた時、攻撃した敵に2ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：奇数ターンなら、ターン開始のSP補充に加えてSPを1回復する（上限8）。その後、自分のSPが相手より多ければ、敵ユニットすべてを気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "When damaged in combat, deal 2 damage back. Unique (at the start of your turn, once per turn for this copy): On odd turns, gain 1 SP after the turn-start refill (maximum 8). Then, if you have more SP than your opponent, stun all enemy units. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_049: {
+    jp: "登場時：味方ユニット1体の体力を2回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：敵ユニットがいれば、左から最初の1体を気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、カードを1枚引く。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Restore 2 Health to an allied unit. Unique (at the start of your turn, once per turn for this copy): If any enemy unit is present, stun the leftmost one. If you have more SP than your opponent after the turn-start refill, draw 1 card. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_056: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させる。中央レーンにいるなら、左から最初の敵サポートの耐久を1減らす。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, stun the leftmost enemy unit. If this unit is in the center lane, reduce the leftmost enemy Support’s Durability by 1. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_074: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、カードを1枚引く。中央レーンにいるなら、左から最初の敵ユニットを気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and Health. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, draw 1 card. If this unit is in the center lane, stun the leftmost enemy unit. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_076: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、正面の敵ユニットを気絶させる。このカードを含む味方ユニットすべてにシールド1を付ける。このカード以外の味方は不要。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun the opposing unit in its lane. Give 1 Shield to all allied units, including this one. No other allied units are required. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_080: {
+    jp: "登場時：同じレーンの敵ユニットに1ダメージ。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、このカードを含む味方ユニットすべての攻撃力を次の自分のターン開始時まで+1する。正面の敵ユニットがいれば、気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, give +1 Attack to all allied units, including this one, until the start of your next turn. Stun the enemy unit directly opposite this one, if present. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_086: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させる。中央レーンにいるなら、左から最初の味方ユニットにシールド1を付ける。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the start of your turn, once per turn for this copy): If you have more SP than your opponent after the turn-start refill, stun the leftmost enemy unit. If this unit is in the center lane, give 1 Shield to the leftmost allied unit. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_094: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン開始時、この個体につき各ターン1回）：敵ユニットが1体でもいれば、カードを1枚引く。ターン開始のSP補充後、自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させる。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and Health. Unique (at the start of your turn, once per turn for this copy): If any enemy unit is present, draw 1 card. If you have more SP than your opponent after the turn-start refill, stun the leftmost enemy unit. Stunned enemies do not ready at the start of their own next turn.",
+  },
+  MTCG_HIGH_SCHOOL_HERO_BARD_VACATION: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く。各ターン1回。 固有効果（自分のターン開始時、この個体につき各ターン1回）：中央レーンにいるなら、敵ユニットすべてを気絶させる。ターン開始のSP補充後、自分のSPが相手より多ければ、カードを1枚引く。 気絶した敵ユニットは、相手側の次のターン開始時に攻撃可能へ戻らない。",
+    en: "Once each turn, draw a card after defeating an enemy unit. Unique (at the start of your turn, once per turn for this copy): If this unit is in the center lane, stun all enemy units. If you have more SP than your opponent after the turn-start refill, draw 1 card. Stunned enemies do not ready at the start of their own next turn.",
+  },
 };

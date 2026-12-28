@@ -73,7 +73,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 {"id":10000208,"file":"wataame/revisions/wt-000052-v2","name":["小さな木桶の洗面台","Washstand","せんめんだい"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7496012759170654],"order":[0,1,2,3]},
 {"id":10000220,"file":"wataame/revisions/wt-000055-v2","name":["両替所の金貨箱","Coin chest","きんかばこ"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7081339712918661],"order":[1,0,3,2]},
 {"id":10000236,"file":"wataame/revisions/wt-000059-v2","name":["漁師の網干し台","Net rack","あみほしだい"],"size":122,"cost":3,"span":[2,1],"anchor":[0.49920255183413076,0.7894736842105263],"order":[0,1,2,3]},
-{"id":10000240,"file":"wataame/revisions/wt-000060-v2","name":["釣り竿立て","Rod stand","さおたて"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8006379585326954],"order":[1,0,3,2]}
+{"id":10000240,"file":"wataame/revisions/wt-000060-v2","name":["釣り竿立て","Rod stand","さおたて"],"size":84,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.8006379585326954],"order":[1,0,3,2]},
+{"id":10000276,"file":"wataame/wt-000069","name":["雪を載せた矮性トウヒ","Snow spruce","ゆきの とうひ"],"size":114,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.861244019138756],"order":[0,1,2,3]},
+{"id":10000280,"file":"wataame/wt-000070","name":["層状の玄武岩群","Basalt columns","げんぶがん"],"size":95,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[0,1,2,3]},
+{"id":10000284,"file":"wataame/wt-000071","name":["山の岩積みケルン","Mountain cairn","つみいし"],"size":76,"cost":2,"span":[1,1],"anchor":[0.5,0.7974481658692185],"order":[0,1,2,3]},
+{"id":10000292,"file":"wataame/wt-000073","name":["林床のキノコ群","Woodland mushrooms","もりの きのこ"],"size":60,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.733652312599681],"order":[2,1,0,3]},
+{"id":10000300,"file":"wataame/wt-000075","name":["河原の葦の群生","River reeds","かわべの あし"],"size":81,"cost":2,"span":[1,1],"anchor":[0.49920255183413076,0.7814992025518341],"order":[1,0,3,2]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

@@ -1,0 +1,28 @@
+{
+  "id": "wt-000070",
+  "name": "層状の玄武岩群",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000070.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.7814992025518341
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-213de18d-eb9f-49f7-8546-052ce27c5d21",
+  "sha256": "02ba5e7da5110ff8d512f847d3d60bba569443f30a4916bbf257fb0210167b94"
+}

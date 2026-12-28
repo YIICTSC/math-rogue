@@ -15,11 +15,20 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
 import {addressKey,dayAt,townAt} from './world';
-import {trails,beside} from './trails';
-for(const {trees,pond,road} of Object.values(trails)){
+import {trails,beside,trailRoute} from './trails';
+for(const [region,{trees,pond,road}] of Object.entries(trails)){
  const blocked=new Set([...trees,...pond]);
  const reached=new Set([12]);
  for(const i of reached)for(let j=0;j<25;j++)if(!blocked.has(j)&&beside(i,j))reached.add(j);
+ for(const start of reached)for(let goal=0;goal<25;goal++){
+  const route=trailRoute(region,start,goal);
+  let at=start;
+  for(const next of route){
+   if(blocked.has(next)||!beside(at,next))throw Error('invalid route');
+   at=next;
+  }
+  if(blocked.has(goal)?route.length:at!==goal)throw Error('bad destination');
+ }
  if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
@@ -104,7 +113,7 @@ window.gardenTrip=()=>{
  window.ledger=()=>[a.goods.grain,a.gold,marketPrice(a,'grain',true),a.goods.timber];
  window.ripen=()=>{a.time=a.workshop[key].planted[0];render()};
  window.reclaim=cell=>send({type:'plot',cell,piece:null});
- for(const [cell,piece] of [[0,10000041],[8,10000058],[15,10000059],[22,10000221]])a=play(a,{type:'plot',cell,piece});
+ for(const [cell,piece] of [[0,10000041],[8,10000058],[15,10000059],[22,10000221],[4,10000276],[19,10000292]])a=play(a,{type:'plot',cell,piece});
  render();
 };
 window.travelMap=()=>{
@@ -117,10 +126,10 @@ window.travelMap=()=>{
    render();
    return true;
  }}/>);
- window.coastalTrip=()=>{
+ window.coastalTrip=(region="coast")=>{
    s=startAdventure({...defaultCharacter(),name:'Kai',portrait:'f1'},'coastal-test');
-   for(let x=0;x<500&&townAt(s.location).biome!=='coast';x++)s.location={...s.location,x};
-   if(townAt(s.location).biome!=='coast')throw Error('no coast');
+   for(let x=0;x<500&&townAt(s.location).biome!==region;x++)s.location={...s.location,x};
+   if(townAt(s.location).biome!==region)throw Error('no coast');
    s.gold=100;
    window.wallet=()=>[s.gold,s.goods.grain,s.time];
    s.goods.fish=0;s.goods.grain=1;s.lastMealAt=s.time-8;
@@ -233,11 +242,17 @@ try {
   if(width===1200)await reportView('farm',p.locator('.sa-build-yard'));
   await p.locator('[data-sell-grain]').tap();
   assert.deepEqual((await p.evaluate(()=>window.ledger())).slice(0,2),[2,cash+price]);
-  await p.evaluate(()=>{window.reclaim(6);window.reclaim(8);window.reclaim(15);window.reclaim(22)});
+  await p.evaluate(()=>{window.reclaim(6);window.reclaim(8);window.reclaim(15);window.reclaim(22);window.reclaim(4);window.reclaim(19)});
   await p.locator('[data-garden-services]').waitFor({state:'detached'});
   assert.equal((await p.evaluate(()=>window.ledger()))[3],20);
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();
+  await p.locator('[data-trail="12"]').waitFor();
+  await p.locator('[data-step="2"]').tap();
+  await p.locator('[data-trail="2"]').waitFor();
+  await p.keyboard.press('ArrowDown');
+  await p.locator('[data-trail="7"]').waitFor();
+  await p.locator('[data-step="12"]').tap();
   await p.locator('[data-trail="12"]').waitFor();
   await p.locator('[data-step="7"]').tap();
   await p.locator('[data-task="forage"]').waitFor();
@@ -281,9 +296,22 @@ try {
   if(width===1200)await reportView('pool',p.locator('[data-trail]').locator('..'));
   await p.locator('[data-leave-trail]').tap();
   await pieces.first().waitFor();
+  if(width===1200)for(const region of ['academy','alpine','grove','coast','sky','ember']){
+   await p.evaluate(region=>window.coastalTrip(region),region);
+   await p.locator('[data-enter-trail]').tap();
+   await p.locator('[data-trail="12"]').waitFor();
+   await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-trail] image')].map(el=>{
+    const img=new Image();img.src=el.href.baseVal;return img.decode();
+   })));
+   await reportView('field-'+region,p.locator('[data-trail]'));
+   await p.locator('[data-leave-trail]').tap();
+  }
   await p.evaluate(()=>window.coastalTrip());
   await p.locator('[data-enter-trail]').tap();
-  for(const i of [7,2])await p.locator('[data-step="'+i+'"]').tap();
+  for(const i of [7,2]){
+   await p.locator('[data-step="'+i+'"]').tap();
+   await p.locator('[data-trail="'+i+'"]').waitFor();
+  }
   await p.locator('[data-task="fish"]').tap();
   await p.locator('[data-loot]').waitFor();
   const [fish]=await p.evaluate(()=>window.catchState());

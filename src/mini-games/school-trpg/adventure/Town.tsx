@@ -1,4 +1,4 @@
-import {trails,trailPoint,beside,shoreline,footpath} from './trails';
+import {trails,trailRoute,trailPoint,beside,shoreline,footpath} from './trails';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -491,6 +491,39 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  const adjacent=(i:number)=>beside(cell,i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
+ const [route,plan]=useState<number[]>([]);
+ const [face,turn]=useState(1);
+ const walkTo=(i:number)=>{
+  report(null);
+  const steps=trailRoute(biome,cell,i);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
+   move(i);plan([]);
+  }else plan(steps);
+ };
+ React.useEffect(()=>{
+  if(plaza||kitchen){if(route.length)plan([]);return}
+  if(!route.length)return;
+  const timer=window.setTimeout(()=>{
+   const delta=route[0]-cell;
+   turn(delta===1?0:delta===5?1:delta===-1?2:3);
+   move(route[0]);plan(route.slice(1));
+  },110);
+  return ()=>window.clearTimeout(timer);
+ },[cell,route,plaza,kitchen]);
+ React.useEffect(()=>{
+  if(plaza||kitchen)return;
+  const press=(e:KeyboardEvent)=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+   const step:Record<string,number>={ArrowUp:-5,ArrowDown:5,ArrowLeft:-1,ArrowRight:1};
+   const dest=cell+step[e.key];
+   if(e.key==='Escape'){plan([]);return}
+   if(!Number.isFinite(dest))return;
+   e.preventDefault();
+   if(beside(cell,dest))walkTo(dest);
+  };
+  window.addEventListener('keydown',press);
+  return ()=>window.removeEventListener('keydown',press);
+ },[cell,plaza,kitchen,biome]);
  if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -528,20 +561,22 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
  </g>
  {cells.map(i=>{
  const {x,y}=point(i);
- const enabled=adjacent(i)&&!trees.includes(i)&&!pond.includes(i);
+ const enabled=(cell!==i||route.length>0)&&!trees.includes(i)&&!pond.includes(i);
  return <polygon key={i} data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
- fill={enabled?'#fff8bf33':'transparent'} stroke={enabled?'#fff5ae':'transparent'}
+ fill={route.includes(i)?'#ffcb6080':enabled&&adjacent(i)?'#fff8bf33':'transparent'} stroke={enabled&&(adjacent(i)||route.includes(i))?'#fff5ae':'transparent'}
  role="button" aria-disabled={!enabled} tabIndex={enabled?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(i%5+1)+','+(Math.floor(i/5)+1)}
- onClick={()=>{if(enabled){move(i);report(null)}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move(i);report(null)}}}/>
+ onClick={()=>{if(enabled){walkTo(i)}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();walkTo(i)}}}/>
  })}
  {[...trees,cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
- const size=hero?82:106;
- const dir=hero?1:i%4;
- return <svg key={i} x={x-size/2} y={y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
+ const prop=biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
+ const size=hero?82:prop===73?58:prop===75?84:106;
+ const anchor=prop===69 ? 0.861 : prop===73 ? 0.734 : prop===71 ? 0.797 : prop ? 0.781 : null;
+ const dir=hero?face:i%4;
+ return <svg key={i} x={x-size/2} y={anchor?y-size*anchor:y-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
  opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
- <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'codex/webp/nest-apple.webp'))}/>
+ <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg>})}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
@@ -549,7 +584,7 @@ function Trail({state:s,send,t,leave,event}:PanelProps & {leave:()=>void;event:b
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
  </svg>
- <div className="sa-inline"><button type="button" data-task={activity} disabled={!canActivity(s,activity)} onClick={()=>{
+ <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>{
  const snapshot={...s.goods};
  if(send({type:'life',activity}))report(snapshot);
  }}>{t(task.name)} · {activityHours(s,task.hours)}h</button>

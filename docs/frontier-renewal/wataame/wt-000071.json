@@ -1,0 +1,28 @@
+{
+  "id": "wt-000071",
+  "name": "山の岩積みケルン",
+  "category": "outdoor",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000071.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.5,
+    0.7974481658692185
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "solid",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-a2997f04-7797-4185-afbc-f9bc70f6dbcd",
+  "sha256": "7c705e2a5edebf26d575dab8dfe27a84b79a7fe9a963feb9b24232f290ce19db"
+}

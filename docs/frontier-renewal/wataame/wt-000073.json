@@ -1,0 +1,29 @@
+{
+  "id": "wt-000073",
+  "name": "林床のキノコ群",
+  "category": "nature",
+  "status": "ready",
+  "path": "public/sprites/frontier-quarter/wataame/wt-000073.png",
+  "frameSize": [
+    627,
+    627
+  ],
+  "anchor": [
+    0.49920255183413076,
+    0.733652312599681
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "collision": "passable",
+  "directions": [
+    "↘",
+    "↙",
+    "↖",
+    "↗"
+  ],
+  "source": "ImageGen exec-75e456cd-ba5c-43c7-9526-55b4080ae446",
+  "sha256": "06873a981d772a4216283a50c4ca6534d84115254cec542a3d63d1469368b128",
+  "integrationNote": "Decorative mushroom clump; requires passable nonblocking ground decoration support. Do not silently register as solid."
+}
