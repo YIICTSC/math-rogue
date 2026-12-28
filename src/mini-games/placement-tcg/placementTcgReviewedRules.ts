@@ -1397,4 +1397,56 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方がいるためこの個体に刻印1つを付ける。この個体に刻印があれば自身を含む味方ユニットすべてにシールド2。",
     en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (on deploy, once per battle for this copy): Add 1 mark to this copy (this unit itself satisfies the allied unit requirement). If this copy has a mark, give all allied units including this one 2 shield.",
   },
+  MTCG_HIGH_SCHOOL_HERO_CHEF: {
+    jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方ユニットすべての攻撃力+1（このターン中）。自分のライフが10以下ならSPを1得る（上限8）。",
+    en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): Give all allied units including this one +1 Attack for this turn. If your Life is 10 or lower, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_009: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ敵ユニットすべてを気絶させ、次の相手ターンの攻撃を封じる。中央レーンなら左から最初の敵サポートの耐久を2減らす。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, stun all enemy units, preventing their attacks on the next enemy turn. In the center lane, reduce the durability of the leftmost enemy Support by 2.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_021: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら敵サポートすべての耐久を1減らす。自分のライフが10以下なら自身の最大・現在体力+2（このターンと次の自ターン）。",
+    en: "Rush: can attack on the turn deployed. Unique (on deploy, once per battle for this copy): In the center lane, reduce every enemy Support’s durability by 1. If your Life is 10 or lower, gain +2 current and maximum Health for this turn and your next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_029: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら相手ライフを2減らし、自分のライフを2回復（上限20）。配置コスト支払い後、自分のSPが相手より多ければ自身の最大・現在体力+2（このターン中）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): In the center lane, reduce enemy Life by 2 and restore 2 of your Life (maximum 20). After paying the deployment cost, if your SP exceeds the opponent’s, gain +2 current and maximum Health for this turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_039: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら自身を含む味方ユニットすべてにシールド1。配置コスト支払い後、自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): In the center lane, give every allied unit including this one 1 shield. After paying the deployment cost, if your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_044: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ敵サポートすべての耐久を1減らす。中央レーンなら正面の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, reduce every enemy Support’s durability by 1. In the center lane, stun the opposing unit in that lane, preventing its attack on the next enemy turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_059: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方全体の攻撃力+1（このターン中）。中央レーンなら自身にシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, give all allied units including this one +1 Attack this turn. In the center lane, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_070: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ自身の最大・現在体力+1（このターン中）。正面の敵ユニットが残っていればさらに1ダメージ。",
+    en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, gain +1 current and maximum Health this turn. If an opposing unit remains in this lane, deal 1 additional damage to it.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_079: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：隣接する味方の空きレーンへ移動して攻撃可能になる（両側が空いていれば左を優先、離れた空き枠には移動しない）。移動の成否に関係なく、配置コスト支払い後に自分のSPが相手より多ければ敵ユニットすべてを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): Move to an adjacent empty allied lane and become ready to attack (left first if both are open; cannot jump across an occupied lane). Regardless of movement, if your SP after the deployment cost exceeds the opponent’s, stun all enemy units, preventing their attacks on the next enemy turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_085: {
+    jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方がいるためカードを1枚引く（手札上限9枚）。配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方全体の攻撃力+1（このターン中）。",
+    en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): Draw 1 card (this unit satisfies the allied unit requirement; hand limit 9). After paying the deployment cost, if your SP exceeds the opponent’s, give all allied units including this one +1 Attack this turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_096: {
+    jp: "同じレーンに味方サポートがあれば攻撃力+1。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方ユニットすべての体力を1回復（最大体力まで）。中央レーンなら自身にシールド1。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, restore 1 Health to every allied unit including this one (up to maximum Health). In the center lane, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_099: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。配置コスト支払い後、自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (on deploy, once per battle for this copy): In the center lane, stun the leftmost enemy unit, preventing its attack on the next enemy turn. After paying the deployment cost, if your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_HERO_CHEF_VACATION: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方ユニットすべての最大・現在体力+1（このターン中）。自分のライフが10以下ならSPを1得る（上限8）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (on deploy, once per battle for this copy): Give all allied units including this one +1 current and maximum Health this turn. If your Life is 10 or lower, gain 1 SP (maximum 8).",
+  },
 };
