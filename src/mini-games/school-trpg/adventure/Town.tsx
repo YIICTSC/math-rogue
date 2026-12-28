@@ -1,3 +1,4 @@
+import {CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
@@ -668,6 +669,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    sky:{name:t(['雲の港','Cloud Harbor','くもの みなと']),tile:worldCell(14,2)},
  }[biome];
  const order=supplyOrder(s);
+ const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
+ const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
  const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
@@ -690,6 +693,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
  {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
  {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
+ {cell===site.tile&&!route.length&&<CourierOrders s={s} send={send} t={t}/>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>
@@ -739,11 +743,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <svg x={-55} y={-25} width={110} height={60} viewBox="30 104 274 169" overflow="hidden" preserveAspectRatio="none">
    <image width={1254} height={1254} href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')}/>
  </svg>
- <image data-courier="" x={-52} y={-86} width={104} height={104} role="button" tabIndex={0}
+ <svg x={biome==='sky'?-73:-52} y={biome==='sky'?-58:-86} width={biome==='sky'?146:104} height={biome==='sky'?73:104}
+   overflow="hidden" viewBox={postFrame<0?undefined:[postFrame%2*627,Math.floor(postFrame/2)*608,627,608].join(' ')}>
+ <image data-courier={biome} width={postFrame<0?'100%':1254} height={postFrame<0?'100%':1254} role="button" tabIndex={0}
    aria-label={t(['翼の集荷所','Wingpost','つばさの しゅうかじょ'])}
-   href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000004.webp')}
+   href={assetUrl('sprites/frontier-quarter/codex/webp/codex/'+postFile+'.webp')}
    onClick={()=>walkTo(site.tile)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walkTo(site.tile)}}}/>
- </g>}
+ </svg></g>}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}

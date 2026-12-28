@@ -1,3 +1,4 @@
+import {CourierOrders} from './CourierOrders';
 import {gardenFacilities,marketPrice,nextHarvest} from './life';
 import React,{useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -49,6 +50,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
  </>}
  {stall&&<button type="button" data-sell-grain="" disabled={!s.goods.grain} onClick={()=>send({type:'trade',good:'grain',sell:true})}>{t(['露店で穀物を売る','Sell grain at stall','みせで こくもつを うる'])} · +{marketPrice(s,'grain',true)} G</button>}
+ {stall&&<CourierOrders s={s} send={send} t={t}/>}
  </div>}
  <div style={{overflow:'auto'}}>
  <svg viewBox="0 0 420 442" style={{display:'block',minWidth:370,width:'100%',maxHeight:510}}>

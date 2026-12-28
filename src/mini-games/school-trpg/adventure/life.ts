@@ -131,6 +131,15 @@ export function supplyOrder(s:Adventure){
    unlocked:!!s.exploredLandmarks[addressKey(s.location)]};
 }
 
+/** At most one parcel per local friend and day, independent of their social actions. */
+export function availableCouriers(s:Adventure){
+ return residentsAt(s.location).filter(person=>{
+   const friend=s.friends[person.id];
+   return friend?.trust>=4 && friend.dispatchDay!==dayAt(s.time)
+     && !s.followers.includes(person.id) && residentPresent(person,s.time);
+ });
+}
+
 export function travelHours(s: Adventure, to: Address) {
   const road = roadBetween(s.location, to);
   return Math.max(1, activityHours(s,
@@ -750,9 +759,25 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'trade': {
       if (!Object.hasOwn(GOODS, action.good)) return false;
+      if(action.courier!==undefined&&!action.supply)return false;
       if(action.supply){
         const order=supplyOrder(s);
         if(!action.sell||!order.unlocked||action.good!==order.good||s.goods[order.good]<1)return false;
+        if(action.courier!==undefined){
+          if(!order.stall)return false;
+          const worker=availableCouriers(s).find(person=>person.id===action.courier);
+          if(!worker)return false;
+          const net=order.price-1;
+          s.goods[order.good]--;
+          s.gold+=net;
+          s.counters.trades++;
+          s.friends[worker.id].dispatchDay=dayAt(s.time);
+          note(s,[
+            worker.name[0]+'が'+order.name[0]+'へ納品。手数料を引いて +'+net+' G',
+            worker.name[1]+' delivered to '+order.name[1]+'. After fees: +'+net+' G',
+          ],'good');
+          return true;
+        }
         s.goods[order.good]--;
         s.gold+=order.price;
         s.counters.trades++;

@@ -29,7 +29,7 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
-import {addressKey,dayAt,townAt} from './world';
+import {addressKey,dayAt,townAt,residentsAt,residentPresent} from './world';
 import {fieldCamera,fieldPoint,landscape,neighbors,worldCell} from './landscape';
 for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12],...Array.from({length:32},(_,x)=>[x,0])]){
  const {cells,trees,pond,path,available}=landscape(region,x,y);
@@ -164,6 +164,32 @@ window.travelMap=()=>{
    for(let x=0;x<500&&townAt(s.location).biome!==region;x++)s.location={...s.location,x};
    if(townAt(s.location).biome!==region)throw Error('no coast');
    s.gold=100;
+   window.editStall=place=>{
+     const key=addressKey(s.location);
+     if(place){s.workshop[key]={level:1,planted:[]};s.goods.timber=5}
+     s=play(s,{type:'plot',cell:place?0:6,piece:place?10000041:null});
+     render();
+     return s.goods.timber;
+   };
+   window.setupFriend=()=>{
+     const resident=residentsAt(s.location).find(r=>residentPresent(r,s.time));
+     const {good}=supplyOrder(s);
+     const action={type:'trade',supply:true,sell:true,good,courier:resident.id};
+     s.goods[good]=2;
+     s.friends[resident.id]={resident,trust:3,visitedDay:0,offeredDay:0};
+     if(play(s,action)!==s)throw Error('low trust');
+     s.friends[resident.id].trust=4;
+     s.followers.push(resident.id);
+     if(play(s,action)!==s)throw Error('follower dispatched');
+     s.followers.pop();
+     window.verifyDay=()=>{
+       const copy=JSON.parse(JSON.stringify(s));
+       if(play(copy,action)!==copy)throw Error('repeat delivery');
+       copy.time+=24;
+       if(play(copy,action)===copy)throw Error('next day blocked');
+     };
+     render();
+   };
    window.stockOrder=()=>{
      s.exploredLandmarks[addressKey(s.location)]=true;
      const {good}=supplyOrder(s);
@@ -379,10 +405,33 @@ try {
     const img=new Image();img.src=node.href.baseVal;await img.decode();
     if(!img.naturalWidth)throw Error('missing courier');
    });
-   if(region==='grove')await reportView('delivery',p.locator('[data-trail]').locator('..'));
+   await reportView('post-'+region,p.locator('[data-trail]').locator('..'));
    await ship.tap();
    await p.locator('[data-supply]:disabled').waitFor();
    assert.deepEqual(await p.evaluate(()=>window.invoice()),[cash+pay,clock+2,0]);
+   if(region==='grove')for(const place of [true,false]){
+    assert.equal(await p.evaluate(v=>window.editStall(v),place),place?0:5);
+    await p.evaluate(()=>window.stockOrder());
+    await ship.waitFor();
+    const [gold,time]=await p.evaluate(()=>window.invoice());
+    const value=Number(await ship.getAttribute('data-pay'));
+    await ship.tap();
+    await p.locator('[data-supply]:disabled').waitFor();
+    assert.deepEqual(await p.evaluate(()=>window.invoice()),[gold+value,time+(place?1:2),0]);
+    if(place){
+     await p.evaluate(()=>window.setupFriend());
+     await p.locator('[data-dispatch] summary').tap();
+     const worker=p.locator('[data-worker]');
+     await worker.waitFor();
+     const [balance,now]=await p.evaluate(()=>window.invoice());
+     const gross=Number(await ship.getAttribute('data-pay'));
+     await reportView('dispatch',p.locator('[data-trail]').locator('..'));
+     await worker.tap();
+     await worker.waitFor({state:'detached'});
+     assert.deepEqual(await p.evaluate(()=>window.invoice()),[balance+gross-1,now,1]);
+     await p.evaluate(()=>window.verifyDay());
+    }
+   }
    await p.locator('[data-center-trail]').tap();
    await p.locator('[data-trail="12"]').waitFor({timeout:20000});
    await p.locator('[data-leave-trail]').tap();

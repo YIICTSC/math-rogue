@@ -103,6 +103,7 @@ export type Friend = {
   trust: number;
   visitedDay: number;
   offeredDay: number;
+  dispatchDay?: number;
   memories?: number;
   bondDay?: number;
   creature?: number;
@@ -255,7 +256,7 @@ export type Action =
   | { type: 'return-home' | 'set-home' }
   | { type: 'life'; activity: LifeActivity }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number }
-  | { type: 'trade'; good: Good; sell: boolean; supply?: boolean }
+  | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string }
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'plot'; cell:number; piece:number|null }
