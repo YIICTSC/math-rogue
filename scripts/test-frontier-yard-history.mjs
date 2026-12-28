@@ -139,7 +139,7 @@ try{
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
   const errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e);});
   await p.route('**/*',r=>{
    const path='public'+new URL(r.request().url()).pathname;
    if(path==='public/')return r.fulfill({contentType:'text/html',body:'<style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{padding:8px;width:min(100%,850px);margin:auto}button{margin:3px;padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'});
@@ -151,13 +151,40 @@ try{
   await p.locator('[data-yard-view]').waitFor();
   const undo=p.locator('[data-yard-undo]'),redo=p.locator('[data-yard-redo]');
   const value=()=>p.evaluate(()=>window.state());
-  assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
+  // Model edits and reload complete synchronously, but React's concurrent
+  // root.render commits the corresponding controls later. Never read the
+  // pre-reload button state (e.g. on a faster Playwright browser).
+  const buttonState=async(selector,disabled)=>{
+   await p.waitForFunction(({selector,disabled})=>{
+    const el=document.querySelector(selector);
+    return el instanceof HTMLButtonElement&&el.disabled===disabled;
+   },{selector,disabled});
+   assert.equal(await p.locator(selector).isDisabled(),disabled);
+  };
+  const historyButtons=async(undoDisabled,redoDisabled)=>{
+   await buttonState('[data-yard-undo]',undoDisabled);
+   await buttonState('[data-yard-redo]',redoDisabled);
+  };
+  const historyCleared=async()=>{
+   const {history}=await value();
+   assert.equal(history.undo,0);assert.equal(history.redo,0);
+   await historyButtons(true,true);
+  };
+  const attribute=async(selector,name,expected)=>{
+   await p.waitForFunction(({selector,name,expected})=>document.querySelector(selector)?.getAttribute(name)===expected,{selector,name,expected});
+   assert.equal(await p.locator(selector).getAttribute(name),expected);
+  };
+  const none=async selector=>{
+   await p.locator(selector).first().waitFor({state:'detached'});
+   assert.equal(await p.locator(selector).count(),0);
+  };
+  await historyButtons(true,true);
   await p.getByRole('button',{name:'床',exact:true}).tap();
   await p.getByRole('button',{name:/^設置/}).tap();
   await p.waitForFunction(()=>window.state().plot[12][0]===0);
   assert.equal((await value()).goods.timber,99);
   await undo.tap();await p.waitForFunction(()=>!window.state().plot);
-  assert.equal((await value()).goods.timber,100);assert.equal(await redo.isDisabled(),false);
+  assert.equal((await value()).goods.timber,100);await buttonState('[data-yard-redo]',false);
   await redo.tap();await p.waitForFunction(()=>window.state().plot[12][0]===0);
   assert.equal((await value()).goods.timber,99);
   // Real brush previews and cancellation aren't edits.
@@ -166,14 +193,14 @@ try{
   assert.equal((await value()).history.undo,1);
   await p.locator('[data-grade-apply]').tap();await p.waitForFunction(()=>window.state().terrain[7]===1);
   await undo.tap();await p.waitForFunction(()=>!window.state().terrain);
-  assert.equal(await p.locator('[data-ground-cell="7"]').getAttribute('data-terrain-level'),'0');assert.equal(await p.locator('[data-terrain-preview="change"]').count(),0);
+  await attribute('[data-ground-cell="7"]','data-terrain-level','0');await none('[data-terrain-preview="change"]');
   await redo.tap();await p.waitForFunction(()=>window.state().terrain[7]===1);
   await p.getByRole('button',{name:'プレビューをやめる',exact:true}).tap();
   await p.locator('[data-water-mode]').tap();
   await p.locator('[data-plot="17"]').tap();
   await p.locator('[data-water-apply]').tap();await p.waitForFunction(()=>window.state().water[17]===1);
   await undo.tap();await p.waitForFunction(()=>!window.state().water);
-  assert.equal(await p.locator('[data-ground-cell="17"] [data-water-depth]').count(),0);
+  await none('[data-ground-cell="17"] [data-water-depth]');
   await redo.tap();await p.waitForFunction(()=>window.state().water[17]===1);
   await p.getByRole('button',{name:'プレビューをやめる',exact:true}).tap();
   // Place, fit, undo, redo a real edge. The visible door and balances change.
@@ -187,7 +214,7 @@ try{
   await undo.tap();await p.waitForFunction(()=>window.state().walls[0].kind==='wall');
   assert.equal((await value()).goods.timber,99);
   await undo.tap();await p.waitForFunction(()=>!window.state().walls);
-  assert.equal(await p.locator('[data-edge-ghost]').count(),0);
+  await none('[data-edge-wall="0"]');await none('[data-edge-ghost]');
   assert.equal((await value()).goods.ore,ore+2);
   if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.locator('.sa-build-yard').screenshot({path:process.env.SHOTS+'/undo-'+width+'.png'});if(width===1200)await p.locator('[data-yard-view]').screenshot({path:process.env.SHOTS+'/undo-yard-1200.png'});}
   await redo.tap();await p.waitForFunction(()=>window.state().walls[0].kind==='wall');
@@ -195,11 +222,11 @@ try{
   assert.equal((await value()).goods.timber,98);assert.equal((await value()).goods.ore,ore);
   if(process.env.SHOTS&&width===1200){await p.locator('.sa-build-yard').screenshot({path:process.env.SHOTS+'/redo-1200.png'});await p.locator('[data-yard-view]').screenshot({path:process.env.SHOTS+'/redo-yard-1200.png'});}
   const [saved,equal]=await p.evaluate(()=>window.reload());assert.equal(saved,'saved');assert.equal(equal,true);
-  assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
+  await historyCleared();
   await p.locator('[data-edge-operation="toggle"]').tap();await p.waitForFunction(()=>window.state().walls[0].open===true);
-  assert.equal(await undo.isDisabled(),false);
+  await buttonState('[data-yard-undo]',false);
   await p.evaluate(()=>window.trade());await p.waitForFunction(()=>window.state().history.undo===0);
-  assert.equal(await undo.isDisabled(),true);
+  await historyCleared();
   assert.deepEqual(errors,[]);
   // Open a real enclosed room and change its title, purpose and procedural roof.
   await p.evaluate(()=>window.roomFixture());
@@ -211,10 +238,11 @@ try{
   await p.locator('[data-room-roof]').selectOption('3');
   await p.locator('[data-room-save]').tap();
   await p.waitForFunction(()=>window.state().roomSettings['6-7-11-12'].name==='木漏れ日工房');
-  assert.equal(await p.locator('[data-yard-roof]').getAttribute('data-roof-material'),'3');
+  await attribute('[data-yard-roof]','data-roof-material','3');
+  await p.waitForFunction(()=>document.querySelector('.sa-build-yard h3')?.textContent?.includes('木漏れ日工房'));
   assert.ok((await p.locator('.sa-build-yard h3').textContent()).includes('木漏れ日工房'));
   await undo.tap();await p.waitForFunction(()=>!window.state().roomSettings);
-  assert.equal(await p.locator('[data-yard-roof]').getAttribute('data-roof-material'),'2');
+  await attribute('[data-yard-roof]','data-roof-material','2');
   await redo.tap();await p.waitForFunction(()=>window.state().roomSettings['6-7-11-12'].roof===3);
   await p.locator('[data-yard-roof-mode="solid"]').tap();
   await p.locator('[data-yard-view] image').evaluateAll(imgs=>Promise.all(imgs.map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
@@ -223,7 +251,7 @@ try{
    await p.locator('[data-yard-view]').screenshot({path:process.env.SHOTS+'/named-roof-'+width+'.png'});
   }
   const [roomSaved,roomEqual]=await p.evaluate(()=>window.reload());assert.equal(roomSaved,'saved');assert.equal(roomEqual,true);
-  assert.equal(await undo.isDisabled(),true);assert.equal(await redo.isDisabled(),true);
+  await historyCleared();
   assert.equal((await value()).roomSettings['6-7-11-12'].purpose,'workshop');
   console.log('Yard undo history and named room',width,height,'passed');
   await p.close();
