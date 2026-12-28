@@ -1877,4 +1877,56 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく残っている敵ユニットすべてを気絶させる（次の相手手番の攻撃を封じる）。",
     en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks stun all remaining enemy units (prevent attacks during the next enemy turn) even if the marking condition is no longer met.",
   },
+  MTCG_ELEMENTARY_ENEMY_014: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自身の体力を2回復（最大体力まで）。自分のライフが10以下なら自身の最大・現在体力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): Restore 2 Health to this unit up to its maximum. If your Life is 10 or lower, give this unit +1 maximum and current Health for the next available own-turn action window (the current one if it is your turn).",
+  },
+  MTCG_ELEMENTARY_ENEMY_051: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：中央レーンから敵を倒したなら自身を含む味方ユニットすべての攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。奇数ターンならカードを1枚引く（手札上限9）。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): When defeating an enemy from the center lane, give all allied units including this one +1 Attack for the next available own-turn action window (the current one if it is your turn). On odd-numbered turns, draw 1 card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_057: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自身の体力を1回復（最大体力まで）。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): Restore 1 Health to this unit up to its maximum. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_065: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければSPを1得る（上限8）。自分のライフが10以下なら自身を含む味方ユニットすべての攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, gain 1 SP (maximum 8). If your Life is 10 or lower, give all allied units including this one +1 Attack for the next available own-turn action window (the current one if it is your turn).",
+  },
+  MTCG_ELEMENTARY_ENEMY_114: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のライフが10以下なら左端の味方ユニット（自身を含む）の体力を1回復（最大体力まで）。自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your Life is 10 or lower, restore 1 Health to the leftmost ally (possibly this one) up to its maximum. If your SP exceeds the opponent’s, give all allied units including this one +1 Attack for the next available own-turn action window (the current one if it is your turn).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_005: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自身を含む左端の味方ユニットの攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): Give the leftmost allied unit (possibly this one) +1 Attack for the next available own-turn action window (the current one if it is your turn). If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_015: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければSPを2得る（上限8）。中央レーンから敵を倒したならカードを2枚引く（基本の撃破ドロー後、手札上限9）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, gain 2 SP (maximum 8). When defeating an enemy from the center lane, draw 2 cards after the base defeat draw (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_036: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ自身の最大・現在体力+2（次に行動できる自分の1ターン中（自手番中ならその手番））。中央レーンから敵を倒したなら左端の敵サポートの耐久を2減らす。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, give this unit +2 maximum and current Health for the next available own-turn action window (the current one if it is your turn). When defeating an enemy from the center lane, reduce the leftmost enemy Support’s durability by 2.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_042: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：中央レーンから敵を倒したならカードを1枚引く（手札上限9）。自分のライフが10以下なら自身を含む味方ユニットすべてにシールド1。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): When defeating an enemy from the center lane, draw 1 card (hand limit 9). If your Life is 10 or lower, give all allied units including this one 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_051: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ左端の敵サポートの耐久を1減らす。自分のライフが10以下なら左端の味方ユニット（自身を含む）の最大・現在体力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。",
+    en: "Rush: can attack on the turn deployed. Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, reduce the leftmost enemy Support’s durability by 1. If your Life is 10 or lower, give the leftmost allied unit (possibly this one) +1 maximum and current Health for the next available own-turn action window (the current one if it is your turn).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_055: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：中央レーンから敵を倒したならSPを1得る（上限8）。その後、自分のSPが相手より多ければ左端の味方ユニット（自身を含む）の攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): When defeating an enemy from the center lane, gain 1 SP (maximum 8). Then, if your SP exceeds the opponent’s, give the leftmost allied unit (possibly this one) +1 Attack for the next available own-turn action window (the current one if it is your turn).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_065: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ敵ライフに1ダメージし、自分のライフを1回復（上限20）。中央レーンから敵を倒したなら敵サポートすべての耐久を1減らす。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, deal 1 damage to enemy Life and restore 1 Life (maximum 20). When defeating an enemy from the center lane, reduce every enemy Support’s durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_087: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。その後、中央レーンから敵を倒したならSPを1得る（上限8）。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, give all allied units including this one +1 Attack for the next available own-turn action window (the current one if it is your turn). Then, when defeating an enemy from the center lane, gain 1 SP (maximum 8).",
+  },
 };
