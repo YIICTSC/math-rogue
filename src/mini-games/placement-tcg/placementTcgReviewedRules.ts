@@ -1733,4 +1733,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のライフが10以下なら自身の体力を1回復（最大体力まで）。自身が退場していた場合は代わりに自分のライフを1回復（上限20）。生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。",
     en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, restore 1 Health to this unit up to its maximum; if it has been defeated, restore 1 Life instead (maximum 20). If this unit survives, move into an adjacent empty lane (left first; can attack again).",
   },
+  MTCG_HIGH_SCHOOL_HERO_DODGEBALL: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多ければカードを1枚引く（手札上限9）。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_011: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば追加で2ダメージ。自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If the opposing unit remains, deal 2 additional damage to it. If this unit survives, move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_022: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければSPを2得る（上限8）。中央レーンからの攻撃なら自身の体力を2回復（最大体力まで）。自身が退場していた場合は代わりに自分のライフを2回復（上限20）。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, gain 2 SP (maximum 8). When attacking from the center lane, restore 2 Health to this unit up to its maximum; if it has been defeated, restore 2 Life instead (maximum 20).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_025: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば正面の敵サポートの耐久を2減らす。自分のSPが相手より多ければ残っている左端の敵ユニットに2ダメージ。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, reduce the opposing Support’s durability by 2. If your SP exceeds the opponent’s, deal 2 damage to the leftmost remaining enemy unit.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_028: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ正面に残っている敵ユニットに追加で2ダメージ。中央レーンからの攻撃なら正面の敵サポートの耐久を2減らす。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, deal 2 additional damage to the opposing unit if it remains. When attacking from the center lane, reduce the opposing Support’s durability by 2.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_048: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：中央レーンからの攻撃なら自身を含む味方ユニットすべての攻撃力+1（現在の自分のターン中）。味方ユニット（自身を含む）が1体以上残っていればカードを1枚引く（手札上限9）。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, give all allied units including this one +1 Attack for the current own turn. If any allied unit remains (including this one), draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_052: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ正面に残っている敵ユニットを気絶させる（次の相手手番の攻撃を封じる）。中央レーンからの攻撃なら正面の敵サポートの耐久を1減らす。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, stun the opposing unit if it remains (prevent its attacks during the next enemy turn). When attacking from the center lane, reduce the opposing Support’s durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_063: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のライフが10以下なら残っている敵ユニットすべてに1ダメージ。自分のSPが相手より多ければ自身の攻撃力+1（現在の自分のターン中）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, deal 1 damage to every remaining enemy unit. If your SP exceeds the opponent’s, give this unit +1 Attack for the current own turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_067: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば気絶させる（次の相手手番の攻撃を封じる）。自分のSPが相手より多ければ自身の攻撃力+1（現在の自分のターン中）。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): Stun the opposing unit if it remains (prevent its attacks during the next enemy turn). If your SP exceeds the opponent’s, give this unit +1 Attack for the current own turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_071: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多ければ敵ライフに1ダメージ。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s, deal 1 damage to enemy Life.",
+  },
 };
