@@ -164,7 +164,7 @@ window.gardenTrip=()=>{
    const craft={type:'craft',recipe:'seed',worker:resident.id};
    const free={...a,time:a.time+24};
    if(play(free,craft)!==free)throw Error('missing tools');
-   for(const [cell,piece] of [[0,10000025],[4,10000030],[10,10000020],[19,10000195]])send({type:'plot',cell,piece});
+   for(const [cell,piece] of [[0,10000025],[4,10000030],[10,10000020],[19,10000195],[8,10000058]])send({type:'plot',cell,piece});
    if(play(a,craft)!==a)throw Error('craft after harvest');
    a.time+=24;
    a.goods.thread=2;a.goods.fish=2;a.goods.herb=3;
