@@ -144,13 +144,23 @@ function pointRise(s:Adventure,point:BattlePoint){
  }
  return -34;
 }
-export function CombatPartyStatus({s,t}:{s:Adventure;t:Local}) {
+/** Show the actual redirected hit, not merely a selected escort role. */
+const escortNames=(s:Adventure,t:Local,cue?:BattleCue|null)=>(cue?.events??[]).flatMap(event=>event.escort&&event.to.side==='party'&&s.friends[event.to.id]?[t(s.friends[event.to.id].resident.name)]:[]);
+const escortCopy=(t:Local,names:string[])=>t(['護衛：','Escort: ','ごえい：'])+names.join('・');
+function EscortCue({s,t,cue,fallback}:{s:Adventure;t:Local;cue?:BattleCue|null;fallback:string}){
+  const names=escortNames(s,t,cue);
+  return names.length?<small data-escort-caption>{escortCopy(t,names)}{t(['が攻撃を引き受けた。',' intercepted the attack.','が こうげきを うけた。'])}</small>:<small>{fallback}</small>;
+}
+export function CombatPartyStatus({s,t,cue}:{s:Adventure;t:Local;cue?:BattleCue|null}) {
   const battle=s.delve!.encounter!;
   const allies=battle.allies??formParty(s);
+  const escorts=escortNames(s,t,cue);
   return <div className="sa-quarter-vitals" aria-label={t(['戦闘状況','Battle status','せんとう じょうきょう'])}>
     <span><b>{s.character.name} · HP {s.hp}/{maxHp(s)}</b><progress value={s.hp} max={maxHp(s)}/></span>
     <span><b>{t(['集中','Focus','しゅうちゅう'])} {s.focus}/{maxFocus(s)}</b><progress value={s.focus} max={maxFocus(s)}/></span>
-    <span><b>{t(['仲間','Party','なかま'])} {allies.filter(a=>a.hp>0).length+1}/{allies.length+1}</b><small>{t(['敵','Foes','てき'])} {battle.enemies.filter(e=>e.hp>0).length}/{battle.enemies.length}</small></span>
+    <span><b>{t(['仲間','Party','なかま'])} {allies.filter(a=>a.hp>0).length+1}/{allies.length+1}</b>{escorts.length?
+      <small data-escort-feedback title={escortCopy(t,escorts)+t(['が攻撃を引き受けた。',' intercepted the attack.','が こうげきを うけた。'])}>{escortCopy(t,escorts)}</small>:
+      <small>{t(['敵','Foes','てき'])} {battle.enemies.filter(e=>e.hp>0).length}/{battle.enemies.length}</small>}</span>
   </div>;
 }
 const isInCamera=(frame:QuarterCombatFrame,cell:number)=>{
@@ -425,7 +435,7 @@ export function TacticalView({
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
+      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div>
     </section>
   );
 }
@@ -490,7 +500,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion}/>}
     </div>
     </div>
-    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
+    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}/></div>
   </section>;
 }
 

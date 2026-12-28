@@ -63,16 +63,45 @@ export const TrailLandscape=React.memo(function TrailLandscape({field,biome,grou
  const palette=palettes[biome],edge=React.useMemo(()=>trailEdges(field,quality),[field,quality]);
  const patch=React.useMemo(()=>terrainPatch(field,biome),[field,biome]);
  const mud=biome==='coast';
- const relief=patch.map(i=>{const {x,y}=fieldPoint(i);return mud
-  ?'M'+point(x-27,y)+'q14 -9 29 -2t24 -1 M'+point(x-13,y+7)+'q11 -5 23 -2'
-  :'M'+point(x-28,y+4)+'l13 -17 14 9 12 -6 15 14 -16 3 -10 -7 -10 9Z M'+point(x-6,y-10)+'l10 -9 8 9Z';}).join(' ');
+ const relief=patch.map(i=>{const {x,y}=fieldPoint(i);
+  if(mud)return 'M'+point(x-27,y)+'q14 -9 29 -2t24 -1 M'+point(x-13,y+7)+'q11 -5 23 -2';
+  if(biome==='grove'){
+   // Organic moss islands grow against roots. Low quality uses the same
+   // connected shaded footprint and two bundled paths rather than extra sprites.
+   const skew=(i%5)-2,skewY=(i%3)-1;
+   return 'M'+point(x-24+skew,y-2+skewY)+'q3 -9 13 -10t13 8q8 -8 20 -2t-3 12q-13 5 -23 -1q-12 6 -20 -7Z M'+point(x-19-skew,y+9)+'q6 -5 15 0t-7 5Z';
+  }
+  if(biome==='ember'){
+   // Tiered copper-red ledges and a broken crystal seam; this is surface
+   // pigment, not a raised obstacle. Character routes keep actual terrain.
+   const shift=(i%7)-3,drift=(i%3)-1;
+   return 'M'+point(x-35+shift,y+1)+'l22 -11 25 2 18 8 -17 8 -26 -3Z M'+point(x-17,y-4+drift)+'l8 -9 7 5 10 -4 8 10 -11 0 -8 3Z';
+  }
+  return 'M'+point(x-28,y+4)+'l13 -17 14 9 12 -6 15 14 -16 3 -10 -7 -10 9Z M'+point(x-6,y-10)+'l10 -9 8 9Z';
+ }).join(' ');
+ const appearances=biome==='grove'
+  ?{ground:subregionOpen?'#446b4e':'#505e40',top:subregionOpen?'#8dba6d':'#7b8a53',stroke:'#324d39',width:1.7}
+  :biome==='ember'
+   ?{ground:subregionOpen?'#80503f':'#995a42',top:subregionOpen?'#b28373':'#b7835b',stroke:subregionOpen?'#704c4b':'#785237',width:1.7}
+   :mud?{ground:subregionOpen?'#706e54':'#467f82',top:'none',stroke:'#a3c1af',width:2.4}
+    :{ground:'#8c99a1',top:'#c0c6c4',stroke:'#596875',width:1.2};
+ const habitatDetail=detail&&(biome==='grove'||biome==='ember')?patch.map(i=>{
+  const {x,y}=fieldPoint(i),seed=(Math.imul(i+13,2654435761)>>>0);
+  if(biome==='grove'){
+   // Ochre fruiting caps above green moss, packed into one path.
+   return Array.from({length:subregionOpen?5:2},(_,k)=>{const px=x-22+(seed+k*19)%43,py=y-8+(seed+k*13)%16;
+    return 'M'+point(px-3,py)+'q3 -5 6 0Z M'+point(px,py)+'l0 4';}).join(' ');
+  }
+  return 'M'+point(x-16,y-4)+'l7 -4 6 4 -2 5 M'+point(x+6,y+6)+'l10 -4 7 -6';
+ }).join(' '):'';
  const wash=biome==='alpine'?.23:biome==='coast'?.12:.07;
  return <g clipPath="url(#trail-land)" data-trail-materials={biome} data-render-quality={quality} pointerEvents="none">
   <rect x={-910} y={-381} width={2300} height={1150} fill={'url(#trail-'+ground+')'}/>
   <rect x={-910} y={-381} width={2300} height={1150} fill={palette.wash} opacity={wash}/>
   {!!patch.length&&<g data-subregion-terrain={biome} data-subregion-window={subregionOpen?'open':'closed'}>
-   <path d={patch.map(diamond).join(' ')} fill={mud?subregionOpen?'#706e54':'#467f82':'#8c99a1'} fillOpacity=".76"/>
-   <path d={relief} fill={mud?'none':'#c0c6c4'} stroke={mud?'#a3c1af':'#596875'} strokeWidth={mud?2.4:1.2} strokeOpacity=".85" fillOpacity=".85"/>
+   <path d={patch.map(diamond).join(' ')} fill={appearances.ground} fillOpacity={biome==='grove'?.64:biome==='ember'?.56:.76}/>
+   <path d={relief} fill={appearances.top} stroke={appearances.stroke} strokeWidth={appearances.width} strokeOpacity=".85" fillOpacity={(biome==='grove'||biome==='ember') ? .66 : .85}/>
+   {habitatDetail&&<path data-subregion-habitat="" d={habitatDetail} fill={biome==='grove'?'#dfb279':'none'} stroke={biome==='grove'?'#98765a':subregionOpen?'#b9dad5':'#e8a867'} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/>}
   </g>}
   {/* Wider fine-grained road verge, then compacted track; one joined path for
       all destinations, with no per-cell texture resets or artificial seams. */}

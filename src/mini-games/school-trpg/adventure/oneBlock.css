@@ -333,3 +333,8 @@
   .sa-app .ob-controls nav button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:3px 1px;min-height:40px;min-width:0;font-size:9px;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere}
   .sa-app .ob-controls nav button svg {width:12px;height:12px;flex-shrink:0}
 }
+
+.ob-bakery-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ob-bakery-checks small{min-width:0;padding:5px;background:#1d343855;border-radius:5px;overflow-wrap:anywhere}
+.ob-bakery-checks [data-ob-bakery-check=done]{color:#d1e8ad}
+.ob-bakery-order{border-color:#b7a16a}

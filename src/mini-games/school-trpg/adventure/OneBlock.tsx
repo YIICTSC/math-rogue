@@ -18,7 +18,7 @@ import {TRAVEL_ROUTES} from './oneBlockExpedition';
 import {DEFENSE_FOES} from './oneBlockDefense';
 import {creatureProfile} from './quarterActors';
 import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST, WORKSHOP_UPGRADES, boardYield, gardenHours,
-  PROVISION_RECIPE, PROVISION_CAP, canBuildOven, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
+  PROVISION_RECIPE, PROVISION_CAP, canBuildOven, BAKERY_LICENSE, bakeryConditions, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
   milestones, oneBlockTransition, saveOneBlock, stockLimit, tileLimit,
   type OneBlock as Island, type IslandAction, type IslandSave, type WorkshopUpgrade, type Stock, type Tile, type ResidentId } from './oneBlockState';
 import {islandGuide,type GuideRoute,type GuideTab} from './oneBlockGuide';
@@ -33,6 +33,27 @@ const DIRECTION_DESCRIPTIONS: Text[]=[['南東へ','Southeast','なんとうへ'
 const displayPoint = (cell: string) => {const [x,y]=xy(cell);return {x:40*(x-y),y:20*(x+y)};};
 const fixtureArt = {workbench:{file:'wt-000005',size:88,anchor:.766},chest:{file:'wt-000032',size:78,anchor:.781},garden:{file:'revisions/wt-000014-v2',size:82,anchor:.686},bed:{file:'wt-000046',size:88,anchor:.750},skyshop:{file:'wt-000054',size:88,anchor:.839},dock:{file:'wt-000062',size:88,anchor:.758},lookout:{file:'wt-000001',size:88,anchor:.74},oven:{file:'wt-000028',size:83,anchor:.7974481658692185},composter:{file:'wt-000017',size:83,anchor:.8133971291866029},freightpost:{file:'wt-000002',size:83,anchor:.8452950558213717}} as const;
 const costCopy=(cost: Partial<Stock>,t:Local)=>MATERIALS.filter(k=>cost[k]).map(k=>`${t(MATERIAL_NAMES[k])} ${cost[k]}`).join(' · ');
+function BakeryLicense({s,t,act,allowed,openTrade}:{s:Island;t:Local;act:(a:IslandAction)=>boolean;allowed:(a:IslandAction)=>boolean;openTrade:()=>void}){
+ const checks=bakeryConditions(s);
+ if(s.bakery)return <div data-ob-bakery-license className="ob-workshop-option">
+   <b>{t(['共同パン窯・出荷営業中','Cooperative bakery · Open','きょうどうパンがま・えいぎょうちゅう'])}</b>
+   <small>{t(['出荷件数','Orders shipped','しゅっかけんすう'])} {s.bakery.shipped} · {t(['出荷した保存食','Provisions sold','しゅっかした ほぞんしょく'])} {s.bakery.used}</small>
+   <button type="button" data-ob-bakery-market onClick={openTrade}>{t(['地上からのパン注文へ','View ground bakery orders','ちじょうの パンちゅうもんへ'])}</button>
+ </div>;
+ return <div data-ob-bakery-license className="ob-workshop-option">
+   <b>{t(['共同パン窯の出荷営業','Cooperative bakery export','きょうどうパンがまの しゅっか'])}</b>
+   <small>{t(['窯で焼いた保存食を、桟橋で一日一件だけ出荷。荷造りに板材を使い、地域の資材を受け取る。','Export baked provisions at the pier once per day, using packing boards to receive regional supplies.','やいた ほぞんしょくを 1にち1けん、さんばしから おくる。いたで にづくりして ざいりょうを もらおう。'])}</small>
+   <div className="ob-bakery-checks">
+    {([[checks.tiles,['足場','Tiles','あしば'],Object.keys(s.tiles).length+'/'+BAKERY_LICENSE.tiles],
+       [checks.regions,['交易先','Contacts','こうえきさき'],s.market.known.length+'/'+BAKERY_LICENSE.regions],
+       [checks.trades,['交易回数','Trades','こうえきかいすう'],s.market.trades+'/'+BAKERY_LICENSE.trades],
+       [checks.baked,['焼いた数','Baked','やいた かず'],(s.provisions?.baked??0)+'/'+BAKERY_LICENSE.baked],
+       [checks.resident,['絆3・住まいのある住人','Housed resident, bond 3+','きずな3・すまいのある じゅうにん'],''],
+       [checks.oven,['窯と桟橋','Oven & pier','かまと さんばし'],'']] as [boolean,Text,string][]).map(([ok,label,count])=><small key={label[1]} data-ob-bakery-check={ok?'done':'missing'}>{ok?'✓':'○'} {t(label)} {count}</small>)}
+   </div>
+   <button type="button" data-ob-bakery-open disabled={!allowed({type:'bakery-open'})} onClick={()=>act({type:'bakery-open'})}>{t(['出荷設備を整える','Prepare bakery export','しゅっかせつびを ととのえる'])} · {costCopy(BAKERY_LICENSE.cost,t)} · {BAKERY_LICENSE.hours}h</button>
+ </div>;
+}
 function Fixture({tile,time}:{tile:Tile;time:number}) {
  const kind=tile.fixture!;
  const {file,size,anchor}=fixtureArt[kind];
@@ -201,7 +222,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
   current.current=next;setIsland(next);persist(next);
   if(action.type==='move'||action.type==='walk'||action.type==='expedition-return'||action.type==='defense-move'||prior.activeDefense&&!next.activeDefense)select(next.player);
   if(action.type.startsWith('defense-')){if(action.type==='defense-strike')audioService.playAttackEffectSound('slash');else if(next.activeDefense?.feedback==='blocked'||action.type==='defense-ward')audioService.playStatusEffectSound('block');else if(next.activeDefense?.feedback==='core')audioService.playAttackEffectSound('impact');else audioService.playSound(prior.activeDefense&&!next.activeDefense?(next.lastDefense?.won?'correct':'wrong'):'select');return true;}
-  audioService.playSound(action.type==='market-trade'||action.type==='market-request'||action.type==='harvest'||action.type==='expedition-collect'||action.type==='expedition-return'?'correct':'select');return true;
+  audioService.playSound(action.type==='market-trade'||action.type==='market-request'||action.type==='bakery-sell'||action.type==='harvest'||action.type==='expedition-collect'||action.type==='expedition-return'?'correct':'select');return true;
  }
  const act=(a:IslandAction)=>send(a);
  const allowed=(a:IslandAction)=>oneBlockTransition(s,a)!==s;
@@ -278,7 +299,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
        <b data-ob-compost-count>{t(['収穫くず','Residue','しゅうかくくず'])} {s.compost?.residue??0}/{RESIDUE_CAP} · {t(['堆肥','Compost','たいひ'])} {s.compost?.stored??0}/{COMPOST_CAP}</b>
        {s.compost?.readyAt!==undefined?<button data-ob-action="collect-compost" type="button" disabled={!allowed({type:'collect-compost'})} onClick={()=>act({type:'collect-compost'})}>{t(['堆肥を回収','Collect compost','たいひを とる'])} · {s.compost.readyAt<=s.time?'✓':Math.max(0,s.compost.readyAt-s.time)+'h'}</button>:<button data-ob-action="start-compost" type="button" disabled={!allowed({type:'start-compost'})} onClick={()=>act({type:'start-compost'})}>{t(['堆肥を仕込む','Start compost','たいひを つくる'])} · {t(MATERIAL_NAMES.soil)} 1 · {COMPOST_SEASON}h</button>}
        <small>{t(['作った数','Produced','つくった かず'])} {s.compost?.made??0} · {t(['使った数','Applied','つかった かず'])} {s.compost?.used??0}</small>
-      </>:chosen.fixture==='oven'?<><small>{t(['穀物2・木材1を使い、2時間で保存食3つを焼く。','Bake three provisions in two hours with two grain and one wood.','こくもつ2・もくざい1から 2じかんで ほぞんしょく3つ。'])}</small><b data-ob-provisions>{t(['保存食','Provisions','ほぞんしょく'])} {s.provisions?.stored??0}/{PROVISION_CAP}</b><button data-ob-action="bake-provisions" type="button" disabled={!allowed({type:'bake-provisions'})} onClick={()=>act({type:'bake-provisions'})}>{t(['保存食を焼く','Bake provisions','ほぞんしょくを やく'])} · {costCopy(PROVISION_RECIPE,t)}</button><small>{t(['焼いた数','Baked','やいた かず'])} {s.provisions?.baked??0} · {t(['住人に届けた数','Shared with residents','じゅうにんに わたした かず'])} {s.provisions?.shared??0}</small></>:chosen.fixture==='bed'?<>
+      </>:chosen.fixture==='oven'?<><small>{t(['穀物2・木材1を使い、2時間で保存食3つを焼く。','Bake three provisions in two hours with two grain and one wood.','こくもつ2・もくざい1から 2じかんで ほぞんしょく3つ。'])}</small><b data-ob-provisions>{t(['保存食','Provisions','ほぞんしょく'])} {s.provisions?.stored??0}/{PROVISION_CAP}</b><button data-ob-action="bake-provisions" type="button" disabled={!allowed({type:'bake-provisions'})} onClick={()=>act({type:'bake-provisions'})}>{t(['保存食を焼く','Bake provisions','ほぞんしょくを やく'])} · {costCopy(PROVISION_RECIPE,t)}</button><small>{t(['焼いた数','Baked','やいた かず'])} {s.provisions?.baked??0} · {t(['住人に届けた数','Shared with residents','じゅうにんに わたした かず'])} {s.provisions?.shared??0}</small><BakeryLicense s={s} t={t} act={act} allowed={allowed} openTrade={()=>setTab('market')}/></>:chosen.fixture==='bed'?<>
        <small>{currentBed?t(ISLAND_RESIDENTS[currentBed].name)+t(['の住まい','’s home','の すまい']):t(['空き寝床。住人の移住に必要です。','Vacant bed. Required for a new resident.','あきねどこ。あたらしい じゅうにんに ひつよう。'])}</small>
        <button type="button" onClick={()=>setTab('residents')}>{t(['住人を確認','View residents','じゅうにんを みる'])}</button><button type="button" data-ob-open-build onClick={()=>setTab('build')}>{t(['住まいを建築','Build home','すまいを つくる'])}</button>
       </>:chosen.fixture==='lookout'?<small>{t(['警戒灯が星核への危険を知らせます。','The watch beacon warns of danger to the core.','けいかいとうが ほしの かくの きけんを しらせる。'])}</small>:chosen.fixture==='skyshop'||chosen.fixture==='dock'?<><small>{t(['下の限定遠征メニューで航路券の交換と行き先の選択ができます。','Use the excursion menu below for tickets and destinations.','したの えんせいメニューで けんと いきさきを えらべる。'])}</small>{s.market.known.length>0&&<button type="button" data-ob-market-open onClick={()=>setTab('market')}>{t(['地上との交易を開く','Open ground trade','ちじょうとの こうえき'])}</button>}</>:chosen.fixture==='chest'?<><small>{t(['資材の保管上限が999個になりました。','Material capacity increases to 999.','ざいりょうを 999こ ほかんできる。'])}</small><button type="button" onClick={()=>setTab('stock')}>{t(['持ち物を確認','View inventory','もちものを みる'])}</button></>:<small>{t(['作業台の隣で工作できます。','Stand next to the workbench to craft.','さぎょうだいの となりで つくれる。'])}</small>}

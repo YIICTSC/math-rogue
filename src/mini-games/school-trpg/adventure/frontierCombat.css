@@ -535,6 +535,7 @@
 .sa-quarter-vitals { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; padding:4px; min-width:0; border-top:1px solid #7da69b4f; }
 .sa-quarter-vitals > span { min-width:0; display:grid; align-content:center; gap:2px; font-size:clamp(10px,2.5vw,13px); line-height:1.1; }
 .sa-quarter-vitals b,.sa-quarter-vitals small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sa-quarter-vitals [data-escort-feedback]{color:#ffe1a2;max-width:clamp(72px,28vw,160px);font-weight:700;}
 .sa-quarter-vitals progress { width:100%; min-width:0; height:5px; accent-color:#8cdbaf; }
 .sa-quarter-vitals > span:nth-child(2) progress { accent-color:#8bb9e0; }
 .sa-delve .sa-auto-quarter[data-combat] { --sa-board-inset: 100px; grid-template-rows: auto auto auto minmax(0,1fr) auto; background:radial-gradient(ellipse at center,#2b4240,#102126 64%,#07181c); }

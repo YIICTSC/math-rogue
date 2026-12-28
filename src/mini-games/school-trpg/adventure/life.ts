@@ -1,7 +1,7 @@
 import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
-import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
+import {roomComfort,studyPlan,STUDY_FOCUS,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
 import { residentWish, wishReady, wishHasGoods, residentProject, projectOperation, projectHasGoods } from './residentWishes';
 import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
@@ -565,12 +565,15 @@ export function missionProgress(s: Adventure, mission: ActiveMission) {
 export const canClaimMission = (s: Adventure, mission: ActiveMission) =>
   sameAddress(mission.target, s.location) && missionProgress(s, mission) >= mission.goal;
 
+/** The advertised commission payout and the credited amount share one rule. */
+export const commissionPayout = (s: Adventure, mission: Pick<ActiveMission, 'reward' | 'kind'>) =>
+  mission.reward + (s.character.calling === 'captain' && mission.kind === 'delivery' ? 10 : 0);
+
 export function claimMission(s: Adventure) {
   const mission = s.mission;
   if (!mission || !canClaimMission(s, mission)) return false;
   if (mission.good && !spendGoods(s, { [mission.good]: mission.goal })) return false;
-  const coins =
-    mission.reward + (s.character.calling === 'captain' && mission.kind === 'delivery' ? 10 : 0);
+  const coins = commissionPayout(s, mission);
   s.gold += coins;
   s.counters.contracts++;
   recordBoardJob(s,mission.id);
@@ -847,6 +850,16 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
       const spot=householdSpots(home).find(p=>p.service===action.service&&p.cell===action.cell&&p.furniture===action.furniture&&p.room===action.room);
       if(!spot)return false;
+      if(action.service==='study'){
+        const plan=studyPlan(s,home,spot);
+        if(plan.block!=='ready')return false;
+        advance(s,plan.hours);
+        const before=s.focus;
+        recover(s,0,STUDY_FOCUS);
+        const gain=s.focus-before;
+        note(s,['静かな書斎で読書した。集中+'+gain+'。','Read in the quiet study. Focus +'+gain+'.','しずかな しょさいで ほんを よんだ。しゅうちゅう+'+gain+'。'],'good');
+        return true;
+      }
       const cozy=roomComfort(home,spot,s.time).cozy;
       if(action.service==='sleep'){
         // A furnished sheltered bed makes the normal eight-hour home rest two hours shorter.

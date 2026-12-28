@@ -1,4 +1,4 @@
-import type {Garden} from './state';
+import {maxFocus,missedMeals,type Adventure,type Garden} from './state';
 import type {HouseholdSpot} from './household';
 import {EDGE_DIRECTIONS,footprint,roomKey,shapeOf,wallAt,yardNeighbor,yardRooms,yardSide} from './plot';
 import {yardLighting} from './yardLighting';
@@ -40,4 +40,19 @@ export function roomComfort(home:Garden,spot:HouseholdSpot,time:number):RoomComf
  const light=daylight||lamplight;
  const score=Number(quiet)+Number(finished)+Number(light);
  return {quiet,finished,daylight,lamplight,light,score,cozy:score===3};
+}
+
+export const STUDY_FOCUS=4;
+export type StudyBlock='ready'|'door'|'light'|'full'|'hungry'|'away';
+export function studyPlan(s:Adventure,home:Garden,spot:HouseholdSpot){
+ const comfort=roomComfort(home,spot,s.time);
+ const hours=comfort.finished?1:2;
+ // At 18:00 a finished study can be used for its remaining hour of
+ // daylight; an unfinished two-hour session also needs lamplight at 19:00.
+ const lit=Array.from({length:hours},(_,h)=>roomComfort(home,spot,s.time+h).light).every(Boolean);
+ const hungry=missedMeals({...s,time:s.time+hours});
+ const block:StudyBlock=s.delve||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.journey.expedition||s.fallenAt!==null||s.hp<=0?'away':
+  !comfort.quiet?'door':!lit?'light':s.focus>=maxFocus(s)?'full':hungry>=2?'hungry':'ready';
+ const gain=Math.min(maxFocus(s)-s.focus,Math.floor(STUDY_FOCUS*(hungry>=2?0:hungry===1?.35:1)));
+ return {comfort,hours,block,gain:Math.max(0,gain)};
 }

@@ -29,6 +29,7 @@ export type BattleEvent = {
   outcome: 'hit' | 'miss' | 'block' | 'power' | 'push' | 'move';
   hp?: number;
   sharedStep?: boolean;
+  escort?: true;
 };
 export type BattleCue = {
   revision: number;

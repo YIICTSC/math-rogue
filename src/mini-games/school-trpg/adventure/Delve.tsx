@@ -39,7 +39,7 @@ import { atSource } from './expeditions';
 import { ExpeditionProgress } from './JourneyPanel';
 import { RuinFixture } from './FieldworkPanel';
 import { FieldStatus, FieldSupplies } from './FrontierPanel';
-import { TERRAIN } from './frontierContent';
+import { TERRAIN, FOLLOWER_ORDERS } from './frontierContent';
 import { fieldSkill } from './frontierState';
 import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } from './frontierWorld';
 import { actionPosition, borrowedCreature } from './fieldTactics';
@@ -973,6 +973,7 @@ function CombatParty({ s, t, showStats }: { s: Adventure; t: Local; showStats: (
                   ? t(['戦闘不能', 'Knocked out', 'せんとうふのう'])
                   : 'HP ' + ally.hp + '/' + ally.max}
               </small>
+              {s.frontier.orders[ally.id]==='escort'&&<small data-battle-escort={ally.id}>{t(FOLLOWER_ORDERS.escort)}</small>}
               <progress value={ally.hp} max={ally.max} aria-label={name + ' HP'} />
             </span>
             <button type="button" onClick={() => showStats(ally.id)}

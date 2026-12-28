@@ -35,7 +35,7 @@ export const EDGE_DIRECTIONS:readonly EdgeDirection[]=[-5,-1,5,1];
 export type EdgeWall={material:number;kind:'wall'|'window'}|{material:number;kind:'door';open:boolean};
 export type EdgeWalls=Record<number,EdgeWall>;
 export type EdgeOperation='place'|'door'|'window'|'plain'|'toggle'|'remove';
-export const ROOM_USES=['living','workshop','storage','guest','garden'] as const;
+export const ROOM_USES=['living','workshop','storage','guest','garden','study'] as const;
 export type RoomUse=typeof ROOM_USES[number];
 export type RoomRoof='auto'|0|1|2|3;
 export type RoomSetting={name:string;purpose:RoomUse;roof:RoomRoof};
@@ -137,7 +137,10 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000064,file:'codex/cx-000031',name:['花紋の飾り屏風','Floral stained-glass screen','はなもんの かざりびょうぶ'],size:142,cost:5,anchorByDirection:[[.50,.76],[.50,.76],[.50,.75],[.50,.75]],span:[2,1],order:[1,0,2,3]},
  {id:20000068,file:'codex/cx-000032',name:['真鍮の蓄音機','Brass phonograph','しんちゅうの ちくおんき'],size:98,cost:4,anchorByDirection:[[.51,.89],[.48,.89],[.49,.89],[.52,.89]],span:[1,1],order:[0,1,2,3]},
  {id:20000072,file:'codex/cx-000033',name:['学者の顕微鏡机','Scholar microscope desk','がくしゃの けんびきょうづくえ'],size:102,cost:4,resource:'ore',anchorByDirection:[[.50,.85],[.50,.86],[.52,.84],[.48,.84]],span:[1,1],order:[0,1,2,3]},
- {id:20000076,file:'codex/cx-000034',name:['苔むす石の日時計','Mossy stone sundial','こけむす いしの ひどけい'],size:105,cost:3,resource:'ore',anchorByDirection:[[.53,.80],[.47,.80],[.52,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]}
+ {id:20000076,file:'codex/cx-000034',name:['苔むす石の日時計','Mossy stone sundial','こけむす いしの ひどけい'],size:105,cost:3,resource:'ore',anchorByDirection:[[.53,.80],[.47,.80],[.52,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]},
+ {id:20000080,file:'codex/cx-000035',name:['瑠璃色のアジサイ','Azure hydrangea','るりいろの アジサイ'],size:100,cost:2,anchorByDirection:[[.51,.77],[.49,.77],[.51,.73],[.49,.73]],span:[1,1],order:[0,1,2,3]},
+ {id:20000084,file:'codex/cx-000036',name:['石英の苔岩','Quartz moss boulders','せきえいの こけいわ'],size:104,cost:2,resource:'ore',anchorByDirection:[[.53,.70],[.48,.70],[.53,.67],[.48,.67]],span:[1,1],order:[0,1,2,3]},
+ {id:20000088,file:'codex/cx-000037',name:['金花のウチワサボテン','Golden prickly pear','きんかの ウチワサボテン'],size:94,cost:2,anchorByDirection:[[.51,.80],[.47,.80],[.50,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

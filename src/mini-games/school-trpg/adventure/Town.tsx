@@ -72,6 +72,7 @@ import {
   canActivity,
   canEat,
   canClaimMission,
+  commissionPayout,
   homePrice,
   supplyOrder,
   marketPrice,
@@ -86,7 +87,7 @@ import { BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL, hasImprovemen
 import { FACTIONS, favorAvailable, residentFaction, standing, standingName } from './factions';
 import { FactionMediationView } from './FactionMediationView';
 import type { FieldView } from './FrontierPanel';
-import { FOLLOWER_ORDERS, type FollowerOrder } from './frontierContent';
+import { FOLLOWER_ORDERS, ESCORT_HINT, type FollowerOrder } from './frontierContent';
 import { ROUTE_BY_ID, seasonAt, SEASONS } from './journeyContent';
 import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
 import { gearName } from './inventory';
@@ -175,7 +176,7 @@ export function Commission({ state: s, send, t }: PanelProps) {
             <b className="sa-gold">
               {Math.min(missionProgress(s, active), active.goal)} / {active.goal}
             </b>
-            <span>{active.reward} G</span>
+            <span data-commission-payout={commissionPayout(s, active)}>{commissionPayout(s, active)} G</span>
           </div>
           <div className="sa-inline">
             <button
@@ -204,7 +205,7 @@ export function Commission({ state: s, send, t }: PanelProps) {
                 aria-label={t(['引き受ける', 'Accept']) + ' · ' + t(mission.title)}
                 onClick={() => send({ type: 'mission', id: mission.id })}
               >
-                {mission.reward} G <MoveUpRight size={14} />
+                {commissionPayout(s, mission)} G <MoveUpRight size={14} />
               </button>
             </article>
           ))}
@@ -968,7 +969,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {freight&&inView(cell)&&<g pointerEvents="none" transform={'translate('+(point(cell).x+26)+' '+(point(cell).y-42)+')'}><rect x={-9} y={-9} width={19} height={19} rx={3} fill="#725336" stroke="#e3d5b3" strokeWidth={2}/><path d="M-9 -4H10M0 -9V10" stroke="#f2debc" strokeWidth={1.5}/></g>}
  {subregion&&inView(subregion.cell)&&<g data-subregion-marker={subregion.biome} role="button" tabIndex={0} aria-label={t(subregion.spec.name)} transform={'translate('+point(subregion.cell).x+' '+point(subregion.cell).y+')'} style={{cursor:'pointer'}} onClick={()=>walkTo(subregion.cell)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walkTo(subregion.cell)}}}>
   <ellipse rx={33} ry={15} fill="#89d2c82c" stroke="#a1dbc9" strokeDasharray="4 3" strokeWidth={2}/>
-  <svg x={cell===subregion.cell?-69:-40} y={-80*subregion.spec.anchor} width={80} height={80} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(subregion.spec.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg>
+  <svg x={cell===subregion.cell?-69:-40} y={-80*subregion.spec.anchor} width={80} height={80} viewBox={`${subregion.spec.frame%2} ${Math.floor(subregion.spec.frame/2)} 1 1`} overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(subregion.spec.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg>
   <path d="M0 -73L9 -65L0 -57L-9 -65Z" fill={subregion.open&&!subregion.done?'#9fe4cc':'#9caaa5'} stroke="#23464b" strokeWidth={2}/>
  </g>}
  {rare&&inView(rare.cell)&&<g data-rare-marker={biome} role="button" tabIndex={0} aria-label={t(rarePatch.title)} transform={'translate('+point(rare.cell).x+' '+point(rare.cell).y+')'} style={{cursor:'pointer'}} onClick={openRare} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRare()}}}>
@@ -1119,7 +1120,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {subregion&&cell===subregion.cell&&!route.length&&<section data-subregion-panel={subregion.biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #91c7c5',background:'#273d40'}}>
  <h3>{t(subregion.spec.name)}</h3><p>{t(subregion.spec.story)}</p>
  <p>{timeLabel(s.time)} · {t(BIOMES[biome].weather[weatherIndexAt(s.location,s.time)])}{subregion.next!==null&&subregion.next>s.time?' · '+t(['次の採集','Next harvest','つぎの さいしゅう'])+' '+timeLabel(subregion.next):''}</p>
- <button type="button" data-subregion-collect="" disabled={subregion.done||!subregion.open||!subregion.rested} onClick={()=>send({type:'subregion-harvest',cell,time:s.time})}>{subregion.done?t(['採集済み','Collected today','さいしゅうずみ']):!subregion.open?t(['条件外','Conditions unsuitable','じょうけんが あわない']):!subregion.rested?t(['疲労が高い','Too exhausted','つかれすぎ']):t(['採集する','Collect','とる'])+' · '+t(subregion.biome==='coast'?['魚','Fish','さかな']:['鉱石','Ore','こうせき'])+' +'+subregion.spec.yield+' · '+subregion.spec.hours+'h'}</button>
+ <button type="button" data-subregion-collect="" disabled={subregion.done||!subregion.open||!subregion.rested} onClick={()=>send({type:'subregion-harvest',cell,time:s.time})}>{subregion.done?t(['採集済み','Collected today','さいしゅうずみ']):!subregion.open?t(['条件外','Conditions unsuitable','じょうけんが あわない']):!subregion.rested?t(['疲労が高い','Too exhausted','つかれすぎ']):t(['採集する','Collect','とる'])+' · '+t(subregion.spec.goodLabel)+' +'+subregion.spec.yield+' · '+subregion.spec.hours+'h'}</button>
  </section>}
  {showRare&&rare&&cell===rare.cell&&!route.length&&<section data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
   <div className="sa-section-row"><h3><Sparkles size={18}/> {t(rarePatch.title)}</h3><button type="button" onClick={()=>setShowRare(false)}>{t(['閉じる','Close','とじる'])}</button></div>
@@ -2206,7 +2207,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               const member = s.friends[id]?.resident;
               return (
                 member && (
-                  <div key={id} className="sa-companion-order">
+                  <div key={id} className="sa-companion-order" data-companion-order={id}>
                     <div className="sa-section-row">
                       <span>
                         {t(member.name)} · {t(COMPANION_ROLES[member.role].copy)}
@@ -2227,7 +2228,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                     <div className="sa-inline">
                       <label className="sa-field">
                         <span>{t(['仲間の役割', 'Companion order', 'なかまの やくわり'])}</span>
-                        <select
+                        <select data-follower-order={id}
                           value={s.frontier.orders[id] ?? ''}
                           onChange={(event) =>
                             send({
@@ -2278,6 +2279,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                         </select>
                       </label>
                     </div>
+                    {s.frontier.orders[id]==='escort'&&<small className="sa-hint" data-escort-hint={id}>{t(ESCORT_HINT)}</small>}
                   </div>
                 )
               );

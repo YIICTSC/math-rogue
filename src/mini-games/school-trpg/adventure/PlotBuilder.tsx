@@ -35,7 +35,7 @@ const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','�
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
 const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
-const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや']};
+const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
  useEffect(()=>{setName(settings.name);setPurpose(settings.purpose);setRoof(settings.roof);},[id,settings.name,settings.purpose,settings.roof]);

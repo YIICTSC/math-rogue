@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import { Package, ArrowRight, Ticket, Ship, Handshake, Check, MapPin } from 'lucide-react';
 import type { Local } from './ui';
 import { assetUrl } from '../../../utils/assetPaths';
-import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
+import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit,BAKERY_ORDERS,bakerySoldToday,MATERIALS, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
 import { TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_LIMIT,type TravelRegion } from './oneBlockExpedition';
 import { regionalOffer,marketKey,requestKey,residentRequest } from './oneBlockMarket';
 
@@ -28,6 +28,7 @@ export default function OneBlockMarketView({s,t,act,allowed}:Props){
  const day=islandDay(s),known=s.market.known.includes(region);
  const dock=Object.entries(s.tiles).find(([,tile])=>tile.fixture==='dock')?.[0];
  const receipts=s.market.receipts.slice(-4).reverse();
+ const bakeryOrder=BAKERY_ORDERS[region],bakeryDone=bakerySoldToday(s);
  return <section className="ob-control-body ob-market" data-ob-market>
   <header><Ship size={18}/><div><h2>{t(['空と地上の交易便','Sky & ground exchange','そらと ちじょうの こうえきびん'])}</h2><small>{t(['日','Day','にち'])} {day} · {t(['交易先','Contacts','こうえきさき'])} {s.market.known.length}/3</small></div></header>
   <small className="ob-market-intro">{t(['遠征で資材を回収して帰還すると、その地域の商人と桟橋で交易できます。日替わりの品を必要な分だけ交換しよう。','Return with collected resources to contact that region’s merchant at your pier. Offers rotate daily.','えんせいで ざいりょうを とって かえると こうえきできる。ひがわりの しなもの。'])}</small>
@@ -46,9 +47,22 @@ export default function OneBlockMarketView({s,t,act,allowed}:Props){
      </article>;
    })}
    <small>{t(['各品1日1回。必要資材や受け取り容量が不足している場合は交換できません。','Each offer once daily. Requires sufficient goods and storage room.','しなものは 1にち1かい。ざいりょうや ほかんばしょが たりないと こうかんできない。'])}</small>
+   {s.bakery&&<article className="ob-market-offer ob-bakery-order" data-ob-bakery-order={region}>
+     <b><Package size={17}/> {t(['今日のパン注文','Daily bakery order','きょうの パンちゅうもん'])} · {bakeryDone?'0/1':'1/1'}</b>
+     <small>{t(['地上のお客さまに焼いたパンを届ける。どの地域でも一日一件。','Send baked food to a ground customer. One order per day across all regions.','ちじょうへ やいた パンを おくる。どの ちいきでも 1にち1けん。'])}</small>
+     <div className="ob-market-exchange"><span>{t(['保存食','Provisions','ほぞんしょく'])} ×{bakeryOrder.provisions}<small>{t(['所持','Have','もっている'])} {s.provisions?.stored??0}</small>{t(MATERIAL_NAMES.plank)} ×{bakeryOrder.boards}<small>{t(['所持','Have','もっている'])} {s.stock.plank}</small></span><ArrowRight size={18}/><span>{MATERIALS.filter(k=>bakeryOrder.reward[k]).map(k=><React.Fragment key={k}>{t(MATERIAL_NAMES[k])} ×{bakeryOrder.reward[k]}<small>{t(['所持','Have','もっている'])} {s.stock[k]}/{stockLimit(s)}</small></React.Fragment>)}</span></div>
+     <button type="button" className={bakeryDone?'':'sa-primary'} data-ob-bakery-sell={region} disabled={!allowed({type:'bakery-sell',region})} onClick={()=>act({type:'bakery-sell',region})}>{bakeryDone?t(['本日の出荷済み','Today’s order shipped','きょうの しゅっかずみ']):t(['パンを出荷する','Ship bakery order','パンを しゅっかする'])} · 1h</button>
+     <small>{t(['窯で焼いた保存食と荷造り板材が必要。桟橋で受け付け、保管容量も確認します。','Requires baked provisions and packing boards. Deliver at the pier and leave room for the payment.','やいた ほぞんしょくと いたが ひつよう。さんばしで おくり、もちものに あきを つくろう。'])}</small>
+   </article>}
+
   </>}
   <div className="ob-ticket-count"><Ticket size={17}/>{t(['航路券','Tickets','こうろけん'])}<strong>{s.tickets}/{TICKET_LIMIT}</strong></div>
   <small>{t(['住人メニューでお届け依頼を引き受けると、航路券と絆が増えます。','Deliver requests from the Residents menu to earn tickets and improve bonds.','じゅうにんの おとどけ いらいで けんと きずなが ふえる。'])}</small>
+  {s.bakery&&<section className="ob-market-ledger" data-ob-bakery-ledger>
+   <h3>{t(['パン出荷帳','Bakery ledger','パンの しゅっかちょう'])} · {s.bakery.shipped}</h3>
+   {!s.bakery.receipts.length&&<small>{t(['まだ注文を届けていません。','No orders shipped yet.','まだ ちゅうもんを おくっていない。'])}</small>}
+   {s.bakery.receipts.slice(-4).reverse().map(r=>{const order=BAKERY_ORDERS[r.region];return <div key={r.serial} data-ob-bakery-receipt={r.serial}><span>#{r.serial} · {t(['日','Day','にち'])} {r.day} · {t(TRAVEL_ROUTES[r.region].name)}</span><b>{t(['保存食','Provisions','ほぞんしょく'])} −{order.provisions} · {t(MATERIAL_NAMES.plank)} −{order.boards} → {MATERIALS.filter(k=>order.reward[k]).map(k=>t(MATERIAL_NAMES[k])+' +'+order.reward[k]).join(' · ')}</b></div>})}
+  </section>}
   <section className="ob-market-ledger"><h3>{t(['取引記録','Trade ledger','とりひき きろく'])} · {s.market.serial}</h3>
    {!receipts.length&&<small>{t(['まだ取引はありません。','No trades yet.','まだ とりひきが ない。'])}</small>}
    {receipts.map(r=><div key={r.serial} data-ob-market-receipt={r.serial}><span>#{r.serial} · {t(['日','Day','にち'])} {r.day} · {r.key.startsWith('resident:')?t(ISLAND_RESIDENTS[r.key.split(':')[1] as ResidentId].name):t(TRAVEL_ROUTES[r.region].name)}</span><b>{t(MATERIAL_NAMES[r.give])} −{r.cost} → {r.get?t(MATERIAL_NAMES[r.get])+' +'+r.amount:t(['航路券','Tickets','こうろけん'])+' +'+r.tickets}</b></div>)}

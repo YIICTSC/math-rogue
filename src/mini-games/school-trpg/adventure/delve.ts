@@ -16,7 +16,7 @@ import { actingPoint, applyManeuvers } from './battleManeuvers';
 import { TECHNIQUES, techniqueFor, techniqueReady, trainWeapon, type TechniqueId } from './battleTechniques';
 import { forgeGear } from './inventory';
 import { eatDish, useSupply } from './life';
-import { companionParameters, companionTurn, formParty, targetOfEnemy } from './party';
+import { companionParameters, companionTurn, formParty, targetOfEnemy, interceptHeroAttack } from './party';
 import { rescueCompanion } from './companionRescue';
 import { finishCallingPractice, recordCallingPractice } from './callingPractice';
 import { expeditionThreat } from './expeditions';
@@ -616,10 +616,11 @@ function escape(s: Adventure) {
     'You retreat to the stairwell. Your map still shows where you explored.',
   ]);
 }
-function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[]) {
+function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], escorts=new Set<string>()) {
   let damageTaken = 0;
   let allyDamage = 0;
   let counterDamage = 0;
+  const escortNames:Text[]=[];
   const floor = battle.tactics ? currentFloor(s) : null;
   const linked = borrowedCreature(battle);
   for (const [index, enemy] of battle.enemies.entries()) {
@@ -666,10 +667,12 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     }
     if (intent === 'brace') continue;
     const heroInReach = !floor || enemyCanHit(battle, index, intent, d.cell, floor);
-    const ally = targetOfEnemy(s, battle, (id) => {
+    const allyInReach=(id:string)=>{
       const cell = battle.tactics?.party?.[id];
       return !floor || (cell !== undefined && enemyCanHit(battle, index, intent, cell, floor));
-    }, heroInReach);
+    };
+    let ally = targetOfEnemy(s,battle,allyInReach,heroInReach);
+    let escorted=false;
     if (floor && !heroInReach && !ally) {
       if(signature?.waitOutside){markCounter();continue;}
       approachParty(s, battle, index, floor);
@@ -682,6 +685,17 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
       if(signature?.guard&&(battle.guard||battle.tideWard))markCounter();
       events?.push({ art: INTENT_ART[intent], from, to: heroPoint(s), outcome: 'miss' });
       continue;
+    }
+    // Do not alter the old target roll. A braced escort may intercept only
+    // when the hero would otherwise be hit and both are within enemy range.
+    if(!ally&&heroInReach){
+      ally=interceptHeroAttack(s,battle,escorts,allyInReach);
+      if(ally){
+        escorted=true;
+        const name=s.friends[ally.id].resident.name;
+        escortNames.push(name);
+        note(s,[name[0]+'が主人公への攻撃を引き受けた！',name[1]+' intercepts the attack aimed at the hero!',(name[2]??name[0])+'が しゅじんこうへの こうげきを うけた！'],'good');
+      }
     }
     const guarded = battle.guard || battle.tideWard || Boolean(ally?.braced);
     if(signature?.guard&&guarded)markCounter();
@@ -702,6 +716,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     events?.push({
       art: INTENT_ART[intent], from, to: ally ? partyPoint(battle, ally.id) : heroPoint(s),
       outcome: guarded ? 'block' : 'hit', hp: -lost,
+      ...(escorted?{escort:true as const}:{}),
     });
     if (ally) {
       ally.hp -= lost;
@@ -729,14 +744,15 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     const counter = counterDamage
       ? [` 反撃 ${counterDamage}。`, ` Countered for ${counterDamage}.`]
       : ['', ''];
-    note(
-      s,
-      [
-        '敵の反撃。主人公 ' + damageTaken + '、仲間 ' + allyDamage + ' ダメージ。' + counter[0],
-        'Enemy response: hero ' + damageTaken + ', allies ' + allyDamage + ' damage.' + counter[1],
-      ],
-      'risk',
-    );
+    const ja='敵の反撃。主人公 ' + damageTaken + '、仲間 ' + allyDamage + ' ダメージ。' + counter[0];
+    const en='Enemy response: hero ' + damageTaken + ', allies ' + allyDamage + ' damage.' + counter[1];
+    const summary:Text=escortNames.length?[
+      ja+' 護衛：'+escortNames.map(name=>name[0]).join('・')+'。',
+      en+' Escort: '+escortNames.map(name=>name[1]).join(', ')+'.',
+      'てきの はんげき。しゅじんこう '+damageTaken+'、なかま '+allyDamage+' ダメージ。'+
+        (counterDamage?' はんげき '+counterDamage+'。':'')+' ごえい：'+escortNames.map(name=>name[2]??name[0]).join('・')+'。',
+    ]:[ja,en];
+    note(s,summary,'risk');
   }
   if (finishDefeat(s)) return;
   if (battle.enemies.every((enemy) => enemy.hp <= 0)) completeEncounter(s, 'fight');
@@ -751,9 +767,9 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
 }
 
 function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string) {
-  companionTurn(s, battle, events, negotiate, skipAlly);
+  const escorts=companionTurn(s,battle,events,negotiate,skipAlly);
   if (battle.enemies.every((foe) => foe.hp <= 0)) completeEncounter(s, 'fight');
-  else enemyRound(s, d, battle, events);
+  else enemyRound(s, d, battle, events,escorts);
 }
 
 function attack(

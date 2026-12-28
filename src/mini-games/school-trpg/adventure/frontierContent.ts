@@ -455,8 +455,16 @@ export const FOLLOWER_ORDERS = {
   strike: ['前衛', 'Vanguard', 'ぜんえい'],
   support: ['援護', 'Support', 'えんご'],
   hold: ['待機', 'Stand by', 'たいき'],
+  escort: ['護衛', 'Escort', 'ごえい'],
 } satisfies Record<string, Text>;
 export type FollowerOrder = keyof typeof FOLLOWER_ORDERS;
+/** Explicit cost and conditions of the protective companion role. */
+export const ESCORT_HINT:Text=[
+  '攻撃・手当ての代わりに隣へ移動して身構える。身構えたターン中に敵の攻撃が主人公へ向いたら、敵の射程内で1回だけ代わりに受ける。移動したターン・戦闘不能時は引き受けない。',
+  'Instead of attacking or healing, move beside the hero and brace. While braced, intercept one attack aimed at the hero per turn if the enemy can reach this companion. No interception on a movement turn or while fallen.',
+  'こうげき・てあての かわりに となりへ いどうして かまえる。かまえた ターンに てきが しゅじんこうを ねらうと、とどく はんいで 1かいだけ かわりに うける。いどうした ターンや たおれた ときは うけない。',
+];
+
 
 export const ENCOUNTER_RULES = {
   classic: {

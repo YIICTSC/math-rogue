@@ -24,6 +24,7 @@ export type OneBlock = {
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
+  bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[]};
   compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
   freight?:{sent:number;delivered:number;expanded?:true;pending?:{region:TravelRegion;readyAt:number;loads?:2}};
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
@@ -43,6 +44,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' | 'freight-collect' }
   | {type:'freight-send';region:TravelRegion;loads?:1|2}
   | {type:'freight-expand'}
+  | {type:'bakery-open'}
+  | {type:'bakery-sell';region:TravelRegion}
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
   | { type: 'fixture'; cell: string; fixture: NonNullable<Tile['fixture']> }
   | { type: 'plant' | 'harvest' | 'fertilize'; cell: string };
@@ -74,6 +77,26 @@ export const PROVISION_CAP=12;
 export const PROVISION_RECIPE={grain:2,wood:1} as const;
 export const emptyProvisions=()=>({stored:0,baked:0,shared:0});
 export const canBuildOven=(s:OneBlock)=>s.crops>0&&s.market.known.includes('coast')&&Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed));
+// A separate made-to-order bakery business: finished provisions rather than
+// unprocessed local materials. At most one delivery per island day, across all
+// regions, with actual packing material, limited output capacity and a receipt.
+export const BAKERY_LICENSE={tiles:20,regions:2,trades:2,baked:9,cost:{stone:4,plank:3,wood:2},hours:2} as const;
+export const BAKERY_ORDERS:Record<TravelRegion,{provisions:number;boards:number;reward:Partial<Stock>}>={
+  grove:{provisions:3,boards:1,reward:{wood:7,seed:2}},
+  coast:{provisions:3,boards:1,reward:{soil:8,grain:2}},
+  alpine:{provisions:4,boards:1,reward:{stone:8,wood:1}},
+};
+export type BakeryReceipt={serial:number;day:number;region:TravelRegion};
+export const BAKERY_RECEIPT_CAP=8;
+export function bakeryConditions(s:OneBlock) {
+  return {tiles:Object.keys(s.tiles).length>=BAKERY_LICENSE.tiles,
+    regions:s.market.known.length>=BAKERY_LICENSE.regions,trades:s.market.trades>=BAKERY_LICENSE.trades,
+    baked:(s.provisions?.baked??0)>=BAKERY_LICENSE.baked,
+    resident:Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed)),
+    oven:hasFixture(s,'oven')&&hasFixture(s,'dock')};
+}
+export const bakerySoldToday=(s:OneBlock)=>s.bakery?.receipts.at(-1)?.day===islandDay(s);
+
 // Crop residue is a separate renewable by-product, starting at zero when
 // the composter is built. Fertilizer is charged upon application, not harvest.
 export const RESIDUE_CAP=12,COMPOST_CAP=8,COMPOST_SEASON=4;
@@ -344,6 +367,22 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0);n.stock.grain--;n.energy=Math.min(MAX_ENERGY,s.energy+5);
       return note(n,['穀物を食べて元気になった。','A grain meal restored your energy.','こくもつを たべて げんきに なった。']);
     }
+    case 'bakery-open': {
+      if(s.bakery||!nearFixture(s,'oven')||!Object.values(bakeryConditions(s)).every(Boolean)||!canAfford(s,BAKERY_LICENSE.cost))return s;
+      const n=clone(s,BAKERY_LICENSE.hours);spend(n,BAKERY_LICENSE.cost);
+      n.bakery={openedAt:n.time,shipped:0,used:0,receipts:[]};
+      return note(n,['パン窯の共同出荷を始めた！ 桟橋で一日一件、地上からのパン注文を受けられる。','Opened the cooperative bakery! Take one ground bakery order per day at the pier.','パンがまの きょうどうしゅっかを はじめた！ さんばしで 1にち1けん、ちじょうの ちゅうもん。']);
+    }
+    case 'bakery-sell': {
+      if(!s.bakery||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'dock')||bakerySoldToday(s))return s;
+      const order=BAKERY_ORDERS[a.region];
+      if((s.provisions?.stored??0)<order.provisions||s.stock.plank<order.boards||
+         !MATERIALS.every(key=>s.stock[key]+(order.reward[key]??0)<=stockLimit(s)))return s;
+      const day=islandDay(s),n=clone(s,1);n.provisions!.stored-=order.provisions;n.stock.plank-=order.boards;gain(n,order.reward);
+      n.bakery!.used+=order.provisions;const serial=++n.bakery!.shipped;
+      n.bakery!.receipts=[...n.bakery!.receipts,{serial,day,region:a.region}].slice(-BAKERY_RECEIPT_CAP);
+      return note(n,['今日のパンを地上へ出荷した。代金の資材が島に届いた。','Dispatched today’s bakery order and received the material payment.','きょうの パンを ちじょうへ おくり、だいきんの ざいりょうを もらった。']);
+    }
     case 'bake-provisions': {
       if(!nearFixture(s,'oven')||!canAfford(s,PROVISION_RECIPE)||(s.provisions?.stored??0)+3>PROVISION_CAP)return s;
       const n=clone(s,2);spend(n,PROVISION_RECIPE);n.provisions??=emptyProvisions();n.provisions.stored+=3;n.provisions.baked+=3;
@@ -484,6 +523,19 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(s.workshop!==undefined&&(!s.workshop||Array.isArray(s.workshop)||typeof s.workshop!=='object'||Object.entries(s.workshop).some(([k,v])=>!Object.hasOwn(WORKSHOP_UPGRADES,k)||v!==true||!hasFixture(s,'workbench')||!s.market.known.includes(WORKSHOP_UPGRADES[k as WorkshopUpgrade].region))))return false;
   if(hasFixture(s,'oven')!==Boolean(s.provisions))return false;
   if(s.provisions!==undefined&&(!s.provisions||typeof s.provisions!=='object'||Array.isArray(s.provisions)||!int(s.provisions.stored,0,PROVISION_CAP)||!int(s.provisions.baked)||s.provisions.baked%3!==0||!int(s.provisions.shared)||s.provisions.shared+s.provisions.stored>s.provisions.baked))return false;
+  if(s.bakery!==undefined){
+    const b=s.bakery;
+    if(!b||typeof b!=='object'||Array.isArray(b)||!s.provisions||!hasFixture(s,'dock')||Object.keys(s.tiles).length<BAKERY_LICENSE.tiles||
+       s.market.known.length<BAKERY_LICENSE.regions||s.market.trades<BAKERY_LICENSE.trades||s.provisions.baked<BAKERY_LICENSE.baked||
+       !int(b.openedAt,8,s.time)||!int(b.shipped)||!int(b.used,3*b.shipped,4*b.shipped)||
+       b.used+s.provisions.stored+s.provisions.shared>s.provisions.baked||
+       !Array.isArray(b.receipts)||b.receipts.length!==Math.min(b.shipped,BAKERY_RECEIPT_CAP))return false;
+    const openingDay=Math.floor(b.openedAt/24)+1;
+    if(b.shipped>islandDay(s)-openingDay+1||!b.receipts.every((r,i)=>r&&typeof r==='object'&&r.serial===b.shipped-b.receipts.length+i+1&&
+       int(r.day,openingDay,islandDay(s))&&(i===0||r.day>b.receipts[i-1].day)&&TRAVEL_REGIONS.includes(r.region)&&s.market.known.includes(r.region)))return false;
+    const recent=b.receipts.reduce((sum,r)=>sum+BAKERY_ORDERS[r.region].provisions,0),older=b.shipped-b.receipts.length;
+    if(b.used<recent+3*older||b.used>recent+4*older)return false;
+  }
   if(hasFixture(s,'composter')!==Boolean(s.compost))return false;
   if(s.compost!==undefined&&(!s.compost||typeof s.compost!=='object'||Array.isArray(s.compost)||!int(s.compost.residue,0,RESIDUE_CAP)||!int(s.compost.stored,0,COMPOST_CAP)||!int(s.compost.made)||s.compost.made%2!==0||!int(s.compost.used)||s.compost.stored+s.compost.used!==s.compost.made||tiles.filter(([,t])=>t.fertilized).length>s.compost.used||(s.compost.readyAt!==undefined&&(!int(s.compost.readyAt,8,s.time+COMPOST_SEASON)||s.compost.stored+2>COMPOST_CAP))))return false;
   if(hasFixture(s,'freightpost')!==Boolean(s.freight))return false;
