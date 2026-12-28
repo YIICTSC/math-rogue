@@ -418,7 +418,7 @@ try {
   await p.locator('[data-turn]').tap();
   await p.locator('[data-frame="10000029"]').waitFor();
   await p.evaluate(()=>Promise.all([...document.querySelectorAll('.sa-build-yard image')].map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
-  if(width===1200)await reportView('yard',p.locator('.sa-build-yard > div > svg').first());
+  if(width===1200)await reportView('yard',p.locator('[data-yard-view]').first());
   await p.evaluate(()=>window.gardenTrip());
   await p.locator('[data-sow]').tap();
   assert.ok(await p.locator('[data-reap]').isDisabled());
