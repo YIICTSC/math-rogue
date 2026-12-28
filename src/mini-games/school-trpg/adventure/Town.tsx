@@ -2,7 +2,8 @@ import {BundleOrder,CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
-import {dailySurface,surfaceTripHere} from './outdoor';
+import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
+import {dailySurface,surfaceDanger,surfaceEncounterMembers,surfaceTrailPath,surfaceTripHere} from './outdoor';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
 import ScreenDialog from './ScreenDialog';
@@ -449,11 +450,14 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
   return ()=>window.clearTimeout(timer);
  },[steps,position]);
  return <svg data-position={position} data-room={inn?'inn':'market'} viewBox="0 0 428 286" style={{width:'100%',maxHeight:'36dvh',display:'block'}}>
-  <defs><image id="room-kit" href={assetUrl(root+'buildkit.webp')} width={1254} height={1254}/></defs>
+  <QuarterMaterialDefs prefix="facility-quarter"/>
   {cells.map(i=><g key={i} transform={at(i)}>
-    <svg x={-41} y={-25} width={82} height={46} viewBox={inn?'30 104 274 169':'30 417.5 274 169'} preserveAspectRatio="none"><use href="#room-kit"/></svg>
-    {(i<5||i%5===0)&&<g transform={i<5?'translate(19 -12)':'translate(-19 -12) scale(-1 1)'}>
-      <svg x={-40} y={-62} width={80} height={82} viewBox="347.5 26 245 285" preserveAspectRatio="none"><use href="#room-kit"/></svg>
+    <QuarterGroundTile prefix="facility-quarter" material={inn?'timber':'stone'} variation={i}/>
+    {i<5&&<g transform="translate(40 -20)">
+      <QuarterConstructedPiece prefix="facility-quarter" material={inn?'timber':'stone'} shape={1} joinStart={i>0} joinEnd={i<4}/>
+    </g>}
+    {i%5===0&&<g transform="translate(-40 -20)">
+      <QuarterConstructedPiece prefix="facility-quarter" material={inn?'timber':'stone'} shape={1} flip joinStart={i>0} joinEnd={i<20}/>
     </g>}
   </g>)}
   {cells.filter(i=>!blocked.has(i)).map(i=><polygon key={i} data-floor={i}
@@ -624,6 +628,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const cells=scale===3?field.cells:field.cells.filter(inView);
  const {trees,pond}=field;
  const hunt=React.useMemo(()=>dailySurface(s),[field,dayAt(s.time),s.surfaceClears?.[addressKey(s.location)]]);
+ const huntMembers=hunt?surfaceEncounterMembers(hunt):[];
+ const huntTiles=new Set(huntMembers.map(member=>member.cell));
  const around=neighbors(cell),adjacent=(i:number)=>around.includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
@@ -633,7 +639,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const stride=route.length%4;
  const walkTo=(i:number)=>{
   report(null);
-  const steps=field.path(cell,i);
+  const steps=surfaceTrailPath(field,cell,i,huntTiles);
   if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
@@ -642,12 +648,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  React.useEffect(()=>{
   if(plaza||kitchen){if(route.length)plan([]);return}
   if(!route.length)return;
+  if(huntTiles.has(route[0])){plan(surfaceTrailPath(field,cell,route.at(-1)!,huntTiles));return}
   turn([3,0,1,2][neighbors(cell).indexOf(route[0])]);
   const timer=window.setTimeout(()=>{
    move(route[0]);plan(route.slice(1));
   },110);
   return ()=>window.clearTimeout(timer);
- },[cell,route,plaza,kitchen]);
+ },[cell,route,plaza,kitchen,hunt]);
  React.useEffect(()=>{
   if(plaza||kitchen)return;
   const press=(e:KeyboardEvent)=>{
@@ -657,11 +664,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    if(e.key==='Escape'){plan([]);return}
    if(!Number.isFinite(dest))return;
    e.preventDefault();
-   if(dest>=0&&field.available(dest))walkTo(dest);
+   if(dest>=0&&field.available(dest)&&!huntTiles.has(dest))walkTo(dest);
   };
   window.addEventListener('keydown',press);
   return ()=>window.removeEventListener('keydown',press);
- },[cell,plaza,kitchen,biome]);
+ },[cell,plaza,kitchen,biome,hunt]);
  if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -697,7 +704,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    if(tile.getAttribute('aria-disabled')==='true')return;
    walkTo(Number(id));
  };
- const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
+ const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
+ const confront=()=>{if(hunt){if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}};
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
    const snapshot={...s.goods};
@@ -711,9 +719,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <button type="button" data-zoom-out="" disabled={scale===3} onClick={()=>zoom(scale+1)}>{t(['縮小','Zoom out','しゅくしょう'])}</button>
  <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
  <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
- {hunt&&<button type="button" data-surface-hunt={hunt.cell} disabled={!!route.length&&cell===hunt.cell}
-  onClick={()=>{if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}>
-  {t(FOES[hunt.template].name)} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creature','まものの ばしょへ'])}
+ {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
+  disabled={!!route.length&&cell===hunt.cell} onClick={confront}>
+  {t(FOES[hunt.template].name)}{huntMembers.length>1?' +'+(huntMembers.length-1):''} · {huntMembers.length}{t(['体',' foes','たい'])} · {t(surfaceDanger(hunt))} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creatures','まものの ばしょへ'])}
  </button>}
  {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
  {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
@@ -735,6 +743,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </svg></g>)}</pattern>)}
  <clipPath id="trail-land"><path d="M240 -381L1390 194 240 769 -910 194Z"/></clipPath>
  </defs>
+ {order.unlocked&&inView(site.tile)&&<QuarterMaterialDefs prefix="trail-facility-quarter"/>}
  <g clipPath="url(#trail-land)">
  <rect x={-910} y={-381} width={2300} height={1150} fill={'url(#trail-'+ground+')'}/>
  <path d={field.paths} stroke="#b89364" strokeWidth={42} strokeOpacity=".28" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
@@ -743,18 +752,19 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <path d={field.water} fill="url(#trail-4)" stroke="url(#trail-4)" strokeWidth={1}/>
  </g>
  <g onClick={activateStep} onKeyDown={activateStep}>
-  {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)}
+  {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
  </g>
-  {hunt&&inView(hunt.foeCell)&&<g data-surface-creature={hunt.template} role="button" tabIndex={0} aria-label={t(FOES[hunt.template].name)}
-   transform={'translate('+point(hunt.foeCell).x+' '+point(hunt.foeCell).y+')'} style={{cursor:'pointer'}}
-   onClick={()=>{if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}
-   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}}}>
-  <ellipse rx={25} ry={11} fill="#c44b47" opacity={.7} stroke="#ffcf9c" strokeWidth={2}/>
-  <image href={art(creatureArt(FOES[hunt.template]))} x={-39} y={-83} width={78} height={78} preserveAspectRatio="xMidYMax meet"/>
-  <circle cx={0} cy={-72} r={7} fill="#963d38" stroke="#ffe0aa"/>
-  <text x={0} y={-69} fontSize={10} fill="#fff" textAnchor="middle" fontWeight="bold">!</text>
- </g>}
+ {huntMembers.map((member,index)=>({member,index})).filter(({member})=>inView(member.cell)).sort((a,b)=>point(a.member.cell).y-point(b.member.cell).y).map(({member,index})=>
+  <g key={member.cell} data-surface-creature={member.template} data-surface-member={index} data-surface-tile={member.cell} role="button" tabIndex={0}
+   aria-label={t(FOES[member.template].name)+' · '+(index+1)+'/'+huntMembers.length}
+   transform={'translate('+point(member.cell).x+' '+point(member.cell).y+')'} style={{cursor:'pointer'}}
+   onClick={confront} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();confront()}}}>
+   <ellipse rx={24} ry={11} fill="#c44b47" opacity={.7} stroke="#ffcf9c" strokeWidth={2}/>
+   <image href={art(creatureArt(FOES[member.template]))} x={-32} y={-69} width={64} height={64} preserveAspectRatio="xMidYMax meet"/>
+   <circle cx={0} cy={-62} r={7} fill="#963d38" stroke="#ffe0aa"/>
+   <text x={0} y={-59} fontSize={10} fill="#fff" textAnchor="middle" fontWeight="bold">{index===0?'!':index+1}</text>
+  </g>)}
 {[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
  const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
@@ -775,9 +785,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000056.webp')}/>
  </svg></g>}
  {inView(site.tile)&&order.unlocked&&<g transform={'translate('+(point(site.tile).x+(point(site.tile).x<240?-86:86))+' '+point(site.tile).y+')'}>
- <svg x={-55} y={-25} width={110} height={60} viewBox="30 104 274 169" overflow="hidden" preserveAspectRatio="none">
-   <image width={1254} height={1254} href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')}/>
- </svg>
+ <g transform="translate(0 4) scale(1.375)" pointerEvents="none">
+   <QuarterConstructedPiece prefix="trail-facility-quarter" material="timber" shape={0}/>
+ </g>
  <svg x={biome==='sky'?-73:-52} y={biome==='sky'?-58:-86} width={biome==='sky'?146:104} height={biome==='sky'?73:104}
    overflow="hidden" viewBox={postFrame<0?undefined:[postFrame%2*627,postFrame<2?-19:608,627,627].join(' ')}>
  <image data-courier={biome} width={postFrame<0?'100%':1254} height={postFrame<0?'100%':1254} role="button" tabIndex={0}

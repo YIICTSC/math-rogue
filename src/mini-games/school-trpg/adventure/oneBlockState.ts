@@ -1,22 +1,26 @@
 import { validCharacter, type Character } from './state';
 import type { Text } from './content';
+import { SCHOOL_ONE_BLOCK_SAVE_KEY } from '../schoolTrpgSave';
 
 /** Standalone island records: the ordinary adventure's save and inventory are never modified. */
-export const ONE_BLOCK_KEY = 'learning_rogue_frontier_one_block_v1';
+export const ONE_BLOCK_KEY = SCHOOL_ONE_BLOCK_SAVE_KEY;
 export const CORE = '0,0';
 export const RADIUS = 8;
 export const MAX_ENERGY = 8;
 export const MATERIALS = ['soil', 'wood', 'stone', 'plank', 'seed', 'grain'] as const;
 export type Material = typeof MATERIALS[number];
 export type Stock = Record<Material, number>;
-export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden'; readyAt?: number };
+export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed'; readyAt?: number };
 export type OneBlock = {
-  schema: 'frontier-one-block'; version: 1; id: string; revision: number; character: Character;
+  schema: 'frontier-one-block'; version: 2; id: string; revision: number; character: Character;
   time: number; energy: number; gathers: number; crops: number; stock: Stock; tiles: Record<string, Tile>;
   player: string; facing: number; improvedTool: boolean; studyDay?: number; log: Text;
+  residents: Partial<Record<ResidentId, IslandResident>>;
 };
 export type IslandAction =
-  | { type: 'move'; cell: string }
+  | { type: 'move' | 'walk' | 'approach'; cell: string }
+  | { type: 'invite' | 'talk' | 'gift'; id: ResidentId }
+  | { type: 'commission'; id: ResidentId; job: IslandJob; cell?: string }
   | { type: 'lesson'; correct: number }
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' }
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
@@ -29,10 +33,10 @@ export const MATERIAL_NAMES: Record<Material, Text> = {
 };
 export const FIXTURE_NAMES: Record<NonNullable<Tile['fixture']>, Text> = {
   workbench: ['作業台', 'Workbench', 'さぎょうだい'], chest: ['収納箱', 'Storage chest', 'しゅうのうばこ'],
-  garden: ['菜園', 'Garden', 'さいえん'],
+  garden: ['菜園', 'Garden', 'さいえん'], bed: ['住人用の寝床', 'Resident bed', 'じゅうにんの ねどこ'],
 };
 export const FIXTURE_COST: Record<NonNullable<Tile['fixture']>, Partial<Stock>> = {
-  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1},
+  workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1},
 };
 export const TOOL_COST: Partial<Stock> = {wood: 2, stone: 3};
 export const coord = (x: number, y: number) => `${x},${y}`;
@@ -54,11 +58,74 @@ export const frontierCells = (s: OneBlock): string[] => [...new Set(Object.keys(
 export const canAfford = (s: OneBlock, cost: Partial<Stock>) => MATERIALS.every(key => s.stock[key] >= (cost[key] ?? 0));
 export const tileLimit = (s: OneBlock) => hasFixture(s,'workbench') ? (s.crops > 0 ? 289 : 49) : 9;
 export const stockLimit = (s: OneBlock) => hasFixture(s,'chest') ? 999 : 60;
+export const ISLAND_RESIDENTS = {
+  koharu: {name:['コハル','Koharu','コハル'] as Text,role:['空の園芸家','Sky gardener','そらの えんげいか'] as Text,portrait:'f3',alt:'f4',tileCount:8,job:'garden' as const},
+  sora: {name:['ソラ','Sora','ソラ'] as Text,role:['空の木工職人','Sky carpenter','そらの もっこうしょくにん'] as Text,portrait:'m4',alt:'m5',tileCount:16,job:'boards' as const},
+};
+export type ResidentId = keyof typeof ISLAND_RESIDENTS;
+const RESIDENT_TALK:Record<ResidentId,Text[]>={
+  koharu:[
+    ['コハル「空の島にも根を張れるんだね。ここで育つ植物が楽しみ！」','Koharu: Even a sky island can grow roots. I cannot wait to see the plants!','コハル「そらの しまにも ねを はれるね。たのしみ！」'],
+    ['コハル「星核の光を浴びた種、元気そう。私も菜園を手伝うよ。」','Koharu: Seeds in the core’s light look lively. I can help in the garden.','コハル「たねが げんき！さいえんを てつだうね。」'],
+  ],
+  sora:[
+    ['ソラ「空の風を読むと板の組み方も変わる。面白い島だな。」','Sora: The sky winds change how I join boards. What an interesting island.','ソラ「そらの かぜで いたの くみかたも かわる。おもしろいな。」'],
+    ['ソラ「道具を大切にする君なら、一緒に丈夫な足場を作れそうだ。」','Sora: You care for your tools. We could build sturdy platforms together.','ソラ「どうぐを たいせつに するね。じょうぶな あしばを つくろう。」'],
+  ],
+};
+export const RESIDENT_IDS = Object.keys(ISLAND_RESIDENTS) as ResidentId[];
+export type IslandJob = 'harvest'|'plant'|'boards';
+export type IslandResident = {bed:string;joinedAt?:number;trust:number;talkDay?:number;giftDay?:number;workDay?:number;workCount:number};
+export const residentPortrait = (s:OneBlock,id:ResidentId) => ISLAND_RESIDENTS[id].portrait===s.character.portrait?ISLAND_RESIDENTS[id].alt:ISLAND_RESIDENTS[id].portrait;
+export const islandDay = (s:OneBlock) => Math.floor(s.time/24)+1;
+export function walkRoute(s:OneBlock, target:string, approach=false):string[]|null {
+  if (!bounded(target) || (!approach&&(!s.tiles[target]||s.tiles[target].fixture)))return null;
+  const goals=approach?new Set(neighbors(target).filter(c=>s.tiles[c]&&!s.tiles[c].fixture)):new Set([target]);
+  if(goals.has(s.player))return [];
+  const queue=[s.player],prev=new Map<string,string|null>([[s.player,null]]);
+  for(const p of queue){
+    for(const n of neighbors(p)){
+      if(!s.tiles[n]||s.tiles[n].fixture||prev.has(n))continue;
+      prev.set(n,p);queue.push(n);
+      if(goals.has(n)){const path:string[]=[];let at:string|null=n;while(at!==s.player&&at!==null){path.unshift(at);at=prev.get(at)??null;}return path;}
+    }
+  }
+  return null;
+}
+export function residentRoutine(s:OneBlock,id:ResidentId){
+  const r=s.residents[id];
+  if(!r)return null;
+  const hour=s.time%24;
+  const present=hour>=6&&hour<21;
+  const working=r.joinedAt!==undefined&&((hour>=8&&hour<12)||(hour>=13&&hour<17));
+  const target=working?Object.entries(s.tiles).find(([,tile])=>tile.fixture===(id==='koharu'?'garden':'workbench'))?.[0]:undefined;
+  const findNear=(cell:string)=>neighbors(cell).find(c=>s.tiles[c]&&!s.tiles[c].fixture);
+  const position=present?(target?findNear(target):undefined)??findNear(r.bed)??r.bed:r.bed;
+  return {position,present,working,activity:(!present?['寝床で休息中','Resting at home','ねどこで やすんでいる']:working?(id==='koharu'?['菜園で仕事中','Working at the garden','さいえんで しごと']:['作業台で仕事中','Working at the bench','さぎょうだいで しごと']):r.joinedAt===undefined?['移住先を探している','Looking for a home','すむところを さがしている']:['島を散策中','Strolling around the island','しまで さんぽちゅう']) as Text};
+}
+export function residentJobChoices(s:OneBlock,id:ResidentId):{job:IslandJob;cell?:string;label:Text}[]{
+  if(id==='sora')return [{job:'boards',label:['板材2枚の加工','Craft two boards','いたを2まい つくる']}];
+  const gardens=Object.entries(s.tiles).filter(([,t])=>t.fixture==='garden');
+  const ripe=gardens.find(([,t])=>t.readyAt!==undefined&&t.readyAt<=s.time);
+  const empty=gardens.find(([,t])=>t.readyAt===undefined);
+  return [...(ripe?[{job:'harvest' as const,cell:ripe[0],label:['実った作物を収穫','Harvest mature crop','みのった さくもつを とる'] as Text}]:[]),...(empty?[{job:'plant' as const,cell:empty[0],label:['空の菜園に種まき','Plant an empty garden','さいえんに たねを まく'] as Text}]:[])];
+}
+function addArrival(s:OneBlock){
+  if(s.crops===0||!hasFixture(s,'workbench'))return null;
+  const beds=Object.entries(s.tiles).filter(([,t])=>t.fixture==='bed').map(([c])=>c);
+  const assigned=new Set(Object.values(s.residents).map(r=>r.bed));
+  const available=beds.find(c=>!assigned.has(c));
+  if(!available)return null;
+  const id=RESIDENT_IDS.find(key=>!s.residents[key]&&Object.keys(s.tiles).length>=ISLAND_RESIDENTS[key].tileCount&&(key==='koharu'||(s.residents.koharu?.joinedAt!==undefined&&(s.residents.koharu?.trust??0)>=2)));
+  if(!id)return null;
+  s.residents[id]={bed:available,trust:0,workCount:0};
+  return id;
+}
 export function startOneBlock(character: Character, id: string): OneBlock | null {
   if (!validCharacter(character)) return null;
-  return {schema:'frontier-one-block',version:1,id,revision:0,character:structuredClone(character),
+  return {schema:'frontier-one-block',version:2,id,revision:0,character:structuredClone(character),
     time:8,energy:MAX_ENERGY,gathers:0,crops:0,stock:{soil:0,wood:0,stone:0,plank:0,seed:0,grain:0},
-    tiles:{[CORE]:{surface:'soil'}},player:CORE,facing:0,improvedTool:false,
+    tiles:{[CORE]:{surface:'soil'}},player:CORE,facing:0,improvedTool:false,residents:{},
     log:['空に漂う一つの小さな足場。足元の星核を調べよう。','A tiny platform in the sky. Investigate the star core beneath your feet.','そらの ちいさな あしば。ほしの かくを しらべよう。']};
 }
 const gainTable: readonly Partial<Stock>[] = [
@@ -70,13 +137,54 @@ function gain(s: OneBlock, amount: Partial<Stock>) {for (const key of MATERIALS)
 function clone(s: OneBlock, time = 1, energy = 0) {
   const next = structuredClone(s); next.revision++; next.time+=time; next.energy-=energy; return next;
 }
-function note(s: OneBlock, text: Text) {s.log=text; return s;}
+function note(s: OneBlock, text: Text) {
+  const visitor=addArrival(s);
+  s.log=visitor?[ISLAND_RESIDENTS[visitor].name[0]+'が空の島を訪れた！住人メニューから招待しよう。',ISLAND_RESIDENTS[visitor].name[1]+' has arrived! Invite them from the Residents menu.',ISLAND_RESIDENTS[visitor].name[2]+'が しまに きた！じゅうにんから しょうたいしよう。']:text;
+  return s;
+}
 export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
   const occupied = Object.keys(s.tiles).length;
   switch (a.type) {
     case 'move': {
       if (!s.tiles[a.cell] || a.cell===s.player || !neighbors(s.player).includes(a.cell) || s.tiles[a.cell].fixture) return s;
       const next=clone(s,0); next.facing=neighbors(s.player).indexOf(a.cell); next.player=a.cell; return next;
+    }
+    case 'walk':
+    case 'approach': {
+      const route=walkRoute(s,a.cell,a.type==='approach');
+      if(!route?.length)return s;
+      const next=clone(s,0),target=route.at(-1)!;
+      next.facing=neighbors(route.length>1?route[route.length-2]:s.player).indexOf(target);next.player=target;
+      return next;
+    }
+    case 'invite':
+    case 'talk':
+    case 'gift': {
+      const r=s.residents[a.id],routine=residentRoutine(s,a.id),day=islandDay(s);
+      if(!r||!routine?.present||!near(s.player,routine.position))return s;
+      if(a.type==='invite'){
+        if(r.joinedAt!==undefined||s.tiles[r.bed]?.fixture!=='bed')return s;
+        const n=clone(s,0),resident=n.residents[a.id]!;resident.joinedAt=s.time;resident.trust=1;
+        return note(n,['寝床を用意して迎え入れた。会話や贈り物で絆を深めよう。','You welcomed a new resident into their home. Talk and share gifts to build trust.','じゅうにんを むかえた。はなしや おくりもので なかよくなろう。']);
+      }
+      if(r.joinedAt===undefined||r.trust>=5||(a.type==='talk'?r.talkDay===day:r.giftDay===day||!s.stock.grain))return s;
+      const n=clone(s,0),resident=n.residents[a.id]!;
+      if(a.type==='talk'){resident.talkDay=day;resident.trust=Math.min(5,r.trust+1);}
+      else{resident.giftDay=day;resident.trust=Math.min(5,r.trust+2);n.stock.grain--;}
+      return note(n,a.type==='talk'?RESIDENT_TALK[a.id][r.trust>=3?1:0]:a.id==='koharu'?['コハル「わあ、穀物！菜園の次の季節も楽しみ。ありがとう。」','Koharu: Grain! I look forward to another season in the garden. Thank you.','コハル「こくもつ！つぎの きせつも たのしみ。ありがとう。」']:['ソラ「仕事のあとの食事は格別だ。ありがたくいただくよ。」','Sora: A meal after work is the best. Much appreciated.','ソラ「しごとのあとの ごはんは いいな。ありがとう。」']);
+    }
+    case 'commission': {
+      const r=s.residents[a.id],routine=residentRoutine(s,a.id),day=islandDay(s);
+      if(!r||r.joinedAt===undefined||r.trust<3||r.workDay===day||!routine?.working||!near(s.player,routine.position)||!s.stock.grain||s.tiles[r.bed]?.fixture!=='bed')return s;
+      const tile=a.cell?s.tiles[a.cell]:undefined;
+      if(a.job==='boards'){
+        if(a.id!=='sora'||!hasFixture(s,'workbench')||!s.stock.wood||s.stock.plank+2>stockLimit(s))return s;
+      }else if(a.id!=='koharu'||tile?.fixture!=='garden'||(a.job==='plant'?(tile.readyAt!==undefined||!s.stock.seed):(tile.readyAt===undefined||tile.readyAt>s.time)))return s;
+      const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;n.stock.grain--;
+      if(a.job==='boards'){n.stock.wood--;gain(n,{plank:2});}
+      else if(a.job==='plant'){n.stock.seed--;n.tiles[a.cell!].readyAt=n.time+4;}
+      else{delete n.tiles[a.cell!].readyAt;gain(n,{grain:3,seed:2});n.crops++;}
+      return note(n,['住人に仕事を頼んだ。頼んだ分は今日中に重複して依頼できない。','The resident completed the job. They cannot accept another request today.','じゅうにんに しごとを たのんだ。きょうは もう たのめない。']);
     }
     case 'lesson': {
       const day=Math.floor(s.time/24)+1;
@@ -109,16 +217,17 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
     }
     case 'fixture': {
       const tile=s.tiles[a.cell];
-      if(a.cell===CORE||!tile||tile.fixture||!neighbors(s.player).includes(a.cell)||!canAfford(s,FIXTURE_COST[a.fixture])||hasFixture(s,a.fixture)&&a.fixture!=='garden')return s;
+      if(a.cell===CORE||!tile||tile.fixture||!neighbors(s.player).includes(a.cell)||!canAfford(s,FIXTURE_COST[a.fixture])||hasFixture(s,a.fixture)&&!['garden','bed'].includes(a.fixture))return s;
       if(a.fixture==='workbench'&&occupied<4)return s;
-      if(a.fixture!=='workbench'&&!nearFixture(s,'workbench'))return s;
+      if(a.fixture!=='workbench'&&!hasFixture(s,'workbench'))return s;
+      if(a.fixture==='bed'&&(s.crops===0||occupied<8))return s;
       if(a.fixture==='garden'&&tile.surface!=='soil')return s;
       // Never block the only path back to the renewable core.
       const before=Object.keys(s.tiles).filter(c=>!s.tiles[c].fixture&&c!==a.cell);
       const reached=new Set([CORE]);for(const c of reached)for(const k of neighbors(c))if(before.includes(k))reached.add(k);
       if(reached.size!==before.length||Object.entries(s.tiles).some(([cell,tile])=>tile.fixture&&!neighbors(cell).some(n=>reached.has(n))))return s;
       const n=clone(s,1); spend(n,FIXTURE_COST[a.fixture]); n.tiles[a.cell].fixture=a.fixture;
-      return note(n,a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : ['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
+      return note(n,a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
     }
     case 'make-planks': {
       if(!nearFixture(s,'workbench')||!s.stock.wood||s.stock.plank+2>stockLimit(s))return s;
@@ -140,33 +249,50 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
     }
   }
 }
-export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0];
+export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0)];
 export function validOneBlock(value: unknown): value is OneBlock {
   if (!value || typeof value !== 'object') return false;
   const s=value as OneBlock;
   const int=(v:unknown, min=0,max=1_000_000_000) => Number.isSafeInteger(v) && Number(v)>=min&&Number(v)<=max;
-  if(s.schema!=='frontier-one-block'||s.version!==1||typeof s.id!=='string'||!s.id.length||s.id.length>128||!validCharacter(s.character)||
+  if(s.schema!=='frontier-one-block'||s.version!==2||typeof s.id!=='string'||!s.id.length||s.id.length>128||!validCharacter(s.character)||
     !int(s.revision)||!int(s.time,8)||(s.studyDay!==undefined&&!int(s.studyDay,1,Math.floor(s.time/24)+1))||!int(s.gathers)||!int(s.crops)||!int(s.energy,0,MAX_ENERGY)||!int(s.facing,0,3)||typeof s.improvedTool!=='boolean'||
     !s.tiles||Array.isArray(s.tiles)||!s.tiles[CORE]||s.tiles[CORE].fixture||!s.tiles[s.player]||s.tiles[s.player].fixture||!s.stock||
     !MATERIALS.every(k=>int(s.stock[k],0,999))||!Array.isArray(s.log)||s.log.length<2||s.log.length>3||!s.log.every(t=>typeof t==='string'&&t.length<300)) return false;
   const tiles=Object.entries(s.tiles);
   if(tiles.length>289||tiles.some(([c,t])=>!bounded(c)||!t||!['soil','plank'].includes(t.surface)||
-      (t.fixture!==undefined&&!['workbench','chest','garden'].includes(t.fixture))||
+      (t.fixture!==undefined&&!['workbench','chest','garden','bed'].includes(t.fixture))||
       (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))))return false;
   if(['workbench','chest'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
+  if(!s.residents||Array.isArray(s.residents)||typeof s.residents!=='object')return false;
+  const reservedBeds=new Set<string>();
+  for(const [id,r] of Object.entries(s.residents)){
+    if(!RESIDENT_IDS.includes(id as ResidentId)||!r||!bounded(r.bed)||s.tiles[r.bed]?.fixture!=='bed'||reservedBeds.has(r.bed)||
+      !int(r.trust,0,5)||!int(r.workCount)||r.joinedAt!==undefined&&(!int(r.joinedAt,8,s.time)||r.trust<1)||
+      r.joinedAt===undefined&&(r.trust!==0||r.talkDay!==undefined||r.giftDay!==undefined||r.workDay!==undefined||r.workCount!==0)||
+      [r.talkDay,r.giftDay,r.workDay].some(d=>d!==undefined&&!int(d,1,islandDay(s)))||r.workCount>(r.workDay??0))return false;
+    reservedBeds.add(r.bed);
+  }
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   const reached = new Set([CORE]); for(const c of reached)for(const n of neighbors(c))if(s.tiles[n]&&!s.tiles[n].fixture)reached.add(n);
   return reached.size===tiles.filter(([,t])=>!t.fixture).length&&tiles.every(([c,t])=>!t.fixture||neighbors(c).some(n=>reached.has(n)));
 }
 export type IslandSave = 'saved'|'changed'|'unavailable';
+export function migrateOneBlock(value:unknown): OneBlock|null {
+  if(value&&typeof value==='object'&&(value as {version?:unknown}).version===1&&(value as {schema?:unknown}).schema==='frontier-one-block'){
+    const old=value as Omit<OneBlock,'version'|'residents'>&{version:1};
+    const upgraded={...old,version:2,residents:{}} as OneBlock;
+    return validOneBlock(upgraded)?upgraded:null;
+  }
+  return validOneBlock(value)?value:null;
+}
 export function loadOneBlock(): OneBlock|null {
-  try {const v=JSON.parse(localStorage.getItem(ONE_BLOCK_KEY)??'null');return validOneBlock(v)?v:null;} catch {return null;}
+  try {return migrateOneBlock(JSON.parse(localStorage.getItem(ONE_BLOCK_KEY)??'null'));} catch {return null;}
 }
 export function saveOneBlock(s:OneBlock, expected: number|null): IslandSave {
   if(!validOneBlock(s))return 'unavailable';
   try {
     const raw=localStorage.getItem(ONE_BLOCK_KEY);
-    if(raw!==null){const current=JSON.parse(raw);if(!validOneBlock(current)||current.id!==s.id||current.revision!==expected)return 'changed';}
+    if(raw!==null){const current=migrateOneBlock(JSON.parse(raw));if(!current||current.id!==s.id||current.revision!==expected)return 'changed';}
     else if(expected!==null)return 'changed';
     localStorage.setItem(ONE_BLOCK_KEY,JSON.stringify(s));return 'saved';
   }catch{return 'unavailable';}

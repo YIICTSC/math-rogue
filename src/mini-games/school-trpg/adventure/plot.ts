@@ -7,6 +7,8 @@ export const TERRAIN_MAX=4;
 export const TERRAIN_STEP=21;
 export type TerrainMode='raise'|'lower'|'level';
 export type TerrainRadius=0|1|2;
+export const WATER_MAX=3;
+export type WaterMode='fill'|'drain'|'dry';
 export const supplies=['timber','ore','ore','relic'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
@@ -86,17 +88,28 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
-export const frameOf=(piece:number)=>piece%16;
-export const shapeOf=(piece:number)=>piece>=32?4:piece%4;
+// Keep all 0–31 legacy frame IDs and every furniture ID. The previously
+// unavailable south/east stair facings use a narrow reserved range.
+const STAIR_TURN_BASE=1000;
+const reverseStair=(piece:number)=>Number.isInteger(piece)&&piece>=STAIR_TURN_BASE&&piece<STAIR_TURN_BASE+8;
+export type StairDirection=-5|-1|5|1;
+export function stairPiece(material:number,direction:StairDirection){
+ return direction===-5?material*4+3:direction===-1?material*4+19:STAIR_TURN_BASE+material*2+(direction===1?1:0);
+}
+export function stairDirection(piece:number):StairDirection{
+ return reverseStair(piece)?(piece%2?1:5):piece>=16?-1:-5;
+}
+export const frameOf=(piece:number)=>reverseStair(piece)?Math.floor((piece-STAIR_TURN_BASE)/2)*4+3:piece%16;
+export const shapeOf=(piece:number)=>reverseStair(piece)?3:piece>=32?4:piece%4;
 export const costOf=(piece:number)=>propFor(piece)?.cost??[1,1,2,2][shapeOf(piece)]+Number(Math.floor(frameOf(piece)/4)===2);
-export const resourceOf=(piece:number)=>piece>=32?supplies[0]:supplies[Math.floor(frameOf(piece)/4)];
-const validPiece=(n:number)=>Number.isInteger(n)&&n>=0&&(n<32||!!propFor(n));
+export const resourceOf=(piece:number)=>shapeOf(piece)===4?supplies[0]:supplies[Math.floor(frameOf(piece)/4)];
+const validPiece=(n:number)=>Number.isInteger(n)&&n>=0&&(n<32||reverseStair(n)||!!propFor(n));
 export function supports(stack:number[],piece:number){
   if(!validPiece(piece)||stack.length>=LIMIT)return false;
   const top=stack.at(-1);
   if(top===undefined)return true;
   if(shapeOf(top)>=3)return false;
-  if(piece>=32)return shapeOf(top)!==1;
+  if(shapeOf(piece)===4)return shapeOf(top)!==1;
   if(shapeOf(top)===1)return (top>=16)=== (piece>=16) && shapeOf(piece)===1;
   return shapeOf(top)!==0||shapeOf(piece)===1;
 }
@@ -110,25 +123,31 @@ export function footprint(cell:number,n:number){
  return Array.from({length:w*h},(_,i)=>cell+i%w+5*Math.floor(i/w));
 }
 export function owner(plot:Garden['plot'],cell:number){
- return plot?.findIndex((s,i)=>s.length>0&&s[s.length-1]>=32&&footprint(i,s[s.length-1]).includes(cell))??-1;
+ return plot?.findIndex((s,i)=>s.length>0&&!!propFor(s[s.length-1])&&footprint(i,s[s.length-1]).includes(cell))??-1;
 }
 const height=(stack:number[])=>stack.reduce((sum,n)=>sum+[5,42,21,21][shapeOf(n)],0);
 export function terrainLevel(terrain:Garden['terrain'],cell:number){
  return terrain?.[cell]??0;
 }
-export function fits(plot:Garden['plot'],cell:number,n:number,terrain?:Garden['terrain']){
+export function waterDepth(water:Garden['water'],cell:number){return water?.[cell]??0;}
+// Only supported decks sit above water. A shallow floor is a low boardwalk;
+// a high platform provides a bearing foundation in depths 1–3.
+function waterFoundation(depth:number,piece:number|undefined){
+ return !depth||(piece!==undefined&&(shapeOf(piece)===2||depth===1&&shapeOf(piece)===0));
+}
+export function fits(plot:Garden['plot'],cell:number,n:number,terrain?:Garden['terrain'],water?:Garden['water']){
  if(!validPiece(n))return false;
  const cells=footprint(cell,n);
  return cells.length>0&&cells.every(i=>{
    const stack=plot?.[i]??[];
-   return owner(plot,i)<0&&supports(stack,n)&&height(stack)===height(plot?.[cell]??[])&&terrainLevel(terrain,i)===terrainLevel(terrain,cell);
+   return owner(plot,i)<0&&supports(stack,n)&&waterFoundation(waterDepth(water,i),stack[0]??n)&&height(stack)===height(plot?.[cell]??[])&&terrainLevel(terrain,i)===terrainLevel(terrain,cell);
  });
 }
 function occupiedCorrectly(plot:number[][]){
  const used=new Set<number>();
  return plot.every((stack,i)=>{
    const n=stack.at(-1);
-   if(n===undefined||n<32)return true;
+   if(n===undefined||!propFor(n))return true;
    const cells=footprint(i,n),base=height(stack.slice(0,-1));
    for(const c of cells){
      if(used.has(c)||(c!==i&&(!supports(plot[c],n)||height(plot[c])!==base)))return false;
@@ -148,7 +167,17 @@ export function validTerrain(value:unknown,plot?:Garden['plot']):value is Garden
   Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>TERRAIN_MAX))return false;
  return !plot||plot.every((stack,i)=>{
   const n=stack.at(-1);
-  return n===undefined||n<32||footprint(i,n).every(c=>value[c]===value[i]);
+  return n===undefined||!propFor(n)||footprint(i,n).every(c=>value[c]===value[i]);
+ });
+}
+export function validWater(value:unknown,plot?:Garden['plot']):value is Garden['water']{
+ if(value===undefined)return true;
+ if(!Array.isArray(value)||value.length!==SIDE_LENGTH**2||
+  Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>WATER_MAX))return false;
+ return !plot||plot.every((stack,i)=>{
+  if(stack.length&&!waterFoundation(value[i],stack[0]))return false;
+  const top=stack.at(-1);
+  return top===undefined||!propFor(top)||footprint(i,top).every(c=>!value[c]||waterFoundation(value[c],plot[c][0]));
  });
 }
 export function terrainBrush(cell:number,radius:TerrainRadius){
@@ -178,6 +207,38 @@ export function editTerrain(home:Garden,cell:number,radius:TerrainRadius,mode:Te
  return true;
 }
 
+export function waterPreview(home:Garden,cell:number,radius:TerrainRadius,mode:WaterMode){
+ if(!validWater(home.water,home.plot)||!['fill','drain','dry'].includes(mode))return null;
+ const cells=terrainBrush(cell,radius);
+ if(!cells.length)return null;
+ const next=home.water?.slice()??Array<number>(25).fill(0);
+ const changed:number[]=[];
+ for(const i of cells){
+  // Keep the supporting ground for structures and every square of large props.
+  if(home.plot?.[i]?.length||owner(home.plot,i)>=0)continue;
+  const depth=mode==='dry'?0:Math.max(0,Math.min(WATER_MAX,next[i]+(mode==='fill'?1:-1)));
+  if(depth!==next[i]){next[i]=depth;changed.push(i);}
+ }
+ return {next,changed,cells};
+}
+export function editWater(home:Garden,cell:number,radius:TerrainRadius,mode:WaterMode){
+ const result=waterPreview(home,cell,radius,mode);
+ if(!result?.changed.length)return false;
+ home.water=result.next;
+ return true;
+}
+export function canStand(plot:Garden['plot'],cell:number,water?:Garden['water']){
+ if(!Number.isInteger(cell)||cell<0||cell>=25||owner(plot,cell)>=0)return false;
+ const stack=plot?.[cell]??[];
+ return !stack.some(n=>shapeOf(n)===1||shapeOf(n)===4)&&waterFoundation(waterDepth(water,cell),stack[0]);
+}
+/** Connected water never gets a shore border, even across different depth colours.
+ * Height transitions, dry land and boundaries expose a distinct bank on that edge. */
+export function waterBank(terrain:Garden['terrain'],water:Garden['water'],cell:number,delta:number){
+ const next=cell+delta;
+ return next<0||next>=25||(Math.abs(delta)===1&&Math.floor(cell/5)!==Math.floor(next/5))||
+  !waterDepth(water,next)||terrainLevel(terrain,cell)!==terrainLevel(terrain,next);
+}
 export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   if(!Number.isInteger(cell)||cell<0||cell>=25)return false;
   const plot=home.plot??Array.from({length:25},():number[]=>[]);
@@ -188,7 +249,7 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
     if(top===undefined)return false;
     goods[resourceOf(top)]+=costOf(top);
   }else{
-    if(!fits(plot,cell,piece,home.terrain)||goods[resourceOf(piece)]<costOf(piece))return false;
+    if(!fits(plot,cell,piece,home.terrain,home.water)||goods[resourceOf(piece)]<costOf(piece))return false;
     goods[resourceOf(piece)]-=costOf(piece);
     stack.push(piece);
   }
@@ -196,8 +257,8 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   return true;
 }
 
-export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain']){
- if(owner(plot,from)>=0||owner(plot,to)>=0)return false;
+export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain'],water?:Garden['water']){
+ if(!canStand(plot,from,water)||!canStand(plot,to,water))return false;
  const delta=to-from;
  if(from<0||from>=25||to<0||to>=25||![1,-1,5,-5].includes(delta)||
    (Math.abs(delta)===1&&Math.floor(from/5)!==Math.floor(to/5)))return false;
@@ -206,9 +267,9 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
    const last=stack.at(-1);
    const level=terrainLevel(terrain,cell)+stack.filter(n=>shapeOf(n)===2).length;
    if(last===undefined||shapeOf(last)!==3)return level;
-   const up=last>=16?-1:-5;
+   const up=stairDirection(last);
    return step===up?level+1:step===-up?level:null;
  }
  const height=edge(a,delta,from);
- return ![...a,...b].some(n=>shapeOf(n)===1||n>=32)&&height!==null&&height===edge(b,-delta,to);
+ return ![...a,...b].some(n=>shapeOf(n)===1||shapeOf(n)===4)&&height!==null&&height===edge(b,-delta,to);
 }

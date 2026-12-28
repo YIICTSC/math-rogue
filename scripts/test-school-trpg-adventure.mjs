@@ -1108,6 +1108,23 @@ try {
   assert(save.deleteAdventure(newer.id));
   assert.deepEqual(save.loadAdventures(), []);
   assert.equal(storage.get(originalStory.SCHOOL_TRPG_SAVE_KEY), 'existing-story');
+  // An explicit full Frontier reset applies to its three modes only.
+  const island = await vite.ssrLoadModule(path + 'oneBlockState.ts');
+  assert.equal(island.ONE_BLOCK_KEY, originalStory.SCHOOL_ONE_BLOCK_SAVE_KEY);
+  storage.set(originalStory.SCHOOL_ONE_BLOCK_SAVE_KEY, 'island-progress');
+  storage.set(originalStory.SCHOOL_ADVENTURE_SAVE_KEY, 'adventure-progress');
+  storage.set(originalStory.SCHOOL_ADVENTURE_PENDING_KEY, 'pending-adventure');
+  storage.set('learning_rogue_unrelated_game_test', 'other-progress');
+  originalStory.clearSchoolTrpgCampaign();
+  assert.equal(storage.get(originalStory.SCHOOL_ONE_BLOCK_SAVE_KEY), 'island-progress');
+  assert.equal(storage.get(originalStory.SCHOOL_ADVENTURE_SAVE_KEY), 'adventure-progress');
+  storage.set(originalStory.SCHOOL_TRPG_SAVE_KEY, 'story-progress');
+  originalStory.clearAllSchoolTrpgSaves();
+  assert.equal(storage.has(originalStory.SCHOOL_TRPG_SAVE_KEY), false);
+  assert.equal(storage.has(originalStory.SCHOOL_ADVENTURE_SAVE_KEY), false);
+  assert.equal(storage.has(originalStory.SCHOOL_ADVENTURE_PENDING_KEY), false);
+  assert.equal(storage.has(originalStory.SCHOOL_ONE_BLOCK_SAVE_KEY), false);
+  assert.equal(storage.get('learning_rogue_unrelated_game_test'), 'other-progress');
   console.log(
     `PASS 40 portraits, ${newArt.length + fieldArt.length} adventure assets, 42 encounter images, 16 skill icons, ${BATTLE_ART.length} combat effects, ${Object.keys(TECHNIQUES).length} techniques, ${floors} seeded floors, sequential party turns, expeditions, hydration, and save migration.`,
   );

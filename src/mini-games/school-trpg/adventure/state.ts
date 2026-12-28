@@ -95,6 +95,7 @@ export type Check = {
 export type Garden = {
   plot?: number[][];
   terrain?: number[];
+  water?: number[];
   level: number;
   planted: number[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -196,6 +197,7 @@ export type Adventure = {
   friends: Record<string, Friend>;
   followers: string[];
   townWork: Record<string, number>;
+  facilityLedger?: import('./facilityEconomy').FacilityLedger;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
   mission: ActiveMission | null;
@@ -260,11 +262,12 @@ export type Action =
   | { type: 'return-home' | 'set-home' }
   | { type: 'life'; activity: LifeActivity }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number }
-  | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string }
+  | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
+  | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
   | { type: 'craft'; recipe: Good | Slot; worker?: string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }

@@ -123,3 +123,32 @@
   .ob-control-body {padding:4px}
   .ob-task {padding:5px}
 }
+.ob-sky > svg {touch-action:none;cursor:grab}
+.ob-sky > svg:active {cursor:grabbing}
+.ob-camera {position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:3px;background:#183c47d9;border:1px solid #a2c6c3;border-radius:8px;padding:3px}
+.sa-app .ob-camera button {min-width:30px;min-height:30px;padding:3px;background:#214b52;gap:0;border-color:#6f9996}
+.sa-app .ob-camera button[aria-pressed='true'] {background:#466b61;border-color:#d2d9aa}
+.ob-controls nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+.ob-resident-card {display:grid;gap:7px;background:#294247;border:1px solid #678d86;padding:8px;border-radius:9px}
+.ob-resident-card header {display:flex;align-items:center;gap:8px}
+.ob-resident-card header .sa-portrait {width:45px;height:50px;object-fit:cover;border-radius:5px}
+.ob-resident-card header div {min-width:0;display:grid}
+.ob-resident-card header h3 {font-size:14px;color:#f6deb0;line-height:1.4}
+.ob-resident-card small,.ob-residents p {font-size:12px;line-height:1.4;color:#c3d8d3}
+.ob-bond {display:flex;align-items:center;gap:10px;color:#e8dbac}
+.ob-bond progress {height:11px;flex:1}
+.ob-job {display:grid;gap:4px;padding:6px;background:#20373b;border-radius:5px}
+.sa-app .ob-resident-card button {font-size:12px;min-height:36px;white-space:normal;padding:4px 6px}
+.ob-housing {border:1px solid #658782;border-radius:6px;padding:5px 8px;background:#243f42}
+@media(max-width:340px),(orientation:landscape) and (max-height:420px) {
+ .ob-camera {top:5px;right:5px;gap:1px;padding:2px}
+ .sa-app .ob-camera button {min-height:25px;min-width:25px;padding:2px}
+ .ob-map-badge {top:5px;left:5px;font-size:10px;padding:4px;gap:3px}
+ .sa-app .ob-controls nav button {font-size:11px;gap:2px;min-height:31px}
+ .sa-app .ob-controls nav button svg {width:14px;height:14px}
+}
+.sa-app .ob-controls nav button {white-space:nowrap;min-width:0}
+.ob-controls nav small {white-space:nowrap}
+@media (orientation:landscape) and (max-height:420px) {
+ .ob-controls nav button[data-ob-tab='goals'] small {display:none}
+}

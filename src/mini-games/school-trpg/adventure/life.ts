@@ -1,5 +1,6 @@
-import {editPlot,editTerrain,propFor} from './plot';
+import {editPlot,editTerrain,editWater,propFor} from './plot';
 import { TALES, type Boon } from './tales';
+import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
 import { relicPower, regionalMastery } from './journeyState';
 import { seasonAt } from './journeyContent';
@@ -181,7 +182,7 @@ function recordBoardJob(s:Adventure,id:string){
  s.fulfilled=s.fulfilled.filter(key=>typeof key==='string'&&key.includes(today));
 }
 
-/** At most one parcel per local friend and day, independent of their social actions. */
+/** One facility shift per trusted local friend each day: deliveries, harvests, production or sales. */
 export function courierShifts(s:Adventure){
  return residentsAt(s.location).flatMap(person=>{
    const friend=s.friends[person.id];
@@ -551,6 +552,8 @@ function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode'], w
       s.goods.herb += amount;
       s.goods.seed += amount;
       s.counters.harvests += amount;
+      // Harvest is a physical output; only a commissioned harvest incurs a fee.
+      recordFacility(s,'harvest',amount,0,!!worker);
       if(worker){
         s.gold--;
         s.friends[worker.id].dispatchDay=dayAt(s.time);
@@ -595,6 +598,7 @@ function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
     if (!spendGoods(s, entry.cost)) return false;
     const count=workshopYield(s,entry.good);
     s.goods[entry.good]+=count;
+    if(gardenFacilities(s).recipes.includes(entry.good))recordFacility(s,'workshop',count,0,!!worker);
     if(worker){
       s.gold--;
       s.friends[worker.id].dispatchDay=dayAt(s.time);
@@ -834,17 +838,43 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'trade': {
       if (!Object.hasOwn(GOODS, action.good)) return false;
-      if(action.stallOrder!==undefined){
-        if(!action.sell||action.supply||action.bundleId!==undefined||action.courier!==undefined||
-           !gardenFacilities(s).stall||s.goods[action.good]<1)return false;
+      // An explicit stall trade is distinct from the ordinary town market. Legacy
+      // premium stallOrder actions remain compatible. A delegated sale consumes
+      // the same daily worker slot as a harvest, a workshop job or a delivery.
+      if(action.stallSale!==undefined||action.stallOrder!==undefined||action.stallWorker!==undefined||action.stallQuote!==undefined||action.stallPrice!==undefined){
+        if((action.stallSale!==undefined&&action.stallSale!==true)||!action.sell||action.supply||action.bundleId!==undefined||
+           action.courier!==undefined||!gardenFacilities(s).stall||s.goods[action.good]<1)return false;
         const market=stallMarket(s);
         const offer=market.offers.find(v=>v.good===action.good);
-        if(!offer||!offer.bonus||market.id!==action.stallOrder)return false;
-        recordBoardJob(s,market.id);
+        if(action.good!=='grain'&&!offer)return false;
+        if(action.stallOrder!==undefined){
+          if(!offer?.bonus||market.id!==action.stallOrder)return false;
+        }else if(offer?.bonus)return false; // a stale daily-price selection cannot silently change its terms
+        const worker=action.stallWorker===undefined?null:courierShifts(s).find(
+          ({person,time})=>time===s.time&&person.id===action.stallWorker
+        )?.person;
+        if(action.stallWorker!==undefined&&(!worker||s.gold<1||action.stallSale!==true))return false;
+        const price=offer?.price??marketPrice(s,action.good,true);
+        // Explicit sales must match the date and amount shown on their button.
+        // A deferred regular sale from a previous day must not silently trade.
+        if(action.stallSale===true&&(action.stallQuote!==market.id||action.stallPrice!==price))return false;
+        if(action.stallSale!==true&&(action.stallQuote!==undefined||action.stallPrice!==undefined))return false;
+        const net=price-Number(!!worker);
+        if(action.stallOrder!==undefined)recordBoardJob(s,market.id);
         s.goods[action.good]--;
-        s.gold+=offer.price;
+        s.gold+=net;
         s.counters.trades++;
-        note(s,[GOODS[action.good].name[0]+'を露店で特売。+'+offer.price+' G','Stall special sold: '+GOODS[action.good].name[1]+' +'+offer.price+' G'],'good');
+        recordFacility(s,'stall',1,price,!!worker);
+        if(worker){
+          s.friends[worker.id].dispatchDay=dayAt(s.time);
+          note(s,[
+            worker.name[0]+'が'+GOODS[action.good].name[0]+'を露店で販売。手数料後 +'+net+' G',
+            worker.name[1]+' sold '+GOODS[action.good].name[1]+' at the stall. After fees: +'+net+' G',
+          ],'good');
+        }else{
+          note(s,[GOODS[action.good].name[0]+'を露店で'+(offer?.bonus?'特売':'販売')+'。+'+price+' G',
+            (offer?.bonus?'Stall special sold: ':'Stall sale: ')+GOODS[action.good].name[1]+' +'+price+' G'],'good');
+        }
         return true;
       }
       if(!action.supply&&(action.courier!==undefined||action.bundleId!==undefined))return false;
@@ -863,6 +893,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         const net=order.price-Number(!!worker);
         s.gold+=net;
         s.counters.trades++;
+        recordFacility(s,'delivery',bundle?2:1,order.price,!!worker);
         if(worker){
           s.friends[worker.id].dispatchDay=dayAt(s.time);
           note(s,[
@@ -891,6 +922,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'water': {
+      const home=ownDwelling(s);
+      return Boolean(home&&editWater(home,action.cell,action.radius,action.mode));
+    }
     case 'terrain': {
       const home=ownDwelling(s);
       return Boolean(home && editTerrain(home,action.cell,action.radius,action.mode));

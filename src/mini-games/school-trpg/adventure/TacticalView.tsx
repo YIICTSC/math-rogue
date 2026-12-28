@@ -21,10 +21,11 @@ import { maxHp, maxFocus, type Adventure, type CombatMove } from './state';
 import { neighbor, SIDE, townAt, type Floor } from './world';
 import { project } from './quarter';
 import { combatPointCell, autoCombatPositions, quarterCombatFrame, quarterPercent, type QuarterCombatFrame } from './quarterCombat';
-import { surfaceFoeIndex, surfaceGround } from './outdoor';
+import { surfaceFoeIndices, surfaceGround } from './outdoor';
 import { QuarterBattleGround, QuarterCombatHero } from './QuarterBattleGround';
+import { actorImpactRise, companionProfile, creatureProfile, QuarterCreature, QuarterCompanion } from './quarterActors';
 import { formParty } from './party';
-import { art, CompanionPortrait, type Local, type Send } from './ui';
+import { art, type Local, type Send } from './ui';
 
 type Props = {
   s: Adventure;
@@ -85,7 +86,8 @@ function useCombatCamera(base:QuarterCombatFrame,focus:number) {
     top:clamp(p.y-32+pan.y-height/2,base.top,base.top+base.height-height),
   }:base;
   const reset=()=>{setZoom(0);setPan({x:0,y:0});};
-  return {frame,zoom,reset,
+  const lookAt=(cell:number)=>{if(!zoom)return;const q=project(cell);setPan({x:q.x-p.x,y:q.y-p.y});};
+  return {frame,zoom,reset,lookAt,
     zoomBy:(n:number)=>{setZoom(v=>Math.max(0,Math.min(2,v+n)));if(zoom+n<=0)setPan({x:0,y:0});},
     panBy:(x:number,y:number)=>setPan(v=>({x:clamp(v.x+x,-base.width,base.width),y:clamp(v.y+y,-base.height,base.height)})),
   };
@@ -104,6 +106,33 @@ function CombatCameraControls({camera,t}:{camera:ReturnType<typeof useCombatCame
     <button type="button" aria-label={t(['縮小','Zoom battle out','しゅくしょう'])} disabled={!zoom} onClick={()=>zoomBy(-1)}><ZoomOut size={16}/></button>
     {zoom>0&&<>{pans.map(([Icon,x,y,label],i)=><button key={i} type="button" aria-label={t(label)} onClick={()=>panBy(x,y)}><Icon size={16}/></button>)}</>}
   </div>;
+}
+function CombatTargetStrip({s,t,target,select,canTarget}:{s:Adventure;t:Local;target:number;select:(i:number)=>void;canTarget:(i:number)=>boolean}){
+ const battle=s.delve!.encounter!;
+ if(battle.enemies.length<2)return null;
+ return <div className="sa-quarter-target-strip" role="group" aria-label={t(['戦闘相手を選ぶ','Select battle target','せんとう あいてを えらぶ'])}>
+  {battle.enemies.map((enemy,i)=>enemy.hp>0&&canTarget(i)?<button key={i} type="button" data-quarter-target={i}
+   data-foe-template={enemy.template} aria-pressed={target===i}
+   aria-label={t(enemy.epithets??FOES[enemy.template].name)+' '+(i+1)+' · HP '+enemy.hp+'/'+enemy.max}
+   title={t(enemy.epithets??FOES[enemy.template].name)} onClick={()=>select(i)}>
+    <img src={art(creatureArt(FOES[enemy.template]))} alt="" draggable={false}/>
+    <span>{i+1}<progress value={enemy.hp} max={enemy.max}/></span>
+   </button>:null)}
+ </div>;
+}
+function QuarterCombatControls({camera,s,t,target,select,canTarget}:{camera:ReturnType<typeof useCombatCamera>;s:Adventure;t:Local;target:number;select:(i:number)=>void;canTarget:(i:number)=>boolean}){
+ return <div className="sa-quarter-control-strip">
+  <CombatCameraControls camera={camera} t={t}/>
+  <CombatTargetStrip s={s} t={t} target={target} select={select} canTarget={canTarget}/>
+ </div>;
+}
+function pointRise(s:Adventure,point:BattlePoint){
+ if(point.side==='party')return actorImpactRise(companionProfile(s,point.id));
+ if(point.side==='foe'){
+   const enemy=s.delve?.encounter?.enemies[point.index];
+   if(enemy)return actorImpactRise(creatureProfile(creatureArt(FOES[enemy.template])));
+ }
+ return -34;
 }
 export function CombatPartyStatus({s,t}:{s:Adventure;t:Local}) {
   const battle=s.delve!.encounter!;
@@ -158,7 +187,8 @@ export function TacticalView({
   const camera=useCombatCamera(base,from);
   const frame=camera.frame;
   const blocked=surface&&s.surfaceTrip?surfaceGround(s.surfaceTrip).blocked:undefined;
-  const pointAnchor=(point:BattlePoint)=>quarterPercent(frame,combatPointCell(point,hero,grid.cells,positions),-32);
+  const pointCell=(point:BattlePoint)=>combatPointCell(point,hero,grid.cells,positions);
+  const pointAnchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
 
   useEffect(() => {
     if (modalOpen) return;
@@ -209,7 +239,8 @@ export function TacticalView({
           {t(['手番', 'Turn', 'てばん'])} {battle.turn}
         </b>
       </div>
-      <CombatCameraControls camera={camera} t={t}/>
+      <QuarterCombatControls camera={camera} s={s} t={t} target={target}
+        select={i=>{select(i);camera.lookAt(grid.cells[i]);}} canTarget={i=>i!==linked&&canSee(grid.cells[i])}/>
       {linked >= 0 && (
         <p className="sa-gold">
           {t(['影渡しで操作中', 'Steering via Shadow Steering', 'かげわたしで そうさちゅう'])} ·{' '}
@@ -285,12 +316,12 @@ export function TacticalView({
                 className="sa-tactical-unit sa-tactical-ally"
                 data-down={ally.hp <= 0 || undefined}
               >
-                <CompanionPortrait s={s} id={ally.id} />
+                <QuarterCompanion s={s} id={ally.id} />
                 <progress max={ally.max} value={ally.hp} aria-hidden="true" />
               </span>
             ) : shown >= 0 ? (
               <span className="sa-tactical-unit" data-down={down >= 0 || undefined}>
-                <img src={creatures[shown]} alt="" draggable={false} />
+                <QuarterCreature template={FOES[battle.enemies[shown].template]}/>
                 {unit >= 0 && (
                   <progress
                     max={battle.enemies[unit].max}
@@ -333,6 +364,8 @@ export function TacticalView({
               data-quarter-actor={cell===hero||shown>=0||!!ally||undefined}
               data-hero={cell === hero || undefined}
               data-foe={unit >= 0 || undefined}
+              data-battle-foe={shown>=0?shown:undefined}
+              data-foe-template={shown>=0?battle.enemies[shown].template:undefined}
               data-tactical-ally={ally?.id}
               data-acting={active !== undefined ? cue?.revision : undefined}
               data-motion={motion >= 0 ? cue?.revision : undefined}
@@ -360,10 +393,11 @@ export function TacticalView({
               }}
             >
               {mark}
+              {unit>=0&&battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{unit+1}</span>}
             </button>
           );
         })}
-        {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} aspect={frame.width/frame.height} />}
+        {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} />}
       </div>
       <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
     </section>
@@ -376,7 +410,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
   const d=s.delve!,battle=d.encounter!;
   const allies=battle.allies??formParty(s);
   const surface=isSurface(d);
-  const fixed=surface&&s.surfaceTrip?[surfaceFoeIndex(s.surfaceTrip)]:[];
+  const fixed=surface&&s.surfaceTrip?surfaceFoeIndices(s.surfaceTrip):[];
   const {foe,party}=autoCombatPositions(floor,d.cell,battle.enemies.length,allies.map(a=>a.id),fixed);
   const actors=new Set([d.cell,...foe,...Object.values(party)]);
   const cells=visibleCombatCells(floor,cell=>surface||actors.has(cell)||glancingSight(floor,d.cell,cell,6));
@@ -384,7 +418,8 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
   const frame=camera.frame;
   const blocked=surface&&s.surfaceTrip?surfaceGround(s.surfaceTrip).blocked:undefined;
   const creatures=battle.enemies.map(enemy=>art(creatureArt(FOES[enemy.template])));
-  const anchor=(point:BattlePoint)=>quarterPercent(frame,combatPointCell(point,d.cell,foe,party),-32);
+  const pointCell=(point:BattlePoint)=>combatPointCell(point,d.cell,foe,party);
+  const anchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
   const reserve=allies.filter(a=>party[a.id]===undefined);
   const chosen=battle.enemies[target],template=chosen&&FOES[chosen.template];
   return <section className="sa-dungeon-scene sa-auto-quarter" data-combat="true" data-dark={d.light<=0||undefined}>
@@ -392,7 +427,8 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       <span><Swords size={16}/>{t(['ターン','Turn','ターン'])} {battle.turn} · {t(['連携','Combo','れんけい'])} {battle.combo}</span>
       {reserve.length>0&&<BattleCompanions s={s} cue={cue} t={t} showStats={showStats} allies={reserve}/>}
     </div>
-    <CombatCameraControls camera={camera} t={t}/>
+    <QuarterCombatControls camera={camera} s={s} t={t} target={target}
+      select={i=>{select(i);camera.lookAt(foe[i]);}} canTarget={()=>true}/>
     {template&&chosen&&<div className="sa-quarter-combat-target">
       <strong>{t(chosen.epithets??template.name)} {chosen.hp}/{chosen.max}</strong>
       <small>{t(chosen.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[foeIntent(battle,chosen)])}
@@ -412,7 +448,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         onClick={()=>showStats(ally.id)} data-down={ally.hp<=0||undefined}
         data-acting={allyAction(cue,ally.id)!==undefined?cue?.revision:undefined}
         style={{...quarterCombatStyle(frame,party[ally.id],true),'--ally-delay':(allyAction(cue,ally.id)??0)+'ms'} as React.CSSProperties}>
-        <span className="sa-tactical-unit sa-tactical-ally" data-down={ally.hp<=0||undefined}><CompanionPortrait s={s} id={ally.id}/><progress max={ally.max} value={ally.hp}/></span>
+        <span className="sa-tactical-unit sa-tactical-ally" data-down={ally.hp<=0||undefined}><QuarterCompanion s={s} id={ally.id}/><progress max={ally.max} value={ally.hp}/></span>
       </button>)}
       {battle.enemies.map((enemy,index)=>{
         const down=enemy.hp<=0;
@@ -421,16 +457,17 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         const template=FOES[enemy.template],name=t(enemy.epithets??template.name);
         const hurt=cue?.events.findIndex(e=>e.to.side==='foe'&&e.to.index===index&&e.outcome==='hit')??-1;
         return <button className="sa-foe sa-quarter-auto-unit" key={index} type="button" disabled={down}
-          data-quarter-actor data-foe data-battle-foe={index} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
+          data-quarter-actor data-foe data-battle-foe={index} data-foe-template={enemy.template} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
           aria-label={name+' · HP '+enemy.hp+'/'+enemy.max} title={name+' · '+t(enemy.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[foeIntent(battle,enemy)])}
           aria-pressed={index===target} onClick={()=>select(index)}
           style={{...quarterCombatStyle(frame,foe[index],true),'--hit-delay':battleCueDelay(cue,hurt)+110+'ms'} as React.CSSProperties}>
-          <img src={creatures[index]} alt="" draggable={false}/>
+          <QuarterCreature template={template}/>
+          {battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{index+1}</span>}
           <span className="sa-foe-name"><strong>{name}</strong><span>{enemy.hp}/{enemy.max}</span></span>
           <progress max={enemy.max} value={enemy.hp} aria-hidden="true"/>
         </button>;
       })}
-      {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} aspect={frame.width/frame.height}/>}
+      {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} pointCell={pointCell} aspect={frame.width/frame.height}/>}
     </div>
     <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/></div>
   </section>;

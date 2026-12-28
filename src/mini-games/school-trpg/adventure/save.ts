@@ -1,5 +1,5 @@
-import {validPlot,validTerrain} from './plot';
-import {surfaceFloor,surfaceFoeIndex,validTrailCell} from './outdoor';
+import {validPlot,validTerrain,validWater} from './plot';
+import {surfaceFloor,surfaceEncounterMembers,surfaceFoeIndex,surfaceFoeIndices,validTrailCell} from './outdoor';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
   SCHOOL_ADVENTURE_PENDING_KEY as PENDING,
@@ -20,6 +20,7 @@ import { SLOT_IDS } from './inventory';
 import { MAX_MASTERY_USES } from './battleTechniques';
 import { BUILDINGS, MAX_HOME_LEVEL } from './building';
 import { newFieldwork, validFieldwork } from './fieldworkState';
+import {validFacilityLedger} from './facilityEconomy';
 import { ADDRESS_NAMES } from './frontierContent';
 import { newFrontier, twoHanded, validFrontier } from './frontierState';
 import { newJourney, validJourney } from './journeyState';
@@ -104,10 +105,11 @@ function validSlot(slot: Adventure) {
     !Object.values(slot.gates).every(validAddress) ||
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
+    !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
     !slot.floors ||
     !slot.workshop ||
     !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -147,6 +149,14 @@ function validSlot(slot: Adventure) {
     !validTrailCell(trip.cell) || !validTrailCell(trip.foeCell) || ![31,39,41,49].includes(surfaceFoeIndex(trip)) || !surfaceFloor(trip).open.has(surfaceFoeIndex(trip)) || typeof trip.event!=='boolean' || !integer(trip.day,1,dayAt(slot.time)) ||
     !integer(trip.template,0,FOES.length-1) || FOES[trip.template].warden ||
     FOES[trip.template].theme!==townAt(slot.location).biome || !surfaceFloor(trip).open.size))return false;
+  if(trip){
+    if(trip.foes!==undefined&&(!Array.isArray(trip.foes)||trip.foes.length<1||trip.foes.length>4||
+      trip.foes.some(member=>!member||!validTrailCell(member.cell)||!integer(member.template,0,FOES.length-1)||
+        FOES[member.template].warden||FOES[member.template].theme!==townAt(slot.location).biome)))return false;
+    const members=surfaceEncounterMembers(trip),indices=surfaceFoeIndices(trip),arena=surfaceFloor(trip).open;
+    if(members[0].template!==trip.template||members[0].cell!==trip.foeCell||
+      new Set(indices).size!==members.length||indices.some(i=>i===40||!arena.has(i)))return false;
+  }
   if(slot.surfaceClears!==undefined && (!slot.surfaceClears || typeof slot.surfaceClears!=='object' || Array.isArray(slot.surfaceClears) ||
     Object.entries(slot.surfaceClears).some(([key,day])=>key.length>90||!integer(day,1,dayAt(slot.time)))))return false;
   const d = slot.delve;
@@ -154,7 +164,19 @@ function validSlot(slot: Adventure) {
   const e = d.encounter;
   if(trip && !d.surface)return false;
   if(d.surface!==undefined && (d.surface!==true || !trip || d.floor!==1 || !e || e.guardian || e.bound || !Array.isArray(e.enemies) ||
-    e.enemies.length!==1 || e.enemies[0]?.template!==trip.template || !surfaceFloor(trip).open.has(d.cell)))return false;
+    e.enemies.length!==surfaceEncounterMembers(trip).length ||
+    surfaceEncounterMembers(trip).some((member,i)=>e.enemies[i]?.template!==member.template) || !surfaceFloor(trip).open.has(d.cell)))return false;
+  if(d.surface&&trip&&e?.tactics){
+    const arena=surfaceFloor(trip).open, occupied=new Set([d.cell]);
+    if(!Array.isArray(e.tactics.cells)||e.tactics.cells.length!==e.enemies.length||
+      e.tactics.cells.some((cell,i)=>{
+        if(!arena.has(cell))return true;
+        if(e.enemies[i].hp<=0)return false;
+        if(occupied.has(cell))return true;
+        occupied.add(cell);return false;
+      }))return false;
+    if(e.tactics.party&&Object.values(e.tactics.party).some(cell=>!arena.has(cell)))return false;
+  }
   const positions = e?.tactics?.party;
   if (positions !== undefined) {
     if (!positions || Array.isArray(positions) || typeof positions !== 'object' ||

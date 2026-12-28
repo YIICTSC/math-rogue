@@ -1,6 +1,9 @@
 import './frontier-webp.mjs';
+import {isSourceAsset} from './source-asset-exclusions.mjs';
 async function walkRoom(p){
  const room=p.locator('[data-room]');
+ await room.waitFor();
+ if(await room.locator('defs pattern').count()<4)throw Error('facility materials not rendered');
  for(const i of [18,17]){
   await room.locator('[data-floor="'+i+'"]').tap();
   await p.locator('[data-room][data-position="'+i+'"]').waitFor();
@@ -340,6 +343,8 @@ try {
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
   p.setDefaultTimeout(3500);
+  const retiredRequests=[];
+  p.on('request',r=>{if(/\/buildkit\.(?:png|webp)$/.test(new URL(r.url()).pathname))retiredRequests.push(r.url())});
   p.on('pageerror',e=>console.error(e.message));
   await p.route('**/*',r=>{
    const path='public'+new URL(r.request().url()).pathname;
@@ -672,7 +677,11 @@ try {
   await tap(/^切り替える/);
   await p.waitForFunction(()=>window.mode==='isolate');
   assert.equal(await p.evaluate(()=>window.shortcutOpen),false);
+  assert.deepEqual(retiredRequests,[],'retired building sheet never requested');
+  assert(isSourceAsset('sprites/frontier-quarter/buildkit.png'));
+  assert(isSourceAsset('sprites/frontier-quarter/codex/webp/buildkit.webp'));
+  assert(!isSourceAsset('sprites/frontier-quarter/codex/webp/masonry.webp'));
   await p.close();
-  console.log('PASS delve round trip',width,height);
+  console.log('PASS delve round trip',width,height,'without retired building sheet');
  }
 }finally{await browser.close()}

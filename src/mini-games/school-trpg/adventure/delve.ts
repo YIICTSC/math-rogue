@@ -30,7 +30,7 @@ import {
 import { bestiaryRecord, relicPower } from './journeyState';
 import { mealEffect } from './provisions';
 import { ruinCondition } from './ruinConditions';
-import { dailySurface, SURFACE_CENTER, surfaceFoeIndex, surfaceKey } from './outdoor';
+import { dailySurface, SURFACE_CENTER, surfaceEncounterMembers, surfaceFoeIndex, surfaceFoeIndices, surfaceKey } from './outdoor';
 import { applyRuinAction, circuitEffects } from './ruinSystems';
 import {
   advance,
@@ -229,10 +229,10 @@ export function enterSurface(s: Adventure, cell: number, event: boolean) {
   const foe=surfaceFoeIndex(trip);
   const direction=[0,1,2,3].find(dir=>neighbor(SURFACE_CENTER,dir)===foe)??1;
   s.delve={surface:true,floor:1,cell:SURFACE_CENTER,previous:null,direction,light:MAX_LIGHT,threat:0,encounter:null};
-  startEncounter(s,false,false,trip.template);
+  startEncounter(s,false,false,surfaceEncounterMembers(trip).map(member=>member.template));
   return true;
 }
-function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surfaceTemplate?:number) {
+function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surfaceTemplates?:readonly number[]) {
   const d = s.delve!;
   const biome = townAt(s.location).biome;
   const options = FOES.flatMap((enemy, index) =>
@@ -247,9 +247,9 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surface
   const baseCount = bound && (d.floor >= 3 || s.followers.length >= 3)
     ? 1 + nextRandom(s, d.floor >= 9 || s.followers.length >= 4 ? 3 : 2)
     : 1;
-  const count = guardian || d.surface ? 1 : Math.max(1, Math.min(4, baseCount + patrol + Number(threat >= 4) + Number(resonance >= 8)));
+  const count = surfaceTemplates?.length ?? (guardian || d.surface ? 1 : Math.max(1, Math.min(4, baseCount + patrol + Number(threat >= 4) + Number(resonance >= 8))));
   const enemies = Array.from({ length: count }, (_, i): Enemy => {
-    const template = surfaceTemplate ?? (guardian ? regionalWardenIndex(biome) : options[nextRandom(s, options.length)]);
+    const template = surfaceTemplates?.[i] ?? (guardian ? regionalWardenIndex(biome) : options[nextRandom(s, options.length)]);
     const base = FOES[template];
     const scale = tier * (guardian ? 8 : 5) + threat * 2;
     const hp = base.hp + scale + risk * (guardian ? 3 : 2);
@@ -279,18 +279,18 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surface
     ...(s.frontier.rules.tactical ? { tactics: startTactics(s, enemies.length) } : {}),
   };
   if(d.encounter.tactics) {
-    if(d.surface&&s.surfaceTrip)d.encounter.tactics.cells=[surfaceFoeIndex(s.surfaceTrip)];
+    if(d.surface&&s.surfaceTrip)d.encounter.tactics.cells=surfaceFoeIndices(s.surfaceTrip);
     d.encounter.tactics.party=partyPositions(s,d.encounter);
   }
   note(
     s,
     [
-      d.surface ? '野外で魔物と対峙した。' : guardian
+      d.surface ? '野外で魔物'+count+'体と対峙した。' : guardian
         ? '境界の守護者が道をふさいだ。'
         : bound
           ? '魔物と対峙した。'
           : '闇の中から魔物が飛び出した。',
-      d.surface ? 'You face a creature in the open field.' : guardian
+      d.surface ? 'You face '+count+(count===1?' creature':' creatures')+' in the open field.' : guardian
         ? 'A warden bars the passage.'
         : bound
           ? 'You face the creatures.'

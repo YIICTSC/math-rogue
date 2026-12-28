@@ -16,7 +16,7 @@ export function quarterCombatFrame(cells:readonly number[]):QuarterCombatFrame {
   if(!points.length) points.push(project(0));
   let left=Math.min(...points.map(p=>p.x))-58;
   let right=Math.max(...points.map(p=>p.x))+58;
-  let top=Math.min(...points.map(p=>p.y))-104;
+  let top=Math.min(...points.map(p=>p.y))-122;
   let bottom=Math.max(...points.map(p=>p.y))+40;
   const padX=Math.max(0,(360-(right-left))/2);
   const padY=Math.max(0,(218-(bottom-top))/2);

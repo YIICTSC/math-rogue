@@ -11,6 +11,8 @@ import type { Adventure, Ally } from './state';
 import { art, CompanionPortrait, Portrait, type Local } from './ui';
 import { SIDE } from './world';
 import { QuarterCombatHero } from './QuarterBattleGround';
+import { FOES } from './content';
+import { QuarterCompanion, QuarterCreature } from './quarterActors';
 
 const ATTACK_SOUNDS = {
   slash: 'slash',
@@ -46,34 +48,42 @@ const ATTACK_SOUNDS = {
 
 const incomingDamage = (event: BattleEvent) => event.to.side !== 'foe' && (event.hp ?? 0) < 0;
 
+type SoundAction =
+  | { index:number; delay:number; kind:'status'; sound:'block'|'heal' }
+  | { index:number; delay:number; kind:'attack'; sound:Parameters<typeof audioService.playAttackEffectSound>[0] };
+
+// A sweep/AOE can report several hits for one actor/art; play its sound once.
+// Separate foes and allies are separate actions even when using the same art.
+// Keep the existing incoming impact and status-sound routing.
+export function battleSoundPlan(cue:BattleCue):SoundAction[] {
+  const chosen=new Set<string>();
+  const plan:SoundAction[]=[];
+  cue.events.forEach((event,index)=>{
+    if(event.outcome==='push'||event.outcome==='move')return;
+    const key=event.outcome==='block'||event.art==='guard'?'block':event.art;
+    const actor=event.from.side==='party'?'party/'+event.from.id:event.from.side==='foe'?'foe/'+event.from.index:'hero';
+    const group=actor+'/'+key;
+    if(chosen.has(group))return;
+    chosen.add(group);
+    const incoming=incomingDamage(event);
+    const delay=battleCueDelay(cue,index)+(incoming?110:5);
+    if(key==='block'||key==='heal')plan.push({index,delay,kind:'status',sound:key});
+    else plan.push({index,delay,kind:'attack',sound:incoming?'impact':ATTACK_SOUNDS[key]});
+  });
+  return plan;
+}
+
 export function useBattleSound(cue: BattleCue | null) {
-  useEffect(() => {
-    if (!cue) return;
-    const chosen = new Set<string>();
-    const timers: number[] = [];
-    const response = cue.events.findIndex(incomingDamage);
-    const order = new Set([0, response, ...cue.events.keys()]);
-    for (const index of order) {
-      const event = cue.events[index];
-      if (!event || event.outcome === 'push' || event.outcome === 'move') continue;
-      const incoming = incomingDamage(event);
-      const key = event.outcome === 'block' || event.art === 'guard' ? 'block' : event.art;
-      const group = incoming
-        ? 'incoming'
-        : event.from.side === 'party'
-          ? event.from.id + '/' + key
-          : key;
-      if (chosen.has(group)) continue;
-      chosen.add(group);
-      const play = () => {
-        if (key === 'block' || key === 'heal') audioService.playStatusEffectSound(key);
-        else audioService.playAttackEffectSound(incoming ? 'impact' : ATTACK_SOUNDS[key]);
-      };
-      timers.push(window.setTimeout(play, battleCueDelay(cue, index) + (incoming ? 110 : 5)));
-      if (timers.length === (cue.alliesAct ? 6 : 3)) break;
-    }
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [cue]);
+  // A camera pan or a React render with the same revision is not a new action.
+  const revision=cue?.revision;
+  useEffect(()=>{
+    if(!cue)return;
+    const timers=battleSoundPlan(cue).map(({kind,sound,delay})=>window.setTimeout(()=>{
+      if(kind==='status')audioService.playStatusEffectSound(sound);
+      else audioService.playAttackEffectSound(sound);
+    },delay));
+    return ()=>timers.forEach(timer=>window.clearTimeout(timer));
+  },[revision]);
 }
 
 type Point = { x: number; y: number };
@@ -90,6 +100,7 @@ function Impact({
   to,
   sprite,
   aspect = 1,
+  hitCell,
 }: {
   event: BattleEvent;
   delay: number;
@@ -97,6 +108,7 @@ function Impact({
   to: Point;
   sprite?: React.ReactNode;
   aspect?: number;
+  hitCell?:number;
 }) {
   const { art: effect, outcome, hp } = event;
   const flies = from.x !== to.x || from.y !== to.y;
@@ -116,7 +128,9 @@ function Impact({
       style={style}
       data-battle-art={effect}
       data-outcome={outcome}
-      data-hit-cell={event.to.cell}
+      data-hit-cell={hitCell??event.to.cell}
+      data-hit-foe={event.to.side==='foe'?event.to.index:undefined}
+      data-actor-foe={event.from.side==='foe'?event.from.index:undefined}
       data-hit-side={event.to.side}
       data-acting-ally={event.from.side === 'party' ? event.from.id : undefined}
       data-hit-ally={event.to.side === 'party' ? event.to.id : undefined}
@@ -155,6 +169,7 @@ export function BattleEffects({
   grid,
   creatures,
   pointAnchor,
+  pointCell,
   aspect = 1,
 }: {
   s: Adventure;
@@ -162,6 +177,7 @@ export function BattleEffects({
   grid?: boolean;
   creatures: string[];
   pointAnchor?: (point: BattlePoint) => Point;
+  pointCell?: (point:BattlePoint)=>number;
   aspect?: number;
 }) {
   const overlay = useRef<HTMLDivElement>(null);
@@ -207,9 +223,9 @@ export function BattleEffects({
         const sprite =
           event.outcome === 'move' || event.outcome === 'push' ? (
             user.side === 'foe' ? (
-              <img src={creatures[user.index]} alt="" />
+              pointAnchor&&s.delve?.encounter?.enemies[user.index] ? <QuarterCreature template={FOES[s.delve.encounter.enemies[user.index].template]}/> : <img src={creatures[user.index]} alt="" />
             ) : user.side === 'party' ? (
-              <CompanionPortrait s={s} id={user.id} />
+              pointAnchor ? <QuarterCompanion s={s} id={user.id}/> : <CompanionPortrait s={s} id={user.id} />
             ) : (
               pointAnchor ? <QuarterCombatHero portrait={s.character.portrait} direction={s.delve?.direction??1}/> : <Portrait id={s.character.portrait} />
             )
@@ -223,6 +239,7 @@ export function BattleEffects({
             to={anchor(event.to)}
             sprite={sprite}
             aspect={aspect}
+            hitCell={pointCell?.(event.to)}
           />
         );
       })}

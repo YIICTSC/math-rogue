@@ -6,6 +6,7 @@ const SCHOOL_TRPG_PENDING_KEY = 'learning_rogue_school_trpg_campaign_v1_pending'
 export const SCHOOL_TRPG_SAVE_VERSION = 2;
 export const SCHOOL_ADVENTURE_SAVE_KEY = 'learning_rogue_school_trpg_adventure_v1';
 export const SCHOOL_ADVENTURE_PENDING_KEY = SCHOOL_ADVENTURE_SAVE_KEY + '_pending';
+export const SCHOOL_ONE_BLOCK_SAVE_KEY = 'learning_rogue_frontier_one_block_v1';
 
 type SaveEnvelope = {
   schema: 'school-trpg-campaign';
@@ -139,6 +140,7 @@ export function clearAllSchoolTrpgSaves() {
   try {
     window.localStorage.removeItem(SCHOOL_ADVENTURE_SAVE_KEY);
     window.localStorage.removeItem(SCHOOL_ADVENTURE_PENDING_KEY);
+    window.localStorage.removeItem(SCHOOL_ONE_BLOCK_SAVE_KEY);
   } catch {
     // Storage can be unavailable in embedded previews.
   }

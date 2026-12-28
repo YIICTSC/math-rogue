@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/mini-games/school-trpg/adventure/**'
       - 'src/mini-games/school-trpg/SchoolTrpgEntry.tsx'
+      - 'src/mini-games/school-trpg/schoolTrpgSave.ts'
+      - 'scripts/source-asset-exclusions.mjs'
       - 'src/mini-games/school-trpg/FrontierTitleScreen.tsx'
       - 'scripts/test-school-trpg-browser.mjs'
       - 'public/sprites/frontier-quarter/**'
@@ -73,3 +75,8 @@ jobs:
       - run: node scripts/test-frontier-one-block.mjs
       - run: node scripts/test-frontier-quarter-combat.mjs
       - run: node scripts/test-frontier-surface.mjs
+      - run: node scripts/test-frontier-facility-economy.mjs
+      - run: node scripts/test-frontier-yard-water.mjs
+      - run: node scripts/test-frontier-one-block-life.mjs
+      - run: node scripts/test-frontier-quarter-actors.mjs
+      - run: node scripts/test-frontier-quarter-groups.mjs

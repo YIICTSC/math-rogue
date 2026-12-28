@@ -15,6 +15,10 @@ export const sourceAssetDirectories = [
 ];
 
 export const sourceAssetFiles = [
+  // Frontier rooms/decks/yards share procedural QuarterMaterials now. The original
+  // sheet stays in the source tree, and stale generated copies stay out of runtime packs.
+  'sprites/frontier-quarter/buildkit.png',
+  'sprites/frontier-quarter/codex/webp/buildkit.webp',
   'sprites/furai-sfc-v2-armor1-source.webp',
   'sprites/furai-sfc-v2-armor2-source.webp',
   'sprites/furai-sfc-v2-effects-source.webp',

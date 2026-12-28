@@ -560,3 +560,76 @@
 .sa-quarter-combat[data-surface] .sa-quarter-auto-unit.sa-foe > img {
   mask-image: radial-gradient(ellipse closest-side at 50% 55%,#000 73%,#000c 91%,transparent 116%);
 }
+
+/* Reproducible anchor profiles apply to the exact source image or role atlas
+   cell. Native alpha creatures must not inherit the old generic radial mask. */
+.sa-quarter-combat .sa-tactical-unit { inset:0; }
+.sa-quarter-combat .sa-quarter-actor-art {
+  display:block;
+  position:absolute;
+  left:50%;
+  top:calc(83% - var(--qa-lift,0%));
+  width:var(--qa-width,98%);
+  aspect-ratio:1;
+  transform:translate(calc(-1 * var(--qa-x,50%)),calc(-1 * var(--qa-y,96%)));
+  pointer-events:none;
+  filter:drop-shadow(0 2px 2px #08120de0);
+}
+.sa-quarter-combat .sa-quarter-actor-art > .sa-quarter-actor-image {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  border:0;
+  border-radius:0;
+  background-color:transparent;
+  background-repeat:no-repeat;
+  mask-size:100% 100%;
+  mask-repeat:no-repeat;
+  -webkit-mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  filter:none;
+}
+.sa-quarter-combat .sa-quarter-hero {
+  inset:8% 6% auto;
+  width:88%;
+  height:79%;
+}
+.sa-quarter-combat .sa-tactical-unit progress { inset:auto 12% 7.5%; height:3px; }
+.sa-quarter-combat .sa-quarter-auto-unit > progress { bottom:7.5%; }
+.sa-quarter-combat [data-hurt] .sa-quarter-actor-image { animation:sa-flinch 220ms var(--hit-delay,0ms) both; }
+.sa-quarter-combat [data-down=true] .sa-quarter-actor-image,
+.sa-quarter-combat [data-down] .sa-quarter-actor-image { animation:sa-fall-away 370ms var(--hit-delay,150ms) both; }
+.sa-quarter-combat .sa-strike-shoved .sa-quarter-actor-art,
+.sa-quarter-combat .sa-strike-shoved > .sa-quarter-hero {
+  position:relative; inset:auto; transform:none; width:100%;height:auto;aspect-ratio:1;
+}
+.sa-quarter-combat .sa-strike-shoved .sa-quarter-actor-image { position:absolute; inset:0;width:100%;height:100%; }
+.sa-quarter-control-strip { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px; padding-inline:2px; min-width:0; }
+.sa-quarter-target-strip { display:flex; justify-content:center; align-items:center; gap:3px; flex:0 1 auto; max-width:100%; overflow-x:auto; min-width:0; }
+.sa-app .sa-quarter-target-strip > button {
+  display:flex; gap:2px; padding:1px 3px; min-height:28px; min-width:38px; color:#f5e9cd;background:#243634;border-color:#698d80;
+}
+.sa-app .sa-quarter-target-strip > button[aria-pressed=true] { border-color:#ffe18a;background:#594833; }
+.sa-quarter-target-strip img { width:25px;height:25px;object-fit:contain;border-radius:3px; }
+.sa-quarter-target-strip button > span { display:grid; align-content:center; font-size:11px;line-height:1; min-width:12px; }
+.sa-quarter-target-strip progress { width:12px;height:3px;accent-color:#e89c7c; }
+.sa-quarter-foe-badge {
+  position:absolute;top:12%;right:8%;z-index:1;border-radius:50%; min-width:1.2em;min-height:1.2em;
+  background:#512d25;color:#fff8d8;border:1px solid #e8b49a;
+  font-size:clamp(9px,1.7vw,13px);font-weight:700;line-height:1.15;text-align:center;pointer-events:none;
+}
+.sa-quarter-combat > button[aria-pressed=true] .sa-quarter-foe-badge {background:#dcae50;color:#152023;border-color:#ffdf81;}
+@media (orientation:landscape) and (max-height:400px) {
+ .sa-app .sa-quarter-target-strip > button { min-height:24px;min-width:28px;padding:1px 2px; }
+ .sa-quarter-target-strip img { width:19px;height:19px; }
+ .sa-quarter-target-strip button > span { font-size:9px; }
+ .sa-quarter-target-strip progress { width:8px; }
+ .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-target-strip) .sa-quarter-combat { --sa-board-inset:100px; }
+ .sa-delve .sa-auto-quarter[data-combat]:has(.sa-quarter-target-strip) { --sa-board-inset:105px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .sa-quarter-combat [data-hurt] .sa-quarter-actor-image { animation:none; }
+}

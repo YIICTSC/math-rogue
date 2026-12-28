@@ -22,6 +22,22 @@ const materialId=(prefix:string,m:QuarterMaterial,face:Face)=>prefix+'-'+m+'-'+f
 const fill=(prefix:string,m:QuarterMaterial,face:Face)=>'url(#'+materialId(prefix,m,face)+')';
 const meadowOffsets=[[0,0],[7,13],[21,3],[13,29]] as const;
 const meadowId=(prefix:string,variant:number)=>prefix+'-meadow-'+variant;
+const waterId=(prefix:string,depth:number)=>prefix+'-water-'+depth;
+const waterColours=[
+ ['#77c2ba','#448e94','#b8ded2','#5fb0ad'],
+ ['#4a9aa9','#376e88','#92c9cc','#559aa7'],
+ ['#336879','#24566c','#77b6c4','#427f93'],
+] as const;
+function WaterGrain({depth}:{depth:number}){
+ const [base,shade,light,mid]=waterColours[depth-1];
+ return <>
+  <rect width="40" height="40" fill={base}/>
+  <path d="M0 11Q6 8 12 11T24 11T36 11Q38 10 40 11M0 32Q6 29 12 32T24 32T36 32Q38 31 40 32" stroke={shade} opacity=".36" strokeWidth="2.8" fill="none"/>
+  <path d="M3 5q4 1 8-1m12 4q5 2 10-1M13 19q5 2 9-1m7-2q5-2 8 0M2 26l6-1m13 11q5 2 11-1" stroke={light} strokeOpacity=".57" strokeWidth=".8" fill="none" strokeLinecap="round"/>
+  <path d="M1 13q6-1 13 1m9 9q6-2 11 0M10 30q4-2 10 0" stroke={mid} strokeWidth="1.25" opacity=".78" fill="none"/>
+  <path d="M14 2h2m17 24h3M6 37h2m17-23h2" stroke={light} strokeWidth=".85" opacity=".65"/>
+ </>;
+}
 
 function Grain({m}:{m:QuarterMaterial}){
  const [base,shadow,light,mid]=palette[m];
@@ -63,6 +79,8 @@ export function QuarterMaterialDefs({prefix}:{prefix:string}){
  ))}
  {meadowOffsets.map(([u,v],i)=><pattern key={meadowId(prefix,i)} id={meadowId(prefix,i)} patternUnits="userSpaceOnUse"
   width="40" height="40" patternTransform={`matrix(1 .5 -1 .5 ${u-v} ${(u+v)/2-20})`}><Grain m="grass"/></pattern>)}
+ {[1,2,3].map(depth=><pattern key={waterId(prefix,depth)} id={waterId(prefix,depth)} patternUnits="userSpaceOnUse"
+  width="40" height="40" patternTransform={transforms.top}><WaterGrain depth={depth}/></pattern>)}
  </defs>;
 }
 const topPoints='-40,0 0,-20 40,0 0,20';
@@ -94,6 +112,57 @@ function Solid({prefix,material,height}:{prefix:string;material:QuarterMaterial;
   <path d={`M-40 ${-height} 0 ${-20-height} 40 ${-height} 0 ${20-height}Z`} stroke={palette[material][2]} strokeWidth=".85" fill="none"/>
  </>;
 }
+
+/** The four banks correspond to -x,-y,+x,+y in grid order. The water surface
+ * remains seamless where another lake tile is at the same height. */
+export function QuarterWaterTile({prefix,depth,bank,neighborDepths=[],depthLeft=0,depthRight=0}:{
+ prefix:string;depth:number;bank:readonly boolean[];neighborDepths?:readonly number[];depthLeft?:number;depthRight?:number;
+}){
+ const [base,shade,light,mid]=waterColours[Math.max(0,Math.min(2,depth-1))];
+ const edges=[[-40,0,0,-20],[0,-20,40,0],[40,0,0,20],[0,20,-40,0]] as const;
+ return <g pointerEvents="none" data-water-depth={depth}>
+  {([['left',depthLeft,-40,0,0,20],['right',depthRight,0,20,40,0]] as const).map(([face,exposure,x1,y1,x2,y2])=>{
+   if(!exposure)return null;
+   const column=Math.min(exposure,depth*7);
+   return <g key={face} data-water-side={face} data-column-visible={column}>
+    {side(prefix,'soil',face,points([[x1,y1],[x2,y2],[x2,y2+exposure],[x1,y1+exposure]]),face==='left'?.13:.29)}
+    <polygon points={points([[x1,y1],[x2,y2],[x2,y2+column],[x1,y1+column]])} fill={shade} opacity=".55"/>
+    <path d={`M${x1} ${y1+1.2}L${x2} ${y2+1.2}`} stroke={mid} strokeWidth="1.5"/>
+    {column>5&&<path d={`M${x1} ${y1+column-1.5}L${x2} ${y2+column-1.5}`} stroke={base} opacity=".35" strokeWidth=".65"/>}
+   </g>;
+  })}
+  <polygon points={topPoints} fill={'url(#'+waterId(prefix,depth)+')'}/>
+  {edges.map(([x1,y1,x2,y2],i)=>{
+   const near=neighborDepths[i];
+   // Soft three-step colour transition at depth changes, not a shoreline.
+   if(!bank[i]&&near>0&&near!==depth)return <g key={i} data-water-merge={i}>
+    {[.78,.88,.95].map((a,j)=><polygon key={a} points={points([[x1,y1],[x2,y2],[x2*a,y2*a],[x1*a,y1*a]])} fill={waterColours[near-1][0]} opacity={[.10,.20,.31][j]}/>)}
+   </g>;
+   return bank[i]&&<g key={i} data-shore-edge={i}>
+   <polygon points={points([[x1,y1],[x2,y2],[x2*.91,y2*.91],[x1*.91,y1*.91]])} fill="#8e9d71" opacity=".92"/>
+   <path d={`M${x1*.87} ${y1*.87}L${x2*.87} ${y2*.87}`} stroke={light} opacity=".85" strokeWidth=".95" strokeLinecap="round"/>
+   <path d={`M${x1*.78+x2*.12} ${y1*.78+y2*.12}l${(x2-x1)*.23} ${(y2-y1)*.23}`} stroke="#e5e9d2" strokeWidth=".65" opacity=".65" strokeLinecap="round"/>
+  </g>;})}
+ </g>;
+}
+
+/** Genuine elevated deck: water and small supports remain visible beneath the
+ * planking rather than replacing the pond with a solid block. */
+export function QuarterBridgePiece({prefix,material,high}:{prefix:string;material:QuarterMaterial;high:boolean}){
+ if(!high)return <Solid prefix={prefix} material={material} height={5}/>;
+ const h=21,thick=5;
+ return <g data-bridge-piece="">
+  {[[0,-12],[-26,0],[26,0],[0,12]].map(([x,y],i)=><g key={i}>
+   <ellipse cx={x} cy={y} rx="6" ry="3" fill="#153a48" opacity=".6"/>
+   {side(prefix,material,'left',points([[x-3,y-1-h+thick],[x,y+.5-h+thick],[x,y+.5],[x-3,y-1]]),.18)}
+   {side(prefix,material,'right',points([[x,y+.5-h+thick],[x+4,y-1.5-h+thick],[x+4,y-1.5],[x,y+.5]]),.35)}
+  </g>)}
+  {side(prefix,material,'left',points([[-40,-h],[0,20-h],[0,20-h+thick],[-40,-h+thick]]),.1)}
+  {side(prefix,material,'right',points([[0,20-h],[40,-h],[40,-h+thick],[0,20-h+thick]]),.29)}
+  <polygon points={topPoints} transform={`translate(0 ${-h})`} fill={fill(prefix,material,'top')}/>
+  <path d={`M-40 ${-h} 0 ${-20-h} 40 ${-h} 0 ${20-h}Z`} stroke={palette[material][2]} strokeWidth=".85" fill="none"/>
+ </g>;
+}
 function Wall({prefix,material,joinStart,joinEnd}:{prefix:string;material:QuarterMaterial;joinStart:boolean;joinEnd:boolean}){
  const h=42;
  return <>
@@ -106,9 +175,9 @@ function Wall({prefix,material,joinStart,joinEnd}:{prefix:string;material:Quarte
  </>;
 }
 const uv=(u:number,v:number,h:number):[number,number]=>[u-v,(u+v)/2-20-h];
-function Steps({prefix,material}:{prefix:string;material:QuarterMaterial}){
+function Steps({prefix,material,reverse}:{prefix:string;material:QuarterMaterial;reverse:boolean}){
  return <>{[0,1,2,3].map(i=>{
-  const h=[21,16,11,5][i],v=i*10;
+  const h=(reverse?[5,11,16,21]:[21,16,11,5])[i],v=i*10;
   return <g key={i}>
    {side(prefix,material,'right',points([uv(40,v,h),uv(40,v+10,h),uv(40,v+10,0),uv(40,v,0)]),.3)}
    {side(prefix,material,'left',points([uv(0,v+10,h),uv(40,v+10,h),uv(40,v+10,0),uv(0,v+10,0)]),.1)}
@@ -118,13 +187,13 @@ function Steps({prefix,material}:{prefix:string;material:QuarterMaterial}){
  })}</>;
 }
 
-export function QuarterConstructedPiece({prefix,material,shape,flip=false,joinStart=false,joinEnd=false}:{
- prefix:string;material:QuarterMaterial;shape:number;flip?:boolean;joinStart?:boolean;joinEnd?:boolean;
+export function QuarterConstructedPiece({prefix,material,shape,flip=false,stairReverse=false,joinStart=false,joinEnd=false}:{
+ prefix:string;material:QuarterMaterial;shape:number;flip?:boolean;stairReverse?:boolean;joinStart?:boolean;joinEnd?:boolean;
 }){
  return <g transform={flip?'scale(-1 1)':undefined} pointerEvents="none">
   {shape===0?<Solid prefix={prefix} material={material} height={5}/>:shape===2?
    <Solid prefix={prefix} material={material} height={21}/>:shape===1?
    <Wall prefix={prefix} material={material} joinStart={joinStart} joinEnd={joinEnd}/>:
-   <Steps prefix={prefix} material={material}/>}
+   <Steps prefix={prefix} material={material} reverse={stairReverse}/>}
  </g>;
 }
