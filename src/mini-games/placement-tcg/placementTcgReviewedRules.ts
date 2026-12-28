@@ -997,4 +997,64 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいればカードを1枚引く。中央レーンなら敵ユニットの有無に関係なく、このユニットを含む味方ユニットすべてにシールド1。",
     en: "Gain +1 Attack while you control support in this lane. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, draw 1 card. In the center lane, give all allied units, including this one, 1 Shield regardless of enemy units.",
   },
+  MTCG_ELEMENTARY_ENEMY_059: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のライフが10以下なら敵ユニットすべてに1ダメージ。その後、敵ユニットが残っていればSPを1得る（上限8）。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (at the end of your turn, once per turn for this copy): If your Life is 10 or less, deal 1 damage to all enemy units. Then, if any enemy unit remains, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_068: {
+    jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいれば左から最初の1体に1ダメージ。味方ユニットの空き枠があれば、敵の有無に関係なくカードを1枚引く。",
+    en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, deal 1 damage to the leftmost one. If an allied unit slot is empty, draw 1 card regardless of enemy units.",
+  },
+  MTCG_ELEMENTARY_ENEMY_073: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：このユニットを含む味方ユニットすべての体力を1回復する（最大体力まで）。敵ユニットがいれば、敵ユニットすべてに1ダメージ。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): Restore 1 Health to all allied units, including this one (up to maximum Health). If any enemy unit is present, deal 1 damage to all enemy units.",
+  },
+  MTCG_ELEMENTARY_ENEMY_078: {
+    jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、毎回）：左から最初の味方ユニットの体力を1回復する（自身も対象、最大体力まで）。奇数ターンならカードを1枚引く。",
+    en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (each time your turn ends): Restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health). On odd turns, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_079: {
+    jp: "登場時：正面の敵ユニットに1ダメージ。 固有効果（自分のターン終了時、毎回）：味方ユニットの空き枠があればこのユニットに刻印を付ける。刻印があれば、自陣が満員になってもSPを1得る（上限8）。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。",
+    en: "Deploy: Deal 1 damage to the opposing unit. Unique (each time your turn ends): If an allied unit slot is empty, mark this unit. If marked, gain 1 SP (maximum 8) even if all allied unit slots are filled. Marks remain on the same copy during the battle and are not shared by other copies.",
+  },
+  MTCG_ELEMENTARY_ENEMY_081: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、このユニットを含む味方ユニットすべての体力を1回復する（最大体力まで）。中央レーンなら、SPに関係なくこのユニットを含む味方ユニットすべてにシールド1。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, restore 1 Health to all allied units, including this one (up to maximum Health). In the center lane, give all allied units, including this one, 1 Shield regardless of SP.",
+  },
+  MTCG_ELEMENTARY_ENEMY_082: {
+    jp: "反撃の棘2。ユニット戦でシールドなどを差し引いたダメージを受けた時、相手ユニットの体力を2減らす。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいればカードを1枚引く。味方ユニットの空き枠があれば左から最初の敵ユニットに1ダメージ。",
+    en: "Thorns 2. When this unit takes positive combat damage after shields or wards, reduce the opposing unit’s Health by 2. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, draw 1 card. If an allied unit slot is empty, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_ELEMENTARY_ENEMY_084: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各ターン1回）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：左から最初の味方ユニットの体力を1回復する（自身も対象、最大体力まで）。敵ユニットがいれば正面の敵サポートの耐久を1減らす（敵ユニットは別レーンでもよい）。",
+    en: "Once per turn for this copy, draw 1 card after defeating an enemy unit. Unique (at the end of your turn, once per turn for this copy): Restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health). If any enemy unit is present, reduce the opposing Support’s Durability by 1, even if the enemy unit is in a different lane.",
+  },
+  MTCG_ELEMENTARY_ENEMY_093: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：ターン終了時点で自分のSPが相手より多ければ、相手ライフを1減らす。自分のライフが10以下なら、SPに関係なく次の自分のターン終了までこのユニットの攻撃力+1。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent at turn end, reduce enemy Life by 1. If your Life is 10 or less, give this unit +1 Attack through your next turn regardless of SP.",
+  },
+  MTCG_ELEMENTARY_ENEMY_095: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：このユニットを含む味方ユニットすべての体力を1回復する（最大体力まで）。味方ユニットの空き枠があればSPを1得る（上限8）。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the end of your turn, once per turn for this copy): Restore 1 Health to all allied units, including this one (up to maximum Health). If an allied unit slot is empty, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_101: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、毎回）：奇数ターンならこのユニットに刻印を付ける。刻印があれば、偶数ターンでも敵ユニットすべてを気絶させる。刻印は対戦中の同じ個体に残り、別の同名カードには引き継がれない。気絶した敵は直後の相手ターン開始時に攻撃可能へ戻らない。",
+    en: "Regenerate 1 Health at the end of your turn (up to maximum Health). Unique (each time your turn ends): On odd turns, mark this unit. If marked, stun all enemy units even on even turns. Marks remain on the same copy during the battle and are not shared by other copies. Stunned enemies do not ready at the immediately following enemy turn start.",
+  },
+  MTCG_ELEMENTARY_ENEMY_103: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンならこのユニットの体力を1回復（最大体力まで）。自分のライフが10以下なら、レーンに関係なく左から最初の敵ユニットに1ダメージ。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): In the center lane, restore 1 Health to this unit (up to maximum Health). If your Life is 10 or less, deal 1 damage to the leftmost enemy unit regardless of lane.",
+  },
+  MTCG_ELEMENTARY_ENEMY_105: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットがいれば左から最初の1体に1ダメージ。自分のライフが10以下なら敵の有無に関係なくこのユニットの体力を1回復（最大体力まで）。",
+    en: "Gain +1 Attack while you control support in this lane. Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, deal 1 damage to the leftmost one. If your Life is 10 or less, restore 1 Health to this unit (up to maximum Health) regardless of enemy units.",
+  },
+  MTCG_ELEMENTARY_ENEMY_113: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンなら敵ユニットすべてを気絶させる。ターン終了時点で自分のSPが相手より多ければ、レーンに関係なくカードを1枚引く。気絶した敵は直後の相手ターン開始時に攻撃可能へ戻らない。",
+    en: "In the center lane, gain +1 Attack and max Health. Unique (at the end of your turn, once per turn for this copy): In the center lane, stun all enemy units. If you have more SP than your opponent at turn end, draw 1 card regardless of lane. Stunned enemies do not ready at the immediately following enemy turn start.",
+  },
+  MTCG_ELEMENTARY_ENEMY_118: {
+    jp: "登場時：このカード以外の左から最初の味方ユニットを2回復（他にいなければ自身、最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：味方ユニットの空き枠があればカードを1枚引く。ターン終了時点で自分のSPが相手より多ければ、左から最初の味方ユニットの体力を1回復する（自身も対象、最大体力まで）。",
+    en: "Deploy: Restore 2 Health to the leftmost other allied unit (or this unit if alone), up to maximum Health. Unique (at the end of your turn, once per turn for this copy): If an allied unit slot is empty, draw 1 card. If you have more SP than your opponent at turn end, restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health).",
+  },
 };
