@@ -331,22 +331,23 @@ export function residentRoutine(resident: Resident, time: number) {
   const hour = hourAt(time);
   const { start, end, wake, bed } = RESIDENT_HOURS[resident.role];
   if (!inShift(hour, wake, bed)) return {
-    present: false,
+    present: false, working: false,
     activity: ['自宅で就寝中', 'Sleeping at home', 'じたくで ねています'] as Text,
     until: wake,
   };
   if (hour === 12 || (resident.role === 'reader' && hour === 19)) return {
-    present: true,
+    present: true, working: false,
     activity: ['食堂で食事中', 'Eating in the dining hall', 'しょくどうで しょくじちゅう'] as Text,
     until: hour + 1,
   };
   if (inShift(hour, start, end)) return {
     present: true,
+    working: true,
     activity: resident.site,
     until: hour < 12 && resident.role !== 'reader' ? Math.min(12, end) : end,
   };
   return {
-    present: true,
+    present: true, working: false,
     activity: ['広場で休憩中', 'Taking a break in the square', 'ひろばで きゅうけいちゅう'] as Text,
     until: inShift(hour, wake, start) ? start : bed,
   };

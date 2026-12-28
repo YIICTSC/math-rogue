@@ -29,13 +29,14 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
-import {addressKey,dayAt,townAt,residentsAt,residentPresent} from './world';
+import {saveAdventure,loadAdventures} from './save';
+import {addressKey,dayAt,townAt,residentsAt,residentRoutine} from './world';
 import {fieldCamera,fieldPoint,landscape,neighbors,worldCell} from './landscape';
 for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12],...Array.from({length:32},(_,x)=>[x,0])]){
  const {cells,trees,pond,path,available}=landscape(region,x,y);
  for(const i of cells)for(const w of [480,740,1210]){
   const h=w*.61,p=fieldPoint(i),c=fieldCamera(i,w,h);
-  if(!(Math.abs(p.x-c.x)<=w/2-51&&p.y-c.y>=91-h/2&&p.y-c.y<=h/2-37))throw Error('camera cropped hero');
+  if(!(Math.abs(p.x-c.x)<=w/2-159&&p.y-c.y>=91-h/2&&p.y-c.y<=h/2-37))throw Error('camera cropped hero');
  }
  if(new Set(cells).size!==625||new Set([...trees,...pond]).size!==trees.length+pond.length)throw Error('invalid field');
  for(const [gx,gy] of [[2,-10],[14,2],[-10,2],[2,14]]){
@@ -163,6 +164,7 @@ window.travelMap=()=>{
    s=startAdventure({...defaultCharacter(),name:'Kai',portrait:'f1'},'coastal-test');
    for(let x=0;x<500&&townAt(s.location).biome!==region;x++)s.location={...s.location,x};
    if(townAt(s.location).biome!==region)throw Error('no coast');
+   s.knownTowns[addressKey(s.location)]=s.location;
    s.gold=100;
    window.editStall=place=>{
      const key=addressKey(s.location);
@@ -172,7 +174,8 @@ window.travelMap=()=>{
      return s.goods.timber;
    };
    window.setupFriend=()=>{
-     const resident=residentsAt(s.location).find(r=>residentPresent(r,s.time));
+     s.time+=(14-s.time%24+24)%24;
+     const resident=residentsAt(s.location).find(r=>residentRoutine(r,s.time).working);
      const {good}=supplyOrder(s);
      const action={type:'trade',supply:true,sell:true,good,courier:resident.id};
      s.goods[good]=2;
@@ -182,8 +185,12 @@ window.travelMap=()=>{
      s.followers.push(resident.id);
      if(play(s,action)!==s)throw Error('follower dispatched');
      s.followers.pop();
+     const lunch={...s,time:s.time-s.time%24+12};
+     if(play(lunch,action)!==lunch)throw Error('lunch dispatch');
      window.verifyDay=()=>{
-       const copy=JSON.parse(JSON.stringify(s));
+       if(saveAdventure(s,null)!=='saved')throw Error('dispatch save failed');
+       const copy=loadAdventures().find(slot=>slot.id===s.id);
+       if(!copy)throw Error('dispatch load failed');
        if(play(copy,action)!==copy)throw Error('repeat delivery');
        copy.time+=24;
        if(play(copy,action)===copy)throw Error('next day blocked');
@@ -429,6 +436,7 @@ try {
      await worker.tap();
      await worker.waitFor({state:'detached'});
      assert.deepEqual(await p.evaluate(()=>window.invoice()),[balance+gross-1,now,1]);
+     await p.locator('[data-next-shift]').waitFor();
      await p.evaluate(()=>window.verifyDay());
     }
    }

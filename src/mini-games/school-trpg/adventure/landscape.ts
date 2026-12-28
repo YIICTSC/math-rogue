@@ -89,7 +89,7 @@ export function fieldCamera(i:number,width:number,height:number){
  const shift=edge?Math.max(0,1-limit/edge):0;
  const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
  return {
-  x:p.x-clamp(dx*shift,144-width/2,width/2-144),
+  x:p.x-clamp(dx*shift,160-width/2,width/2-160),
   y:p.y-clamp(dy*shift,92-height/2,height/2-38),
  };
 }

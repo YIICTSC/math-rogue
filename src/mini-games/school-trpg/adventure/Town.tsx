@@ -744,7 +744,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <image width={1254} height={1254} href={assetUrl('sprites/frontier-quarter/codex/webp/buildkit.webp')}/>
  </svg>
  <svg x={biome==='sky'?-73:-52} y={biome==='sky'?-58:-86} width={biome==='sky'?146:104} height={biome==='sky'?73:104}
-   overflow="hidden" viewBox={postFrame<0?undefined:[postFrame%2*627,Math.floor(postFrame/2)*608,627,608].join(' ')}>
+   overflow="hidden" viewBox={postFrame<0?undefined:[postFrame%2*627,postFrame<2?-19:608,627,627].join(' ')}>
  <image data-courier={biome} width={postFrame<0?'100%':1254} height={postFrame<0?'100%':1254} role="button" tabIndex={0}
    aria-label={t(['翼の集荷所','Wingpost','つばさの しゅうかじょ'])}
    href={assetUrl('sprites/frontier-quarter/codex/webp/codex/'+postFile+'.webp')}

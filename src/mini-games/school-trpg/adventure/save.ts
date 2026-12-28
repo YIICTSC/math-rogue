@@ -112,6 +112,7 @@ function validSlot(slot: Adventure) {
     !slot.friends ||
     !Object.values(slot.friends).every((friend) => friend &&
       (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
+      (friend.dispatchDay === undefined || integer(friend.dispatchDay, 1)) &&
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
     (slot.weaponTraining !== undefined &&

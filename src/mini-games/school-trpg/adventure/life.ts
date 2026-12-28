@@ -52,6 +52,8 @@ import {
   isNight,
   missionsAt,
   residentPresent,
+  residentRoutine,
+  HOURS_PER_DAY,
   residentsAt,
   roadBetween,
   sameAddress,
@@ -132,11 +134,15 @@ export function supplyOrder(s:Adventure){
 }
 
 /** At most one parcel per local friend and day, independent of their social actions. */
-export function availableCouriers(s:Adventure){
- return residentsAt(s.location).filter(person=>{
+export function courierShifts(s:Adventure){
+ return residentsAt(s.location).flatMap(person=>{
    const friend=s.friends[person.id];
-   return friend?.trust>=4 && friend.dispatchDay!==dayAt(s.time)
-     && !s.followers.includes(person.id) && residentPresent(person,s.time);
+   if(!friend||friend.trust<4||s.followers.includes(person.id))return [];
+   for(let time=s.time;time<s.time+2*HOURS_PER_DAY;time++){
+     if(friend.dispatchDay!==dayAt(time)&&residentRoutine(person,time).working)
+       return [{person,time}];
+   }
+   return [];
  });
 }
 
@@ -765,7 +771,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         if(!action.sell||!order.unlocked||action.good!==order.good||s.goods[order.good]<1)return false;
         if(action.courier!==undefined){
           if(!order.stall)return false;
-          const worker=availableCouriers(s).find(person=>person.id===action.courier);
+          const worker=courierShifts(s).find(({person,time})=>time===s.time&&person.id===action.courier)?.person;
           if(!worker)return false;
           const net=order.price-1;
           s.goods[order.good]--;
