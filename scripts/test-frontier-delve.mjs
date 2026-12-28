@@ -160,6 +160,29 @@ window.gardenTrip=()=>{
   const delivery={type:'trade',supply:true,sell:true,good,courier:resident.id};
   const shipped=play(a,delivery);
   if(shipped===a||play(shipped,job)!==shipped)throw Error('double shift');
+  window.workshopShift=()=>{
+   const craft={type:'craft',recipe:'seed',worker:resident.id};
+   const free={...a,time:a.time+24};
+   if(play(free,craft)!==free)throw Error('missing tools');
+   for(const [cell,piece] of [[0,10000025],[4,10000030],[10,10000020],[19,10000195]])send({type:'plot',cell,piece});
+   if(play(a,craft)!==a)throw Error('craft after harvest');
+   a.time+=24;
+   a.goods.thread=2;a.goods.fish=2;a.goods.herb=3;
+   for(const recipe of ['seed','tonic','lantern','ration']){
+    const made=play(a,{...craft,recipe});
+    const manual=play(a,{type:'craft',recipe});
+    if(made===a||made.gold!==a.gold-1||made.time!==a.time||made.xp!==a.xp||made.goods[recipe]!==manual.goods[recipe]||made.goods[recipe]<=a.goods[recipe])throw Error('workshop '+recipe);
+   }
+   const empty={...a,goods:{...a.goods,grain:0}};
+   if(play(empty,craft)!==empty)throw Error('missing grain');
+   if(play(a,job)===a)throw Error('expected ripe crop');
+   window.craftDone=()=>{
+    if(play(a,job)!==a||play(a,craft)!==a)throw Error('craft shift reused');
+    return [a.time,a.xp,a.gold,a.goods.grain,a.goods.seed,a.counters.crafted];
+   };
+   render();
+   return [a.time,a.xp,a.gold-1,a.goods.grain-1,a.goods.seed+1,a.counters.crafted+1];
+  };
   const before=[a.time,a.xp,a.goods.grain+3,4,1];
   window.farmDone=()=>{
    if(play(a,delivery)!==a)throw Error('second job');
@@ -394,6 +417,13 @@ try {
   await p.evaluate(()=>{window.reclaim(6);window.reclaim(8);window.reclaim(15);window.reclaim(22);window.reclaim(4);window.reclaim(19)});
   await p.locator('[data-garden-services]').waitFor({state:'detached'});
   assert.equal((await p.evaluate(()=>window.ledger()))[3],20);
+  const workshopExpected=await p.evaluate(()=>window.workshopShift());
+  const tools=p.locator('[data-work-order="seed"]');
+  await tools.locator('summary').tap();
+  if(width===1200)await reportView('workshop-shift',p.locator('.sa-build-yard'));
+  await tools.locator('[data-craft-worker]:enabled').tap();
+  await tools.locator('[data-craft-worker]:disabled').waitFor();
+  assert.deepEqual(await p.evaluate(()=>window.craftDone()),workshopExpected);
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();
   await p.locator('[data-trail="12"]').waitFor();

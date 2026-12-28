@@ -14,6 +14,7 @@ import {
   RECIPES,
   RESIDENT_ROLES,
   STAT_IDS,
+  type Recipe,
   type Good,
   type Slot,
   type Stat,
@@ -99,7 +100,9 @@ export const nextHarvest = (s: Adventure) =>
 
 export function gardenFacilities(s:Adventure){
   const ids=new Set(ownDwelling(s)?.plot?.map(stack=>propFor(stack.at(-1)??-1)?.id));
-  return {tray:ids.has(10000056),stall:ids.has(10000040)};
+  const stations:Record<Recipe,number>={seed:10000024,tonic:10000028,ration:10000192,lantern:10000020};
+  const recipes=(Object.keys(stations) as Recipe[]).filter(id=>ids.has(stations[id]));
+  return {tray:ids.has(10000056),stall:ids.has(10000040),recipes};
 }
 
 export function marketPrice(s: Adventure, good: Good, sell: boolean) {
@@ -545,7 +548,12 @@ export function equipmentCost(s: Adventure, slot: Slot) {
       ? { ore, thread: 2 }
       : { ore: ore - 1, relic: 1 };
 }
-function craft(s: Adventure, recipe: Good | Slot) {
+export function workshopYield(s:Adventure,recipe:Recipe){
+  return 1+Number(recipe==='ration'&&hasImprovement(s,'larder'));
+}
+function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
+  const worker=workerId===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===workerId)?.person;
+  if(workerId!==undefined&&(!worker||s.gold<1||!gardenFacilities(s).recipes.includes(recipe as Recipe)))return false;
   if (SLOT_IDS.some((slot) => slot === recipe)) {
     const slot = recipe as Slot;
     if (!spendGoods(s, equipmentCost(s, slot))) return false;
@@ -560,7 +568,15 @@ function craft(s: Adventure, recipe: Good | Slot) {
     if (!Object.hasOwn(RECIPES, recipe)) return false;
     const entry = RECIPES[recipe as keyof typeof RECIPES];
     if (!spendGoods(s, entry.cost)) return false;
-    s.goods[entry.good] += 1 + Number(entry.good === 'ration' && hasImprovement(s, 'larder'));
+    const count=workshopYield(s,entry.good);
+    s.goods[entry.good]+=count;
+    if(worker){
+      s.gold--;
+      s.friends[worker.id].dispatchDay=dayAt(s.time);
+      s.counters.crafted++;
+      note(s,[worker.name[0]+'が'+GOODS[entry.good].name[0]+'を加工。×'+count+'（−1 G）',worker.name[1]+' made '+GOODS[entry.good].name[1]+' ×'+count+' (−1 G)'],'good');
+      return true;
+    }
     advance(s, 1);
     note(
       s,
@@ -844,7 +860,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'build':
       return build(s, action.mode, action.worker);
     case 'craft':
-      return craft(s, action.recipe);
+      return craft(s, action.recipe, action.worker);
     case 'fabricate':
       return fabricate(s, action.recipe);
     case 'build-improvement':

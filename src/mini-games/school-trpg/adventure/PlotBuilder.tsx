@@ -1,8 +1,9 @@
 import {BundleOrder,CourierOrders} from './CourierOrders';
-import {courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
+import {workshopYield,courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
 import React,{useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
-import {GOODS,type Text} from './content';
+import {affordable} from './state';
+import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
 import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT} from './plot';
@@ -11,7 +12,8 @@ const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','�
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
 export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
- const {tray,stall}=gardenFacilities(s);
+ const {tray,stall,recipes}=gardenFacilities(s);
+ const shifts=recipes.length?courierShifts(s):[];
  const ripe=nextHarvest(s);
  const [walker,walk]=useState<number|null>(null);
  const [cell,select]=useState(12);
@@ -41,15 +43,30 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
  </select>
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
- {(tray||stall)&&walker===null&&<div className="sa-inline" data-garden-services="">
+ {(tray||stall||recipes.length>0)&&walker===null&&<div className="sa-inline" data-garden-services="">
  <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
+ {recipes.map(recipe=>{
+  const cost:Partial<Goods>=RECIPES[recipe].cost;
+  const ready=affordable(s,cost);
+  return <details key={recipe} data-work-order={recipe}>
+   <summary>{t(GOODS[recipe].name)} ×{workshopYield(s,recipe)} · {GOOD_IDS.filter(id=>cost[id]).map(id=>t(GOODS[id].name)+' '+s.goods[id]+'/'+cost[id]).join(' · ')}</summary>
+   <div className="sa-inline">
+    <button type="button" disabled={!ready} onClick={()=>send({type:'craft',recipe})}>{t(['自分で作る','Make it myself','じぶんで つくる'])} · 1h · +5 XP</button>
+    <small>{t(['加工を頼む（収穫・配達と合わせて1人1日1回）','Ask a friend (one job per day including harvests and deliveries)','かこうを たのむ（しゅうかく・はいたつと あわせて ひとり いちにち いっかい）'])}</small>
+    {!shifts.length&&<span>{t(['町に残る友達が必要です。','Befriend a local who stays in town.','まちに のこる ともだちが ひつようです。'])}</span>}
+    {shifts.map(({person,time})=><button type="button" data-craft-worker={person.id} key={person.id} disabled={!ready||s.gold<1||time!==s.time} onClick={()=>send({type:'craft',recipe,worker:person.id})}>
+     {t(person.name)} · {time===s.time?'1 G · 0h':'+'+(time-s.time)+'h'}
+    </button>)}
+   </div>
+  </details>;
+ })}
  {tray&&<>
  <span>{t(['育苗トレー · 収穫時に穀物＋1／区画','Seedling tray · +1 grain per plot at harvest','なえどこ · ひとくかく ごとに こくもつ＋1'])}</span>
  <button type="button" data-sow="" disabled={!s.goods.seed||home.planted.length>=home.level*2} onClick={()=>send({type:'build',mode:'plant'})}>{t(['種まき','Sow','たねまき'])} · {s.goods.seed}</button>
  <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
  {ripe>0&&<details data-harvest-jobs="">
   <summary>{t(['収穫を頼む','Request harvest','しゅうかくを たのむ'])} · 1 G · 0h</summary>
-  <small>{t(['勤務中の友達に依頼。配達と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including deliveries. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はいたつと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
+  <small>{t(['勤務中の友達に依頼。加工・配達と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including deliveries. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はいたつと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
   {courierShifts(s).map(({person,time})=><button type="button" key={person.id} data-harvest-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>send({type:'build',mode:'harvest',worker:person.id})}>
    {t(person.name)} · {time===s.time?ripe:'+'+(time-s.time)+'h'}
   </button>)}
