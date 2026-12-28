@@ -21,11 +21,12 @@ export type OneBlock = {
   player: string; facing: number; improvedTool: boolean; studyDay?: number; log: Text;
   residents: Partial<Record<ResidentId, IslandResident>>;
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
-  market:IslandMarket;architecture:Architecture;
+  market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
 export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'move' | 'walk' | 'approach'; cell: string }
+  | { type:'workshop-upgrade'; upgrade:WorkshopUpgrade }
   | { type:'ticket'; material:TicketMaterial }
   | { type:'depart'; region:TravelRegion }
   | { type:'expedition-move'; cell:number }
@@ -50,6 +51,15 @@ export const FIXTURE_NAMES: Record<NonNullable<Tile['fixture']>, Text> = {
 export const FIXTURE_COST: Record<NonNullable<Tile['fixture']>, Partial<Stock>> = {
   workbench: {wood: 3, stone: 2}, chest: {plank: 2, wood: 1}, garden: {soil: 1, wood: 1}, bed: {plank:2,wood:1,stone:1}, skyshop:{plank:2,wood:2,stone:2}, dock:{plank:2,wood:1,stone:2},lookout:{plank:2,stone:2},
 };
+// Permanent, independent island upgrades. Old v6 saves without the field retain
+// the original production rates. The region unlock requires real delivered cargo.
+export const WORKSHOP_UPGRADES={
+ mill:{name:['木工の精密治具','Precision woodworking jig','もっこうの せいみつ じぐ'] as Text,region:'grove',cost:{stone:4,plank:3},effect:['木材1→板材3枚（自分で加工）','One wood → three boards (manual crafting)','もくざい1→いた3まい（じぶんで つくる）'] as Text},
+ irrigation:{name:['菜園の給水設備','Garden irrigation system','さいえんの きゅうすい せつび'] as Text,region:'coast',cost:{wood:2,stone:3,grain:2},effect:['自分で種まきした菜園の成長が4時間→2時間','Manual planting grows in 2 hours instead of 4','じぶんで まいた たねが 4じかん→2じかんで そだつ'] as Text},
+} as const;
+export type WorkshopUpgrade=keyof typeof WORKSHOP_UPGRADES;
+export const boardYield=(s:OneBlock)=>s.workshop?.mill?3:2;
+export const gardenHours=(s:OneBlock)=>s.workshop?.irrigation?2:4;
 export const TOOL_COST: Partial<Stock> = {wood: 2, stone: 3};
 export const coord = (x: number, y: number) => `${x},${y}`;
 export const xy = (cell: string) => cell.split(',').map(Number) as [number, number];
@@ -164,6 +174,13 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
   if(a.type==='market-trade'||a.type==='market-request')return marketTransition(s,a);
   if(['build-edge','remove-edge','upgrade-edge','toggle-door','designate-home','clear-home'].includes(a.type))return buildArchitecture(s,a as ArchitectureAction);
   switch (a.type) {
+    case 'workshop-upgrade': {
+      if(!Object.hasOwn(WORKSHOP_UPGRADES,a.upgrade))return s;
+      const spec=WORKSHOP_UPGRADES[a.upgrade];
+      if(!nearFixture(s,'workbench')||!s.market.known.includes(spec.region)||s.workshop?.[a.upgrade]||!canAfford(s,spec.cost))return s;
+      const n=clone(s,1);spend(n,spec.cost);n.workshop={...n.workshop,[a.upgrade]:true};
+      return note(n,a.upgrade==='mill'?['精密治具が完成！ 自分で加工する板材が3枚になった。','Precision jig complete! Manual crafting now yields three boards.','せいみつ じぐが かんせい！いたが3まい つくれる。']:['給水設備が完成！ 新しくまいた種が2時間で育つ。','Irrigation complete! Newly planted seeds mature in two hours.','きゅうすい せつびが かんせい！たねが2じかんで そだつ。']);
+    }
     case 'ticket': {
       const cost=TICKET_RECIPES[a.material];
       if(!cost||!nearFixture(s,'skyshop')||s.stock[a.material]<cost||s.tickets>=TICKET_LIMIT)return s;
@@ -283,8 +300,8 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       return note(n,a.fixture==='workbench'?['作業台が完成。板材や道具づくりが解禁された！','Workbench complete. Boards and tools are unlocked!','さぎょうだい かんせい。いたや どうぐを つくろう！'] : a.fixture==='garden'?['菜園を用意した。種をまいて育てよう。','Garden prepared. Sow a seed to grow food.','さいえんが できた。たねを まこう。'] : a.fixture==='skyshop'?['航路工房が完成。余った資材と航路券を交換できる。','Navigation workshop complete. Exchange surplus resources for flight tickets.','こうろ こうぼうが できた。ざいりょうを こうろけんに かえよう。']:a.fixture==='dock'?['空の発着桟橋が完成。地上の地域へ限定遠征ができるようになった！','The sky landing pier is ready. Limited ground expeditions are unlocked!','そらの さんばしが できた。ちじょうへ えんせいできる！']:a.fixture==='lookout'?['警戒灯が完成。星核で任意の防衛戦に挑める。','Watch beacon ready. Start an optional defense at the core.','けいかいとうが できた。ほしの かくで ぼうえいせん。']:a.fixture==='bed'?['新しい寝床を用意した。空の仲間が住める場所になった。','A new bed offers a place for someone to settle.','あたらしい ねどこ。なかまが すめる ように なった。']:['収納箱を設置した。保管上限が増えた。','Storage expands the material capacity.','しゅうのうばこで たくさん しまえる。']);
     }
     case 'make-planks': {
-      if(!nearFixture(s,'workbench')||!s.stock.wood||s.stock.plank+2>stockLimit(s))return s;
-      const n=clone(s,1); n.stock.wood--;gain(n,{plank:2});return note(n,['板材を二枚作った。','Crafted two boards.','いたを 2まい つくった。']);
+      if(!nearFixture(s,'workbench')||!s.stock.wood||s.stock.plank+boardYield(s)>stockLimit(s))return s;
+      const n=clone(s,1); n.stock.wood--;gain(n,{plank:boardYield(s)});return note(n,s.workshop?.mill?['板材を三枚作った。','Crafted three boards.','いたを3まい つくった。']:['板材を二枚作った。','Crafted two boards.','いたを 2まい つくった。']);
     }
     case 'make-tool': {
       if(!nearFixture(s,'workbench')||s.improvedTool||!canAfford(s,TOOL_COST))return s;
@@ -293,7 +310,7 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
     case 'plant': {
       const tile=s.tiles[a.cell];
       if(!tile||tile.fixture!=='garden'||tile.readyAt!==undefined||!islandNear(s,s.player,a.cell)||!s.stock.seed)return s;
-      const n=clone(s,1);n.stock.seed--;n.tiles[a.cell].readyAt=n.time+4;return note(n,['種をまいた。四時間後に収穫できる。','Seed planted. Harvest in four game hours.','たねを まいた。4じかんごに しゅうかくできる。']);
+      const n=clone(s,1);n.stock.seed--;n.tiles[a.cell].readyAt=n.time+gardenHours(s);return note(n,s.workshop?.irrigation?['種をまいた。給水設備で二時間後に収穫できる。','Seed planted. Irrigation brings a harvest in two hours.','たねを まいた。2じかんごに しゅうかくできる。']:['種をまいた。四時間後に収穫できる。','Seed planted. Harvest in four game hours.','たねを まいた。4じかんごに しゅうかくできる。']);
     }
     case 'harvest': {
       const tile=s.tiles[a.cell];
@@ -335,6 +352,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(returned<0||s.successfulTrips>returned||s.receipts.length!==Math.min(returned,RECEIPT_LIMIT)||
     s.receipts.some((r,i)=>!validReceipt(r,s.time)||r.serial!==returned-s.receipts.length+i+1||(i>0&&r.returnedAt<s.receipts[i-1].returnedAt)))return false;
   if(!validDefense(s)||!validMarket(s))return false;
+  if(s.workshop!==undefined&&(!s.workshop||Array.isArray(s.workshop)||typeof s.workshop!=='object'||Object.entries(s.workshop).some(([k,v])=>!Object.hasOwn(WORKSHOP_UPGRADES,k)||v!==true||!hasFixture(s,'workbench')||!s.market.known.includes(WORKSHOP_UPGRADES[k as WorkshopUpgrade].region))))return false;
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   return true;
 }

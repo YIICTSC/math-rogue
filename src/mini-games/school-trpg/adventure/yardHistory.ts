@@ -10,14 +10,14 @@ const MATERIALS=['timber','ore','relic'] as const;
 type Material=typeof MATERIALS[number];
 type Layers=Pick<Garden,'plot'|'terrain'|'water'|'walls'|'roomSettings'>;
 type Snapshot={layers:Layers;materials:Record<Material,number>;context:string};
-type EditAction=Extract<Action,{type:'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'}>;
+type EditAction=Extract<Action,{type:'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'|'yard-finish'}>;
 type EditKind=EditAction['type'];
 type Entry={kind:EditKind;before:Snapshot;after:Snapshot};
 type History={id:string;address:string;revision:number;entries:Entry[];cursor:number};
 const histories=new WeakMap<Adventure,History>();
 
 function isEdit(action:Action):action is EditAction{
- return action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move';
+ return action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move'||action.type==='yard-finish';
 }
 function validLayers(layers:Layers){
  return validPlot(layers.plot)&&validTerrain(layers.terrain,layers.plot)&&validWater(layers.water,layers.plot)&&validWalls(layers.walls,layers)&&validRoomSettings(layers.roomSettings,layers);

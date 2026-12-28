@@ -1,4 +1,5 @@
 import { BIOMES, FOES, regionalWardenIndex, type Biome, type Text } from './content';
+import {validResearch,type ResearchRecord} from './combatResearch';
 import type { GuardianTrophyRecord } from './guardianTrophies';
 import { ROUTE_BY_ID } from './journeyContent';
 import { MEALS, type MealId } from './provisions';
@@ -35,6 +36,7 @@ export type Journey = {
   relic: Biome | null;
   guardianTrophies?:Partial<Record<Biome,GuardianTrophyRecord>>;
   guardianRelic?:Biome|null;
+  combatResearch?:ResearchRecord;
   formation: Formation;
   bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
@@ -89,6 +91,7 @@ export function validJourney(
         (record.method==='fight'?(journey.bestiary[record.template]?.victories??0)>0:(journey.bestiary[record.template]?.accords??0)>0)))) &&
     (journey.guardianRelic===undefined||journey.guardianRelic===null||
       (journey.relic===null&&Object.hasOwn(BIOMES,journey.guardianRelic)&&!!journey.guardianTrophies?.[journey.guardianRelic])) &&
+    (journey.combatResearch===undefined||validResearch(journey.combatResearch,id=>(journey.bestiary[id]?.victories??0)>0)) &&
     Object.hasOwn(FORMATIONS, journey.formation) &&
     Object.entries(journey.expeditions).every(([id, entry]) => Object.hasOwn(ROUTE_BY_ID, id) &&
       entry && integer(entry.clears, 1) && integer(entry.best, 1, EXPEDITION_MAX_RANK)) &&

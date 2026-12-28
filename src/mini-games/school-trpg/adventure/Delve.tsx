@@ -1,3 +1,4 @@
+import {CombatResearchPanel} from './CombatResearchPanel';
 import QuarterSurvey from './QuarterSurvey';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -841,6 +842,7 @@ export default function DelveView({
                 {t(['仲間', 'Party', 'なかま'])} · {s.followers.length + 1}/{MAX_PARTY_SIZE}
               </h3>
               <CombatParty s={s} t={t} showStats={statsFromMenu} />
+              <CombatResearchPanel s={s} t={t}/>
               <div className="sa-inline">
                 {!manual && (
                   <button

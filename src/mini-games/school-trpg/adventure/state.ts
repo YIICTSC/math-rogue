@@ -23,6 +23,7 @@ import { newFieldwork, type Fieldwork } from './fieldworkState';
 import { ADDRESS_NAMES, DISCIPLINES, ENCOUNTER_RULES, type AddressName, type Discipline, type MealTrigger, type RunKind } from './frontierContent';
 import { fieldCheck, fieldCondition, fieldRecipe, mealTrigger, newFrontier, runSeed, thirst, validFieldRules, type Frontier, type FrontierRules } from './frontierState';
 import type { FieldOperation } from './frontierActions';
+import type { BattleResearch } from './combatResearch';
 import type { TechniqueId } from './battleTechniques';
 import type { Tactics } from './fieldTactics';
 import { newJourney, relicPower, type Formation, type Journey } from './journeyState';
@@ -134,6 +135,7 @@ export type Encounter = {
   cell: number;
   guardian: boolean;
   guardianCountered?:true;
+  research?:BattleResearch;
   bound: boolean;
   turn: number;
   enemies: Enemy[];
@@ -204,6 +206,7 @@ export type Adventure = {
   friends: Record<string, Friend>;
   followers: string[];
   townWork: Record<string, number>;
+  festivalHistory?: import('./festival').FestivalHistory;
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
@@ -281,6 +284,7 @@ export type Action =
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'yard-expand' }
+  | { type: 'yard-finish'; target:import('./plot').FinishTarget; material:number; revision:number }
   | { type: 'yard-move'; source:number; target:number; direction:number; piece:number; revision:number }
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
@@ -289,6 +293,7 @@ export type Action =
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
+  | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
@@ -313,6 +318,7 @@ export type Action =
   | import('./traveler').TravelerAction
   | { type: 'leave-traveler' }
   | import('./shelter').ShelterAction
+  | import('./cacheTrail').CacheAction
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
