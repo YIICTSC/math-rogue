@@ -1569,4 +1569,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：隣接する味方の空きレーンへ移動して攻撃可能になる（左右が空いていれば左優先、遠い空き枠には移動しない）。自分のSPが相手より多く、移動できず元のレーンに自身が残っていればシールド2（移動成功時は盾が追従しない）。",
     en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Move to an adjacent empty allied lane and become ready to attack (left first if both are free; cannot jump across an occupied lane). If your SP exceeds the opponent’s and this unit remains in its original lane because it could not move, give it 2 shield (the shield does not follow successful movement).",
   },
+  MTCG_HIGH_SCHOOL_ENEMY_038: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ左から最初の敵サポートの耐久を1減らす。自分のライフが10以下なら自身にシールド1。",
+    en: "After a successful direct attack, restore 1 Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, reduce the durability of the leftmost enemy Support by 1. If your Life is 10 or lower, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_047: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のライフが10以下なら左から最初の敵ユニットを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your Life is 10 or lower, stun the leftmost enemy unit, preventing attacks for the remainder of the current enemy turn, if applicable, and during its next turn. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_053: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：敵ユニットがいる場合、左から最初の敵サポートの耐久を1減らす。自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If an enemy unit is present, reduce the durability of the leftmost enemy Support by 1. If your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_058: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら左から最初の敵ユニットに1ダメージ。自分のライフが10以下ならカードを1枚引く（手札上限9枚）。",
+    en: "After a successful direct attack, restore 1 Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, deal 1 damage to the leftmost enemy unit. If your Life is 10 or lower, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_066: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む左から最初の味方ユニットにシールド1。自分のSPが相手より多ければ左から最初の敵ユニットを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Give the leftmost allied unit, possibly this one, 1 shield. If your SP exceeds the opponent’s, stun the leftmost enemy unit, preventing attacks for the remainder of the current enemy turn, if applicable, and during its next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_072: {
+    jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら自身にシールド1。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, give this unit 1 shield. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_073: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵ユニットすべてに1ダメージ。自分のライフが10以下なら自身の最大体力と現在体力+1（次に行動できる自分のターンまで）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, deal 1 damage to all enemy units. If your Life is 10 or lower, gain +1 maximum and current Health for the next available own-turn action window.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_084: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵サポートすべての耐久を1減らす。中央レーンなら自身にシールド1。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, reduce the durability of all enemy Supports by 1. In the center lane, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_093: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら正面の敵ユニットに1ダメージを与え、実際に体力ダメージが通れば自分のライフを1回復（上限20）。自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, deal 1 damage to the opposing unit in that lane and restore 1 of your Life if actual Health damage is dealt (maximum 20). If your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_103: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵ユニットすべてを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。自分のライフが10以下なら相手ライフを1減らし、減らせたら自分のライフを1回復（上限20）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, stun all enemy units, preventing attacks for the remainder of the current enemy turn, if applicable, and during the next enemy turn. If your Life is 10 or lower, reduce enemy Life by 1 and restore 1 of your Life if it was reduced (maximum 20).",
+  },
 };
