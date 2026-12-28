@@ -133,6 +133,26 @@ export function supplyOrder(s:Adventure){
    unlocked:!!s.exploredLandmarks[addressKey(s.location)]};
 }
 
+// Each pair goes with the local specialty. Alternate the request at midnight.
+const extras:Record<keyof typeof BIOMES,[Good,Good]>={
+ academy:['fish','herb'], grove:['timber','grain'], coast:['timber','herb'],
+ alpine:['ore','grain'], ember:['timber','fish'], sky:['herb','fish'],
+};
+export function dailyBundle(s:Adventure){
+ const key=addressKey(s.location);
+ const day=dayAt(s.time);
+ const id=key+'/board/'+day+'/wingpost';
+ const order=supplyOrder(s);
+ const extra=extras[townAt(s.location).biome][(day+hash(key))%2];
+ return {...order,id,extra,claimed:s.fulfilled.includes(id),price:order.price+marketPrice(s,extra,true)+3};
+}
+
+function recordBoardJob(s:Adventure,id:string){
+ const today='/board/'+dayAt(s.time)+'/';
+ s.fulfilled.unshift(id);
+ s.fulfilled=s.fulfilled.filter(key=>key.includes(today));
+}
+
 /** At most one parcel per local friend and day, independent of their social actions. */
 export function courierShifts(s:Adventure){
  return residentsAt(s.location).flatMap(person=>{
@@ -439,9 +459,7 @@ export function claimMission(s: Adventure) {
     mission.reward + (s.character.calling === 'captain' && mission.kind === 'delivery' ? 10 : 0);
   s.gold += coins;
   s.counters.contracts++;
-  s.fulfilled.unshift(mission.id);
-  // The board only offers today's jobs, so completed jobs from past days need not be retained.
-  s.fulfilled = s.fulfilled.filter((id) => id.includes('/board/' + dayAt(s.time) + '/'));
+  recordBoardJob(s,mission.id);
   s.mission = null;
   changeStanding(s, townAt(mission.from).biome, 1);
   awardExperience(s, 12);
@@ -765,30 +783,32 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'trade': {
       if (!Object.hasOwn(GOODS, action.good)) return false;
-      if(action.courier!==undefined&&!action.supply)return false;
+      if(!action.supply&&(action.courier!==undefined||action.bundleId!==undefined))return false;
       if(action.supply){
-        const order=supplyOrder(s);
-        if(!action.sell||!order.unlocked||action.good!==order.good||s.goods[order.good]<1)return false;
-        if(action.courier!==undefined){
-          if(!order.stall)return false;
-          const worker=courierShifts(s).find(({person,time})=>time===s.time&&person.id===action.courier)?.person;
-          if(!worker)return false;
-          const net=order.price-1;
-          s.goods[order.good]--;
-          s.gold+=net;
-          s.counters.trades++;
+        const bundle=action.bundleId===undefined?null:dailyBundle(s);
+        if(bundle&&(bundle.id!==action.bundleId||bundle.claimed))return false;
+        const order=bundle??supplyOrder(s);
+        if(!action.sell||!order.unlocked||action.good!==order.good)return false;
+        const worker=action.courier===undefined?null:courierShifts(s).find(
+          ({person,time})=>time===s.time&&person.id===action.courier
+        )?.person;
+        if(action.courier!==undefined&&(!order.stall||!worker))return false;
+        const cost=bundle?{[order.good]:1,[bundle.extra]:1}:{[order.good]:1};
+        if(!spendGoods(s,cost))return false;
+        if(bundle)recordBoardJob(s,bundle.id);
+        const net=order.price-Number(!!worker);
+        s.gold+=net;
+        s.counters.trades++;
+        if(worker){
           s.friends[worker.id].dispatchDay=dayAt(s.time);
           note(s,[
             worker.name[0]+'が'+order.name[0]+'へ納品。手数料を引いて +'+net+' G',
             worker.name[1]+' delivered to '+order.name[1]+'. After fees: +'+net+' G',
           ],'good');
-          return true;
+        }else{
+          advance(s,order.hours);
+          note(s,[order.name[0]+'へ納品。+'+net+' G','Delivered to '+order.name[1]+'. +'+net+' G'],'good');
         }
-        s.goods[order.good]--;
-        s.gold+=order.price;
-        s.counters.trades++;
-        advance(s,order.hours);
-        note(s,[order.name[0]+'へ納品。+'+order.price+' G','Delivered to '+order.name[1]+'. +'+order.price+' G'],'good');
         return true;
       }
       const price = marketPrice(s, action.good, action.sell);

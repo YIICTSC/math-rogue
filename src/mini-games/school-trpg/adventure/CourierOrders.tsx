@@ -1,6 +1,6 @@
 import React from 'react';
 import { GOODS } from './content';
-import { courierShifts, supplyOrder } from './life';
+import { courierShifts, dailyBundle, supplyOrder } from './life';
 import { dayAt, hourAt } from './world';
 import type { Adventure } from './state';
 import type { Local, Send } from './ui';
@@ -20,5 +20,28 @@ export function CourierOrders({s,t,send}:{s:Adventure;t:Local;send:Send}){
    </button>)}
    {!workers.length&&<small>{t(['同行していない町の友達が必要です。','Befriend a local who is not following you.','まちに のこる ともだちが ひつようです。'])}</small>}
   </div>
+ </details>;
+}
+
+export function BundleOrder({s,t,send,atStall=false}:{s:Adventure;t:Local;send:Send;atStall?:boolean}){
+ const order=dailyBundle(s);
+ if(!order.unlocked||(atStall&&!order.stall))return null;
+ const {id,good,extra,price,hours,claimed}=order;
+ const workers=order.stall?courierShifts(s).filter(w=>w.time===s.time):[];
+ const ready=s.goods[good]>0&&s.goods[extra]>0;
+ const ship=(courier?:string)=>send({type:'trade',sell:true,supply:true,good,bundleId:id,courier});
+ return <details data-bundle="">
+  <summary>{t(['本日のセット注文','Daily bundle','きょうの セットちゅうもん'])} · {claimed?t(['納品済み','Delivered','とどけたよ']):t(GOODS[good].name)+' + '+t(GOODS[extra].name)}</summary>
+  {claimed?<small>{t(['次の注文は午前0時に届きます。','New order at midnight.','つぎの ちゅうもんは ごぜん0じです。'])}</small>:
+   <div className="sa-inline">
+    <span>{t(order.name)} · {t(GOODS[good].name)} {s.goods[good]}/1 · {t(GOODS[extra].name)} {s.goods[extra]}/1</span>
+    {!atStall&&<button type="button" data-daily-order={price} disabled={!ready} onClick={()=>ship()}>
+     {t(['まとめて納品','Deliver both','まとめて とどける'])} · +{price} G · {hours}h
+    </button>}
+    {workers.map(({person})=><button type="button" key={person.id} data-bundle-worker={person.id} disabled={!ready} onClick={()=>ship(person.id)}>
+     {t(person.name)} · +{price-1} G · 0h
+    </button>)}
+    {atStall&&!workers.length&&<small>{t(['配達の勤務予定を確認しよう。','Check courier hours.','はいたつの じかんを みよう。'])}</small>}
+   </div>}
  </details>;
 }

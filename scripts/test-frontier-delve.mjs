@@ -66,7 +66,7 @@ for(const [region,{trees,pond,road}] of Object.entries(trails)){
  if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
-import {supplyOrder,marketPrice} from './life';
+import {dailyBundle,supplyOrder,marketPrice} from './life';
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot,footprint,owner} from './plot';
 import {WorldMap} from './Town';
@@ -196,6 +196,47 @@ window.travelMap=()=>{
        if(play(copy,action)===copy)throw Error('next day blocked');
      };
      render();
+   };
+   window.stockBundle=()=>{
+     s.time+=(9-s.time%24+24)%24;
+     const {id,good,extra,price,hours}=dailyBundle(s);
+     if(extra===good)throw Error('duplicated bundle material');
+     const action={type:'trade',good,supply:true,sell:true,bundleId:id};
+     s.goods[good]=2;s.goods[extra]=0;
+     if(play(s,action)!==s)throw Error('missing second item');
+     s.goods[extra]=2;
+     if(play(s,{...action,bundleId:'wrong'})!==s)throw Error('wrong order');
+     window.bundleReceipt=()=>[s.gold,s.time,s.goods[good],s.goods[extra],dailyBundle(s).claimed];
+     window.checkBundle=()=>{
+       if(play(s,action)!==s)throw Error('repeat bundle');
+       if(region==='academy'){
+         const slot={...s,id:'bundle-test'};
+         if(saveAdventure(slot,null)!=='saved')throw Error('bundle save');
+         const restored=loadAdventures().find(v=>v.id===slot.id);
+         if(!restored||play(restored,action)!==restored)throw Error('repeat after restore');
+         const origin=restored.location;
+         let other={...origin};
+         do{other.x++}while(other.x<1000&&townAt(other).biome!==region);
+         if(townAt(other).biome!==region)throw Error('second town');
+         restored.location=other;
+         restored.knownTowns[addressKey(other)]=other;
+         restored.exploredLandmarks[addressKey(other)]=true;
+         const b=dailyBundle(restored);
+         restored.goods[b.extra]=3;restored.goods[b.good]=3;
+         const next=play(restored,{...action,bundleId:b.id});
+         if(next===restored)throw Error('other town blocked');
+         next.location=origin;
+         if(play(next,action)!==next)throw Error('first town reset');
+       }
+       s.time+=24;
+       if(play(s,action)!==s)throw Error('stale order');
+       const tomorrow=dailyBundle(s);
+       if(tomorrow.extra===extra||tomorrow.claimed)throw Error('daily rotation');
+       s.goods[tomorrow.extra]=1;
+       render();
+     };
+     render();
+     return [s.gold,s.time,price,hours];
    };
    window.stockOrder=()=>{
      s.exploredLandmarks[addressKey(s.location)]=true;
@@ -440,6 +481,16 @@ try {
      await p.evaluate(()=>window.verifyDay());
     }
    }
+   const [balance,start,amount,hours]=await p.evaluate(()=>window.stockBundle());
+   await p.locator('[data-bundle] summary').tap();
+   const daily=p.locator('[data-daily-order]');
+   assert.equal(Number(await daily.getAttribute('data-daily-order')),amount);
+   if(region==='sky')await reportView('daily',p.locator('[data-trail]').locator('..'));
+   await daily.tap();
+   await daily.waitFor({state:'detached'});
+   assert.deepEqual(await p.evaluate(()=>window.bundleReceipt()),[balance+amount,start+hours,1,1,true]);
+   await p.evaluate(()=>window.checkBundle());
+   await p.locator('[data-daily-order]:enabled').waitFor();
    await p.locator('[data-center-trail]').tap();
    await p.locator('[data-trail="12"]').waitFor({timeout:20000});
    await p.locator('[data-leave-trail]').tap();

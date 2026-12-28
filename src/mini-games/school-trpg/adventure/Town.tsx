@@ -1,4 +1,4 @@
-import {CourierOrders} from './CourierOrders';
+import {BundleOrder,CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
@@ -590,6 +590,16 @@ function useFieldPinch(zoom:React.Dispatch<React.SetStateAction<number>>){
   }};
 }
 
+// Keep the hit targets mounted across steps, including all 625 in overview.
+const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
+ i:number;enabled:boolean;near:boolean;onPath:boolean;label:string;
+}){
+ const {x,y}=fieldPoint(i),at=grid(i);
+ return <polygon data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
+ fill={onPath?'#ffcb6080':enabled&&near?'#fff8bf33':'transparent'} stroke={enabled&&(near||onPath)?'#fff5ae':'transparent'}
+ role="button" aria-disabled={!enabled} tabIndex={enabled&&near?0:-1} aria-label={label+' '+(at.x-2)+','+(at.y-2)}/>;
+});
+
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
  const [cell,move]=useState(event?2:12);
  const [prior,report]=useState<Goods|null>(null);
@@ -608,9 +618,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const width=[480,740,1210,2400][scale],height=width*.61;
  const focus=scale===3?point(12):fieldCamera(cell,width,height);
  const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
- const cells=field.cells.filter(inView);
+ const cells=scale===3?field.cells:field.cells.filter(inView);
  const {trees,pond}=field;
- const adjacent=(i:number)=>neighbors(cell).includes(i);
+ const around=neighbors(cell),adjacent=(i:number)=>around.includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
  const [walkSheet,setWalkSheet]=useState(false);
@@ -671,6 +681,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
+ const pathCells=new Set(route);
+ const moveLabel=t(['移動','Move','いどう']);
+ const activateStep=(e:React.MouseEvent<SVGGElement>|React.KeyboardEvent<SVGGElement>)=>{
+   if('key' in e&&e.key!=='Enter'&&e.key!==' ')return;
+   const tile=e.target as SVGElement;
+   const id=tile.getAttribute('data-step');
+   if(id===null||tile.getAttribute('aria-disabled')==='true')return;
+   if('key' in e)e.preventDefault();
+   walkTo(Number(id));
+ };
  const distanceToSite=route.at(-1)===site.tile?route.length:field.path(cell,site.tile).length;
  const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
@@ -693,7 +713,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
  {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
  {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
- {cell===site.tile&&!route.length&&<CourierOrders s={s} send={send} t={t}/>}
+ {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>
@@ -712,14 +732,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <path d={field.water} fill="none" stroke="#79c9bd" strokeOpacity=".35" strokeWidth={9} strokeLinejoin="round"/>
  <path d={field.water} fill="url(#trail-4)" stroke="url(#trail-4)" strokeWidth={1}/>
  </g>
- {cells.map(i=>{
- const {x,y}=point(i);
- const enabled=(cell!==i||route.length>0)&&field.available(i);
- return <polygon key={i} data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
- fill={route.includes(i)?'#ffcb6080':enabled&&adjacent(i)?'#fff8bf33':'transparent'} stroke={enabled&&(adjacent(i)||route.includes(i))?'#fff5ae':'transparent'}
- role="button" aria-disabled={!enabled} tabIndex={enabled&&adjacent(i)?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(grid(i).x-2)+','+(grid(i).y-2)}
- onClick={()=>{if(enabled){walkTo(i)}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();walkTo(i)}}}/>
- })}
+ <g onClick={activateStep} onKeyDown={activateStep}>
+  {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)}
+    near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
+ </g>
  {[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
  const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;

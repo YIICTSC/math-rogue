@@ -239,3 +239,6 @@ CI 52213065331 (debc7d67) で4画面・6地域の調査と納品、型・英語�
 検査 scripts/test-frontier-delve.mjs の森林で通常2h→露店1h→撤去2h、信頼・同行制限、依頼後の再送と翌日。調査済み・在庫・友好度を検証用に設定。次は勤務予定と納品先の案内、複数地域の拠点経営。
 
 CI [52230956973](https://github.com/YIICTSC/math-rogue/actions/runs/52230956973) (9c08e138) 成功。Chromium 4画面、PCで6地域、勤務外と昼休み・低信頼・同行制限、saveAdventure→loadAdventures同日再送拒否、翌日依頼可。次回勤務表示、露店設置・撤去 2h→1h→2h。型・英語監査・Web・server・素材検査成功。端末実機未測定。[配達実画面](views/dispatch.jpg)／[学園](views/post-academy.jpg)・[森](views/post-grove.jpg)・[浜](views/post-coast.jpg)・[峠](views/post-alpine.jpg)・[谷](views/post-ember.jpg)・[空港](views/post-sky.jpg)。次は地域別の注文と広域移動の負荷軽減。
+
+## 町のセット注文と全景移動
+調査済みの集荷所で、特産品と日替わりのもう1品を各1個まとめて納品。各売値の合計に7G加算。露店の時短・住民の配達枠と手数料を共用。町ごとに1日1回、受注時刻で判定。既存掲示板の fulfilled に専用IDを保存するため旧セーブに新規必須項目なし。通常の納品は継続可能。全景の625マスは変更のあった移動ボタンだけ再描画し、移動経路の検索はSetで共有。scripts/test-frontier-delve.mjs で6地域のセット、不足・再送・別の町・保存読込・日替わりと古い注文IDを検証。次は住民の仕事を農園・工房へ拡張し、屋外の地域差と建築の連携を進める。
