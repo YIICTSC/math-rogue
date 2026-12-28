@@ -11,7 +11,7 @@ import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cro
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE} from './plot';
+import {layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -1233,6 +1233,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'terrain': {
       const home=ownDwelling(s);
       return Boolean(home && editTerrain(home,action.cell,action.radius,action.mode));
+    }
+    case 'yard-floor-area': {
+      const home=ownDwelling(s);
+      return Boolean(home&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&action.revision===s.revision&&layFloorArea(home,s.goods,action.from,action.to,action.material));
     }
     case 'plot': {
       const home=ownDwelling(s);

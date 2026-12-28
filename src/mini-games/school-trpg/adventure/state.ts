@@ -83,6 +83,8 @@ export type Journal = {
   dayHour: number;
   tone: 'story' | 'good' | 'risk';
   check?: Check;
+  category?: import('./journalRecords').JournalCategory;
+  eventId?: string;
 };
 export type Check = {
   stat: Stat;
@@ -225,6 +227,8 @@ export type Adventure = {
   floors: Record<string, DungeonRecord>;
   deepest: Record<string, number>;
   delve: Delve | null;
+  regionExpedition?: import('./expeditionRegions').RegionTrip;
+  regionHistory?: import('./expeditionRegions').RegionHistory;
   surfaceTrip?: import('./outdoor').SurfaceTrip;
   surfaceClears?: Record<string, number>;
   landmarkTrail?: import('./landmarks').LandmarkTrail;
@@ -291,6 +295,7 @@ export type Action =
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
+  | { type: 'yard-floor-area'; from:number; to:number; material:number; revision:number }
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
@@ -339,6 +344,7 @@ export type Action =
   | import('./cacheTrail').CacheAction
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
+  | import('./expeditionRegions').RegionAction
   | import('./subregions').SubregionAction
   | import('./trailFreight').FreightAction
   | { type: 'leave-shelter' }

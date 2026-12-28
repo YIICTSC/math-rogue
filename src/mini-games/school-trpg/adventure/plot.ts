@@ -140,7 +140,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000076,file:'codex/cx-000034',name:['苔むす石の日時計','Mossy stone sundial','こけむす いしの ひどけい'],size:105,cost:3,resource:'ore',anchorByDirection:[[.53,.80],[.47,.80],[.52,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]},
  {id:20000080,file:'codex/cx-000035',name:['瑠璃色のアジサイ','Azure hydrangea','るりいろの アジサイ'],size:100,cost:2,anchorByDirection:[[.51,.77],[.49,.77],[.51,.73],[.49,.73]],span:[1,1],order:[0,1,2,3]},
  {id:20000084,file:'codex/cx-000036',name:['石英の苔岩','Quartz moss boulders','せきえいの こけいわ'],size:104,cost:2,resource:'ore',anchorByDirection:[[.53,.70],[.48,.70],[.53,.67],[.48,.67]],span:[1,1],order:[0,1,2,3]},
- {id:20000088,file:'codex/cx-000037',name:['金花のウチワサボテン','Golden prickly pear','きんかの ウチワサボテン'],size:94,cost:2,anchorByDirection:[[.51,.80],[.47,.80],[.50,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]}
+ {id:20000088,file:'codex/cx-000037',name:['金花のウチワサボテン','Golden prickly pear','きんかの ウチワサボテン'],size:94,cost:2,anchorByDirection:[[.51,.80],[.47,.80],[.50,.77],[.47,.77]],span:[1,1],order:[0,1,2,3]},
+ {id:20000092,file:'codex/cx-000038',name:['銅の雨量計','Copper rain gauge','どうの うりょうけい'],size:100,cost:3,resource:'ore',anchorByDirection:[[.5,.88],[.5,.88],[.53,.88],[.48,.88]],span:[1,1],order:[0,1,2,3]},
+ {id:20000096,file:'codex/cx-000039',name:['赤瓦の村鐘','Red-tiled village bell','あかがわらの むらがね'],size:109,cost:4,anchorByDirection:[[.5,.85],[.50,.85],[.52,.84],[.48,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000100,file:'codex/cx-000040',name:['木枠の庭ハンモック','Garden frame hammock','きわくの にわハンモック'],size:145,cost:5,anchorByDirection:[[.52,.80],[.48,.80],[.52,.76],[.48,.76]],span:[2,1],order:[0,1,3,2]},
+ {id:20000104,file:'codex/cx-000041',name:['足踏みの糸紡ぎ車','Treadle spinning wheel','あしぶみの いとつむぎぐるま'],size:104,cost:4,anchorByDirection:[[.48,.87],[.52,.87],[.50,.85],[.50,.85]],span:[1,1],order:[0,1,2,3]},
+ {id:20000108,file:'codex/cx-000042',name:['瑠璃金の給水壺','Lapis-and-gold water urn','るりきんの きゅうすいつぼ'],size:98,cost:3,resource:'ore',anchorByDirection:[[.52,.87],[.48,.87],[.5,.87],[.5,.87]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -489,6 +494,40 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   }
   home.plot=plot;
   return true;
+}
+
+// Two opposite corners define a contiguous floor rectangle. Preview and commit
+// share this validator; nothing is reclaimed, skipped or partially charged.
+export type FloorAreaIssue='invalid'|'occupied'|'water'|'uneven'|'wall'|'materials';
+export function floorAreaPreview(home:Garden,goods:Goods,from:number,to:number,material:number){
+ const side=yardSide(home.plot);
+ if(!validCell(from,side)||!validCell(to,side)||!Number.isInteger(material)||material<0||material>3||
+  !validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||
+  !validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
+ const a=cellXY(from),b=cellXY(to),width=Math.abs(a.x-b.x)+1,height=Math.abs(a.y-b.y)+1;
+ const cells=Array.from({length:width*height},(_,i)=>cellAt(Math.min(a.x,b.x)+i%width,Math.min(a.y,b.y)+Math.floor(i/width),side));
+ const piece=material*4,resource=resourceOf(piece),cost=costOf(piece)*cells.length;
+ const issues=new Map<number,FloorAreaIssue>();
+ const plot=home.plot?.map(stack=>stack.slice())??Array.from({length:side**2},():number[]=>[]);
+ for(const i of cells){
+  if(plot[i].length||owner(home.plot,i)>=0)issues.set(i,'occupied');
+  else if(waterDepth(home.water,i)>0)issues.set(i,'water');
+  else if(terrainLevel(home.terrain,i)!==terrainLevel(home.terrain,from))issues.set(i,'uneven');
+  else if(touchesWall(home.walls,i,side)||!fits(home.plot,i,piece,home.terrain,home.water,home.walls))issues.set(i,'wall');
+  else plot[i].push(piece);
+ }
+ const next={...home,plot};
+ const issue:FloorAreaIssue|undefined=issues.values().next().value??
+   (!validPlot(plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next)?'invalid':
+    !Number.isSafeInteger(goods[resource])||goods[resource]<cost?'materials':undefined);
+ return {cells,width,height,piece,resource,cost,issues,issue,plot};
+}
+export function layFloorArea(home:Garden,goods:Goods,from:number,to:number,material:number){
+ const plan=floorAreaPreview(home,goods,from,to,material);
+ if(!plan||plan.issue)return false;
+ home.plot=plan.plot;
+ goods[plan.resource]-=plan.cost;
+ return true;
 }
 
 export function canReclaimPlot(home:Garden,goods:Goods,cell:number){return editPlot({...home},{...goods},cell,null);}

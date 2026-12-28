@@ -1,3 +1,5 @@
+import {RegionDepartureButton} from './RegionExpedition';
+import {trailScenery} from './trailScenery';
 import {WorkshopCatalog} from './WorkshopCatalog';
 import {FacilityAccounts} from './StallEconomy';
 import {TownDaybook} from './TownDaybookView';
@@ -327,6 +329,7 @@ export function TownOverview({
         {showResidents&&<button type="button" data-town-visit onClick={showResidents}>
           <MapPin size={19}/>{t(['町を訪ねる','Visit the town','まちを たずねる'])}
         </button>}
+        <RegionDepartureButton s={s} t={t} send={send}/>
         <button type="button" onClick={declare}>
           <Sparkles size={19} />
           {t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}
@@ -921,18 +924,18 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   </g>;
  }
  const i=entry.cell,{x,y}=point(i),hero=entry.kind==='hero';
- const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
- const size=hero?82:prop===73?58:prop===75?84:106;
- const anchor=prop===69 ? 0.861 : prop===73 ? 0.734 : prop===71 ? 0.797 : prop ? 0.781 : null;
- const dir=hero?face:i%4;
+ const decor=trailScenery(biome,s.location.x,s.location.y,i);
+ const size=hero?82:decor.size;
+ const dir=hero?face:decor.frame;
+ const heroAnchor=biome==='alpine'?.861:biome==='sky'?.797:biome==='coast'||biome==='ember'?.781:biome==='grove'&&(i===19||i>=25&&i%5===0)?.734:null;
  return <g key={hero?'player':i} data-trail-actor-depth={y} data-trail-actor={hero?'hero':'terrain'} style={{transform:'translate('+x+'px,'+y+'px)',transition:hero&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
- <svg x={-size/2} y={anchor?-size*anchor:-size+11} width={size} height={size} overflow="hidden" pointerEvents="none"
+ <svg data-trail-scenery={hero?undefined:decor.id} x={hero?-size/2:-size*decor.anchorX} y={hero?(heroAnchor?-size*heroAnchor:-size+11):-size*decor.anchorY} width={size} height={size} overflow="hidden" pointerEvents="none"
  opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:!hero&&huntMembers.some(m=>y>point(m.cell).y&&y-point(m.cell).y<86&&Math.abs(x-point(m.cell).x)<45)?0.45:1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  {hero&&<image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
    x={dir%2-stride} y={Math.floor(dir/2)-dir} width={4} height={4}
    href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
- <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
+ <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'codex/webp/'+decor.file+'.webp'))}/>
  </svg></g>})}
  {ecologySpot&&inView(ecologySpot.cell)&&<g data-ecology-marker={biome} data-ecology-tile={ecologySpot.cell} role="button" tabIndex={0}
     aria-label={t(ecologySpot.resource.name)} transform={'translate('+point(ecologySpot.cell).x+' '+point(ecologySpot.cell).y+')'} style={{cursor:'pointer'}}
@@ -1412,6 +1415,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
           )}
         </div>
         <div className="sa-inline">
+          <RegionDepartureButton s={s} t={t} send={send}/>
           <button type="button" onClick={() => setPanel('roads')}>
             {t(['街道と目印', 'Roads and notes', 'かいどうと めじるし'])}
           </button>

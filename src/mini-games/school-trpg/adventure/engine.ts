@@ -1,3 +1,5 @@
+import { annotateJournal } from './journalRecords';
+import {applyRegion} from './expeditionRegions';
 import {applyTrailFreight,expireFreights} from './trailFreight';
 import {applyRareHarvest} from './rareHarvest';
 import {applySubregion} from './subregions';
@@ -25,10 +27,19 @@ import { finishDefeat, note, type Action, type Adventure } from './state';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
-  if (state.fallenAt !== null) return state;
+  if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
   const next = structuredClone(state);
+  const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'region-enter':
+    case 'region-step':
+    case 'region-gather':
+    case 'region-rest':
+    case 'region-refill':
+    case 'region-return':
+      changed=applyRegion(next,action);
+      break;
     case 'yard-undo':
     case 'yard-redo':
       changed = restoreYardEdit(state,next,action);
@@ -153,7 +164,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
           : applyTownAction(next, action);
   }
   if (!changed) return state;
-  finishDefeat(next);
+  if(finishDefeat(next))delete next.regionExpedition;
   expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);
   if(state.delve?.surface && state.surfaceTrip && !next.delve)
     delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];
@@ -176,6 +187,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     'You learned ' + learned.map((tech) => tech.name[1]).join(', ') + '.',
     learned.map((tech) => tech.name[2] ?? tech.name[0]).join('、') + 'を おぼえた。',
   ], 'good');
+  annotateJournal(state,next,priorJournal,action);
   next.revision++;
   advanceYardHistory(state,next,action);
   return next;

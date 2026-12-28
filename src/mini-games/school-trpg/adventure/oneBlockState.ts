@@ -24,7 +24,7 @@ export type OneBlock = {
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
-  bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[]};
+  bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[];staffed?:{day:number;batches:number;resident:ResidentId}};
   compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
   freight?:{sent:number;delivered:number;expanded?:true;pending?:{region:TravelRegion;readyAt:number;loads?:2}};
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
@@ -38,7 +38,7 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type:'expedition-collect' | 'expedition-return' }
   | { type: 'invite' | 'talk' | 'gift'; id: ResidentId }
   | { type: 'commission'; id: ResidentId; job: IslandJob; cell?: string; provision?:boolean }
-  | { type:'work-plan'; id:ResidentId; payment:'grain'|'provision'|'off' }
+  | { type:'work-plan'; id:ResidentId; payment:ResidentWorkPlan|'off' }
   | { type: 'lesson'; correct: number }
   | { type: 'gather-many' }
   | { type: 'gather' | 'rest' | 'eat' | 'make-planks' | 'make-tool' | 'bake-provisions' | 'eat-provision' | 'start-compost' | 'collect-compost' | 'freight-collect' }
@@ -155,8 +155,11 @@ const RESIDENT_TALK:Record<ResidentId,Text[]>={
   ],
 };
 export const RESIDENT_IDS = Object.keys(ISLAND_RESIDENTS) as ResidentId[];
-export type IslandJob = 'harvest'|'plant'|'boards';
-export type IslandResident = {bed:string;joinedAt?:number;trust:number;talkDay?:number;giftDay?:number;workDay?:number;workCount:number;workPlan?:'grain'|'provision';automaticDay?:number};
+export type IslandJob = 'harvest'|'plant'|'boards'|'bake';
+export type ResidentWorkPlan = 'grain'|'provision'|'bakery-grain'|'bakery-provision';
+export const bakeryWorkPlan=(p:ResidentWorkPlan|undefined)=>p==='bakery-grain'||p==='bakery-provision';
+export const bakeryStaffedToday=(s:OneBlock)=>s.bakery?.staffed?.day===islandDay(s);
+export type IslandResident = {bed:string;joinedAt?:number;trust:number;talkDay?:number;giftDay?:number;workDay?:number;workCount:number;workPlan?:ResidentWorkPlan;automaticDay?:number};
 export const residentPortrait = (s:OneBlock,id:ResidentId) => ISLAND_RESIDENTS[id].portrait===s.character.portrait?ISLAND_RESIDENTS[id].alt:ISLAND_RESIDENTS[id].portrait;
 export const islandDay = (s:OneBlock) => Math.floor(s.time/24)+1;
 export function walkRoute(s:OneBlock, target:string, approach=false):string[]|null {
@@ -173,23 +176,34 @@ export function walkRoute(s:OneBlock, target:string, approach=false):string[]|nu
   }
   return null;
 }
+// A resident needs a real, walkable route from the home to the oven. The
+// player's own location is immaterial for an assigned shift.
+export function residentBakeryOven(s:OneBlock,id:ResidentId):string|undefined {
+  const r=s.residents[id];
+  if(!r||r.joinedAt===undefined||r.trust<3||!hasHome(s,r.bed)||!s.bakery?.shipped)return;
+  const starts=accessibleNeighbors(s,r.bed).filter(c=>s.tiles[c]&&!s.tiles[c].fixture);
+  return Object.entries(s.tiles).find(([cell,tile])=>tile.fixture==='oven'&&starts.some(player=>walkRoute({...s,player},cell,true)!==null))?.[0];
+}
 export function residentRoutine(s:OneBlock,id:ResidentId){
   const r=s.residents[id];
   if(!r)return null;
   const hour=s.time%24;
   const present=hour>=6&&hour<21;
   const working=r.joinedAt!==undefined&&((hour>=8&&hour<12)||(hour>=13&&hour<17));
-  const target=working?Object.entries(s.tiles).find(([,tile])=>tile.fixture===(id==='koharu'?'garden':'workbench'))?.[0]:undefined;
+  const bakeTarget=working&&bakeryWorkPlan(r.workPlan)?residentBakeryOven(s,id):undefined;
+  const target=working?bakeTarget??Object.entries(s.tiles).find(([,tile])=>tile.fixture===(id==='koharu'?'garden':'workbench'))?.[0]:undefined;
   const findNear=(cell:string)=>accessibleNeighbors(s,cell).find(c=>s.tiles[c]&&!s.tiles[c].fixture);
   const position=present?(target?findNear(target):undefined)??findNear(r.bed)??r.bed:r.bed;
-  return {position,present,working,activity:(!present?['寝床で休息中','Resting at home','ねどこで やすんでいる']:working?(id==='koharu'?['菜園で仕事中','Working at the garden','さいえんで しごと']:['作業台で仕事中','Working at the bench','さぎょうだいで しごと']):r.joinedAt===undefined?['移住先を探している','Looking for a home','すむところを さがしている']:['島を散策中','Strolling around the island','しまで さんぽちゅう']) as Text};
+  return {position,present,working,activity:(!present?['寝床で休息中','Resting at home','ねどこで やすんでいる']:working?(bakeTarget?['パン窯で仕事中','Working at the bakery oven','パンがまで しごと']:id==='koharu'?['菜園で仕事中','Working at the garden','さいえんで しごと']:['作業台で仕事中','Working at the bench','さぎょうだいで しごと']):r.joinedAt===undefined?['移住先を探している','Looking for a home','すむところを さがしている']:['島を散策中','Strolling around the island','しまで さんぽちゅう']) as Text};
 }
 export function residentJobChoices(s:OneBlock,id:ResidentId):{job:IslandJob;cell?:string;label:Text}[]{
-  if(id==='sora')return [{job:'boards',label:s.residents.sora&&hasHome(s,s.residents.sora.bed)?['板材3枚の加工','Craft three boards','いたを3まい つくる']:['板材2枚の加工','Craft two boards','いたを2まい つくる']}];
+  const oven=residentBakeryOven(s,id);
+  const bake=oven?[{job:'bake' as const,cell:oven,label:['保存食3つを焼く（穀物2・木材1＋お礼）','Bake 3 provisions (2 grain, 1 wood + fee)','ほぞんしょく3つ（こくもつ2・もくざい1＋おれい）'] as Text}]:[];
+  if(id==='sora')return [...bake,{job:'boards',label:s.residents.sora&&hasHome(s,s.residents.sora.bed)?['板材3枚の加工','Craft three boards','いたを3まい つくる']:['板材2枚の加工','Craft two boards','いたを2まい つくる']}];
   const gardens=Object.entries(s.tiles).filter(([,t])=>t.fixture==='garden');
   const ripe=gardens.find(([,t])=>t.readyAt!==undefined&&t.readyAt<=s.time);
   const empty=gardens.find(([,t])=>t.readyAt===undefined);
-  return [...(ripe?[{job:'harvest' as const,cell:ripe[0],label:['実った作物を収穫','Harvest mature crop','みのった さくもつを とる'] as Text}]:[]),...(empty?[{job:'plant' as const,cell:empty[0],label:['空の菜園に種まき','Plant an empty garden','さいえんに たねを まく'] as Text}]:[])];
+  return [...bake,...(ripe?[{job:'harvest' as const,cell:ripe[0],label:['実った作物を収穫','Harvest mature crop','みのった さくもつを とる'] as Text}]:[]),...(empty?[{job:'plant' as const,cell:empty[0],label:['空の菜園に種まき','Plant an empty garden','さいえんに たねを まく'] as Text}]:[])];
 }
 function addArrival(s:OneBlock){
   if(s.crops===0||!hasFixture(s,'workbench'))return null;
@@ -232,8 +246,8 @@ export function oneBlockTransition(s:OneBlock,a:IslandAction):OneBlock {
   for(const id of RESIDENT_IDS){
     const r=n.residents[id];
     if(!r?.workPlan||!hasHome(n,r.bed)||!residentRoutine(n,id)?.working)continue;
-    for(const job of residentJobChoices(n,id)){
-      const next=completeResidentJob(n,{type:'commission',id,job:job.job,cell:job.cell,provision:r.workPlan==='provision'},true);
+    for(const job of residentJobChoices(n,id).filter(j=>bakeryWorkPlan(r.workPlan)?j.job==='bake':j.job!=='bake')){
+      const next=completeResidentJob(n,{type:'commission',id,job:job.job,cell:job.cell,provision:r.workPlan==='provision'||r.workPlan==='bakery-provision'},true);
       if(next!==n){n=next;break;}
     }
   }
@@ -325,7 +339,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
     case 'work-plan': {
       const r=s.residents[a.id],routine=residentRoutine(s,a.id);
       if(!r||r.joinedAt===undefined||r.trust<3||!routine?.present||!islandNear(s,s.player,routine.position))return s;
-      if(a.payment==='off'?!r.workPlan:(!hasHome(s,r.bed)||!hasFixture(s,'oven')||!['grain','provision'].includes(a.payment)||r.workPlan===a.payment))return s;
+      if(a.payment==='off'?!r.workPlan:(!hasHome(s,r.bed)||!hasFixture(s,'oven')||!['grain','provision','bakery-grain','bakery-provision'].includes(a.payment)||(bakeryWorkPlan(a.payment)&&!residentBakeryOven(s,a.id))||r.workPlan===a.payment))return s;
       const n=clone(s,0);
       if(a.payment==='off')delete n.residents[a.id]!.workPlan;
       else n.residents[a.id]!.workPlan=a.payment;
@@ -478,12 +492,19 @@ function completeResidentJob(s:OneBlock,a:Extract<IslandAction,{type:'commission
       const r=s.residents[a.id],routine=residentRoutine(s,a.id),day=islandDay(s);
       if(!r||r.joinedAt===undefined||r.trust<3||r.workDay===day||!routine?.working||(!automatic&&!islandNear(s,s.player,routine.position))||(automatic&&(!r.workPlan||!hasHome(s,r.bed)))||(a.provision===true?!(s.provisions?.stored):!s.stock.grain)||s.tiles[r.bed]?.fixture!=='bed')return s;
       const tile=a.cell?s.tiles[a.cell]:undefined;
-      if(a.job==='boards'){
+      if(a.job==='bake'){
+        if(!a.cell||residentBakeryOven(s,a.id)!==a.cell||!s.bakery||bakeryStaffedToday(s)||!s.provisions||
+            s.stock.grain<PROVISION_RECIPE.grain+Number(!a.provision)||s.stock.wood<PROVISION_RECIPE.wood||
+            s.provisions.stored+3-Number(a.provision===true)>PROVISION_CAP)return s;
+      }else if(a.job==='boards'){
         if(a.id!=='sora'||!hasFixture(s,'workbench')||!s.stock.wood||s.stock.plank+(hasHome(s,r.bed)?3:2)>stockLimit(s))return s;
       }else if(a.id!=='koharu'||tile?.fixture!=='garden'||(a.job==='plant'?(tile.readyAt!==undefined||!s.stock.seed):(tile.readyAt===undefined||tile.readyAt>s.time)))return s;
       if(automatic&&a.job==='harvest'&&(s.stock.grain+4+(tile?.fertilized?2:0)-Number(!a.provision)>stockLimit(s)||s.stock.seed+2>stockLimit(s)))return s;
       const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;if(automatic)resident.automaticDay=day;if(a.provision===true){n.provisions!.stored--;n.provisions!.shared++;}else n.stock.grain--;
-      if(a.job==='boards'){n.stock.wood--;gain(n,{plank:hasHome(s,r.bed)?3:2});}
+      if(a.job==='bake'){
+        spend(n,PROVISION_RECIPE);n.provisions!.stored+=3;n.provisions!.baked+=3;
+        n.bakery!.staffed={day,batches:(s.bakery!.staffed?.batches??0)+1,resident:a.id};
+      }else if(a.job==='boards'){n.stock.wood--;gain(n,{plank:hasHome(s,r.bed)?3:2});}
       else if(a.job==='plant'){n.stock.seed--;n.tiles[a.cell!].readyAt=n.time+(hasHome(s,r.bed)?3:4);}
       else{delete n.tiles[a.cell!].readyAt;const bonus=harvestResidue(n,n.tiles[a.cell!]);gain(n,{grain:(hasHome(s,r.bed)?4:3)+bonus,seed:2});n.crops++;}
       return automatic?n:note(n,['住人に仕事を頼んだ。頼んだ分は今日中に重複して依頼できない。','The resident completed the job. They cannot accept another request today.','じゅうにんに しごとを たのんだ。きょうは もう たのめない。']);
@@ -508,7 +529,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
     if(!RESIDENT_IDS.includes(id as ResidentId)||!r||!bounded(r.bed)||s.tiles[r.bed]?.fixture!=='bed'||reservedBeds.has(r.bed)||
       !int(r.trust,0,5)||!int(r.workCount)||r.joinedAt!==undefined&&(!int(r.joinedAt,8,s.time)||r.trust<1)||
       r.joinedAt===undefined&&(r.trust!==0||r.talkDay!==undefined||r.giftDay!==undefined||r.workDay!==undefined||r.workCount!==0)||
-      [r.talkDay,r.giftDay,r.workDay].some(d=>d!==undefined&&!int(d,1,islandDay(s)))||r.workCount>(r.workDay??0)||(r.workPlan!==undefined&&(r.joinedAt===undefined||r.trust<3||!['grain','provision'].includes(r.workPlan)||!hasFixture(s,'oven')))||(r.automaticDay!==undefined&&(!int(r.automaticDay,1,r.workDay??0)||r.workCount===0)))return false;
+      [r.talkDay,r.giftDay,r.workDay].some(d=>d!==undefined&&!int(d,1,islandDay(s)))||r.workCount>(r.workDay??0)||(r.workPlan!==undefined&&(r.joinedAt===undefined||r.trust<3||!['grain','provision','bakery-grain','bakery-provision'].includes(r.workPlan)||!hasFixture(s,'oven')||(bakeryWorkPlan(r.workPlan)&&!s.bakery?.shipped)))||(r.automaticDay!==undefined&&(!int(r.automaticDay,1,r.workDay??0)||r.workCount===0)))return false;
     reservedBeds.add(r.bed);
   }
   if(!validArchitecture(s))return false;
@@ -535,6 +556,13 @@ export function validOneBlock(value: unknown): value is OneBlock {
        int(r.day,openingDay,islandDay(s))&&(i===0||r.day>b.receipts[i-1].day)&&TRAVEL_REGIONS.includes(r.region)&&s.market.known.includes(r.region)))return false;
     const recent=b.receipts.reduce((sum,r)=>sum+BAKERY_ORDERS[r.region].provisions,0),older=b.shipped-b.receipts.length;
     if(b.used<recent+3*older||b.used>recent+4*older)return false;
+    if(b.staffed!==undefined){
+      const st=b.staffed,r=s.residents[st?.resident];
+      if(!st||!int(st.day,openingDay,islandDay(s))||!int(st.batches,1,st.day-openingDay+1)||!b.shipped||
+         !RESIDENT_IDS.includes(st.resident)||!r||r.joinedAt===undefined||r.workCount<1||(r.workDay??0)<st.day||
+         st.batches>Object.values(s.residents).reduce((n,r)=>n+r.workCount,0)||
+         st.batches*3+BAKERY_LICENSE.baked>s.provisions.baked)return false;
+    }
   }
   if(hasFixture(s,'composter')!==Boolean(s.compost))return false;
   if(s.compost!==undefined&&(!s.compost||typeof s.compost!=='object'||Array.isArray(s.compost)||!int(s.compost.residue,0,RESIDUE_CAP)||!int(s.compost.stored,0,COMPOST_CAP)||!int(s.compost.made)||s.compost.made%2!==0||!int(s.compost.used)||s.compost.stored+s.compost.used!==s.compost.made||tiles.filter(([,t])=>t.fertilized).length>s.compost.used||(s.compost.readyAt!==undefined&&(!int(s.compost.readyAt,8,s.time+COMPOST_SEASON)||s.compost.stored+2>COMPOST_CAP))))return false;

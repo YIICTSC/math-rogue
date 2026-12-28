@@ -41,7 +41,7 @@ function fixture(){
 }
 let s=fixture();
 const all=filterFurniture('all','');ok(all.length===props.length&&props.length>=80,'registered catalog entirety');
-ok([...CURATED_FURNITURE.keys()].every(id=>props.some(p=>p.id===id))&&CURATED_FURNITURE.size>=95,'curated 95 or more exact IDs');
+ok([...CURATED_FURNITURE.keys()].every(id=>props.some(p=>p.id===id))&&CURATED_FURNITURE.size>=100,'curated 100 or more exact IDs');
 let total=0;const ids=new Set();for(const c of FURNITURE_CATEGORIES){const items=filterFurniture(c,'');total+=items.length;for(const p of items){ok(!ids.has(p.id),'unique categorization');ids.add(p.id);ok(furnitureCategory(p)===c,'categorized');}}
 ok(total===props.length&&ids.size===props.length,'all categories cover all IDs');
 for(const p of props){const english=p.name[1];ok(filterFurniture('all',english).some(v=>v.id===p.id),'English search '+p.id);ok(filterFurniture('all',p.name[0]).some(v=>v.id===p.id),'Japanese search '+p.id);if(p.name[2])ok(filterFurniture('all',p.name[2]).some(v=>v.id===p.id),'Kana search '+p.id);}

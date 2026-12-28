@@ -338,3 +338,5 @@
 .ob-bakery-checks small{min-width:0;padding:5px;background:#1d343855;border-radius:5px;overflow-wrap:anywhere}
 .ob-bakery-checks [data-ob-bakery-check=done]{color:#d1e8ad}
 .ob-bakery-order{border-color:#b7a16a}
+
+.ob-bakery-plan {display:grid;gap:4px}

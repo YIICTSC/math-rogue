@@ -3,7 +3,7 @@ import {FurnitureAlignment} from './FurnitureAlignment';
 import {CENTER,furnitureOffset,furniturePixelOffset} from './furnitureOffset';
 import {HouseholdPanel} from './HouseholdPanel';
 import {householdSpots} from './household';
-import {isNight} from './world';
+import {addressKey,isNight} from './world';
 import {yardLighting,isYardLantern} from './yardLighting';
 import {YardLightingDefs,YardLanternAura,yardLightFilter} from './YardLightingArt';
 import {PantryPanel} from './PantryPanel';
@@ -28,13 +28,21 @@ import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
+import {props,propFor,floorAreaPreview,type FloorAreaIssue,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
 import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
-const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
+const historyNames={'yard-floor-area':['範囲床張り','Lay floor area','はんいの ゆか'],plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
+const areaReasons:Record<FloorAreaIssue,Text>={
+ invalid:['構造を維持できません','Existing structure would be invalid','たてものが こわれるよ'],
+ occupied:['建築・家具がある区画を含んでいます','Includes buildings or furniture','たてものや かぐが あるよ'],
+ water:['水辺の区画を含んでいます','Includes water','みずが あるよ'],
+ uneven:['地面の高さが揃っていません','Ground heights differ','じめんの たかさが ちがうよ'],
+ wall:['壁や扉に接する区画を含んでいます','Includes plots touching walls or doors','かべや とびらに つながっているよ'],
+ materials:['材料が足りません','Not enough materials','ざいりょうが たりないよ'],
+};
 const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
@@ -74,15 +82,19 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [object,choose]=useState<number|null>(null);
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [dir,rotate]=useState(0);
- const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'>('build');
+ const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'|'area'>('build');
  const [draft,setDraft]=useState<{source:number;piece:number;direction:number;revision:number}|null>(null);
+ const [areaStart,setAreaStart]=useState<number|null>(null);
+ const homeAddress=addressKey(s.location);
+ useEffect(()=>setAreaStart(null),[s.id,homeAddress]);
+ const laying=editor==='area';
  const moving=editor==='move'&&draft!==null;
- const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',finishing=editor==='finish',shaping=grading||watering||edging||moving||finishing;
+ const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',finishing=editor==='finish',shaping=grading||watering||edging||moving||finishing||laying;
  const [finishKind,setFinishKind]=useState<'piece'|'edge'>('piece');
  const [finishLayer,setFinishLayer]=useState(0);
  const cancelMove=()=>{setDraft(null);setEditor('build');show(false);};
  useEffect(()=>{if(draft&&draft.revision!==s.revision)cancelMove();},[draft,s.revision]);
- const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish')=>{if(draft)show(false);setDraft(null);setEditor(mode);};
+ const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish'|'area')=>{if(draft)show(false);setDraft(null);setAreaStart(null);setEditor(mode);};
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(-5);
  const [lightView,setLightView]=useState<'auto'|'day'|'night'>('auto');
  const night=lightView==='auto'?isNight(s.time):lightView==='night';
@@ -94,11 +106,14 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [historyReview,setHistoryReview]=useState(false);
  // Show the confirmed restored state, not a ghost of the next brush/placement,
  // until the player chooses to resume previewing or changes an editor control.
- useEffect(()=>setHistoryReview(false),[cell,editor,brush,gradeMode,waterMode,edgeDirection,mat,part,flip,stairFacing,object,dir,preview,finishKind,finishLayer]);
+ useEffect(()=>setHistoryReview(false),[cell,editor,brush,gradeMode,waterMode,edgeDirection,mat,part,flip,stairFacing,object,dir,preview,finishKind,finishLayer,areaStart]);
  useEffect(()=>{if(!editHistory.undo&&!editHistory.redo)setHistoryReview(false);},[editHistory.undo,editHistory.redo]);
  const applyEdit:Send=action=>{const applied=send(action);if(applied)setHistoryReview(false);return applied;};
  const historyStep=(type:'yard-undo'|'yard-redo')=>{if(send({type,revision:s.revision}))setHistoryReview(true);};
  const uid='yard'+useId().replace(/[^a-zA-Z0-9]/g,'');
+ const area=laying&&areaStart!==null?floorAreaPreview(home,s.goods,areaStart,cell,mat):null;
+ const areaVisible=!historyReview&&area;
+ const areaTarget=(i:number)=>areaVisible&&areaVisible.cells.includes(i);
  const grade=grading?terrainPreview(home,cell,brush,gradeMode):null;
  const liquid=watering?waterPreview(home,cell,brush,waterMode):null;
  const ground=historyReview?home.terrain:grade?.next??home.terrain;
@@ -197,6 +212,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   const items=stack.map((n,j)=>({n,ghost:false,source:!!(relocation&&i===relocation.source&&j===stack.length-1)}));
   if(relocation&&relocation.source===relocation.target&&i===cell)items.pop();
   if(relocation&&i===cell)items.push({n:relocation.piece,ghost:true,source:false});
+  else if(areaVisible&&!areaVisible.issue&&areaTarget(i))items.push({n:areaVisible.piece,ghost:true,source:false});
   else if(!historyReview&&!shaping&&walker===null&&i===cell&&preview&&ok)items.push({n:piece,ghost:true,source:false});
   return items;
  };
@@ -212,6 +228,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
  {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
+ <button type="button" data-yard-area-mode="" aria-pressed={laying} onClick={()=>switchEditor('area')}>{t(['範囲床張り','Lay floor area','はんいの ゆか'])}</button>
  <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>switchEditor('terrain')}>{t(['整地','Grade terrain','せいち'])}</button>
  <button type="button" aria-pressed={watering} data-water-mode="" onClick={()=>switchEditor('water')}>{t(['水辺','Water','みずべ'])}</button>
  <button type="button" aria-pressed={edging} data-edge-mode="" onClick={()=>switchEditor('edge')}>{t(['壁・扉','Walls & doors','かべ・とびら'])}</button>
@@ -273,12 +290,13 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {slots.map(({i,x,y})=><polygon key={i} data-plot={i} data-yard-indoor={rooms.some(room=>room.cells.includes(i))?'true':undefined} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
   transform={`translate(${center+40*(x-y)} ${236+20*(x+y)-groundAt(i)})`} points="-40,0 0,-20 40,0 0,20"
   data-household-plot={householdPlots.has(i)?'true':undefined}
+  data-area-preview={areaTarget(i)?areaVisible&&areaVisible.issues.has(i)?'blocked':areaVisible&&areaVisible.issue?'invalid':'valid':undefined}
   data-terrain-preview={grading&&visibleSurvey.includes(i)?'change':undefined}
   data-water-preview={watering&&visibleSurvey.includes(i)?'change':undefined}
   data-yard-move-origin={moving&&sourceCells.includes(i)?'true':undefined}
   data-yard-move-target={moving&&(targetCells.includes(i)||i===cell)?relocation?'valid':unchangedMove?'same':'invalid':undefined}
-  fill={moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':householdPlots.has(i)?'#f9d76b40':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
-  stroke={moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':householdPlots.has(i)?'#f9d76b':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
+  fill={areaTarget(i)?areaVisible&&areaVisible.issues.has(i)?'#ee786f65':areaVisible&&areaVisible.issue?'#e8c86a36':'#65d6c443':moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':householdPlots.has(i)?'#f9d76b40':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
+  stroke={areaTarget(i)?i===areaStart?'#ffdc74':areaVisible&&areaVisible.issues.has(i)?'#ff9089':areaVisible&&areaVisible.issue?'#e8c86a':'#81ebd7':moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':householdPlots.has(i)?'#f9d76b':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
  {(edging||finishing&&finishKind==='edge')&&Array.from({length:yardEdgeCount(side)},(_,id)=><g key={id}>
   <path d={edgeSegment(id)} stroke={id===selectedEdge?selectedWall||edgeCan('place')?'#ffdc74':'#e89483':'#b6c8bd'} strokeOpacity={id===selectedEdge?1:.40} strokeWidth={id===selectedEdge?3:1} fill="none" pointerEvents="none"/>
@@ -300,6 +318,16 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   return wall?.kind==='door'&&<button type="button" key={direction} data-door-toggle={edgeId(walker,direction,side)}
    onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
  })}
+ </div>}
+ {laying&&<div className="sa-inline" data-floor-area-controls="" role="group" aria-label={t(['範囲床張り','Lay floor area','はんいの ゆか'])} style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
+ <strong style={{flexBasis:'100%'}}>{t(['長方形の床をまとめて張る','Lay a rectangular floor in one edit','しかくい ゆかを まとめて おく'])}</strong>
+ <button type="button" data-area-start="" onClick={()=>setAreaStart(cell)}>{t(['ここを始点にする','Set first corner here','ここを はじめに する'])} · {selectedXY.x+1},{selectedXY.y+1}</button>
+ {areaStart!==null&&<span data-area-dimensions="">{t(['始点','First corner','はじめ'])} {cellXY(areaStart).x+1},{cellXY(areaStart).y+1} · {area?area.width+'×'+area.height+' · '+area.cells.length:'—'}</span>}
+ {materials.map((name,i)=><button type="button" key={i} data-area-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {area&&<small data-area-cost="" style={{flexBasis:'100%'}}>{t(['必要な材料','Required','ひつような ざいりょう'])} {t(GOODS[area.resource].name)} {area.cost} / {s.goods[area.resource]}</small>}
+ <button type="button" data-area-apply="" disabled={!area||!!area.issue||historyReview} onClick={()=>{if(areaStart!==null&&applyEdit({type:'yard-floor-area',from:areaStart,to:cell,material:mat,revision:s.revision}))setAreaStart(null);}}>{t(['まとめて確定','Confirm entire floor','まとめて きめる'])}</button>
+ <button type="button" data-area-cancel="" onClick={()=>switchEditor('build')}>{t(['やめる','Cancel','やめる'])}</button>
+ <small data-area-status="" role="status" style={{flexBasis:'100%'}}>{areaStart===null?t(['地面を選び、始点を設定。対角の区画を選びましょう。','Select a plot, set the first corner, then choose the opposite corner.','はじめの マスを きめて、ななめの はしを えらぼう。']):!area?t(areaReasons.invalid):area.issue?t(areaReasons[area.issue]):t(['範囲全体を一度に設置します。取り消しも一度です。','Lay the whole area at once. Undo also takes one step.','まとめて おくよ。いちどで もとにも もどせるよ。'])}</small>
  </div>}
  {finishing&&<div className="sa-inline" data-finish-controls="" style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
  <strong>{t(['形を変えずに素材を交換','Replace material without changing shape','かたちは そのまま そざいを かえる'])}</strong>
@@ -392,7 +420,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {walker===null&&<>
  <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
  </>}
- <small role="status">{historyReview&&walker===null?t(['履歴を反映しました。現在の建築を表示しています。','Edit history applied; showing the confirmed layout.','きろくを もどした いまの かたちを うつしているよ。']):walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):moving?t(['家具の移動は確定するまで建築や材料に影響しません。','Moving furniture does not change buildings or materials until confirmed.','かぐの いどうを きめるまでは そのままだよ。']):finishing?t(['素材と交換対象を選んでください。','Choose a finish and target.','そざいと ばしょを えらぼう。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ <small role="status">{historyReview&&walker===null?t(['履歴を反映しました。現在の建築を表示しています。','Edit history applied; showing the confirmed layout.','きろくを もどした いまの かたちを うつしているよ。']):walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):moving?t(['家具の移動は確定するまで建築や材料に影響しません。','Moving furniture does not change buildings or materials until confirmed.','かぐの いどうを きめるまでは そのままだよ。']):laying?t(['水や壁のない同じ高さの空き地に床を張れます。','Lay flooring on dry, level, empty ground away from walls.','みずや かべが ない おなじ たかさの あきちに ゆかを おこう。']):finishing?t(['素材と交換対象を選んでください。','Choose a finish and target.','そざいと ばしょを えらぼう。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
  </div>
  </div>
  <section className="sa-yard-secondary" data-yard-secondary="" aria-label={t(['用地・暮らし','Yard life','にわの くらし'])}>

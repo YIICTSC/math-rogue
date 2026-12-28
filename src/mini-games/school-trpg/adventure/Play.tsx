@@ -1,3 +1,5 @@
+import { JournalLog, useJournalNotifications } from './JournalLog';
+import {RegionExpeditionView} from './RegionExpedition';
 import type {LifeDestination} from './townDaybook';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -370,7 +372,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
   );
 }
 
-function TravelJournal({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
+function TravelJournal({ s, send, t, notifications }: { s: Adventure; send: Send; t: Local; notifications: ReturnType<typeof useJournalNotifications> }) {
   const [draft, setDraft] = useState('');
   const metrics: Array<[Text, number]> = [
     [['世界', 'Realms'], Object.keys(s.gates).length],
@@ -469,18 +471,7 @@ function TravelJournal({ s, send, t }: { s: Adventure; send: Send; t: Local }) {
       </div>
       <section className="sa-panel">
         <h2>{t(['最近のできごと', 'Recent events'])}</h2>
-        <ol className="sa-event-list">
-          {s.journal.map((entry, index) => (
-            <li key={index} data-tone={entry.tone}>
-              <small>
-                {t(['日', 'Day'])} {dayAt(entry.dayHour)} ·{' '}
-                {String(hourAt(entry.dayHour)).padStart(2, '0')}:00
-              </small>
-              <p>{t(entry.text)}</p>
-              {entry.check && <DiceResult check={entry.check} t={t} />}
-            </li>
-          ))}
-        </ol>
+        <JournalLog {...notifications} t={t} />
       </section>
     </div>
   );
@@ -653,6 +644,7 @@ export default function AdventurePlay(props: PlayProps) {
     : showingEnding ? 'resultTown'
     : tab === 'life' || frontierGuide && fieldView === 'camp' ? 'townCamp' : 'town';
   useEffect(() => onMusicScene(bgm), [bgm, onMusicScene]);
+  const notifications = useJournalNotifications(s);
   const latest = s.journal[0];
   const recentCheck = s.journal.slice(0, 3).find((entry) => entry.check)?.check;
   const main = useRef<HTMLDivElement>(null);
@@ -675,7 +667,7 @@ export default function AdventurePlay(props: PlayProps) {
   return (
     <>
       <CharacterStatus s={s} t={t} back={back} showStats={() => setStats('hero')} />
-      {!fallen && !delving && !lesson && (
+      {!fallen && !delving && !lesson && !s.regionExpedition && (
         <nav className="sa-nav" aria-label={t(['冒険メニュー', 'Adventure menu'])}>
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
@@ -718,6 +710,8 @@ export default function AdventurePlay(props: PlayProps) {
             showStats={setStats}
             modalOpen={declare || logOpen || stats !== null}
           />
+        ) : s.regionExpedition ? (
+          <RegionExpeditionView s={s} t={t} send={send}/>
         ) : tab === 'town' ? (
           <TownOverview
             state={s}
@@ -770,7 +764,7 @@ export default function AdventurePlay(props: PlayProps) {
               ) : journalView === 'frontier' ? (
                 <FrontierPanel s={s} t={t} send={send} view={fieldView} changeView={setFieldView} />
               ) : (
-                <TravelJournal s={s} t={t} send={send} />
+                <TravelJournal s={s} t={t} send={send} notifications={notifications} />
               )}
             </div>
           </div>
@@ -801,7 +795,7 @@ export default function AdventurePlay(props: PlayProps) {
             onClick={() => setLogOpen(true)}
             aria-label={t(['行動ログ', 'Adventure log', 'こうどう ログ'])}
           >
-            <BookOpen size={16} />
+            <BookOpen size={16} />{notifications.unread.size>0&&<span className="sa-journal-badge" aria-label={t(['新着','New','しんちゃく'])}>{notifications.unread.size}</span>}
           </button>
         </footer>
       )}
@@ -811,14 +805,7 @@ export default function AdventurePlay(props: PlayProps) {
           t={t}
           close={() => setLogOpen(false)}
         >
-          <ol className="sa-event-list">
-            {s.journal.map((entry, index) => (
-              <li key={index} data-tone={entry.tone}>
-                <p>{t(entry.text)}</p>
-                {entry.check && <DiceResult check={entry.check} t={t} />}
-              </li>
-            ))}
-          </ol>
+          <JournalLog {...notifications} t={t} />
         </ScreenDialog>
       )}
       {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} />}

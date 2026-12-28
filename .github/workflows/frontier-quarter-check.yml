@@ -98,6 +98,9 @@ jobs:
           echo "::group::node scripts/test-frontier-yard-history.mjs"
           node scripts/test-frontier-yard-history.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-floor-area.mjs"
+          node scripts/test-frontier-floor-area.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-expansion.mjs"
           node scripts/test-frontier-yard-expansion.mjs
           echo "::endgroup::"
@@ -158,6 +161,9 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-botanical-decor.mjs"
           node scripts/test-frontier-cx-botanical-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-village-decor.mjs"
+          node scripts/test-frontier-cx-village-decor.mjs
+          echo "::endgroup::"
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
@@ -199,6 +205,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-bakery.mjs"
           node scripts/test-frontier-one-block-bakery.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-one-block-bakery-staff.mjs"
+          node scripts/test-frontier-one-block-bakery-staff.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guide.mjs"
           node scripts/test-frontier-one-block-guide.mjs
@@ -317,6 +326,9 @@ jobs:
           echo "::group::node scripts/test-frontier-resident-journal.mjs"
           node scripts/test-frontier-resident-journal.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-journal-log.mjs"
+          node scripts/test-frontier-journal-log.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-route-surveys.mjs"
           node scripts/test-frontier-route-surveys.mjs
           echo "::endgroup::"
@@ -343,6 +355,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
           node scripts/test-frontier-trail-controls.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-trail-scenery.mjs"
+          node scripts/test-frontier-trail-scenery.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-districts.mjs"
           node scripts/test-frontier-town-districts.mjs
@@ -371,6 +386,9 @@ jobs:
           echo "::group::node scripts/test-frontier-subregions.mjs"
           node scripts/test-frontier-subregions.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-independent-regions.mjs"
+          node scripts/test-frontier-independent-regions.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-plaza-residents.mjs"
           node scripts/test-frontier-plaza-residents.mjs
           echo "::endgroup::"
@@ -382,6 +400,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-merchant-journey.mjs"
           node scripts/test-frontier-merchant-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-scholar-journey.mjs"
+          node scripts/test-frontier-scholar-journey.mjs
           echo "::endgroup::"
 
   check:

@@ -18,7 +18,7 @@ import {TRAVEL_ROUTES} from './oneBlockExpedition';
 import {DEFENSE_FOES} from './oneBlockDefense';
 import {creatureProfile} from './quarterActors';
 import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST, WORKSHOP_UPGRADES, boardYield, gardenHours,
-  PROVISION_RECIPE, PROVISION_CAP, canBuildOven, BAKERY_LICENSE, bakeryConditions, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
+  PROVISION_RECIPE, PROVISION_CAP, canBuildOven, BAKERY_LICENSE, bakeryConditions, bakeryStaffedToday, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
   milestones, oneBlockTransition, saveOneBlock, stockLimit, tileLimit,
   type OneBlock as Island, type IslandAction, type IslandSave, type WorkshopUpgrade, type Stock, type Tile, type ResidentId } from './oneBlockState';
 import {islandGuide,type GuideRoute,type GuideTab} from './oneBlockGuide';
@@ -38,6 +38,8 @@ function BakeryLicense({s,t,act,allowed,openTrade}:{s:Island;t:Local;act:(a:Isla
  if(s.bakery)return <div data-ob-bakery-license className="ob-workshop-option">
    <b>{t(['共同パン窯・出荷営業中','Cooperative bakery · Open','きょうどうパンがま・えいぎょうちゅう'])}</b>
    <small>{t(['出荷件数','Orders shipped','しゅっかけんすう'])} {s.bakery.shipped} · {t(['出荷した保存食','Provisions sold','しゅっかした ほぞんしょく'])} {s.bakery.used}</small>
+   <small data-ob-bakery-staff>{t(['住人の製造','Resident batches','じゅうにんの せいぞう'])} {s.bakery.staffed?.batches??0} · {bakeryStaffedToday(s)?'1/1':'0/1'}</small>
+   <small>{t(['初出荷後、住人メニューから定期パン製造を登録できます。','After the first shipment, schedule resident bakery work from the Residents menu.','はつしゅっかの あと、じゅうにんから ていきパンづくりを とうろくできる。'])}</small>
    <button type="button" data-ob-bakery-market onClick={openTrade}>{t(['地上からのパン注文へ','View ground bakery orders','ちじょうの パンちゅうもんへ'])}</button>
  </div>;
  return <div data-ob-bakery-license className="ob-workshop-option">
@@ -177,6 +179,11 @@ function ResidentCard({s,id,t,act,allowed}:{s:Island;id:ResidentId;t:Local;act:(
     {hasFixture(s,'oven')&&<div className="ob-job"><b>{t(['定期仕事','Recurring work','ていきの しごと'])}</b>
       <small>{t(['完成した住まいと絆3が必要。島で時間を進めた勤務中に1日1回だけ、収穫を優先し、資材と指定のお礼を消費します。遠征中・防衛中・ログアウト中は働きません。','Requires a completed home and bond 3. Once daily after an island action during a shift, harvest first; supplies and selected payment are consumed. Paused during trips, defense and logout.','すまいと きずな3が ひつよう。きんむちゅう 1にち1かい、しゅうかくを ゆうせんし、ざいりょうと おれいを つかう。'])}</small>
       <div className="ob-segment">{(['grain','provision','off'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={payment==='off'?!r.workPlan:r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>act({type:'work-plan',id,payment})}>{t(payment==='grain'?['穀物1','1 grain','こくもつ1']:payment==='provision'?['保存食1','1 provision','ほぞんしょく1']:['停止','Stop','ていし'])}</button>)}</div>
+      {!!s.bakery?.shipped&&<div className="ob-bakery-plan" data-ob-bakery-plan={id}>
+        <b>{t(['定期パン製造','Scheduled bakery shift','ていきパンづくり'])} · {bakeryStaffedToday(s)?'1/1':'0/1'}</b>
+        <small>{t(['窯に通える住人が、島で1日1回、穀物2と木材1＋お礼を消費して保存食3つを焼きます。他の仕事と同じ一日枠を使います。','A resident with a route to the oven bakes 3 provisions once per island day, spending 2 grain and 1 wood plus payment. Uses their ordinary daily job slot.','かまへ いける じゅうにんが 1にち1かい、こくもつ2・もくざい1と おれいで ほぞんしょく3つを やく。ほかの しごとと おなじ わく。'])}</small>
+        <div className="ob-segment">{(['bakery-grain','bakery-provision'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>act({type:'work-plan',id,payment})}>{t(payment==='bakery-grain'?['穀物で製造','Bake · grain fee','こくもつで やく']:['保存食で製造','Bake · provision fee','ほぞんしょくで やく'])}</button>)}</div>
+      </div>}
       {r.automaticDay!==undefined&&<small data-ob-auto-day={id}>{t(['自動仕事の最終日','Last scheduled job','じどうしごとの さいごの ひ'])} {r.automaticDay}{r.automaticDay===day?' ✓':''}</small>}
     </div>}
     <small>{t(['依頼完了数','Jobs completed','しごとの かんりょうすう'])} {r.workCount}</small>

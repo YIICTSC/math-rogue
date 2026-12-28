@@ -1,3 +1,4 @@
+import {validRegionState} from './expeditionRegions';
 import {validFurnitureOffsets} from './furnitureOffset';
 import {validHomeVisits} from './homeVisits';
 import {validResidentWish} from './residentWishes';
@@ -167,6 +168,7 @@ function validSlot(slot: Adventure) {
     !Array.isArray(slot.journal)
   )
     return false;
+  if (!validRegionState(slot)) return false;
   if (!validFrontier(slot.frontier, slot.time, validAddress, slot.gear.map((gear) => gear.id), slot.followers)) return false;
   if (slot.frontier.offhand !== null) {
     const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
