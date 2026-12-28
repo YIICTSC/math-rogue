@@ -42,6 +42,7 @@ import DelveView, { Supplies } from './Delve.tsx';
 import type { BattleCue } from './battleFeedback';
 import { CharacterParameters, PARAMETERS_TITLE } from './CharacterParameters';
 import { declarationDifficulty } from './delve';
+import {landmarkTrailHere} from './landmarks';
 import {surfaceTripHere} from './outdoor';
 import { FieldNotes } from './FieldworkPanel';
 import { ADDRESS_NAMES } from './frontierContent';
@@ -621,7 +622,7 @@ export default function AdventurePlay(props: PlayProps) {
     assignment,
     onAnswerResult,
   } = props;
-  const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)?'map':'town');
+  const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)||landmarkTrailHere(s)?'map':'town');
   const [journalView, setJournalView] = useState<JournalView>('journal');
   const [fieldView, setFieldView] = useState<FieldView>('sites');
   const [declare, setDeclare] = useState(false);

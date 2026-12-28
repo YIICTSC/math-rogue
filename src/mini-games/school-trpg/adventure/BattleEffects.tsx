@@ -13,6 +13,7 @@ import { SIDE } from './world';
 import { QuarterCombatHero } from './QuarterBattleGround';
 import { FOES } from './content';
 import { QuarterCompanion, QuarterCreature } from './quarterActors';
+import { quarterHitDelay, quarterMotionPlan, quarterMotionSamples, quarterPopupSlot } from './quarterMotion';
 
 const ATTACK_SOUNDS = {
   slash: 'slash',
@@ -101,6 +102,8 @@ function Impact({
   sprite,
   aspect = 1,
   hitCell,
+  quarter=false,
+  popup={x:0,y:0},
 }: {
   event: BattleEvent;
   delay: number;
@@ -109,11 +112,14 @@ function Impact({
   sprite?: React.ReactNode;
   aspect?: number;
   hitCell?:number;
+  quarter?:boolean;
+  popup?:Point;
 }) {
   const { art: effect, outcome, hp } = event;
   const flies = from.x !== to.x || from.y !== to.y;
   const angle = flies ? (Math.atan2(to.y - from.y, (to.x - from.x)*aspect) * 180) / Math.PI : 0;
   const movement = outcome === 'push' || outcome === 'move';
+  const landDelay = quarter?quarterHitDelay(effect,from,to):flies?110:0;
   const style = {
     '--from-x': from.x + '%',
     '--from-y': from.y + '%',
@@ -121,12 +127,16 @@ function Impact({
     '--to-y': to.y + '%',
     '--angle': angle + 'deg',
     '--delay': delay + 'ms',
+    '--quarter-land-delay': (delay+landDelay)+'ms',
+    '--quarter-popup-x': popup.x+'%',
+    '--quarter-popup-y': popup.y+'%',
   } as React.CSSProperties;
   return (
     <div
       className="sa-strike"
       style={style}
       data-battle-art={effect}
+      data-quarter-impact={quarter||undefined}
       data-outcome={outcome}
       data-hit-cell={hitCell??event.to.cell}
       data-hit-foe={event.to.side==='foe'?event.to.index:undefined}
@@ -135,7 +145,7 @@ function Impact({
       data-acting-ally={event.from.side === 'party' ? event.from.id : undefined}
       data-hit-ally={event.to.side === 'party' ? event.to.id : undefined}
     >
-      {flies &&
+      {flies && (!quarter||!movement) &&
         (movement ? (
           <span className="sa-strike-travel sa-strike-shoved">{sprite}</span>
         ) : (
@@ -149,6 +159,7 @@ function Impact({
           {hp !== undefined && hp !== 0 && (
             <strong data-heal={hp > 0 || undefined}>{hp > 0 ? '+' + hp : '−' + -hp}</strong>
           )}
+          {quarter&&outcome==='miss'&&<span className="sa-quarter-miss" aria-label="miss">×</span>}
         </div>
       )}
     </div>
@@ -171,6 +182,7 @@ export function BattleEffects({
   pointAnchor,
   pointCell,
   aspect = 1,
+  motion=true,
 }: {
   s: Adventure;
   cue: BattleCue;
@@ -179,9 +191,40 @@ export function BattleEffects({
   pointAnchor?: (point: BattlePoint) => Point;
   pointCell?: (point:BattlePoint)=>number;
   aspect?: number;
+  motion?:boolean;
 }) {
   const overlay = useRef<HTMLDivElement>(null);
   const [anchors, setAnchors] = useState<Record<string, Point>>({});
+  const cueStarted=useRef(performance.now());
+  // Read original actor image nodes directly. The registered foot position
+  // remains fixed; only the artwork moves, then settles at its real tile.
+  useLayoutEffect(()=>{
+    const stage=overlay.current?.parentElement;
+    if(!stage||!pointAnchor)return;
+    const marker=stage.getBoundingClientRect();
+    if(!marker.width||!marker.height)return;
+    const reduced=!motion||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const position=(p:BattlePoint)=>{const q=pointAnchor(p);return {x:q.x*marker.width/100,y:q.y*marker.height/100};};
+    const plan=quarterMotionPlan(cue,position);
+    const anims:{animation:Animation;image:HTMLElement}[]=[];
+    const elapsed=performance.now()-cueStarted.current;
+    for(const unit of stage.querySelectorAll<HTMLElement>('button[data-quarter-actor]')){
+      const key=unit.dataset.hero!==undefined?'hero':unit.dataset.battleFoe!==undefined?'foe/'+unit.dataset.battleFoe:'party/'+unit.dataset.tacticalAlly;
+      const clips=plan.get(key);
+      const image=unit.querySelector<HTMLElement>('.sa-quarter-actor-image,.sa-quarter-hero');
+      if(!clips?.length||!image?.animate)continue;
+      const down=unit.dataset.down!==undefined||!!unit.querySelector('[data-down]');
+      const frames=quarterMotionSamples(clips,cue.duration,down,reduced).map(v=>({
+        offset:v.time/cue.duration,transform:'translate('+v.x+'px,'+v.y+'px)',filter:'brightness('+(1+v.flash*(reduced?.12:.52))+')',opacity:v.opacity,
+      }));
+      const animation=image.animate(frames,{duration:cue.duration,fill:'both'});
+      animation.currentTime=Math.min(cue.duration,elapsed);
+      image.dataset.quarterAnimated=String(cue.revision);
+      anims.push({animation,image});
+    }
+    return ()=>anims.forEach(({animation,image})=>{animation.cancel();delete image.dataset.quarterAnimated;});
+  },[cue,pointAnchor,motion]);
+
   useLayoutEffect(() => {
     const stage = overlay.current?.parentElement;
     if (!stage || grid) return;
@@ -240,6 +283,8 @@ export function BattleEffects({
             sprite={sprite}
             aspect={aspect}
             hitCell={pointCell?.(event.to)}
+            quarter={!!pointAnchor}
+            popup={pointAnchor?quarterPopupSlot(cue,index):undefined}
           />
         );
       })}

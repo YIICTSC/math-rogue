@@ -1,4 +1,5 @@
-import {validPlot,validTerrain,validWater} from './plot';
+import {landmarkCell} from './landmarks';
+import {validPlot,validTerrain,validWater,validWalls} from './plot';
 import {surfaceFloor,surfaceEncounterMembers,surfaceFoeIndex,surfaceFoeIndices,validTrailCell} from './outdoor';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
@@ -20,6 +21,7 @@ import { SLOT_IDS } from './inventory';
 import { MAX_MASTERY_USES } from './battleTechniques';
 import { BUILDINGS, MAX_HOME_LEVEL } from './building';
 import { newFieldwork, validFieldwork } from './fieldworkState';
+import {validApiary} from './apiary';
 import {validFacilityLedger} from './facilityEconomy';
 import { ADDRESS_NAMES } from './frontierContent';
 import { newFrontier, twoHanded, validFrontier } from './frontierState';
@@ -109,7 +111,7 @@ function validSlot(slot: Adventure) {
     !slot.floors ||
     !slot.workshop ||
     !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validApiary(home.apiary,slot.time) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -144,6 +146,7 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]))return false;
   const trip=slot.surfaceTrip;
   if(trip!==undefined && (!trip || !validAddress(trip.location) || addressKey(trip.location)!==addressKey(slot.location) ||
     !validTrailCell(trip.cell) || !validTrailCell(trip.foeCell) || ![31,39,41,49].includes(surfaceFoeIndex(trip)) || !surfaceFloor(trip).open.has(surfaceFoeIndex(trip)) || typeof trip.event!=='boolean' || !integer(trip.day,1,dayAt(slot.time)) ||
@@ -218,7 +221,8 @@ function validSlot(slot: Adventure) {
 
 function migrateSlot(entry: unknown): Adventure | null {
   if (!entry || typeof entry !== 'object' || !('version' in entry)) return null;
-  const slot = entry as Adventure;
+  const original = entry as Adventure;
+  const slot = original.goods && !Object.hasOwn(original.goods, 'honey') ? {...original,goods:{...original.goods,honey:0}} : original;
   if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time) };
   if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), fieldwork: newFieldwork() };
   if (entry.version === 2) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), journey: newJourney(), fieldwork: newFieldwork() };

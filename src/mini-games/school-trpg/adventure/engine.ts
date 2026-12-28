@@ -1,4 +1,5 @@
 import { applyDelveAction, enterSurface } from './delve';
+import { applyLandmark, landmarkTrailHere } from './landmarks';
 import { surfaceKey, surfaceTripHere } from './outdoor';
 import type { BattleEvent } from './battleFeedback';
 import { ADVANCED_IDS } from './advancedTechniques';
@@ -20,6 +21,14 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   switch (action.type) {
     case 'surface-encounter':
       changed = !next.delve && enterSurface(next,action.cell,action.event);
+      break;
+    case 'landmark':
+      changed=applyLandmark(next,action);
+      if(changed)delete next.surfaceTrip;
+      break;
+    case 'leave-landmark':
+      changed=!next.delve&&Boolean(next.landmarkTrail);
+      if(changed)delete next.landmarkTrail;
       break;
     case 'leave-surface':
       changed = !next.delve && Boolean(next.surfaceTrip);
@@ -83,6 +92,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];
   if(next.surfaceTrip && (!surfaceTripHere(next) || next.fallenAt !== null || next.defeats>state.defeats || next.delve && !next.delve.surface))
     delete next.surfaceTrip;
+  if(next.landmarkTrail&&(!landmarkTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.landmarkTrail;
   observeExpedition(state, next, action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),

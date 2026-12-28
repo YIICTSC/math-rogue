@@ -33,6 +33,7 @@ export const GOODS = {
   lantern: { name: ['灯油', 'Lamp oil'], price: 9 },
   ration: { name: ['温かな弁当', 'Hot meal'], price: 10 },
   relic: { name: ['遺物片', 'Relic shard'], price: 21 },
+  honey: { name: ['蜂蜜', 'Honey', 'はちみつ'], price: 9 },
 } satisfies Record<string, { name: Text; price: number }>;
 export type Good = keyof typeof GOODS;
 export const GOOD_IDS = Object.keys(GOODS) as Good[];

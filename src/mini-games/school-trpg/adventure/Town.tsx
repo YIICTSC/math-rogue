@@ -3,6 +3,7 @@ import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
+import {landmarkHere,landmarkCell,landmarkTrailHere} from './landmarks';
 import {dailySurface,surfaceDanger,surfaceEncounterMembers,surfaceTrailPath,surfaceTripHere} from './outdoor';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -608,7 +609,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
 });
 
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??(event?2:12));
+ const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
@@ -633,6 +634,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const around=neighbors(cell),adjacent=(i:number)=>around.includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
+ const [showLandmark,setShowLandmark]=useState(Boolean(landmarkTrailHere(s)));
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
  const [face,turn]=useState(1);
@@ -641,6 +643,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   report(null);
   const steps=surfaceTrailPath(field,cell,i,huntTiles);
   if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
+  if(steps.length&&landmarkTrailHere(s))send({type:'leave-landmark'});
+  if(steps.length)setShowLandmark(false);
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -682,14 +686,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const task=ACTIVITIES[activity];
  const localGood=BIOMES[biome].local;
  const exits=neighbors(cell).map((n,i)=>n<0||cell===[2,14,22,10][i]);
- const site={
-   academy:{name:t(['星灯の校門','Starlamp Gate','ほしあかりの こうもん']),tile:worldCell(2,-10)},
-   grove:{name:t(['鈴葉の森','Bellleaf Grove','すずはの もり']),tile:worldCell(-10,2)},
-   coast:{name:t(['虹貝の浜','Prismshell Beach','にじがいの はま']),tile:worldCell(14,2)},
-   alpine:{name:t(['雪笛峠','Snowflute Pass','ゆきぶえとうげ']),tile:worldCell(2,-10)},
-   ember:{name:t(['火花谷','Spark Valley','ひばなだに']),tile:worldCell(2,14)},
-   sky:{name:t(['雲の港','Cloud Harbor','くもの みなと']),tile:worldCell(14,2)},
- }[biome];
+ const landmark=landmarkHere(s);
+ const site={name:t(landmark.name),tile:landmarkCell(s)};
+ const record=s.fieldwork.landmarks?.[biome];
+ const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -731,6 +732,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  disabled={!!route.length||!s.goods[order.good]} onClick={()=>{report(null);send({type:'trade',sell:true,supply:true,good:order.good})}}>
  {t(order.name)} · {t(['納品','Deliver','とどける'])} {t(GOODS[order.good].name)} {s.goods[order.good]}/1 · +{order.price} G · {order.hours}h
  {order.stall?t(['（露店便）',' (stall courier)','（ろてんびん）']):t(['（露店で1h短縮）',' (stall saves 1h)','（ろてんで 1じかん たんしゅく）'])}</button>}
+ <button type="button" data-landmark-route={site.tile} onClick={openLandmark} disabled={!!route.length&&cell===site.tile}>
+   {t(landmark.title)} · {record?.choice?t(['記録済み','Recorded','きろくずみ']):record?.solved?t(['報告待ち','Report ready','ほうこく まち']):t(['現地調査','Field study','げんち ちょうさ'])}
+ </button>
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
@@ -780,7 +784,12 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
  <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg></g>})}
- {inView(site.tile)&&!order.unlocked&&cell!==site.tile&&<g pointerEvents="none" transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'}>
+ {inView(site.tile)&&<g data-landmark-marker={biome} role="button" tabIndex={0} aria-label={t(landmark.title)} transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'} style={{cursor:'pointer'}} onClick={openLandmark} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLandmark()}}}>
+   <ellipse rx={36} ry={15} fill="transparent" stroke={record?.choice?'#88b9ad':'#e8cf90'} strokeWidth={3} strokeDasharray={record?.choice?'3 3':undefined}/>
+   <rect x={-12} y={-89} width={24} height={24} rx={5} fill="#263c39" stroke="#e8cf90" strokeWidth={2}/>
+   <path d="M-8 -83L0 -81L8 -83V-73L0 -71L-8 -73Z M0 -81V-71" fill="none" stroke="#e8cf90" strokeWidth={1.5}/>
+ </g>}
+ {inView(site.tile)&&!order.unlocked&&<g pointerEvents="none" transform={'translate('+(point(site.tile).x+(cell===site.tile?-28:0))+' '+(point(site.tile).y+(cell===site.tile?4:0))+')'}>
  <svg x={-38} y={-61} width={76} height={76} viewBox="0 0 1 1" overflow="hidden">
  <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000056.webp')}/>
  </svg></g>}
@@ -801,6 +810,18 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
  </svg>
+ {showLandmark&&cell===site.tile&&!route.length&&<section data-landmark-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #c8a76b',background:'#263c39'}}>
+   <div className="sa-section-row"><h3><BookOpen size={18}/> {t(landmark.title)}</h3><button type="button" data-landmark-close="" onClick={()=>setShowLandmark(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+   <p>{t(landmark.clue)}</p>
+   {!record?<button type="button" data-landmark-observe="" onClick={()=>landmarkAction('observe')}>{t(['手帳に記録する','Record observations','てちょうに きろく'])} · 1h</button>:
+    record.solved?<><p data-landmark-explain="">{t(landmark.explain)}</p>
+      {record.choice?<p data-landmark-complete={record.choice}>{t(['調査完了。もう一度読めます。','Study complete. Read again anytime.','ちょうさ かんりょう。いつでも よめるよ。'])}</p>:<div className="sa-inline">
+       <button type="button" data-landmark-choice="guild" onClick={()=>landmarkAction('guild')}>{t(FACTIONS[biome].name)} · {t(['信頼','Standing','しんらい'])} +2</button>
+       <button type="button" data-landmark-choice="supplies" onClick={()=>landmarkAction('supplies')}>{t(GOODS[landmark.goods].name)} +{2+Number(Boolean(s.frontier.skills.appraisal))}</button>
+      </div>}</>:
+    record.attempt===dayAt(s.time)?<p data-landmark-retry="">{t(['観測を見直して、明日もう一度。','Review the observation and try again tomorrow.','みなおして、あした もういちど。'])}</p>:
+    <div className="sa-inline">{landmark.answers.map((answer,i)=><button type="button" key={i} data-landmark-answer={i} onClick={()=>landmarkAction('answer',i)}>{t(answer)} · 1h</button>)}</div>}
+ </section>}
  <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
@@ -829,7 +850,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 }
 
 export function WorldMap({ state: s, send, t }: PanelProps) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s);return trip?(trip.event?'event':'manual'):null;});
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
@@ -889,7 +910,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
       setDetail(null);
       enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});enterTrail(null)}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});enterTrail(null)}} event={trail==='event'}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">

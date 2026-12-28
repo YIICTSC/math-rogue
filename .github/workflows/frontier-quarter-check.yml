@@ -80,3 +80,8 @@ jobs:
       - run: node scripts/test-frontier-one-block-life.mjs
       - run: node scripts/test-frontier-quarter-actors.mjs
       - run: node scripts/test-frontier-quarter-groups.mjs
+      - run: node scripts/test-frontier-apiary.mjs
+      - run: node scripts/test-frontier-quarter-motion.mjs
+      - run: node scripts/test-frontier-landmarks.mjs
+      - run: node scripts/test-frontier-one-block-expedition.mjs
+      - run: node scripts/test-frontier-yard-walls.mjs

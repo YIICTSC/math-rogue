@@ -96,8 +96,10 @@ export type Garden = {
   plot?: number[][];
   terrain?: number[];
   water?: number[];
+  walls?: import('./plot').EdgeWalls;
   level: number;
   planted: number[];
+  apiary?: import('./apiary').ApiaryCycle;
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
 export type Friend = {
@@ -207,6 +209,7 @@ export type Adventure = {
   delve: Delve | null;
   surfaceTrip?: import('./outdoor').SurfaceTrip;
   surfaceClears?: Record<string, number>;
+  landmarkTrail?: import('./landmarks').LandmarkTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
   goals: Array<{ id: string; text: string; complete: boolean }>;
@@ -268,8 +271,10 @@ export type Action =
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
+  | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
   | { type: 'craft'; recipe: Good | Slot; worker?: string }
+  | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
@@ -286,6 +291,8 @@ export type Action =
   | { type: 'enter'; floor?: number }
   | { type: 'surface-encounter'; cell: number; event: boolean }
   | { type: 'leave-surface' }
+  | import('./landmarks').LandmarkAction
+  | { type: 'leave-landmark' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }

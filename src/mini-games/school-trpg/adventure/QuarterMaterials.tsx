@@ -23,6 +23,7 @@ const fill=(prefix:string,m:QuarterMaterial,face:Face)=>'url(#'+materialId(prefi
 const meadowOffsets=[[0,0],[7,13],[21,3],[13,29]] as const;
 const meadowId=(prefix:string,variant:number)=>prefix+'-meadow-'+variant;
 const waterId=(prefix:string,depth:number)=>prefix+'-water-'+depth;
+const roofId=(prefix:string,material:QuarterMaterial)=>prefix+'-roof-'+material;
 const waterColours=[
  ['#77c2ba','#448e94','#b8ded2','#5fb0ad'],
  ['#4a9aa9','#376e88','#92c9cc','#559aa7'],
@@ -81,6 +82,12 @@ export function QuarterMaterialDefs({prefix}:{prefix:string}){
   width="40" height="40" patternTransform={`matrix(1 .5 -1 .5 ${u-v} ${(u+v)/2-20})`}><Grain m="grass"/></pattern>)}
  {[1,2,3].map(depth=><pattern key={waterId(prefix,depth)} id={waterId(prefix,depth)} patternUnits="userSpaceOnUse"
   width="40" height="40" patternTransform={transforms.top}><WaterGrain depth={depth}/></pattern>)}
+ {quarterFinishes.map(m=><pattern key={roofId(prefix,m)} id={roofId(prefix,m)} patternUnits="userSpaceOnUse"
+  width="40" height="40" patternTransform={transforms.top}>
+  <rect width="40" height="40" fill={palette[m][1]}/>
+  <path d="M0 1H40 M0 11H40 M0 21H40 M0 31H40 M5 1V11 M25 1V11 M15 11V21 M35 11V21 M5 21V31 M25 21V31 M15 31V40 M35 31V40" stroke={palette[m][0]} strokeWidth="1.1" fill="none"/>
+  <path d="M1 8H4 M7 8H23 M27 8H39 M1 18H13 M17 18H33 M37 18H39 M1 28H4 M7 28H23 M27 28H39 M1 38H13 M17 38H33 M37 38H39" stroke={palette[m][2]} opacity=".62" strokeWidth=".85" fill="none"/>
+ </pattern>)}
  </defs>;
 }
 const topPoints='-40,0 0,-20 40,0 0,20';
@@ -173,6 +180,57 @@ function Wall({prefix,material,joinStart,joinEnd}:{prefix:string;material:Quarte
   {!joinStart&&<path d={`M-40 0v${-h}l6-3v${h}l-6 3`} fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
   {!joinEnd&&<path d={`M-4 18v${-h}l8 4v${h}z`} fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
  </>;
+}
+
+// Walls run along a single canonical edge, using the same light and textures as
+// the building pieces. Doorways really expose the background when open.
+const edgePoint=(u:number,v:number):[number,number]=>[-40+u,u/2+v];
+function edgeRect(u1:number,u2:number,v1:number,v2:number){
+ return points([edgePoint(u1,v1),edgePoint(u2,v1),edgePoint(u2,v2),edgePoint(u1,v2)]);
+}
+export function QuarterEdgeWall({prefix,material,kind,open=false,flip=false,postStart=true,postEnd=true}:{
+ prefix:string;material:QuarterMaterial;kind:'wall'|'door'|'window';open?:boolean;flip?:boolean;postStart?:boolean;postEnd?:boolean;
+}){
+ const panel=(u1:number,u2:number,v1:number,v2:number,m=material)=>side(prefix,m,'left',edgeRect(u1,u2,v1,v2),.08);
+ if(kind==='wall')return <g transform={flip?'scale(-1 1)':undefined} pointerEvents="none"><Wall prefix={prefix} material={material} joinStart={!postStart} joinEnd={!postEnd}/></g>;
+ return <g transform={flip?'scale(-1 1)':undefined} pointerEvents="none">
+  {panel(0,10,-42,0)}{panel(30,40,-42,0)}{panel(10,30,-42,-31)}
+  {kind==='window'&&panel(10,30,-13,0)}
+  <polygon points={points([[-40,-42],[0,-22],[6,-25],[-34,-45]])} fill={fill(prefix,material,'top')}/>
+  <path d="M-40 -42 0 -22 6 -25" stroke={palette[material][2]} strokeWidth="1" fill="none"/>
+  {postStart&&<path d="M-40 0v-42l6-3v42l-6 3" fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
+  {postEnd&&<path d="M-4 18v-42l8 4v42z" fill={palette[material][1]} stroke="#3e402e" strokeWidth=".6"/>}
+  {kind==='door'?<>
+   <path d={`M${edgePoint(10,0).join(' ')} L${edgePoint(10,-31).join(' ')} L${edgePoint(30,-31).join(' ')} L${edgePoint(30,0).join(' ')}`} stroke="#543b2a" strokeWidth="3.3" fill="none"/>
+   {open?<>
+    <polygon points={points([edgePoint(10,-30),[-44,-24],[-44,6],edgePoint(10,0)])} fill="#976840" stroke="#5e412a" strokeWidth="1"/>
+    <path d="M-39 -21v26m5-27v25" stroke="#d2a574" strokeWidth=".8"/>
+    <circle cx="-41" cy="-7" r="1.5" fill="#e4ca74" stroke="#76552b" strokeWidth=".5"/>
+   </>:<>
+    <polygon points={edgeRect(11,29,-30,-.7)} fill={fill(prefix,'timber','left')} stroke="#6b4428" strokeWidth=".9"/>
+    {[15,20,25].map(u=><path key={u} d={`M${edgePoint(u,-28).join(' ')} L${edgePoint(u,-2).join(' ')}`} stroke="#765333" strokeWidth=".65"/>)}
+    <circle cx={edgePoint(26,-13)[0]} cy={edgePoint(26,-13)[1]} r="1.65" fill="#ead085" stroke="#72522a" strokeWidth=".5"/>
+   </>}
+   <path d={`M${edgePoint(10,0).join(' ')} L${edgePoint(30,0).join(' ')}`} stroke="#d3b27c" strokeWidth="1.4"/>
+  </>:<>
+   <polygon points={edgeRect(10,30,-31,-13)} fill="#779d9e" fillOpacity=".72" stroke="#513b2c" strokeWidth="2.6"/>
+   <polygon points={edgeRect(12,28,-29,-15)} fill="#a2c9c3" opacity=".32"/>
+   <path d={`M${edgePoint(20,-30).join(' ')} L${edgePoint(20,-14).join(' ')} M${edgePoint(11,-22).join(' ')} L${edgePoint(29,-22).join(' ')}`} stroke="#73533a" strokeWidth="1.3"/>
+   <path d={`M${edgePoint(12,-28).join(' ')} L${edgePoint(17,-28).join(' ')} L${edgePoint(12,-23).join(' ')}`} stroke="#e1f1df" strokeWidth=".75" fill="none"/>
+  </>}
+ </g>;
+}
+/** Cohesive roof tiles generated over a detected room, using its majority wall
+ * finish. Eaves only appear on exterior edges. */
+export function QuarterRoofTile({prefix,material,bank}:{
+ prefix:string;material:QuarterMaterial;bank:readonly boolean[];
+}){
+ return <g pointerEvents="none">
+  {bank[3]&&side(prefix,material,'left',points([[-40,0],[0,20],[0,24],[-40,4]]),.16)}
+  {bank[2]&&side(prefix,material,'right',points([[0,20],[40,0],[40,4],[0,24]]),.3)}
+  <polygon points={topPoints} fill={'url(#'+roofId(prefix,material)+')'}/>
+  {bank.map((b,i)=>b&&<path key={i} d={['M-40 0 0 -20','M0 -20 40 0','M40 0 0 20','M0 20 -40 0'][i]} stroke={palette[material][2]} strokeWidth="1.4" fill="none"/>)}
+ </g>;
 }
 const uv=(u:number,v:number,h:number):[number,number]=>[u-v,(u+v)/2-20-h];
 function Steps({prefix,material,reverse}:{prefix:string;material:QuarterMaterial;reverse:boolean}){

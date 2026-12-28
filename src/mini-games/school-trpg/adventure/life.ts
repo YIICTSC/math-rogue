@@ -1,4 +1,5 @@
-import {editPlot,editTerrain,editWater,propFor} from './plot';
+import {apiaryFacilities,apiaryPlan} from './apiary';
+import {editPlot,editTerrain,editWater,editEdgeWall,propFor} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -632,7 +633,7 @@ function eatMeal(s: Adventure, inn: boolean) {
 
 export const knowsMeal = (s: Adventure, id: MealId) =>
   Object.hasOwn(MEALS, id) &&
-  (townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
+  (id==='honey-tea'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
 function cookDish(s: Adventure, id: MealId) {
   const count = s.journey.meals[id] ?? 0;
@@ -729,6 +730,33 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'apiary': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||!apiaryFacilities(home).hive)return false;
+      if(action.mode==='tend'){
+        if(home.apiary||action.worker!==undefined||action.cycle!==s.time||!spendGoods(s,{seed:1}))return false;
+        const plan=apiaryPlan(s.time,apiaryFacilities(home).flowers);
+        home.apiary={started:s.time,ready:s.time+plan.hours,yield:plan.yield};
+        advance(s,1);
+        note(s,['蜂のために花の種をまき、巣を整えた。蜂蜜を待とう。','You plant forage for the bees and tend the hive. Wait for honey.','はちの ために たねを まいた。はちみつを まとう。']);
+        return true;
+      }
+      if(action.mode!=='collect'||!home.apiary||action.cycle!==home.apiary.started||s.time<home.apiary.ready)return false;
+      const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
+      if(action.worker!==undefined&&(!worker||s.gold<1))return false;
+      const amount=home.apiary.yield;
+      delete home.apiary;
+      s.goods.honey+=amount;
+      recordFacility(s,'apiary',amount,0,!!worker);
+      if(worker){
+        s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);
+        note(s,[worker.name[0]+'が蜂蜜を'+amount+'個収穫した。−1 G',worker.name[1]+' harvested '+amount+' honey. −1 G'],'good');
+      }else{
+        advance(s,1);awardExperience(s,3);
+        note(s,['蜂蜜を'+amount+'個収穫した。','You harvested '+amount+' honey.'],'good');
+      }
+      return true;
+    }
     case 'cook-dish':
       return cookDish(s, action.id);
     case 'eat-dish':
@@ -846,7 +874,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
            action.courier!==undefined||!gardenFacilities(s).stall||s.goods[action.good]<1)return false;
         const market=stallMarket(s);
         const offer=market.offers.find(v=>v.good===action.good);
-        if(action.good!=='grain'&&!offer)return false;
+        if(action.good!=='grain'&&action.good!=='honey'&&!offer)return false;
         if(action.stallOrder!==undefined){
           if(!offer?.bonus||market.id!==action.stallOrder)return false;
         }else if(offer?.bonus)return false; // a stale daily-price selection cannot silently change its terms
@@ -922,6 +950,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'edge-wall': {
+      const home=ownDwelling(s);
+      return Boolean(home&&editEdgeWall(home,s.goods,action.cell,action.direction,action.operation,action.material));
+    }
     case 'water': {
       const home=ownDwelling(s);
       return Boolean(home&&editWater(home,action.cell,action.radius,action.mode));

@@ -1,3 +1,5 @@
+import {ApiaryPanel} from './ApiaryPanel';
+import {APIARY_PROP,apiaryFacilities} from './apiary';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {FacilityAccounts,StallSales} from './StallEconomy';
 import {workshopYield,courierShifts,gardenFacilities,nextHarvest} from './life';
@@ -7,8 +9,8 @@ import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection} from './plot';
-import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,quarterFinishes} from './QuarterMaterials';
+import {props,propFor,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall} from './plot';
+import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
@@ -27,8 +29,10 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [preview,show]=useState(true);
  const [object,choose]=useState<number|null>(null);
  const [dir,rotate]=useState(0);
- const [editor,setEditor]=useState<'build'|'terrain'|'water'>('build');
- const grading=editor==='terrain',watering=editor==='water',shaping=grading||watering;
+ const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'>('build');
+ const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',shaping=grading||watering||edging;
+ const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(-5);
+ const [roofView,setRoofView]=useState<'hidden'|'transparent'|'solid'>('transparent');
  const [brush,setBrush]=useState<TerrainRadius>(0);
  const [gradeMode,setGradeMode]=useState<TerrainMode>('raise');
  const [waterMode,setWaterMode]=useState<WaterMode>('fill');
@@ -38,6 +42,39 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const ground=grade?.next??home.terrain;
  const water=liquid?.next??home.water;
  const survey=grade?.changed??liquid?.changed??[];
+ const rooms=yardRooms(home),selectedRoom=rooms.find(room=>room.cells.includes(cell)),walkRoom=walker===null?undefined:rooms.find(room=>room.cells.includes(walker));
+ const selectedEdge=edgeId(cell,edgeDirection),selectedWall=home.walls?.[selectedEdge];
+ const wallPiece=mat*4+1,wallResource=resourceOf(wallPiece);
+ const edgeCan=(operation:EdgeOperation)=>canEditEdgeWall(home,s.goods,cell,edgeDirection,operation,mat);
+ const edgeSend=(operation:EdgeOperation)=>send({type:'edge-wall',cell,direction:edgeDirection,operation,material:mat});
+ const wallEntries:{id:number;wall:EdgeWall;ghost:boolean}[]=Object.entries(home.walls??{}).map(([id,wall])=>({id:Number(id),wall,ghost:false}));
+ if(edging&&!selectedWall&&edgeCan('place'))wallEntries.push({id:selectedEdge,wall:{kind:'wall',material:mat},ghost:true});
+ function edgeDraw(id:number,wall:EdgeWall,ghost:boolean,i:number){
+  const g=edgeGeometry(id)!;
+  const base=edgeSupport(home,id);
+  if(base===null)return null;
+  const [p1,p2]=wallPosts(home,id);
+  const x=40*(g.x-g.y-i%5+Math.floor(i/5))+(g.horizontal?40:-40);
+  const y=20*(g.x+g.y-i%5-Math.floor(i/5))-20-base+groundAt(i);
+  const visibleRoom=walkRoom??(roofView!=='solid'?selectedRoom:undefined);
+  const cutaway=!ghost&&visibleRoom?.boundary.includes(id)&&!visibleRoom.cells.includes(g.front??-1);
+  return <g key={id} data-edge-wall={ghost?undefined:id} data-edge-ghost={ghost?id:undefined} data-edge-kind={wall.kind}
+   data-edge-open={wall.kind==='door'?String(wall.open):undefined} data-edge-posts={p1+','+p2} opacity={ghost?.55:cutaway?wall.kind==='door'&&wall.open?.56:.27:1}
+   transform={`translate(${x} ${y})`}>
+    <QuarterEdgeWall prefix={uid} material={quarterFinishes[wall.material]} kind={wall.kind} open={wall.kind==='door'&&wall.open}
+     flip={!g.horizontal} postStart={p1} postEnd={p2}/>
+  </g>;
+ }
+ const edgeSegment=(id:number)=>{
+  const g=edgeGeometry(id)!;
+  const h=edgeSupport(home,id)??Math.max(...[g.back,g.front].filter((c):c is number=>c!==null).map(groundAt));
+  const x=210+40*(g.x-g.y),y=216+20*(g.x+g.y)-h;
+  return `M${x} ${y}l${g.horizontal?40:-40} 20`;
+ };
+ const pickEdge=(id:number)=>{
+  const g=edgeGeometry(id)!;
+  select(g.front??g.back!);setEdgeDirection(g.horizontal?(g.front!==null?-5:5):(g.front!==null?-1:1));
+ };
  const groundAt=(i:number)=>terrainLevel(ground,i)*TERRAIN_STEP;
  const neighbor=(i:number,delta:number)=>{
   const j=i+delta;
@@ -63,23 +100,40 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const top=home.plot?.[anchor>=0?anchor:cell]??[];
  const resource=resourceOf(piece);
  const cost=costOf(piece);
- const ok=fits(home.plot,cell,piece,home.terrain,home.water);
+ const ok=fits(home.plot,cell,piece,home.terrain,home.water,home.walls);
+ const reclaim=canReclaimPlot(home,s.goods,cell);
  const can=ok&&s.goods[resource]>=cost;
  const slots=Array.from({length:25},(_,i)=>({i,x:i%5,y:Math.floor(i/5)})).sort((a,b)=>a.x+a.y-b.x-b.y);
- const minY=Math.min(180,...slots.map(({i,x,y})=>{
+ const minY=Math.min(180,...wallEntries.map(({id})=>{const g=edgeGeometry(id)!;return 216+20*(g.x+g.y)-(edgeSupport(home,id)??0)-55;}),...rooms.flatMap(room=>room.roofHeight===null||roofView==='hidden'?[]:room.cells.map(i=>216+20*(i%5+Math.floor(i/5))-room.roofHeight!-12)),...slots.map(({i,x,y})=>{
   const stack=home.plot?.[i]??[];
   const items=!shaping&&walker===null&&i===cell&&preview&&ok?[...stack,piece]:stack;
   const top=items.reduce((n,p)=>n+(propFor(p)?.size??rise[shapeOf(p)]??0),0);
   return 236+20*(x+y)-groundAt(i)-top-30;
  }));
- return <section className="sa-build-yard">
- <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {cell%5+1},{Math.floor(cell/5)+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}</h3>
+ return <section className="sa-build-yard" style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
+ <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {cell%5+1},{Math.floor(cell/5)+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}</>}</h3>
  <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
- {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step,home.terrain,home.water)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
+ {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=><button type="button" key={step} disabled={!canWalk(home.plot,walker,walker+step,home.terrain,home.water,home.walls)} onClick={()=>{select(walker+step);walk(walker+step)}}>{['↗','↖','↙','↘'][i]}</button>)}</div>}
+ {walker!==null&&<div className="sa-inline" style={{minHeight:44}}>
+ {!EDGE_DIRECTIONS.some(direction=>wallAt(home.walls,walker,direction)?.kind==='door')&&<small>{t(['近くに扉はありません。','No nearby door.','ちかくに とびらは ないよ。'])}</small>}
+ {EDGE_DIRECTIONS.map((direction,i)=>{
+  const wall=wallAt(home.walls,walker,direction);
+  return wall?.kind==='door'&&<button type="button" key={direction} data-door-toggle={edgeId(walker,direction)}
+   onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
+ })}
+ </div>}
+ {!!rooms.length&&<div className="sa-inline" data-yard-rooms={rooms.length}>
+ <strong>{t(['屋内','Rooms','へや'])} {rooms.length}</strong>
+ {(['hidden','transparent','solid'] as const).map((mode,i)=><button type="button" data-yard-roof-mode={mode} key={mode} aria-pressed={roofView===mode}
+  onClick={()=>setRoofView(mode)}>{t(([['屋根なし','No roof','やねなし'],['半透明の屋根','Transparent roof','すける やね'],['屋根を表示','Show roof','やねを みる']] as const)[i])}</button>)}
+ {roofView==='solid'&&<small>{t(['屋内では屋根を半透明にします。','The roof fades while inside.','へやの なかでは やねが すけるよ。'])}</small>}
+ {rooms.some(room=>room.roofHeight===null)&&<small>{t(['高さがそろった部屋に屋根を表示できます。','Roofs appear on rooms with level supporting surfaces.','たかさが そろう へやに やねが つくよ。'])}</small>}
+ </div>}
  {walker===null&&<div className="sa-inline">
  <button type="button" aria-pressed={!shaping} onClick={()=>setEditor('build')}>{t(['建築','Build','けんちく'])}</button>
  <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>setEditor('terrain')}>{t(['整地','Grade terrain','せいち'])}</button>
  <button type="button" aria-pressed={watering} data-water-mode="" onClick={()=>setEditor('water')}>{t(['水辺','Water','みずべ'])}</button>
+ <button type="button" aria-pressed={edging} data-edge-mode="" onClick={()=>setEditor('edge')}>{t(['壁・扉','Walls & doors','かべ・とびら'])}</button>
  </div>}
  {grading&&<div className="sa-inline" role="group" aria-label={t(['整地ブラシ','Terrain brush','せいち ブラシ'])} data-terrain-controls="">
  <strong>{t(['地面の高さ','Ground height','じめんの たかさ'])} {terrainLevel(home.terrain,cell)}{grade&&terrainLevel(ground,cell)!==terrainLevel(home.terrain,cell)?' → '+terrainLevel(ground,cell):''}</strong>
@@ -99,7 +153,18 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <button type="button" onClick={()=>setEditor('build')}>{t(['プレビューをやめる','Cancel preview','みほんを やめる'])}</button>
  <small style={{flexBasis:'100%'}}>{t(['水深0〜3。水には入れません。浅瀬は床、深い水には土台を置いて橋をつくり、岸から階段でつないでください。家具や建物のある区画は保護されます。','Depth 0–3. Water blocks walking. Use a floor on shallow water, platforms for deep bridges, and stairs on the banks. Occupied plots are protected.','みずの ふかさは0〜3。みずには はいれないよ。あさい みずには ゆか、ふかい みずには どだいを おき、きしから かいだんで つなごう。'])}</small>
  </div>}
- {!shaping&&<>
+ {edging&&<div className="sa-inline" role="group" aria-label={t(['壁と扉の編集','Wall and door editing','かべと とびら'])} data-edge-controls="">
+ <strong>{selectedWall?t(selectedWall.kind==='door'?selectedWall.open?['扉（開）','Open door','あいた とびら']:['扉（閉）','Closed door','しまった とびら']:selectedWall.kind==='window'?['窓','Window','まど']:['壁','Wall','かべ']):t(['空いている辺','Empty edge','あいている へん'])}</strong>
+ {EDGE_DIRECTIONS.map((direction,i)=><button key={direction} type="button" data-edge-direction={direction} aria-pressed={edgeDirection===direction}
+  onClick={()=>setEdgeDirection(direction)}>{['↗','↖','↙','↘'][i]}</button>)}
+ <span>{t(['素材','Material','そざい'])}</span>
+ {materials.map((name,i)=><button key={i} type="button" data-edge-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {([['place',['壁を置く','Place wall','かべを おく']],['door',['扉をつける','Fit door','とびらを つける']],['window',['窓をつける','Fit window','まどを つける']],['plain',['壁に戻す','Restore wall','かべに もどす']],['toggle',selectedWall?.kind==='door'&&selectedWall.open?['扉を閉じる','Close door','とびらを しめる']:['扉を開く','Open door','とびらを あける']],['remove',['壁を回収','Reclaim wall','かべを はずす']]] as const).map(([operation,name])=>
+  <button type="button" key={operation} data-edge-operation={operation} disabled={!edgeCan(operation)} onClick={()=>edgeSend(operation)}>{t([...name] as Text)}</button>)}
+ <small style={{flexBasis:'100%'}}>{t(['壁の材料','Wall materials','かべの ざいりょう'])} · {t(GOODS[wallResource].name)} {s.goods[wallResource]}/{costOf(wallPiece)} · {t(['扉：木材1／窓：鉱石1','Door: 1 timber / Window: 1 ore','とびら：もくざい1／まど：こうせき1'])}</small>
+ <small style={{flexBasis:'100%'}}>{t(['マスの境界に壁を置き、扉や窓を取り付けます。閉じた囲いは部屋になり、扉を開けて通れます。高さの異なる場所や家具を貫く辺には置けません。','Build walls along tile borders and fit doors or windows. Enclosures become rooms; open doors let you pass. Uneven supporting ground or furniture crossing the edge prevents construction.','マスの さかいに かべを おき、とびらや まどを つけよう。かこむと へやになるよ。'])}</small>
+ </div>}
+ {!shaping&&walker===null&&<>
  <div className="sa-inline">{materials.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&mat===i} onClick={()=>{choose(null);material(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{shapes.map((name,i)=><button type="button" key={i} aria-pressed={object===null&&part===i} onClick={()=>{choose(null);shape(i)}}>{t(name)}</button>)}</div>
  <div className="sa-inline">{props.slice(0,3).map(p=><button type="button" key={p.id} data-object={p.id} aria-pressed={object===p.id} onClick={()=>choose(p.id)}>{t(p.name)}</button>)}
@@ -107,8 +172,9 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <option value="">{t(['家具と装飾','Furniture and decor','かぐと かざり'])}</option>
  {props.slice(3).map(p=><option key={p.id} value={p.id}>{t(p.name)} · {p.span?.join('×')}</option>)}
  </select>
+ {object===APIARY_PROP&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
- {(tray||stall||recipes.length>0)&&walker===null&&<div className="sa-inline" data-garden-services="">
+ {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary)&&walker===null&&<div className="sa-inline" data-garden-services="">
  <strong>{t(GOODS.grain.name)} ×{s.goods.grain} · {s.gold} G</strong>
  {recipes.map(recipe=>{
   const cost:Partial<Goods>=RECIPES[recipe].cost;
@@ -117,7 +183,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    <summary>{t(GOODS[recipe].name)} ×{workshopYield(s,recipe)} · {GOOD_IDS.filter(id=>cost[id]).map(id=>t(GOODS[id].name)+' '+s.goods[id]+'/'+cost[id]).join(' · ')}</summary>
    <div className="sa-inline">
     <button type="button" disabled={!ready} onClick={()=>send({type:'craft',recipe})}>{t(['自分で作る','Make it myself','じぶんで つくる'])} · 1h · +5 XP</button>
-    <small>{t(['加工を頼む（収穫・配達・販売と合わせて1人1日1回）','Ask a friend (one job per day including harvests, deliveries and sales)','かこうを たのむ（しゅうかく・はいたつ・はんばいと あわせて ひとり いちにち いっかい）'])}</small>
+    <small>{t(['加工を頼む（庭・養蜂の収穫・配達・販売と合わせて1人1日1回）','Ask a friend (one job per day including garden/bee harvests, deliveries and sales)','かこうを たのむ（にわ・はちみつの しゅうかく・はいたつ・はんばいと あわせて ひとり いちにち いっかい）'])}</small>
     {!shifts.length&&<span>{t(['町に残る友達が必要です。','Befriend a local who stays in town.','まちに のこる ともだちが ひつようです。'])}</span>}
     {shifts.map(({person,time})=><button type="button" data-craft-worker={person.id} key={person.id} disabled={!ready||s.gold<1||time!==s.time} onClick={()=>send({type:'craft',recipe,worker:person.id})}>
      {t(person.name)} · {time===s.time?'1 G · 0h':'+'+(time-s.time)+'h'}
@@ -131,17 +197,18 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <button type="button" data-reap="" disabled={!ripe} onClick={()=>send({type:'build',mode:'harvest'})}>{t(['収穫','Harvest','しゅうかく'])} · {ripe}</button>
  {ripe>0&&<details data-harvest-jobs="">
   <summary>{t(['収穫を頼む','Request harvest','しゅうかくを たのむ'])} · 1 G · 0h</summary>
-  <small>{t(['勤務中の友達に依頼。加工・配達・販売と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including production, deliveries and sales. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。かこう・はいたつ・はんばいと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
+  <small>{t(['勤務中の友達に依頼。養蜂・加工・配達・販売と合わせて1人1日1回。経験値は自分で収穫した時のみ。','Ask a friend on duty. One job per day including beekeeping, production, deliveries and sales. Only harvesting yourself earns XP.','はたらく ともだちに たのもう。はちみつ・かこう・はいたつ・はんばいと あわせて ひとり いちにち いっかい。けいけんちは じぶんで とった ときだけ。'])}</small>
   {courierShifts(s).map(({person,time})=><button type="button" key={person.id} data-harvest-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>send({type:'build',mode:'harvest',worker:person.id})}>
    {t(person.name)} · {time===s.time?ripe:'+'+(time-s.time)+'h'}
   </button>)}
  </details>}
  {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
  </>}
+ {(apiaryFacilities(home).hive||home.apiary)&&<ApiaryPanel s={s} home={home} t={t} send={send}/>}
  {stall&&<StallSales s={s} t={t} send={send}/>}
  {stall&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t} atStall/></>}
  </div>}
- {(tray||stall||recipes.length>0||Object.keys(s.facilityLedger??{}).length>0)&&walker===null&&<div className="sa-inline" data-accounts-panel="">
+ {(tray||stall||recipes.length>0||apiaryFacilities(home).hive||home.apiary||Object.keys(s.facilityLedger??{}).length>0)&&walker===null&&<div className="sa-inline" data-accounts-panel="">
   <FacilityAccounts s={s} t={t}/>
  </div>}</>}
  <div style={{overflow:'auto'}}>
@@ -155,6 +222,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
    return <g key={i} data-terrain-level={terrainLevel(ground,i)} data-ground-cell={i} transform={`translate(${210+40*(x-y)} ${236+20*(x+y)-gy})`}>
      {depth>0?<QuarterWaterTile prefix={uid} depth={depth} bank={[-1,-5,1,5].map(d=>waterBank(ground,water,i,d))}
        neighborDepths={[-1,-5,1,5].map(d=>{const n=neighbor(i,d);return n===null?0:waterDepth(water,n);})} depthLeft={exposed(i,5)} depthRight={exposed(i,1)}/>:<QuarterGroundTile prefix={uid} depthLeft={exposed(i,5)} depthRight={exposed(i,1)} variation={i}/>}
+     {wallEntries.filter(({id})=>edgeGeometry(id)!.front===i).map(({id,wall,ghost})=>edgeDraw(id,wall,ghost,i))}
      {items.map((n,j)=>{
        const f=frameOf(n),k=shapeOf(n),base=h;
        const prop=propFor(n);
@@ -179,21 +247,35 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
      {walker===i&&<svg x={-30} y={-h-52} width={60} height={60} viewBox="256 0 256 256" overflow="hidden">
        <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={512} height={512}/>
      </svg>}
+     {wallEntries.filter(({id})=>{const g=edgeGeometry(id)!;return g.front===null&&g.back===i;}).map(({id,wall,ghost})=>edgeDraw(id,wall,ghost,i))}
    </g>
  })}
- {slots.map(({i,x,y})=><polygon key={i} data-plot={i} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
+ {roofView!=='hidden'&&rooms.map((room,k)=>room.roofHeight!==null&&<g key={'roof'+k} data-yard-roof={k}
+  opacity={roofView==='solid'&&!walkRoom?.cells.some(c=>room.cells.includes(c))?1:.32} pointerEvents="none">
+  {room.cells.map(i=><g key={i} data-roof-cell={i} transform={`translate(${210+40*(i%5-Math.floor(i/5))} ${236+20*(i%5+Math.floor(i/5))-room.roofHeight!})`}>
+   <QuarterRoofTile prefix={uid} material={quarterFinishes[room.material]} bank={[-1,-5,1,5].map(d=>{const n=neighbor(i,d);return n===null||!room.cells.includes(n);})}/>
+  </g>)}
+ </g>)}
+
+ {slots.map(({i,x,y})=><polygon key={i} data-plot={i} data-yard-indoor={rooms.some(room=>room.cells.includes(i))?'true':undefined} role="button" tabIndex={0} aria-label={t(['区画','Plot','くかく'])+' '+(x+1)+','+(y+1)}
   transform={`translate(${210+40*(x-y)} ${236+20*(x+y)-groundAt(i)})`} points="-40,0 0,-20 40,0 0,20"
   data-terrain-preview={grading&&survey.includes(i)?'change':undefined}
   data-water-preview={watering&&survey.includes(i)?'change':undefined} fill={survey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'} stroke={i===cell||!shaping&&walker===null&&preview&&footprint(cell,piece).includes(i)?'#ffdc74':survey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
+ {edging&&Array.from({length:60},(_,id)=><g key={id}>
+  <path d={edgeSegment(id)} stroke={id===selectedEdge?selectedWall||edgeCan('place')?'#ffdc74':'#e89483':'#b6c8bd'} strokeOpacity={id===selectedEdge?1:.40} strokeWidth={id===selectedEdge?3:1} fill="none" pointerEvents="none"/>
+  <path d={edgeSegment(id)} data-edge-hit={id} role="button" tabIndex={0} aria-label={t(['境界','Edge','さかい'])+' '+(id+1)}
+   fill="none" stroke="transparent" strokeWidth="12" style={{cursor:'pointer'}} onClick={()=>pickEdge(id)}
+   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickEdge(id)}}}/>
+ </g>)}
  </svg></div>
- {!shaping&&<div className="sa-inline">
+ {!shaping&&walker===null&&<div className="sa-inline">
  {object===null&&part===3?<button type="button" data-stair-direction={stairFacings[stairFacing]} onClick={()=>turnStair((stairFacing+1)%4)}>{t(['階段の上り方向','Stair ascent','かいだんの むき'])} · {['↗','↖','↙','↘'][stairFacing]}</button>:
  <button type="button" disabled={object!==null} aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>}
  <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
  <button type="button" disabled={walker!==null||!can} onClick={()=>send({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
- <button type="button" disabled={walker!==null||!top.length} onClick={()=>send({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
+ <button type="button" disabled={walker!==null||!reclaim} onClick={()=>send({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
  </div>}
- <small role="status">{watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
+ <small role="status">{walker!==null?t(['方向ボタンで移動。近くの扉は開け閉めできます。','Use the direction buttons. Doors nearby can be opened or closed.','ほうこう ボタンで いどうし、とびらを あけしめ しよう。']):edging?t(['境界を選び、壁や扉を編集します。','Choose an edge, then edit its wall or door.','さかいを えらび、かべや とびらを つくろう。']):watering?t(['水量のプレビューを確認し、適用します。','Preview the new water level, then apply.','みずの みほんを みて きめよう。']):grading?t(['空き地を選び、整地のプレビューを確認して適用。','Choose empty ground, preview the brush, then apply.','あきちを えらび、みほんを みて せいちしよう。']):!ok&&waterDepth(home.water,cell)>0&&!top.length?t(['浅瀬には床、深い水には土台を先に置きましょう。','Use a floor on shallows or place a platform first in deeper water.','あさい みずには ゆか、ふかい みずには さきに どだいを おこう。']):!ok?t(['上限または支えが不適切です。土台の上に積めます。','Height or support limit. Stack on platforms.','どだいの うえに おこう']):!can?t(['材料不足','Missing materials','ざいりょうが たりません']):t(['地面を選んで設置。回収すると材料が戻ります。','Select a plot and place. Reclaim returns materials.','ばしょを えらんで おこう'])}</small>
  </section>
 }

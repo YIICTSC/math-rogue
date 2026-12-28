@@ -1,5 +1,6 @@
 import { BIOMES, type Biome } from './content';
-import { addressKey, type Address } from './world';
+import type { LandmarkRecord } from './landmarks';
+import { addressKey, townAt, type Address } from './world';
 
 export const CIRCUIT_MODES = ['channel', 'isolate'] as const;
 export type CircuitMode = (typeof CIRCUIT_MODES)[number];
@@ -13,6 +14,7 @@ export type Fieldwork = {
   lastFavor: Partial<Record<Biome, number>>;
   circuits: Record<string, CircuitRecord>;
   histories: Record<string, HistoryRecord>;
+  landmarks?: Partial<Record<Biome, LandmarkRecord>>;
 };
 
 export const newFieldwork = (): Fieldwork => ({ standing: {}, lastFavor: {}, circuits: {}, histories: {} });
@@ -23,6 +25,10 @@ const record = (value: unknown) => Boolean(value && typeof value === 'object' &&
 
 export function validFieldwork(survey: Fieldwork, day: number, validAddress: (p: Address) => boolean) {
   if (!survey || ![survey.standing, survey.lastFavor, survey.circuits, survey.histories].every(record)) return false;
+  if(survey.landmarks!==undefined&&(!record(survey.landmarks)||!Object.entries(survey.landmarks).every(([key,value])=>Object.hasOwn(BIOMES,key)&&value&&validAddress(value.place)&&townAt(value.place).biome===key&&integer(value.observed,1,day)&&
+    (value.attempt===undefined||integer(value.attempt,value.observed,day))&&
+    (value.solved===undefined||(integer(value.solved,value.observed,day)&&value.solved===value.attempt))&&
+    (value.choice===undefined||(value.solved!==undefined&&['guild','supplies'].includes(value.choice))))))return false;
   return Object.entries(survey.standing).every(([id, value]) => Object.hasOwn(BIOMES, id) && integer(value, -8, 12)) &&
     Object.entries(survey.lastFavor).every(([id, value]) => Object.hasOwn(BIOMES, id) && integer(value, 1, day)) &&
     Object.entries(survey.circuits).every(([key, value]) => key.length <= 90 && value &&

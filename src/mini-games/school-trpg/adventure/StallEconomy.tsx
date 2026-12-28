@@ -14,20 +14,23 @@ const signed=(n:number)=>(n>0?'+':'')+n+' G';
 export function StallSales({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const market=stallMarket(s);
  const [selected,choose]=useState<Good>('grain');
- const choices:Good[]=['grain',...market.offers.map(v=>v.good)];
+ const choices:Good[]=['grain','honey',...market.offers.map(v=>v.good)];
  const grainPrice=marketPrice(s,'grain',true);
  const offer=market.offers.find(v=>v.good===selected);
- const price=offer?.price??grainPrice;
+ const price=offer?.price??marketPrice(s,selected,true);
  const workers=courierShifts(s);
  const sale=(good:Good,worker?:string)=>send({
   type:'trade',good,sell:true,stallSale:true,stallQuote:market.id,
-  stallPrice:market.offers.find(v=>v.good===good)?.price??grainPrice,
+  stallPrice:market.offers.find(v=>v.good===good)?.price??marketPrice(s,good,true),
   stallOrder:market.offers.find(v=>v.good===good&&v.bonus)?market.id:undefined,
   stallWorker:worker
  });
  return <>
   <button type="button" data-sell-grain="" disabled={!s.goods.grain} onClick={()=>sale('grain')}>
    {t(['露店で穀物を売る','Sell grain at stall','みせで こくもつを うる'])} · +{grainPrice} G
+  </button>
+  <button type="button" data-sell-honey="" disabled={!s.goods.honey} onClick={()=>sale('honey')}>
+   {t(['露店で蜂蜜を売る','Sell honey at stall','みせで はちみつを うる'])} · +{marketPrice(s,'honey',true)} G
   </button>
   <details data-shop="" style={full}>
    <summary>{t(['加工品を売る','Sell crafted goods','つくったものを うる'])} · {t(GOODS[market.featured].name)} {market.claimed?t(['特別分完売','Special sold','とくべつぶん かんばい']):'+4 G'}</summary>
@@ -43,12 +46,12 @@ export function StallSales({s,t,send}:{s:Adventure;t:Local;send:Send}){
   </details>
   <details data-stall-delegate="" style={full}>
    <summary>{t(['友達に販売を頼む','Ask a friend to sell','ともだちに はんばいを たのむ'])} · 1 G · 0h</summary>
-   <small>{t(['信頼4以上で勤務中・同行していない友達に依頼できます。収穫・加工・配達と合わせて1人1日1回。時間と経験値は増えません。','Ask a local friend with at least 4 trust, on duty and not in the party. One job per friend per day, including harvests, crafting and deliveries. No time or XP gained.','しんらい4いじょうの はたらく ともだちに たのもう。しゅうかく・かこう・はいたつと あわせて ひとり いちにち いっかい。じかんと けいけんちは ふえないよ。'])}</small>
+   <small>{t(['信頼4以上で勤務中・同行していない友達に依頼できます。庭・養蜂の収穫・加工・配達と合わせて1人1日1回。時間と経験値は増えません。','Ask a local friend with at least 4 trust, on duty and not in the party. One job per friend per day, including garden/bee harvests, crafting and deliveries. No time or XP gained.','しんらい4いじょうの はたらく ともだちに たのもう。にわ・はちみつの しゅうかく・かこう・はいたつと あわせて ひとり いちにち いっかい。じかんと けいけんちは ふえないよ。'])}</small>
    <label className="sa-field" style={{marginBlock:8}}>
     <span>{t(['販売する商品（1個）','Item to sell (one)','うる しな（ひとつ）'])}</span>
     <select data-stall-delegate-good="" value={selected} onChange={e=>choose(e.target.value as Good)} style={{width:'100%',minHeight:44,color:'#232729',background:'#fff'}}>
      {choices.map(good=><option key={good} value={good}>
-      {t(GOODS[good].name)} ×{s.goods[good]} · {market.offers.find(v=>v.good===good)?.price??grainPrice} G
+      {t(GOODS[good].name)} ×{s.goods[good]} · {market.offers.find(v=>v.good===good)?.price??marketPrice(s,good,true)} G
      </option>)}
     </select>
    </label>

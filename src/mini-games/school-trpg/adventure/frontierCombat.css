@@ -633,3 +633,38 @@
 @media (prefers-reduced-motion:reduce) {
  .sa-quarter-combat [data-hurt] .sa-quarter-actor-image { animation:none; }
 }
+
+/* Quarter cue timeline moves existing art only, without a second moving
+   portrait or a stale CSS hurt animation after the next turn. */
+.sa-quarter-combat .sa-quarter-actor-image,
+.sa-quarter-combat .sa-quarter-hero,
+.sa-quarter-combat [data-motion] :is(.sa-tactical-unit,.sa-portrait) {
+ animation:none!important;
+}
+.sa-quarter-combat .sa-strike[data-quarter-impact] .sa-strike-landing {
+ top:var(--to-y);
+ --land-delay:var(--quarter-land-delay);
+}
+.sa-quarter-combat .sa-quarter-miss {
+ grid-area:1/1;
+ color:#f7e4c1;
+ font-size:clamp(18px,7cqmin,34px);
+ font-weight:900;
+ text-shadow:0 2px 4px #111;
+}
+.sa-quarter-combat[data-motion-enabled=false] .sa-strike-travel { display:none; }
+.sa-quarter-combat[data-motion-enabled=false] .sa-strike-landing {
+ transform:translate(-50%,-50%);
+ animation-name:sa-art-fade;
+}
+.sa-quarter-camera button[aria-pressed=false] {opacity:.68;}
+@keyframes sa-quarter-art-fade {
+  0%,100% {opacity:0;}
+  30%,75% {opacity:1;}
+}
+.sa-quarter-combat[data-motion-enabled=false] .sa-strike-landing {animation-name:sa-quarter-art-fade;}
+.sa-quarter-combat .sa-strike[data-quarter-impact] .sa-strike-landing > :is(strong,.sa-quarter-miss) {
+ transform:translate(var(--quarter-popup-x),var(--quarter-popup-y));
+ z-index:1;
+ text-shadow:0 1px 2px #080909,1px 0 2px #080909,-1px 0 2px #080909,0 -1px 2px #080909;
+}

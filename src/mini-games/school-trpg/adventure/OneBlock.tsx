@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 import AdventureProblemSheet from '../../shared/AdventureProblemSheet';
 import type { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode } from '../../../types';
@@ -9,6 +9,7 @@ import type { Text } from './content';
 import { Portrait, type Local } from './ui';
 import { QuarterGroundTile, QuarterMaterialDefs } from './QuarterMaterials';
 import { useIslandCamera } from './useIslandCamera';
+import OneBlockTripView,{TravelDesk} from './OneBlockTripView';
 import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST,
   MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
   milestones, oneBlockTransition, saveOneBlock, stockLimit, tileLimit,
@@ -16,12 +17,12 @@ import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST
 import './oneBlock.css';
 
 const TITLE:Text=['ワンブロック','One Block','ワンブロック'];
-const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ']];
+const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ'],['航路工房を建設','Build a navigation workshop','こうろ こうぼうを つくる'],['発着桟橋を建設','Build a landing pier','はっちゃくさんばしを つくる'],['地上から資材を持ち帰る','Bring home expedition cargo','ちじょうから ざいりょうを もってかえる']];
 const SAVE_TEXT: Record<IslandSave,Text>={saved:['保存済み','Saved','ほぞんずみ'],changed:['別の画面の記録が更新されました。ここでは一時的に遊べます。','The save changed in another window. This progress is temporary.','べつの がめんで きろくが かわりました。'],unavailable:['保存できません。再試行してください。','Could not save. Please retry.','ほぞんできません。もういちど ためしてね。']};
 const DIRECTIONS=['↘','↙','↖','↗'];
 const DIRECTION_DESCRIPTIONS: Text[]=[['南東へ','Southeast','なんとうへ'],['南西へ','Southwest','なんせいへ'],['北西へ','Northwest','ほくせいへ'],['北東へ','Northeast','ほくとうへ']];
 const displayPoint = (cell: string) => {const [x,y]=xy(cell);return {x:40*(x-y),y:20*(x+y)};};
-const fixtureArt = {workbench:{file:'wt-000005',size:88,anchor:.766},chest:{file:'wt-000032',size:78,anchor:.781},garden:{file:'revisions/wt-000014-v2',size:82,anchor:.686},bed:{file:'wt-000046',size:88,anchor:.750}} as const;
+const fixtureArt = {workbench:{file:'wt-000005',size:88,anchor:.766},chest:{file:'wt-000032',size:78,anchor:.781},garden:{file:'revisions/wt-000014-v2',size:82,anchor:.686},bed:{file:'wt-000046',size:88,anchor:.750},skyshop:{file:'wt-000054',size:88,anchor:.839},dock:{file:'wt-000062',size:88,anchor:.758}} as const;
 const costCopy=(cost: Partial<Stock>,t:Local)=>MATERIALS.filter(k=>cost[k]).map(k=>`${t(MATERIAL_NAMES[k])} ${cost[k]}`).join(' · ');
 function Fixture({tile,time}:{tile:Tile;time:number}) {
  const kind=tile.fixture!;
@@ -130,13 +131,14 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const [tab,setTab]=useState<'actions'|'stock'|'goals'|'residents'>('actions');
  const [leave,setLeave]=useState(false);
  const [lesson,setLesson]=useState(false);
+ useEffect(()=>onMusicScene(s.activeTrip?'delve':lesson?'study':'town'),[Boolean(s.activeTrip),lesson,onMusicScene]);
  const study=(open:boolean)=>{setLesson(open);onMusicScene(open?'study':'town');};
  const [floor,setFloor]=useState<Tile['surface']>('soil');
  function persist(next:Island) {const value=saveOneBlock(next,revision.current); if(value==='saved')revision.current=next.revision;setResult(value);return value;}
  function send(action:IslandAction){const prior=current.current,next=oneBlockTransition(prior,action);if(next===prior)return false;
   current.current=next;setIsland(next);persist(next);
-  if(action.type==='move'||action.type==='walk')select(next.player);
-  audioService.playSound(action.type==='harvest'?'correct':'select');return true;
+  if(action.type==='move'||action.type==='walk'||action.type==='expedition-return')select(next.player);
+  audioService.playSound(action.type==='harvest'||action.type==='expedition-collect'||action.type==='expedition-return'?'correct':'select');return true;
  }
  const act=(a:IslandAction)=>send(a);
  const allowed=(a:IslandAction)=>oneBlockTransition(s,a)!==s;
@@ -150,7 +152,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
    <div className="ob-status"><span>{t(['日','Day','にち'])} {Math.floor(s.time/24)+1} · {String(s.time%24).padStart(2,'0')}:00</span><span><Sparkles size={15}/>{t(['体力','Energy','たいりょく'])} {s.energy}/{MAX_ENERGY}<progress value={s.energy} max={MAX_ENERGY}/></span></div>
   </header>
   {result!=='saved'&&<p role="alert" className="ob-alert">{t(SAVE_TEXT[result])} <button onClick={()=>persist(current.current)}>{t(['保存を再試行','Retry saving','ほぞんを もういちど'])}</button></p>}
-  <div className="ob-workspace">
+  {s.activeTrip?<OneBlockTripView s={s} t={t} act={act} allowed={allowed} saveText={t(SAVE_TEXT[result])}/>:<div className="ob-workspace">
    <section className="ob-scene"><IslandMap s={s} selected={selected} select={select} t={t}/>
     <div className="ob-notice" aria-live="polite"><Sparkles size={17}/>{t(s.log)}</div>
     <div className="ob-move"><div><b>{t(['移動','Move','いどう'])}</b><small>{t(['空中には移動できません','Cannot walk into the sky','そらには あるけない'])}</small></div><div className="ob-directions">{neighbors(s.player).map((cell,i)=><button type="button" key={i} data-ob-move={i} aria-label={t(DIRECTION_DESCRIPTIONS[i])} disabled={!allowed({type:'move',cell})} onClick={()=>act({type:'move',cell})}>{DIRECTIONS[i]}</button>)}</div></div>
@@ -162,21 +164,23 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
       <button className="sa-primary" data-ob-action="gather" type="button" disabled={!allowed({type:'gather'})} onClick={()=>act({type:'gather'})}><Pickaxe size={17}/>{t(['資材を採取','Gather materials','ざいりょうを とる'])} · 1h</button>
      </section>
      <section className="ob-task"><h2><Hammer size={18}/>{t(['足場と施設','Platforms & facilities','あしばと しせつ'])}</h2><div className="ob-target">{t(['選択区画','Selected tile','えらんだ くかく'])} · {selected} · {selected===CORE?t(['星核','Star core','ほしの かく']):chosen?.fixture?t(FIXTURE_NAMES[chosen.fixture]):chosen?t(['足場','Platform','あしば']):t(['空き','Empty','あき'])}</div>
-      {!near(s.player,selected)&&( !chosen||chosen.fixture)&&<button type="button" data-ob-action="approach" disabled={!allowed({type:'approach',cell:selected})} onClick={()=>act({type:'approach',cell:selected})}>{t(['隣まで移動','Walk nearby','となりまで いどう'])}</button>}
+      {!near(s.player,selected)&&<button type="button" data-ob-action="approach" disabled={!allowed({type:'approach',cell:selected})} onClick={()=>act({type:'approach',cell:selected})}>{t(['隣まで移動','Walk nearby','となりまで いどう'])}</button>}
       {!chosen?<><div className="ob-segment">{(['soil','plank'] as const).map(kind=><button type="button" key={kind} data-ob-floor-kind={kind} aria-pressed={floor===kind} onClick={()=>setFloor(kind)}>{t(MATERIAL_NAMES[kind])} {s.stock[kind]}</button>)}</div>
        <button type="button" data-ob-action="expand" disabled={!allowed({type:'floor',cell:selected,surface:floor})} onClick={()=>act({type:'floor',cell:selected,surface:floor})}>{t(['足場を設置','Place platform','あしばを おく'])} · {t(MATERIAL_NAMES[floor])} 1</button><small>{t(['隣の空き区画を選んで広げよう。','Select an adjoining empty tile to expand.','となりの あきくかくを えらぼう。'])}</small></>:chosen.fixture==='garden'?<>
        {chosen.readyAt===undefined?<button data-ob-action="plant" type="button" disabled={!allowed({type:'plant',cell:selected})} onClick={()=>act({type:'plant',cell:selected})}><Leaf size={17}/>{t(['種まき','Plant seed','たねまき'])} · {s.stock.seed}</button>:<button data-ob-action="harvest" type="button" disabled={!allowed({type:'harvest',cell:selected})} onClick={()=>act({type:'harvest',cell:selected})}><Wheat size={17}/>{t(['収穫','Harvest','しゅうかく'])} {Math.max(0,chosen.readyAt-s.time)?`· ${Math.max(0,chosen.readyAt-s.time)}h`:''}</button>}
       </>:!chosen.fixture?<>
        <button type="button" data-ob-action="walk" disabled={!allowed({type:'walk',cell:selected})} onClick={()=>act({type:'walk',cell:selected})}>{t(['ここへ移動','Walk here','ここへ いどう'])}</button>
-       {selected!==CORE&&(['workbench','chest','garden','bed'] as const).filter(f=>!hasFixture(s,f)||f==='garden'||f==='bed').map(f=><button type="button" key={f} data-ob-action={f} disabled={!allowed({type:'fixture',cell:selected,fixture:f})} onClick={()=>act({type:'fixture',cell:selected,fixture:f})}>{t(FIXTURE_NAMES[f])} · {costCopy(FIXTURE_COST[f],t)}</button>)}
+       {selected!==CORE&&(['workbench','chest','garden','bed','skyshop','dock'] as const).filter(f=>!hasFixture(s,f)||f==='garden'||f==='bed').map(f=><button type="button" key={f} data-ob-action={f} disabled={!allowed({type:'fixture',cell:selected,fixture:f})} onClick={()=>act({type:'fixture',cell:selected,fixture:f})}>{t(FIXTURE_NAMES[f])} · {costCopy(FIXTURE_COST[f],t)}</button>)}
        {selected!==CORE&&(s.crops===0||Object.keys(s.tiles).length<8)?<small>{t(['寝床は8マス・初収穫で解禁。','Resident beds unlock at eight tiles and the first harvest.','ねどこは8マスと はつしゅうかくから。'])}</small>:null}
+       {selected!==CORE&&!hasFixture(s,'skyshop')&&s.crops>0&&<small>{t(['航路工房は12マス・住人の仕事1件、発着桟橋は14マスで解禁。','Navigation workshop: 12 tiles and one resident job. Pier: 14 tiles.','こうろこうぼうは12マスと しごと1けん。さんばしは14マス。'])}</small>}
        {!hasFixture(s,'workbench')&&<small>{t(['作業台は足場4マス以上で解禁。通路を塞がない場所に設置しよう。','Workbench unlocks at four tiles. Keep the path to the core open.','あしば4マスから さぎょうだい。みちを ふさがない ように。'])}</small>}
       </>:chosen.fixture==='bed'?<>
        <small>{currentBed?t(ISLAND_RESIDENTS[currentBed].name)+t(['の住まい','’s home','の すまい']):t(['空き寝床。住人の移住に必要です。','Vacant bed. Required for a new resident.','あきねどこ。あたらしい じゅうにんに ひつよう。'])}</small>
        <button type="button" onClick={()=>setTab('residents')}>{t(['住人を確認','View residents','じゅうにんを みる'])}</button>
-      </>:chosen.fixture==='chest'?<><small>{t(['資材の保管上限が999個になりました。','Material capacity increases to 999.','ざいりょうを 999こ ほかんできる。'])}</small><button type="button" onClick={()=>setTab('stock')}>{t(['持ち物を確認','View inventory','もちものを みる'])}</button></>:<small>{t(['作業台の隣で工作できます。','Stand next to the workbench to craft.','さぎょうだいの となりで つくれる。'])}</small>}
+      </>:chosen.fixture==='skyshop'||chosen.fixture==='dock'?<small>{t(['下の限定遠征メニューで航路券の交換と行き先の選択ができます。','Use the excursion menu below for tickets and destinations.','したの えんせいメニューで けんと いきさきを えらべる。'])}</small>:chosen.fixture==='chest'?<><small>{t(['資材の保管上限が999個になりました。','Material capacity increases to 999.','ざいりょうを 999こ ほかんできる。'])}</small><button type="button" onClick={()=>setTab('stock')}>{t(['持ち物を確認','View inventory','もちものを みる'])}</button></>:<small>{t(['作業台の隣で工作できます。','Stand next to the workbench to craft.','さぎょうだいの となりで つくれる。'])}</small>}
      </section>
      {hasFixture(s,'workbench')&&<section className="ob-task"><h2><Hammer size={18}/>{t(['工作','Crafting','こうさく'])}</h2><small>{t(['作業台の隣で加工できます。','Craft beside the workbench.','さぎょうだいの となりで つくれる。'])}</small><button type="button" data-ob-action="planks" disabled={!allowed({type:'make-planks'})} onClick={()=>act({type:'make-planks'})}>{t(['板材を作る','Make boards','いたを つくる'])} ×2 · {costCopy({wood:1},t)}</button><button type="button" data-ob-action="tool" disabled={!allowed({type:'make-tool'})} onClick={()=>act({type:'make-tool'})}>{s.improvedTool?t(['採取道具は改良済み','Gathering tool improved','どうぐは かいりょうずみ']):t(['採取道具を改良','Improve gathering tool','どうぐを かいりょう'])} · {costCopy(TOOL_COST,t)}</button></section>}
+     {(s.crops>0||hasFixture(s,'skyshop'))&&<TravelDesk s={s} t={t} act={act} allowed={allowed}/>}
      {s.gathers>0&&<section className="ob-task"><h2><BookOpen size={18}/>{t(['復習','Study','ふくしゅう'])}</h2><button type="button" data-ob-action="study" onClick={()=>study(true)}>{t(['問題に挑戦','Practice questions','もんだいに ちょうせん'])}</button><small>{s.studyDay===Math.floor(s.time/24)+1?t(['今日の資材ボーナス受取済み。復習は何度でもできます。','Today’s resource bonus has been claimed. Study as often as you like.','きょうの ボーナスは うけとりずみ。ふくしゅうは なんどでも。']):t(['1日1回、正解で土を1つ獲得。','Once per day, a correct answer grants one soil.','1にち1かい、せいかいで つちを ひとつ。'])}</small></section>}
      <section className="ob-task"><h2><Moon size={18}/>{t(['休息・食事','Rest & meals','きゅうそく・しょくじ'])}</h2><div className="ob-segment"><button type="button" data-ob-action="rest" disabled={!allowed({type:'rest'})} onClick={()=>act({type:'rest'})}>{t(['休む','Rest','やすむ'])} · +4 / 2h</button><button data-ob-action="eat" type="button" disabled={!allowed({type:'eat'})} onClick={()=>act({type:'eat'})}>{t(['食べる','Eat','たべる'])} · +5</button></div></section>
     </div>}
@@ -189,8 +193,8 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
     {tab==='goals'&&<section className="ob-control-body ob-goals"><h2>{t(['空の開拓記録','Sky settlement milestones','そらの かいたく きろく'])}</h2><ol>{JOURNEY.map((goal,i)=><li key={i} data-ob-goal={i} data-done={progress[i]||undefined}><span>{progress[i]?<Check size={18}/>:i+1}</span>{t(goal)}</li>)}</ol></section>}
     <footer className="ob-save">{t(SAVE_TEXT[result])} · {t(['空の拠点の記録','Separate island save','そらの きょてんの きろく'])}</footer>
    </aside>
-  </div>
-  {lesson&&<AdventureProblemSheet heading={t(['復習','Study','ふくしゅう'])} onClose={()=>study(false)}
+  </div>}
+  {!s.activeTrip&&lesson&&<AdventureProblemSheet heading={t(['復習','Study','ふくしゅう'])} onClose={()=>study(false)}
     mode={mode} modePool={modePool} answerMode={answerMode} assignment={assignment} languageMode={language}
     onAnswerResult={onAnswerResult} onComplete={correct=>{send({type:'lesson',correct});study(false);}}
     isChallenge rewardHint={t(['正解で土を獲得（1日1回）','Correct answers grant soil once per day','せいかいで つちを てにいれる（1にち1かい）'])}/>}

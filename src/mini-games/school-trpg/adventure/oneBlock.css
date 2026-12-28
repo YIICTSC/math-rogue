@@ -152,3 +152,30 @@
 @media (orientation:landscape) and (max-height:420px) {
  .ob-controls nav button[data-ob-tab='goals'] small {display:none}
 }
+.ob-ticket-count {display:flex;align-items:center;gap:8px;color:#f5dfa7;background:#1b3438;border-radius:6px;padding:6px 8px}
+.ob-ticket-count strong {margin-left:auto;font-size:20px}
+.ob-ticket-recipes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.ob-ticket-recipes button {white-space:normal;overflow-wrap:anywhere;min-width:0}
+.ob-route-list {display:grid;gap:5px}
+.sa-app .ob-route-list button {text-align:start;justify-content:space-between;gap:5px;padding:6px 9px}
+.ob-route-list button>span {display:grid;min-width:0;text-align:start}
+.ob-route-list button>strong {display:flex;align-items:center;gap:4px;white-space:nowrap;color:#e8d597}
+.ob-trip-receipt {display:grid;gap:3px;padding:7px;border:1px solid #81aa97;border-radius:7px;background:#1e423e;color:#e3ead0}
+.ob-ground-trip {background:radial-gradient(ellipse at 15% 18%,#e3ebc0,#769682 52%,#315b52);box-shadow:inset 0 0 26px #26483a66}
+.ob-trip-coast {background:radial-gradient(ellipse at 10% 12%,#d9efd2,#8cb8ba 65%,#4b8091)}
+.ob-trip-alpine {background:radial-gradient(ellipse at 15% 18%,#f5f4e7,#a5bdc9 65%,#667d9c)}
+.ob-trip-window strong {font-size:21px;color:#fae1a1}
+.ob-trip-window progress {width:100%;height:11px}
+.ob-expedition .ob-trip-controls .ob-control-body {padding-top:8px}
+.ob-trip-controls .ob-task>strong {color:#f1e0ac}
+@media (orientation:landscape) and (max-height:420px) {
+ .ob-expedition .ob-map-badge {max-width:52%;font-size:10px}
+ .ob-expedition .ob-map-badge b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ob-expedition .ob-trip-controls .ob-control-body {padding-top:4px}
+}
+.ob-trip-returnbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;background:#17333b;border-top:1px solid #658782;flex:none}
+.sa-app .ob-trip-returnbar button {font-size:12px;line-height:1.2;min-height:38px;white-space:normal;padding:5px;gap:3px}
+@media (orientation:landscape) and (max-height:420px) {
+ .sa-app .ob-trip-returnbar button {min-height:31px;font-size:10px;padding:3px}
+ .ob-trip-returnbar {padding:3px}
+}
