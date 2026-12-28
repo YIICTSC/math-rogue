@@ -1145,4 +1145,48 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（自分のターン終了時、毎回）：左から最初の味方ユニットの体力を1回復（自身も対象、最大体力まで）。奇数ターンなら次の自分のターン終了までこのユニットの攻撃力+1。",
     en: "After a direct attack, restore 1 Life (maximum 20). Unique (each time your turn ends): Restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health). On odd turns, give this unit +1 Attack through your next turn.",
   },
+  MTCG_MAGIC_HERO_MIRAI_BEFORE: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のSPが相手より多ければ、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。自分のライフが10以下なら、このユニットの体力を1回復（最大体力まで）。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If you have more SP than your opponent, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. If your Life is 10 or lower, restore 1 Health to this unit, up to maximum Health.",
+  },
+  MTCG_MAGIC_HERO_RIKU_BEFORE: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、毎回）：自分のSPが相手より多ければ、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、敵ユニットすべてに2ダメージ。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (each time your turn ends): If you have more SP than your opponent, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), deal 2 damage to all enemy units.",
+  },
+  MTCG_MAGIC_ENEMY_009: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、毎回）：自分のSPが相手より多ければ、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、このユニットの体力を1回復（最大体力まで）。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (each time your turn ends): If you have more SP than your opponent, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), restore 1 Health to this unit, up to maximum Health.",
+  },
+  MTCG_MAGIC_ENEMY_019: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：奇数ターンなら、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。敵ユニットが1体以上いれば、偶数ターンでも左から最初の敵サポートの耐久を2減らす。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): On odd turns, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. If any enemy unit is present, reduce the durability of the leftmost enemy Support by 2. This Support damage can also occur on even turns.",
+  },
+  MTCG_MAGIC_ENEMY_029: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自身を含む味方ユニットがいれば、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。中央レーンなら、手札の末尾1枚を捨てる（手札がなければ何も捨てない）。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If you control an allied unit (including this one), stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. If this is the center lane, discard the last card in your hand, if any.",
+  },
+  MTCG_MAGIC_ENEMY_039: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、毎回）：自分のSPが相手より多ければ、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、敵ユニットすべてを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (each time your turn ends): If you have more SP than your opponent, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), stun all enemy units, preventing their attacks on the opponent’s next turn.",
+  },
+  MTCG_MAGIC_ENEMY_049: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：敵ユニットが1体以上いれば、自身を含む味方ユニットすべての体力を1回復（最大体力まで）。自分のSPが相手より多ければ、敵ユニットの有無に関係なく敵サポートすべての耐久を1減らす。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If any enemy unit is present, restore 1 Health to every allied unit including this one, up to maximum Health. If you have more SP than your opponent, reduce the durability of every enemy Support by 1, even if no enemy unit is present.",
+  },
+  MTCG_MAGIC_ENEMY_059: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：中央レーンなら、左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。奇数ターンなら、敵ユニットの有無に関係なく左から最初の敵サポートの耐久を2減らす。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): In the center lane, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. On odd turns, reduce the durability of the leftmost enemy Support by 2. This Support damage does not require an enemy unit.",
+  },
+  MTCG_MAGIC_HERO_HIYORI_VACATION: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自身を含む味方ユニットがいれば、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、自身を含む味方ユニットすべての体力を1回復（最大体力まで）。",
+    en: "Regenerate 1: at the end of your turn, restore 1 Health to this unit (up to maximum Health). Unique (at the end of your turn, once per turn for this copy): If you control an allied unit (including this one), add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), restore 1 Health to every allied unit including this one, up to maximum Health.",
+  },
+  MTCG_MAGIC_HERO_MIRAI_VACATION: {
+    jp: "貫通2。攻撃時、攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（自分のターン終了時、毎回）：自分のSPが相手より多ければ、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、自身を含む味方ユニットすべての攻撃力+1、次の自分のターン終了まで持続。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (each time your turn ends): If you have more SP than your opponent, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), give all allied units including this one +1 Attack through your next turn.",
+  },
+  MTCG_MAGIC_HERO_MINATO_VACATION: {
+    jp: "速攻。配置したターンでも攻撃できる。 固有効果（自分のターン終了時、この個体につき各ターン1回）：自分のライフが10以下なら、この個体に刻印を1つ付ける。この個体に刻印があれば（以前のターンの刻印も有効）、左から最初の味方ユニット（自身も対象）の体力を1回復（最大体力まで）。",
+    en: "Rush: this unit can attack on the turn it is deployed. Unique (at the end of your turn, once per turn for this copy): If your Life is 10 or lower, add 1 mark to this copy. If this copy has a mark (including marks from earlier turns), restore 1 Health to the leftmost allied unit (including this one as a possible target, up to maximum Health).",
+  },
 };
