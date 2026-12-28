@@ -1773,4 +1773,32 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多ければ敵ライフに1ダメージ。",
     en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s, deal 1 damage to enemy Life.",
   },
+  MTCG_HIGH_SCHOOL_ENEMY_077: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のライフが10以下なら自身を含む味方ユニットすべての攻撃力+1（現在の自分のターン中）。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, give all allied units including this one +1 Attack for the current own turn. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_083: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ正面に残っている敵ユニットに1ダメージ。中央レーンからの攻撃ならカードを1枚引く（手札上限9）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, deal 1 additional damage to the opposing unit if it remains. When attacking from the center lane, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_090: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ自身の最大・現在体力+1（現在の自分のターン中）。敵ユニットが1体以上残っていれば正面の敵サポートの耐久を1減らす。",
+    en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, give this unit +1 maximum and current Health for the current own turn. If any enemy unit remains, reduce the opposing Support’s durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_091: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：中央レーンからの攻撃なら自身の攻撃力+1（現在の自分のターン中）。自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, give this unit +1 Attack for the current own turn. If this unit survives, move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_097: {
+    jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：中央レーンからの攻撃なら残っている左端の敵ユニットに1ダメージ。自分のSPが相手より多ければ正面の敵サポートの耐久を1減らす。",
+    en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, deal 1 damage to the leftmost remaining enemy unit. If your SP exceeds the opponent’s, reduce the opposing Support’s durability by 1.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_102: {
+    jp: "自分の手番終了時、体力を1回復（最大体力まで）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ左から最初の敵サポートの耐久を1減らす（敵ユニットの位置に関係なし）。中央レーンからの攻撃なら左端の味方ユニット（自身を含む）の攻撃力+1（現在の自分のターン中）。",
+    en: "At the end of your turn, restore 1 Health (up to maximum Health). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, reduce the durability of the leftmost enemy Support by 1 regardless of enemy unit positions. When attacking from the center lane, give the leftmost allied unit (possibly this one) +1 Attack for the current own turn.",
+  },
+  MTCG_HIGH_SCHOOL_HERO_DODGEBALL_VACATION: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。攻撃元が中央レーンなら移動後もSPを1得る（上限8）。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If the original attacking lane was the center, gain 1 SP even after moving (maximum 8).",
+  },
 };
