@@ -258,3 +258,5 @@ CI [52237048586](https://github.com/YIICTSC/math-rogue/actions/runs/52237048586)
 
 ## 露店と地域需要
 町ごとに地域別の2品が日替わりで交代。人気品1個のみ＋4G、以後は通常価格。既存掲示板の日次IDを共用。材料売却との差額は貯蔵庫の複数生産と初回加算を反映し、委任手数料別。wt c298357b 維持。scripts/test-frontier-delve.mjs で露店設置前・日替わり・再送・売り切れを検証。次は住民の販売委任と施設収支。
+
+CI [52238849732](https://github.com/YIICTSC/math-rogue/actions/runs/52238849732) edf8d58f 成功。Chromium 568×320・390×844・844×390・1200×850で加工後の露店設置、人気商品の在庫を2に設定し初回加算・通常価格・完売を確認。[販売実画面](views/market-day.jpg)。実機未確認。
