@@ -2037,4 +2037,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットがいないレーンから敵ライフを直接攻撃した時、基本ダメージの後。この個体につき自分の手番1回）：自分のSPが相手より多ければ敵サポートすべての耐久を1減らす。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
     en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after base direct attack damage to enemy Life from a lane without an enemy unit; once per copy per own turn): If your SP exceeds the opponent’s, reduce every enemy Support’s durability by 1. Then move into an adjacent empty lane (left first; can attack again).",
   },
+  MTCG_SUPPORT_JACHI_BOGYAKU: {
+    jp: "設置中、同じレーンの味方ユニットの攻撃力+2。 固有効果（サポート設置時、この個体につき1戦1回）：同じレーンに味方ユニットがいれば攻撃力+2（現在の自分のターン中）。中央に設置したなら左端の味方ユニットにシールド1。",
+    en: "While installed, the allied unit in this lane gains +2 Attack. Unique (on Support deployment, once per battle for this copy): If an allied unit occupies this lane, give it +2 Attack for the current own turn. When installed in the center, give the leftmost allied unit 1 shield.",
+  },
+  MTCG_SUPPORT_GOKURAKU_HASU: {
+    jp: "相手の手番中、同じレーンの味方ユニットが相手から受ける最初のダメージを1軽減し耐久を1消費（盾で全吸収しても消費）。 固有効果（サポート設置時、この個体につき1戦1回）：同じレーンに味方ユニットがいればシールド1。中央に設置したなら左端の敵ユニットに1ダメージ。",
+    en: "During the opponent’s turn, reduce the first damage received by the allied unit in this lane from an active enemy source by 1 and spend 1 durability, even if shield absorbs all damage. Unique (on Support deployment, once per battle for this copy): If an allied unit occupies this lane, give it 1 shield. When installed in the center, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_BOKKO_CHAN: {
+    jp: "設置中、同じレーンの味方ユニットの最大体力+2（現在体力は自動で増えない）。 固有効果（サポート設置時、この個体につき1戦1回）：同じレーンに味方ユニットがいれば最大・現在体力+2（現在の自分のターン中）。中央に設置したなら左端の味方ユニットの体力を1回復（最大体力まで）。",
+    en: "While installed, the allied unit in this lane gains +2 maximum Health (current Health does not automatically increase). Unique (on Support deployment, once per battle for this copy): If an allied unit occupies this lane, give it +2 maximum and current Health for the current own turn. When installed in the center, restore 1 Health to the leftmost allied unit up to its maximum.",
+  },
+  MTCG_SUPPORT_HOSHI_PRESENT: {
+    jp: "同じレーンの味方ユニットが退場した時、カードを1枚引き、耐久を1減らす（手札上限9でも耐久は消費）。 固有効果（サポート設置時、この個体につき1戦1回）：味方ユニットが1体以上いればカードを1枚引く（手札上限9）。中央に設置したなら左端の味方ユニットの体力を1回復（最大体力まで）。",
+    en: "When the allied unit in this lane is defeated, draw 1 card and spend 1 durability (durability is spent even at the hand limit of 9). Unique (on Support deployment, once per battle for this copy): If any allied unit is present, draw 1 card (hand limit 9). When installed in the center, restore 1 Health to the leftmost allied unit up to its maximum.",
+  },
+  MTCG_SUPPORT_SWEET_CACAO: {
+    jp: "自分の手番開始時、同じレーンの味方ユニットの体力を1回復（最大体力まで）。 固有効果（サポート設置時、設置ごと）：中央に設置したなら同じレーンの味方ユニットの体力を1回復（最大体力まで）。味方に空きレーンがあれば左端の味方ユニットにシールド1。",
+    en: "At the start of your turn, restore 1 Health to the allied unit in this lane (up to maximum Health). Unique (on Support deployment, on each deployment): When installed in the center, restore 1 Health to the allied unit in that lane up to maximum Health. If any allied lane is empty, give the leftmost allied unit 1 shield.",
+  },
+  MTCG_SUPPORT_IRON_CYPRESS: {
+    jp: "設置中、同じレーンの味方ユニットの攻撃力+2。 固有効果（サポート設置時、設置ごと）：中央に設置したなら同じレーンの味方ユニットの攻撃力+2（現在の自分のターン中）。味方に空きレーンがあれば左端の味方ユニットにシールド1。",
+    en: "While installed, the allied unit in this lane gains +2 Attack. Unique (on Support deployment, on each deployment): When installed in the center, give the allied unit in that lane +2 Attack for the current own turn. If any allied lane is empty, give the leftmost allied unit 1 shield.",
+  },
+  MTCG_SUPPORT_FRAGRANT_JASMINE: {
+    jp: "相手の手番中、同じレーンの味方ユニットが相手から受ける最初のダメージを1軽減し耐久を1消費（盾で全吸収しても消費）。 固有効果（サポート設置時、設置ごと）：中央に設置したなら同じレーンの味方ユニットにシールド1。味方に空きレーンがあれば左端の敵ユニットに1ダメージ。",
+    en: "During the opponent’s turn, reduce the first damage received by the allied unit in this lane from an active enemy source by 1 and spend 1 durability, even if shield absorbs all damage. Unique (on Support deployment, on each deployment): When installed in the center, give the allied unit in that lane 1 shield. If any allied lane is empty, deal 1 damage to the leftmost enemy unit.",
+  },
+  MTCG_SUPPORT_IRON_PUMPKIN: {
+    jp: "相手の手番中、同じレーンの味方ユニットが相手から受ける最初のダメージを1軽減し耐久を1消費（盾で全吸収しても消費）。 固有効果（同じレーンの味方ユニットが退場した時、このサポート個体につき各手番1回、基本退場ドローより先に処理）：自分のライフが10以下なら刻印を1加算。このサポートに刻印が1つ以上あればその退場から以後も刻印条件に関係なく残る味方ユニットすべてにシールド1。同じダメージで軽減により耐久が0になると退場時効果は不発。",
+    en: "During the opponent’s turn, reduce the first damage received by the allied unit in this lane from an active enemy source by 1 and spend 1 durability, even if shield absorbs all damage. Unique (when the allied unit in this lane is defeated, once per Support copy per player turn, before base defeat draw): If your Life is 10 or lower, add 1 mark. If this Support has at least one mark after that check, on this and later eligible defeats give every remaining allied unit 1 shield even when the marking condition is no longer met. If the damage ward consumes the last durability before the defeat, this effect does not trigger.",
+  },
+  MTCG_SUPPORT_HOT_CHILI: {
+    jp: "同じレーンの味方ユニットが退場した時、カードを1枚引き、耐久を1減らす（手札上限9でも耐久は消費）。 固有効果（同じレーンの味方ユニットが退場した時、このサポート個体につき各手番1回、基本退場ドローより先に処理）：味方ユニットが1体以上残っていればカードを2枚引く。自分のライフが10以下なら左端の残っている味方ユニットの体力を1回復（最大体力まで）。その後、基本効果の1枚ドローと耐久消費（手札上限9）。",
+    en: "When the allied unit in this lane is defeated, draw 1 card and spend 1 durability (durability is spent even at the hand limit of 9). Unique (when the allied unit in this lane is defeated, once per Support copy per player turn, before base defeat draw): If any allied unit remains, draw 2 cards. If your Life is 10 or lower, restore 1 Health to the leftmost remaining allied unit up to its maximum. Then the base defeat draw and durability cost resolve (hand limit 9).",
+  },
+  MTCG_SUPPORT_GOLDEN_WHEAT: {
+    jp: "設置中、同じレーンの味方ユニットの攻撃力+1。 固有効果（同じレーンの味方ユニットが退場した時、このサポート個体につき各手番1回、基本退場ドローより先に処理）：自分のSPが相手より多ければ残っている味方ユニットすべての攻撃力+1（次の行動可能な自分の1ターン中）。自分のライフが10以下なら左端の敵サポートの耐久を1減らす。",
+    en: "While installed, the allied unit in this lane gains +1 Attack. Unique (when the allied unit in this lane is defeated, once per Support copy per player turn, before base defeat draw): If your SP exceeds the opponent’s, give all remaining allied units +1 Attack for one available own-turn action window. If your Life is 10 or lower, reduce the leftmost enemy Support’s durability by 1.",
+  },
 };
