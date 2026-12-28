@@ -1281,4 +1281,60 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（自分のターン開始時、この個体につき各ターン1回）：敵ユニットが1体以上いれば、敵サポートすべての耐久を1減らす。奇数ターンなら敵ユニットの有無に関係なくカードを1枚引く。",
     en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (at the start of your turn, once per turn for this copy): If any enemy unit is present, reduce the durability of every enemy Support by 1. On odd turns, draw 1 card. Drawing does not require an enemy unit.",
   },
+  MTCG_ELEMENTARY_HERO_ASSASSIN: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（配置時、この個体につき1戦1回）：このカードを手札から出した後、残りの手札を山札に戻して混ぜ、同じ枚数を引く。手札が残っていなくても、自身にシールド1。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (on deploy, once per battle for this copy): After playing this card, shuffle your remaining hand into your deck and redraw the same number of cards. Give this unit 1 shield even if no hand remains.",
+  },
+  MTCG_ELEMENTARY_ENEMY_010: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（配置時、この個体につき1戦1回）：敵ユニットが1体以上いれば敵ユニットすべてに1ダメージ。中央レーンなら敵の有無に関係なく自身にシールド1。",
+    en: "Rush: can attack on the turn deployed. Unique (on deploy, once per battle for this copy): If any enemy unit is present, deal 1 damage to every enemy unit. In the center lane, give this unit 1 shield even if no enemy is present.",
+  },
+  MTCG_ELEMENTARY_ENEMY_023: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら左から最初の敵ユニットに1ダメージ。配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（このターン中）。",
+    en: "Gain +1 Attack and maximum Health in the center lane. Unique (on deploy, once per battle for this copy): In the center lane, deal 1 damage to the leftmost enemy unit. After paying the deployment cost, if your SP exceeds the opponent’s, give all allied units including this one +1 Attack for this turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_027: {
+    jp: "直接攻撃に成功すると自分のライフを1回復（上限20）。 固有効果（配置時、この個体につき1戦1回）：配置コスト支払い後、自分のSPが相手より多ければ自身を含む味方ユニットすべてにシールド1。配置後も味方の空きレーンがあればカードを1枚引く。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (on deploy, once per battle for this copy): After paying the deployment cost, if your SP exceeds the opponent’s, give all allied units including this one 1 shield. If an allied lane remains empty after deployment, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_034: {
+    jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：正面の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。中央レーンなら相手ライフを1減らし、自分のライフを1回復（上限20）。",
+    en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): Stun the opposing unit, preventing its attack in the opponent’s next turn. In the center lane, reduce enemy Life by 1 and restore 1 of your Life (maximum 20).",
+  },
+  MTCG_ELEMENTARY_ENEMY_043: {
+    jp: "中央レーンにいる間、攻撃力と最大体力+1。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら自身を含む味方ユニットすべてにシールド1。配置コスト支払い後、自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Gain +1 Attack and maximum Health in the center lane. Unique (on deploy, once per battle for this copy): In the center lane, give all allied units including this one 1 shield. After paying the deployment cost, if your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_047: {
+    jp: "直接攻撃に成功すると自分のライフを1回復（上限20）。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら自身を含む味方ユニットすべての最大・現在体力+1（このターン中）。他の味方がいなくてもカードを1枚引く。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (on deploy, once per battle for this copy): In the center lane, give all allied units including this one +1 current and maximum Health for this turn. Draw 1 card even if there are no other allies.",
+  },
+  MTCG_ELEMENTARY_ENEMY_061: {
+    jp: "再生1。自分のターン終了時、このユニットの体力を1回復（最大体力まで）。 固有効果（配置時、この個体につき1戦1回）：自分のライフが10以下なら自身を含む味方ユニットすべての体力を1回復（最大体力まで）。配置コスト支払い後、自分のSPが相手より多ければ左から最初の味方ユニット（自身も対象）の最大・現在体力+1（このターン中）。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (on deploy, once per battle for this copy): If your Life is 10 or lower, restore 1 Health to all allied units including this one (up to maximum Health). After paying the deployment cost, if your SP exceeds the opponent’s, give the leftmost allied unit (possibly this one) +1 current and maximum Health for this turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_070: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（配置時、この個体につき1戦1回）：敵ユニットが1体以上いればすべての敵ユニットを気絶させ、次の相手ターンの攻撃を封じ、左から最初の敵サポートの耐久を1減らす。",
+    en: "Rush: can attack on the turn deployed. Unique (on deploy, once per battle for this copy): If any enemy unit is present, stun every enemy unit, preventing their attacks in the opponent’s next turn, and reduce the durability of the leftmost enemy Support by 1.",
+  },
+  MTCG_ELEMENTARY_ENEMY_075: {
+    jp: "同じレーンにサポートがある間、攻撃力+1。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方ユニットすべてにシールド1（他の味方がいなくても発動）。配置コスト支払い後、自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Gain +1 Attack while supported in the same lane. Unique (on deploy, once per battle for this copy): Give all allied units including this one 1 shield, even without another ally. After paying the deployment cost, if your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_087: {
+    jp: "直接攻撃に成功すると自分のライフを1回復（上限20）。 固有効果（配置時、この個体につき1戦1回）：他の味方がいなくてもSPを1得る（上限8）。この補給後、自分のSPが相手より多ければ自身を含む味方ユニットすべてにシールド1。",
+    en: "After a direct attack, restore 1 Life (maximum 20). Unique (on deploy, once per battle for this copy): Gain 1 SP (maximum 8) even without another ally. After that gain, if your SP exceeds the opponent’s, give all allied units including this one 1 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_094: {
+    jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：敵ユニットが1体以上いれば敵サポートすべての耐久を1減らす。配置コスト支払い後、自分のSPが相手より多ければ左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。",
+    en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): If any enemy unit is present, reduce every enemy Support’s durability by 1. After paying the deployment cost, if your SP exceeds the opponent’s, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_099: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（配置時、この個体につき1戦1回）：基本の登場ダメージの後、隣接する空きレーンに移動し攻撃可能になる（両隣が空いていれば左優先、離れた空き枠には移動しない）。配置コスト支払い後、自分のSPが相手より多ければ移動の成否に関係なくカードを1枚引く。",
+    en: "Deploy: deal 1 damage to the opposing unit. Unique (on deploy, once per battle for this copy): After the base deployment damage, move to an adjacent empty allied lane and become ready to attack (left first if both are empty, no jumping over occupied lanes). After paying the deployment cost, if your SP exceeds the opponent’s, draw 1 card even if the move failed.",
+  },
+  MTCG_ELEMENTARY_ENEMY_104: {
+    jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（配置時、この個体につき1戦1回）：中央レーンなら左から最初の敵ユニットを気絶させ、次の相手ターンの攻撃を封じる。奇数ターンなら敵の有無に関係なくカードを1枚引く。",
+    en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (on deploy, once per battle for this copy): In the center lane, stun the leftmost enemy unit, preventing its attack on the opponent’s next turn. On odd turns, draw 1 card even if no enemy is present.",
+  },
 };
