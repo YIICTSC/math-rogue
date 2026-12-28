@@ -164,7 +164,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000156,file:'codex/cx-000054',name:['霜結晶の氷晶岩','Frost crystal boulder','しもけっしょうの ひょうしょうがん'],size:108,cost:3,resource:'ore',anchorByDirection:[[.50,.92],[.47,.92],[.46,.92],[.51,.93]],span:[1,1],order:[0,1,2,3]},
  {id:20000160,file:'codex/cx-000055',name:['ガラス屋根の育苗箱','Glass cold-frame seedbed','ガラスやねの いくびょうばこ'],size:105,cost:3,anchorByDirection:[[.56,.93],[.45,.93],[.57,.83],[.44,.83]],span:[1,1],order:[0,1,2,3]},
  {id:20000164,file:'codex/cx-000056',name:['銅板の村掲示標','Bronze village notice plinth','どうばんの むらけいじひょう'],size:106,cost:3,resource:'ore',anchorByDirection:[[.42,.95],[.58,.95],[.59,.96],[.41,.96]],span:[1,1],order:[0,1,2,3]},
- {id:20000168,file:'codex/cx-000057',name:['竹樋の雨水壺','Bamboo rainwater jar','たけどいの あまみずつぼ'],size:102,cost:3,resource:'ore',anchorByDirection:[[.47,.94],[.53,.94],[.48,.92],[.52,.92]],span:[1,1],order:[0,1,2,3]}
+ {id:20000168,file:'codex/cx-000057',name:['竹樋の雨水壺','Bamboo rainwater jar','たけどいの あまみずつぼ'],size:102,cost:3,resource:'ore',anchorByDirection:[[.47,.94],[.53,.94],[.48,.92],[.52,.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000172,file:'codex/cx-000058',name:['灯胞の紫光茸','Lanternspore violet mushrooms','とうほうの しこうたけ'],size:105,cost:2,anchorByDirection:[[.51,.87],[.40,.87],[.47,.85],[.56,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000176,file:'codex/cx-000059',name:['蔓石の湧水祠','Ivy-stone spring shrine','つるいしの わきみずほこら'],size:110,cost:3,resource:'ore',anchorByDirection:[[.54,.83],[.47,.84],[.48,.82],[.52,.81]],span:[1,1],order:[0,1,2,3]},
+ {id:20000180,file:'codex/cx-000060',name:['職人の整備道具箱','Artisan maintenance tool chest','しょくにんの せいびどうぐばこ'],size:112,cost:3,anchorByDirection:[[.54,.81],[.46,.81],[.57,.78],[.43,.78]],span:[1,1],order:[0,1,2,3]},
+ {id:20000184,file:'codex/cx-000061',name:['琥珀帆の布市場台車','Amber-canopy cloth cart','こはくほの ぬのいちばだいしゃ'],size:115,cost:4,anchorByDirection:[[.44,.87],[.56,.89],[.50,.86],[.57,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000188,file:'codex/cx-000062',name:['花蜜の養蜂箱','Nectar apiary box','はなみつの ようほうばこ'],size:105,cost:4,anchorByDirection:[[.45,.94],[.52,.93],[.46,.94],[.51,.93]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -419,6 +424,31 @@ export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeD
  }
  home.walls=edges;pruneRoomSettings(home);return true;
 }
+// Rectangle perimeter: leave existing walls, doors, windows, and their
+// materials/open state intact. Every missing edge is validated and charged
+// atomically. Only prune room settings after the whole enclosure is complete.
+export function wallPerimeterPreview(home:Garden,goods:Goods,from:number,to:number,material:number){
+ const side=yardSide(home.plot);
+ if(!validCell(from,side)||!validCell(to,side)||!Number.isInteger(material)||material<0||material>3||!validPlot(home.plot)||
+    !validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
+ const a=cellXY(from),b=cellXY(to),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x),top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
+ const edges:number[]=[];
+ for(let x=left;x<=right;x++){edges.push(edgeId(cellAt(x,top,side),-5,side),edgeId(cellAt(x,bottom,side),5,side));}
+ for(let y=top;y<=bottom;y++){edges.push(edgeId(cellAt(left,y,side),-1,side),edgeId(cellAt(right,y,side),1,side));}
+ const existing=edges.filter(id=>!!home.walls?.[id]),added=edges.filter(id=>!home.walls?.[id]),blocked=added.filter(id=>edgeSupport(home,id)===null);
+ const piece=material*4+1,resource=resourceOf(piece),cost=costOf(piece)*added.length;
+ const walls={...home.walls};
+ for(const id of added)walls[id]={kind:'wall',material};
+ const next={...home,walls};
+ const issue=blocked.length?'blocked':!added.length?'complete':!Number.isSafeInteger(goods[resource])||goods[resource]<cost?'materials':!validWalls(walls,next)?'invalid':undefined;
+ return {edges,existing,added,blocked,width:right-left+1,height:bottom-top+1,resource,cost,walls,issue};
+}
+export function buildWallPerimeter(home:Garden,goods:Goods,from:number,to:number,material:number){
+ const plan=wallPerimeterPreview(home,goods,from,to,material);
+ if(!plan||plan.issue)return false;
+ home.walls=plan.walls;goods[plan.resource]-=plan.cost;pruneRoomSettings(home);return true;
+}
+
 export function canEditEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeDirection,operation:EdgeOperation,material?:number){
  return editEdgeWall({...home},{...goods},cell,direction,operation,material);
 }

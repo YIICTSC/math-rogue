@@ -18,7 +18,7 @@ import {LivestockPanel} from './LivestockPanel';
 import {NEST_PROP,FEED_PROP,henFacilities} from './livestock';
 import {ApiaryPanel} from './ApiaryPanel';
 import {yardHistoryStatus} from './yardHistory';
-import {APIARY_PROP,apiaryFacilities} from './apiary';
+import {isApiaryProp,apiaryFacilities} from './apiary';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {FacilityAccounts,StallSales} from './StallEconomy';
 import {workshopYield,courierShifts,gardenFacilities,nextHarvest} from './life';
@@ -28,13 +28,13 @@ import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
-import {props,propFor,floorAreaPreview,type FloorAreaIssue,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,LARGE_YARD_COST,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
+import {props,propFor,wallPerimeterPreview,floorAreaPreview,type FloorAreaIssue,finishPreview,type FinishTarget,furnitureMovePreview,yardSide,cellXY,yardNeighbor,yardEdgeCount,YARD_EXPANSION_PRICE,LARGE_YARD_COST,canWalk,owner,spanOf,footprint,fits,costOf,resourceOf,frameOf,shapeOf,LIMIT,terrainLevel,terrainPreview,waterDepth,waterPreview,waterBank,canStand,stairPiece,stairDirection,edgeId,edgeGeometry,edgeSupport,wallAt,wallPosts,yardRooms,canEditEdgeWall,canReclaimPlot,roomKey,ROOM_USES,DEFAULT_ROOM,EDGE_DIRECTIONS,TERRAIN_STEP,type TerrainMode,type TerrainRadius,type WaterMode,type StairDirection,type EdgeDirection,type EdgeOperation,type EdgeWall,type RoomUse,type RoomRoof,type RoomSetting} from './plot';
 import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiece,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
-const historyNames={'yard-floor-area':['範囲床張り','Lay floor area','はんいの ゆか'],plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
+const historyNames={'yard-wall-perimeter':['囲い壁','Wall perimeter','かこい かべ'],'yard-floor-area':['範囲床張り','Lay floor area','はんいの ゆか'],plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
 const areaReasons:Record<FloorAreaIssue,Text>={
  invalid:['構造を維持できません','Existing structure would be invalid','たてものが こわれるよ'],
  occupied:['建築・家具がある区画を含んでいます','Includes buildings or furniture','たてものや かぐが あるよ'],
@@ -95,19 +95,19 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [object,choose]=useState<number|null>(null);
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [dir,rotate]=useState(0);
- const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'|'area'>('build');
+ const [editor,setEditor]=useState<'build'|'terrain'|'water'|'edge'|'move'|'finish'|'area'|'perimeter'>('build');
  const [draft,setDraft]=useState<{source:number;piece:number;direction:number;revision:number}|null>(null);
  const [areaStart,setAreaStart]=useState<number|null>(null);
  const homeAddress=addressKey(s.location);
  useEffect(()=>setAreaStart(null),[s.id,homeAddress]);
- const laying=editor==='area';
+ const laying=editor==='area',enclosing=editor==='perimeter';
  const moving=editor==='move'&&draft!==null;
- const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',finishing=editor==='finish',shaping=grading||watering||edging||moving||finishing||laying;
+ const grading=editor==='terrain',watering=editor==='water',edging=editor==='edge',finishing=editor==='finish',shaping=grading||watering||edging||moving||finishing||laying||enclosing;
  const [finishKind,setFinishKind]=useState<'piece'|'edge'>('piece');
  const [finishLayer,setFinishLayer]=useState(0);
  const cancelMove=()=>{setDraft(null);setEditor('build');show(false);};
  useEffect(()=>{if(draft&&draft.revision!==s.revision)cancelMove();},[draft,s.revision]);
- const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish'|'area')=>{if(draft)show(false);setDraft(null);setAreaStart(null);setEditor(mode);};
+ const switchEditor=(mode:'build'|'terrain'|'water'|'edge'|'finish'|'area'|'perimeter')=>{if(draft)show(false);setDraft(null);setAreaStart(null);setEditor(mode);};
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(-5);
  const [lightView,setLightView]=useState<'auto'|'day'|'night'>('auto');
  const night=lightView==='auto'?isNight(s.time):lightView==='night';
@@ -126,6 +126,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const uid='yard'+useId().replace(/[^a-zA-Z0-9]/g,'');
  const area=laying&&areaStart!==null?floorAreaPreview(home,s.goods,areaStart,cell,mat):null;
  const areaVisible=!historyReview&&area;
+ const perimeter=enclosing&&areaStart!==null?wallPerimeterPreview(home,s.goods,areaStart,cell,mat):null;
  const areaTarget=(i:number)=>areaVisible&&areaVisible.cells.includes(i);
  const grade=grading?terrainPreview(home,cell,brush,gradeMode):null;
  const liquid=watering?waterPreview(home,cell,brush,waterMode):null;
@@ -241,6 +242,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
  {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
+ <button type="button" data-yard-perimeter-mode="" aria-pressed={enclosing} onClick={()=>switchEditor('perimeter')}>{t(['囲い壁','Wall perimeter','かこい かべ'])}</button>
  <button type="button" data-yard-area-mode="" aria-pressed={laying} onClick={()=>switchEditor('area')}>{t(['範囲床張り','Lay floor area','はんいの ゆか'])}</button>
  <button type="button" aria-pressed={grading} data-grade-mode="" onClick={()=>switchEditor('terrain')}>{t(['整地','Grade terrain','せいち'])}</button>
  <button type="button" aria-pressed={watering} data-water-mode="" onClick={()=>switchEditor('water')}>{t(['水辺','Water','みずべ'])}</button>
@@ -315,6 +317,10 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   fill={areaTarget(i)?areaVisible&&areaVisible.issues.has(i)?'#ee786f65':areaVisible&&areaVisible.issue?'#e8c86a36':'#65d6c443':moving?(targetCells.includes(i)||i===cell)?relocation?'#65d6c443':unchangedMove?'#e8c86a36':'#ee786f44':sourceCells.includes(i)?'#f2cf7234':'transparent':householdPlots.has(i)?'#f9d76b40':visibleSurvey.includes(i)?watering?'#a2e7ef36':'#d6ed8f38':'transparent'}
   stroke={areaTarget(i)?i===areaStart?'#ffdc74':areaVisible&&areaVisible.issues.has(i)?'#ff9089':areaVisible&&areaVisible.issue?'#e8c86a':'#81ebd7':moving?(targetCells.includes(i)||i===cell)?relocation?'#81ebd7':unchangedMove?'#ffdc74':'#ff9089':sourceCells.includes(i)?'#ffdc74':'transparent':i===cell||!shaping&&walker===null&&!historyReview&&preview&&footprint(cell,piece,side).includes(i)?'#ffdc74':householdPlots.has(i)?'#f9d76b':visibleSurvey.includes(i)?watering?'#a2e7ef':'#d6ed8f':'transparent'} strokeWidth={i===cell?2:1.5}
   onClick={()=>walker===null&&select(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(walker===null)select(i)}}}/>)}
+ {perimeter&&!historyReview&&perimeter.edges.map(id=><path key={'wall-perimeter-'+id} d={edgeSegment(id)} data-perimeter-edge={id}
+  data-perimeter-state={perimeter.blocked.includes(id)?'blocked':perimeter.existing.includes(id)?'existing':perimeter.issue?'invalid':'valid'}
+  stroke={perimeter.blocked.includes(id)?'#ff827e':perimeter.existing.includes(id)?'#a8a8a8':perimeter.issue?'#e9bb75':'#8ce6d7'}
+  strokeWidth={4} strokeDasharray={perimeter.existing.includes(id)?'6 3':undefined} fill="none" pointerEvents="none"/>)}
  {(edging||finishing&&finishKind==='edge')&&Array.from({length:yardEdgeCount(side)},(_,id)=><g key={id}>
   <path d={edgeSegment(id)} stroke={id===selectedEdge?selectedWall||edgeCan('place')?'#ffdc74':'#e89483':'#b6c8bd'} strokeOpacity={id===selectedEdge?1:.40} strokeWidth={id===selectedEdge?3:1} fill="none" pointerEvents="none"/>
   <path d={edgeSegment(id)} data-edge-hit={id} role="button" tabIndex={0} aria-label={t(['境界','Edge','さかい'])+' '+(id+1)}
@@ -335,6 +341,16 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   return wall?.kind==='door'&&<button type="button" key={direction} data-door-toggle={edgeId(walker,direction,side)}
    onClick={()=>send({type:'edge-wall',cell:walker,direction,operation:'toggle'})}>{wall.open?t(['扉を閉じる','Close door','とびらを しめる']):t(['扉を開く','Open door','とびらを あける'])} · {['↗','↖','↙','↘'][i]}</button>;
  })}
+ </div>}
+ {enclosing&&<div className="sa-inline" data-perimeter-controls="" role="group" aria-label={t(['囲い壁','Wall perimeter','かこい かべ'])} style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
+ <strong style={{flexBasis:'100%'}}>{t(['長方形を壁で囲む','Enclose a rectangle with walls','しかくを かべで かこむ'])}</strong>
+ <button type="button" data-perimeter-start="" onClick={()=>setAreaStart(cell)}>{t(['ここを始点にする','Set first corner here','ここを はじめに する'])} · {selectedXY.x+1},{selectedXY.y+1}</button>
+ {perimeter&&<span data-perimeter-dimensions="">{perimeter.width}×{perimeter.height} · {t(['新設','New','あたらしい'])} {perimeter.added.length} / {t(['既設','Existing','ある かべ'])} {perimeter.existing.length}</span>}
+ {materials.map((name,i)=><button type="button" key={i} data-perimeter-material={i} aria-pressed={mat===i} onClick={()=>material(i)}>{t(name)}</button>)}
+ {perimeter&&<small data-perimeter-cost={perimeter.cost} style={{flexBasis:'100%'}}>{t(['必要な材料','Required','ひつような ざいりょう'])} {t(GOODS[perimeter.resource].name)} {perimeter.cost} / {s.goods[perimeter.resource]}</small>}
+ <button type="button" data-perimeter-apply="" disabled={!perimeter||!!perimeter.issue||historyReview} onClick={()=>{if(areaStart!==null&&applyEdit({type:'yard-wall-perimeter',from:areaStart,to:cell,material:mat,revision:s.revision}))setAreaStart(null);}}>{t(['まとめて確定','Confirm perimeter','まとめて きめる'])}</button>
+ <button type="button" data-perimeter-cancel="" onClick={()=>switchEditor('build')}>{t(['やめる','Cancel','やめる'])}</button>
+ <small data-perimeter-status="" role="status" style={{flexBasis:'100%'}}>{perimeter?.issue==='blocked'?t(['赤い辺は設置できません。高低差・水・家具を確認してください。','Red edges are blocked. Check height, water and furniture.','あかい さかいは つくれないよ。たかさ・みず・かぐを たしかめよう。']):perimeter?.issue==='materials'?t(areaReasons.materials):perimeter?.issue==='complete'?t(['すべて囲い済みです。','Already enclosed.','ぜんぶ かこまれているよ。']):t(['対角を選びます。既設の扉・窓・壁はそのまま。新設壁を一括施工した後、壁・扉編集で入口を作れます。','Choose opposite corners. Existing walls, doors and windows stay unchanged. Fit an entrance in the wall editor after building.','ななめの はしを えらぼう。ある かべ・まど・とびらは そのまま。あとで とびらを つけよう。'])}</small>
  </div>}
  {laying&&<div className="sa-inline" data-floor-area-controls="" role="group" aria-label={t(['範囲床張り','Lay floor area','はんいの ゆか'])} style={{padding:8,border:'1px solid #729b9a',borderRadius:7,background:'#223f40'}}>
  <strong style={{flexBasis:'100%'}}>{t(['長方形の床をまとめて張る','Lay a rectangular floor in one edit','しかくい ゆかを まとめて おく'])}</strong>
@@ -418,7 +434,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </select>
  {(object===NEST_PROP||object===FEED_PROP)&&<small>{t(['巣箱とエサ台で鶏を飼えます。','Nest boxes and a feed rack let you raise hens.','すばこと えさだいで にわとりを そだてられるよ。'])}</small>}
  {(object===PLANTER_PROP||object===BERRY_PROP)&&<small>{t(['季節の菜園の栽培場所です。','A seasonal crop bed.','きせつの さくもつを そだてる ばしょ。'])}</small>}
- {object===APIARY_PROP&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
+ {isApiaryProp(object)&&<small>{t(['設置すると養蜂を始められます。','Place to start beekeeping.','おくと はちみつを そだてられるよ。'])}</small>}
  {object!==null&&<button type="button" data-turn={dir} onClick={()=>rotate((dir+1)%4)}>{t(['回転','Rotate','かいてん'])} · {['↘','↙','↖','↗'][dir]}</button>}</div>
  </>}
  {!shaping&&walker===null&&<div className="sa-inline">

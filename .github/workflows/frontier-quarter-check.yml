@@ -113,6 +113,9 @@ jobs:
           echo "::group::node scripts/test-frontier-greenhouse.mjs"
           node scripts/test-frontier-greenhouse.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-wall-perimeter.mjs"
+          node scripts/test-frontier-wall-perimeter.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-hen-art.mjs"
           node scripts/test-frontier-yard-hen-art.mjs
           echo "::endgroup::"
@@ -182,6 +185,9 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-winter-decor.mjs"
           node scripts/test-frontier-cx-winter-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-underforest-decor.mjs"
+          node scripts/test-frontier-cx-underforest-decor.mjs
+          echo "::endgroup::"
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
@@ -235,6 +241,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-cloudwater.mjs"
           node scripts/test-frontier-one-block-cloudwater.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-one-block-henhouse.mjs"
+          node scripts/test-frontier-one-block-henhouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guide.mjs"
           node scripts/test-frontier-one-block-guide.mjs
@@ -365,6 +374,9 @@ jobs:
           echo "::group::node scripts/test-frontier-civic-journey.mjs"
           node scripts/test-frontier-civic-journey.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-civic-orders.mjs"
+          node scripts/test-frontier-civic-orders.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-route-surveys.mjs"
           node scripts/test-frontier-route-surveys.mjs
           echo "::endgroup::"
@@ -415,6 +427,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-recovery.mjs"
           node scripts/test-frontier-gear-recovery.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-gear-service.mjs"
+          node scripts/test-frontier-gear-service.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-workshop-catalog.mjs"
           node scripts/test-frontier-workshop-catalog.mjs

@@ -45,3 +45,10 @@
 - [雲水設備](views/one-block-cloudwater-filter-1200x850.jpg)・[給水した畑](views/one-block-cloudwater-garden-390x844.jpg)：実資材・保存・給水で収穫増加。
 
 - [魔物の勧誘](views/wave21-tamer/tamer-recruit-1200x850.jpg)・[世話](views/wave21-tamer/tamer-care-390x844.jpg)・[実戦](views/wave21-tamer/tamer-trained-battle-1200x850.jpg)：本物の新規Lantern Envoyから澄み水を使う勧誘、2日/弁当2の育成、実戦、保存復帰。先行全4成功後の最終版を親で再追試。
+
+## 第二十二弾の実画面（担当試験、親統合確認中）
+- [壁の範囲プレビュー](views/perimeter-preview-1200.jpg)・[施工済み](views/perimeter-confirmed-390.jpg)：既存扉窓を守る一括施工。
+- [地下森の全景](views/sporegrove-overview-1200.jpg)・[胞子防護](views/sporegrove-filtered-390.jpg)・[泉](views/sporegrove-spring-390.jpg)：危険・回り道、薬草消費と採集。
+- [定期納入](views/wave22-civic/civic-order-ready-390.jpg)・[通常新規からの実納入](views/wave22-civic/manager-delivered-1200x850.jpg)：町の繰り返し仕事。
+- [装備整備](views/wave22-gear-service/gear-service-quote-390.jpg)：実素材と効果、同乱数実戦reducer比較（通常新規の全実戦の撮影とは区別）。
+- [浮島養鶏](views/one-block-henhouse-feeding-1200x850.jpg)・[卵の料理](views/one-block-henhouse-cooking-390x844.jpg)：有料の給餌/給水→時間→卵→保存食。

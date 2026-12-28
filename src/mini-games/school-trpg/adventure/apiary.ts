@@ -7,9 +7,10 @@ import type {Garden} from './state';
 export type ApiaryCycle={started:number;ready:number;yield:number};
 const BLOOMS=new Set([10000080,10000264]); // plum tree and wildflower patch
 export const APIARY_PROP=10000072;
+export const isApiaryProp=(id:number|undefined)=>id===APIARY_PROP||id===20000188;
 export function apiaryFacilities(home:Garden|undefined){
  const ids=new Set(home?.plot?.map(stack=>propFor(stack.at(-1)??-1)?.id));
- return {hive:ids.has(APIARY_PROP),flowers:[...BLOOMS].some(id=>ids.has(id))};
+ return {hive:[...ids].some(isApiaryProp),flowers:[...BLOOMS].some(id=>ids.has(id))};
 }
 export function apiaryPlan(time:number,flowers:boolean){
  const season=seasonAt(time);

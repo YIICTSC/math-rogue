@@ -13,7 +13,7 @@ import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cro
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
+import {buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -41,6 +41,7 @@ import {
 } from './content';
 import { adjustGearCaps, forgeGear, gearName, gearValue, SLOT_IDS } from './inventory';
 import { temperGear } from './gearTempering';
+import { serviceGear } from './gearService';
 import { quickSalvageOre, recoverGear } from './gearSalvage';
 import {
   advance,
@@ -1244,7 +1245,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'community-coop':
       return applyCommunityCoop(s,action);
     case 'public-project':
-      return applyPublicProject(s,action);
+      return applyPublicProject(s,action,marketPrice);
     case 'resident-wish':
       return resolveResidentWish(s,action);
     case 'yard-expand': {
@@ -1291,6 +1292,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       const home=ownDwelling(s);
       return Boolean(home && editTerrain(home,action.cell,action.radius,action.mode));
     }
+    case 'yard-wall-perimeter': {
+      const home=ownDwelling(s);
+      return Boolean(home&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&action.revision===s.revision&&buildWallPerimeter(home,s.goods,action.from,action.to,action.material));
+    }
     case 'yard-floor-area': {
       const home=ownDwelling(s);
       return Boolean(home&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&action.revision===s.revision&&layFloorArea(home,s.goods,action.from,action.to,action.material));
@@ -1324,6 +1329,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return recoverGear(s, action.id, action.revision);
     case 'temper-gear':
       return temperGear(s, action.id, action.choice, action.revision);
+    case 'service-gear':
+      return serviceGear(s,action.id,action.revision);
     case 'equip':
     case 'salvage':
     case 'sell-gear': {

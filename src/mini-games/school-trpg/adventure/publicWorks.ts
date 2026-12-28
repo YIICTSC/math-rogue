@@ -2,7 +2,7 @@
 // Benefits are applied to real market quotes, never to vendor sale income.
 import {GOODS,type Good,type Goods,type ResidentRole,type Text} from './content'
 import {coopOpen,type CommunityCoopRecord} from './communityCoop'
-import {advance,note,spendGoods,type Adventure} from './state'
+import {advance,awardExperience,note,spendGoods,type Adventure} from './state'
 import {addressKey,dayAt,residentsAt,residentRoutine,type Address,type Resident} from './world'
 type Stage={role:ResidentRole;name:Text;gold:number;goods:Partial<Goods>}
 type Project={name:Text;description:Text;benefit:readonly Good[];stages:readonly Stage[];steward:ResidentRole}
@@ -31,8 +31,38 @@ export const PUBLIC_PROJECTS = {
 export type PublicProjectId=keyof typeof PUBLIC_PROJECTS
 export const PUBLIC_PROJECT_IDS=Object.keys(PUBLIC_PROJECTS) as PublicProjectId[]
 export const PUBLIC_SUPPLY_SAVING=2
-export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number}
-export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open';revision:number}
+export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number}}
+type SupplyOrder={title:Text;goods:Partial<Goods>}
+export const PUBLIC_ORDERS:Record<PublicProjectId,readonly [SupplyOrder,SupplyOrder]>={
+ pantry:[
+  {title:['共同食卓の食材便','Community table provisions','きょうどう しょくたくの しょくざいびん'],goods:{grain:2,vegetable:1}},
+  {title:['旅の保存食便','Travel provisions delivery','たびの ほぞんしょくびん'],goods:{fish:2,egg:1}}
+ ],
+ workshop:[
+  {title:['建築補修用の資材便','Building repair supplies','けんちく ほしゅうの しざいびん'],goods:{timber:2,ore:1}},
+  {title:['道具修理用の資材便','Tool repair supplies','どうぐ しゅうりの しざいびん'],goods:{thread:1,ore:2}}
+ ]
+}
+const ORDER_INTERVAL=7,ORDER_PREMIUM=3,ORDER_XP=3
+type Quote=(s:Adventure,good:Good,sell:boolean)=>number
+export function publicOrderView(s:Adventure,resident:Resident,kind:PublicProjectId,quote:Quote){
+ const record=publicProject(s),plan=spec(kind),orders=PUBLIC_ORDERS[kind],fulfilled=record?.kind===kind?(record.order?.fulfilled??0):0
+ const current=orders[fulfilled%2],next=orders[(fulfilled+1)%2],day=dayAt(s.time)
+ const opening=record?.kind===kind?record.openedAt:undefined
+ const availableDay=opening===undefined?null:record?.order?dayAt(record.order.lastAt)+ORDER_INTERVAL:dayAt(opening)+1
+ const values=Object.entries(current.goods) as [Good,number][]
+ const buy=values.reduce((n,[g,q])=>n+quote(s,g,false)*q,0),sell=values.reduce((n,[g,q])=>n+quote(s,g,true)*q,0)
+ // A paid local commission always covers no more than the actual discounted purchase total minus one.
+ // Never pay a premium beyond the ordinary sell total +3 G. Market prices may vary independently each day.
+ const pay=Math.min(sell+ORDER_PREMIUM,buy-1),premium=pay-sell
+ const local=residentsAt(s.location).some(r=>r.id===resident.id)&&!s.followers.includes(resident.id)
+ const routine=residentRoutine(resident,s.time),trusted=(s.friends[resident.id]?.trust??0)>=2
+ const affordable=values.every(([g,n])=>s.goods[g]>=n)
+ const ready=availableDay!==null&&day>=availableDay
+ return {record,plan,current,next,fulfilled,availableDay,ready,pay,premium,buy,sell,xp:ORDER_XP,local,trusted,routine,affordable,
+  canDeliver:!s.delve&&local&&trusted&&resident.role===plan.steward&&routine.working&&ready&&affordable}
+}
+export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open'|'deliver';revision:number}
 const spec=(kind:PublicProjectId):Project=>PUBLIC_PROJECTS[kind]
 export const publicProject=(s:Adventure)=>s.communityCoops?.[addressKey(s.location)]?.publicProject
 /** Actual savings are capped to preserve the vendor's existing sell price and no same-day arbitrage. */
@@ -56,10 +86,18 @@ export function publicProjectView(s:Adventure,resident:Resident,kind:PublicProje
   canFund:allowed&&nextDay&&!!stage&&status.working&&resident.role===stage.role&&affordable,
   canOpen:allowed&&nextDay&&!!record&&!stage&&!status.working&&resident.role===plan.steward}
 }
-export function applyPublicProject(s:Adventure,a:PublicProjectAction){
+export function applyPublicProject(s:Adventure,a:PublicProjectAction,quote:Quote){
  if(a.revision!==s.revision||!Object.hasOwn(PUBLIC_PROJECTS,a.kind)||s.delve)return false
  const resident=residentsAt(s.location).find(r=>r.id===a.id)
  if(!resident)return false
+ if(a.operation==='deliver'){
+  const v=publicOrderView(s,resident,a.kind,quote)
+  if(!v.canDeliver||!v.record||v.record.kind!==a.kind||!spendGoods(s,v.current.goods))return false
+  v.record.order={lastAt:s.time,fulfilled:v.fulfilled+1}
+  s.gold+=v.pay;awardExperience(s,v.xp);advance(s,2)
+  note(s,[v.current.title[0]+'を納入した。'+v.pay+' G と XP '+v.xp+' を獲得。','Delivered '+v.current.title[1]+'. Earned '+v.pay+' G and '+v.xp+' XP.',v.current.title[2]+'を のうにゅうした。'+v.pay+' G と XP '+v.xp+' を えた。'],'good')
+  return true
+ }
  const v=publicProjectView(s,resident,a.kind)
  if(a.operation==='fund'){
   if(!v.canFund||!v.stage||!v.coop||!spendGoods(s,v.stage.goods))return false
@@ -92,7 +130,10 @@ export function validPublicProject(value:unknown,coop:CommunityCoopRecord,addres
   const person=people.find(p=>p.id===row.resident)
   if(!person||person.role!==plan.stages[i].role||!residentRoutine(person,row.at).working)return false
  }
- if(r.openedAt===undefined)return true
+ if(r.openedAt===undefined)return r.order===undefined
  const steward=people.find(p=>p.role===plan.steward)!
- return r.stages.length===plan.stages.length&&validAt(r.openedAt)&&dayAt(r.openedAt)>dayAt(r.stages.at(-1)!.at)&&residentRoutine(steward,r.openedAt).present&&!residentRoutine(steward,r.openedAt).working
+ if(!(r.stages.length===plan.stages.length&&validAt(r.openedAt)&&dayAt(r.openedAt)>dayAt(r.stages.at(-1)!.at)&&residentRoutine(steward,r.openedAt).present&&!residentRoutine(steward,r.openedAt).working))return false
+ if(r.order===undefined)return true
+ const o=r.order
+ return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>k==='lastAt'||k==='fulfilled')&&validAt(o.lastAt)&&residentRoutine(steward,o.lastAt).working&&Number.isSafeInteger(o.fulfilled)&&o.fulfilled>=1&&dayAt(o.lastAt)>=dayAt(r.openedAt)+1+(o.fulfilled-1)*ORDER_INTERVAL
 }

@@ -119,6 +119,7 @@ function validSlot(slot: Adventure) {
         SLOT_IDS.includes(gear.slot) &&
         Object.hasOwn(RARITIES, gear.rarity) &&
         integer(gear.power, 1) &&
+        (gear.serviced === undefined || gear.serviced === true) &&
         (gear.tempered === undefined || (!gear.masterwork && (gear.tempered === "reinforced" || (gear.tempered === "refitted" && !!gear.affix)))) &&
         (!gear.affix || Object.hasOwn(AFFIXES, gear.affix)) &&
         (!gear.masterwork || (Object.hasOwn(MASTERWORKS, gear.masterwork) && MASTERWORKS[gear.masterwork].slot === gear.slot)) &&

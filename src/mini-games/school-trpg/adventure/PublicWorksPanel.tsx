@@ -2,7 +2,7 @@ import React from 'react'
 import {marketPrice,marketPublicSaving} from './life'
 import {GOODS,type Good} from './content'
 import {coopOpen,coopRecord} from './communityCoop'
-import {PUBLIC_PROJECT_IDS,PUBLIC_PROJECTS,PUBLIC_SUPPLY_SAVING,publicProjectView, type PublicProjectId, type PublicProjectAction} from './publicWorks'
+import {PUBLIC_PROJECT_IDS,PUBLIC_PROJECTS,PUBLIC_SUPPLY_SAVING,publicOrderView,publicProjectView, type PublicProjectId, type PublicProjectAction} from './publicWorks'
 import type {Adventure} from './state'
 import {dayAt,residentsAt,type Resident} from './world'
 import type {Local,Send} from './ui'
@@ -23,6 +23,7 @@ export default function PublicWorksPanel({s,resident,t,send,pick}:{s:Adventure;r
   const remaining=plan.stages.slice(v.count)
   const outstanding=remaining.reduce<Record<string,number>>((sum,stage)=>{for(const [g,n] of Object.entries(stage.goods))sum[g]=(sum[g]??0)+n;return sum},{})
   const dueGold=remaining.reduce((sum,stage)=>sum+stage.gold,0)
+  const order=record?.openedAt!==undefined?publicOrderView(s,resident,kind,marketPrice):null
   return <article className="sa-public-project" key={kind} data-public-kind={kind}>
    <h4>{t(plan.name)} {record?.openedAt!==undefined&&<b className="sa-gold">✓ {t(['完成','Open','かんせい'])}</b>}</h4>
    <p>{t(plan.description)}</p>
@@ -41,6 +42,18 @@ export default function PublicWorksPanel({s,resident,t,send,pick}:{s:Adventure;r
    </li>)}
    <li data-public-stage="open" data-done={record?.openedAt!==undefined}><div><b>{record?.openedAt!==undefined?'✓':'4'} {t(['開所式','Opening day','かいしょしき'])}</b><small>{t(people.find(p=>p.role===plan.steward)!.name)} · {t(['休憩中','On a break','きゅうけいちゅう'])}</small></div>{record?.openedAt!==undefined&&<small>{t(['日','Day','にち'])} {dayAt(record.openedAt)}</small>}</li>
    </ol>
+   {order&&<section className="sa-civic-ledger sa-public-order" data-public-order>
+    <strong>{t(['町の定期納入','Town supply commission','まちの ていき のうにゅう'])}</strong>
+    <small>{t(['7日ごとに担当者へ資材を納入。表示価格は現在の相場です。','Deliver supplies to the steward every seven days. Quotes use current market rates.','7にち ごとに たんとうしゃに そざいを わたす。いまの そうばで けいさん。'])}</small>
+    <b data-order-title>{t(order.current.title)} · {t(['完了','Completed','かんりょう'])} {order.fulfilled}</b>
+    <div className="sa-civic-materials">{Object.entries(order.current.goods).map(([g,n])=><small data-order-material={g} data-short={s.goods[g as Good]<n} key={g}>{t(GOODS[g as Good].name)} {s.goods[g as Good]}/{n}</small>)}</div>
+    <b data-order-quote={order.pay}>{order.pay} G · XP +{order.xp} <small>({t(['通常売値','Regular sale','ふつうの うりね'])} {order.sell} G{order.premium>0?' +'+order.premium+' G':''})</small></b>
+    <small data-order-day={order.availableDay??0}>{order.ready?t(['受付中','Accepting orders','うけつけちゅう']):t(['次の受付日','Next opening day','つぎの うけつけび'])+' '+order.availableDay}</small>
+    <small data-order-next>{t(['次回の品目','Following order','つぎの ひんもく'])}：{t(order.next.title)} · {Object.entries(order.next.goods).map(([g,n])=>t(GOODS[g as Good].name)+' ×'+n).join(' · ')}</small>
+    {target.id!==resident.id?<button type="button" data-order-visit onClick={()=>pick(target.id)}>{t(['担当の住民へ','Visit the steward','たんとうの じゅうみんへ'])} · {t(target.name)}</button>:
+      <button type="button" data-order-deliver disabled={!order.canDeliver} onClick={()=>act(kind,'deliver')}>{t(['納入する（2時間）','Deliver supplies (2 hours)','のうにゅうする（2じかん）'])}</button>}
+    <small className="sa-hint">{!order.local?t(['同行中は納入できません。','The steward must be in town.','どうこうちゅうは のうにゅうできません。']):!order.trusted?t(['親しさ2が必要です。','Trust 2 required.','したしさ2が ひつよう。']):!order.ready?t(['次の受付日までお待ちください。','Return on the next opening day.','つぎの うけつけびまで まとう。']):!order.affordable?t(['資材が不足しています。','Missing supplies.','そざいが たりません。']):t(['担当の仕事中に納入できます。','Deliver during the steward’s working hours.','たんとうの しごとちゅうに のうにゅうできます。'])}</small>
+   </section>}
    {record?.openedAt===undefined&&<>
     {target.id!==resident.id?<button type="button" data-public-visit={kind} onClick={()=>pick(target.id)}>{t(['担当の住民へ','Visit the responsible resident','たんとうの じゅうみんへ'])} · {t(target.name)}</button>:
     <button type="button" data-public-act={kind} disabled={v.stage?!v.canFund:!v.canOpen} onClick={()=>act(kind,v.stage?'fund':'open')}>{v.stage?t(record?['資材を納める（2時間）','Fund stage (2 hours)','そざいを わたす（2じかん）']:['この事業を開始（2時間）','Start this project (2 hours)','この じぎょうを はじめる（2じかん）']):t(['開所式（1時間）','Open facility (1 hour)','かいしょしき（1じかん）'])}</button>}

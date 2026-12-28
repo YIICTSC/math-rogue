@@ -1,5 +1,6 @@
 import React from 'react';
-import type { Adventure } from './state';
+import { equipped,type Adventure } from './state';
+import {SERVICE_NAME,SERVICE_EFFECT} from './gearService';
 import type { Local } from './ui';
 import type { Text } from './content';
 import { fieldCondition } from './frontierState';
@@ -14,6 +15,9 @@ export function CombatProtection({s,t}:{s:Adventure;t:Local}) {
  if(b.riposte)entries.push({id:'riposte',name:['反撃の構え','Riposte ready','はんげきの かまえ'],short:['被弾時','On hit','ひだんじ'],benefit:['敵の攻撃を受けると反撃','Counter after a surviving enemy hit','こうげきを うけたら はんげき']});
  if(fieldCondition(s,'ward'))entries.push({id:'ward',name:['結界','Warded','けっかい'],short:['防御+2','DEF +2','ぼうぎょ+2'],benefit:['主人公の防御+2','Hero defense +2','しゅじんこうの ぼうぎょ+2'],duration:s.frontier.conditions.ward!-s.time});
  if(fieldCondition(s,'spore'))entries.push({id:'spore',name:['胞子感染','Spore growth','ほうしかんせん'],short:['HP減少','HP loss','HPげんしょう'],benefit:['時間経過でHPを失う','Lose HP over time','じかんで HPが へる'],duration:s.frontier.conditions.spore!-s.time,hazard:true});
+ const slots=['weapon','coat','charm'] as const;
+ const serviceShort:Record<(typeof slots)[number],Text>={weapon:['与ダメ+2','DMG +2','ダメージ+2'],coat:['被ダメ−2','DMG −2','ひダメージ−2'],charm:['集中+1','Focus +1','しゅうちゅう+1']};
+ for(const slot of slots)if(equipped(s,slot)?.serviced)entries.push({id:'service-'+slot,name:SERVICE_NAME[slot],short:serviceShort[slot],benefit:SERVICE_EFFECT[slot]});
  if(!entries.length)return null;
  return <div className="sa-combat-protection" aria-label={t(['防御と危険状態','Protection and hazards','ぼうぎょと きけん'])}>
  {entries.map(e=><span key={e.id} data-combat-protection={e.id} data-danger={e.hazard||undefined} title={t(e.benefit)} aria-label={t(e.name)+' · '+t(e.benefit)+(e.duration!==undefined?' · '+e.duration+' '+t(['時間','hours','じかん']):'')}>

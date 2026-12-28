@@ -77,6 +77,7 @@ export type Gear = {
   masterwork?: import('./content').Masterwork;
   found: number;
   tempered?: "reinforced" | "refitted";
+  serviced?: true;
 };
 export type Journal = {
   text: Text;
@@ -300,6 +301,7 @@ export type Action =
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
+  | { type: 'yard-wall-perimeter'; from:number; to:number; material:number; revision:number }
   | { type: 'yard-floor-area'; from:number; to:number; material:number; revision:number }
   | { type: 'plot'; cell:number; piece:number|null }
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
@@ -325,6 +327,7 @@ export type Action =
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'recover-gear'; id: string; revision: number }
   | { type: 'temper-gear'; id: string; revision: number; choice: 'reinforce' | Affix }
+  | { type: 'service-gear'; id:string; revision:number }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
   | { type: 'fabricate'; recipe: import('./building').BlueprintId }

@@ -15,6 +15,7 @@ import { foePoint, heroPoint, hurtFoe, partyPoint, type BattleArt, type BattleEv
 import { actingPoint, applyManeuvers } from './battleManeuvers';
 import { TECHNIQUES, techniqueFor, techniqueReady, trainWeapon, type TechniqueId } from './battleTechniques';
 import { forgeGear } from './inventory';
+import { servicedWeaponDamage, servicedCoatDamage, servicedFocusCost } from './gearService';
 import { eatDish, useSupply } from './life';
 import { companionParameters, companionTurn, formParty, targetOfEnemy, interceptHeroAttack } from './party';
 import { rescueCompanion } from './companionRescue';
@@ -711,7 +712,8 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
       (intent === 'strike' ? 0 : 1) +
       Number(battle.surprise && battle.turn === 1);
     const formation = s.journey.formation === 'rush' ? 2 : s.journey.formation === 'shelter' ? -2 : 0;
-    const damage = Math.max(1, attack - protection + formation);
+    const ordinaryDamage = Math.max(1, attack - protection + formation);
+    const damage = ally ? ordinaryDamage : servicedCoatDamage(s,ordinaryDamage);
     const lost = Math.min(ally?.hp ?? s.hp, damage);
     events?.push({
       art: INTENT_ART[intent], from, to: ally ? partyPoint(battle, ally.id) : heroPoint(s),
@@ -841,7 +843,9 @@ function attack(
     Math.round(raw * factor * (weakness ? 1.55 : resistance ? 0.65 : 1) * (1 + penetrations * .24)) -
       (intent === 'brace' && move !== 'heavy' && move !== 'spark' && !technique?.attack?.ignoreBrace ? 3 : 0),
   ) + (marked ? 3 : 0);
-  const lost = hurtFoe(battle, index, damage, art, from, events);
+  const weaponHit=move==='strike'||move==='heavy'||technique?.weapon===weapon?.weapon&&!!technique?.weapon||technique?.unlock?.kind==='equipment'&&weapon?.masterwork===technique.unlock.item;
+  const impact=weaponHit&&borrowedCreature(battle)<0?servicedWeaponDamage(s,damage,enemy.hp):damage;
+  const lost = hurtFoe(battle, index, impact, art, from, events);
   if(lost>0&&weakness&&battle.research?.studied?.includes(index))recordCounter(s,battle,'insight',index);
   if(lost>0&&move==='quick'&&intent==='heavy'&&enemy.hp>0)recordCounter(s,battle,'interrupt',index);
   if (weapon?.weapon && lost > 0 && (
@@ -899,7 +903,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
   const move = action.move;
   const floor = battle.tactics ? currentFloor(s) : undefined;
   if (!canCombatMove(s, move, action.target, floor)) return false;
-  s.focus -= COMBAT_MOVES[move].cost;
+  s.focus -= servicedFocusCost(s,COMBAT_MOVES[move].cost);
   let hit = 0;
   const technique = techniqueFor(move);
   if (move === 'guard') {

@@ -56,6 +56,7 @@ import { twoHanded } from './frontierState';
 import { BADGES, badgeProgress, type BadgeId } from './guild';
 import { gearName, gearType, gearValue, SLOT_IDS } from './inventory';
 import { GearTemperPanel } from './GearTemperPanel';
+import { GearServicePanel } from './GearServicePanel';
 import { GearSalvagePanel } from './GearSalvagePanel';
 import { quickSalvageOre } from './gearSalvage';
 import { GearComparison, GearSymbol, GearToolbar, selectGear, selectMaterials, type GearSort, type GearLayout } from './GearInventoryControls';
@@ -360,6 +361,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                         </div>
                       )}
                       <GearTemperPanel s={s} gear={gear} send={send} t={t} />
+                      <GearServicePanel s={s} gear={gear} send={send} t={t}/>
                       <GearSalvagePanel s={s} gear={gear} send={send} t={t} />
                     </div>
                   );

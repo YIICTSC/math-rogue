@@ -11,14 +11,14 @@ const MATERIALS=['timber','ore','relic'] as const;
 type Material=typeof MATERIALS[number];
 type Layers=Pick<Garden,'plot'|'terrain'|'water'|'walls'|'roomSettings'|'furnitureOffsets'>;
 type Snapshot={layers:Layers;materials:Record<Material,number>;context:string};
-type EditAction=Extract<Action,{type:'yard-floor-area'|'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'|'yard-finish'|'yard-offset'}>;
+type EditAction=Extract<Action,{type:'yard-wall-perimeter'|'yard-floor-area'|'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'|'yard-finish'|'yard-offset'}>;
 type EditKind=EditAction['type'];
 type Entry={kind:EditKind;before:Snapshot;after:Snapshot};
 type History={id:string;address:string;revision:number;entries:Entry[];cursor:number};
 const histories=new WeakMap<Adventure,History>();
 
 function isEdit(action:Action):action is EditAction{
- return action.type==='yard-floor-area'||action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move'||action.type==='yard-finish'||action.type==='yard-offset';
+ return action.type==='yard-wall-perimeter'||action.type==='yard-floor-area'||action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move'||action.type==='yard-finish'||action.type==='yard-offset';
 }
 function validLayers(layers:Layers){
  return validPlot(layers.plot)&&validTerrain(layers.terrain,layers.plot)&&validWater(layers.water,layers.plot)&&validWalls(layers.walls,layers)&&validRoomSettings(layers.roomSettings,layers)&&validFurnitureOffsets(layers.furnitureOffsets,layers.plot);
