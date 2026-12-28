@@ -1,5 +1,5 @@
 import {shorePath,routePreview,footpath} from './trails';
-import {fieldPoint,grid,neighbors,landscape} from './landscape';
+import {fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -406,14 +406,44 @@ function TradeList({state:s,t,send}:PanelProps){
             </div>);
 }
 
-function FacilityRoom({inn,portrait,activate,label,night}:{night:boolean;inn:boolean;portrait:string;activate:()=>void;label:string}){
+function roomPath(start:number,end:number,blocked:Set<number>){
+ const queue=[[start]],seen=new Set([start]);
+ for(const path of queue){
+  const i=path[path.length-1];
+  if(i===end)return path.slice(1);
+  for(const j of [i-5,i+5,i-1,i+1]){
+   if(j<0||j>=25||Math.abs(i%5-j%5)>1||blocked.has(j)||seen.has(j))continue;
+   seen.add(j);queue.push([...path,j]);
+  }
+ }
+ return [];
+}
+
+function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boolean;inn:boolean;portrait:string;activate:()=>void;label:string}){
  const root='sprites/frontier-quarter/codex/webp/';
  const cells=Array.from({length:25},(_,i)=>i).sort((a,b)=>a%5+Math.floor(a/5)-b%5-Math.floor(b/5));
  const at=(i:number)=>'translate('+(214+40*(i%5-Math.floor(i/5)))+' '+(90+20*(i%5+Math.floor(i/5)))+')';
  const furniture:Record<number,[number,number,number]>=inn
    ?{0:[49,92,1],2:[46,134,0],10:[45,125,0],19:[66,60,1],20:[54,74,1]}
    :{0:[51,98,0],2:[40,81,1],4:[49,94,1],10:[45,120,0],15:[42,99,0],19:[65,68,0]};
- return <svg data-room={inn?'inn':'market'} viewBox="0 0 428 286" style={{width:'100%',maxHeight:'36dvh',display:'block'}}>
+ const [position,stand]=useState(17);
+ const [steps,follow]=useState<number[]>([]);
+ const [face,turn]=useState(3);
+ const blocked=new Set([...Object.keys(furniture).map(Number),...(inn?[7,11]:[11,16])]);
+ function walk(i:number){
+  const path=roomPath(position,i,blocked);
+  if(!path.length){follow([]);return}
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){follow([]);stand(i)}
+  else follow(path);
+ }
+ React.useEffect(()=>{
+  if(!steps.length)return;
+  const delta=steps[0]-position;
+  turn(delta===1?0:delta===5?1:delta===-1?2:3);
+  const timer=window.setTimeout(()=>{stand(steps[0]);follow(steps.slice(1))},125);
+  return ()=>window.clearTimeout(timer);
+ },[steps,position]);
+ return <svg data-position={position} data-room={inn?'inn':'market'} viewBox="0 0 428 286" style={{width:'100%',maxHeight:'36dvh',display:'block'}}>
   <defs><image id="room-kit" href={assetUrl(root+'buildkit.webp')} width={1254} height={1254}/></defs>
   {cells.map(i=><g key={i} transform={at(i)}>
     <svg x={-41} y={-25} width={82} height={46} viewBox={inn?'30 104 274 169':'30 417.5 274 169'} preserveAspectRatio="none"><use href="#room-kit"/></svg>
@@ -421,14 +451,19 @@ function FacilityRoom({inn,portrait,activate,label,night}:{night:boolean;inn:boo
       <svg x={-40} y={-62} width={80} height={82} viewBox="347.5 26 245 285" preserveAspectRatio="none"><use href="#room-kit"/></svg>
     </g>}
   </g>)}
+  {cells.filter(i=>!blocked.has(i)).map(i=><polygon key={i} data-floor={i}
+    transform={at(i)} points="0,-20 40,0 0,20 -40,0" fill={steps.includes(i)?'#ffeeb85c':'transparent'}
+    stroke={steps.includes(i)?'#fff4bc':'transparent'} tabIndex={0} role="button"
+    aria-label={t(['移動','Move','いどう'])+' '+(i%5+1)+','+(Math.floor(i/5)+1)}
+    onClick={()=>walk(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();walk(i)}}}/>)}
   {cells.map(i=>{
-   if(i===17)return <svg key={i} x={129} y={109} width={90} height={90} viewBox="1 1 1 1" overflow="hidden">
+   if(i===position)return <svg key="guest" pointerEvents="none" x={169+40*(i%5-Math.floor(i/5))} y={15+20*(i%5+Math.floor(i/5))} width={90} height={90} viewBox={face%2+' '+Math.floor(face/2)+' 1 1'} overflow="hidden">
      <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+portrait+'.webp')}/>
    </svg>;
    if(!furniture[i])return null;
    const [n,size,d]=furniture[i];
    const action=i===(inn?2:10);
-   return <g key={i} transform={at(i)} role={action?'button':undefined} tabIndex={action?0:undefined}
+   return <g key={i} transform={at(i)} pointerEvents={action?'auto':'none'} role={action?'button':undefined} tabIndex={action?0:undefined}
      aria-label={action?label:undefined} style={{cursor:action?'pointer':undefined}} onClick={action?activate:undefined}
      onKeyDown={e=>{if(action&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate()}}}>
     <svg x={-size/2} y={-size*.78} width={size} height={size} viewBox={d+' 0 1 1'} overflow="hidden">
@@ -510,7 +545,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <div className="sa-inline"><button type="button" onClick={()=>approach('market')}>{trade}</button>
  <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button></div>
  </>}
- {shop&&<FacilityRoom night={hourAt(s.time)>=18||hourAt(s.time)<6} inn={shop==='inn'} portrait={s.character.portrait}
+ {shop&&<FacilityRoom t={t} night={hourAt(s.time)>=18||hourAt(s.time)<6} inn={shop==='inn'} portrait={s.character.portrait}
    label={shop==='inn'?t(['宿泊料金を見る','See room rate','りょうきんを みる']):t(['商品を見る','Browse goods','しょうひんを みる'])}
    activate={()=>services.current?.scrollIntoView({block:'nearest'})}/>}
  <div ref={services}>
@@ -623,7 +658,15 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const task=ACTIVITIES[activity];
  const localGood=BIOMES[biome].local;
  const exits=neighbors(cell).map((n,i)=>n<0||cell===[2,14,22,10][i]);
- const collect=(kind:'gather'|'forage'|'fish')=>{
+ const site={
+   academy:{name:t(['星灯の校門','Starlamp Gate','ほしあかりの こうもん']),tile:worldCell(2,-10)},
+   grove:{name:t(['鈴葉の森','Bellleaf Grove','すずはの もり']),tile:worldCell(-10,2)},
+   coast:{name:t(['虹貝の浜','Prismshell Beach','にじがいの はま']),tile:worldCell(14,2)},
+   alpine:{name:t(['雪笛峠','Snowflute Pass','ゆきぶえとうげ']),tile:worldCell(2,-10)},
+   ember:{name:t(['火花谷','Spark Valley','ひばなだに']),tile:worldCell(2,14)},
+   sky:{name:t(['雲の港','Cloud Harbor','くもの みなと']),tile:worldCell(14,2)},
+ }[biome];
+ const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
    if(route.length||!canActivity(s,kind))return;
    const snapshot={...s.goods};
    if(send({type:'life',activity:kind}))report(snapshot);
@@ -636,6 +679,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <button type="button" data-zoom-out="" disabled={scale===3} onClick={()=>zoom(scale+1)}>{t(['縮小','Zoom out','しゅくしょう'])}</button>
  <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
  <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
+ {cell===site.tile?<button type="button" data-site-survey="" disabled={!!route.length||!canActivity(s,'survey')} onClick={()=>collect('survey')}>
+ {site.name} · {canActivity(s,'survey')?t(ACTIVITIES.survey.name):t(['調査済み','Surveyed','しらべた'])} · {activityHours(s,ACTIVITIES.survey.hours)}h</button>:
+ <button type="button" data-site-route={site.tile} onClick={()=>walkTo(site.tile)}>
+ {site.name} · {field.path(cell,site.tile).length}{t(['歩',' steps','ほ'])}</button>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
  <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>
@@ -677,6 +724,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
  <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':prop?'codex/webp/wataame/wt-'+String(prop).padStart(6,'0')+'.webp':'codex/webp/nest-apple.webp'))}/>
  </svg></g>})}
+ {inView(site.tile)&&cell!==site.tile&&<g pointerEvents="none" transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'}>
+ <svg x={-38} y={-61} width={76} height={76} viewBox="0 0 1 1" overflow="hidden">
+ <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-000056.webp')}/>
+ </svg></g>}
  <image data-stall="" href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000002.webp')}
    x={22} y={52} width={104} height={104} role="button" tabIndex={0}
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}

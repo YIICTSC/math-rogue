@@ -1,4 +1,11 @@
 import './frontier-webp.mjs';
+async function walkRoom(p){
+ const room=p.locator('[data-room]');
+ for(const i of [18,17]){
+  await room.locator('[data-floor="'+i+'"]').tap();
+  await p.locator('[data-room][data-position="'+i+'"]').waitFor();
+ }
+}
 async function reportRoom(p,name){
  const room=p.locator('[data-room="'+name+'"]');
  await room.waitFor();
@@ -344,6 +351,15 @@ try {
     const img=new Image();img.src=el.href.baseVal;return img.decode();
    })));
    await reportView('field-'+region,p.locator('[data-trail]'));
+   const target=await p.locator('[data-site-route]').getAttribute('data-site-route');
+   await p.locator('[data-site-route]').tap();
+   await p.locator('[data-trail="'+target+'"]').waitFor();
+   if(region==='grove')await reportView('survey',p.locator('[data-trail]').locator('..'));
+   const before=await p.evaluate(()=>window.wallet()[2]);
+   await p.locator('[data-site-survey]').tap();
+   await p.waitForFunction(t=>window.wallet()[2]>t,before);
+   await p.locator('[data-center-trail]').tap();
+   await p.locator('[data-trail="12"]').waitFor();
    await p.locator('[data-leave-trail]').tap();
   }
   await p.evaluate(()=>window.coastalTrip());
@@ -373,6 +389,7 @@ try {
   const [money,,time]=await p.evaluate(()=>window.wallet());
   if(width===1200)await p.emulateMedia({reducedMotion:'no-preference'});
   await p.locator('[data-market-stall]').tap();
+  await walkRoom(p);
   if(width===1200)await reportRoom(p,'market');
   const grain=p.locator('[data-good="grain"]');
   await grain.getByRole('button',{name:/買う/}).tap();
@@ -386,6 +403,7 @@ try {
   await p.locator('[data-walker="195"]').waitFor();
   if(width===1200)await reportView('walk',p.locator('[data-plaza]'));
   await p.locator('[data-inn]').tap();
+  await walkRoom(p);
   if(width===1200)await reportRoom(p,'inn');
   await p.locator('[data-sleep]').tap();
   assert.deepEqual(await p.evaluate(()=>window.wallet()),[paid-7,0,time+8]);
