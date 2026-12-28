@@ -58,15 +58,15 @@ export function shorePath(biome:Biome,x:number,y:number){
  }
  return banks[Math.abs(Math.imul(x,73856093)^Math.imul(y,19349663))%banks.length]??[];
 }
-export function routePreview(current:{x:number;y:number},goal:{x:number;y:number}){
+export function routePreview(current:{x:number;y:number},goal:{x:number;y:number},radius=2){
  const steps:string[]=[];
  let {x,y}=current;
- while(steps.length<4){
+ while(steps.length<2*radius){
   const dx=goal.x-x,dy=goal.y-y;
   if(!dx&&!dy)break;
   if(Math.abs(dx)>Math.abs(dy))x+=Math.sign(dx);
   else y+=Math.sign(dy);
-  if(Math.abs(x-current.x)>2||Math.abs(y-current.y)>2)break;
+  if(Math.max(Math.abs(x-current.x),Math.abs(y-current.y))>radius)break;
   steps.push(x+','+y);
  }
  return steps;

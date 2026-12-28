@@ -585,7 +585,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   const steps=field.path(cell,i);
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
-  }else plan(steps);
+  }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
  };
  React.useEffect(()=>{
   if(plaza||kitchen){if(route.length)plan([]);return}
@@ -649,7 +649,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </defs>
  <g clipPath="url(#trail-land)">
  <rect x={-910} y={-381} width={2300} height={1150} fill={'url(#trail-'+ground+')'}/>
+ <path d={field.paths} stroke="#b89364" strokeWidth={42} strokeOpacity=".28" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
  <path d={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))} strokeLinejoin="round" strokeLinecap="round" stroke="url(#trail-2)" strokeWidth={32} fill="none"/>
+ <path d={field.water} fill="none" stroke="#79c9bd" strokeOpacity=".35" strokeWidth={9} strokeLinejoin="round"/>
  <path d={field.water} fill="url(#trail-4)" stroke="url(#trail-4)" strokeWidth={1}/>
  </g>
  {cells.map(i=>{
@@ -757,7 +759,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
   const dx=selected.x-location.x,dy=selected.y-location.y;
   const turn=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
   const nextStop=atOffset(location,turn);
-  const preview=guide?routePreview(location,selected):[];
+  const preview=guide?routePreview(location,selected,wide?7:2):[];
   const gate = worldCode(code);
   const ownWorld = realmName(location.world);
   const currentRealmTownCount = Object.values(s.knownTowns).filter(
