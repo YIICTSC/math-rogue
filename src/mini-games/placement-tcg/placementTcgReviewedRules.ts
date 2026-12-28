@@ -1569,4 +1569,140 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "各自分のターン1回、敵ユニットを退場させるとカードを1枚引く。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：隣接する味方の空きレーンへ移動して攻撃可能になる（左右が空いていれば左優先、遠い空き枠には移動しない）。自分のSPが相手より多く、移動できず元のレーンに自身が残っていればシールド2（移動成功時は盾が追従しない）。",
     en: "Once per own turn, draw 1 card after defeating an enemy unit. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Move to an adjacent empty allied lane and become ready to attack (left first if both are free; cannot jump across an occupied lane). If your SP exceeds the opponent’s and this unit remains in its original lane because it could not move, give it 2 shield (the shield does not follow successful movement).",
   },
+  MTCG_HIGH_SCHOOL_ENEMY_038: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ左から最初の敵サポートの耐久を1減らす。自分のライフが10以下なら自身にシールド1。",
+    en: "After a successful direct attack, restore 1 Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, reduce the durability of the leftmost enemy Support by 1. If your Life is 10 or lower, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_047: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のライフが10以下なら左から最初の敵ユニットを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your Life is 10 or lower, stun the leftmost enemy unit, preventing attacks for the remainder of the current enemy turn, if applicable, and during its next turn. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_053: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：敵ユニットがいる場合、左から最初の敵サポートの耐久を1減らす。自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If an enemy unit is present, reduce the durability of the leftmost enemy Support by 1. If your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_058: {
+    jp: "直接攻撃に成功した時、自分のライフを1回復（上限20）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら左から最初の敵ユニットに1ダメージ。自分のライフが10以下ならカードを1枚引く（手札上限9枚）。",
+    en: "After a successful direct attack, restore 1 Life (maximum 20). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, deal 1 damage to the leftmost enemy unit. If your Life is 10 or lower, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_066: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む左から最初の味方ユニットにシールド1。自分のSPが相手より多ければ左から最初の敵ユニットを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Give the leftmost allied unit, possibly this one, 1 shield. If your SP exceeds the opponent’s, stun the leftmost enemy unit, preventing attacks for the remainder of the current enemy turn, if applicable, and during its next turn.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_072: {
+    jp: "再生1。自分のターン終了時、自身の体力を1回復（最大体力まで）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら自身にシールド1。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Regenerate 1: restore 1 Health to this unit at the end of your turn (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, give this unit 1 shield. If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_073: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵ユニットすべてに1ダメージ。自分のライフが10以下なら自身の最大体力と現在体力+1（次に行動できる自分のターンまで）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, deal 1 damage to all enemy units. If your Life is 10 or lower, gain +1 maximum and current Health for the next available own-turn action window.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_084: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵サポートすべての耐久を1減らす。中央レーンなら自身にシールド1。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, reduce the durability of all enemy Supports by 1. In the center lane, give this unit 1 shield.",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_093: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら正面の敵ユニットに1ダメージを与え、実際に体力ダメージが通れば自分のライフを1回復（上限20）。自分のSPが相手より多ければカードを1枚引く（手札上限9枚）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, deal 1 damage to the opposing unit in that lane and restore 1 of your Life if actual Health damage is dealt (maximum 20). If your SP exceeds the opponent’s, draw 1 card (hand limit 9).",
+  },
+  MTCG_HIGH_SCHOOL_ENEMY_103: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければ敵ユニットすべてを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。自分のライフが10以下なら相手ライフを1減らし、減らせたら自分のライフを1回復（上限20）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, stun all enemy units, preventing attacks for the remainder of the current enemy turn, if applicable, and during the next enemy turn. If your Life is 10 or lower, reduce enemy Life by 1 and restore 1 of your Life if it was reduced (maximum 20).",
+  },
+  MTCG_MAGIC_HERO_HIYORI_AFTER: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：敵ユニットがいる場合に刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身を含む味方ユニットすべての最大体力と現在体力+1（次の行動可能な自分の2ターン中）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): If an enemy unit is present, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give all allied units including this one +1 maximum and current Health for the next two available own-turn action windows.",
+  },
+  MTCG_MAGIC_HERO_MIRAI_AFTER: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身にシールド1。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give this unit 1 shield.",
+  },
+  MTCG_MAGIC_HERO_RIKU_AFTER: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：中央レーンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、敵ユニットすべてを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): In the center lane, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, stun all enemy units. This prevents attacks for the remainder of the current enemy turn, if applicable, and during the next enemy turn.",
+  },
+  MTCG_MAGIC_ENEMY_010: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンならSPを1得る。奇数ターンならSPをさらに1得る（いずれも上限8）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, gain 1 SP. On odd-numbered turns, gain another 1 SP (maximum 8 for both).",
+  },
+  MTCG_MAGIC_ENEMY_020: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：敵ユニットがいる場合に刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、敵サポートすべての耐久を1減らす。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): If an enemy unit is present, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, reduce the durability of all enemy Supports by 1.",
+  },
+  MTCG_MAGIC_ENEMY_030: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身の攻撃力+1（次に行動できる自分のターンまで）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give this unit +1 Attack for the next available own-turn action window.",
+  },
+  MTCG_MAGIC_ENEMY_040: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：中央レーンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身を含む味方ユニットすべての体力を1回復（最大体力まで）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): In the center lane, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, restore 1 Health to all allied units including this one (up to maximum Health).",
+  },
+  MTCG_MAGIC_ENEMY_050: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む味方ユニットがいる場合、敵ユニットすべてに1ダメージ。中央レーンならSPを1得る（上限8）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If an allied unit is present (including this one), deal 1 damage to all enemy units. In the center lane, gain 1 SP (maximum 8).",
+  },
+  MTCG_MAGIC_ENEMY_060: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身を含む左から最初の味方ユニットにシールド1。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give the leftmost allied unit, possibly this one, 1 shield.",
+  },
+  MTCG_MAGIC_HERO_REI_VACATION: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のライフが10以下なら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、敵サポートすべての耐久を1減らす。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your Life is 10 or lower, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, reduce the durability of all enemy Supports by 1.",
+  },
+  MTCG_MAGIC_HERO_SAKUYA_VACATION: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、左から最初の敵ユニットを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, stun the leftmost enemy unit. This prevents attacks for the remainder of the current enemy turn, if applicable, and during the next enemy turn.",
+  },
+  MTCG_MAGIC_HERO_HIYORI_VACATION_AFTER: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：自分のライフが10以下なら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身を含む味方ユニットすべての最大体力と現在体力+2（次の行動可能な自分の2ターン中）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): If your Life is 10 or lower, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give all allied units including this one +2 maximum and current Health for the next two available own-turn action windows.",
+  },
+  MTCG_MAGIC_HERO_MIRAI_VACATION_AFTER: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、自身を含む味方ユニットすべての攻撃力+2（次の行動可能な自分の2ターン中）。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, give all allied units including this one +2 Attack for the next two available own-turn action windows.",
+  },
+  MTCG_MAGIC_HERO_RIKU_VACATION_AFTER: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。被弾ごと）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば、その被弾から、以後も刻印条件を満たさなくても、敵ユニットすべてを気絶させる。相手手番中は残りの攻撃を封じ、次の相手手番も攻撃できない。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; every damage trigger): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible damage triggers even when the marking condition is no longer met, stun all enemy units. This prevents attacks for the remainder of the current enemy turn, if applicable, and during the next enemy turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_002: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば気絶させる（次の相手手番の攻撃を封じる）。奇数ターンならカードを1枚引く。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): Stun the opposing unit in this lane if it remains (prevent its attacks during the next enemy turn). On odd-numbered turns, draw 1 card.",
+  },
+  MTCG_ELEMENTARY_ENEMY_005: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば追加で1ダメージ。処理後、自分のライフが10以下なら自身にシールド2。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If the opposing unit remains, deal 1 additional damage to it. After that, if your Life is 10 or lower, give this unit 2 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_032: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば追加で1ダメージし、体力ダメージが通った場合のみ自分のライフを1回復（上限20）。その回復後ライフが10以下ならSPを1得る（上限8）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If the opposing unit remains, deal 1 additional damage to it; restore 1 Life only if that deals actual Health damage (maximum 20). If your Life is 10 or lower after that check, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_035: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば気絶させる（次の相手手番の攻撃を封じる）。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): Stun the opposing unit if it remains (prevent its attacks during the next enemy turn). If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_037: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば追加で1ダメージ。中央レーンなら自身の攻撃力+1（現在の自分のターン中）。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If the opposing unit remains, deal 1 additional damage to it. In the center lane, give this unit +1 Attack for the current own turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_042: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。奇数ターンなら移動の成否に関係なく敵ライフに1ダメージ。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). On odd-numbered turns, deal 1 damage to enemy Life whether or not it moved.",
+  },
+  MTCG_ELEMENTARY_ENEMY_048: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば自身の最大・現在体力+1（現在の自分のターン中）。その後、隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, give this unit +1 maximum and current Health for the current own turn. Then move into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_ELEMENTARY_ENEMY_054: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自身が生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。自分のSPが相手より多ければSPを1得る（上限8）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If this unit survives, move into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s, gain 1 SP (maximum 8).",
+  },
+  MTCG_ELEMENTARY_ENEMY_064: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば敵ユニットすべてに1ダメージ。奇数ターンなら自身の攻撃力+1（現在の自分のターン中）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, deal 1 damage to all enemy units. On odd-numbered turns, give this unit +1 Attack for the current own turn.",
+  },
+  MTCG_ELEMENTARY_ENEMY_067: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：正面に敵ユニットが残っていれば気絶させる（次の相手手番の攻撃を封じる）。自分のSPが相手より多ければ正面の敵サポートの耐久を1減らす。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): Stun the opposing unit if it remains (prevent its attacks during the next enemy turn). If your SP exceeds the opponent’s, reduce the opposing Support’s durability by 1.",
+  },
 };
