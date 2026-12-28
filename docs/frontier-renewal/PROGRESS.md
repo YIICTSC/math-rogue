@@ -237,3 +237,5 @@ CI 52213065331 (debc7d67) で4画面・6地域の調査と納品、型・英語�
 ## 地域集荷所と住民配達
 素材 c298357b 固定、wt変更なし。ImageGen固定施設 cx-000005（1254×1254、森林/浜/峠/火山の4施設、方向差分ではない）、cx-000006（1774×887、空港）。学園は004。調査済みで露店のある町では、庭と名所から勤務中の非同行の友達に配達依頼。手数料1G、時間消費なし、各人1日1回。Friend.dispatchDayは既存セーブでは未設定。
 検査 scripts/test-frontier-delve.mjs の森林で通常2h→露店1h→撤去2h、信頼・同行制限、依頼後の再送と翌日。調査済み・在庫・友好度を検証用に設定。次は勤務予定と納品先の案内、複数地域の拠点経営。
+
+CI [52230956973](https://github.com/YIICTSC/math-rogue/actions/runs/52230956973) (9c08e138) 成功。Chromium 4画面、PCで6地域、勤務外と昼休み・低信頼・同行制限、saveAdventure→loadAdventures同日再送拒否、翌日依頼可。次回勤務表示、露店設置・撤去 2h→1h→2h。型・英語監査・Web・server・素材検査成功。端末実機未測定。[配達実画面](views/dispatch.jpg)／[学園](views/post-academy.jpg)・[森](views/post-grove.jpg)・[浜](views/post-coast.jpg)・[峠](views/post-alpine.jpg)・[谷](views/post-ember.jpg)・[空港](views/post-sky.jpg)。次は地域別の注文と広域移動の負荷軽減。
