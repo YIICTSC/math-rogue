@@ -1449,4 +1449,44 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（配置時、この個体につき1戦1回）：自身を含む味方ユニットすべての最大・現在体力+1（このターン中）。自分のライフが10以下ならSPを1得る（上限8）。",
     en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (on deploy, once per battle for this copy): Give all allied units including this one +1 current and maximum Health this turn. If your Life is 10 or lower, gain 1 SP (maximum 8).",
   },
+  MTCG_ELEMENTARY_ENEMY_003: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：正面の敵ユニットに1ダメージ。中央レーンなら自身にシールド1。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Deal 1 damage to the opposing unit in this lane. If in the center lane, give this unit 1 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_009: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身の攻撃力+1（次に行動できる自分のターンまで）。自分のライフが10以下ならカードを1枚引く（手札上限9枚）。",
+    en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Gain +1 Attack for the next available own-turn action window. If your Life is 10 or lower, draw 1 card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_012: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身にシールド2。隣接する味方の空きレーンへ移動して攻撃可能になる（左右が空いていれば左を優先、遠い空き枠には移動しない）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Give this unit 2 shield. Move to an adjacent empty allied lane and become ready to attack (left first if both are free; cannot jump across an occupied lane).",
+  },
+  MTCG_ELEMENTARY_ENEMY_016: {
+    jp: "貫通2。攻撃力が敵ユニットの体力とシールドの合計を超えた分（最大2）だけ相手ライフを減らす。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：手札を山札に戻して混ぜ、元の手札枚数だけ引き直す。自分のライフが10以下ならさらにカードを1枚引く（手札上限9枚）。",
+    en: "Pierce 2: when attacking an enemy unit, deal up to 2 excess damage beyond its Health and shield to enemy Life. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Return the hand to the deck, shuffle, and draw the original number of cards. If your Life is 10 or lower, draw 1 more card (hand limit 9).",
+  },
+  MTCG_ELEMENTARY_ENEMY_018: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自身を含む左から最初の味方ユニットの体力を1回復（最大体力まで）。自身にシールド1。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): Restore 1 Health to the leftmost allied unit, possibly this one (up to maximum Health). Give this unit 1 shield.",
+  },
+  MTCG_ELEMENTARY_ENEMY_020: {
+    jp: "速攻。配置したターンから攻撃できる。 固有効果（被弾処理後に生存するたび、全吸収も含む）：自分のライフが10以下ならこの個体に刻印1つを付ける。この個体に刻印があればライフ回復後でも自身の最大・現在体力+1（次に行動できる自分のターンまで）。複数回重なる。",
+    en: "Rush: can attack on the turn deployed. Unique (after every damage event while surviving, including fully absorbed hits): If your Life is 10 or lower, add 1 mark to this copy. If this copy has a mark, gain +1 current and maximum Health for the next available own-turn action window, even after Life recovers. Bonuses can stack.",
+  },
+  MTCG_ELEMENTARY_ENEMY_022: {
+    jp: "反射2。戦闘でシールド等の軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンならカードを1枚引く（手札上限9枚）。自分のSPが相手より多ければ自身の最大・現在体力+1（次に行動できる自分のターンまで）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, draw 1 card (hand limit 9). If your SP exceeds the opponent’s, gain +1 current and maximum Health for the next available own-turn action window.",
+  },
+  MTCG_ELEMENTARY_ENEMY_033: {
+    jp: "中央レーンにいる間、攻撃力・最大体力+1（現在体力は自動で増えない）。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：中央レーンなら自身の体力を1回復（最大体力まで）。隣接する味方の空きレーンへ移動して攻撃可能になる（左右が空いていれば左を優先、遠い空き枠には移動しない）。",
+    en: "In the center lane, gain +1 Attack and maximum Health (current Health does not automatically increase). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): In the center lane, restore 1 Health to this unit (up to maximum Health). Move to an adjacent empty allied lane and become ready to attack (left first if both are free; cannot jump across an occupied lane).",
+  },
+  MTCG_ELEMENTARY_ENEMY_038: {
+    jp: "登場時、自身以外の左から最初の味方ユニットの体力を2回復（最大体力まで）。他の味方がいなければ自身を回復。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：自分のSPが相手より多ければSPを1得る（上限8）。自分のライフが10以下なら自身を含む左から最初の味方ユニットの体力を1回復（最大体力まで）。",
+    en: "Deploy: restore 2 Health to the leftmost other allied unit, or to this unit if no other ally is present (up to maximum Health). Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If your SP exceeds the opponent’s, gain 1 SP (maximum 8). If your Life is 10 or lower, restore 1 Health to the leftmost allied unit, possibly this one (up to maximum Health).",
+  },
+  MTCG_ELEMENTARY_ENEMY_045: {
+    jp: "同じレーンに味方サポートがあれば攻撃力+1。 固有効果（被弾処理後に生存時、シールドで全吸収した場合も発動対象。自分・相手それぞれの手番につきこの個体1回）：敵ユニットが1体以上いれば自身の攻撃力+1（次に行動できる自分のターンまで）。自分のSPが相手より多ければ自身にシールド1。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after a damage event while surviving, even when fully absorbed; once per copy in each player’s turn): If any enemy unit is present, gain +1 Attack for the next available own-turn action window. If your SP exceeds the opponent’s, give this unit 1 shield.",
+  },
 };
