@@ -150,6 +150,31 @@ export function dailyBundle(s:Adventure){
  return {...order,id,extra,claimed:s.fulfilled.includes(id),price:order.price+marketPrice(s,extra,true)+3};
 }
 
+const stallFavorites:Record<keyof typeof BIOMES,[Recipe,Recipe]>={
+ academy:['ration','seed'],grove:['seed','tonic'],coast:['ration','lantern'],
+ alpine:['lantern','tonic'],ember:['tonic','ration'],sky:['seed','lantern'],
+};
+
+export function stallMarket(s:Adventure){
+ const day=dayAt(s.time);
+ const key=addressKey(s.location);
+ const id=key+'/board/'+day+'/processed';
+ const pair=stallFavorites[townAt(s.location).biome];
+ const featured=pair[(day+hash(key))%2];
+ const claimed=s.fulfilled.includes(id);
+ const offers=(Object.keys(RECIPES) as Recipe[]).map(good=>{
+   const bonus=good===featured&&!claimed?4:0;
+   const price=marketPrice(s,good,true)+bonus;
+   const materials=Object.entries(RECIPES[good].cost).reduce((sum,[item,n])=>
+     sum+marketPrice(s,item as Good,true)*Number(n),0);
+   const yieldCount=workshopYield(s,good);
+   // The premium only applies to the first item of a batch.
+   const difference=(price-bonus)*yieldCount+bonus-materials;
+   return {good,bonus,price,difference,yieldCount};
+ });
+ return {id,featured,claimed,offers};
+}
+
 function recordBoardJob(s:Adventure,id:string){
  const today='/board/'+dayAt(s.time)+'/';
  s.fulfilled.unshift(id);
@@ -809,6 +834,19 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'trade': {
       if (!Object.hasOwn(GOODS, action.good)) return false;
+      if(action.stallOrder!==undefined){
+        if(!action.sell||action.supply||action.bundleId!==undefined||action.courier!==undefined||
+           !gardenFacilities(s).stall||s.goods[action.good]<1)return false;
+        const market=stallMarket(s);
+        const offer=market.offers.find(v=>v.good===action.good);
+        if(!offer||!offer.bonus||market.id!==action.stallOrder)return false;
+        recordBoardJob(s,market.id);
+        s.goods[action.good]--;
+        s.gold+=offer.price;
+        s.counters.trades++;
+        note(s,[GOODS[action.good].name[0]+'を露店で特売。+'+offer.price+' G','Stall special sold: '+GOODS[action.good].name[1]+' +'+offer.price+' G'],'good');
+        return true;
+      }
       if(!action.supply&&(action.courier!==undefined||action.bundleId!==undefined))return false;
       if(action.supply){
         const bundle=action.bundleId===undefined?null:dailyBundle(s);

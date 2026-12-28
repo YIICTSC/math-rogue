@@ -1,5 +1,5 @@
 import {BundleOrder,CourierOrders} from './CourierOrders';
-import {workshopYield,courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
+import {stallMarket,workshopYield,courierShifts,gardenFacilities,marketPrice,nextHarvest} from './life';
 import React,{useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {affordable} from './state';
@@ -13,6 +13,7 @@ const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台',
 const rise=[5,42,21,21];
 export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;send:Send}){
  const {tray,stall,recipes}=gardenFacilities(s);
+ const market=stall?stallMarket(s):null;
  const shifts=recipes.length?courierShifts(s):[];
  const ripe=nextHarvest(s);
  const [walker,walk]=useState<number|null>(null);
@@ -74,6 +75,19 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {home.planted.length>0&&!ripe&&<small>{t(['収穫まで','Until harvest','しゅうかくまで'])} {Math.min(...home.planted)-s.time}h</small>}
  </>}
  {stall&&<button type="button" data-sell-grain="" disabled={!s.goods.grain} onClick={()=>send({type:'trade',good:'grain',sell:true})}>{t(['露店で穀物を売る','Sell grain at stall','みせで こくもつを うる'])} · +{marketPrice(s,'grain',true)} G</button>}
+ {market&&<details data-shop="" style={{flexBasis:'100%',minWidth:0}}>
+  <summary>{t(['加工品を売る','Sell crafted goods','つくったものを うる'])} · {t(GOODS[market.featured].name)} {market.claimed?t(['特別分完売','Special sold','とくべつぶん かんばい']):'+4 G'}</summary>
+  <small>{t(['町ごとに本日の人気商品1個だけ＋4G。差額は1回分の完成品をすべて売る場合と材料を売る場合の比較（手数料を除く）。','One local favorite earns 4 G extra daily. Difference compares selling a whole batch with selling its ingredients before fees.','まちごとに にんきの しな ひとつだけ ＋4G。さがくは いっかいぶんの しなと ざいりょうの うりねの ちがい。てすうりょうは べつ。'])}</small>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,165px),1fr))',gap:7}}>
+  {market.offers.map(({good,price,bonus,difference,yieldCount})=><div className="sa-inline" key={good}>
+   <button type="button" style={{minHeight:44,width:'100%',whiteSpace:'normal'}} data-stall-good={good} data-special={bonus} data-price={price} disabled={!s.goods[good]}
+    onClick={()=>send({type:'trade',good,sell:true,stallOrder:bonus?market.id:undefined})}>
+    {t(GOODS[good].name)} ×{s.goods[good]} · {t(['1個売る','Sell one','ひとつ うる'])} +{price} G
+   </button>
+   <small>{bonus?'+4 G '+t(['込み','included','こみ'])+' · ':''}{t(['差額','Difference','さがく'])} ×{yieldCount} {difference>0?'+':''}{difference} G</small>
+  </div>)}
+  </div>
+ </details>}
  {stall&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t} atStall/></>}
  </div>}
  <div style={{overflow:'auto'}}>

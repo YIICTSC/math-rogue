@@ -66,7 +66,7 @@ for(const [region,{trees,pond,road}] of Object.entries(trails)){
  if(blocked.has(12)||reached.size+blocked.size!==25||!reached.has(2)||!pond.some(i=>beside(2,i))||
    !road.every((v,i)=>reached.has(v)&&(!i||beside(v,road[i-1]))))throw Error('unreachable trail');
 }
-import {dailyBundle,supplyOrder,marketPrice} from './life';
+import {stallMarket,dailyBundle,supplyOrder,marketPrice} from './life';
 import {PlotBuilder} from './PlotBuilder';
 import {canWalk,props,validPlot,footprint,owner} from './plot';
 import {WorldMap} from './Town';
@@ -176,6 +176,22 @@ window.gardenTrip=()=>{
    const empty={...a,goods:{...a.goods,grain:0}};
    if(play(empty,craft)!==empty)throw Error('missing grain');
    if(play(a,job)===a)throw Error('expected ripe crop');
+   window.stallFixture=()=>{
+    const {id,featured}=stallMarket(a);
+    const sale={type:'trade',good:featured,sell:true,stallOrder:id};
+    a.goods[featured]=2;
+    if(play(a,sale)!==a)throw Error('missing stall');
+    send({type:'plot',cell:15,piece:10000041});
+    const base=marketPrice(a,featured,true);
+    window.stallReceipt=()=>[a.gold,a.goods[featured],a.counters.trades,a.time];
+    window.stallCheck=()=>{
+     if(play(a,sale)!==a)throw Error('repeat bonus');
+     const tomorrow={...a,time:a.time+24};
+     if(stallMarket(tomorrow).featured===featured||play(tomorrow,sale)!==tomorrow)throw Error('stale order');
+
+    };
+    return [a.gold,base,a.counters.trades,a.time];
+   };
    window.craftDone=()=>{
     if(play(a,job)!==a||play(a,craft)!==a)throw Error('craft shift reused');
     return [a.time,a.xp,a.gold,a.goods.grain,a.goods.seed,a.counters.crafted];
@@ -424,6 +440,21 @@ try {
   await tools.locator('[data-craft-worker]:enabled').tap();
   await tools.locator('[data-craft-worker]:disabled').waitFor();
   assert.deepEqual(await p.evaluate(()=>window.craftDone()),workshopExpected);
+  await tools.locator('summary').tap();
+  const [till,baseSale,tradeCount,shopTime]=await p.evaluate(()=>window.stallFixture());
+  await p.locator('[data-shop] summary').tap();
+  assert.equal(await p.locator('[data-stall-good]').count(),4);
+  const special=p.locator('[data-special="4"]');
+  const product=await special.getAttribute('data-stall-good');
+  if(width===1200)await reportView('market-day',p.locator('.sa-build-yard'));
+  await special.tap();
+  await special.waitFor({state:'detached'});
+  assert.deepEqual(await p.evaluate(()=>window.stallReceipt()),[till+baseSale+4,1,tradeCount+1,shopTime]);
+  await p.evaluate(()=>window.stallCheck());
+  const regular=p.locator('[data-stall-good="'+product+'"]');
+  await regular.tap();
+  await p.locator('[data-stall-good="'+product+'"]:disabled').waitFor();
+  assert.deepEqual(await p.evaluate(()=>window.stallReceipt()),[till+baseSale*2+4,0,tradeCount+2,shopTime]);
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();
   await p.locator('[data-trail="12"]').waitFor();
