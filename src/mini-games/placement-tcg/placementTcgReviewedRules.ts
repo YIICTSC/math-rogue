@@ -1929,4 +1929,60 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "正面の敵ユニットへの攻撃で、攻撃力がその体力とシールドの合計を超えた分だけ相手ライフに追加ダメージ（最大2）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（次に行動できる自分の1ターン中（自手番中ならその手番））。その後、中央レーンから敵を倒したならSPを1得る（上限8）。",
     en: "Pierce: after attacking an opposing unit, deal excess Attack beyond its Health plus shield to enemy Life (maximum 2). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, give all allied units including this one +1 Attack for the next available own-turn action window (the current one if it is your turn). Then, when defeating an enemy from the center lane, gain 1 SP (maximum 8).",
   },
+  MTCG_MAGIC_HERO_TSUBASA_AFTER: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ自身を含む味方ユニットすべての攻撃力+1（次の行動可能な自分の2ターン中）。自分のライフが10以下なら基本撃破ドロー後の手札の右端1枚を捨てる。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, give all allied units including this one +1 Attack for two available own-turn action windows. If your Life is 10 or lower, discard the last card in your hand after the base defeat draw.",
+  },
+  MTCG_MAGIC_HERO_SERA_AFTER: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、以後も刻印条件に関係なく自身の最大・現在体力+1（次の行動可能な自分の1ターン中）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give it +1 maximum and current Health for one available own-turn action window even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_YAMATO_AFTER: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく自身を含む味方ユニットすべてにシールド1。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give all allied units including this one 1 shield even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_002: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ自身を含む味方ユニットすべてにシールド2。自分のライフが10以下ならSPを1得る（上限8）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, give all allied units including this one 2 shield. If your Life is 10 or lower, gain 1 SP (maximum 8).",
+  },
+  MTCG_MAGIC_ENEMY_012: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく左端の味方ユニット（自身を含む）にシールド1。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give the leftmost allied unit, possibly this one, 1 shield even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_022: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自身にシールド2。中央レーンから敵を倒したなら左端の味方ユニット（自身を含む）に追加でシールド1。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): Give this unit 2 shield. When defeating an enemy from the center lane, give the leftmost allied unit, possibly this one, 1 additional shield.",
+  },
+  MTCG_MAGIC_ENEMY_032: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のライフが10以下なら残っている敵ユニットすべてに2ダメージ。味方に空きレーンがあれば自身を含む味方ユニットすべてにシールド1。固有効果で追加撃破しても同じ解決中は再発動しない。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your Life is 10 or lower, deal 2 damage to all remaining enemies. If any allied lane is empty, give all allied units including this one 1 shield. Additional defeats caused by this effect do not retrigger it during the same resolution.",
+  },
+  MTCG_MAGIC_ENEMY_042: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：奇数ターンなら刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく自身を含む味方ユニットすべての攻撃力+1（次の行動可能な自分の2ターン中）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): On odd-numbered turns, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give all allied units including this one +1 Attack for two available own-turn action windows even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_ENEMY_052: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：中央レーンから敵を倒したなら刻印を1加算。刻印後、正面に敵ユニットがいれば1ダメージ（通常戦闘で正面を倒した直後は対象がいないためダメージは発生しない）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): When defeating an enemy from the center lane, add 1 mark. If this copy has a mark, deal 1 damage to an enemy unit in the same lane if present; in normal combat there is no target immediately after defeating that opposing unit.",
+  },
+  MTCG_MAGIC_ENEMY_062: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：隣接する空きレーンへ1回移動（左優先、再攻撃可能）。通常戦闘では反撃前に移動すると元のレーンが空き、反撃を受けない。基本撃破ドロー後の手札の右端1枚を捨てる（味方ユニットがいる場合）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): Move once into an adjacent empty lane (left first; can attack again). In normal combat, moving before the counterattack empties the original lane and avoids that counterattack. If an allied unit exists, discard the last card in your hand after the base defeat draw.",
+  },
+  MTCG_MAGIC_HERO_ELLIOT_VACATION: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく自身を含む味方ユニットすべてにシールド1。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give all allied units including this one 1 shield even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_TSUBASA_VACATION_AFTER: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（自身が生存して敵ユニットを退場させた時、この個体につき各手番1回。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく自身を含む味方ユニットすべての攻撃力+2（次の行動可能な自分の2ターン中）。",
+    en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (when this unit defeats an enemy unit while still present, once per copy per player turn; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give all allied units including this one +2 Attack for two available own-turn action windows even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_SERA_VACATION_AFTER: {
+    jp: "敵ユニットを退場させた時、カードを1枚引く（この個体につき各手番1回）。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：中央レーンから敵を倒したなら刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく自身を含む味方ユニットすべての最大・現在体力+2（次の行動可能な自分の2ターン中）。",
+    en: "Draw one card after defeating an enemy unit (once per copy per player turn). Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): When defeating an enemy from the center lane, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats give all allied units including this one +2 maximum and current Health for two available own-turn action windows even when the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_YAMATO_VACATION_AFTER: {
+    jp: "登場時、正面の敵ユニットに1ダメージ。 固有効果（自身が生存して敵ユニットを退場させた時、該当する撃破ごと。通常戦闘では反撃前に処理、反射で先に自身が退場した場合は不発）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば以後も刻印条件に関係なく残る敵ユニットすべてに2ダメージ。固有効果で退場させた場合も連鎖して再発動する。",
+    en: "Deploy: deal 1 damage to the opposing unit in this lane. Unique (when this unit defeats an enemy unit while still present, on every eligible defeat; in normal combat resolves before retaliation, but not if this unit was defeated first by Thorns): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible defeats deal 2 damage to all remaining enemy units even when the marking condition is no longer met. Defeats caused by this effect can trigger it again in the same chain.",
+  },
 };
