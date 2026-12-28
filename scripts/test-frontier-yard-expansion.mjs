@@ -187,7 +187,15 @@ try {
   assert.ok((await p.locator('.sa-build-yard h3').textContent()).includes('7,7'));
   await p.locator('[data-yard-zoom]').tap();
   const [result,equal]=await p.evaluate(()=>window.saveHere());assert.equal(result,'saved');assert.equal(equal,true);
-  assert.equal(await p.locator('[data-plot]').count(),49);assert.equal(await p.locator('[data-yard-undo]').isDisabled(),true);
+  // Reload updates the saved model synchronously, but StrictMode can commit
+  // the new DOM after evaluate() has resolved on a slower browser/runner.
+  const loaded=await read();assert.equal(loaded.home.plot.length,49);
+  assert.equal(loaded.history.undo,0);assert.equal(loaded.history.redo,0);
+  await p.waitForFunction(()=>document.querySelectorAll('[data-plot]').length===49&&
+    document.querySelector('[data-yard-undo]')?.disabled===true&&document.querySelector('[data-yard-redo]')?.disabled===true);
+  assert.equal(await p.locator('[data-plot]').count(),49);
+  assert.equal(await p.locator('[data-yard-undo]').isDisabled(),true);
+  assert.equal(await p.locator('[data-yard-redo]').isDisabled(),true);
   assert.deepEqual(errors,[]);
   console.log('Expanded yard paid, preserved, editable, walkable and reloadable',width,height,'passed');
   await p.close();
