@@ -186,6 +186,8 @@ jobs:
 
       - name: Build
         env:
+          # Match the Frontier CI heap allowance; TypeScript exceeds Node's default.
+          NODE_OPTIONS: --max-old-space-size=5120
           VITE_ENABLE_DEBUG_FEATURES: 'true'
           VITE_WEB_PERFORMANCE_MODE: 'true'
           VITE_WEB_PRELOAD_ENABLED: 'false'
