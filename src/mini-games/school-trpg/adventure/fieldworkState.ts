@@ -17,6 +17,7 @@ export type Fieldwork = {
   landmarks?: Partial<Record<Biome, LandmarkRecord>>;
   ecology?: Partial<Record<Biome, import('./ecology').EcologyRecord>>;
   travelers?: Partial<Record<Biome, import('./traveler').TravelerRecord>>;
+  freights?: Partial<Record<Biome, import('./trailFreight').FreightRecord>>;
   rarePatches?: Partial<Record<Biome, import('./rareHarvest').RareRecord>>;
   routeSurveys?: Partial<Record<Biome, import('./routeSurvey').RouteRecord>>;
   caches?: Partial<Record<Biome, import('./cacheTrail').CacheRecord>>;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Swords } from 'lucide-react';
 import { ADVANCED_IDS } from './advancedTechniques';
+import { CallingPracticePanel } from './CallingPracticePanel';
 import {
   MAX_MASTERY_USES,
   USES_PER_MASTERY_RANK,
@@ -231,6 +232,7 @@ const UNLOCK_GROUPS = {
 function TechniqueJournal({ s, t }: { s: Adventure; t: Local }) {
   return (
     <div className="sa-techniques sa-learn-techniques">
+      <CallingPracticePanel s={s} t={t} />
       <p>
         {t([
           '武器の攻撃を当てると熟練が1、装備した武器で戦闘に勝つと2増えます。熟練6につきランクが1上がります。',

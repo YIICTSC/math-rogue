@@ -1,3 +1,4 @@
+import {HomeVisitPanel} from './HomeVisitPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {TrailLandscape} from './TrailLandscape';
@@ -11,6 +12,7 @@ import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './Q
 import {dailyCache,cacheHours,cacheRecord} from './cacheTrail';
 import {routeRecord,routeSurvey,routeAnswers,ROUTE_SURVEYS} from './routeSurvey';
 import {rareRecord,rareSite,nextRareWindow,rareYield,rareRecovery,RARE_PATCHES} from './rareHarvest';
+import {freightRecord,freightHere,freightOffer,freightPay,freightStepHours,FREIGHT_REGIONS} from './trailFreight';
 import {dailyShelter,SHELTERS,shelterRecord,shelterTrailHere,shelterPlan,shelterDiscount,preparedShelterRoute} from './shelter';
 import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
@@ -630,7 +632,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
 });
 
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??(event?2:12));
+ const [cell,move]=useState(()=>freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
@@ -669,24 +671,32 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const shelterOptions=shelterPlan(s);
  const cacheLast=cacheRecord(s),cache=React.useMemo(()=>dailyCache(s),[field,dayAt(s.time),cacheLast]);
  const [showCache,setShowCache]=useState(false);
+ const freightLast=freightRecord(s),freight=freightHere(s),freightSpec=FREIGHT_REGIONS[biome];
+ const freightStart=React.useMemo(()=>freightOffer(s),[field,dayAt(s.time),freightLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.fieldwork.rarePatches,s.surfaceClears,s.followers,s.surfaceTrip,s.ecologyTrail,s.travelerTrail,s.shelterTrail]);
+ const freightTarget=freight?.destination??freightStart?.start;
+ const [showFreight,setShowFreight]=useState(false);
+ const freightPanel=React.useRef<HTMLElement>(null);
+ React.useEffect(()=>{if(showFreight)freightPanel.current?.scrollIntoView({block:'nearest'});},[showFreight]);
+ const openFreight=()=>{if(freightTarget===undefined)return;if(cell!==freightTarget||route.length){walkTo(freightTarget);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowFreight(true);};
+
  const rareLast=rareRecord(s),rarePatch=RARE_PATCHES[biome];
  const rare=React.useMemo(()=>rareSite(s),[field,dayAt(s.time),rareLast,s.frontier.rules.weather,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.followers,s.surfaceClears,s.ecologyTrail,s.travelerTrail,s.shelterTrail,s.surfaceTrip]);
  const nextRare=nextRareWindow(s);
  const [showRare,setShowRare]=useState(false);
  const rarePanel=React.useRef<HTMLElement>(null);
  React.useEffect(()=>{if(showRare)rarePanel.current?.scrollIntoView({block:'nearest'});},[showRare]);
- const openRare=()=>{if(!rare)return;if(cell!==rare.cell||route.length){walkTo(rare.cell);return;}setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRare(true);};
+ const openRare=()=>{if(!rare)return;if(cell!==rare.cell||route.length){walkTo(rare.cell);return;}setShowFreight(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRare(true);};
 
  const surveyLast=routeRecord(s);
  const survey=React.useMemo(()=>routeSurvey(s),[field,dayAt(s.time),surveyLast,cacheLast,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,s.followers,s.surfaceClears]);
  const [showRouteSurvey,setShowRouteSurvey]=useState(false);
  const routeSurveyPanel=React.useRef<HTMLElement>(null);
  React.useEffect(()=>{if(showRouteSurvey)routeSurveyPanel.current?.scrollIntoView({block:"nearest"});},[showRouteSurvey]);
- const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowRare(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
+ const openRouteSurvey=()=>{if(!survey)return;if(cell!==survey.cell||route.length){walkTo(survey.cell);return;}setShowFreight(false);setShowRare(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(true);};
 
- const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
+ const openCache=()=>{if(!cache)return;if(cell!==cache.cell||route.length){walkTo(cache.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(true);};
 
- const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
+ const openShelter=()=>{if(!shelterSpot)return;if(cell!==shelterSpot.cell||route.length){walkTo(shelterSpot.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(true);};
 
  const travelerLast=travelerRecord(s),travelerReturn=travelerTrailHere(s);
  const freshTraveler=React.useMemo(()=>dailyTraveler(s),[field,dayAt(s.time),travelerLast?.through,s.followers]);
@@ -696,7 +706,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const priorEcology=ecologyTrailHere(s);
  const traveler=travelerDone||priorEcology?.cell===freshTraveler?.cell?null:freshTraveler;
  const travelerSpot=travelerDone?{...travelerDone,tale:TRAVELER_TALES[biome][travelerDone.variant],resident:residentsAt(travelerDone.origin).find(r=>r.role===travelerDone.role)!}:traveler;
- const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
+ const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowShelter(false);setShowTraveler(true);};
 
  const ecologyLast=ecologyRecord(s);
  const freshEcology=React.useMemo(()=>dailyEcology(s),[field,dayAt(s.time),ecologyLast?.through,s.frontier.skills]);
@@ -704,7 +714,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
- const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
+ const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
@@ -718,8 +728,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
   if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false)}
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
+  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false)}
+  if(!freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
  };
@@ -729,10 +739,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(huntTiles.has(route[0])){plan(surfaceTrailPath(field,cell,route.at(-1)!,huntTiles));return}
   turn([3,0,1,2][neighbors(cell).indexOf(route[0])]);
   const timer=window.setTimeout(()=>{
+   if(freight&&!send({type:'trail-freight-step',from:cell,cell:route[0]})){plan([]);return;}
    move(route[0]);plan(route.slice(1));
-  },110);
+  },freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?12:110);
   return ()=>window.clearTimeout(timer);
- },[cell,route,plaza,kitchen,hunt]);
+ },[cell,route,plaza,kitchen,hunt,freight]);
  React.useEffect(()=>{
   if(plaza||kitchen)return;
   const press=(e:KeyboardEvent)=>{
@@ -746,7 +757,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   };
   window.addEventListener('keydown',press);
   return ()=>window.removeEventListener('keydown',press);
- },[cell,plaza,kitchen,biome,hunt]);
+ },[cell,plaza,kitchen,biome,hunt,freight]);
  if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -764,7 +775,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const site={name:t(landmark.name),tile:landmarkCell(s)};
  const record=s.fieldwork.landmarks?.[biome];
  const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
- const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowRare(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowRouteSurvey(false);setShowLandmark(true);};
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowFreight(false);setShowRare(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowRouteSurvey(false);setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -813,6 +824,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
  {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
  {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
+ {freightTarget!==undefined&&<button type="button" data-freight-route={freightTarget} onClick={openFreight} style={{borderColor:'#b2d5d2'}}>{t(freightSpec.title)} · {freight?t(['荷受け場へ','Deliver cargo','にもつを とどける']):t(['荷積み','Load cargo','にづみ'])}</button>}
+ {freight&&<small data-freight-carrying="" style={{color:'#b2d5d2'}}>{t(GOODS[freightSpec.good].name)} ×2 · {t(['運搬','Carrying','はこぶ'])} {freight.steps}{t(['歩',' steps','ほ'])} · {t(['期限まで','Due in','きげんまで'])} {freight.deadline-s.time}h</small>}
+ {freightLast?.status==='carrying'&&!freight&&<small>{t(['荷物のある町：','Cargo town: ','にもつの まち：'])}{t(townAt(freightLast.place).name)}</small>}
+ {freightLast?.status==='delivered'&&freightLast.through===dayAt(s.time)&&<small data-freight-done="">{t(['本日の配送完了 ✓','Delivery complete today ✓','きょうの はいそう かんりょう ✓'])}</small>}
+ {freightLast?.status==='expired'&&freightLast.through===dayAt(s.time)&&<small data-freight-expired="">{t(['本日の配送期限切れ','Delivery window expired','きげんぎれ'])}</small>}
  {rare?<button type="button" data-rare-route={rare.cell} onClick={openRare} style={{borderColor:'#e9d69f'}}>{t(rarePatch.title)} · {t(['希少な採集','Rare harvest','めずらしい さいしゅう'])}</button>:
  <small data-rare-window="" style={{color:'#decf9c'}}>{t(rarePatch.title)} · {rareLast&&rareLast.recovery>dayAt(s.time)?t(['再生中','Recovering','さいせいちゅう']):t(['採集時期','Harvest window','さいしゅうの じき'])}：{t(SEASONS[rarePatch.season].name)}{' · '+t(BIOMES[biome].weather[rarePatch.weather])}{nextRare!==null?' · '+t(['次：第','Next: day ','つぎ：'])+nextRare+t(['日','','にち']):''}</small>}
  {survey&&<button type="button" data-route-survey={survey.cell} onClick={openRouteSurvey}>{t(ROUTE_SURVEYS[biome])} · {survey.stage==='answer'?t(['歩数計算','Measure steps','ほすうを はかる']):t(['名所で報告','File at landmark','めいしょで ほうこく'])}</button>}
@@ -888,6 +904,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
    <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
  </g>}
+ {freightTarget!==undefined&&inView(freightTarget)&&<g data-freight-marker={freight?'receiver':'depot'} role="button" tabIndex={0} aria-label={t(freight?freightSpec.receiver:freightSpec.depot)} transform={'translate('+point(freightTarget).x+' '+point(freightTarget).y+')'} style={{cursor:'pointer'}} onClick={openFreight} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFreight()}}}>
+  <ellipse rx={36} ry={15} fill="#b2d5d233" stroke="#b2d5d2" strokeWidth={2} strokeDasharray="5 3"/>
+  <svg x={cell===freightTarget?-82:-45} y={-68} width={90} height={90} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(freight?freightSpec.receiverArt:freightSpec.art).padStart(6,'0')+'.webp')} width={2} height={2}/></svg>
+  <rect x={-11} y={-89} width={22} height={22} rx={5} fill="#254b50" stroke="#b2d5d2" strokeWidth={2}/>
+  <path d="M-6 -82H6V-73H-6Z M-6 -78H6 M0 -82V-73" fill="none" stroke="#e6f8f5" strokeWidth={1.5}/>
+ </g>}
+ {freight&&inView(cell)&&<g pointerEvents="none" transform={'translate('+(point(cell).x+26)+' '+(point(cell).y-42)+')'}><rect x={-9} y={-9} width={19} height={19} rx={3} fill="#725336" stroke="#e3d5b3" strokeWidth={2}/><path d="M-9 -4H10M0 -9V10" stroke="#f2debc" strokeWidth={1.5}/></g>}
  {rare&&inView(rare.cell)&&<g data-rare-marker={biome} role="button" tabIndex={0} aria-label={t(rarePatch.title)} transform={'translate('+point(rare.cell).x+' '+point(rare.cell).y+')'} style={{cursor:'pointer'}} onClick={openRare} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRare()}}}>
   <ellipse rx={36} ry={15} fill="#e9d69f28" stroke="#e9d69f" strokeWidth={2} strokeDasharray="3 3"/>
   <svg x={cell===rare.cell?-rarePatch.size*.95:-rarePatch.size/2} y={-rarePatch.anchor*rarePatch.size} width={rarePatch.size} height={rarePatch.size} viewBox="0 0 1 1" overflow="hidden">
@@ -984,6 +1007,13 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
   {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
  </section>}
+ {showFreight&&freightTarget===cell&&!route.length&&<section ref={freightPanel} data-freight-panel={freight?'receiver':'depot'} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #b2d5d2',background:'#263e41'}}>
+  <div className="sa-section-row"><h3>{t(freight?freightSpec.receiver:freightSpec.depot)}</h3><button type="button" onClick={()=>setShowFreight(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+  {freightStart&&!freight?<><p>{t(['今の所持品から物資を2つ積み、実際に荷受け場まで歩いて届けよう。4歩ごとに1時間。12時間内に到着すると運賃を受け取れる。期限切れでは荷物と運賃を失う。','Load two goods from your inventory and walk them to the receiver. Every four steps costs one hour. Arrive within 12 hours for payment. If the deadline passes, the goods and fee are lost.','もちものから ふたつ つみ、うけとりばまで はこぼう。4ほで 1じかん。12じかん いないに とどけよう。きげんぎれは にもつと おかねを うしなう。'])}</p>
+  <p>{t(freightSpec.receiver)} · {surfaceTrailPath(field,freightStart.start,freightStart.destination,huntTiles).length}{t(['歩（最短）',' steps (shortest)','ほ（さいたん）'])} · {t(GOODS[freightSpec.good].name)} ×2 ({s.goods[freightSpec.good]}/2)</p>
+  <button type="button" data-freight-accept="" disabled={s.goods[freightSpec.good]<2} onClick={()=>{send({type:'trail-freight',operation:'accept',cell,day:freightStart.day});setShowFreight(false)}}>{t(['荷積みをする','Load goods','にづみをする'])} · 1h · +{freightPay(freightSpec)} G</button>
+  </>:freight&&<><p>{t(['荷物が届いた。実際に歩いた距離：','Cargo arrived. Actual steps traveled: ','にもつが ついた。あるいた ほすう：'])}{freight.steps} · {t(['期限まで','Due in','きげんまで'])} {freight.deadline-s.time}h</p><button type="button" data-freight-deliver="" onClick={()=>{send({type:'trail-freight',operation:'deliver',cell,day:freight.day});setShowFreight(false)}}>{t(['荷渡し・運賃受取','Hand over cargo and collect payment','にもつを わたす'])} · +{freightPay(freightSpec)} G · 1h</button></>}
+ </section>}
  {showRare&&rare&&cell===rare.cell&&!route.length&&<section ref={rarePanel} data-rare-panel={biome} className="sa-panel" style={{padding:12,marginTop:8,border:'1px solid #e9d69f',background:'#473f31'}}>
   <div className="sa-section-row"><h3><Sparkles size={18}/> {t(rarePatch.title)}</h3><button type="button" onClick={()=>setShowRare(false)}>{t(['閉じる','Close','とじる'])}</button></div>
   <div style={{display:'flex',alignItems:'center',gap:8}}><svg aria-hidden="true" width={82} height={82} style={{flexShrink:0}} viewBox="0 0 1 1" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(rarePatch.prop).padStart(6,'0')+'.webp')} width={2} height={2}/></svg><div><p>{t(rarePatch.story)}</p><small>{t(seasonAt(s.time).name)} · {t(weatherAt(s.location,s.time))}</small></div></div>
@@ -1060,7 +1090,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 }
 
 export function WorldMap({ state: s, send, t }: PanelProps) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
@@ -1631,6 +1661,7 @@ export function LifePanel({ state: s, send, t, lesson }: PanelProps & { lesson: 
             </h2>
             {home ? (
               <>
+                <HomeVisitPanel home={home} s={s} send={send} t={t}/>
                 <PlotBuilder home={home} s={s} send={send} t={t}/>
                 <p>
                   {t(['作業場', 'Workshop'])} Lv. {home.level} · {t(['畑', 'Plots'])}{' '}

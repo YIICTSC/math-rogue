@@ -18,6 +18,7 @@ import { forgeGear } from './inventory';
 import { eatDish, useSupply } from './life';
 import { companionParameters, companionTurn, formParty, targetOfEnemy } from './party';
 import { rescueCompanion } from './companionRescue';
+import { finishCallingPractice, recordCallingPractice } from './callingPractice';
 import { expeditionThreat } from './expeditions';
 import { changeStanding, standing } from './factions';
 import { applyField, findDevice } from './frontierActions';
@@ -558,6 +559,7 @@ function completeEncounter(s: Adventure, method: 'fight' | 'parley' | 'bypass', 
     record.encounters = Math.max(record.encounters, record.victories + record.accords);
   }
   if(method==='fight')awardCombatResearch(s,battle);
+  finishCallingPractice(s,battle,method);
   if (battle.guardian) {
     const key = addressKey(s.location);
     if ((s.deepest[key] ?? 0) < d.floor) {
@@ -944,6 +946,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
   }
   if (hit > 0 && fieldCondition(s, 'chorus') && battle.enemies[action.target]?.hp > 0)
     hurtFoe(battle, action.target, 2 + (s.frontier.gifts.chorus ?? 1), 'wind', actingPoint(s, battle), events);
+  recordCallingPractice(s,battle,technique,hit);
   const negotiate = s.journey.formation === 'envoy' && ['parley', 'befriend', 'study'].includes(move);
   finishTurn(s, d, battle, events, negotiate);
   return true;

@@ -100,11 +100,13 @@ export type Garden = {
   water?: number[];
   walls?: import('./plot').EdgeWalls;
   roomSettings?: import('./plot').RoomSettings;
+  furnitureOffsets?: import('./furnitureOffset').FurnitureOffsets;
   level: number;
   planted: number[];
   apiary?: import('./apiary').ApiaryCycle;
   hens?: import('./livestock').Hens;
   artisanOrder?: import('./artisanOrders').ArtisanProgress;
+  visits?: import('./homeVisits').VisitHistory;
   pantry?: import('./pantry').PantryStock;
   crops?: import('./crops').Crop[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -141,6 +143,7 @@ export type Encounter = {
   guardianCountered?:true;
   research?:BattleResearch;
   rescueUsed?: true;
+  callingPractice?: "performed" | "bonus";
   bound: boolean;
   turn: number;
   enemies: Enemy[];
@@ -206,6 +209,7 @@ export type Adventure = {
   gear: Gear[];
   equipment: Partial<Record<Slot, string>>;
   weaponTraining?: Partial<Record<Weapon, number>>;
+  callingPractice?: number;
   nextGear: number;
   workshop: Record<string, Garden>;
   friends: Record<string, Friend>;
@@ -291,6 +295,7 @@ export type Action =
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'yard-expand' }
   | { type: 'yard-finish'; target:import('./plot').FinishTarget; material:number; revision:number }
+  | { type: 'yard-offset'; anchor:number; piece:number; x:number; y:number; revision:number }
   | { type: 'yard-move'; source:number; target:number; direction:number; piece:number; revision:number }
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
@@ -300,6 +305,7 @@ export type Action =
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
   | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
+  | { type: 'home-visit'; kind:import('./homeVisits').VisitKind; room:string;good:Good; resident:string; town:string; revision:number }
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
@@ -330,6 +336,7 @@ export type Action =
   | import('./cacheTrail').CacheAction
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
+  | import('./trailFreight').FreightAction
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }

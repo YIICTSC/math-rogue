@@ -4,6 +4,7 @@ import { CALLINGS, FOES, WEAPONS, type Text } from './content';
 import { COMBAT_MOVES, canCombatMove } from './delve';
 import { loadoutTechniques, techniqueFor, type TechniqueId } from './battleTechniques';
 import { techniqueImage } from './CharacterParameters';
+import { CallingPracticePanel } from './CallingPracticePanel';
 import { moveRange, tacticalTarget } from './fieldTactics';
 import ScreenDialog from './ScreenDialog';
 import { equipped, type Adventure, type CombatMove } from './state';
@@ -228,6 +229,7 @@ export function BattleTechniqueMenu({
                   <div>
                     <h4>{t(technique.name)}</h4>
                     <p>{t(technique.hint)}</p>
+                    {special?.calling===s.character.calling&&<CallingPracticePanel s={s} t={t} compact />}
                     <small>
                       {range > 0 && (
                         <span>

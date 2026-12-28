@@ -1,3 +1,5 @@
+import {adjustFurnitureOffset} from './furnitureOffset';
+import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
 import {roomComfort,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
 import { residentWish, wishReady, wishHasGoods } from './residentWishes';
 import {householdSpots} from './household';
@@ -798,6 +800,19 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       }
       advance(s,1);return true;
     }
+    case 'home-visit': {
+      const home=ownDwelling(s);
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!VISIT_KINDS.includes(action.kind))return false;
+      const visit=homeVisit(s,home,action.kind),place=visit.attraction;
+      if(!visit.ready||!place||action.room!==place.room||action.good!==place.good||action.resident!==visit.visitor.id)return false;
+      if(!spendGoods(s,{[place.good]:1}))return false;
+      (home.visits??={})[action.kind]={time:s.time,resident:visit.visitor.id,room:place.room,roomName:place.name,good:place.good};
+      addTrust(s,visit.visitor,1);
+      changeStanding(s,townAt(s.location).biome,1);
+      note(s,[visit.visitor.name[0]+'が'+VISIT_NAMES[action.kind][0]+'を見学した。記念札を受け取った。',visit.visitor.name[1]+' visited '+VISIT_NAMES[action.kind][1]+'. Souvenir stamp earned.'],'good');
+      advance(s,1);
+      return true;
+    }
     case 'household': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
@@ -1152,6 +1167,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'yard-finish': {
       const home=ownDwelling(s);
       return Boolean(home&&action.revision===s.revision&&finishYard(home,s.goods,action.target,action.material));
+    }
+    case 'yard-offset': {
+      const home=ownDwelling(s);
+      return Boolean(home&&action.revision===s.revision&&adjustFurnitureOffset(home,action.anchor,action.piece,action.x,action.y));
     }
     case 'yard-move': {
       const home=ownDwelling(s);

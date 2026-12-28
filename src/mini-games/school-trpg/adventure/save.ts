@@ -1,6 +1,9 @@
+import {validFurnitureOffsets} from './furnitureOffset';
+import {validHomeVisits} from './homeVisits';
 import {validResidentWish} from './residentWishes';
 import {validPantryStock} from './pantry';
 import {validFestivalHistory} from './festival';
+import {validFreightRecord} from './trailFreight';
 import {validRareRecord} from './rareHarvest';
 import {validRouteRecord} from './routeSurvey';
 import {validCache} from './cacheTrail';
@@ -9,6 +12,7 @@ import {validTravelerRecord} from './traveler';
 import {validEcologyRecord} from './ecology';
 import {BIOMES} from './content';
 import {validBattleResearch} from './combatResearch';
+import {CALLING_PRACTICE_GOAL} from './callingPractice';
 import {guardianTrophyRegion} from './guardianTrophies';
 import {landmarkCell} from './landmarks';
 import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
@@ -127,8 +131,8 @@ function validSlot(slot: Adventure) {
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
     !slot.floors ||
     !slot.workshop ||
-    !Object.entries(slot.workshop).every(([key,home]) => home && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+    !Object.entries(slot.workshop).every(([key,home]) => home && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
+      validPlot(home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -139,6 +143,7 @@ function validSlot(slot: Adventure) {
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
       (friend.dailyMoments === undefined || integer(friend.dailyMoments, 0, 7)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
+    (slot.callingPractice !== undefined && !integer(slot.callingPractice,0,CALLING_PRACTICE_GOAL)) ||
     (slot.weaponTraining !== undefined &&
       (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||
         Object.entries(slot.weaponTraining).some(([weapon, uses]) =>
@@ -165,6 +170,8 @@ function validSlot(slot: Adventure) {
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
   }
+  const freights=slot.fieldwork.freights;
+  if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
   const rare=slot.fieldwork.rarePatches;
   if(rare!==undefined&&(!rare||typeof rare!=='object'||Array.isArray(rare)||Object.entries(rare).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validRareRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
   const surveys=slot.fieldwork.routeSurveys;
@@ -244,6 +251,7 @@ function validSlot(slot: Adventure) {
     (e === null ||
       (integer(e.turn, 1) && validBattleResearch(e) &&
         (e.rescueUsed===undefined || (e.rescueUsed===true && !!e.allies?.length)) &&
+        (e.callingPractice===undefined || e.callingPractice==="performed" || (e.callingPractice==="bonus"&&slot.callingPractice===CALLING_PRACTICE_GOAL)) &&
         (e.guardianCountered===undefined||(e.guardianCountered===true&&e.guardian===true&&e.bound===true&&!d.surface&&Array.isArray(e.enemies)&&e.enemies.length===1&&
           guardianTrophyRegion(e.enemies[0]?.template)!==undefined&&(slot.journey.bestiary[e.enemies[0].template]?.signatureCounters??0)>0)) &&
         (e.allies === undefined ||

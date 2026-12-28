@@ -1,3 +1,5 @@
+import {FurnitureAlignment} from './FurnitureAlignment';
+import {CENTER,furnitureOffset,furniturePixelOffset} from './furnitureOffset';
 import {HouseholdPanel} from './HouseholdPanel';
 import {householdSpots} from './household';
 import {isNight} from './world';
@@ -31,7 +33,7 @@ import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiec
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
-const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう']} satisfies Record<string,Text>;
+const historyNames={plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
 const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
@@ -374,11 +376,13 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
          const d=prop.order?.[n-prop.id]??n-prop.id;
          const [w,h]=spanOf(n);
          const [ax,ay]=prop.anchorByDirection?.[d]??prop.anchor??[0.5,1-14/prop.size];
-         return <React.Fragment key={j}><svg data-frame={n} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
-           x={20*(w-h)-prop.size*ax} y={10*(w+h-2)-base-prop.size*ay} width={prop.size} height={prop.size}
+         const offset=ghost?(relocation?furnitureOffset(home,relocation.source):CENTER):furnitureOffset(home,i);
+         const [ox,oy]=furniturePixelOffset(offset);
+         return <React.Fragment key={j}><svg data-frame={n} data-furniture-offset={offset.join(',')} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
+           x={20*(w-h)-prop.size*ax+ox} y={10*(w+h-2)-base-prop.size*ay+oy} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
            <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/'+prop.file+'.webp')}/>
-         </svg>{night&&!ghost&&!source&&isYardLantern(n)&&<YardLanternAura prefix={uid} frame={d} size={prop.size} anchorY={ay} base={base}/>}</React.Fragment>
+         </svg>{night&&!ghost&&!source&&isYardLantern(n)&&<g transform={`translate(${ox} ${oy})`}><YardLanternAura prefix={uid} frame={d} size={prop.size} anchorY={ay} base={base}/></g>}</React.Fragment>
        }
        h+=rise[k];
        return <g key={j} data-piece={n} data-finish-preview={finishDrawing&&finishKind==='piece'&&i===cell&&j===finishLayer?'piece':undefined} opacity={ghost?0.55:1} transform={`translate(0 ${-base})`}>
@@ -426,6 +430,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  <button type="button" disabled={object!==null} aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>}
  <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
  <button type="button" disabled={walker!==null||!can} onClick={()=>applyEdit({type:'plot',cell,piece})}>{t(['設置','Place','おく'])} · {t(GOODS[resource].name)} {s.goods[resource]}/{cost}</button>
+ {selectedFurniture&&<FurnitureAlignment key={anchor} s={s} home={home} anchor={anchor} piece={top.at(-1)!} t={t} send={applyEdit}/>}
  {selectedFurniture&&<button type="button" data-yard-move-start="" onClick={beginMove}>{t(['家具を移動・回転','Move / rotate furniture','かぐを いどう・かいてん'])}</button>}
  <button type="button" disabled={walker!==null||!reclaim} onClick={()=>applyEdit({type:'plot',cell,piece:null})}>{t(['最上段を回収','Reclaim top','うえを はずす'])}</button>
  </div>}

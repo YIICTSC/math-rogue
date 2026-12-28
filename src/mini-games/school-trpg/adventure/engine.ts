@@ -1,3 +1,4 @@
+import {applyTrailFreight,expireFreights} from './trailFreight';
 import {applyRareHarvest} from './rareHarvest';
 import {applyRouteSurvey} from './routeSurvey';
 import {applyCache} from './cacheTrail';
@@ -45,6 +46,11 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'traveler':
       changed=applyTraveler(next,action);
       if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.shelterTrail}
+      break;
+    case 'trail-freight':
+    case 'trail-freight-step':
+      changed=applyTrailFreight(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'rare-harvest':
       changed=applyRareHarvest(next,action);
@@ -137,6 +143,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   }
   if (!changed) return state;
   finishDefeat(next);
+  expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);
   if(state.delve?.surface && state.surfaceTrip && !next.delve)
     delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];
   if(next.surfaceTrip && (!surfaceTripHere(next) || next.fallenAt !== null || next.defeats>state.defeats || next.delve && !next.delve.surface))

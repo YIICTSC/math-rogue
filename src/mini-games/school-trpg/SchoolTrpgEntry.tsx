@@ -82,7 +82,7 @@ export default function SchoolTrpgEntry(props: MiniGameComponentProps) {
         ending: prior.delve?.encounter && !next.delve?.encounter
           ? finalBattleFrame(prior, events) : undefined,
       } : null);
-      if (events.length) return true;
+      if (events.length || action.type === 'trail-freight-step') return true;
       const top = next.journal[0];
       if (action.type === 'auto-combat') {
         if (!next.delve?.encounter)
