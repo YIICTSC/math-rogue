@@ -23,6 +23,20 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {mealEffect} from './provisions';
 import {addressKey,dayAt,townAt} from './world';
+import {landscape,neighbors,worldCell} from './landscape';
+for(const region of Object.keys(trails))for(const [x,y] of [[0,0],[3,-7],[-9,4],[11,12]]){
+ const {cells,trees,pond,path,available}=landscape(region,x,y);
+ if(new Set(cells).size!==625||new Set([...trees,...pond]).size!==trees.length+pond.length)throw Error('invalid field');
+ for(const [gx,gy] of [[2,-10],[14,2],[-10,2],[2,14]]){
+  const gate=worldCell(gx,gy),route=path(12,gate);
+  if(route.at(-1)!==gate)throw Error('gate unreachable '+region);
+  let prev=12;
+  for(const i of route){
+   if(!available(i)||!neighbors(prev).includes(i))throw Error('impassable step');
+   prev=i;
+  }
+ }
+}
 import {trails,beside,trailRoute} from './trails';
 for(const [region,{trees,pond,road}] of Object.entries(trails)){
  const blocked=new Set([...trees,...pond]);
@@ -257,6 +271,10 @@ try {
   await p.evaluate(()=>window.travelMap());
   await p.locator('[data-enter-trail]').tap();
   await p.locator('[data-trail="12"]').waitFor();
+  await p.locator('[data-overview]').tap();
+  assert.equal(await p.locator('[data-step]').count(),625);
+  if(width===1200)await reportView('overview',p.locator('[data-trail]'));
+  await p.locator('[data-overview]').tap();
   await p.locator('[data-step="2"]').tap();
   await p.locator('[data-trail="2"]').waitFor();
   await p.keyboard.press('ArrowDown');
@@ -295,6 +313,10 @@ try {
   await pieces.first().locator('img').evaluate(img=>img.decode());
   await p.getByRole('button',{name:'広域地図'}).tap();
   assert.equal(await p.locator('.sa-map-tile').count(),25);
+  await p.locator('[data-world-scale="5"]').tap();
+  assert.equal(await p.locator('.sa-map-tile').count(),225);
+  if(width===1200)await reportView('atlas',p.locator('.sa-atlas'));
+  await p.locator('[data-world-scale="15"]').tap();
   await p.getByRole('button',{name:'周辺の町'}).tap();
   await pieces.first().tap();
   await p.getByRole('button',{name:/ここへ向かう/}).tap();

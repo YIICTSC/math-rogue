@@ -1,4 +1,5 @@
-import {shorePath,routePreview,trails,trailRoute,trailPoint,beside,shoreline,footpath} from './trails';
+import {shorePath,routePreview,footpath} from './trails';
+import {fieldPoint,grid,neighbors,landscape} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import { assetUrl } from '../../../utils/assetPaths';
 import React, { useState } from 'react';
@@ -523,6 +524,35 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  </section>
 }
 
+function useFieldPinch(zoom:React.Dispatch<React.SetStateAction<number>>){
+ const points=React.useRef(new Map<number,[number,number]>());
+ const distance=React.useRef(0);
+ const pinched=React.useRef(false);
+ function track(e:React.PointerEvent<SVGSVGElement>){
+  if(e.pointerType!=='touch')return;
+  const p=points.current;
+  if(e.type==='pointerdown'){
+    if(!p.size)pinched.current=false;
+  }else if(!p.has(e.pointerId))return;
+  p.set(e.pointerId,[e.clientX,e.clientY]);
+  if(p.size!==2)return;
+  pinched.current=true;
+  const [[x,y],[u,v]]=[...p.values()];
+  const d=Math.hypot(x-u,y-v);
+  if(distance.current&&Math.abs(d-distance.current)<35)return;
+  const delta=Math.sign(distance.current-d);
+  if(distance.current)zoom(n=>Math.max(0,Math.min(3,n+delta)));
+  distance.current=d;
+ }
+ function end(e:React.PointerEvent<SVGSVGElement>){
+  if(points.current.delete(e.pointerId))distance.current=0;
+ }
+ return {onPointerDown:track,onPointerMove:track,onPointerUp:end,onPointerCancel:end,
+  onClickCapture(e:React.MouseEvent<SVGSVGElement>){
+   if(pinched.current&&e.detail){e.preventDefault();e.stopPropagation()}
+  }};
+}
+
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
  const [cell,move]=useState(event?2:12);
  const [prior,report]=useState<Goods|null>(null);
@@ -534,10 +564,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const timeLabel=(time:number)=>t(['第'+dayAt(time)+'日','Day '+dayAt(time),dayAt(time)+'にちめ'])+' '+hourAt(time)+':00';
  const biome=townAt(s.location).biome;
  const ground=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
- const {trees,pond,road}=trails[biome];
- const cells=Array.from({length:25},(_,i)=>i);
- const point=trailPoint;
- const adjacent=(i:number)=>beside(cell,i);
+ const field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
+ const [scale,zoom]=useState(1);
+ const pinch=useFieldPinch(zoom);
+ const point=fieldPoint;
+ const focus=point(scale===3?12:cell);
+ const width=[480,740,1210,2400][scale],height=width*.61;
+ const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
+ const cells=field.cells.filter(inView);
+ const {trees,pond}=field;
+ const adjacent=(i:number)=>neighbors(cell).includes(i);
  const [kitchen,visit]=useState(false);
  const [plaza,go]=useState(false);
  const [walkSheet,setWalkSheet]=useState(false);
@@ -546,7 +582,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const stride=route.length%4;
  const walkTo=(i:number)=>{
   report(null);
-  const steps=trailRoute(biome,cell,i);
+  const steps=field.path(cell,i);
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(steps);
@@ -554,8 +590,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  React.useEffect(()=>{
   if(plaza||kitchen){if(route.length)plan([]);return}
   if(!route.length)return;
-  const delta=route[0]-cell;
-  turn(delta===1?0:delta===5?1:delta===-1?2:3);
+  turn([3,0,1,2][neighbors(cell).indexOf(route[0])]);
   const timer=window.setTimeout(()=>{
    move(route[0]);plan(route.slice(1));
   },110);
@@ -565,12 +600,12 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(plaza||kitchen)return;
   const press=(e:KeyboardEvent)=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
-   const step:Record<string,number>={ArrowUp:-5,ArrowDown:5,ArrowLeft:-1,ArrowRight:1};
-   const dest=cell+step[e.key];
+   const step:Record<string,number>={ArrowUp:0,ArrowDown:2,ArrowLeft:3,ArrowRight:1};
+   const dest=neighbors(cell)[step[e.key]];
    if(e.key==='Escape'){plan([]);return}
    if(!Number.isFinite(dest))return;
    e.preventDefault();
-   if(beside(cell,dest))walkTo(dest);
+   if(dest>=0&&field.available(dest))walkTo(dest);
   };
   window.addEventListener('keydown',press);
   return ()=>window.removeEventListener('keydown',press);
@@ -587,7 +622,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const activity=pond.some(adjacent)?'fish':trees.some(adjacent)?'forage':'gather';
  const task=ACTIVITIES[activity];
  const localGood=BIOMES[biome].local;
- const exits=[cell<5,cell%5===4,cell>=20,cell%5===0];
+ const exits=neighbors(cell).map((n,i)=>n<0||cell===[2,14,22,10][i]);
  const collect=(kind:'gather'|'forage'|'fish')=>{
    if(route.length||!canActivity(s,kind))return;
    const snapshot={...s.goods};
@@ -596,38 +631,38 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  return <section className="sa-panel" style={{overflow:'auto',maxHeight:'100%'}}>
  <div className="sa-section-row"><h2>{t(townAt(s.location).name)} · {event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
  <button type="button" data-leave-trail="" onClick={leave}>{t(['地図へ戻る','Back to map','ちずへ もどる'])}</button></div>
- <svg data-trail={cell} viewBox="0 0 480 326" style={{display:'block',width:'100%',maxHeight:'55dvh',background:'#122c31',touchAction:'manipulation'}}>
+ <div className="sa-inline">
+ <button type="button" data-zoom-in="" disabled={scale===0} onClick={()=>zoom(scale-1)}>{t(['拡大','Zoom in','かくだい'])}</button>
+ <button type="button" data-zoom-out="" disabled={scale===3} onClick={()=>zoom(scale+1)}>{t(['縮小','Zoom out','しゅくしょう'])}</button>
+ <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
+ <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
+ <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
+ </div>
+ <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
  <svg width="240" height="120" preserveAspectRatio="none" overflow="hidden" viewBox={`${id%2*627+5} ${Math.floor(id%4/2)*627+5} 617 617`}>
  <image href={assetUrl('sprites/frontier-quarter/codex/webp/'+(id>=4?'joins.webp':'codex/cx-000001.webp'))} width={1254} height={1254}/>
  </svg></g>)}</pattern>)}
- <clipPath id="trail-land"><path d="M240 79L470 194 240 309 10 194 56 171 10 148 102 102 148 125Z"/></clipPath>
- <filter id="trail-soft" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="380"><feGaussianBlur stdDeviation="2"/></filter>
- <mask id="trail-bank" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
- <path d={shoreline(pond)} fill="white" filter="url(#trail-soft)"/>
- </mask>
- <mask id="trail-road" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="326">
- <path d={footpath(road)+' '+footpath(shorePath(biome,s.location.x,s.location.y))} strokeLinejoin="round" strokeLinecap="round" stroke="white" strokeWidth={32} fill="none" filter="url(#trail-soft)"/>
- </mask>
+ <clipPath id="trail-land"><path d="M240 -381L1390 194 240 769 -910 194Z"/></clipPath>
  </defs>
  <g clipPath="url(#trail-land)">
- <rect width={480} height={326} fill={'url(#trail-'+ground+')'}/>
- <rect width="480" height="326" fill="url(#trail-2)" mask="url(#trail-road)"/>
- <rect width="480" height="326" fill="url(#trail-4)" mask="url(#trail-bank)"/>
+ <rect x={-910} y={-381} width={2300} height={1150} fill={'url(#trail-'+ground+')'}/>
+ <path d={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))} strokeLinejoin="round" strokeLinecap="round" stroke="url(#trail-2)" strokeWidth={32} fill="none"/>
+ <path d={field.water} fill="url(#trail-4)" stroke="url(#trail-4)" strokeWidth={1}/>
  </g>
  {cells.map(i=>{
  const {x,y}=point(i);
- const enabled=(cell!==i||route.length>0)&&!trees.includes(i)&&!pond.includes(i);
+ const enabled=(cell!==i||route.length>0)&&field.available(i);
  return <polygon key={i} data-step={i} style={{outline:'none'}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))e.currentTarget.style.strokeWidth='3'}} onBlur={e=>{e.currentTarget.style.strokeWidth='1'}} points={`${x-46},${y} ${x},${y-23} ${x+46},${y} ${x},${y+23}`}
  fill={route.includes(i)?'#ffcb6080':enabled&&adjacent(i)?'#fff8bf33':'transparent'} stroke={enabled&&(adjacent(i)||route.includes(i))?'#fff5ae':'transparent'}
- role="button" aria-disabled={!enabled} tabIndex={enabled?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(i%5+1)+','+(Math.floor(i/5)+1)}
+ role="button" aria-disabled={!enabled} tabIndex={enabled&&adjacent(i)?0:-1} aria-label={t(['移動','Move','いどう'])+' '+(grid(i).x-2)+','+(grid(i).y-2)}
  onClick={()=>{if(enabled){walkTo(i)}}} onKeyDown={e=>{if(enabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();walkTo(i)}}}/>
  })}
- {[...trees,cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
+ {[...trees.filter(inView),cell].sort((a,b)=>point(a).y-point(b).y).map(i=>{
  const {x,y}=point(i),hero=i===cell;
- const prop=biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
+ const prop=i>=25&&i%5===0&&biome==='grove'?73:biome==='alpine'?69:biome==='ember'?70:biome==='sky'?71:biome==='coast'?75:biome==='grove'&&i===19?73:0;
  const size=hero?82:prop===73?58:prop===75?84:106;
  const anchor=prop===69 ? 0.861 : prop===73 ? 0.734 : prop===71 ? 0.797 : prop ? 0.781 : null;
  const dir=hero?face:i%4;
@@ -683,7 +718,10 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
   };
   const [local, setLocal] = useState(true);
   const [missing, setMissing] = useState(false);
+  const [radius,expand]=useState(2);
   const nearby = local && !missing;
+  const wide=!nearby&&radius>2;
+  const side=nearby?5:radius*2+1;
   const [code, setCode] = useState('');
   const [detail, setDetail] = useState<Address | null>(null);
   const [mark, setMark] = useState('');
@@ -695,10 +733,10 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
   const targetNearby =
     target?.world === location.world &&
     Math.abs(target.x - location.x) + Math.abs(target.y - location.y) <= 1;
-  const cells = Array.from({ length: 25 }, (_, index) => ({
+  const cells = Array.from({ length: side*side }, (_, index) => ({
     world: location.world,
-    x: location.x + (index % 5) - 2,
-    y: location.y + Math.floor(index / 5) - 2,
+    x: location.x + (index % side) - Math.floor(side/2),
+    y: location.y + Math.floor(index / side) - Math.floor(side/2),
   }));
   const selected = detail?.world === location.world ? detail : targetNearby ? target : location;
   const town = townAt(selected);
@@ -715,7 +753,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
     const distance=Math.abs(place.x-location.x)+Math.abs(place.y-location.y);
     return [{key,place,distance,label:note.label}];
   }).sort((a,b)=>a.distance-b.distance);
-  const guide=pins.find(pin=>pin.key===selectedKey);
+  const guide=pins.find(pin=>pin.key===selectedKey)??(detail&&detail.world===location.world&&!sameAddress(detail,location)&&(!nearby||Math.abs(detail.x-location.x)+Math.abs(detail.y-location.y)>1)?{distance:Math.abs(detail.x-location.x)+Math.abs(detail.y-location.y)}:undefined);
   const dx=selected.x-location.x,dy=selected.y-location.y;
   const turn=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);
   const nextStop=atOffset(location,turn);
@@ -745,13 +783,14 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
           </span>
           <div className="sa-atlas-switch">
           <button type="button" data-enter-trail="" onClick={()=>enterTrail('manual')}>{t(['周辺探索','Explore here','まわりを たんけん'])}</button>
+          {!nearby&&<button type="button" data-world-scale={side} onClick={()=>expand(wide?2:7)}>{wide?'5 × 5':'15 × 15'}</button>}
           {!missing && <button type="button" onClick={()=>{
             if(!nearby) {setDetail(location);setMark(s.frontier.marks[addressKey(location)]?.label ?? '');}
             setLocal(!local);
           }}>{nearby ? t(['広域地図','Atlas','こういきちず']) : t(['周辺の町','Nearby towns','まわりの まち'])}</button>}
           </div>
         </div>
-        <div className={nearby?'sa-nearby':'sa-atlas'} role="group" aria-label={t(['世界地図', 'World map'])}>
+        <div className={nearby?'sa-nearby':'sa-atlas'} style={wide?{display:'grid',gridTemplateColumns:'repeat(15,minmax(42px,1fr))',gridTemplateRows:'repeat(15,50px)',overflow:'auto',gap:1}:undefined} role="group" aria-label={t(['世界地図', 'World map'])}>
           {cells.map((cell) => {
             const key = addressKey(cell);
             const here = sameAddress(cell, location);
@@ -779,8 +818,14 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
               <button
                 type="button"
                 key={key}
+                ref={wide&&here?el=>{if(el&&!el.dataset.centered){
+                  el.dataset.centered='yes';
+                  const box=el.parentElement!;
+                  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+                  box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+                }}:undefined}
                 className={nearby?'sa-town-piece':'sa-map-tile'}
-                style={{...(sequence?{outline:sequence===1?'3px solid #f7d77d':'2px dashed #9cdcca',outlineOffset:'-3px'}:{}),...nearby?{
+                style={{...wide?{padding:0,position:'relative',overflow:'hidden',minWidth:0,minHeight:0}: {},...(sequence?{outline:sequence===1?'3px solid #f7d77d':'2px dashed #9cdcca',outlineOffset:'-3px'}:{}),...nearby?{
                   left:(50+31*((cell.x-location.x)-(cell.y-location.y)))+'%',
                   top:(50+24*((cell.x-location.x)+(cell.y-location.y)))+'%',
                 }:{}}}
@@ -792,18 +837,19 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 data-surveyed={researched || undefined}
                 data-rumored={rumored || undefined}
                 aria-pressed={sameAddress(selected, cell)}
-                disabled={!known && !near}
-                aria-label={known || near ? label : t(['未踏', 'Uncharted'])}
+                disabled={!wide&&!known&&!near}
+                aria-label={known || near || wide ? label : t(['未踏', 'Uncharted'])}
                 onClick={() => {
                   setDetail(cell);
                   setMark(s.frontier.marks[key]?.label ?? '');
                 }}
               >
+                {wide&&<span aria-hidden="true" style={{position:'absolute',inset:0,backgroundImage:'url('+assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')+')',backgroundSize:'300% 200%',backgroundPosition:(townFrame[place.biome]%3)*50+'% '+Math.floor(townFrame[place.biome]/3)*100+'%',opacity:known||near?1:.38}}/>}
                 {nearby && <span className="sa-town-model" aria-hidden="true">
                   <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')}
                     style={{left:-(townFrame[place.biome]%3)*100+'%',top:-Math.floor(townFrame[place.biome]/3)*100+'%'}}/>
                 </span>}
-                {here ? (
+                {wide ? <span style={{position:'relative',background:'#101e29bd'}}>{here||s.frontier.marks[key]?<MapPin size={16}/>:sequence||null}</span> : here ? (
                   <MapPin size={18} />
                 ) : known || near ? (
                   <span>
@@ -819,7 +865,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
                 ) : (
                   <span aria-hidden="true">·</span>
                 )}
-                {!nearby && (here || near) && (
+                {!nearby && !wide && (here || near) && (
                   <small>
                     {cell.x}, {cell.y}
                   </small>
