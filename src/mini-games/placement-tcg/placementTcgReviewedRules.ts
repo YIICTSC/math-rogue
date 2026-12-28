@@ -1841,4 +1841,40 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自分のSPが相手より多ければ刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく残っている敵ユニットすべてに1ダメージ。",
     en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If your SP exceeds the opponent’s, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 1 damage to all remaining enemy units even if the marking condition is no longer met.",
   },
+  MTCG_MAGIC_HERO_KOHARU_VACATION: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：味方に空きレーンがあれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく、生存していれば隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any allied lane is empty, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks, if it survives, move into an adjacent empty lane (left first; can attack again), even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_YAMATO_VACATION: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく正面に残った敵ユニットに2ダメージ。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 2 damage to the opposing remaining unit even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_SHIZUKU_VACATION_AFTER: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：中央レーンからの攻撃なら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身を含む味方ユニットすべてにシールド2。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): When attacking from the center lane, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks give all allied units including this one 2 shield even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_REI_VACATION_AFTER: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自分のライフが10以下なら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なくSPを2得る（上限8）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks gain 2 SP (maximum 8) even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_KOHARU_VACATION_AFTER: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：味方に空きレーンがあれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく正面に残った敵ユニットに2ダメージ。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If any allied lane is empty, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks deal 2 damage to the opposing remaining unit even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_REN_VACATION_AFTER: {
+    jp: "同じレーンに味方サポートがある間、攻撃力+1。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身を含む味方ユニットすべてにシールド2。",
+    en: "Gain +1 Attack while an allied Support occupies this lane. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks give all allied units including this one 2 shield even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_MINATO_VACATION_AFTER: {
+    jp: "直接攻撃時、自分のライフを1回復（上限20）。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。この個体につき自分の手番1回。退場後も残っている対象への効果は処理）：自分のライフが10以下なら刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身を含む味方ユニットすべての体力を2回復（各最大体力まで）。",
+    en: "On a direct attack, restore 1 Life (maximum 20). Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; once per copy per own turn; effects with remaining valid targets still resolve after this unit is defeated): If your Life is 10 or lower, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks restore 2 Health to all allied units including this one (up to their maximum Health), even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_LEON_VACATION_AFTER: {
+    jp: "速攻。配置したターンでも攻撃可能。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：自身を含む味方ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく自身を含む味方ユニットすべての攻撃力+2（現在の自分のターン中）。",
+    en: "Rush: can attack on the turn deployed. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If any allied unit remains (including this one), add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks give all allied units including this one +2 Attack for the current own turn even if the marking condition is no longer met.",
+  },
+  MTCG_MAGIC_HERO_SAKUYA_VACATION_AFTER: {
+    jp: "反射2。戦闘で軽減後に体力ダメージを受けると攻撃元ユニットの体力を直接2減らす。全吸収・非戦闘ダメージでは反射しない。 固有効果（敵ユニットへの攻撃・反撃処理後、直接攻撃では発動しない。該当する攻撃ごと。退場後も残っている対象への効果は処理）：敵ユニットが1体以上残っていれば刻印を1加算。この個体に刻印が1つ以上あれば、その攻撃から以後も刻印条件に関係なく残っている敵ユニットすべてを気絶させる（次の相手手番の攻撃を封じる）。",
+    en: "Thorns 2: after actual combat Health damage, directly reduce the damage source unit’s Health by 2. No retaliation for fully absorbed or noncombat damage. Unique (after attacking an enemy unit and resolving retaliation, not a direct attack; on every eligible attack; effects with remaining valid targets still resolve after this unit is defeated): If any enemy unit remains, add 1 mark. If this copy has at least one mark after that check, on this and later eligible attacks stun all remaining enemy units (prevent attacks during the next enemy turn) even if the marking condition is no longer met.",
+  },
 };

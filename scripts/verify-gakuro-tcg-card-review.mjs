@@ -1,3 +1,4 @@
+import {verifyReviewWave46} from './verify-placement-tcg-review-wave46.mjs';
 import {verifyReviewWave45} from './verify-placement-tcg-review-wave45.mjs';
 import {verifyReviewWave44} from './verify-placement-tcg-review-wave44.mjs';
 import {verifyReviewWave43} from './verify-placement-tcg-review-wave43.mjs';
@@ -132,6 +133,10 @@ try {
   assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE11_')).map(row=>[row.testId,row.cardId])),wave11Evidence);
   const wave11Output=process.argv.find(value=>value.startsWith('--export-wave11-repro='));
   if(wave11Output)await writeFile(wave11Output.slice('--export-wave11-repro='.length),JSON.stringify(wave11Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave46Evidence,observations:wave46Observations}=verifyReviewWave46(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE46_')).map(row=>[row.testId,row.cardId])),wave46Evidence);
+  const wave46Output=process.argv.find(value=>value.startsWith('--export-wave46-repro='));
+  if(wave46Output) await writeFile(wave46Output.slice('--export-wave46-repro='.length),JSON.stringify(wave46Observations,null,2)+'\n',{flag:'wx'});
   const {result:wave45Evidence,observations:wave45Observations}=verifyReviewWave45(engine,byId,starters,reviewedRules);
   assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE45_')).map(row=>[row.testId,row.cardId])),wave45Evidence);
   const wave45Output=process.argv.find(value=>value.startsWith('--export-wave45-repro='));
@@ -340,7 +345,7 @@ try {
   // One complete card per line makes future individual review diffs easy to spot.
   const exportText = JSON.stringify(header, null, 2).slice(0, -2) + ',\n  "cards": [\n'
     + rows.map(row => '    ' + JSON.stringify(row)).join(',\n') + '\n  ]\n}\n';
-  await verifyRuntime(engine, byId, starters, aliases, individual, new Map([...starterEvidence, ...wave4Evidence, ...wave5Evidence, ...wave6Evidence, ...wave7Evidence, ...wave8Evidence, ...wave9Evidence, ...wave10Evidence, ...wave11Evidence, ...wave12Evidence, ...wave13Evidence, ...wave14Evidence, ...wave15Evidence, ...wave16Evidence, ...wave17Evidence, ...wave18Evidence, ...wave19Evidence, ...wave20Evidence, ...wave21Evidence, ...wave22Evidence, ...wave23Evidence, ...wave24Evidence, ...wave25Evidence, ...wave26Evidence, ...wave27Evidence, ...wave28Evidence, ...wave29Evidence, ...wave30Evidence, ...wave31Evidence, ...wave32Evidence, ...wave33Evidence, ...wave34Evidence, ...wave35Evidence, ...wave36Evidence, ...wave37Evidence, ...wave38Evidence, ...wave39Evidence, ...wave40Evidence, ...wave41Evidence, ...wave42Evidence, ...wave43Evidence, ...wave44Evidence, ...wave45Evidence]));
+  await verifyRuntime(engine, byId, starters, aliases, individual, new Map([...starterEvidence, ...wave4Evidence, ...wave5Evidence, ...wave6Evidence, ...wave7Evidence, ...wave8Evidence, ...wave9Evidence, ...wave10Evidence, ...wave11Evidence, ...wave12Evidence, ...wave13Evidence, ...wave14Evidence, ...wave15Evidence, ...wave16Evidence, ...wave17Evidence, ...wave18Evidence, ...wave19Evidence, ...wave20Evidence, ...wave21Evidence, ...wave22Evidence, ...wave23Evidence, ...wave24Evidence, ...wave25Evidence, ...wave26Evidence, ...wave27Evidence, ...wave28Evidence, ...wave29Evidence, ...wave30Evidence, ...wave31Evidence, ...wave32Evidence, ...wave33Evidence, ...wave34Evidence, ...wave35Evidence, ...wave36Evidence, ...wave37Evidence, ...wave38Evidence, ...wave39Evidence, ...wave40Evidence, ...wave41Evidence, ...wave42Evidence, ...wave43Evidence, ...wave44Evidence, ...wave45Evidence, ...wave46Evidence]));
   const plainSnapshot = async () => gunzipSync(await readFile(fixturePath)).toString('utf8');
   const exportArg = process.argv.find(value => value.startsWith('--export='));
   if (exportArg) await writeFile(exportArg.slice('--export='.length), exportText, { flag: 'wx' });
