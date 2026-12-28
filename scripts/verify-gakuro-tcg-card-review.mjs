@@ -1,3 +1,4 @@
+import {verifyReviewWave51} from './verify-placement-tcg-review-wave51.mjs';
 import {verifyReviewWave50} from './verify-placement-tcg-review-wave50.mjs';
 import {verifyReviewWave49} from './verify-placement-tcg-review-wave49.mjs';
 import {verifyReviewWave48} from './verify-placement-tcg-review-wave48.mjs';
@@ -137,6 +138,11 @@ try {
   assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE11_')).map(row=>[row.testId,row.cardId])),wave11Evidence);
   const wave11Output=process.argv.find(value=>value.startsWith('--export-wave11-repro='));
   if(wave11Output)await writeFile(wave11Output.slice('--export-wave11-repro='.length),JSON.stringify(wave11Observations,null,2)+'\n',{flag:'wx'});
+  const {result:wave51Evidence,pending:wave51Pending,observations:wave51Observations}=verifyReviewWave51(engine,byId,starters,reviewedRules);
+  assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE51_')).map(row=>[row.testId,row.cardId])),wave51Evidence);
+  assert.deepEqual(new Set(wave51Pending.values()), new Set(pendingWave7.map(row => row.cardId)), 'runtime coverage is not a resolved rule decision');
+  const wave51Output=process.argv.find(value=>value.startsWith('--export-wave51-repro='));
+  if(wave51Output) await writeFile(wave51Output.slice('--export-wave51-repro='.length),JSON.stringify(wave51Observations,null,2)+'\n',{flag:'wx'});
   const {result:wave50Evidence,observations:wave50Observations}=verifyReviewWave50(engine,byId,starters,reviewedRules);
   assert.deepEqual(new Map(individual.filter(row=>row.testId.startsWith('WAVE50_')).map(row=>[row.testId,row.cardId])),wave50Evidence);
   const wave50Output=process.argv.find(value=>value.startsWith('--export-wave50-repro='));
@@ -346,12 +352,12 @@ try {
       program: { ...program, source: 'EXPLICIT' },
       rulesText: card.rulesText,
       inferredRoleTags: archetypeTags(card), starterDecks: roleInStarterDeck, inRewardPool: true,
-      reviewStatus: checkpoints.has(card.id) ? 'INDIVIDUAL_RUNTIME_VERIFIED' : 'INVENTORIED_NOT_REVIEWED',
+      reviewStatus: checkpoints.has(card.id) ? 'INDIVIDUAL_RUNTIME_VERIFIED' : [...wave51Pending.values()].includes(card.id) ? 'RUNTIME_VERIFIED_PENDING_RULE_DECISION' : 'INVENTORIED_NOT_REVIEWED',
     });
     return current;
   });
   const inventory = { schemaVersion: 1, baselineCommit: BASELINE, source: 'LEARNING_TCG / placement-tcg (not Lost World)', summary: {
-    catalog: rows.length, individuallyReviewedAndTested: individual.length, remainingReviews: rows.length - individual.length,
+    catalog: rows.length, individuallyReviewedAndTested: individual.length, remainingReviews: rows.length - individual.length, runtimeCoverage: individual.length + wave51Pending.size, pendingRuleDecisions: wave51Pending.size,
     legacyAliases: aliases.size, byEditionAndKind: tally(rows.map(r => r.edition + ':' + r.kind)),
     byTier: tally(rows.map(r => r.tier)), byTrigger: tally(rows.map(r => r.program.trigger)),
     byArtStatus: tally(rows.map(r => r.art.status)), byCharacterMainAssetStatus: tally(rows.filter(r => r.art.main).map(r => r.art.main.status)),
@@ -365,7 +371,7 @@ try {
   // One complete card per line makes future individual review diffs easy to spot.
   const exportText = JSON.stringify(header, null, 2).slice(0, -2) + ',\n  "cards": [\n'
     + rows.map(row => '    ' + JSON.stringify(row)).join(',\n') + '\n  ]\n}\n';
-  await verifyRuntime(engine, byId, starters, aliases, individual, new Map([...starterEvidence, ...wave4Evidence, ...wave5Evidence, ...wave6Evidence, ...wave7Evidence, ...wave8Evidence, ...wave9Evidence, ...wave10Evidence, ...wave11Evidence, ...wave12Evidence, ...wave13Evidence, ...wave14Evidence, ...wave15Evidence, ...wave16Evidence, ...wave17Evidence, ...wave18Evidence, ...wave19Evidence, ...wave20Evidence, ...wave21Evidence, ...wave22Evidence, ...wave23Evidence, ...wave24Evidence, ...wave25Evidence, ...wave26Evidence, ...wave27Evidence, ...wave28Evidence, ...wave29Evidence, ...wave30Evidence, ...wave31Evidence, ...wave32Evidence, ...wave33Evidence, ...wave34Evidence, ...wave35Evidence, ...wave36Evidence, ...wave37Evidence, ...wave38Evidence, ...wave39Evidence, ...wave40Evidence, ...wave41Evidence, ...wave42Evidence, ...wave43Evidence, ...wave44Evidence, ...wave45Evidence, ...wave46Evidence, ...wave47Evidence, ...wave48Evidence, ...wave49Evidence, ...wave50Evidence]));
+  await verifyRuntime(engine, byId, starters, aliases, individual, new Map([...starterEvidence, ...wave4Evidence, ...wave5Evidence, ...wave6Evidence, ...wave7Evidence, ...wave8Evidence, ...wave9Evidence, ...wave10Evidence, ...wave11Evidence, ...wave12Evidence, ...wave13Evidence, ...wave14Evidence, ...wave15Evidence, ...wave16Evidence, ...wave17Evidence, ...wave18Evidence, ...wave19Evidence, ...wave20Evidence, ...wave21Evidence, ...wave22Evidence, ...wave23Evidence, ...wave24Evidence, ...wave25Evidence, ...wave26Evidence, ...wave27Evidence, ...wave28Evidence, ...wave29Evidence, ...wave30Evidence, ...wave31Evidence, ...wave32Evidence, ...wave33Evidence, ...wave34Evidence, ...wave35Evidence, ...wave36Evidence, ...wave37Evidence, ...wave38Evidence, ...wave39Evidence, ...wave40Evidence, ...wave41Evidence, ...wave42Evidence, ...wave43Evidence, ...wave44Evidence, ...wave45Evidence, ...wave46Evidence, ...wave47Evidence, ...wave48Evidence, ...wave49Evidence, ...wave50Evidence, ...wave51Evidence]));
   const plainSnapshot = async () => gunzipSync(await readFile(fixturePath)).toString('utf8');
   const exportArg = process.argv.find(value => value.startsWith('--export='));
   if (exportArg) await writeFile(exportArg.slice('--export='.length), exportText, { flag: 'wx' });

@@ -2077,4 +2077,36 @@ export const PLACEMENT_TCG_REVIEWED_RULES: Readonly<Partial<Record<string, { jp:
     jp: "設置中、同じレーンの味方ユニットの攻撃力+1。 固有効果（同じレーンの味方ユニットが退場した時、このサポート個体につき各手番1回、基本退場ドローより先に処理）：自分のSPが相手より多ければ残っている味方ユニットすべての攻撃力+1（次の行動可能な自分の1ターン中）。自分のライフが10以下なら左端の敵サポートの耐久を1減らす。",
     en: "While installed, the allied unit in this lane gains +1 Attack. Unique (when the allied unit in this lane is defeated, once per Support copy per player turn, before base defeat draw): If your SP exceeds the opponent’s, give all remaining allied units +1 Attack for one available own-turn action window. If your Life is 10 or lower, reduce the leftmost enemy Support’s durability by 1.",
   },
+  MTCG_EVENT_KOKUGO_SYODO: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。移動できず元のレーンに味方ユニットが残っている場合は、そのユニットにシールド1。移動成功時は後続盾が元レーン参照のため不発。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): Move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again). If movement fails and the allied unit remains in the original lane, give it 1 shield; the shield fails after a successful move because it still targets the original lane.",
+  },
+  MTCG_EVENT_SANSU_ZERO: {
+    jp: "指定レーンの味方ユニットにシールド3。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：敵ユニットがいれば味方ユニットすべてにシールド2（指定レーンの基本シールドに加算）。SP支払い後、自分のSPが相手より多ければ指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Give the allied unit in the chosen lane 3 shield. Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If any enemy unit is present, give all allied units 2 shield (in addition to the base shield on the chosen unit). After paying SP, if your SP exceeds the opponent’s, move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_EVENT_RIKA_LITMUS: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：手札へ戻した後も敵ユニットがいれば指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。SP支払い後に自分のSPが相手より多い場合も同じ指定レーンの移動を試みるが、先の移動成功時は元レーンが空くため二重移動はしない。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If an enemy unit remains after returning the target, move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again). If your SP exceeds the opponent’s after paying the cost, also try moving from the same original lane; a successful first move leaves it empty, preventing a double move.",
+  },
+  MTCG_EVENT_RIKA_WEATHER: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：自分のライフが10以下なら刻印を1加算。刻印後、指定レーンの味方ユニットを隣接する空きレーンへ1回移動（左優先、再攻撃可能）。刻印が付けば移動に失敗してもこのカード種類の固有効果の1戦1回を消費する。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If your Life is 10 or lower, add 1 mark. After marking, move the allied unit in the chosen lane once into an adjacent empty lane (left first; can attack again). Adding the mark consumes the once-per-battle unique use even if movement fails.",
+  },
+  MTCG_EVENT_SYAKAI_GLOBAL: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：手札へ戻した後も敵ユニットがいれば指定レーンの味方ユニットを隣接する空きレーンへ1回移動（左優先、再攻撃可能）。SP支払い後、自分のSPが相手より多ければ味方ユニットすべての攻撃力+1（現在の自分のターン中）。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If any enemy unit remains after returning the target, move the allied unit in the chosen lane once into an adjacent empty lane (left first; can attack again). After paying SP, if your SP exceeds the opponent’s, give all allied units +1 Attack for the current own turn.",
+  },
+  MTCG_EVENT_PE_BALL: {
+    jp: "指定レーンの味方ユニットの攻撃力・最大体力・現在体力+2（期限なし）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：敵ユニットがいれば味方ユニットすべての攻撃力+1（現在の自分のターン中）。SP支払い後、自分のSPが相手より多ければ指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。",
+    en: "Give the allied unit in the chosen lane +2 Attack, maximum Health and current Health with no timed expiration. Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If any enemy unit is present, give all allied units +1 Attack for the current own turn. After paying SP, if your SP exceeds the opponent’s, move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again).",
+  },
+  MTCG_EVENT_PE_GYM_MAT: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：自分のライフが10以下なら指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。手札へ戻した敵以外にも敵ユニットが残っていれば残る敵すべてに1ダメージ。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): If your Life is 10 or lower, move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again). If any enemy units remain after the target is returned to hand, deal 1 damage to all remaining enemy units.",
+  },
+  MTCG_EVENT_EVENT_HOME: {
+    jp: "指定レーンの敵ユニット（SPコスト3以下）を相手の手札へ戻す（相手の手札9枚なら使用不可）。 固有効果（基本イベント処理後、このカード種類につき1戦1回。実際に固有効果が変化を起こした時だけ消費）：指定レーンの味方ユニットを隣接する空きレーンへ移動（左優先、再攻撃可能）。味方に空きレーンがあり、移動できず元の指定レーンに味方ユニットが残っている場合はシールド1。移動成功時は後続盾が元レーン参照のため不発。",
+    en: "Return the enemy unit in the chosen lane to the opponent’s hand if its SP cost is 3 or less. Cannot play when their hand is full (9). Unique (after the base event; once per battle for this card type, consumed only when the unique effect actually changes something): Move the allied unit in the chosen lane into an adjacent empty lane (left first; can attack again). If any allied lane is empty but movement fails and a unit remains in the original chosen lane, give it 1 shield. After a successful move the shield fails because it targets the original lane.",
+  },
 };
