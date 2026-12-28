@@ -12,7 +12,7 @@ export type HouseholdSpot={service:HouseholdService;cell:number;room:string;name
 
 // Doors can be opened by the walker. A window, solid wall, submerged floor or
 // unconnected raised platform must never qualify as an entrance.
-export function householdSpots(home:Garden):HouseholdSpot[]{
+function inspectHome(home:Garden){
  const side=yardSide(home.plot),rooms=yardRooms(home);
  const indoors=new Set(rooms.flatMap(r=>r.cells));
  const walls=home.walls&&Object.fromEntries(Object.entries(home.walls).map(([id,wall])=>[id,wall.kind==='door'?{...wall,open:true}:wall]));
@@ -40,7 +40,7 @@ export function householdSpots(home:Garden):HouseholdSpot[]{
   const n=yardNeighbor(c,d,side);
   return tiles.includes(n)&&level(c)===level(n)&&!wallAt(home.walls,c,d,side);
  });
- const spots:HouseholdSpot[]=[];
+ const spots:HouseholdSpot[]=[],greenhouseBeds=new Set<number>();
  for(const r of rooms){
   const key=roomKey(r),settings=home.roomSettings?.[key];
   if(!settings||r.roofHeight===null)continue;
@@ -62,6 +62,17 @@ export function householdSpots(home:Garden):HouseholdSpot[]{
    }
    return false;
   };
+  // A real sheltered growing room requires a closed door, exterior daylight,
+  // and accessible irrigation and planter/bush in that same room.
+  if(settings.purpose==='greenhouse'&&r.boundary.some(id=>home.walls?.[id]?.kind==='door')&&
+     r.boundary.every(id=>home.walls?.[id]?.kind!=='door'||!home.walls[id].open)&&
+     r.cells.some(c=>EDGE_DIRECTIONS.some(d=>wallAt(home.walls,c,d,side)?.kind==='window'&&!indoors.has(yardNeighbor(c,d,side))))){
+   const irrigators=inside.filter(p=>p.id===10000060||p.id===10000016||p.id===20000168);
+   const plants=inside.filter(p=>p.id===10000140||p.id===10000076||p.id===20000160);
+   for(const plant of plants){
+    if(r.cells.some(cell=>reach.has(cell)&&touches(cell,plant.cells)&&furnitureReachable(cell,irrigators)))greenhouseBeds.add(plant.idx);
+   }
+  }
   for(const cell of r.cells.filter(c=>reach.has(c))){
    if(settings.purpose==='living'||settings.purpose==='guest'){
     for(const bed of inside.filter(p=>p.id===HOUSEHOLD_BED&&touches(cell,p.cells)))spots.push({service:'sleep',cell,room:key,name:settings.name,furniture:bed.idx});
@@ -80,5 +91,7 @@ export function householdSpots(home:Garden):HouseholdSpot[]{
    }
   }
  }
- return spots;
+ return {spots,greenhouseBeds};
 }
+export const householdSpots=(home:Garden)=>inspectHome(home).spots;
+export const greenhouseBeds=(home:Garden)=>Object.values(home.roomSettings??{}).some(s=>s.purpose==='greenhouse')?inspectHome(home).greenhouseBeds:new Set<number>();

@@ -3,9 +3,9 @@ import {addressKey,dayAt,townAt,type Address} from './world';
 import {freightHere} from './trailFreight';
 import type {Text,Good} from './content';
 
-export const REGION_IDS=['desert','cave','wetland','volcano','skyreach'] as const;
+export const REGION_IDS=['desert','cave','wetland','volcano','skyreach','glacier'] as const;
 export type RegionId=typeof REGION_IDS[number];
-export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[]};
+export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[];warmth?:number};
 export type RegionHistory=Partial<Record<RegionId,number>>;
 export type RegionDiscoveries={skyreach?:number[]};
 export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number}|{type:'region-observe'}|{type:'region-camp'};
@@ -47,9 +47,18 @@ export const REGION_DEFS={
   good:'thread' as Good,
   quantity:3,
  },
+ glacier:{
+  name:copy('白霧の氷河','Whiteveil Glacier','しらきりの ひょうが'),
+  guide:copy('青い氷は体温を3消費、雪道は1。風除けで一度暖を取り、薪1本で再び暖まれる。氷晶を探そう。','Blue ice costs 3 warmth; snow costs 1. Warm once at a windbreak, then use 1 timber to rewarm. Seek frost crystals.','あおい こおりは たいおん3、ゆきみちは1。かぜよけで いちど あたたまり、まき1こで また あたたまる。こおりの けっしょうを さがそう。'),
+  terrain:['####g####','#...i...#','#.###.#.#','#.i.i.i.#','#.###.#.#','#r..i..r#','#.##.##.#','#.......#','####e####'],
+  good:'ore' as Good,
+  quantity:4,
+ },
 } as const;
+export const MAX_GLACIER_WARMTH=8;
+export const regionGlacierWarmReady=(s:Adventure)=>s.regionExpedition?.kind==='glacier'&&regionCell('glacier',s.regionExpedition.cell)==='r'&&s.regionExpedition.warmth!<MAX_GLACIER_WARMTH&&(!s.regionExpedition.rested||s.goods.timber>0);
 export const regionSide=(kind:RegionId)=>REGION_DEFS[kind].terrain.length;
-export const regionEntry=(kind:RegionId)=>kind==='skyreach'?115:REGION_ENTRY;
+export const regionEntry=(kind:RegionId)=>kind==='skyreach'?115:kind==='glacier'?76:REGION_ENTRY;
 // The old adjacent(a,b) call style remains valid for the four original seven-cell regions.
 export const regionAdjacency=(kind:RegionId,a:number,b:number)=>adjacent(a,b,regionSide(kind));
 export const SKY_SITES={
@@ -73,7 +82,7 @@ export function regionCanStep(s:Adventure,cell:number){
  return tile!=='#'&&!(trip.kind==='skyreach'&&tile==='b'&&!trip.secured?.includes(cell))&&!(trip.kind==='cave'&&!trip.light&&!trip.visited.includes(cell))&&!(trip.kind==='wetland'&&tile==='w'&&!regionLowTide(s.time));
 }
 const entryBiomes={
- desert:['coast','ember'],cave:['grove','alpine'],wetland:['grove','coast'],volcano:['ember','alpine'],skyreach:['sky','alpine'],
+ desert:['coast','ember'],cave:['grove','alpine'],wetland:['grove','coast'],volcano:['ember','alpine'],skyreach:['sky','alpine'],glacier:['alpine','sky'],
 } as const;
 export const regionAllowedAt=(s:Adventure,kind:RegionId)=>(entryBiomes[kind] as readonly string[]).includes(townAt(s.location).biome);
 export function canDepartRegion(s:Adventure,kind:RegionId){
@@ -86,7 +95,7 @@ export function applyRegion(s:Adventure,action:RegionAction){
  if(action.type==='region-enter'){
   if(!REGION_IDS.includes(action.kind)||!canDepartRegion(s,action.kind))return false;
   if(action.kind==='cave')s.goods.lantern--;
-  s.regionExpedition={kind:action.kind,origin:{...s.location},cell:regionEntry(action.kind),visited:[regionEntry(action.kind)],startedAt:s.time,steps:0,light:action.kind==='cave'?18:0,rested:false,...(action.kind==='skyreach'?{secured:[]}: {})};
+  s.regionExpedition={kind:action.kind,origin:{...s.location},cell:regionEntry(action.kind),visited:[regionEntry(action.kind)],startedAt:s.time,steps:0,light:action.kind==='cave'?18:0,rested:false,...(action.kind==='skyreach'?{secured:[]}: {}),...(action.kind==='glacier'?{warmth:MAX_GLACIER_WARMTH}:{})};
   advance(s,1);note(s,copy('特別な探検地へ出発した。','Departed on a regional expedition.','とくべつな たんけんちへ しゅっぱつした。'));return true;
  }
  const trip=s.regionExpedition;if(!trip)return false;
@@ -103,6 +112,10 @@ export function applyRegion(s:Adventure,action:RegionAction){
   if(next==='v'&&regionVentHot(s.time)){
    s.hp=Math.max(0,s.hp-3);s.fatigue=Math.min(9,s.fatigue+1);
    note(s,copy('熱い噴気で体力を3失った。','The hot vent cost 3 HP.','あつい ふんきで HPが 3へった。'),'risk');
+  }
+  if(trip.kind==='glacier'&&next!=='r'&&next!=='e'){
+   trip.warmth=Math.max(0,trip.warmth!-(next==='i'?3:1));
+   if(trip.warmth===0){s.focus=Math.max(0,s.focus-1);s.fatigue=Math.min(9,s.fatigue+1);note(s,copy('冷え切って集中を1失った。','Freezing cold cost 1 focus.','からだが ひえ、しゅうちゅうを1 うしなった。'),'risk');}
   }
   advance(s,next==='m'?2:1);return true;
  }
@@ -130,6 +143,14 @@ export function applyRegion(s:Adventure,action:RegionAction){
   advance(s,1);note(s,copy('探検地の資源を採集した。','Gathered the expedition resource.','たんけんちの しげんを とった。'),'good');return true;
  }
  case 'region-rest':
+  if(trip.kind==='glacier'){
+   if(!regionGlacierWarmReady(s))return false;
+   if(trip.rested)s.goods.timber--;
+   trip.rested=true;trip.warmth=MAX_GLACIER_WARMTH;
+   advance(s,1);s.fatigue=Math.max(0,s.fatigue-1);
+   note(s,copy('風除けで体を暖めた。','Warmed up at the windbreak.','かぜよけで からだを あたためた。'),'good');
+   return true;
+  }
   if(trip.rested||!(trip.kind==='desert'&&tile==='o'||trip.kind==='volcano'&&tile==='c'||trip.kind==='skyreach'&&tile==='s'))return false;
   trip.rested=true;advance(s,1);if(trip.kind==='desert'||trip.kind==='skyreach')s.frontier.hydration=s.time;s.fatigue=Math.max(0,s.fatigue-2);return true;
  case 'region-refill':
@@ -154,6 +175,7 @@ export function validRegionState(s:Adventure){
  if(trip.kind==='skyreach'){
   if(!Array.isArray(trip.secured)||new Set(trip.secured).size!==trip.secured.length||trip.secured.some(c=>regionCell(trip.kind,c)!=='b'||!trip.visited.some(v=>regionAdjacency(trip.kind,v,c)))||trip.visited.some(c=>regionCell(trip.kind,c)==='b'&&!trip.secured!.includes(c)))return false;
  }else if(trip.secured!==undefined)return false;
+ if(trip.kind==='glacier'){if(!Number.isSafeInteger(trip.warmth)||trip.warmth!<0||trip.warmth!>MAX_GLACIER_WARMTH||trip.rested&&!trip.visited.some(c=>regionCell(trip.kind,c)==='r'))return false;}else if(trip.warmth!==undefined)return false;
  const reached=new Set<number>([regionEntry(trip.kind)]);for(const a of reached)for(const b of trip.visited)if(regionAdjacency(trip.kind,a,b))reached.add(b);
  return reached.size===trip.visited.length;
 }

@@ -1,7 +1,8 @@
 import React from 'react'
+import {marketPrice,marketPublicSaving} from './life'
 import {GOODS,type Good} from './content'
 import {coopOpen,coopRecord} from './communityCoop'
-import {PUBLIC_PROJECT_IDS,PUBLIC_PROJECTS,publicProjectView, type PublicProjectId, type PublicProjectAction} from './publicWorks'
+import {PUBLIC_PROJECT_IDS,PUBLIC_PROJECTS,PUBLIC_SUPPLY_SAVING,publicProjectView, type PublicProjectId, type PublicProjectAction} from './publicWorks'
 import type {Adventure} from './state'
 import {dayAt,residentsAt,type Resident} from './world'
 import type {Local,Send} from './ui'
@@ -19,11 +20,21 @@ export default function PublicWorksPanel({s,resident,t,send,pick}:{s:Adventure;r
  <div className={record?"sa-public-choice-single":"sa-public-choice-grid"}>
  {ids.map(kind=>{
   const v=publicProjectView(s,resident,kind),plan=PUBLIC_PROJECTS[kind],target=people.find(p=>p.role===v.requiredRole)!
+  const remaining=plan.stages.slice(v.count)
+  const outstanding=remaining.reduce<Record<string,number>>((sum,stage)=>{for(const [g,n] of Object.entries(stage.goods))sum[g]=(sum[g]??0)+n;return sum},{})
+  const dueGold=remaining.reduce((sum,stage)=>sum+stage.gold,0)
   return <article className="sa-public-project" key={kind} data-public-kind={kind}>
    <h4>{t(plan.name)} {record?.openedAt!==undefined&&<b className="sa-gold">✓ {t(['完成','Open','かんせい'])}</b>}</h4>
    <p>{t(plan.description)}</p>
    <div className="sa-public-benefits"><strong>{t(['完成後：この町の市場で最大2 G引き','After opening: up to 2 G off at this market','かんせいご：このまちの いちばで さいだい2 G やすい'])}</strong><small>{plan.benefit.map(g=>t(GOODS[g].name)).join(' · ')}</small></div>
-   <ol className="sa-public-stages">
+   <div className="sa-civic-ledger" data-public-ledger>
+     <strong>{t(['事業の資材帳','Project supply ledger','じぎょうの そざいちょう'])}</strong>
+     <small>{t(['納入済み','Funded','のうにゅうずみ'])} {v.count}/{plan.stages.length} · {t(['残りの費用','Remaining funding','のこりの ひよう'])} {dueGold} G</small>
+     <div className="sa-civic-materials">{Object.entries(outstanding).map(([g,n])=><small data-public-due={g} data-short={s.goods[g as Good]<n} key={g}>{t(GOODS[g as Good].name)} {s.goods[g as Good]}/{n}</small>)}</div>
+     <strong>{record?.openedAt!==undefined?t(['現在の購入価格','Current supply prices','いまの こうにゅうかかく']):t(['完成後の見込み価格（現在の相場）','Estimated prices after opening (today’s rates)','かんせいごの みこみ かかく（いまの そうば）'])}</strong>
+     <div className="sa-civic-materials">{plan.benefit.map(g=>{const buy=marketPrice(s,g,false),saving=record?.openedAt!==undefined?marketPublicSaving(s,g):Math.max(0,Math.min(PUBLIC_SUPPLY_SAVING,buy-marketPrice(s,g,true)-1,buy-2));return <small key={g} data-public-quote={g} data-saving={saving}>{t(GOODS[g].name)} {record?.openedAt===undefined&&saving>0?buy+' → ':''}{record?.openedAt!==undefined?buy:buy-saving} G {saving>0?'(−'+saving+' G)':''}</small>})}</div>
+    </div>
+    <ol className="sa-public-stages">
    {plan.stages.map((stage,index)=><li key={stage.role} data-public-stage={index} data-done={index<v.count}>
     <div><b>{index<v.count?'✓':index+1} {t(stage.name)}</b><small>{t(people.find(p=>p.role===stage.role)!.name)}</small></div>
     <small>{stage.gold>0?stage.gold+' G · ':''}{Object.entries(stage.goods).map(([good,n])=>t(GOODS[good as Good].name)+' ×'+n).join(' · ')}</small>

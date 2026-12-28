@@ -89,8 +89,9 @@ export const FIELD_SKILLS = {
   diplomacy: {
     name: ['口伝と折衝', 'Oratory', 'くでんと せっしょう'],
     hint: [
-      '交渉判定が有利になり、旅先の紹介を受けやすくなる。',
-      'Improves negotiations and introductions on the road.',
+      '交渉判定が有利になり、旅先の紹介を受けやすくなる。普通の魔物にも水を分けて勧誘できる。',
+      'Improves negotiations and introductions; enables ordinary creature recruitment by sharing water.',
+      'こうしょうが とくいになり、ふつうの まものにも みずを わけて さそえる。',
     ],
     stat: 'presence',
     minimum: 2,

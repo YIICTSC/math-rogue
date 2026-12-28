@@ -39,7 +39,7 @@ export const EDGE_DIRECTIONS:readonly EdgeDirection[]=[-5,-1,5,1];
 export type EdgeWall={material:number;kind:'wall'|'window'}|{material:number;kind:'door';open:boolean};
 export type EdgeWalls=Record<number,EdgeWall>;
 export type EdgeOperation='place'|'door'|'window'|'plain'|'toggle'|'remove';
-export const ROOM_USES=['living','workshop','storage','guest','garden','study','dining'] as const;
+export const ROOM_USES=['living','workshop','storage','guest','garden','study','dining','greenhouse'] as const;
 export type RoomUse=typeof ROOM_USES[number];
 export type RoomRoof='auto'|0|1|2|3;
 export type RoomSetting={name:string;purpose:RoomUse;roof:RoomRoof};
@@ -159,7 +159,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000136,file:'codex/cx-000049',name:['紫水晶の空晶柱','Amethyst sky crystal','むらさきずいしょうの くうしょうちゅう'],size:108,cost:3,resource:'ore',anchorByDirection:[[.49,.87],[.51,.86],[.49,.87],[.53,.89]],span:[1,1],order:[0,1,2,3]},
  {id:20000140,file:'codex/cx-000050',name:['雪冠のトウヒ','Snow-crowned spruce','せっかんの トウヒ'],size:110,cost:2,anchorByDirection:[[.38,.84],[.63,.84],[.53,.89],[.45,.89]],span:[1,1],order:[0,1,2,3]},
  {id:20000144,file:'codex/cx-000051',name:['風曲がりのネズ','Windswept juniper','かぜまがりの ネズ'],size:105,cost:2,anchorByDirection:[[.35,.91],[.67,.92],[.61,.93],[.44,.94]],span:[1,1],order:[0,1,2,3]},
- {id:20000148,file:'codex/cx-000052',name:['銅羅針の測量標','Copper compass survey stone','どうらしんの そくりょうひょう'],size:103,cost:3,resource:'ore',anchorByDirection:[[.50,.88],[.49,.87],[.51,.90],[.50,.91]],span:[1,1],order:[0,1,2,3]}
+ {id:20000148,file:'codex/cx-000052',name:['銅羅針の測量標','Copper compass survey stone','どうらしんの そくりょうひょう'],size:103,cost:3,resource:'ore',anchorByDirection:[[.50,.88],[.49,.87],[.51,.90],[.50,.91]],span:[1,1],order:[0,1,2,3]},
+ {id:20000152,file:'codex/cx-000053',name:['雪釣りの腰掛け','Ice-fishing stool','ゆきつりの こしかけ'],size:95,cost:2,anchorByDirection:[[.52,.91],[.46,.91],[.43,.86],[.56,.86]],span:[1,1],order:[0,1,2,3]},
+ {id:20000156,file:'codex/cx-000054',name:['霜結晶の氷晶岩','Frost crystal boulder','しもけっしょうの ひょうしょうがん'],size:108,cost:3,resource:'ore',anchorByDirection:[[.50,.92],[.47,.92],[.46,.92],[.51,.93]],span:[1,1],order:[0,1,2,3]},
+ {id:20000160,file:'codex/cx-000055',name:['ガラス屋根の育苗箱','Glass cold-frame seedbed','ガラスやねの いくびょうばこ'],size:105,cost:3,anchorByDirection:[[.56,.93],[.45,.93],[.57,.83],[.44,.83]],span:[1,1],order:[0,1,2,3]},
+ {id:20000164,file:'codex/cx-000056',name:['銅板の村掲示標','Bronze village notice plinth','どうばんの むらけいじひょう'],size:106,cost:3,resource:'ore',anchorByDirection:[[.42,.95],[.58,.95],[.59,.96],[.41,.96]],span:[1,1],order:[0,1,2,3]},
+ {id:20000168,file:'codex/cx-000057',name:['竹樋の雨水壺','Bamboo rainwater jar','たけどいの あまみずつぼ'],size:102,cost:3,resource:'ore',anchorByDirection:[[.47,.94],[.53,.94],[.48,.92],[.52,.92]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

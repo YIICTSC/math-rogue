@@ -58,3 +58,42 @@ if(process.env.CI){
  const tmp=proofPath+'.'+process.pid+'.tmp';await writeFile(tmp,JSON.stringify(proof));await rename(tmp,proofPath);
 }
 console.log('Frontier WebP',ids.size,before,after,'verified',verified,'sha-reused',reused);
+
+// The tiny catalog cards do not need the full 4-direction placement atlases.
+// Keep the exact full-size lossless derivatives above, and create a separate
+// lossless preview of a deterministic resampling (192 px maximum per view).
+// Source SHA and preview recipe live in a separate cache; every new recipe is
+// proved by decoding the resulting WebP against the resized RGBA source.
+const catalogRecipe={version:1,maxSide:384,sharp:sharp.versions};
+const catalogProofPath=join(tmpdir(),'frontier-catalog-'+sha(JSON.stringify({cwd:process.cwd(),...catalogRecipe}))+'.json');
+const catalogPrevious=await readFile(catalogProofPath,'utf8').then(JSON.parse).catch(()=>null);
+const catalogProof={recipe:catalogRecipe,entries:{}};
+let previewBefore=0,previewAfter=0,previewVerified=0,previewReused=0;
+for(const id of new Set(props.map(p=>p.file))){
+ const src=root+id+'.png',full=root+'codex/webp/'+id+'.webp',dst=root+'codex/webp/catalog/'+id+'.webp';
+ let original;
+ const source=proof.entries[id]?.source??sha(original=await readFile(src)),old=catalogPrevious?.entries?.[id];
+ previewBefore+=(await stat(full)).size;
+ const cached=await readFile(dst).catch(()=>null);
+ if(cached&&old?.source===source&&old.derived===sha(cached)){
+  catalogProof.entries[id]=old;previewAfter+=cached.length;previewReused++;continue;
+ }
+ original??=await readFile(src);
+ const meta=await sharp(original).metadata();
+ const scale=Math.min(1,catalogRecipe.maxSide/Math.max(meta.width,meta.height));
+ const width=Math.max(2,Math.floor(meta.width*scale/2)*2),height=Math.max(2,Math.floor(meta.height*scale/2)*2);
+ const rgba=await sharp(original).resize(width,height,{fit:'fill',kernel:'lanczos3'}).ensureAlpha().raw().toBuffer();
+ const encoded=await sharp(rgba,{raw:{width,height,channels:4}}).webp({lossless:true,effort:3}).toBuffer();
+ const decoded=await sharp(encoded).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ assert.equal(decoded.info.width,width,id);assert.equal(decoded.info.height,height,id);
+ for(let i=0;i<rgba.length;i+=4){
+  if(rgba[i+3]!==decoded.data[i+3]||rgba[i+3]&&rgba.readUInt32LE(i)!==decoded.data.readUInt32LE(i))
+   throw Error('Catalog preview pixel mismatch '+id+' '+i);
+ }
+ await mkdir(dirname(dst),{recursive:true});await writeFile(dst,encoded);
+ catalogProof.entries[id]={source,derived:sha(encoded)};previewAfter+=encoded.length;previewVerified++;
+}
+const catalogTmp=catalogProofPath+'.'+process.pid+'.tmp';
+await writeFile(catalogTmp,JSON.stringify(catalogProof));await rename(catalogTmp,catalogProofPath);
+assert.ok(previewAfter<previewBefore*.25,'catalog previews should reduce total atlas bytes by at least 75%');
+console.log('Frontier catalog preview',new Set(props.map(p=>p.file)).size,previewBefore,previewAfter,'verified',previewVerified,'sha-reused',previewReused);

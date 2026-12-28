@@ -5,13 +5,13 @@ import {assetUrl} from '../../../utils/assetPaths';
 import {type Local,type Send} from './ui';
 import {GOODS,type Text} from './content';
 import type {Adventure} from './state';
-import {REGION_DEFS,REGION_IDS,SKY_SITES,canDepartRegion,regionAllowedAt,regionAdjacency,regionCanStep,regionCell,regionEntry,regionHarvestReady,regionCampReady,regionObserveReady,regionSecureReady,regionSide,regionLowTide,regionVentHot,regionVisible,type RegionId} from './expeditionRegions';
+import {REGION_DEFS,REGION_IDS,SKY_SITES,MAX_GLACIER_WARMTH,regionGlacierWarmReady,canDepartRegion,regionAllowedAt,regionAdjacency,regionCanStep,regionCell,regionEntry,regionHarvestReady,regionCampReady,regionObserveReady,regionSecureReady,regionSide,regionLowTide,regionVentHot,regionVisible,type RegionId} from './expeditionRegions';
 
 export function RegionDeparture({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const choices=REGION_IDS.filter(k=>regionAllowedAt(s,k));
  const blocked:Text=['進行中の探索を終了してから出発できます。','Finish the current expedition before departing.','いまの たんけんを おえてから しゅっぱつ。'];
  if(!choices.length)return null;
- return <section className="sa-region-departure" aria-label={t(['特別探検地','Special expeditions','とくべつ たんけんち'])}>{choices.map(k=><div key={k} data-region={k}><strong>{t(REGION_DEFS[k].name)}</strong><span>{t(REGION_DEFS[k].guide)}{!canDepartRegion(s,k)&&<small className="sa-region-blocked">{t(k==='cave'&&s.goods.lantern===0?['灯油が必要です。','Lamp oil is required.','とうゆが ひつよう。']:blocked)}</small>}</span><button type="button" disabled={!canDepartRegion(s,k)} onClick={()=>send({type:'region-enter',kind:k})}>{t(k==='cave'?['灯油1個で出発','Depart with 1 lamp oil','とうゆ 1こで しゅっぱつ']:k==='desert'?['砂丘へ出発','Depart for dunes','さきゅうへ しゅっぱつ']:k==='wetland'?['湿原へ出発','Depart for marsh','しつげんへ しゅっぱつ']:k==='volcano'?['噴気原へ出発','Depart for fumaroles','ふんきげんへ しゅっぱつ']:['雲上へ出発','Depart for Cloudridge','うんじょうへ しゅっぱつ'])}</button></div>)}</section>;
+ return <section className="sa-region-departure" aria-label={t(['特別探検地','Special expeditions','とくべつ たんけんち'])}>{choices.map(k=><div key={k} data-region={k}><strong>{t(REGION_DEFS[k].name)}</strong><span>{t(REGION_DEFS[k].guide)}{!canDepartRegion(s,k)&&<small className="sa-region-blocked">{t(k==='cave'&&s.goods.lantern===0?['灯油が必要です。','Lamp oil is required.','とうゆが ひつよう。']:blocked)}</small>}</span><button type="button" disabled={!canDepartRegion(s,k)} onClick={()=>send({type:'region-enter',kind:k})}>{t(k==='cave'?['灯油1個で出発','Depart with 1 lamp oil','とうゆ 1こで しゅっぱつ']:k==='desert'?['砂丘へ出発','Depart for dunes','さきゅうへ しゅっぱつ']:k==='wetland'?['湿原へ出発','Depart for marsh','しつげんへ しゅっぱつ']:k==='volcano'?['噴気原へ出発','Depart for fumaroles','ふんきげんへ しゅっぱつ']:k==='glacier'?['氷河へ出発','Depart for glacier','ひょうがへ しゅっぱつ']:['雲上へ出発','Depart for Cloudridge','うんじょうへ しゅっぱつ'])}</button></div>)}</section>;
 }
 export function RegionDepartureButton({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const [open,setOpen]=useState(false);
@@ -19,7 +19,7 @@ export function RegionDepartureButton({s,t,send}:{s:Adventure;t:Local;send:Send}
  const title=t(['特別探検地','Special expeditions','とくべつ たんけんち']);
  return <><button type="button" data-region-open onClick={()=>setOpen(true)}><Compass size={19}/>{title}</button>{open&&<ScreenDialog title={title} t={t} close={()=>setOpen(false)}><RegionDeparture s={s} t={t} send={send}/></ScreenDialog>}</>;
 }
-const TILE_LABEL:Record<string,Text>={'.':['通路','Path','つうろ'],h:['熱い砂','Hot sand','あつい すな'],o:['泉','Spring','いずみ'],p:['滑る水たまり','Slippery pool','すべる みずたまり'],m:['泥道 · 2時間','Mud · 2 hrs','どろみち・2じかん'],w:['潮の浅瀬','Tidal ford','しおの あさせ'],v:['噴気孔','Vent','ふんきこう'],c:['冷岩の陰','Rock shelter','いわかげ'],b:['板橋','Footbridge','いたばし'],r:['野営地','Camp','やえいち'],s:['泉の野営地','Spring camp','いずみの やえいち'],q:SKY_SITES[34].name,a:SKY_SITES[38].name,n:SKY_SITES[63].name,g:['採集地','Gathering site','さいしゅうち'],e:['町への入口','Town entrance','まちへの いりぐち']};
+const TILE_LABEL:Record<string,Text>={i:['青い氷 · 体温−3','Blue ice · warmth −3','あおい こおり・たいおん−3'],'.':['通路','Path','つうろ'],h:['熱い砂','Hot sand','あつい すな'],o:['泉','Spring','いずみ'],p:['滑る水たまり','Slippery pool','すべる みずたまり'],m:['泥道 · 2時間','Mud · 2 hrs','どろみち・2じかん'],w:['潮の浅瀬','Tidal ford','しおの あさせ'],v:['噴気孔','Vent','ふんきこう'],c:['冷岩の陰','Rock shelter','いわかげ'],b:['板橋','Footbridge','いたばし'],r:['野営地','Camp','やえいち'],s:['泉の野営地','Spring camp','いずみの やえいち'],q:SKY_SITES[34].name,a:SKY_SITES[38].name,n:SKY_SITES[63].name,g:['採集地','Gathering site','さいしゅうち'],e:['町への入口','Town entrance','まちへの いりぐち']};
 const quarterRoot='sprites/frontier-quarter/';
 const reliefAtlas=assetUrl(quarterRoot+'ruins.webp');
 const regionAtlas=assetUrl(quarterRoot+'regions.webp');
@@ -33,7 +33,9 @@ const scopeProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000012.webp');
 const juniperProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000051.webp');
 const crystalProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000049.webp');
 const compassProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000052.webp');
-type RegionProp='cactus'|'rock'|'reed'|'basalt'|'spruce'|'cairn'|'scope'|'juniper'|'crystal'|'compass';
+const iceBoulderProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000054.webp');
+const iceStoolProp=assetUrl(quarterRoot+'codex/webp/codex/cx-000053.webp');
+type RegionProp='cactus'|'rock'|'reed'|'basalt'|'spruce'|'cairn'|'scope'|'juniper'|'crystal'|'compass'|'iceboulder'|'icestool';
 // Explicit parent-coordinate clipping avoids Chromium leaking nested atlas viewBoxes
 // at narrow, fractional-scale viewports.
 function AtlasCrop({id,src,x,y,w,h,sx,sy,sw,sh,aw,ah,opacity=1,prop,player=false}:{id:string;src:string;x:number;y:number;w:number;h:number;sx:number;sy:number;sw:number;sh:number;aw:number;ah:number;opacity?:number;prop?:RegionProp;player?:boolean}){
@@ -44,9 +46,9 @@ function AtlasCrop({id,src,x,y,w,h,sx,sy,sw,sh,aw,ah,opacity=1,prop,player=false
  </g>;
 }
 function RelicProp({x,y,size,kind,frame}:{x:number;y:number;size:number;kind:RegionProp;frame:number}){
- const foot=kind==='cactus'?.79:kind==='rock'?.69:kind==='reed'?[.91,.91,.86,.86][frame]:kind==='basalt'?[.89,.88,.85,.86][frame]:kind==='spruce'?[.84,.84,.89,.89][frame]:kind==='cairn'?[.83,.85,.86,.88][frame]:kind==='juniper'?[.91,.92,.93,.94][frame]:kind==='crystal'?[.87,.86,.87,.89][frame]:kind==='compass'?[.88,.87,.90,.91][frame]:[.77,.77,.75,.76][frame];
- const anchor=kind==='reed'?[.46,.54,.48,.47][frame]:kind==='basalt'?[.48,.5,.53,.48][frame]:kind==='spruce'?[.38,.63,.53,.45][frame]:kind==='cairn'?[.47,.53,.49,.54][frame]:kind==='juniper'?[.35,.67,.61,.44][frame]:kind==='crystal'?[.49,.51,.49,.53][frame]:kind==='compass'?[.50,.49,.51,.50][frame]:.5;
- return <AtlasCrop id={`prop-${kind}-${x}-${y}`} src={kind==='cactus'?cactusProp:kind==='rock'?rockProp:kind==='reed'?reedProp:kind==='basalt'?basaltProp:kind==='spruce'?spruceProp:kind==='cairn'?cairnProp:kind==='juniper'?juniperProp:kind==='crystal'?crystalProp:kind==='compass'?compassProp:scopeProp} x={x-size*anchor} y={y-size*foot} w={size} h={size} sx={frame%2} sy={Math.floor(frame/2)} sw={1} sh={1} aw={2} ah={2} prop={kind}/>;
+ const foot=kind==='cactus'?.79:kind==='rock'?.69:kind==='reed'?[.91,.91,.86,.86][frame]:kind==='basalt'?[.89,.88,.85,.86][frame]:kind==='spruce'?[.84,.84,.89,.89][frame]:kind==='cairn'?[.83,.85,.86,.88][frame]:kind==='juniper'?[.91,.92,.93,.94][frame]:kind==='crystal'?[.87,.86,.87,.89][frame]:kind==='compass'?[.88,.87,.90,.91][frame]:kind==='iceboulder'?[.92,.92,.92,.93][frame]:kind==='icestool'?[.91,.91,.86,.86][frame]:[.77,.77,.75,.76][frame];
+ const anchor=kind==='reed'?[.46,.54,.48,.47][frame]:kind==='basalt'?[.48,.5,.53,.48][frame]:kind==='spruce'?[.38,.63,.53,.45][frame]:kind==='cairn'?[.47,.53,.49,.54][frame]:kind==='juniper'?[.35,.67,.61,.44][frame]:kind==='crystal'?[.49,.51,.49,.53][frame]:kind==='compass'?[.50,.49,.51,.50][frame]:kind==='iceboulder'?[.50,.47,.46,.51][frame]:kind==='icestool'?[.52,.46,.43,.56][frame]:.5;
+ return <AtlasCrop id={`prop-${kind}-${x}-${y}`} src={kind==='cactus'?cactusProp:kind==='rock'?rockProp:kind==='reed'?reedProp:kind==='basalt'?basaltProp:kind==='spruce'?spruceProp:kind==='cairn'?cairnProp:kind==='juniper'?juniperProp:kind==='crystal'?crystalProp:kind==='compass'?compassProp:kind==='iceboulder'?iceBoulderProp:kind==='icestool'?iceStoolProp:scopeProp} x={x-size*anchor} y={y-size*foot} w={size} h={size} sx={frame%2} sy={Math.floor(frame/2)} sw={1} sh={1} aw={2} ah={2} prop={kind}/>;
 }
 function FloorTexture({x,y,kind,heat,wall,high=false}:{x:number;y:number;kind:RegionId;heat:boolean;wall:boolean;high?:boolean}){
  const desert=kind==='desert',volcano=kind==='volcano',wet=kind==='wetland',sky=kind==='skyreach';
@@ -57,7 +59,7 @@ const project=(i:number,size:number)=>[size*34+22+(i%size-Math.floor(i/size))*34
 export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const trip=s.regionExpedition!;
  const [overview,setOverview]=useState(false);
- const desert=trip.kind==='desert',cave=trip.kind==='cave',wet=trip.kind==='wetland',volcano=trip.kind==='volcano',sky=trip.kind==='skyreach',size=regionSide(trip.kind),def=REGION_DEFS[trip.kind],here=regionCell(trip.kind,trip.cell);
+ const desert=trip.kind==='desert',cave=trip.kind==='cave',wet=trip.kind==='wetland',volcano=trip.kind==='volcano',sky=trip.kind==='skyreach',ice=trip.kind==='glacier',large=sky||ice,size=regionSide(trip.kind),def=REGION_DEFS[trip.kind],here=regionCell(trip.kind,trip.cell);
  const step=(cell:number)=>send({type:'region-step',from:trip.cell,cell});
  const allowed=(cell:number)=>regionCanStep(s,cell);
  const low=regionLowTide(s.time),hot=regionVentHot(s.time);
@@ -67,11 +69,11 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  const secureTargets=sky?[trip.cell-size,trip.cell-1,trip.cell+1,trip.cell+size].filter(c=>regionAdjacency(trip.kind,trip.cell,c)&&regionCell(trip.kind,c)==='b'&&!trip.secured?.includes(c)):[];
  const visitedSites=s.regionDiscoveries?.skyreach?.length??0;
  const [baseX,hy]=project(trip.cell,size),hx=baseX+(here==='g'?9:0);
- const fullWidth=size*68+44,fullHeight=sky?446:310;
+ const fullWidth=size*68+44,fullHeight=sky?446:ice?378:310;
  const vx=Math.max(0,Math.min(fullWidth-520,baseX-260)),vy=Math.max(0,Math.min(fullHeight-310,hy-145));
- const viewBox=sky?(overview?`0 0 ${fullWidth} ${fullHeight}`:`${vx} ${vy} 520 310`):'0 0 520 310';
- return <section className="sa-region-view" data-region={trip.kind} data-region-size={size} data-overview={sky?overview:undefined}>
- <header><strong>{t(def.name)}</strong><span aria-live={wet||volcano||sky?'polite':undefined} data-region-phase={wet?(low?'low':'high'):volcano?(hot?'active':'dormant'):undefined}>{desert?t(['熱砂：疲労と渇き','Hot sand: fatigue and thirst','あつい すな：つかれと のどの かわき']):cave?t(['明かり','Lamplight','あかり'])+' '+trip.light+'/18':sky?t(['観測','Surveys','かんそく'])+' '+visitedSites+'/3':phase+' ('+(wet?3-s.time%3:2-s.time%2)+'h)'}</span></header>
+ const viewBox=large?(overview?`0 0 ${fullWidth} ${fullHeight}`:`${vx} ${vy} 520 310`):'0 0 520 310';
+ return <section className="sa-region-view" data-region={trip.kind} data-region-size={size} data-overview={large?overview:undefined}>
+ <header><strong>{t(def.name)}</strong><span aria-live={wet||volcano||large?'polite':undefined} data-region-phase={wet?(low?'low':'high'):volcano?(hot?'active':'dormant'):ice?(trip.warmth===0?'freezing':'warm'):undefined}>{desert?t(['熱砂：疲労と渇き','Hot sand: fatigue and thirst','あつい すな：つかれと のどの かわき']):cave?t(['明かり','Lamplight','あかり'])+' '+trip.light+'/18':ice?t(['体温','Warmth','たいおん'])+' '+trip.warmth+'/'+MAX_GLACIER_WARMTH+(trip.warmth===0?' · '+t(['集中−1/歩','Focus −1 / step','しゅうちゅう−1/ほ']):''):sky?t(['観測','Surveys','かんそく'])+' '+visitedSites+'/3':phase+' ('+(wet?3-s.time%3:2-s.time%2)+'h)'}</span></header>
  <div className="sa-region-board"><svg viewBox={viewBox} role="group" aria-label={t(def.name)}>
  <defs>
  <linearGradient id="region-sand" x1="0" y1="0" x2=".9" y2="1"><stop stopColor="#e2bd75"/><stop offset="1" stopColor="#bc8048"/></linearGradient>
@@ -90,13 +92,16 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  <radialGradient id="region-vent-glow"><stop stopColor="#ee6b30" stopOpacity=".57"/><stop offset="1" stopColor="#8d3226" stopOpacity="0"/></radialGradient>
  <radialGradient id="region-vent"><stop stopColor={hot?'#fff2a1':'#50434a'}/><stop offset=".45" stopColor={hot?'#ef762f':'#3d383f'}/><stop offset="1" stopColor="#251d21"/></radialGradient>
  <radialGradient id="region-lamp"><stop stopColor="#ffcf73" stopOpacity=".3"/><stop offset="1" stopColor="#ffcf73" stopOpacity="0"/></radialGradient>
+ <linearGradient id="glacier-snow"><stop stopColor="#e4f5ff"/><stop offset="1" stopColor="#88bac9"/></linearGradient>
+ <linearGradient id="glacier-ice"><stop stopColor="#67e5f2"/><stop offset="1" stopColor="#367ca8"/></linearGradient>
+ <linearGradient id="glacier-cliff"><stop stopColor="#6796b0"/><stop offset="1" stopColor="#24445d"/></linearGradient>
  <linearGradient id="sky-ground"><stop stopColor="#7eaa86"/><stop offset="1" stopColor="#4b6e64"/></linearGradient>
  <linearGradient id="sky-high"><stop stopColor="#d4e4e8"/><stop offset="1" stopColor="#879aa8"/></linearGradient>
  <linearGradient id="sky-cliff"><stop stopColor="#657d87"/><stop offset="1" stopColor="#2c506d"/></linearGradient>
  <radialGradient id="sky-cloud"><stop stopColor="#eafaff" stopOpacity=".67"/><stop offset="1" stopColor="#cceaff" stopOpacity="0"/></radialGradient>
  <radialGradient id="region-shadow"><stop stopColor="#000" stopOpacity=".62"/><stop offset="1" stopColor="#000" stopOpacity="0"/></radialGradient>
  </defs>
- {!sky?<ellipse cx="260" cy="249" rx="236" ry="30" fill="url(#region-shadow)" pointerEvents="none"/>:<g pointerEvents="none"><ellipse cx={142} cy={200} rx={170} ry={45} fill="url(#sky-cloud)"/><ellipse cx={596} cy={325} rx={175} ry={42} fill="url(#sky-cloud)"/></g>}
+ {!large?<ellipse cx="260" cy="249" rx="236" ry="30" fill="url(#region-shadow)" pointerEvents="none"/>:sky?<g pointerEvents="none"><ellipse cx={142} cy={200} rx={170} ry={45} fill="url(#sky-cloud)"/><ellipse cx={596} cy={325} rx={175} ry={42} fill="url(#sky-cloud)"/></g>:<ellipse cx={fullWidth/2} cy={fullHeight-27} rx={fullWidth*.43} ry={20} fill="url(#region-shadow)" pointerEvents="none"/>}
 
  {cells.map(i=>{
   const tile=regionCell(trip.kind,i),[x,y]=project(i,size),visible=regionVisible(trip,i),movable=allowed(i);
@@ -105,14 +110,14 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
    <ellipse cx={x} cy={y+11} rx="32" ry="13" fill="url(#sky-cloud)" opacity={tile==='#'?.54:.85}/>
    {tile==='b'&&<><path d={`M${x-25} ${y+2}l13-7m24 1 13 7`} stroke="#9c754a" strokeWidth="5" strokeLinecap="round"/><path d={`M${x-27} ${y-4}l-2 10m58-8 1 10`} stroke="#e5c597" strokeWidth="2.7"/></>}
   </g>;
-  const top=sky?(high?'url(#sky-high)':'url(#sky-ground)'):wet?(tile==='#'||tile==='w'&&!low?'url(#region-marshwater)':tile==='m'?'url(#region-mud)':'#698357'):volcano?'url(#region-volcano)':tile==='#'?(desert?'#b98b53':'#3b3b53'):tile==='h'?'#d99744':tile==='o'||tile==='p'?'#37899b':desert?'url(#region-sand)':'url(#region-rock)';
-  const ridge=tile==='#'&&!wet?(desert?13:volcano?18:23):0,yy=y-ridge;
+  const top=ice?(tile==='i'?'url(#glacier-ice)':tile==='#'?'#40677c':'url(#glacier-snow)'):sky?(high?'url(#sky-high)':'url(#sky-ground)'):wet?(tile==='#'||tile==='w'&&!low?'url(#region-marshwater)':tile==='m'?'url(#region-mud)':'#698357'):volcano?'url(#region-volcano)':tile==='#'?(desert?'#b98b53':'#3b3b53'):tile==='h'?'#d99744':tile==='o'||tile==='p'?'#37899b':desert?'url(#region-sand)':'url(#region-rock)';
+  const ridge=tile==='#'&&!wet?(ice?7:desert?13:volcano?18:23):0,yy=y-ridge;
   return <g key={i} data-region-cell={i} data-tile={tile} data-visible={visible} data-movable={movable} data-region-bridge={sky&&tile==='b'?'secured':undefined} role={movable?'button':undefined} tabIndex={movable?0:undefined} aria-label={movable?t(tile==='v'?(hot?['噴気孔：HP−3','Hot vent: −3 HP','ふんきこう：HP−3']:['噴気孔：安全','Dormant vent: safe','ふんきこう：あんぜん']):TILE_LABEL[tile]):undefined} onClick={()=>movable&&step(i)} onKeyDown={e=>{if(movable&&(e.key==='Enter'||e.key===' ')){e.preventDefault();step(i);}}} className={movable?'sa-region-step':''}>
-   <path d={`M${x-34} ${yy}l34 17 34-17v${sky?15:9+ridge}l-34 17-34-17Z`} fill={sky?'url(#sky-cliff)':wet?'#314c3f':volcano?'#392b36':desert?'url(#region-sandwall)':'url(#region-stonewall)'}/>
+   <path d={`M${x-34} ${yy}l34 17 34-17v${sky?15:9+ridge}l-34 17-34-17Z`} fill={ice?'url(#glacier-cliff)':sky?'url(#sky-cliff)':wet?'#314c3f':volcano?'#392b36':desert?'url(#region-sandwall)':'url(#region-stonewall)'}/>
    {visible&&<path d={`M${x-34} ${yy}l34 17 34-17v${sky?15:9+ridge}l-34 17-34-17Z`} fill="url(#region-strata)"/>}
-   <path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill={visible?top:'#1a2031'} stroke={movable?'#fff3b5':sky?'#78978e':wet?'#344b3f':volcano?'#6c4e49':desert?'#95723e':'#3a425b'} strokeWidth={movable?2:1}/>
+   <path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill={visible?top:'#1a2031'} stroke={movable?'#fff3b5':ice?'#739db1':sky?'#78978e':wet?'#344b3f':volcano?'#6c4e49':desert?'#95723e':'#3a425b'} strokeWidth={movable?2:1}/>
    {visible&&<>
-   {(!wet||tile!=='#'&&(tile!=='w'||low))&&<FloorTexture x={x} y={yy} kind={trip.kind} heat={tile==='h'} wall={tile==='#'} high={high}/>}
+   {!ice&&(!wet||tile!=='#'&&(tile!=='w'||low))&&<FloorTexture x={x} y={yy} kind={trip.kind} heat={tile==='h'} wall={tile==='#'} high={high}/>}
    {volcano&&<path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill="#8a4634" opacity=".37"/>}
    <path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill="url(#region-grit)" opacity={desert?1:.28}/>
    {desert&&tile==='h'&&<><path d={`M${x-27} ${yy+1}q12-9 25-6t25 5M${x-21} ${yy+6}q10-7 19-5t20 3`} fill="none" stroke="#e25f35" strokeWidth="1.4" opacity=".66"/><path d={`M${x-19} ${yy-2}q8-4 17-4t15 2`} fill="none" stroke="#ffe09c" strokeWidth="1.2" opacity=".9"/></>}
@@ -131,6 +136,12 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
      {hot&&<g opacity=".85"><path d={`M${x-12} ${yy}q-12-10 0-18t0-14M${x+2} ${yy}q15-13 3-21t5-13M${x+12} ${yy}q-6-6 0-12`} fill="none" stroke="#f7a566" strokeWidth="3" strokeLinecap="round"/><circle cx={x-7} cy={yy-22} r="2" fill="#ffe5a6"/></g>}</>}
     {tile==='c'&&<><RelicProp x={x-10} y={yy+2} size={54} kind="basalt" frame={3}/><ellipse cx={x+9} cy={yy+4} rx="9" ry="4" fill="#87b3b6" opacity=".75"/></>}
    </g>}
+   {ice&&<g pointerEvents="none">
+    {tile==='i'&&<><path d={`M${x-26} ${yy-2}l13 3 8-10 8 10 17 4m-25-4-4 10m4-10 15-3`} fill="none" stroke="#c2faff" strokeWidth="1.5"/><path d={`M${x-17} ${yy-8}l13-5m12 15 13-5`} stroke="#effcff" strokeWidth="2" opacity=".7"/></>}
+    {tile==='#'&&<><path d={`M${x-34} ${yy}l17-12 17 2 9-8 25 18-34 17Z`} fill="#749bb1" stroke="#c9e8ee"/><path d={`M${x-17} ${yy-12}l17 2 9-8 11 8-11-3-9 6-13-1-10 4Z`} fill="#d8eff6"/>{i%5===0&&<RelicProp x={x} y={yy+1} size={47} kind={i%2===0?'iceboulder':'spruce'} frame={i%4}/>}</>}
+    {tile==='r'&&<><path d={`M${x-25} ${yy+5}v-18l25-13 24 12v19l-24-12Z`} fill="#7894a2" stroke="#cee2e8" strokeWidth="1.5"/><ellipse cx={x+7} cy={yy+4} rx="11" ry="6" fill="#45505b" stroke="#ebe2c8"/><path d={`M${x+7} ${yy+3}q-7 0-4-8l3-6 3 6 3 2q5 8-5 6`} fill="#ff9b53" stroke="#fff0ae"/><RelicProp x={x-13} y={yy+7} size={37} kind="icestool" frame={i%4}/></>}
+    {tile==='.'&&<path d={`M${x-22} ${yy}q10-5 18-3m12 9 9-4`} fill="none" stroke="#fff" opacity=".8" strokeWidth="1.1"/>}
+   </g>}
    {sky&&<g pointerEvents="none">
     {tile==='b'&&<><path d={`M${x-34} ${yy}l34-17 34 17-34 17Z`} fill="#a48560" stroke="#d4c3a5" strokeWidth="1.3"/><path d={`M${x-25} ${yy-4}l34 17m-24-22 34 17m-24-22 34 17M${x-30} ${yy-1}l34 17m-5-32 34 17`} stroke="#684f3f" strokeWidth="1.7"/><path d={`M${x-34} ${yy-7}l34-17 34 17M${x-34} ${yy+7}l34 17 34-17`} stroke="#e0c9a0" strokeWidth="2" fill="none"/></>}
     {tile==='r'&&<><path d={`M${x-22} ${yy+4}l15-18 13 18-16 8Z`} fill="#d3af75" stroke="#776345"/><path d={`M${x-7} ${yy-14}v18l13 0Z`} fill="#96754f"/><ellipse cx={x+16} cy={yy+4} rx="9" ry="4" fill="#68534a" stroke="#c79e73"/><circle cx={x+16} cy={yy+2} r="3" fill="#ffe299"/></>}
@@ -141,7 +152,7 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
     {['q','a','n'].includes(tile)&&<circle cx={x+18} cy={yy-4} r="4" fill={s.regionDiscoveries?.skyreach?.includes(i)?'#8fe2b0':'#ffd879'} stroke="#263c44" strokeWidth="1.5"/>}
     {tile==='.'&&[15,25,45,56,67,75,86,95,109].includes(i)&&<RelicProp x={x-18} y={yy-1} size={38} kind={i%2===0?"spruce":"juniper"} frame={i%4}/>}
    </g>}
-   {tile==='g'&&<RelicProp x={x-12} y={yy+2} size={desert?63:wet?75:69} kind={desert?'cactus':wet?'reed':volcano?'basalt':sky?'crystal':'rock'} frame={0}/>}
+   {tile==='g'&&<RelicProp x={x-12} y={yy+2} size={desert?63:wet?75:69} kind={desert?'cactus':wet?'reed':volcano?'basalt':ice?'iceboulder':sky?'crystal':'rock'} frame={0}/>}
    {sky&&tile==='g'&&<path d={`M${x-15} ${yy-10}q10-13 22-6t-8 10q-17 3-9 10m5-20 9-5`} fill="none" stroke="#eaf9ff" strokeWidth="2.8"/>}
    {volcano&&tile==='g'&&<path d={`M${x-12} ${yy-9}l7-14 8 10-4 12Z`} fill="#ffd47a" stroke="#a94f33" strokeWidth="1.4"/>}
    {tile==='e'&&<AtlasCrop id="entrance" src={reliefAtlas} x={x-27} y={yy-39} w={54} h={54} sx={629} sy={588} sw={306} sh={298} aw={1254} ah={1254}/>}
@@ -154,12 +165,13 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  <AtlasCrop id="player" src={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} x={hx-29} y={hy-53} w={58} h={58} sx={0} sy={0} sw={1} sh={1} aw={2} ah={2} player/>
  {cave&&trip.light>0&&<circle cx={hx+12} cy={hy-3} r={4} fill="#ffd674"/>}</g>
  </svg></div>
- <div className="sa-region-instructions"><span>{t(TILE_LABEL[here])}</span><span>{t(def.guide)}</span></div>
+ <div className="sa-region-instructions"><span>{t(ice&&here==='r'?['風除け','Windbreak','かぜよけ']:TILE_LABEL[here])}</span><span>{t(def.guide)}</span></div>
  <div className="sa-region-controls">
- {sky&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(['橋材','Timber','はしざい'])} {s.goods.timber} · {t(['弁当','Meals','べんとう'])} {s.goods.ration}</span></div>}
+ {large&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(ice?['薪','Firewood','まき']:['橋材','Timber','はしざい'])} {s.goods.timber}{!ice&&' · '+t(['弁当','Meals','べんとう'])+' '+s.goods.ration}</span></div>}
  <div className="sa-region-directions">{directions.map(([delta,label])=>{const cell=trip.cell+delta;return <button key={delta} type="button" disabled={!allowed(cell)} onClick={()=>step(cell)}>{t(label)}</button>;})}</div>
  <div className="sa-region-actions">
- {desert?<button type="button" disabled={here!=='o'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で水を補給','Drink at spring','いずみで みずを のむ'])}</button>:cave?<button type="button" disabled={trip.light>8||s.goods.lantern<1} onClick={()=>send({type:'region-refill'})}>{t(['灯油を補給','Refill lamp','とうゆを たす'])} ({s.goods.lantern})</button>:sky?null:<button data-region-wait type="button" onClick={()=>send({type:'region-wait'})}>{t(['1時間待つ','Wait 1 hr','1じかん まつ'])}</button>}
+ {desert?<button type="button" disabled={here!=='o'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で水を補給','Drink at spring','いずみで みずを のむ'])}</button>:cave?<button type="button" disabled={trip.light>8||s.goods.lantern<1} onClick={()=>send({type:'region-refill'})}>{t(['灯油を補給','Refill lamp','とうゆを たす'])} ({s.goods.lantern})</button>:large?null:<button data-region-wait type="button" onClick={()=>send({type:'region-wait'})}>{t(['1時間待つ','Wait 1 hr','1じかん まつ'])}</button>}
+ {ice&&<button data-region-warm type="button" disabled={!regionGlacierWarmReady(s)} onClick={()=>send({type:'region-rest'})}>{t(trip.rested?['薪で暖まる（1個）','Warm with timber ×1','まき1こで あたたまる']:['風除けで暖まる','Warm at windbreak','かぜよけで あたたまる'])}</button>}
  {volcano&&<button data-region-cool type="button" disabled={here!=='c'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['冷岩で休む','Cool at shelter','いわかげで やすむ'])}</button>}
  {sky&&<>
  {secureTargets.map(cell=><button key={cell} data-region-secure={cell} type="button" disabled={!regionSecureReady(s,cell)} onClick={()=>send({type:'region-secure',cell})}>{t(['仮の板橋','Lay footbridge','かりの はし'])} ({t(['木材','Timber','もくざい'])} ×1)</button>)}

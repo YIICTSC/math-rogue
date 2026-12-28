@@ -140,7 +140,7 @@ const CORE_MOVES = {
   },
   befriend: {
     name: ['水を分けて勧誘', 'Offer water and recruit', 'みずを わけて さそう'],
-    hint: ['名のある魔物に澄み水を2つ渡し、仲間になるよう提案する。', 'Offer two units of clear water to invite a named creature.'],
+    hint: ['名のある魔物、または口伝と折衝を習得済みなら普通の魔物に澄み水を2つ渡し、仲間になるよう提案する。', 'Offer two clear water to invite a named creature, or an ordinary creature if you know Oratory.', 'なまえの ある まもの、または くでんと せっしょうを まなんだら ふつうの まものに みずを 2こ わけて さそう。'],
     cost: 0,
   },
   retreat: {

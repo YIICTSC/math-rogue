@@ -13,7 +13,7 @@ export function FurniturePreview({id,dir=0}:{id:number;dir?:number}){
  if(!p)return null;
  const d=p.order?.[dir]??dir;
  return <svg viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} width="100%" height="100%" aria-hidden="true" data-furniture-preview={id}>
-  <image width="2" height="2" href={assetUrl('sprites/frontier-quarter/codex/webp/'+p.file+'.webp')}/>
+  <image width="2" height="2" href={assetUrl('sprites/frontier-quarter/codex/webp/catalog/'+p.file+'.webp')}/>
  </svg>;
 }
 export function FurnitureCatalog({s,t,selected,dir,choose,close}:{s:Adventure;t:Local;selected:number|null;dir:number;choose:(id:number,dir:number)=>void;close:()=>void}){

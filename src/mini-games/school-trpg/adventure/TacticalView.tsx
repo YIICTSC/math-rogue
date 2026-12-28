@@ -554,7 +554,8 @@ export function TacticalTarget({ s, send, t, target, floor, busy }: ActionProps)
 }
 
 export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) {
-  const moves: CombatMove[] = [...ATTACKS, ...loadoutTechniques(s, true)];
+  const invite=!s.delve?.encounter?.guardian && (s.frontier.skills.diplomacy || s.delve?.encounter?.enemies.some(foe=>foe.hp>0&&foe.epithets));
+  const moves: CombatMove[] = [...ATTACKS, ...(invite?['befriend' as const]:[]), ...loadoutTechniques(s, true)];
   const manual=!!s.delve?.encounter?.tactics;
   return (
     <div className="sa-tactical-moves">
@@ -579,6 +580,7 @@ export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) 
           >
             <span>
               {t(special?.short ?? MOVE_LABELS[move] ?? technique.name)}
+              {move==='befriend'&&<small>{t(['水','Water','みず'])} ×2</small>}
               {(range > 0 || technique.cost > 0) && (
                 <small
                   className="sa-tactical-range"

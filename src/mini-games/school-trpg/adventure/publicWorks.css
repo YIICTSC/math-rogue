@@ -11,3 +11,5 @@
 @media(max-height:440px) and (min-width:480px){.sa-public-project{gap:.25rem;padding:.4rem}.sa-public-works p,.sa-public-project p{font-size:.79rem}.sa-public-stages li{padding:.18rem 0}}
 .sa-public-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.5rem;align-items:start;min-width:0}
 .sa-public-choice-single{min-width:0}
+
+.sa-civic-ledger{display:grid;gap:.25rem;min-width:0;padding:.4rem;border:1px solid #627671;border-radius:.35rem;font-size:.76rem;background:#16292d}.sa-civic-materials{display:flex;flex-wrap:wrap;gap:.25rem}.sa-civic-materials small{padding:.15rem .3rem;border-radius:.25rem;background:#29423d;overflow-wrap:anywhere}.sa-civic-materials small[data-short=true]{color:#ffe2b0;background:#594637}.sa-civic-materials small[data-saving="0"]{opacity:.8}

@@ -1,3 +1,4 @@
+import './frontier-webp.mjs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -63,7 +64,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 try{
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
-  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+  p.setDefaultTimeout(60000);p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
    if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{padding:8px;width:min(100%,850px);margin:auto}button{margin:3px;padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'});
    return existsSync(path)?r.fulfill({path}):r.abort();
@@ -92,7 +93,7 @@ try{
       const id=Number(await card.getAttribute('data-catalog-prop'));seen.add(id);
       const entry=registry.find(item=>item.id===id);assert.equal(Number(await card.getAttribute('data-catalog-cost')),entry.cost);assert.equal(await card.getAttribute('data-catalog-span'),entry.span.join('x'));
     }
-    await catalog.locator('[data-furniture-list] image').evaluateAll(imgs=>Promise.all(imgs.map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));
+    await catalog.locator('[data-furniture-list] image').evaluateAll(imgs=>Promise.all(imgs.map(async el=>{if(!el.href.baseVal.includes('/codex/webp/catalog/'))throw Error('full atlas used for tiny preview');const img=new Image();img.src=el.href.baseVal;await img.decode();if(Math.max(img.naturalWidth,img.naturalHeight)>384)throw Error('oversized preview');})));
     const next=catalog.locator('[data-furniture-page="next"]');if(!await next.count()||await next.isDisabled())break;
     await next.tap();await catalog.locator('[data-furniture-page-value="'+(page+1)+'"]').waitFor();
   }

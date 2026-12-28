@@ -15,7 +15,7 @@ export const MAX_ENERGY = 8;
 export const MATERIALS = ['soil', 'wood', 'stone', 'plank', 'seed', 'grain'] as const;
 export type Material = typeof MATERIALS[number];
 export type Stock = Record<Material, number>;
-export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven' | 'composter' | 'freightpost' | 'canteen' | 'ceramics'; readyAt?: number; fertilized?:true };
+export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout' | 'oven' | 'composter' | 'freightpost' | 'canteen' | 'ceramics'; readyAt?: number; fertilized?:true; watered?:true };
 export type OneBlock = {
   schema: 'frontier-one-block'; version: 6; id: string; revision: number; character: Character;
   time: number; energy: number; gathers: number; crops: number; stock: Stock; tiles: Record<string, Tile>;
@@ -26,6 +26,7 @@ export type OneBlock = {
   provisions?:{stored:number;baked:number;shared:number};
   bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[];staffed?:{day:number;batches:number;resident:ResidentId}};
   ceramics?:{builtAt:number;batches:number;startedDay?:number;readyAt?:number;stored:number;made:number;shipped:number;lastShipment?:{day:number;region:TravelRegion};pantry?:true};
+  cistern?:{builtAt:number;started:number;stored:number;used:number;lastDay?:number;readyAt?:number};
   canteen?:{builtAt:number;meals:number;shared:number;redeemed?:number;last?:{day:number;guests:ResidentId[];used:ResidentId[]}};
   compost?:{residue:number;stored:number;readyAt?:number;made:number;used:number};
   freight?:{sent:number;delivered:number;expanded?:true;pending?:{region:TravelRegion;readyAt:number;loads?:2}};
@@ -47,6 +48,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | {type:'freight-send';region:TravelRegion;loads?:1|2}
   | {type:'freight-expand'}
   | {type:'ceramics-start'|'ceramics-collect'|'ceramics-pantry'}
+  | {type:'cistern-build'|'cistern-start'|'cistern-collect'}
+  | {type:'water-garden';cell:string}
   | {type:'ceramics-sell';region:TravelRegion}
   | {type:'community-meal'}
   | {type:'bakery-open'}
@@ -109,6 +112,9 @@ export const mealServedToday=(s:OneBlock)=>s.canteen?.last?.day===islandDay(s);
 export const mealPrepaid=(s:OneBlock,id:ResidentId)=>s.canteen?.last?.day===islandDay(s)-1&&s.canteen.last.guests.includes(id)&&!s.canteen.last.used.includes(id);
 export const CERAMIC_TILES=24,CERAMIC_CAP=8,CERAMIC_HOURS=3;
 export const CERAMIC_RECIPE={soil:2,stone:1,wood:1} as const;
+export const CISTERN_COST={jars:2,boards:3,stone:2} as const;
+export const WATER_CAP=6,WATER_BATCH=3,WATER_HOURS=3;
+export const waterStartedToday=(s:OneBlock)=>s.cistern?.lastDay===islandDay(s);
 export const PANTRY_COST={jars:4,boards:2,hours:2} as const;
 export const CERAMIC_ORDERS:Record<TravelRegion,Partial<Stock>>={grove:{wood:4,grain:1},coast:{grain:3,seed:2},alpine:{stone:5,wood:1}};
 export const canBuildCeramics=(s:OneBlock)=>!!s.canteen?.meals&&(s.canteen.redeemed??s.canteen.last?.used.length??0)>0&&Object.keys(s.tiles).length>=CERAMIC_TILES;
@@ -123,10 +129,10 @@ export const RESIDUE_CAP=12,COMPOST_CAP=8,COMPOST_SEASON=4;
 export const canBuildComposter=(s:OneBlock)=>s.crops>=3&&s.market.known.includes('grove')&&s.residents.koharu?.joinedAt!==undefined&&hasHome(s,s.residents.koharu.bed)&&s.residents.koharu.workCount>0;
 export const freshCompost=()=>({residue:0,stored:0,made:0,used:0});
 function harvestResidue(s:OneBlock,tile:Tile):number{
-  const boosted=tile.fertilized===true;
+  const boosted=(tile.fertilized===true?2:0)+(tile.watered===true?1:0);
   if(s.compost)s.compost.residue=Math.min(RESIDUE_CAP,s.compost.residue+2);
-  delete tile.fertilized;
-  return boosted?2:0;
+  delete tile.fertilized;delete tile.watered;
+  return boosted;
 }
 // Freight is an independent asynchronous route, not a player expedition.
 // A paid shipment remains deliverable indefinitely, and waits when storage is full.
@@ -410,6 +416,27 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0);n.stock.grain--;n.energy=Math.min(MAX_ENERGY,s.energy+5);
       return note(n,['穀物を食べて元気になった。','A grain meal restored your energy.','こくもつを たべて げんきに なった。']);
     }
+    case 'cistern-build': {
+      if(s.cistern||!s.ceramics||!nearFixture(s,'ceramics')||s.ceramics.stored<CISTERN_COST.jars||s.stock.plank<CISTERN_COST.boards||s.stock.stone<CISTERN_COST.stone)return s;
+      const n=clone(s,1);n.ceramics!.stored-=CISTERN_COST.jars;n.stock.plank-=CISTERN_COST.boards;n.stock.stone-=CISTERN_COST.stone;
+      n.cistern={builtAt:n.time,started:0,stored:0,used:0};
+      return note(n,['雲水を集める水瓶を設置した。菜園の収穫を増やせる。','Installed a cloudwater cistern to improve garden yields.','くもみずの かめを おいた。さいえんの しゅうかくを ふやせる。']);
+    }
+    case 'cistern-start': {
+      const c=s.cistern;if(!c||!nearFixture(s,'ceramics')||c.readyAt!==undefined||waterStartedToday(s)||c.stored+WATER_BATCH>WATER_CAP||s.stock.stone<1)return s;
+      const n=clone(s,1);n.stock.stone--;n.cistern!.started++;n.cistern!.lastDay=islandDay(s);n.cistern!.readyAt=s.time+WATER_HOURS;
+      return note(n,['石材のろ過材を使い雲水を集め始めた。3時間後に3杯。','Started filtering cloudwater with one stone. Three measures in three hours.','いしで くもみずを あつめる。3じかんで 3はい。']);
+    }
+    case 'cistern-collect': {
+      const c=s.cistern;if(!c||!nearFixture(s,'ceramics')||c.readyAt===undefined||c.readyAt>s.time||c.stored+WATER_BATCH>WATER_CAP)return s;
+      const n=clone(s,1);delete n.cistern!.readyAt;n.cistern!.stored+=WATER_BATCH;
+      return note(n,['雲水3杯を水瓶に貯めた。','Stored three measures of cloudwater.','くもみずを 3はい ためた。']);
+    }
+    case 'water-garden':{
+      const tile=s.tiles[a.cell];if(!s.cistern?.stored||tile?.fixture!=='garden'||tile.readyAt===undefined||tile.readyAt<=s.time||tile.watered||!islandNear(s,s.player,a.cell))return s;
+      const n=clone(s,1);n.cistern!.stored--;n.cistern!.used++;n.tiles[a.cell].watered=true;
+      return note(n,['雲水を1杯与えた。次の収穫に穀物+1。','Used one measure of cloudwater. Next harvest yields one extra grain.','くもみずを 1はい。つぎの しゅうかくで こくもつ+1。']);
+    }
     case 'ceramics-start': {
       const c=s.ceramics;
       if(!c||!nearFixture(s,'ceramics')||c.readyAt!==undefined||ceramicStartedToday(s)||!canAfford(s,CERAMIC_RECIPE)||c.stored+2>CERAMIC_CAP)return s;
@@ -549,7 +576,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
     case 'harvest': {
       const tile=s.tiles[a.cell];
       if(!tile||tile.fixture!=='garden'||tile.readyAt===undefined||tile.readyAt>s.time||!islandNear(s,s.player,a.cell))return s;
-      const n=clone(s,1);delete n.tiles[a.cell].readyAt;const bonus=harvestResidue(n,n.tiles[a.cell]);gain(n,{grain:3+bonus,seed:2});n.crops++;return note(n,bonus?['堆肥のおかげで穀物5つと種2つを収穫した！','Fertilizer yielded five grain and two seeds!','たいひで こくもつ5つと たね2つを とった！']:s.crops===0?['初収穫！さらに広い島づくりが解禁された。','First harvest! The full island area is now unlocked.','はつしゅうかく！もっと ひろい しまを つくれる。']:['穀物三つと種二つを収穫した。','Harvested three grain and two seeds.','こくもつ3つと たね2つを しゅうかくした。']);
+      const n=clone(s,1);delete n.tiles[a.cell].readyAt;const bonus=harvestResidue(n,n.tiles[a.cell]);gain(n,{grain:3+bonus,seed:2});n.crops++;return note(n,bonus===2?['堆肥のおかげで穀物5つと種2つを収穫した！','Fertilizer yielded five grain and two seeds!','たいひで こくもつ5つと たね2つを とった！']:bonus?[`育て方の工夫で穀物${3+bonus}つと種2つを収穫した！`,`Garden care yielded ${3+bonus} grain and two seeds!`,`こくもつ${3+bonus}つと たね2つを とった！`]:s.crops===0?['初収穫！さらに広い島づくりが解禁された。','First harvest! The full island area is now unlocked.','はつしゅうかく！もっと ひろい しまを つくれる。']:['穀物三つと種二つを収穫した。','Harvested three grain and two seeds.','こくもつ3つと たね2つを しゅうかくした。']);
     }
   }
   return s;
@@ -566,7 +593,7 @@ function completeResidentJob(s:OneBlock,a:Extract<IslandAction,{type:'commission
       }else if(a.job==='boards'){
         if(a.id!=='sora'||!hasFixture(s,'workbench')||!s.stock.wood||s.stock.plank+(hasHome(s,r.bed)?3:2)>stockLimit(s))return s;
       }else if(a.id!=='koharu'||tile?.fixture!=='garden'||(a.job==='plant'?(tile.readyAt!==undefined||!s.stock.seed):(tile.readyAt===undefined||tile.readyAt>s.time)))return s;
-      if(automatic&&a.job==='harvest'&&(s.stock.grain+4+(tile?.fertilized?2:0)-Number(!prepaid&&!a.provision)>stockLimit(s)||s.stock.seed+2>stockLimit(s)))return s;
+      if(automatic&&a.job==='harvest'&&(s.stock.grain+4+(tile?.fertilized?2:0)+(tile?.watered?1:0)-Number(!prepaid&&!a.provision)>stockLimit(s)||s.stock.seed+2>stockLimit(s)))return s;
       const n=clone(s,0),resident=n.residents[a.id]!;resident.workDay=day;resident.workCount++;if(automatic)resident.automaticDay=day;if(prepaid){n.canteen!.redeemed=(s.canteen!.redeemed??s.canteen!.last!.used.length)+1;n.canteen!.last!.used.push(a.id);}else if(a.provision===true){n.provisions!.stored--;n.provisions!.shared++;}else n.stock.grain--;
       if(a.job==='bake'){
         spend(n,PROVISION_RECIPE);n.provisions!.stored+=3;n.provisions!.baked+=3;
@@ -588,7 +615,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   const tiles=Object.entries(s.tiles);
   if(tiles.length>289||tiles.some(([c,t])=>!bounded(c)||!t||!['soil','plank'].includes(t.surface)||
       (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven','composter','freightpost','canteen','ceramics'].includes(t.fixture))||
-      (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))||(t.fertilized!==undefined&&(t.fixture!=='garden'||t.fertilized!==true||!s.compost))))return false;
+      (t.readyAt!==undefined&&(t.fixture!=='garden'||!int(t.readyAt,0,s.time+4)))||(t.fertilized!==undefined&&(t.fixture!=='garden'||t.fertilized!==true||!s.compost))||(t.watered!==undefined&&(t.fixture!=='garden'||t.watered!==true||t.readyAt===undefined||!s.cistern))))return false;
   if(['workbench','chest','skyshop','dock','lookout','oven','composter','freightpost','canteen','ceramics'].some(f=>tiles.filter(([,t])=>t.fixture===f).length>1))return false;
   if(!s.residents||Array.isArray(s.residents)||typeof s.residents!=='object')return false;
   const reservedBeds=new Set<string>();
@@ -651,11 +678,19 @@ export function validOneBlock(value: unknown): value is OneBlock {
     if(!c||Array.isArray(c)||!s.canteen?.meals||(s.canteen.redeemed??s.canteen.last?.used.length??0)<1||Object.keys(s.tiles).length<CERAMIC_TILES||!int(c.builtAt,s.canteen.builtAt,s.time)||
        !int(c.batches,0,islandDay(s)-Math.floor(c.builtAt/24))||!int(c.stored,0,CERAMIC_CAP)||!int(c.made)||
        c.made!==2*(c.batches-Number(c.readyAt!==undefined))||!int(c.shipped,0,islandDay(s)-Math.floor(c.builtAt/24))||
-       c.stored+2*c.shipped+(c.pantry?PANTRY_COST.jars:0)!==c.made||(c.pantry!==undefined&&c.pantry!==true)||
+       c.stored+2*c.shipped+(c.pantry?PANTRY_COST.jars:0)+(s.cistern?CISTERN_COST.jars:0)!==c.made||(c.pantry!==undefined&&c.pantry!==true)||
        (c.batches===0)!==(c.startedDay===undefined)||(c.shipped===0)!==(c.lastShipment===undefined)||
        (c.startedDay!==undefined&&!int(c.startedDay,Math.floor(c.builtAt/24)+c.batches,islandDay(s)))||
        (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+CERAMIC_HOURS,s.time+CERAMIC_HOURS-1)||Math.floor((c.readyAt-CERAMIC_HOURS)/24)+1!==c.startedDay||c.stored+2>CERAMIC_CAP)))return false;
     if(c.shipped){const r=c.lastShipment;if(!r||!int(r.day,Math.floor(c.builtAt/24)+c.shipped,islandDay(s))||!TRAVEL_REGIONS.includes(r.region)||!s.market.known.includes(r.region))return false;}
+  }
+  if(s.cistern!==undefined){
+    const c=s.cistern;
+    if(!c||Array.isArray(c)||!s.ceramics||!int(c.builtAt,s.ceramics.builtAt,s.time)||!int(c.started,0,islandDay(s)-Math.floor(c.builtAt/24))||
+      !int(c.stored,0,WATER_CAP)||!int(c.used)||c.stored+c.used!==WATER_BATCH*(c.started-Number(c.readyAt!==undefined))||
+      tiles.filter(([,t])=>t.watered).length>c.used||(c.started===0)!==(c.lastDay===undefined)||
+      (c.lastDay!==undefined&&!int(c.lastDay,Math.floor(c.builtAt/24)+c.started,islandDay(s)))||
+      (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+WATER_HOURS,s.time+WATER_HOURS-1)||Math.floor((c.readyAt-WATER_HOURS)/24)+1!==c.lastDay||c.stored+WATER_BATCH>WATER_CAP)))return false;
   }
   if(hasFixture(s,'composter')!==Boolean(s.compost))return false;
   if(s.compost!==undefined&&(!s.compost||typeof s.compost!=='object'||Array.isArray(s.compost)||!int(s.compost.residue,0,RESIDUE_CAP)||!int(s.compost.stored,0,COMPOST_CAP)||!int(s.compost.made)||s.compost.made%2!==0||!int(s.compost.used)||s.compost.stored+s.compost.used!==s.compost.made||tiles.filter(([,t])=>t.fertilized).length>s.compost.used||(s.compost.readyAt!==undefined&&(!int(s.compost.readyAt,8,s.time+COMPOST_SEASON)||s.compost.stored+2>COMPOST_CAP))))return false;

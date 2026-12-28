@@ -31,9 +31,17 @@
 - 学者：本物の新規作成 → 学習 → 海岸調査・報告 → B1刻印史解読・水門操作・実保存。4画面（統合追試中）。
 - 職人／建築家志向の複合実証：本物新規Gearwright → 学習 → 労働/採集/購入 → 実住居/矩形床・Undo/Redo/歩行 → 鍛冶・装備威力2→3 → 正確な途中/最終保存復帰、4画面。 [床施工](views/wave19-artisan/artisan-floor-1200x850.jpg)・[装備効果](views/wave19-artisan/artisan-power-390x844.jpg)。
 - 魔法志向Relic Scholarの通常新規から実学習・採集・弱点研究・魔法撃破・戦闘途中と最終保存を4画面実証。[実魔法](views/wave20-magic/magic-cast-1200x850.jpg)。
-- 残る調教師・街の経営者の通常新規からの中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。
+- 調教師・街の経営志向の通常新規短期ルートを第21弾で追加したが、全10志向の中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。
 
 ## 第二十弾の追加実画面
 - 9×9建築 [全景](views/large-yard-1200.png)・[追従拡大](views/large-zoom-390.png)：実購入、旧セルを保った増築、操作・保存。
 - 11×11雲上稜線 [全景](views/skyreach-overview-1200.jpg)・[橋の架設](views/skyreach-bridge-390.jpg)・[観測](views/skyreach-observatory-1200.jpg)：独立地域の合法経路、天候景観と資材、観測と再訪保存。通常新規からの同地域全通しとは区別。
 - [公共事業](views/public-works-1200.jpg)・[陶工房](views/one-block-ceramics-firing-1200x850.jpg)：住民と実資源による継続経営。公開処理は別途記録。
+
+## 第二十一弾の追加実画面（担当試験合格、親統合を確認中）
+- [氷河全景](views/glacier-overview-1200.jpg)・[風除け](views/glacier-windbreak-390.jpg)・[寒冷](views/glacier-cold-568.jpg)：実温度・採集と復帰。
+- [温室](views/greenhouse-yard-1200.jpg)・[霜の週の作物](views/greenhouse-crops-390.jpg)：屋根/窓/水場/通路のある室内と実播種・収穫。
+- [公共事業資材帳](views/wave21-civic/manager-ledger-planning-1200x850.jpg)：本物の新規から公共事業の費用・建設・翌日の実購入まで。
+- [雲水設備](views/one-block-cloudwater-filter-1200x850.jpg)・[給水した畑](views/one-block-cloudwater-garden-390x844.jpg)：実資材・保存・給水で収穫増加。
+
+- [魔物の勧誘](views/wave21-tamer/tamer-recruit-1200x850.jpg)・[世話](views/wave21-tamer/tamer-care-390x844.jpg)・[実戦](views/wave21-tamer/tamer-trained-battle-1200x850.jpg)：本物の新規Lantern Envoyから澄み水を使う勧誘、2日/弁当2の育成、実戦、保存復帰。先行全4成功後の最終版を親で再追試。

@@ -298,6 +298,7 @@ export type Action =
   | import('./publicWorks').PublicProjectAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
+  | { type: 'creature-care'; id: string; revision: number }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
   | { type: 'yard-floor-area'; from:number; to:number; material:number; revision:number }
   | { type: 'plot'; cell:number; piece:number|null }

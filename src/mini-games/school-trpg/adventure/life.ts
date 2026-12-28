@@ -399,6 +399,28 @@ export function residentStory(s: Adventure, resident: Resident) {
   return BOND_STORIES[resident.role][index];
 }
 
+/** A real meal and training hour for a recruited travelling creature. */
+export function creatureCareReady(s: Adventure, id: string) {
+  const friend=s.friends[id];
+  return Boolean(friend?.creature!==undefined && s.followers.includes(id) &&
+    (friend.memories??0)<2 && friend.bondDay!==dayAt(s.time) &&
+    s.goods.ration>0 && !s.delve && !s.regionExpedition && !s.surfaceTrip &&
+    !s.landmarkTrail && !s.ecologyTrail && !s.travelerTrail && !s.shelterTrail &&
+    !s.journey.expedition && s.fallenAt===null);
+}
+
+function careCreature(s:Adventure, action:Extract<Action,{type:'creature-care'}>){
+  if(action.revision!==s.revision || !creatureCareReady(s,action.id))return false;
+  const friend=s.friends[action.id];
+  s.goods.ration--;
+  friend.bondDay=dayAt(s.time);
+  friend.memories=(friend.memories??0)+1;
+  friend.trust=Math.min(8,friend.trust+1);
+  note(s,['仲間の魔物に食事を分け、連携を練習した。思い出＋1・親しさ＋1','Shared a meal and practiced with your creature. Memory +1 · Trust +1','なかまの まものと しょくじと れんしゅう。おもいで＋1・したしさ＋1'],'good');
+  advance(s,2);
+  return true;
+}
+
 function resolveBond(s: Adventure, action: Extract<Action, { type: 'bond' }>) {
   const resident = residentsAt(s.location).find((person) => person.id === action.id);
   if (!resident || (!s.followers.includes(resident.id) && !residentPresent(resident, s.time))) return false;
@@ -1217,6 +1239,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'creature-care':
+      return careCreature(s,action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
     case 'public-project':

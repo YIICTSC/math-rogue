@@ -1,3 +1,5 @@
+import { creatureCareReady } from './life';
+import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
 import {marketPublicSaving} from './life';
 import CommunityCoopPanel from './CommunityCoopPanel';
@@ -592,7 +594,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
   onClick={()=>visitResident(p)}
   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();visitResident(p)}}}>
   <title>{t(p.resident.name)}</title><ellipse rx={17} ry={6} fill="#0a272388" stroke={p.follower?'#a4e3e9':'#ead9aa'} strokeWidth={p.follower?2:.7}/>
-  <QuarterResidentSvg role={p.resident.role} direction={p.x<240?0:1} carrier={71}/>
+  {s.friends[p.resident.id]?.creature!==undefined?<QuarterCreatureSvg template={FOES[s.friends[p.resident.id].creature!]} carrier={71}/>:<QuarterResidentSvg role={p.resident.role} direction={p.x<240?0:1} carrier={71}/>}
   <rect x={-19} y={-67} width={38} height={71} fill="transparent"/>
   {p.follower&&<circle cy={-55} r={3.5} fill="#a4e3e9" stroke="#183e3a"/>}
  </g>;
@@ -2306,6 +2308,12 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                         </select>
                       </label>
                     </div>
+                    {s.friends[id].creature!==undefined&&<section className="sa-memory" data-creature-care={id}>
+                      <div className="sa-section-row" style={{justifyContent:"flex-start",gap:8}}><img src={art(creatureArt(FOES[s.friends[id].creature!]))} alt="" style={{display:"block",width:64,height:64,flex:"0 0 64px",objectFit:"contain",borderRadius:6}}/><strong style={{minWidth:0,overflowWrap:"anywhere"}}>{t(['魔物の世話','Creature care','まものの せわ'])} · {t(['親しさ','Trust','したしさ'])} {s.friends[id].trust}/8 · {t(['思い出','Memories','おもいで'])} {s.friends[id].memories??0}/2</strong></div>
+                      <p>{t(['食事を分けて一緒に練習すると、次の戦闘に向け最大HPが増え、親しさに応じて力も育ちます。','Share a meal and practice to increase maximum HP and eventually power in future battles.','しょくじを わけて れんしゅうすると、つぎの せんとうで HPと ちからが そだちます。'])}</p>
+                      <small>HP {companionParameters(s,id,member.role).max} · {t(['力','Power','ちから'])} {companionParameters(s,id,member.role).power}</small>
+                      <button type="button" disabled={!creatureCareReady(s,id)} onClick={()=>send({type:'creature-care',id,revision:s.revision})}>{(s.friends[id].memories??0)>=2?t(['練習完了','Training complete','れんしゅう かんりょう']):s.friends[id].bondDay===dayAt(s.time)?t(['今日は練習済み','Practiced today','きょうは れんしゅうずみ']):t(['食事と練習','Meal and practice','しょくじと れんしゅう'])+' · '+t(GOODS.ration.name)+' ×1 · 2h'}</button>
+                    </section>}
                     {s.frontier.orders[id]==='escort'&&<small className="sa-hint" data-escort-hint={id}>{t(ESCORT_HINT)}</small>}
                   </div>
                 )

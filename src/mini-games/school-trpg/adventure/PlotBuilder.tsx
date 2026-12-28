@@ -43,7 +43,7 @@ const areaReasons:Record<FloorAreaIssue,Text>={
  wall:['壁や扉に接する区画を含んでいます','Includes plots touching walls or doors','かべや とびらに つながっているよ'],
  materials:['材料が足りません','Not enough materials','ざいりょうが たりないよ'],
 };
-const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい'],dining:['食堂','Dining room','しょくどう']};
+const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい'],dining:['食堂','Dining room','しょくどう'],greenhouse:['温室','Greenhouse','おんしつ']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
  useEffect(()=>{setName(settings.name);setPurpose(settings.purpose);setRoof(settings.roof);},[id,settings.name,settings.purpose,settings.roof]);
@@ -54,6 +54,7 @@ function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['部屋の名前','Room name','へやの なまえ'])}<input data-room-name="" value={name} onChange={e=>setName(e.target.value)} maxLength={24} style={{width:200,maxWidth:'100%'}}/></label>
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['用途','Room purpose','へやの つかいみち'])}<select data-room-purpose="" value={purpose} onChange={e=>setPurpose(e.target.value as RoomUse)}>{ROOM_USES.map(use=><option key={use} value={use}>{t(roomUses[use])}</option>)}</select></label>
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['屋根の素材','Roof finish','やねの そざい'])}<select data-room-roof="" value={roof} onChange={e=>setRoof(e.target.value==='auto'?'auto':Number(e.target.value) as RoomRoof)}><option value="auto">{t(['壁に合わせる','Match walls','かべと おなじ'])}</option>{materials.map((m,i)=><option key={i} value={i}>{t(m)}</option>)}</select></label>
+   {purpose==='greenhouse'&&<small style={{flexBasis:'100%'}}>{t(['温室は外向きの窓、閉じた扉、屋根と水場が必要です。霜の週の栽培が8時間早くなります。','A greenhouse needs an exterior window, closed doors, roof and water source. Frost-week crops grow 8 hours sooner.','おんしつは そとの まど、しまった とびら、やねと みずばが ひつよう。しもの しゅうは 8じかん はやく そだつよ。'])}</small>}
    <button type="button" data-room-save="" disabled={!changed} onClick={()=>send({type:'yard-room',room:id,name,purpose,roof})}>{t(['部屋設定を保存','Save room settings','へやの せっていを きめる'])}</button>
    <small style={{flexBasis:'100%'}}>{t(['用途を決めて家具を置くと住まいでの暮らしや収納に役立ちます。部屋の境界が変わると設定は解除されます。','Purpose and suitable furniture enable household life and storage. Changing the room boundaries resets its settings.','へやの つかいみちと かぐで くらしや しゅうのうに やくだつよ。さかいが かわると せっていは もどるよ。'])}</small>
   </div>
@@ -65,7 +66,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const {tray,stall,recipes}=gardenFacilities(s);
  const plantedCells=cropCells(home);
  const gardenCropFacilities=cropFacilities(home);
- const showCrops=gardenCropFacilities.beds.length>0||gardenCropFacilities.berries.length>0||!!home.crops?.length;
+ const showCrops=gardenCropFacilities.beds.length>0||gardenCropFacilities.berries.length>0||!!home.crops?.length||Object.values(home.roomSettings??{}).some(r=>r.purpose==='greenhouse');
  const editHistory=yardHistoryStatus(s);
  const shifts=recipes.length?courierShifts(s):[];
  const ripe=nextHarvest(s);
