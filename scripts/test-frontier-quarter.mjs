@@ -41,7 +41,7 @@ const p=await browser.newPage({hasTouch:true,isMobile:true});
 await p.route('**/*',r=>{
  const file=new URL(r.request().url()).pathname;
  if(file==='/sprites/school-adventure/future.webp')return r.fulfill({path:'public/sprites/school-adventure/f20.webp',contentType:'image/webp'});
- if(file==='/sprites/frontier-quarter/joins.png'||file==='/sprites/frontier-quarter/masonry.png')return r.fulfill({path:'public'+file,contentType:'image/png'});
+ if(file==='/sprites/frontier-quarter/codex/webp/joins.webp'||file==='/sprites/frontier-quarter/codex/webp/masonry.webp')return r.fulfill({path:'public'+file,contentType:'image/webp'});
  if(/^\/sprites\/(frontier-quarter|school-adventure)\/\w+\.webp$/.test(file))
    return r.fulfill({path:'public'+file,contentType:'image/webp'});
  return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><main style="max-width:720px;margin:auto"></main>'});

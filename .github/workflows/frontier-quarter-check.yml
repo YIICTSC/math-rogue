@@ -6,6 +6,7 @@ on:
       - 'src/mini-games/school-trpg/adventure/**'
       - 'public/sprites/frontier-quarter/**'
       - 'scripts/test-frontier-*.mjs'
+      - 'scripts/frontier-webp.mjs'
       - '.github/workflows/frontier-quarter-check.yml'
 permissions:
   contents: read
@@ -22,7 +23,7 @@ jobs:
           sparse-checkout: scripts
       - uses: actions/checkout@v4
         with:
-          ref: 02de2a8b0fa1c106524c69849cf90f25f0346e4f
+          ref: c298357b5bf2a799d2eaf331625bacc7d9b0adca
           path: incoming
           persist-credentials: false
           sparse-checkout: |

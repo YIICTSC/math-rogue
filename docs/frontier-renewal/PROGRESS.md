@@ -201,3 +201,5 @@ CI 52152798341 で4画面の台所往復とWeb・serverビルド成功。Frontie
 
 ## 配信用WebP
 node scripts/frontier-webp.mjs で登録済み装飾・街・地形等を原寸の可逆WebPへ変換し、全画素のアルファと透明でない部分のRGBAを照合。生成先は public/sprites/frontier-quarter/codex/webp/。pnpm dev、各版のprebuild、探索テストで自動生成。原画と台帳は維持。直接viteを呼ぶ場合は先に変換する。配布物の原画除外は別途確認。
+
+わたあめ側 c298357b5bf2a799d2eaf331625bacc7d9b0adca の verification/webp-20261228.md に従い派生画像はGitへ追加せず、配信はsharpを維持。CI 52189755645で74枚100538521→72932612 B、庭4画面通過。壁のテスト用配信がPNG固定だったためWebPへ追従。新着69〜75は登録前に方向確認。
