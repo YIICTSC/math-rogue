@@ -90,3 +90,9 @@ jobs:
       - run: node scripts/test-frontier-one-block-defense.mjs
       - run: node scripts/test-frontier-quarter-tactics.mjs
       - run: node scripts/test-frontier-yard-history.mjs
+      - run: node scripts/test-frontier-travelers.mjs
+      - run: node scripts/test-frontier-artisan-orders.mjs
+      - run: node scripts/test-frontier-one-block-market.mjs
+      - run: node scripts/test-frontier-yard-expansion.mjs
+      - run: node scripts/test-frontier-guardians.mjs
+      - run: node scripts/test-frontier-yard-hen-art.mjs

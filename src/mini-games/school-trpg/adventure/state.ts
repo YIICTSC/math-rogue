@@ -102,6 +102,7 @@ export type Garden = {
   planted: number[];
   apiary?: import('./apiary').ApiaryCycle;
   hens?: import('./livestock').Hens;
+  artisanOrder?: import('./artisanOrders').ArtisanProgress;
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
 export type Friend = {
@@ -213,6 +214,7 @@ export type Adventure = {
   surfaceClears?: Record<string, number>;
   landmarkTrail?: import('./landmarks').LandmarkTrail;
   ecologyTrail?: import('./ecology').EcologyTrail;
+  travelerTrail?: import('./traveler').TravelerTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
   goals: Array<{ id: string; text: string; complete: boolean }>;
@@ -275,12 +277,14 @@ export type Action =
   | { type: 'terrain'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').TerrainMode }
   | { type: 'water'; cell:number; radius:import('./plot').TerrainRadius; mode:import('./plot').WaterMode }
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
+  | { type: 'yard-expand' }
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
   | { type: 'craft'; recipe: Good | Slot; worker?: string }
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
+  | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal' }
@@ -301,6 +305,8 @@ export type Action =
   | { type: 'leave-landmark' }
   | import('./ecology').EcologyAction
   | { type: 'leave-ecology' }
+  | import('./traveler').TravelerAction
+  | { type: 'leave-traveler' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
   | { type: 'feature'; verb: DungeonVerb; symbol?: number }

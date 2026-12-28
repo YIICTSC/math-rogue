@@ -28,6 +28,8 @@ import { formParty } from './party';
 import { art, type Local, type Send } from './ui';
 import { tacticalCellForecast, visibleFoeForecast, tacticalTargetForecast } from './combatForecast';
 import { QuarterTacticalLayer, TacticalForecastControl, TacticalForecastSummary, sightText, type TacticalOverlay } from './QuarterTacticalForecast';
+import { GuardianTell, GuardianDangerLayer } from './GuardianTelegraph';
+import { guardianSignature } from './guardianSignatures';
 
 type Props = {
   s: Adventure;
@@ -270,6 +272,7 @@ export function TacticalView({
       >
         <QuarterBattleGround frame={frame} cells={visibleCells} floor={floor} biome={townAt(s.location).biome}
           terrain={cell=>terrainAt(s,cell,d.floor,floor)} actors={actors} surface={surface} blocked={blocked}/>
+        <GuardianDangerLayer s={s} floor={floor} cells={visibleCells} frame={frame} busy={busy}/>
         <QuarterTacticalLayer s={s} t={t} floor={floor} mode={mode} target={target} frame={frame} cells={visibleCells} foes={forecastFoes} inspected={inspected} busy={busy}/>
         {visibleCells.filter(cell=>isInCamera(frame,cell)).map(cell => {
           const open = floor.open.has(cell);
@@ -383,6 +386,7 @@ export function TacticalView({
               data-foe={unit >= 0 || undefined}
               data-battle-foe={shown>=0?shown:undefined}
               data-foe-template={shown>=0?battle.enemies[shown].template:undefined}
+              data-guardian-signature={unit>=0&&!!guardianSignature(battle,battle.enemies[unit],foeIntent(battle,battle.enemies[unit]))||undefined}
               data-tactical-ally={ally?.id}
               data-acting={active !== undefined ? cue?.revision : undefined}
               data-motion={motion >= 0 ? cue?.revision : undefined}
@@ -418,7 +422,7 @@ export function TacticalView({
         })}
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
-      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
+      <div className="sa-quarter-combat-caption"><GuardianTell s={s} t={t} target={target}/><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t}/><small>{t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}</small></div>
     </section>
   );
 }
@@ -476,7 +480,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         const template=FOES[enemy.template],name=t(enemy.epithets??template.name);
         const hurt=cue?.events.findIndex(e=>e.to.side==='foe'&&e.to.index===index&&e.outcome==='hit')??-1;
         return <button className="sa-foe sa-quarter-auto-unit" key={index} type="button" disabled={down}
-          data-quarter-actor data-foe data-battle-foe={index} data-foe-template={enemy.template} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
+          data-quarter-actor data-foe data-battle-foe={index} data-foe-template={enemy.template} data-guardian-signature={!!guardianSignature(battle,enemy,foeIntent(battle,enemy))||undefined} data-tile={foe[index]} data-down={down||undefined} data-hurt={hurt>=0?cue?.revision:undefined}
           aria-label={name+' · HP '+enemy.hp+'/'+enemy.max} title={name+' · '+t(enemy.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[foeIntent(battle,enemy)])}
           aria-pressed={index===target} onClick={()=>{select(index);camera.lookAt();}}
           style={{...quarterCombatStyle(frame,foe[index],true),'--hit-delay':battleCueDelay(cue,hurt)+110+'ms'} as React.CSSProperties}>
@@ -488,7 +492,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
       })}
       {cue&&<BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={anchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion}/>}
     </div>
-    <div className="sa-quarter-combat-caption"><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
+    <div className="sa-quarter-combat-caption"><GuardianTell s={s} t={t} target={target}/><CombatPartyStatus s={s} t={t}/><small>{t(['自動戦闘：位置・射程・地形の判定なし','Auto combat: positions, range and terrain are visual only','じどうせんとう：いち・しゃてい・ちけいは えんしゅつ'])}</small></div>
   </section>;
 }
 

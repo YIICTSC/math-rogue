@@ -33,7 +33,7 @@ export type Journey = {
   expedition: Expedition | null;
   relic: Biome | null;
   formation: Formation;
-  bestiary: Record<string, { encounters: number; victories: number; accords: number }>;
+  bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
   tasted: MealId[];
   meal: { id: MealId; until: number } | null;
@@ -83,7 +83,9 @@ export function validJourney(
       entry && integer(entry.clears, 1) && integer(entry.best, 1, EXPEDITION_MAX_RANK)) &&
     Object.entries(journey.bestiary).every(([key, entry]) => /^\d+$/.test(key) && integer(Number(key), 0, FOES.length - 1) &&
       entry && integer(entry.encounters) && integer(entry.victories) && integer(entry.accords) &&
-      entry.victories + entry.accords <= entry.encounters) &&
+      entry.victories + entry.accords <= entry.encounters &&
+      (entry.signatureSeen===undefined||integer(entry.signatureSeen)) &&
+      (entry.signatureCounters===undefined||(integer(entry.signatureCounters)&&entry.signatureCounters<=(entry.signatureSeen??0)))) &&
     Object.entries(journey.meals).every(([key, value]) => Object.hasOwn(MEALS, key) && integer(value, 0, 20)) &&
     new Set(journey.tasted).size === journey.tasted.length &&
     journey.tasted.every((id) => Object.hasOwn(MEALS, id)) &&

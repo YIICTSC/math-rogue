@@ -9,6 +9,7 @@ import { MEAL_IDS, mealRecipe } from './provisions';
 import type { Adventure } from './state';
 import { realmName, townAt } from './world';
 import { art, type Local, type Send } from './ui';
+import { guardianProfile } from './guardianSignatures';
 
 type PanelProps = { s: Adventure; t: Local; send: Send };
 type BoardProps = PanelProps & { showMap: () => void; showLife: () => void };
@@ -204,6 +205,7 @@ export function JourneyCollection({ s, send, t }: PanelProps) {
                     <strong>{t(creature.name)}</strong>
                     <small>{t(['遭遇', 'Encounters', 'そうぐう'])} {record.encounters} · {t(['勝利', 'Victories', 'しょうり'])} {record.victories} · {t(['和解', 'Accords', 'わかい'])} {record.accords}</small>
                     <small>{t(['弱点', 'Weakness', 'じゃくてん'])} {t(damageNames[creature.weak])} · {t(['耐性', 'Resistance', 'たいせい'])} {t(damageNames[creature.resist])}</small>
+                    {guardianProfile(index)&&<small data-guardian-bestiary={index}><strong>{t(guardianProfile(index)!.name)}</strong> · {t(['構えを観察','Tells seen','かまえを みた'])} {record.signatureSeen??0} · {t(['攻略','Counters','こうりゃく'])} {record.signatureCounters??0}{record.signatureCounters?' ✓':''}<br/>{t(guardianProfile(index)!.hint)}</small>}
                   </span>
                 ) : <span>{t(['未遭遇', 'Unseen', 'みそうぐう'])}</span>}
               </article>

@@ -5,13 +5,14 @@ import type {Address} from './world';
 import type {Adventure} from './state';
 import type {Text} from './content';
 
-export const FACILITIES=['stall','delivery','harvest','workshop','apiary','livestock'] as const;
+export const FACILITIES=['stall','delivery','harvest','workshop','apiary','livestock','artisan'] as const;
 export type Facility=typeof FACILITIES[number];
 export type FacilityAccount={jobs:number;units:number;gross:number;fees:number;delegated:number};
 export type TownFacilityLedger=Partial<Record<Facility,FacilityAccount>>;
 export type FacilityLedger=Record<string,TownFacilityLedger>;
 
 export const FACILITY_NAMES:Record<Facility,Text>={
+ artisan:['工房特注','Artisan commissions','こうぼう とくちゅう'],
  stall:['露店販売','Stall sales','ろてん はんばい'],
  delivery:['地域納品','Local deliveries','ちいき のうひん'],
  harvest:['庭の収穫','Garden harvest','にわの しゅうかく'],
@@ -50,6 +51,7 @@ export function validFacilityLedger(value:unknown,known:Record<string,Address>){
    if(!(FACILITIES as readonly string[]).includes(category)||!row||typeof row!=='object'||Array.isArray(row))return false;
    const r=row as FacilityAccount;
    if(![r.jobs,r.units,r.gross,r.fees,r.delegated].every(integer)||r.jobs===0||r.units<r.jobs||r.delegated>r.jobs||r.fees!==r.delegated)return false;
+   if(category==='artisan')return r.units===r.jobs&&r.gross>=r.units;
    if(category==='stall')return r.units===r.jobs&&r.gross>=r.units;
    if(category==='delivery')return r.units<=2*r.jobs&&r.gross>=r.units;
    if(category==='apiary'||category==='livestock')return r.gross===0&&r.units<=r.jobs*(category==='apiary'?2:3);

@@ -1,0 +1,46 @@
+import React from 'react';
+import { Shield, Sparkles } from 'lucide-react';
+import { INTENTS } from './content';
+import { guardianPattern, guardianProfile, guardianSignature } from './guardianSignatures';
+import { actionPosition, enemyCanHit } from './fieldTactics';
+import { visibleFoeForecast } from './combatForecast';
+import { glancingSight } from './frontierWorld';
+import { project } from './quarter';
+import type { QuarterCombatFrame } from './quarterCombat';
+import type { Adventure } from './state';
+import type { Local } from './ui';
+import type { Floor } from './world';
+
+export function GuardianTell({s,t,target=0}:{s:Adventure;t:Local;target?:number}){
+ const d=s.delve,b=d?.encounter,e=b?.enemies[target];
+ if(!b?.guardian||!e||e.hp<=0)return null;
+ const profile=guardianProfile(e.template);
+ if(!profile)return null;
+ const {current,next,upcoming}=guardianPattern(b,e);
+ const active=!!guardianSignature(b,e,current);
+ const seen=s.journey.bestiary[e.template]?.signatureSeen??0,counters=s.journey.bestiary[e.template]?.signatureCounters??0;
+ const until=upcoming.indexOf(profile.intent);
+ return <div className="sa-guardian-tell" role="status" data-guardian-tell={e.template} data-guardian-active={active}
+   data-guardian-current={current} data-guardian-next={next} data-guardian-seen={seen} data-guardian-counters={counters}>
+  <span className="sa-guardian-tell-title"><Shield size={14}/><strong>{t(profile.name)}</strong><b>{active?t(['発動の構え','Signature ready','はつどうの かまえ']):t(['あと','In','あと'])+' '+until+' '+t(['手番','turns','てばん'])}</b></span>
+  <span>{t(['今','Now','いま'])}: {t(e.stagger?['ひるみ','Staggered','ひるみ']:INTENTS[current])} · {t(['次','Next','つぎ'])}: {t(INTENTS[next])}</span>
+  <span className="sa-guardian-counter-hint">{t(profile.hint)}<small data-guardian-mastery={counters>0}>{counters>0?<>{' · '}{t(['攻略記録','Counters','こうりゃく'])} {counters}</>:<> · <Sparkles size={11}/>{t(['初攻略でひらめき+1','First counter: +1 Inspiration','はつこうりゃくで ひらめき+1'])}</>}</small></span>
+ </div>;
+}
+
+export function GuardianDangerLayer({s,floor,cells,frame,busy}:{s:Adventure;floor:Floor;cells:readonly number[];frame:QuarterCombatFrame;busy?:boolean}){
+ const b=s.delve?.encounter;
+ if(!b?.guardian||!b.tactics||busy)return null;
+ const from=actionPosition(s);
+ const threats=visibleFoeForecast(s,floor).flatMap(v=>!v.idle&&guardianSignature(b,b.enemies[v.index],v.intent)?[{i:v.index,intent:v.intent}]:[]);
+ if(!threats.length)return null;
+ const visible=cells.filter(cell=>glancingSight(floor,from,cell,6));
+ return <svg className="sa-guardian-ground-warning" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')}
+  preserveAspectRatio="none" aria-hidden="true" data-guardian-warning>
+  {visible.filter(cell=>threats.some(v=>enemyCanHit(b,v.i,v.intent,cell,floor))).map(cell=>{
+    const {x,y}=project(cell);
+    return <path key={cell} data-guardian-danger-cell={cell} d={`M${x-42} ${y}L${x} ${y-21}L${x+42} ${y}L${x} ${y+21}z`}
+      stroke="#ffbb7e" strokeWidth={2.5} strokeDasharray="6 3" fill="#d77946" fillOpacity={.15}/>;
+  })}
+ </svg>;
+}

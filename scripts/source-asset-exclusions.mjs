@@ -19,6 +19,8 @@ export const sourceAssetFiles = [
   // sheet stays in the source tree, and stale generated copies stay out of runtime packs.
   'sprites/frontier-quarter/buildkit.png',
   'sprites/frontier-quarter/codex/webp/buildkit.webp',
+  // The hen actor uses its generated, pixel-exact WebP; keep only the source in Git.
+  'sprites/frontier-quarter/codex/cx-000007.png',
   'sprites/furai-sfc-v2-armor1-source.webp',
   'sprites/furai-sfc-v2-armor2-source.webp',
   'sprites/furai-sfc-v2-effects-source.webp',

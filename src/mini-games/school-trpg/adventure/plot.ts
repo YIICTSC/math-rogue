@@ -2,6 +2,26 @@ import type {Garden} from './state';
 import type {Goods,Text} from './content';
 
 export const SIDE_LENGTH=5;
+export const EXPANDED_YARD_SIDE=7;
+export const YARD_EXPANSION_PRICE=60;
+export type YardSide=5|7;
+// A contiguous east/south extension: all original cell IDs (and their
+// room keys, furniture anchors and wall IDs) remain unchanged.
+export const yardSide=(plot:Garden['plot']):YardSide=>plot?.length===49?7:5;
+const yardCoordinates=Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)}))
+ .sort((a,b)=>Number(a.x>=5||a.y>=5)-Number(b.x>=5||b.y>=5)||a.y-b.y||a.x-b.x);
+export function cellXY(cell:number){return yardCoordinates[cell]??{x:-1,y:-1};}
+export function cellAt(x:number,y:number,side:YardSide=5){
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=side||y>=side)return -1;
+ return yardCoordinates.findIndex(c=>c.x===x&&c.y===y);
+}
+const validCell=(cell:number,side:YardSide)=>Number.isInteger(cell)&&cell>=0&&cell<side**2;
+export function yardNeighbor(cell:number,direction:number,side:YardSide=5){
+ if(!validCell(cell,side)||!EDGE_DIRECTIONS.includes(direction as EdgeDirection))return -1;
+ const {x,y}=cellXY(cell);
+ return cellAt(x+(Math.abs(direction)===1?direction:0),y+(Math.abs(direction)===5?direction/5:0),side);
+}
+export const yardEdgeCount=(side:YardSide)=>2*side*(side+1);
 export const LIMIT=5;
 export const TERRAIN_MAX=4;
 export const TERRAIN_STEP=21;
@@ -128,13 +148,13 @@ export function spanOf(n:number){
  const [w,h]=propFor(n)?.span??[1,1];
  return n%2?[h,w]:[w,h];
 }
-export function footprint(cell:number,n:number){
- const [w,h]=spanOf(n);
- if(cell%5+w>5||Math.floor(cell/5)+h>5)return [];
- return Array.from({length:w*h},(_,i)=>cell+i%w+5*Math.floor(i/w));
+export function footprint(cell:number,n:number,side:YardSide=5){
+ const {x,y}=cellXY(cell),[w,h]=spanOf(n);
+ if(!validCell(cell,side)||x+w>side||y+h>side)return [];
+ return Array.from({length:w*h},(_,i)=>cellAt(x+i%w,y+Math.floor(i/w),side));
 }
 export function owner(plot:Garden['plot'],cell:number){
- return plot?.findIndex((s,i)=>s.length>0&&!!propFor(s[s.length-1])&&footprint(i,s[s.length-1]).includes(cell))??-1;
+ return plot?.findIndex((s,i)=>s.length>0&&!!propFor(s[s.length-1])&&footprint(i,s[s.length-1],yardSide(plot)).includes(cell))??-1;
 }
 const height=(stack:number[])=>stack.reduce((sum,n)=>sum+[5,42,21,21][shapeOf(n)],0);
 export function terrainLevel(terrain:Garden['terrain'],cell:number){
@@ -148,7 +168,7 @@ function waterFoundation(depth:number,piece:number|undefined){
 }
 export function fits(plot:Garden['plot'],cell:number,n:number,terrain?:Garden['terrain'],water?:Garden['water'],walls?:EdgeWalls){
  if(!validPiece(n))return false;
- const cells=footprint(cell,n);
+ const cells=footprint(cell,n,yardSide(plot));
  const supported=cells.length>0&&cells.every(i=>{
    const stack=plot?.[i]??[];
    return owner(plot,i)<0&&supports(stack,n)&&waterFoundation(waterDepth(water,i),stack[0]??n)&&height(stack)===height(plot?.[cell]??[])&&terrainLevel(terrain,i)===terrainLevel(terrain,cell);
@@ -163,7 +183,7 @@ function occupiedCorrectly(plot:number[][]){
  return plot.every((stack,i)=>{
    const n=stack.at(-1);
    if(n===undefined||!propFor(n))return true;
-   const cells=footprint(i,n),base=height(stack.slice(0,-1));
+   const cells=footprint(i,n,yardSide(plot)),base=height(stack.slice(0,-1));
    for(const c of cells){
      if(used.has(c)||(c!==i&&(!supports(plot[c],n)||height(plot[c])!==base)))return false;
      used.add(c);
@@ -172,44 +192,46 @@ function occupiedCorrectly(plot:number[][]){
  });
 }
 export function validPlot(plot:unknown){
-  return plot===undefined || (Array.isArray(plot)&&plot.length===25&&plot.every(stack=>
+  return plot===undefined || (Array.isArray(plot)&&[25,49].includes(plot.length)&&Array.from(plot).every(stack=>
     Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))))&&occupiedCorrectly(plot);
 }
 // Ground remains an independent, optional layer. Legacy yards without it are flat.
 export function validTerrain(value:unknown,plot?:Garden['plot']):value is Garden['terrain']{
  if(value===undefined)return true;
- if(!Array.isArray(value)||value.length!==SIDE_LENGTH**2||
+ if(!Array.isArray(value)||value.length!==yardSide(plot)**2||
   Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>TERRAIN_MAX))return false;
  return !plot||plot.every((stack,i)=>{
   const n=stack.at(-1);
-  return n===undefined||!propFor(n)||footprint(i,n).every(c=>value[c]===value[i]);
+  return n===undefined||!propFor(n)||footprint(i,n,yardSide(plot)).every(c=>value[c]===value[i]);
  });
 }
 export function validWater(value:unknown,plot?:Garden['plot']):value is Garden['water']{
  if(value===undefined)return true;
- if(!Array.isArray(value)||value.length!==SIDE_LENGTH**2||
+ if(!Array.isArray(value)||value.length!==yardSide(plot)**2||
   Array.from(value).some(n=>!Number.isInteger(n)||n<0||n>WATER_MAX))return false;
  return !plot||plot.every((stack,i)=>{
   if(stack.length&&!waterFoundation(value[i],stack[0]))return false;
   const top=stack.at(-1);
-  return top===undefined||!propFor(top)||footprint(i,top).every(c=>!value[c]||waterFoundation(value[c],plot[c][0]));
+  return top===undefined||!propFor(top)||footprint(i,top,yardSide(plot)).every(c=>!value[c]||waterFoundation(value[c],plot[c][0]));
  });
 }
-export function terrainBrush(cell:number,radius:TerrainRadius){
- if(!Number.isInteger(cell)||cell<0||cell>=25||![0,1,2].includes(radius))return [];
- const x=cell%5,y=Math.floor(cell/5);
- return Array.from({length:25},(_,i)=>i).filter(i=>Math.abs(i%5-x)<=radius&&Math.abs(Math.floor(i/5)-y)<=radius);
+export function terrainBrush(cell:number,radius:TerrainRadius,side:YardSide=5){
+ if(!validCell(cell,side)||![0,1,2].includes(radius))return [];
+ const {x,y}=cellXY(cell);
+ return Array.from({length:side**2},(_,i)=>i).filter(i=>{
+  const c=cellXY(i);return Math.abs(c.x-x)<=radius&&Math.abs(c.y-y)<=radius;
+ });
 }
 export function terrainPreview(home:Garden,cell:number,radius:TerrainRadius,mode:TerrainMode){
  if(!validTerrain(home.terrain,home.plot)||!['raise','lower','level'].includes(mode))return null;
- const cells=terrainBrush(cell,radius);
+ const side=yardSide(home.plot),cells=terrainBrush(cell,radius,side);
  if(!cells.length)return null;
- const next=home.terrain?.slice()??Array<number>(25).fill(0);
+ const next=home.terrain?.slice()??Array<number>(side**2).fill(0);
  const level=next[cell];
  // Never move placed structures or multi-cell furniture: the brush skips occupied ground.
  const changed:number[]=[];
  for(const i of cells){
-  if(home.plot?.[i]?.length||owner(home.plot,i)>=0||touchesWall(home.walls,i))continue;
+  if(home.plot?.[i]?.length||owner(home.plot,i)>=0||touchesWall(home.walls,i,side))continue;
   const height=mode==='level'?level:Math.max(0,Math.min(TERRAIN_MAX,next[i]+(mode==='raise'?1:-1)));
   if(height!==next[i]){next[i]=height;changed.push(i)}
  }
@@ -224,13 +246,13 @@ export function editTerrain(home:Garden,cell:number,radius:TerrainRadius,mode:Te
 
 export function waterPreview(home:Garden,cell:number,radius:TerrainRadius,mode:WaterMode){
  if(!validWater(home.water,home.plot)||!['fill','drain','dry'].includes(mode))return null;
- const cells=terrainBrush(cell,radius);
+ const side=yardSide(home.plot),cells=terrainBrush(cell,radius,side);
  if(!cells.length)return null;
- const next=home.water?.slice()??Array<number>(25).fill(0);
+ const next=home.water?.slice()??Array<number>(side**2).fill(0);
  const changed:number[]=[];
  for(const i of cells){
   // Keep the supporting ground for structures and every square of large props.
-  if(home.plot?.[i]?.length||owner(home.plot,i)>=0||touchesWall(home.walls,i))continue;
+  if(home.plot?.[i]?.length||owner(home.plot,i)>=0||touchesWall(home.walls,i,side))continue;
   const depth=mode==='dry'?0:Math.max(0,Math.min(WATER_MAX,next[i]+(mode==='fill'?1:-1)));
   if(depth!==next[i]){next[i]=depth;changed.push(i);}
  }
@@ -243,42 +265,51 @@ export function editWater(home:Garden,cell:number,radius:TerrainRadius,mode:Wate
  return true;
 }
 export function canStand(plot:Garden['plot'],cell:number,water?:Garden['water']){
- if(!Number.isInteger(cell)||cell<0||cell>=25||owner(plot,cell)>=0)return false;
+ if(!validCell(cell,yardSide(plot))||owner(plot,cell)>=0)return false;
  const stack=plot?.[cell]??[];
  return !stack.some(n=>shapeOf(n)===1||shapeOf(n)===4)&&waterFoundation(waterDepth(water,cell),stack[0]);
 }
 /** Connected water never gets a shore border, even across different depth colours.
  * Height transitions, dry land and boundaries expose a distinct bank on that edge. */
-export function waterBank(terrain:Garden['terrain'],water:Garden['water'],cell:number,delta:number){
- const next=cell+delta;
- return next<0||next>=25||(Math.abs(delta)===1&&Math.floor(cell/5)!==Math.floor(next/5))||
-  !waterDepth(water,next)||terrainLevel(terrain,cell)!==terrainLevel(terrain,next);
+export function waterBank(terrain:Garden['terrain'],water:Garden['water'],cell:number,direction:number,side:YardSide=5){
+ const next=yardNeighbor(cell,direction,side);
+ return next<0||!waterDepth(water,next)||terrainLevel(terrain,cell)!==terrainLevel(terrain,next);
 }
-// Unique border positions: 0..29 run along x, 30..59 along y.
-export function edgeId(cell:number,direction:EdgeDirection){
- if(!Number.isInteger(cell)||cell<0||cell>=25||!EDGE_DIRECTIONS.includes(direction))return -1;
- const x=cell%5,y=Math.floor(cell/5);
- return direction===-5?y*5+x:direction===5?(y+1)*5+x:direction===-1?30+x*5+y:30+(x+1)*5+y;
+// IDs 0..59 stay precisely aligned to the legacy 5×5 yard, including
+// boundary walls now shared with annex cells. Novel edges append to the table.
+type EdgePosition={x:number;y:number;horizontal:boolean};
+const edgePositions:EdgePosition[]=[];
+for(const side of [5,7]){
+ for(let axis=0;axis<2;axis++)for(let i=0;i<side*(side+1);i++){
+  const horizontal=axis===0;
+  const x=horizontal?i%side:Math.floor(i/side),y=horizontal?Math.floor(i/side):i%side;
+  if(!edgePositions.some(p=>p.x===x&&p.y===y&&p.horizontal===horizontal))edgePositions.push({x,y,horizontal});
+ }
 }
-export function edgeGeometry(id:number){
- if(!Number.isInteger(id)||id<0||id>=60)return null;
- const horizontal=id<30,n=id%30;
- const x=horizontal?n%5:Math.floor(n/5),y=horizontal?Math.floor(n/5):n%5;
- const back=horizontal?(y>0?(y-1)*5+x:null):(x>0?y*5+x-1:null);
- const front=horizontal?(y<5?y*5+x:null):(x<5?y*5+x:null);
- const vertices=horizontal?[y*6+x,y*6+x+1]:[y*6+x,(y+1)*6+x];
- return {x,y,horizontal,back,front,vertices};
+const vertex=(x:number,y:number)=>x<6&&y<6?y*6+x:36+(y*8+x);
+export function edgeId(cell:number,direction:EdgeDirection,side:YardSide=5){
+ if(!validCell(cell,side)||!EDGE_DIRECTIONS.includes(direction))return -1;
+ const c=cellXY(cell),horizontal=Math.abs(direction)===5;
+ const x=c.x+(direction===1?1:0),y=c.y+(direction===5?1:0);
+ return edgePositions.findIndex(p=>p.x===x&&p.y===y&&p.horizontal===horizontal);
 }
-export function wallAt(walls:Garden['walls'],cell:number,direction:EdgeDirection){return walls?.[edgeId(cell,direction)];}
-function touchesWall(walls:Garden['walls'],cell:number){return EDGE_DIRECTIONS.some(d=>!!wallAt(walls,cell,d));}
-type YardSupport=Pick<Garden,'plot'|'terrain'|'water'>;
+export function edgeGeometry(id:number,side:YardSide=5){
+ if(!Number.isInteger(id)||id<0||id>=yardEdgeCount(side))return null;
+ const {x,y,horizontal}=edgePositions[id];
+ const a=horizontal?cellAt(x,y-1,side):cellAt(x-1,y,side),b=cellAt(x,y,side);
+ const vertices=horizontal?[vertex(x,y),vertex(x+1,y)]:[vertex(x,y),vertex(x,y+1)];
+ return {x,y,horizontal,back:a<0?null:a,front:b<0?null:b,vertices};
+}
+export function wallAt(walls:Garden['walls'],cell:number,direction:EdgeDirection,side:YardSide=5){return walls?.[edgeId(cell,direction,side)];}
+function touchesWall(walls:Garden['walls'],cell:number,side:YardSide){return EDGE_DIRECTIONS.some(d=>!!wallAt(walls,cell,d,side));}
+type YardSupport=Pick<Garden,'plot'|'terrain'|'water'|'walls'>;
 function supportSurface(home:YardSupport,cell:number){
  const stack=home.plot?.[cell]??[];
  if(stack.some(n=>shapeOf(n)===1||shapeOf(n)===3)||!waterFoundation(waterDepth(home.water,cell),stack[0]))return null;
  return terrainLevel(home.terrain,cell)*TERRAIN_STEP+stack.reduce((h,n)=>h+(shapeOf(n)===0?5:shapeOf(n)===2?21:0),0);
 }
 export function edgeSupport(home:YardSupport,id:number){
- const g=edgeGeometry(id);
+ const side=yardSide(home.plot),g=edgeGeometry(id,side);
  if(!g)return null;
  const cells=[g.back,g.front].filter((c):c is number=>c!==null);
  if(cells.length===2){
@@ -288,22 +319,25 @@ export function edgeSupport(home:YardSupport,id:number){
  const heights=cells.map(c=>supportSurface(home,c));
  if(heights.some(h=>h===null))return null;
  const levels=heights as number[];
- return Math.max(...levels)-Math.min(...levels)<=5?Math.max(...levels):null;
+ // On the original outside east/south boundary, a retaining wall keeps
+ // its higher support when the lower land beside it is purchased.
+ const retaining=side===7&&id<60&&!!home.walls?.[id]&&((g.horizontal&&g.y===5)||(!g.horizontal&&g.x===5))&&levels[0]>=levels[1];
+ return retaining||Math.max(...levels)-Math.min(...levels)<=5?Math.max(...levels):null;
 }
 export function validWalls(value:unknown,home:YardSupport):value is Garden['walls']{
  if(value===undefined)return true;
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>60)return false;
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>yardEdgeCount(yardSide(home.plot)))return false;
  return Object.entries(value).every(([key,wall])=>{
   const id=Number(key);
-  if(String(id)!==key||!edgeGeometry(id)||!wall||typeof wall!=='object'||Array.isArray(wall)||
+  if(String(id)!==key||!edgeGeometry(id,yardSide(home.plot))||!wall||typeof wall!=='object'||Array.isArray(wall)||
     !Number.isInteger(wall.material)||wall.material<0||wall.material>3||!['wall','door','window'].includes(wall.kind))return false;
   if(wall.kind==='door'?typeof wall.open!=='boolean':'open' in wall)return false;
   if(Object.keys(wall).some(k=>!['material','kind','open'].includes(k)))return false;
-  return edgeSupport(home,id)!==null;
+  return edgeSupport({...home,walls:value as EdgeWalls},id)!==null;
  });
 }
 export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeDirection,operation:EdgeOperation,material?:number){
- const id=edgeId(cell,direction);
+ const id=edgeId(cell,direction,yardSide(home.plot));
  if(id<0||!validWalls(home.walls,home)||!['place','door','window','plain','toggle','remove'].includes(operation))return false;
  const edges={...home.walls};
  const current=edges[id];
@@ -340,18 +374,18 @@ export function canEditEdgeWall(home:Garden,goods:Goods,cell:number,direction:Ed
 export type YardRoom={cells:number[];boundary:number[];material:number;roofHeight:number|null};
 export function yardRooms(home:Pick<Garden,'plot'|'terrain'|'water'|'walls'>):YardRoom[]{
  if(!home.walls||!Object.keys(home.walls).length)return [];
- const visited=new Set<number>(),rooms:YardRoom[]=[];
- for(let start=0;start<25;start++){
+ const side=yardSide(home.plot),visited=new Set<number>(),rooms:YardRoom[]=[];
+ for(let start=0;start<side**2;start++){
   if(visited.has(start))continue;
   const queue=[start],boundary=new Set<number>();
   let outside=false;visited.add(start);
   for(let k=0;k<queue.length;k++){
    const cell=queue[k];
    for(const direction of EDGE_DIRECTIONS){
-    const id=edgeId(cell,direction),edge=home.walls[id];
+    const id=edgeId(cell,direction,side),edge=home.walls[id];
     if(edge){boundary.add(id);continue;} // Open doors still define rooms.
-    const next=cell+direction;
-    if(next<0||next>=25||(Math.abs(direction)===1&&Math.floor(cell/5)!==Math.floor(next/5))){outside=true;continue;}
+    const next=yardNeighbor(cell,direction,side);
+    if(next<0){outside=true;continue;}
     if(!visited.has(next)){visited.add(next);queue.push(next);}
    }
   }
@@ -377,7 +411,7 @@ function validRoomSetting(value:unknown):value is RoomSetting{
 type RoomHome=Pick<Garden,'plot'|'terrain'|'water'|'walls'>;
 export function validRoomSettings(value:unknown,home:RoomHome):value is Garden['roomSettings']{
  if(value===undefined)return true;
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>25)return false;
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>yardSide(home.plot)**2)return false;
  const rooms=new Set(yardRooms(home).map(roomKey));
  return Object.entries(value).every(([key,setting])=>rooms.has(key)&&validRoomSetting(setting));
 }
@@ -400,21 +434,21 @@ export function editRoomSetting(home:Garden,room:string,name:string,purpose:Room
  return true;
 }
 export function wallPosts(home:Garden,id:number){
- const g=edgeGeometry(id),wall=home.walls?.[id];
+ const side=yardSide(home.plot),g=edgeGeometry(id,side),wall=home.walls?.[id];
  if(!g||!wall)return [true,true] as const;
  const base=edgeSupport(home,id);
  return g.vertices.map(vertex=>{
   const connections=Object.keys(home.walls!).map(Number).filter(other=>{
-   const n=edgeGeometry(other)!;
+   const n=edgeGeometry(other,side)!;
    return other!==id&&n.vertices.includes(vertex)&&edgeSupport(home,other)===base;
   });
   if(!connections.length)return true;
-  if(connections.length===1&&edgeGeometry(connections[0])!.horizontal===g.horizontal&&home.walls![connections[0]].material===wall.material)return false;
+  if(connections.length===1&&edgeGeometry(connections[0],side)!.horizontal===g.horizontal&&home.walls![connections[0]].material===wall.material)return false;
   return id===Math.min(id,...connections); // Stable single post at a corner/T-joint.
  });
 }
 export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
-  if(!Number.isInteger(cell)||cell<0||cell>=25)return false;
+  if(!validCell(cell,yardSide(home.plot)))return false;
   const plot=home.plot?.map(stack=>stack.slice())??Array.from({length:25},():number[]=>[]);
   const anchor=owner(plot,cell);
   const stack=plot[piece===null&&anchor>=0?anchor:cell];
@@ -434,10 +468,9 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
 export function canReclaimPlot(home:Garden,goods:Goods,cell:number){return editPlot({...home},{...goods},cell,null);}
 export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garden['terrain'],water?:Garden['water'],walls?:Garden['walls']){
  if(!canStand(plot,from,water)||!canStand(plot,to,water))return false;
- const delta=to-from;
- if(from<0||from>=25||to<0||to>=25||![1,-1,5,-5].includes(delta)||
-   (Math.abs(delta)===1&&Math.floor(from/5)!==Math.floor(to/5)))return false;
- const wall=wallAt(walls,from,delta as EdgeDirection);
+ const side=yardSide(plot),delta=EDGE_DIRECTIONS.find(d=>yardNeighbor(from,d,side)===to);
+ if(delta===undefined)return false;
+ const wall=wallAt(walls,from,delta,side);
  if(wall&&(wall.kind!=='door'||!wall.open))return false;
  const a=plot?.[from]??[],b=plot?.[to]??[];
  function edge(stack:number[],step:number,cell:number){
@@ -449,4 +482,18 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
  }
  const height=edge(a,delta,from);
  return ![...a,...b].some(n=>shapeOf(n)===1||shapeOf(n)===4)&&height!==null&&height===edge(b,-delta,to);
+}
+
+// Land acquisition is permanent: the engine treats it as a non-edit action,
+// so no earlier build history can undo its purchase/refund materials.
+export function expandYard(home:Garden){
+ if(yardSide(home.plot)!==5||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
+  !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return false;
+ const plot=Array.from({length:49},(_,i)=>home.plot?.[i]?.slice()??[]);
+ const terrain=home.terrain?Array.from({length:49},(_,i)=>home.terrain?.[i]??0):undefined;
+ const water=home.water?Array.from({length:49},(_,i)=>home.water?.[i]??0):undefined;
+ const next={...home,plot,terrain,water};
+ if(!validPlot(plot)||!validTerrain(terrain,plot)||!validWater(water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next))return false;
+ home.plot=plot;if(terrain)home.terrain=terrain;if(water)home.water=water;
+ return true;
 }

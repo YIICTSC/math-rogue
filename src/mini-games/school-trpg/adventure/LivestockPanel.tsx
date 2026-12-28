@@ -1,3 +1,4 @@
+import {HenPortrait} from './HenVisual';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {seasonAt} from './journeyContent';
 import {courierShifts} from './life';
@@ -5,18 +6,6 @@ import {addressKey} from './world';
 import type {Garden,Adventure} from './state';
 import type {Local,Send} from './ui';
 
-function HenIcon({i}:{i:number}){
- return <svg width="43" height="43" viewBox="0 0 52 52" aria-hidden="true" style={{flex:'0 0 auto'}}>
-  <ellipse cx="26" cy="44" rx="19" ry="3" fill="#000" opacity=".24"/>
-  <path d="M17 36v7m12-7v7m-15 0h7m5 0h7" stroke="#cf9a50" strokeWidth="2.2" strokeLinecap="round"/>
-  <path d="M11 26 4 15q10 0 17 10" fill={i?'#ac7645':'#bd8855'} stroke="#6e4932" strokeWidth="1.4"/>
-  <path d="M10 29q1-10 13-11l8 1q-4-9 3-13 11-3 13 8l-4 13q-2 17-18 14-12 0-15-12Z" fill={i?'#d69459':'#e7c18b'} stroke="#76583e" strokeWidth="1.5"/>
-  <path d="M35 7q-4-7 1-6 4 1 4 6 4-7 6-2 0 4-4 6" fill="#c66552"/>
-  <path d="m46 16 6 3-6 3Z" fill="#e4a34c"/>
-  <circle cx="42" cy="15" r="1.6" fill="#47382c"/>
-  <path d="M15 28q9-6 20 1-3 8-13 7-5-1-7-8Z" fill={i?'#a66d45':'#c89c66'} stroke="#906949" strokeWidth="1"/>
- </svg>;
-}
 export function LivestockPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;send:Send}){
  const {rack,nests,capacity}=henFacilities(home),h=home.hens;
  const town=addressKey(s.location),count=h?.count??0;
@@ -29,7 +18,7 @@ export function LivestockPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;
  <summary>{t(['庭の養鶏','Garden hens','にわの ようけい'])} · {t(['鶏','Hens','にわとり'])} {count} · {t(['卵','Eggs','たまご'])} {s.goods.egg} {ready?' · ✓':remaining?' · '+remaining+'h':''}</summary>
  <div style={{display:'grid',gap:8,paddingBlock:7}}>
  <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',background:'#263e37',border:'1px solid #63836b',borderRadius:8,padding:10}}>
-  <div style={{display:'flex',gap:2}}>{Array.from({length:count},(_,i)=><HenIcon key={i} i={i}/>)}</div>
+  <div style={{display:'flex',gap:2}}>{Array.from({length:count},(_,i)=><HenPortrait key={i} i={i}/>)}</div>
   <div style={{flex:'1 1 125px',minWidth:0}}>
   <strong>{t(['鶏の数','Flock','にわとりの かず'])} {count}/{capacity}</strong>
   <small style={{display:'block'}}>{t(['巣箱','Nests','すばこ'])} {nests} · {t(['エサ台','Feed rack','えさだい'])} {rack?'✓':'—'}</small>

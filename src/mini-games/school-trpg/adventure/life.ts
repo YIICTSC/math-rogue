@@ -1,6 +1,7 @@
+import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor} from './plot';
+import {editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,expandYard,YARD_EXPANSION_PRICE} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -103,7 +104,7 @@ export const nextHarvest = (s: Adventure) =>
 
 export function gardenFacilities(s:Adventure){
   const ids=new Set(ownDwelling(s)?.plot?.map(stack=>propFor(stack.at(-1)??-1)?.id));
-  const stations:Record<Recipe,number>={seed:10000024,tonic:10000028,ration:10000192,lantern:10000020};
+  const stations=WORKSTATIONS;
   const recipes=(Object.keys(stations) as Recipe[]).filter(id=>ids.has(stations[id]));
   return {tray:ids.has(10000056),stall:ids.has(10000040),recipes};
 }
@@ -343,7 +344,7 @@ function life(s: Adventure, activity: LifeActivity) {
   return true;
 }
 
-function addTrust(s: Adventure, resident: Resident, amount: number) {
+export function addTrust(s: Adventure, resident: Resident, amount: number) {
   const previous = s.friends[resident.id];
   const before = previous?.trust ?? 0;
   const trust = Math.max(0, Math.min(8, before + amount));
@@ -731,6 +732,29 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'artisan-order': {
+      const home=ownDwelling(s),offer=artisanOffer(s.location,s.time);
+      if(!home||action.town!==addressKey(s.location)||action.round!==offer.round||action.revision!==s.revision||!artisanStation(home,offer.good))return false;
+      const order=home.artisanOrder;
+      if(action.mode==='accept'){
+        if(action.worker!==undefined||order?.round===offer.round)return false;
+        home.artisanOrder={round:offer.round,delivered:0};
+        note(s,['工房の特注を引き受けた。納品した分から代金を受け取れる。','Accepted the workshop commission. Each delivery is paid immediately.','こうぼうの とくちゅうを うけたよ。とどけたぶんの おかねが もらえるよ。']);
+        return true;
+      }
+      if(action.mode!=='deliver'||!order||order.round!==offer.round||order.delivered>=offer.quantity||s.goods[offer.good]<1)return false;
+      const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
+      if(action.worker!==undefined&&(!worker||s.gold<1))return false;
+      s.goods[offer.good]--;order.delivered++;
+      const complete=order.delivered===offer.quantity;
+      const gross=offer.price+(complete?offer.completion+(artisanRoom(home,offer.good)?2:0):0);
+      s.gold+=gross-Number(!!worker);recordFacility(s,'artisan',1,gross,!!worker);
+      s.counters.trades++;
+      if(complete){changeStanding(s,townAt(s.location).biome,1);note(s,['工房の特注が完了。地域の評判＋1。','Workshop commission completed. Regional standing +1.','とくちゅう クリア！ ちいきの ひょうばん＋1。'],'good');}
+      if(worker){s.friends[worker.id].dispatchDay=dayAt(s.time);note(s,[worker.name[0]+'が特注品を1個納めた。+'+(gross-1)+' G',worker.name[1]+' delivered one commission item. +'+(gross-1)+' G'],'good');}
+      else{advance(s,1);note(s,['特注品を1個納めた。+'+gross+' G','You delivered one commission item. +'+gross+' G'],'good');}
+      return true;
+    }
     case 'livestock': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
@@ -983,6 +1007,13 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'yard-expand': {
+      const home=ownDwelling(s);
+      if(!home||s.gold<YARD_EXPANSION_PRICE||!expandYard(home))return false;
+      s.gold-=YARD_EXPANSION_PRICE;
+      note(s,['隣の土地を購入し、庭を7×7へ拡張した。','Bought adjoining land, expanding the yard to 7×7.'],'good');
+      return true;
+    }
     case 'yard-room': {
       const home=ownDwelling(s);
       return Boolean(home&&editRoomSetting(home,action.room,action.name,action.purpose,action.roof));

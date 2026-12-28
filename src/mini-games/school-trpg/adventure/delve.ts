@@ -28,6 +28,7 @@ import {
   partyPositions, startTactics, tacticalTarget,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
+import { guardianSignature } from './guardianSignatures';
 import { mealEffect } from './provisions';
 import { ruinCondition } from './ruinConditions';
 import { dailySurface, SURFACE_CENTER, surfaceEncounterMembers, surfaceFoeIndex, surfaceFoeIndices, surfaceKey } from './outdoor';
@@ -616,6 +617,23 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   const linked = borrowedCreature(battle);
   for (const [index, enemy] of battle.enemies.entries()) {
     if (enemy.hp <= 0) continue;
+    const intent=foeIntent(battle,enemy);
+    const signature=guardianSignature(battle,enemy,intent);
+    const record=signature?bestiaryRecord(s,enemy.template):undefined;
+    if(record)record.signatureSeen=Math.min(Number.MAX_SAFE_INTEGER,(record.signatureSeen??0)+1);
+    let countered=false;
+    const markCounter=()=>{
+      if(!record||!signature||countered)return;
+      countered=true;
+      const first=!(record.signatureCounters??0);
+      record.signatureCounters=Math.min(record.signatureSeen??0,(record.signatureCounters??0)+1);
+      if(first){
+        const before=s.inspiration;
+        awardInspiration(s);
+        note(s,[signature.name[0]+'を初めて攻略した。図鑑に記録。'+(s.inspiration>before?' ひらめき+1。':''),
+          'First counter to '+signature.name[1]+'. Recorded in the bestiary.'+(s.inspiration>before?' Inspiration +1.':'')],'good');
+      }else note(s,[signature.name[0]+'を攻略した。','You counter '+signature.name[1]+'.'],'good');
+    };
     if (floor && battle.tactics) {
       const terrain = terrainAt(s, battle.tactics.cells[index], d.floor, floor);
       const {damage:hazard,stagger}=enemyTerrainEffect(terrain,battle.turn);
@@ -627,10 +645,10 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     }
     if (enemy.hp <= 0 || linked === index) continue;
     if (enemy.stagger) {
+      markCounter();
       enemy.stagger = false;
       continue;
     }
-    const intent = foeIntent(battle, enemy);
     const from = foePoint(battle, index);
     if (intent === 'mend') {
       const before = enemy.hp;
@@ -645,6 +663,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
       return !floor || (cell !== undefined && enemyCanHit(battle, index, intent, cell, floor));
     }, heroInReach);
     if (floor && !heroInReach && !ally) {
+      if(signature?.waitOutside){markCounter();continue;}
       approachParty(s, battle, index, floor);
       const to = foePoint(battle, index);
       if (to.cell !== from.cell) events?.push({ art: 'wind', from, to, outcome: 'move' });
@@ -652,12 +671,14 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     }
     if (floor && !ally && nextRandom(s, 20) + Math.floor(enemy.power / 3) < 2 + coverBonus(s, floor)) {
       note(s, ['物陰で攻撃をかわした。', 'Cover helps you evade the attack.']);
+      if(signature?.guard&&(battle.guard||battle.tideWard))markCounter();
       events?.push({ art: INTENT_ART[intent], from, to: heroPoint(s), outcome: 'miss' });
       continue;
     }
     const guarded = battle.guard || battle.tideWard || Boolean(ally?.braced);
+    if(signature?.guard&&guarded)markCounter();
     if (!ally && intent === 'hex' && !guarded) s.focus = Math.max(0, s.focus - 2);
-    if (intent === 'drain') d.light = Math.max(0, d.light - (guarded ? 1 : 3));
+    if(intent==='drain')d.light=Math.max(0,d.light-(guarded?(signature?.preserveLight?0:1):3));
     const frostguard = !ally && intent === 'heavy' && equipped(s, 'coat')?.masterwork === 'rimeCoat';
     const protection = (ally
       ? companionParameters(s, ally.id, s.friends[ally.id].resident.role).defense
@@ -800,6 +821,7 @@ function attack(
     (technique?.unlock?.kind === 'equipment' && weapon.masterwork === technique.unlock.item)
   )) trainWeapon(s, weapon.weapon);
   enemy.known ||= weakness;
+  if(lost>0&&weakness&&guardianSignature(battle,enemy,intent)?.weaknessBreak)enemy.stagger=true;
   enemy.stagger ||=
     (move === 'quick' && intent === 'heavy') ||
     (move === 'heavy' && (intent === 'brace' || tool.effect === 'break')) ||
@@ -931,6 +953,7 @@ function autoCombat(s: Adventure, requested: number, events?: BattleEvent[]) {
   let move: CombatMove = 'strike';
   if ((formation === 'survey' || formation === 'envoy') && battle.enemies.some((foe) => foe.hp > 0 && !foe.known)) move = 'study';
   else if (formation === 'envoy') move = 'parley';
+  else if(formation!=='rush'&&guardianSignature(battle,enemy,intent)?.guard)move='guard';
   else if (formation === 'shelter' && intent === 'heavy' && s.hp * 2 < maxHp(s)) move = 'guard';
   else if (s.focus >= COMBAT_MOVES.quick.cost && (intent === 'heavy' || (weak === 'wind' && weapon.style !== 'wind'))) move = 'quick';
   else if (s.focus >= COMBAT_MOVES.spark.cost && weak === 'arcane' && weapon.style !== 'arcane') move = 'spark';

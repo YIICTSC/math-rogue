@@ -1,6 +1,7 @@
 import { validCharacter, type Character } from './state';
 import type { Text } from './content';
 import { SCHOOL_ONE_BLOCK_SAVE_KEY } from '../schoolTrpgSave';
+import { freshMarket,marketTransition,validMarket,type MarketAction,type IslandMarket } from './oneBlockMarket';
 import { defend,validDefense,type IslandDefense,type DefenseReceipt,type DefenseAction } from './oneBlockDefense';
 import { LANDING, TRAVEL_ROUTES, TRAVEL_REGIONS, TICKET_RECIPES, TICKET_LIMIT, RECEIPT_LIMIT, expeditionMove, expeditionCollect, tripCargo, validTrip, validReceipt, type TravelRegion, type SkyTrip, type ExpeditionReceipt, type TicketMaterial } from './oneBlockExpedition';
 
@@ -14,14 +15,15 @@ export type Material = typeof MATERIALS[number];
 export type Stock = Record<Material, number>;
 export type Tile = { surface: 'soil' | 'plank'; fixture?: 'workbench' | 'chest' | 'garden' | 'bed' | 'skyshop' | 'dock' | 'lookout'; readyAt?: number };
 export type OneBlock = {
-  schema: 'frontier-one-block'; version: 4; id: string; revision: number; character: Character;
+  schema: 'frontier-one-block'; version: 5; id: string; revision: number; character: Character;
   time: number; energy: number; gathers: number; crops: number; stock: Stock; tiles: Record<string, Tile>;
   player: string; facing: number; improvedTool: boolean; studyDay?: number; log: Text;
   residents: Partial<Record<ResidentId, IslandResident>>;
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
+  market:IslandMarket;
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
-export type IslandAction = DefenseAction
+export type IslandAction = DefenseAction | MarketAction
   | { type: 'move' | 'walk' | 'approach'; cell: string }
   | { type:'ticket'; material:TicketMaterial }
   | { type:'depart'; region:TravelRegion }
@@ -132,9 +134,9 @@ function addArrival(s:OneBlock){
 }
 export function startOneBlock(character: Character, id: string): OneBlock | null {
   if (!validCharacter(character)) return null;
-  return {schema:'frontier-one-block',version:4,id,revision:0,character:structuredClone(character),
+  return {schema:'frontier-one-block',version:5,id,revision:0,character:structuredClone(character),
     time:8,energy:MAX_ENERGY,gathers:0,crops:0,stock:{soil:0,wood:0,stone:0,plank:0,seed:0,grain:0},
-    tiles:{[CORE]:{surface:'soil'}},player:CORE,facing:0,improvedTool:false,residents:{},tickets:0,tripSerial:0,successfulTrips:0,activeTrip:null,receipts:[],defenseSerial:0,defenseWins:0,defenseNextDay:1,activeDefense:null,lastDefense:null,
+    tiles:{[CORE]:{surface:'soil'}},player:CORE,facing:0,improvedTool:false,residents:{},tickets:0,tripSerial:0,successfulTrips:0,activeTrip:null,receipts:[],defenseSerial:0,defenseWins:0,defenseNextDay:1,activeDefense:null,lastDefense:null,market:freshMarket(),
     log:['空に漂う一つの小さな足場。足元の星核を調べよう。','A tiny platform in the sky. Investigate the star core beneath your feet.','そらの ちいさな あしば。ほしの かくを しらべよう。']};
 }
 const gainTable: readonly Partial<Stock>[] = [
@@ -158,6 +160,7 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
   if(trip&&!['expedition-move','expedition-collect','expedition-return'].includes(a.type))return s;
   if(a.type.startsWith('defense-'))return defend(s,a as DefenseAction);
   if(s.activeDefense)return s;
+  if(a.type==='market-trade'||a.type==='market-request')return marketTransition(s,a);
   switch (a.type) {
     case 'ticket': {
       const cost=TICKET_RECIPES[a.material];
@@ -188,7 +191,7 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,1),cargo=tripCargo(trip.region,trip.serial,trip.collected),delivered:Partial<Stock>={};
       for(const key of MATERIALS){const value=cargo[key]??0;if(value)delivered[key]=Math.min(value,stockLimit(n)-n.stock[key]);}
       gain(n,delivered);n.activeTrip=null;
-      if(trip.collected.length)n.successfulTrips++;
+      if(trip.collected.length){n.successfulTrips++;if(!n.market.known.includes(trip.region))n.market.known.push(trip.region);}
       n.receipts=[...n.receipts,{serial:trip.serial,region:trip.region,collected:[...trip.collected],delivered,returnedAt:n.time}].slice(-RECEIPT_LIMIT);
       return note(n,trip.collected.length?['空の島へ帰還した！回収した資材を保管した。','Returned safely to the sky island and stored the recovered materials.','そらの しまに もどった！ざいりょうを ほかんした。']:['資材を持たずに帰還した。次の航路を選べる。','Returned without cargo. Choose another route when ready.','ざいりょうを もたずに もどった。']);
     }
@@ -300,12 +303,12 @@ export function oneBlockTransition(s: OneBlock, a: IslandAction): OneBlock {
   }
   return s;
 }
-export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0];
+export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0,s.market.trades>0,s.market.requests>0,s.market.known.length===3];
 export function validOneBlock(value: unknown): value is OneBlock {
   if (!value || typeof value !== 'object') return false;
   const s=value as OneBlock;
   const int=(v:unknown, min=0,max=1_000_000_000) => Number.isSafeInteger(v) && Number(v)>=min&&Number(v)<=max;
-  if(s.schema!=='frontier-one-block'||s.version!==4||typeof s.id!=='string'||!s.id.length||s.id.length>128||!validCharacter(s.character)||
+  if(s.schema!=='frontier-one-block'||s.version!==5||typeof s.id!=='string'||!s.id.length||s.id.length>128||!validCharacter(s.character)||
     !int(s.revision)||!int(s.time,8)||(s.studyDay!==undefined&&!int(s.studyDay,1,Math.floor(s.time/24)+1))||!int(s.gathers)||!int(s.crops)||!int(s.energy,0,MAX_ENERGY)||!int(s.facing,0,3)||typeof s.improvedTool!=='boolean'||
     !s.tiles||Array.isArray(s.tiles)||!s.tiles[CORE]||s.tiles[CORE].fixture||!s.tiles[s.player]||s.tiles[s.player].fixture||!s.stock||
     !MATERIALS.every(k=>int(s.stock[k],0,999))||!Array.isArray(s.log)||s.log.length<2||s.log.length>3||!s.log.every(t=>typeof t==='string'&&t.length<300)) return false;
@@ -330,7 +333,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   const returned=s.tripSerial-Number(s.activeTrip!==null);
   if(returned<0||s.successfulTrips>returned||s.receipts.length!==Math.min(returned,RECEIPT_LIMIT)||
     s.receipts.some((r,i)=>!validReceipt(r,s.time)||r.serial!==returned-s.receipts.length+i+1||(i>0&&r.returnedAt<s.receipts[i-1].returnedAt)))return false;
-  if(!validDefense(s))return false;
+  if(!validDefense(s)||!validMarket(s))return false;
   if(tiles.length>tileLimit(s)||!MATERIALS.every(k=>s.stock[k]<=stockLimit(s)))return false;
   const reached = new Set([CORE]); for(const c of reached)for(const n of neighbors(c))if(s.tiles[n]&&!s.tiles[n].fixture)reached.add(n);
   return reached.size===tiles.filter(([,t])=>!t.fixture).length&&tiles.every(([c,t])=>!t.fixture||neighbors(c).some(n=>reached.has(n)));
@@ -339,8 +342,8 @@ export type IslandSave = 'saved'|'changed'|'unavailable';
 export function migrateOneBlock(value:unknown): OneBlock|null {
   if(value&&typeof value==='object'&&(value as {schema?:unknown}).schema==='frontier-one-block'){
     const old=value as Omit<Partial<OneBlock>,'version'>&{version:number};
-    if(old.version===1||old.version===2||old.version===3){
-      const upgraded={...old,...(old.version<3?{residents:old.version===1?{}:old.residents,tickets:0,tripSerial:0,successfulTrips:0,activeTrip:null,receipts:[]}:{}),version:4,defenseSerial:0,defenseWins:0,defenseNextDay:1,activeDefense:null,lastDefense:null} as OneBlock;
+    if(old.version===1||old.version===2||old.version===3||old.version===4){
+      const upgraded={...old,...(old.version<3?{residents:old.version===1?{}:old.residents,tickets:0,tripSerial:0,successfulTrips:0,activeTrip:null,receipts:[]}:{}),...(old.version<4?{defenseSerial:0,defenseWins:0,defenseNextDay:1,activeDefense:null,lastDefense:null}:{}),version:5,market:freshMarket(old.version>=3&&Array.isArray(old.receipts)?old.receipts.filter(r=>r&&Array.isArray(r.collected)):[])} as OneBlock;
       return validOneBlock(upgraded)?upgraded:null;
     }
   }

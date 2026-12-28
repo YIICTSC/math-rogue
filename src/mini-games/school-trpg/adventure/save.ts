@@ -1,3 +1,4 @@
+import {validTravelerRecord} from './traveler';
 import {validEcologyRecord} from './ecology';
 import {BIOMES} from './content';
 import {landmarkCell} from './landmarks';
@@ -23,6 +24,7 @@ import { SLOT_IDS } from './inventory';
 import { MAX_MASTERY_USES } from './battleTechniques';
 import { BUILDINGS, MAX_HOME_LEVEL } from './building';
 import { newFieldwork, validFieldwork } from './fieldworkState';
+import {validArtisanProgress} from './artisanOrders';
 import {validHens} from './livestock';
 import {validApiary} from './apiary';
 import {validFacilityLedger} from './facilityEconomy';
@@ -113,7 +115,7 @@ function validSlot(slot: Adventure) {
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
     !slot.floors ||
     !slot.workshop ||
-    !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
+    !Object.entries(slot.workshop).every(([key,home]) => home && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
       validPlot(home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
@@ -148,6 +150,12 @@ function validSlot(slot: Adventure) {
     const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
     if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
+  }
+  const travelers=slot.fieldwork.travelers;
+  if(travelers!==undefined&&(!travelers||typeof travelers!=='object'||Array.isArray(travelers)||Object.entries(travelers).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validTravelerRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
+  if(slot.travelerTrail!==undefined){
+   const trail=slot.travelerTrail,record=travelers?.[townAt(slot.location).biome];
+   if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!record||addressKey(record.place)!==addressKey(slot.location)||record.cell!==trail.cell||record.day!==trail.day||typeof trail.event!=='boolean'||slot.delve||slot.surfaceTrip||slot.landmarkTrail||slot.ecologyTrail)return false;
   }
   const ecology=slot.fieldwork.ecology;
   if(ecology!==undefined&&(!ecology||typeof ecology!=='object'||Array.isArray(ecology)||Object.entries(ecology).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validEcologyRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;

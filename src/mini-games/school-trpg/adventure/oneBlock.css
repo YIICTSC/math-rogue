@@ -211,3 +211,43 @@
 .ob-core-badge {position:absolute;left:8px;bottom:8px;z-index:1;background:#483a3bea;border:1px solid #f8c994;border-radius:7px;color:#ffedcf;padding:4px 7px;display:grid;gap:3px;font-size:11px;pointer-events:none}
 .ob-core-badge progress {width:62px;height:6px}
 @media(orientation:landscape) and (max-height:420px){.ob-core-badge{left:4px;bottom:4px;font-size:10px;padding:3px;gap:1px}.ob-core-badge progress{width:50px}}
+.ob-controls nav.ob-market-nav {grid-template-columns:repeat(5,minmax(0,1fr))}
+.ob-market {display:grid;gap:7px;align-content:start}
+.ob-market>header,.ob-market-heading {display:flex;align-items:center;gap:7px;color:#f7e5b4}
+.ob-market h2,.ob-market h3 {margin:0}
+.ob-market small {font-size:12px;color:#c3d8d3;line-height:1.42}
+.ob-market-regions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sa-app .ob-market-regions button{display:grid;gap:3px;min-width:0;padding:4px;justify-items:center;text-align:center;white-space:normal}
+.ob-market-regions button>span {display:grid;min-width:0;color:#f0e6c9;font-size:12px}
+.ob-market-regions button small{font-size:10px}
+.ob-market-art {width:58px;height:57px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#98ba8a99,#284c4c00 65%)}
+.ob-market-heading {font-size:14px;font-weight:700}
+.ob-market-offer,.ob-resident-request,.ob-market-ledger {display:grid;gap:6px;padding:8px;border-radius:7px;border:1px solid #618b81;background:#223d40;min-width:0}
+.ob-market-exchange {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center;text-align:center}
+.ob-market-exchange>span {display:grid;justify-items:center;gap:2px;border-radius:5px;padding:6px 3px;background:#1a3036;color:#f2dca4;font-size:16px;font-weight:bold}
+.ob-market-exchange>span>small{font-size:10px;color:#b7d8ce;font-weight:400}
+.ob-market-locked {padding:10px;background:#1d343a;border-radius:7px;display:grid;justify-items:center;gap:4px;text-align:center}
+.ob-resident-request>b {display:flex;gap:4px;align-items:center;color:#f7dfa1;font-size:12px}
+.ob-market-ledger>div {border-top:1px solid #53716d;padding-top:5px;display:grid;gap:2px;font-size:12px}
+.ob-market-ledger>div>span{color:#bad8d2;font-size:11px}
+@media (orientation:landscape) and (max-height:420px),(max-width:430px){.sa-app .ob-market-nav button{font-size:10px;gap:1px;padding:3px 1px}.sa-app .ob-market-nav button svg{width:12px;height:12px}.ob-market-nav button[data-ob-tab="goals"] small{display:none}}
+@media (orientation:landscape) and (max-height:420px){
+ .ob-market {gap:4px;padding-top:4px}
+ .ob-market-intro {display:none}
+ .ob-market>header h2 {font-size:15px}
+ .ob-market>header small {font-size:10px}
+ .ob-market-regions {gap:3px}
+ .sa-app .ob-market-regions button {display:flex;gap:2px;padding:2px;min-height:36px;justify-content:center}
+ .ob-market-regions .ob-market-art {width:28px;height:30px;flex:none}
+ .ob-market-regions button>span {font-size:10px}
+ .ob-market-regions button small{font-size:9px}
+ .ob-market-heading {font-size:12px}
+ .ob-market-offer,.ob-market-ledger {padding:4px;gap:3px}
+ .ob-market-offer>b {font-size:11px}
+ .ob-market-exchange>span {padding:3px 2px;font-size:13px}
+ .sa-app .ob-market-offer>button {min-height:30px;font-size:11px;padding:4px}
+}
+@media (orientation:portrait) and (min-height:700px){
+ .ob-market-layout {grid-template-rows:minmax(245px,.72fr) minmax(290px,1.28fr)}
+ .ob-market-layout .ob-market-intro {font-size:11px;line-height:1.25}
+}

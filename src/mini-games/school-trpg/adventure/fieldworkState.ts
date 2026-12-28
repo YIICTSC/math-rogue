@@ -16,6 +16,7 @@ export type Fieldwork = {
   histories: Record<string, HistoryRecord>;
   landmarks?: Partial<Record<Biome, LandmarkRecord>>;
   ecology?: Partial<Record<Biome, import('./ecology').EcologyRecord>>;
+  travelers?: Partial<Record<Biome, import('./traveler').TravelerRecord>>;
 };
 
 export const newFieldwork = (): Fieldwork => ({ standing: {}, lastFavor: {}, circuits: {}, histories: {} });

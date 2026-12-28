@@ -3,6 +3,7 @@ import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
 import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
+import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
 import {landmarkHere,landmarkCell,landmarkTrailHere} from './landmarks';
 import {dailySurface,surfaceDanger,surfaceEncounterMembers,surfaceTrailPath,surfaceTripHere} from './outdoor';
@@ -610,7 +611,7 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
 });
 
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??(event?2:12));
+ const [cell,move]=useState(()=>surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
@@ -637,13 +638,24 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const [plaza,go]=useState(false);
  const [showLandmark,setShowLandmark]=useState(Boolean(landmarkTrailHere(s)));
  const [showEcology,setShowEcology]=useState(Boolean(ecologyTrailHere(s)));
+ const [showTraveler,setShowTraveler]=useState(Boolean(travelerTrailHere(s)));
+ const travelerLast=travelerRecord(s),travelerReturn=travelerTrailHere(s);
+ const freshTraveler=React.useMemo(()=>dailyTraveler(s),[field,dayAt(s.time),travelerLast?.through,s.followers]);
+ const travelerDone=travelerReturn&&travelerLast&&travelerLast.cell===travelerReturn.cell&&travelerLast.through>=dayAt(s.time)?travelerLast:undefined;
+ // A completed ecology marker from yesterday may remain on the saved return tile.
+ // Do not draw today's visitor over it; walking away clears the old visual.
+ const priorEcology=ecologyTrailHere(s);
+ const traveler=travelerDone||priorEcology?.cell===freshTraveler?.cell?null:freshTraveler;
+ const travelerSpot=travelerDone?{...travelerDone,tale:TRAVELER_TALES[biome][travelerDone.variant],resident:residentsAt(travelerDone.origin).find(r=>r.role===travelerDone.role)!}:traveler;
+ const openTraveler=()=>{if(!travelerSpot)return;if(cell!==travelerSpot.cell||route.length){walkTo(travelerSpot.cell);return;}setShowLandmark(false);setShowEcology(false);setShowTraveler(true);};
+
  const ecologyLast=ecologyRecord(s);
  const freshEcology=React.useMemo(()=>dailyEcology(s),[field,dayAt(s.time),ecologyLast?.through,s.frontier.skills]);
  const ecologyReturn=ecologyTrailHere(s);
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
- const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowLandmark(false);setShowEcology(true);};
+ const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowLandmark(false);setShowTraveler(false);setShowEcology(true);};
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
@@ -655,7 +667,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
   if(steps.length&&landmarkTrailHere(s))send({type:'leave-landmark'});
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false)}
+  if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
+  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false)}
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -701,7 +714,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const site={name:t(landmark.name),tile:landmarkCell(s)};
  const record=s.fieldwork.landmarks?.[biome];
  const landmarkAction=(operation:'observe'|'answer'|'guild'|'supplies',answer?:number)=>send({type:'landmark',cell,event,operation,answer});
- const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowLandmark(true);};
+ const openLandmark=()=>{if(cell!==site.tile||route.length){walkTo(site.tile);return;}setShowEcology(false);setShowTraveler(false);setShowLandmark(true);};
  const order=supplyOrder(s);
  const postFrame={academy:-1,grove:0,coast:1,alpine:2,ember:3,sky:-1}[biome];
  const postFile=postFrame>=0?'cx-000005':biome==='sky'?'cx-000006':'cx-000004';
@@ -747,10 +760,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    {t(landmark.title)} · {record?.choice?t(['記録済み','Recorded','きろくずみ']):record?.solved?t(['報告待ち','Report ready','ほうこく まち']):t(['現地調査','Field study','げんち ちょうさ'])}
  </button>
  {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
+ {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
  <small>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
- <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:'62dvh',background:'#122c31',touchAction:'none'}}>
+ <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} style={{display:'block',width:'100%',maxHeight:showTraveler?'43dvh':'62dvh',background:'#122c31',touchAction:'none'}}>
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
@@ -804,6 +818,18 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
       <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(ecologySpot.resource.file).padStart(6,'0')+'.webp')} />
     </svg><path d="M0 -78L8 -70L0 -62L-8 -70Z" fill={ecology?'#c28b40':'#578f83'} stroke="#f6e5ab" strokeWidth={1.5}/>
  </g>}
+ {travelerSpot&&inView(travelerSpot.cell)&&<g data-traveler-marker={travelerSpot.resident.id} data-traveler-tile={travelerSpot.cell} role="button" tabIndex={0}
+   aria-label={t(travelerSpot.resident.name)+' · '+t(travelerSpot.tale.title)} transform={'translate('+point(travelerSpot.cell).x+' '+point(travelerSpot.cell).y+')'} style={{cursor:'pointer'}}
+   onClick={openTraveler} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTraveler()}}}>
+   <ellipse rx={37} ry={16} fill="#3b8192" fillOpacity={.18} stroke="#a4e3e9" strokeWidth={2}/>
+   <svg x={cell===travelerSpot.cell?-travelerSpot.tale.size*.9:-travelerSpot.tale.size/2} y={-travelerSpot.tale.size*travelerSpot.tale.anchor} width={travelerSpot.tale.size} height={travelerSpot.tale.size} viewBox="0 0 1 1" overflow="hidden">
+     <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(travelerSpot.tale.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
+   </svg>
+   <defs><clipPath id="trail-visitor-face"><circle cx={26} cy={-62} r={25}/></clipPath></defs>
+   <image data-traveler-portrait="" href={art('resident-'+travelerSpot.resident.art)} x={0} y={-88} width={52} height={52} preserveAspectRatio="xMidYMid slice" clipPath="url(#trail-visitor-face)"/>
+   <circle cx={26} cy={-62} r={25} fill="none" stroke="#a4e3e9" strokeWidth={2.5}/>
+   <path d="M20 -39L26 -29L32 -39Z" fill="#a4e3e9"/>
+ </g>}
  {inView(site.tile)&&<g data-landmark-marker={biome} role="button" tabIndex={0} aria-label={t(landmark.title)} transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'} style={{cursor:'pointer'}} onClick={openLandmark} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLandmark()}}}>
    <ellipse rx={36} ry={15} fill="transparent" stroke={record?.choice?'#88b9ad':'#e8cf90'} strokeWidth={3} strokeDasharray={record?.choice?'3 3':undefined}/>
    <rect x={-12} y={-89} width={24} height={24} rx={5} fill="#263c39" stroke="#e8cf90" strokeWidth={2}/>
@@ -854,6 +880,18 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    {!canActivity(s,ecology.resource.activity)&&<small>{t(['採集の休息時間中。観察はできる。','Gathering is on cooldown; you may still observe.','さいしゅうの やすみちゅう。かんさつは できる。'])}</small>}
   </div>:ecologyDone&&<p data-ecology-complete={ecologyDone.choice}>{ecologyDone.choice==='harvest'?t(['採集済み','Collected','とった'])+' · '+t(GOODS[ecologySpot.resource.good].name)+' +'+ecologyDone.amount:t(['観察を記録した。資源を残した。','Observation recorded; resource preserved.','かんさつを きろく。しげんを のこした。'])} · {t(['次の発見は翌日','New find tomorrow','あした つぎの はっけん'])}</p>}
  </section>}
+ {showTraveler&&travelerSpot&&cell===travelerSpot.cell&&!route.length&&<section data-traveler-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #8dbbc9',background:'#243b40'}}>
+  <div className="sa-section-row"><h3><Compass size={18}/> {t(travelerSpot.tale.title)}</h3><button type="button" data-traveler-close="" onClick={()=>setShowTraveler(false)}>{t(['閉じる','Close','とじる'])}</button></div>
+  <div style={{display:'flex',alignItems:'center',gap:'10px'}}><img src={art('resident-'+travelerSpot.resident.art)} alt="" width={64} height={64} style={{objectFit:'cover',borderRadius:8}}/>
+   <div><strong>{t(travelerSpot.resident.name)}</strong> · {t(RESIDENT_ROLES[travelerSpot.resident.role].job)}<br/><small>{t(townAt(travelerSpot.origin).name)} · {t(seasonAt(s.time).name)} · {t(['親密度','Trust','しんらい'])} {s.friends[travelerSpot.resident.id]?.trust??0}/8</small></div>
+  </div>
+  <p>{t(travelerSpot.tale.message)}</p>
+  {traveler?<div className="sa-inline">
+   <button type="button" data-traveler-choice="aid" disabled={s.goods[traveler.tale.good]<1} onClick={()=>send({type:'traveler',cell,event,day:traveler.day,choice:'aid'})}>{t(['物資を渡す','Give supplies','わたす'])} · {t(GOODS[traveler.tale.good].name)} −1 ({s.goods[traveler.tale.good]}) · {t(['親密度','Trust','しんらい'])} +2 · 1h</button>
+   <button type="button" data-traveler-choice="guide" onClick={()=>send({type:'traveler',cell,event,day:traveler.day,choice:'guide'})}>{t(['道を一緒に確認','Check the route together','みちを かくにん'])} · {t(['親密度','Trust','しんらい'])} +1 · 2h</button>
+  </div>:travelerDone&&<p data-traveler-complete={travelerDone.choice}>{travelerDone.choice==='aid'?t(['物資を渡し、見送った。','You delivered supplies and saw the traveler off.','ものを わたし、みおくった。']):t(['道を確認し、町への噂を記録した。','You checked the route and recorded the town rumor.','みちを かくにんし、まちの うわさを きろくした。'])} · {t(['次の旅人は翌日','New traveler tomorrow','あした つぎの たびびと'])}</p>}
+  {travelerLast&&<small>{t(['地域の記録：物資','Regional record: aid','ちいきの きろく：もの'])} {travelerLast.helped} · {t(['道案内','Guidance','みちあんない'])} {travelerLast.guided}</small>}
+ </section>}
  <div className="sa-inline">{route.length>0&&<button type="button" data-stop-walk="" onClick={()=>plan([])}>{t(['立ち止まる','Stop walking','とまる'])}</button>}<button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
@@ -882,7 +920,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 }
 
 export function WorldMap({ state: s, send, t }: PanelProps) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s);return trip?(trip.event?'event':'manual'):null;});
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
@@ -942,7 +980,7 @@ export function WorldMap({ state: s, send, t }: PanelProps) {
       setDetail(null);
       enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});enterTrail(null)}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});enterTrail(null)}} event={trail==='event'}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">

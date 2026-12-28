@@ -1,4 +1,5 @@
 import { applyDelveAction, enterSurface } from './delve';
+import {applyTraveler,travelerTrailHere} from './traveler';
 import {applyEcology,dailyEcology,ecologyTrailHere} from './ecology';
 import { applyLandmark, landmarkTrailHere } from './landmarks';
 import { surfaceKey, surfaceTripHere } from './outdoor';
@@ -30,11 +31,19 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
       break;
     case 'landmark':
       changed=applyLandmark(next,action);
-      if(changed){delete next.surfaceTrip;delete next.ecologyTrail}
+      if(changed){delete next.surfaceTrip;delete next.ecologyTrail;delete next.travelerTrail}
       break;
     case 'ecology':
       changed=applyEcology(next,action);
-      if(changed){delete next.surfaceTrip;delete next.landmarkTrail}
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.travelerTrail}
+      break;
+    case 'traveler':
+      changed=applyTraveler(next,action);
+      if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail}
+      break;
+    case 'leave-traveler':
+      changed=!next.delve&&Boolean(next.travelerTrail);
+      if(changed)delete next.travelerTrail;
       break;
     case 'leave-ecology':
       changed=!next.delve&&Boolean(next.ecologyTrail);
@@ -108,6 +117,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     delete next.surfaceTrip;
   if(next.landmarkTrail&&(!landmarkTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.landmarkTrail;
   if(next.ecologyTrail&&(!ecologyTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.ecologyTrail;
+  if(next.travelerTrail&&(!travelerTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.travelerTrail;
   const gathered=action.type==='ecology'&&action.choice==='harvest'?dailyEcology(state)?.resource.activity:undefined;
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
