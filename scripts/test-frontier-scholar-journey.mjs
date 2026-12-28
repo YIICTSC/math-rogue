@@ -119,7 +119,7 @@ try {
   await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),home);
   // Real full-entry regional departure and movement, with the ordinary field HUD present.
   await click('Explore');await page.locator('[data-region-open]').click();
-  await page.locator('dialog[open] .sa-region-departure button').click();
+  await page.locator('dialog[open] .sa-region-departure [data-region="desert"] button').click();
   await page.locator('.sa-region-view').waitFor();
   const depart=await save();assert.equal(depart.regionExpedition.kind,'desert');assert.equal(depart.regionExpedition.cell,45);
   await page.locator('[data-region-cell="38"] [data-region-hit]').click();
@@ -132,7 +132,17 @@ try {
   await click('Return to town');assert.equal((await save()).regionExpedition,undefined);
   await click('Map');await page.locator('[data-region-open]').click();
   await page.locator('dialog[open] .sa-region-departure').waitFor();
-  await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();
+  // The real map menu has two independent destinations in a coastal town;
+  // select wetland, wait for tide, move and return through the ordinary game.
+  assert.equal(await page.locator('dialog[open] .sa-region-departure [data-region]').count(),2);
+  await page.locator('dialog[open] .sa-region-departure [data-region="wetland"] button').click();
+  await page.locator('.sa-region-view[data-region="wetland"]').waitFor();
+  const wetStart=await save();assert.equal(wetStart.regionExpedition.kind,'wetland');
+  await page.locator('[data-region-wait]').click();assert.equal((await save()).time,wetStart.time+1);
+  await page.locator('[data-region-cell="38"] [data-region-hit]').click();assert.equal((await save()).regionExpedition.cell,38);
+  await shot('independent-wetland-full-entry');const wetSave=await save();
+  await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),wetSave);
+  await page.locator('[data-region-cell="45"] [data-region-hit]').click();await click('Return to town');assert.equal((await save()).regionExpedition,undefined);
   assert.deepEqual(errors,[]);
   console.log('PASS fresh scholar, lesson, landmark, B1 inscription, history mechanism and exact reload',width,height);
   await page.close();

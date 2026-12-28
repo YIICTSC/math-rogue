@@ -1,3 +1,4 @@
+import CommunityCoopPanel from './CommunityCoopPanel';
 import {RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
 import {WorkshopCatalog} from './WorkshopCatalog';
@@ -693,6 +694,20 @@ const TrailStep=React.memo(function TrailStep({i,enabled,near,onPath,label}:{
  role="button" aria-disabled={!enabled} tabIndex={enabled&&near?0:-1} aria-label={label+' '+(at.x-2)+','+(at.y-2)}/>;
 });
 
+// A normal walking step changes camera/hero and a handful of occlusion flags,
+// not the identity, atlas frame or coordinates of surrounding scenery. Keep those
+// stable subtrees out of React's per-step reconciliation.
+const TrailTerrainProp=React.memo(function TrailTerrainProp({x,y,decor,opacity}:{
+ x:number;y:number;decor:ReturnType<typeof trailScenery>;opacity:number;
+}){
+ const {id,file,frame,size,anchorX,anchorY}=decor;
+ return <g data-trail-actor-depth={y} data-trail-actor="terrain" style={{transform:'translate('+x+'px,'+y+'px)',transition:'none'}}>
+  <svg data-trail-scenery={id} x={-size*anchorX} y={-size*anchorY} width={size} height={size} overflow="hidden" pointerEvents="none" opacity={opacity} viewBox={`${frame%2} ${Math.floor(frame/2)} 1 1`}>
+   <image opacity={1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/'+file+'.webp')}/>
+  </svg>
+ </g>;
+});
+
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
  const [cell,move]=useState(()=>freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
@@ -713,9 +728,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
  const cells=scale===3?field.cells:field.cells.filter(inView);
  const {trees,pond}=field;
+ const scenery=React.useMemo(()=>new Map(trees.map(i=>[i,trailScenery(biome,s.location.x,s.location.y,i)])),[trees,biome,s.location.x,s.location.y]);
+ const scenicRoad=React.useMemo(()=>field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y)),[field,biome,s.location.x,s.location.y]);
  const hunt=React.useMemo(()=>dailySurface(s),[field,dayAt(s.time),s.surfaceClears?.[addressKey(s.location)]]);
- const huntMembers=hunt?surfaceEncounterMembers(hunt):[];
- const huntTiles=new Set(huntMembers.map(member=>member.cell));
+ const huntMembers=React.useMemo(()=>hunt?surfaceEncounterMembers(hunt):[],[hunt]);
+ const huntTiles=React.useMemo(()=>new Set(huntMembers.map(member=>member.cell)),[huntMembers]);
  // Large props may visually cover a nearby creature even though their hit
  // cells differ. Fade only the overlapping prop's art; its marker stays solid.
  const propOpacity=(tile:number,x:number,y:number,w:number,h:number)=>{
@@ -900,7 +917,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <clipPath id="trail-land"><path d="M240 -381L1390 194 240 769 -910 194Z"/></clipPath>
  </defs>
  {order.unlocked&&inView(site.tile)&&<QuarterMaterialDefs prefix="trail-facility-quarter"/>}
- <TrailLandscape field={field} biome={biome} ground={ground} subregionOpen={subregion?.open} road={field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y))}/>
+ <TrailLandscape field={field} biome={biome} ground={ground} subregionOpen={subregion?.open} road={scenicRoad}/>
  <g onClick={activateStep} onKeyDown={activateStep}>
   {cells.map(i=><TrailStep key={i} i={i} enabled={(cell!==i||route.length>0)&&field.available(i)&&!huntTiles.has(i)}
     near={adjacent(i)} onPath={pathCells.has(i)} label={moveLabel}/>)}
@@ -923,19 +940,21 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <QuarterCreatureSvg template={template}/>
   </g>;
  }
- const i=entry.cell,{x,y}=point(i),hero=entry.kind==='hero';
- const decor=trailScenery(biome,s.location.x,s.location.y,i);
- const size=hero?82:decor.size;
- const dir=hero?face:decor.frame;
+ const i=entry.cell,{x,y}=point(i);
+ if(entry.kind==='terrain'){
+   const decor=scenery.get(i)!;
+   const opacity=y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:huntMembers.some(m=>y>point(m.cell).y&&y-point(m.cell).y<86&&Math.abs(x-point(m.cell).x)<45)?0.45:1;
+   return <TrailTerrainProp key={i} x={x} y={y} decor={decor} opacity={opacity}/>;
+ }
+ const size=82,dir=face;
  const heroAnchor=biome==='alpine'?.861:biome==='sky'?.797:biome==='coast'||biome==='ember'?.781:biome==='grove'&&(i===19||i>=25&&i%5===0)?.734:null;
- return <g key={hero?'player':i} data-trail-actor-depth={y} data-trail-actor={hero?'hero':'terrain'} style={{transform:'translate('+x+'px,'+y+'px)',transition:hero&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
- <svg data-trail-scenery={hero?undefined:decor.id} x={hero?-size/2:-size*decor.anchorX} y={hero?(heroAnchor?-size*heroAnchor:-size+11):-size*decor.anchorY} width={size} height={size} overflow="hidden" pointerEvents="none"
- opacity={!hero&&y>point(cell).y&&y-point(cell).y<115&&Math.abs(x-point(cell).x)<56?0.16:!hero&&huntMembers.some(m=>y>point(m.cell).y&&y-point(m.cell).y<86&&Math.abs(x-point(m.cell).x)<45)?0.45:1}
+ return <g key="player" data-trail-actor-depth={y} data-trail-actor="hero" style={{transform:'translate('+x+'px,'+y+'px)',transition:!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
+ <svg x={-size/2} y={heroAnchor?-size*heroAnchor:-size+11} width={size} height={size} overflow="hidden" pointerEvents="none" opacity={1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
- {hero&&<image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
+ <image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
    x={dir%2-stride} y={Math.floor(dir/2)-dir} width={4} height={4}
-   href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>}
- <image opacity={hero&&walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+(hero?s.character.portrait+'.webp':'codex/webp/'+decor.file+'.webp'))}/>
+   href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'_walk.webp')}/>
+ <image opacity={walkSheet&&route.length?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
  </svg></g>})}
  {ecologySpot&&inView(ecologySpot.cell)&&<g data-ecology-marker={biome} data-ecology-tile={ecologySpot.cell} role="button" tabIndex={0}
     aria-label={t(ecologySpot.resource.name)} transform={'translate('+point(ecologySpot.cell).x+' '+point(ecologySpot.cell).y+')'} style={{cursor:'pointer'}}
@@ -2125,6 +2144,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               ) : <p className="sa-hint">{t(['親しさ4と日々のひとこまで、願いを打ち明けてくれます。','At Trust 4 and one recorded everyday moment, they share a wish.','したしさ4と ひびの ひとこまで、ねがいを はなしてくれます。'])}</p>}
               {(promise||wishReady(friend))&&promise?.project?.openedAt===undefined&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
             </section>
+            <CommunityCoopPanel s={s} resident={subject} t={t} send={send}/>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />
               <div>

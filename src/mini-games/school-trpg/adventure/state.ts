@@ -220,6 +220,7 @@ export type Adventure = {
   townWork: Record<string, number>;
   festivalHistory?: import('./festival').FestivalHistory;
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
+  communityCoops?: import('./communityCoop').CommunityCoops;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
   mission: ActiveMission | null;
@@ -292,6 +293,7 @@ export type Action =
   | { type: 'life'; activity: LifeActivity }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number }
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
+  | import('./communityCoop').CoopAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }

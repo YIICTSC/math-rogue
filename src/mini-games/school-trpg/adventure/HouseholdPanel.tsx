@@ -10,15 +10,20 @@ import {propFor,cellXY} from './plot';
 export function HouseholdPanel({s,home,walker,t,send}:{s:Adventure;home:Garden;walker:number|null;t:Local;send:Send}){
  const spots=householdSpots(home);
  const studyPresent=Object.values(home.roomSettings??{}).some(r=>r.purpose==='study')||home.plot?.some(stack=>{const id=propFor(stack.at(-1)??-1)?.id??-1;return STUDY_DESKS.has(id)||id===STUDY_SHELF;});
+ const diningPresent=Object.values(home.roomSettings??{}).some(r=>r.purpose==='dining');
+ const storedRations=home.pantry?.ration??0;
  const legacyPresent=home.plot?.some(stack=>[HOUSEHOLD_BED,HOUSEHOLD_TABLE].includes(propFor(stack.at(-1)??-1)?.id??-1));
- if(!spots.length&&!studyPresent&&!legacyPresent)return null;
+ if(!spots.length&&!studyPresent&&!legacyPresent&&!diningPresent)return null;
  const here=spots.filter(p=>p.cell===walker);
  return <div data-household-life="" style={{border:'1px solid #afaa72',borderRadius:8,padding:'8px',margin:'6px 0',background:'rgba(80,65,32,.14)'}}>
  <strong>{t(['住まいでの暮らし','Household life','すまいでの くらし'])}</strong>
- {legacyPresent&&<small style={{display:'block'}}>{t(['屋根と出入りできる扉のある部屋で、家具のそばまで歩こう。寝台は居間か客室、食卓には居間と椅子が必要です。','Walk beside a furnishing in a roofed, accessible room. A bed needs a living or guest room; a table needs a living room and a seat.','やねと とびらの ある へやで、かぐの そばまで あるこう。ベッドは いまか きゃくしつ、しょくたくは いまと いすが ひつようだよ。'])}</small>}
+ {legacyPresent&&<small style={{display:'block'}}>{t(['屋根と出入りできる扉のある部屋で、家具のそばまで歩こう。寝台は居間か客室、食卓には居間か食堂と椅子が必要です。','Walk beside a furnishing in a roofed, accessible room. A bed needs a living or guest room; a table needs a living or dining room and a seat.','やねと とびらの ある へやで、かぐの そばまで あるこう。ベッドは いまか きゃくしつ、しょくたくは いまか しょくどうと いすが ひつようだよ。'])}</small>}
  {!spots.length&&legacyPresent?<small data-household-blocked="" style={{display:'block'}}>{t(['利用できる家具がありません。部屋の用途・床の高さ・入口・椅子を確認しよう。','No usable furniture yet. Check the room purpose, floor levels, entrance and seating.','まだ つかえないよ。へやの つかいみち、ゆかの たかさ、とびら、いすを たしかめよう。'])}</small>:null}
  {studyPresent&&<small style={{display:'block'}} data-study-help="">{t(['書斎：屋根・入口・書見台または読書台・歩いて届く本棚が必要。扉を閉めて明るい間に読書すると集中が回復します。床材で短時間になります。','Study: a roof, entrance, lectern or reading stand and accessible bookcase. Close the door; read while illuminated to recover Focus. Finished flooring saves time.','しょさい：やね・いりぐち・しょけんだい または どくしょだい と あるいて とどく ほんだな。とびらを しめて あかるい あいだに ほんを よむと しゅうちゅうが もどるよ。ゆかざいで はやく なるよ。'])}</small>}
  {studyPresent&&!spots.some(p=>p.service==='study')&&<small data-study-blocked="" style={{display:'block'}}>{t(['書斎の用途・書見台（または読書台）・本棚・通路を確認しよう。','Check the study room purpose, reading desk, bookcase and walking route.','しょさいの つかいみち・しょけんだい・ほんだな・つうろを たしかめよう。'])}</small>}
+ {diningPresent&&<small data-dining-help="" style={{display:'block'}}>{t(['食堂：屋根・入口・食卓・椅子・歩いて届く収納棚があれば、手持ちの弁当がなくても保管庫の弁当を食べられます。','Dining room: a roof, entrance, table, seat and accessible pantry cabinet let you serve stored rations even when your bag is empty.','しょくどう：やね・いりぐち・しょくたく・いす・あるいて とどく たなが あれば、てもとに なくても しまった べんとうを たべられるよ。'])}</small>}
+ {diningPresent&&<small data-dining-stock={storedRations} style={{display:'block'}}>{t(['保管した弁当','Stored rations','しまった べんとう'])} · {storedRations}</small>}
+ {diningPresent&&!spots.some(p=>p.service==='pantry-meal')&&<small data-dining-blocked="" style={{display:'block'}}>{t(['食堂の入口、食卓と椅子、収納棚までの通路を確認しよう。','Check the dining-room entrance, table, seat and path to the cabinet.','しょくどうの いりぐち・しょくたく・いす・たなへの みちを たしかめよう。'])}</small>}
  {walker===null?<small>{t(['試し歩きで利用できます。','Available during test walk.','ためしあるきで つかえるよ。'])}</small>:!here.length?<small>{t(['家具の使える場所に移動しよう。','Move to a usable spot beside the furniture.','かぐの そばに いこう。'])}</small>:null}
  {!!spots.length&&<small style={{display:'block'}}>{t(['利用位置（黄色）','Usable plots (yellow)','つかえる マス（きいろ）'])} · {Array.from(new Set(spots.map(p=>{const {x,y}=cellXY(p.cell);return (x+1)+','+(y+1)}))).join(' / ')}</small>}
  <div className="sa-inline">
@@ -42,6 +47,14 @@ export function HouseholdPanel({s,home,walker,t,send}:{s:Adventure;home:Garden;w
    <RoomComfortView comfort={comfort} study t={t}/>
   </div>;
  }
+ if(p.service==='pantry-meal')return <div key={p.service+'-'+p.furniture} style={{minWidth:0,flex:'1 1 220px'}}>
+  <button type="button" data-household-service="pantry-meal" disabled={storedRations<=0||!canEat(s)||!!(s.delve||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.journey.expedition)||s.hp<=0}
+   onClick={()=>send({type:'household',service:'pantry-meal',cell:p.cell,room:p.room,furniture:p.furniture,town:addressKey(s.location),revision:s.revision})}>
+   {p.name&&p.name+' · '}{t(['保管庫の弁当で食事','Serve a stored ration','しまった べんとうで しょくじ'])} · −1 ({storedRations}) · 1h
+  </button>
+  <small style={{display:'block'}}>{storedRations>0?t(['手持ちの弁当は消費しません。食卓と同じ回復です。','Uses home stock, not your bag. Same recovery as table meals.','てもとの べんとうは へらないよ。ふつうの しょくたくと おなじ かいふくだよ。']):t(['先に保管庫へ弁当を預けよう。','Store rations in your pantry first.','さきに べんとうを あずけよう。'])}</small>
+  {/* The ordinary meal at this same table already shows its room comfort. */}
+ </div>;
  return <div key={p.service+'-'+p.furniture} style={{minWidth:0,flex:'1 1 220px'}}><button type="button" data-household-service={p.service}
  disabled={p.service==='meal'&&(!s.goods.ration||!canEat(s))}
  onClick={()=>send({type:'household',service:p.service,cell:p.cell,room:p.room,furniture:p.furniture,town:addressKey(s.location),revision:s.revision})}>

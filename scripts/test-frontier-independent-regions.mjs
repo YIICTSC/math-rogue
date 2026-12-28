@@ -7,7 +7,7 @@ const contents=`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {RegionDeparture,RegionExpeditionView} from './RegionExpedition';
-import {REGION_ENTRY,REGION_DEFS,regionCell,adjacent,canDepartRegion,validRegionState} from './expeditionRegions';
+import {REGION_ENTRY,REGION_DEFS,regionCell,adjacent,canDepartRegion,regionCanStep,regionLowTide,regionVentHot,validRegionState} from './expeditionRegions';
 import {adventureTransition as play} from './engine';
 import {startAdventure,defaultCharacter} from './state';
 import {ACADEMY_WORLD,addressKey,townAt} from './world';
@@ -26,13 +26,15 @@ function create(biome){
 function clear(){localStorage.removeItem(SCHOOL_ADVENTURE_SAVE_KEY);localStorage.removeItem(SCHOOL_ADVENTURE_PENDING_KEY)}
 function render(){root.render(s.regionExpedition?<RegionExpeditionView s={s} t={t} send={send}/>:<RegionDeparture s={s} t={t} send={send}/>)}
 function send(a){const prior=s;s=play(s,a);if(s===prior)return false;check(saveAdventure(s,prior.revision)==='saved','runtime save');render();return true}
-function path(kind,from,to){const found=new Map([[from,-1]]);for(const a of found.keys())for(let b=0;b<49;b++)if(adjacent(a,b)&&regionCell(kind,b)!=='#'&&!found.has(b))found.set(b,a);check(found.has(to),'reachable');const trail=[];for(let i=to;i!==from;i=found.get(i))trail.unshift(i);return trail;}
-window.reset=(kind,locale)=>{clear();n=locale;s=create(kind==='desert'?'coast':'grove');check(saveAdventure(s,null)==='saved','initial save');render()};
+function path(kind,from,to){const found=new Map([[from,-1]]);for(const a of found.keys())for(let b=0;b<49;b++)if(adjacent(a,b)&&regionCell(kind,b)!=='#'&&(kind!=='wetland'||regionCell(kind,b)!=='w')&&!found.has(b))found.set(b,a);check(found.has(to),'reachable');const trail=[];for(let i=to;i!==from;i=found.get(i))trail.unshift(i);return trail;}
+const starters={desert:'coast',cave:'grove',wetland:'coast',volcano:'alpine'};
+function walk(a,to){const kind=a.regionExpedition.kind;for(const cell of path(kind,a.regionExpedition.cell,to)){if(kind==='volcano'&&regionCell(kind,cell)==='v')while(regionVentHot(a.time))a=play(a,{type:'region-wait'});a=play(a,{type:'region-step',from:a.regionExpedition.cell,cell})}return a}
+window.reset=(kind,locale)=>{clear();n=locale;s=create(starters[kind]);check(saveAdventure(s,null)==='saved','initial save');render()};
 window.data=()=>s;
 window.road=(to)=>path(s.regionExpedition.kind,s.regionExpedition.cell,to);
 window.reopen=()=>{s=loadAdventures()[0];render()};
 window.verify=()=>{
- for(const [kind,biomes] of [['desert',['coast','ember']],['cave',['grove','alpine']]]){
+ for(const [kind,biomes] of [['desert',['coast','ember']],['cave',['grove','alpine']],['wetland',['grove','coast']],['volcano',['ember','alpine']]]){
   for(const b of biomes){
   let a=create(b);const original=JSON.stringify(a.location),oil=a.goods.lantern;
   check(canDepartRegion(a,kind),'regional entry');const busy=structuredClone(a);busy.journey.expedition={stage:'task'};check(!canDepartRegion(busy,kind)&&play(busy,{type:'region-enter',kind})===busy,'active expedition blocks departure');a=play(a,{type:'region-enter',kind});check(a.regionExpedition?.kind===kind&&JSON.stringify(a.location)===original,'independent location');
@@ -42,13 +44,13 @@ window.verify=()=>{
   check(play(a,{type:'region-step',from:45,cell:0})===a,'no teleport');
   check(play(a,{type:'region-step',from:4,cell:38})===a,'stale step');
   const target=REGION_DEFS[kind].terrain.join('').indexOf('g');
-  for(const cell of path(kind,45,target))a=play(a,{type:'region-step',from:a.regionExpedition.cell,cell});
+  a=walk(a,target);
   check(a.regionExpedition.cell===target,'resource reachable');check(play(a,{type:'region-return'})===a,'no remote town exit');
   const before=a.goods[REGION_DEFS[kind].good];
-  a=play(a,{type:'region-gather'});check(a.goods[REGION_DEFS[kind].good]===before+3,'real resource');
+  a=play(a,{type:'region-gather'});check(a.goods[REGION_DEFS[kind].good]===before+REGION_DEFS[kind].quantity,'real resource');
   check(play(a,{type:'region-gather'})===a,'no duplicate');
   check(validRegionState(a),'valid current');const mixed=structuredClone(a);mixed.journey.expedition={stage:'task'};check(!validRegionState(mixed),'reject mixed expeditions');clear();check(saveAdventure(a,null)==='saved','save active expedition');check(JSON.stringify(loadAdventures()[0].regionExpedition)===JSON.stringify(a.regionExpedition),'reload active expedition');const bad=structuredClone(a);bad.regionExpedition.visited=[45,target];check(!validRegionState(bad),'reject disconnected visit');
-  for(const cell of path(kind,target,45))a=play(a,{type:'region-step',from:a.regionExpedition.cell,cell});
+  a=walk(a,45);
   check(play(a,{type:'region-return'}).regionExpedition===undefined,'walk home');
   check(validRegionState(create(b)),'legacy save valid');
   }
@@ -62,12 +64,29 @@ window.verify=()=>{
  for(const cell of path('desert',45,hot))d=play(d,{type:'region-step',from:d.regionExpedition.cell,cell});check(d.fatigue>0,'hot fatigue');
  const oasis=REGION_DEFS.desert.terrain.join('').indexOf('o');for(const cell of path('desert',hot,oasis))d=play(d,{type:'region-step',from:d.regionExpedition.cell,cell});
  d=play(d,{type:'region-rest'});check(d.regionExpedition.rested&&d.frontier.hydration===d.time,'oasis hydration');check(play(d,{type:'region-rest'})===d,'rest once');
+ let w=create('coast');w=play(w,{type:'region-enter',kind:'wetland'});
+ const mud=REGION_DEFS.wetland.terrain.join('').indexOf('m');const near=path('wetland',45,mud).at(-2);w=walk(w,near);
+ const tm=w.time,fa=w.fatigue;w=play(w,{type:'region-step',from:near,cell:mud});check(w.time===tm+2&&w.fatigue===fa+1,'mud costs extra time and fatigue');
+ const ford=REGION_DEFS.wetland.terrain.join('').lastIndexOf('w');const approach=ford-1;w=walk(w,approach);
+ while(regionLowTide(w.time))w=play(w,{type:'region-wait'});
+ check(!regionCanStep(w,ford)&&play(w,{type:'region-step',from:approach,cell:ford})===w,'high tide causes real collision');
+ while(!regionLowTide(w.time))w=play(w,{type:'region-wait'});
+ check(regionCanStep(w,ford),'low tide opens causeway');
+ w=play(w,{type:'region-step',from:approach,cell:ford});check(w.regionExpedition.cell===ford,'actual ford crossing');
+ check(play(w,{type:'region-step',from:ford,cell:approach})!==w,'safe retreat from ford');
+ let v=create('ember');v=play(v,{type:'region-enter',kind:'volcano'});while(!regionVentHot(v.time))v=play(v,{type:'region-wait'});
+ const hp=v.hp;v=play(v,{type:'region-step',from:45,cell:38});check(v.hp===hp-3,'glowing vent damage');
+ const safe=v.hp;v=play(v,{type:'region-step',from:38,cell:45});check(v.hp===safe,'escape vent');
+ while(regionVentHot(v.time))v=play(v,{type:'region-wait'});
+ const safeHP=v.hp;v=play(v,{type:'region-step',from:45,cell:38});check(v.hp===safeHP,'dormant vent safe');
+ const shelter=REGION_DEFS.volcano.terrain.join('').indexOf('c');v=walk(v,shelter);const oldFatigue=v.fatigue;v=play(v,{type:'region-rest'});check(v.regionExpedition.rested&&v.fatigue===Math.max(0,oldFatigue-2),'cool shelter rest');check(play(v,{type:'region-rest'})===v,'cool rest once');
+
  return true;
 };
 `;
 if(process.env.MODEL_ONLY){
  const model=contents.replace("const root=createRoot(document.querySelector('main'));","globalThis.window=globalThis;const storage=new Map();globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const root=null;");
- const code=model+"\nif(!window.verify())throw Error('model checks'); console.log('PASS four regional model routes, guards, and legacy state');";
+ const code=model+"\nif(!window.verify())throw Error('model checks'); console.log('PASS eight regional model routes, guards, and legacy state');";
  const result=await build({stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:code},resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],bundle:true,write:false,platform:'node',loader:{'.css':'empty'},define:{'import.meta.env':'{\"BASE_URL\":\"/\"}'}});
  Function(result.outputFiles[0].text)();process.exit(0);
 }
@@ -75,29 +94,50 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
- for(const kind of ['desert','cave'])for(const [width,height,locale] of [[390,844,0],[844,390,0],[568,320,2],[1200,850,1]]){
+ for(const kind of ['desert','cave','wetland','volcano'])for(const [width,height,locale] of [[390,844,0],[844,390,0],[568,320,2],[1200,850,1]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
   await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/regionExpedition.css'});await p.addScriptTag({content:outputFiles[0].text});
   assert.equal(await p.evaluate(()=>window.verify()),true);
   await p.evaluate(([k,l])=>window.reset(k,l),[kind,locale]);
-  await p.locator('.sa-region-departure button').tap();
+  await p.locator('.sa-region-departure [data-region="'+kind+'"] button').tap();
   await p.locator('.sa-region-view').waitFor();
   const target=kind==='desert'?4:3;
+  const good={desert:'seed',cave:'ore',wetland:'herb',volcano:'relic'}[kind],quantity=kind==='volcano'?1:3;
+  const move=async cell=>{if(kind==='volcano'&&await p.locator('[data-region-cell="'+cell+'"]').getAttribute('data-tile')==='v'){while((await p.evaluate(()=>window.data().time))%4>=2)await p.locator('[data-region-wait]').tap();}await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};
+  if(kind==='wetland'&&width===390){
+   for(const cell of await p.evaluate(()=>window.road(23)))await move(cell);
+   while((await p.evaluate(()=>window.data().time))%6<3)await p.locator('[data-region-wait]').tap();
+   assert.equal(await p.locator('[data-region-cell="24"] [data-region-hit]').count(),0,'high tide physically closes the ford');
+   if(shots)await p.screenshot({path:shots+'/wetland-high-tide.jpg',type:'jpeg',quality:84});
+   while((await p.evaluate(()=>window.data().time))%6>=3)await p.locator('[data-region-wait]').tap();
+   assert.equal(await p.locator('[data-region-cell="24"] [data-region-hit]').count(),1,'low tide opens the ford');
+   if(shots)await p.screenshot({path:shots+'/wetland-low-tide.jpg',type:'jpeg',quality:84});
+   await move(24);
+  }
+  if(kind==='volcano'&&width===390){
+   while((await p.evaluate(()=>window.data().time))%4<2)await p.locator('[data-region-wait]').tap();
+   if(shots)await p.screenshot({path:shots+'/volcano-active-vent.jpg',type:'jpeg',quality:84});
+   const hp=await p.evaluate(()=>window.data().hp);
+   await p.locator('[data-region-cell="38"] [data-region-hit]').tap();
+   await p.waitForFunction(()=>window.data().regionExpedition.cell===38);
+   assert.equal(await p.evaluate(()=>window.data().hp),hp-3,'visible glowing vent damage');
+   await move(45);
+  }
   const road=await p.evaluate(to=>window.road(to),target);
-  for(const cell of road){await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);}
+  for(const cell of road)await move(cell);
   const state=await p.evaluate(()=>window.data());assert.equal(state.regionExpedition.cell,target);
   await p.locator('.sa-region-board image').evaluateAll(nodes=>Promise.all([...new Set(nodes.map(el=>el.href.baseVal))].map(src=>{const image=new Image();image.src=src;return image.decode()})));
-  assert.equal(await p.locator('[data-region-prop="'+(kind==='desert'?'cactus':'rock')+'"]').count()>0,true);
+  assert.equal(await p.locator('[data-region-prop="'+({desert:'cactus',cave:'rock',wetland:'reed',volcano:'basalt'}[kind])+'"]').count()>0,true);
   if(shots)await p.screenshot({path:shots+'/independent-'+kind+'-'+width+'.jpg',quality:84,type:'jpeg'});
-  await p.locator('.sa-region-actions button').nth(1).tap();
-  const after=await p.evaluate(()=>window.data());assert.equal(after.goods[kind==='desert'?'seed':'ore'],state.goods[kind==='desert'?'seed':'ore']+3);
+  await p.locator('[data-region-gather]').tap();
+  const after=await p.evaluate(()=>window.data());assert.equal(after.goods[good],state.goods[good]+quantity);
   await p.evaluate(()=>window.reopen());assert.equal((await p.evaluate(()=>window.data())).regionExpedition.cell,target);
-  assert.equal(await p.locator('.sa-region-actions button').nth(1).isDisabled(),true);
-  const back=await p.evaluate(()=>window.road(45));for(const cell of back){await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);}
-  await p.locator('.sa-region-actions button').nth(2).tap();
+  assert.equal(await p.locator('[data-region-gather]').isDisabled(),true);
+  const back=await p.evaluate(()=>window.road(45));for(const cell of back)await move(cell);
+  await p.locator('[data-region-return]').tap();
   await p.locator('.sa-region-departure').waitFor();
-  assert.deepEqual(errors,[]);console.log('PASS',kind,width,height,'actual region movement, ore/seeds, save/reload, return');await p.close();
+  assert.deepEqual(errors,[]);console.log('PASS',kind,width,height,'actual region movement, resources, save/reload, return');await p.close();
  }
 }finally{await browser.close()}

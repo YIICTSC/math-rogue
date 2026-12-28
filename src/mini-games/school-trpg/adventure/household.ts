@@ -1,4 +1,5 @@
 import type {Garden} from './state';
+import {PANTRY_PROPS} from './pantry';
 import {canStand,canWalk,EDGE_DIRECTIONS,footprint,propFor,roomKey,shapeOf,terrainLevel,wallAt,yardNeighbor,yardRooms,yardSide} from './plot';
 
 export const HOUSEHOLD_BED=10000184;
@@ -6,7 +7,7 @@ export const HOUSEHOLD_TABLE=10000188;
 const seats=new Set([32,10000036]);
 export const STUDY_DESKS=new Set([10000132,20000052]); // lectern or floral reading stand
 export const STUDY_SHELF=10000196;
-export type HouseholdService='sleep'|'meal'|'study';
+export type HouseholdService='sleep'|'meal'|'study'|'pantry-meal';
 export type HouseholdSpot={service:HouseholdService;cell:number;room:string;name:string;furniture:number};
 
 // Doors can be opened by the walker. A window, solid wall, submerged floor or
@@ -45,15 +46,16 @@ export function householdSpots(home:Garden):HouseholdSpot[]{
   if(!settings||r.roofHeight===null)continue;
   const inside=props.filter(p=>p.cells.every(c=>r.cells.includes(c)));
   // A bookcase is not merely a room decoration: it must be reachable from
-  // the actual reading desk without leaving the room. Respect the same
-  // walkability, height and opened-door topology as the household entrance.
-  const roomCells=new Set(r.cells),shelves=inside.filter(p=>p.id===STUDY_SHELF);
-  const shelfReachable=(start:number)=>{
-   if(!shelves.length)return false;
+  // the actual reading desk without leaving the room. A dining cabinet
+  // likewise needs a real usable path from the serving table. Respect the
+  // walkability, height and opened-door topology of the household entrance.
+  const roomCells=new Set(r.cells),shelves=inside.filter(p=>p.id===STUDY_SHELF),cabinets=inside.filter(p=>PANTRY_PROPS.has(p.id));
+  const furnitureReachable=(start:number,targets:typeof inside)=>{
+   if(!targets.length)return false;
    const seen=new Set([start]),pending=[start];
    for(let i=0;i<pending.length;i++){
     const cell=pending[i];
-    if(shelves.some(p=>touches(cell,p.cells)))return true;
+    if(targets.some(p=>touches(cell,p.cells)))return true;
     for(const d of EDGE_DIRECTIONS){const next=yardNeighbor(cell,d,side);
      if(roomCells.has(next)&&!seen.has(next)&&canWalk(home.plot,cell,next,home.terrain,home.water,walls)){seen.add(next);pending.push(next);}
     }
@@ -64,13 +66,16 @@ export function householdSpots(home:Garden):HouseholdSpot[]{
    if(settings.purpose==='living'||settings.purpose==='guest'){
     for(const bed of inside.filter(p=>p.id===HOUSEHOLD_BED&&touches(cell,p.cells)))spots.push({service:'sleep',cell,room:key,name:settings.name,furniture:bed.idx});
    }
-   if(settings.purpose==='study'&&shelfReachable(cell)){
+   if(settings.purpose==='study'&&furnitureReachable(cell,shelves)){
     for(const desk of inside.filter(p=>STUDY_DESKS.has(p.id)&&touches(cell,p.cells)))spots.push({service:'study',cell,room:key,name:settings.name,furniture:desk.idx});
    }
-   if(settings.purpose==='living'){
+   if(settings.purpose==='living'||settings.purpose==='dining'){
     for(const table of inside.filter(p=>p.id===HOUSEHOLD_TABLE&&touches(cell,p.cells))){
      // The table and a real usable seat must both be within the same room.
-     if(inside.some(p=>seats.has(p.id)&&touches(cell,p.cells)))spots.push({service:'meal',cell,room:key,name:settings.name,furniture:table.idx});
+     if(inside.some(p=>seats.has(p.id)&&touches(cell,p.cells))){
+      spots.push({service:'meal',cell,room:key,name:settings.name,furniture:table.idx});
+      if(settings.purpose==='dining'&&furnitureReachable(cell,cabinets))spots.push({service:'pantry-meal',cell,room:key,name:settings.name,furniture:table.idx});
+     }
     }
    }
   }

@@ -1,0 +1,18 @@
+.sa-coop{display:grid;gap:.55rem;min-width:0}
+.sa-coop p,.sa-coop h3{margin:0}
+.sa-coop-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.sa-coop-progress>div{display:grid;place-content:center;text-align:center;gap:.25rem;padding:.4rem .15rem;border:1px solid #68746b;border-radius:.35rem;background:#203438;min-width:0}
+.sa-coop-progress small{font-size:.7rem;overflow-wrap:anywhere;color:#d8cfb6}
+.sa-coop-progress b{font-size:1rem;color:var(--sa-gold,#e5c575)}
+.sa-coop-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+.sa-coop-actions button{display:grid;gap:.2rem;min-width:0;text-align:left}
+.sa-coop-actions button:last-child{grid-column:1/-1}
+.sa-coop-actions small{font-size:.7rem;overflow-wrap:anywhere}
+@media(max-height:440px) and (min-width:480px){
+ .sa-coop{gap:.3rem}
+ .sa-coop-progress>div{padding:.22rem .1rem;gap:.1rem}
+ .sa-coop-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sa-coop-actions button:last-child{grid-column:auto}
+ .sa-coop-actions button{padding:.35rem}
+ .sa-coop p,.sa-coop .sa-hint{font-size:.78rem}
+}

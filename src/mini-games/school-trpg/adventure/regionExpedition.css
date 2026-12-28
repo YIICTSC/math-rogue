@@ -27,3 +27,5 @@
  .sa-app .sa-region-controls button {min-height:30px; padding:4px 6px; font-size:clamp(11px,2.1vw,14px); line-height:1.12}
  .sa-main[data-town-view] .sa-region-directions,.sa-main[data-town-view] .sa-region-actions {gap:3px}
 }
+.sa-region-view[data-region=wetland]{background:radial-gradient(ellipse at top,#365f50,#172f36 72%);border-color:#8aa287}
+.sa-region-view[data-region=volcano]{background:radial-gradient(ellipse at top,#634038,#221d2d 72%);border-color:#bb8570}

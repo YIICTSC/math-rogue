@@ -28,7 +28,7 @@ function actionCategory(state:Adventure, action:Action):JournalCategory {
   if (['lesson','train'].includes(name)) return 'study'
   if (['mission','claim-mission','cancel-mission','resident-wish','artisan-order','trail-freight','trail-freight-step','goal','complete-goal','badge'].includes(name)) return 'requests'
   if (['combat','auto-combat','tactical-aim','rescue-companion'].includes(name) || state.delve?.encounter) return 'battle'
-  if (['social','bond','faction-favor','faction-mediation','home-visit'].includes(name)) return 'social'
+  if (['community-coop','social','bond','faction-favor','faction-mediation','home-visit'].includes(name)) return 'social'
   if (['travel','gate','enter','move','feature','surface-encounter','landmark','ecology','traveler','shelter','field','route-survey','cache-trail','subregion-harvest','rare-harvest','trace-history','file-history'].includes(name) || name.startsWith('leave-') || name.startsWith('expedition-') || name.startsWith('region-')) return 'exploration'
   if (['life','cook-dish','eat-dish','rest','trade','plot','terrain','water','edge-wall','build','craft','apiary','livestock','festival','household','pantry','crop','equip','salvage','sell-gear','recover-gear','temper-gear','inn-meal','fabricate','build-improvement','set-home','return-home'].includes(name)||name.startsWith('yard-')) return 'life'
   return 'other'

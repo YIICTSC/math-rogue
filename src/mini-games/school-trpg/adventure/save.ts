@@ -1,3 +1,4 @@
+import {validCommunityCoops} from './communityCoop';
 import {validRegionState} from './expeditionRegions';
 import {validFurnitureOffsets} from './furnitureOffset';
 import {validHomeVisits} from './homeVisits';
@@ -132,6 +133,7 @@ function validSlot(slot: Adventure) {
     !slot.knownTowns[addressKey(slot.location)] ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
+    !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time) ||
     !slot.floors ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&

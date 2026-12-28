@@ -37,6 +37,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'region-gather':
     case 'region-rest':
     case 'region-refill':
+    case 'region-wait':
     case 'region-return':
       changed=applyRegion(next,action);
       break;

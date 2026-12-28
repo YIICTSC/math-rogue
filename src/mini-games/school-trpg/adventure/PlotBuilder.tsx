@@ -43,7 +43,7 @@ const areaReasons:Record<FloorAreaIssue,Text>={
  wall:['壁や扉に接する区画を含んでいます','Includes plots touching walls or doors','かべや とびらに つながっているよ'],
  materials:['材料が足りません','Not enough materials','ざいりょうが たりないよ'],
 };
-const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい']};
+const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい'],dining:['食堂','Dining room','しょくどう']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
  useEffect(()=>{setName(settings.name);setPurpose(settings.purpose);setRoof(settings.roof);},[id,settings.name,settings.purpose,settings.roof]);

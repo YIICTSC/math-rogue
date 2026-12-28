@@ -1,6 +1,6 @@
 # フロンティアの実プレイ画像・受入状況索引
 
-画像は実際のブラウザ実装または明示的な画面試験から取得。各画面の見た目の証拠と、通常新規からの連続プレイの証拠は区別する。現時点のコードと正式公開の状態は PROGRESS.md を確認すること。下記は第18弾開発時点の受入状況であり、全仕様完成を意味しない。
+画像は実際のブラウザ実装または明示的な画面試験から取得。各画面の見た目の証拠と、通常新規からの連続プレイの証拠は区別する。現時点のコードと正式公開の状態は PROGRESS.md を確認すること。下記は第19弾開発時点の受入状況であり、全仕様完成を意味しない。
 
 | 指定画面 | 実画像 | 実証の範囲 |
 |---|---|---|
@@ -9,6 +9,8 @@
 | 雪原 | [雪原の敵](views/field-enemy-snow-fixed-1200.jpg) | 実敵描画と位置・戦闘 |
 | 砂漠 | [陽炎の砂丘・本物の新規から](views/independent-desert-full-entry-1200x850.jpg)・[縦](views/independent-desert-full-entry-390x844.jpg)・[短横](views/independent-desert-full-entry-568x320.jpg) | 独立7×7地域の実操作試験と本物の新規作成からの歩行・復帰、熱砂・泉・資源の採集・帰還・保存 |
 | 洞窟 | [月晶の洞窟PC](views/independent-cave-1200.jpg)・[縦](views/independent-cave-390.jpg) | 独立7×7地域の実操作試験、視界と灯油・鉱石採集・帰還・保存 |
+| 湿地（追加） | [本物新規から潮湿原PC](views/independent-wetland-full-entry-1200x850.jpg)・[縦](views/independent-wetland-full-entry-390x844.jpg)・[満潮](views/wetland-high-tide.jpg)・[干潮](views/wetland-low-tide.jpg) | 独立7×7と本物新規からの実移動・時間消費・潮の通行制御・薬草・保存帰還 |
+| 火山（追加） | [噴気原PC](views/independent-volcano-1200.jpg)・[活性噴気](views/volcano-active-vent.jpg) | 独立7×7の予告・実HP−3・冷岩・遺物・保存帰還 |
 | 遺跡 | [通常新規から地下へ](views/ruins-1200x850.jpg) | 実移動・保存・復帰 |
 | 街 | [町広場](views/plaza-1200.jpg) | スケジュールに従う住民と実会話 |
 | 農園 | [播種後に実成熟](views/farm-journey-ripe-1200.jpg) | 新規資源から入手・住居・播種・異地域旅行・帰還・収穫 |
@@ -27,4 +29,5 @@
 - 商人・運び屋志向：実新規 → 学習 → 仕事 → 採集・販売 → 依頼 → 別地域 → 仕入と貨物実歩行 → 途中保存復帰 → 受領・利益。scripts/test-frontier-merchant-journey.mjs、4画面。 [輸送復帰](views/merchant-cargo-resumed-1200.jpg)。
 - ワンブロック：実新規の21床到達/900操作、第14弾の定期仕事1028実操作、25床の有料貨物増便と保存。標準の10職とは別モード。
 - 学者：本物の新規作成 → 学習 → 海岸調査・報告 → B1刻印史解読・水門操作・実保存。4画面（統合追試中）。
-- 残る建築家・職人・魔法使い・調教師・街の経営者の通常新規からの中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。
+- 職人／建築家志向の複合実証：本物新規Gearwright → 学習 → 労働/採集/購入 → 実住居/矩形床・Undo/Redo/歩行 → 鍛冶・装備威力2→3 → 正確な途中/最終保存復帰、4画面。 [床施工](views/wave19-artisan/artisan-floor-1200x850.jpg)・[装備効果](views/wave19-artisan/artisan-power-390x844.jpg)。
+- 残る魔法使い・調教師・街の経営者の通常新規からの中長期連続試験は未達。実機iOS/低スペック端末、長時間FPS・メモリも未達。

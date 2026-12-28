@@ -35,7 +35,7 @@ export const EDGE_DIRECTIONS:readonly EdgeDirection[]=[-5,-1,5,1];
 export type EdgeWall={material:number;kind:'wall'|'window'}|{material:number;kind:'door';open:boolean};
 export type EdgeWalls=Record<number,EdgeWall>;
 export type EdgeOperation='place'|'door'|'window'|'plain'|'toggle'|'remove';
-export const ROOM_USES=['living','workshop','storage','guest','garden','study'] as const;
+export const ROOM_USES=['living','workshop','storage','guest','garden','study','dining'] as const;
 export type RoomUse=typeof ROOM_USES[number];
 export type RoomRoof='auto'|0|1|2|3;
 export type RoomSetting={name:string;purpose:RoomUse;roof:RoomRoof};
@@ -145,7 +145,12 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000096,file:'codex/cx-000039',name:['赤瓦の村鐘','Red-tiled village bell','あかがわらの むらがね'],size:109,cost:4,anchorByDirection:[[.5,.85],[.50,.85],[.52,.84],[.48,.84]],span:[1,1],order:[0,1,2,3]},
  {id:20000100,file:'codex/cx-000040',name:['木枠の庭ハンモック','Garden frame hammock','きわくの にわハンモック'],size:145,cost:5,anchorByDirection:[[.52,.80],[.48,.80],[.52,.76],[.48,.76]],span:[2,1],order:[0,1,3,2]},
  {id:20000104,file:'codex/cx-000041',name:['足踏みの糸紡ぎ車','Treadle spinning wheel','あしぶみの いとつむぎぐるま'],size:104,cost:4,anchorByDirection:[[.48,.87],[.52,.87],[.50,.85],[.50,.85]],span:[1,1],order:[0,1,2,3]},
- {id:20000108,file:'codex/cx-000042',name:['瑠璃金の給水壺','Lapis-and-gold water urn','るりきんの きゅうすいつぼ'],size:98,cost:3,resource:'ore',anchorByDirection:[[.52,.87],[.48,.87],[.5,.87],[.5,.87]],span:[1,1],order:[0,1,2,3]}
+ {id:20000108,file:'codex/cx-000042',name:['瑠璃金の給水壺','Lapis-and-gold water urn','るりきんの きゅうすいつぼ'],size:98,cost:3,resource:'ore',anchorByDirection:[[.52,.87],[.48,.87],[.5,.87],[.5,.87]],span:[1,1],order:[0,1,2,3]},
+ {id:20000112,file:'codex/cx-000043',name:['湿原のガマ','Marsh cattails','しつげんの ガマ'],size:103,cost:2,anchorByDirection:[[.46,.91],[.54,.91],[.48,.86],[.47,.86]],span:[1,1],order:[0,1,2,3]},
+ {id:20000116,file:'codex/cx-000044',name:['火山の玄武岩柱','Volcanic basalt pillars','かざんの げんぶがんちゅう'],size:104,cost:3,resource:'ore',anchorByDirection:[[.48,.89],[.50,.88],[.53,.85],[.48,.86]],span:[1,1],order:[0,1,2,3]},
+ {id:20000120,file:'codex/cx-000045',name:['青銅色の森茸','Bronze-capped forest mushrooms','せいどういろの もりきのこ'],size:90,cost:2,anchorByDirection:[[.50,.84],[.49,.87],[.51,.84],[.51,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000124,file:'codex/cx-000046',name:['薬草の乾燥戸棚','Herb drying cabinet','やくそうの かんそうとだな'],size:104,cost:4,anchorByDirection:[[.53,.94],[.47,.94],[.53,.92],[.46,.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000128,file:'codex/cx-000047',name:['花蔓の鳥水盤','Flower-vine bird bath','はなづるの とりすいばん'],size:100,cost:3,resource:'ore',anchorByDirection:[[.52,.89],[.47,.89],[.52,.87],[.49,.87]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

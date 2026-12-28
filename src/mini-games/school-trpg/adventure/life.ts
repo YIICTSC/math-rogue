@@ -1,3 +1,4 @@
+import {applyCommunityCoop} from './communityCoop';
 import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
@@ -870,8 +871,21 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         note(s,cozy?['快適な部屋でぐっすり休んだ。休息1時間短縮。','Slept soundly in the cozy room; rest shortened by one hour.','ここちよい へやで やすんだ。1じかん はやく なった。']:['屋根のある寝台で休んだ。','Rested in a sheltered bed.','やねの ある ベッドで やすんだ。'],'good');
         return true;
       }
-      if(action.service!=='meal'||!s.goods.ration||!canEat(s))return false;
-      s.goods.ration--;advance(s,1);eatMeal(s,true,true,cozy);
+      const fromPantry=action.service==='pantry-meal';
+      if((!fromPantry&&action.service!=='meal')||!canEat(s))return false;
+      if(fromPantry){
+        if(s.delve||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.journey.expedition||s.hp<=0)return false;
+        const count=home.pantry?.ration??0;
+        if(!Number.isSafeInteger(count)||count<=0)return false;
+        if(count>1)home.pantry!.ration=count-1;
+        else delete home.pantry!.ration;
+        if(!Object.keys(home.pantry!).length)delete home.pantry;
+      }else{
+        if(!s.goods.ration)return false;
+        s.goods.ration--;
+      }
+      advance(s,1);eatMeal(s,true,true,cozy);
+      if(fromPantry)note(s,['食堂で保管していた弁当を1つ使った。','Served one ration from your dining-room pantry.','しょくどうで しまっていた べんとうを1つ つかった。'],'good');
       if(cozy)note(s,['快適な食卓で回復量が増えた。','The cozy dining area increased recovery.','ここちよい しょくたくで かいふくが ふえた。'],'good');
       return true;
     }
@@ -1197,6 +1211,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);
+    case 'community-coop':
+      return applyCommunityCoop(s,action);
     case 'resident-wish':
       return resolveResidentWish(s,action);
     case 'yard-expand': {
