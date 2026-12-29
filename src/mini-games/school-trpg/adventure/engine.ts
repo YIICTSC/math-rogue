@@ -1,3 +1,4 @@
+import {shopAllowsEdit} from './homeShop';
 import {lodgingAllowsEdit} from './homeLodging';
 import {applyTutorial,observeTutorial,tutorialActive} from './clearingTutorialModel';
 import {applyWildlife} from './wildlifeWatch';
@@ -200,7 +201,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
           ? applyDelveAction(next, action, events)
           : applyTownAction(next, action);
   }
-  if (!changed||!lodgingAllowsEdit(state,next,action)) return state;
+  if (!changed||!lodgingAllowsEdit(state,next,action)||!shopAllowsEdit(state,next,action)) return state;
   if(finishDefeat(next))delete next.regionExpedition;
   observeTutorial(state,next);
   expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);

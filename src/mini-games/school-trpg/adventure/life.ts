@@ -1,3 +1,4 @@
+import {applyHomeShop,activeShopBuyer} from './homeShop';
 import {applyHomeLodging,lodgingOccupied} from './homeLodging';
 import {applyArtisanExchange} from './artisanExchange';
 import {applyDiningCircle} from './diningCircle';
@@ -931,6 +932,11 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       advance(s,1);return true;
     }
     case 'home-lodging': return applyHomeLodging(s,action);
+    case 'home-shop': {
+      if(!applyHomeShop(s,action))return false;
+      if(action.operation==='serve')recordMerchantSale(s);
+      return true;
+    }
     case 'home-visit': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!VISIT_KINDS.includes(action.kind))return false;
@@ -1320,6 +1326,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return true;
     }
     case 'social':
+      if(activeShopBuyer(s,s.time)?.buyer.id===action.id)return false;
       return interact(s, action);
     case 'bond':
       return resolveBond(s, action);

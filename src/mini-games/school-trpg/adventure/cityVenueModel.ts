@@ -7,7 +7,8 @@ import {hourAt,residentRoutine,residentsAt,townAt,type Resident} from './world';
 import type {QuarterMaterial} from './QuarterMaterials';
 
 export type CityVenue='inn'|'market'|'dining'|`site-${number}`;
-export type CityPlace=CityVenue|'square'|'homes'|'party';
+import {activeShopBuyer} from './homeShop';
+export type CityPlace=CityVenue|'square'|'homes'|'party'|'home-shop';
 export const isCityVenue=(id:string):id is CityVenue=>id==='inn'||id==='market'||id==='dining'||/^site-[0-3]$/.test(id);
 export const INTERIOR_WIDTH=9,INTERIOR_HEIGHT=7,INTERIOR_ENTRY=58;
 const staffSpots=[22,20,24,10,16,13],guestSpots=[38,42,47,51,29,33];
@@ -77,6 +78,7 @@ export function cityVenueTitle(s:Adventure,id:CityVenue):Text{
 function mealStaff(resident:Resident,h:number){return resident.role==='host'&&h===12||resident.role==='keeper'&&h===19;}
 function assignment(s:Adventure,r:Resident,time:number):{place:CityPlace;staff:boolean}{
  if(s.followers.includes(r.id))return {place:'party',staff:false};
+ if(activeShopBuyer(s,time)?.buyer.id===r.id)return {place:'home-shop',staff:false};
  const routine=residentRoutine(r,time),h=hourAt(time);
  if(!routine.present)return {place:'homes',staff:false};
  // During the fair, the actual broker covers the lunch-hour stall. The

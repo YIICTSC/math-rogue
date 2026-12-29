@@ -11,7 +11,7 @@ export const COMFORT_MEAL_BONUS={hp:2,focus:2,fatigue:1} as const;
 
 // Derived solely from the confirmed yard and actual time, never a preview or
 // decoration count. All three conditions must coexist at the usable location.
-export function roomComfort(home:Garden,spot:HouseholdSpot,time:number):RoomComfort{
+export function roomComfort(home:Garden,spot:Pick<HouseholdSpot,'room'|'cell'|'furniture'>,time:number):RoomComfort{
  const rooms=yardRooms(home),room=rooms.find(r=>roomKey(r)===spot.room&&r.cells.includes(spot.cell)&&r.roofHeight!==null);
  const none={quiet:false,finished:false,daylight:false,lamplight:false,light:false,score:0,cozy:false};
  if(!room)return none;
