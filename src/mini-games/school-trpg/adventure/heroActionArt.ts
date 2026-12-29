@@ -177,7 +177,7 @@ export function validHeroActionAtlas(portrait:string,action:HeroAction,a:unknown
   (r.directions===undefined||(Array.isArray(r.directions)&&r.directions.length>0&&r.directions.length<=4&&new Set(r.directions).size===r.directions.length&&[...r.directions].every(d=>Number.isInteger(d)&&d>=0&&d<=3)))&&
   (r.rows===undefined||(Array.isArray(r.rows)&&r.rows.length===4&&new Set(r.rows).size===4&&[...r.rows].every(d=>Number.isInteger(d)&&d>=0&&d<=3)))&&
   typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&
-  [256,384,512].includes(r.cell??0)&&Array.isArray(r.frames)&&n>=2&&n<=8&&
+  [256,384,512].includes(r.cell??0)&&Array.isArray(r.frames)&&n>=1&&n<=8&&
   r.frames.every(w=>Number.isInteger(w)&&w>=20&&w<=1000)&&
   Array.isArray(r.standingFeet)&&r.standingFeet.length===4&&r.standingFeet.every(anchor)&&
   Array.isArray(r.feet)&&r.feet.length===4&&r.feet.every(row=>Array.isArray(row)&&row.length===n&&row.every(anchor));
@@ -231,13 +231,20 @@ export function activeHeroAction(clips:readonly HeroActionClip[],elapsed:number)
  return clips.filter(c=>c.start<=elapsed&&elapsed<c.end)
   .sort((a,b)=>priority[b.action]-priority[a.action]||b.start-a.start||b.event-a.event)[0];
 }
-/** Frames follow supplied duration weights, scaled to the existing cue clip
- * window. Outer 256-unit hero carrier stays identical to the standing sprite. */
+/** Keep the source atlases intact. Only the selected contact pose is shown
+ * for the full cue. Move and guard keep their existing timing. */
+const poseColumn:Partial<Record<HeroAction,number>>={strike:2,cast:2,special:2,evade:2,hurt:1,down:-1};
 export function heroActionFrame(atlas:HeroActionAtlas,clip:HeroActionClip,elapsed:number){
- const progress=Math.min(1,Math.max(0,(elapsed-clip.start)/(clip.end-clip.start)));
- const total=atlas.frames.reduce((a,b)=>a+b,0);
- let col=atlas.frames.length-1,step=0;
- for(let i=0;i<atlas.frames.length;i++){step+=atlas.frames[i];if(progress*total<step){col=i;break;}}
+ const pose=poseColumn[clip.action],last=atlas.frames.length-1;
+ let col=last;
+ if(pose!==undefined){
+  col=pose<0?last:Math.min(pose,last);
+ }else{
+  const progress=Math.min(1,Math.max(0,(elapsed-clip.start)/(clip.end-clip.start)));
+  const total=atlas.frames.reduce((a,b)=>a+b,0);
+  let step=0;
+  for(let i=0;i<atlas.frames.length;i++){step+=atlas.frames[i];if(progress*total<step){col=i;break;}}
+ }
  const row=heroActionPhysicalRow(atlas,clip.facing),foot=atlas.feet[row][col],base=atlas.standingFeet[clip.facing];
  return {col,row,x:(base[0]-foot[0])*256,y:(base[1]-foot[1])*256,
   cell:atlas.cell,width:atlas.cell*atlas.frames.length,height:atlas.cell*4};

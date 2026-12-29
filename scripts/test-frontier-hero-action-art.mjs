@@ -27,7 +27,11 @@ for(const action of HERO_ACTIONS){
  for(let row=0;row<4;row++){
   const c={action,facing:row,start:50,end:250,event:0};
   const first=heroActionFrame(a,c,50),last=heroActionFrame(a,c,249.9);
-  check(first.col===0&&last.col===3&&first.row===row&&last.row===row,'frame bounds');
+  const peak=({strike:2,cast:2,special:2,evade:2,hurt:1,down:3})[action];
+  const single={...a,frames:[100],feet:a.feet.map(r=>[r[0]])};
+  check(validHeroActionAtlas('f1',action,single)&&heroActionFrame(single,c,249).col===0,'one-column source');
+  check(!validHeroActionAtlas('f1',action,{...single,frames:[],feet:single.feet.map(()=>[])}),'empty atlas');
+  check(first.col===(peak??0)&&last.col===(peak??3)&&first.row===row&&last.row===row,'frame bounds');
   check(Math.abs(first.x-2.56)<.001&&Math.abs(first.y-5.12)<.001,'foot anchor');cases++;
  }
  check(!registeredHeroAction('f1',action,{}),'missing art fallback');cases++;
@@ -41,7 +45,7 @@ check([0,1,2,3].map(d=>heroActionDirectionAvailable(partialCast,d)).join(',')===
 for(const d of [0,1,2,3]){
  const row=[3,0,2,1][d];check(heroActionPhysicalRow(partialCast,d)===row,'cast physical row remap');
  const f=heroActionFrame(partialCast,{action:'cast',facing:d,start:0,end:170,event:0},0);
- check(f.row===row&&Math.abs(f.x-(partialCast.standingFeet[d][0]-partialCast.feet[row][0][0])*256)<.001,'cast logical foot ground');
+ check(f.row===row&&Math.abs(f.x-(partialCast.standingFeet[d][0]-partialCast.feet[row][2][0])*256)<.001,'cast logical foot ground');
 }
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check([0,1,2,3].every(d=>heroActionDirectionAvailable(registeredHeroAction(id,a),d)),'existing complete action remains four directions');
 check(heroActionPlan({...cue,events:[{art:'cometfall',from:hero,to:foe,outcome:'hit',hp:-2}]},0,point,7)[0]?.action==='special','finisher presentation');
@@ -119,7 +123,7 @@ try{
   assert((await page.evaluate(()=>window.cases))>=90);
   // Poll React commits and native image decoding with real Node time while
   // animation time stays frozen. Do not advance the combat clock to wait for
-  // browser/CI scheduling, and do not weaken the exact frame boundaries.
+  // browser/CI scheduling, and do not weaken the cue boundaries.
   const until=async(check,label)=>{
    for(let i=0;i<200;i++){if(await check())return;await delay(25);}
    assert.fail(label);
@@ -141,9 +145,9 @@ try{
   await until(()=>page.evaluate(()=>window.loads.length===1),'valid enabled native decode');
   await until(async()=>await action()==='strike','first enabled strike visible at cue start');
   assert.equal(await hero.getAttribute('data-hero-action-row'),'1');
-  assert.equal(await hero.getAttribute('data-hero-action-frame'),'0');
+  assert.equal(await hero.getAttribute('data-hero-action-frame'),'2');
   assert(Math.abs(Number(await hero.locator('svg').getAttribute('x'))-2.56)<.001);
-  // Exact weighted frame boundaries remain unchanged, including re-enable
+  // Strike keeps its contact pose, including re-enable
   // during the very same cue without rewinding the combat clock.
   await page.clock.runFor(112);
   await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','strike frame 2 at 112ms');
@@ -151,7 +155,7 @@ try{
   const warmRequests=requests.length;
   await page.clock.runFor(96);await standing();assert.equal(requests.length,warmRequests,'disabled warm state makes no requests');
   await page.evaluate(()=>window.run('valid',true,103));
-  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='3','same cue resumes frame 3 at 208ms');
+  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','same cue retains strike pose at 208ms');
   assert.equal(await page.evaluate(()=>window.loads.length),1,'same selected catalog reuses validated decode');
   await page.clock.runFor(32);
   await until(async()=>await action()===null,'strike ended after 210ms window');await standing();
