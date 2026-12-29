@@ -313,6 +313,7 @@ export type Action =
   | { type: 'return-home' | 'set-home' }
   | { type: 'life'; activity: LifeActivity }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number; quote?: number }
+  | {type:'town-wait-hour';revision:number}
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | import('./communityCoop').CoopAction
   | import('./publicWorks').PublicProjectAction

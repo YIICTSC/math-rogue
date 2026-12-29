@@ -25,6 +25,7 @@ export function HomeShopPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;s
    <strong className="sa-gold">{v.customerPresent?t(['来店中','Customer here','いらっしゃいませ']):s.time>v.offer.at?t(['来店時間を過ぎました','Appointment missed','らいてん じかんを すぎたよ']):t(['陳列中','On display','ならべたよ'])}</strong>
    <span>{t(goodsName(v.r.good))} ×{v.r.quantity} · {t(tiers[v.r.tier])} · {v.price?.price} G/{t(['個','item','こ'])}</span>
    <small>{t(['販売予定','Sale at appointment','うれる よてい'])} {Math.min(v.r.quantity,v.price?.demand??0)}/{v.r.quantity} · {Math.min(v.r.quantity,v.price?.demand??0)*(v.price?.price??0)} G</small>
+   {s.time<v.offer.at&&<button type="button" data-shop-wait-hour disabled={!v.canCancel} onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>{t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ（かいふくなし）'])} · {t(['来店まで','Until appointment','らいてんまで'])} {v.offer.at-s.time}h</button>}
    <button type="button" data-shop-serve disabled={!v.canServe} onClick={()=>act('serve')}>{t(['接客して会計','Serve customer','せっきゃくして かいけい'])} · 1h</button>
    {v.customerPresent&&!v.canServe&&<small>{t(['需要がありません。閉店して商品を回収できます。','No demand at this price. Close and recover stock.','この ねだんでは うれないよ。おみせを しめて かいしゅうしよう。'])}</small>}
    <button type="button" data-shop-cancel disabled={!v.canCancel} onClick={()=>act('cancel')}>{t(['閉店・陳列品を回収','Close and recover stock','しめて しなものを もどす'])}</button>

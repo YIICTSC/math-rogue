@@ -1211,6 +1211,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ {companionTravelAtSite(s)&&<button type="button" data-companion-landmark-shortcut="" disabled={!!route.length} onClick={openLandmark} style={{borderColor:'#a3edc9',fontWeight:700}}>{cell===site.tile?t(['仲間と名所で話す','Talk at landmark','めいしょで なかまと はなす']):t(['仲間と名所へ','Walk to landmark','なかまと めいしょへ'])} · {site.name}</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <button type="button" data-trail-details-toggle="" aria-expanded={trailDetails} onClick={()=>{if(trailDetails){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);} showTrailDetails(v=>!v)}}>{t(trailDetails?['閉じる','Close','とじる']:['周辺の活動','Activities','しゅうへんの かつどう'])}</button>
@@ -2189,6 +2190,9 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
                 {t(['宿で眠る', 'Stay at the inn'])} · {innRestPrice(s)} G {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}
               </button>
             </div>
+            <button type="button" data-town-wait-hour="" onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>
+              {t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ（かいふくなし）'])}
+            </button>
             <button
               className="sa-text-button"
               type="button"

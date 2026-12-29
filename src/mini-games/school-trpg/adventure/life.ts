@@ -1220,6 +1220,11 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       advance(s, 1);
       return true;
     }
+    case 'town-wait-hour': {
+      if(action.revision!==s.revision||s.delve||s.regionExpedition||s.fallenAt!==null||s.hp<=0)return false;
+      advance(s,1);
+      return true;
+    }
     case 'rest': {
       const rest = action.rest,innPrice=innRestPrice(s);
       if ((action.quote!==undefined&&(rest!=='inn'||action.quote!==innPrice))||(rest === 'home' && !ownDwelling(s)) || (rest === 'inn' && s.gold < innPrice)) return false;
