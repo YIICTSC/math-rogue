@@ -12,6 +12,8 @@ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
  for(const [action,atlas] of Object.entries(actions)){
   assert(HERO_ACTIONS.includes(action)&&validHeroActionAtlas(portrait,action,atlas),portrait+'/'+action);
   const path='public/'+atlas.file,data=readFileSync(path);
+  assert(data.length>=12&&data.toString('ascii',0,4)==='RIFF'&&data.toString('ascii',8,12)==='WEBP',path+' invalid RIFF/WebP header');
+  assert.equal(data.readUInt32LE(4)+8,data.length,path+' truncated or trailing RIFF bytes');
   assert.equal(createHash('sha256').update(data).digest('hex'),atlas.sha256,path+' checksum');
   assert(!files.has(path));files.add(path);
   const source=sharp(data),meta=await source.metadata(),decoded=await source.ensureAlpha().raw().toBuffer({resolveWithObject:true});

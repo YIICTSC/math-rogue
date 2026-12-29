@@ -172,6 +172,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Reject incomplete Frontier character artwork before publishing
+        run: node scripts/audit-frontier-hero-action-art.mjs
+
       - name: Verify online server and Render build filters
         run: pnpm run server:build
 
