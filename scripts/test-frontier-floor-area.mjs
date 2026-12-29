@@ -12,7 +12,7 @@ import {startAdventure,defaultCharacter} from './state';
 import {addressKey} from './world';
 import {saveAdventure,loadAdventures} from './save';
 import {yardHistoryStatus} from './yardHistory';
-import {floorAreaPreview,cellAt,validPlot,validWater,validTerrain,validWalls} from './plot';
+import {floorAreaPreview,cellAt,validPlot,validWater,validTerrain,validWalls,wallPerimeterPreview,roomKey,yardRooms} from './plot';
 const fresh=()=>{const a=startAdventure({...defaultCharacter(),name:'Hana',portrait:'f1'},'floor-area');a.workshop[addressKey(a.location)]={level:1,planted:[]};a.goods.timber=a.goods.ore=a.goods.relic=100;a.gold=200;return a;};
 let s=fresh(),locale=0;
 const home=()=>s.workshop[addressKey(s.location)];
@@ -37,6 +37,16 @@ s=fresh();run({type:'terrain',cell:6,radius:0,mode:'raise'});rejected(action(0,1
 s=fresh();run({type:'water',cell:6,radius:0,mode:'fill'});rejected(action(0,12),'shallow water');
 s=fresh();run({type:'plot',cell:0,piece:10000020});rejected(action(1,6),'multi-cell occupancy');
 s=fresh();run({type:'edge-wall',cell:6,direction:1,operation:'place',material:0});rejected(action(0,12),'wall contact');
+// Build another room beside a completed one without removing the shared wall.
+s=fresh();run(action(6,12));run({type:'yard-wall-perimeter',from:6,to:12,material:0,revision:s.revision});
+run({type:'edge-wall',cell:11,direction:-1,operation:'door',material:0});
+const priorRoom=roomKey(yardRooms(home())[0]);run({type:'yard-room',room:priorRoom,purpose:'shop',name:'First room',roof:0});
+const previousWalls=JSON.stringify(home().walls),previousSettings=JSON.stringify(home().roomSettings),oldTimber=s.goods.timber;
+plan=floorAreaPreview(home(),s.goods,13,19,0);check(!plan.issue&&plan.cost===4,'supported adjacent floor extension');
+run(action(13,19));check(s.goods.timber===oldTimber-4&&JSON.stringify(home().walls)===previousWalls&&JSON.stringify(home().roomSettings)===previousSettings,'shared wall and first room untouched');
+const ext=wallPerimeterPreview(home(),s.goods,13,19,0);check(!ext.issue&&ext.existing.length===1,'reuse supported shared wall');
+run({type:'yard-wall-perimeter',from:13,to:19,material:0,revision:s.revision});check(yardRooms(home()).length===2&&JSON.stringify(home().roomSettings)===previousSettings,'two rooms; first retained');
+
 s=fresh();run({type:'yard-expand'});const c1=cellAt(4,4,7),c2=cellAt(6,6,7);plan=floorAreaPreview(home(),s.goods,c2,c1,3);check(plan.cells.length===9&&plan.cells.includes(24)&&plan.cells.includes(48),'expanded IDs');
 run(action(c1,c2,3));check(s.goods.relic===91&&validPlot(home().plot)&&validTerrain(home().terrain,home().plot)&&validWater(home().water,home().plot)&&validWalls(home().walls,home()),'expanded edit valid');
 const old=s;check(saveAdventure(s,null)==='saved','save');s=loadAdventures()[0];check(JSON.stringify(s)===JSON.stringify(old)&&yardHistoryStatus(s).undo===0,'reload preserves state not history');

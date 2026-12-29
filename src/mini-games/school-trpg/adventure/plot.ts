@@ -709,7 +709,19 @@ export function floorAreaPreview(home:Garden,goods:Goods,from:number,to:number,m
   if(plot[i].length||owner(home.plot,i)>=0)issues.set(i,'occupied');
   else if(waterDepth(home.water,i)>0)issues.set(i,'water');
   else if(terrainLevel(home.terrain,i)!==terrainLevel(home.terrain,from))issues.set(i,'uneven');
-  else if(touchesWall(home.walls,i,side)||!fits(home.plot,i,piece,home.terrain,home.water,home.walls))issues.set(i,'wall');
+  else if(EDGE_DIRECTIONS.some(d=>{
+   const id=edgeId(i,d,side);
+   if(!home.walls?.[id])return false;
+   const neighbor=yardNeighbor(i,d,side);
+   // A completed adjacent room already bears this wall. Extending its
+   // level floor on the outer side is safe only when the same wall stays
+   // supported at the identical elevation. Free-standing/internal walls
+   // still require the explicit wall editor rather than a bulk floor edit.
+   if(neighbor<0||cells.includes(neighbor)||!home.plot?.[neighbor]?.some(n=>shapeOf(n)===0))return true;
+   const oldSupport=edgeSupport(home,id),candidate=plot.map(stack=>stack.slice());
+   candidate[i].push(piece);
+   return oldSupport===null||edgeSupport({...home,plot:candidate},id)!==oldSupport;
+  })||!fits(home.plot,i,piece,home.terrain,home.water,home.walls))issues.set(i,'wall');
   else plot[i].push(piece);
  }
  const next={...home,plot};

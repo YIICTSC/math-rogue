@@ -494,8 +494,8 @@ jobs:
           echo "::group::node scripts/test-frontier-fresh-town-journey.mjs"
           check_regression node scripts/test-frontier-fresh-town-journey.mjs
           echo "::endgroup::"
-          echo "::group::node scripts/test-frontier-commerce-lifetime.mjs"
-          check_regression node scripts/test-frontier-commerce-lifetime.mjs
+          echo "::group::FRONTIER_COMMERCE_LONG=1 node scripts/test-frontier-commerce-lifetime.mjs"
+          FRONTIER_COMMERCE_LONG=1 check_regression node scripts/test-frontier-commerce-lifetime.mjs
           echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
