@@ -1,3 +1,4 @@
+import {materialBasePower} from './regionalMaterials';
 import { GOODS, type Good, type Slot } from './content';
 import { gearName, gearValue } from './inventory';
 import { advance, note, type Adventure, type Gear } from './state';
@@ -6,7 +7,7 @@ const RECOVERED = {weapon:'timber',coat:'thread',charm:'relic'} satisfies Record
 export const SALVAGE_RECOVER_HOURS = 1;
 
 /** The original quick-dismantle rule. Keep old saves/actions economically identical. */
-export const quickSalvageOre=(gear:Gear)=>Math.ceil(gear.power/2);
+export const quickSalvageOre=(gear:Gear)=>Math.ceil(materialBasePower(gear)/2);
 
 /**
  * Turn part of the original ore return into one slot-specific material (two from

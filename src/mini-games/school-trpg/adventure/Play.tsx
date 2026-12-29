@@ -1,3 +1,6 @@
+import {RegionalMaterialStock} from './RegionalMaterialStock';
+import {MATERIAL_NAMES,MATERIAL_GRADE,materialOrigin} from './regionalMaterials';
+import {townAt as materialTownAt} from './world';
 import {outpostVisitHere} from './roadsideOutposts';
 import {TutorialClearing} from './TutorialClearing';
 import {tutorialActive} from './clearingTutorialModel';
@@ -271,6 +274,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
           <section className="sa-panel">
             <h2>{t(['素材と道具', 'Supplies and materials'])}</h2>
             <Supplies state={s} send={send} t={t} />
+            <RegionalMaterialStock s={s} send={send} t={t}/>
             <label className="sa-gear-material-search"><span>{t(['素材を検索','Find materials','そざいを さがす'])}</span><input data-material-search type="search" value={materialQuery} onChange={event=>setMaterialQuery(event.target.value)}/></label>
             <div className="sa-goods-grid">
               {!visibleMaterials.length&&<p>{t(['一致する素材はありません','No matching materials','いっちする そざいは ありません'])}</p>}
@@ -313,6 +317,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
                             {gear.affix && ' · ' + t(AFFIXES[gear.affix].hint)}
                           </p>
                           {masterwork && <small className="sa-gold">{t(masterwork.hint)}</small>}
+                          {gear.material&&<small className="sa-gold" data-gear-quality={gear.id}>{t(MATERIAL_NAMES[materialTownAt(gear.material.place).biome])} · {t(MATERIAL_GRADE[gear.material.grade])} · {t(materialOrigin(gear.material))} · +{gear.material.grade}</small>}
                         </span>
                       </div>
                       {!loaned&&!paired&&!worn&&<GearComparison s={s} gear={gear} t={t}/>}

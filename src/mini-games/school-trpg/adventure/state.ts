@@ -6,6 +6,7 @@ import {
   ORIGINS,
   STAT_IDS,
   type Affix,
+  type Biome,
   type Calling,
   type Good,
   type Goods,
@@ -78,6 +79,7 @@ export type Gear = {
   found: number;
   tempered?: "reinforced" | "refitted";
   serviced?: true;
+  material?: import("./regionalMaterials").MaterialSample;
 };
 export type Journal = {
   text: Text;
@@ -315,7 +317,7 @@ export type Action =
   | { type: 'travel'; direction: number }
   | { type: 'gate'; world: string }
   | { type: 'return-home' | 'set-home' }
-  | { type: 'life'; activity: LifeActivity }
+  | { type: 'life'; activity: LifeActivity; separate?: true; revision?: number }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number; quote?: number }
   | {type:'town-wait-hour';revision:number}
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
@@ -346,7 +348,7 @@ export type Action =
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
   | { type: 'yard-undo' | 'yard-redo'; revision:number }
   | { type: 'build'; mode: 'buy' | 'raise' | 'upgrade' | 'plant' | 'harvest'; worker?: string }
-  | { type: 'craft'; recipe: Good | Slot; worker?: string; count?: number }
+  | { type: 'craft'; recipe: Good | Slot; worker?: string; count?: number; material?: Biome; revision?: number }
   | { type: 'apiary'; mode: 'tend'|'collect'; town: string; cycle: number; worker?: string }
   | { type: 'livestock'; mode:'adopt'|'feed'|'collect'; town:string; revision:number; worker?:string }
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
@@ -358,13 +360,14 @@ export type Action =
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
+  | { type: 'return-material'; biome: Biome; revision: number }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'recover-gear'; id: string; revision: number }
   | { type: 'temper-gear'; id: string; revision: number; choice: 'reinforce' | Affix }
   | { type: 'service-gear'; id:string; revision:number }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
   | { type: 'inn-meal'; quote?:number }
-  | { type: 'fabricate'; recipe: import('./building').BlueprintId }
+  | { type: 'fabricate'; recipe: import('./building').BlueprintId; material?: Biome; revision?: number }
   | { type: 'build-improvement'; improvement: import('./building').Improvement }
   | { type: 'train'; stat: Stat }
   | { type: 'lesson'; correct: number }

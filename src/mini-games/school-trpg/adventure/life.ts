@@ -1,3 +1,4 @@
+import {materialGatherReady,separateMaterial,materialMatches,consumeMaterial,returnMaterial} from './regionalMaterials';
 import {recordApprenticeship} from './callingApprenticeship';
 import {applyHomeShop,activeShopBuyer} from './homeShop';
 import {applyHomeLodging,lodgingOccupied} from './homeLodging';
@@ -28,7 +29,7 @@ import {apiaryFacilities,apiaryPlan} from './apiary';
 import {editWallDecor,stampRoomBlueprint,buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
-import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
+import { HOUSE_MATERIALS, MAX_HOME_LEVEL, BLUEPRINTS, blueprint, buildImprovement, fabricate, hasImprovement } from './building';
 import { relicPower, regionalMastery } from './journeyState';
 import { seasonAt } from './journeyContent';
 import { FOOD_GOODS, MEALS, mealEffect, mealRecipe, type MealId } from './provisions';
@@ -296,7 +297,7 @@ function recordMerchantSale(s:Adventure){
   }
   recordLifePractice(s,'merchant',day);
 }
-function life(s: Adventure, activity: LifeActivity) {
+function life(s: Adventure, activity: LifeActivity, separate=false) {
   if (!Object.hasOwn(ACTIVITIES, activity) || !canActivity(s, activity)) return false;
   const town = townAt(s.location);
   const biome = BIOMES[town.biome];
@@ -310,7 +311,7 @@ function life(s: Adventure, activity: LifeActivity) {
   const check = rollCheck(s, stat, dc);
   const success = succeeded(check);
   const excellent = check.outcome === 'critical';
-  const practiceDay=dayAt(s.time);
+  const practiceDay=dayAt(s.time),gatherAt=s.time;
   const learnedBonus=Number(success&&lifePracticeMastered(s,activity));
   const tone = success ? 'good' : 'risk';
   advance(s, activityHours(s, hours));
@@ -335,6 +336,7 @@ function life(s: Adventure, activity: LifeActivity) {
     if (s.character.calling === 'naturalist') s.goods.herb++;
     if (activity === 'forage' && fieldSkill(s, 'herbalism')) s.goods.herb++;
     s.lastGather = { location: addressKey(s.location), time: s.time };
+    if(separate&&activity==='gather'&&success)separateMaterial(s,town.biome,gatherAt,excellent?2:1,amount);
     note(
       s,
       [
@@ -1212,7 +1214,9 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return true;
     }
     case 'life':
-      return life(s, action.activity);
+      if(action.separate!==undefined&&(action.separate!==true||action.activity!=='gather'||action.revision!==s.revision||!materialGatherReady(s)))return false;
+      return life(s, action.activity,action.separate===true);
+    case 'return-material':return returnMaterial(s,action.biome,action.revision);
     case 'inn-meal': {
       const price=innMealPrice(s);
       if ((action.quote!==undefined&&action.quote!==price)||s.gold < price || !canEat(s)) return false;
@@ -1426,6 +1430,15 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'craft': {
       const count = action.count ?? 1;
       if (!Number.isInteger(count) || count < 1 || count > 10) return false;
+      if(action.material!==undefined){
+        if(count!==1||action.worker!==undefined||action.revision!==s.revision||!['tonic','ration'].includes(action.recipe)||!materialMatches(s,action.material,RECIPES[action.recipe as Recipe].cost))return false;
+        if(!craft(s,action.recipe))return false;
+        const sample=consumeMaterial(s,action.material);
+        s.goods[action.recipe as Recipe]+=sample.grade;
+        if(gardenFacilities(s).recipes.includes(action.recipe as Recipe))recordFacility(s,'workshop',sample.grade,0,false);
+        note(s,['選別した原料で製作数＋'+sample.grade+'。','Selected material yields +'+sample.grade+' additional supplies.','せんべつした ざいりょうで せいさくすう＋'+sample.grade+'。'],'good');
+        return true;
+      }
       if (count === 1) return craft(s, action.recipe, action.worker);
       // Only deterministic basic supplies may be queued. Recheck the full cost first,
       // then execute the existing recipe once per hour; stop immediately on defeat.
@@ -1440,7 +1453,18 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'fabricate': {
       const practiceDay=dayAt(s.time),bonus=lifePracticeMastered(s,'craft');
+      if(action.material!==undefined){
+        if(!Object.hasOwn(BLUEPRINTS,action.recipe)||action.revision!==s.revision||s.gear.length>=120)return false;
+        const plan=blueprint(action.recipe);
+        if(!('slot' in plan.output)||plan.output.masterwork||!materialMatches(s,action.material,plan.cost)||!['alpine','ember','sky'].includes(action.material))return false;
+      }
+      const previous=s.nextGear;
       if(!fabricate(s,action.recipe))return false;
+      if(action.material!==undefined){
+        const gear=s.gear.find(g=>g.id==='gear-'+previous);if(!gear)return false;
+        gear.material=consumeMaterial(s,action.material);gear.power+=gear.material.grade;
+        note(s,['選別した原料で装備性能＋'+gear.material.grade+'。','Selected material adds power +'+gear.material.grade+'.','せんべつした ざいりょうで そうびの せいのう＋'+gear.material.grade+'。'],'good');
+      }
       if(bonus)awardExperience(s,2);
       recordLifePractice(s,'craft',practiceDay);
       return true;

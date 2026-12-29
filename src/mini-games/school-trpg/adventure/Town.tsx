@@ -1,3 +1,4 @@
+import {MATERIAL_NAMES,MATERIAL_GRADE,materialGatherReady,heldMaterial} from './regionalMaterials';
 import {regionalStory,storyLocal} from './regionalStories';
 import { OutpostMarker,RoadsideOutpostRoom } from './RoadsideOutpostRoom';
 import { OUTPOSTS,outpostStatus,outpostVisitHere } from './roadsideOutposts';
@@ -1034,10 +1035,10 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  const guidePreview=guideTarget===null||route.length?[]:surfaceTrailPath(field,cell,guideTarget,huntTiles);
  const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
  const confront=()=>{if(hunt){if(cell===hunt.cell&&!route.length)send({type:'surface-encounter',cell,event});else walkTo(hunt.cell)}};
- const collect=(kind:'gather'|'forage'|'fish'|'survey')=>{
+ const collect=(kind:'gather'|'forage'|'fish'|'survey',separate=false)=>{
    if(route.length||!canActivity(s,kind))return;
    const snapshot={...s.goods};
-   if(send({type:'life',activity:kind}))report(snapshot);
+   if(send({type:'life',activity:kind,...(separate?{separate:true as const,revision:s.revision}:{})}))report(snapshot);
  };
  return <section className="sa-panel sa-trail-workspace" data-trail-workspace="">
  <div className="sa-section-row sa-trail-heading"><h2>{t(townAt(s.location).name)} · {event?t(['旅の途中で水辺を発見','A pool along the road','みずべを はっけん']):t(['町はずれ','Town outskirts','まちはずれ'])}</h2>
@@ -1238,6 +1239,8 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  <div className="sa-inline sa-trail-quick"><button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
+ {trailDetails&&materialGatherReady(s)&&<button type="button" data-material-gather={biome} disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather',true)}>{t(['採集・成功時1個を選別','Gather · reserve 1 on success','さいしゅう・せいこうで 1こ わける'])} · {t(MATERIAL_NAMES[biome])} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
+ {trailDetails&&heldMaterial(s,biome)&&<small data-material-carried={biome}>{t(MATERIAL_NAMES[biome])} · {t(MATERIAL_GRADE[heldMaterial(s,biome)!.grade])} ×1</small>}
  {activity==='fish'&&trees.some(adjacent)&&<button type="button" disabled={!!route.length||!canActivity(s,'forage')} onClick={()=>collect('forage')}>{t(ACTIVITIES.forage.name)} · {activityHours(s,ACTIVITIES.forage.hours)}h</button>}
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)

@@ -1,3 +1,4 @@
+import {validQualityMaterials} from './regionalMaterials';
 import {validRegionalStories} from './regionalStories';
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
 import {validOutposts} from './roadsideOutposts';
@@ -152,6 +153,7 @@ function validSlot(slot: Adventure) {
     !slot.knownTowns[addressKey(slot.location)] ||
     !validOutposts(slot,validAddress) ||
     !validRegionalStories(slot,validAddress) ||
+    !validQualityMaterials(slot,validAddress) ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||

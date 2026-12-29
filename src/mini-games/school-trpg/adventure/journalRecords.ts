@@ -30,7 +30,7 @@ function actionCategory(state:Adventure, action:Action):JournalCategory {
   if (['combat','auto-combat','tactical-aim','rescue-companion'].includes(name) || state.delve?.encounter) return 'battle'
   if (['public-project','community-coop','social','bond','faction-favor','faction-mediation','home-visit'].includes(name)) return 'social'
   if (['travel','gate','enter','move','feature','surface-encounter','landmark','ecology','traveler','shelter','field','route-survey','cache-trail','subregion-harvest','rare-harvest','trace-history','file-history','regional-story'].includes(name) || name.startsWith('leave-') || name.startsWith('expedition-') || name.startsWith('region-')) return 'exploration'
-  if (['life','cook-dish','eat-dish','rest','trade','plot','terrain','water','edge-wall','build','craft','apiary','livestock','festival','household','pantry','crop','equip','salvage','sell-gear','recover-gear','temper-gear','service-gear','inn-meal','fabricate','build-improvement','set-home','return-home'].includes(name)||name.startsWith('yard-')) return 'life'
+  if (['life','return-material','cook-dish','eat-dish','rest','trade','plot','terrain','water','edge-wall','build','craft','apiary','livestock','festival','household','pantry','crop','equip','salvage','sell-gear','recover-gear','temper-gear','service-gear','inn-meal','fabricate','build-improvement','set-home','return-home'].includes(name)||name.startsWith('yard-')) return 'life'
   return 'other'
 }
 /** Only label genuine records added by this reducer transition. No old save migration. */

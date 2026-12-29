@@ -1,3 +1,4 @@
+import {materialBasePower} from './regionalMaterials';
 import {
   AFFIXES,
   MASTERWORKS,
@@ -35,7 +36,7 @@ export function gearType(gear: Gear): Text {
   return [slot[0] + ' · ' + rarity[0], slot[1] + ' · ' + rarity[1]];
 }
 export function gearValue(gear: Gear) {
-  return 5 + gear.power * 3 + RARITY_IDS.indexOf(gear.rarity) * 5;
+  return 5 + materialBasePower(gear) * 3 + RARITY_IDS.indexOf(gear.rarity) * 5;
 }
 export function forgeGear(
   s: Adventure,
