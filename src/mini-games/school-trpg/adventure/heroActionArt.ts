@@ -2,7 +2,7 @@ import {battleCueDelay,type BattleArt,type BattleCue,type BattlePoint} from './b
 import {quarterHitDelay} from './quarterMotion';
 import {quarterHeroFacing,quarterHeroScreenFacing,type QuarterHeroFacing} from './quarterHeroFacing';
 
-export const HERO_ACTIONS=['strike','cast','guard','evade','hurt','down','move'] as const;
+export const HERO_ACTIONS=['strike','cast','special','guard','evade','hurt','down','move'] as const;
 export type HeroAction=typeof HERO_ACTIONS[number];
 type Anchor=readonly [number,number];
 /** Four rows follow the existing standing hero order N,E,S,W.  Each
@@ -13,7 +13,34 @@ export type HeroActionAtlas={
  feet:readonly (readonly Anchor[])[];standingFeet:readonly Anchor[];
 };
 export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,HeroActionAtlas>>>>;
-export const HERO_ACTION_ATLASES:HeroActionCatalog={}; // Work artwork not delivered yet; no fake entries.
+// Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
+const ground=(x:number,y:number):Anchor=>[x/256,y/256];
+const standing:Record<string,Anchor[]>={
+ f1:[ground(142,216),ground(135,223),ground(124,223),ground(118,216)],
+ m1:[ground(140,222),ground(127,222),ground(127,222),ground(116,222)],
+};
+function motion(id:string,action:HeroAction,sha256:string,frames:number[],offsets:number[][]):HeroActionAtlas{
+ return {file:`sprites/frontier-quarter/hero-actions/${id}/${action}.webp`,cell:256,sha256,frames,standingFeet:standing[id],
+  feet:offsets.map((row,i)=>row.map((x,j)=>ground(128+(i<2?x:-x),action==='down'&&j>=2?232:222)))};
+}
+export const HERO_ACTION_ATLASES:HeroActionCatalog={
+ f1:{
+  strike:motion('f1','strike','ed381f8c9c69ff5617fbf0e2e01d0646cc85e5093304df6134b705ffd25e8441',[45,52,72,41],[[4,3,-11,4],[4,3,-11,4],[4,3,-11,4],[4,3,-11,4]]),
+  cast:motion('f1','cast','8b83d10403aa2e65bd1f6c3338cc524372057d2ecdfab05aec3be18bf9584d59',[40,42,57,31],[[5,3,-6,5],[5,3,-6,5],[5,3,-6,5],[5,3,-6,5]]),
+  special:motion('f1','special','cd55f71aa0788940c95be36909388189c37fa271b1341d03ed3fac3823af2a24',[40,48,78,44],[[3,1,2,6],[3,1,2,6],[3,1,2,6],[3,1,2,6]]),
+  evade:motion('f1','evade','63ea1108a5bdba95f5824e5e8329dbf19b468510c813feae65dc2f0bb10512a9',[32,43,62,39],[[4,6,8,3],[4,6,8,3],[4,6,8,3],[4,6,8,3]]),
+  hurt:motion('f1','hurt','43a692f76b1fdbeb0dc86cc36875f23595b94fe66346cc041f966be61dd1a512',[27,61,49,39],[[4,7,6,3],[4,7,6,3],[4,7,6,3],[4,7,6,3]]),
+  down:motion('f1','down','2a5cc5f88a735e003b501798fa37960fe1f0aee82c2c6c4f34d727eee8a7ae61',[55,52,60,105],[[4,4,0,0],[4,4,0,0],[4,4,0,0],[4,4,0,0]]),
+ },
+ m1:{
+  strike:motion('m1','strike','fa258b8f8bf613cbe774ffbb1b8d14952633667171d4fa0491ffceee186089f3',[45,52,72,41],[[4,3,-2,4],[4,3,-2,4],[4,3,-2,4],[4,3,-2,4]]),
+  cast:motion('m1','cast','f20f9622b97d897066e60cae0a7d3e7672225e4bc2d8436387acefb87a82c50c',[40,42,57,31],[[5,3,-6,5],[5,3,-6,5],[5,3,-6,5],[5,3,-6,5]]),
+  special:motion('m1','special','732d27ec25c92b6586e7cba745aae370ad43eb1813bf52a658515d53126c00dc',[40,48,78,44],[[3,1,2,6],[3,1,2,6],[3,1,2,6],[3,1,2,6]]),
+  evade:motion('m1','evade','d744214a3b98b5019305e2d35fb3b38186158487f125cbe3a775a4aab5ddeee0',[32,43,62,39],[[4,6,8,3],[4,6,8,3],[4,6,8,3],[4,6,8,3]]),
+  hurt:motion('m1','hurt','e3e5b11b93b2c6814c4d5b5e58538c9ebb2273de462acdab546b888b02475f56',[27,61,49,39],[[4,7,6,3],[4,7,6,3],[4,7,6,3],[4,7,6,3]]),
+  down:motion('m1','down','593a4ca49b86139dc4fde224111dfeb79c971b6775838464b072408db5840eb0',[55,52,60,105],[[4,4,0,0],[4,4,0,0],[4,4,0,0],[4,4,0,0]]),
+ },
+};
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
 const validPortrait=(id:string)=>/^[fm](?:[1-9]|1\d|20)$/.test(id);
 export function validHeroActionAtlas(portrait:string,action:HeroAction,a:unknown):a is HeroActionAtlas{
@@ -33,7 +60,8 @@ export function registeredHeroAction(portrait:string,action:HeroAction,catalog:H
 type XY={x:number;y:number};
 export type HeroActionClip={action:HeroAction;facing:QuarterHeroFacing;start:number;end:number;event:number};
 const physical=new Set<BattleArt>(['slash','thrust','crush','arrow','riposte','breach','whirlwind','shadowStrike','faultLine','galePike','splitArrow']);
-const priority:Record<HeroAction,number>={move:0,strike:1,cast:1,guard:2,evade:3,hurt:4,down:5};
+const finishers=new Set<BattleArt>(['whirlwind','shadowStrike','faultLine','galePike','splitArrow','cometfall','prismBolt','stormCircle','kilnBurst','archiveRay']);
+const priority:Record<HeroAction,number>={move:0,strike:1,special:1,cast:1,guard:2,evade:3,hurt:4,down:5};
 /** Pure presentation: actual cue outcomes only. Never creates events,
  * changes durations, resolves hits or modifies sound/save state. */
 export function heroActionPlan(cue:BattleCue,facing:number,point:(p:BattlePoint)=>XY,hp:number):HeroActionClip[]{
@@ -59,8 +87,8 @@ export function heroActionPlan(cue:BattleCue,facing:number,point:(p:BattlePoint)
   }else if(toHero&&!fromHero&&e.outcome==='block'){
    action='guard';start+=quarterHitDelay(e.art,a,b);span=176;dir=toward(b,a);
   }else if(fromHero){
-   action=e.art==='guard'||e.art==='tideWard'||e.art==='riposte'&&toHero?'guard':physical.has(e.art)?'strike':'cast';
-   span=action==='strike'?210:170;dir=toward(a,b);
+   action=e.art==='guard'||e.art==='tideWard'||e.art==='riposte'&&toHero?'guard':finishers.has(e.art)?'special':physical.has(e.art)?'strike':'cast';
+   span=physical.has(e.art)?210:170;dir=toward(a,b);
    if(e.sharedStep||clips.some(c=>c.action===action&&c.start<=start&&start<c.end&&cue.events[c.event].art===e.art))continue;
   }
   const end=Math.min(cue.duration,start+span);
