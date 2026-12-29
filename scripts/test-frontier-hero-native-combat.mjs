@@ -90,7 +90,7 @@ window.reset=(manual,surprise,portrait='f1')=>{
 window.combatState=()=>({cell:state.delve.cell,encounter:state.delve.encounter,turn:state.delve.encounter?.turn,
  creatures:state.delve.encounter?.enemies.map(e=>'sprites/school-adventure/'+creatureArt(FOES[e.template])+'.webp')});
 window.restore=()=>{const slots=loadAdventures();if(!slots.length)throw Error('battle save missing');state=slots[0];cue=null;render();};
-window.proof=()=>({state:JSON.stringify(state),saved:JSON.stringify(loadAdventures()[0]),sounds:window.sounds,expected:window.expected});
+window.proof=()=>({state:JSON.stringify(state),saved:JSON.stringify(loadAdventures()[0]),sounds:window.sounds,expected:window.expected,cueActive:Boolean(cue)});
 window.direction=(from,to)=>{const a=project(from),b=project(to),dx=b.x-a.x,dy=b.y-a.y;return dx>0?(dy<0?0:1):dx<0?(dy>0?2:3):state.delve.direction};
 window.reset(false,false);
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
@@ -151,6 +151,7 @@ try{
     const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+100));
     // Real pointer coordinates while the animation clock is frozen; never dispatch a model action.
     const hit=await control.evaluate((el,r)=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),rect);assert(hit,'real button receives pointer');
+    await p.evaluate(()=>{window.expected=null;window.sounds=[];});
     await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual combat input');
     const first=await p.evaluate(()=>window.proof());assert.equal(first.expected.action.type,'combat');
@@ -181,12 +182,26 @@ try{
     }
     if(show)assert(frames.size>=requiredFrames,'native frames change on real battle: '+JSON.stringify({action,frames:[...frames],events:first.expected.events}));
     await p.clock.runFor(first.expected.duration+300);
-    await until(async()=>await hero.getAttribute('data-hero-action')===null,'standing after cue');
+    await until(()=>p.evaluate(()=>!window.proof().cueActive),'actual cue expires');
+    const battleEnded=!JSON.parse(first.state).delve?.encounter;
+    if(battleEnded){
+      // A lethal hit preserves the battle only for its ending cue. The real
+      // dungeon view then replaces the quarter-combat DOM, not its hero pose.
+      assert(JSON.parse(first.state).delve,'fixture victory stays in the dungeon');
+      await board.waitFor({state:'detached'});
+      await p.getByRole('group',{name:'Movement controls',exact:true}).waitFor();
+      await p.getByRole('button',{name:'Return to town',exact:true}).waitFor();
+      assert.equal(await hero.count(),0,'ending battle hero removed from the exploration HUD');
+      if(shots)await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-exploration-return.png`});
+    }else{
+      await until(async()=>await hero.count()===1&&await hero.getAttribute('data-hero-action')===null,'standing after nonlethal cue');
+      assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/'+portrait+'.webp','standing atlas after surviving combat');
+    }
     const final=await p.evaluate(()=>window.proof());
     assert.equal(final.state,first.state,'animation does not alter gameplay time/state');assert.equal(final.saved,first.saved,'animation does not alter saved state');
     assert.deepEqual(final.sounds,first.expected.sounds,'sound plan exactly once');
     await p.clock.resume();
-    return {frames:[...frames],events:first.expected.events, sounds:final.sounds,state:first.state,saved:first.saved};
+    return {frames:[...frames],events:first.expected.events,sounds:final.sounds,state:first.state,saved:first.saved,battleEnded};
   };
   await reset();
   const a=await strike('Strike','strike',true,'strike');
@@ -196,8 +211,17 @@ try{
   assert.deepEqual(silentMotion.sounds,a.sounds,'reduced motion retains combat sound');
   await reset();
   const cast=await strike('Starlight','cast',!!catalog.cast,'cast');
+  if(portrait==='f1'){
+    // Reproduce the actual ending path in a deterministic prepared battle:
+    // two normal player commands on one natural encounter, not injected HP/cues.
+    await reset();const weaken=await strike('Strike','strike',true,'victory-setup');
+    assert(!weaken.battleEnded,'fixture opening strike leaves an enemy for the spell');
+    const victory=await strike('Starlight','cast',true,'victory');
+    assert(victory.battleEnded,'second real player command defeats the remaining enemy');
+    console.log('PASS two-command real battle victory and exploration restoration',portrait,width,height);
+  }
   missing=true;await reset();const failedArt=await strike('Strike','strike',false,'missing');assert.equal(failedArt.state,a.state,'missing image does not change combat state');assert.deepEqual(failedArt.sounds,a.sounds,'missing art retains combat sound');assert(missingRequests>0,'registered strike was actually unavailable');
-  console.log('PASS native production atlas',portrait,width,height,'strike frames',a.frames,'cast frames',cast.frames,'decoded',Object.keys(catalog).length,'real combat state/save/sounds unchanged; OS reduced motion');
+  console.log('PASS native production atlas',portrait,width,height,'strike frames',a.frames,'cast frames',cast.frames,'cast ended battle',cast.battleEnded,'decoded',Object.keys(catalog).length,'real combat state/save/sounds unchanged; OS reduced motion');
   assert.deepEqual(errors,[]);await p.close();
  }
 }finally{await browser.close();}
