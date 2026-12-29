@@ -251,11 +251,13 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  {cave&&trip.light>0&&<circle cx={hx+12} cy={hy-3} r={4} fill="#ffd674"/>}</g>
  </svg></div>
  <div className="sa-region-instructions"><span>{t(canopy&&here==='r'?['森林の泉','Forest spring','もりの いずみ']:aqueduct&&here==='r'?['水路の泉','Aqueduct spring','すいろの いずみ']:reef&&here==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:reef&&here==='g'?['魚の群れ · 採集は息1','Fish shoal · gather costs 1 air','さかなの むれ・さいしゅうは いき1']:ice&&here==='r'?['風除け','Windbreak','かぜよけ']:fungal&&here==='r'?['澄み水の泉','Clearwater spring','すみみずの いずみ']:TILE_LABEL[here])}</span><span>{t(canopy?['橋は天候で変化 · 採集は1日1地点','Crossings change · one habitat per day','はしは てんきで かわる・さいしゅうは 1にち1かしょ']:aqueduct?['碑3 · 水門は刻字か補修 · 外縁2h · 泉と弁当','3 steles · read or repair sluices · rim 2h · springs and meals','せきひ3・すいもんは もじか しゅうり・そと2じかん・いずみと おべんとう']:def.guide)}</span></div>
- <div className="sa-region-controls">
+ <div className="sa-region-toolbar">
  {large&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(guided?['弁当','Meals','べんとう']:reef?['帰路用の息','Return air','かえりの いき']:fungal?['薬草','Herbs','やくそう']:ice?['薪','Firewood','まき']:['橋材','Timber','はしざい'])} {guided?s.goods.ration:reef?reefReturnAir(trip.cell):fungal?s.goods.herb:s.goods.timber}{sky&&' · '+t(['弁当','Meals','べんとう'])+' '+s.goods.ration}</span>{guided&&!overview&&<button type="button" data-region-zoom aria-pressed={wide} onClick={()=>setWide(v=>!v)}>{t(wide?['近く','Zoom in','ちかく']:['広く','Zoom out','ひろく'])}</button>}</div>}
  {guided&&<div className="sa-aqueduct-route"><label htmlFor="aqueduct-target">{t(['目的地','Waypoint','もくてきち'])}</label><select id="aqueduct-target" data-region-target value={routeTarget} onChange={e=>setRouteTarget(Number(e.target.value))}>{(canopy?CANOPY_TARGETS:AQUEDUCT_TARGETS).map(target=><option key={target.cell} value={target.cell}>{t(target.name)}</option>)}</select><span data-region-distance aria-live="polite">{route===null?t(['道なし','No route','みちなし']):route.length?t(['残り','Remaining','のこり'])+' '+route.length+t(['歩',' steps','ほ'])+' / '+routeHours+'h':t(['到着','Arrived','とうちゃく'])}</span><button data-region-next type="button" disabled={!route?.length||!allowed(route[0])} onClick={()=>route?.length&&step(route[0])}>{t(['次の1歩','Next step','つぎの1ほ'])}</button></div>}
  {canopy&&forecastPlan&&forecast!==null&&<small data-canopy-plan>{t(['見込み','Forecast','みこみ'])} {t(GOODS[forecastPlan.good].name)} ×{forecastPlan.quantity} · {forecast===s.time?t(['今','Now','いま']):t(['日','Day','ひ'])+dayAt(forecast)+' '+String(hourAt(forecast)).padStart(2,'0')+':00'}</small>}
+ </div>
  <div className="sa-region-directions"><FieldPad t={t} tag="region-step" can={d=>allowed(neighbor(d))} move={d=>step(neighbor(d))} repeat={false}/></div>
+ <div className="sa-region-controls">
  <div className="sa-region-actions">
  {desert?<button type="button" disabled={here!=='o'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で水を補給','Drink at spring','いずみで みずを のむ'])}</button>:cave?<button type="button" disabled={trip.light>8||s.goods.lantern<1} onClick={()=>send({type:'region-refill'})}>{t(['灯油を補給','Refill lamp','とうゆを たす'])} ({s.goods.lantern})</button>:large?null:<button data-region-wait type="button" onClick={()=>send({type:'region-wait'})}>{t(['1時間待つ','Wait 1 hr','1じかん まつ'])}</button>}
  {canopy&&<><button data-region-canopy-wait type="button" disabled={!regionCanopyCanWait(s)} onClick={()=>send({type:'region-wait'})}>{t(['泉・入口で1h待機','Wait 1h at spring / entrance','いずみ・いりぐちで 1じかん まつ'])}</button><button data-region-canopy-drink type="button" disabled={!regionCanopyCanDrink(s)} onClick={()=>send({type:'region-rest'})}>{t(['泉で水補給','Drink at spring','いずみで みず'])}</button><button data-region-camp type="button" disabled={!regionCampReady(s)} onClick={()=>send({type:'region-camp'})}>{t(['弁当で休息','Camp meal','べんとうで やすむ'])} ×1</button></>}
@@ -276,8 +278,9 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  {here==='s'&&<button data-region-spring type="button" disabled={trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で水を補給','Drink at spring','いずみで みずを のむ'])}</button>}
  </>}
  <button data-region-gather type="button"  disabled={!regionHarvestReady(s)} onClick={()=>send({type:'region-gather'})}>{t(['採集','Gather','さいしゅう'])} {canopy?canopyPlan?t(GOODS[canopyPlan.good].name)+' ×'+canopyPlan.quantity+' '+(canopyPlan.reason?t(canopyPlan.reason):s.regionHistory?.canopy===dayAt(s.time)?t(['済','Done','すみ']):''):t(['採集地点','Habitat','さいしゅうち']):t(GOODS[def.good].name)+' ×'+def.quantity}</button>
+ </div>
  <button data-region-return type="button" disabled={trip.cell!==regionEntry(trip.kind)} onClick={()=>send({type:'region-return'})}>{t(['町へ帰る','Return to town','まちへ かえる'])}</button>
- </div></div>
+ </div>
  {cave&&!trip.light&&<p role="status">{t(['灯りが消えた。通った道を戻れる。','Lamp out. Retrace explored tiles to the entrance.','あかりが きえた。きた みちを もどろう。'])}</p>}
  </section>;
 }

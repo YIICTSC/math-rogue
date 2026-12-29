@@ -1,7 +1,7 @@
 import {addressKey,atOffset,hash,pointKey,townAt,type Address,type Point} from './world';
 import type {Biome} from './content';
 
-export type CityTile='road'|'plaza'|'grass'|'water'|'bridge'|'garden'|'foundation'|'tree';
+export type CityTile='road'|'plaza'|'grass'|'water'|'bridge'|'garden'|'foundation'|'tree'|'estate';
 export type CitySite={id:string;point:Point;door:Point;footprint:Point[]};
 export const CITY_EXTENT=12;
 export const cityDistance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -25,11 +25,17 @@ export function cityLayout(a:Address){
   ])];
   return {id:ids[i],point,door,footprint};
  });
+ // A reserved city parcel is separate from the NPC residential district.
+ const estate:CitySite={id:'player-home',point:{x:mirror*4,y:3},door:{x:mirror*4,y:2},
+  footprint:[{x:mirror*4,y:3},{x:mirror*5,y:3}]};
+ sites.push(estate);
+ const estateCells=new Set(estate.footprint.map(pointKey));
  const occupied=new Set(sites.flatMap(site=>site.footprint.map(pointKey)));
  const entrances=new Set(sites.map(site=>pointKey(site.door)));
  const riverX=seed%3===0?-2:2;
  function tile(p:Point):CityTile{
   const {x,y}=p,key=pointKey(p);
+  if(estateCells.has(key))return 'estate';
   if(occupied.has(key))return 'foundation';
   if(Math.abs(x)+Math.abs(y)<=2||entrances.has(key))return 'plaza';
   // Through-streets are always open; the canal has multiple crossings.
@@ -42,7 +48,7 @@ export function cityLayout(a:Address){
   if((hash(seed+':'+key)%19===0)&&Math.abs(x)>3&&Math.abs(y)>2)return 'tree';
   return (Math.abs(x)+Math.abs(y)+seed)%7===0?'garden':'grass';
  }
- const can=(p:Point)=>Math.max(Math.abs(p.x),Math.abs(p.y))<=CITY_EXTENT&&!['foundation','water','tree'].includes(tile(p));
+ const can=(p:Point)=>Math.max(Math.abs(p.x),Math.abs(p.y))<=CITY_EXTENT&&!['foundation','water','tree','estate'].includes(tile(p));
  return {biome,seed,sites,tile,can};
 }
 export type CityLayout=ReturnType<typeof cityLayout>;

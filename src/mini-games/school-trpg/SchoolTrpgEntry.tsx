@@ -19,6 +19,7 @@ import { FrontierGraphicsProvider } from './adventure/graphicsQuality';
 import './adventure/adventure.css';
 import './adventure/frontierLayout.css';
 import './adventure/cityField.css';
+import './adventure/cityInterior.css';
 import './adventure/regionExpedition.css';
 import './adventure/communityCoop.css';
 import './adventure/publicWorks.css';

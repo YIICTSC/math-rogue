@@ -1,12 +1,12 @@
 import type {Text} from './content';
-import {INN_TILES,INN_REWARDS,canBuildInn,innHosts,innMealCost,innRegions,innServedToday,mealServedToday,BAKERY_LICENSE,bakeryConditions,canBuildCanteen,canBuildCeramics,CISTERN_COST,canBuildCoop,COOP_TILES,CERAMIC_RECIPE,mealGuests,mealPrepaid,provisionCapacity,coopFedToday,waterStartedToday,ceramicStartedToday,bakerySoldToday,CORE,FIXTURE_COST,FIXTURE_NAMES,MATERIALS,MATERIAL_NAMES,RESIDENT_IDS,canAfford,hasFixture,frontierCells,islandDay,residentRoutine,residentJobChoices,oneBlockTransition,walkRoute,milestones,freightCargo,stockLimit,type OneBlock,type IslandAction,type Tile,type ResidentId,type Stock} from './oneBlockState';
+import {ORCHARD_TILES,FRUIT_CAP,FRUIT_BATCH,orchardStartedToday,INN_TILES,INN_REWARDS,canBuildInn,innHosts,innMealCost,innRegions,innServedToday,mealServedToday,BAKERY_LICENSE,bakeryConditions,canBuildCanteen,canBuildCeramics,CISTERN_COST,canBuildCoop,COOP_TILES,CERAMIC_RECIPE,mealGuests,mealPrepaid,provisionCapacity,coopFedToday,waterStartedToday,ceramicStartedToday,bakerySoldToday,CORE,FIXTURE_COST,FIXTURE_NAMES,MATERIALS,MATERIAL_NAMES,RESIDENT_IDS,canAfford,hasFixture,frontierCells,islandDay,residentRoutine,residentJobChoices,oneBlockTransition,walkRoute,milestones,freightCargo,stockLimit,type OneBlock,type IslandAction,type Tile,type ResidentId,type Stock} from './oneBlockState';
 import {hasHome,roomForBed,islandNear} from './oneBlockArchitecture';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_RECIPES,type TravelRegion} from './oneBlockExpedition';
 import {travelTicketCost} from './oneBlockSurvey';
 import {regionalOffer,residentRequest,marketKey,requestKey} from './oneBlockMarket';
 
 export const JOURNEY: Text[]=[['星核から資材を採取','Gather from the star core','ほしの かくから ざいりょうを とる'],['足場を4マスに拡張','Expand to four tiles','あしばを 4マスに ひろげる'],['作業台を設置','Place a workbench','さぎょうだいを おく'],['収納箱を設置','Place a storage chest','しゅうのうばこを おく'],['菜園で初収穫','Harvest the first crop','さいえんで はつしゅうかく'],['住人の寝床を用意','Prepare a resident bed','じゅうにんの ねどこを つくる'],['最初の住人を迎える','Welcome your first resident','はじめの じゅうにんを むかえる'],['住人に仕事を依頼','Commission a resident','じゅうにんに しごとを たのむ'],['航路工房を建設','Build a navigation workshop','こうろ こうぼうを つくる'],['発着桟橋を建設','Build a landing pier','はっちゃくさんばしを つくる'],['地上から資材を持ち帰る','Bring home expedition cargo','ちじょうから ざいりょうを もってかえる'],['警戒灯を建設','Build a watch beacon','けいかいとうを つくる'],['星核を防衛','Defend the star core','ほしの かくを まもる'],['地上と初交易','Make your first trade','はじめての こうえき'],['住人へお届け','Deliver resident request','じゅうにんへ おとどけ'],['3地域と交易路開通','Connect all three regions','3ちいきと こうえき'],['囲いを建設','Build an enclosure edge','かこいを つくる'],['最初の住まいを指定','Designate a home','すまいを してい'],['共同のパン窯を建てる','Build a community oven','きょうどうの パンがまを つくる'],['住人へ保存食を届ける','Share baked provisions with a resident','じゅうにんに ほぞんしょくを わたす'],['堆肥箱を建てる','Build a compost bin','たいひばこを つくる'],['菜園に自家製の堆肥を使う','Fertilize a garden with homemade compost','たいひを さいえんで つかう'],['空の貨物便受付を建てる','Build a sky freight depot','そらの かもつびんを つくる'],['地上の貨物便を受け取る','Receive a ground shipment','ちじょうの かもつを うけとる'],
-['共同パン窯の出荷営業','Open the bakery','パンの しゅっかを はじめる'],['パンを初出荷','Export provisions','パンを はじめて おくる'],['住人のパン製造','Resident bakery work','じゅうにんが パンを やく'],['共同の夕食','Share supper','みんなで ゆうごはん'],['翌日の仕事を依頼','Redeem prepaid work','あすの しごとを たのむ'],['保存甕を製造','Produce ceramic jars','ほぞんの かめを つくる'],['菜園に雲水を与える','Water crops with cloudwater','さいえんに くもみずを あげる'],['鶏小屋で卵を回収','Collect henhouse eggs','にわとりごやの たまごを とる'],['卵焼き菓子を焼く','Bake egg provisions','たまごの おかしを やく'],['雲上のおもてなし宿を建設','Build the cloudtop guesthouse','くもかみの やどを つくる'],['旅人から初めて宿泊料を受取','Welcome a visitor and collect payment','たびびとの おれいを うけとる'],['2地域の旅人をもてなす','Host guests from two regions','2ちいきの たびびとを むかえる'],['共同夕食の翌日に宿を運営','Host a guest with a prepaid shift','ゆうごはんの あすに やどを ひらく']];
+['共同パン窯の出荷営業','Open the bakery','パンの しゅっかを はじめる'],['パンを初出荷','Export provisions','パンを はじめて おくる'],['住人のパン製造','Resident bakery work','じゅうにんが パンを やく'],['共同の夕食','Share supper','みんなで ゆうごはん'],['翌日の仕事を依頼','Redeem prepaid work','あすの しごとを たのむ'],['保存甕を製造','Produce ceramic jars','ほぞんの かめを つくる'],['菜園に雲水を与える','Water crops with cloudwater','さいえんに くもみずを あげる'],['鶏小屋で卵を回収','Collect henhouse eggs','にわとりごやの たまごを とる'],['卵焼き菓子を焼く','Bake egg provisions','たまごの おかしを やく'],['雲上のおもてなし宿を建設','Build the cloudtop guesthouse','くもかみの やどを つくる'],['旅人から初めて宿泊料を受取','Welcome a visitor and collect payment','たびびとの おれいを うけとる'],['2地域の旅人をもてなす','Host guests from two regions','2ちいきの たびびとを むかえる'],['共同夕食の翌日に宿を運営','Host a guest with a prepaid shift','ゆうごはんの あすに やどを ひらく'],['果樹園の圧搾台を建設','Build an orchard fruit press','かじゅえんの あっさくだいを つくる'],['熟した果実を収穫','Harvest ripe fruit','くだものを とる'],['果実の保存食を作る','Prepare fruit preserves','くだものの ほぞんしょくを つくる']];
 
 export type GuideTab='actions'|'stock'|'residents'|'market'|'build'|'goals';
 export type GuideRoute={tab:GuideTab;selector:string;cell?:string;walk?:boolean;exact?:boolean;choose?:string;edgeDirection?:0|1|2|3;edgeKind?:'fence'|'stone'|'door';floor?:Tile['surface']};
@@ -105,7 +105,7 @@ export const GUIDE_PHASES=[
  {id:'routes',label:wording('空の航路','Sky routes','そらの こうろ'),goals:[8,9,10,13,14,15]},
  {id:'defense',label:wording('島の防衛','Island defense','しまの ぼうえい'),goals:[11,12]},
  {id:'industry',label:wording('生産と物流','Production & freight','せいさんと かもつ'),goals:[18,19,20,21,22,23]},
- {id:'settlement',label:wording('島の新生活','Island livelihood','しまの あたらしい くらし'),goals:[24,25,26,27,28,29,30,31,32,33,34,35,36]},
+ {id:'settlement',label:wording('島の新生活','Island livelihood','しまの あたらしい くらし'),goals:[24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]},
 ] as const;
 export function islandGuide(s:OneBlock):Goal[]{
  const progress=milestones(s);
@@ -220,6 +220,21 @@ export function islandGuide(s:OneBlock):Goal[]{
  done(34,()=>hospitality());
  done(35,()=>hospitality(true));
  done(36,()=>hospitality(false,true));
+ const orchard=facility(s,'orchard'),o=s.orchard;
+ done(37,()=>build(s,'orchard',[tileCheck(s,ORCHARD_TILES),check(wording('招いた地域','Regions hosted','むかえた ちいき'),innRegions(s).length,2)],tiles(s)<ORCHARD_TILES?expand(s):previous(35)??expand(s)));
+ done(38,()=>{
+   const checks=[fixtureCheck(s,'orchard'),check(MATERIAL_NAMES.seed,s.stock.seed,1),check(wording('雲水','Cloudwater','くもみず'),s.cistern?.stored??0,1)];
+   const hint=wording('果樹に種と雲水を与え、8時間待って収穫。','Grow with seed and cloudwater, then harvest after 8 hours.','たねと くもみずで そだて、8じかんで しゅうかく。');
+   if(!orchard||!o)return {checks,ready:false,route:previous(37),hint};
+   if(o.readyAt!==undefined){const ready=o.readyAt<=s.time&&readyAt(s,orchard,{type:'orchard-harvest'});return {checks:[check(wording('残り時間','Hours left','のこりじかん'),Math.max(0,o.readyAt-s.time),0)],ready,route:ready?actions('orchard-harvest',orchard,true):actions('rest'),hint};}
+   if(o.stored+FRUIT_BATCH>FRUIT_CAP)return {checks,ready:false,route:actions('orchard-press',orchard,true),hint};
+   const studio=facility(s,'ceramics'),ready=readyAt(s,orchard,{type:'orchard-grow'});
+   return {checks,ready,route:ready?actions('orchard-grow',orchard,true):!s.stock.seed?gather(s):!s.cistern?.stored&&studio?s.cistern?.readyAt!==undefined?(s.cistern.readyAt<=s.time?actions('cistern-collect',studio,true):actions('rest')):waterStartedToday(s)?actions('rest'):!s.stock.stone?gather(s):actions('cistern-start',studio,true):orchardStartedToday(s)?actions('rest'):actions('orchard-grow',orchard,true),hint};
+ });
+ done(39,()=>{const checks=[fixtureCheck(s,'orchard'),check(wording('果実','Fruit','くだもの'),o?.stored??0,2),check(MATERIAL_NAMES.wood,s.stock.wood,1),check(wording('保存食の空き','Provision capacity free','ほぞんしょくの あき'),provisionCapacity(s)-(s.provisions?.stored??0),3)];
+   const ready=!!orchard&&readyAt(s,orchard,{type:'orchard-press'});
+   return {checks,ready,route:ready?actions('orchard-press',orchard,true):!o||o.stored<2?previous(38)??previous(37):!s.stock.wood?gather(s):s.energy<8?actions('eat-provision'):gather(s),hint:wording('果実2と木材1で保存食3つを加工。宿や食堂で使える。','Process two fruits and one wood into three provisions for the inn or kitchen.','くだもの2と もくざい1で ほぞんしょく3つ。')};
+ });
  return all.sort((a,b)=>a.id-b.id);
 }
 export function priorityGoals(goals:Goal[]):Goal[]{

@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, combat, town-and-world, town-world-systems, town-world-journeys]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-systems, town-world-journeys]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -200,6 +200,12 @@ jobs:
           echo "::group::node scripts/test-frontier-building-materials.mjs"
           node scripts/test-frontier-building-materials.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-community-decor.mjs"
+          node scripts/test-frontier-cx-community-decor.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-furniture-dye.mjs"
+          node scripts/test-frontier-furniture-dye.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-museum-decor.mjs"
           node scripts/test-frontier-cx-museum-decor.mjs
           echo "::endgroup::"
@@ -239,6 +245,12 @@ jobs:
           echo "::group::node scripts/test-frontier-one-block-survey.mjs"
           node scripts/test-frontier-one-block-survey.mjs
           echo "::endgroup::"
+      - name: Run island production regression suite
+        if: matrix.suite == 'island-production'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-frontier-one-block-oven.mjs"
           node scripts/test-frontier-one-block-oven.mjs
           echo "::endgroup::"
@@ -266,8 +278,23 @@ jobs:
           echo "::group::node scripts/test-frontier-one-block-henhouse.mjs"
           node scripts/test-frontier-one-block-henhouse.mjs
           echo "::endgroup::"
+      - name: Run island full lifecycle regression suite
+        if: matrix.suite == 'island-lifecycle'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
           echo "::group::node scripts/test-frontier-one-block-lifecycle.mjs"
           node scripts/test-frontier-one-block-lifecycle.mjs
+          echo "::endgroup::"
+      - name: Run island hospitality and continuity regression suite
+        if: matrix.suite == 'island-hospitality'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
+          echo "::group::ORCHARD=1 node scripts/test-frontier-one-block-guesthouse.mjs"
+          ORCHARD=1 node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
           node scripts/test-frontier-one-block-guesthouse.mjs
@@ -289,6 +316,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-combat.mjs"
           node scripts/test-frontier-quarter-combat.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-dungeon-walls.mjs"
+          node scripts/test-frontier-dungeon-walls.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-surface.mjs"
           node scripts/test-frontier-surface.mjs
@@ -493,8 +523,32 @@ jobs:
           echo "::group::node scripts/test-frontier-city-layout.mjs"
           node scripts/test-frontier-city-layout.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-city-architecture.mjs"
+          node scripts/test-frontier-city-architecture.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-field.mjs"
           node scripts/test-frontier-city-field.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-city-interior.mjs"
+          node scripts/test-frontier-city-interior.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-river-journey.mjs"
+          node scripts/test-frontier-river-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-bard-stage-model.mjs"
+          node scripts/test-frontier-bard-stage-model.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-bard-stage-journey.mjs"
+          node scripts/test-frontier-bard-stage-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-town-warehouse.mjs"
+          node scripts/test-frontier-town-warehouse.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-town-warehouse-journey.mjs"
+          node scripts/test-frontier-town-warehouse-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-city-property.mjs"
+          node scripts/test-frontier-city-property.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-districts.mjs"
           node scripts/test-frontier-town-districts.mjs

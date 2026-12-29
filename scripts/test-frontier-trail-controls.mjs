@@ -46,10 +46,32 @@ try{
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
-  for(const css of ['adventure.css','frontierLayout.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
+  for(const css of ['adventure.css','frontierLayout.css','townPlaza.css','cityField.css','cityInterior.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
   await p.addScriptTag({content:outputFiles[0].text});
+  const checkPad=async(stage,pad,actions)=>{const field=await p.locator(stage).boundingBox(),controls=await p.locator(pad).boundingBox(),rail=await p.locator(actions).boundingBox();assert(field&&controls&&rail);assert(controls.x>=field.x-3&&controls.x-field.x<=14,JSON.stringify({stage,field,controls}));assert(field.y+field.height-(controls.y+controls.height)>=-3&&field.y+field.height-(controls.y+controls.height)<=20,JSON.stringify({stage,field,controls}));assert(rail.x>=controls.x+controls.width,JSON.stringify({stage,controls,rail}));return field;};
+  if(!process.env.TRAIL_ONLY){
+  await checkPad('.sa-travel-screen','[data-field-pad=road-step]','.sa-travel-actions');
   await p.locator('[data-open-continent]').tap();
   await p.locator('[data-continent] canvas').waitFor();
+  await checkPad('.sa-continent-body','[data-field-pad=continent-step]','.sa-continent-actions');
+  if(process.env.MAP_ONLY){
+    const map=p.locator('[data-continent] canvas'),box=await map.boundingBox(),[cols,rows]=(await map.getAttribute('data-continent-grid')).split('x').map(Number),[x,y]=(await map.getAttribute('data-continent-center')).split(',').map(Number);
+    const px=box.width*.4,py=box.height*.25;
+    await map.tap({position:{x:px,y:py}});
+    const expected=(x+Math.floor(px*cols/box.width)-Math.floor((cols-1)/2))+','+(y+Math.floor(py*rows/box.height)-Math.floor((rows-1)/2));
+    await p.locator('[data-continent-target='+JSON.stringify(expected)+']').waitFor();
+    const before=(await p.evaluate(()=>window.data())).location;await p.locator('[data-continent-step="1"]').tap();assert.notEqual((await p.evaluate(()=>window.data())).location,before);
+    if(shots)await p.screenshot({path:shots+'/continent-full-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
+    assert.equal(Math.min(cols,rows),21);
+    const oldCenter=(await map.getAttribute('data-continent-center')).split(',').map(Number);
+    const dragX=box.width*.16,dragY=box.height*.1;await p.mouse.move(box.x+box.width*.2,box.y+box.height*.2);await p.mouse.down();await p.mouse.move(box.x+box.width*.2+dragX,box.y+box.height*.2+dragY,{steps:5});await p.mouse.up();
+    const shifted=(await map.getAttribute('data-continent-center')).split(',').map(Number);assert.deepEqual(shifted,[oldCenter[0]-Math.round(dragX*cols/box.width),oldCenter[1]-Math.round(dragY*rows/box.height)]);
+    await p.locator('[data-continent-zoom="21"]').tap();await p.locator('[data-continent-zoom="81"]').waitFor();
+    assert.equal(Math.min(...(await map.getAttribute('data-continent-grid')).split('x').map(Number)),81);
+    await p.locator('[data-continent-zoom="81"]').tap();await p.locator('[data-continent-zoom="21"]').waitFor();
+    await p.locator('[data-continent] button').first().tap();await p.locator('[data-road-step]').first().waitFor();
+    assert.deepEqual(errors,[]);await p.close();console.log('PASS full continent actual selection and step',width,height,cols,rows);continue;
+  }
   await p.locator('[data-continent] button').first().tap();
   await p.locator('[data-road-step]').first().waitFor();
   await p.locator('[data-map-city]').tap();
@@ -57,6 +79,7 @@ try{
   await p.locator('[data-city-position="0,0"]').waitFor();
   await p.keyboard.press('ArrowUp');
   await p.locator('[data-city-position="0,-1"]').waitFor();
+  await checkPad('.sa-city-stage','[data-field-pad=city-step]','.sa-city-guide');
   if(shots)await p.screenshot({path:shots+'/city-controls-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
   await p.evaluate(()=>{const d=document.createElement('dialog');d.innerHTML='<input aria-label="Guard"/>';document.body.append(d);d.showModal()});
   await p.keyboard.press('ArrowLeft');await p.keyboard.press('a');assert.equal(await position(),'0,-1','modal prevents movement');
@@ -73,7 +96,11 @@ try{
   for(let i=0;i<6;i++)await p.keyboard.press('d');
   await p.locator('[data-city-position="3,0"]').waitFor();
   await p.locator('[data-city-enter]').tap();
+  await p.locator('[data-city-interior=inn]').waitFor();
+  await p.locator('[data-interior-guide]').tap();
+  await p.locator('[data-interior-service]').tap();
   await p.locator('[data-sleep]').waitFor();
+  }
   await p.evaluate(([x,y,lang])=>{window.reset(x,y);window.locale(lang)},[x,y,language]);await p.locator('[data-enter-trail]').tap();
   const trail=p.locator('[data-trail]'),pane=p.locator('[data-trail-actions]'),steps=p.locator('[data-trail-move]');await trail.waitFor();
   // Simulate the space consumed by the ordinary surrounding game HUD;
@@ -81,6 +108,7 @@ try{
   await p.addStyleTag({content:'.sa-main{margin-top:'+ (width<=height?118:height<541?104:94)+'px;margin-bottom:36px}'});
   const mapBox=()=>trail.boundingBox();
   const bounds=await mapBox();
+  await checkPad('.sa-trail-stage','[data-field-pad=trail-move]','.sa-trail-action-pane');
   const before=await p.evaluate(()=>window.data());
   assert.equal(await steps.count(),4);
   assert(bounds.width>=145 && bounds.height>=70,JSON.stringify({width,height,bounds}));
@@ -96,6 +124,7 @@ try{
   const next=await p.evaluate(d=>window.neighbors(12)[d],heading);
   await button.tap();
   await p.locator('[data-trail="'+next+'"]').waitFor();
+  assert.equal(await p.locator('[data-trail-hero-face]').getAttribute('data-trail-hero-face'),String(heading));
   assert.deepEqual(await playRects(),rects,'map or controls moved following a touch step');
   assert.deepEqual(await p.evaluate(()=>window.data()),before,'ordinary step mutated adventure save');
   // The same direction ID drives keyboard and touch; selected controls must keep focus.
@@ -110,6 +139,7 @@ try{
   await p.locator('[data-trail-follow]').tap();
   await p.locator('[data-trail="12"]').waitFor();
   assert.equal(await p.locator('[data-trail-guide-status]').getAttribute('data-trail-guide-status'),'arrived');
+  assert.equal(await p.locator('[data-trail-hero-face]').getAttribute('data-trail-hero-face'),String((heading+2)%4));
   assert.deepEqual(await playRects(),rects,'map or controls moved on route completion');
   if(shots){await pane.evaluate(e=>e.scrollTop=0);await p.screenshot({path:shots+'/trail-controls-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});}
   // Interact with the real town gate/route destination from the contextual

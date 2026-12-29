@@ -38,7 +38,8 @@ export function wallEdges(explored: Set<number>, open: ReadonlySet<number>) {
         key: cell + ':' + dir,
         x: p.x + (dir < 2 ? 24 : -24),
         y: p.y + (front ? 12 : -12),
-        mirror: dir % 2 === 0,
+        // Atlas wall slopes down to the right: north/south keep that slope.
+        mirror: dir % 2 === 1,
         front,
       });
     }

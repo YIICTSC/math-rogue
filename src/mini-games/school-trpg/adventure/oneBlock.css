@@ -340,3 +340,39 @@
 .ob-bakery-order{border-color:#b7a16a}
 
 .ob-bakery-plan {display:grid;gap:4px}
+
+/* Walking scenes share the dungeon-style full-width board: the directional
+   pad anchors the lower left, and actions/tools remain independently scrollable
+   on the lower right. Camera gestures and all building tabs remain available. */
+.sa-app .ob-workspace {
+  grid-template-columns:minmax(116px, .25fr) minmax(0, 1fr);
+  grid-template-rows:minmax(0,1fr) clamp(176px,32%,260px);
+  padding:5px max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+  gap:5px;
+}
+.sa-app .ob-workspace .ob-scene {display:contents}
+.sa-app .ob-workspace .ob-sky {grid-area:1/1/2/-1}
+.sa-app .ob-workspace .ob-sky>svg {min-height:0;height:100%;width:100%}
+.sa-app .ob-workspace .ob-notice {grid-area:2/1;align-self:start;min-height:0;max-height:45%;overflow:auto;font-size:11px;padding:4px 6px;overflow-wrap:anywhere;align-items:flex-start}
+.sa-app .ob-workspace .ob-move {grid-area:2/1;align-self:end;display:grid;justify-content:start;justify-items:start;gap:3px;padding:4px 0;background:none;min-width:0}
+.sa-app .ob-workspace .ob-move>div:first-child {font-size:11px;line-height:1.2}
+.sa-app .ob-workspace .ob-move .sa-field-pad {--field-key:clamp(34px,9vw,48px);justify-self:start}
+.sa-app .ob-workspace .ob-controls {grid-area:2/2;min-width:0;min-height:0}
+.sa-app .ob-workspace .sa-field-pad button {
+  border:1px solid #8fae9e;
+  background:linear-gradient(145deg,#42605b,#223a3e);
+  border-radius:10px;color:#f5ead1;touch-action:manipulation;
+}
+.sa-app .ob-workspace .sa-field-pad button:disabled {opacity:.45}
+@media (orientation:portrait) {
+  .sa-app .ob-workspace {grid-template-columns:minmax(115px, .45fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(220px,35%,300px)}
+  .sa-app .ob-workspace .ob-controls nav button {white-space:normal;display:flex;flex-direction:column;gap:1px;min-height:33px;font-size:10px;padding:2px;line-height:1.1;overflow-wrap:anywhere}
+}
+@media (orientation:landscape) and (max-height:420px) {
+  .sa-app .ob-workspace {grid-template-columns:minmax(106px,.26fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(126px,46%,156px)}
+  .sa-app .ob-workspace .ob-move .sa-field-pad {--field-key:34px}
+  .sa-app .ob-workspace .ob-move>div:first-child {display:none}
+  .sa-app .ob-workspace .ob-notice {max-height:46px;font-size:10px;padding:3px}
+  .sa-app .ob-workspace .ob-controls nav button {min-height:30px;flex-direction:row;font-size:10px;padding:2px;white-space:normal}
+  .sa-app .ob-workspace .ob-defense-actions {grid-template-columns:repeat(4,minmax(0,1fr))}
+}

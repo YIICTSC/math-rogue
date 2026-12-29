@@ -32,7 +32,7 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
  if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{margin:auto;height:100dvh}button{padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main" data-town-view="true"></main></div>'});
  return existsSync(path)?r.fulfill({path}):r.abort();});
- await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addScriptTag({content:outputFiles[0].text});
+ await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addStyleTag({path:dir+'/cityField.css'});await p.addStyleTag({path:dir+'/cityInterior.css'});await p.addScriptTag({content:outputFiles[0].text});
  await p.locator('[data-enter-trail]').tap();await p.locator('[data-visit-plaza]').tap();
  await p.locator('[data-plaza="square"]').waitFor();
  async function check(){
@@ -48,14 +48,14 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  const intended=await p.locator('[data-plaza-resident="smith"]').getAttribute('data-plaza-resident-id');
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/plaza-'+width+'.jpg',type:'jpeg'});}
  await p.locator('[data-plaza-resident="smith"] > rect').tap();
- await p.waitForFunction(()=>{const el=document.querySelector('[data-walker]');return el&&Number(el.getAttribute('data-walker'))<240;});
+ await p.waitForFunction(()=>{const el=document.querySelector('[data-walker]');return el&&Number(el.getAttribute('data-walker'))<240&&el.getAttribute('data-plaza-hero-face')==='3';});
  await p.locator('[data-plaza="resident"]').waitFor();
  assert.equal(await p.locator('.sa-resident-picker select').inputValue(),intended);
  assert.deepEqual(await p.evaluate(()=>window.snapshot()),before);
  await p.locator('[data-resident-talk]').tap();const after=await p.evaluate(()=>window.snapshot());
  assert.equal(after.time,before.time+1);assert.ok(after.friends[intended].trust>=1);
  await p.locator('[data-plaza-back]').tap();await check();
- assert.equal(await p.locator('[data-walker]').getAttribute('data-walker'),'213');
+ assert.equal(await p.locator('[data-walker]').getAttribute('data-walker'),'213');assert.equal(await p.locator('[data-walker]').getAttribute('data-plaza-hero-face'),'3');
  for(const h of [5,8,12,19,23,3]){await p.evaluate(h=>window.clock(h),h);await check();}
  assert.equal(await p.locator('[data-plaza-resident]').count(),0);
  await p.evaluate(()=>window.clock(3,'smith'));await check();

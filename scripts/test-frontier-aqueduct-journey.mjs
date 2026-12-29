@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertFrontierRegionLayout} from './assert-frontier-region-layout.mjs';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
 import {createServer} from 'node:http';
@@ -68,7 +69,7 @@ try {
   await page.locator('form.sa-create button[type=submit]').click();await btn('Town life').waitFor();
   const fresh=await save();assert.equal(fresh.character.stats.insight,4);assert.equal(fresh.character.calling,'artisan');assert(fresh.goods.ration>=4&&fresh.goods.ore>=2);assert.equal((await page.evaluate(()=>window.inspectAqueduct(241))).biome,'academy');
   await click('Explore');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="aqueduct"] button').click();
-  const view=page.locator('.sa-region-view[data-region="aqueduct"]');await view.waitFor();assert.equal(await view.getAttribute('data-region-size'),'17');assert.equal((await save()).regionExpedition.cell,280);
+  const view=page.locator('.sa-region-view[data-region="aqueduct"]');await view.waitFor();await assertFrontierRegionLayout(page);assert.equal(await view.getAttribute('data-region-size'),'17');assert.equal((await save()).regionExpedition.cell,280);
   const followN=Number(await view.getAttribute('data-region-rendered'));assert(followN<210&&followN>10,'follow culling');await shot('aqueduct-follow');
   await page.locator('[data-region-zoom]').click();const wideN=Number(await view.getAttribute('data-region-rendered'));assert(wideN>followN&&wideN<289);await page.locator('[data-region-zoom]').click();
   await page.locator('[data-region-overview]').click();assert.equal(await view.getAttribute('data-region-rendered'),'289');for(const [kind,asset,count] of [['sluice','cx-000069.webp',2],['stele','cx-000070.webp',1]]){const props=page.locator('[data-region-prop="'+kind+'"] image');assert.equal(await props.count(),count);for(const prop of await props.all()){assert((await prop.getAttribute('href')).endsWith(asset));await prop.evaluate(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()});}}await shot('aqueduct-overview');await page.locator('[data-region-overview]').click();

@@ -1,5 +1,6 @@
 // One civic investment per town, funded by the player after the local cooperative opens.
 // Benefits are applied to real market quotes, never to vendor sale income.
+import {validWarehouse,type WarehouseRecord} from './townWarehouse'
 import {validTourism,type TourismRecord} from './townTourism'
 import {BIOMES,GOODS,type Good,type Goods,type ResidentRole,type Text} from './content'
 import {applyCivicService,validCivicService,type CivicServiceId,type CivicServiceRecord} from './civicService'
@@ -33,7 +34,7 @@ export const PUBLIC_PROJECTS = {
 export type PublicProjectId=keyof typeof PUBLIC_PROJECTS
 export const PUBLIC_PROJECT_IDS=Object.keys(PUBLIC_PROJECTS) as PublicProjectId[]
 export const PUBLIC_SUPPLY_SAVING=2
-export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number};relief?:CivicReliefRecord;service?:CivicServiceRecord;tourism?:TourismRecord}
+export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number};relief?:CivicReliefRecord;service?:CivicServiceRecord;tourism?:TourismRecord;warehouse?:WarehouseRecord}
 type SupplyOrder={title:Text;goods:Partial<Goods>}
 export const PUBLIC_ORDERS:Record<PublicProjectId,readonly [SupplyOrder,SupplyOrder]>={
  pantry:[
@@ -197,10 +198,10 @@ export function validPublicProject(value:unknown,coop:CommunityCoopRecord,addres
   const person=people.find(p=>p.id===row.resident)
   if(!person||person.role!==plan.stages[i].role||!residentRoutine(person,row.at).working)return false
  }
- if(r.openedAt===undefined)return r.order===undefined&&r.relief===undefined&&r.service===undefined&&r.tourism===undefined
+ if(r.openedAt===undefined)return r.order===undefined&&r.relief===undefined&&r.service===undefined&&r.tourism===undefined&&r.warehouse===undefined
  const steward=people.find(p=>p.role===plan.steward)!
  if(!(r.stages.length===plan.stages.length&&validAt(r.openedAt)&&dayAt(r.openedAt)>dayAt(r.stages.at(-1)!.at)&&residentRoutine(steward,r.openedAt).present&&!residentRoutine(steward,r.openedAt).working))return false
- if(!validCivicService(r.service,address,r.openedAt,time)||!validTourism(r.tourism,address,r.openedAt,time))return false
+ if(!validCivicService(r.service,address,r.openedAt,time)||!validTourism(r.tourism,address,r.openedAt,time)||!validWarehouse(r.warehouse,address,r.kind,r.openedAt,time))return false
  if(r.order!==undefined){
   const o=r.order
   if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).every(k=>k==='lastAt'||k==='fulfilled')||!validAt(o.lastAt)||!residentRoutine(steward,o.lastAt).working||!Number.isSafeInteger(o.fulfilled)||o.fulfilled<1||dayAt(o.lastAt)<dayAt(r.openedAt)+1+(o.fulfilled-1)*ORDER_INTERVAL)return false

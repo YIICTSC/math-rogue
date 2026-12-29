@@ -1,0 +1,56 @@
+import {build} from 'esbuild';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/src/mini-games/school-trpg/adventure',loader:'ts',contents:`
+import {startAdventure,defaultCharacter} from './state';
+import {adventureTransition as play} from './engine';
+import {stageAudience,stageLikes,canRehearse,stageShowReady,stageMastered,validBardStage} from './bardStage';
+import {saveAdventure,loadAdventures} from './save';
+import {dayAt,residentsAt,addressKey} from './world';
+const check=(v,m)=>{if(!v)throw Error(m)};
+const fresh=(calling='bard',ideal='discovery')=>startAdventure({...defaultCharacter(),calling,ideal,name:'Bard'},'8feb957a-c6f6-4b4b-87f2-1c47b85a7942');
+const rehearsal=(s,act,revision=s.revision)=>play(s,{type:'bard-rehearse',act,revision});
+const show=(s,act,listener,revision=s.revision)=>play(s,{type:'bard-show',act,listener,revision});
+let a=fresh();
+check(!a.journey.bardStage&&rehearsal(a,'rhythm')===a,'lesson gate');
+const non=fresh('scholar'),learnedNon=play(non,{type:'lesson',correct:1});
+check(rehearsal(learnedNon,'rhythm')===learnedNon,'other profession unchanged');
+const ordinary=play(a,{type:'life',activity:'performance'});
+check(ordinary!==a&&!ordinary.journey.bardStage&&ordinary.gold>a.gold&&ordinary.counters.jobs>a.counters.jobs,'old performance not repurposed');
+a=play(a,{type:'lesson',correct:1});
+const noMaterial=structuredClone(a);noMaterial.goods.timber=0;check(rehearsal(noMaterial,'rhythm')===noMaterial,'material gate');
+check(rehearsal(a,'rhythm',a.revision+1)===a&&rehearsal(a,'unknown')===a,'stale and invalid act');
+const before=a; a=rehearsal(a,'rhythm');check(a.goods.timber===before.goods.timber-1&&a.time===before.time+2&&a.journey.bardStage.learned.rhythm===a.time,'real rehearsal');
+check(rehearsal(a,'rhythm')===a,'rehearse once');
+if(!a.goods.thread)a=play(a,{type:'trade',good:'thread',sell:false});
+const beforeTale=a;a=rehearsal(a,'tale');check(a.goods.thread===beforeTale.goods.thread-1&&a.time===beforeTale.time+2,'distinct script material');
+check(!stageAudience(a.location,8,'rhythm').length&&!stageAudience(a.location,22,'tale').length,'stage closed at wrong hour');
+const mem=new Map();globalThis.window={localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}};
+mem.clear();check(saveAdventure(a,null)==='saved'&&JSON.stringify(loadAdventures()[0])===JSON.stringify(a),'prepared save');
+const fixture=(s,time)=>{const n=structuredClone(s);n.time=time;n.lastMealAt=time;n.frontier.hydration=time;n.focus=10;return n;};
+function perform(s,act,day,hour,role,matched){
+ const n=fixture(s,(day-1)*24+hour),listener=stageAudience(n.location,n.time,act).find(p=>p.role===role);
+ check(listener&&stageLikes(act,listener)===matched,'real square listener exists '+role);
+ check(stageShowReady(n,act,listener.id),'time/role ready');
+ const remote=structuredClone(n);remote.surfaceTrip={};check(show(remote,act,listener.id)===remote,'remote stage rejected');
+ const tired=structuredClone(n);tired.focus=1;check(show(tired,act,listener.id)===tired,'focus gate');
+ const wrong=residentsAt(n.location).find(p=>!stageAudience(n.location,n.time,act).some(q=>q.id===p.id));
+ check(wrong&&show(n,act,wrong.id)===n,'working or unavailable attendee rejected');
+ const next=show(n,act,listener.id);check(next!==n&&next.time===n.time+2&&next.journey.bardStage.last.listener===listener.id&&next.journey.bardStage.last.matched===matched,'real show');
+ const receipt=next.journey.bardStage.last;
+ check(next.gold===n.gold+receipt.gold&&next.friends[listener.id].trust===(n.friends[listener.id]?.trust??0)+receipt.trust&&next.journey.bardStage.shows===n.journey.bardStage.shows+1,'exact reward and relationship');
+ check(next.xp===n.xp+(matched?4:2)||next.level>n.level,'real XP');
+ check(next.inspiration===n.inspiration+receipt.inspiration,'inspiration reward');
+ const otherTown=structuredClone(next);otherTown.location={...next.location,x:next.location.x+1};otherTown.time=n.time;const another=stageAudience(otherTown.location,otherTown.time,act)[0];check(another&&show(otherTown,act,another.id)===otherTown,'daily global quota');
+ mem.clear();check(saveAdventure(next,null)==='saved'&&JSON.stringify(loadAdventures()[0])===JSON.stringify(next),'exact show save');
+ const forged=structuredClone(next);forged.journey.bardStage.last.gold+=1;check(!validBardStage(forged.journey.bardStage,forged.time,()=>true)&&saveAdventure(forged,forged.revision)==='unavailable','forged receipt rejected');
+ return next;
+}
+a=perform(a,'rhythm',1,15,'grower',true);check(a.journey.bardStage.acclaim===1&&a.journey.bardStage.last.trust===2,'first acclaim');
+a=perform(a,'tale',2,18,'keeper',true);check(a.journey.bardStage.acclaim===2&&a.journey.bardStage.last.inspiration===1&&a.journey.bardStage.last.gold===4,'story reward');
+a=perform(a,'rhythm',3,15,'grower',true);check(stageMastered(a)&&a.journey.bardStage.last.trust===2,'third show mastery only affects future');
+a=perform(a,'rhythm',4,15,'grower',true);check(a.journey.bardStage.last.trust===3&&a.journey.bardStage.acclaim===3,'future acclaim extra trust');
+a=perform(a,'rhythm',5,14,'reader',false);check(a.journey.bardStage.last.gold===3&&a.journey.bardStage.last.trust===1&&a.journey.bardStage.acclaim===3,'neutral show distinct reward');
+const bad=structuredClone(a);bad.journey.bardStage.last.listener='missing';check(!validBardStage(bad.journey.bardStage,bad.time,()=>true),'forged listener');
+const old=fresh();mem.clear();check(saveAdventure(old,null)==='saved'&&JSON.stringify(loadAdventures()[0])===JSON.stringify(old),'old optional save');
+console.log('PASS old performance/skills, rehearsal costs, real resident hours, global daily quota, five actual reducer shows including neutral and mastered, reward/save validation');
+`},bundle:true,write:false,platform:'node',format:'esm',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+try{await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));}catch(e){console.error(e.message);process.exitCode=1;}

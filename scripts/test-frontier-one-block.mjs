@@ -82,6 +82,10 @@ try{
   await p.locator('[data-one-block]').waitFor();
   assert.equal(await p.locator('[data-one-block]').getAttribute('data-ob-count'),'1');
   assert.equal(await p.locator('[data-ob-move]:enabled').count(),0);
+  const board=await p.locator('.ob-sky').boundingBox(),pad=await p.locator('[data-field-pad=ob-move]').boundingBox(),panel=await p.locator('.ob-controls').boundingBox();
+  assert(board.width>=width*.94&&board.y+board.height<=pad.y,'full-width island board above controls');
+  assert(pad.x<width*.08&&pad.y+pad.height>=height-14&&pad.x+pad.width<=panel.x+1,'left-bottom island pad, no overlapping action panel');
+
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),null);
   async function choose(cell){await p.locator('[data-ob-select="'+cell+'"]').tap();}
   async function action(kind){const b=p.locator('[data-ob-action="'+kind+'"]');await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+kind+' '+width+'x'+height);await b.tap();}

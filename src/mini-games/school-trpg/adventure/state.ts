@@ -99,6 +99,8 @@ export type Check = {
   inspiration: boolean;
 };
 export type Garden = {
+  /** New city lots remain undeveloped until the player constructs a room. */
+  cityLand?: true;
   plot?: number[][];
   terrain?: number[];
   water?: number[];
@@ -106,6 +108,7 @@ export type Garden = {
   wallDecor?: import('./wallDecor').WallDecorLayer;
   roomSettings?: import('./plot').RoomSettings;
   furnitureOffsets?: import('./furnitureOffset').FurnitureOffsets;
+  furnitureDyes?: import('./furnitureDye').FurnitureDyes;
   level: number;
   planted: number[];
   apiary?: import('./apiary').ApiaryCycle;
@@ -239,6 +242,7 @@ export type Adventure = {
   landmarkTrail?: import('./landmarks').LandmarkTrail;
   ecologyTrail?: import('./ecology').EcologyTrail;
   travelerTrail?: import('./traveler').TravelerTrail;
+  riverTrail?: import('./riverCrossing').RiverTrail;
   shelterTrail?: import('./shelter').ShelterTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
@@ -280,7 +284,9 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | import('./cityProperty').CityLandAction
   | import('./specimenMuseum').MuseumAction
+  | import('./bardStage').StageAction
   | ExpeditionAction
   | RuinAction
   | { type: 'field'; operation: FieldOperation }
@@ -301,6 +307,7 @@ export type Action =
   | import('./communityCoop').CoopAction
   | import('./publicWorks').PublicProjectAction
   | import('./townTourism').TourismAction
+  | import('./townWarehouse').WarehouseAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
@@ -316,6 +323,7 @@ export type Action =
   | { type: 'yard-expand' }
   | { type: 'yard-expand-large'; revision:number }
   | { type: 'yard-finish'; target:import('./plot').FinishTarget; material:number; revision:number }
+  | { type: 'yard-dye'; anchor:number; piece:number; dye:import('./furnitureDye').FurnitureDye|null; revision:number }
   | { type: 'yard-offset'; anchor:number; piece:number; x:number; y:number; revision:number }
   | { type: 'yard-move'; source:number; target:number; direction:number; piece:number; revision:number }
   | { type: 'yard-room'; room:string; name:string; purpose:import('./plot').RoomUse; roof:import('./plot').RoomRoof }
@@ -360,6 +368,7 @@ export type Action =
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
   | import('./expeditionRegions').RegionAction
+  | import('./riverCrossing').RiverAction
   | import('./subregions').SubregionAction
   | import('./trailFreight').FreightAction
   | { type: 'leave-shelter' }

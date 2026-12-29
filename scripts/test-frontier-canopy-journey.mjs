@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertFrontierRegionLayout} from './assert-frontier-region-layout.mjs';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
 import {createServer} from 'node:http';
@@ -69,7 +70,7 @@ try {
   const initial=await save(),inspect=target=>page.evaluate(t=>window.inspectCanopy(t),target);
   assert.equal(initial.character.calling,'naturalist');assert(initial.goods.ration>=4);assert.equal((await inspect(170)).biome,'grove');assert.equal((await inspect(170)).weather,2);
   await click('Explore');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="canopy"] button').click();
-  const view=page.locator('.sa-region-view[data-region="canopy"]');await view.waitFor();assert.equal(await view.getAttribute('data-region-size'),'15');assert.equal((await save()).regionExpedition.cell,217);
+  const view=page.locator('.sa-region-view[data-region="canopy"]');await view.waitFor();await assertFrontierRegionLayout(page);assert.equal(await view.getAttribute('data-region-size'),'15');assert.equal((await save()).regionExpedition.cell,217);
   const closed=(await inspect(86)).comparison;assert.equal(await view.getAttribute('data-canopy-crossings'),'closed');
   const followN=Number(await view.getAttribute('data-region-rendered'));assert(followN>10&&followN<225);await shot('canopy-follow');
   await page.locator('[data-region-zoom]').click();const wideN=Number(await view.getAttribute('data-region-rendered'));assert(wideN>followN&&wideN<225);await page.locator('[data-region-zoom]').click();

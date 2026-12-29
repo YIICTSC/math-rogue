@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertFrontierRegionLayout} from './assert-frontier-region-layout.mjs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {existsSync,mkdirSync} from 'node:fs';
@@ -271,7 +272,7 @@ try{
   if(kind==='desert'&&width===390)assert.equal(await p.evaluate(()=>window.verify()),true);
   await p.evaluate(([k,l])=>window.reset(k,l),[kind,locale]);
   await p.locator('.sa-region-departure [data-region="'+kind+'"] button').tap();
-  await p.locator('.sa-region-view').waitFor();
+  await p.locator('.sa-region-view').waitFor();await assertFrontierRegionLayout(p);
   const target=kind==='desert'?4:3;
   const good={desert:'seed',cave:'ore',wetland:'herb',volcano:'relic'}[kind],quantity=kind==='volcano'?1:3;
   const move=async cell=>{if(kind==='volcano'&&await p.locator('[data-region-cell="'+cell+'"]').getAttribute('data-tile')==='v'){while((await p.evaluate(()=>window.data().time))%4>=2)await p.locator('[data-region-wait]').tap();}await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};
@@ -315,7 +316,7 @@ try{
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
   await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/regionExpedition.css'});await p.addScriptTag({content:outputFiles[0].text});
-  await p.evaluate(l=>window.reset('skyreach',l),locale);await p.locator('.sa-region-departure [data-region="skyreach"] button').tap();await p.locator('.sa-region-view[data-region="skyreach"]').waitFor();
+  await p.evaluate(l=>window.reset('skyreach',l),locale);await p.locator('.sa-region-departure [data-region="skyreach"] button').tap();await p.locator('.sa-region-view[data-region="skyreach"]').waitFor();await assertFrontierRegionLayout(p);
   assert.equal(await p.locator('[data-region-cell]').count(),121);
   for(const [kind,file] of [['spruce','050'],['cairn','048'],['juniper','051'],['crystal','049'],['compass','052'],['campTent','064']]){const images=p.locator('[data-region-prop="'+kind+'"] image');assert.ok(await images.count()>0,kind);for(const href of await images.evaluateAll(nodes=>nodes.map(el=>el.href.baseVal)))assert.ok(href.endsWith('cx-000'+file+'.webp'),href);}
   const view=p.locator('.sa-region-board>svg'),data=()=>p.evaluate(()=>window.data());
@@ -340,7 +341,7 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});p.setDefaultTimeout(60000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/regionExpedition.css'});await p.addScriptTag({content:outputFiles[0].text});
-  await p.evaluate(l=>window.reset('glacier',l),locale);await p.locator('.sa-region-departure [data-region="glacier"] button').tap();await p.locator('.sa-region-view[data-region="glacier"]').waitFor();
+  await p.evaluate(l=>window.reset('glacier',l),locale);await p.locator('.sa-region-departure [data-region="glacier"] button').tap();await p.locator('.sa-region-view[data-region="glacier"]').waitFor();await assertFrontierRegionLayout(p);
   assert.equal(await p.locator('[data-region-cell]').count(),81);
   const data=()=>p.evaluate(()=>window.data());
   const move=async cell=>{await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};
@@ -364,7 +365,7 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});p.setDefaultTimeout(60000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');for(const name of ['adventure','frontierLayout','regionExpedition'])await p.addStyleTag({path:dir+'/'+name+'.css'});await p.addScriptTag({content:outputFiles[0].text});
-  await p.evaluate(l=>window.reset('sporegrove',l),locale);await p.locator('.sa-region-departure [data-region="sporegrove"] button').tap();await p.locator('.sa-region-view[data-region="sporegrove"]').waitFor();assert.equal(await p.locator('[data-region-cell]').count(),81);
+  await p.evaluate(l=>window.reset('sporegrove',l),locale);await p.locator('.sa-region-departure [data-region="sporegrove"] button').tap();await p.locator('.sa-region-view[data-region="sporegrove"]').waitFor();await assertFrontierRegionLayout(p);assert.equal(await p.locator('[data-region-cell]').count(),81);
   for(const [kind,file] of [['sporemushroom','058'],['springshrine','059']]){const images=p.locator('[data-region-prop="'+kind+'"] image');assert.ok(await images.count()>0,kind);for(const href of await images.evaluateAll(nodes=>nodes.map(el=>el.href.baseVal)))assert.ok(href.endsWith('cx-000'+file+'.webp'),href);}
   const data=()=>p.evaluate(()=>window.data());
   const move=async cell=>{await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};
@@ -390,7 +391,7 @@ try{
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');for(const name of ['adventure','frontierLayout','regionExpedition'])await p.addStyleTag({path:dir+'/'+name+'.css'});await p.addScriptTag({content:outputFiles[0].text});
   await p.evaluate(l=>window.reset('reef',l),locale);assert.deepEqual(await p.locator('.sa-region-departure [data-region]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-region'))),['desert','wetland','reef']);
-  await p.locator('.sa-region-departure [data-region="reef"] button').tap();await p.locator('.sa-region-view[data-region="reef"]').waitFor();assert.equal(await p.locator('[data-region-cell]').count(),81);
+  await p.locator('.sa-region-departure [data-region="reef"] button').tap();await p.locator('.sa-region-view[data-region="reef"]').waitFor();await assertFrontierRegionLayout(p);assert.equal(await p.locator('[data-region-cell]').count(),81);
   for(const [kind,file] of [['coral','067'],['clam','068']]){const images=p.locator('[data-region-prop="'+kind+'"] image');assert.ok(await images.count()>0,kind);for(const href of await images.evaluateAll(nodes=>nodes.map(el=>el.href.baseVal)))assert.ok(href.endsWith('cx-000'+file+'.webp'),href);}
   const data=()=>p.evaluate(()=>window.data());
   const move=async cell=>{await p.locator('[data-region-cell="'+cell+'"] [data-region-hit]').tap();await p.waitForFunction(c=>window.data().regionExpedition.cell===c,cell);};

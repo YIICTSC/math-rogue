@@ -1,3 +1,5 @@
+import {applyRiver,riverTrailHere} from './riverCrossing';
+import {applyBardStage} from './bardStage';
 import {exhibitSpecimen,observeMuseumSample} from './specimenMuseum';
 import { annotateJournal } from './journalRecords';
 import {applyRegion} from './expeditionRegions';
@@ -33,6 +35,8 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'bard-rehearse':
+    case 'bard-show': changed=applyBardStage(next,action);break;
     case 'museum-exhibit': changed=exhibitSpecimen(next,action);break;
     case 'region-enter':
     case 'region-step':
@@ -69,6 +73,11 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'trail-freight-step':
       changed=applyTrailFreight(next,action);
       if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
+      break;
+    case 'river-cross':
+    case 'leave-river':
+      changed=applyRiver(next,action);
+      if(changed&&action.type==='river-cross'){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
       break;
     case 'subregion-harvest':
       changed=applySubregion(next,action);
@@ -179,6 +188,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   if(next.landmarkTrail&&(!landmarkTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.landmarkTrail;
   if(next.ecologyTrail&&(!ecologyTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.ecologyTrail;
   if(next.travelerTrail&&(!travelerTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.travelerTrail;
+  if(next.riverTrail&&(!riverTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve||next.regionExpedition||next.surfaceTrip||next.landmarkTrail||next.ecologyTrail||next.travelerTrail||next.shelterTrail))delete next.riverTrail;
   if(next.shelterTrail&&(!shelterTrailHere(next)||next.fallenAt!==null||next.defeats>state.defeats||next.delve))delete next.shelterTrail;
   if(addressKey(state.location)!==addressKey(next.location)||next.defeats>state.defeats){
     consumeShelterRoute(next,state.location);

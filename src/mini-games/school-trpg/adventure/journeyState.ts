@@ -1,3 +1,4 @@
+import {validBardStage,type BardStage} from './bardStage';
 import {validMuseum,type SpecimenMuseum} from './specimenMuseum';
 import { BIOMES, FOES, regionalWardenIndex, type Biome, type Text } from './content';
 import {validResearch,type ResearchRecord} from './combatResearch';
@@ -39,6 +40,7 @@ export type Journey = {
   guardianRelic?:Biome|null;
   combatResearch?:ResearchRecord;
   museum?:SpecimenMuseum;
+  bardStage?:BardStage;
   formation: Formation;
   bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
@@ -95,6 +97,7 @@ export function validJourney(
       (journey.relic===null&&Object.hasOwn(BIOMES,journey.guardianRelic)&&!!journey.guardianTrophies?.[journey.guardianRelic])) &&
     (journey.combatResearch===undefined||validResearch(journey.combatResearch,id=>(journey.bestiary[id]?.victories??0)>0)) &&
     (journey.museum===undefined||validMuseum(journey.museum,time,validAddress,journey.combatResearch?.insight??[])) &&
+    (journey.bardStage===undefined||validBardStage(journey.bardStage,time,validAddress)) &&
     Object.hasOwn(FORMATIONS, journey.formation) &&
     Object.entries(journey.expeditions).every(([id, entry]) => Object.hasOwn(ROUTE_BY_ID, id) &&
       entry && integer(entry.clears, 1) && integer(entry.best, 1, EXPEDITION_MAX_RANK)) &&

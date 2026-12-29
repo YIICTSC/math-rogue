@@ -17,3 +17,14 @@
  .sa-city-controls [data-field-pad]{align-self:center}
 }
 @media(max-width:400px) and (orientation:portrait){.sa-city-map{height:clamp(180px,39dvh,350px)}}
+
+/* Walkable city: full quarter-view field, pointer-transparent HUD overlay. */
+.sa-city-field{position:relative;display:grid;grid-template:"head" auto "stage" minmax(0,1fr)/minmax(0,1fr);flex:1 1 0;min-height:0;height:100%;padding:0;gap:3px}
+.sa-city-head{grid-area:head;min-width:0}.sa-city-head strong{min-width:0}
+.sa-city-stage{grid-area:stage;min-height:0;height:100%}
+.sa-city-map{height:100%;max-height:none}
+.sa-city-controls{position:absolute;inset:0;pointer-events:none;overflow:visible;max-height:none;display:block}
+.sa-city-controls>.sa-field-pad{position:absolute;left:7px;bottom:7px;pointer-events:auto;z-index:2}
+.sa-city-guide{position:absolute;right:7px;bottom:7px;width:min(38%,320px);max-height:45%;overflow:auto;overscroll-behavior:contain;background:#163133ed;border:1px solid #8ca99a;border-radius:8px;padding:7px;box-sizing:border-box;pointer-events:auto;z-index:2}
+@media(orientation:portrait), (max-width:700px){.sa-city-guide{width:calc(100% - 160px);max-width:275px}}
+@media(orientation:landscape) and (max-height:540px){.sa-city-controls>.sa-field-pad{--field-key:32px}.sa-city-guide{width:min(42%,280px);max-height:64%;padding:4px}.sa-city-head button{min-height:28px}}

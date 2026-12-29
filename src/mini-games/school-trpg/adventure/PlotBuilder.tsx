@@ -1,5 +1,7 @@
 import {FieldPad} from './FieldPad';
 import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
+import {FurnitureDyeEditor} from './FurnitureDyeEditor';
+import {furnitureDye,furnitureDyeSheet,furnitureDyeChoices} from './furnitureDye';
 import {FurnitureAlignment} from './FurnitureAlignment';
 import {CENTER,furnitureOffset,furniturePixelOffset} from './furnitureOffset';
 import {HouseholdPanel} from './HouseholdPanel';
@@ -37,7 +39,7 @@ import {QuarterMaterialDefs,QuarterGroundTile,QuarterWaterTile,QuarterBridgePiec
 const materials:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','れんが'],['青磁','Celadon','せいじ'],['漆喰','Lime plaster','しっくい'],['青石','Blue slate','あおいし'],['竹','Bamboo','たけ'],['陶モザイク','Terra mosaic','とうモザイク']];
 const shapes:Text[]=[['床','Floor','ゆか'],['壁','Wall','かべ'],['土台','Platform','どだい'],['階段','Stairs','かいだん']];
 const rise=[5,42,21,21];
-const historyNames={'yard-wall-decor':['壁面装飾','Wall art','かべかざり'],'yard-room-blueprint':['部屋の複製','Stamp room','へやの ふくせい'],'yard-wall-perimeter':['囲い壁','Wall perimeter','かこい かべ'],'yard-floor-area':['範囲床張り','Lay floor area','はんいの ゆか'],plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
+const historyNames={'yard-dye':['家具の彩色','Furniture finish','かぐの いろ'],'yard-wall-decor':['壁面装飾','Wall art','かべかざり'],'yard-room-blueprint':['部屋の複製','Stamp room','へやの ふくせい'],'yard-wall-perimeter':['囲い壁','Wall perimeter','かこい かべ'],'yard-floor-area':['範囲床張り','Lay floor area','はんいの ゆか'],plot:['建築','Build','けんちく'],terrain:['整地','Terrain','せいち'],water:['水辺','Water','みずべ'],'edge-wall':['壁・扉','Walls & doors','かべ・とびら'],'yard-room':['部屋設定','Room settings','へやせってい'],'yard-move':['家具移動','Move furniture','かぐの いどう'],'yard-finish':['素材の変更','Refinish','そざいの へんこう'],'yard-offset':['家具の微調整','Fine-tune furniture','かぐの ちょうせい']} satisfies Record<string,Text>;
 const areaReasons:Record<FloorAreaIssue,Text>={
  invalid:['構造を維持できません','Existing structure would be invalid','たてものが こわれるよ'],
  occupied:['建築・家具がある区画を含んでいます','Includes buildings or furniture','たてものや かぐが あるよ'],
@@ -252,7 +254,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   const top=items.reduce((n,{n:p})=>n+(propFor(p)?.size??rise[shapeOf(p)]??0),0);
   return 236+20*(x+y)-groundAt(i)-top-30;
  }));
- return <section className="sa-build-yard" style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
+ return <section className="sa-build-yard" data-yard-walking={walker!==null?"true":undefined} style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
  {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
@@ -290,11 +292,12 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
          const [w,h]=spanOf(n);
          const [ax,ay]=prop.anchorByDirection?.[d]??prop.anchor??[0.5,1-14/prop.size];
          const offset=ghost?(relocation?furnitureOffset(home,relocation.source):CENTER):furnitureOffset(home,i);
+         const dye=ghost?(relocation?furnitureDye(home,relocation.source):null):furnitureDye(home,i);
          const [ox,oy]=furniturePixelOffset(offset);
-         return <React.Fragment key={j}><svg data-frame={n} data-furniture-offset={offset.join(',')} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
+         return <React.Fragment key={j}><svg data-frame={n} data-furniture-dye={dye??'original'} data-furniture-offset={offset.join(',')} data-yard-move-source={source?i:undefined} data-yard-move-ghost={relocation&&ghost?i:undefined} opacity={source?0.25:ghost?(relocation?0.72:0.55):1}
            x={20*(w-h)-prop.size*ax+ox} y={10*(w+h-2)-base-prop.size*ay+oy} width={prop.size} height={prop.size}
            viewBox={`${d%2} ${Math.floor(d/2)} 1 1`} overflow="hidden">
-           <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/'+prop.file+'.webp')}/>
+           <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/'+furnitureDyeSheet(n,dye)+'.webp')}/>
          </svg>{night&&!ghost&&!source&&isYardLantern(n)&&<g transform={`translate(${ox} ${oy})`}><YardLanternAura prefix={uid} frame={d} size={prop.size} anchorY={ay} base={base}/></g>}</React.Fragment>
        }
        h+=rise[k];
@@ -347,13 +350,15 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </g>)}
  </svg></div>
  </div>
+
+ {walker!==null&&<FieldPad t={t} tag="yard-walk" index={d=>[-5,1,5,-1][d]}
+   can={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);return next>=0&&canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)}}
+   move={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);select(next);walk(next)}}/>}
  <div className="sa-yard-tools" data-yard-tools="">
  {walker!==null&&<>
  <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
  </>}
- {walker!==null&&<FieldPad t={t} tag="yard-walk" index={d=>[-5,1,5,-1][d]}
-   can={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);return next>=0&&canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)}}
-   move={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);select(next);walk(next)}}/>}
+
  {walker!==null&&<div className="sa-inline" style={{minHeight:44}}>
  {!EDGE_DIRECTIONS.some(direction=>wallAt(home.walls,walker,direction,side)?.kind==='door')&&<small>{t(['近くに扉はありません。','No nearby door.','ちかくに とびらは ないよ。'])}</small>}
  {EDGE_DIRECTIONS.map((direction,i)=>{
@@ -483,6 +488,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {object===null&&part===3?<button type="button" data-stair-direction={stairFacings[stairFacing]} onClick={()=>turnStair((stairFacing+1)%4)}>{t(['階段の上り方向','Stair ascent','かいだんの むき'])} · {['↗','↖','↙','↘'][stairFacing]}</button>:
  <button type="button" disabled={object!==null} aria-pressed={flip} onClick={()=>turn(!flip)}>{t(['反転','Mirror','はんてん'])}</button>}
  <button type="button" aria-pressed={preview} onClick={()=>show(!preview)}>{t(['プレビュー','Preview','みほん'])}</button>
+ {selectedFurniture&&furnitureDyeChoices(top.at(-1)!).length>0&&<FurnitureDyeEditor key={anchor+':'+top.at(-1)} s={s} home={home} anchor={anchor} piece={top.at(-1)!} t={t} send={applyEdit}/>}
  {selectedFurniture&&<FurnitureAlignment key={anchor} s={s} home={home} anchor={anchor} piece={top.at(-1)!} t={t} send={applyEdit}/>}
  {selectedFurniture&&<button type="button" data-yard-move-start="" onClick={beginMove}>{t(['家具を移動・回転','Move / rotate furniture','かぐを いどう・かいてん'])}</button>}
  </div>}

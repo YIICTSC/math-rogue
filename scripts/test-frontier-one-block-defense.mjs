@@ -208,11 +208,20 @@ try{
   await p.evaluate(()=>window.mount());
   const click=async(selector)=>{const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();};
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  const ib=await p.locator('.ob-sky').boundingBox(),ip=await p.locator('[data-field-pad=ob-move]').boundingBox(),ic=await p.locator('.ob-controls').boundingBox();
+  assert(ib.width>=width*.94&&ib.y+ib.height<=ip.y,'full-width island board before defense');
+  assert(ip.x<width*.08&&ip.y+ip.height>=height-14&&ip.x+ip.width<=ic.x+1,'island pad bottom left');
+  if(width===844||width===390)await shot('island-walk-'+width+'x'+height,p);
+
   await click('[data-ob-select="'+plan.cell+'"]');await click('[data-ob-action=lookout]');
   if(await p.locator('[data-ob-defense-home]').count())await click('[data-ob-defense-home]');
   const before=await saved(p);
   if(width===1200)await shot('defense-warning-desktop',p);
   await click('[data-ob-defense-start]');await p.locator('[data-ob-defense]').waitFor();
+  const board=await p.locator('.ob-sky').boundingBox(),pad=await p.locator('[data-field-pad=ob-defense-move]').boundingBox(),panel=await p.locator('.ob-controls').boundingBox();
+  assert(board.width>=width*.94&&board.y+board.height<=pad.y,'full-width movement board above controls');
+  assert(pad.x<width*.08&&pad.y+pad.height>=height-14&&pad.x+pad.width<=panel.x+1,'left-bottom pad without overlapping actions');
+
   let d=await saved(p);assert.equal(d.version,6);assert.equal(d.activeDefense.wave,0);
   assert.equal(await p.locator('[data-ob-defense-action=defense-strike]').isEnabled(),false);
   await click('[data-ob-defense-action=defense-ward]');

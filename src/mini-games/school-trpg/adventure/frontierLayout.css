@@ -1012,3 +1012,68 @@
 @media (orientation:landscape) and (max-height:540px) {
   .sa-quarter-combat-caption .sa-field-pad {--field-key:30px}
 }
+
+/* Frontier walkable world, continent and ordinary trail only. Their field
+   surface owns the available viewport; controls are anchored overlays. */
+.sa-travel-screen{position:relative;display:block;min-height:0;overflow:hidden}
+.sa-travel-screen>.sa-map-board{width:100%;height:100%;min-height:0;box-sizing:border-box}
+.sa-travel-screen .sa-map-board .sa-atlas{width:min(100%,calc(100cqh - 46px));max-width:none}
+.sa-world-move,.sa-continent-move{position:absolute;bottom:7px;left:7px;z-index:2}
+.sa-travel-screen>.sa-travel-actions,.sa-continent-actions{position:absolute;bottom:7px;right:7px;width:min(38%,320px);max-height:48%!important;box-sizing:border-box;overflow:auto!important;overscroll-behavior:contain;z-index:2;background:#163133f1}
+.sa-continent-full{width:100%;height:100%;min-height:0;flex:1 1 0;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:4px}
+.sa-continent-head{flex:none}
+.sa-continent-body{position:relative;flex:1 1 0;min-height:0;container-type:size;background:#102b31;border-radius:8px}
+.sa-continent-map{display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh);margin:auto;max-width:none}
+.sa-continent-actions{display:grid;gap:5px;padding:6px;border:1px solid #8ca99a;border-radius:8px}
+.sa-main>.sa-trail-workspace{width:100%;position:relative;display:grid;grid-template:"head" auto "stage" minmax(0,1fr)/minmax(0,1fr);gap:3px}
+.sa-trail-stage{position:relative;display:block;min-height:0}
+.sa-trail-stage>.sa-trail-map{width:100%;height:100%}
+.sa-trail-tools{position:absolute;z-index:2;top:5px;left:5px;width:min(46%,360px)}
+.sa-trail-tools button{background:#17383ded}
+.sa-trail-movement{position:absolute;left:7px;bottom:7px;z-index:2;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:3px;align-items:center}
+.sa-trail-movement>.sa-field-pad{grid-row:1/3;grid-column:1;--field-key:44px}
+.sa-trail-movement>.sa-trail-stop{grid-row:1;grid-column:2}
+.sa-trail-movement>small{grid-row:2;grid-column:2;background:#142f35e0;color:#fff0ce;border-radius:4px;padding:2px}
+.sa-trail-navigator,.sa-trail-action-pane{position:absolute;right:10px;z-index:2;width:min(36%,345px);box-sizing:border-box}
+.sa-trail-navigator{top:42px;height:86px;max-height:35%;overflow:auto}
+.sa-trail-action-pane{bottom:10px;height:42%;max-height:42%;background:#13282bef}
+@media(orientation:portrait), (max-width:700px){
+ .sa-travel-screen>.sa-travel-actions,.sa-continent-actions{width:calc(100% - 160px);max-width:275px}
+ .sa-trail-navigator,.sa-trail-action-pane{width:calc(100% - 155px);max-width:310px}
+ .sa-trail-movement>.sa-field-pad{--field-key:36px}
+ .sa-trail-movement>.sa-trail-stop{display:none}
+ .sa-trail-movement{grid-template: auto auto/auto}
+ .sa-trail-movement>.sa-field-pad{grid-area:1/1}
+ .sa-trail-movement>small{grid-area:2/1}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-world-move>.sa-field-pad,.sa-continent-move>.sa-field-pad,.sa-trail-movement>.sa-field-pad{--field-key:32px}
+ .sa-travel-screen>.sa-travel-actions,.sa-continent-actions{width:min(41%,300px);max-height:66%!important}
+ .sa-trail-navigator,.sa-trail-action-pane{width:min(43%,330px)}
+ .sa-trail-navigator{top:35px;height:54px;max-height:42%;padding:3px}
+ .sa-trail-action-pane{bottom:7px;height:43%;max-height:43%}
+ .sa-trail-movement{grid-template-columns:auto auto;grid-template-rows:auto auto}
+ .sa-trail-movement>.sa-field-pad{grid-row:1/3;grid-column:1}
+ .sa-trail-movement>.sa-trail-stop{grid-row:1;grid-column:2}
+ .sa-trail-movement>small{grid-row:2;grid-column:2}
+}
+.sa-main[data-town-view]>.sa-travel-screen{width:100%}
+/* Guide and action HUDs must not intersect on the shortest displays. */
+.sa-trail-navigator{bottom:calc(42% + 13px);height:min(86px,calc(58% - 55px));max-height:none}
+@media(orientation:landscape) and (max-height:540px){.sa-trail-navigator{bottom:calc(43% + 10px);height:calc(57% - 45px);min-height:32px;max-height:54px}}
+/* The atlas and continent occupy the field itself, not a small centered square. */
+.sa-travel-screen .sa-map-board .sa-atlas,.sa-travel-screen .sa-map-board .sa-nearby{width:100%;height:100%;aspect-ratio:auto;align-self:stretch}
+.sa-continent-map{width:100%;height:100%;margin:0}
+@media(orientation:portrait){
+ .sa-trail-movement{grid-template:auto/auto}
+ .sa-trail-movement>small{position:absolute;left:0;bottom:calc(100% + 3px)}
+}
+@media(orientation:portrait){
+ .sa-trail-tools{width:130px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sa-trail-tools button{min-height:32px}
+ .sa-trail-movement>small{grid-area:auto;inset:auto auto calc(100% + 3px) 0}
+}
+/* The route HUD already owns Stop. A duplicate button cannot cover the pad. */
+.sa-trail-movement>button.sa-trail-stop{display:none}
+.sa-trail-movement{display:block}
+.sa-trail-movement>small{position:absolute;grid-area:auto;inset:auto auto calc(100% + 3px) 0;min-width:35px;text-align:center}

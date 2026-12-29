@@ -8,7 +8,7 @@ export function audit(){
  let count=0;const biomes=new Set<string>();
  for(let x=-10;x<=10;x++)for(let y=-10;y<=10;y++){
   const map=cityLayout({world:ACADEMY_WORLD,x,y});biomes.add(map.biome);
-  if(map.sites.length!==9||new Set(map.sites.map(s=>s.id)).size!==9)throw Error('district identity');
+  if(map.sites.length!==10||new Set(map.sites.map(s=>s.id)).size!==10)throw Error('district identity');
   const from={x:0,y:0};
   for(const site of map.sites){
    if(site.footprint.some(p=>map.can(p)))throw Error('building collision');
@@ -22,4 +22,4 @@ export function audit(){
 }
 `},bundle:true,write:false,format:'esm'});
 const {audit}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
-const result=audit();assert.equal(result.count,3969);assert.equal(result.biomes.length,6);console.log('city model:',result);
+const result=audit();assert.equal(result.count,4410);assert.equal(result.biomes.length,6);console.log('city model:',result);

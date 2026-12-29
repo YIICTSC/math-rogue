@@ -47,7 +47,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
-  for(const css of ['adventure.css','frontierLayout.css','frontierCombat.css','frontierParameters.css','cityField.css'])await p.addStyleTag({path:dir+'/'+css});
+  for(const css of ['adventure.css','frontierLayout.css','townPlaza.css','frontierCombat.css','frontierParameters.css','cityField.css','cityInterior.css'])await p.addStyleTag({path:dir+'/'+css});
   await p.addScriptTag({content:outputFiles[0].text});
   await p.locator('[data-open-continent]').tap();
   await p.locator('[data-continent] canvas').waitFor();
@@ -70,13 +70,16 @@ try{
   for(let i=0;i<6;i++)await p.keyboard.press('d');
   await p.locator('[data-city-position="3,0"]').waitFor();
   await p.locator('[data-city-enter]').tap();
+  await p.locator('[data-city-interior="inn"]').waitFor();
+  await p.locator('[data-interior-guide]').tap();
+  await p.locator('[data-interior-service]').tap();
   await p.locator('[data-sleep]').waitFor();
 
   await p.locator('[data-plaza-back]').tap();
   await p.evaluate(([x,y,lang])=>{window.reset(x,y);window.locale(lang)},[x,y,language]);
   await p.locator('[data-map-city]').tap();
   await p.locator('[data-city-position="0,0"]').waitFor();
-  const routes=await p.evaluate(()=>window.cityProof());assert.equal(routes.length,9);assert(routes.every(r=>r.path.length>0));
+  const routes=await p.evaluate(()=>window.cityProof());assert.equal(routes.length,10);assert(routes.every(r=>r.path.length>0));
   const selected=routes.find(a=>a.id==='site-2');
   await p.locator('[data-city-guide]').selectOption(selected.id);
   assert.equal(Number(await p.locator('[data-city-route]').getAttribute('data-city-route')),selected.path.length-1);

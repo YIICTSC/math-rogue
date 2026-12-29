@@ -5,24 +5,13 @@ import { Cog, ScrollText, Signpost, LocateFixed, ZoomIn, ZoomOut } from 'lucide-
 import { assetUrl } from '../../../utils/assetPaths';
 import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
 import {project, survey, surfaceLinks, wallEdges} from './quarter';
+import {QuarterDungeonWall, QuarterMasonryDefs, RegionMasonry} from './QuarterDungeonWall';
 import type { Local } from './ui';
 
 import type { CircuitMode } from './fieldworkState';
 import type { Biome } from './content';
 
 const regionTiles = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5} satisfies Record<Biome,number>;
-
-// ImageGen sheet, paired masonry and doorway in region order.
-function RegionWall({biome,gate=false}:{biome:Biome;gate?:boolean}) {
-  const frame=regionTiles[biome]*2+Number(gate);
-  const size=gate?52:68;
-  return <svg data-masonry={biome} data-gate={gate||undefined}
-    x={-size/2} y={gate?-48:-60} width={size} height={gate?52:76}
-    viewBox={`${frame%4*362} ${Math.floor(frame/4)*362} 362 362`}
-    preserveAspectRatio="none" overflow="hidden" pointerEvents="none">
-    <use href="#frontier-masonry"/>
-  </svg>;
-}
 
 function RegionFloor({biome}:{biome:Biome}) {
   const index=regionTiles[biome];
@@ -186,8 +175,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
             <path d={d} fill="none" stroke="white" strokeLinecap="round" strokeWidth={kind==='snow'?34:51} filter="url(#fr-soft)"/>
           </mask>
         </React.Fragment>)}
-        <image id="frontier-masonry" href={assetUrl('sprites/frontier-quarter/codex/webp/masonry.webp')}
-          width={1448} height={1086} onLoad={()=>setMasonryReady(true)} onError={()=>setMasonryReady(false)}/>
+        <QuarterMasonryDefs prefix="frontier-survey" ready={setMasonryReady}/>
         <image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       <g ref={world}>
       {floors.map(i=>{
@@ -199,6 +187,17 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           {path.includes(i)||cell===i ? <Sprite id="path"/> : explored.has(i) ? <RegionFloor biome={biome}/> : <Sprite id="sand"/>}</g>}
         </g>;
       })}
+      {field&&[0,1,2,3].map(dir=>{
+        const next=neighbor(cell,dir);
+        if(!floor.open.has(next)||(field.retreat!==undefined&&field.retreat!==next))return null;
+        const p=project(next),from=project(cell),dx=Math.sign(p.x-from.x),dy=Math.sign(p.y-from.y);
+        // Mark an opening at the shared edge, never on a wall or a hazard icon.
+        const mid={x:(p.x+from.x)/2,y:(p.y+from.y)/2};
+        return <g key={dir} data-quarter-passage={dir} transform={`translate(${mid.x} ${mid.y}) scale(${dx} ${dy})`} pointerEvents="none">
+          <path d="M-6 -1L5 2 -2 -5" stroke="#102b31" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+          <path d="M-6 -1L5 2 -2 -5" stroke="#b4f1d7" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+        </g>;
+      })}
       <g transform="scale(1 .5)" pointerEvents="none">
         {joins.map(({kind})=><rect key={kind} data-join={kind} x="-480" y="-96" width="960" height="960"
           fill={'url(#fr-fill-'+kind+')'} mask={'url(#fr-band-'+kind+')'} opacity={kind==='snow'?0.72:0.94}/>)}
@@ -208,10 +207,9 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
         ...wallEdges(explored,floor.open).map(edge=>({y:edge.y,edge})),
       ].sort((a,b)=>a.y-b.y).map(entry=>{
         if('edge' in entry){
-          const {key,x,y,mirror,front}=entry.edge;
-          const covers=landmarks.some(p=>Math.abs(p.x-x)<51 && p.y<y && y-p.y<61);
-          return <g key={key} data-wall={key} transform={`translate(${x} ${y}) scale(${mirror?-1:1} 1)`}
-            opacity={covers?0.23:front?0.68:1}>{masonryReady ? <RegionWall biome={biome}/> : <Sprite id="wall"/>}</g>;
+          const {key,x,y}=entry.edge;
+          const covers=landmarks.some(p=>Math.abs(p.x-x)<28 && p.y<y && y-p.y<49);
+          return <QuarterDungeonWall key={key} edge={entry.edge} biome={biome} prefix="frontier-survey" ready={masonryReady} covers={covers}/>;
         }
         const i=entry.cell;
         const p=project(i);
@@ -239,7 +237,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
         if(id==='stairs' && masonryReady) return <g key={i} transform={`translate(${p.x} ${p.y})`}>
           <title>{t(FEATURES.stairs)}</title>
           <g transform="translate(0 6) scale(.74)"><Sprite id="stairs"/></g>
-          <RegionWall biome={biome} gate/>
+          <RegionMasonry biome={biome} prefix="frontier-survey" ready={masonryReady} gate/>
         </g>;
         const kind=marker(i);
         if(!kind || i===cell) return id ? <g key={i} transform={`translate(${p.x} ${p.y})`}><Sprite id={id}/></g> : null;

@@ -1,8 +1,11 @@
+import {applyWarehouse} from './townWarehouse';
+import {buyCityLand,cityLandPrice} from './cityProperty';
 import {applyTownTourism} from './townTourism';
 import {CIVIC_SERVICES,civicServiceSaving,useCivicService} from './civicService';
 import {applyPublicProject,markCivicReliefRoad,publicReliefSaving,publicSupplySaving} from './publicWorks';
 import {applyCommunityCoop} from './communityCoop';
 import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
+import {applyFurnitureDye} from './furnitureDye';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
 import {roomComfort,studyPlan,STUDY_FOCUS,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
@@ -121,7 +124,7 @@ export const innMealPrice=(s:Adventure)=>INN_MEAL_PRICE-civicServiceSaving(s,'me
 export const innRestPrice=(s:Adventure)=>INN_REST_PRICE-civicServiceSaving(s,'lodging');
 export const activityHours = (s: Adventure, base: number) => base + Math.min(2, missedMeals(s));
 export const ownDwelling = (s: Adventure) => s.workshop[addressKey(s.location)];
-export const homePrice = (s: Adventure) => 45 + BIOMES[townAt(s.location).biome].risk * 7;
+export const homePrice = cityLandPrice;
 export const nextHarvest = (s: Adventure) =>
   ownDwelling(s)?.planted.filter((time) => s.time >= time).length ?? 0;
 
@@ -856,6 +859,7 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'city-land-buy': return buyCityLand(s,action);
     case 'festival': {
       const offer=festivalAvailable(s),key=addressKey(s.location);
       if(action.town!==key||action.revision!==s.revision||action.week!==offer.week||!offer.open||offer.visit||!offer.stocked||
@@ -1256,6 +1260,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return careCreature(s,action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
+    case 'town-warehouse':
+      return applyWarehouse(s,action,marketPrice);
     case 'town-tourism':
       return applyTownTourism(s,action,marketPrice);
     case 'public-project':
@@ -1281,6 +1287,10 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'yard-finish': {
       const home=ownDwelling(s);
       return Boolean(home&&action.revision===s.revision&&finishYard(home,s.goods,action.target,action.material));
+    }
+    case 'yard-dye': {
+      const home=ownDwelling(s);
+      return Boolean(home&&action.revision===s.revision&&applyFurnitureDye(home,s.goods,action.anchor,action.piece,action.dye));
     }
     case 'yard-offset': {
       const home=ownDwelling(s);

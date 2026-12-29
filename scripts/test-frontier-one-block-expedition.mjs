@@ -178,6 +178,10 @@ try{
   if(width===1200)await shot('flight-desk-desktop',p);
   await click('[data-ob-depart]');
   await p.locator('[data-ob-expedition='+region+']').waitFor();const after=await saved(p);
+  const board=await p.locator('.ob-sky').boundingBox(),pad=await p.locator('[data-field-pad=ob-trip-step]').boundingBox(),panel=await p.locator('.ob-controls').boundingBox();
+  assert(board.width>=width*.94&&board.y+board.height<=pad.y,'full-width movement board above controls');
+  assert(pad.x<width*.08&&pad.y+pad.height>=height-14&&pad.x+pad.width<=panel.x+1,'left-bottom pad without overlapping actions');
+
   assert.equal(after.tickets,0);assert.equal(after.activeTrip.returnCell,before.player);assert.equal(after.version,6);assert.deepEqual(after.stock,before.stock);
   assert.equal(await p.locator('[data-ob-trip-gather]').isEnabled(),false);
   await click('[data-ob-trip-select="3"]');assert.equal(await p.locator('[data-ob-trip-walk]').isEnabled(),false);

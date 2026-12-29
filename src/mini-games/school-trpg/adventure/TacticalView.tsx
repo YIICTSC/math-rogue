@@ -427,7 +427,7 @@ export function TacticalView({
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption"><FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div>
+      <div className="sa-quarter-combat-caption"><FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/><div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
     </section>
   );
 }

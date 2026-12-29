@@ -55,7 +55,13 @@ try{
  await p.locator('[data-water-radius="0"]').tap();await p.locator('[data-water-apply]').tap();await p.waitForFunction(()=>window.snapshot().garden.water[24]===1);
  await mode.getByRole('button',{name:'建築',exact:true}).tap();await tile(18).tap();
  await p.getByRole('button',{name:'ここから試し歩き'}).tap();await p.locator('[data-yard-walk]').first().waitFor();
+
+ const wb=await board.boundingBox(),pad=await p.locator('[data-field-pad=yard-walk]').boundingBox(),wt=await tools.boundingBox();
+ assert(wb.width>=width*.94&&wb.y+wb.height<=pad.y,'full-width walking yard above controls');
+ assert(pad.x<width*.08&&pad.y+pad.height>=height-12&&pad.x+pad.width<=wt.x+1,'lower-left walking pad separated from tools');
  await p.locator('[data-yard-walk]:not([disabled])').first().tap();
+ if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/yard-walking-'+width+'.png'});}
+
  await p.getByRole('button',{name:'建築に戻る'}).tap();await mode.waitFor();
  assert.deepEqual(await p.evaluate(()=>window.saveCheck()),['saved',true]);
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:process.env.SHOTS+'/yard-workspace-'+width+'.png'});}

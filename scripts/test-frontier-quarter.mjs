@@ -52,7 +52,7 @@ const v=await p.evaluate(()=>window.test());
 assert(v.valid&&!v.hidden);
 assert.deepEqual(v.joins,[0,0,2,5]);
 assert.deepEqual(v.edges.map(e=>e.key),["0:0","0:2","0:3","1:0","1:2"]);
-assert.deepEqual(v.edges.map(e=>[e.x,e.y,e.mirror]),[[24,-12,true],[-24,12,true],[-24,-12,false],[72,12,true],[24,36,true]]);
+assert.deepEqual(v.edges.map(e=>[e.x,e.y,e.mirror]),[[24,-12,false],[-24,12,false],[-24,-12,true],[72,12,false],[24,36,false]]);
 assert.deepEqual(v.blocked,[]);
 assert.deepEqual(v.unknown,[]);
 assert.deepEqual(v.retreat,[40]);

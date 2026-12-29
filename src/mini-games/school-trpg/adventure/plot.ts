@@ -1,3 +1,4 @@
+import {removeFurnitureDye,transferFurnitureDye,validFurnitureDyes} from './furnitureDye';
 import {removeFurnitureOffset,transferFurnitureOffset,validFurnitureOffsets} from './furnitureOffset';
 import type {Garden} from './state';
 import {WALL_DECOR,wallDecorId,type WallDecorLayer,type WallDecorId,type WallFace} from './wallDecor';
@@ -190,7 +191,13 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000248,file:'codex/cx-000077',name:["晶石の博物展示戸棚","Mineral specimen showcase","しょうせきの はくぶつてんじとだな"],size:110,cost:3,anchorByDirection:[[0.51,0.94],[0.49,0.94],[0.51,0.94],[0.5,0.94]],span:[1,1],order:[0,1,2,3]},
  {id:20000252,file:'codex/cx-000078',name:["薬草の標本圧搾棚","Herb specimen press cabinet","やくそうの ひょうほんあっさくたな"],size:110,cost:3,anchorByDirection:[[0.51,0.94],[0.49,0.95],[0.52,0.92],[0.48,0.92]],span:[1,1],order:[0,1,2,3]},
  {id:20000256,file:'codex/cx-000079',name:["鈴花の薬草群落","Bellflower herb bank","すずばなの やくそうぐんらく"],size:109,cost:2,anchorByDirection:[[0.5,0.85],[0.48,0.84],[0.5,0.83],[0.49,0.82]],span:[1,1],order:[0,1,2,3]},
- {id:20000260,file:'codex/cx-000080',name:["紅葉の実なり低木","Autumn berry thicket","もみじの みなりていぼく"],size:108,cost:2,anchorByDirection:[[0.51,0.82],[0.49,0.82],[0.49,0.82],[0.52,0.82]],span:[1,1],order:[0,1,2,3]}
+ {id:20000260,file:'codex/cx-000080',name:["紅葉の実なり低木","Autumn berry thicket","もみじの みなりていぼく"],size:108,cost:2,anchorByDirection:[[0.51,0.82],[0.49,0.82],[0.49,0.82],[0.52,0.82]],span:[1,1],order:[0,1,2,3]},
+ {id:20000264,file:'codex/cx-000082',name:["林檎と木苺の果実圧搾台","Apple and berry press","りんごと きいちごの かじつあっさくだい"],size:113,cost:4,anchorByDirection:[[0.52,0.94],[0.45,0.94],[0.5,0.95],[0.51,0.95]],span:[1,1],order:[0,1,2,3]},
+ {id:20000268,file:'codex/cx-000083',name:["硝子細工の炉と作業台","Glassblower kiln and bench","がらすざいくの ろと さぎょうだい"],size:115,cost:4,anchorByDirection:[[0.49,0.92],[0.51,0.93],[0.5,0.93],[0.49,0.93]],span:[1,1],order:[0,1,2,3]},
+ {id:20000272,file:'codex/cx-000084',name:["バター攪拌と乳加工台","Butter churn and cream bench","バターかくはんと にゅうかこうだい"],size:112,cost:4,anchorByDirection:[[0.5,0.94],[0.5,0.95],[0.49,0.93],[0.5,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000276,file:'codex/cx-000085',name:["花月の街角手回しオルガン","Moonflower street organ","かげつの まちかど てまわしオルガン"],size:117,cost:4,anchorByDirection:[[0.54,0.96],[0.5,0.96],[0.51,0.94],[0.47,0.94]],span:[1,1],order:[0,1,2,3]},
+ {id:20000280,file:'codex/cx-000086',name:["共同備蓄の仕分け棚","Community sorting station","きょうどうびちくの しわけだな"],size:117,cost:4,anchorByDirection:[[0.5,0.95],[0.52,0.96],[0.5,0.95],[0.51,0.95]],span:[1,1],order:[0,1,2,3]},
+ {id:20000284,file:'codex/cx-000087',name:["旅人の卓上遊戯台","Travelers board-game table","たびびとの たくじょうゆうぎだい"],size:118,cost:4,anchorByDirection:[[0.49,0.85],[0.51,0.85],[0.49,0.87],[0.5,0.86]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -611,7 +618,7 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
     const top=stack.pop();
     if(top===undefined||!validWalls(home.walls,{...home,plot}))return false;
     goods[resourceOf(top)]+=costOf(top);
-    if(anchor>=0&&propFor(top))removeFurnitureOffset(home,anchor);
+    if(anchor>=0&&propFor(top)){removeFurnitureOffset(home,anchor);removeFurnitureDye(home,anchor);}
   }else{
     if(!fits(plot,cell,piece,home.terrain,home.water,home.walls)||goods[resourceOf(piece)]<costOf(piece))return false;
     goods[resourceOf(piece)]-=costOf(piece);
@@ -743,6 +750,7 @@ export function moveFurniture(home:Garden,from:number,target:number,direction:nu
  if(!move)return false;
  home.plot=move.plot;
  transferFurnitureOffset(home,move.source,move.target);
+ transferFurnitureDye(home,move.source,move.target);
  return true;
 }
 
@@ -805,13 +813,13 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
 export function expandYard(home:Garden,target:7|9=7){
  if((target!==7&&target!==9)||yardSide(home.plot)!==target-2||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
   !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home)||
-  !validFurnitureOffsets(home.furnitureOffsets,home.plot)||!validWallDecor(home.wallDecor,home))return false;
+  !validFurnitureDyes(home.furnitureDyes,home.plot)||!validFurnitureOffsets(home.furnitureOffsets,home.plot)||!validWallDecor(home.wallDecor,home))return false;
  const plot=Array.from({length:target*target},(_,i)=>home.plot?.[i]?.slice()??[]);
  const terrain=home.terrain?Array.from({length:target*target},(_,i)=>home.terrain?.[i]??0):undefined;
  const water=home.water?Array.from({length:target*target},(_,i)=>home.water?.[i]??0):undefined;
  const next={...home,plot,terrain,water};
  if(!validPlot(plot)||!validTerrain(terrain,plot)||!validWater(water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next)||
-  !validFurnitureOffsets(home.furnitureOffsets,plot)||!validWallDecor(home.wallDecor,next))return false;
+  !validFurnitureDyes(home.furnitureDyes,plot)||!validFurnitureOffsets(home.furnitureOffsets,plot)||!validWallDecor(home.wallDecor,next))return false;
  home.plot=plot;if(terrain)home.terrain=terrain;if(water)home.water=water;
  return true;
 }
