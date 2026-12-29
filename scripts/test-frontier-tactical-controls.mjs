@@ -68,18 +68,8 @@ window.expectedAttack=move=>{const events=[],n=play(s,{type:'combat',move,target
 `},bundle:true,write:false,jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{"BASE_URL":"/"}','process.env.NODE_ENV':'"production"'}});
 const js=outputFiles.find(x=>x.path.endsWith('.js'))?.text??outputFiles[0].text;
 const cssFiles=['adventure.css','frontierLayout.css','frontierParameters.css','townPlaza.css','frontierCombat.css','cityField.css','cityInterior.css','regionExpedition.css','communityCoop.css','publicWorks.css','workshopCatalog.css'];
-const combat=readFileSync(dir+'/frontierCombat.css','utf8'),start=combat.indexOf('/* Short landscape: trade surplus'),end=combat.indexOf('/* End short landscape enlarged controls. */');
+const combat=readFileSync(dir+'/frontierCombat.css','utf8'),start=combat.indexOf('/* Expanded short tactical board:'),end=combat.indexOf('/* End expanded short tactical board. */');
 assert(start>=0&&end>start,'comparison section');const delta=combat.slice(start,end),base=combat.slice(0,start)+combat.slice(end);
-// Reconstruct the preceding W76 layout for the unchanged two-foe assertion.
-const priorText=delta.replaceAll(':has(.sa-quarter-target-strip > button:nth-child(2)):not(:has(.sa-quarter-target-strip > button:nth-child(3)))',':has(.sa-quarter-target-strip)');
-const blockerStart=priorText.indexOf('  /* Three or four enemies');
-const blockerEnd=priorText.indexOf('\n}\n@media',blockerStart);
-assert(blockerStart>=0&&blockerEnd>blockerStart);
-const withoutNarrow=priorText.slice(0,blockerStart)+priorText.slice(blockerEnd+1);
-const wideStart=withoutNarrow.indexOf('  /* Four target buttons');
-const wideEnd=withoutNarrow.indexOf('\n}\n',wideStart);
-assert(wideStart>=0&&wideEnd>wideStart);
-const previousW76=withoutNarrow.slice(0,wideStart)+withoutNarrow.slice(wideEnd+1);
 const css=cssFiles.map(f=>f==='frontierCombat.css'?base:readFileSync(dir+'/'+f,'utf8')).join('\n');
 const server=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;const send=(type,body)=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':'public,max-age=3600','Content-Security-Policy':"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"});res.end(body)};
  if(path==='/')return send('text/html; charset=utf-8','<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><div id="game" class="sa-app sa-playing" style="height:100dvh;display:flex;flex-direction:column;min-height:0"></div><script src="/proof.js"></script><style id="candidate"></style>');
@@ -100,7 +90,7 @@ try{
   const settle=async()=>{await p.waitForFunction(()=>!window.read().cue);await ready()};
   const shot=async name=>{if(shots)await p.screenshot({path:shots+'/'+name+'-'+width+'.jpg',type:'jpeg',quality:85})};
   const begin=async(l,party=false)=>{await ready(await p.evaluate(([l,party])=>window.start(l,party),[l,party]));await tap(p.getByRole('button',{name:['対峙する','Confront','たいじする'][l],exact:true}));await board.waitFor();await settle()};
-  const apply=async(candidate,inset)=>{await p.evaluate(({text,inset})=>{document.querySelector('#candidate').textContent=text;const game=document.querySelector('#game');game.style.setProperty('--sa-edge-left',inset+'px');game.style.setProperty('--sa-edge-right',inset+'px')},{text:candidate==='w76'?previousW76:candidate?delta:'',inset});
+  const apply=async(candidate,inset)=>{await p.evaluate(({text,inset})=>{document.querySelector('#candidate').textContent=text;const game=document.querySelector('#game');game.style.setProperty('--sa-edge-left',inset+'px');game.style.setProperty('--sa-edge-right',inset+'px')},{text:candidate?delta:'',inset});
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))};
   const geometry=()=>p.evaluate(()=>{
     const query=s=>document.querySelector(s),rect=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,r:b.right,b:b.bottom,w:b.width,h:b.height}},intersects=(a,b)=>a&&b&&a.x<b.r-1&&a.r>b.x+1&&a.y<b.b-1&&a.b>b.y+1;
@@ -114,20 +104,20 @@ try{
     const targets=[...stage.querySelectorAll('[data-quarter-target]')].filter(visible).map(hit);const strip=stage.querySelector('.sa-quarter-target-strip');
     const important=[...stage.querySelectorAll('.sa-quarter-tactical-info .sa-quarter-vitals,.sa-tactical-forecast-summary')].map(rect);
     const pairs=controls.flatMap((one,j)=>controls.slice(j+1).map(other=>intersects(one,other)));
-    return {stage:a,board:m,pad:d,dock:k,hero:h,foe:f,actors,info:i,controls,command,camera,targets,forecastSelect:rect(stage.querySelector('.sa-tactical-forecast-select')),stripScroll:strip?[strip.clientWidth,strip.scrollWidth]:null,important,padOverlap:intersects(d,m)||actors.some(x=>intersects(x,d))||(!dock.contains(pad)&&intersects(d,k))||command.some(b=>intersects(d,b))||intersects(d,i),actorOverlap:actors.some(x=>intersects(x,k)),cross:pairs.some(Boolean),horizontal:document.documentElement.scrollWidth>innerWidth+1||dock.scrollWidth>dock.clientWidth+1||stage.scrollWidth>stage.clientWidth+1,dockHeight:[dock.clientHeight,dock.scrollHeight],stageHeight:[stage.clientHeight,stage.scrollHeight],screen:[innerWidth,innerHeight],railInfo:[info.clientHeight,info.scrollHeight]};
+    return {turn:rect(query('.sa-tactical-turn-short')),turnValue:query('.sa-tactical-turn-short')?.dataset.tacticalTurn,tools:rect(query('.sa-delve-tools')),title:rect(query('.sa-delve-head h1')),stage:a,board:m,pad:d,dock:k,hero:h,foe:f,actors,info:i,controls,command,camera,targets,forecastSelect:rect(stage.querySelector('.sa-tactical-forecast-select')),stripScroll:strip?[strip.clientWidth,strip.scrollWidth]:null,important,padOverlap:intersects(d,m)||actors.some(x=>intersects(x,d))||(!dock.contains(pad)&&intersects(d,k))||command.some(b=>intersects(d,b))||intersects(d,i),actorOverlap:actors.some(x=>intersects(x,k)),cross:pairs.some(Boolean),horizontal:document.documentElement.scrollWidth>innerWidth+1||dock.scrollWidth>dock.clientWidth+1||stage.scrollWidth>stage.clientWidth+1,dockHeight:[dock.clientHeight,dock.scrollHeight],stageHeight:[stage.clientHeight,stage.scrollHeight],screen:[innerWidth,innerHeight],railInfo:[info.clientHeight,info.scrollHeight]};
   });
   if(short)for(const count of [2,3,4]){
     await begin(1,count===2?true:count);
     for(const inset of [8,24])for(const lang of [0,1,2]){
       await ready(await p.evaluate(l=>window.lang(l),lang));
-      await apply(count===2?'w76':false,inset);const before=await geometry();await apply(true,inset);const after=await geometry();
+      await apply(false,inset);const before=await geometry();await apply(true,inset);const after=await geometry();
       console.log('many-enemy geometry',JSON.stringify({width,height,count,inset,lang,before,after}));
       assert.equal(after.targets.length,count,'all real target buttons remain visible');
       assert(after.stripScroll[1]<=after.stripScroll[0]+1,'no new horizontal target scrolling');
       assert(after.targets.every(b=>b.center&&b.points===9&&b.x>=inset-1&&b.r<=width-inset+1&&b.y>=0&&b.b<=height+1),'all target hitboxes remain reachable inside safe area');
       assert(!after.horizontal&&!after.padOverlap&&!after.actorOverlap&&!after.cross&&after.board.w*after.board.h>=before.board.w*before.board.h*.94&&after.railInfo[0]>=25,'crowded board and readable forecast geometry preserved');
-      assert(after.controls.every(b=>b.w>=(count===2?(width<760?36:42):28)&&b.h>=(count===2?(width<760?36:42):28)&&b.points===9),'crowded control floor not below existing');
-      if(count===2){assert.deepEqual(after.board,before.board,'two-target board unchanged from W76');assert.deepEqual(after.controls,before.controls,'two-target controls unchanged from W76');assert(after.targets.every(b=>b.y<after.forecastSelect.b&&b.b>after.forecastSelect.y),'two targets and forecast share one row');assert(after.railInfo[0]>=25&&after.important[0].b<=after.info.b+1,'two-target forecast stays legible');}
+      assert(after.controls.every(b=>b.w>=(count===2?(width<760?36:42):width<760?28:count===4?36:42)&&b.h>=(count===2?(width<760?36:42):width<760?28:count===4?36:42)&&b.points===9),'crowded control floor not below existing');
+      if(count===2){assert(after.targets.every(b=>b.y<after.forecastSelect.b&&b.b>after.forecastSelect.y),'two targets and forecast share one row');assert(after.railInfo[0]>=25&&after.important[0].b<=after.info.b+1,'two-target forecast stays legible');}
       if(inset===24){
         const snapshot=(await read()).state;
         for(const id of await p.locator('[data-quarter-target]').evaluateAll(els=>els.map(el=>el.getAttribute('data-quarter-target')))){
@@ -154,13 +144,15 @@ try{
       assert(before.controls.every(b=>b.w>=27&&b.h>=27),'baseline existing pad intact');
       assert(after.controls.every(b=>b.w>=min-0.5&&b.h>=min-0.5),'larger measured direction targets');
       assert(after.command.every(b=>b.h>=cmd-0.5&&b.w>=cmd-0.5),'comfortable command targets');
-      assert(after.board.w*after.board.h>=before.board.w*before.board.h*.94,'preserve at least 94% of previous board area');
+      assert(after.board.w*after.board.h>=before.board.w*before.board.h*(width<760?1.25:1.0),'ordinary board expansion at narrow short width, no regression wider');
       assert(after.railInfo[0]>=25&&after.stageHeight[1]<=after.stageHeight[0]+2&&after.important[0].b<=after.info.b+1,'readable forecast and no short-stage vertical overflow');
     }else{
       assert.deepEqual(after.board,before.board,'unchanged portrait/PC board geometry');
       assert.deepEqual(after.controls,before.controls,'unchanged portrait/PC direction controls');
     }
     assert(!after.horizontal&&!after.cross&&!after.padOverlap&&!after.actorOverlap,'no x-overflow or control/actor occlusion');
+    if(short){assert(after.turn.w>0&&after.turn.h>0&&after.turn.x>=after.title.r-1&&after.turn.r<=after.tools.x+1&&after.turn.b<=after.stage.y+1,'turn and heading tools remain distinct');assert.equal(Number(after.turnValue),(await read()).state.delve.encounter.turn);}
+    else assert.equal(after.turn.w,0,'only short landscape turn badge is visible');
     assert(after.controls.every(b=>b.x>=inset-1&&b.r<=width-inset+1&&b.y>=0&&b.b<=height+1),'pad inside safe viewport');
     assert(after.command.every(b=>b.x>=inset-1&&b.r<=width-inset+1&&b.y>=0&&b.b<=height+1),'command dock inside safe viewport');
     assert(after.controls.filter(b=>!b.disabled).every(b=>b.center&&b.points===9),'enabled pad centers and near edges work');
@@ -197,6 +189,20 @@ try{
     const state=(await read()).state;await ready(await p.evaluate(()=>window.restore()));assert.deepEqual((await read()).state,state);
     console.log('PASS actual legal touch movement and exact save',width,height,wanted,path);
   }
+  // Both existing secondary command menus remain reachable by actual taps;
+  // opening/closing them must not take a battle turn.
+  if(short){for(const lang of [0,1,2]){
+    await begin(lang);await apply(true,24);
+    const names=[['戦闘の技','Combat techniques','せんとうの わざ'][lang],['戦闘メニュー','Battle options','せんとう メニュー'][lang]];
+    const original=(await read()).state;
+    for(const name of names){
+      await tap(p.getByRole('button',{name,exact:true}),true);
+      const dialog=p.getByRole('dialog',{name});await dialog.waitFor();
+      assert(await dialog.locator('.sa-screen-dialog-body button').count()>0,'full existing menu remains available');
+      await tap(dialog.getByRole('button',{name:['閉じる','Close','とじる'][lang],exact:true}),true);await dialog.waitFor({state:'detached'});
+      assert.deepEqual((await read()).state,original,'opening and closing full command menus never advances combat');
+    }
+  }}
   // An ordinary command still works after the control geometry adjustment.
   await begin(1);await apply(true,short?24:8);
   const expected=await p.evaluate(()=>window.expectedAttack('guard'));assert(expected.legal);

@@ -1065,3 +1065,48 @@
   }
 }
 /* End short landscape enlarged controls. */
+.sa-tactical-turn-short {display:none}
+/* Expanded short tactical board: keep the turn in the existing dungeon heading
+   rather than paying a second full row for the same context. The original
+   reserve companion buttons remain present if the board cannot portray an ally. */
+@media (orientation:landscape) and (max-height:400px) {
+  .sa-app .sa-main .sa-delve[data-mode='tactical'] {
+    grid-template-columns:minmax(0,1fr) clamp(192px,34vw,274px);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical-turn-short {
+    display:inline-flex; flex-shrink:0; align-items:center; margin-inline-start:auto;
+    color:var(--sa-gold); font-weight:700; font-size:12px; white-space:nowrap;
+  }
+  .sa-delve[data-mode='tactical'] .sa-delve-head h1 {min-width:0}
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) {
+    grid-template-rows:auto minmax(88px,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) > .sa-section-row {
+    display:none;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) > .sa-quarter-control-strip {
+    grid-row:1;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) > :is(.sa-quarter-board-slot,.sa-quarter-combat-caption) {
+    grid-row:2;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(>p):has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) {
+    grid-template-rows:auto auto minmax(88px,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(>p):has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) > p {
+    grid-row:2;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(>p):has(.sa-quarter-combat):not(:has(> .sa-section-row .sa-battle-allies)) > :is(.sa-quarter-board-slot,.sa-quarter-combat-caption) {
+    grid-row:3;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical > .sa-section-row:has(.sa-battle-allies) > :is(h2,b) {
+    display:none;
+  }
+  .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-tactical-range {gap:2px;flex-wrap:wrap}
+}
+@media (orientation:landscape) and (max-height:400px) and (max-width:759px) {
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-target-strip > button:nth-child(3)):not(:has(> .sa-section-row .sa-battle-allies)) .sa-quarter-combat-caption .sa-field-pad {
+    --field-key:32px;
+  }
+}
+/* End expanded short tactical board. */

@@ -552,6 +552,10 @@ export default function DelveView({
         <h1>
           {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong></>}
         </h1>
+        {manual&&battle&&<span className="sa-tactical-turn-short" data-tactical-turn={battle.turn}
+          aria-label={t(['戦術戦闘・手番','Tactical combat · Turn','せんじゅつせんとう・てばん'])+' '+battle.turn}>
+          {t(['手番','Turn','てばん'])} {battle.turn}
+        </span>}
         <div className="sa-delve-tools">
           {!surface&&<button
             type="button"
