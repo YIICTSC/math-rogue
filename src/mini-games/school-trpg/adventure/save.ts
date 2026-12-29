@@ -1,4 +1,5 @@
 import {validTutorial} from './clearingTutorialModel';
+import {validWeatherStudy} from './weatherStudy';
 import {validRiverRecord} from './riverCrossing';
 import {validCityLand} from './cityProperty';
 import { validServiceOutcome } from './gearService';
@@ -191,6 +192,8 @@ function validSlot(slot: Adventure) {
   }
   const freights=slot.fieldwork.freights;
   if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
+  const weatherStudies=slot.fieldwork.weatherStudies;
+  if(weatherStudies!==undefined&&(!weatherStudies||typeof weatherStudies!=='object'||Array.isArray(weatherStudies)||Object.entries(weatherStudies).some(([id,r])=>!validWeatherStudy(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
   const rivers=slot.fieldwork.rivers;
   if(rivers!==undefined&&(!rivers||typeof rivers!=='object'||Array.isArray(rivers)||Object.entries(rivers).some(([id,r])=>!validRiverRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
   if(slot.riverTrail!==undefined){const trail=slot.riverTrail,r=rivers?.[townAt(slot.location).biome];if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!r||addressKey(r.place)!==addressKey(slot.location)||r.to!==trail.cell||typeof trail.event!=='boolean'||slot.delve||slot.regionExpedition||slot.surfaceTrip||slot.landmarkTrail||slot.ecologyTrail||slot.travelerTrail||slot.shelterTrail)return false;}

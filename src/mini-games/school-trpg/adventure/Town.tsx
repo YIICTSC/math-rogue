@@ -1,3 +1,4 @@
+import {weatherStudySites,weatherStudyQuote,weatherRecord,WEATHER_STUDY_NAMES} from './weatherStudy';
 import {CityPropertyPanel} from './CityPropertyPanel';
 import {quarterHeroFacing,quarterHeroFrame,quarterHeroScreenFacing,type QuarterHeroFacing} from './quarterHeroFacing';
 import {FieldPad} from './FieldPad';
@@ -15,6 +16,8 @@ import { creatureCareReady } from './life';
 import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
 import CivicReliefPanel from './CivicReliefPanel';
+import {civicRoadActive} from './civicRoad';
+import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
 import {marketPublicSaving,marketReliefSaving} from './life';
@@ -102,7 +105,7 @@ import {
   missionProgress,
   nextHarvest,
   ownDwelling,
-  knowsMeal,
+  knowsMeal, mealPortions,
   residentStory,
   travelHours,
 } from './life';
@@ -844,6 +847,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const rare=React.useMemo(()=>rareSite(s),[field,dayAt(s.time),rareLast,s.frontier.rules.weather,s.fieldwork.ecology,s.fieldwork.travelers,s.fieldwork.shelters,cacheLast,s.fieldwork.routeSurveys,s.followers,s.surfaceClears,s.ecologyTrail,s.travelerTrail,s.shelterTrail,s.surfaceTrip]);
  const nextRare=nextRareWindow(s);
  const subregion=React.useMemo(()=>subregionSite(s,field),[field,s]);
+ const weatherSites=React.useMemo(()=>weatherStudySites(s,field),[field,s]);
+ const weatherHere=weatherSites.find(v=>v.cell===cell);
+ const weatherLast=weatherRecord(s);
 
  const [showRare,setShowRare]=useState(false);
  const openRare=()=>{if(!rare)return;if(cell!==rare.cell||route.length){walkTo(rare.cell);return;}setShowFreight(false);setShowRouteSurvey(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRare(true);};
@@ -924,7 +930,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   }
   // In the expanded sheet, opening a context panel or reaching a marked destination must expose
   // its action, without scrolling the map/route/step controls out of view.
-  const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel]');
+  const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel],[data-weather-study-panel]');
   const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
   const target=detail??marker;
   if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
@@ -964,6 +970,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const destinations=[{cell:12,name:t(['町の入口','Town gate','まちの いりぐち'])},{cell:site.tile,name:site.name},
   ...[worldCell(2,-10),worldCell(14,2),worldCell(2,14),worldCell(-10,2)].map((cell,i)=>({cell,name:t(DIRECTIONS[i])+' · '+t(townAt(atOffset(s.location,i)).name)})),
   ...(river?[{cell:river.a,name:t(RIVER_NAMES[biome])+' · A'},{cell:river.b,name:t(RIVER_NAMES[biome])+' · B'}]:[]),
+  ...weatherSites.map(v=>({cell:v.cell,name:t(WEATHER_STUDY_NAMES[v.method])})),
   ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},subregion&&{cell:subregion.cell,name:t(subregion.spec.name)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
  const guidePreview=guideTarget===null||route.length?[]:surfaceTrailPath(field,cell,guideTarget,huntTiles);
  const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
@@ -1132,6 +1139,11 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    aria-label={t(['屋台に入る','Enter the cookhouse','やたいに はいる'])}
    style={{cursor:'pointer'}} onClick={openKitchen}
    onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKitchen()}}}/>
+ {weatherSites.filter(v=>inView(v.cell)).map(v=><g key={'weather-'+v.cell} data-weather-study-marker={v.method} role="button" tabIndex={0} aria-label={t(WEATHER_STUDY_NAMES[v.method])} transform={'translate('+point(v.cell).x+' '+point(v.cell).y+')'} style={{cursor:'pointer'}} onClick={()=>{if(cell===v.cell)showTrailDetails(true);else walkTo(v.cell)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(cell===v.cell)showTrailDetails(true);else walkTo(v.cell)}}}>
+ <ellipse rx={28} ry={12} stroke="#98dfd7" strokeWidth={2} fill="#264b4055" strokeDasharray="3 3"/>
+ <rect x={-12} y={-54} width={24} height={24} rx={5} fill="#163b45" stroke="#b9eee1" strokeWidth={2}/>
+ {v.method==='shelter'?<path d="M-8 -40L0 -50L8 -40M0 -50V-35" fill="none" stroke="#d6f0bd" strokeWidth={2}/>:<path d="M-8 -47H5Q10 -47 7 -43H-6M-8 -39H7" fill="none" stroke="#d6f0bd" strokeWidth={2}/>}
+ </g>)}
  {/* Danger pins remain a small reachable target even behind a foreground tree
      or another place's tall scenery. The creature itself stays depth-sorted. */}
  {huntMembers.map((member,index)=>({member,index})).filter(({member})=>inView(member.cell)).map(({member,index})=>{
@@ -1281,7 +1293,15 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
    <small>{t(['休憩所は1日一度。道を記すと今日の次の出発が短縮され、夜の雨で迷わない。','One shelter use per day. Marking a road shortens your next departure today and prevents getting lost in night rain.','1にち 1かい。みちを きろくすると つぎの しゅっぱつが はやくなる。'])}</small>
   </div>:shelterDone&&<p data-shelter-complete={shelterDone.choice}>{t(['休憩所を利用した。明日また使える。','Shelter used. Available tomorrow.','きゅうけいじょを つかった。あした また つかえる。'])}{shelterDone.route&&' · '+t(townAt(shelterDone.route).name)+' −'+shelterDone.discount+'h'}</p>}
  </section>}
- <div className="sa-inline sa-trail-destinations"> {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
+ {weatherHere&&!route.length&&<section className="sa-panel" data-weather-study-panel={weatherHere.method} style={{display:'grid',gap:6,padding:12,marginTop:8,border:'1px solid #98dfd7',background:'#203b41'}}>
+ <h3>{t(WEATHER_STUDY_NAMES[weatherHere.method])}</h3>
+ <p>{t(weatherAt(s.location,s.time))} · {t(['天候に合う場所と道具を選ぶ。木陰は疲れにくく、風通しのよい場所は多くの資材を見つけられる。','Choose a place and equipment for the weather. Cover keeps fatigue low; exposed ground offers more finds.','てんきに あう ばしょと どうぐを えらぶ。こかげは つかれにくく、ひらけた ところには しざいが おおい。'])}</p>
+ {[false,true].map(secured=>{const q=weatherStudyQuote(s.location,s.time,weatherHere.method,secured);return q.allowed&&<button key={String(secured)} data-weather-study-choice={secured?'secured':'plain'} type="button" style={{minHeight:36}} disabled={s.fatigue+q.fatigue>9||s.goods.thread<q.cost||Boolean(freight)} onClick={()=>send({type:'weather-study',cell,time:s.time,method:weatherHere.method,secured})}>{t(secured?['魔糸で測器を固定','Secure instrument with thread','まいとで どうぐを とめる']:['観察する','Observe','かんさつする'])} · {t(GOODS[q.good].name)} +{q.amount} · {q.hours}h · {t(['疲労','Fatigue','つかれ'])} +{q.fatigue}{secured?' · '+t(GOODS.thread.name)+' −1':''}</button>})}
+ <small>{t(['観察は地域ごとに1日一度。強風や雨では固定すると疲労を減らせる。','One reading per region each day. Securing the instrument limits fatigue in adverse weather.','ちいきごとに 1にち 1かい。てんきが わるいときは どうぐを とめると つかれにくい。'])}</small>
+ </section>}
+ <div className="sa-inline sa-trail-destinations"> {weatherSites.map(v=><button key={v.method} type="button" data-weather-study-route={v.method} onClick={()=>{if(cell===v.cell)showTrailDetails(true);else walkTo(v.cell)}}>{t(WEATHER_STUDY_NAMES[v.method])} · {surfaceTrailPath(field,cell,v.cell,huntTiles).length}{t(['歩',' steps','ほ'])}</button>)}
+ {weatherLast&&<small data-weather-study-record={weatherLast.method}>{t(WEATHER_STUDY_NAMES[weatherLast.method])} · {t(GOODS[weatherLast.good].name)} +{weatherLast.amount} · {t(['記録済み','Recorded','きろくずみ'])}</small>}
+ {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
   disabled={!!route.length&&cell===hunt.cell} onClick={confront}>
   {t(FOES[hunt.template].name)}{huntMembers.length>1?' +'+(huntMembers.length-1):''} · {huntMembers.length}{t(['体',' foes','たい'])} · {t(surfaceDanger(hunt))} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creatures','まものの ばしょへ'])}
  </button>}
@@ -1510,6 +1530,8 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
                 }:{}}}
                 data-known={known || near || undefined}
                 data-biome={known || near ? place.biome : undefined}
+                data-civic-road-link={near&&civicRoadActive(s,cell)||undefined}
+                title={near&&civicRoadActive(s,cell)?t(['整備済み街道 −1時間','Maintained road −1 hour','ていれずみ −1じかん']):undefined}
                 data-next-stop={guide?.distance && sameAddress(nextStop,cell) || undefined}
                 data-here={here || undefined}
                 data-expedition={marked || undefined}
@@ -1817,7 +1839,7 @@ function RegionalKitchen({ state: s, send, t }: PanelProps) {
                 <img src={art('expedition/' + mealArt(id))} alt="" loading="lazy" />
                 <div><strong>{t(recipe.name)} · ×{portions}</strong><small>{t(recipe.benefit)} · {recipe.hours}h</small><small>{costList(recipe.cost, t)}</small></div>
                 <div className="sa-inline">
-                  <button type="button" disabled={!knowsMeal(s, id) || portions >= 20 || !affordable(s, recipe.cost)} onClick={() => send({ type: 'cook-dish', id })}>{t(['作る', 'Cook', 'つくる'])} · 1h</button>
+                  <button type="button" disabled={!knowsMeal(s, id) || portions >= 20 || !affordable(s, recipe.cost)} onClick={() => send({ type: 'cook-dish', id })}>{t(['作る', 'Cook', 'つくる'])} · 1h · +{mealPortions(s,id)}</button>
                   <button type="button" disabled={!portions || !canEat(s)} onClick={() => send({ type: 'eat-dish', id })}>{t(['食べる', 'Eat', 'たべる'])}</button>
                 </div>
               </article>
@@ -2320,6 +2342,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
             <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <CivicReliefPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <CivicServicePanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
+            <CivicRoadPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <TourismDesk s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <WarehouseDesk s={s} resident={subject} t={t} send={send} pick={setPicked} quote={marketPrice}/>
             <section className="sa-affiliation">

@@ -184,7 +184,7 @@ function ready(){
 
 function checkGuide(s){
  const snapshot=JSON.stringify(s),goals=islandGuide(s);
- assert(goals.length===40&&JOURNEY.length===40&&new Set(GUIDE_PHASES.flatMap(p=>p.goals)).size===40,'all goal IDs exactly once');
+ assert(goals.length===41&&JOURNEY.length===41&&new Set(GUIDE_PHASES.flatMap(p=>p.goals)).size===41,'all goal IDs exactly once');
  assert(JSON.stringify(s)===snapshot,'guide is a pure state projection');
  assert(goals.every((g,i)=>g.id===i&&g.label.length===3&&g.checks.every(c=>c.target>=0&&c.actual>=0)),'ordered localized goals and valid requirements');
  assert(goals.filter(g=>g.ready).every(g=>g.route&&!g.done),'ready always has actual route');

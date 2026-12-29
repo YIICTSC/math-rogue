@@ -23,7 +23,7 @@ try{
  assert.deepEqual(android.packs['visual-high-school'].files,[aSentinel]);assert.deepEqual(android.packs['audio-common'].files,[aSound]);
  const flat=x=>new Map(Object.values(x.packs).flatMap(p=>p.files).map(e=>[e.path,e]));
  const w=flat(web),a=flat(android);let olderRawRemoved=0,newRawExcluded=0,derived=0;
- const rawFiles=Array.from({length:49},(_,i)=>scope+'codex/cx-'+String(i+32).padStart(6,'0')+'.png').concat(scope+'codex/wall/cx-000081.png',Array.from({length:6},(_,i)=>scope+'codex/cx-'+String(i+82).padStart(6,'0')+'.png'));
+ const rawFiles=Array.from({length:49},(_,i)=>scope+'codex/cx-'+String(i+32).padStart(6,'0')+'.png').concat(scope+'codex/wall/cx-000081.png',Array.from({length:12},(_,i)=>scope+'codex/cx-'+String(i+82).padStart(6,'0')+'.png'));
  const verifyDerived=(path,map,hashKey)=>{const e=map.get(path);assert(e,path+' missing');assert(!isSourceAsset(path));const bytes=readFileSync(join(repo,'public',path));assert.equal(e.size,bytes.length);assert.equal(e[hashKey],createHash('sha256').update(bytes).digest('hex'));return bytes.length;};
  for(const [i,raw] of rawFiles.entries()){
   assert(isSourceAsset(raw),raw);assert(!w.has(raw)&&!a.has(raw),raw+' leaked in runtime pack');
@@ -32,5 +32,5 @@ try{
   derived+=verifyDerived(webp,w,'revision');verifyDerived(webp,a,'sha256');
   if(!raw.includes('/wall/')){const preview=scope+'codex/webp/catalog/codex/'+raw.split('/').at(-1).replace('.png','.webp');verifyDerived(preview,w,'revision');verifyDerived(preview,a,'sha256');}
  }
- console.log('PASS source PNGs retained in Git, scoped web and Android manifests excluding 56 source PNGs, all corresponding WebP plus catalog preview SHA256 verified, outside-scope records preserved:',{olderRawRemoved,newRawExcluded,derived});
+ console.log('PASS source PNGs retained in Git, scoped web and Android manifests excluding 62 source PNGs, all corresponding WebP plus catalog preview SHA256 verified, outside-scope records preserved:',{olderRawRemoved,newRawExcluded,derived});
 }finally{rmSync(tmp,{recursive:true,force:true});}

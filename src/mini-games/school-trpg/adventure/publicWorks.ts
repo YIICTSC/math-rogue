@@ -1,5 +1,6 @@
 // One civic investment per town, funded by the player after the local cooperative opens.
 // Benefits are applied to real market quotes, never to vendor sale income.
+import {applyCivicRoad,validCivicRoad,type CivicRoadRecord} from './civicRoad'
 import {validWarehouse,type WarehouseRecord} from './townWarehouse'
 import {validTourism,type TourismRecord} from './townTourism'
 import {BIOMES,GOODS,type Good,type Goods,type ResidentRole,type Text} from './content'
@@ -34,7 +35,7 @@ export const PUBLIC_PROJECTS = {
 export type PublicProjectId=keyof typeof PUBLIC_PROJECTS
 export const PUBLIC_PROJECT_IDS=Object.keys(PUBLIC_PROJECTS) as PublicProjectId[]
 export const PUBLIC_SUPPLY_SAVING=2
-export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number};relief?:CivicReliefRecord;service?:CivicServiceRecord;tourism?:TourismRecord;warehouse?:WarehouseRecord}
+export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number};relief?:CivicReliefRecord;service?:CivicServiceRecord;tourism?:TourismRecord;warehouse?:WarehouseRecord;road?:CivicRoadRecord}
 type SupplyOrder={title:Text;goods:Partial<Goods>}
 export const PUBLIC_ORDERS:Record<PublicProjectId,readonly [SupplyOrder,SupplyOrder]>={
  pantry:[
@@ -65,7 +66,7 @@ export function publicOrderView(s:Adventure,resident:Resident,kind:PublicProject
  return {record,plan,current,next,fulfilled,availableDay,ready,pay,premium,buy,sell,xp:ORDER_XP,local,trusted,routine,affordable,
   canDeliver:!s.delve&&local&&trusted&&resident.role===plan.steward&&routine.working&&ready&&affordable}
 }
-export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open'|'deliver'|'relief-load'|'relief-receive'|'service-install'|'service-renew';revision:number;origin?:string;service?:CivicServiceId}
+export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open'|'deliver'|'relief-load'|'relief-receive'|'service-install'|'service-renew'|'road-maintain';direction?:number;revision:number;origin?:string;service?:CivicServiceId}
 const spec=(kind:PublicProjectId):Project=>PUBLIC_PROJECTS[kind]
 // Inter-town civic relief: a municipal project sends sealed supplies to a nearby
 // unlike region. No money is received until the actual road leg and handover.
@@ -140,6 +141,7 @@ export function applyPublicProject(s:Adventure,a:PublicProjectAction,quote:Quote
  if(a.revision!==s.revision||!Object.hasOwn(PUBLIC_PROJECTS,a.kind)||s.delve)return false
  const resident=residentsAt(s.location).find(r=>r.id===a.id)
  if(!resident)return false
+ if(a.operation==='road-maintain')return publicProject(s)?.kind===a.kind&&a.direction!==undefined&&applyCivicRoad(s,resident,a.direction)
  if(a.operation==='service-install'||a.operation==='service-renew')return a.service!==undefined&&applyCivicService(s,a.kind,a.service,a.operation,resident)
  if(a.operation==='relief-load'){
   const v=civicReliefOffer(s,resident,a.kind),project=publicProject(s)
@@ -198,10 +200,10 @@ export function validPublicProject(value:unknown,coop:CommunityCoopRecord,addres
   const person=people.find(p=>p.id===row.resident)
   if(!person||person.role!==plan.stages[i].role||!residentRoutine(person,row.at).working)return false
  }
- if(r.openedAt===undefined)return r.order===undefined&&r.relief===undefined&&r.service===undefined&&r.tourism===undefined&&r.warehouse===undefined
+ if(r.openedAt===undefined)return r.order===undefined&&r.relief===undefined&&r.service===undefined&&r.tourism===undefined&&r.warehouse===undefined&&r.road===undefined
  const steward=people.find(p=>p.role===plan.steward)!
  if(!(r.stages.length===plan.stages.length&&validAt(r.openedAt)&&dayAt(r.openedAt)>dayAt(r.stages.at(-1)!.at)&&residentRoutine(steward,r.openedAt).present&&!residentRoutine(steward,r.openedAt).working))return false
- if(!validCivicService(r.service,address,r.openedAt,time)||!validTourism(r.tourism,address,r.openedAt,time)||!validWarehouse(r.warehouse,address,r.kind,r.openedAt,time))return false
+ if(!validCivicRoad(r.road,address,r.openedAt,time)||!validCivicService(r.service,address,r.openedAt,time)||!validTourism(r.tourism,address,r.openedAt,time)||!validWarehouse(r.warehouse,address,r.kind,r.openedAt,time))return false
  if(r.order!==undefined){
   const o=r.order
   if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).every(k=>k==='lastAt'||k==='fulfilled')||!validAt(o.lastAt)||!residentRoutine(steward,o.lastAt).working||!Number.isSafeInteger(o.fulfilled)||o.fulfilled<1||dayAt(o.lastAt)<dayAt(r.openedAt)+1+(o.fulfilled-1)*ORDER_INTERVAL)return false

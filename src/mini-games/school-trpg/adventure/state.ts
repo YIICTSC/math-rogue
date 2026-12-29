@@ -370,6 +370,7 @@ export type Action =
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
   | import('./expeditionRegions').RegionAction
+  | import('./weatherStudy').WeatherStudyAction
   | import('./riverCrossing').RiverAction
   | import('./subregions').SubregionAction
   | import('./trailFreight').FreightAction

@@ -217,6 +217,9 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-museum-decor.mjs"
           check_regression node scripts/test-frontier-cx-museum-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-life-craft-decor.mjs"
+          check_regression node scripts/test-frontier-cx-life-craft-decor.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-runtime-art-packs.mjs"
           check_regression node scripts/test-frontier-runtime-art-packs.mjs
           echo "::endgroup::"
@@ -520,6 +523,9 @@ jobs:
           echo "::group::node scripts/test-frontier-public-works.mjs"
           check_regression node scripts/test-frontier-public-works.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-civic-road.mjs"
+          check_regression node scripts/test-frontier-civic-road.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-journey.mjs"
           check_regression node scripts/test-frontier-civic-journey.mjs
           echo "::endgroup::"
@@ -583,6 +589,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-rare-harvest.mjs"
           check_regression node scripts/test-frontier-rare-harvest.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-weather-study.mjs"
+          check_regression node scripts/test-frontier-weather-study.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-wishes.mjs"
           check_regression node scripts/test-frontier-resident-wishes.mjs

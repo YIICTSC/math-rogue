@@ -1,16 +1,16 @@
 {
   "countMethod": "Counts are distinct registered runtime IDs/source files, not dimensions, recolors, generated combinations, or completed 1000-art target. Categories include decor/fixtures as well as furniture.",
   "registeredDecor": {
-    "ids": 144,
-    "distinctPngFiles": 144,
-    "distinctSourceHashes": 144,
+    "ids": 150,
+    "distinctPngFiles": 150,
+    "distinctSourceHashes": 150,
     "byUse": {
-      "living": 19,
-      "work": 31,
+      "living": 20,
+      "work": 33,
       "display": 18,
-      "garden": 30,
+      "garden": 31,
       "outdoor": 30,
-      "facility": 16
+      "facility": 18
     }
   },
   "wallDecor": {

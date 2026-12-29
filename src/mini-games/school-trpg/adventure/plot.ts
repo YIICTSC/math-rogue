@@ -197,7 +197,13 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000272,file:'codex/cx-000084',name:["バター攪拌と乳加工台","Butter churn and cream bench","バターかくはんと にゅうかこうだい"],size:112,cost:4,anchorByDirection:[[0.5,0.94],[0.5,0.95],[0.49,0.93],[0.5,0.92]],span:[1,1],order:[0,1,2,3]},
  {id:20000276,file:'codex/cx-000085',name:["花月の街角手回しオルガン","Moonflower street organ","かげつの まちかど てまわしオルガン"],size:117,cost:4,anchorByDirection:[[0.54,0.96],[0.5,0.96],[0.51,0.94],[0.47,0.94]],span:[1,1],order:[0,1,2,3]},
  {id:20000280,file:'codex/cx-000086',name:["共同備蓄の仕分け棚","Community sorting station","きょうどうびちくの しわけだな"],size:117,cost:4,anchorByDirection:[[0.5,0.95],[0.52,0.96],[0.5,0.95],[0.51,0.95]],span:[1,1],order:[0,1,2,3]},
- {id:20000284,file:'codex/cx-000087',name:["旅人の卓上遊戯台","Travelers board-game table","たびびとの たくじょうゆうぎだい"],size:118,cost:4,anchorByDirection:[[0.49,0.85],[0.51,0.85],[0.49,0.87],[0.5,0.86]],span:[1,1],order:[0,1,2,3]}
+ {id:20000284,file:'codex/cx-000087',name:["旅人の卓上遊戯台","Travelers board-game table","たびびとの たくじょうゆうぎだい"],size:118,cost:4,anchorByDirection:[[0.49,0.85],[0.51,0.85],[0.49,0.87],[0.5,0.86]],span:[1,1],order:[0,1,2,3]},
+ {id:20000288,file:'codex/cx-000088',name:["靴職人の修繕台","Cobblers repair bench","くつしょくにんの しゅうぜんだい"],size:112,cost:4,anchorByDirection:[[0.54,0.93],[0.46,0.93],[0.52,0.92],[0.48,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000292,file:'codex/cx-000089',name:["青磁の茶器ワゴン","Celadon tea trolley","せいじの ちゃきワゴン"],size:112,cost:4,anchorByDirection:[[0.48,0.97],[0.52,0.97],[0.51,0.95],[0.51,0.95]],span:[1,1],order:[0,1,2,3]},
+ {id:20000296,file:'codex/cx-000090',name:["銅の雨量観測器","Copper rain gauge","どうの うりょうかんそくき"],size:112,cost:4,anchorByDirection:[[0.5,0.94],[0.49,0.94],[0.54,0.92],[0.45,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000300,file:'codex/cx-000091',name:["街角の伝言掲示台","Neighborhood notice kiosk","まちかどの でんごんけいじだい"],size:112,cost:4,anchorByDirection:[[0.52,0.94],[0.48,0.94],[0.48,0.94],[0.52,0.94]],span:[1,1],order:[0,1,2,3]},
+ {id:20000304,file:'codex/cx-000092',name:["旅灯の整備掛け","Travel lantern rack","たびあかりの せいびがけ"],size:112,cost:4,anchorByDirection:[[0.52,0.93],[0.43,0.93],[0.52,0.89],[0.5,0.89]],span:[1,1],order:[0,1,2,3]},
+ {id:20000308,file:'codex/cx-000093',name:["手回しの紙製造圧搾台","Hand-cranked paper press","てまわしの かみせいぞうあっさくだい"],size:112,cost:4,anchorByDirection:[[0.48,0.93],[0.52,0.93],[0.5,0.94],[0.48,0.94]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);

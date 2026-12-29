@@ -297,8 +297,14 @@ window.prepareBuild=(region='grove',orchardMode=false)=>{
  const invalid=structuredClone(got);invalid.inn.meals=9;assert(!validOneBlock(invalid),'forged stay ledger');
  if(orchardMode){
    let island=grow(second,30);
+   // Produce a real spare jar and board for the souvenir experiment.
+   island=approach(island,cell);
+   if(!island.ceramics.stored){
+     if(island.ceramics.readyAt===undefined){island=waitFor(island,p=>p.ceramics.startedDay!==islandDay(p));for(let i=0;i<40&&(island.stock.soil<2||island.stock.stone<1||island.stock.wood<1);i++)island=gather(island);island=approach(island,cell);island=go(island,{type:'ceramics-start'});}
+     island=waitFor(island,p=>p.time>=p.ceramics.readyAt);island=go(island,{type:'ceramics-collect'});
+   }
    for(let i=0;i<80&&(island.stock.wood<7||island.stock.stone<3||island.stock.soil<2||!island.stock.seed);i++)island=gather(island);
-   island=approach(island,'1,0');while(island.stock.plank<4)island=go(island,{type:'make-planks'});
+   island=approach(island,'1,0');while(island.stock.plank<5)island=go(island,{type:'make-planks'});
    const orchard=facility(island,'orchard');let b=orchard.before;
    if(!b.cistern.stored){b=approach(b,cell);if(b.cistern.readyAt===undefined){b=waitFor(b,p=>p.cistern.lastDay!==islandDay(p));b=go(b,{type:'cistern-start'});}b=waitFor(b,p=>p.time>=p.cistern.readyAt);b=go(b,{type:'cistern-collect'});b=approach(b,orchard.cell);}
    while(b.provisions.stored){b=gather(b);b=go(b,{type:'eat-provision'});b=approach(b,orchard.cell);}
@@ -312,7 +318,13 @@ window.prepareBuild=(region='grove',orchardMode=false)=>{
    for(const mutate of [x=>x.orchard.stored++,x=>x.orchard.started++,x=>x.orchard.pressed++,x=>x.cistern.stored++]){const bad=structuredClone(made);mutate(bad);assert(!validOneBlock(bad),'forged orchard/water ledger');}
    assert(validOneBlock(second)&&!second.orchard,'legacy guesthouse without orchard retains validity');
    assert(saveOneBlock(b,null)==='saved','legal orchard precursor');const ordinary=startAdventure({...defaultCharacter(),name:'通常の冒険'},'normal-orchard');assert(saveAdventure(ordinary,null)==='saved','ordinary setup');
-   return {studio:orchard.cell,kitchen:site(b,'canteen')};
+   const parcelReady=approach(made,inn.cell);
+   for(const change of [x=>x.stock.soil=stockLimitForTest(x),x=>x.stock.plank=0]){const denied=structuredClone(parcelReady);change(denied);assert(step(denied,{type:'inn-parcel'})===denied,'capacity or payment guard');}
+   const parcel=go(parcelReady,{type:'inn-parcel'});
+   assert(parcel.orchard.stored===0&&parcel.ceramics.stored===parcelReady.ceramics.stored-1&&parcel.stock.plank===parcelReady.stock.plank-1&&parcel.stock.soil===parcelReady.stock.soil+6&&parcel.stock.grain===parcelReady.stock.grain+3&&parcel.orchard.parcels.lastStay===2,'real parcel cost & coast cargo');
+   assert(step(parcel,{type:'inn-parcel'})===parcel,'one parcel per introduction');
+   const tomorrow=waitFor(parcel,p=>islandDay(p)>islandDay(parcel));assert(step(tomorrow,{type:'inn-parcel'})===tomorrow,'same guest does not create a new daily shipment');for(const mut of [x=>x.orchard.parcels.sent++,x=>x.orchard.parcels.lastStay++,x=>x.orchard.parcels.lastRegion='alpine']){const bad=structuredClone(parcel);mut(bad);assert(!validOneBlock(bad),'forged souvenir ledger');}
+   return {studio:orchard.cell,kitchen:site(b,'canteen'),inn:inn.cell};
  }
  let ui=pre;
  if(region==='alpine'){ui=surveyTrip(ui,0,'alpine');ui=approach(ui,inn.cell);ui=waitFor(ui,p=>p.time%24>=8&&p.time%24<11&&p.residents.koharu.workDay!==islandDay(p));}
@@ -351,11 +363,21 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const orchardMode=process.env.ORCHARD==='1';const {studio,kitchen}=await p.evaluate(({r,o})=>window.prepareBuild(r,o),{r:region,o:orchardMode});
+  const region=width===390?'coast':width===844?'alpine':'grove';const orchardMode=process.env.ORCHARD==='1';const {studio,kitchen,inn}=await p.evaluate(({r,o})=>window.prepareBuild(r,o),{r:region,o:orchardMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
-  const click=async selector=>{const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();};
+  const click=async selector=>{
+    console.log('Guesthouse '+width+'×'+height+' → '+selector);const b=p.locator(selector);
+    // Fixed HUD tabs must be directly tappable without scrolling the map or
+    // the body of the panel. Use the actual center and check its hit target.
+    if(selector.startsWith('[data-ob-tab=')&&width<1200){
+      const hit=await b.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y)),w:r.width,h:r.height};});
+      assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'HUD tab hit '+selector+' '+JSON.stringify(hit));
+      await p.touchscreen.tap(hit.x,hit.y);await p.waitForFunction(sel=>document.querySelector(sel)?.getAttribute('aria-pressed')==='true',selector);return;
+    }
+    await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();
+  };
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
   await click('[data-ob-select="'+studio+'"]');
   if(orchardMode){
@@ -369,7 +391,12 @@ try{
    await click('[data-ob-tab=stock]');assert.equal(await p.locator('[data-ob-stock=fruit]').innerText(),'1/6');await shot('orchard-stock-'+width+'x'+height,p);
    await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');for(let id=33;id<=39;id++)assert.equal(await p.locator('[data-ob-goal="'+id+'"]').getAttribute('data-done'),'true');await p.locator('[data-ob-goal="39"]').scrollIntoViewIfNeeded();await shot('orchard-journal-'+width+'x'+height,p);
    await click('[data-ob-tab=actions]');await click('[data-ob-select="'+kitchen+'"]');if(await p.locator('[data-ob-action=approach]').count())await click('[data-ob-action=approach]');for(let i=0;i<24&&!(await p.locator('[data-ob-action=community-meal]').isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');const prior=await saved(p);await click('[data-ob-action=community-meal]');const meal=await saved(p);assert(meal.provisions.stored<prior.provisions.stored&&meal.canteen.meals===prior.canteen.meals+1);
-   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);console.log('PASS legal orchard build, timed fruit, real preserves, community supper and save',width,height,locale);await p.close();continue;
+   await click('[data-ob-select="'+inn+'"]');if(await p.locator('[data-ob-action=approach]').count())await click('[data-ob-action=approach]');
+   const beforeParcel=await saved(p);await p.locator('[data-ob-parcel]').scrollIntoViewIfNeeded();await shot('parcel-before-'+width+'x'+height,p);await click('[data-ob-action=inn-parcel]');const parcel=await saved(p);
+   assert.equal(parcel.orchard.stored,beforeParcel.orchard.stored-1);assert.equal(parcel.ceramics.stored,beforeParcel.ceramics.stored-1);assert.equal(parcel.stock.plank,beforeParcel.stock.plank-1);assert.equal(parcel.stock.soil,beforeParcel.stock.soil+6);assert.equal(parcel.stock.grain,beforeParcel.stock.grain+3);assert.equal(parcel.orchard.parcels.lastStay,2);assert(await p.locator('[data-ob-action=inn-parcel]').isDisabled());await p.locator('[data-ob-parcel]').scrollIntoViewIfNeeded();await shot('parcel-after-'+width+'x'+height,p);
+   await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),parcel);
+   await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');assert.equal(await p.locator('[data-ob-goal="40"]').getAttribute('data-done'),'true');
+   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);console.log('PASS legal orchard build, timed fruit, real preserves, community supper, regional parcel and save',width,height,locale);await p.close();continue;
   }
   const before=await saved(p);await click('[data-ob-action=inn]');
   const built=await saved(p);assert.equal(built.stock.plank,before.stock.plank-4);assert.equal(built.stock.wood,before.stock.wood-3);assert.equal(built.stock.stone,before.stock.stone-3);

@@ -2,9 +2,10 @@ import {applyWarehouse} from './townWarehouse';
 import {buyCityLand,cityLandPrice} from './cityProperty';
 import {applyTownTourism} from './townTourism';
 import {CIVIC_SERVICES,civicServiceSaving,useCivicService} from './civicService';
+import {civicRoadActive} from './civicRoad';
 import {applyPublicProject,markCivicReliefRoad,publicReliefSaving,publicSupplySaving} from './publicWorks';
 import {applyCommunityCoop} from './communityCoop';
-import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
+import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE,type PracticeActivity} from './lifePractice';
 import {applyFurnitureDye} from './furnitureDye';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
@@ -242,7 +243,7 @@ export function travelHours(s: Adventure, to: Address) {
     Number(weatherIndexAt(to, s.time) === 1) -
     Number(localBoon(s) === 'roads') -
     Number(hasImprovement(s, 'watchtower')) - Number(alliesWith(s, townAt(s.location).biome)) + travelLoad(s) -
-    Number(fieldSkill(s, 'wayfinding')) - Number(fieldCondition(s, 'wing')) - Number(fieldRecipeBonus(s, 'road')) * 2 + Number(fieldCondition(s, 'lost')) * 2 - (preparedShelterRoute(s,to)?.discount??0)));
+    Number(fieldSkill(s, 'wayfinding')) - Number(fieldCondition(s, 'wing')) - Number(fieldRecipeBonus(s, 'road')) * 2 + Number(fieldCondition(s, 'lost')) * 2 - (preparedShelterRoute(s,to)?.discount??0) - Number(civicRoadActive(s,to))));
 }
 
 function arrive(s: Adventure, to: Address, time: number, material?: Good) {
@@ -274,6 +275,11 @@ export function canActivity(s: Adventure, activity: LifeActivity) {
     : activity === 'gather' || activity === 'forage' || activity === 'fish'
       ? s.lastGather?.location !== addressKey(s.location) || s.time - s.lastGather.time >= 4
       : true;
+}
+function recordLifePractice(s:Adventure,activity:PracticeActivity,day:number){
+  if(earnLifePractice(s,activity,day))note(s,[
+    `${LIFE_PRACTICE[activity].name[0]}の実践を修めた！ 次の成功から ${LIFE_PRACTICE[activity].reward[0]}`,
+    `${LIFE_PRACTICE[activity].name[1]} mastered! From the next success: ${LIFE_PRACTICE[activity].reward[1]}`],'good');
 }
 function life(s: Adventure, activity: LifeActivity) {
   if (!Object.hasOwn(ACTIVITIES, activity) || !canActivity(s, activity)) return false;
@@ -374,9 +380,7 @@ function life(s: Adventure, activity: LifeActivity) {
     }
     note(s, [`${money} Gを稼いだ。`, `Earned ${money} G.`], tone, check);
   }
-  if(success&&earnLifePractice(s,activity,practiceDay))note(s,[
-    `${LIFE_PRACTICE[activity].name[0]}の実践を修めた！ 次の成功から ${LIFE_PRACTICE[activity].reward[0]}`,
-    `${LIFE_PRACTICE[activity].name[1]} mastered! From the next success: ${LIFE_PRACTICE[activity].reward[1]}`],'good');
+  if(success)recordLifePractice(s,activity,practiceDay);
   awardExperience(
     s,
     (activity === 'practice' ? (localBoon(s) === 'study' ? 12 : 7) : 4) + (success ? 3 : 0),
@@ -710,6 +714,7 @@ export function workshopYield(s:Adventure,recipe:Recipe){
   return 1+Number(recipe==='ration'&&hasImprovement(s,'larder'));
 }
 function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
+  const practiceDay=dayAt(s.time),bonus=workerId===undefined&&lifePracticeMastered(s,'craft')?2:0;
   const worker=workerId===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===workerId)?.person;
   if(workerId!==undefined&&(!worker||s.gold<1||!gardenFacilities(s).recipes.includes(recipe as Recipe)))return false;
   if (SLOT_IDS.some((slot) => slot === recipe)) {
@@ -744,7 +749,8 @@ function craft(s: Adventure, recipe: Good | Slot, workerId?:string) {
     );
   }
   s.counters.crafted++;
-  awardExperience(s, 5);
+  awardExperience(s, 5+bonus);
+  if(workerId===undefined)recordLifePractice(s,'craft',practiceDay);
   return true;
 }
 
@@ -766,15 +772,17 @@ export const knowsMeal = (s: Adventure, id: MealId) =>
   Object.hasOwn(MEALS, id) &&
   (id==='honey-tea'||id==='egg-soup'||id==='garden-root-stew'||id==='garden-berry-porridge'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
+export const mealPortions=(s:Adventure,id:MealId)=>Math.min(20-(s.journey.meals[id]??0),1+Number(hasImprovement(s,'kitchen'))+Number(hasImprovement(s,'smokehouse'))+Number(lifePracticeMastered(s,'cook')));
 function cookDish(s: Adventure, id: MealId) {
   const count = s.journey.meals[id] ?? 0;
   if (!knowsMeal(s, id) || count >= 20 || !spendGoods(s, mealRecipe(id).cost)) return false;
   const recipe = mealRecipe(id);
-  const portions = Math.min(20 - count, 1 + Number(hasImprovement(s, 'kitchen')) + Number(hasImprovement(s, 'smokehouse')));
+  const practiceDay=dayAt(s.time), portions=mealPortions(s,id);
   s.journey.meals[id] = count + portions;
   s.counters.crafted++;
   advance(s, 1);
   note(s, [recipe.name[0] + 'を' + portions + '食作った。', 'Prepared ' + portions + ' portions of ' + recipe.name[1] + '.'], 'good');
+  recordLifePractice(s,'cook',practiceDay);
   return true;
 }
 
@@ -1102,10 +1110,12 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if (!Number.isSafeInteger(to.x) || !Number.isSafeInteger(to.y)) return false;
       const time = travelHours(s, to);
       const sheltered=Boolean(preparedShelterRoute(s,to));
+      const cared=civicRoadActive(s,to);
+      if(cared)note(s,['住民が整備した街道を通った。','You follow the resident-maintained road.','じゅうみんが ていれした みちを とおった。'],'good');
       consumeShelterRoute(s);
       if(sheltered)note(s,['休憩所で記した道をたどった。','You follow the road marked at the shelter.'],'good');
       consumeFieldRecipe(s, 'road');
-      const poorVisibility = s.frontier.rules.weather && isNight(s.time) && weatherIndexAt(to, s.time) === 1 && !fieldSkill(s, 'wayfinding')&&!sheltered;
+      const poorVisibility = s.frontier.rules.weather && isNight(s.time) && weatherIndexAt(to, s.time) === 1 && !fieldSkill(s, 'wayfinding')&&!sheltered&&!cared;
       const from=s.location;
       arrive(s, to, time, roadBetween(from, to).material);
       markCivicReliefRoad(s,from,to);
@@ -1355,8 +1365,13 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if (completed < count) note(s, [`製作を中断（${completed}/${count}）。`, `Crafting stopped (${completed}/${count}).`, `せいさくを ちゅうだん（${completed}/${count}）。`], 'risk');
       return true;
     }
-    case 'fabricate':
-      return fabricate(s, action.recipe);
+    case 'fabricate': {
+      const practiceDay=dayAt(s.time),bonus=lifePracticeMastered(s,'craft');
+      if(!fabricate(s,action.recipe))return false;
+      if(bonus)awardExperience(s,2);
+      recordLifePractice(s,'craft',practiceDay);
+      return true;
+    }
     case 'build-improvement':
       return buildImprovement(s, action.improvement);
     case 'recover-gear':
