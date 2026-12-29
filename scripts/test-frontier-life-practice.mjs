@@ -29,7 +29,7 @@ function candidate(s,id,want){
  throw Error('no check seed '+id+' '+want);
 }
 let modelCases=0;
-for(const id of Object.keys(LIFE_PRACTICE).filter(id=>!['cook','craft','merchant','farmer'].includes(id))){
+for(const id of Object.keys(LIFE_PRACTICE).filter(id=>!['cook','craft','merchant','farmer','poultry','beekeeper'].includes(id))){
  let s=fresh('proof-'+id);
  check(validLifePractice(undefined,s.time),'old slot accepted');
  for(let n=0;n<3;n++){
@@ -207,7 +207,7 @@ try{
   await p.locator('[data-dish="egg-soup"] button').first().tap();
   await p.waitForFunction(n=>window.snapshot().portions===n+2,beforeCook);
   await p.locator('#reload').tap();assert.equal((await p.evaluate(()=>window.snapshot())).days,3);
-  await p.locator('#params').tap();await p.getByRole('button',{name:'暮らしの実践',exact:true}).tap();const panel=p.locator('[data-life-practice]');await panel.waitFor();assert.equal(await panel.locator('[data-life-practice-row]').count(),11);assert.equal(await panel.locator('[data-life-practice-row="work"]').getAttribute('data-mastered'),'true');
+  await p.locator('#params').tap();await p.getByRole('button',{name:'暮らしの実践',exact:true}).tap();const panel=p.locator('[data-life-practice]');await panel.waitFor();assert.equal(await panel.locator('[data-life-practice-row]').count(),13);assert.equal(await panel.locator('[data-life-practice-row="work"]').getAttribute('data-mastered'),'true');
   assert.match(await panel.locator('[data-life-practice-row="work"]').textContent(),/3\/3/);
   for(const id of ['cook','craft'])assert.equal(await panel.locator('[data-life-practice-row='+id+']').getAttribute('data-mastered'),'true');
   if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await panel.locator('[data-life-practice-row="cook"]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/life-practice-'+width+'.jpg',type:'jpeg'});}

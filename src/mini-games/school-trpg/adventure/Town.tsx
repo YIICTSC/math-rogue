@@ -1,3 +1,5 @@
+import {wildlifeSite,wildlifeRecord,wildlifeQuote,WILDLIFE_NAME} from './wildlifeWatch';
+import {WildlifeWatchPanel} from './WildlifeWatchPanel';
 import {WeatherBulletinPanel} from './WeatherBulletinPanel';
 import {weatherStudySites,weatherStudyQuote,weatherRecord,WEATHER_STUDY_NAMES} from './weatherStudy';
 import {CityPropertyPanel} from './CityPropertyPanel';
@@ -811,7 +813,10 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const scenicRoad=React.useMemo(()=>field.paths+' '+footpath(shorePath(biome,s.location.x,s.location.y)),[field,biome,s.location.x,s.location.y]);
  const hunt=React.useMemo(()=>dailySurface(s),[field,dayAt(s.time),s.surfaceClears?.[addressKey(s.location)]]);
  const huntMembers=React.useMemo(()=>hunt?surfaceEncounterMembers(hunt):[],[hunt]);
- const huntTiles=React.useMemo(()=>new Set(huntMembers.map(member=>member.cell)),[huntMembers]);
+ const wildlife=React.useMemo(()=>wildlifeSite(s),[s]);
+ const wildlifeLast=wildlifeRecord(s);
+ const huntTiles=React.useMemo(()=>new Set([...huntMembers.map(member=>member.cell),...(wildlife?.stage==='watch'?[wildlife.creature]:[])]),[huntMembers,wildlife]);
+
  // Large props may visually cover a nearby creature even though their hit
  // cells differ. Fade only the overlapping prop's art; its marker stays solid.
  const propOpacity=(tile:number,x:number,y:number,w:number,h:number)=>{
@@ -932,7 +937,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   }
   // In the expanded sheet, opening a context panel or reaching a marked destination must expose
   // its action, without scrolling the map/route/step controls out of view.
-  const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel],[data-weather-study-panel]');
+  const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel],[data-weather-study-panel],[data-wildlife-panel]');
   const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
   const target=detail??marker;
   if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
@@ -973,6 +978,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   ...[worldCell(2,-10),worldCell(14,2),worldCell(2,14),worldCell(-10,2)].map((cell,i)=>({cell,name:t(DIRECTIONS[i])+' · '+t(townAt(atOffset(s.location,i)).name)})),
   ...(river?[{cell:river.a,name:t(RIVER_NAMES[biome])+' · A'},{cell:river.b,name:t(RIVER_NAMES[biome])+' · B'}]:[]),
   ...weatherSites.map(v=>({cell:v.cell,name:t(WEATHER_STUDY_NAMES[v.method])})),
+  ...(wildlife?[{cell:wildlife.cell,name:t(WILDLIFE_NAME)}]:[]),
   ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},subregion&&{cell:subregion.cell,name:t(subregion.spec.name)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
  const guidePreview=guideTarget===null||route.length?[]:surfaceTrailPath(field,cell,guideTarget,huntTiles);
  const distanceToSite=route.at(-1)===site.tile?route.length:surfaceTrailPath(field,cell,site.tile,huntTiles).length;
@@ -1146,6 +1152,14 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <rect x={-12} y={-54} width={24} height={24} rx={5} fill="#163b45" stroke="#b9eee1" strokeWidth={2}/>
  {v.method==='shelter'?<path d="M-8 -40L0 -50L8 -40M0 -50V-35" fill="none" stroke="#d6f0bd" strokeWidth={2}/>:<path d="M-8 -47H5Q10 -47 7 -43H-6M-8 -39H7" fill="none" stroke="#d6f0bd" strokeWidth={2}/>}
  </g>)}
+ {wildlife&&inView(wildlife.cell)&&<g data-wildlife-marker={wildlife.stage} role="button" tabIndex={0} aria-label={t(WILDLIFE_NAME)} transform={'translate('+point(wildlife.cell).x+' '+point(wildlife.cell).y+')'} style={{cursor:'pointer'}} onClick={()=>{if(cell===wildlife.cell)showTrailDetails(true);else walkTo(wildlife.cell)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(cell===wildlife.cell)showTrailDetails(true);else walkTo(wildlife.cell)}}}>
+  <ellipse rx={32} ry={14} fill="#b9e4ae22" stroke="#b9e4ae" strokeWidth={2} strokeDasharray="4 3"/>
+  <rect x={-14} y={-54} width={28} height={27} rx={5} fill="#273c38" stroke="#b9e4ae" strokeWidth={2}/>
+  <path d="M-7 -43l4 6m1 -12l4 6m1 -4l4 6" stroke="#dbf3bc" strokeWidth={3} strokeLinecap="round"/>
+ </g>}
+ {wildlife?.stage==='watch'&&inView(wildlife.creature)&&<g data-wildlife-creature={wildlife.template} pointerEvents="none" transform={'translate('+point(wildlife.creature).x+' '+point(wildlife.creature).y+')'}>
+  <ellipse rx={24} ry={10} fill="#19322a55" stroke="#b9e4ae"/><QuarterCreatureSvg template={FOES[wildlife.template]} carrier={82}/>
+ </g>}
  {/* Danger pins remain a small reachable target even behind a foreground tree
      or another place's tall scenery. The creature itself stays depth-sorted. */}
  {huntMembers.map((member,index)=>({member,index})).filter(({member})=>inView(member.cell)).map(({member,index})=>{
@@ -1301,7 +1315,23 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  {[false,true].map(secured=>{const q=weatherStudyQuote(s.location,s.time,weatherHere.method,secured);return q.allowed&&<button key={String(secured)} data-weather-study-choice={secured?'secured':'plain'} type="button" style={{minHeight:36}} disabled={s.fatigue+q.fatigue>9||s.goods.thread<q.cost||Boolean(freight)} onClick={()=>send({type:'weather-study',cell,time:s.time,method:weatherHere.method,secured})}>{t(secured?['魔糸で測器を固定','Secure instrument with thread','まいとで どうぐを とめる']:['観察する','Observe','かんさつする'])} · {t(GOODS[q.good].name)} +{q.amount} · {q.hours}h · {t(['疲労','Fatigue','つかれ'])} +{q.fatigue}{secured?' · '+t(GOODS.thread.name)+' −1':''}</button>})}
  <small>{t(['観察は地域ごとに1日一度。強風や雨では固定すると疲労を減らせる。','One reading per region each day. Securing the instrument limits fatigue in adverse weather.','ちいきごとに 1にち 1かい。てんきが わるいときは どうぐを とめると つかれにくい。'])}</small>
  </section>}
+ {wildlife&&cell===wildlife.cell&&!route.length&&<section className="sa-panel" data-wildlife-panel={wildlife.stage} style={{display:'grid',gap:6,padding:12,marginTop:8,border:'1px solid #b9e4ae',background:'#203a34'}}>
+  <h3>{t(WILDLIFE_NAME)}</h3>
+  {wildlife.stage==='track'?<>
+   <p>{t(['野生の魔物の痕跡だ。追う先では攻撃せず、離れた位置から行動を観察しよう。','These are wild creature traces. Follow them and watch from a distance without attacking.','まものの あとだ。たどって すこし はなれた ばしょから かんさつしよう。'])}</p>
+   <button type="button" data-wildlife-track disabled={hourAt(s.time)>=22||Boolean(freight)} onClick={()=>send({type:'wildlife-track',time:s.time,cell})}>{t(['痕跡を調べる','Inspect traces','あとを しらべる'])} · 1h</button>
+  </>:<>
+   <strong>{t(FOES[wildlife.template].name)}</strong>
+   <img src={art(creatureArt(FOES[wildlife.template]))} alt="" style={{width:90,height:90,objectFit:'contain',justifySelf:'center'}}/>
+   <small>{t(wildlifeQuote(s.location,wildlife.day,s.time,'brief').behavior)}</small>
+   <small>{t(['活動時間','Active hours','かつどう じかん'])} · {t(wildlifeQuote(s.location,wildlife.day,s.time,'brief').activeHours)} · {t(wildlifeQuote(s.location,wildlife.day,s.time,'brief').active?['今は活動中','Active now','いまは かつどうちゅう']:['今は静かな時間','Quiet now','いまは しずかな じかん'])}</small>
+   {(['brief','patient'] as const).map(mode=>{const q=wildlifeQuote(s.location,wildlife.day,s.time,mode);return <button key={mode} type="button" data-wildlife-observe={mode} disabled={dayAt(s.time+q.hours)!==wildlife.day||s.fatigue+q.fatigue>9||Boolean(freight)} onClick={()=>send({type:'wildlife-observe',time:s.time,cell,mode})}>{t(mode==='brief'?['静かに見守る','Watch quietly','しずかに みる']:['じっくり観察','Observe patiently','じっくり みる'])} · {q.hours}h · {t(['疲労','Fatigue','つかれ'])} +{q.fatigue} · {t(['報告時','On report','ほうこくで'])} +{q.gold} G</button>})}
+  </>}
+  <small>{t(['今日中に観察を終える。完成した記録は別の日にも町の守り手へ提出できる。','Finish watching today. You can file a completed observation with the town keeper on a later day.','きょうじゅうに かんさつ。できた きろくは あとで ほうこくできる。'])}</small>
+ </section>}
  <div className="sa-inline sa-trail-destinations"> {weatherSites.map(v=><button key={v.method} type="button" data-weather-study-route={v.method} onClick={()=>{if(cell===v.cell)showTrailDetails(true);else walkTo(v.cell)}}>{t(WEATHER_STUDY_NAMES[v.method])} · {surfaceTrailPath(field,cell,v.cell,huntTiles).length}{t(['歩',' steps','ほ'])}</button>)}
+ {wildlife&&<button type="button" data-wildlife-route={wildlife.stage} onClick={()=>{if(cell===wildlife.cell)showTrailDetails(true);else walkTo(wildlife.cell)}}>{t(WILDLIFE_NAME)} · {t(wildlife.stage==='track'?['痕跡','Traces','あと']:['観察地点','Lookout','かんさつちてん'])} · {surfaceTrailPath(field,cell,wildlife.cell,huntTiles).length}{t(['歩',' steps','ほ'])}</button>}
+ {wildlifeLast?.observedAt!==undefined&&wildlifeLast.filedAt===undefined&&<small data-wildlife-ready>{t(['観察完了。','Watch complete. ','かんさつ おわり。'])} {t(townAt(wildlifeLast.place).name)} · {t(['町の守り手へ報告','Report to the keeper','まちの ひとに ほうこく'])}</small>}
  {weatherLast&&<small data-weather-study-record={weatherLast.method}>{t(WEATHER_STUDY_NAMES[weatherLast.method])} · {t(GOODS[weatherLast.good].name)} +{weatherLast.amount} · {t(['記録済み','Recorded','きろくずみ'])}</small>}
  {weatherLast&&<small>{t(['他の地域でも観測し、町の読師へ地方気象通信を届けよう。','Read the weather in another region, then bring the comparison to a town reader.','べつの ちいきでも てんきを しらべ、まちの ひとに とどけよう。'])}</small>}
  {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
@@ -2269,6 +2299,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                     'おきる じかんまで まつと あえます。',
                   ])}
             </blockquote>
+            {subject.role==='keeper'&&<WildlifeWatchPanel s={s} keeper={subject} t={t} send={send}/>}
             {subject.role==='reader'&&<WeatherBulletinPanel s={s} reader={subject} t={t} send={send}/>}
             <section className="sa-memory" data-resident-journal>
               <h3>{t(['日々のひとこま','Everyday moments','ひびの ひとこま'])} <small>{MOMENTS.filter(m=>Boolean(dailyMoments&momentBit(m))).length}/3</small></h3>

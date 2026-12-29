@@ -258,7 +258,7 @@ function batch(s){
  assert(step(after,{type:'ceramics-collect'})===after,'cannot collect twice');
  return after;
 }
-window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false)=>{
+window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contractMode=false)=>{
  const {s,cell}=prepCeramics();let n=go(s,{type:'fixture',cell,fixture:'ceramics'});n=batch(n);
  for(let i=0;i<70&&(n.stock.wood<4||n.stock.stone<6);i++)n=gather(n);
  n=approach(n,'1,0');while(n.stock.plank<3)n=go(n,{type:'make-planks'});
@@ -328,8 +328,8 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false)=>{
      // Legal medium-game checkpoint after parcel: grow another crop, replenish
      // cloudwater, craft boards and wait for the resident's free shift.
      let next=parcel;
-     for(let i=0;i<50&&(next.stock.stone<3||next.stock.wood<2||next.stock.grain<3||next.stock.seed<1);i++)next=gather(next);
-     next=approach(next,'1,0');while(next.stock.plank<2)next=go(next,{type:'make-planks'});
+     for(let i=0;i<50&&(next.stock.stone<3||next.stock.wood<(contractMode?4:2)||next.stock.grain<3||next.stock.seed<1);i++)next=gather(next);
+     next=approach(next,'1,0');while(next.stock.plank<(contractMode?4:2))next=go(next,{type:'make-planks'});
      next=approach(next,cell);
      if(next.cistern.stored<2){
        if(next.cistern.readyAt===undefined){next=waitFor(next,p=>p.cistern.lastDay!==islandDay(p));next=go(next,{type:'cistern-start'});}
@@ -343,10 +343,20 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false)=>{
      const ready=waitFor(started,p=>p.time>=p.orchard.nursery.readyAt),blocked=structuredClone(ready);blocked.stock.seed=stockLimitForTest(blocked);assert(step(blocked,{type:'nursery-collect'})===blocked,'capacity does not discard seeds');
      const received=go(ready,{type:'nursery-collect'});assert(received.stock.seed===ready.stock.seed+4&&received.orchard.nursery.collected===1&&step(received,{type:'nursery-collect'})===received,'exact once seed output');
      for(const mut of [x=>x.orchard.nursery.started++,x=>x.orchard.nursery.collected++,x=>x.cistern.stored++,x=>x.orchard.stored++]){const bad=structuredClone(received);mut(bad);assert(!validOneBlock(bad),'invalid nursery receipt or resource ledger accepted');}
+     if(contractMode){
+       let first=approach(received,site(received,'dock'));assert(!first.seedContract&&validOneBlock(first),'old v6 with nursery valid');const offered=go(first,{type:'seed-contract',region:'coast'});
+       assert(offered.seedContract.active==='coast'&&offered.seedContract.shipments===1&&offered.seedContract.completed===0&&offered.stock.seed===first.stock.seed-3&&offered.stock.plank===first.stock.plank-1&&offered.stock.grain===first.stock.grain,'no premature reward');
+       const later=waitFor(offered,p=>islandDay(p)>islandDay(offered));assert(step(offered,{type:'seed-contract',region:'coast'})===offered&&step(later,{type:'seed-contract',region:'coast'})===later,'daily and new batch gates');
+       let second=approach(later,orchard.cell);second=waitFor(second,p=>residentRoutine(p,'koharu')?.working&&p.residents.koharu.workDay!==islandDay(p));second=go(second,{type:'nursery-start',id:'koharu'});second=waitFor(second,p=>p.time>=p.orchard.nursery.readyAt);second=go(second,{type:'nursery-collect'});second=approach(second,site(second,'dock'));
+       assert(step(second,{type:'seed-contract',region:'grove'})===second,'cannot switch partner midway');
+       const full=structuredClone(second);full.stock.grain=stockLimitForTest(full);assert(step(full,{type:'seed-contract',region:'coast'})===full,'capacity stalls whole delivery and preserves contract');
+       const paid=go(second,{type:'seed-contract',region:'coast'});assert(paid.seedContract.completed===1&&paid.seedContract.shipments===2&&!paid.seedContract.active&&paid.stock.grain===second.stock.grain+8&&paid.stock.soil===second.stock.soil+4,'two real deliveries reward exactly once');
+       for(const mut of [x=>x.seedContract.shipments++,x=>x.seedContract.completed++,x=>x.seedContract.lastBatch++,x=>x.seedContract.lastRegion='invalid']){const bad=structuredClone(paid);mut(bad);assert(!validOneBlock(bad),'forged contract ledger');}
+     }
      assert(validOneBlock(parcel)&&!parcel.orchard.nursery,'old v6 accepted without nursery');
      localStorage.removeItem('learning_rogue_frontier_one_block_v1');assert(saveOneBlock(next,null)==='saved','legal developed nursery precursor');
    }
-   return {studio:orchard.cell,kitchen:site(b,'canteen'),inn:inn.cell,garden:'-1,0'};
+   return {studio:orchard.cell,kitchen:site(b,'canteen'),inn:inn.cell,garden:'-1,0',dock:site(b,'dock')};
  }
  let ui=pre;
  if(region==='alpine'){ui=surveyTrip(ui,0,'alpine');ui=approach(ui,inn.cell);ui=waitFor(ui,p=>p.time%24>=8&&p.time%24<11&&p.residents.koharu.workDay!==islandDay(p));}
@@ -385,7 +395,7 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const nurseryMode=process.env.NURSERY==='1',orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden}=await p.evaluate(({r,o,n})=>window.prepareBuild(r,o,n),{r:region,o:orchardMode,n:nurseryMode});
+  const region=width===390?'coast':width===844?'alpine':'grove';const contractMode=process.env.SEED_CONTRACT==='1',nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c})=>window.prepareBuild(r,o,n,c),{r:region,o:orchardMode,n:nurseryMode,c:contractMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
@@ -398,7 +408,7 @@ try{
       assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'HUD tab hit '+selector+' '+JSON.stringify(hit));
       await p.touchscreen.tap(hit.x,hit.y);await p.waitForFunction(sel=>document.querySelector(sel)?.getAttribute('aria-pressed')==='true',selector);return;
     }
-    if(nurseryMode&&selector.includes('nursery-')&&width<1200){
+    if(nurseryMode&&(selector.includes('nursery-')||selector.includes('seed-contract-send'))&&width<1200){
       await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
       const hit=await b.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y)),w:r.width,h:r.height};});
       assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'Nursery action hit '+selector+' '+JSON.stringify(hit));
@@ -419,13 +429,27 @@ try{
    await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');assert.equal(await p.locator('[data-ob-goal="42"]').getAttribute('data-done'),'true');await click('[data-ob-tab=actions]');await click('[data-ob-select="'+garden+'"]');if(await p.locator('[data-ob-action=approach]').count())await click('[data-ob-action=approach]');
    if(await p.locator('[data-ob-action=harvest]').count()){for(let i=0;i<6&&!(await p.locator('[data-ob-action=harvest]').isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');await click('[data-ob-action=harvest]');}
    const planting=await saved(p);await click('[data-ob-action=plant]');const planted=await saved(p);assert.equal(planted.stock.seed,planting.stock.seed-1);assert(planted.tiles[garden].readyAt>planted.time);
+   if(contractMode){
+     await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');await click('[data-ob-guide-go="43"]');const first=await saved(p);await click('[data-ob-seed-contract-send=coast]');const offered=await saved(p);
+     assert.equal(offered.stock.seed,first.stock.seed-3);assert.equal(offered.stock.plank,first.stock.plank-1);assert.equal(offered.stock.grain,first.stock.grain);assert.equal(offered.seedContract.active,'coast');assert.equal(offered.seedContract.shipments,1);assert(await p.locator('[data-ob-seed-contract-send=coast]').isDisabled());assert.equal(await p.locator('[data-ob-seed-contract-send=grove]').count(),0);
+     await p.locator('[data-ob-seed-contract]').scrollIntoViewIfNeeded();await shot('contract-first-'+width+'x'+height,p);
+     await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),offered);
+     await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');assert.equal(await p.locator('[data-ob-goal="43"]').getAttribute('data-done'),'true');await click('[data-ob-tab=actions]');
+   }
    await click('[data-ob-select="'+studio+'"]');if(await p.locator('[data-ob-action=approach]').count())await click('[data-ob-action=approach]');
    for(let i=0;i<24&&!(await p.locator('[data-ob-nursery-start=koharu]').isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');
    const dayTwo=await saved(p);assert(dayTwo.residents.koharu.workDay<Math.floor(dayTwo.time/24)+1);await click('[data-ob-nursery-start=koharu]');const secondPending=await saved(p);assert.equal(secondPending.orchard.nursery.started,2);assert.equal(secondPending.orchard.nursery.lastDay,Math.floor(dayTwo.time/24)+1);
    for(let i=0;i<6&&!(await p.locator('[data-ob-action=nursery-collect]').isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');
    const secondRipe=await saved(p);await click('[data-ob-action=nursery-collect]');const secondCollected=await saved(p);assert.equal(secondCollected.stock.seed,secondRipe.stock.seed+4);assert.equal(secondCollected.orchard.nursery.collected,2);
    await p.locator('[data-ob-nursery]').scrollIntoViewIfNeeded();await shot('nursery-second-day-'+width+'x'+height,p);
-   await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),secondCollected);assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);console.log('PASS resident nursery installation, inputs, two daily work shifts, timed save, exact seed collection, garden reuse',width,height,locale);await p.close();continue;
+   let final=secondCollected;
+   if(contractMode){
+     await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');await click('[data-ob-guide-go="44"]');const ready=await saved(p);assert(ready.seedContract.lastDay<Math.floor(ready.time/24)+1);await click('[data-ob-seed-contract-send=coast]');final=await saved(p);
+     assert.equal(final.stock.seed,ready.stock.seed-3);assert.equal(final.stock.plank,ready.stock.plank-1);assert.equal(final.stock.grain,ready.stock.grain+8);assert.equal(final.stock.soil,ready.stock.soil+4);assert.equal(final.seedContract.completed,1);assert.equal(final.seedContract.shipments,2);assert.equal(final.seedContract.active,undefined);assert(await p.locator('[data-ob-seed-contract-send=coast]').isDisabled());
+     await p.locator('[data-ob-seed-contract]').scrollIntoViewIfNeeded();await shot('contract-complete-'+width+'x'+height,p);
+     await click('[data-ob-tab=goals]');await click('[data-ob-guide-phase=settlement]');assert.equal(await p.locator('[data-ob-goal="44"]').getAttribute('data-done'),'true');
+   }
+   await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),final);assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);console.log('PASS resident nursery installation, inputs, two daily work shifts, timed save, exact seed collection, garden reuse'+(contractMode?' + two-shipment regional contract':''),width,height,locale);await p.close();continue;
   }
   if(orchardMode){
    const base=await saved(p);await click('[data-ob-action=orchard]');const constructed=await saved(p);assert.equal(constructed.stock.plank,base.stock.plank-4);assert.equal(constructed.stock.wood,base.stock.wood-3);assert.equal(constructed.stock.stone,base.stock.stone-2);assert.equal(constructed.stock.soil,base.stock.soil-2);

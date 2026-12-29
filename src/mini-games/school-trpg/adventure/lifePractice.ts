@@ -3,7 +3,7 @@ import type { Adventure, LifeActivity } from './state';
 import { dayAt } from './world';
 
 export const LIFE_PRACTICE_GOAL=3;
-export type PracticeActivity=LifeActivity | 'cook' | 'craft' | 'merchant' | 'farmer';
+export type PracticeActivity=LifeActivity | 'cook' | 'craft' | 'merchant' | 'farmer' | 'poultry' | 'beekeeper';
 export const LIFE_PRACTICE:Record<PracticeActivity,{name:Text;reward:Text;requirement?:Text}>={
  work:{name:['仕事','Work','しごと'],reward:['成功した仕事の報酬 +2 G','Successful shifts pay +2 G','せいこうで ほうしゅう +2 G']},
  gather:{name:['資材採集','Gathering','しざいあつめ'],reward:['成功した採集の主資材 +1','Successful gathering yields +1 main material','せいこうで しざい +1']},
@@ -15,6 +15,8 @@ export const LIFE_PRACTICE:Record<PracticeActivity,{name:Text;reward:Text;requir
  craft:{name:['職人','Artisan','しょくにん'],reward:['自分で道具・装備を製作すると経験＋2（委任は対象外）','Personally crafting supplies or gear earns +2 XP (not delegated work)','じぶんで どうぐ・そうびを つくると けいけん＋2（いにんは たいしょうがい）']},
  merchant:{name:['商人','Merchant','しょうにん'],requirement:['別々の3日に自分で市場・露店販売（納品・委任は対象外）','Sell goods yourself at a market or stall on three separate days (not deliveries or delegated sales)','べつべつの3にちに じぶんで いちば・ろてんで うる（はいたつ・いにんは のぞく）'],reward:['翌日以降、毎日の初売却で経験＋2（価格は変わらない）','From the next day, the first personal sale each day grants +2 XP (prices unchanged)','よくじつから、1にちの はじめの うりかいで けいけん＋2（ねだんは おなじ）']},
  farmer:{name:['農家','Farmer','のうか'],requirement:['別々の3日に自分で熟した畑や作物を収穫（委任は対象外）','Harvest mature garden plots or crops yourself on three separate days (not delegated work)','べつべつの3にちに じぶんで そだった はたけや さくもつを しゅうかく（いにんは のぞく）'],reward:['翌日以降、毎日の初収穫で穀物または主作物＋1','From the next day, the first personal harvest each day yields +1 grain or crop','よくじつから、1にちの はじめの しゅうかくで こくもつ または さくもつ＋1']},
+ poultry:{name:['養鶏家','Poultry keeper','ようけいか'],requirement:['別々の3日に自分で鶏の卵を集める（委任は対象外）','Collect eggs from your own hens on three separate days (not delegated work)','べつべつの3にちに じぶんで にわとりの たまごを あつめる（いにんは のぞく）'],reward:['翌日以降、毎日の初卵集めで卵＋1','From the next day, the first personal egg collection each day yields +1 egg','よくじつから、1にちの はじめの たまごあつめで たまご＋1']},
+ beekeeper:{name:['養蜂家','Beekeeper','ようほうか'],requirement:['別々の3日に自分で蜂蜜を収穫（委任は対象外）','Harvest honey yourself on three separate days (not delegated work)','べつべつの3にちに じぶんで はちみつを とる（いにんは のぞく）'],reward:['翌日以降、毎日の初蜂蜜収穫で蜂蜜＋1','From the next day, the first personal honey harvest each day yields +1 honey','よくじつから、1にちの はじめの はちみつとりで はちみつ＋1']},
  performance:{name:['演奏','Performance','えんそう'],reward:['成功した演奏の報酬 +2 G','Successful performances pay +2 G','せいこうで ほうしゅう +2 G']},
 };
 export type LifePractice=Partial<Record<PracticeActivity,{days:number;lastDay:number}>>;
@@ -29,11 +31,15 @@ export function earnLifePractice(s:Adventure,id:PracticeActivity,day:number){
 }
 // Once mastered, consume one bonus per new calendar day. Keeping the
 // last used day in the existing record makes reloads and multiple plots safe.
-export function dailyPracticeBonusReady(s:Adventure,id:'merchant'|'farmer',day=dayAt(s.time)){
+export type DailyPracticeActivity='merchant'|'farmer'|'poultry'|'beekeeper';
+export function isDailyPractice(id:PracticeActivity):id is DailyPracticeActivity{
+ return id==='merchant'||id==='farmer'||id==='poultry'||id==='beekeeper';
+}
+export function dailyPracticeBonusReady(s:Adventure,id:DailyPracticeActivity,day=dayAt(s.time)){
  const record=s.lifePractice?.[id];
  return Boolean(record&&record.days===LIFE_PRACTICE_GOAL&&record.lastDay<day);
 }
-export function consumeDailyPracticeBonus(s:Adventure,id:'merchant'|'farmer',day:number){
+export function consumeDailyPracticeBonus(s:Adventure,id:DailyPracticeActivity,day:number){
  if(!dailyPracticeBonusReady(s,id,day))return false;
  s.lifePractice![id]!.lastDay=day;
  return true;

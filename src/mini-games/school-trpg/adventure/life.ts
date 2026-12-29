@@ -1047,11 +1047,12 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(action.mode!=='collect'||!h.cycle||s.time<h.cycle.ready)return false;
       const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
       if(action.worker!==undefined&&(!worker||s.gold<1))return false;
-      const eggs=h.cycle.eggs;delete h.cycle;s.goods.egg+=eggs;
+      const practiceDay=dayAt(s.time),bonus=action.worker===undefined&&consumeDailyPracticeBonus(s,'poultry',practiceDay);
+      const eggs=h.cycle.eggs+Number(bonus);delete h.cycle;s.goods.egg+=eggs;
       recordFacility(s,'livestock',eggs,0,!!worker);
       if(worker){s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);
         note(s,[worker.name[0]+'が卵を'+eggs+'個集めた。−1 G',worker.name[1]+' collected '+eggs+' eggs. −1 G'],'good');}
-      else{advance(s,1);awardExperience(s,3);note(s,['卵を'+eggs+'個集めた。','Collected '+eggs+' eggs.'],'good');}
+      else{recordLifePractice(s,'poultry',practiceDay);if(bonus)note(s,['養鶏家の熟練：今日の初卵集めで卵＋1。','Poultry mastery: +1 egg for today’s first collection.','ようけいかの じゅくれん：きょうの はじめの たまごあつめで たまご＋1。'],'good');advance(s,1);awardExperience(s,3);note(s,['卵を'+eggs+'個集めた。','Collected '+eggs+' eggs.'],'good');}
       return true;
     }
     case 'apiary': {
@@ -1068,7 +1069,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(action.mode!=='collect'||!home.apiary||action.cycle!==home.apiary.started||s.time<home.apiary.ready)return false;
       const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
       if(action.worker!==undefined&&(!worker||s.gold<1))return false;
-      const amount=home.apiary.yield;
+      const practiceDay=dayAt(s.time),bonus=action.worker===undefined&&consumeDailyPracticeBonus(s,'beekeeper',practiceDay);
+      const amount=home.apiary.yield+Number(bonus);
       delete home.apiary;
       s.goods.honey+=amount;
       recordFacility(s,'apiary',amount,0,!!worker);
@@ -1076,6 +1078,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);
         note(s,[worker.name[0]+'が蜂蜜を'+amount+'個収穫した。−1 G',worker.name[1]+' harvested '+amount+' honey. −1 G'],'good');
       }else{
+        recordLifePractice(s,'beekeeper',practiceDay);if(bonus)note(s,['養蜂家の熟練：今日の初蜂蜜収穫で蜂蜜＋1。','Beekeeper mastery: +1 honey for today’s first harvest.','ようほうかの じゅくれん：きょうの はじめの はちみつとりで はちみつ＋1。'],'good');
         advance(s,1);awardExperience(s,3);
         note(s,['蜂蜜を'+amount+'個収穫した。','You harvested '+amount+' honey.'],'good');
       }

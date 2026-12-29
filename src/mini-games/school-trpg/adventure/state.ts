@@ -372,6 +372,7 @@ export type Action =
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
   | import('./expeditionRegions').RegionAction
+  | import('./wildlifeWatch').WildlifeAction
   | import('./weatherBulletin').BulletinAction
   | import('./weatherStudy').WeatherStudyAction
   | import('./riverCrossing').RiverAction

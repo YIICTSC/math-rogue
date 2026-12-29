@@ -15,6 +15,7 @@ import {marketPrice,stallMarket} from './life';
 import {henFacilities,henComfort,henPlan,validHens} from './livestock';
 import {SCHOOL_ADVENTURE_SAVE_KEY as KEY} from '../schoolTrpgSave';
 import {mealEffect} from './provisions';
+import {lifePracticeCount,dailyPracticeBonusReady,validLifePractice} from './lifePractice';
 const root=createRoot(document.querySelector('main'));
 function check(v,message){if(!v)throw Error(message)}
 function fixture(id,two=true){
@@ -81,13 +82,54 @@ let solo=fixture('single',false).s;solo=play(solo,act(solo,'adopt'));check(play(
 solo=play(solo,act(solo,'feed'));check(home(solo).hens.cycle.eggs===2,'one hen plus comfort bonus');
 solo={...solo,time:home(solo).hens.cycle.ready};const self=play(solo,act(solo,'collect'));
 check(self.goods.egg===2&&self.time===solo.time+1&&self.xp===solo.xp+3,'manual collection');
+
+{
+ let m=fixture('poultry-practice',false).s;m=play(m,act(m,'adopt'));
+ m.goods.ration=30;m.goods.grain=30;m.goods.seed=30;
+ m.lifePractice={work:{days:1,lastDay:1}};
+ for(let round=0;round<4;round++){
+  // Build a genuine cycle, then use the actual scheduled maturity time.
+  const prior=m;
+  m=play(m,act(m,'feed'));
+  check(m!==prior,'cycle starts');
+  const mature=home(m).hens.cycle;const expected=mature.eggs;
+  check(play(m,act(m,'collect'))===m,'premature collection rejected');
+  m.time=mature.ready+(14-mature.ready%24+24)%24;m.lastMealAt=m.time;
+  const copy=structuredClone(m);
+  const p=residentsAt(copy.location).find(r=>residentRoutine(r,copy.time).working);check(p,'working collector');
+  copy.friends[p.id]={resident:p,trust:4,offeredDay:0,visitedDay:0};
+  const hired=play(copy,act(copy,'collect',p.id));
+  check(hired!==copy&&hired.goods.egg-copy.goods.egg===expected&&hired.gold===copy.gold-1&&hired.xp===copy.xp,'delegated output and fee unchanged');
+  check(lifePracticeCount(hired,'poultry')===round&&JSON.stringify(hired.lifePractice)===JSON.stringify(copy.lifePractice),'delegated no credit or daily consumption');
+  const ready=structuredClone(m),priorStock=m.goods.egg;
+  const quote=act(m,'collect');m=play(m,quote);
+  check(m.goods.egg-priorStock===expected+Number(round===3),'real daily output '+round);
+  check(lifePracticeCount(m,'poultry')===Math.min(round+1,3),'distinct days practice');
+  check(play(m,quote)===m,'stale collection rejected');
+  check(m.facilityLedger[addressKey(m.location)].livestock.units===m.goods.egg,'mastery included in actual ledger');
+  if(round===3){
+   // Another mature owned cycle (e.g., a different town) on the same day cannot claim a second bonus.
+   const same={...ready,lifePractice:structuredClone(m.lifePractice)};
+   const repeat=play(same,act(same,'collect'));
+   check(repeat.goods.egg-same.goods.egg===expected,'same day no repeated bonus');
+  }
+  // Separate collection days even under short summer cycles.
+  if(round<3){m.time+=24;m.lastMealAt=m.time;}
+ }
+ check(validLifePractice(m.lifePractice,m.time)&&!validLifePractice({poultry:{days:4,lastDay:1}},m.time),'save guards');
+ check(saveAdventure(m,null)==='saved','new skill save');
+ const back=loadAdventures().find(x=>x.id===m.id);check(back&&lifePracticeCount(back,'poultry')===3&&!dailyPracticeBonusReady(back,'poultry')&&back.lifePractice.work.days===1,'reload preserves old and new, daily claim');
+}
 localStorage.removeItem(KEY);
 let current=fixture('hen-ui').s;
-const send=action=>{current=play(current,action);render()};
-function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[0]} send={send}/>)}
-window.model=()=>({state:home(current).hens??null,time:current.time,stock:current.goods.egg,ledger:current.facilityLedger,grain:current.goods.grain});
-window.wait=()=>{while(current.time<home(current).hens.cycle.ready)current=play(current,{type:'rest',rest:'home'});render()};
-window.saveReload=()=>{const code=saveAdventure(current,null);check(code==='saved','UI save');current=loadAdventures().find(x=>x.id===current.id);render()};
+let lang=0;const send=action=>{current=play(current,action);render()};
+function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[lang]??v[0]} send={send}/>)}
+window.model=()=>({practice:lifePracticeCount(current,'poultry'),daily:dailyPracticeBonusReady(current,'poultry'),state:home(current).hens??null,time:current.time,stock:current.goods.egg,ledger:current.facilityLedger,grain:current.goods.grain});
+const rest=()=>{const meal=play(current,{type:'use',good:'ration'});if(meal!==current)current=meal;const before=current;current=play(current,{type:'rest',rest:'home'});check(current!==before,'rest advances')};
+window.wait=()=>{while(current.time<home(current).hens.cycle.ready)rest();render()};
+window.nextDay=()=>{const day=dayAt(current.time);while(dayAt(current.time)===day)rest();render()};
+window.lang=n=>{lang=n;render()};
+window.saveReload=()=>{const code=saveAdventure(current,loadAdventures().find(x=>x.id===current.id)?.revision??null);check(code==='saved','UI save');current=loadAdventures().find(x=>x.id===current.id);render()};
 render();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
@@ -119,8 +161,33 @@ try{
  await p.locator('[data-hen-collect]').tap();
  const collected=await p.evaluate(()=>window.model());
  assert.equal(collected.stock,3);assert.equal(collected.state.cycle,undefined);
+ assert.equal(collected.practice,1);
+ let finalStock=collected.stock;
+ for(let round=2;round<=4;round++){
+  await p.evaluate(()=>window.nextDay());
+  await p.locator('[data-hen-feed]').tap();
+  assert.equal(await p.locator('[data-hen-collect]').isDisabled(),true);
+  await p.evaluate(()=>window.wait());
+  const ready=await p.evaluate(()=>window.model());
+  const expected=ready.state.cycle.eggs+Number(round===4);
+  assert.match(await p.locator('[data-hen-collect]').innerText(),new RegExp('×'+expected));
+  await p.locator('[data-hen-collect]').tap();
+  const after=await p.evaluate(()=>window.model());
+  assert.equal(after.stock-ready.stock,expected);
+  assert.equal(after.practice,Math.min(round,3));
+  finalStock=after.stock;
+ }
+ await p.evaluate(()=>window.saveReload());
+ assert.equal((await p.evaluate(()=>window.model())).daily,false);
+ const practice=p.locator('[data-production-practice="poultry"]');
+ assert.match(await practice.innerText(),/3\/3/);
+ if(process.env.SHOTS)await practice.screenshot({path:process.env.SHOTS+'/poultry-mastery-'+width+'.jpg',type:'jpeg'});
+ await p.evaluate(()=>window.lang(1));assert.match(await practice.innerText(),/Poultry keeper/);
+ await p.evaluate(()=>window.lang(2));assert.match(await practice.innerText(),/ようけいか/);
+ await p.evaluate(()=>window.lang(0));
+
  await p.locator('[data-sell-egg]').tap();
- assert.equal((await p.evaluate(()=>window.model())).stock,2);
+ assert.equal((await p.evaluate(()=>window.model())).stock,finalStock-1);
  await p.locator('[data-facility-ledger] > summary').tap();
  assert.equal(await p.locator('[data-ledger-facility=livestock]').count(),1);
  assert.equal(await p.locator('[data-ledger-facility=stall]').count(),1);

@@ -359,6 +359,9 @@ jobs:
           echo "::group::NURSERY=1 node scripts/test-frontier-one-block-guesthouse.mjs"
           NURSERY=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
+          echo "::group::SEED_CONTRACT=1 node scripts/test-frontier-one-block-guesthouse.mjs"
+          SEED_CONTRACT=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
           check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
@@ -609,6 +612,9 @@ jobs:
           echo "::group::node scripts/test-frontier-weather-bulletin.mjs"
           check_regression node scripts/test-frontier-weather-bulletin.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-wildlife-watch.mjs"
+          check_regression node scripts/test-frontier-wildlife-watch.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-wishes.mjs"
           check_regression node scripts/test-frontier-resident-wishes.mjs
           echo "::endgroup::"
@@ -660,6 +666,9 @@ jobs:
           }
           echo "::group::node scripts/test-frontier-city-layout.mjs"
           check_regression node scripts/test-frontier-city-layout.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-city-labels.mjs"
+          check_regression node scripts/test-frontier-city-labels.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-architecture.mjs"
           check_regression node scripts/test-frontier-city-architecture.mjs

@@ -7,6 +7,7 @@ import type {Local} from './ui';
 import type {townDistricts} from './TownDistrictView';
 import {QuarterResidentSvg} from './quarterActors';
 import {FieldPad} from './FieldPad';
+import {CityMapLabels,type CityMapLabel} from './CityMapLabels';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
 import {CITY_EXTENT,cityDistance,cityEntryGate,cityLayout,cityRoute} from './cityLayout';
 import {QuarterMaterialDefs} from './QuarterMaterials';
@@ -56,6 +57,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const view=overview?'-900 -554 1800 1080':[gx(pos)-342,gy(pos)-225,684,420].join(' ');
  function can(d:number){return passable(atOffset(pos,d))}
  function move(d:number){if(can(d)){turn(quarterHeroFacing(d));setPos(atOffset(pos,d))}}
+ const labels:CityMapLabel[]=destinations.map(a=>{
+  const distance=cityDistance(a.point,pos),isGate=a.id.startsWith('gate-'),accent=gate?.id===a.id||near&&a.id===nearest.id;
+  return {id:a.id,title:a.title,x:gx(a.point),y:gy(a.point)-(isGate?80:a.id==='square'?56:a.id.startsWith('site-')?108:86),groundY:gy(a.point),priority:a.id===destination?3:accent?2:0,distance,accent:accent||a.id===destination};
+ });
  const siteAt=new Map(sites.flatMap(site=>site.footprint.map(p=>[pointKey(p),site] as const)));
  const actorTile=new Map(sites.map(site=>[pointKey(site.door),site]));
  return <div data-city-field="" data-city-at-gate={gate?.direction} className="sa-city-field">
@@ -89,21 +94,18 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
       {cottage&&<CityBuilding prefix={prefix} map={map} p={p} site={cottage} night={night}/>}
       {decoration&&<CityProp id={decoration.id} size={decoration.size} offsetX={decoration.x} offsetY={decoration.y}/>}
       {actor?.group?.people.filter(person=>person.available&&roster.some(p=>p.resident.id===person.resident.id&&p.place===actor.id&&!isCityVenue(actor.id))).map((npc,i)=><g key={npc.resident.id} transform={`translate(${i%2?20:-20} ${Math.floor(i/2)*12-4})`} data-city-resident={npc.resident.id}><QuarterResidentSvg role={npc.resident.role} direction={1} carrier={49}/></g>)}
-      {gates.filter(g=>pointKey(g.point)===pointKey(p)).map(g=><g key={g.id} data-city-gate={g.direction} pointerEvents="none"><path d="M-28 4V-64H28V4" fill="none" stroke="#4b3a2e" strokeWidth={12}/><path d="M-28 4V-64H28V4" fill="none" stroke="#c2a374" strokeWidth={7}/><path d="M-35 -64H35" stroke="#765546" strokeWidth={8}/><rect x={-43} y={-86} width={86} height={20} rx={6} fill="#253e3b" stroke="#ffe6b2"/><text y={-72} textAnchor="middle" fontSize={12} fill="#fff4d2">{g.title}</text></g>)}
+      {gates.filter(g=>pointKey(g.point)===pointKey(p)).map(g=><g key={g.id} data-city-gate={g.direction} pointerEvents="none"><path d="M-28 4V-64H28V4" fill="none" stroke="#4b3a2e" strokeWidth={12}/><path d="M-28 4V-64H28V4" fill="none" stroke="#c2a374" strokeWidth={7}/><path d="M-35 -64H35" stroke="#765546" strokeWidth={8}/></g>)}
       {player&&<g><ellipse rx={18} ry={8} fill="#fff1a9" stroke="#29443a" strokeWidth={2}/><svg x={-35} y={-65} width={70} height={70} viewBox={quarterHeroFrame(face)} data-city-hero-face={face} overflow="hidden"><image width={2} height={2} href={assetUrl(base+s.character.portrait+'.webp')}/></svg></g>}
      </g>
     })}
-    {sites.map(a=><g key={a.id} transform={'translate('+gx(a.point)+' '+(gy(a.point)-(a.id==='square'?78:122))+')'} opacity={overview||Math.abs(gx(a.point)-gx(pos))<320&&Math.abs(gy(a.point)-gy(pos))<185?1:0}>
-     <rect x={-79} y={-18} width={158} height={28} rx={7} fill={near&&a.id===nearest.id?'#785218':'#17343d'} stroke="#f0d69d"/>
-     <text textAnchor="middle" y={1} fontSize={Math.min(16,146/Math.max(1,a.title.replace(/[ -~]/g,'').length+(a.title.match(/[ -~]/g)?.length??0)*.54))} fill="#fff4d8">{a.title}</text>
-    </g>)}
    </svg>
+   <CityMapLabels labels={labels} view={view} overview={overview}/>
   </div>
   <div className="sa-city-controls">
    <FieldPad tag="city-step" t={t} can={can} move={move}/>
    <div className="sa-city-guide" aria-live="polite">
-    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
-    {goal&&<small data-city-route={route.length-1}>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</small>}
+    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} title={goal?.title} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+    {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
     {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
      {nearest.id===CITY_HOME_ID?<button type="button" data-city-land-enter="" className="sa-primary" onClick={home}>{t(owned?['自宅を建築・編集','Build / edit home','いえを つくる']:['土地の利権を見る','View land rights','とちの りけんを みる'])}{!owned&&' · '+cityLandPrice(s)+' G'}</button>:schedule&&isCityVenue(nearest.id)?<>

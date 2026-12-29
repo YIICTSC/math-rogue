@@ -108,6 +108,15 @@ check(ledger(moved,other).stall.gross===regionPrice&&JSON.stringify(ledger(moved
 check(validFacilityLedger(moved.facilityLedger,moved.knownTowns),'valid two-town ledger');
 check(!validFacilityLedger({wrong:ledger(moved,key)},moved.knownTowns),'unknown address rejected');
 check(!validFacilityLedger({[key]:{stall:{jobs:1,units:1,gross:5,delegated:1,fees:0}}},moved.knownTowns),'inconsistent commission rejected');
+// Mastery changes only physical production caps for personal harvests, never commissions.
+for(const [category,skill,base] of [['crops','farmer',6],['apiary','beekeeper',2],['livestock','poultry',3]]){
+ const practice={[skill]:{days:3,lastDay:3}};
+ const row={jobs:2,units:2*base+1,gross:0,delegated:1,fees:1};
+ check(!validFacilityLedger({[key]:{[category]:row}},moved.knownTowns),'old unmastered max remains '+category);
+ check(validFacilityLedger({[key]:{[category]:row}},moved.knownTowns,practice),'legitimate personal mastery output '+category);
+ check(!validFacilityLedger({[key]:{[category]:{...row,units:row.units+1}}},moved.knownTowns,practice),'delegated extra rejected '+category);
+}
+
 check(saveAdventure({...moved,facilityLedger:{[other]:{stall:{jobs:1,units:1,gross:-1,fees:0,delegated:0}}}},reload.revision)==='unavailable','invalid save rejected');
 check(saveAdventure(moved,reload.revision)==='saved','two-town save');
 check(JSON.stringify(loadAdventures().find(a=>a.id===original.id).facilityLedger)===JSON.stringify(moved.facilityLedger),'two-town reload');

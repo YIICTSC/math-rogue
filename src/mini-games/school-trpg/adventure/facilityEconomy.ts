@@ -4,6 +4,7 @@ import {addressKey} from './world';
 import type {Address} from './world';
 import type {Adventure} from './state';
 import type {Text} from './content';
+import type {LifePractice} from './lifePractice';
 
 export const FACILITIES=['stall','delivery','harvest','workshop','apiary','livestock','artisan','crops','festival'] as const;
 export type Facility=typeof FACILITIES[number];
@@ -41,7 +42,7 @@ export function recordFacility(s:Adventure,facility:Facility,units:number,gross:
 }
 // Optional additive save data. The address must be a real previously visited town,
 // and the totals must agree with the number of successful actions/1 G commissions.
-export function validFacilityLedger(value:unknown,known:Record<string,Address>){
+export function validFacilityLedger(value:unknown,known:Record<string,Address>,practice?:LifePractice){
  if(value===undefined)return true;
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const integer=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
@@ -54,11 +55,13 @@ export function validFacilityLedger(value:unknown,known:Record<string,Address>){
    const r=row as FacilityAccount;
    if(![r.jobs,r.units,r.gross,r.fees,r.delegated].every(integer)||r.jobs===0||r.units<r.jobs||r.delegated>r.jobs||r.fees!==r.delegated)return false;
    if(category==='festival')return r.units===r.jobs*3&&r.gross>=r.units&&r.delegated===0;
-   if(category==='crops')return r.gross===0&&r.units<=r.jobs*6;
+   // Mastery can add one physical output only to a personally performed job.
+   // Preserve strict legacy bounds for unmastered/absent practice records.
+   if(category==='crops')return r.gross===0&&r.units<=r.jobs*6+Number(practice?.farmer?.days===3)*(r.jobs-r.delegated);
    if(category==='artisan')return r.units===r.jobs&&r.gross>=r.units;
    if(category==='stall')return r.units===r.jobs&&r.gross>=r.units;
    if(category==='delivery')return r.units<=2*r.jobs&&r.gross>=r.units;
-   if(category==='apiary'||category==='livestock')return r.gross===0&&r.units<=r.jobs*(category==='apiary'?2:3);
+   if(category==='apiary'||category==='livestock')return r.gross===0&&r.units<=r.jobs*(category==='apiary'?2:3)+Number(practice?.[category==='apiary'?'beekeeper':'poultry']?.days===3)*(r.jobs-r.delegated);
    return r.gross===0;
   });
  });

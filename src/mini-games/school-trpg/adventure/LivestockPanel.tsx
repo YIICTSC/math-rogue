@@ -1,3 +1,4 @@
+import {dailyPracticeBonusReady,lifePracticeCount,lifePracticeMastered,LIFE_PRACTICE,LIFE_PRACTICE_GOAL} from './lifePractice';
 import {HenPortrait} from './HenVisual';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {seasonAt} from './journeyContent';
@@ -17,6 +18,7 @@ export function LivestockPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;
  return <details data-livestock="" style={{flexBasis:'100%',minWidth:0}}>
  <summary>{t(['庭の養鶏','Garden hens','にわの ようけい'])} · {t(['鶏','Hens','にわとり'])} {count} · {t(['卵','Eggs','たまご'])} {s.goods.egg} {ready?' · ✓':remaining?' · '+remaining+'h':''}</summary>
  <div style={{display:'grid',gap:8,paddingBlock:7}}>
+ <div data-production-practice="poultry" className="sa-hint"><strong>{t(LIFE_PRACTICE.poultry.name)} · {lifePracticeCount(s,'poultry')}/{LIFE_PRACTICE_GOAL}</strong><br/><small>{t(LIFE_PRACTICE.poultry.requirement!)}</small><br/><small>{t(LIFE_PRACTICE.poultry.reward)}{lifePracticeMastered(s,'poultry')&&<> · {t(dailyPracticeBonusReady(s,'poultry')?['今日受取可','Bonus ready today','きょう うけとれる']:['今日は追加報酬なし','No more bonus today','きょうは ついか なし'])}</>}</small></div>
  <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',background:'#263e37',border:'1px solid #63836b',borderRadius:8,padding:10}}>
   <div style={{display:'flex',gap:2}}>{Array.from({length:count},(_,i)=><HenPortrait key={i} i={i}/>)}</div>
   <div style={{flex:'1 1 125px',minWidth:0}}>
@@ -32,7 +34,7 @@ export function LivestockPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;
  {h&&plan&&<>
  <small>{t(seasonAt(s.time).name)} · {t(['世話後の次回産卵','Next laying cycle after care','せわの あとの つぎの たまご'])} {plan.hours}h · ×{plan.eggs}</small>
  {h.cycle?<><div data-hen-progress="" style={{display:'grid',gap:4}}><strong>{t(['今回の卵','Current clutch','いまの たまご'])} ×{h.cycle.eggs} · {ready?t(['集められます','Ready','とれるよ']):remaining+'h'}</strong><progress max={h.cycle.ready-h.cared} value={Math.min(h.cycle.ready-h.cared,s.time-h.cared)} style={{width:'100%'}}/></div>
- <button type="button" data-hen-collect="" disabled={!enabled||!ready} onClick={()=>action('collect')}>{t(['卵を集める','Collect eggs','たまごを あつめる'])} ×{h.cycle.eggs} · 1h · +3 XP</button>
+ <button type="button" data-hen-collect="" disabled={!enabled||!ready} onClick={()=>action('collect')}>{t(['卵を集める','Collect eggs','たまごを あつめる'])} ×{h.cycle.eggs+Number(dailyPracticeBonusReady(s,'poultry'))} · 1h · +3 XP</button>
  {ready&&enabled&&<details><summary>{t(['卵集めを頼む','Ask a friend to collect','ともだちに たのむ'])} · 1 G · 0h</summary><small>{t(['勤務中の友達は全施設の委任を合わせて1日1回。経験値は得ません。','Each on-duty friend can take one shared facility job per day. No XP from delegation.','ともだちひとり せわを たのめるのは いちにち いっかい。けいけんちは ふえないよ。'])}</small>
  {courierShifts(s).map(({person,time})=><button key={person.id} type="button" data-hen-worker={person.id} disabled={time!==s.time||s.gold<1} onClick={()=>action('collect',person.id)}>{t(person.name)} · {time===s.time?'1 G':'+'+(time-s.time)+'h'}</button>)}</details>}</>:
  <button type="button" data-hen-feed="" disabled={!enabled||s.goods.grain<count} onClick={()=>action('feed')}>{t(['エサを与えて巣を整える','Feed and tidy nests','えさを あげて すを ととのえる'])} · {t(['穀物','Grain','こくもつ'])} ×{count} ({s.goods.grain}) · 1h</button>}

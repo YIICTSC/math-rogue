@@ -15,6 +15,7 @@ import {marketPrice,stallMarket,supplyOrder} from './life';
 import {apiaryFacilities,apiaryPlan,validApiary} from './apiary';
 import {SCHOOL_ADVENTURE_SAVE_KEY as KEY} from '../schoolTrpgSave';
 import {mealEffect} from './provisions';
+import {lifePracticeCount,dailyPracticeBonusReady,validLifePractice} from './lifePractice';
 const root=createRoot(document.querySelector('main'));
 function check(v,message){if(!v)throw Error(message)}
 function fixture(id,flowers=true){
@@ -74,13 +75,54 @@ s=play(result,tend(result));check(s!==result&&play(s,workerQuote)===s,'old quote
 const traveler=play(s,{type:'travel',direction:1});check(addressKey(traveler.location)!==key&&traveler.workshop[key].apiary.started===home(s).apiary.started&&play(traveler,collect(s))===traveler,'travel preserves cycle and rejects wrong town collect');
 const solo=fixture('single',false).s;let plain=play(solo,tend(solo));check(home(plain).apiary.yield===1,'no flowers yields one');plain={...plain,time:home(plain).apiary.ready};const self=play(plain,collect(plain));
 check(self.goods.honey===1&&self.time===plain.time+1&&self.xp===plain.xp+3,'manual collect gets XP/time');
+
+{
+ let m=fixture('beekeeper-practice',false).s;
+ m.goods.ration=30;m.goods.grain=30;m.goods.seed=30;
+ m.lifePractice={work:{days:1,lastDay:1}};
+ for(let round=0;round<4;round++){
+  // Build a genuine cycle, then use the actual scheduled maturity time.
+  const prior=m;
+  m=play(m,tend(m));
+  check(m!==prior,'cycle starts');
+  const mature=home(m).apiary;const expected=mature.yield;
+  check(play(m,collect(m))===m,'premature collection rejected');
+  m.time=mature.ready+(14-mature.ready%24+24)%24;m.lastMealAt=m.time;
+  const copy=structuredClone(m);
+  const p=residentsAt(copy.location).find(r=>residentRoutine(r,copy.time).working);check(p,'working collector');
+  copy.friends[p.id]={resident:p,trust:4,offeredDay:0,visitedDay:0};
+  const hired=play(copy,collect(copy,p.id));
+  check(hired!==copy&&hired.goods.honey-copy.goods.honey===expected&&hired.gold===copy.gold-1&&hired.xp===copy.xp,'delegated output and fee unchanged');
+  check(lifePracticeCount(hired,'beekeeper')===round&&JSON.stringify(hired.lifePractice)===JSON.stringify(copy.lifePractice),'delegated no credit or daily consumption');
+  const ready=structuredClone(m),priorStock=m.goods.honey;
+  const quote=collect(m);m=play(m,quote);
+  check(m.goods.honey-priorStock===expected+Number(round===3),'real daily output '+round);
+  check(lifePracticeCount(m,'beekeeper')===Math.min(round+1,3),'distinct days practice');
+  check(play(m,quote)===m,'stale collection rejected');
+  check(m.facilityLedger[addressKey(m.location)].apiary.units===m.goods.honey,'mastery included in actual ledger');
+  if(round===3){
+   // Another mature owned cycle (e.g., a different town) on the same day cannot claim a second bonus.
+   const same={...ready,lifePractice:structuredClone(m.lifePractice)};
+   const repeat=play(same,collect(same));
+   check(repeat.goods.honey-same.goods.honey===expected,'same day no repeated bonus');
+  }
+  // Separate collection days even under short summer cycles.
+  if(round<3){m.time+=24;m.lastMealAt=m.time;}
+ }
+ check(validLifePractice(m.lifePractice,m.time)&&!validLifePractice({beekeeper:{days:4,lastDay:1}},m.time),'save guards');
+ check(saveAdventure(m,null)==='saved','new skill save');
+ const back=loadAdventures().find(x=>x.id===m.id);check(back&&lifePracticeCount(back,'beekeeper')===3&&!dailyPracticeBonusReady(back,'beekeeper')&&back.lifePractice.work.days===1,'reload preserves old and new, daily claim');
+}
 localStorage.removeItem(KEY);
 let current=fixture('apiary-ui').s;
-const send=action=>{current=play(current,action);render()};
-function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[0]} send={send}/>)}
-window.model=()=>({state:home(current).apiary??null,time:current.time,stock:current.goods.honey,ledger:current.facilityLedger,seed:current.goods.seed});
-window.wait=()=>{while(current.time<home(current).apiary.ready)current=play(current,{type:'rest',rest:'home'});render()};
-window.saveReload=()=>{const code=saveAdventure(current,null);check(code==='saved','UI save');current=loadAdventures().find(x=>x.id===current.id);render()};
+let lang=0;const send=action=>{current=play(current,action);render()};
+function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[lang]??v[0]} send={send}/>)}
+window.model=()=>({practice:lifePracticeCount(current,'beekeeper'),daily:dailyPracticeBonusReady(current,'beekeeper'),state:home(current).apiary??null,time:current.time,stock:current.goods.honey,ledger:current.facilityLedger,seed:current.goods.seed});
+const rest=()=>{const meal=play(current,{type:'use',good:'ration'});if(meal!==current)current=meal;const before=current;current=play(current,{type:'rest',rest:'home'});check(current!==before,'rest advances')};
+window.wait=()=>{while(current.time<home(current).apiary.ready)rest();render()};
+window.nextDay=()=>{const day=dayAt(current.time);while(dayAt(current.time)===day)rest();render()};
+window.lang=n=>{lang=n;render()};
+window.saveReload=()=>{const code=saveAdventure(current,loadAdventures().find(x=>x.id===current.id)?.revision??null);check(code==='saved','UI save');current=loadAdventures().find(x=>x.id===current.id);render()};
 render();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
@@ -111,13 +153,38 @@ try{
  await p.locator('[data-apiary-collect]').tap();
  const collected=await p.evaluate(()=>window.model());
  assert.equal(collected.stock,2);assert.equal(collected.state,null);
+ assert.equal(collected.practice,1);
+ let finalStock=collected.stock;
+ for(let round=2;round<=4;round++){
+  await p.evaluate(()=>window.nextDay());
+  await p.locator('[data-apiary-tend]').tap();
+  assert.equal(await p.locator('[data-apiary-collect]').isDisabled(),true);
+  await p.evaluate(()=>window.wait());
+  const ready=await p.evaluate(()=>window.model());
+  const expected=ready.state.yield+Number(round===4);
+  assert.match(await p.locator('[data-apiary-collect]').innerText(),new RegExp('×'+expected));
+  await p.locator('[data-apiary-collect]').tap();
+  const after=await p.evaluate(()=>window.model());
+  assert.equal(after.stock-ready.stock,expected);
+  assert.equal(after.practice,Math.min(round,3));
+  finalStock=after.stock;
+ }
+ await p.evaluate(()=>window.saveReload());
+ assert.equal((await p.evaluate(()=>window.model())).daily,false);
+ const practice=p.locator('[data-production-practice="beekeeper"]');
+ assert.match(await practice.innerText(),/3\/3/);
+ if(process.env.SHOTS)await practice.screenshot({path:process.env.SHOTS+'/beekeeper-mastery-'+width+'.jpg',type:'jpeg'});
+ await p.evaluate(()=>window.lang(1));assert.match(await practice.innerText(),/Beekeeper/);
+ await p.evaluate(()=>window.lang(2));assert.match(await practice.innerText(),/ようほうか/);
+ await p.evaluate(()=>window.lang(0));
+
  if(process.env.SHOTS){
    mkdirSync(process.env.SHOTS,{recursive:true});
    await p.locator('[data-apiary]').screenshot({path:process.env.SHOTS+'/apiary-'+width+'.jpg',type:'jpeg'});
 
  }
  await p.locator('[data-sell-honey]').tap();
- assert.equal((await p.evaluate(()=>window.model())).stock,1);
+ assert.equal((await p.evaluate(()=>window.model())).stock,finalStock-1);
  await p.locator('[data-facility-ledger] > summary').tap();
  assert.equal(await p.locator('[data-ledger-facility=apiary]').count(),1);
  assert.equal(await p.locator('[data-ledger-facility=stall]').count(),1);

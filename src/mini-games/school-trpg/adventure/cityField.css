@@ -63,9 +63,18 @@
 /* Wider phone landscape can still have very little vertical space after
    the character/status HUD. The actual Enter command must stay in view. */
 @media (orientation:landscape) and (max-height:440px) and (min-width:741px) {
- .sa-app .sa-city-field .sa-city-guide{max-height:100%;overflow:auto;padding:4px;gap:3px}
+ .sa-app .sa-city-field .sa-city-guide{width:min(33%,246px);max-width:246px;max-height:100%;overflow:auto;padding:4px;gap:3px}
  .sa-city-guide label{display:grid;gap:2px;font-size:11px}
  .sa-city-guide select{width:100%;min-height:30px;font-size:12px}
  .sa-city-near,.sa-city-guide>small{font-size:11px;line-height:1.15}
  .sa-app .sa-city-guide button{min-height:30px;padding:3px;font-size:11px;line-height:1.15}
 }
+
+/* Camera-independent legible map labels. Visual annotations do not steal
+   touch or keyboard input from the city guide, compass or stage. */
+.sa-city-stage{position:relative}
+.sa-city-map-labels{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;contain:layout paint}
+.sa-city-map-label{position:absolute;left:0;top:0;visibility:hidden;width:max-content;max-width:min(180px,54%);box-sizing:border-box;padding:3px 8px;border:1px solid #f0d69d;border-radius:7px;background:#17343def;color:#fff4d8;text-align:center;font-size:clamp(11px,1.6vw,14px);font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;pointer-events:none;box-shadow:0 1px 3px #1726274c}
+.sa-city-map-label[data-city-label-accent=true]{border-color:#ffe8a5;background:#785218f5}
+.sa-city-map-labels[data-city-label-overview=true] .sa-city-map-label{font-size:11px;max-width:min(120px,40%);padding:2px 5px}
+@media (max-height:440px) and (orientation:landscape){.sa-city-map-label{font-size:11px;padding:2px 6px;max-width:154px}}

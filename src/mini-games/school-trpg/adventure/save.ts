@@ -1,4 +1,5 @@
 import {validTutorial} from './clearingTutorialModel';
+import {validWildlife} from './wildlifeWatch';
 import {validWeatherBulletin} from './weatherBulletin';
 import {validWeatherStudy} from './weatherStudy';
 import {validRiverRecord} from './riverCrossing';
@@ -142,7 +143,7 @@ function validSlot(slot: Adventure) {
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
-    !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
+    !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||
     !validGuestContacts(slot.guestContacts,slot.knownTowns,slot.time) ||
     !slot.floors ||
@@ -195,6 +196,8 @@ function validSlot(slot: Adventure) {
   }
   const freights=slot.fieldwork.freights;
   if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
+  const wildlife=slot.fieldwork.wildlife;
+  if(wildlife!==undefined&&(!wildlife||typeof wildlife!=='object'||Array.isArray(wildlife)||Object.entries(wildlife).some(([id,r])=>!validWildlife(r!,id as keyof typeof BIOMES,slot,validAddress))))return false;
   const bulletins=slot.fieldwork.weatherBulletins;
   if(bulletins!==undefined&&(!bulletins||typeof bulletins!=='object'||Array.isArray(bulletins)||Object.entries(bulletins).some(([id,r])=>!validWeatherBulletin(r!,id as keyof typeof BIOMES,slot,validAddress))||new Set(Object.values(bulletins).map(r=>r!.through)).size!==Object.keys(bulletins).length))return false;
   const weatherStudies=slot.fieldwork.weatherStudies;
