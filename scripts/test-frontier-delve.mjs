@@ -24,7 +24,7 @@ async function reportView(name,element){
 }
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {existsSync} from 'node:fs';
+import {existsSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const dir='src/mini-games/school-trpg/adventure';
@@ -340,7 +340,7 @@ send();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
   // Keep the same visibility/action assertions while allowing slow shared runners to settle.
   p.setDefaultTimeout(10000);
@@ -520,6 +520,23 @@ try {
   if(width===1200)await reportView('atlas',p.locator('.sa-atlas'));
   await p.locator('[data-world-scale="15"]').tap();
   await p.getByRole('button',{name:'周辺の町'}).tap();
+  // Every world-map town has a real touch target, never an underlying element
+  // whose center is intercepted by the corner movement or action HUD.
+  const pinProof=[];
+  for(const piece of await pieces.all()){
+   assert(await piece.evaluate(el=>{
+    const b=el.getBoundingClientRect();
+    const hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+    return b.width>=30&&b.height>=30&&!!hit&&el.contains(hit);
+   }), 'nearby town center is physically tappable: '+await piece.getAttribute('aria-label'));
+   const model=await piece.locator('.sa-town-model').boundingBox();
+   assert(model&&Math.abs(model.width-model.height)<1,'town atlas art remains square inside its larger touch target');
+   await piece.tap();
+   assert.equal(await piece.getAttribute('aria-pressed'),'true');
+   pinProof.push({label:await piece.getAttribute('aria-label'),rect:await piece.boundingBox()});
+  }
+  console.log('PASS all five nearby town touch centers',width,height,JSON.stringify(pinProof));
+  if(process.env.PIN_SHOTS){mkdirSync(process.env.PIN_SHOTS,{recursive:true});await p.screenshot({path:process.env.PIN_SHOTS+'/nearby-pins-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});}
   await pieces.first().tap();
   await p.getByRole('button',{name:/ここへ向かう/}).tap();
   await p.waitForFunction(()=>window.travelled);
@@ -630,6 +647,13 @@ try {
   if(width===1200||width===568)await reportView('plaza'+width,p.locator('[data-plaza]'));
   const [money,,time]=await p.evaluate(()=>window.wallet());
   if(width===1200)await p.emulateMedia({reducedMotion:'no-preference'});
+  for(const selector of ['[data-market-stall]','[data-inn]']){
+    assert(await p.locator(selector).evaluate(el=>{
+       const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+       return !!hit&&el.contains(hit);
+    }),'plaza entrance center is a real touch target: '+selector);
+  }
+  if(process.env.PIN_SHOTS)await p.screenshot({path:process.env.PIN_SHOTS+'/plaza-entrances-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
   await p.locator('[data-market-stall]').tap();
   await walkRoom(p);
   if(width===1200)await reportRoom(p,'market');

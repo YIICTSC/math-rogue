@@ -124,7 +124,9 @@ export const innMealPrice=(s:Adventure)=>INN_MEAL_PRICE-civicServiceSaving(s,'me
 export const innRestPrice=(s:Adventure)=>INN_REST_PRICE-civicServiceSaving(s,'lodging');
 export const activityHours = (s: Adventure, base: number) => base + Math.min(2, missedMeals(s));
 export const ownDwelling = (s: Adventure) => s.workshop[addressKey(s.location)];
-export const homePrice = cityLandPrice;
+// Defer this call: cityProperty also uses engine/state/plot imports, and a
+// direct assignment snapshots an incompletely initialized binding in some bundles.
+export function homePrice(s:Adventure){return cityLandPrice(s);}
 export const nextHarvest = (s: Adventure) =>
   ownDwelling(s)?.planted.filter((time) => s.time >= time).length ?? 0;
 

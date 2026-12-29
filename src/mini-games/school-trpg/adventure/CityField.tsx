@@ -42,10 +42,14 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const route=goal?cityRoute(map,pos,goal.door):[];
  const routeKeys=new Set(route.map(pointKey));
  const tiles=[];
- for(let x=-CITY_EXTENT;x<=CITY_EXTENT;x++)for(let y=-CITY_EXTENT;y<=CITY_EXTENT;y++){
+ // Continue the approach road and surrounding landscape beyond the city gate
+ // visually. Outside scenery has no collision, services, travel or save state.
+ const extent=overview?CITY_EXTENT:CITY_EXTENT+8;
+ for(let x=-extent;x<=extent;x++)for(let y=-extent;y<=extent;y++){
   const p={x,y},u=gx(p),v=gy(p);
   if(!overview&&(Math.abs(u-gx(pos))>465||Math.abs(v-gy(pos))>350))continue;
-  tiles.push({p,u,v,kind:tile(p)});
+  const outer=Math.max(Math.abs(x),Math.abs(y))>CITY_EXTENT;
+  tiles.push({p,u,v,kind:outer?x===0||y===0?'road' as const:'garden' as const:tile(p),outer});
  }
  tiles.sort((a,b)=>a.v-b.v);
  const campaign=t(['市街を歩く','Walk the city','まちを あるく']);
@@ -68,13 +72,14 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
     <defs><linearGradient id="city-sky" x2="0" y2="1"><stop stopColor={night?'#193345':'#315965'}/><stop offset="1" stopColor={night?'#10252b':'#527b72'}/></linearGradient></defs>
     <rect x={-1600} y={-1000} width={3200} height={2000} fill="url(#city-sky)"/>
     <g opacity={night?.78:1}>
-    {tiles.map(({p,u,v,kind})=><g key={pointKey(p)} transform={'translate('+u+' '+v+')'}>
+    {tiles.map(({p,u,v,kind,outer})=><g key={pointKey(p)} data-city-outer-land={outer||undefined} transform={'translate('+u+' '+v+')'}>
      <CityGround prefix={prefix} map={map} p={p} kind={kind}/>
      {routeKeys.has(pointKey(p))&&<circle r={4} fill="#fff4b6" stroke="#94703d" strokeWidth={1.5}/>}
      {goal&&pointKey(goal.door)===pointKey(p)&&<path d={block} fill="none" stroke="#ffe493" strokeWidth={4}/>}
     </g>)}
     </g>
-    {tiles.map(({p,u,v,kind})=>{
+    {tiles.map(({p,u,v,kind,outer})=>{
+     if(outer)return null;
      const site=siteAt.get(pointKey(p)),actor=actorTile.get(pointKey(p)),player=pointKey(p)===pointKey(pos);
      const cottage=cityCottage(map,p,kind);
      const decoration=cottage?null:cityDecoration(map,p,kind,actor);
@@ -97,10 +102,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
   <div className="sa-city-controls">
    <FieldPad tag="city-step" t={t} can={can} move={move}/>
    <div className="sa-city-guide" aria-live="polite">
-    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide value={destination} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
     {goal&&<small data-city-route={route.length-1}>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
-    {gate?<small data-city-arrival-hint="">{t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
+    {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
      {nearest.id===CITY_HOME_ID?<button type="button" data-city-land-enter="" className="sa-primary" onClick={home}>{t(owned?['自宅を建築・編集','Build / edit home','いえを つくる']:['土地の利権を見る','View land rights','とちの りけんを みる'])}{!owned&&' · '+cityLandPrice(s)+' G'}</button>:schedule&&isCityVenue(nearest.id)?<>
        <small data-city-hours={schedule.open?'open':'closed'}>{cityVenueHours(s,nearest.id,t)} · {schedule.staff.length+schedule.patrons.length} {t(['人','people','にん'])}</small>
        <button type="button" data-city-enter="" data-city-venue={nearest.id} disabled={!schedule.open} className="sa-primary" onClick={()=>{if(isCityVenue(nearest.id)&&cityVenueState(s,nearest.id).open)shop(nearest.id)}}>{t(['入る','Enter','はいる'])}</button>

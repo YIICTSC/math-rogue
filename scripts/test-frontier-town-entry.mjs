@@ -54,6 +54,7 @@ try{for(const [width,height,direction] of [[390,844,0],[844,390,1],[568,320,2],[
   await p.locator('[data-leave-trail]').tap();
  }
  await checkGate(direction);
+ if(width===568){const hero=await p.locator('[data-city-hero-face]').boundingBox(),guide=await p.locator('.sa-city-guide').boundingBox();assert(hero&&guide&&hero.x+hero.width<=guide.x,'compact guide covers the centred hero');assert(await p.locator('[data-city-arrival-hint]').isVisible());}
  if(shots){await p.locator('svg.sa-city-map image').evaluateAll(images=>Promise.all(images.map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode().catch(()=>{})})));await p.screenshot({path:shots+'/arrival-'+width+'x'+height+'.jpg',type:'jpeg',quality:88});}
  const [x,y]=gate[direction].split(',').map(Number),path=await p.evaluate(([x,y])=>window.path(x,y,'market'),[x,y]);assert(path.length>5);
  const walkSave=await p.evaluate(()=>window.snapshot());

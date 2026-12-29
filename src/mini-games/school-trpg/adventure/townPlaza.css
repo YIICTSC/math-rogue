@@ -30,3 +30,24 @@
 .sa-plaza[data-plaza-walk=city]>.sa-section-row{font-size:12px;min-height:0}
 .sa-plaza[data-plaza-walk=city]>.sa-section-row button{min-height:28px;padding:3px 7px}
 .sa-city-head>button{min-height:30px;padding:3px 7px}
+
+/* The old plaza has actual walkable service entrances inside its SVG.
+   Keep both entrance hit targets in the unobstructed part of the full stage
+   instead of leaving the inn underneath the bottom-right service dock. */
+.sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-content{
+ background:radial-gradient(ellipse,#3d6158,#1b3337);border-radius:8px;
+}
+.sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{background:transparent}
+@media(orientation:landscape){
+ .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{
+  width:calc(100% - min(40%,340px));height:100%;margin-inline:0;
+ }
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{width:calc(100% - min(46%,315px))}
+}
+@media(orientation:portrait){
+ .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{
+  height:calc(100% - min(24%,165px));width:100%;
+ }
+}

@@ -97,9 +97,12 @@ try{
   await move(p,2);await move(p,2);await act(p,'exit');
   await p.locator('[data-tutorial-stage]').waitFor({state:'detached'});
   await p.locator('[data-town-view]').waitFor();
+  await p.locator('[data-city-at-gate="0"]').waitFor();
+  await shot(p,'first-town-gate-'+width);
   const complete=await slot(p);assert.equal(complete.tutorial.stage,'complete');assert.equal(complete.surfaceTrip,undefined);
   await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();
   await p.locator('[data-town-view]').waitFor();
+  await p.locator('[data-city-at-gate="0"]').waitFor();
   assert.equal(await p.locator('[data-tutorial-stage]').count(),0,'completed save must not reenter tutorial');
   assert.deepEqual(errors,[]);
   console.log('PASS actual new game wake, move, gather, resume, meal, combat, build, town and resume',width,height);await p.close();

@@ -1237,3 +1237,38 @@
 .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick{
  position:relative;top:auto;
 }
+/* Map backdrop and controls remain full-stage; nearby town buttons occupy
+   the measured unobstructed rectangle rather than hiding behind corner HUDs. */
+.sa-app .sa-nearby .sa-town-piece{
+ width:calc((100% - var(--near-safe-left, 0px) - var(--near-safe-right, 0px)) * .30);
+ height:calc((100% - var(--near-safe-bottom, 0px)) * .46);
+}
+.sa-app .sa-nearby .sa-town-piece > span:last-child{
+ max-width:100%;font-size:clamp(10px,2.3vw,12px);
+}
+/* Short landscape is height-limited: moving the same full-height SVG
+   projection left keeps the walking target diamonds clear of the right
+   command dock without reducing their rendered scale. */
+@media(orientation:landscape) and (max-height:540px){
+ .sa-trail-stage>.sa-trail-map{width:calc(100% - min(40%,300px));height:100%;margin-inline:0}
+}
+/* Pin names adapt to the measured target instead of losing their suffix. */
+.sa-app .sa-nearby .sa-town-piece > span:last-child{
+ white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+ text-align:center;line-height:1.1;padding:2px 3px;
+}
+/* Portrait is width-limited, so the same SVG projection can move above
+   the lower action dock while retaining the field background and scale. */
+@media(orientation:portrait){
+ .sa-trail-stage>.sa-trail-map{height:calc(100% - min(43%,260px));width:100%;margin-block:0}
+}
+/* A larger touch rectangle need not distort the atlas illustration. */
+.sa-app .sa-nearby .sa-town-piece{container-type:size;justify-content:center}
+.sa-app .sa-nearby .sa-town-piece .sa-town-model{
+ width:min(100cqw,100cqh);height:min(100cqw,100cqh);flex:none;
+}
+.sa-app .sa-nearby .sa-town-piece > span:last-child,
+.sa-app .sa-nearby .sa-town-piece > svg{
+ bottom:calc((100cqh - min(100cqw,100cqh)) / 2);
+}
+.sa-app .sa-nearby .sa-town-piece[aria-pressed=true]{background:transparent}

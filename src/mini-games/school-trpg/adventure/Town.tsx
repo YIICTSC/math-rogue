@@ -639,7 +639,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  if(venue){
   const mealService=<button type="button" data-inn-meal-price={innMealPrice(s)} disabled={s.gold<innMealPrice(s)||!canEat(s)} onClick={()=>send({type:'inn-meal',quote:innMealPrice(s)})}>{t(['温かい食事','Hot meal','あたたかい しょくじ'])} · {innMealPrice(s)} G · 1h</button>;
   const innServices=<><p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
-    <button type="button" data-sleep="" disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
+    <button type="button" data-sleep="" data-inn-rest-price={innRestPrice(s)} disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
    {mealService}
    <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):null}</p></>;
   return <section data-plaza={venue} className="sa-panel sa-plaza sa-city-interior-panel" style={{minHeight:0,height:'100%',flex:'1 1 auto',overflow:'hidden',padding:6}}>
@@ -718,7 +718,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  {shop==='market'&&<TradeList state={s} send={send} t={t}/>}
  {shop==='inn'&&<>
  <p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
- <button type="button" data-sleep="" disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
+ <button type="button" data-sleep="" data-inn-rest-price={innRestPrice(s)} disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
  <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):s.gold<innRestPrice(s)?t(['所持金不足','Not enough gold','おかねが たりない']):null}</p>
  </>}
  </div>
@@ -1384,6 +1384,36 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
   const [continent,setContinent]=useState(false);
   const [city,setCity]=useState(false);
   const openCurrentTown=()=>onTownArrival?onTownArrival(0):setCity(true);
+  const worldViewport=useRef<HTMLDivElement>(null);
+  // The world art still fills the complete stage. Fit nearby town targets
+  // to the remaining safe rectangle so every town can be tapped even when
+  // translated action labels or route progress change the corner HUD size.
+  React.useLayoutEffect(()=>{
+    const root=worldViewport.current;
+    const layer=root?.querySelector<HTMLElement>('.sa-nearby');
+    const pad=root?.querySelector<HTMLElement>('.sa-world-move');
+    const commands=root?.querySelector<HTMLElement>('.sa-travel-actions');
+    if(!layer||!pad||!commands)return;
+    const fit=()=>{
+      const board=layer.getBoundingClientRect(),left=pad.getBoundingClientRect(),right=commands.getBoundingClientRect();
+      if(board.width<=0||board.height<=0)return;
+      const reserveL=Math.max(0,left.right-board.left+5),reserveR=Math.max(0,board.right-right.left+5);
+      const reserveB=Math.max(0,board.bottom-Math.min(left.top,right.top)+5);
+      // Portrait has usable height above the controls. Landscape has usable
+      // width between them, even on the shortest supported phone.
+      const sideSpace=board.width-reserveL-reserveR;
+      const upperSpace=board.height-reserveB;
+      const useSides=sideSpace>=108&&(board.width>board.height||upperSpace<140);
+      layer.style.setProperty('--near-safe-left',useSides?reserveL+'px':'0px');
+      layer.style.setProperty('--near-safe-right',useSides?reserveR+'px':'0px');
+      layer.style.setProperty('--near-safe-bottom',useSides?'0px':Math.min(reserveB,Math.max(0,board.height-110))+'px');
+    };
+    fit();
+    const observer=new ResizeObserver(fit);
+    observer.observe(layer);observer.observe(pad);observer.observe(commands);
+    window.addEventListener('resize',fit);
+    return ()=>{observer.disconnect();window.removeEventListener('resize',fit);};
+  },[nearby,city,trail,continent,selectedKey]);
   if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
   if(trail)return <Trail key={addressKey(location)} cross={dir=>{
     const next=atOffset(location,dir);
@@ -1398,7 +1428,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
       if(!sameAddress(a,location)){setLocal(false);expand(7)}
     }}/>;
   return (
-    <div className="sa-travel-screen">
+    <div className="sa-travel-screen" ref={worldViewport}>
       <section className="sa-panel sa-map-board">
         <div className="sa-section-row">
           <h1>
@@ -1454,8 +1484,8 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
                 }}:undefined}
                 className={nearby?'sa-town-piece':'sa-map-tile'}
                 style={{...wide?{padding:0,position:'relative',overflow:'hidden',minWidth:0,minHeight:0}: {},...(sequence?{outline:sequence===1?'3px solid #f7d77d':'2px dashed #9cdcca',outlineOffset:'-3px'}:{}),...nearby?{
-                  left:(50+31*((cell.x-location.x)-(cell.y-location.y)))+'%',
-                  top:(50+24*((cell.x-location.x)+(cell.y-location.y)))+'%',
+                  left:'calc(var(--near-safe-left, 0px) + (100% - var(--near-safe-left, 0px) - var(--near-safe-right, 0px)) * '+((50+31*((cell.x-location.x)-(cell.y-location.y)))/100)+')',
+                  top:'calc((100% - var(--near-safe-bottom, 0px)) * '+((50+24*((cell.x-location.x)+(cell.y-location.y)))/100)+')',
                 }:{}}}
                 data-known={known || near || undefined}
                 data-biome={known || near ? place.biome : undefined}
