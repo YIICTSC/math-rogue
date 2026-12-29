@@ -332,8 +332,8 @@ jobs:
               echo "::error::Regression failed ($code): $*"
             fi
           }
-          echo "::group::node scripts/test-frontier-one-block-lifecycle.mjs"
-          check_regression node scripts/test-frontier-one-block-lifecycle.mjs
+          echo "::group::LONG_ISLAND=1 node scripts/test-frontier-one-block-lifecycle.mjs"
+          check_regression env LONG_ISLAND=1 node scripts/test-frontier-one-block-lifecycle.mjs
           echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
