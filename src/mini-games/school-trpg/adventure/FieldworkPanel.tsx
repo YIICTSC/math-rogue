@@ -1,3 +1,4 @@
+import {WildlifeAtlasPanel} from './WildlifeWatchPanel';
 import React, { useState } from 'react';
 import { BookOpen, Cog, Landmark, MapPin } from 'lucide-react';
 import { BIOME_IDS, BIOMES, GOODS, STATS, type Biome, type Text } from './content';
@@ -141,6 +142,7 @@ export function FieldNotes({ s, send, t, guideMap }: PanelProps & {guideMap?:(ad
       <section className="sa-panel sa-field-notes">
         <h2><Landmark size={20} />{t(['各組織との関係', 'Faction relations', 'そしきとの かんけい'])}</h2>
         <p className="sa-hint">{t(['遠征の報告、住民への協力、守護者との交渉で評判が変わります。友好以上は商店が値引きし、盟友は街道の案内や遺跡の修繕にも力を貸します。', 'Expeditions, favors and dealings with wardens change your standing. Friendly groups offer discounts. Allies guide you on roads and help with ancient mechanisms.', 'えんせい、てつだい、こうしょうで ひょうばんが かわります。なかよくなると みちや しかけで たすけて くれます。'])}</p>
+        <WildlifeAtlasPanel s={s} t={t} compact/>
         <div className="sa-faction-list">
           {BIOME_IDS.map((id) => <FactionCard key={id} id={id} s={s} t={t} />)}
         </div>

@@ -1,5 +1,5 @@
 import {validTutorial} from './clearingTutorialModel';
-import {validWildlife} from './wildlifeWatch';
+import {validWildlife,validWildlifeAtlas} from './wildlifeWatch';
 import {validWeatherBulletin} from './weatherBulletin';
 import {validWeatherStudy} from './weatherStudy';
 import {validRiverRecord} from './riverCrossing';
@@ -198,6 +198,7 @@ function validSlot(slot: Adventure) {
   }
   const freights=slot.fieldwork.freights;
   if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
+  if(!validWildlifeAtlas(slot.fieldwork.wildlifeAtlas,slot,validAddress))return false;
   const wildlife=slot.fieldwork.wildlife;
   if(wildlife!==undefined&&(!wildlife||typeof wildlife!=='object'||Array.isArray(wildlife)||Object.entries(wildlife).some(([id,r])=>!validWildlife(r!,id as keyof typeof BIOMES,slot,validAddress))))return false;
   const bulletins=slot.fieldwork.weatherBulletins;

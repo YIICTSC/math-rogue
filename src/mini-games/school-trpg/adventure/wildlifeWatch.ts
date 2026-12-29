@@ -25,7 +25,34 @@ export type WildlifeAction={type:'wildlife-track';time:number;cell:number}|{type
 export const WILDLIFE_NAME:Text=['野生の魔物観察','Wild creature watch','やせいの まもの かんさつ'];
 export const wildlifeRecord=(s:Adventure)=>s.fieldwork.wildlife?.[townAt(s.location).biome];
 const speciesAt=(place:Address,day:number):Species=>SPECIES[townAt(place).biome][(Math.floor((day-1)/7)+hash(addressKey(place)))%2];
-const templateAt=(place:Address,day:number)=>{const sp=speciesAt(place,day);return FOES.findIndex(f=>!f.warden&&f.theme===townAt(place).biome&&(sp.artKey?f.artKey===sp.artKey:!f.artKey&&f.image===sp.image))};
+const speciesTemplate=(biome:Biome,sp:Species)=>FOES.findIndex(f=>!f.warden&&f.theme===biome&&(sp.artKey?f.artKey===sp.artKey:!f.artKey&&f.image===sp.image));
+const templateAt=(place:Address,day:number)=>speciesTemplate(townAt(place).biome,speciesAt(place,day));
+export const WILDLIFE_ATLAS=(Object.keys(SPECIES) as Biome[]).flatMap(biome=>SPECIES[biome].map(sp=>({biome,template:speciesTemplate(biome,sp)})));
+export type WildlifeAtlas=Record<string,WildlifeRecord>;
+const recordBetter=(a:WildlifeRecord,b?:WildlifeRecord)=>!b||a.mode==='patient'&&b.mode==='brief';
+/** Old saves held only the last local report. Include it without mutating a
+ * save on read, and promote it before a later observation overwrites it. */
+export function wildlifeAtlas(s:Adventure):WildlifeAtlas{
+ const result={...s.fieldwork.wildlifeAtlas};
+ for(const r of Object.values(s.fieldwork.wildlife??{}))if(r?.filedAt!==undefined&&recordBetter(r,result[r.template]))result[r.template]=r;
+ return result;
+}
+function preserveWildlife(s:Adventure){
+ const records=wildlifeAtlas(s);
+ if(Object.keys(records).length)s.fieldwork.wildlifeAtlas=structuredClone(records);
+}
+export function wildlifeDiscovery(s:Adventure,r:WildlifeRecord){
+ const before=wildlifeAtlas(s)[r.template];
+ return !before?{xp:2,kind:'new' as const}:recordBetter(r,before)?{xp:1,kind:'upgrade' as const}:{xp:0,kind:'known' as const};
+}
+export function validWildlifeAtlas(value:unknown,s:Adventure,validAddress:(a:Address)=>boolean){
+ if(value===undefined)return true;
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>WILDLIFE_ATLAS.length)return false;
+ return Object.entries(value).every(([id,raw])=>{
+  const entry=WILDLIFE_ATLAS.find(w=>String(w.template)===id),r=raw as WildlifeRecord;
+  return Boolean(entry&&r&&r.template===entry.template&&r.filedAt!==undefined&&validWildlife(r,entry.biome,s,validAddress));
+ });
+}
 const dist=(a:number,b:number)=>{const p=grid(a),q=grid(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 const cache=new Map<string,WatchGeometry|null>();
 // All other daily activities occupy the inner 13-tile band. Reserve even
@@ -68,13 +95,14 @@ export function wildlifeQuote(place:Address,day:number,time:number,mode:WatchMod
 }
 export function wildlifeReport(s:Adventure,keeper:Resident){
  const r=wildlifeRecord(s);if(!r||r.observedAt===undefined||!r.mode||r.filedAt!==undefined||addressKey(r.place)!==addressKey(s.location)||keeper.role!=='keeper'||!residentsAt(s.location).some(v=>v.id===keeper.id))return null;
- return {record:r,...wildlifeQuote(r.place,r.day,r.observedAt,r.mode),ready:residentRoutine(keeper,s.time).present&&!freightHere(s)&&s.hp>0&&!s.delve&&!s.regionExpedition&&s.fallenAt===null};
+ return {record:r,discovery:wildlifeDiscovery(s,r),...wildlifeQuote(r.place,r.day,r.observedAt,r.mode),ready:residentRoutine(keeper,s.time).present&&!freightHere(s)&&s.hp>0&&!s.delve&&!s.regionExpedition&&s.fallenAt===null};
 }
 export function applyWildlife(s:Adventure,a:WildlifeAction){
  if(a.time!==s.time||s.delve||s.regionExpedition||s.hp<=0||s.fallenAt!==null||freightHere(s))return false;
  const biome=townAt(s.location).biome,day=dayAt(s.time),site=wildlifeSite(s);
  if(a.type==='wildlife-track'){
   if(!site||site.stage!=='track'||a.cell!==site.sign||hourAt(s.time)>=22)return false;
+  preserveWildlife(s);
   const {sign,lookout,creature,template}=site;
   (s.fieldwork.wildlife??={})[biome]={sign,lookout,creature,template,place:{...s.location},day,through:day,trackedAt:s.time};advance(s,1);
   note(s,['魔物の痕跡を見つけた。離れた観察地点へ向かおう。','Found creature traces. Head to the distant lookout.'],'good');return true;
@@ -89,7 +117,7 @@ export function applyWildlife(s:Adventure,a:WildlifeAction){
  const keeper=residentsAt(s.location).find(v=>v.id===a.reporter&&v.role==='keeper');if(!keeper)return false;
  const report=wildlifeReport(s,keeper);if(!report?.ready||report.record.observedAt!==a.observedAt)return false;
  const r=report.record;r.filedAt=s.time;r.reporter=keeper.id;r.gold=report.gold;r.standing=report.standing;
- advance(s,1);r.through=dayAt(s.time);s.gold+=report.gold;awardExperience(s,report.xp);changeStanding(s,biome,report.standing);
+ advance(s,1);r.through=dayAt(s.time);s.gold+=report.gold;awardExperience(s,report.xp+report.discovery.xp);preserveWildlife(s);changeStanding(s,biome,report.standing);
  note(s,['野生の魔物観察を報告した。 +'+report.gold+' G','Filed the wildlife watch report. +'+report.gold+' G'],'good');return true;
 }
 export function validWildlife(r:WildlifeRecord,biome:Biome,s:Adventure,validAddress:(a:Address)=>boolean){

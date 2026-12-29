@@ -7,8 +7,9 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {WorldMap,PeoplePanel} from './Town';
+import {FieldNotes} from './FieldworkPanel';
 import {adventureTransition as play} from './engine';
-import {wildlifeGeometry,wildlifeSite,wildlifeRecord,wildlifeQuote,wildlifeReport} from './wildlifeWatch';
+import {wildlifeGeometry,wildlifeSite,wildlifeRecord,wildlifeQuote,wildlifeReport,wildlifeAtlas,WILDLIFE_ATLAS} from './wildlifeWatch';
 import {FOES} from './content';
 import {startAdventure,defaultCharacter} from './state';
 import {ACADEMY_WORLD,addressKey,townAt,residentsAt,dayAt} from './world';
@@ -33,15 +34,27 @@ window.verify=()=>{let regions=0,variants=new Set(),choices=0;for(const [x,y] of
  const forged=structuredClone(filed);forged.fieldwork.wildlife[townAt(s.location).biome].gold++;check(saveAdventure(forged,filed.revision)==='unavailable','forgery rejected');choices++;
  }
  }}return {regions,variants:variants.size,choices}};
-let s,key=0,which='map';const t=v=>v[1];
+window.verifyAtlas=()=>{let s=fresh(),states=0;
+ const visit=(x,y,day,mode)=>{s.location={world:ACADEMY_WORLD,x,y};s.knownTowns[addressKey(s.location)]={...s.location};s.time=(day-1)*24+9;s.lastMealAt=s.time;s.frontier.hydration=s.time;s.fatigue=0;
+ const site=wildlifeSite(s);check(site,'weekly site');s=play(s,{type:'wildlife-track',cell:site.sign,time:s.time});s=play(s,{type:'wildlife-observe',cell:site.lookout,time:s.time,mode});const person=keeper(s),r=wildlifeRecord(s),q=wildlifeReport(s,person);check(q?.ready,'file ready');const old=s;s=play(s,{type:'wildlife-file',time:s.time,reporter:person.id,observedAt:r.observedAt});check(s!==old,'file succeeded');clear();check(saveAdventure(s,null)==='saved','atlas save');s=loadAdventures()[0];states++;return q.discovery;};
+ let day=1;for(const [x,y] of coords){check(visit(x,y,day,'brief').kind==='new','new');check(visit(x,y,day+7,'brief').kind==='new','second species');day+=14;}
+ check(Object.keys(wildlifeAtlas(s)).length===12&&WILDLIFE_ATLAS.length===12,'atlas complete');
+ for(const [x,y] of coords){check(visit(x,y,day,'patient').kind==='upgrade','upgrade');check(visit(x,y,day+7,'patient').kind==='upgrade','upgrade second');day+=14;}
+ check(Object.values(wildlifeAtlas(s)).every(r=>r.mode==='patient'),'all detailed');
+ check(visit(0,0,day,'brief').kind==='known'&&Object.values(wildlifeAtlas(s)).every(r=>r.mode==='patient'),'no downgrade/reward');
+ const forged=structuredClone(s);Object.values(forged.fieldwork.wildlifeAtlas)[0].gold++;check(saveAdventure(forged,s.revision)==='unavailable','forged archived report rejected');
+ const older=structuredClone(s);delete older.fieldwork.wildlifeAtlas;clear();check(saveAdventure(older,null)==='saved','old save valid');const old=loadAdventures()[0];check(Object.keys(wildlifeAtlas(old)).length===6,'old reports visible');return states;
+};
+let s,key=0,which='map';const t=v=>v[window.testLang??1]??v[0];
 function Fixture({generation,view}){React.useLayoutEffect(()=>{window.committed=generation},[generation]);return view;}
-function render(){root.render(<Fixture generation={key} view={which==='map'?<WorldMap key={key} state={s} t={t} send={send}/>:<PeoplePanel key={key} state={s} t={t} send={send}/>}/>)}
+function render(){root.render(<Fixture generation={key} view={which==='map'?<WorldMap key={key} state={s} t={t} send={send}/>:which==='people'?<PeoplePanel key={key} state={s} t={t} send={send}/>:<FieldNotes s={s} t={t} send={send}/>}/>)}
 document.querySelector('[data-test-map]').onclick=()=>{which='map';key++;render()};
 document.querySelector('[data-test-people]').onclick=()=>{which='people';key++;render()};
+document.querySelector('[data-test-notes]').onclick=()=>{which='notes';key++;render()};
 function send(a){const old=s;s=play(s,a);if(s===old)return false;if(saveAdventure(s,old.revision)!=='saved')throw Error('save failed');render();return true;}
 window.reset=(x,y,day)=>{clear();s=fresh(x,y,day);which='map';key++;saveAdventure(s,null);render()};
 window.reopen=()=>{s=loadAdventures()[0];key++;render();return key};
-window.data=()=>({site:wildlifeSite(s),record:wildlifeRecord(s),gold:s.gold,time:s.time,standing:s.fieldwork.standing,keeper:keeper(s).id,quote:wildlifeReport(s,keeper(s)),biome:townAt(s.location).biome});window.reset(0,0,1);
+window.data=()=>({site:wildlifeSite(s),record:wildlifeRecord(s),gold:s.gold,time:s.time,standing:s.fieldwork.standing,keeper:keeper(s).id,quote:wildlifeReport(s,keeper(s)),biome:townAt(s.location).biome,atlas:wildlifeAtlas(s)});window.reset(0,0,1);
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
@@ -50,12 +63,12 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
   if(process.env.CPU_THROTTLE){const session=await p.context().newCDPSession(p);await session.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_THROTTLE)});}
-  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><div style="display:flex;gap:6px;flex:none"><button data-test-map>Map</button><button data-test-people>People</button></div><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
+  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><div style="display:flex;gap:6px;flex:none"><button data-test-map>Map</button><button data-test-people>People</button><button data-test-notes>Notes</button></div><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
   for(const css of ['adventure.css','frontierLayout.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
   await p.addScriptTag({content:outputFiles[0].text});
-  if(width===390){const result=await p.evaluate(()=>window.verify());assert.equal(result.regions,48);assert.equal(result.variants,12);assert.equal(result.choices,24);console.log('PASS models',result)}
-  await p.evaluate(([x,y,day])=>window.reset(x,y,day),[x,y,day]);
+  if(width===390){const result=await p.evaluate(()=>window.verify());assert.equal(result.regions,48);assert.equal(result.variants,12);assert.equal(result.choices,24);console.log('PASS models',result);assert.equal(await p.evaluate(()=>window.verifyAtlas()),25);console.log('PASS all 12 atlas species, 12 detailed upgrades, no downgrade and legacy/forgery/save')}
+  await p.evaluate(([x,y,day,lang])=>{window.testLang=lang;window.reset(x,y,day)},[x,y,day,width===390?0:width===568?2:1]);
   const data=()=>p.evaluate(()=>window.data());
   // React root.render is concurrent; a storage reload does not mean the replacement HUD has committed.
   const reopen=async()=>{const generation=await p.evaluate(()=>window.reopen());await p.waitForFunction(g=>window.committed===g,generation);};
@@ -84,6 +97,8 @@ try{
   assert.equal((await p.evaluate(()=>window.fileInput)).filter(([name,hit])=>name==='click'&&hit).length,1,'one actual report-button click');
   const filed=await data();assert.equal(filed.gold,observed.gold+observed.quote.gold);assert.equal(filed.standing[filed.biome],observed.quote.standing);
   const oldPicker=await p.locator('.sa-resident-picker select').elementHandle();await reopen();assert.equal(await oldPicker.evaluate(e=>e.isConnected),false,'old resident picker unmounted on reload');const newPicker=p.locator('.sa-resident-picker select');assert.notEqual(await newPicker.inputValue(),observed.keeper,'fresh resident picker uses its default');await newPicker.selectOption(observed.keeper);await p.locator('[data-wildlife-filed]').waitFor();assert.deepEqual((await data()).record,filed.record);
+  const atlas=p.locator('[data-wildlife-atlas]');await atlas.locator('summary').tap();await p.locator('[data-wildlife-atlas-count="1"]').waitFor();assert.equal(await p.locator('[data-wildlife-atlas-entry][data-wildlife-known="true"]').count(),1);assert.equal(await p.locator('[data-wildlife-atlas-entry][data-wildlife-known="false"]').count(),11);await p.locator('[data-wildlife-atlas-entry][data-wildlife-known="true"]').scrollIntoViewIfNeeded();if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-atlas.jpg',type:'jpeg',quality:85});
+  await p.locator('[data-test-notes]').tap();await p.locator('[data-wildlife-atlas] summary').tap();await p.locator('[data-wildlife-atlas-count="1"]').waitFor();assert.equal(await p.locator('[data-wildlife-known="true"]').count(),1);
   assert.deepEqual(errors,[]);console.log('PASS field trace, actual creature watch, keeper report and restore',width,height);await p.close();
  }
 }finally{await browser.close()}

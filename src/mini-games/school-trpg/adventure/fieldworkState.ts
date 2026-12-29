@@ -19,6 +19,7 @@ export type Fieldwork = {
   ecology?: Partial<Record<Biome, import('./ecology').EcologyRecord>>;
   travelers?: Partial<Record<Biome, import('./traveler').TravelerRecord>>;
   freights?: Partial<Record<Biome, import('./trailFreight').FreightRecord>>;
+  wildlifeAtlas?: import('./wildlifeWatch').WildlifeAtlas;
   wildlife?: Partial<Record<Biome, import('./wildlifeWatch').WildlifeRecord>>;
   weatherBulletins?: Partial<Record<Biome, import('./weatherBulletin').BulletinRecord>>;
   weatherStudies?: Partial<Record<Biome, import('./weatherStudy').StudyRecord>>;
