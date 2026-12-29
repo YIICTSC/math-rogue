@@ -19,7 +19,7 @@ import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
 import {marketPublicSaving,marketReliefSaving} from './life';
 import CommunityCoopPanel from './CommunityCoopPanel';
-import {RegionDepartureButton} from './RegionExpedition';
+import {RegionDeparture,RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
 import {WorkshopCatalog} from './WorkshopCatalog';
 import {FacilityAccounts} from './StallEconomy';
@@ -1341,7 +1341,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
   const [code, setCode] = useState('');
   const [detail, setDetail] = useState<Address | null>(destination?.world===s.location.world?destination:null);
   const [mark, setMark] = useState('');
-  const [panel, setPanel] = useState<'roads' | 'realms' | null>(destination&&destination.world!==s.location.world?'realms':null);
+  const [panel, setPanel] = useState<'roads' | 'realms' | 'map-tools' | null>(destination&&destination.world!==s.location.world?'realms':null);
   const location = s.location;
   const civicCargo=currentCivicRelief(s);
   const civicRoad=civicCargo&&sameAddress(civicCargo.origin,location)&&civicCargo.record.arrivedAt===undefined?civicCargo.plan.direction:undefined;
@@ -1385,12 +1385,18 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
   const [city,setCity]=useState(false);
   const openCurrentTown=()=>onTownArrival?onTownArrival(0):setCity(true);
   const worldViewport=useRef<HTMLDivElement>(null);
+  const atlasCompactMedia='(orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:540px)';
+  const [compactAtlas,setCompactAtlas]=useState(()=>typeof window!=='undefined'&&window.matchMedia(atlasCompactMedia).matches);
+  React.useEffect(()=>{
+    const media=window.matchMedia(atlasCompactMedia),update=()=>setCompactAtlas(media.matches);
+    media.addEventListener('change',update);return ()=>media.removeEventListener('change',update);
+  },[]);
   // The world art still fills the complete stage. Fit nearby town targets
   // to the remaining safe rectangle so every town can be tapped even when
   // translated action labels or route progress change the corner HUD size.
   React.useLayoutEffect(()=>{
     const root=worldViewport.current;
-    const layer=root?.querySelector<HTMLElement>('.sa-nearby');
+    const layer=root?.querySelector<HTMLElement>('.sa-nearby,.sa-atlas-viewport');
     const pad=root?.querySelector<HTMLElement>('.sa-world-move');
     const commands=root?.querySelector<HTMLElement>('.sa-travel-actions');
     if(!layer||!pad||!commands)return;
@@ -1404,6 +1410,26 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
       const sideSpace=board.width-reserveL-reserveR;
       const upperSpace=board.height-reserveB;
       const useSides=sideSpace>=108&&(board.width>board.height||upperSpace<140);
+      if(!nearby){
+        const head=root?.querySelector<HTMLElement>('.sa-map-board>.sa-section-row')?.getBoundingClientRect();
+        const compactLandscape=window.matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+        layer.style.setProperty('--atlas-safe-left',compactLandscape?Math.max(reserveL,(head?.right??board.left)-board.left+5)+'px':'0px');
+        layer.style.setProperty('--atlas-safe-right',compactLandscape?reserveR+'px':'0px');
+        layer.style.setProperty('--atlas-safe-bottom',compactLandscape?'0px':reserveB+'px');
+        const grid=layer.querySelector<HTMLElement>('.sa-atlas');
+        if(grid){
+          // Center once when expanding or entering a different map. Refit
+          // the viewport even if its element dimensions did not change, but
+          // do not reset the player's intentional pan when choosing a tile.
+          const center=addressKey(location);
+          if(wide&&grid.dataset.atlasFocus!==center){
+            grid.dataset.atlasFocus=center;
+            grid.scrollLeft=(grid.scrollWidth-grid.clientWidth)/2;
+            grid.scrollTop=(grid.scrollHeight-grid.clientHeight)/2;
+          }else if(!wide)delete grid.dataset.atlasFocus;
+        }
+        return;
+      }
       layer.style.setProperty('--near-safe-left',useSides?reserveL+'px':'0px');
       layer.style.setProperty('--near-safe-right',useSides?reserveR+'px':'0px');
       layer.style.setProperty('--near-safe-bottom',useSides?'0px':Math.min(reserveB,Math.max(0,board.height-110))+'px');
@@ -1413,7 +1439,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
     observer.observe(layer);observer.observe(pad);observer.observe(commands);
     window.addEventListener('resize',fit);
     return ()=>{observer.disconnect();window.removeEventListener('resize',fit);};
-  },[nearby,city,trail,continent,selectedKey]);
+  },[nearby,wide,city,trail,continent,selectedKey,compactAtlas,location]);
   if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
   if(trail)return <Trail key={addressKey(location)} cross={dir=>{
     const next=atOffset(location,dir);
@@ -1428,7 +1454,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
       if(!sameAddress(a,location)){setLocal(false);expand(7)}
     }}/>;
   return (
-    <div className="sa-travel-screen" ref={worldViewport}>
+    <div className="sa-travel-screen" data-world-map={nearby?'nearby':'atlas'} ref={worldViewport}>
       <section className="sa-panel sa-map-board">
         <div className="sa-section-row">
           <h1>
@@ -1448,6 +1474,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
           }}>{nearby ? t(['広域地図','Atlas','こういきちず']) : t(['周辺の町','Nearby towns','まわりの まち'])}</button>}
           </div>
         </div>
+        <div className={nearby?'sa-nearby-viewport':'sa-atlas-viewport'}>
         <div className={nearby?'sa-nearby':'sa-atlas'} style={wide?{display:'grid',gridTemplateColumns:'repeat(15,minmax(42px,1fr))',gridTemplateRows:'repeat(15,50px)',overflow:'auto',gap:1}:undefined} role="group" aria-label={t(['世界地図', 'World map'])}>
           {cells.map((cell) => {
             const key = addressKey(cell);
@@ -1476,12 +1503,6 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
               <button
                 type="button"
                 key={key}
-                ref={wide&&here?el=>{if(el&&!el.dataset.centered){
-                  el.dataset.centered='yes';
-                  const box=el.parentElement!;
-                  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
-                  box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
-                }}:undefined}
                 className={nearby?'sa-town-piece':'sa-map-tile'}
                 style={{...wide?{padding:0,position:'relative',overflow:'hidden',minWidth:0,minHeight:0}: {},...(sequence?{outline:sequence===1?'3px solid #f7d77d':'2px dashed #9cdcca',outlineOffset:'-3px'}:{}),...nearby?{
                   left:'calc(var(--near-safe-left, 0px) + (100% - var(--near-safe-left, 0px) - var(--near-safe-right, 0px)) * '+((50+31*((cell.x-location.x)-(cell.y-location.y)))/100)+')',
@@ -1532,6 +1553,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
             );
           })}
         </div>
+        </div>
       </section>
       <div className="sa-world-move"><FieldPad t={t} tag="road-step" repeat={false} enabled={!panel} move={d=>{if(travel(d)){setDetail(null);setMark('')}}}
              tip={d=>t(townAt(atOffset(location,d)).name)+' · '+travelHours(s,atOffset(location,d))+'h'}/></div>
@@ -1573,26 +1595,33 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
           )}
         </div>
         <div className="sa-inline">
+          {!nearby&&compactAtlas?<button type="button" data-atlas-tools="" onClick={()=>setPanel('map-tools')}>
+            {t(['地図メニュー','Map tools','ちず メニュー'])}
+          </button>:<>
           <RegionDepartureButton s={s} t={t} send={send}/>
           <button type="button" onClick={() => setPanel('roads')}>
             {t(['街道と目印', 'Roads and notes', 'かいどうと めじるし'])}
           </button>
           <button type="button" onClick={() => setPanel('realms')}>
             {t(['別の世界へ', 'Cross into another realm', 'べつの せかいへ'])}
-          </button>
+          </button></>}
         </div>
       </section>
       {panel && (
         <ScreenDialog
           title={t(
-            panel === 'roads'
+            panel === 'map-tools' ? ['地図メニュー','Map tools','ちず メニュー'] : panel === 'roads'
               ? ['街道と目印', 'Roads and notes', 'かいどうと めじるし']
               : ['別の世界へ', 'Cross into another realm', 'べつの せかいへ'],
           )}
           t={t}
           close={() => setPanel(null)}
         >
-          {panel === 'roads' ? (
+          {panel === 'map-tools'? <div className="sa-stack">
+            <button type="button" onClick={()=>setPanel('roads')}>{t(['街道と目印','Roads and notes','かいどうと めじるし'])}</button>
+            <button type="button" onClick={()=>setPanel('realms')}>{t(['別の世界へ','Cross into another realm','べつの せかいへ'])}</button>
+            <RegionDeparture s={s} t={t} send={send}/>
+          </div>:panel === 'roads' ? (
             <div className="sa-stack">
               {pins.length>0&&<label className="sa-field">
                 <span>{t(['目印への道案内','Directions to a pin','めじるしへの みちあんない'])}</span>

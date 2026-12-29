@@ -80,7 +80,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||p
 if(process.env.SHOTS)mkdirSync(process.env.SHOTS,{recursive:true});
 const baseline=process.env.HUD_BASELINE==='1';
 try{
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]])for(const manual of [false,true]){
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1200,850]])for(const manual of [false,true]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});p.setDefaultTimeout(20000);
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main" data-delve="true"></main></div>'});return existsSync(path)?r.fulfill({path}):r.abort();});
@@ -106,6 +106,7 @@ try{
   await dock.locator('[data-command-target] img').evaluate(img=>img.decode());
   assert(await dock.locator('[data-command-formation="adaptive"]').isVisible());
   assert((await p.getByLabel('Battle status').innerText()).includes('Party 2/2'));
+  if(width===320&&manual){assert(metrics.board.h>=120,'short portrait board too small');}
   if(width===568){assert(metrics.board.h>= (manual?120:155),'short landscape board too small');}
   if(width===844){assert(metrics.board.h>= (manual?175:220),'landscape board too small');}
   if(width===390){assert(metrics.board.w>metrics.stage.w*.9,'portrait board too narrow');}

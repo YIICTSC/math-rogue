@@ -181,6 +181,7 @@ try {
   const model = await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/world.ts');
   const systems = await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/ruinSystems.ts');
   async function walkInRuin(floor, destination) {
+    if (await view.getByRole('button', { name: 'First person', exact: true }).isVisible()) await click('First person');
     const { delve: current } = await slot();
     const came = new Map([[current.cell, null]]);
     const queue = [current.cell];
@@ -314,6 +315,7 @@ try {
   for (let i = 0; i < 5 && !model.residentPresent(innkeeper, (await slot()).time); i++)
     await view.getByRole('button', { name: /^Rest on a bench/ }).click();
   await click('People');
+  await click('Residents');
   await view.locator('.sa-npc-head .sa-resident-portrait').waitFor();
   await click('View abilities');
   await view.getByRole('dialog', { name: 'Resident abilities' }).getByText('Base attack', { exact: true }).waitFor();
@@ -323,6 +325,7 @@ try {
   await view.getByRole('button', { name: /^Invite to travel/ }).click();
   assert.equal((await slot()).followers.length, 1);
   await click('Map');
+  await click('Atlas');
   for (const viewport of smallScreens) {
     await view.setViewportSize(viewport);
     await checkOnScreen(view.locator('.sa-map-tile'), 'Full world map');
@@ -352,6 +355,13 @@ try {
   await click('Explore');await click('Town activities');
   await view.getByRole('button', { name: /^Enter the ruins/ }).click();
   await view.locator('.sa-delve-head h1').waitFor();
+  // The quarter-view dungeon is now the default; prove it before opting into
+  // the retained directional corridor, which the later legacy path exercises.
+  await view.getByRole('img', { name: 'Survey route' }).waitFor();
+  await checkOnScreen(view.locator('.sa-delve-movement button'), 'Default quarter-view movement');
+  await view.getByRole('button', { name: 'Move east', exact: true }).waitFor();
+  await snap('dungeon-quarter-default');
+  await click('First person');
   await view.locator('.sa-corridor-plane[data-surface=wall]').first().waitFor();
   for (const kind of ['floor', 'wall', 'ceiling']) {
     const face = view.locator('.sa-corridor-plane[data-surface=' + kind + ']').first();
@@ -403,7 +413,9 @@ try {
   await tutorial.getByRole('button', { name: 'Continue to battle' }).tap();
   await view.getByRole('group', { name: 'Combat targets' }).waitFor();
   await click('Pause');
-  const allyPortrait = view.locator('.sa-battle-allies button').first();
+  const autoBoard = view.locator('[data-quarter-combat=automatic]');
+  await autoBoard.waitFor();
+  const allyPortrait = view.locator('[data-quarter-combat=automatic] [data-tactical-ally], .sa-battle-allies button').first();
   await allyPortrait.tap();
   await abilities.getByText('Attack range', { exact: true }).waitFor();
   await closePanel();
@@ -436,8 +448,8 @@ try {
     await closePanel();
     await view.locator('.sa-scene-line').scrollIntoViewIfNeeded();
     const round = await view.locator('.sa-scene-line').boundingBox();
-    const enemy = await view.locator('.sa-foe').first().boundingBox();
-    const portrait = await view.locator('.sa-foe img').first().boundingBox();
+    const enemy = await autoBoard.locator('[data-foe]').first().boundingBox();
+    const portrait = await autoBoard.locator('[data-foe] img').first().boundingBox();
     await snap('battle-landscape-' + viewport.width);
     assert(round.y + round.height <= enemy.y, 'Turn and combo stay above the combat targets');
     assert(portrait && portrait.height >= 20, 'The portrait stays visible alongside the companion strip');
@@ -454,6 +466,11 @@ try {
   await open();
   for (const viewport of smallScreens) {
     await view.setViewportSize(viewport);
+    await snap('frontier-saved-title-' + viewport.width);
+    const back = await view.locator('.sa-frontier-back').boundingBox();
+    const quality = await view.locator('.sa-frontier-quality').boundingBox();
+    assert(back.x + back.width <= quality.x, 'Title navigation and quality settings must not overlap');
+    await checkOnScreen(view.locator('.sa-frontier-quality select'), 'Graphics quality control');
     await checkOnScreen(view.locator('.sa-frontier-title button'), 'Saved-game title actions');
   }
   await click(/^Adventure saves/);
@@ -475,16 +492,26 @@ try {
   await snap('expeditions-landscape');
   await click(/^The silent graduation bell/);
   await click('Accept expedition');
-  await click('Find it on the map');
-  await view.getByRole('button', { name: /^Travel here/ }).click();
   const roadClue = (await slot()).journey.expedition;
-  assert.deepEqual((await slot()).location, roadClue.station);
+  async function expeditionTravel(destination) {
+    const origin = (await slot()).location;
+    const direction = Array.from({length: 4}, (_, i) => i).find(i => {
+      const next = model.atOffset(origin, i);
+      return next.x === destination.x && next.y === destination.y && next.world === destination.world;
+    });
+    assert(Number.isInteger(direction), 'The expedition destination is a neighbouring town');
+    await click('Find it on the map');
+    await view.getByRole('button', { name: /^Travel here/ }).or(view.locator('button[data-follow-pin]')).click();
+    await view.locator('[data-city-field],[data-trail]').first().waitFor();
+    if (await view.locator('[data-trail]').isVisible()) await view.locator('[data-leave-trail]').click();
+    await view.locator('[data-city-at-gate="' + direction + '"]').waitFor();
+    assert.deepEqual((await slot()).location, destination);
+  }
+  await expeditionTravel(roadClue.station);
   await click('Journal');
   await click(/^Investigate the clue/);
-  await click('Find it on the map');
-  await view.getByRole('button', { name: /^Travel here/ }).click();
+  await expeditionTravel(roadClue.source);
   const returning = await slot();
-  assert.deepEqual(returning.location, roadClue.source);
   await click('Town life');
   await click('Market');
   if (!returning.goods.grain) {
@@ -636,7 +663,7 @@ try {
   await board.waitFor();
   const allyTile = board.locator('button[data-tactical-ally]').first();
   await allyTile.waitFor();
-  assert(await allyTile.locator('.sa-portrait').count(), 'The companion has a portrait on its own tile');
+  assert(await allyTile.locator('.sa-quarter-actor-art .sa-portrait').count(), 'The companion has character artwork on its own tile');
   const allyId = await allyTile.getAttribute('data-tactical-ally');
   assert.equal(Number(await allyTile.getAttribute('data-tile')), (await slot()).delve.encounter.tactics.party[allyId]);
   const turn = (await slot()).delve.encounter.turn;
@@ -660,6 +687,10 @@ try {
     await view.setViewportSize(viewport);
     await checkViewport();
     await checkOnScreen(board, 'Tactical board');
+    const battleDimensions = await board.boundingBox();
+    console.log('TACTICAL BOARD', viewport.width, viewport.height, battleDimensions);
+    assert(battleDimensions.height >= 100 && battleDimensions.width >= 130, 'The tactical playfield remains large enough to act');
+    await checkOnScreen(board.locator('button[data-foe]:not([disabled])').first(), 'Tactical foe target');
     await checkOnScreen(view.locator('.sa-tactical-moves button'), 'Tactical moves');
     await checkOnScreen(view.locator('.sa-delve-tools button'), 'Tactical shortcuts');
     const header = await view.locator('.sa-delve-head').boundingBox();
@@ -725,6 +756,7 @@ try {
     await view.reload();
     await open();
     await click(/^Continue/);
+    await click('First person');
   }
   const cache = Number(Object.keys(native.features).find((cell) => native.features[cell] === 'cache'));
   assert(Number.isInteger(cache));
@@ -768,6 +800,8 @@ try {
   await jp.getByRole('button', { name: '閉じる', exact: true }).tap();
   await jp.getByRole('button', { name: '遺跡へ入る', exact: true }).tap();
   await checkOnScreen(jp.locator('.sa-delve-movement button, .sa-delve-actions button'), 'Japanese exploration controls');
+  await jp.getByRole('img', { name: '探索経路', exact: true }).waitFor();
+  await jp.getByRole('button', { name: '一人称', exact: true }).tap();
   await jp.getByRole('button', { name: '右を向く', exact: true }).tap();
   await jp.getByRole('button', { name: '探索メニュー', exact: true }).tap();
   await jp.getByRole('dialog').getByRole('button', { name: '自由宣言', exact: true }).waitFor();
@@ -775,6 +809,10 @@ try {
     'PASS Frontier routing, JP/EN phone sizes, survival, character stats, technique progression, companion positions and actions, combat art, chest, stairs and save reload',
     out,
   );
+} catch(error) {
+  console.error('Screenshots from run:', out);
+  if(browser) for(const [index, context] of browser.contexts().entries()) for(const [pageIndex, page] of context.pages().entries()) await page.screenshot({path: out+'/failed-'+index+'-'+pageIndex+'.png'}).catch(()=>{});
+  throw error;
 } finally {
   await browser?.close();
   await vite.close();

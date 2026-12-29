@@ -605,6 +605,9 @@ jobs:
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
           check_regression node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-atlas-hud.mjs"
+          check_regression node scripts/test-frontier-atlas-hud.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-endurance.mjs"
           FRONTIER_PERF_PAIRS=12 check_regression node scripts/test-frontier-trail-endurance.mjs
           echo "::endgroup::"

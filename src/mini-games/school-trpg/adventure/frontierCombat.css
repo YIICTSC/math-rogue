@@ -872,3 +872,62 @@
  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-quarter-vitals {display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:1px}
  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-quarter-vitals b {white-space:normal}
 }
+
+/* The narrow portrait status/dock consumes much more of the viewport than
+   the roomy 390px layout. Give movement and tactical details their own rail
+   so a real projected board cannot collapse to an empty grid track. */
+@media (orientation:portrait) and (max-width:359px) {
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
+    grid-template-columns: minmax(78px,27%) minmax(0,1fr);
+    grid-template-rows: auto auto minmax(100px,1fr);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(>p):has(.sa-quarter-combat) {
+    grid-template-rows:auto auto auto minmax(100px,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical > :is(.sa-section-row,.sa-quarter-control-strip,p) {grid-column:1/-1}
+  .sa-delve[data-mode='tactical'] .sa-tactical > .sa-quarter-control-strip {gap:2px; flex-wrap:wrap;padding:0}
+  .sa-delve[data-mode='tactical'] .sa-quarter-control-strip .sa-quarter-camera {gap:2px; flex-wrap:nowrap}
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-camera button {min-height:28px;min-width:27px;padding:2px 3px}
+  .sa-app .sa-delve[data-mode='tactical'] .sa-tactical-forecast-select {min-height:28px;height:28px;max-width:116px;padding:2px 4px}
+  .sa-delve[data-mode='tactical'] .sa-quarter-board-slot {grid-column:2;grid-row:3;min-height:100px}
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(>p) > :is(.sa-quarter-board-slot,.sa-quarter-combat-caption) {grid-row:4}
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption:has(.sa-field-pad) {
+    grid-column:1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;align-items:end;
+    min-height:0;max-height:100%;overflow:hidden;padding:0;gap:2px;
+  }
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-field-pad {--field-key:25px;grid-column:1;grid-row:2;align-self:end;justify-self:start}
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-quarter-tactical-info {grid-column:1;grid-row:1;overflow-y:auto;min-height:0;max-height:100%;overscroll-behavior:contain}
+  .sa-delve[data-mode='tactical'] .sa-quarter-tactical-info > small {font-size:10px}
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-quarter-vitals {display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:1px}
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-quarter-vitals b {white-space:normal}
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] :is(.sa-tactical-moves button,.sa-delve-quick button) {min-height:33px;padding:3px 4px;font-size:11px}
+}
+
+/* Full shell also carries an adventure status bar and a travel log, unlike
+   the isolated board. In the shortest landscape keep camera and forecast
+   on one compact row so they do not scroll the battlefield off its stage. */
+@media (orientation:landscape) and (max-height:360px) {
+  .sa-app .sa-delve[data-mode='tactical'] .sa-delve-tools > button {
+    min-height:30px;min-width:32px;padding:2px 4px;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
+    padding:3px;gap:2px;
+    grid-template-columns:minmax(78px,27%) minmax(0,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical > .sa-quarter-control-strip {
+    gap:2px;padding:0;
+  }
+  .sa-delve[data-mode='tactical'] .sa-quarter-control-strip .sa-quarter-camera {
+    gap:2px;flex-wrap:nowrap;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-camera button {
+    min-height:24px;min-width:25px;padding:1px 3px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-tactical-forecast-select {
+    min-height:26px;height:26px;max-width:110px;padding:1px 4px;font-size:10px;
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical h2 {font-size:13px;line-height:1.15}
+}

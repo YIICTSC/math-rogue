@@ -1275,3 +1275,92 @@
  bottom:calc((100cqh - min(100cqw,100cqh)) / 2);
 }
 .sa-app .sa-nearby .sa-town-piece[aria-pressed=true]{background:transparent}
+
+/* With a save, Continue and Records add a row to the title. Keep every
+   launch action accessible even in a short phone landscape viewport. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .sa-frontier-menu {
+    width: min(74%, 470px);
+    gap: 5px;
+  }
+  .sa-app .sa-frontier-menu h1 {
+    font-size: clamp(24px, 4.6vw, 32px);
+  }
+  .sa-frontier-journeys {
+    gap: 4px;
+  }
+  .sa-app .sa-frontier-title .sa-frontier-menu button {
+    font-size: 14px;
+    line-height: 1.15;
+    min-height: 40px;
+    padding: 4px 7px;
+  }
+}
+
+/* 320px phones must show both top-level title controls without overlapping. */
+@media (max-width: 359px) {
+  .sa-app .sa-frontier-back {
+    max-width: calc(40% - var(--sa-edge-left));
+    font-size: 12px;
+    line-height: 1.15;
+    padding-inline: 6px;
+  }
+  .sa-frontier-quality {
+    max-width: calc(60% - var(--sa-edge-right) - 4px);
+    gap: 3px;
+    padding-inline: 4px;
+    white-space: normal;
+  }
+  .sa-app .sa-frontier-quality select {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}
+
+/* The Atlas board fills the field while its actual tile grid stays clear of
+   permanent movement and travel controls. Only the 15×15 map itself may pan;
+   the actions are fixed, never a horizontally scrolling strip. */
+.sa-nearby-viewport {display:contents}
+.sa-atlas-viewport {position:relative;min-width:0;min-height:0;overflow:clip}
+.sa-travel-screen[data-world-map=atlas] .sa-atlas-viewport>.sa-atlas{
+ position:absolute;
+ inset:0 auto auto var(--atlas-safe-left,0px);
+ width:calc(100% - var(--atlas-safe-left,0px) - var(--atlas-safe-right,0px));
+ height:calc(100% - var(--atlas-safe-bottom,0px));
+ box-sizing:border-box;min-width:0;min-height:0;margin:0;aspect-ratio:auto;justify-self:stretch;
+ overscroll-behavior:contain;
+}
+@media(orientation:portrait) and (max-width:700px){
+ .sa-app .sa-travel-screen>.sa-map-board>.sa-section-row{position:relative;z-index:3;gap:3px}
+ .sa-app .sa-travel-screen .sa-atlas-switch{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;
+ }
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-atlas-switch{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sa-app .sa-travel-screen .sa-atlas-switch button{min-width:0;min-height:32px;font-size:10px;padding:2px;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-map-tile{font-size:10px;line-height:1.1}
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-map-tile small{font-size:9px;line-height:1.1}
+ .sa-app .sa-travel-screen>.sa-travel-actions{padding:4px;gap:3px}
+ .sa-app .sa-travel-screen>.sa-travel-actions button{min-height:30px;font-size:11px;padding:2px;line-height:1.1}
+ .sa-app .sa-travel-screen>.sa-travel-actions .sa-atlas-place{margin:0;gap:2px}
+ .sa-app .sa-travel-screen .sa-atlas-visit strong{font-size:12px;line-height:1.12}
+ .sa-app .sa-travel-screen .sa-atlas-visit small{font-size:10px;line-height:1.12}
+ .sa-app .sa-travel-screen>.sa-travel-actions>.sa-inline:last-child{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ .sa-app .sa-travel-screen>.sa-travel-actions>.sa-inline:last-child button:last-child{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-map-board{
+  position:relative;grid-template-rows:minmax(0,1fr);
+ }
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-map-board>.sa-section-row{
+  position:absolute;left:6px;top:4px;width:min(24%,145px);max-width:none;gap:2px;
+  display:flex;align-items:center;justify-content:flex-start;
+ }
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-map-board>.sa-section-row h1{font-size:11px;line-height:1.05}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-map-board>.sa-section-row>.sa-gold{font-size:10px;line-height:1}
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-atlas-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:100%}
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-atlas-switch button{min-height:27px;font-size:10px;padding:1px;line-height:1.05}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions{width:min(36%,280px);gap:2px}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:first-child>button{grid-column:1/-1}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:last-child>button:last-child{grid-column:1/-1}
+}
