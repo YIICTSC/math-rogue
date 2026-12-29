@@ -145,7 +145,9 @@ try{
     // confrontation to prevent slow CI from executing a hidden first turn
     // while the real pause button mounts. Both commands remain genuine taps.
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();
-    await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+100));
+    // The battle has not started, so fast-forwarding to a comfortably future
+    // clock value avoids a CPU-throttled protocol round trip overtaking it.
+    await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+5000));
     await tapFrozen(confront);
     await until(()=>board.isVisible(),'actual battle mounted');
     await tapFrozen(p.getByRole('button',{name:'Pause',exact:true}));
@@ -162,7 +164,9 @@ try{
     const row=await p.evaluate(([a,b])=>window.direction(a,b),[from,to]);
     await control.scrollIntoViewIfNeeded();
     const rect=await control.boundingBox();
-    const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+100));
+    const beforeFreeze=await p.evaluate(()=>window.combatState().turn);
+    const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+5000));
+    assert.equal(await p.evaluate(()=>window.combatState().turn),beforeFreeze,'paused combat cannot auto-advance while clock freezes');
     // Real pointer coordinates while the animation clock is frozen; never dispatch a model action.
     const hit=await control.evaluate((el,r)=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),rect);assert(hit,'real button receives pointer');
     await p.evaluate(()=>{window.expected=null;window.sounds=[];});
