@@ -1,0 +1,49 @@
+name: Frontier artwork preview
+on:
+  push:
+    branches: [frontier-art-f1-m1-192]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --only-shell
+      - run: node scripts/generate-web-asset-manifest.mjs && pnpm run build
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120
+      SHOTS: ./frontier-shots
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --only-shell
+      - run: node scripts/audit-frontier-hero-action-art.mjs
+      - run: node scripts/test-frontier-hero-action-art.mjs
+      - run: node scripts/frontier-192-proof.mjs
+      - if: always()
+        run: node scripts/test-frontier-quarter-motion.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontier-artwork
+          path: frontier-shots/
+          retention-days: 3
