@@ -112,6 +112,30 @@ export function cityVenueState(s:Adventure,id:CityVenue){
  }
  return {open,staff,patrons,opens,closes};
 }
+// Site numbering varies by town; derive actual services from the working
+// resident's assigned workplace rather than assuming a global site index.
+export type CityService='inn'|'market'|'dining'|'smith'|'keeper'|'reader'|'grower';
+const localServiceRoles=['smith','keeper','reader','grower'] as const;
+const serviceNames:Record<CityService,Text>={
+ inn:['宿','Inn','やど'],market:['交易所','Trading post','こうえきじょ'],dining:['食堂','Dining hall','しょくどう'],
+ smith:['工房','Workshop','こうぼう'],keeper:['依頼・旅支度','Commissions & supplies','いらい・たびじたく'],
+ reader:['学習・研究','Study & research','がくしゅう・けんきゅう'],grower:['仕事受付','Work desk','しごと うけつけ']
+};
+export function cityFacilityKind(s:Adventure,id:CityVenue):CityService|undefined{
+ if(id==='inn'||id==='market'||id==='dining')return id;
+ const site=cityVenueTitle(s,id)[0];
+ return localServiceRoles.find(role=>residentsAt(s.location).some(r=>r.role===role&&r.site[0]===site));
+}
+export function cityFacilityName(s:Adventure,id:CityVenue):Text|undefined{
+ const kind=cityFacilityKind(s,id);return kind?serviceNames[kind]:undefined;
+}
+export function cityFacilityService(s:Adventure,id:CityVenue):CityService|undefined{
+ const staff=cityPeople(s).filter(p=>p.place===id&&p.staff).map(p=>p.resident);
+ if(!staff.length)return;
+ if(id==='inn'||id==='market'||id==='dining')return id;
+ return staff.map(r=>r.role).find((role):role is Exclude<CityService,'inn'|'market'|'dining'>=>
+  role==='smith'||role==='keeper'||role==='reader'||role==='grower');
+}
 export function cityVenueHours(s:Adventure,id:CityVenue,t:(text:Text)=>string){
  const schedule=cityVenueState(s,id);
  const time=(at:number)=>String(hourAt(at)).padStart(2,'0')+':00';

@@ -12,13 +12,13 @@ import {CityProp} from './CityArchitecture';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
 import {INTERIOR_VIEW_BOX,portraitInteriorViewBox,shortLandscapeInteriorViewBox} from './interiorCamera';
-import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
+import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,cityFacilityName,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
 
 const interiorTileX=(cell:number)=>290+40*(cell%INTERIOR_WIDTH-Math.floor(cell/INTERIOR_WIDTH));
 
-export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adventure;t:Local;send:Send;id:CityVenue;direct:boolean;exit:()=>void;services:React.ReactNode;profile?:(person:string)=>React.ReactNode}){
+export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutside}:{s:Adventure;t:Local;send:Send;id:CityVenue;direct:boolean;exit:()=>void;services:React.ReactNode;profile?:(person:string,meet:(id:string)=>void)=>React.ReactNode;meetOutside?:(id:string)=>void}){
  const layout=cityInteriorLayout(s,id),schedule=cityVenueState(s,id);
  const [position,stand]=useState(direct?INTERIOR_DESK:INTERIOR_ENTRY),[face,turn]=useState<QuarterHeroFacing>(0),[path,follow]=useState<number[]>([]);
  const [selected,choose]=useState<string|null>(null),[showServices,reveal]=useState(direct),[showProfile,viewProfile]=useState(false);
@@ -26,6 +26,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  const nearby=layout.actors.filter(a=>interiorDistance(a.cell,position)<=1);
  const atDesk=schedule.open&&nearby.some(a=>a.staff);
  const selectedActor=actor??nearby.find(a=>a.staff)??nearby[0];
+ const canService=schedule.open&&!!selectedActor?.staff;
  const mapRef=useRef<SVGSVGElement>(null),padRef=useRef<HTMLDivElement>(null),hudRef=useRef<HTMLElement>(null);
  const [camera,setCamera]=useState(INTERIOR_VIEW_BOX),[railCollapsed,collapseRail]=useState(false);
  const selectedCell=selectedActor?.cell;
@@ -75,7 +76,8 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
   const timer=setTimeout(()=>{turn(quarterHeroFacing(d));stand(next);follow(p=>p.slice(1))},window.matchMedia('(prefers-reduced-motion: reduce)').matches?18:100);
   return ()=>clearTimeout(timer);
  },[path,position,s.time]);
- useEffect(()=>{if(!atDesk)reveal(false)},[atDesk]);
+ useEffect(()=>{if(!canService)reveal(false)},[canService]);
+ useEffect(()=>{if(!showServices)return;const frame=requestAnimationFrame(()=>{const hud=hudRef.current,panel=hud?.querySelector<HTMLElement>('[data-interior-service-panel]');if(hud&&panel)hud.scrollTop+=panel.getBoundingClientRect().top-hud.getBoundingClientRect().top;});return ()=>cancelAnimationFrame(frame)},[showServices]);
  // A room schedule can change while talking. Don't move the actor into a
  // visitor's tile; vacate to the nearest passable neighbor if required.
  useEffect(()=>{if(!layout.can(position)){
@@ -87,7 +89,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  const coords=(cell:number)=>({x:interiorTileX(cell),y:92+20*(cell%INTERIOR_WIDTH+Math.floor(cell/INTERIOR_WIDTH))});
  const cells=Array.from({length:INTERIOR_WIDTH*INTERIOR_HEIGHT},(_,i)=>i).sort((a,b)=>coords(a).y-coords(b).y);
  const at=(cell:number)=>{const p=coords(cell);return 'translate('+p.x+' '+p.y+')'};
- const title=t(cityVenueTitle(s,id)),day=dayAt(s.time);
+ const title=t(cityVenueTitle(s,id)),day=dayAt(s.time),functionName=id.startsWith('site-')?cityFacilityName(s,id):undefined;
  const actorMap=new Map(layout.actors.map(a=>[a.cell,a]));
  const propMap=new Map(layout.props.map(p=>[interiorFurnitureCells(p).at(-1)??p.cell,p]));
  const approachable=(cell:number)=>[0,1,2,3].map(d=>interiorNeighbor(cell,d)).filter(layout.can)
@@ -98,10 +100,15 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
   if(cell!==undefined&&cell!==position)walk(cell);
   choose(npc.resident.id);viewProfile(false);collapseRail(false);
  }
+ const meet=(person:string)=>{
+  const here=layout.actors.find(a=>a.resident.id===person);
+  if(here){approachActor(here);reveal(false);}
+  else meetOutside?.(person);
+ };
  const guest=marketGuest(s),guestSelected=selectedActor?.resident.id===guest?.id&&!!guest;
  const talk=selectedActor?residentDialogue(s,selectedActor.resident)??RESIDENT_ROLES[selectedActor.resident.role].lines[0]:null;
  return <section className="sa-city-interior" data-interior-width={INTERIOR_WIDTH} data-interior-height={INTERIOR_HEIGHT} data-city-interior={id} data-interior-open={schedule.open} data-interior-position={position}>
-  <header><strong>{title} <small>{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
+  <header><strong>{title} <small>{functionName&&<span data-interior-service-name>{t(functionName)} · </span>}{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
   <div className="sa-interior-layout">
    <div className="sa-interior-field">
     <svg data-room={id} data-position={position} ref={mapRef} viewBox={camera} className="sa-interior-map" aria-label={title}>
@@ -137,7 +144,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
      </div>
     {!schedule.open?<p role="status" data-interior-closed><Clock size={16}/> {cityVenueHours(s,id,t)}. {t(['店員は持ち場を離れました。退出できます。','The staff have left. You can return outside.','みせの ひとは いなくなった。そとへ もどれるよ。'])}</p>:<>
      {!nearby.length&&<p className="sa-hint">{t(['店内を歩いて、店員や来客の隣で話すことができます。','Walk around and stand beside staff or a visitor to interact.','みせを あるいて ひとの となりで はなそう。'])}</p>}
-     {atDesk&&services&&<button type="button" data-interior-service="" className="sa-primary" aria-expanded={showServices} onClick={()=>reveal(v=>!v)}><ShoppingBag size={17}/>{t(['サービスを見る','View services','サービスを みる'])}</button>}
+     {canService&&services&&<button type="button" data-interior-service="" className="sa-primary" aria-expanded={showServices} onClick={()=>reveal(v=>!v)}><ShoppingBag size={17}/>{t(['サービスを見る','View services','サービスを みる'])}</button>}
 
      {nearby.length>0&&<div className="sa-inline" data-interior-nearby>{nearby.map(a=><button type="button" key={a.resident.id} aria-pressed={selectedActor===a} data-interior-select={a.resident.role} onClick={()=>{choose(a.resident.id);reveal(a.staff&&direct);viewProfile(false)}}>{t(a.resident.name)}</button>)}</div>}
      {guestSelected?<MarketGuestPanel s={s} t={t} send={send} id={guest!.id}/>:selectedActor&&<article data-interior-dialogue="">
@@ -147,10 +154,10 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
       <button type="button" data-interior-gift="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day||!s.goods[RESIDENT_ROLES[selectedActor.resident.role].gift]} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'gift'})}>{t(['贈り物','Give a gift','おくりもの'])} · {t(GOODS[RESIDENT_ROLES[selectedActor.resident.role].gift].name)} ×1</button>
       {selectedActor.staff&&<button type="button" data-interior-assist="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'assist'})}>{t(['手伝う','Help with work','てつだう'])} · 3h</button>}
       {profile&&<button type="button" data-interior-profile="" aria-expanded={showProfile} onClick={()=>viewProfile(v=>!v)}>{t(['詳しい交流','More interactions','もっと はなす'])}</button>}
-      {showProfile&&profile&&<div data-interior-profile-panel>{profile(selectedActor.resident.id)}</div>}
+      {showProfile&&profile&&<div data-interior-profile-panel>{profile(selectedActor.resident.id,meet)}</div>}
 
      </article>}
-     {atDesk&&showServices&&services&&<div data-interior-service-panel="">{services}</div>}
+     {canService&&showServices&&services&&<div data-interior-service-panel="">{services}</div>}
     </>}
     <small>{t(['内装探索と会話は実際の世界時計・住民状態に連動しています。','The room follows the real clock and resident state.','みせの ひとは じかんに あわせて うごくよ。'])}</small>
    </aside>

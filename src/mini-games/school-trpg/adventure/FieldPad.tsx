@@ -14,7 +14,7 @@ export function useFieldKeys(enabled:boolean,move:(dir:number)=>void,repeat=true
   function handle(e:KeyboardEvent){
    const dir=keys.get(e.key.toLowerCase());
    const activeModal=Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]')).filter(el=>el.getClientRects().length>0).at(-1);
-   if(dir===undefined||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.keyCode===229||
+   if(scope?.current?.closest('[inert]')||dir===undefined||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.keyCode===229||
       (e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable],[role="slider"]'))||
       (activeModal&&(!scope?.current||!activeModal.contains(scope.current))))return;
    e.preventDefault();

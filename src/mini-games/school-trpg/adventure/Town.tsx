@@ -11,7 +11,7 @@ import {Continent} from './Continent';
 import {CityField} from './CityField';
 import {cityEntryGate} from './cityLayout';
 import {CityInterior} from './CityInterior';
-import {cityVenueState,type CityVenue} from './cityVenueModel';
+import {cityVenueState,cityFacilityService,cityPeople,type CityVenue} from './cityVenueModel';
 import {riverSite,riverOptions,riverTrailHere,RIVER_NAMES} from './riverCrossing';
 import {WarehouseDesk,WarehouseMarket} from './TownWarehousePanel';
 import {BardStagePanel} from './BardStagePanel';
@@ -268,6 +268,7 @@ export function TownOverview({
   showField,
   showResidents,
   entryDirection=0,
+  lesson,
 }: PanelProps & {
   declare: () => void;
   showMap: () => void;
@@ -275,6 +276,7 @@ export function TownOverview({
   showField: (view: FieldView) => void;
   showResidents?:()=>void;
   entryDirection?:number;
+  lesson?:()=>void;
 }) {
   const town = townAt(s.location),
     biome = BIOMES[town.biome];
@@ -289,7 +291,7 @@ export function TownOverview({
   const [city,setCity]=useState(true);
   const [entryPos,rememberPos]=useState(()=>cityEntryGate(entryDirection));
   const [entryFace,rememberFace]=useState<QuarterHeroFacing>(()=>quarterHeroFacing(entryDirection));
-  if(city)return <Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} leave={()=>setCity(false)}/>;
+  if(city)return <Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} lesson={lesson} leave={()=>setCity(false)}/>;
   const ruinTitle = t(biome.ruin);
   return (
     <div className="sa-town-hub">
@@ -566,7 +568,7 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
 
 type PlazaDestination='inn'|'market'|'tourism'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
-function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void}){
+function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road,lesson}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void;lesson?:()=>void}){
  const [walking,setWalking]=useState(direct);
  const [pos,stand]=useState(entryPos??{x:0,y:0});
  const [cityFace,faceCity]=useState<QuarterHeroFacing>(entryFace??1);
@@ -574,6 +576,8 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  const turnCity=(d:QuarterHeroFacing)=>{faceCity(d);onFacing?.(d)};
  const [shop,open]=useState<'inn'|'market'|null>(null);
  const [venue,setVenue]=useState<CityVenue|null>(null);
+ const [cityGuide,setCityGuide]=useState('');
+ const [provisionsGuide,setProvisionsGuide]=useState(false);
  const [tourism,showTourism]=useState(false);
  const [estate,openEstate]=useState(false);
  const tour=tourismView(s);
@@ -651,7 +655,15 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  const startWalk=(d:number)=>{
    seek(null);turnCity(quarterHeroFacing(d));setPos({x:[0,1,0,-1][d],y:[-1,0,1,0][d]});setWalking(true);
  };
+ const meetOutside=(id:string)=>{
+  const person=cityPeople(s).find(p=>p.resident.id===id);
+  if(!person)return;
+  setCityGuide(person.place==='home-shop'?'player-home':person.place==='party'?'square':person.place);
+  setVenue(null);
+ };
  if(venue){
+  const service=cityFacilityService(s,venue);
+  const activity=(id:LifeActivity)=><button type="button" data-city-activity={id} disabled={!canActivity(s,id)} onClick={()=>send({type:'life',activity:id})}>{t(ACTIVITIES[id].name)} · {activityHours(s,ACTIVITIES[id].hours)}h</button>;
   const mealService=<button type="button" data-inn-meal-price={innMealPrice(s)} disabled={s.gold<innMealPrice(s)||!canEat(s)} onClick={()=>send({type:'inn-meal',quote:innMealPrice(s)})}>{t(['温かい食事','Hot meal','あたたかい しょくじ'])} · {innMealPrice(s)} G · 1h</button>;
   const innServices=<><p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
     <button type="button" data-sleep="" data-inn-rest-price={innRestPrice(s)} disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
@@ -659,8 +671,17 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
    <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):null}</p></>;
   return <section data-plaza={venue} className="sa-panel sa-plaza sa-city-interior-panel" style={{minHeight:0,height:'100%',flex:'1 1 auto',overflow:'hidden',padding:6}}>
    <CityInterior key={venue} s={s} t={t} send={send} id={venue} direct={false} exit={()=>setVenue(null)}
-    services={venue==='market'?<TradeList state={s} send={send} t={t}/>:venue==='inn'?innServices:venue==='dining'?<><DiningCirclePanel s={s} t={t} send={send}/>{mealService}<RegionalKitchen state={s} send={send} t={t}/></>:null}
-    profile={person=><PeoplePanel key={person} state={s} send={send} t={t} initialResidentId={person} interiorResident={person}/>}/>
+    services={service&&<section data-city-service={service} className="sa-stack">
+     {service==='market'?<><TradeList state={s} send={send} t={t}/><FacilityAccounts s={s} t={t}/></>:
+      service==='inn'?innServices:
+      service==='dining'?<><DiningCirclePanel s={s} t={t} send={send}/>{mealService}<RegionalKitchen state={s} send={send} t={t}/></>:
+      service==='smith'?<WorkshopCatalog state={s} send={send} t={t}/>:
+      service==='reader'?<>{activity('practice')}{lesson&&<button type="button" data-city-lesson disabled={s.inspirationLessonDay===dayAt(s.time)} onClick={lesson}>{t(['学園の復習','Review a lesson','がくえんの ふくしゅう'])}</button>}</>:
+      service==='keeper'?<><Commission state={s} send={send} t={t}/><TownHydration s={s} t={t} send={send} showGuide={()=>setProvisionsGuide(true)}/></>:
+      <>{activity('work')}<p className="sa-hint">{t(['種と薬草の世話を手伝い、仕事の報酬を受け取ります。','Help tend seeds and herbs to earn the regular wage.','たねと やくそうの せわを して おきゅうりょうを もらうよ。'])}</p></>}
+     {provisionsGuide&&service==='keeper'&&<ScreenDialog title={t(SURVIVAL_GUIDE)} t={t} close={()=>setProvisionsGuide(false)}><SurvivalGuide t={t}/></ScreenDialog>}
+    </section>}
+    profile={(person,meet)=><PeoplePanel key={person} state={s} send={send} t={t} initialResidentId={person} interiorResident={person} meetResident={meet}/>} meetOutside={meetOutside}/>
   </section>
  }
  if(estate)return <section data-plaza="estate" className="sa-panel sa-plaza" style={{display:'flex',flexDirection:'column',height:'100%',minHeight:0,overflow:'hidden',padding:6}}><CityPropertyPanel s={s} t={t} send={send} close={()=>openEstate(false)}/></section>;
@@ -675,8 +696,8 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
  <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>}
- {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} back={leave} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
-   shop={id=>{if(cityVenueState(s,id).open){rested(false);setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
+   shop={id=>{if(cityVenueState(s,id).open){rested(false);setProvisionsGuide(false);setCityGuide('');setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
  {!shop&&!walking&&<div className="sa-plaza-content">
  <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>
  <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
@@ -796,7 +817,7 @@ const TrailTerrainProp=React.memo(function TrailTerrainProp({x,y,decor,opacity}:
 // A field UI visit is intentionally transient, not a new save field. Opening
 // Gear or Journal pauses the route but keeps the last physically reached tile.
 export type TrailSession={address:string;event:boolean;cell:number;facing:QuarterHeroFacing;scale:number;target:number|null};
-function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void;resume?:TrailSession|null;remember?:(session:TrailSession)=>void}){
+function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void;lesson?:()=>void;resume?:TrailSession|null;remember?:(session:TrailSession)=>void}){
  const biome=townAt(s.location).biome,field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
  const travelingFriend=s.companionTrip&&s.followers.includes(s.companionTrip.id)?s.friends[s.companionTrip.id]:undefined;
  const address=addressKey(s.location),savedTrip=freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell;
@@ -963,7 +984,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
   const target=detail??marker;
   if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
  },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen,trailDetails]);
- if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
+ if(plaza)return <Plaza state={s} send={send} t={t} lesson={lesson} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
  if(kitchen)return <section className="sa-panel" data-trail-kitchen="" style={{overflow:'auto',maxHeight:'100%'}}>
@@ -1401,7 +1422,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  </section>
 }
 
-export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival,resumeTrail,rememberTrail }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void;resumeTrail?:TrailSession|null;rememberTrail?:(session:TrailSession|null)=>void}) {
+export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival,resumeTrail,rememberTrail,lesson }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void;resumeTrail?:TrailSession|null;rememberTrail?:(session:TrailSession|null)=>void;lesson?:()=>void}) {
   const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':resumeTrail?.address===addressKey(s.location)?(resumeTrail.event?'event':'manual'):null;});
   const [mapTrailResume,setMapTrailResume]=useState<TrailSession|null>(resumeTrail??null);
   const [pendingArrival,setPendingArrival]=useState<number|null>(null);
@@ -1522,14 +1543,14 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
     window.addEventListener('resize',fit);
     return ()=>{observer.disconnect();window.removeEventListener('resize',fit);};
   },[nearby,wide,city,trail,continent,selectedKey,compactAtlas,location]);
-  if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
+  if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct lesson={lesson} leave={()=>setCity(false)}/>;
   if(trail)return <Trail key={addressKey(location)} cross={dir=>{
     const next=atOffset(location,dir);
     if(travel(dir)){
       setDetail(null);
       if(!onTownArrival)enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} resume={mapTrailResume} remember={rememberTrail} leave={()=>{rememberTrail?.(null);setMapTrailResume(null);if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} lesson={lesson} resume={mapTrailResume} remember={rememberTrail} leave={()=>{rememberTrail?.(null);setMapTrailResume(null);if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
   if(continent)return <Continent s={s} t={t} initial={selected} remember={a=>{setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'')}} travel={travel} hours={a=>travelHours(s,a)}
     city={openCurrentTown} explore={()=>enterTrail('manual')} leave={a=>{
       setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'');setContinent(false);
@@ -2233,9 +2254,10 @@ const PEOPLE_PANELS = {
   party: ['仲間と陣形', 'Party and formation', 'なかまと じんけい'],
 } satisfies Record<string, Text>;
 
-export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, startParty=false, initialResidentId, showLife, showMap, interiorResident }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;startParty?:boolean;initialResidentId?:string;interiorResident?:string;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
+export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, startParty=false, initialResidentId, showLife, showMap, interiorResident, meetResident }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;startParty?:boolean;initialResidentId?:string;interiorResident?:string;meetResident?:(id:string)=>void;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
   const people = residentsAt(s.location);
   const [picked, setPicked] = useState(initialResidentId??people[0].id);
+  const pickResident=(id:string)=>interiorResident?meetResident?.(id):setPicked(id);
   const [panel, setPanel] = useState<keyof typeof PEOPLE_PANELS>(startParty?'party':startDistricts?'districts':startGuide?'guide':'residents');
   const peopleWorkspace=useRef<HTMLDivElement>(null);
   const [route,setRoute]=useState<ResidentDestination|null>(null);
@@ -2413,12 +2435,12 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               {(promise||wishReady(friend))&&promise?.project?.openedAt===undefined&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
             </section>
             <CommunityCoopPanel s={s} resident={subject} t={t} send={send}/>
-            <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
-            <CivicReliefPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
-            <CivicServicePanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
-            <CivicRoadPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
-            <TourismDesk s={s} resident={subject} t={t} send={send} pick={setPicked}/>
-            <WarehouseDesk s={s} resident={subject} t={t} send={send} pick={setPicked} quote={marketPrice}/>
+            <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>
+            <CivicReliefPanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>
+            <CivicServicePanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>
+            <CivicRoadPanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>
+            <TourismDesk s={s} resident={subject} t={t} send={send} pick={pickResident}/>
+            <WarehouseDesk s={s} resident={subject} t={t} send={send} pick={pickResident} quote={marketPrice}/>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />
               <div>

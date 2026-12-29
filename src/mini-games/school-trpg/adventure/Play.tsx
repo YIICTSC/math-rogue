@@ -649,6 +649,12 @@ export default function AdventurePlay(props: PlayProps) {
   const [fieldView, setFieldView] = useState<FieldView>('sites');
   const [declare, setDeclare] = useState(false);
   const [lesson, setLesson] = useState(false);
+  // A lesson started beside a real resident is an overlay on that visit.
+  // Keep the city/room mounted (and inert) so returning does not teleport the
+  // player to the entrance. The older Town life lesson path remains unchanged.
+  const [lessonFromCity,setLessonFromCity]=useState(false);
+  const startCityLesson=()=>{setLessonFromCity(true);setLesson(true)};
+  const closeLesson=()=>{setLesson(false);setLessonFromCity(false)};
   const [fieldCamp, setFieldCamp] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [stats, setStats] = useState<string | null>(null);
@@ -709,6 +715,8 @@ export default function AdventurePlay(props: PlayProps) {
         data-delve={(delving && !lesson && !fallen) || undefined}
         data-town-view={(!delving && !lesson && !fallen && !training) || undefined}
         data-tutorial-clearing={training&&!delving||undefined}
+        inert={lesson&&lessonFromCity||undefined}
+        style={lesson&&lessonFromCity?{visibility:'hidden',pointerEvents:'none'}:undefined}
       >
         {!fallen && !lesson && !delving && !training && <FieldStatus s={s} t={t} />}
         {saveResult !== 'saved' && (
@@ -723,7 +731,7 @@ export default function AdventurePlay(props: PlayProps) {
         )}
         {fallen ? (
           <FallenJournal s={s} t={t} back={back} />
-        ) : lesson ? null : delving ? (
+        ) : lesson&&!lessonFromCity ? null : delving ? (
           <DelveView
             state={ending ?? s}
             cue={battleCue}
@@ -749,9 +757,10 @@ export default function AdventurePlay(props: PlayProps) {
             showRoutes={showRoutes}
             showField={showField}
             showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
+            lesson={startCityLesson}
           />
         ) : tab === 'map' ? (
-          <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival} resumeTrail={trailSession.current} rememberTrail={rememberTrail}/>
+          <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival} resumeTrail={trailSession.current} rememberTrail={rememberTrail} lesson={startCityLesson}/>
         ) : tab === 'life' ? (
           <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (
@@ -799,7 +808,7 @@ export default function AdventurePlay(props: PlayProps) {
       </div>
       {!fallen && lesson && <AdventureProblemSheet
         heading={t(['復習', 'Study', 'ふくしゅう'])}
-        onClose={() => setLesson(false)}
+        onClose={closeLesson}
         mode={mode}
         modePool={modePool}
         answerMode={answerMode}
@@ -808,7 +817,7 @@ export default function AdventurePlay(props: PlayProps) {
         onAnswerResult={onAnswerResult}
         onComplete={(correct) => {
           send({ type: 'lesson', correct });
-          setLesson(false);
+          closeLesson();
         }}
         isChallenge
         rewardHint={t(['正解でひらめきを獲得', 'Correct answers grant Inspiration'])}

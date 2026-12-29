@@ -109,3 +109,12 @@
  .sa-app .sa-city-interior [data-market-guest]>button{order:-1}
  .sa-app .sa-city-interior [data-interior-dialogue]>blockquote{order:1}
 }
+
+/* The town workshop shares the full crafting catalog but its counter rail can
+   be much narrower than the viewport. Keep every recipe control inside it. */
+.sa-interior-actions [data-city-service]{min-width:0;overflow-wrap:anywhere}
+.sa-interior-actions [data-city-service="smith"] .sa-workshop-toolbar{grid-template-columns:minmax(0,1fr)}
+.sa-interior-actions [data-city-service="smith"] .sa-workshop-toolbar>small{grid-column:1;text-align:start}
+.sa-interior-actions [data-city-service="smith"] .sa-workshop-filters{grid-column:1;flex-wrap:wrap}
+.sa-interior-actions [data-city-service="smith"] .sa-workshop-footer{flex-wrap:wrap}
+.sa-interior-actions [data-city-service="smith"] .sa-workshop-heading img{max-width:25%;height:auto}
