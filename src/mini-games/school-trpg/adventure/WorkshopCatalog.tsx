@@ -2,6 +2,8 @@ import {useEffect,useState} from 'react';
 import {Search, Star, Hammer} from 'lucide-react';
 import {AFFIXES, BIOMES, GOODS, GOOD_IDS, MASTERWORKS, RECIPES, SLOT_NAMES, WEAPONS, type Good, type Goods, type Recipe, type Text} from './content';
 import {BLUEPRINT_IDS, BUILDINGS, blueprint, hasImprovement} from './building';
+import {EXCHANGE_IDS,EXCHANGE_LESSONS,activeExchange,exchangeView,learnedExchange} from './artisanExchange';
+import {townAt} from './world';
 import {equipmentCost, marketPrice, workshopYield} from './life';
 import {regionalMastery} from './journeyState';
 import {SLOT_IDS} from './inventory';
@@ -38,7 +40,8 @@ export function workshopRows(s:Adventure):Row[]{
   }
   return {id:'plan-'+id,name:p.name,category:'slot' in o?o.slot:'supply',cost:p.cost,hours:p.hours,action:{type:'fabricate',recipe:id},output:'good' in o?{good:o.good,count:o.amount+Number(o.good==='ration'&&hasImprovement(s,'larder'))}:undefined,hints,lock,image:'slot' in o&&o.masterwork?'expedition/'+MASTERWORKS[o.masterwork].art:undefined};
  });
- return [...basics,...gear,...plans];
+ const alternates:Row[]=EXCHANGE_IDS.filter(id=>learnedExchange(s,id)).map(id=>({id:'exchange-'+id,name:EXCHANGE_LESSONS[id].name,category:'supply',cost:EXCHANGE_LESSONS[id].cost,hours:1,action:{type:'artisan-exchange',operation:'craft',id,revision:s.revision},output:{good:id,count:1},hints:[['技術交流で覚えた別製法','Alternate recipe from a regional workshop exchange','こうりゅうで おぼえた つくりかた']],lock:[]}));
+ return [...basics,...alternates,...gear,...plans];
 }
 export function workshopCost(row:Row,count:number):Partial<Goods>{
  const n=row.batch?count:1;
@@ -47,6 +50,30 @@ export function workshopCost(row:Row,count:number):Partial<Goods>{
 export function workshopMatch(row:Row,query:string){
  const q=refine(query);return !q||[row.id,...row.name,...labels[row.category],...row.hints.flat(),...row.lock.flat(),...(row.output?materialName(row.output.good):[]),...GOOD_IDS.filter(g=>(row.cost[g]??0)>0).flatMap(g=>[g,...materialName(g)])].some(v=>v&&refine(v).includes(q));
 }
+function ExchangeDesk({s,send,t}:{s:Adventure;send:Send;t:Local}){
+ const active=activeExchange(s),local=townAt(s.location).biome,completed=EXCHANGE_IDS.filter(id=>learnedExchange(s,id)).length;
+ const [open,setOpen]=useState(!!active);
+ const materials=(cost:Partial<Goods>)=>GOOD_IDS.filter(g=>cost[g]).map(g=>t(materialName(g))+' '+s.goods[g]+'/'+cost[g]).join(' · ');
+ return <section className="sa-memory" data-artisan-exchange>
+  <button type="button" aria-expanded={open} data-exchange-open onClick={()=>setOpen(x=>!x)}><Hammer size={16}/> {t(['地域工房の技術交流','Regional workshop exchange','ちいき こうぼうの ぎじゅつこうりゅう'])} · {completed}/{EXCHANGE_IDS.length} {active?' · '+t(['見本品あり','Sample in transit','みほんあり']):''}</button>
+  {open&&<><p>{t(['地元工房の材料で見本を作り、別地域の鍛冶師を訪ねて現地材料で試作します。成功した製法はどの町でも使えます。','Make a sealed sample at a local workshop, then visit a smith in the partner region and use local materials for a trial. Successful recipes remain available in every town.','じもとの こうぼうで みほんを つくり、べつの ちいきの かじしと しさく。せいこうしたら どのまちでも つくれるよ。'])}</p>
+   {EXCHANGE_IDS.map(id=>{const v=exchangeView(s,id),l=v.lesson;
+    return <article className="sa-workshop-row" data-exchange-id={id} key={id}>
+     <strong>{t(l.name)}</strong><small>{t(BIOMES[l.source].name)} → {t(BIOMES[l.destination].name)}</small>
+     {v.learned?<small data-exchange-learned>{t(['習得済み · 製作一覧に追加','Learned · Added to the crafting list','おぼえた · せいさく いちらんに ついか'])}</small>:v.receipt?<><small>{t(['見本品を携帯中','Carrying the sealed sample','みほんを もっている'])} · {t(townAt(v.receipt.source).name)}</small><small>{t(['試作材料','Trial materials','しさくの ざいりょう'])}: {materials(l.cost)}</small>
+      <button type="button" data-exchange-learn={id} disabled={!v.learn} onClick={()=>send({type:'artisan-exchange',operation:'learn',id,revision:s.revision})}>{t(['鍛冶師と試作する','Make a trial with the smith','かじしと しさくする'])}</button>
+      {v.partner&&!v.destination&&<small data-exchange-partner>{t(['近くの提携地域','Nearby partner region','ちかくの あいての まち'])}: {t(townAt(v.partner).name)} ({v.partner.x}, {v.partner.y})</small>}
+      {!v.destination&&<small>{t(['見本を作った世界の対象地域へ移動してください。','Travel to the partner region in the same realm.','おなじ せかいの あいての ちいきへ いどうしてね。'])}</small>}
+      {v.destination&&!v.available&&<small>{t(['鍛冶師の営業時間を待とう','Wait for the smith’s working hours','かじしの しごとじかんを まとう'])}</small>}
+      <button type="button" data-exchange-cancel={id} disabled={!v.cancel} onClick={()=>{if(window.confirm(t(['見本品を処分します。材料は戻りません。','Discard the sample? Materials will not be returned.','みほんを すてます。ざいりょうは もどりません。'])))send({type:'artisan-exchange',operation:'cancel',id,revision:s.revision});}}>{t(['交流を取り消す','Cancel exchange','こうりゅうを とりやめる'])}</button>
+     </>:<><small>{t(['見本材料','Sample materials','みほんの ざいりょう'])}: {materials(RECIPES[id].cost)}</small><small>{t(['新製法の材料','Alternate recipe materials','あたらしい ざいりょう'])}: {materials(l.cost)}</small>
+      {local===l.source&&!v.available&&<small>{t(['鍛冶師の営業時間を待とう','Wait for the smith’s working hours','かじしの しごとじかんを まとう'])}</small>}
+      <button type="button" data-exchange-sample={id} disabled={!v.sample} onClick={()=>send({type:'artisan-exchange',operation:'sample',id,revision:s.revision})}>{t(['見本品を作る','Make the sealed sample','みほんを つくる'])}</button>
+     </>}
+    </article>})}</>}
+ </section>
+}
+
 export function WorkshopCatalog({state:s,send,t}:{state:Adventure;send:Send;t:Local}){
  const [query,Q]=useState(''),[category,C]=useState<keyof typeof labels>('all'),[ready,R]=useState(false),[stars,S]=useState(false),[favorites,F]=useState<string[]>(()=>{
   try { const f:unknown=JSON.parse(localStorage.getItem('frontier:recipe-favorites:v1')??'[]'); return Array.isArray(f)?f.filter((id):id is string=>typeof id==='string').slice(0,100):[]; } catch {return [];}
@@ -55,6 +82,7 @@ export function WorkshopCatalog({state:s,send,t}:{state:Adventure;send:Send;t:Lo
  const rows=workshopRows(s),count=(row:Row)=>row.batch?counts[row.id]??1:1,can=(row:Row)=>!row.lock.length&&affordable(s,workshopCost(row,count(row)));
  const visible=rows.filter(row=>(category==='all'||row.category===category)&&(!ready||can(row))&&(!stars||favorites.includes(row.id))&&workshopMatch(row,query));
  return <div className="sa-workshop-catalog" data-workshop-catalog>
+  <ExchangeDesk s={s} send={send} t={t}/>
   <div className="sa-workshop-toolbar">
    <label><span><Search size={14}/>{t(['レシピ・材料を検索','Search recipes or materials','レシピ・ざいりょうを さがす'])}</span><input data-recipe-search type="search" value={query} onChange={e=>Q(e.target.value)} placeholder={t(['薬草、武器など','Herbs, weapons…','やくそう、ぶきなど'])}/></label>
    <label><span>{t(['種類','Category','しゅるい'])}</span><select data-recipe-category value={category} onChange={e=>C(e.target.value as keyof typeof labels)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{t(label)}</option>)}</select></label>

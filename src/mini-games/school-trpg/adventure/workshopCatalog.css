@@ -26,3 +26,8 @@
 @media(min-width:360px){.sa-workshop-filters{grid-column:1/-1;display:flex}.sa-workshop-toolbar{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 @media(min-width:500px){.sa-workshop-filters{grid-column:1}.sa-workshop-toolbar>small{grid-column:2;text-align:end;align-self:center}}
 @media(max-height:450px){.sa-workshop-toolbar{padding:6px;gap:4px}.sa-workshop-row{padding:6px;gap:3px}.sa-workshop-toolbar input[type=search],.sa-workshop-toolbar select{padding:4px}}
+[data-artisan-exchange]{display:grid;gap:7px;min-width:0;overflow-wrap:anywhere}
+[data-artisan-exchange]>button{justify-content:flex-start;min-height:40px;white-space:normal;text-align:left}
+[data-artisan-exchange]>p{margin:0;font-size:.83rem;line-height:1.45}
+[data-artisan-exchange] [data-exchange-learned]{color:#bdd898;font-weight:700}
+[data-artisan-exchange] article>button{min-height:36px;white-space:normal}

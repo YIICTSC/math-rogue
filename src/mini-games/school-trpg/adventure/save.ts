@@ -184,6 +184,7 @@ function validSlot(slot: Adventure) {
     !Array.isArray(slot.journal) || slot.journal.some(entry=>!validServiceOutcome(entry?.serviceOutcome))
   )
     return false;
+  if(slot.journey.artisanExchange&&Object.values(slot.journey.artisanExchange).some(r=>!r||!Object.hasOwn(slot.knownTowns,addressKey(r.source))||(r.destination&&!Object.hasOwn(slot.knownTowns,addressKey(r.destination)))))return false;
   if(slot.journey.tasting&&Object.values(slot.journey.tasting).some(r=>!r||!Object.hasOwn(slot.knownTowns,addressKey(r.place))))return false;
   if (slot.journey.museum&&(slot.character.calling!=='scholar'||Object.values(slot.journey.museum.samples).some(sample=>sample&&
     (!Object.hasOwn(slot.knownTowns,addressKey(sample.place))||

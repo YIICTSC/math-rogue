@@ -1,3 +1,4 @@
+import {applyArtisanExchange} from './artisanExchange';
 import {applyDiningCircle} from './diningCircle';
 import {applyMarketGuest} from './marketGuests';
 import {applyWarehouse} from './townWarehouse';
@@ -904,6 +905,16 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'artisan-exchange': {
+      const day=dayAt(s.time),bonus=lifePracticeMastered(s,'craft');
+      if(!applyArtisanExchange(s,action))return false;
+      if(action.operation==='learn'||action.operation==='craft'){
+        if(bonus)awardExperience(s,2);
+        recordLifePractice(s,'craft',day);
+        if(gardenFacilities(s).recipes.includes(action.id))recordFacility(s,'workshop',1,0,false);
+      }
+      return true;
+    }
     case 'city-land-buy': return buyCityLand(s,action);
     case 'festival': {
       const offer=festivalAvailable(s),key=addressKey(s.location);

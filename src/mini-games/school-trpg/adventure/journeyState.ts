@@ -1,3 +1,4 @@
+import {validArtisanExchange,type ArtisanExchange} from './artisanExchange';
 import {validBardStage,type BardStage} from './bardStage';
 import {validMuseum,type SpecimenMuseum} from './specimenMuseum';
 import { BIOMES, FOES, regionalWardenIndex, type Biome, type Text } from './content';
@@ -45,6 +46,7 @@ export type Journey = {
   bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
   tasted: MealId[];
+  artisanExchange?:ArtisanExchange;
   tasting?: Partial<Record<MealId,{at:number;place:Address}>>;
   meal: { id: MealId; until: number } | null;
 };
@@ -108,6 +110,7 @@ export function validJourney(
       (entry.signatureSeen===undefined||integer(entry.signatureSeen)) &&
       (entry.signatureCounters===undefined||(integer(entry.signatureCounters)&&entry.signatureCounters<=(entry.signatureSeen??0)))) &&
     Object.entries(journey.meals).every(([key, value]) => Object.hasOwn(MEALS, key) && integer(value, 0, 20)) &&
+    validArtisanExchange(journey.artisanExchange,time,validAddress) &&
     (journey.tasting===undefined||(journey.tasting&&typeof journey.tasting==='object'&&!Array.isArray(journey.tasting)&&
       Object.entries(journey.tasting).every(([id,r])=>Object.hasOwn(MEALS,id)&&r&&integer(r.at,0,time-1)&&hourAt(r.at)===12&&validAddress(r.place)&&townAt(r.place).biome===MEALS[id as MealId].biome)&&
       new Set(Object.values(journey.tasting).map(r=>dayAt(r!.at))).size===Object.keys(journey.tasting).length)) &&

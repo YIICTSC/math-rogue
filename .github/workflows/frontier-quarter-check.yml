@@ -766,6 +766,9 @@ jobs:
           echo "::group::node scripts/test-frontier-workshop-catalog.mjs"
           check_regression node scripts/test-frontier-workshop-catalog.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-artisan-exchange.mjs"
+          check_regression node scripts/test-frontier-artisan-exchange.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-graphics-quality.mjs"
           check_regression node scripts/test-frontier-graphics-quality.mjs
           echo "::endgroup::"

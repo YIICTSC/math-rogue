@@ -300,6 +300,7 @@ export type Action =
   | { type: 'faction-favor'; resident: string }
   | { type: 'faction-mediation'; resident:string; revision:number }
   | { type: 'cook-dish' | 'eat-dish'; id: MealId }
+  | import('./artisanExchange').ArtisanExchangeAction
   | { type:'file-tasting'; id:MealId; revision:number }
   | { type: 'formation'; id: Formation }
   | { type: 'tale'; option: number }
