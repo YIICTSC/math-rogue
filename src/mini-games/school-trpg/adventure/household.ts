@@ -7,6 +7,8 @@ export const HOUSEHOLD_TABLE=10000188;
 const seats=new Set([32,10000036]);
 export const STUDY_DESKS=new Set([10000132,20000052]); // lectern or floral reading stand
 export const STUDY_SHELF=10000196;
+export const SHOP_COUNTERS=new Set([10000204,10000100,10000108,10000180]);
+export type ShopSpot=Omit<HouseholdSpot,'service'>;
 export type HouseholdService='sleep'|'meal'|'study'|'pantry-meal';
 export type HouseholdSpot={service:HouseholdService;cell:number;room:string;name:string;furniture:number};
 
@@ -40,7 +42,7 @@ function inspectHome(home:Garden){
   const n=yardNeighbor(c,d,side);
   return tiles.includes(n)&&level(c)===level(n)&&!wallAt(home.walls,c,d,side);
  });
- const spots:HouseholdSpot[]=[],greenhouseBeds=new Set<number>();
+ const spots:HouseholdSpot[]=[],shops:ShopSpot[]=[],greenhouseBeds=new Set<number>();
  for(const r of rooms){
   const key=roomKey(r),settings=home.roomSettings?.[key];
   if(!settings||r.roofHeight===null)continue;
@@ -74,6 +76,9 @@ function inspectHome(home:Garden){
    }
   }
   for(const cell of r.cells.filter(c=>reach.has(c))){
+   if(settings.purpose==='shop'){
+    for(const counter of inside.filter(p=>SHOP_COUNTERS.has(p.id)&&touches(cell,p.cells)))shops.push({cell,room:key,name:settings.name,furniture:counter.idx});
+   }
    if(settings.purpose==='living'||settings.purpose==='guest'){
     for(const bed of inside.filter(p=>p.id===HOUSEHOLD_BED&&touches(cell,p.cells)))spots.push({service:'sleep',cell,room:key,name:settings.name,furniture:bed.idx});
    }
@@ -91,7 +96,8 @@ function inspectHome(home:Garden){
    }
   }
  }
- return {spots,greenhouseBeds};
+ return {spots,greenhouseBeds,shops};
 }
 export const householdSpots=(home:Garden)=>inspectHome(home).spots;
+export const shopSpots=(home:Garden)=>Object.values(home.roomSettings??{}).some(s=>s.purpose==='shop')?inspectHome(home).shops:[];
 export const greenhouseBeds=(home:Garden)=>Object.values(home.roomSettings??{}).some(s=>s.purpose==='greenhouse')?inspectHome(home).greenhouseBeds:new Set<number>();

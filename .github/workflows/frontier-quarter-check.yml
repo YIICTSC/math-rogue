@@ -494,6 +494,9 @@ jobs:
           echo "::group::node scripts/test-frontier-fresh-town-journey.mjs"
           check_regression node scripts/test-frontier-fresh-town-journey.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-commerce-lifetime.mjs"
+          check_regression node scripts/test-frontier-commerce-lifetime.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-facility-economy.mjs"
           check_regression node scripts/test-frontier-facility-economy.mjs
           echo "::endgroup::"
@@ -630,6 +633,9 @@ jobs:
           echo "::group::node scripts/test-frontier-resident-projects.mjs"
           check_regression node scripts/test-frontier-resident-projects.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-companion-travel.mjs"
+          check_regression node scripts/test-frontier-companion-travel.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-freight.mjs"
           check_regression node scripts/test-frontier-trail-freight.mjs
           echo "::endgroup::"
@@ -638,6 +644,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-home-lodging.mjs"
           check_regression node scripts/test-frontier-home-lodging.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-home-shop.mjs"
+          check_regression node scripts/test-frontier-home-shop.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-daybook.mjs"
           check_regression node scripts/test-frontier-town-daybook.mjs

@@ -116,6 +116,7 @@ export type Garden = {
   artisanOrder?: import('./artisanOrders').ArtisanProgress;
   visits?: import('./homeVisits').VisitHistory;
   lodging?: import('./homeLodging').LodgingHistory;
+  shop?: import('./homeShop').ShopHistory;
   pantry?: import('./pantry').PantryStock;
   crops?: import('./crops').Crop[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -130,6 +131,7 @@ export type Friend = {
   bondDay?: number;
   dailyMoments?: number;
   wish?: import('./residentWishes').ResidentWishRecord;
+  travelMemory?: import('./companionTravel').CompanionMemory;
   creature?: number;
 };
 export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[] };
@@ -225,6 +227,7 @@ export type Adventure = {
   workshop: Record<string, Garden>;
   friends: Record<string, Friend>;
   followers: string[];
+  companionTrip?: import('./companionTravel').CompanionTrip;
   townWork: Record<string, number>;
   festivalHistory?: import('./festival').FestivalHistory;
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
@@ -310,6 +313,7 @@ export type Action =
   | { type: 'return-home' | 'set-home' }
   | { type: 'life'; activity: LifeActivity }
   | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number; quote?: number }
+  | {type:'town-wait-hour';revision:number}
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | import('./communityCoop').CoopAction
   | import('./publicWorks').PublicProjectAction
@@ -345,6 +349,8 @@ export type Action =
   | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
   | { type: 'home-visit'; kind:import('./homeVisits').VisitKind; room:string;good:Good; resident:string; town:string; revision:number }
   | import('./homeLodging').LodgingAction
+  | import('./homeShop').ShopAction
+  | import('./companionTravel').CompanionTravelAction
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }

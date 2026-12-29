@@ -1,3 +1,4 @@
+import {activeShopBuyer,pendingShop} from './homeShop';
 import {lodgingVisitor,pendingLodging} from './homeLodging';
 import {QuarterResidentSvg} from './quarterActors';
 import {FieldPad} from './FieldPad';
@@ -51,7 +52,7 @@ const areaReasons:Record<FloorAreaIssue,Text>={
  wall:['壁や扉に接する区画を含んでいます','Includes plots touching walls or doors','かべや とびらに つながっているよ'],
  materials:['材料が足りません','Not enough materials','ざいりょうが たりないよ'],
 };
-const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい'],dining:['食堂','Dining room','しょくどう'],greenhouse:['温室','Greenhouse','おんしつ']};
+const roomUses:Record<RoomUse,Text>={living:['居間','Living room','いま'],workshop:['工房','Workshop','こうぼう'],storage:['収納室','Storage room','しゅうのうしつ'],guest:['客室','Guest room','きゃくしつ'],garden:['庭の部屋','Garden room','にわの へや'],study:['書斎','Study','しょさい'],dining:['食堂','Dining room','しょくどう'],greenhouse:['温室','Greenhouse','おんしつ'],shop:['商店','Shop','おみせ']};
 function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local;send:Send}){
  const [name,setName]=useState(settings.name),[purpose,setPurpose]=useState<RoomUse>(settings.purpose),[roof,setRoof]=useState<RoomRoof>(settings.roof);
  useEffect(()=>{setName(settings.name);setPurpose(settings.purpose);setRoof(settings.roof);},[id,settings.name,settings.purpose,settings.roof]);
@@ -63,6 +64,7 @@ function RoomEditor({id,settings,t,send}:{id:string;settings:RoomSetting;t:Local
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['用途','Room purpose','へやの つかいみち'])}<select data-room-purpose="" value={purpose} onChange={e=>setPurpose(e.target.value as RoomUse)}>{ROOM_USES.map(use=><option key={use} value={use}>{t(roomUses[use])}</option>)}</select></label>
    <label style={{display:'grid',gap:3,minWidth:0}}>{t(['屋根の素材','Roof finish','やねの そざい'])}<select data-room-roof="" value={roof} onChange={e=>setRoof(e.target.value==='auto'?'auto':Number(e.target.value) as RoomRoof)}><option value="auto">{t(['壁に合わせる','Match walls','かべと おなじ'])}</option>{materials.map((m,i)=><option key={i} value={i}>{t(m)}</option>)}</select></label>
    {purpose==='greenhouse'&&<small style={{flexBasis:'100%'}}>{t(['温室は外向きの窓、閉じた扉、屋根と水場が必要です。霜の週の栽培が8時間早くなります。','A greenhouse needs an exterior window, closed doors, roof and water source. Frost-week crops grow 8 hours sooner.','おんしつは そとの まど、しまった とびら、やねと みずばが ひつよう。しもの しゅうは 8じかん はやく そだつよ。'])}</small>}
+   {purpose==='shop'&&<small style={{flexBasis:'100%'}}>{t(['商店は仕上げた床と入口扉、通路に面した陳列棚が必要です。陶器棚・パン陳列台・魚販売台・受付カウンターが利用できます。','A shop needs finished flooring, an entrance door and an accessible display. Use a pottery shelf, bread shelf, fish counter or reception counter.','おみせには ゆか・とびら・つうろに むいた たなが ひつよう。うつわだな・ぱんだな・さかなだい・うけつけが つかえるよ。'])}</small>}
    <button type="button" data-room-save="" disabled={!changed} onClick={()=>send({type:'yard-room',room:id,name,purpose,roof})}>{t(['部屋設定を保存','Save room settings','へやの せっていを きめる'])}</button>
    <small style={{flexBasis:'100%'}}>{t(['用途を決めて家具を置くと住まいでの暮らしや収納に役立ちます。部屋の境界が変わると設定は解除されます。','Purpose and suitable furniture enable household life and storage. Changing the room boundaries resets its settings.','へやの つかいみちと かぐで くらしや しゅうのうに やくだつよ。さかいが かわると せっていは もどるよ。'])}</small>
   </div>
@@ -148,6 +150,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const survey=grade?.changed??liquid?.changed??[];
  const visibleSurvey=historyReview?[]:survey;
  const lodgingGuest=lodgingVisitor(home,s.location,s.time);
+ const shopper=activeShopBuyer(s,s.time),stock=pendingShop(home);
  const householdPlots=new Set(walker===null?[]:householdSpots(home).map(p=>p.cell));
  const rooms=yardRooms(home),selectedRoom=rooms.find(room=>room.cells.includes(cell)),walkRoom=walker===null?undefined:rooms.find(room=>room.cells.includes(walker));
  const copyable=stamping&&selectedRoom?roomBlueprint(home,roomKey(selectedRoom)):null;
@@ -261,6 +264,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  }));
  return <section className="sa-build-yard" data-yard-walking={walker!==null?"true":undefined} style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
+ {stock&&<small data-shop-building="" className="sa-gold" style={{display:'block'}}>{t(['陳列中の店舗：棚・入口と床を保ってください。店を閉じると建替え可能になります。','Stocked shop: preserve the shelf, entrance and floor. Close the shop before remodeling.','おみせに しなものが あるよ。たな・いりぐち・ゆかを まもろう。しめたあとに たてかえられるよ。'])}</small>}
  {pendingLodging(home)&&<small data-lodging-building="" className="sa-gold" style={{display:'block'}}>{t(['旅人宿の予約中：客室の寝台・通路・床と予約した照明を保ちましょう。建替えは宿帳で会計・取消の後に。','A stay is reserved: keep its bed, path, floor and booked lighting intact. Settle or cancel before remodeling.','やどの よやくちゅう：ベッド・つうろ・ゆか・あかりを まもろう。かいけいか とりけしの あとに たてかえよう。'])}</small>}
  {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
@@ -315,6 +319,8 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
      })}
      {hens.filter(hen=>hen.cell===i).map(hen=><HenYardActor key={'hen'+hen.cell} hen={hen}/>)}
      {plantedCells.has(i)&&<CropStageMarker kind={plantedCells.get(i)!.kind} stage={cropStage(plantedCells.get(i)!,s.time)} height={h}/>}
+     {stock?.counter===i&&<g data-shop-stock={stock.quantity} transform={`translate(0 ${-h-52})`} pointerEvents="none"><rect x={-19} y={-13} width={38} height={15} rx={5} stroke="#e6ca88" fill="#283b31"/><text x={0} y={-2} textAnchor="middle" fontSize={10} fill="#ffe6a1">{'×'+stock.quantity}</text></g>}
+     {shopper?.spot.cell===i&&<g data-shop-buyer={shopper.buyer.id} transform={`translate(${walker===i?14:0} ${-h})`} pointerEvents="none"><ellipse rx={15} ry={5} fill="#15282091"/><QuarterResidentSvg role={shopper.buyer.role} residentId={shopper.buyer.id} direction={0} carrier={52}/><text x={0} y={-51} textAnchor="middle" fontSize={10} stroke="#102221" strokeWidth={2.5} paintOrder="stroke" fill="#ffe6a1">{t(shopper.buyer.name)}</text></g>}
      {lodgingGuest?.spot.cell===i&&<g data-lodging-visitor={lodgingGuest.guest.id} transform={`translate(${walker===i?14:0} ${-h})`} pointerEvents="none"><ellipse rx={15} ry={5} fill="#15282091"/><QuarterResidentSvg role={lodgingGuest.guest.resident.role} residentId={lodgingGuest.guest.id} direction={0} carrier={52}/><text x={0} y={-51} textAnchor="middle" fontSize={10} stroke="#102221" strokeWidth={2.5} paintOrder="stroke" fill="#ffe6a1">{t(lodgingGuest.guest.resident.name)}</text></g>}
      {walker===i&&<svg data-yard-hero-face={walkFace} x={-30} y={-h-52} width={60} height={60} viewBox={quarterHeroFrame(walkFace)} overflow="hidden">
        <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={2} height={2}/>

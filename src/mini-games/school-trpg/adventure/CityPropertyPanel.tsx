@@ -2,6 +2,9 @@ import React from 'react';
 import {Hammer,Home,MapPin,ArrowLeft} from 'lucide-react';
 import {addressKey,townAt} from './world';
 import {cityLandReady,cityLandPrice,cityDwelling,cityHomeBuilt} from './cityProperty';
+import {HomeVisitPanel} from './HomeVisitPanel';
+import {HomeLodgingPanel} from './HomeLodgingPanel';
+import {HomeShopPanel} from './HomeShopPanel';
 import {PlotBuilder} from './PlotBuilder';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
@@ -27,8 +30,9 @@ export function CityPropertyPanel({s,t,send,close}:{s:Adventure;t:Local;send:Sen
     <small>{t(['購入済み：再訪時の料金なし','Owned: free to revisit','こうにゅうずみ：もう はらわなくて いい'])}</small>
    </div>
    {!built&&<p className="sa-hint">{t(['囲い壁・扉を設置して屋根のある部屋を完成させると、市街にも家が表示されます。','Complete a roofed room with walls and doors to reveal your house in the city.','かべや とびらで へやを つくると、まちにも いえが でるよ。'])}</p>}
+   {built&&<><HomeVisitPanel s={s} home={estate} t={t} send={send}/><HomeLodgingPanel s={s} home={estate} t={t} send={send}/><HomeShopPanel s={s} home={estate} t={t} send={send}/></>}
    <PlotBuilder key={town} home={estate} s={s} t={t} send={send}/>
-   {built&&<button type="button" onClick={()=>send({type:'rest',rest:'home'})}>{t(['家で眠る','Sleep at home','いえで ねむる'])}</button>}
+   {built&&<div className="sa-inline"><button type="button" onClick={()=>send({type:'rest',rest:'home'})}>{t(['家で眠る','Sleep at home','いえで ねむる'])}</button><button type="button" data-town-wait-hour="" onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>{t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ（かいふくなし）'])}</button></div>}
   </>}
   </div>
  </section>;

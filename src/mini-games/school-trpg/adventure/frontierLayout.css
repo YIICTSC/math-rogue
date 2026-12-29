@@ -801,7 +801,7 @@
 }
 .sa-nearby .sa-town-piece[aria-pressed=true] .sa-town-model {filter:drop-shadow(0 0 4px #ffcf6b)}
 .sa-nearby .sa-town-piece[aria-pressed=true] > :last-child {background:#ffdf95;color:#132127}
-.sa-nearby .sa-town-piece[data-expedition] > :last-child {outline:2px solid #75e8db}
+.sa-nearby .sa-town-piece:is([data-expedition],[data-companion-destination]) > :last-child {outline:2px solid #75e8db}
 
 /* Reserve the actual wrapped header height before sizing the map. */
 .sa-map-board .sa-atlas, .sa-map-board .sa-nearby {

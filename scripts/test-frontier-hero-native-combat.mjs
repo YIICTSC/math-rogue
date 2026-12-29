@@ -122,7 +122,7 @@ const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 const until=async(fn,label)=>{for(let i=0;i<200;i++){if(await fn())return;await delay(20);}assert.fail(label)};
 let checkedRegistry=false;
 const requiredPortraits=['f1','m1','f2','m2'];
-const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3'],[568,320,'f4'],[1200,850,'m4']];
+const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3'],[568,320,'f4'],[1200,850,'m4'],[1200,850,'m5']];
 try{
  for(const [width,height,portrait] of battleProofs.filter(([w,,id])=>(!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))&&(!process.env.PORTRAITS||process.env.PORTRAITS.split(',').includes(id)))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
@@ -189,7 +189,7 @@ try{
     if(!reduced&&!motionOff)await until(()=>p.evaluate(({id,files,missing})=>files.every(([action,a])=>missing&&action==='strike'||window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4)),{id:portrait,files:Object.entries(catalog),missing}),'real production atlas native decode');
     await hero.waitFor();assert.equal(await board.getAttribute('data-motion-enabled'),String(!motionOff));
   };
-  const strike=async(name,action,show,tag)=>{
+  const strike=async(name,action,show,tag,full=false)=>{
     const control=p.getByRole('button',{name,exact:true});assert(await control.isEnabled());
     const foe=board.locator('button[data-foe][aria-pressed=true]').first();await foe.waitFor();
     const to=Number(await foe.getAttribute('data-tile')),from=Number(await board.locator('[data-hero]').getAttribute('data-tile'));
@@ -206,20 +206,20 @@ try{
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual combat input');
     const first=await p.evaluate(()=>window.proof());assert.equal(first.expected.action.type,'combat');
     const frames=new Set();
-    const requiredFrames=show?Math.min(catalog[action].frames.length,action==='strike'||portrait==='f1'||portrait==='m1'?3:2):0;
+    const requiredFrames=show?Math.min(catalog[action].frames.length,full?catalog[action].frames.length:action==='strike'||portrait==='f1'||portrait==='m1'?3:2):0;
     if(show)await until(async()=>await hero.getAttribute('data-hero-action')===action,'real action '+action+' starts');
     for(const n of [0,...Array(14).fill(16)]){
       if(n){await p.clock.runFor(n);await delay(40);}
       if(show){
        if(await hero.getAttribute('data-hero-action')!==action)continue; // incoming hurt may supersede an outgoing pose
        assert.equal(Number(await hero.getAttribute('data-hero-action-row')),row,'actual attack facing');
-       const col=Number(await hero.getAttribute('data-hero-action-frame'));frames.add(col);
+       const col=Number(await hero.getAttribute('data-hero-action-frame')),fresh=!frames.has(col);frames.add(col);
        const a=catalog[action];
        assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file,'production atlas href');
        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
        assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[row][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
        assert(Math.abs(Number(await crop.getAttribute('y'))+a.feet[row][col][1]*256-a.standingFeet[row][1]*256)<.001,'ground y');
-       if(shots&&(frames.size===1||frames.size===requiredFrames))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
+       if(shots&&fresh&&(portrait==='m5'||frames.size===1||frames.size===requiredFrames))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
       }else{
        const active=await hero.getAttribute('data-hero-action');
        if(tag==='reduced'||tag==='disabled')assert.equal(active,null);
@@ -284,6 +284,17 @@ try{
     const victory=await strike('Starlight','cast',true,'victory');
     assert(victory.battleEnded,'second real player command defeats the remaining enemy');
     console.log('PASS two-command real battle victory and exploration restoration',portrait,width,height);
+  }
+  if(portrait==='m5'){
+    // A surviving enemy's genuine response can interrupt the outgoing clip.
+    // Two ordinary real strikes finish this natural encounter, allowing the
+    // second strike's full wind-up, impact and follow-through to be visible.
+    await reset();const weaken=await strike('Strike','strike',true,'strike-setup');
+    assert(!weaken.battleEnded,'first real m5 hit leaves a surviving enemy');
+    const victory=await strike('Strike','strike',true,'strike-complete',true);
+    assert(victory.battleEnded,'second real m5 hit wins the encounter');
+    assert.deepEqual(victory.frames,[0,1,2,3],'m5 strike displays all four native frames');
+    console.log('PASS real m5 two-strike victory, complete strike frames and return to exploration',portrait,width,height,victory.frames);
   }
   if(portrait==='m4'&&catalog.evade){
     await p.evaluate(()=>window.reset(true,false,'m4'));

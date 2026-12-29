@@ -1,3 +1,5 @@
+import {CompanionTravelPanel,CompanionTravelScene} from './CompanionTravelPanel';
+import {companionTravelAtSite,companionTravelGoal,TRAVEL_MEMORY_HP} from './companionTravel';
 import {wildlifeSite,wildlifeRecord,wildlifeQuote,WILDLIFE_NAME} from './wildlifeWatch';
 import {WildlifeWatchPanel} from './WildlifeWatchPanel';
 import {WeatherBulletinPanel} from './WeatherBulletinPanel';
@@ -35,6 +37,7 @@ import {TownDaybook} from './TownDaybookView';
 import {TownDistrictView,townDistricts} from './TownDistrictView';
 import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
+import {HomeShopPanel} from './HomeShopPanel';
 import {HomeLodgingPanel} from './HomeLodgingPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import {ResidentProjectPanel} from './ResidentProjectPanel';
@@ -795,6 +798,7 @@ const TrailTerrainProp=React.memo(function TrailTerrainProp({x,y,decor,opacity}:
 export type TrailSession={address:string;event:boolean;cell:number;facing:QuarterHeroFacing;scale:number;target:number|null};
 function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void;resume?:TrailSession|null;remember?:(session:TrailSession)=>void}){
  const biome=townAt(s.location).biome,field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
+ const travelingFriend=s.companionTrip&&s.followers.includes(s.companionTrip.id)?s.friends[s.companionTrip.id]:undefined;
  const address=addressKey(s.location),savedTrip=freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell;
  const resumed=React.useMemo(()=>{
   if(resume?.address!==address||resume.event!==event||!field.available(resume.cell))return undefined;
@@ -1060,6 +1064,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  const size=82,dir=face;
  const heroAnchor=biome==='alpine'?.861:biome==='sky'?.797:biome==='coast'||biome==='ember'?.781:biome==='grove'&&(i===19||i>=25&&i%5===0)?.734:null;
  return <g key="player" data-trail-actor-depth={y} data-trail-actor="hero" data-trail-hero-face={face} style={{transform:'translate('+x+'px,'+y+'px)',transition:!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'transform 110ms linear':'none'}}>
+ {travelingFriend&&<g data-companion-trail-actor={travelingFriend.resident.id} transform="translate(27 4)" pointerEvents="none"><title>{t(travelingFriend.resident.name)}</title><ellipse rx={13} ry={5} fill="#102821a8"/><QuarterResidentSvg role={travelingFriend.resident.role} residentId={travelingFriend.resident.id} direction={face} carrier={58}/></g>}
  <svg x={-size/2} y={heroAnchor?-size*heroAnchor:-size+11} width={size} height={size} overflow="hidden" pointerEvents="none" opacity={1}
  viewBox={`${dir%2} ${Math.floor(dir/2)} 1 1`}>
  <image data-field-walk="" opacity={walkSheet&&route.length?1:0} onLoad={()=>setWalkSheet(true)} onError={()=>setWalkSheet(false)}
@@ -1141,6 +1146,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
    <path d="M-8 -60L0 -70L8 -60V-57H-8Z M0 -64L-3 -57H3Z" fill="none" stroke="#f4d39d" strokeWidth={1.5}/>
  </g>}
  {inView(site.tile)&&<g data-landmark-marker={biome} role="button" tabIndex={0} aria-label={t(landmark.title)} transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'} style={{cursor:'pointer'}} onClick={openLandmark} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLandmark()}}}>
+   {companionTravelAtSite(s)&&<ellipse data-companion-travel-marker rx={42} ry={20} stroke="#a3edc9" fill="none" strokeWidth={3} strokeDasharray="4 3"/>}
    <ellipse rx={36} ry={15} fill="transparent" stroke={record?.choice?'#88b9ad':'#e8cf90'} strokeWidth={3} strokeDasharray={record?.choice?'3 3':undefined}/>
    <rect x={-12} y={-89} width={24} height={24} rx={5} fill="#263c39" stroke="#e8cf90" strokeWidth={2}/>
    <path d="M-8 -83L0 -81L8 -83V-73L0 -71L-8 -73Z M0 -81V-71" fill="none" stroke="#e8cf90" strokeWidth={1.5}/>
@@ -1205,6 +1211,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  {!canActivity(s,activity)&&<button type="button" data-trail-rest="" onClick={()=>{
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
+ {companionTravelAtSite(s)&&<button type="button" data-companion-landmark-shortcut="" disabled={!!route.length} onClick={openLandmark} style={{borderColor:'#a3edc9',fontWeight:700}}>{cell===site.tile?t(['仲間と名所で話す','Talk at landmark','めいしょで なかまと はなす']):t(['仲間と名所へ','Walk to landmark','なかまと めいしょへ'])} · {site.name}</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <button type="button" data-trail-details-toggle="" aria-expanded={trailDetails} onClick={()=>{if(trailDetails){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);} showTrailDetails(v=>!v)}}>{t(trailDetails?['閉じる','Close','とじる']:['周辺の活動','Activities','しゅうへんの かつどう'])}</button>
@@ -1233,6 +1240,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  {!canActivity(s,activity)?t(['次の採集','Gather again','つぎに とれる とき'])+' '+timeLabel(ready):t(['行き先をタップ。道中は停止や行き先の変更もできます。','Tap a destination. Stop or change paths along the way.','いきさきを タップ。とちゅうで とまったり いきさきを かえたり できるよ。'])}</div>
 {showLandmark&&cell===site.tile&&!route.length&&<section data-landmark-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #c8a76b',background:'#263c39'}}>
    <div className="sa-section-row"><h3><BookOpen size={18}/> {t(landmark.title)}</h3><button type="button" data-landmark-close="" onClick={()=>{setShowLandmark(false);showTrailDetails(false)}}>{t(['閉じる','Close','とじる'])}</button></div>
+   {companionTravelAtSite(s)&&<CompanionTravelScene s={s} t={t} send={send} cell={cell} event={event}/>}
    <p>{t(landmark.clue)}</p>
    {!record?<button type="button" data-landmark-observe="" onClick={()=>landmarkAction('observe')}>{t(['手帳に記録する','Record observations','てちょうに きろく'])} · 1h</button>:
     record.solved?<><p data-landmark-explain="">{t(landmark.explain)}</p>
@@ -1421,7 +1429,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
   const civicRoad=civicCargo&&sameAddress(civicCargo.origin,location)&&civicCargo.record.arrivedAt===undefined?civicCargo.plan.direction:undefined;
   const expedition = s.journey.expedition;
   const target =
-    expedition && (expedition.stage === 'scout' ? expedition.station : expedition.source);
+    (expedition && (expedition.stage === 'scout' ? expedition.station : expedition.source))??companionTravelGoal(s);
   const targetNearby =
     target?.world === location.world &&
     Math.abs(target.x - location.x) + Math.abs(target.y - location.y) <= 1;
@@ -1560,10 +1568,11 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
             if(nearby && !near && !here)return null;
             const place = townAt(cell);
             const marked = target && sameAddress(target, cell) && (known || near);
+            const tripMarked=!expedition&&marked&&!!s.companionTrip;
             const researched = Boolean(s.fieldwork.histories[key]);
             const label =
               (marked
-                ? t(['遠征の目的地', 'Expedition destination', 'えんせいの もくてきち']) + ' · '
+                ? t(tripMarked?['二人旅の目的地','Shared journey destination','ふたりたびの もくてきち']:['遠征の目的地', 'Expedition destination', 'えんせいの もくてきち']) + ' · '
                 : '') +
               t(place.name) +
               ' · ' +
@@ -1588,7 +1597,8 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
                 title={near&&civicRoadActive(s,cell)?t(['整備済み街道 −1時間','Maintained road −1 hour','ていれずみ −1じかん']):undefined}
                 data-next-stop={guide?.distance && sameAddress(nextStop,cell) || undefined}
                 data-here={here || undefined}
-                data-expedition={marked || undefined}
+                data-expedition={marked&&!tripMarked || undefined}
+                data-companion-destination={tripMarked||undefined}
                 data-surveyed={researched || undefined}
                 data-rumored={rumored || undefined}
                 aria-pressed={sameAddress(selected, cell)}
@@ -2037,6 +2047,7 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
               <>
                 <HomeVisitPanel home={home} s={s} send={send} t={t}/>
                 <HomeLodgingPanel home={home} s={s} send={send} t={t}/>
+                <HomeShopPanel home={home} s={s} send={send} t={t}/>
                 <PlotBuilder home={home} s={s} send={send} t={t}/>
                 <p>
                   {t(['作業場', 'Workshop'])} Lv. {home.level} · {t(['畑', 'Plots'])}{' '}
@@ -2179,6 +2190,9 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
                 {t(['宿で眠る', 'Stay at the inn'])} · {innRestPrice(s)} G {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}
               </button>
             </div>
+            <button type="button" data-town-wait-hour="" onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>
+              {t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ（かいふくなし）'])}
+            </button>
             <button
               className="sa-text-button"
               type="button"
@@ -2569,6 +2583,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                       <small>HP {companionParameters(s,id,member.role).max} · {t(['力','Power','ちから'])} {companionParameters(s,id,member.role).power}</small>
                       <button type="button" disabled={!creatureCareReady(s,id)} onClick={()=>send({type:'creature-care',id,revision:s.revision})}>{(s.friends[id].memories??0)>=2?t(['練習完了','Training complete','れんしゅう かんりょう']):s.friends[id].bondDay===dayAt(s.time)?t(['今日は練習済み','Practiced today','きょうは れんしゅうずみ']):t(['食事と練習','Meal and practice','しょくじと れんしゅう'])+' · '+t(GOODS.ration.name)+' ×1 · 2h'}</button>
                     </section>}
+                    {s.friends[id].travelMemory&&<small data-companion-travel-hp={TRAVEL_MEMORY_HP}>{t(['旅の記念：最大HP','Travel memory: max HP','たびの きねん：さいだいHP'])} +{TRAVEL_MEMORY_HP}</small>}
                     {s.frontier.orders[id]==='escort'&&<small className="sa-hint" data-escort-hint={id}>{t(ESCORT_HINT)}</small>}
                   </div>
                 )
@@ -2582,6 +2597,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 ])}
               </p>
             )}
+            <CompanionTravelPanel s={s} t={t} send={send} showMap={showMap}/>
             <FormationChoice s={s} t={t} send={send} />
           </section>
         )}

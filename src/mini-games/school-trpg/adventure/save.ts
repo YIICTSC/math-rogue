@@ -1,3 +1,5 @@
+import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
+import {validShop} from './homeShop';
 import {validLodging} from './homeLodging';
 import {validHabitats} from './habitatRecovery';
 import {validTutorial} from './clearingTutorialModel';
@@ -152,13 +154,14 @@ function validSlot(slot: Adventure) {
     !validCircleHistory(slot.circleHistory,slot.knownTowns,slot.time) ||
     !slot.floors ||
     !slot.workshop ||
-    !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.lodging===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&validLodging(home.lodging,slot.knownTowns[key],slot.time,home,slot.guestContacts)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
+    !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.lodging===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&validLodging(home.lodging,slot.knownTowns[key],slot.time,home,slot.guestContacts)) && (home.shop===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validShop(home.shop,slot.knownTowns[key],slot.time,home)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
       validPlot(home.plot) && validFurnitureDyes(home.furnitureDyes,home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validWallDecor(home.wallDecor,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
     !Object.entries(slot.friends).every(([key,friend]) => friend &&
       validResidentWish(friend,key,slot.knownTowns,slot.time) &&
+      (friend.travelMemory===undefined||validCompanionRecord(friend.travelMemory,key,friend,slot.knownTowns,slot.time,true)) &&
       (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
       (friend.dispatchDay === undefined || integer(friend.dispatchDay, 1)) &&
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
@@ -181,6 +184,7 @@ function validSlot(slot: Adventure) {
     slot.followers.length >= MAX_PARTY_SIZE ||
     new Set(slot.followers).size !== slot.followers.length ||
     !slot.followers.every((id) => typeof id === 'string' && Object.hasOwn(slot.friends, id)) ||
+    !validCompanionTravel(slot) ||
     !Array.isArray(slot.fulfilled) ||
     !Array.isArray(slot.goals) ||
     !Array.isArray(slot.journal) || slot.journal.some(entry=>!validServiceOutcome(entry?.serviceOutcome))
@@ -239,7 +243,7 @@ function validSlot(slot: Adventure) {
    const trail=slot.ecologyTrail,record=ecology?.[townAt(slot.location).biome];
    if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!record||addressKey(record.place)!==addressKey(slot.location)||record.cell!==trail.cell||record.day!==trail.day||typeof trail.event!=='boolean'||slot.delve||slot.surfaceTrip||slot.landmarkTrail)return false;
   }
-  if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]))return false;
+  if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]&&!companionTrailResume(slot)))return false;
   const trip=slot.surfaceTrip;
   if(trip!==undefined && (!trip || !validAddress(trip.location) || addressKey(trip.location)!==addressKey(slot.location) ||
     !validTrailCell(trip.cell) || !validTrailCell(trip.foeCell) || ![31,39,41,49].includes(surfaceFoeIndex(trip)) || !surfaceFloor(trip).open.has(surfaceFoeIndex(trip)) || typeof trip.event!=='boolean' || !integer(trip.day,1,dayAt(slot.time)) ||

@@ -1,3 +1,4 @@
+import {TRAVEL_MEMORY_HP} from './companionTravel';
 import { COMPANION_ROLES, FOES, type ResidentRole } from './content';
 import {
   maxHp,
@@ -41,6 +42,7 @@ export function companionParameters(s: Adventure, id: string, role: ResidentRole
       s.level * 2 +
       trust +
       memories * 3 +
+      (friend?.travelMemory?TRAVEL_MEMORY_HP:0) +
       (spec.ward ? 6 : 0) +
       (gear?.slot === 'coat' ? 5 : 0),
     power:
