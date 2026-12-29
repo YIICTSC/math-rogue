@@ -34,12 +34,13 @@ window.verify=()=>{let regions=0,variants=new Set(),choices=0;for(const [x,y] of
  }
  }}return {regions,variants:variants.size,choices}};
 let s,key=0,which='map';const t=v=>v[1];
-function render(){root.render(which==='map'?<WorldMap key={key} state={s} t={t} send={send}/>:<PeoplePanel key={key} state={s} t={t} send={send}/>)}
+function Fixture({generation,view}){React.useLayoutEffect(()=>{window.committed=generation},[generation]);return view;}
+function render(){root.render(<Fixture generation={key} view={which==='map'?<WorldMap key={key} state={s} t={t} send={send}/>:<PeoplePanel key={key} state={s} t={t} send={send}/>}/>)}
 document.querySelector('[data-test-map]').onclick=()=>{which='map';key++;render()};
 document.querySelector('[data-test-people]').onclick=()=>{which='people';key++;render()};
 function send(a){const old=s;s=play(s,a);if(s===old)return false;if(saveAdventure(s,old.revision)!=='saved')throw Error('save failed');render();return true;}
 window.reset=(x,y,day)=>{clear();s=fresh(x,y,day);which='map';key++;saveAdventure(s,null);render()};
-window.reopen=()=>{s=loadAdventures()[0];key++;render()};
+window.reopen=()=>{s=loadAdventures()[0];key++;render();return key};
 window.data=()=>({site:wildlifeSite(s),record:wildlifeRecord(s),gold:s.gold,time:s.time,standing:s.fieldwork.standing,keeper:keeper(s).id,quote:wildlifeReport(s,keeper(s)),biome:townAt(s.location).biome});window.reset(0,0,1);
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
@@ -56,11 +57,13 @@ try{
   if(width===390){const result=await p.evaluate(()=>window.verify());assert.equal(result.regions,48);assert.equal(result.variants,12);assert.equal(result.choices,24);console.log('PASS models',result)}
   await p.evaluate(([x,y,day])=>window.reset(x,y,day),[x,y,day]);
   const data=()=>p.evaluate(()=>window.data());
+  // React root.render is concurrent; a storage reload does not mean the replacement HUD has committed.
+  const reopen=async()=>{const generation=await p.evaluate(()=>window.reopen());await p.waitForFunction(g=>window.committed===g,generation);};
   const open=async()=>{if(!await p.locator('[data-trail]').isVisible())await p.locator('[data-enter-trail]').tap()};
   const details=async()=>{if(!await p.locator('[data-trail-actions]').getAttribute('data-trail-details-expanded'))await p.locator('[data-trail-details-toggle]').tap()};
   const walk=async(stage,cell)=>{await details();await p.locator('[data-wildlife-route="'+stage+'"]').tap();await p.locator('[data-trail="'+cell+'"]').waitFor()};
   await open();const before=await data();await walk('track',before.site.sign);await details();await p.locator('[data-wildlife-track]').tap();const traced=await data();assert.equal(traced.site.stage,'watch');assert.equal(traced.gold,before.gold);
-  await p.evaluate(()=>window.reopen());await open();assert.deepEqual((await data()).record,traced.record);await walk('watch',traced.site.lookout);
+  await reopen();await open();assert.deepEqual((await data()).record,traced.record);await walk('watch',traced.site.lookout);
   await p.locator('[data-wildlife-creature]').waitFor();if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-field.jpg',type:'jpeg',quality:85});
   await details();const mode=width===390?'brief':'patient';const choice=p.locator('[data-wildlife-observe="'+mode+'"]');await choice.scrollIntoViewIfNeeded();if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-choice.jpg',type:'jpeg',quality:85});await choice.tap();const observed=await data();assert.equal(observed.record.mode,mode);assert.equal(observed.gold,traced.gold);
   await p.locator('[data-leave-trail]').tap();await p.locator('[data-test-people]').tap();await p.locator('.sa-resident-picker select').selectOption(observed.keeper);
@@ -80,7 +83,7 @@ try{
   try{await p.locator('[data-wildlife-filed]').waitFor();}catch(error){console.error('Report input trace:',await p.evaluate(()=>window.fileInput),'State:',await data());throw error;}
   assert.equal((await p.evaluate(()=>window.fileInput)).filter(([name,hit])=>name==='click'&&hit).length,1,'one actual report-button click');
   const filed=await data();assert.equal(filed.gold,observed.gold+observed.quote.gold);assert.equal(filed.standing[filed.biome],observed.quote.standing);
-  await p.evaluate(()=>window.reopen());await p.locator('.sa-resident-picker select').selectOption(observed.keeper);await p.locator('[data-wildlife-filed]').waitFor();assert.deepEqual((await data()).record,filed.record);
+  const oldPicker=await p.locator('.sa-resident-picker select').elementHandle();await reopen();assert.equal(await oldPicker.evaluate(e=>e.isConnected),false,'old resident picker unmounted on reload');const newPicker=p.locator('.sa-resident-picker select');assert.notEqual(await newPicker.inputValue(),observed.keeper,'fresh resident picker uses its default');await newPicker.selectOption(observed.keeper);await p.locator('[data-wildlife-filed]').waitFor();assert.deepEqual((await data()).record,filed.record);
   assert.deepEqual(errors,[]);console.log('PASS field trace, actual creature watch, keeper report and restore',width,height);await p.close();
  }
 }finally{await browser.close()}
