@@ -786,7 +786,7 @@ function eatMeal(s: Adventure, inn: boolean, atTable=false, cozy=false) {
 
 export const knowsMeal = (s: Adventure, id: MealId) =>
   Object.hasOwn(MEALS, id) &&
-  (id==='honey-tea'||id==='egg-soup'||id==='garden-root-stew'||id==='garden-berry-porridge'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
+  (!!s.journey.tasting?.[id] || id==='honey-tea'||id==='egg-soup'||id==='garden-root-stew'||id==='garden-berry-porridge'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
 export const mealPortions=(s:Adventure,id:MealId)=>Math.min(20-(s.journey.meals[id]??0),1+Number(hasImprovement(s,'kitchen'))+Number(hasImprovement(s,'smokehouse'))+Number(lifePracticeMastered(s,'cook')));
 function cookDish(s: Adventure, id: MealId) {
@@ -800,6 +800,25 @@ function cookDish(s: Adventure, id: MealId) {
   note(s, [recipe.name[0] + 'を' + portions + '食作った。', 'Prepared ' + portions + ' portions of ' + recipe.name[1] + '.'], 'good');
   recordLifePractice(s,'cook',practiceDay);
   return true;
+}
+
+// Host-certified tasting teaches one local recipe permanently, even before a
+// regional expedition. A prepared portion is spent, not generated as a reward.
+export function tastingAvailable(s:Adventure,id:MealId){
+ if(!Object.hasOwn(MEALS,id)||s.journey.tasting?.[id]||s.journey.meals[id]===undefined||!(s.journey.meals[id]!>0)||
+   townAt(s.location).biome!==mealRecipe(id).biome||hourAt(s.time)!==12||s.delve||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.riverTrail||s.regionExpedition||s.fallenAt!==null||s.hp<=0||
+   Object.values(s.journey.tasting??{}).some(r=>r&&dayAt(r.at)===dayAt(s.time)))return null;
+ const host=residentsAt(s.location).find(r=>r.role==='host');
+ return host&&residentPresent(host,s.time)&&!s.followers.includes(host.id)&&s.friends[host.id]?.visitedDay!==dayAt(s.time)?host:null;
+}
+function fileTasting(s:Adventure,id:MealId,revision:number){
+ if(revision!==s.revision)return false;
+ const host=tastingAvailable(s,id);if(!host)return false;
+ s.journey.meals[id]!--;
+ (s.journey.tasting??={})[id]={at:s.time,place:{...s.location}};
+ addTrust(s,host,1);s.friends[host.id].visitedDay=dayAt(s.time);
+ advance(s,1);awardExperience(s,3);changeStanding(s,townAt(s.location).biome,1);
+ note(s,[mealRecipe(id).name[0]+'の試食会が成功。いつでも作れるようになった。', 'Tasting accepted: '+mealRecipe(id).name[1]+'. You can cook it anywhere.', 'ししょくかい せいこう。どこでも つくれるよ。'],'good');return true;
 }
 
 export function eatDish(s: Adventure, id: MealId) {
@@ -1087,6 +1106,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'cook-dish':
       return cookDish(s, action.id);
+    case 'file-tasting': return fileTasting(s,action.id,action.revision);
     case 'eat-dish':
       return eatDish(s, action.id);
     case 'tale': {

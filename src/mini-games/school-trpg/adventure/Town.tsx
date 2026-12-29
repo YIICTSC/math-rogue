@@ -111,7 +111,7 @@ import {
   missionProgress,
   nextHarvest,
   ownDwelling,
-  knowsMeal, mealPortions,
+  knowsMeal, mealPortions, tastingAvailable,
   residentStory,
   travelHours,
 } from './life';
@@ -1878,6 +1878,7 @@ function RegionalKitchen({ state: s, send, t }: PanelProps) {
       <details className="sa-blueprints">
         <summary>{t(['郷土料理を作る', 'Cook regional dishes', 'ふるさとの りょうりを つくる'])} · {dishes.length}/{MEAL_IDS.length}</summary>
         <p className="sa-hint">{t(['旅先の町で覚えられます。地方の遠征を報告すると、その料理をどこでも作れます。', 'Learn dishes in local towns. Complete a region’s expedition to cook its dishes anywhere.', 'その ちほうの まちで おぼえます。えんせいを ほうこくすると どこでも つくれます。'])}</p>
+        <p className="sa-hint" data-tasting-progress={Object.keys(s.journey.tasting??{}).length}>{t(['郷土料理の試食会','Regional tasting','ふるさとの ししょくかい'])} · {Object.keys(s.journey.tasting??{}).length}/{MEAL_IDS.length}<br/>{t(['地元の料理1食を12時に宿主へ提供。一日一品、初回のみ評判+1・XP+3・その料理をどの町でも作れるようになります。','At noon, offer one local dish to the innkeeper. One per day; first tasting grants +1 standing, +3 XP and unlocks cooking that recipe anywhere.','12じに その ちほうの りょうり1しょくを やどの ひとに。1にち1しな。はじめてで ひょうばん＋1、XP＋3、どこでも つくれる。'])}</p>
         <div className="sa-dish-list">
           {dishes.map((id) => {
             const recipe = mealRecipe(id);
@@ -1889,6 +1890,7 @@ function RegionalKitchen({ state: s, send, t }: PanelProps) {
                 <div className="sa-inline">
                   <button type="button" disabled={!knowsMeal(s, id) || portions >= 20 || !affordable(s, recipe.cost)} onClick={() => send({ type: 'cook-dish', id })}>{t(['作る', 'Cook', 'つくる'])} · 1h · +{mealPortions(s,id)}</button>
                   <button type="button" disabled={!portions || !canEat(s)} onClick={() => send({ type: 'eat-dish', id })}>{t(['食べる', 'Eat', 'たべる'])}</button>
+                  {s.journey.tasting?.[id]?<small data-tasting-filed={id}>{t(['試食会済み・持ち帰りレシピ','Tasting certified · portable recipe','ししょくずみ・もちかえり レシピ'])}</small>:<button data-tasting-submit={id} type="button" disabled={!tastingAvailable(s,id)} onClick={()=>send({type:'file-tasting',id,revision:s.revision})}>{t(['試食会に出す','Offer tasting','ししょくかいに だす'])} · 1h</button>}
                 </div>
               </article>
             );

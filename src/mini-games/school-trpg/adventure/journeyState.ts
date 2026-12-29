@@ -6,7 +6,7 @@ import type { GuardianTrophyRecord } from './guardianTrophies';
 import { ROUTE_BY_ID } from './journeyContent';
 import { MEALS, type MealId } from './provisions';
 import type { Adventure } from './state';
-import type { Address } from './world';
+import { dayAt,hourAt,townAt,type Address } from './world';
 
 export const FORMATIONS = {
   adaptive: { name: ['均衡', 'Balanced', 'きんこう'], hint: ['構えに合わせて技を使う', 'Respond to enemy intent', 'かまえに あわせる'] },
@@ -45,6 +45,7 @@ export type Journey = {
   bestiary: Record<string, { encounters: number; victories: number; accords: number; signatureSeen?:number; signatureCounters?:number }>;
   meals: Partial<Record<MealId, number>>;
   tasted: MealId[];
+  tasting?: Partial<Record<MealId,{at:number;place:Address}>>;
   meal: { id: MealId; until: number } | null;
 };
 
@@ -107,6 +108,9 @@ export function validJourney(
       (entry.signatureSeen===undefined||integer(entry.signatureSeen)) &&
       (entry.signatureCounters===undefined||(integer(entry.signatureCounters)&&entry.signatureCounters<=(entry.signatureSeen??0)))) &&
     Object.entries(journey.meals).every(([key, value]) => Object.hasOwn(MEALS, key) && integer(value, 0, 20)) &&
+    (journey.tasting===undefined||(journey.tasting&&typeof journey.tasting==='object'&&!Array.isArray(journey.tasting)&&
+      Object.entries(journey.tasting).every(([id,r])=>Object.hasOwn(MEALS,id)&&r&&integer(r.at,0,time-1)&&hourAt(r.at)===12&&validAddress(r.place)&&townAt(r.place).biome===MEALS[id as MealId].biome)&&
+      new Set(Object.values(journey.tasting).map(r=>dayAt(r!.at))).size===Object.keys(journey.tasting).length)) &&
     new Set(journey.tasted).size === journey.tasted.length &&
     journey.tasted.every((id) => Object.hasOwn(MEALS, id)) &&
     (meal === null || Boolean(meal && Object.hasOwn(MEALS, meal.id) && integer(meal.until, 1, time + 24)));

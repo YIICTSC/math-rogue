@@ -11,11 +11,12 @@ import {LifePanel} from './Town';
 import {adventureTransition as play} from './engine';
 import {startAdventure,defaultCharacter} from './state';
 import {LIFE_PRACTICE,lifePracticeCount,validLifePractice} from './lifePractice';
-import {addressKey,dayAt,townAt,residentsAt,residentRoutine} from './world';
+import {ACADEMY_WORLD,addressKey,dayAt,townAt,residentsAt,residentRoutine} from './world';
 import {BIOMES} from './content';
 import {WORKSTATIONS} from './artisanOrders';
 import {cropPlan,cropYield,PLANTER_PROP} from './crops';
-import {stallMarket,marketPrice} from './life';
+import {stallMarket,marketPrice,knowsMeal} from './life';
+import {MEALS,MEAL_IDS} from './provisions';
 import {saveAdventure,loadAdventures,deleteAdventure} from './save';
 const check=(v,m)=>{if(!v)throw Error(m)};
 const fresh=id=>startAdventure({...defaultCharacter(),name:'Hana'},id);
@@ -158,12 +159,45 @@ for(const id of ['cook','craft']){
  check(picked!==s&&picked.goods.vegetable-before===cropYield(crop)+1,'personal specialty crop +1');
  check(picked.lifePractice.farmer.lastDay===dayAt(s.time),'crop consumed daily bonus');
 }
+// Regional tasting: each authentic cooking action supplies a portion at noon,
+// then host approval permanently teaches the recipe in foreign towns.
+{
+ let s=fresh('regional-tasting-model');let count=0;
+ const coords=[[0,0],[-1,0],[1,0],[0,-1],[0,1],[1,-1]];
+ const choices=coords.map(([x,y])=>({world:ACADEMY_WORLD,x,y}));
+ for(const id of MEAL_IDS){
+  const place=choices.find(p=>townAt(p).biome===MEALS[id].biome);
+  check(place,'regional address');s.location=place;s.knownTowns[addressKey(place)]=place;
+  s.time=24*count+11;s.lastMealAt=s.time;s.fatigue=0;s.xp=0;
+  for(const [g,n] of Object.entries(MEALS[id].cost))s.goods[g]=n;
+  const cooked=play(s,{type:'cook-dish',id});check(cooked!==s&&cooked.time===s.time+1,'cook before noon');
+  const portions=cooked.journey.meals[id],xp=cooked.xp;const action={type:'file-tasting',id,revision:cooked.revision};
+  const noPortion=structuredClone(cooked);noPortion.journey.meals[id]=0;check(play(noPortion,action)===noPortion,'no portion rejected');
+  const remote=structuredClone(cooked);remote.location=choices.find(p=>townAt(p).biome!==MEALS[id].biome);check(play(remote,action)===remote,'wrong region rejected');
+  const busy=structuredClone(cooked),host=residentsAt(busy.location).find(r=>r.role==='host');busy.friends[host.id]={resident:host,trust:1,visitedDay:dayAt(busy.time),offeredDay:0};check(play(busy,action)===busy,'already met host rejected');
+  check(play(cooked,{...action,revision:action.revision-1})===cooked,'stale rejected');
+  const done=play(cooked,action);check(done!==cooked&&done.xp===xp+3&&done.time===cooked.time+1&&done.journey.meals[id]===portions-1,'exact tasting reward and cost');
+  check(play(done,{...action,revision:done.revision})===done,'immediate replay rejected');
+  check(saveAdventure(done,null)==='saved','tasting save');s=loadAdventures().find(v=>v.id===done.id);deleteAdventure(s.id);
+  check(s.journey.tasting[id].at===cooked.time,'tasting receipt survives');
+  const other=choices.find(p=>townAt(p).biome!==MEALS[id].biome);s.location=other;
+  check(knowsMeal(s,id),'portable recipe');
+  for(const [g,n] of Object.entries(MEALS[id].cost))s.goods[g]=n;
+  const away=play(s,{type:'cook-dish',id});check(away!==s&&(away.journey.meals[id]??0)>(s.journey.meals[id]??0),'real cooking in another region');s=away;
+  count++;
+ }
+ check(count===16&&Object.keys(s.journey.tasting).length===16,'all 16 dishes'); console.log('16 actual recipe tastings, travel unlock, saves and duplicate guard passed');
+ const forged=structuredClone(s);forged.journey.tasting['bell-bento'].at=999999;
+ check(saveAdventure(forged,null)==='unavailable','forged receipt rejected');
+}
 const root=createRoot(document.querySelector('main'));
 let s=fresh('life-practice-ui'),lang=0,inspect=false; s.goods.egg=12;s.goods.herb=30;s.goods.ration=12;
 function draw(){root.render(<><button id="params" onClick={()=>{inspect=!inspect;draw()}}>Parameters</button><button id="reload" onClick={()=>{const expected=loadAdventures().find(x=>x.id===s.id)?.revision??null;check(saveAdventure(s,expected)==='saved','actual save');s=loadAdventures().find(x=>x.id===s.id);draw()}}>Save/reload</button><LifePanel state={s} t={v=>v[lang]??v[0]} send={send} lesson={()=>{}}/>{inspect&&<CharacterParameters s={s} initial="hero" t={v=>v[lang]??v[0]} close={()=>{inspect=false;draw()}}/>}</>)}
 function send(action){const next=play(s,action);if(next===s)return false;s=next;draw();return true}
 window.snapshot=()=>({days:lifePracticeCount(s,'work'),cook:lifePracticeCount(s,'cook'),craft:lifePracticeCount(s,'craft'),portions:s.journey.meals['egg-soup']??0,merchant:lifePracticeCount(s,'merchant'),farmer:lifePracticeCount(s,'farmer'),grain:s.goods.grain,xp:s.xp,level:s.level,day:dayAt(s.time),time:s.time,gold:s.gold,revision:s.revision,cases:modelCases});
 window.lang=n=>{lang=n;draw()};
+window.tastingStart=()=>{s=fresh('tasting-ui');s.location={world:ACADEMY_WORLD,x:0,y:0};s.knownTowns[addressKey(s.location)]={...s.location};s.time=11;s.lastMealAt=11;s.goods.egg=4;s.goods.herb=4;lang=0;inspect=false;draw()};
+window.tastingSnapshot=()=>({time:s.time,receipt:s.journey.tasting?.['egg-soup'],portions:s.journey.meals['egg-soup']??0});
 window.farmStart=()=>{s=fresh('merchant-farmer-ui');s.goods.seed=10;s.goods.ration=24;s.goods.grain=8;s.workshop[addressKey(s.location)]={level:1,planted:[]};lang=0;inspect=false;draw()};
 draw();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
@@ -214,6 +248,19 @@ try{
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await p.evaluate(()=>window.lang(1));await p.getByText('Life practice',{exact:true}).last().waitFor();assert.match(await panel.locator('[data-life-practice-row="work"]').textContent(),/Successful shifts pay \+2 G/);
   await p.evaluate(()=>window.lang(2));await p.getByText('くらしの じっせん',{exact:true}).last().waitFor();assert.deepEqual(errors,[]);
+  await p.evaluate(()=>window.tastingStart());
+  await p.getByRole('button',{name:'食事',exact:true}).tap();await p.locator('.sa-kitchen details').waitFor();if(!await p.locator('.sa-kitchen details').evaluate(e=>e.open))await p.locator('.sa-kitchen summary').tap();
+  const tasting=p.locator('[data-tasting-submit="egg-soup"]');
+  assert.equal(await tasting.isEnabled(),false);
+  await p.locator('[data-dish="egg-soup"] button').first().tap();await p.waitForFunction(()=>window.tastingSnapshot().time===12);
+  if(process.env.SHOTS){await tasting.scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/regional-tasting-ready-'+width+'.jpg',type:'jpeg'});}
+  await tasting.tap();await p.locator('[data-tasting-filed="egg-soup"]').waitFor();
+  assert.equal((await p.evaluate(()=>window.tastingSnapshot())).portions,0);
+  await p.locator('#reload').tap();await p.locator('[data-tasting-filed="egg-soup"]').waitFor();
+  if(process.env.SHOTS){await p.locator('[data-tasting-filed="egg-soup"]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/regional-tasting-'+width+'.jpg',type:'jpeg'});await p.locator('[data-tasting-progress]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/regional-tasting-progress-'+width+'.jpg',type:'jpeg'});}
+  await p.evaluate(()=>window.lang(1));await p.getByText('Tasting certified · portable recipe').waitFor();
+  await p.evaluate(()=>window.lang(2));await p.getByText('ししょくずみ・もちかえり レシピ').waitFor();
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await p.evaluate(()=>window.farmStart());
   for(let target=1;target<=4;target++){
     await p.getByRole('button',{name:'住まい',exact:true}).tap();
