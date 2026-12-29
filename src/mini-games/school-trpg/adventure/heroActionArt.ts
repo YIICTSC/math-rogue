@@ -89,6 +89,17 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(119,232),ground(133,232),ground(149,232),ground(119,232)],
    ],
   },
+  evade:{
+   file:'sprites/frontier-quarter/hero-actions/m4/evade.webp',
+   sha256:'a2949a4ce294cc2528e7551fc30e00bef89efd18ae6e1f01b44a88ed3c44faf5',
+   cell:256,frames:[32,43,62,39],standingFeet:standing.m4,
+   feet:[
+    [ground(139,232),ground(139,232),ground(139,232),ground(139,232)],
+    [ground(118,232),ground(118,232),ground(118,232),ground(118,232)],
+    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
+    [ground(117,232),ground(117,232),ground(117,232),ground(117,232)],
+   ],
+  },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
