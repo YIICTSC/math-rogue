@@ -1,4 +1,5 @@
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
+import {validOutposts} from './roadsideOutposts';
 import {validShop} from './homeShop';
 import {validLodging} from './homeLodging';
 import {validHabitats} from './habitatRecovery';
@@ -30,6 +31,7 @@ import {validEcologyRecord} from './ecology';
 import {BIOMES} from './content';
 import {validBattleResearch} from './combatResearch';
 import {CALLING_PRACTICE_GOAL} from './callingPractice';
+import {validApprenticeship} from './callingApprenticeship';
 import {validLifePractice} from './lifePractice';
 import {guardianTrophyRegion} from './guardianTrophies';
 import {landmarkCell} from './landmarks';
@@ -147,6 +149,7 @@ function validSlot(slot: Adventure) {
     !Object.values(slot.gates).every(validAddress) ||
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
+    !validOutposts(slot,validAddress) ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||
@@ -168,6 +171,7 @@ function validSlot(slot: Adventure) {
       (friend.dailyMoments === undefined || integer(friend.dailyMoments, 0, 7)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
     !validLifePractice(slot.lifePractice,slot.time) ||
+    !validApprenticeship(slot,validAddress) ||
     (slot.callingPractice !== undefined && !integer(slot.callingPractice,0,CALLING_PRACTICE_GOAL)) ||
     (slot.weaponTraining !== undefined &&
       (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||

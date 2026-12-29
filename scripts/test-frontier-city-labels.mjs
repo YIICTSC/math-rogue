@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {existsSync,mkdirSync} from 'node:fs';
+import {existsSync,mkdirSync,createReadStream,statSync,readFileSync} from 'node:fs';
+import {createServer} from 'node:http';
 const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {WorldMap} from './Town';
-import {cityLayout,cityRoute} from './cityLayout';
+import {cityLayout,cityRoute,cityEntryGate} from './cityLayout';
+import {cityVenueState} from './cityVenueModel';
+import {BIOMES} from './content';
 import {adventureTransition as play} from './engine';
 import {freightOffer,freightHere,freightRecord,freightPay,FREIGHT_REGIONS} from './trailFreight';
 import {dailySurface,surfaceEncounterMembers,surfaceTrailPath} from './outdoor';
 import {startAdventure,defaultCharacter} from './state';
 
-import {ACADEMY_WORLD,addressKey,townAt,dayAt,atOffset,weatherIndexAt} from './world';
+import {ACADEMY_WORLD,addressKey,townAt,dayAt,atOffset,weatherIndexAt,residentsAt,DIRECTIONS} from './world';
 import {landscape,neighbors,worldCell,fieldPoint} from './landscape';
 import {saveAdventure,loadAdventures} from './save';
 import { SCHOOL_ADVENTURE_SAVE_KEY,SCHOOL_ADVENTURE_PENDING_KEY } from '../schoolTrpgSave';
@@ -25,7 +28,7 @@ function fresh(x=0,y=0){
  s.time=9;s.lastMealAt=9;s.frontier.hydration=9;return s;
 }
 function clear(){localStorage.removeItem(SCHOOL_ADVENTURE_SAVE_KEY);localStorage.removeItem(SCHOOL_ADVENTURE_PENDING_KEY)}
-let s,key=0;function render(){root.render(<WorldMap key={key} state={s} t={t} send={send}/>);}
+let s,key=0;function render(){const active=lang;root.render(<WorldMap key={key} state={s} t={v=>v[active]??v[0]} send={send}/>);}
 function send(a){const p=s;s=play(s,a);if(s===p)return false;if(saveAdventure(s,p.revision)!=='saved')throw Error('runtime save');render();return true}
 window.reset=(x=0,y=0)=>{clear();s=fresh(x,y);s.goods[FREIGHT_REGIONS[townAt(s.location).biome].good]=5;s.goods.fieldKit=2;s.goods.ration=2;s.goods.lantern=2;s.frontier.liquids.water=2;s.hp-=8;s.focus-=3;s.fatigue=4;key++;saveAdventure(s,null);render()};
 window.locale=l=>{lang=l;render()};
@@ -34,11 +37,38 @@ window.data=()=>({record:freightRecord(s),site:freightOffer(s),location:addressK
 window.guidePath=(a,b)=>{const map=landscape(townAt(s.location).biome,s.location.x,s.location.y),hunt=dailySurface(s),blocked=new Set(hunt?surfaceEncounterMembers(hunt).map(m=>m.cell):[]);return surfaceTrailPath(map,a,b,blocked)};
 window.points=(cells)=>cells.map(c=>{const p=fieldPoint(c);return p.x+','+p.y}).join(' ');
 window.gate=()=>worldCell(2,-10);window.neighbors=neighbors;
-window.cityProof=()=>{const map=cityLayout(s.location);return map.sites.map(site=>({id:site.id,door:site.door,path:cityRoute(map,{x:0,y:0},site.door)}))};window.reset();
-`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+window.cityProof=()=>{
+ const map=cityLayout(s.location),sites=BIOMES[townAt(s.location).biome].sites,people=residentsAt(s.location);
+ // Independent oracle: the original regional proper names and specific
+ // workplace of the named role, not the displayed select or renderer helper.
+ const proper={square:['広場','Town square','ひろば'],market:['交易所','Trading post','こうえきじょ'],inn:['月灯りの宿','Moonlit Inn','つきあかりの やど'],dining:['食堂','Dining hall','しょくどう'],homes:['住居・休息','Homes and rest','すまい・きゅうそく'],'player-home':['売地','Land for sale','うりち']};
+ const roles={smith:['工房','Workshop','こうぼう'],keeper:['依頼・旅支度','Commissions & supplies','いらい・たびじたく'],reader:['学習・研究','Study & research','がくしゅう・けんきゅう'],grower:['仕事受付','Work desk','しごと うけつけ']};
+ const content=map.sites.map(site=>{
+  const raw=site.id.startsWith('site-')?sites[Number(site.id.slice(5))]:proper[site.id],place=t(raw);
+  const role=site.id.startsWith('site-')?people.find(p=>p.site[0]===raw[0]&&Object.hasOwn(roles,p.role))?.role:undefined;
+  if(site.id.startsWith('site-')&&!role)throw Error('no assigned service at '+site.id);
+  const service=role?t(roles[role]):null;
+  return {id:site.id,door:site.door,path:cityRoute(map,{x:0,y:0},site.door),place,service,guide:place+(service?' · '+service:''),open:role?cityVenueState(s,site.id).open:null};
+ });
+ const gates=[0,1,2,3].map(direction=>{const id='gate-'+direction,door=cityEntryGate(direction),place=t(DIRECTIONS[(direction+2)%4])+t(['門',' gate','もん']);return {id,door,path:cityRoute(map,{x:0,y:0},door),place,service:null,guide:place,open:null}});
+ return [...content,...gates];
+};window.reset();
+`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}','process.env.NODE_ENV':'"production"'}});
 
 
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+// Same production React + cached offline HTTP fixture as the city services
+// regression. Network interception had disabled the cache for every large
+// quarter-view asset during repeated camera/locale changes.
+const css=['adventure.css','frontierLayout.css','townPlaza.css','frontierCombat.css','frontierParameters.css','cityField.css','cityInterior.css'].map(f=>readFileSync(dir+'/'+f,'utf8')).join('\n');
+const server=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;
+ const send=(type,body)=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':'public,max-age=3600','Content-Security-Policy':"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"});res.end(body)};
+ if(path==='/')return send('text/html; charset=utf-8','<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/proof.css"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div><script src="/proof.js"></script>');
+ if(path==='/proof.css')return send('text/css',css);if(path==='/proof.js')return send('application/javascript',outputFiles[0].text);
+ const file='public'+path;if(existsSync(file)&&statSync(file).isFile()){res.writeHead(200,{'Cache-Control':'public,max-age=3600','Content-Length':statSync(file).size});createReadStream(file).pipe(res);return}res.writeHead(404);res.end();
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
  for(const [width,height,x,y,language] of [
@@ -51,15 +81,16 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
-  await p.goto('http://localhost/');
-  for(const css of ['adventure.css','frontierLayout.css','townPlaza.css','frontierCombat.css','frontierParameters.css','cityField.css','cityInterior.css'])await p.addStyleTag({path:dir+'/'+css});
-  await p.addScriptTag({content:outputFiles[0].text});
+  await p.goto(url);await p.waitForFunction(()=>typeof window.reset==='function');
+  console.log('CHECK city label',width,height,x,y,language);
 
   const biome=await p.evaluate(([x,y,lang])=>{window.reset(x,y);window.locale(lang);return x+','+y},[x,y,language]);
   await p.locator('[data-map-city]').tap();
   const map=p.locator('[data-city-position="0,0"]');await map.waitFor();
   const region=await map.getAttribute('data-city-biome');
+  let routes=await p.evaluate(()=>window.cityProof());assert.equal(routes.length,14);assert(routes.every(r=>r.path.length>0));assert.equal(new Set(routes.filter(r=>r.service).map(r=>r.service)).size,4);
+  let expectedLabels=routes.map(r=>({id:r.id,place:r.place}));
+  let expectedMenu=routes.map(r=>({id:r.id,place:r.place,service:r.service,guide:r.guide}));
   let seen=0,checked=0;
   const inspect=async tag=>{
    const result=await p.evaluate(()=>{
@@ -86,16 +117,20 @@ try{
      if(!visible||!b.contains(hit))problems.push(['tap',b.outerHTML.slice(0,180),r,hit?.outerHTML?.slice(0,140)]);
     }
     const selected=document.querySelector('[data-city-guide]'),option=selected.selectedOptions[0];
-    return {problems,names,selected:option.value,title:option.textContent,stage,labels:labels.length};
+    const mapNames=[...document.querySelectorAll('[data-city-map-label]')].map(n=>({id:n.dataset.cityMapLabel,place:n.textContent}));
+    const menu=[...selected.options].filter(n=>n.value!=='').map(n=>({id:n.value,place:n.dataset.cityGuidePlace??null,service:n.dataset.cityGuideService??null,guide:n.textContent}));
+    return {problems,names,selected:option.value,title:option.textContent,tooltip:selected.getAttribute('title'),stage,labels:labels.length,mapNames,menu};
    });
    if(!tag.startsWith('step '))assert(result.labels>=1,'no visible annotation '+tag+' '+JSON.stringify(result));else assert.equal(result.selected,'site-2');assert.deepEqual(result.problems,[],tag+' '+JSON.stringify(result));
+   assert.deepEqual(result.mapNames,expectedLabels,tag+' exact proper names, including collision-hidden labels');
+   assert.deepEqual(result.menu,expectedMenu,tag+' full independent guide labels');
+   if(result.selected){const chosen=routes.find(r=>r.id===result.selected);assert.equal(result.title,chosen.guide);assert.equal(result.tooltip,chosen.guide);}
    seen+=result.labels;checked++;return result;
   };
   await inspect('initial');
   await p.locator('[data-city-overview]').tap();await inspect('overview');
   if(shots)await p.screenshot({path:shots+'/labels-overview-'+region+'-'+width+'x'+height+'-'+language+'.png'});
   await p.locator('[data-city-overview]').tap();
-  const routes=await p.evaluate(()=>window.cityProof());assert(routes.every(r=>r.path.length>0));
   const selected=routes.find(a=>a.id==='site-2');await p.locator('[data-city-guide]').selectOption(selected.id);
   const dataBefore=await p.evaluate(()=>window.data());await inspect('guide selected');
   if(shots)await p.screenshot({path:shots+'/labels-city-'+region+'-'+width+'x'+height+'-'+language+'.png'});
@@ -105,8 +140,24 @@ try{
   }
   assert.equal(await p.locator('[data-city-route]').getAttribute('data-city-route'),'0');
   const finish=await inspect('arrived');assert(finish.names.includes(selected.id),'arrived selected site must remain legible: '+JSON.stringify(finish));
-  assert.equal(await p.locator('[data-city-map-label="'+selected.id+'"]').innerText(),finish.title);
-  assert.deepEqual(await p.evaluate(()=>window.data()),dataBefore,'moving in city must not change saved Adventure');
+  assert.equal(await p.locator('[data-city-map-label="'+selected.id+'"]').innerText(),selected.place,'proper map title only');
+  assert.equal(finish.title,selected.guide,'full guide title with actual role');
+  assert.notEqual(selected.place,selected.guide,'do not silently drop the service suffix');
+  assert.equal(await p.locator('.sa-city-near>strong').innerText(),selected.place,'arrived proper name');
+  assert.equal(await p.locator('[data-city-service-name]').innerText(),selected.service,'arrived service separately');
+  // The same actual building must retain its identity when the UI language
+  // changes, including a closed building and collision-hidden annotations.
+  for(const l of [0,1,2,language].filter((l,i,a)=>i===a.length-1||l!==language)){
+   await p.evaluate(l=>window.locale(l),l);
+   routes=await p.evaluate(()=>window.cityProof());const current=routes.find(r=>r.id===selected.id);
+   expectedLabels=routes.map(r=>({id:r.id,place:r.place}));expectedMenu=routes.map(r=>({id:r.id,place:r.place,service:r.service,guide:r.guide}));
+   try{await p.waitForFunction(({id,guide,place})=>document.querySelector('[data-city-guide]')?.selectedOptions[0]?.textContent===guide&&document.querySelector('[data-city-map-label="'+id+'"]')?.textContent===place,{id:selected.id,guide:current.guide,place:current.place},{timeout:20000});}
+   catch(error){console.error('locale expected/displayed',l,current,await p.evaluate(id=>({guide:document.querySelector('[data-city-guide]')?.selectedOptions[0]?.textContent,place:document.querySelector('[data-city-map-label="'+id+'"]')?.textContent,position:document.querySelector('[data-city-position]')?.getAttribute('data-city-position')}),selected.id));throw error;}
+   const localeView=await inspect('arrived language '+l);assert(localeView.names.includes(selected.id));
+   assert.equal(await p.locator('.sa-city-near>strong').innerText(),current.place);
+   assert.equal(await p.locator('[data-city-service-name]').innerText(),current.service);
+  }
+  assert.deepEqual(await p.evaluate(()=>window.data()),dataBefore,'moving and changing language in city must not change saved Adventure');
   if(shots)await p.screenshot({path:shots+'/labels-district-'+region+'-'+width+'x'+height+'-'+language+'.png'});
   await p.locator('[data-city-overview]').tap();const full=await inspect('arrived overview');assert(full.names.includes(selected.id));
   await p.locator('[data-city-overview]').tap();
@@ -119,8 +170,13 @@ try{
   }
   // The nearest service button and back controls retain their original action.
   const enter=p.locator('[data-city-enter=""][data-city-venue="'+selected.id+'"]');
-  if(await enter.isEnabled()){await enter.tap();await p.locator('[data-city-interior]').waitFor();if(shots)await p.screenshot({path:shots+'/labels-entered-'+region+'-'+width+'x'+height+'-'+language+'.png'});}
+  assert.equal(await enter.isEnabled(),selected.open,'real schedule, not a visual label');
+  if(selected.open){await enter.tap();await p.locator('[data-city-interior="'+selected.id+'"]').waitFor();
+   assert.equal(await p.locator('[data-city-interior-place-name]').innerText(),selected.place,'interior retains proper place name');
+   assert.equal(await p.locator('[data-interior-service-name]').textContent(),selected.service+' · ','interior names actual function');
+   if(shots)await p.screenshot({path:shots+'/labels-entered-'+region+'-'+width+'x'+height+'-'+language+'.png'});}
+
   assert(!errors.length,errors.join(' '));await p.close();
   console.log('PASS real city labels and HUD',region,width,height,language,'steps',selected.path.length-1,'views',checked,'labels',seen);
  }
-}finally{await browser.close();}
+}finally{await browser.close();server.close();}

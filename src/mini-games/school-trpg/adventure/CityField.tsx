@@ -67,6 +67,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const gates=[0,1,2,3].map(direction=>{const point=cityEntryGate(direction);return {id:"gate-"+direction,point,door:point,title:t(DIRECTIONS[(direction+2)%4])+t(["門"," gate","もん"]),direction};});
  const gate=gates.find(g=>cityDistance(g.point,pos)<=1);
  const destinations=[...sites,...gates];
+ // A map annotation is a short proper place name. Wayfinding is a different
+ // surface: it also names the actual local service without crowding the map.
+ const guideService=(a:typeof destinations[number])=>'service' in a?a.service:undefined;
+ const guideTitle=(a:typeof destinations[number])=>a.title+(guideService(a)?' · '+guideService(a):'');
  const goal=destinations.find(a=>a.id===destination);
  const route=goal?cityRoute(map,pos,goal.door):[];
  const routeKeys=new Set(route.map(pointKey));
@@ -132,7 +136,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
   <div ref={controlsRef} className="sa-city-controls">
    <FieldPad tag="city-step" t={t} can={can} move={move}/>
    <div ref={guideRef} className="sa-city-guide" aria-live="polite">
-    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} title={goal?.title} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}{'service' in a&&a.service?' · '+a.service:''}</option>)}</select></label>
+    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} title={goal?guideTitle(goal):undefined} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id} data-city-guide-place={a.title} data-city-guide-service={guideService(a)}>{guideTitle(a)}</option>)}</select></label>
     {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
     {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>

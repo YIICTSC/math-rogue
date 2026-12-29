@@ -222,6 +222,7 @@ export type Adventure = {
   equipment: Partial<Record<Slot, string>>;
   weaponTraining?: Partial<Record<Weapon, number>>;
   callingPractice?: number;
+  callingApprenticeship?: import('./callingApprenticeship').CallingApprenticeship;
   lifePractice?: import('./lifePractice').LifePractice;
   nextGear: number;
   workshop: Record<string, Garden>;
@@ -250,6 +251,7 @@ export type Adventure = {
   ecologyTrail?: import('./ecology').EcologyTrail;
   travelerTrail?: import('./traveler').TravelerTrail;
   riverTrail?: import('./riverCrossing').RiverTrail;
+  outpostVisit?: import('./roadsideOutposts').OutpostVisit;
   shelterTrail?: import('./shelter').ShelterTrail;
   counters: Counters;
   badges: Partial<Record<BadgeId, number>>;
@@ -291,6 +293,8 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | import('./roadsideOutposts').OutpostAction
+  | {type:'calling-apprentice';revision:number}
   | import('./clearingTutorialModel').TutorialAction
   | import('./cityProperty').CityLandAction
   | import('./specimenMuseum').MuseumAction

@@ -657,6 +657,9 @@ jobs:
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
           check_regression node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-road-outposts.mjs"
+          check_regression node scripts/test-frontier-road-outposts.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cross-workspace.mjs"
           check_regression node scripts/test-frontier-cross-workspace.mjs
           echo "::endgroup::"
@@ -774,6 +777,9 @@ jobs:
           }
           echo "::group::node scripts/test-frontier-life-practice.mjs"
           check_regression node scripts/test-frontier-life-practice.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-apprenticeship.mjs"
+          check_regression node scripts/test-frontier-apprenticeship.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-faction-mediation.mjs"
           check_regression node scripts/test-frontier-faction-mediation.mjs

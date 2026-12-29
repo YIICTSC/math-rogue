@@ -1,7 +1,7 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import type {BattleCue,BattlePoint} from './battleFeedback';
-import {HERO_ACTIONS,registeredHeroAction,heroActionPlan,activeHeroAction,heroActionFrame,type HeroActionAtlas,type HeroActionCatalog} from './heroActionArt';
+import {HERO_ACTIONS,registeredHeroAction,heroActionDirectionAvailable,heroActionPlan,activeHeroAction,heroActionFrame,type HeroActionAtlas,type HeroActionCatalog} from './heroActionArt';
 
 type XY={x:number;y:number};
 const reducedQuery='(prefers-reduced-motion: reduce)';
@@ -73,8 +73,12 @@ export function HeroActionSprite({portrait,direction,cue,point,hp=1,motion=false
  const plan=enabled&&cue&&point&&entries.length?heroActionPlan(cue,direction,point,hp):[];
  const clip=enabled?activeHeroAction(plan,elapsed):undefined;
  const atlas=clip&&entries.find(e=>e.action===clip.action)?.atlas;
- const frame=atlas&&clip&&ready.has(atlasKey(atlas))?heroActionFrame(atlas,clip,elapsed):undefined;
- return <svg className="sa-portrait sa-quarter-hero" viewBox={frame?'0 0 256 256':`${direction%2*256} ${Math.floor(direction/2)*256} 256 256`} aria-hidden="true" overflow="hidden"
+ const held=Boolean(atlas&&clip&&!heroActionDirectionAvailable(atlas,clip.facing));
+ const frame=atlas&&clip&&!held&&ready.has(atlasKey(atlas))?heroActionFrame(atlas,clip,elapsed):undefined;
+ // A known rejected direction retains the correct facing via the original
+ // standing atlas. Unregistered/404/disabled art keeps the prior fallback.
+ const standingDirection=held&&clip?clip.facing:direction;
+ return <svg className="sa-portrait sa-quarter-hero" viewBox={frame?'0 0 256 256':`${standingDirection%2*256} ${Math.floor(standingDirection/2)*256} 256 256`} aria-hidden="true" overflow="hidden"
   data-hero-action={frame?clip?.action:undefined} data-hero-action-row={frame?.row} data-hero-action-frame={frame?.col}>
   {frame&&atlas?<svg x={frame.x} y={frame.y} width={256} height={256} viewBox={`${frame.col*frame.cell} ${frame.row*frame.cell} ${frame.cell} ${frame.cell}`} overflow="hidden">
     <image href={assetUrl(atlas.file)} width={frame.width} height={frame.height} onError={()=>{const key=atlasKey(atlas);loaded.current.delete(key);setReady(prev=>{const next=new Set(prev);next.delete(key);return next;});}}/>

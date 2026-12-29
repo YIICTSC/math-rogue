@@ -108,7 +108,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
  const guest=marketGuest(s),guestSelected=selectedActor?.resident.id===guest?.id&&!!guest;
  const talk=selectedActor?residentDialogue(s,selectedActor.resident)??RESIDENT_ROLES[selectedActor.resident.role].lines[0]:null;
  return <section className="sa-city-interior" data-interior-width={INTERIOR_WIDTH} data-interior-height={INTERIOR_HEIGHT} data-city-interior={id} data-interior-open={schedule.open} data-interior-position={position}>
-  <header><strong>{title} <small>{functionName&&<span data-interior-service-name>{t(functionName)} · </span>}{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
+  <header><strong><span data-city-interior-place-name>{title}</span> <small>{functionName&&<span data-interior-service-name>{t(functionName)} · </span>}{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
   <div className="sa-interior-layout">
    <div className="sa-interior-field">
     <svg data-room={id} data-position={position} ref={mapRef} viewBox={camera} className="sa-interior-map" aria-label={title}>

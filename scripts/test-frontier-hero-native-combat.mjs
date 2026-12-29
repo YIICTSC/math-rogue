@@ -9,7 +9,7 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
-import {HERO_ACTION_ATLASES,validHeroActionAtlas} from './heroActionArt';
+import {HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable} from './heroActionArt';
 import {battleSoundPlan} from './BattleEffects';
 import {project} from './quarter';
 import DelveView from './Delve.tsx';
@@ -23,6 +23,7 @@ import {FOES,creatureArt} from './content';
 import {recordFor} from './delve';
 import {fieldFloor,pathTo,pathsFrom} from './frontierWorld';
 import {neighbor,ENTRY_CELL,residentsAt} from './world';
+import {canTacticalStep} from './fieldTactics';
 import {saveAdventure,loadAdventures} from './save';
 const root=createRoot(document.querySelector('main'));
 const noop=()=>{};
@@ -31,13 +32,13 @@ const t=v=>japanese?v[0]:(v[1]??v[0]);
 window.languageForProof=value=>{japanese=value;render();};
 let state,cue=null;window.catalog=HERO_ACTION_ATLASES;window.decodes=[];const NativeImage=window.Image;window.Image=function(...args){const image=new NativeImage(...args);image.addEventListener('load',()=>{if(image.src.includes('/hero-actions/'))window.decodes.push([new URL(image.src).pathname,image.naturalWidth,image.naturalHeight]);});return image;};
 window.expected=null;
-window.inspectRegistry=async()=>{let atlases=0,frames=0;const files=new Set();
+window.inspectRegistry=async()=>{let atlases=0,frames=0,accepted=0;const files=new Set();
  for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES))for(const [action,a] of Object.entries(actions)){
   if(!validHeroActionAtlas(portrait,action,a)||files.has(a.file))throw Error('invalid or duplicate production atlas '+portrait+'/'+action);
   files.add(a.file);const image=new Image();image.src='/'+a.file;await image.decode();
   if(image.naturalWidth!==a.cell*a.frames.length||image.naturalHeight!==a.cell*4)throw Error('native atlas dimensions '+a.file);
-  atlases++;frames+=4*a.frames.length;
- }return {atlases,frames};};
+  atlases++;frames+=4*a.frames.length;accepted+=(a.directions?.length??4)*a.frames.length;
+ }return {atlases,frames,accepted,held:frames-accepted};};
 window.sounds=[];
 audioService.playAttackEffectSound=(sound)=>window.sounds.push(sound);
 audioService.playStatusEffectSound=(sound)=>window.sounds.push(sound);
@@ -92,11 +93,24 @@ window.combatState=()=>({cell:state.delve.cell,encounter:state.delve.encounter,t
  creatures:state.delve.encounter?.enemies.map(e=>'sprites/school-adventure/'+creatureArt(FOES[e.template])+'.webp')});
 // Select a deterministic seed by running the real engine on a clone. Only the
 // subsequent actual Guard tap creates the tested miss/cue and save.
-window.prepareEvade=()=>{const action={type:'combat',move:'guard',target:0};
- for(let seed=0;seed<2048;seed++){const before=structuredClone(state);before.rng=seed;const events=[];const after=play(before,action,events);
- const miss=events.find(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe');
- if(miss&&after!==before){state.rng=seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('evade seed save');return {seed,miss};}}
+const rowOf=(s,from,to)=>{const a=project(from),b=project(to),dx=b.x-a.x,dy=b.y-a.y;return dx>0?(dy<0?0:1):dx<0?(dy>0?2:3):s.delve.direction;};
+const missSeed=(s,wanted)=>{const action={type:'combat',move:'guard',target:0};
+ for(let seed=0;seed<2048;seed++){const before=structuredClone(s);before.rng=seed;const events=[];const after=play(before,action,events);
+ const miss=events.find(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe'&&(wanted===undefined||wanted.includes(rowOf(s,e.to.cell,e.from.cell))));
+ if(miss&&after!==before&&after.delve?.encounter)return {seed,miss};}
  return null;};
+window.prepareEvade=wanted=>{const found=missSeed(state,wanted);if(found){state.rng=found.seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('evade seed save');}return found;};
+// Choose a real legal movement route on cloned state, then replay every step by
+// genuine tactical UI controls. Never reposition an actor or invent a cue.
+window.findEvadeRoute=wanted=>{const q=[{s:state,path:[]}],seen=new Set();
+ while(q.length){const {s,path}=q.shift();const d=s.delve,b=d?.encounter;if(!b?.tactics||s.hp<5)continue;
+ const k=d.cell+':'+b.tactics.cells.join(',')+':'+b.turn+':'+s.hp+':'+b.enemies.map(x=>x.hp).join(',');if(seen.has(k))continue;seen.add(k);
+ if(b.tactics.cells.some((cell,i)=>b.enemies[i].hp>0&&wanted.includes(rowOf(s,d.cell,cell)))&&missSeed(s,wanted))return path;
+ if(path.length>=6)continue;
+ const choices=[0,1,2,3].map(dir=>neighbor(d.cell,dir)).filter(cell=>canTacticalStep(s,cell)).map(cell=>({type:'tactical-step',cell}));
+ choices.push({type:'combat',move:'guard',target:0});
+ for(const action of choices){const after=play(s,action,[]);if(after!==s&&after.delve?.encounter)q.push({s:after,path:[...path,action]});}
+ }return null;};
 window.prepareHurt=()=>{const action={type:'combat',move:'strike',target:0};
  for(let seed=0;seed<2048;seed++){const before=structuredClone(state);before.rng=seed;const events=[];const after=play(before,action,events);
  const hit=events.find(e=>e.outcome==='hit'&&e.hp<0&&e.to.side==='hero'&&e.from.side==='foe');
@@ -152,7 +166,9 @@ try{
     const complete=await p.evaluate(()=>window.inspectRegistry());
     assert(complete.atlases>=14&&complete.frames>=224,'production atlas floor');
     assert.equal(complete.atlases,Object.values(registry).reduce((n,a)=>n+Object.keys(a).length,0),'every registry entry inspected');
-    assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every registered directional frame counted');
+    assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every physical directional frame counted');
+    assert.equal(complete.accepted,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+(a.directions?.length??4)*a.frames.length,0),'only verified directional frames counted');
+    assert.equal(complete.held,complete.frames-complete.accepted);
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
   };
   const catalog=await p.evaluate(id=>window.catalog[id],portrait);
@@ -296,16 +312,21 @@ try{
     assert.deepEqual(victory.frames,[0,1,2,3],'m5 strike displays all four native frames');
     console.log('PASS real m5 two-strike victory, complete strike frames and return to exploration',portrait,width,height,victory.frames);
   }
-  if(portrait==='m4'&&catalog.evade){
-    await p.evaluate(()=>window.reset(true,false,'m4'));
+  if((portrait==='m4'||portrait==='m5')&&catalog.evade){
+    for(const wanted of portrait==='m5'?[[0],[1,2,3]]:[undefined]){
+    await p.evaluate(id=>window.reset(true,false,id),portrait);
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
     const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
     await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.evade),'evade atlas native');
     const guard=p.getByRole('button',{name:'Guard and counter',exact:true});
     // Enemies may need to approach first. Each setup turn is a real UI input.
+    if(wanted&&wanted[0]!==0){
+      const path=await p.evaluate(rows=>window.findEvadeRoute(rows),wanted);assert(path,'actual legal route to supported evade direction');
+      for(const act of path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile=\"'+act.cell+'\"]'):guard;await step.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'real route turn completed');}
+    }
     let prepared=null;
     for(let turn=0;turn<7&&!prepared;turn++){
-      prepared=await p.evaluate(()=>window.prepareEvade());
+      prepared=await p.evaluate(rows=>window.prepareEvade(rows),wanted);
       if(!prepared){await guard.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'setup turn completed');}
     }
     assert(prepared,'deterministic natural tactical miss seed');
@@ -314,23 +335,26 @@ try{
     await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(guard);
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'real guard input');
     const first=await p.evaluate(()=>window.proof());assert(first.expected.events.some(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe'),'real engine miss');
-    const frames=new Set();const a=catalog.evade;
+    const frames=new Set();const a=catalog.evade;const accepted=a.directions===undefined||a.directions.includes(expectedRow);
+    if(wanted)assert(wanted.includes(expectedRow),'actual miss direction selected');
     for(let n=0;n<=first.expected.duration+32;n+=16){
       if(n){await p.clock.runFor(16);await delay(35);}
+      if(!accepted){assert.equal(await hero.getAttribute('data-hero-action'),null,'held direction always standing');assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/'+portrait+'.webp');if(n===208){assert.equal(await hero.getAttribute('viewBox'),'0 0 256 256','held NE clip uses correct directional standing crop');if(shots)await p.screenshot({path:shots+'/'+portrait+'-evade-ne-fallback-'+width+'.png'});}continue;}
       if(await hero.getAttribute('data-hero-action')!=='evade')continue;
       const row=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
       assert.equal(row,expectedRow);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
       assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
       assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
-      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m4-evade-'+width+'-frame'+col+'.png'});
+      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-evade-'+width+'-frame'+col+'.png'});
       frames.add(col);if(frames.size>=3)break;
     }
-    assert(frames.size>=3,'real miss plays distinct native evade frames');
+    if(accepted)assert(frames.size>=3,'real miss plays distinct native evade frames');else assert.equal(frames.size,0,'held direction never draws the atlas');
     await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'miss cue expires');
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');
-    await p.clock.resume();console.log('PASS real tactical miss evade frames, state/save/SFX',portrait,width,height,[...frames],prepared.seed);
+    await p.clock.resume();console.log('PASS real tactical miss evade '+(accepted?'frames':'held standing fallback')+', state/save/SFX',portrait,width,height,[...frames],prepared.seed,'row',expectedRow);
+    }
   }
   if(portrait==='m4'&&catalog.hurt){
     await p.evaluate(()=>window.reset(true,false,'m4'));

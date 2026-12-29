@@ -11,6 +11,8 @@ type Anchor=readonly [number,number];
 export type HeroActionAtlas={
  file:string;sha256:string;cell:number;frames:readonly number[];
  feet:readonly (readonly Anchor[])[];standingFeet:readonly Anchor[];
+ /** Omit for complete art; explicitly list accepted directions for partially verified art. */
+ directions?:readonly QuarterHeroFacing[];
 };
 export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,HeroActionAtlas>>>>;
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
@@ -138,13 +140,15 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   },
   evade:{
    file:'sprites/frontier-quarter/hero-actions/m5/evade.webp',
+   // NE (row 0) is front-facing in the received sheet and is not usable.
+   directions:[1,2,3],
    sha256:'17d4dec36087f67c465e61d63b11baa10f80adf603d55de5922f0245ee79c908',
    cell:256,frames:[32,43,62,39],standingFeet:standing.m5,
    feet:[
-    [ground(151,232),ground(152,232),ground(154,232),ground(151,232)],
-    [ground(119,232),ground(120,232),ground(124,232),ground(119,232)],
-    [ground(134,232),ground(131,232),ground(124,232),ground(134,232)],
-    [ground(112,232),ground(114,232),ground(118,232),ground(112,232)],
+    [ground(126,231),ground(106,232),ground(118,232),ground(119,232)],
+    [ground(131,231),ground(124,232),ground(148,232),ground(136,232)],
+    [ground(129,232),ground(126,232),ground(102,232),ground(130,232)],
+    [ground(138,232),ground(108,231),ground(101,233),ground(118,232)],
    ],
   },
  },
@@ -155,12 +159,14 @@ export function validHeroActionAtlas(portrait:string,action:HeroAction,a:unknown
  if(!validPortrait(portrait)||!HERO_ACTIONS.includes(action)||!a||typeof a!=='object')return false;
  const r=a as Partial<HeroActionAtlas>,n=r.frames?.length??0;
  return r.file===`sprites/frontier-quarter/hero-actions/${portrait}/${action}.webp`&&
+  (r.directions===undefined||(Array.isArray(r.directions)&&r.directions.length>0&&r.directions.length<=4&&new Set(r.directions).size===r.directions.length&&[...r.directions].every(d=>Number.isInteger(d)&&d>=0&&d<=3)))&&
   typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&
   [256,384,512].includes(r.cell??0)&&Array.isArray(r.frames)&&n>=2&&n<=8&&
   r.frames.every(w=>Number.isInteger(w)&&w>=20&&w<=1000)&&
   Array.isArray(r.standingFeet)&&r.standingFeet.length===4&&r.standingFeet.every(anchor)&&
   Array.isArray(r.feet)&&r.feet.length===4&&r.feet.every(row=>Array.isArray(row)&&row.length===n&&row.every(anchor));
 }
+export const heroActionDirectionAvailable=(atlas:HeroActionAtlas,direction:QuarterHeroFacing):boolean=>atlas.directions===undefined||atlas.directions.includes(direction);
 export function registeredHeroAction(portrait:string,action:HeroAction,catalog:HeroActionCatalog=HERO_ACTION_ATLASES){
  const a=catalog[portrait]?.[action];return validHeroActionAtlas(portrait,action,a)?a:undefined;
 }

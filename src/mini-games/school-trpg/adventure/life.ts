@@ -1,3 +1,4 @@
+import {recordApprenticeship} from './callingApprenticeship';
 import {applyHomeShop,activeShopBuyer} from './homeShop';
 import {applyHomeLodging,lodgingOccupied} from './homeLodging';
 import {applyArtisanExchange} from './artisanExchange';
@@ -282,6 +283,7 @@ export function canActivity(s: Adventure, activity: LifeActivity) {
       : true;
 }
 function recordLifePractice(s:Adventure,activity:PracticeActivity,day:number){
+  recordApprenticeship(s,activity,day);
   if(earnLifePractice(s,activity,day))note(s,[
     `${LIFE_PRACTICE[activity].name[0]}の実践を修めた！ 次の成功から ${LIFE_PRACTICE[activity].reward[0]}`,
     `${LIFE_PRACTICE[activity].name[1]} mastered! From the next success: ${LIFE_PRACTICE[activity].reward[1]}`],'good');

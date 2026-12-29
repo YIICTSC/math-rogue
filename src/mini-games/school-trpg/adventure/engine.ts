@@ -1,3 +1,5 @@
+import {applyOutpost} from './roadsideOutposts';
+import {enrollApprenticeship,observeApprenticeship} from './callingApprenticeship';
 import {applyCompanionTravel,observeCompanionTravel} from './companionTravel';
 import {shopAllowsEdit} from './homeShop';
 import {lodgingAllowsEdit} from './homeLodging';
@@ -37,6 +39,7 @@ import { finishDefeat, note, type Action, type Adventure } from './state';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
+  if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost')return state;
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
   if(tutorialActive(state)){
     if(!state.delve&&action.type!=='tutorial-step'&&action.type!=='tutorial-act')return state;
@@ -46,6 +49,8 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'road-outpost': changed=applyOutpost(next,action);break;
+    case 'calling-apprentice': changed=enrollApprenticeship(next,action.revision);break;
     case 'tutorial-step':
     case 'tutorial-act': changed=applyTutorial(next,action);break;
     case 'bard-rehearse':
@@ -204,7 +209,8 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
           : applyTownAction(next, action);
   }
   if (!changed||!lodgingAllowsEdit(state,next,action)||!shopAllowsEdit(state,next,action)) return state;
-  if(finishDefeat(next))delete next.regionExpedition;
+  if(finishDefeat(next)){delete next.regionExpedition;delete next.outpostVisit;}
+  if(next.outpostVisit&&(addressKey(next.location)!==addressKey(next.outpostVisit.place)||next.delve||next.regionExpedition||next.surfaceTrip||next.landmarkTrail||next.ecologyTrail||next.travelerTrail||next.shelterTrail||next.riverTrail))delete next.outpostVisit;
   observeTutorial(state,next);
   expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);
   if(state.delve?.surface && state.surfaceTrip && !next.delve)
@@ -223,6 +229,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   observeMuseumSample(state,next,action);
   observeCompanionTravel(state,next,action);
+  observeApprenticeship(state,next,action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),
   );

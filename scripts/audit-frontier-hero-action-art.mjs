@@ -4,9 +4,9 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 const {outputFiles}=await build({entryPoints:['src/mini-games/school-trpg/adventure/heroActionArt.ts'],bundle:true,write:false,format:'esm'});
-const {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+const {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 const root='public/sprites/frontier-quarter/hero-actions';
-const files=new Set();let frames=0;
+const files=new Set();let frames=0,accepted=0;
 for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
  assert(Object.keys(actions).length,portrait+' empty registration');
  for(const [action,atlas] of Object.entries(actions)){
@@ -32,10 +32,10 @@ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
    const foot=atlas.feet[row][col],base=atlas.standingFeet[row];
    const dx=(base[0]-foot[0])*c,dy=(base[1]-foot[1])*c;
    assert(left+dx>=0&&right+dx<c&&top+dy>=0&&bottom+dy<c,label+' image clips after ground anchoring');
-   frames++;
+   frames++;if(heroActionDirectionAvailable(atlas,row))accepted++;
   }
  }
 }
 function walk(dir){return existsSync(dir)?readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]):[];}
 for(const path of walk(root))assert(files.has(path),path+' requires audited registry entry before production delivery');
-console.log('Frontier hero action artwork: '+files.size+' registered atlases, '+frames+' registered directional frames; empty catalog is a valid fallback, not completed artwork.');
+console.log('Frontier hero action artwork: '+files.size+' physical atlases, '+frames+' physical directional cells, '+accepted+' registered directional frames, '+(frames-accepted)+' held directional frames; fallback is not completed artwork.');

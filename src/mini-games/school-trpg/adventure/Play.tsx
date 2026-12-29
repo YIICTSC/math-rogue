@@ -1,3 +1,4 @@
+import {outpostVisitHere} from './roadsideOutposts';
 import {TutorialClearing} from './TutorialClearing';
 import {tutorialActive} from './clearingTutorialModel';
 import { JournalLog, useJournalNotifications } from './JournalLog';
@@ -624,7 +625,7 @@ export default function AdventurePlay(props: PlayProps) {
     assignment,
     onAnswerResult,
   } = props;
-  const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)||riverTrailHere(s)?'map':'town');
+  const [tab, setTab] = useState<Tab>(()=>outpostVisitHere(s)||surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)||riverTrailHere(s)?'map':'town');
   const [townEntry,setTownEntry]=useState(0);
   const [townArrivalEpoch,advanceTownArrival]=useState(0);
   const [pendingTownArrival,setPendingTownArrival]=useState<number|null>(null);
@@ -701,7 +702,7 @@ export default function AdventurePlay(props: PlayProps) {
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people'){rememberTrail(null);setPeopleDistricts(false);}if(id==='town')rememberTrail(null);setTab(id);}}}>
+              <button type="button" aria-pressed={tab === id} key={id} disabled={s.outpostVisit?.room!==undefined&&id!=='map'} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people'){rememberTrail(null);setPeopleDistricts(false);}if(id==='town')rememberTrail(null);setTab(id);}}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -844,7 +845,7 @@ export default function AdventurePlay(props: PlayProps) {
           <JournalLog {...notifications} t={t} />
         </ScreenDialog>
       )}
-      {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} />}
+      {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} send={send}/>}
       {!fallen && declare && (
         <Declaration s={s} t={t} send={send} close={() => setDeclare(false)} />
       )}
