@@ -1368,3 +1368,25 @@
  .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:first-child>button{grid-column:1/-1}
  .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:last-child>button:last-child{grid-column:1/-1}
 }
+
+
+/* On the smallest portrait phones, put the two secondary commands in
+   one row rather than consuming two rows below the map.  Keep the tile
+   target size independent of the installed font or translated label;
+   unusually tall text may pan the map, never the fixed command dock. */
+@media (orientation:portrait) and (max-width:359px) {
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"walk tools" "place place";
+  align-items:start;
+ }
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:first-child {grid-area:walk}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-inline:last-child {grid-area:tools;grid-template-columns:minmax(0,1fr)}
+ .sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions>.sa-atlas-place {grid-area:place}
+ .sa-app .sa-travel-screen[data-world-map=atlas] .sa-atlas[data-atlas-size="5"] {
+  grid-template-rows:repeat(5,minmax(28px,1fr));
+  gap:1px;
+  overflow:auto;
+  scrollbar-width:none;
+ }
+}

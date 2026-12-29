@@ -78,6 +78,19 @@ try {
   const available=atlas.locator('.sa-map-tile:not(:disabled)');
   const first=await tapTile(available.first(),26),last=await tapTile(available.last(),26);await tapTile(atlas.locator('[data-here]'));
   await shot('atlas-five');
+  if(width===320){
+    // Installed fonts/large labels can add a whole line to the measured dock.
+    // Keep all command centers tappable and all five rows >= 26 CSS px under
+    // deliberately expanded text metrics rather than relying on local fonts.
+    const textMetrics=await page.addStyleTag({content:'.sa-app .sa-travel-screen[data-world-map=atlas]>.sa-travel-actions .sa-atlas-visit{padding-block:14px;line-height:1.45}.sa-app .sa-travel-screen[data-world-map=atlas] .sa-atlas-visit strong{font-size:14px}'});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    for(const tile of await available.all())await tapTile(tile,26);
+    await hit(page.locator('[data-map-city]'),26);
+    await hit(page.locator('[data-atlas-tools]'),26);
+    await shot('atlas-large-text');
+    await textMetrics.evaluate(el=>el.remove());
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
   await hit(page.locator('[data-world-scale="5"]'));await page.locator('[data-world-scale="5"]').tap();
   const wide=atlas.locator('.sa-map-tile');await wide.last().waitFor();assert.equal(await wide.count(),225);
   await tapTile(wide.first());await tapTile(wide.last());await shot('atlas-wide');

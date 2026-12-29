@@ -1475,7 +1475,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
           </div>
         </div>
         <div className={nearby?'sa-nearby-viewport':'sa-atlas-viewport'}>
-        <div className={nearby?'sa-nearby':'sa-atlas'} style={wide?{display:'grid',gridTemplateColumns:'repeat(15,minmax(42px,1fr))',gridTemplateRows:'repeat(15,50px)',overflow:'auto',gap:1}:undefined} role="group" aria-label={t(['世界地図', 'World map'])}>
+        <div className={nearby?'sa-nearby':'sa-atlas'} data-atlas-size={nearby?undefined:side} style={wide?{display:'grid',gridTemplateColumns:'repeat(15,minmax(42px,1fr))',gridTemplateRows:'repeat(15,50px)',overflow:'auto',gap:1}:undefined} role="group" aria-label={t(['世界地図', 'World map'])}>
           {cells.map((cell) => {
             const key = addressKey(cell);
             const here = sameAddress(cell, location);
