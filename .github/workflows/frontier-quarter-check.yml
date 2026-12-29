@@ -636,6 +636,9 @@ jobs:
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
           check_regression node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cross-workspace.mjs"
+          check_regression node scripts/test-frontier-cross-workspace.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-atlas-hud.mjs"
           check_regression node scripts/test-frontier-atlas-hud.mjs
           echo "::endgroup::"
@@ -681,6 +684,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-interior.mjs"
           check_regression node scripts/test-frontier-city-interior.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-dining-circle.mjs"
+          check_regression node scripts/test-frontier-dining-circle.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-furniture-orientations.mjs"
           check_regression node scripts/test-frontier-furniture-orientations.mjs

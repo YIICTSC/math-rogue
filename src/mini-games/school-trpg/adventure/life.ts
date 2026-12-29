@@ -1,3 +1,4 @@
+import {applyDiningCircle} from './diningCircle';
 import {applyMarketGuest} from './marketGuests';
 import {applyWarehouse} from './townWarehouse';
 import {buyCityLand,cityLandPrice} from './cityProperty';
@@ -1293,6 +1294,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return careCreature(s,action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
+    case 'dining-circle':
+      return applyDiningCircle(s,action);
     case 'market-guest':
       return applyMarketGuest(s,action,marketPrice);
     case 'town-warehouse':

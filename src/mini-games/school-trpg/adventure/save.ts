@@ -5,6 +5,7 @@ import {validWeatherStudy} from './weatherStudy';
 import {validRiverRecord} from './riverCrossing';
 import {validCityLand} from './cityProperty';
 import { validServiceOutcome } from './gearService';
+import {validCircleHistory} from './diningCircle';
 import {validGuestContacts} from './marketGuests';
 import {validCommunityCoops} from './communityCoop';
 import {validRegionState} from './expeditionRegions';
@@ -146,6 +147,7 @@ function validSlot(slot: Adventure) {
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||
     !validGuestContacts(slot.guestContacts,slot.knownTowns,slot.time) ||
+    !validCircleHistory(slot.circleHistory,slot.knownTowns,slot.time) ||
     !slot.floors ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&

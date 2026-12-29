@@ -10,7 +10,7 @@ export function TrailNavigator({destinations,cell,selected,preview,route,t,selec
  return <div data-trail-navigator="" className="sa-trail-navigator">
  <strong>{t(['道案内','Route guide','みちあんない'])}</strong>
  <div className="sa-trail-guide-controls">
- <select data-trail-destination="" aria-label={t(['行き先','Destination','いきさき'])} value={selected??''} onChange={e=>select(e.currentTarget.value===''?null:Number(e.currentTarget.value))}>
+ <select data-trail-destination="" aria-label={t(['行き先','Destination','いきさき'])} title={name||undefined} value={selected??''} onChange={e=>select(e.currentTarget.value===''?null:Number(e.currentTarget.value))}>
   <option value="">{t(['行き先を選ぶ','Choose a destination','いきさきを えらぶ'])}</option>
   {destinations.map(d=><option key={d.cell} value={d.cell}>{d.name}</option>)}
  </select>
@@ -18,7 +18,7 @@ export function TrailNavigator({destinations,cell,selected,preview,route,t,selec
  <button type="button" data-trail-guide-stop="" disabled={!route.length} onClick={stop}>{t(['停止','Stop','とまる'])}</button>
  </div>
  <div aria-live="polite" data-trail-guide-status={target===null?'idle':route.length?'walking':target===cell?'arrived':preview.length?'preview':'blocked'}>
- {target===null?t(['行き先を選ぶと道順が表示されます。','Choose a destination to preview the route.','いきさきを えらぶと みちが でるよ。']):name+' · '+(route.length?t(['移動中・残り','Walking · remaining','いどうちゅう・のこり'])+' '+route.length+t(['歩',' steps','ほ']):target===cell?t(['到着','Arrived','とうちゃく']):preview.length?preview.length+t(['歩・予定経路',' steps · planned route','ほ・よていの みち']):t(['通れる道がありません','No traversable route','とおれる みちが ない']))}
+ {target===null?t(['行き先を選ぶと道順が表示されます。','Choose a destination to preview the route.','いきさきを えらぶと みちが でるよ。']):<><span data-trail-guide-name>{name} · </span>{route.length?t(['移動中・残り','Walking · remaining','いどうちゅう・のこり'])+' '+route.length+t(['歩',' steps','ほ']):target===cell?t(['到着','Arrived','とうちゃく']):preview.length?preview.length+t(['歩・予定経路',' steps · planned route','ほ・よていの みち']):t(['通れる道がありません','No traversable route','とおれる みちが ない'])}</>}
  </div>
  </div>
 }

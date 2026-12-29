@@ -20,6 +20,7 @@ import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
 import CivicReliefPanel from './CivicReliefPanel';
 import {civicRoadActive} from './civicRoad';
+import {DiningCirclePanel} from './DiningCirclePanel';
 import {ResidentIdentityView} from './ResidentIdentityView';
 import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
@@ -47,6 +48,7 @@ import {festivalOffer} from './festival';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {shorePath,routePreview,footpath} from './trails';
 import {fieldCamera,fieldPoint,grid,neighbors,landscape,worldCell} from './landscape';
+import {useTrailSafeCamera} from './useTrailSafeCamera';
 import {PlotBuilder} from './PlotBuilder';
 import {QuarterConstructedPiece,QuarterGroundTile,QuarterMaterialDefs} from './QuarterMaterials';
 import {dailyCache,cacheHours,cacheRecord} from './cacheTrail';
@@ -651,7 +653,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
    <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):null}</p></>;
   return <section data-plaza={venue} className="sa-panel sa-plaza sa-city-interior-panel" style={{minHeight:0,height:'100%',flex:'1 1 auto',overflow:'hidden',padding:6}}>
    <CityInterior key={venue} s={s} t={t} send={send} id={venue} direct={false} exit={()=>setVenue(null)}
-    services={venue==='market'?<TradeList state={s} send={send} t={t}/>:venue==='inn'?innServices:venue==='dining'?<>{mealService}<RegionalKitchen state={s} send={send} t={t}/></>:null}
+    services={venue==='market'?<TradeList state={s} send={send} t={t}/>:venue==='inn'?innServices:venue==='dining'?<><DiningCirclePanel s={s} t={t} send={send}/>{mealService}<RegionalKitchen state={s} send={send} t={t}/></>:null}
     profile={person=><PeoplePanel key={person} state={s} send={send} t={t} initialResidentId={person} interiorResident={person}/>}/>
   </section>
  }
@@ -785,8 +787,19 @@ const TrailTerrainProp=React.memo(function TrailTerrainProp({x,y,decor,opacity}:
  </g>;
 });
 
-function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
- const [cell,move]=useState(()=>freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell??(event?2:12));
+// A field UI visit is intentionally transient, not a new save field. Opening
+// Gear or Journal pauses the route but keeps the last physically reached tile.
+export type TrailSession={address:string;event:boolean;cell:number;facing:QuarterHeroFacing;scale:number;target:number|null};
+function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void;resume?:TrailSession|null;remember?:(session:TrailSession)=>void}){
+ const biome=townAt(s.location).biome,field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
+ const address=addressKey(s.location),savedTrip=freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell;
+ const resumed=React.useMemo(()=>{
+  if(resume?.address!==address||resume.event!==event||!field.available(resume.cell))return undefined;
+  const hazard=dailySurface(s),watch=wildlifeSite(s);
+  if(hazard&&surfaceEncounterMembers(hazard).some(foe=>foe.cell===resume.cell)||watch?.stage==='watch'&&watch.creature===resume.cell)return undefined;
+  return resume;
+ },[resume,address,event,field,dayAt(s.time)]);
+ const [cell,move]=useState(()=>savedTrip??resumed?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
  const [trailDetails,showTrailDetails]=useState(false);
  const loot=prior?GOOD_IDS.flatMap(id=>{
@@ -795,17 +808,16 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  }).join(' · '):'';
  const ready=(s.lastGather?.time??s.time)+4;
  const timeLabel=(time:number)=>t(['第'+dayAt(time)+'日','Day '+dayAt(time),dayAt(time)+'にちめ'])+' '+hourAt(time)+':00';
- const biome=townAt(s.location).biome;
  const ground=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
- const field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
  const riverGeometry=React.useMemo(()=>riverSite(s.location,field),[field]);
  const river=React.useMemo(()=>riverOptions(s,riverGeometry),[s,riverGeometry]);
  const riverBank=river&&(cell===river.a||cell===river.b);
- const [scale,zoom]=useState(1);
+ const [scale,zoom]=useState(()=>resumed?.scale??1);
  const pinch=useFieldPinch(zoom);
  const point=fieldPoint;
  const width=[480,740,1210,2400][scale],height=width*.61;
- const focus=scale===3?point(12):fieldCamera(cell,width,height);
+ const {mapRef,offset}=useTrailSafeCamera(width,height,scale===3);
+ const focus=scale===3?point(12):offset?{x:point(cell).x-offset.x,y:point(cell).y-offset.y}:fieldCamera(cell,width,height);
  const inView=(i:number)=>Math.abs(point(i).x-focus.x)<width/2+90&&Math.abs(point(i).y-focus.y)<height/2+115;
  const cells=scale===3?field.cells:field.cells.filter(inView);
  const {trees,pond}=field;
@@ -890,8 +902,9 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
 
  const [walkSheet,setWalkSheet]=useState(false);
  const [route,plan]=useState<number[]>([]);
- const [guideTarget,setGuideTarget]=useState<number|null>(null);
- const [face,turn]=useState<QuarterHeroFacing>(1);
+ const [guideTarget,setGuideTarget]=useState<number|null>(()=>resumed?.target??null);
+ const [face,turn]=useState<QuarterHeroFacing>(()=>resumed?.facing??1);
+ React.useLayoutEffect(()=>{remember?.({address,event,cell,facing:face,scale,target:guideTarget});},[address,event,cell,face,scale,guideTarget,remember]);
  const stride=route.length%4;
  const walkTo=(i:number,guided=false)=>{
   setGuideTarget(i);
@@ -996,7 +1009,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  <button type="button" data-overview="" onClick={()=>zoom(scale===3?1:3)}>{scale===3?t(['現在地','Locate','いまの ばしょ']):t(['全景','Overview','ぜんけい'])}</button>
  <button type="button" data-center-trail="" disabled={cell===12&&!route.length} onClick={()=>walkTo(12)}>{t(['町の入口へ','Town gate','まちの いりぐち'])}</button>
  </div>
- <svg {...pinch} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} className="sa-trail-map">
+ <svg {...pinch} ref={mapRef} data-trail={cell} data-scale={scale} viewBox={[focus.x-width/2,focus.y-height/2,width,height].join(' ')} onWheel={e=>{if(e.ctrlKey)return;zoom(v=>Math.max(0,Math.min(3,v+Math.sign(e.deltaY))))}} className="sa-trail-map">
  <defs>
  {[ground,2,4].map(id=><pattern key={id} id={'trail-'+id} patternUnits="userSpaceOnUse" width="480" height="240">
  {[0,1,2,3].map(k=><g key={k} transform={`translate(${k%2?480:0} ${k>1?240:0}) scale(${k%2?-1:1} ${k>1?-1:1})`}>
@@ -1374,12 +1387,14 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </section>
 }
 
-export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void}) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':null;});
+export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival,resumeTrail,rememberTrail }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void;resumeTrail?:TrailSession|null;rememberTrail?:(session:TrailSession|null)=>void}) {
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':resumeTrail?.address===addressKey(s.location)?(resumeTrail.event?'event':'manual'):null;});
+  const [mapTrailResume,setMapTrailResume]=useState<TrailSession|null>(resumeTrail??null);
   const [pendingArrival,setPendingArrival]=useState<number|null>(null);
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
+    rememberTrail?.(null);setMapTrailResume(null);
     if(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0){setPendingArrival(dir);markPendingTownArrival?.(dir);enterTrail('event');}
     else if(onTownArrival){setPendingArrival(null);onTownArrival(dir);}
     return true;
@@ -1500,7 +1515,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
       setDetail(null);
       if(!onTownArrival)enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} resume={mapTrailResume} remember={rememberTrail} leave={()=>{rememberTrail?.(null);setMapTrailResume(null);if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
   if(continent)return <Continent s={s} t={t} initial={selected} remember={a=>{setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'')}} travel={travel} hours={a=>travelHours(s,a)}
     city={openCurrentTown} explore={()=>enterTrail('manual')} leave={a=>{
       setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'');setContinent(false);

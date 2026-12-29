@@ -3,7 +3,7 @@ import {tutorialActive} from './clearingTutorialModel';
 import { JournalLog, useJournalNotifications } from './JournalLog';
 import {RegionExpeditionView} from './RegionExpedition';
 import type {LifeDestination} from './townDaybook';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Backpack,
@@ -64,7 +64,7 @@ import { GearSalvagePanel } from './GearSalvagePanel';
 import { quickSalvageOre } from './gearSalvage';
 import { GearComparison, GearSymbol, GearToolbar, selectGear, selectMaterials, type GearSort, type GearLayout } from './GearInventoryControls';
 import { ExpeditionBoard, JourneyCollection } from './JourneyPanel';
-import { LifePanel, PeoplePanel, TownOverview, WorldMap } from './Town';
+import { LifePanel, PeoplePanel, TownOverview, WorldMap, type TrailSession } from './Town';
 import { checkBonus, equipped, hoursUntilMeal, hungerPenalty, maxFocus, maxHp, scoreFor, xpGoal, type Adventure } from './state';
 import type { SaveResult } from './save';
 import ScreenDialog from './ScreenDialog';
@@ -628,7 +628,9 @@ export default function AdventurePlay(props: PlayProps) {
   const [townEntry,setTownEntry]=useState(0);
   const [townArrivalEpoch,advanceTownArrival]=useState(0);
   const [pendingTownArrival,setPendingTownArrival]=useState<number|null>(null);
-  const arriveAtTown=(direction:number)=>{setPendingTownArrival(null);setTownEntry(direction);advanceTownArrival(n=>n+1);setTab('town');};
+  const trailSession=useRef<TrailSession|null>(null);
+  const rememberTrail=useCallback((session:TrailSession|null)=>{trailSession.current=session;},[]);
+  const arriveAtTown=(direction:number)=>{rememberTrail(null);setPendingTownArrival(null);setTownEntry(direction);advanceTownArrival(n=>n+1);setTab('town');};
   // Tutorial is optional saved state; its one-time completion is a new town arrival.
   const tutorialStage=(s as typeof s&{tutorial?:{stage?:string}}).tutorial?.stage;
   const previousTutorial=useRef(tutorialStage);
@@ -674,8 +676,8 @@ export default function AdventurePlay(props: PlayProps) {
   }, [tab, journalView, delving, lesson]);
   const openDeclaration = () => setDeclare(true);
   const showMap = () => {setMapDestination(undefined);setTab('map');};
-  const showGuideMap=(address:Address)=>{setMapDestination(address);setTab('map');};
-  const showLife=(destination?:LifeDestination)=>{setLifeDestination(destination);setTab('life');};
+  const showGuideMap=(address:Address)=>{rememberTrail(null);setMapDestination(address);setTab('map');};
+  const showLife=(destination?:LifeDestination)=>{rememberTrail(null);setLifeDestination(destination);setTab('life');};
   const showRoutes = () => {
     setJournalView('routes');
     setTab('journal');
@@ -693,7 +695,7 @@ export default function AdventurePlay(props: PlayProps) {
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people')setPeopleDistricts(false);setTab(id);}}}>
+              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people'){rememberTrail(null);setPeopleDistricts(false);}if(id==='town')rememberTrail(null);setTab(id);}}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -749,7 +751,7 @@ export default function AdventurePlay(props: PlayProps) {
             showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
           />
         ) : tab === 'map' ? (
-          <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival}/>
+          <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival} resumeTrail={trailSession.current} rememberTrail={rememberTrail}/>
         ) : tab === 'life' ? (
           <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (

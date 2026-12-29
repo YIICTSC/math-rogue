@@ -229,6 +229,7 @@ export type Adventure = {
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
   communityCoops?: import('./communityCoop').CommunityCoops;
   guestContacts?: import('./marketGuests').GuestContacts;
+  circleHistory?: import('./diningCircle').CircleHistory;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
   mission: ActiveMission | null;
@@ -312,6 +313,7 @@ export type Action =
   | import('./townTourism').TourismAction
   | import('./townWarehouse').WarehouseAction
   | import('./marketGuests').GuestAction
+  | import('./diningCircle').CircleAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
