@@ -16,6 +16,8 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
+ f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
+ m3:[ground(133,221),ground(125,222),ground(131,222),ground(123,221)],
  m2:[ground(131,221),ground(128,220),ground(128,220),ground(125,221)],
  f2:[ground(136,224),ground(135,222),ground(121,222),ground(120,224)],
  f1:[ground(142,216),ground(135,223),ground(124,223),ground(118,216)],
@@ -26,6 +28,22 @@ function motion(id:string,action:HeroAction,sha256:string,frames:number[],offset
   feet:offsets.map((row,i)=>row.map((x,j)=>ground(128+(i<2?x:-x),action==='down'&&j>=2?232:222)))};
 }
 export const HERO_ACTION_ATLASES:HeroActionCatalog={
+ f3:{
+  down:motion('f3','down','1927fd92a08deafac180cfaf6ac3f21951fd9b61e956c7277fc0546a7809f965',[55,52,60,105],[[4,3,0,0],[4,3,0,0],[4,3,0,0],[4,3,0,0]]),
+  hurt:motion('f3','hurt','95556c51362e47e21573acda6c51caa39685641c132f7d3e457e0f02b845adcc',[27,61,49,39],[[3,8,3,3],[3,8,3,3],[3,8,3,3],[3,8,3,3]]),
+  evade:motion('f3','evade','dcdfd790c3aba01f2b4085b48c6d2e42cbac24570ac2446a1f69703054cc7ba8',[32,43,62,39],[[6,7,9,6],[6,7,9,6],[6,7,9,6],[6,7,9,6]]),
+  special:motion('f3','special','de3bfc170c9616e9ecaf61a8534d587a7ddb5ce527c24a1f255513dc7cc904ba',[40,48,78,44],[[5,5,-9,3],[5,5,-9,3],[5,5,-9,3],[5,5,-2,3]]),
+  cast:motion('f3','cast','ce72aeb9467551c37d873da762a094ecc4cd4b135b93545b281601f2fc968ab6',[40,42,57,31],[[6,-1,-13,6],[6,-1,-13,6],[6,-1,-13,6],[6,-1,-13,6]]),
+  strike:motion('f3','strike','c220cb2482d4ed2a491e3b6838bd4076c96de32c0eee693b001e3231ca509242',[42,50,72,46],[[5,1,-7,5],[5,1,-7,5],[5,1,-7,5],[5,1,-7,5]]),
+ },
+ m3:{
+  down:motion('m3','down','8b28a0fafd403a580c75ac302cbe15b35847689d070e2a8c8e97e1a21fa97548',[55,52,60,105],[[4,3,0,0],[4,3,0,0],[4,3,0,0],[4,3,0,0]]),
+  hurt:motion('m3','hurt','e181a874aaf584ef2cfd46930dce8c36af2d3d32766d64eb5bd15b7933a1243f',[27,61,49,39],[[3,8,3,3],[3,8,3,3],[3,8,3,3],[3,8,3,3]]),
+  evade:motion('m3','evade','abbfcfbfb83a82360df85dfbeb1464128a799b0fc7e5637dd61d961ae39e03ae',[32,43,62,39],[[1,5,7,0],[1,5,7,0],[1,5,7,0],[1,5,7,0]]),
+  special:motion('m3','special','45e73b293bc4b102b3f55f3d8032c768d2968f8f5c27a663621b822761f7ff30',[40,48,78,44],[[1,6,7,0],[1,6,7,0],[1,6,7,0],[1,6,7,0]]),
+  cast:motion('m3','cast','6e7995c745b6db719e16aa8652a3db0c03d396d05f903731ad93b53d70145a66',[40,42,57,31],[[0,-2,-8,0],[0,-2,-8,0],[0,-2,-8,0],[0,-2,-8,0]]),
+  strike:motion('m3','strike','d38ad7d82e73f9c933e90bf079f62049d5d4b8ae706b332422e4a5ed8e2af490',[42,50,72,46],[[1,-18,-32,1],[1,-18,-32,1],[1,-18,-32,1],[1,-18,-32,1]]),
+ },
  m2:{
   down:motion('m2','down','567dd5d0c8c6e93165965998eab217213a21e43add470429538ce52d64c00b30',[55,52,60,105],[[4,3,0,0],[4,3,0,0],[4,3,0,0],[4,3,0,0]]),
   hurt:motion('m2','hurt','67ceead14af33c3cd7c14e8707545a5fbb959d3a669ac5ceae25cfc1e9aefba2',[27,61,49,39],[[3,8,3,3],[3,8,3,3],[3,8,3,3],[3,8,3,3]]),
