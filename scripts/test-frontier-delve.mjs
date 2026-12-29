@@ -631,7 +631,29 @@ try {
   await p.locator('[data-loot]').waitFor();
   const [fish]=await p.evaluate(()=>window.catchState());
   assert.ok(fish>0);
-  await p.locator('[data-stall]').tap();
+  // The cookhouse is a real world-space prop. The narrow portrait camera
+  // follows the fisherman away from it; scrolling an SVG cannot reveal a
+  // clipped world coordinate. Use the player's Overview control only when
+  // the prop is not a physical touch target, not a forced/hidden DOM click.
+  const cookhouse=p.locator('[data-stall]'),trail=p.locator('[data-trail]');
+  await cookhouse.waitFor({state:'attached'});
+  await cookhouse.evaluate(async el=>{const art=new Image();art.src=el.href.baseVal;await art.decode();if(!art.naturalWidth)throw Error('missing cookhouse art')});
+  const cookhouseTouch=()=>{
+    const el=document.querySelector('[data-stall]');if(!el)return null;
+    const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+    const hit=document.elementFromPoint(x,y);
+    return hit&&el.contains(hit)?[x,y]:null;
+  };
+  const revealedWithOverview=!(await p.evaluate(cookhouseTouch));
+  if(revealedWithOverview){
+   assert.equal(await trail.getAttribute('data-scale'),'1','natural trail camera before revealing cookhouse');
+   await p.locator('[data-overview]').tap();
+   await p.locator('[data-trail][data-scale="3"]').waitFor();
+  }
+  const cookhousePoint=await (await p.waitForFunction(cookhouseTouch)).jsonValue();
+  if(process.env.PIN_SHOTS)await p.screenshot({path:process.env.PIN_SHOTS+'/cookhouse-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
+  await p.touchscreen.tap(...cookhousePoint);
+  await p.locator('[data-trail-kitchen]').waitFor();
   await p.locator('[data-trail-kitchen] summary').tap();
   const rice=p.locator('[data-dish="tide-rice"]');
   await rice.getByRole('button',{name:/作る/}).tap();
@@ -639,6 +661,12 @@ try {
   await rice.getByRole('button',{name:'食べる'}).tap();
   assert.deepEqual(await p.evaluate(()=>window.catchState()),[fish-1,0,0,1,1]);
   await p.locator('[data-back-trail]').tap();
+  await p.locator('[data-trail="2"]').waitFor();
+  if(revealedWithOverview){
+   await p.locator('[data-trail][data-scale="3"]').waitFor();
+   await p.locator('[data-overview]').tap();
+   await p.locator('[data-trail][data-scale="1"]').waitFor();
+  }
   assert.match(await p.locator('[data-trail-meal]').innerText(),/20h/);
   if(width===1200)await reportView('meal',p.locator('[data-trail]').locator('..'));
   await p.locator('[data-visit-plaza]').tap();
