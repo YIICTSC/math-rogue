@@ -1,9 +1,16 @@
-import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import type {BattleCue,BattlePoint} from './battleFeedback';
 import {HERO_ACTIONS,registeredHeroAction,heroActionPlan,activeHeroAction,heroActionFrame,type HeroActionCatalog} from './heroActionArt';
 
 type XY={x:number;y:number};
+const reducedQuery='(prefers-reduced-motion: reduce)';
+const reducedSnapshot=()=>typeof window!=='undefined'&&window.matchMedia(reducedQuery).matches;
+const subscribeReduced=(update:()=>void)=>{
+ const media=window.matchMedia(reducedQuery);
+ media.addEventListener('change',update);
+ return ()=>media.removeEventListener('change',update);
+};
 /** Asset-free production fallback is exact original SVG crop. All visible
  * frames share the same outer SVG so the existing cue-driven Web Animations
  * motion/brightness on that element are never detached or restarted. */
@@ -24,8 +31,9 @@ export function HeroActionSprite({portrait,direction,cue,point,hp=1,motion=false
   return ()=>{alive=false;};
  },[entries]);
  const [clock,setClock]=useState<{cue:BattleCue;elapsed:number}|null>(null);
- const [reduced,setReduced]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)'),update=()=>setReduced(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
+ // Read the current OS preference on each new cue, including before the
+ // browser has delivered its asynchronous matchMedia change notification.
+ const reduced=useSyncExternalStore(subscribeReduced,reducedSnapshot,()=>false);
  const begun=useRef<{cue:BattleCue;at:number}|null>(null);
  // Keep clock start even when artwork is unavailable or motion is toggled.
  useLayoutEffect(()=>{begun.current=cue?{cue,at:performance.now()}:null;},[cue]);
