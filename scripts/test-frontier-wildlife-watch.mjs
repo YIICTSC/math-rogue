@@ -48,6 +48,7 @@ try{
  for(const [width,height,x,y,day] of [[390,844,-1,0,1],[844,390,1,0,8],[568,320,0,-1,1],[1200,850,1,-1,8]].filter(([w])=>!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
+  if(process.env.CPU_THROTTLE){const session=await p.context().newCDPSession(p);await session.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_THROTTLE)});}
   await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"><div style="display:flex;gap:6px;flex:none"><button data-test-map>Map</button><button data-test-people>People</button></div><main class="sa-main" data-town-view></main></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
   await p.goto('http://localhost/');
   for(const css of ['adventure.css','frontierLayout.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
@@ -63,7 +64,21 @@ try{
   await p.locator('[data-wildlife-creature]').waitFor();if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-field.jpg',type:'jpeg',quality:85});
   await details();const mode=width===390?'brief':'patient';const choice=p.locator('[data-wildlife-observe="'+mode+'"]');await choice.scrollIntoViewIfNeeded();if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-choice.jpg',type:'jpeg',quality:85});await choice.tap();const observed=await data();assert.equal(observed.record.mode,mode);assert.equal(observed.gold,traced.gold);
   await p.locator('[data-leave-trail]').tap();await p.locator('[data-test-people]').tap();await p.locator('.sa-resident-picker select').selectOption(observed.keeper);
-  const file=p.locator('[data-wildlife-file]');await file.scrollIntoViewIfNeeded();assert(await file.isEnabled());if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-report.jpg',type:'jpeg',quality:85});await file.tap();await p.locator('[data-wildlife-filed]').waitFor();
+  const file=p.locator('[data-wildlife-file]');await file.scrollIntoViewIfNeeded();assert(await file.isEnabled());if(shots)await p.screenshot({path:shots+'/wildlife-'+width+'-report.jpg',type:'jpeg',quality:85});
+  // Touch input follows two separate scrollable views and an explicit reveal of this button.
+  // Wait for the real scroll/hit-test position to settle before issuing exactly one tap.
+  await file.evaluate(button=>new Promise((resolve,reject)=>{
+    let previous='',stable=0,frames=0;
+    const frame=()=>{const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      const signature=[r.x,r.y,r.width,r.height,button.closest('.sa-workspace-body')?.scrollTop].join(',');
+      stable=signature===previous&&hit&&button.contains(hit)?stable+1:0;previous=signature;
+      if(stable>=10){resolve();return;}if(++frames>=180){reject(new Error('Report button did not settle at a hittable position'));return;}requestAnimationFrame(frame);};
+    requestAnimationFrame(frame);
+  }));
+  await p.evaluate(()=>{window.fileInput=[];for(const name of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','click'])document.addEventListener(name,e=>window.fileInput.push([name,Boolean(e.target.closest?.('[data-wildlife-file]'))]),{capture:true,passive:true});});
+  await file.tap();
+  try{await p.locator('[data-wildlife-filed]').waitFor();}catch(error){console.error('Report input trace:',await p.evaluate(()=>window.fileInput),'State:',await data());throw error;}
+  assert.equal((await p.evaluate(()=>window.fileInput)).filter(([name,hit])=>name==='click'&&hit).length,1,'one actual report-button click');
   const filed=await data();assert.equal(filed.gold,observed.gold+observed.quote.gold);assert.equal(filed.standing[filed.biome],observed.quote.standing);
   await p.evaluate(()=>window.reopen());await p.locator('.sa-resident-picker select').selectOption(observed.keeper);await p.locator('[data-wildlife-filed]').waitFor();assert.deepEqual((await data()).record,filed.record);
   assert.deepEqual(errors,[]);console.log('PASS field trace, actual creature watch, keeper report and restore',width,height);await p.close();
