@@ -9,7 +9,8 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {WorldMap} from './Town';
 import {cityLayout,cityRoute,cityEntryGate} from './cityLayout';
-import {cityVenueState} from './cityVenueModel';
+import {cityVenueState,cityPeople,isCityVenue} from './cityVenueModel';
+import {townDistricts} from './TownDistrictView';
 import {BIOMES} from './content';
 import {adventureTransition as play} from './engine';
 import {freightOffer,freightHere,freightRecord,freightPay,FREIGHT_REGIONS} from './trailFreight';
@@ -19,6 +20,7 @@ import {startAdventure,defaultCharacter} from './state';
 import {ACADEMY_WORLD,addressKey,townAt,dayAt,atOffset,weatherIndexAt,residentsAt,DIRECTIONS} from './world';
 import {landscape,neighbors,worldCell,fieldPoint} from './landscape';
 import {saveAdventure,loadAdventures} from './save';
+import {seasonAt} from './journeyContent';
 import { SCHOOL_ADVENTURE_SAVE_KEY,SCHOOL_ADVENTURE_PENDING_KEY } from '../schoolTrpgSave';
 const root=createRoot(document.querySelector('main'));
 let lang=1;const t=v=>v[lang]??v[0];
@@ -32,6 +34,11 @@ let s,key=0;function render(){const active=lang;root.render(<WorldMap key={key} 
 function send(a){const p=s;s=play(s,a);if(s===p)return false;if(saveAdventure(s,p.revision)!=='saved')throw Error('runtime save');render();return true}
 window.reset=(x=0,y=0)=>{clear();s=fresh(x,y);s.goods[FREIGHT_REGIONS[townAt(s.location).biome].good]=5;s.goods.fieldKit=2;s.goods.ration=2;s.goods.lantern=2;s.frontier.liquids.water=2;s.hp-=8;s.focus-=3;s.fatigue=4;key++;saveAdventure(s,null);render()};
 window.locale=l=>{lang=l;render()};
+window.waitHours=n=>{for(let i=0;i<n;i++)if(!send({type:'town-wait-hour',revision:s.revision}))throw Error('real wait');return s.time;};
+window.visualSeason=()=>{const old=seasonAt(s.time).name[1],weather=weatherIndexAt(s.location,s.time);let time=2*7*24+9;for(let i=0;i<14&&weatherIndexAt(s.location,time)===weather;i++)time+=24;const candidate=seasonAt(time).name[1];if(candidate===old)throw Error('different season required');s={...s,time};render();return {old,candidate,weather,nextWeather:weatherIndexAt(s.location,time)};};
+window.restoreClock=()=>{s=loadAdventures()[0];render();return s.time;};
+window.citySquarePath=pos=>cityRoute(cityLayout(s.location),pos,{x:0,y:0});
+window.cityExpectedNPCs=pos=>{const map=cityLayout(s.location),roster=cityPeople(s),groups=townDistricts(s);return map.sites.filter(site=>!isCityVenue(site.id)&&Math.abs(((site.door.x-site.door.y)-(pos.x-pos.y))*36)<=465&&Math.abs(((site.door.x+site.door.y)-(pos.x+pos.y))*18)<=350).flatMap(site=>groups.find(g=>g.id===site.id)?.people.filter(p=>p.available&&roster.some(r=>r.resident.id===p.resident.id&&r.place===site.id)).map(p=>p.resident.id)??[]).sort();};
 window.reopen=()=>{s=loadAdventures()[0];key++;render()};
 window.data=()=>({record:freightRecord(s),site:freightOffer(s),location:addressKey(s.location),goods:s.goods,time:s.time,gold:s.gold});
 window.guidePath=(a,b)=>{const map=landscape(townAt(s.location).biome,s.location.x,s.location.y),hunt=dailySurface(s),blocked=new Set(hunt?surfaceEncounterMembers(hunt).map(m=>m.cell):[]);return surfaceTrailPath(map,a,b,blocked)};
@@ -180,6 +187,41 @@ try{
    assert.equal(await p.locator('[data-interior-service-name]').textContent(),selected.service+' · ','interior names actual function');
    if(shots)await p.screenshot({path:shots+'/labels-entered-'+region+'-'+width+'x'+height+'-'+language+'.png'});}
 
+  // Keep the exact same mounted CityField while real waiting changes schedules,
+  // sky and residents. A separate presentation-only seasonal snapshot changes
+  // weather/season without inventing a saved time, then restores the real save.
+  if(width===390&&language===1){
+   const exit=p.locator('[data-interior-exit]');if(await exit.isVisible())await exit.tap();
+   await p.locator('[data-city-position]').waitFor();
+   const ground=await p.evaluate(()=>{const n=[...document.querySelectorAll('[data-city-ground]')];window.groundIdentity=n;return n.map(x=>x.outerHTML);});
+   const npcs=async()=>{const [x,y]=(await p.locator('[data-city-position]').getAttribute('data-city-position')).split(',').map(Number);const displayed=(await p.locator('[data-city-resident]').evaluateAll(nodes=>nodes.map(n=>n.dataset.cityResident).sort()));assert.deepEqual(displayed,await p.evaluate(pos=>window.cityExpectedNPCs(pos),{x,y}),'visible NPCs match current live schedule');return displayed;};
+   const dayNPCs=await npcs();const dynamicShots=process.env.DYNAMIC_SHOTS;if(dynamicShots){mkdirSync(dynamicShots,{recursive:true});await p.screenshot({path:dynamicShots+'/city-day-390x844.png'});}
+   const saved=await p.evaluate(()=>window.data());assert.equal(saved.time,9);
+   assert.equal(await p.locator('#city-sky stop').first().getAttribute('stop-color'),'#315965');
+   const night=await p.evaluate(()=>window.waitHours(12));assert.equal(night,21);
+   await p.waitForFunction(()=>document.querySelector('#city-sky stop')?.getAttribute('stop-color')==='#193345');
+   const sameGround=await p.evaluate(()=>[...document.querySelectorAll('[data-city-ground]')].map((x,i)=>({same:x===window.groundIdentity[i],markup:x.outerHTML})));
+   assert(sameGround.every(x=>x.same),'static ground nodes retain identity after actual time change');assert.deepEqual(sameGround.map(x=>x.markup),ground,'time independent ground data unchanged');
+   const current=await p.evaluate(id=>window.cityProof().find(s=>s.id===id),selected.id);assert.equal(await p.locator('[data-city-hours]').getAttribute('data-city-hours'),current.open?'open':'closed');assert.equal(await p.locator('[data-city-enter]').isEnabled(),current.open);
+   const atNight=await p.evaluate(()=>window.data());assert.equal(atNight.time,21);const nightNPCs=await npcs();if(dynamicShots)await p.screenshot({path:dynamicShots+'/city-night-390x844.png'});
+   const seasons=await p.evaluate(()=>window.visualSeason());assert.notEqual(seasons.old,seasons.candidate);assert.notEqual(seasons.weather,seasons.nextWeather);
+   await p.waitForFunction(()=>document.querySelector('#city-sky stop')?.getAttribute('stop-color')==='#315965');
+   assert.deepEqual(await p.locator('[data-city-ground]').evaluateAll(n=>n.map(x=>x.outerHTML)),ground,'season/weather display leaves the original biome materials unchanged');const seasonalNPCs=await npcs();if(dynamicShots)await p.screenshot({path:dynamicShots+'/city-season-390x844.png'});
+   assert.equal(await p.evaluate(()=>window.restoreClock()),21);
+   await p.waitForFunction(()=>document.querySelector('#city-sky stop')?.getAttribute('stop-color')==='#193345');
+   assert.deepEqual(await p.evaluate(()=>window.data()),atNight,'season display does not change real saved time/stock/gold');await inspect('arrived restored real night');
+   // The district camera may legitimately contain no outdoor people. Walk
+   // to the square, where the real 21:00 routines still include late residents,
+   // and verify their disappearance when the clock advances to 23:00.
+   const [sx,sy]=(await p.locator('[data-city-position]').getAttribute('data-city-position')).split(',').map(Number);
+   const squarePath=await p.evaluate(pos=>window.citySquarePath(pos),{x:sx,y:sy});assert(squarePath.length>0);
+   await p.locator('[data-city-guide]').selectOption('square');
+   for(let i=1;i<squarePath.length;i++){const a=squarePath[i-1],b=squarePath[i],dir=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await p.locator('[data-city-step="'+dir+'"]').tap();await p.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor();}
+   await p.locator('[data-city-position="0,0"]').waitFor();const lateNPCs=await npcs();assert(lateNPCs.length>0,'late plaza displays actual outdoor residents');if(dynamicShots)await p.screenshot({path:dynamicShots+'/city-plaza-npcs-21.png'});
+   assert.equal(await p.evaluate(()=>window.waitHours(2)),23);await p.waitForFunction(()=>document.querySelector('.sa-city-head h1 small')?.textContent.includes('23:00'));
+   const homeNPCs=await npcs();assert(homeNPCs.length<lateNPCs.length,'real bedtimes remove outdoor residents');if(dynamicShots)await p.screenshot({path:dynamicShots+'/city-plaza-npcs-23.png'});
+   console.log('PASS same mounted static ground, actual wait/day-night schedule, seasonal weather view and saved clock restoration',region,seasons,{ground:ground.length,dayNPCs,nightNPCs,seasonalNPCs,lateNPCs,homeNPCs});
+  }
   assert(!errors.length,errors.join(' '));await p.close();
   console.log('PASS real city labels and HUD',region,width,height,language,'steps',selected.path.length-1,'views',checked,'labels',seen);
  }

@@ -17,6 +17,15 @@ import {CityGround,CityBuilding,CityEstatePlot,CityProp,cityHomeFinish,cityDecor
 const base='sprites/frontier-quarter/';
 const gx=(p:Point)=>(p.x-p.y)*36,gy=(p:Point)=>(p.x+p.y)*18;
 const block='M-36 0 0 -18 36 0 0 18Z';
+// Material patterns and the ground artwork depend only on the immutable
+// city layout, tile, and material prefix. Keep their existing SVG subtrees
+// stable during camera/route updates; the route overlay, people, label fit
+// and hero remain live on every step. Coordinate values are compared because
+// CityField recreates its visible point objects when the player moves.
+const CityMaterialDefs=React.memo(QuarterMaterialDefs);
+const CityStaticGround=React.memo(CityGround,(a,b)=>a.prefix===b.prefix&&a.map===b.map&&a.kind===b.kind&&a.p.x===b.p.x&&a.p.y===b.p.y);
+const CityStaticProp=React.memo(CityProp);
+
 
 export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel,initialDestination}:{
  s:Adventure;t:Local;groups:ReturnType<typeof townDistricts>;visit:(id:string)=>void;
@@ -105,12 +114,12 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
   </header>
   <div className="sa-city-stage">
    <svg ref={mapRef} data-city-biome={map.biome} viewBox={view} preserveAspectRatio={overview?"xMidYMid meet":"xMidYMid slice"} className="sa-city-map" aria-label={campaign} data-city-position={pointKey(pos)}>
-    <QuarterMaterialDefs prefix={prefix}/>
+    <CityMaterialDefs prefix={prefix}/>
     <defs><linearGradient id="city-sky" x2="0" y2="1"><stop stopColor={night?'#193345':'#315965'}/><stop offset="1" stopColor={night?'#10252b':'#527b72'}/></linearGradient></defs>
     <rect x={-1600} y={-1000} width={3200} height={2000} fill="url(#city-sky)"/>
     <g opacity={night?.78:1}>
     {tiles.map(({p,u,v,kind,outer})=><g key={pointKey(p)} data-city-outer-land={outer||undefined} transform={'translate('+u+' '+v+')'}>
-     <CityGround prefix={prefix} map={map} p={p} kind={kind}/>
+     <CityStaticGround prefix={prefix} map={map} p={p} kind={kind}/>
      {routeKeys.has(pointKey(p))&&<circle r={4} fill="#fff4b6" stroke="#94703d" strokeWidth={1.5}/>}
      {goal&&pointKey(goal.door)===pointKey(p)&&<path d={block} fill="none" stroke="#ffe493" strokeWidth={4}/>}
     </g>)}
@@ -124,7 +133,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
       {kind==='estate'&&!built&&<g data-city-estate-marker={owned?'owned':'sale'}><CityEstatePlot prefix={prefix} map={map} p={p} owned={owned}/>{site&&pointKey(site.point)===pointKey(p)&&<g><path d="M0 0v-31" stroke="#503d30" strokeWidth={3}/><rect x={-16} y={-38} width={32} height={20} rx={3} fill={owned?'#496b58':'#7a5138'} stroke="#f7dfb4"/><text y={-25} textAnchor="middle" fill="#fff2d2" fontSize={9}>{owned?'✓':'G'}</text></g>}</g>}
       {(kind==='foundation'||kind==='estate'&&built)&&site&&<CityBuilding prefix={prefix} map={map} p={p} site={site} night={night} homeFinish={kind==='estate'?homeFinish:undefined}/>}
       {cottage&&<CityBuilding prefix={prefix} map={map} p={p} site={cottage} night={night}/>}
-      {decoration&&<CityProp id={decoration.id} size={decoration.size} offsetX={decoration.x} offsetY={decoration.y}/>}
+      {decoration&&<CityStaticProp id={decoration.id} size={decoration.size} offsetX={decoration.x} offsetY={decoration.y}/>}
       {actor?.group?.people.filter(person=>person.available&&roster.some(p=>p.resident.id===person.resident.id&&p.place===actor.id&&!isCityVenue(actor.id))).map((npc,i)=><g key={npc.resident.id} transform={`translate(${i%2?20:-20} ${Math.floor(i/2)*12-4})`} data-city-resident={npc.resident.id}><QuarterResidentSvg role={npc.resident.role} direction={1} carrier={49}/></g>)}
       {gates.filter(g=>pointKey(g.point)===pointKey(p)).map(g=><g key={g.id} data-city-gate={g.direction} pointerEvents="none"><path d="M-28 4V-64H28V4" fill="none" stroke="#4b3a2e" strokeWidth={12}/><path d="M-28 4V-64H28V4" fill="none" stroke="#c2a374" strokeWidth={7}/><path d="M-35 -64H35" stroke="#765546" strokeWidth={8}/></g>)}
       {player&&<g><ellipse rx={18} ry={8} fill="#fff1a9" stroke="#29443a" strokeWidth={2}/><svg x={-35} y={-65} width={70} height={70} viewBox={quarterHeroFrame(face)} data-city-hero-face={face} overflow="hidden"><image width={2} height={2} href={assetUrl(base+s.character.portrait+'.webp')}/></svg></g>}
