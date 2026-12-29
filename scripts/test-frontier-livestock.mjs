@@ -6,6 +6,7 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {flushSync} from 'react-dom';
 import {PlotBuilder} from './PlotBuilder';
 import {adventureTransition as play} from './engine';
 import {defaultCharacter,startAdventure} from './state';
@@ -123,7 +124,9 @@ check(self.goods.egg===2&&self.time===solo.time+1&&self.xp===solo.xp+3,'manual c
 localStorage.removeItem(KEY);
 let current=fixture('hen-ui').s;
 let lang=0;const send=action=>{current=play(current,action);render()};
-function render(){root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[lang]??v[0]} send={send}/>)}
+// The fixture exposes imperative state/language commands: commit their React DOM
+// synchronously before Playwright can read or act on the previous HUD.
+function render(){const locale=lang;flushSync(()=>root.render(<PlotBuilder home={home(current)} s={current} t={v=>v[locale]??v[0]} send={send}/>))}
 window.model=()=>({practice:lifePracticeCount(current,'poultry'),daily:dailyPracticeBonusReady(current,'poultry'),state:home(current).hens??null,time:current.time,stock:current.goods.egg,ledger:current.facilityLedger,grain:current.goods.grain});
 const rest=()=>{const meal=play(current,{type:'use',good:'ration'});if(meal!==current)current=meal;const before=current;current=play(current,{type:'rest',rest:'home'});check(current!==before,'rest advances')};
 window.wait=()=>{while(current.time<home(current).hens.cycle.ready)rest();render()};
@@ -180,11 +183,11 @@ try{
  await p.evaluate(()=>window.saveReload());
  assert.equal((await p.evaluate(()=>window.model())).daily,false);
  const practice=p.locator('[data-production-practice="poultry"]');
- assert.match(await practice.innerText(),/3\/3/);
+ assert.match(await practice.innerText(),/養鶏家 · 3\/3/);
  if(process.env.SHOTS)await practice.screenshot({path:process.env.SHOTS+'/poultry-mastery-'+width+'.jpg',type:'jpeg'});
- await p.evaluate(()=>window.lang(1));assert.match(await practice.innerText(),/Poultry keeper/);
- await p.evaluate(()=>window.lang(2));assert.match(await practice.innerText(),/ようけいか/);
- await p.evaluate(()=>window.lang(0));
+ await p.evaluate(()=>window.lang(1));assert.match(await practice.innerText(),/Poultry keeper · 3\/3/);
+ await p.evaluate(()=>window.lang(2));assert.match(await practice.innerText(),/ようけいか · 3\/3/);
+ await p.evaluate(()=>window.lang(0));assert.match(await practice.innerText(),/養鶏家 · 3\/3/);
 
  await p.locator('[data-sell-egg]').tap();
  assert.equal((await p.evaluate(()=>window.model())).stock,finalStock-1);
