@@ -1,3 +1,4 @@
+import {validHabitats} from './habitatRecovery';
 import {validTutorial} from './clearingTutorialModel';
 import {validWildlife,validWildlifeAtlas} from './wildlifeWatch';
 import {validWeatherBulletin} from './weatherBulletin';
@@ -232,6 +233,7 @@ function validSlot(slot: Adventure) {
   }
   const ecology=slot.fieldwork.ecology;
   if(ecology!==undefined&&(!ecology||typeof ecology!=='object'||Array.isArray(ecology)||Object.entries(ecology).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validEcologyRecord(r!,id as keyof typeof BIOMES,dayAt(slot.time),validAddress))))return false;
+  if(!validHabitats(slot.fieldwork.habitats,slot,validAddress))return false;
   if(slot.ecologyTrail!==undefined){
    const trail=slot.ecologyTrail,record=ecology?.[townAt(slot.location).biome];
    if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!record||addressKey(record.place)!==addressKey(slot.location)||record.cell!==trail.cell||record.day!==trail.day||typeof trail.event!=='boolean'||slot.delve||slot.surfaceTrip||slot.landmarkTrail)return false;

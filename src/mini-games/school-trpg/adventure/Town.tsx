@@ -58,6 +58,8 @@ import {freightRecord,freightHere,freightOffer,freightPay,freightStepHours,FREIG
 import {dailyShelter,SHELTERS,shelterRecord,shelterTrailHere,shelterPlan,shelterDiscount,preparedShelterRoute} from './shelter';
 import {dailyTraveler,TRAVELER_TALES,travelerRecord,travelerTrailHere} from './traveler';
 import {dailyEcology,ECOLOGY,ecologyRecord,ecologyTrailHere} from './ecology';
+import {HabitatPanel} from './HabitatPanel';
+import {habitatView} from './habitatRecovery';
 import {landmarkHere,landmarkCell,landmarkTrailHere} from './landmarks';
 import {dailySurface,surfaceDanger,surfaceEncounterMembers,surfaceTrailPath,surfaceTripHere} from './outdoor';
 import { assetUrl } from '../../../utils/assetPaths';
@@ -897,6 +899,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  const ecologyReturn=ecologyTrailHere(s);
  const ecologyDone=ecologyReturn&&ecologyLast&&ecologyLast.cell===ecologyReturn.cell?ecologyLast:undefined;
  const ecology=ecologyDone?null:freshEcology;
+ const habitat=habitatView(s);
  const ecologySpot=ecologyDone?{...ecologyDone,resource:ECOLOGY[biome][ecologyDone.variant]}:ecology;
  const openEcology=()=>{if(!ecologySpot)return;if(cell!==ecologySpot.cell||route.length){walkTo(ecologySpot.cell);return;}setShowFreight(false);setShowRare(false);setShowRouteSurvey(false);setShowLandmark(false);setShowTraveler(false);setShowShelter(false);setShowEcology(true);};
 
@@ -1066,6 +1069,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
  {ecologySpot&&inView(ecologySpot.cell)&&<g data-ecology-marker={biome} data-ecology-tile={ecologySpot.cell} role="button" tabIndex={0}
     aria-label={t(ecologySpot.resource.name)} transform={'translate('+point(ecologySpot.cell).x+' '+point(ecologySpot.cell).y+')'} style={{cursor:'pointer'}}
     onClick={openEcology} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEcology()}}}>
+    {habitat.record&&habitat.local&&habitat.phase!=='complete'&&<ellipse data-habitat-map={habitat.phase} rx={38} ry={18} fill="none" stroke={habitat.phase==='ready'?'#dafaac':'#8bb4d1'} strokeWidth={3} strokeDasharray={habitat.phase==='ready'?undefined:'4 4'}/>}
     <ellipse rx={31} ry={14} fill={ecology?'#eacb72':'#8db5ad'} fillOpacity={.12} stroke={ecology?'#eacb72':'#8db5ad'} strokeWidth={2}/>
     <svg x={cell===ecologySpot.cell?-ecologySpot.resource.size*.8:-ecologySpot.resource.size/2} y={-ecologySpot.resource.size*ecologySpot.resource.anchor} width={ecologySpot.resource.size} height={ecologySpot.resource.size} viewBox="0 0 1 1" overflow="hidden">
       <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(ecologySpot.resource.file).padStart(6,'0')+'.webp')} />
@@ -1249,6 +1253,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember}:PanelProps & {
    <button type="button" data-ecology-choice="record" onClick={()=>send({type:'ecology',cell,event,day:ecology.day,choice:'record'})}>{t(['採らずに観察する','Observe and preserve','とらずに かんさつ'])} · {t(['信頼','Standing','しんらい'])} +1 · 1h</button>
    {!canActivity(s,ecology.resource.activity)&&<small>{t(['採集の休息時間中。観察はできる。','Gathering is on cooldown; you may still observe.','さいしゅうの やすみちゅう。かんさつは できる。'])}</small>}
   </div>:ecologyDone&&<p data-ecology-complete={ecologyDone.choice}>{ecologyDone.choice==='harvest'?t(['採集済み','Collected','とった'])+' · '+t(GOODS[ecologySpot.resource.good].name)+' +'+ecologyDone.amount:t(['観察を記録した。資源を残した。','Observation recorded; resource preserved.','かんさつを きろく。しげんを のこした。'])} · {t(['次の発見は翌日','New find tomorrow','あした つぎの はっけん'])}</p>}
+  <HabitatPanel s={s} t={t} send={send} active={!!ecology} cell={cell} event={event} day={ecologySpot.day}/>
  </section>}
  {showTraveler&&travelerSpot&&cell===travelerSpot.cell&&!route.length&&<section data-traveler-panel={biome} className="sa-panel" style={{padding:'12px',marginTop:'8px',border:'1px solid #8dbbc9',background:'#243b40'}}>
   <div className="sa-section-row"><h3><Compass size={18}/> {t(travelerSpot.tale.title)}</h3><button type="button" data-traveler-close="" onClick={()=>{setShowTraveler(false);showTrailDetails(false)}}>{t(['閉じる','Close','とじる'])}</button></div>
