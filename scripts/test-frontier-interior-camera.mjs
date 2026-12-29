@@ -110,7 +110,7 @@ try{
     return {map:m,layout:l,hero:h,actor:a,pad:d,hud:u,room:r,topGap:r.y-m.y,viewBox:map.getAttribute('viewBox'),scale:map.getScreenCTM().a,overlapHero:intersects(h,u)||intersects(h,d),overlapActor:a?intersects(a,u)||intersects(a,d):false,hudScroll:[hud.clientHeight,hud.scrollHeight],guestActionsVisible,primary,pageOverflow:document.documentElement.scrollWidth>innerWidth+1,
     heroVisible:h.x>=m.x-1&&h.right<=m.right+1&&h.y>=m.y-1&&h.bottom<=m.bottom+1,actorVisible:!a||a.x>=m.x-1&&a.right<=m.right+1&&a.y>=m.y-1&&a.bottom<=m.bottom+1};
    },active);
-   const viewport=p.viewportSize();console.log(JSON.stringify({width,height,viewport,tag,...result}));
+   const viewport=p.viewportSize();if(!baseline)assert.equal(await p.locator('[data-interior-rail-toggle]').isVisible(),viewport.width>viewport.height&&viewport.height<=440,'compact toggle appears only in short landscape');console.log(JSON.stringify({width,height,viewport,tag,...result}));
    if(shots)await p.screenshot({path:shots+'/'+width+'-'+tag+'.jpg',type:'jpeg',quality:90});
    if(!baseline){
     assert(!result.pageOverflow,'page has no horizontal spill');
@@ -123,7 +123,14 @@ try{
      assert(result.actorVisible&&!result.overlapActor,'selected resident visible outside HUD');
      if(tag.startsWith('guest'))assert(result.guestActionsVisible,'main guest actions visible before long biographies');
      if(active)assert(result.scale>=result.map.w/660*1.02||result.hudScroll[0]<=200,'portrait interaction camera uses available width without unsafe zoom');
-    }else assert.equal(result.viewBox,'5 0 660 430','landscape camera unchanged');
+    }else if(viewport.height<=440){
+     assert(result.heroVisible&&!result.overlapHero,'short landscape hero visible outside controls');
+     assert(result.actorVisible&&!result.overlapActor,'short landscape selected resident visible outside controls');
+     if(tag.startsWith('guest'))assert(result.guestActionsVisible,'short landscape trade actions visible');
+    }else{
+     assert(result.heroVisible&&!result.overlapHero,'desktop hero visible outside controls');assert(result.actorVisible&&!result.overlapActor,'desktop selected resident visible outside controls');
+     if(tag==='entry'||tag==='step'||tag.startsWith('guest'))assert.equal(result.viewBox,'5 0 660 430','ordinary desktop camera unchanged');
+    }
    }
    return result;
   };
@@ -137,12 +144,13 @@ try{
   const panel=p.locator('[data-market-guest]');await panel.waitFor();
   for(let l=0;l<3;l++){await p.evaluate(v=>window.locale(v),l);await panel.locator('strong').filter({hasText:['親しさ','Trust','したしさ'][l]}).waitFor();await geometry(guest.guest.id,'guest-'+l)}
   await p.evaluate(l=>window.locale(l),language);
-  if(!baseline&&width===390){const unchanged=await read();await p.setViewportSize({width:844,height:390});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')==='5 0 660 430');await geometry(guest.guest.id,'rotated-landscape');await p.setViewportSize({width,height});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')!=='5 0 660 430');await geometry(guest.guest.id,'rotated-portrait');assert.deepEqual(await read(),unchanged,'rotation changes no game state');}
+  if(!baseline&&width===390){const unchanged=await read();await p.setViewportSize({width:844,height:390});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')!=='5 0 660 430');await geometry(guest.guest.id,'rotated-landscape');await p.setViewportSize({width,height});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')!=='5 0 660 430');await geometry(guest.guest.id,'rotated-portrait');assert.deepEqual(await read(),unchanged,'rotation changes no game state');}
   if(baseline){await p.close();continue;}
   await action(panel.locator('[data-guest-talk]'));const talked=await read();assert.equal(talked.time,initial.time+1);assert.equal(talked.contacts[guest.guest.id].talks,1);
   const buy=await p.evaluate(()=>window.guest());await action(panel.locator('[data-guest-trade]'));const traded=await read();assert.equal(traded.gold,talked.gold-buy.price);assert.equal(traded.goods[buy.guest.good],talked.goods[buy.guest.good]+1);assert.equal(traded.contacts[guest.guest.id].trades,1);
   const staff=p.locator('[data-interior-staff="true"]').first();const staffId=await staff.getAttribute('data-interior-resident');
-  if(width>height)await staff.press('Enter');else await staff.tap();await p.locator('[data-interior-service]').waitFor();await action(p.locator('[data-interior-service]'));await p.locator('[data-interior-service-panel]').waitFor();
+  if(width>height&&height<=440){const before=await read();const open=await geometry(guest.guest.id,'before-fold');await p.locator('[data-interior-rail-toggle]').tap();await p.locator('[data-interior-rail-collapsed="true"]').waitFor();const folded=await geometry(guest.guest.id,'folded');assert(folded.scale>=open.scale,'folding cannot shrink board');assert.deepEqual(await read(),before);await p.locator('[data-interior-rail-toggle]').tap();await p.locator('[data-interior-rail-collapsed="false"]').waitFor();await geometry(guest.guest.id,'expanded');}
+  await staff.locator('text').first().tap();await p.locator('[data-interior-service]').waitFor();await action(p.locator('[data-interior-service]'));await p.locator('[data-interior-service-panel]').waitFor();
   for(let l=0;l<3;l++){await p.evaluate(v=>window.locale(v),l);await p.locator('[data-interior-service]').filter({hasText:['サービスを見る','View services','サービスを みる'][l]}).waitFor();const state=await geometry(staffId,'services-'+l);if(height>width&&width<=390)assert(state.hudScroll[1]>=state.hudScroll[0],'tall service details scroll inside HUD');}
   await p.evaluate(l=>window.locale(l),language);const before=await read();await action(p.locator('[data-good="grain"] button').first());const purchased=await read();assert.equal(purchased.goods.grain,before.goods.grain+1);assert(purchased.gold<before.gold);
   await p.locator('[data-interior-exit]').tap();await p.locator('[data-city-position="'+market.door+'"]').waitFor();assert.equal(await p.locator('[data-city-hero-face]').getAttribute('data-city-hero-face'),market.face);

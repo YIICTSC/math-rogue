@@ -11,7 +11,7 @@ import {QuarterResidentSvg} from './quarterActors';
 import {CityProp} from './CityArchitecture';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
-import {INTERIOR_VIEW_BOX,portraitInteriorViewBox} from './interiorCamera';
+import {INTERIOR_VIEW_BOX,portraitInteriorViewBox,shortLandscapeInteriorViewBox} from './interiorCamera';
 import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
@@ -27,24 +27,37 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  const atDesk=schedule.open&&nearby.some(a=>a.staff);
  const selectedActor=actor??nearby.find(a=>a.staff)??nearby[0];
  const mapRef=useRef<SVGSVGElement>(null),padRef=useRef<HTMLDivElement>(null),hudRef=useRef<HTMLElement>(null);
- const [camera,setCamera]=useState(INTERIOR_VIEW_BOX);
+ const [camera,setCamera]=useState(INTERIOR_VIEW_BOX),[railCollapsed,collapseRail]=useState(false);
  const selectedCell=selectedActor?.cell;
  useLayoutEffect(()=>{
   const map=mapRef.current,pad=padRef.current,hud=hudRef.current;
   if(!map||!pad||!hud)return;
-  const portrait=window.matchMedia('(orientation: portrait)');
+  const portrait=window.matchMedia('(orientation: portrait)'),shortLandscape=window.matchMedia('(orientation: landscape) and (max-height:440px)');
   const update=()=>{
-   if(!portrait.matches){setCamera(INTERIOR_VIEW_BOX);return}
-   const m=map.getBoundingClientRect();
+   const m=map.getBoundingClientRect(),d=pad.getBoundingClientRect(),u=hud.getBoundingClientRect();
+   if(shortLandscape.matches){setCamera(shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left));return}
+   if(!portrait.matches){
+    // Desktop keeps the original framing until an interaction actually
+    // covers the player or selected resident. Compare the baseline transform
+    // independent of the current viewBox so responsive measurements cannot
+    // alternate between covered and clear states.
+    const matrix=map.getScreenCTM(),scale=Math.min(map.clientWidth/660,map.clientHeight/430),ox=m.left+(map.clientWidth-scale*660)/2-5*scale,oy=m.top+(map.clientHeight-scale*430)/2;
+    const targets=selectedCell===undefined?[]:[map.querySelector('[data-interior-hero-face]'),map.querySelector(`[data-interior-cell="${selectedCell}"]`)];
+    const covered=matrix&&targets.some(target=>{if(!target)return false;const b=target.getBoundingClientRect();
+     const left=(b.left-matrix.e)/matrix.a*scale+ox,right=(b.right-matrix.e)/matrix.a*scale+ox,top=(b.top-matrix.f)/matrix.d*scale+oy,bottom=(b.bottom-matrix.f)/matrix.d*scale+oy;
+     return [d,u].some(r=>left<r.right+7&&right>r.left-7&&top<r.bottom+7&&bottom>r.top-7);
+    });
+    setCamera(covered?shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left):INTERIOR_VIEW_BOX);return;
+   }
    // Both dynamic HUDs live in the two bottom corners. Measure their actual
    // top edge (including wrapping, locale, and the currently open services).
-   const safeHeight=Math.min(pad.getBoundingClientRect().top,hud.getBoundingClientRect().top)-m.top;
+   const safeHeight=Math.min(d.top,u.top)-m.top;
    setCamera(portraitInteriorViewBox(map.clientWidth,map.clientHeight,safeHeight,interiorTileX(position),selectedCell===undefined?undefined:interiorTileX(selectedCell)));
   };
   update();const observer=new ResizeObserver(update);observer.observe(map);observer.observe(pad);observer.observe(hud);
-  portrait.addEventListener('change',update);window.addEventListener('resize',update);
-  return ()=>{observer.disconnect();portrait.removeEventListener('change',update);window.removeEventListener('resize',update)};
- },[position,selectedCell]);
+  portrait.addEventListener('change',update);shortLandscape.addEventListener('change',update);window.addEventListener('resize',update);
+  return ()=>{observer.disconnect();portrait.removeEventListener('change',update);shortLandscape.removeEventListener('change',update);window.removeEventListener('resize',update)};
+ },[position,selectedCell,railCollapsed]);
  function step(d:number){
   follow([]);const next=interiorNeighbor(position,d);
   if(!layout.can(next))return;
@@ -83,7 +96,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  function approachActor(npc:typeof layout.actors[number]){
   const cell=approachable(npc.cell);
   if(cell!==undefined&&cell!==position)walk(cell);
-  choose(npc.resident.id);viewProfile(false);
+  choose(npc.resident.id);viewProfile(false);collapseRail(false);
  }
  const guest=marketGuest(s),guestSelected=selectedActor?.resident.id===guest?.id&&!!guest;
  const talk=selectedActor?residentDialogue(s,selectedActor.resident)??RESIDENT_ROLES[selectedActor.resident.role].lines[0]:null;
@@ -117,7 +130,8 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
     </svg>
     <div ref={padRef} className="sa-interior-pad"><FieldPad t={t} tag="interior-step" can={d=>layout.can(interiorNeighbor(position,d))} move={step}/></div>
    </div>
-   <aside ref={hudRef} className="sa-interior-actions">
+   <aside ref={hudRef} className="sa-interior-actions" data-interior-rail-collapsed={railCollapsed}>
+     <button type="button" className="sa-interior-rail-toggle" data-interior-rail-toggle="" aria-expanded={!railCollapsed} onClick={()=>collapseRail(v=>!v)}>{railCollapsed?t(['操作を表示','Show actions','そうさを みる']):t(['盤面を広く','Expand room','へやを ひろく'])}</button>
      <div className="sa-interior-location"><small>{t(['現在地','Position','いまの ばしょ'])} {position%INTERIOR_WIDTH+1},{Math.floor(position/INTERIOR_WIDTH)+1}</small>
       {schedule.open&&targetCell!==undefined&&!atDesk&&<button type="button" data-interior-guide="" onClick={()=>walk(targetCell)}>{t(['店員のそばへ','Walk to counter','みせの ひとの そばへ'])}</button>}
      </div>

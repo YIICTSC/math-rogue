@@ -19,3 +19,16 @@ export function portraitInteriorViewBox(width:number,height:number,safeHeight:nu
  // its viewBox to its viewport preserves uniform projection and hit tests.
  return [left,-TOP_PX/scale,worldWidth,worldHeight].map(v=>Number(v.toFixed(5))).join(' ');
 }
+
+/** The compact landscape room is fitted to whichever clear rectangle beside
+ * the action rail and movement pad gives the largest unobstructed view. */
+export function shortLandscapeInteriorViewBox(width:number,height:number,hudLeft:number,padTop:number,padRight:number){
+ if(![width,height,hudLeft,padTop,padRight].every(Number.isFinite)||width<=0||height<=0)return INTERIOR_VIEW_BOX;
+ const gap=7, right=Math.min(width-gap,hudLeft-gap), bottom=height-gap;
+ const candidates=[{left:gap,top:gap,right,bottom:Math.min(bottom,padTop-gap)},{left:Math.max(gap,padRight+gap),top:gap,right,bottom}];
+ const fit=candidates.map(r=>({...r,scale:Math.min((r.right-r.left)/ROOM_WIDTH,(r.bottom-r.top)/ROOM_HEIGHT)})).sort((a,b)=>b.scale-a.scale)[0];
+ if(fit.scale<=0)return INTERIOR_VIEW_BOX;
+ const scale=fit.scale,w=width/scale,h=height/scale;
+ const x=fit.left+(fit.right-fit.left-ROOM_WIDTH*scale)/2,y=fit.top+(fit.bottom-fit.top-ROOM_HEIGHT*scale)/2;
+ return [ROOM_LEFT-x/scale,-y/scale,w,h].map(v=>Number(v.toFixed(5))).join(' ');
+}

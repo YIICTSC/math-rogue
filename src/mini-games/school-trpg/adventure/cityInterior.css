@@ -86,3 +86,26 @@
 @media(orientation:portrait) and (max-width:359px){
  .sa-app .sa-city-interior .sa-market-guest-heading>svg{width:36px;height:42px}
 }
+
+/* Very short landscape: never lay the interactive action rail over the room.
+   The camera measures this rail; the optional compact state increases the
+   usable area without changing the resident selection or transaction state. */
+.sa-app .sa-city-interior .sa-interior-actions>.sa-interior-rail-toggle{display:none}
+@media (orientation:landscape) and (max-height:440px){
+ .sa-app .sa-city-interior .sa-interior-actions,
+ .sa-app .sa-city-interior .sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel],[data-market-guest]){
+  max-height:calc(100% - 14px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y
+ }
+ .sa-app .sa-city-interior .sa-interior-actions>.sa-interior-rail-toggle{display:block;flex-shrink:0;min-height:32px;white-space:normal}
+ .sa-app .sa-city-interior .sa-interior-actions[data-interior-rail-collapsed="true"]{width:max-content;max-width:45%;max-height:calc(100% - 14px)}
+ .sa-app .sa-city-interior .sa-interior-actions[data-interior-rail-collapsed="true"]>:not(.sa-interior-rail-toggle){display:none}
+}
+
+@media (orientation:landscape) and (max-height:440px){
+ .sa-app .sa-city-interior .sa-interior-actions>.sa-interior-rail-toggle{order:-3}
+ .sa-app .sa-city-interior .sa-interior-actions>[data-interior-service]{order:-2}
+ .sa-app .sa-city-interior .sa-interior-actions>[data-market-guest]{order:-1}
+ .sa-app .sa-city-interior [data-market-guest]>.sa-market-guest-heading{order:-2}
+ .sa-app .sa-city-interior [data-market-guest]>button{order:-1}
+ .sa-app .sa-city-interior [data-interior-dialogue]>blockquote{order:1}
+}
