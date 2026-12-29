@@ -462,15 +462,30 @@ try{
     }
     await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();
   };
+  async function reenterIsland(){
+    const island=p.locator('[data-one-block]'),title=p.locator('[data-ob-entry]');
+    const back=island.locator('[data-gamepad-back]');
+    if(width===1200)await back.click();else await back.tap();
+    await island.waitFor({state:'detached'});
+    await title.waitFor({state:'visible'});
+    // Re-enter through the actual title button, wait for the replacement
+    // island scene and its initial fit camera, rather than a possibly stale locator.
+    await click('[data-ob-entry]');
+    await island.waitFor({state:'visible',timeout:15000});
+    await island.locator('[data-ob-map]').waitFor({state:'visible',timeout:15000});
+    await p.waitForFunction(()=>document.querySelector('[data-ob-camera=fit]')?.getAttribute('aria-pressed')==='true');
+  }
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
   if(pactMode){
    await click('[data-ob-select="'+dock+'"]');const before=await saved(p);assert.equal(before.seedContract.completed,1);
    const pactRegion=region;await click('[data-ob-pact-send='+pactRegion+'-koharu]');const pending=await saved(p);assert.equal(pending.orchard.stored,before.orchard.stored-1);assert.equal(pending.coop.stored,before.coop.stored-1);assert.equal(pending.ceramics.stored,before.ceramics.stored-1);assert.equal(pending.stock.grain,before.stock.grain-1);assert.equal(pending.stock.plank,before.stock.plank-1);
    const collect='[data-ob-pact-collect='+pactRegion+']';assert(await p.locator(collect).isDisabled());await p.locator(collect).scrollIntoViewIfNeeded();await shot('pact-pending-'+width+'x'+height,p);
-   await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual((await saved(p)).freightPacts,pending.freightPacts);await click('[data-ob-select="'+dock+'"]');
+   await reenterIsland();assert.deepEqual((await saved(p)).freightPacts,pending.freightPacts);
+   await p.locator('[data-ob-select="'+dock+'"]').waitFor({state:'visible',timeout:15000});await click('[data-ob-select="'+dock+'"]');
+   await p.waitForFunction(cell=>document.querySelector('[data-ob-select="'+cell+'"]')?.getAttribute('aria-pressed')==='true',dock);
    for(let i=0;i<6&&!(await p.locator(collect).isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');
    await click(collect);const end=await saved(p);assert(end.freightPacts[pactRegion].completedAt>=pending.freightPacts[pactRegion].sentAt+6);assert.equal(await p.locator('[data-ob-pact-done='+pactRegion+']').count(),1);
-   await p.locator('[data-ob-pact-done='+pactRegion+']').scrollIntoViewIfNeeded();await shot('pact-complete-'+width+'x'+height,p);await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),end);assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);
+   await p.locator('[data-ob-pact-done='+pactRegion+']').scrollIntoViewIfNeeded();await shot('pact-complete-'+width+'x'+height,p);await reenterIsland();assert.deepEqual(await saved(p),end);assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);
    console.log('PASS three model pacts, actual freight and live UI costs/wait/receipt/restore',width,height,locale);await p.close();continue;
   }
   await click('[data-ob-select="'+studio+'"]');
