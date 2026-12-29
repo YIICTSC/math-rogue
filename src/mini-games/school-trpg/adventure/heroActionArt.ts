@@ -21,7 +21,6 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
  m5:[ground(145,234),ground(112,234),ground(140,234),ground(106,234)],
- m6:[ground(148,239),ground(114,239),ground(143,239),ground(113,239)],
  m4:[ground(139,234),ground(118,233),ground(143,233),ground(117,234)],
  f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
  m3:[ground(133,221),ground(125,222),ground(131,222),ground(123,221)],
@@ -165,52 +164,6 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(136,232),ground(110,232),ground(102,232),ground(95,232)],
     [ground(128,232),ground(147,233),ground(149,232),ground(156,232)],
     [ground(137,232),ground(130,232),ground(122,232),ground(117,232)],
-   ],
-  },
-  hurt:{
-   file:'sprites/frontier-quarter/hero-actions/m5/hurt.webp',
-   sha256:'a34e9bc85493cd799dd4a517c50e68fce05f326859968d4a955db79049836227',
-   cell:256,frames:[34,46,52,38],standingFeet:standing.m5,
-   feet:[
-    [ground(145,232),ground(145,232),ground(145,232),ground(145,232)],
-    [ground(112,232),ground(112,232),ground(112,232),ground(112,232)],
-    [ground(140,232),ground(140,232),ground(140,232),ground(140,232)],
-    [ground(106,232),ground(106,232),ground(106,232),ground(106,232)],
-   ],
-  },
-  down:{
-   file:'sprites/frontier-quarter/hero-actions/m5/down.webp',
-   sha256:'15f5f21776e398a2956d7b648fcef8f1af3c83dd8adbfabd9d4a8a7d7f44b806',
-   cell:256,frames:[38,45,55,75],standingFeet:standing.m5,
-   feet:[
-    [ground(145,232),ground(145,232),ground(145,232),ground(145,232)],
-    [ground(112,232),ground(112,232),ground(112,232),ground(112,232)],
-    [ground(140,232),ground(140,232),ground(140,232),ground(140,232)],
-    [ground(106,232),ground(106,232),ground(106,232),ground(106,232)],
-   ],
-  },
- m6:{
-  strike:{
-   file:'sprites/frontier-quarter/hero-actions/m6/strike.webp',
-   sha256:'b01d4d532d0e3f169939660f6f81d29a5a06f90ebe0a1b7bbc408f747d5d4d20',
-   cell:256,frames:[46,48,71,45],standingFeet:standing.m6,
-   feet:[
-    [ground(148,232),ground(148,232),ground(148,232),ground(148,232)],
-    [ground(114,232),ground(114,232),ground(114,232),ground(114,232)],
-    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
-    [ground(113,232),ground(113,232),ground(113,232),ground(113,232)],
-   ],
-  },
- },
-  cast:{
-   file:'sprites/frontier-quarter/hero-actions/m6/cast.webp',
-   sha256:'0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66',
-   cell:256,frames:[42,44,49,45],standingFeet:standing.m6,
-   feet:[
-    [ground(148,232),ground(148,232),ground(148,232),ground(148,232)],
-    [ground(114,232),ground(114,232),ground(114,232),ground(114,232)],
-    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
-    [ground(113,232),ground(113,232),ground(113,232),ground(113,232)],
    ],
   },
  },
