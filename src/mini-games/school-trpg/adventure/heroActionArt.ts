@@ -16,6 +16,8 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
+ m2:[ground(131,221),ground(128,220),ground(128,220),ground(125,221)],
+ f2:[ground(136,224),ground(135,222),ground(121,222),ground(120,224)],
  f1:[ground(142,216),ground(135,223),ground(124,223),ground(118,216)],
  m1:[ground(140,222),ground(127,222),ground(127,222),ground(116,222)],
 };
@@ -24,6 +26,8 @@ function motion(id:string,action:HeroAction,sha256:string,frames:number[],offset
   feet:offsets.map((row,i)=>row.map((x,j)=>ground(128+(i<2?x:-x),action==='down'&&j>=2?232:222)))};
 }
 export const HERO_ACTION_ATLASES:HeroActionCatalog={
+ m2:{strike:motion('m2','strike','a871c8300f44e9264f3548c14154f1b96490b0b51b28b319d104d5806932456d',[46,48,71,45],[[-4,-23,-31,-4],[8,-9,-22,8],[-8,-9,-22,-8],[-4,-23,-31,-4]])},
+ f2:{strike:motion('f2','strike','b17f2cebe49b3c83b58aa8ec554eafe58bf04fdaf12f0af37865d951c2ca3e09',[46,48,71,45],[[6,0,-2,6],[5,1,-8,5],[5,1,-8,5],[6,0,-2,6]])},
  f1:{
   strike:motion('f1','strike','ed381f8c9c69ff5617fbf0e2e01d0646cc85e5093304df6134b705ffd25e8441',[45,52,72,41],[[4,3,-11,4],[4,3,-11,4],[4,3,-11,4],[4,3,-11,4]]),
   cast:motion('f1','cast','8b83d10403aa2e65bd1f6c3338cc524372057d2ecdfab05aec3be18bf9584d59',[40,42,57,31],[[5,3,-6,5],[5,3,-6,5],[5,3,-6,5],[5,3,-6,5]]),
