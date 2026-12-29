@@ -692,15 +692,25 @@ try {
     assert(battleDimensions.y >= stageDimensions.y - 1 && battleDimensions.y + battleDimensions.height <= stageDimensions.y + stageDimensions.height + 1, 'The board stays wholly within its real battle stage');
     assert(battleDimensions.height >= 100 && battleDimensions.width >= 130, 'The tactical playfield remains large enough to act');
     await checkOnScreen(board.locator('button[data-foe]:not([disabled])').first(), 'Tactical foe target');
-    const pad = view.locator('.sa-quarter-combat-caption .sa-field-pad button');
-    assert.equal(await pad.count(), 4, 'All four direction buttons remain');
+    const pad = view.locator('[data-field-pad="tactical-move"] button');
+    const portrait=viewport.height>=viewport.width;
+    const host=portrait?'.sa-tactical-portrait-pad':'.sa-quarter-combat-caption';
+    await view.locator(host+' [data-field-pad="tactical-move"]').waitFor();
+    assert.equal(await pad.count(), 4, 'Only one set of four direction buttons remains');
     await checkOnScreen(pad, 'Tactical direction pad');
-    const clipped = await pad.evaluateAll(buttons => buttons.some(button => {
-      const control=button.closest('.sa-quarter-combat-caption').getBoundingClientRect();
+    const clipped = await pad.evaluateAll((buttons,host) => buttons.some(button => {
+      const control=button.closest(host).getBoundingClientRect();
       const box=button.getBoundingClientRect();
-      return box.left < control.left - 1 || box.right > control.right + 1 || box.top < control.top - 1 || box.bottom > control.bottom + 1;
-    }));
-    assert(!clipped, 'No tactical direction button is clipped by its rail');
+      const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      return box.left < control.left - 1 || box.right > control.right + 1 || box.top < control.top - 1 || box.bottom > control.bottom + 1 || (hit!==button&&!button.contains(hit));
+    }),host);
+    assert(!clipped, 'No tactical direction button is clipped or obscured');
+    if(portrait){
+      const [direction,dock,moves,quick,log]=await Promise.all([view.locator('[data-field-pad="tactical-move"]').boundingBox(),view.locator('.sa-delve-actions').boundingBox(),view.locator('.sa-tactical-moves').boundingBox(),view.locator('.sa-delve-quick').boundingBox(),view.locator('.sa-feed').boundingBox()]);
+      assert(direction.x<=dock.x+2 && direction.y+direction.height>=dock.y+dock.height-2 && direction.y>=stageDimensions.y+stageDimensions.height-1,'Portrait pad is at the bottom left of the action dock, not inside the battlefield');
+      assert(direction.x+direction.width<=Math.min(moves.x,quick.x)+1&&direction.y+direction.height<=log.y+1,'Portrait pad does not obscure actions or the travel log');
+      console.log('PORTRAIT DIRECTION DOCK',viewport.width,viewport.height,direction,dock);
+    }
     await checkOnScreen(view.locator('.sa-tactical-moves button'), 'Tactical moves');
     await checkOnScreen(view.locator('.sa-delve-tools button'), 'Tactical shortcuts');
     const header = await view.locator('.sa-delve-head').boundingBox();

@@ -444,6 +444,7 @@ export default function DelveView({
     surface ? null : d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
   const manual = Boolean(battle?.tactics);
+  const [portraitPadTarget,setPortraitPadTarget] = useState<HTMLDivElement|null>(null);
   const [quarter,setQuarter] = useState(true);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -600,6 +601,7 @@ export default function DelveView({
             busy={animating}
             showStats={showStats}
             cue={cue}
+            portraitPadTarget={portraitPadTarget}
           />
         ) : battle ? (
           <AutomaticQuarterBattle s={s} floor={floor} t={t} target={target} select={setPicked} cue={cue} showStats={showStats}/>
@@ -692,6 +694,7 @@ export default function DelveView({
             <GuardianTell s={s} t={t} target={target}/>
             <CombatProtection s={s} t={t}/>
             {!manual&&<small className="sa-command-mode">{paused?t(['停止中：技を選択','Paused: choose an action','ていしちゅう：わざを えらぶ']):t(['自動戦闘中：一時停止で操作','Auto combat: pause for direct control','じどうせんとう：いちじていしで そうさ'])}</small>}
+            {manual&&<div className="sa-tactical-portrait-pad" ref={setPortraitPadTarget}/>}
             <TacticalMoves s={s} t={t} target={target} floor={floor} send={send} busy={animating||(!manual&&(!paused||blocked))} />
             <div className="sa-delve-quick">
               {!manual && (

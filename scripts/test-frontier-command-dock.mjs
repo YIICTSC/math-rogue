@@ -102,6 +102,24 @@ try{
   assert(metrics.board.x>=metrics.stage.x-1&&metrics.board.b<=metrics.stage.b+1,'board stays in stage');
   assert(metrics.dock.y>=metrics.stage.b-1||metrics.dock.x>=metrics.stage.x+metrics.stage.w-1,'dock does not cover scene');
   const dock=p.locator('[data-battle-command-dock]');
+  if(manual){
+   const portrait=height>=width,host=portrait?'.sa-tactical-portrait-pad':'.sa-quarter-combat-caption';
+   const pad=p.locator(host+' [data-field-pad="tactical-move"]');await pad.waitFor();
+   assert.equal(await p.locator('[data-field-pad="tactical-move"] button').count(),4,'only one set of direction controls');
+   const padMetrics=await pad.evaluate(pad=>{
+    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height}};
+    const buttons=[...pad.querySelectorAll('button')].map(b=>{const box=rect(b),hit=document.elementFromPoint(box.x+box.w/2,box.y+box.h/2);return {...box,hit:hit===b||b.contains(hit)}});
+    return {pad:rect(pad),buttons,dock:rect(document.querySelector('.sa-delve-actions')),moves:rect(document.querySelector('.sa-tactical-moves')),quick:rect(document.querySelector('.sa-delve-quick'))};
+   });
+   assert(padMetrics.buttons.every(b=>b.hit),'each direction button center stays unobscured');
+   if(portrait){
+    const {pad,dock,moves,quick}=padMetrics;
+    assert(pad.x<=dock.x+2&&pad.b>=dock.b-2&&pad.y>=metrics.stage.b-1,'portrait direction pad occupies the bottom-left action dock');
+    assert(pad.r<=Math.min(moves.x,quick.x)+1,'portrait pad does not overlap the action buttons');
+    assert(padMetrics.buttons.every(b=>b.w>=32&&b.h>=32),'portrait direction buttons are comfortably tappable');
+   }
+   console.log('DIRECTION PAD',width,height,JSON.stringify(padMetrics));
+  }
   assert(await dock.locator('[data-command-target="0"]').isVisible());
   await dock.locator('[data-command-target] img').evaluate(img=>img.decode());
   assert(await dock.locator('[data-command-formation="adaptive"]').isVisible());

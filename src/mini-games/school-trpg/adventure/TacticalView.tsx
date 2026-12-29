@@ -1,6 +1,7 @@
 import {FieldPad} from './FieldPad';
 import {FoeIntentLine} from './FoeIntelView';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Anchor, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, LocateFixed, Activity, Sparkles, Swords, ZoomIn, ZoomOut } from 'lucide-react';
 import { FOES, INTENTS, creatureArt, type Text } from './content';
 import { COMBAT_MOVES, canCombatMove, damageNames, foeIntent, recordFor } from './delve';
@@ -44,6 +45,7 @@ type Props = {
   busy?: boolean;
   showStats: (id: string) => void;
   cue?: BattleCue | null;
+  portraitPadTarget?: HTMLDivElement | null;
 };
 const ATTACKS: readonly CombatMove[] = ['strike', 'spark', 'guard', 'study'];
 const MOVE_LABELS: Partial<Record<CombatMove, Text>> = {
@@ -181,10 +183,19 @@ export function TacticalView({
   busy,
   cue,
   showStats,
+  portraitPadTarget,
 }: Props) {
   const d = s.delve!;
   const battle = d.encounter!;
   const grid = battle.tactics!;
+  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(orientation: portrait)').matches);
+  useEffect(()=>{
+    const mq=window.matchMedia('(orientation: portrait)');
+    const update=()=>setPortrait(mq.matches);
+    update();mq.addEventListener('change',update);
+    return()=>mq.removeEventListener('change',update);
+  },[]);
+  const dockPad=portrait&&!!portraitPadTarget;
   const [overlay,setOverlay]=useState<TacticalOverlay>('strike');
   const [inspected,setInspected]=useState<number|null>(null);
   const forecastFoes=visibleFoeForecast(s,floor);
@@ -224,9 +235,11 @@ export function TacticalView({
     if(mode==='inspect')setInspected(cell);else send({type:'tactical-step',cell});
   };
 
+  const pad=<FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/>;
   return (
     <section
       className="sa-panel sa-tactical"
+      data-pad-docked={dockPad||undefined}
       aria-label={t(['戦術マップ', 'Tactical map', 'せんじゅつ マップ'])}
     >
       <div className="sa-section-row">
@@ -427,7 +440,7 @@ export function TacticalView({
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption"><FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/><div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
+      <div className="sa-quarter-combat-caption">{dockPad?createPortal(pad,portraitPadTarget!):pad}<div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
     </section>
   );
 }
