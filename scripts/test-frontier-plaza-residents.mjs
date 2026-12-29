@@ -26,13 +26,23 @@ window.expected=()=>townDistricts(current).filter(g=>g.id==='square'||g.id==='pa
 render();
 `},bundle:true,write:false,loader:{'.css':'empty'},jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
-try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
  if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{margin:auto;height:100dvh}button{padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main" data-town-view="true"></main></div>'});
  return existsSync(path)?r.fulfill({path}):r.abort();});
  await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addStyleTag({path:dir+'/cityField.css'});await p.addStyleTag({path:dir+'/cityInterior.css'});await p.addScriptTag({content:outputFiles[0].text});
+ const switches=p.locator('.sa-atlas-switch>button');
+ await switches.last().waitFor({state:'visible'});
+ if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/map-before-'+width+'.jpg',type:'jpeg'});}
+ const geometry=await switches.evaluateAll(nodes=>nodes.map(el=>{
+  const b=el.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+  const parent=el.parentElement,style=getComputedStyle(parent),c=parent.getBoundingClientRect();
+  return {label:el.textContent,rect:{x:b.x,y:b.y,w:b.width,h:b.height},hit:el.contains(hit),actual:hit?.outerHTML.slice(0,180),layout:style.display,columns:style.gridTemplateColumns,parent:{x:c.x,y:c.y,w:c.width,h:c.height}};
+ }));
+ console.log('Map header buttons '+width+'×'+height+' '+JSON.stringify(geometry));
+ assert(geometry.every(x=>x.rect.w>=24&&x.rect.h>=24&&x.hit),'Map header buttons must be physically tappable: '+JSON.stringify(geometry));
  await p.locator('[data-enter-trail]').tap();await p.locator('[data-visit-plaza]').tap();
  await p.locator('[data-plaza="square"]').waitFor();
  async function check(){

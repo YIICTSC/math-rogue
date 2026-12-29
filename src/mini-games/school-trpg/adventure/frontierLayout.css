@@ -274,6 +274,10 @@
   scrollbar-gutter: auto;
 }
 .sa-playing .sa-main[data-town-view] {
+  /* The size-contained map cannot establish an intrinsic width. Give the
+     walkable shell its actual available width even in an auto-margin host. */
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
