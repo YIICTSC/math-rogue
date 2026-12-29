@@ -3,6 +3,7 @@ import {quarterHeroFacing,quarterHeroFrame,quarterHeroScreenFacing,type QuarterH
 import {FieldPad} from './FieldPad';
 import {Continent} from './Continent';
 import {CityField} from './CityField';
+import {cityEntryGate} from './cityLayout';
 import {CityInterior} from './CityInterior';
 import {cityVenueState,type CityVenue} from './cityVenueModel';
 import {riverSite,riverOptions,riverTrailHere,RIVER_NAMES} from './riverCrossing';
@@ -251,12 +252,14 @@ export function TownOverview({
   showRoutes,
   showField,
   showResidents,
+  entryDirection=0,
 }: PanelProps & {
   declare: () => void;
   showMap: () => void;
   showRoutes: () => void;
   showField: (view: FieldView) => void;
   showResidents?:()=>void;
+  entryDirection?:number;
 }) {
   const town = townAt(s.location),
     biome = BIOMES[town.biome];
@@ -268,8 +271,10 @@ export function TownOverview({
   const season = seasonAt(s.time);
   const expedition = s.journey.expedition;
   const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | null>(null);
-  const [city,setCity]=useState(false);
-  if(city)return <Plaza key={key} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
+  const [city,setCity]=useState(true);
+  const [entryPos,rememberPos]=useState(()=>cityEntryGate(entryDirection));
+  const [entryFace,rememberFace]=useState<QuarterHeroFacing>(()=>quarterHeroFacing(entryDirection));
+  if(city)return <Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} leave={()=>setCity(false)}/>;
   const ruinTitle = t(biome.ruin);
   return (
     <div className="sa-town-hub">
@@ -546,10 +551,12 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
 
 type PlazaDestination='inn'|'market'|'tourism'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
-function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;direct?:boolean}){
+function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void}){
  const [walking,setWalking]=useState(direct);
- const [pos,setPos]=useState({x:0,y:0});
- const [cityFace,turnCity]=useState<QuarterHeroFacing>(1);
+ const [pos,stand]=useState(entryPos??{x:0,y:0});
+ const [cityFace,faceCity]=useState<QuarterHeroFacing>(entryFace??1);
+ const setPos=(p:{x:number;y:number})=>{stand(p);onPosition?.(p)};
+ const turnCity=(d:QuarterHeroFacing)=>{faceCity(d);onFacing?.(d)};
  const [shop,open]=useState<'inn'|'market'|null>(null);
  const [venue,setVenue]=useState<CityVenue|null>(null);
  const [tourism,showTourism]=useState(false);
@@ -648,12 +655,12 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
   <PeoplePanel key={residentId??(party?'party':'districts')} state={s} send={send} t={t} startDistricts={districts} startParty={party} initialResidentId={residentId??undefined}/>
  </section>;
  return <section data-plaza={shop??'square'} data-plaza-walk={shop?undefined:walking?'city':'square'} className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}>
- <div className="sa-section-row">
+ {(!walking||shop)&&<div className="sa-section-row">
  <strong>{shop==='inn'?inn:shop==='market'?trade:town}</strong>
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
- <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
- </div>
- {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} visit={selectResident}
+ <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
+ </div>}
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} back={leave} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
    shop={id=>{if(cityVenueState(s,id).open){rested(false);setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
  {!shop&&!walking&&<div className="sa-plaza-content">
  <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>
@@ -774,6 +781,7 @@ const TrailTerrainProp=React.memo(function TrailTerrainProp({x,y,decor,opacity}:
 function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void}){
  const [cell,move]=useState(()=>freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell??(event?2:12));
  const [prior,report]=useState<Goods|null>(null);
+ const [trailDetails,showTrailDetails]=useState(false);
  const loot=prior?GOOD_IDS.flatMap(id=>{
    const amount=s.goods[id]-prior[id];
    return amount>0?[t(GOODS[id].name)+' +'+amount]:[];
@@ -882,7 +890,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   if(steps.length&&travelerTrailHere(s))send({type:'leave-traveler'});
   if(steps.length&&shelterTrailHere(s))send({type:'leave-shelter'});
   if(steps.length&&riverTrailHere(s))send({type:'leave-river'});
-  if(steps.length){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false)}
+  if(steps.length){showTrailDetails(false);setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false)}
   if(!guided&&!freight&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&steps.length){
    const d=neighbors(steps.at(-2)??cell).indexOf(i);if(d>=0)turn(quarterHeroFacing(d));move(i);plan([]);
   }else plan(previous=>previous.length===1&&previous[0]===i?previous:steps);
@@ -901,7 +909,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  const canTrailStep=(d:number)=>around[d]>=0&&field.available(around[d])&&!huntTiles.has(around[d]);
  const trailStep=(d:number)=>{if(canTrailStep(d))walkTo(around[d],true);};
  React.useEffect(()=>{
-  const stop=(e:KeyboardEvent)=>{if(e.key==='Escape')plan([])};
+  const stop=(e:KeyboardEvent)=>{if(e.key==='Escape'){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);showTrailDetails(false);plan([])}};
   window.addEventListener('keydown',stop);
   return ()=>window.removeEventListener('keydown',stop);
  },[]);
@@ -909,13 +917,18 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  React.useEffect(()=>{
   const pane=actionPane.current;
   if(!pane||plaza||kitchen||route.length)return;
-  // Opening a context panel or reaching a marked destination must expose
+  if(!trailDetails){
+    if(showLandmark||showEcology||showTraveler||showFreight||showRare||showRouteSurvey||showCache||showShelter){showTrailDetails(true);return;}
+    pane.scrollTop=0;
+    return;
+  }
+  // In the expanded sheet, opening a context panel or reaching a marked destination must expose
   // its action, without scrolling the map/route/step controls out of view.
   const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel]');
   const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
   const target=detail??marker;
-  if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-4;
- },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen]);
+  if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
+ },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen,trailDetails]);
  if(plaza)return <Plaza state={s} send={send} t={t} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -1137,7 +1150,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </div>
  </div>
  <TrailNavigator destinations={guideTarget!==null&&!destinations.some(d=>d.cell===guideTarget)?[...destinations,{cell:guideTarget,name:moveLabel+' '+(grid(guideTarget).x-2)+','+(grid(guideTarget).y-2)}]:destinations} cell={cell} selected={guideTarget} preview={guidePreview} route={route} t={t} select={v=>{plan([]);setGuideTarget(v);if(v!==null)zoom(3)}} walk={v=>{if(scale===3)zoom(1);walkTo(v,true)}} stop={()=>plan([])}/>
- <div ref={actionPane} className="sa-trail-action-pane" data-trail-actions="">
+ <div ref={actionPane} className="sa-trail-action-pane" data-trail-actions="" data-trail-details-expanded={trailDetails||undefined}
+    role={trailDetails?'dialog':undefined} aria-modal={trailDetails||undefined} aria-label={trailDetails?t(['周辺の活動と調査','Nearby activities and survey','しゅうへんの かつどうと ちょうさ']):undefined}>
  <div className="sa-inline sa-trail-quick"><button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
@@ -1147,6 +1161,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
+ <button type="button" data-trail-details-toggle="" aria-expanded={trailDetails} onClick={()=>{if(trailDetails){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);} showTrailDetails(v=>!v)}}>{t(trailDetails?['閉じる','Close','とじる']:['周辺の活動','Activities','しゅうへんの かつどう'])}</button>
  <small>{timeLabel(s.time)}</small>
  {route.length===0&&exits.map((active,i)=>{
   const next=atOffset(s.location,i);
@@ -1306,12 +1321,14 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </section>
 }
 
-export function WorldMap({ state: s, send, t, destination }: PanelProps & {destination?:Address}) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):null;});
+export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void}) {
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':null;});
+  const [pendingArrival,setPendingArrival]=useState<number|null>(null);
   const travel=(dir:number)=>{
     const next=atOffset(s.location,dir);
     if(!send({type:'travel',direction:dir}))return false;
-    if(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0)enterTrail('event');
+    if(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0){setPendingArrival(dir);markPendingTownArrival?.(dir);enterTrail('event');}
+    else if(onTownArrival){setPendingArrival(null);onTownArrival(dir);}
     return true;
   };
   const destinationDistance=destination?.world===s.location.world?Math.abs(destination.x-s.location.x)+Math.abs(destination.y-s.location.y):0;
@@ -1366,16 +1383,17 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
   ).length;
   const [continent,setContinent]=useState(false);
   const [city,setCity]=useState(false);
+  const openCurrentTown=()=>onTownArrival?onTownArrival(0):setCity(true);
   if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
   if(trail)return <Trail key={addressKey(location)} cross={dir=>{
     const next=atOffset(location,dir);
     if(travel(dir)){
       setDetail(null);
-      enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
+      if(!onTownArrival)enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null)}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
   if(continent)return <Continent s={s} t={t} initial={selected} remember={a=>{setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'')}} travel={travel} hours={a=>travelHours(s,a)}
-    city={()=>setCity(true)} explore={()=>enterTrail('manual')} leave={a=>{
+    city={openCurrentTown} explore={()=>enterTrail('manual')} leave={a=>{
       setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'');setContinent(false);
       if(!sameAddress(a,location)){setLocal(false);expand(7)}
     }}/>;
@@ -1489,7 +1507,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
              tip={d=>t(townAt(atOffset(location,d)).name)+' · '+travelHours(s,atOffset(location,d))+'h'}/></div>
       <section className="sa-panel sa-travel-actions" style={{minHeight:0,maxHeight:"100%",overflow:"auto"}}>
         <div className="sa-inline" style={{flexWrap:'wrap'}}>
-          <button type="button" data-map-city="" onClick={()=>setCity(true)}>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+          <button type="button" data-map-city="" onClick={openCurrentTown}>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
         </div>
         <div className="sa-atlas-place">
           <div className="sa-atlas-visit">
@@ -1662,7 +1680,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
                   onClick={() => {
                     if (send({ type: 'gate', world: gate })) {
                       setCode('');
-                      setDetail(null);
+                      setDetail(null);if(onTownArrival)onTownArrival(0);
                     }
                   }}
                 >
@@ -1674,7 +1692,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
                   <button
                     type="button"
                     onClick={() => {
-                      if (send({ type: 'return-home' })) setDetail(null);
+                      if (send({ type: 'return-home' })) {setDetail(null);if(onTownArrival)onTownArrival(0);}
                     }}
                   >
                     <strong>{t(['本拠地へ帰る', 'Return to your home base'])}</strong>
@@ -1688,7 +1706,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
                       type="button"
                       key={world}
                       onClick={() => {
-                        if (send({ type: 'gate', world })) setDetail(null);
+                        if (send({ type: 'gate', world })) {setDetail(null);if(onTownArrival)onTownArrival(0);}
                       }}
                     >
                       <strong>{t(realmName(world))}</strong>

@@ -120,6 +120,19 @@ try{
   if(width<1200)assert(canScroll,'compact action rail not scrollable');
   if(canScroll){await pane.evaluate(e=>e.scrollTop=e.scrollHeight);assert(await pane.evaluate(e=>e.scrollTop>0));}
   assert.deepEqual(await playRects(),rects,'map or controls moved with content rail');
+  await pane.evaluate(e=>e.scrollTop=0);
+  const activityMenu=p.locator('[data-trail-details-toggle]');
+  const entry=await activityMenu.boundingBox(),panel=await pane.boundingBox();
+  assert(entry&&panel&&entry.y>=panel.y&&entry.y+entry.height<=panel.y+panel.height+1,'activity sheet toggle always fits inside compact HUD');
+  await activityMenu.tap();
+  await pane.locator('[data-site-route],[data-site-survey]').first().waitFor();
+  assert.equal(await pane.getAttribute('data-trail-details-expanded'),'true');
+  assert.equal(await pane.getAttribute('aria-modal'),'true');
+  if(shots)await p.screenshot({path:shots+'/trail-activities-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
+  await activityMenu.tap();
+  assert.equal(await pane.getAttribute('aria-modal'),null);
+  assert.deepEqual(await playRects(),rects,'closing the activity sheet restores the field and controls');
+
   const button=p.locator('[data-trail-move]:enabled').first(),heading=Number(await button.getAttribute('data-trail-move'));
   const next=await p.evaluate(d=>window.neighbors(12)[d],heading);
   await button.tap();

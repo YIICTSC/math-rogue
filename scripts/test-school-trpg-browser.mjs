@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -176,6 +177,7 @@ try {
   await click('Journey rules');
   await view.getByRole('radio', { name: /^Return to town/ }).check();
   await click('Begin the adventure');
+  await resumeLegacyFrontierFixture(view);
   const model = await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/world.ts');
   const systems = await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/ruinSystems.ts');
   async function walkInRuin(floor, destination) {
@@ -238,6 +240,8 @@ try {
   assert.match(await riposte.textContent(), /Battle victories 0\/2/);
   assert.equal(await abilities.locator('.sa-mastery > div').count(), 7);
   await closePanel();
+  await view.locator('[data-city-at-gate]').waitFor();assert.equal(await view.locator('.sa-town-hub').count(),0);await snap('town-entrance-desktop');
+  await click('Town activities');
   await snap('town-desktop');
   for (const viewport of smallScreens) {
     await view.setViewportSize(viewport);
@@ -328,20 +332,24 @@ try {
   await view.setViewportSize({ width: 1300, height: 850 });
   await click('Roads and notes');
   await view.getByRole('button', { name: /^East · / }).click();
+  await view.locator('[data-city-field],[data-trail]').first().waitFor();
+  if(await view.locator('[data-trail]').isVisible())await view.locator('[data-leave-trail]').click();
+  await view.locator('[data-city-at-gate="1"]').waitFor();await click('Map');
   await click('Cross into another realm');
   await view.getByLabel('World code', { exact: true }).fill('moon-tide');
   await click('Cross');
   assert.equal((await slot()).location.world, 'moon-tide');
+  await view.locator('[data-city-at-gate="0"]').waitFor();await click('Map');await click('Cross into another realm');
   await view.getByRole('button', { name: /^Return to your home base/ }).click();
   assert.deepEqual((await slot()).location, startTown.location);
-  await closePanel();
+  await view.locator('[data-city-at-gate="0"]').waitFor();
   await click('Journal');
   await view.getByLabel('Personal goal').fill('Open a village kitchen');
   await click('Add goal');
   await click('Mark complete');
   assert.equal((await slot()).goals[0].complete, true);
 
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   await view.getByRole('button', { name: /^Enter the ruins/ }).click();
   await view.locator('.sa-delve-head h1').waitFor();
   await view.locator('.sa-corridor-plane[data-surface=wall]').first().waitFor();
@@ -456,7 +464,7 @@ try {
   assert.equal((await slot()).counters.harvests, 1);
 
   await view.setViewportSize({ width: 390, height: 844 });
-  await view.locator('.sa-town-expedition').click();
+  await click('Town activities');await view.locator('.sa-town-expedition').click();
   const cards = view.getByRole('group', { name: 'Local expeditions' }).getByRole('button');
   assert.equal(await cards.count(), 4);
   await view.waitForFunction(() => [...document.querySelectorAll('.sa-expedition-card img')].every((image) => image.complete && image.naturalWidth > 0));
@@ -519,7 +527,7 @@ try {
   await click('Market');
   const oil = view.locator('.sa-market > div').filter({ hasText: 'Lamp oil' });
   if ((await slot()).goods.lantern < 2) await oil.getByRole('button', { name: /^Buy/ }).click();
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   await click(/^Enter the ruins/);
   const survey = await slot();
   const site = model.addressKey(survey.location);
@@ -555,7 +563,7 @@ try {
   await snap('survey-landscape');
 
   await view.setViewportSize({ width: 390, height: 844 });
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   await click(/^Explore historic sites/);
   await view.waitForFunction(() => {
     const image = document.querySelector('.sa-site-photo');
@@ -594,7 +602,7 @@ try {
   await click('Home');
   await click('Wait eight hours');
   await click('Wait eight hours');
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   await click('Hydration');
   const hydration = view.getByRole('dialog', { name: 'Hydration' });
   await hydration.getByText(/Dehydrated|Thirsty/).waitFor();
@@ -617,7 +625,7 @@ try {
   await click('Town life');
   await click('Market');
   if ((await slot()).goods.lantern < 2) await oil.getByRole('button', { name: /^Buy/ }).click();
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   await click(/^Enter the ruins/);
   const remaining = (await slot()).floors[levelKey].cleared;
   const nextPack = Object.keys(native.features).map(Number).find((cell) => native.features[cell] === 'pack' && !remaining.includes(cell));
@@ -750,6 +758,8 @@ try {
   await jp.getByRole('button', { name: '新しい主人公', exact: true }).tap();
   await jp.getByLabel('名前', { exact: true }).fill('灯里');
   await jp.getByRole('button', { name: 'この主人公で冒険を始める', exact: true }).tap();
+  await resumeLegacyFrontierFixture(jp);
+  await jp.getByRole('button', { name: '町の案内', exact: true }).tap();
   await jp.getByRole('button', { name: '水分補給', exact: true }).tap();
   await jp.getByRole('dialog', { name: '水分補給' }).getByText('井戸で水を飲む', { exact: true }).waitFor();
   await jp.getByRole('button', { name: 'フロンティアの世界での生き方', exact: true }).last().tap();

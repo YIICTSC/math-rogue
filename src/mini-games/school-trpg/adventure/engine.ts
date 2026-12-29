@@ -1,3 +1,4 @@
+import {applyTutorial,observeTutorial,tutorialActive} from './clearingTutorialModel';
 import {applyRiver,riverTrailHere} from './riverCrossing';
 import {applyBardStage} from './bardStage';
 import {exhibitSpecimen,observeMuseumSample} from './specimenMuseum';
@@ -31,10 +32,16 @@ import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
+  if(tutorialActive(state)){
+    if(!state.delve&&action.type!=='tutorial-step'&&action.type!=='tutorial-act')return state;
+    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','declare','use','leave-delve'].includes(action.type))return state;
+  }
   const next = structuredClone(state);
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'tutorial-step':
+    case 'tutorial-act': changed=applyTutorial(next,action);break;
     case 'bard-rehearse':
     case 'bard-show': changed=applyBardStage(next,action);break;
     case 'museum-exhibit': changed=exhibitSpecimen(next,action);break;
@@ -180,6 +187,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   }
   if (!changed) return state;
   if(finishDefeat(next))delete next.regionExpedition;
+  observeTutorial(state,next);
   expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);
   if(state.delve?.surface && state.surfaceTrip && !next.delve)
     delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];

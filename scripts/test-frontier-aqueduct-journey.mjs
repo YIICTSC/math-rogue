@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {assertFrontierRegionLayout} from './assert-frontier-region-layout.mjs';
 import {mkdir,readFile} from 'node:fs/promises';
@@ -66,9 +67,9 @@ try {
   await page.locator('form.sa-create input').first().fill('Rin Aqueduct Explorer');
   await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');await click('Gearwright');await click('Attributes');
   await click('Presence −');await click('Presence −');await click('Insight ＋');await click('Insight ＋');
-  await page.locator('form.sa-create button[type=submit]').click();await btn('Town life').waitFor();
+  await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);await btn('Town life').waitFor();
   const fresh=await save();assert.equal(fresh.character.stats.insight,4);assert.equal(fresh.character.calling,'artisan');assert(fresh.goods.ration>=4&&fresh.goods.ore>=2);assert.equal((await page.evaluate(()=>window.inspectAqueduct(241))).biome,'academy');
-  await click('Explore');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="aqueduct"] button').click();
+  await click('Explore');await click('Town activities');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="aqueduct"] button').click();
   const view=page.locator('.sa-region-view[data-region="aqueduct"]');await view.waitFor();await assertFrontierRegionLayout(page);assert.equal(await view.getAttribute('data-region-size'),'17');assert.equal((await save()).regionExpedition.cell,280);
   const followN=Number(await view.getAttribute('data-region-rendered'));assert(followN<210&&followN>10,'follow culling');await shot('aqueduct-follow');
   await page.locator('[data-region-zoom]').click();const wideN=Number(await view.getAttribute('data-region-rendered'));assert(wideN>followN&&wideN<289);await page.locator('[data-region-zoom]').click();

@@ -1942,3 +1942,10 @@
   .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools {display:flex;flex-wrap:wrap;align-items:center;max-height:62px}
   .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools>small {font-size:10px}
 }
+.sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools{max-height:none;overflow:visible;min-width:0}
+.sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+@media(orientation:landscape) and (max-height:420px){
+ .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools{display:grid;gap:3px;padding:3px}
+ .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools .sa-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,70px),1fr));gap:3px}
+ .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools button{font-size:11px;min-height:30px;padding:3px}
+}

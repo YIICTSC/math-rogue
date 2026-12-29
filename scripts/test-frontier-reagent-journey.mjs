@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -59,7 +60,7 @@ try {
   await page.locator('form.sa-create input').first().fill('Sora the Spell Scholar');
   await click('Background');await click('Relic Scholar');await click('Attributes');
   await click('Presence −');await click('Presence −');await click('Insight ＋');await click('Insight ＋');
-  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();const start=await save();assert.equal(start.character.calling,'scholar');assert.equal(start.character.stats.insight,4);assert.equal(start.gear[0].weapon,'wand');assert.equal(start.revision,0);assert.equal(start.focus,12);
   await page.locator('.sa-hero-parameters').click();const focusStat=page.locator('.sa-parameter-grid div').filter({has:page.getByText('Focus',{exact:true})});assert.equal(await focusStat.locator('dd').innerText(),'12/12');await shot('magic-status');await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();
   await click('Town life');await click(/^Review a lesson/);

@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -60,7 +61,7 @@ try {
   await click('Background');
   await page.locator('form.sa-create select').first().selectOption('forest');
   await click('Field Medic');
-  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();
   const start=await save();assert.equal(start.character.calling,'naturalist');assert.equal(start.character.origin,'forest');assert.equal(start.revision,0);
   assert.equal(start.goods.vegetable,0);assert.equal(Object.keys(start.workshop).length,0);assert.equal(start.goods.seed,2);

@@ -4,6 +4,11 @@ import type {Biome} from './content';
 export type CityTile='road'|'plaza'|'grass'|'water'|'bridge'|'garden'|'foundation'|'tree'|'estate';
 export type CitySite={id:string;point:Point;door:Point;footprint:Point[]};
 export const CITY_EXTENT=12;
+/** A traveller arrives at the gate opposite the direction they walked on the road. */
+export function cityEntryGate(direction:number=0):Point{
+ const gates=[{x:0,y:CITY_EXTENT},{x:-CITY_EXTENT,y:0},{x:0,y:-CITY_EXTENT},{x:CITY_EXTENT,y:0}];
+ return {...gates[direction]??gates[0]};
+}
 export const cityDistance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const same=(a:Point,b:Point)=>a.x===b.x&&a.y===b.y;
 export const CITY_PALETTES:Record<Biome,{land:string;road:string;roof:string;wall:string;water:string;tree:string}>={

@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -57,7 +58,7 @@ try {
   await mount();await btn('New character').waitFor();await shot('title'); await click('New character');
   await page.locator('form.sa-create input').first().fill('Mina the Vanguard');
   await click('Background');await click('Vanguard');
-  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();
   const start=await save();assert.equal(start.character.calling,'vanguard');assert.equal(start.goods.ore,0);assert.equal(start.revision,0);
   await shot('fresh');
@@ -72,7 +73,8 @@ try {
   await challenge.waitFor({state:'hidden'});const learned=await save();assert(learned.inspiration>start.inspiration);
   await click('Map');await click('Roads and notes');await click(/^North · /);
   const travelled=await save();assert.notDeepEqual(travelled.location,start.location);assert(travelled.time>learned.time);
-  if(!await page.locator('[data-trail]').isVisible())await page.locator('[data-enter-trail]').click();
+  await page.locator('[data-trail],[data-city-field]').first().waitFor();
+  if(!await page.locator('[data-trail]').isVisible()){await page.locator('[data-city-at-gate]').waitFor();await click('Map');await page.locator('[data-enter-trail]').click();}
   const trail=page.locator('[data-trail]');await trail.waitFor();
   const from=await trail.getAttribute('data-trail');const move=trail.locator('[data-step][aria-disabled="false"][tabindex="0"]').first();
   await move.press('Enter');await page.waitForFunction(before=>document.querySelector('[data-trail]')?.dataset.trail!==before,from);
@@ -92,7 +94,7 @@ try {
   const item=forged.gear.find(x=>!start.gear.some(y=>y.id===x.id));assert(item);
   await click('Gear');await page.locator('[data-id="'+item.id+'"]').getByRole('button',{name:'Equip',exact:true}).click();
   const equipped=await save();assert.equal(equipped.equipment.weapon,item.id);await shot('equipped');
-  await click('Explore');await click(/^Enter the ruins/);
+  await click('Explore');await click('Town activities');await click(/^Enter the ruins/);
   const ruin=await save();assert(ruin.delve);
   // On quarter view use a legal adjacent step. On corridor view rotate until
   // the forward action is enabled; neither path modifies saved state directly.

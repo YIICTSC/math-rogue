@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -81,7 +82,7 @@ try {
   await page.locator('form.sa-create input').first().fill('Sora the Creature Friend');
   await click('Background');await click('Lantern Envoy');await click('Attributes');
   await click('Insight −');await click('Presence ＋');
-  await page.locator('form.sa-create button[type=submit]').click();
+  await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();const start=await save();assert.equal(start.character.calling,'envoy');assert.equal(start.revision,0);
   await click('Town life');await click(/^Review a lesson/);
   const challenge=page.locator('[data-adventure-problem] .main-challenge-screen');

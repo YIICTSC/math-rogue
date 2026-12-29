@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 /** Frontier soundtrack check from the normal, unlocked minigame entry. */
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
@@ -192,6 +193,7 @@ try {
   assert.equal(await p.evaluate(()=>window.__frontierMedia.filter(r=>r.source.includes('frontier/ace/01-title.')).length),titlePlays);
   await p.getByLabel('名前',{exact:true}).fill('Music proof');
   await click(p,'この主人公で冒険を始める');
+  await resumeLegacyFrontierFixture(p);
   await p.locator('[data-frontier-screen=play]').waitFor();
   await episode(p,'02-explore.ogg');
   await nav(p,'暮らし');
@@ -231,7 +233,7 @@ try {
   await episode(p,'04-camp.ogg');
   await nav(p,'探索');
   await episode(p,'02-explore.ogg');
-  await click(p,/^遺跡へ入る/);
+  await click(p,'町の案内');await click(p,/^遺跡へ入る/);
   await p.locator('.sa-delve[data-mode=explore]').waitFor();
   await episode(p,'02-explore.ogg');
   await click(p,'道具と能力');

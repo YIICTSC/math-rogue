@@ -28,3 +28,5 @@
 .sa-city-guide{position:absolute;right:7px;bottom:7px;width:min(38%,320px);max-height:45%;overflow:auto;overscroll-behavior:contain;background:#163133ed;border:1px solid #8ca99a;border-radius:8px;padding:7px;box-sizing:border-box;pointer-events:auto;z-index:2}
 @media(orientation:portrait), (max-width:700px){.sa-city-guide{width:calc(100% - 160px);max-width:275px}}
 @media(orientation:landscape) and (max-height:540px){.sa-city-controls>.sa-field-pad{--field-key:32px}.sa-city-guide{width:min(42%,280px);max-height:64%;padding:4px}.sa-city-head button{min-height:28px}}
+
+.sa-city-head h1{flex:1;min-width:0;margin:0;font-size:clamp(14px,2.8vw,18px);line-height:1.15}

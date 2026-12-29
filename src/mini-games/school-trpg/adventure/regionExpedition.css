@@ -100,3 +100,29 @@
  .sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-controls{width:min(100%,160px);padding:2px;background:#18252ab5;border-radius:7px}
  .sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Movement and all currently available expedition commands live in the
+   same fixed footer. No swiping a hidden action out of a clipped strip. */
+.sa-region-controls{width:min(100%,350px);max-height:none;grid-template-rows:auto auto;overflow:visible}
+.sa-region-actions{overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sa-region-controls button{min-height:36px;padding:4px 5px;line-height:1.15;text-wrap:balance}
+.sa-region-controls [data-region-return]{min-height:36px}
+@media(orientation:portrait){
+ .sa-region-controls{max-width:245px}
+ .sa-region-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sa-region-controls button{font-size:clamp(10px,3.1vw,13px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-region-controls,.sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-controls{width:min(100%,285px);max-height:none;padding:2px}
+ .sa-region-actions,.sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-actions{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ .sa-region-controls button,.sa-region-controls [data-region-return]{min-height:30px;font-size:11px}
+ .sa-region-view:not([data-region=aqueduct]):not([data-region=canopy]) .sa-region-board{grid-row:stage-start/stage-end}
+ .sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-board{grid-row:stage-start/actions-end}
+}
+/* A compact guided map remains full stage height, but the hero follows in
+   the clear center-left rather than disappearing underneath the command dock. */
+@media(orientation:landscape) and (max-height:440px){
+ .sa-region-view:is([data-region=aqueduct],[data-region=canopy]) .sa-region-board>svg{
+  width:calc(100% - min(36%,200px));justify-self:start;
+ }
+}

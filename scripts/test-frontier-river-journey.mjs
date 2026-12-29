@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -71,7 +72,7 @@ try {
   const wait=async target=>{while((await save()).time<target){const pre=await save();await click('Town life');if(pre.time-pre.lastMealAt>=16){await click('Meals');const meal=btn(/^Get a hot meal at the inn/);if(await meal.isEnabled()){await meal.click();continue;}}await click('Home');if(target-pre.time>=8)await click('Wait eight hours');else await click(/^Rest on a bench/);}};
   await mount();await btn('New character').waitFor();await click('New character');
   await page.locator('form.sa-create input').first().fill('Rin Canopy Ranger');
-  await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');await click('Field Medic');await page.locator('form.sa-create button[type=submit]').click();await btn('Town life').waitFor();
+  await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');await click('Field Medic');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);await btn('Town life').waitFor();
   const initial=await save();assert.equal(initial.revision,0);assert.equal(initial.character.calling,'naturalist');
   if(width===1200){const model=await page.evaluate(()=>window.riverModel());assert.equal(model.maps,169);assert(model.sites>150&&model.quotes===960&&model.actions>200&&model.blocked>200&&Object.values(model.count).every(n=>n>10));console.log('PASS river geography/model',model);}
   const start=await inspect();assert.equal(start.biome,'grove');assert(start.site,'ordinary generated river crossing');assert(!start.site.options[0].ready&&start.site.options[1].ready);

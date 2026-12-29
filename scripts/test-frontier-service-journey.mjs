@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -57,7 +58,7 @@ try {
     if(shots)await page.screenshot({path:shots+'/'+name+'-'+width+'x'+height+'.jpg',type:'jpeg',quality:85});};
   await mount();await btn('New character').waitFor();await click('New character');
   await page.locator('form.sa-create input').first().fill('Akira the Repairer');
-  await click('Background');await click('Gearwright');await page.locator('form.sa-create button[type=submit]').click();
+  await click('Background');await click('Gearwright');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();const start=await save();assert.equal(start.revision,0);assert.equal(start.character.calling,'artisan');assert.equal(start.gear.length,1);
   const meal=btn(/^Get a hot meal at the inn/);
   const town=async()=>{await click('Town life');};

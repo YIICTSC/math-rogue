@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -60,7 +61,7 @@ try {
   await page.locator('form.sa-create input').first().fill('Sora the Traveling Bard');
   await click('Background');await click('Market Bard');await click('Attributes');
   await click('Might −');await click('Insight −');await click('Finesse ＋');await click('Finesse ＋');
-  await page.locator('form.sa-create button[type=submit]').click();await btn('Town life').waitFor();
+  await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);await btn('Town life').waitFor();
   const start=await save();assert.equal(start.character.calling,'bard');assert.equal(start.revision,0);assert.equal(start.journey.bardStage,undefined);assert.equal(start.character.stats.finesse,4);
   const town=async()=>await click('Town life'),stage=page.locator('[data-bard-stage]');
   const work=async()=>{await town();await click('Work');await stage.waitFor();};

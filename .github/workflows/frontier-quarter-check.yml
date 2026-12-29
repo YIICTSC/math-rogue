@@ -383,6 +383,12 @@ jobs:
           echo "::group::node scripts/test-frontier-quarter.mjs"
           node scripts/test-frontier-quarter.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-clearing-tutorial.mjs"
+          node scripts/test-frontier-clearing-tutorial.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-town-entry.mjs"
+          node scripts/test-frontier-town-entry.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-facility-economy.mjs"
           node scripts/test-frontier-facility-economy.mjs
           echo "::endgroup::"

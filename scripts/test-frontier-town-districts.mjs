@@ -43,8 +43,10 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
  if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{margin:auto}button{padding:8px}</style><div class="sa-app sa-playing"><main></main></div>'});
  return existsSync(path)?r.fulfill({path}):r.abort();});
- await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addScriptTag({content:outputFiles[0].text});
+ await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addStyleTag({path:dir+'/cityField.css'});await p.addScriptTag({content:outputFiles[0].text});
 
+ await p.locator('[data-city-at-gate="0"]').waitFor();assert.equal(await p.locator('.sa-town-hub').count(),0);
+ await p.locator('[data-plaza-back]').tap();
  await p.locator('[data-town-visit]').tap();await p.locator('[data-town-districts]').waitFor();
  assert.equal(await p.locator('[data-district-resident]').count(),6);
  assert.equal(await p.locator('[data-town-district^="site-"] [data-district-resident="host"]').count(),1);

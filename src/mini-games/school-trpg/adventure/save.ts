@@ -1,3 +1,4 @@
+import {validTutorial} from './clearingTutorialModel';
 import {validRiverRecord} from './riverCrossing';
 import {validCityLand} from './cityProperty';
 import { validServiceOutcome } from './gearService';
@@ -79,6 +80,7 @@ function validSlot(slot: Adventure) {
   if (
     !slot ||
     slot.version !== ADVENTURE_VERSION ||
+    !validTutorial(slot) ||
     typeof slot.id !== 'string' ||
     !integer(slot.revision) ||
     !validAddress(slot.location) ||

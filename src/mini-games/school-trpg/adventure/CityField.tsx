@@ -1,14 +1,14 @@
 import {CITY_HOME_ID,cityDwelling,cityHomeBuilt,cityLandPrice} from './cityProperty';
 import React,{useMemo,useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
-import {addressKey,atOffset,hourAt,isNight,pointKey,townAt,type Point} from './world';
+import {addressKey,atOffset,DIRECTIONS,hourAt,isNight,pointKey,townAt,type Point} from './world';
 import type {Adventure} from './state';
 import type {Local} from './ui';
 import type {townDistricts} from './TownDistrictView';
 import {QuarterResidentSvg} from './quarterActors';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
-import {CITY_EXTENT,cityDistance,cityLayout,cityRoute} from './cityLayout';
+import {CITY_EXTENT,cityDistance,cityEntryGate,cityLayout,cityRoute} from './cityLayout';
 import {QuarterMaterialDefs} from './QuarterMaterials';
 import {cityPeople,cityVenueState,cityVenueHours,isCityVenue,type CityVenue} from './cityVenueModel';
 import {CityGround,CityBuilding,CityEstatePlot,CityProp,cityHomeFinish,cityDecoration,cityCottage} from './CityArchitecture';
@@ -17,9 +17,9 @@ const base='sprites/frontier-quarter/';
 const gx=(p:Point)=>(p.x-p.y)*36,gy=(p:Point)=>(p.x+p.y)*18;
 const block='M-36 0 0 -18 36 0 0 18Z';
 
-export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn}:{
+export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel}:{
  s:Adventure;t:Local;groups:ReturnType<typeof townDistricts>;visit:(id:string)=>void;
- shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;
+ shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;
 }){
  const [overview,zoom]=useState(false),[destination,pick]=useState('');
  const key=addressKey(s.location),map=useMemo(()=>cityLayout(s.location),[key]);
@@ -35,7 +35,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn}
  const near=cityDistance(nearest.point,pos)<=1;
  const schedule=isCityVenue(nearest.id)?cityVenueState(s,nearest.id):null;
  const roster=cityPeople(s);
- const goal=sites.find(a=>a.id===destination);
+ const gates=[0,1,2,3].map(direction=>{const point=cityEntryGate(direction);return {id:"gate-"+direction,point,door:point,title:t(DIRECTIONS[(direction+2)%4])+t(["門"," gate","もん"]),direction};});
+ const gate=gates.find(g=>cityDistance(g.point,pos)<=1);
+ const destinations=[...sites,...gates];
+ const goal=destinations.find(a=>a.id===destination);
  const route=goal?cityRoute(map,pos,goal.door):[];
  const routeKeys=new Set(route.map(pointKey));
  const tiles=[];
@@ -51,11 +54,13 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn}
  function move(d:number){if(can(d)){turn(quarterHeroFacing(d));setPos(atOffset(pos,d))}}
  const siteAt=new Map(sites.flatMap(site=>site.footprint.map(p=>[pointKey(p),site] as const)));
  const actorTile=new Map(sites.map(site=>[pointKey(site.door),site]));
- return <div data-city-field="" className="sa-city-field">
+ return <div data-city-field="" data-city-at-gate={gate?.direction} className="sa-city-field">
   <header className="sa-city-head">
-   <strong>{t(townAt(s.location).name)} <small>{pos.x}, {pos.y} · {hourAt(s.time)}:00</small></strong>
+   <h1>{t(townAt(s.location).name)} <small>{pos.x}, {pos.y} · {hourAt(s.time)}:00</small></h1>
    <button type="button" onClick={()=>zoom(!overview)} data-city-overview aria-pressed={overview}>{overview?campaign:t(['全景','Overview','ぜんけい'])}</button>
-   <button type="button" onClick={exit}>{t(['広場に戻る','Return to square','ひろばに もどる'])}</button>
+   {(!arrival||cityDistance(pos,{x:0,y:0})<=1)&&<button type="button" data-city-square="" onClick={exit}>{t(['広場へ','Town square','ひろばへ'])}</button>}
+   {gate&&road&&<button type="button" data-city-road-exit="" onClick={road}>{t(['街道へ','Road map','かいどうへ'])}</button>}
+   {back&&<button type="button" data-plaza-back="" onClick={back}>{backLabel}</button>}
   </header>
   <div className="sa-city-stage">
    <svg data-city-biome={map.biome} viewBox={view} preserveAspectRatio={overview?"xMidYMid meet":"xMidYMid slice"} className="sa-city-map" aria-label={campaign} data-city-position={pointKey(pos)}>
@@ -79,6 +84,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn}
       {cottage&&<CityBuilding prefix={prefix} map={map} p={p} site={cottage} night={night}/>}
       {decoration&&<CityProp id={decoration.id} size={decoration.size} offsetX={decoration.x} offsetY={decoration.y}/>}
       {actor?.group?.people.filter(person=>person.available&&roster.some(p=>p.resident.id===person.resident.id&&p.place===actor.id&&!isCityVenue(actor.id))).map((npc,i)=><g key={npc.resident.id} transform={`translate(${i%2?20:-20} ${Math.floor(i/2)*12-4})`} data-city-resident={npc.resident.id}><QuarterResidentSvg role={npc.resident.role} direction={1} carrier={49}/></g>)}
+      {gates.filter(g=>pointKey(g.point)===pointKey(p)).map(g=><g key={g.id} data-city-gate={g.direction} pointerEvents="none"><path d="M-28 4V-64H28V4" fill="none" stroke="#4b3a2e" strokeWidth={12}/><path d="M-28 4V-64H28V4" fill="none" stroke="#c2a374" strokeWidth={7}/><path d="M-35 -64H35" stroke="#765546" strokeWidth={8}/><rect x={-43} y={-86} width={86} height={20} rx={6} fill="#253e3b" stroke="#ffe6b2"/><text y={-72} textAnchor="middle" fontSize={12} fill="#fff4d2">{g.title}</text></g>)}
       {player&&<g><ellipse rx={18} ry={8} fill="#fff1a9" stroke="#29443a" strokeWidth={2}/><svg x={-35} y={-65} width={70} height={70} viewBox={quarterHeroFrame(face)} data-city-hero-face={face} overflow="hidden"><image width={2} height={2} href={assetUrl(base+s.character.portrait+'.webp')}/></svg></g>}
      </g>
     })}
@@ -91,10 +97,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn}
   <div className="sa-city-controls">
    <FieldPad tag="city-step" t={t} can={can} move={move}/>
    <div className="sa-city-guide" aria-live="polite">
-    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide value={destination} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{sites.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+    <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide value={destination} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
     {goal&&<small data-city-route={route.length-1}>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</small>}
-    <div className="sa-city-near"><strong>{nearest.title}</strong>
-    {near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
+    <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
+    {gate?<small data-city-arrival-hint="">{t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
      {nearest.id===CITY_HOME_ID?<button type="button" data-city-land-enter="" className="sa-primary" onClick={home}>{t(owned?['自宅を建築・編集','Build / edit home','いえを つくる']:['土地の利権を見る','View land rights','とちの りけんを みる'])}{!owned&&' · '+cityLandPrice(s)+' G'}</button>:schedule&&isCityVenue(nearest.id)?<>
        <small data-city-hours={schedule.open?'open':'closed'}>{cityVenueHours(s,nearest.id,t)} · {schedule.staff.length+schedule.patrons.length} {t(['人','people','にん'])}</small>
        <button type="button" data-city-enter="" data-city-venue={nearest.id} disabled={!schedule.open} className="sa-primary" onClick={()=>{if(isCityVenue(nearest.id)&&cityVenueState(s,nearest.id).open)shop(nearest.id)}}>{t(['入る','Enter','はいる'])}</button>

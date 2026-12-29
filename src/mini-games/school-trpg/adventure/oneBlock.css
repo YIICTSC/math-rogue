@@ -376,3 +376,22 @@
   .sa-app .ob-workspace .ob-controls nav button {min-height:30px;flex-direction:row;font-size:10px;padding:2px;white-space:normal}
   .sa-app .ob-workspace .ob-defense-actions {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Navigation labels are fixed, not a swipable row, on narrow viewports.
+   The selected tool's catalogue / detailed content retains its own scroll. */
+.sa-app .ob-controls nav{flex:0 0 auto;overflow:visible}
+.sa-app .ob-controls nav button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.12;justify-content:center}
+.sa-app .ob-controls nav button svg{flex-shrink:0}
+.sa-app .ob-controls .ob-control-body .ob-task button{flex-shrink:0}
+@media(orientation:portrait) and (max-width:600px){
+ .sa-app .ob-workspace .ob-controls nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sa-app .ob-workspace .ob-controls nav button{min-height:37px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .ob-workspace .ob-controls nav button{min-height:34px;display:flex;flex-direction:column;gap:2px;font-size:10px;padding:2px;white-space:normal;line-height:1.15}
+ .sa-app .ob-workspace .ob-controls nav button svg{width:11px;height:11px}
+ .sa-app .ob-workspace .ob-controls nav small{font-size:8px}
+ .sa-app .ob-workspace .ob-control-body{padding:3px;gap:3px}
+ .sa-app .ob-workspace .ob-task{padding:4px;gap:3px}
+ .sa-app .ob-defense-actions button{min-height:32px;white-space:normal}
+}

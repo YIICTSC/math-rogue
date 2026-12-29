@@ -191,6 +191,7 @@ export type Adventure = {
   version: typeof ADVENTURE_VERSION;
   id: string;
   revision: number;
+  tutorial?: import('./clearingTutorialModel').TutorialClearing;
   character: Character;
   journey: Journey;
   fieldwork: Fieldwork;
@@ -284,6 +285,7 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | import('./clearingTutorialModel').TutorialAction
   | import('./cityProperty').CityLandAction
   | import('./specimenMuseum').MuseumAction
   | import('./bardStage').StageAction
@@ -427,7 +429,7 @@ export function validCharacter(c: Character) {
   );
 }
 
-export function startAdventure(character: Character, id: string): Adventure | null {
+export function startAdventure(character: Character, id: string, tutorial=false): Adventure | null {
   if (!validCharacter(character)) return null;
   const origin = ORIGINS[character.origin];
   const calling = CALLINGS[character.calling];
@@ -461,6 +463,7 @@ export function startAdventure(character: Character, id: string): Adventure | nu
     version: ADVENTURE_VERSION,
     id,
     revision: 0,
+    ...(tutorial ? {tutorial:{stage:'walk' as const,cell:12,direction:2}} : {}),
     character: { ...character, stats: { ...character.stats }, name: character.name.trim(), world, deathRule: character.runKind === 'wander' ? 'return-town' : character.deathRule },
     journey: newJourney(),
     fieldwork: newFieldwork(),
@@ -603,6 +606,13 @@ export function consumeFieldRecipe(s: Adventure, trigger: MealTrigger) {
 }
 export function finishDefeat(s: Adventure) {
   if (s.hp > 0 || s.fallenAt !== null) return false;
+  if(s.tutorial?.stage==='combat'){
+    // Training defeat is recoverable even for a future permadeath adventure.
+    s.delve=null;delete s.surfaceTrip;s.hp=maxHp(s);s.focus=maxFocus(s);
+    s.fatigue=0;s.frontier.injuries={};s.frontier.conditions={};
+    note(s,['練習中なので広場で立ち上がった。もう一度挑戦しよう。','You recover at the clearing during practice. Try again.','れんしゅう だから たちあがった。もういちど。'],'risk');
+    return true;
+  }
   s.defeats++;
   s.delve = null;
   if (s.character.deathRule === 'permadeath') {

@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {assertFrontierRegionLayout} from './assert-frontier-region-layout.mjs';
 import {mkdir,readFile} from 'node:fs/promises';
@@ -66,10 +67,10 @@ try {
 
   await mount();await btn('New character').waitFor();await click('New character');
   await page.locator('form.sa-create input').first().fill('Rin Canopy Ranger');
-  await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');await click('Field Medic');await page.locator('form.sa-create button[type=submit]').click();await btn('Town life').waitFor();
+  await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');await click('Field Medic');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);await btn('Town life').waitFor();
   const initial=await save(),inspect=target=>page.evaluate(t=>window.inspectCanopy(t),target);
   assert.equal(initial.character.calling,'naturalist');assert(initial.goods.ration>=4);assert.equal((await inspect(170)).biome,'grove');assert.equal((await inspect(170)).weather,2);
-  await click('Explore');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="canopy"] button').click();
+  await click('Explore');await click('Town activities');await page.locator('[data-region-open]').click();await page.locator('dialog[open] .sa-region-departure [data-region="canopy"] button').click();
   const view=page.locator('.sa-region-view[data-region="canopy"]');await view.waitFor();await assertFrontierRegionLayout(page);assert.equal(await view.getAttribute('data-region-size'),'15');assert.equal((await save()).regionExpedition.cell,217);
   const closed=(await inspect(86)).comparison;assert.equal(await view.getAttribute('data-canopy-crossings'),'closed');
   const followN=Number(await view.getAttribute('data-region-rendered'));assert(followN>10&&followN<225);await shot('canopy-follow');

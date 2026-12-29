@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -74,7 +75,9 @@ try {
     await click('Map');
     if(await page.locator('[data-leave-trail]').isVisible())await page.locator('[data-leave-trail]').click();
     await click('Roads and notes');await click(new RegExp('^'+directions[index]+' · '));
+    await page.locator('[data-city-field],[data-trail]').first().waitFor();
     if(await page.locator('[data-leave-trail]').isVisible())await page.locator('[data-leave-trail]').click();
+    await page.locator('[data-city-at-gate='+JSON.stringify(String(index))+']').waitFor();
   };
   const openMarket=async()=>{await click('Town life');await click('Market');};
   const openTrail=async()=>{await click('Map');if(!await page.locator('[data-trail]').isVisible())await page.locator('[data-enter-trail]').click();await page.locator('[data-trail]').waitFor();};
@@ -82,7 +85,7 @@ try {
   await mount();await btn('New character').waitFor();await shot('title');await click('New character');
   await page.locator('form.sa-create input').first().fill('Mina the Courier');
   await click('Background');await page.locator('form.sa-create select').first().selectOption('harbor');
-  await click('Tide Courier');await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await click('Tide Courier');await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();
   const start=await save(),startInfo=await inspect();assert.equal(start.character.calling,'captain');assert.equal(start.character.origin,'harbor');assert.equal(start.revision,0);
   assert.equal(start.goods.fish,4);assert.equal(start.gold,44);assert.equal(start.counters.trades,0);
@@ -114,7 +117,7 @@ try {
   assert.equal(sold.gold,beforeSale.gold+gatheredPrice);assert.equal(sold.counters.trades,beforeSale.counters.trades+1);await shot('sold');
 
   // Carry a commission to an actual adjacent town rather than use a simulated route.
-  await click('Explore');await click(/^Commissions/);
+  await click('Explore');await click('Town activities');await click(/^Commissions/);
   const boardWindow=page.locator('dialog[open]'),order=boardWindow.getByRole('button',{name:'Accept · Carry a sealed letter',exact:true});
   await order.waitFor();const quoted=Number((await order.innerText()).match(/\d+/)[0]);await order.click();
   const accepted=await save(),mission=accepted.mission;assert.equal(mission.kind,'delivery');assert.deepEqual(mission.from,accepted.location);assert.equal(quoted,mission.reward+10);assert.equal(Number(await boardWindow.locator('[data-commission-payout]').getAttribute('data-commission-payout')),quoted);
@@ -123,7 +126,7 @@ try {
   const dir=(await inspect()).directions.findIndex(d=>d.loc.x===mission.target.x&&d.loc.y===mission.target.y);assert(dir>=0);
   const originAddress=accepted.location;await travel(dir);
   const arrived=await save();assert.deepEqual(arrived.location,mission.target);assert(arrived.time>accepted.time);
-  await click('Explore');await click(/^Commissions/);assert.equal(await btn('Collect reward').isEnabled(),true);await btn('Collect reward').click();
+  await click('Explore');await click('Town activities');await click(/^Commissions/);assert.equal(await btn('Collect reward').isEnabled(),true);await btn('Collect reward').click();
   const rewarded=await save();assert.equal(rewarded.gold-arrived.gold,quoted);assert.equal(rewarded.gold,arrived.gold+mission.reward+10);assert.equal(rewarded.counters.contracts,accepted.counters.contracts+1);
   assert.equal(rewarded.mission,null);assert(rewarded.fulfilled.includes(mission.id));await shot('commission-paid');await closeDialog();
   // Ensure merchant has actually crossed a biome, not merely another same-biome town.

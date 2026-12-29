@@ -147,7 +147,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
       }
       return;
     }
-    const slot = startAdventure(character, id);
+    const slot = startAdventure(character, id, true);
     if (slot) open(slot, false);
   }
 

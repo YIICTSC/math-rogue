@@ -1,3 +1,5 @@
+import {TutorialClearing} from './TutorialClearing';
+import {tutorialActive} from './clearingTutorialModel';
 import { JournalLog, useJournalNotifications } from './JournalLog';
 import {RegionExpeditionView} from './RegionExpedition';
 import type {LifeDestination} from './townDaybook';
@@ -623,6 +625,21 @@ export default function AdventurePlay(props: PlayProps) {
     onAnswerResult,
   } = props;
   const [tab, setTab] = useState<Tab>(()=>surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)||riverTrailHere(s)?'map':'town');
+  const [townEntry,setTownEntry]=useState(0);
+  const [townArrivalEpoch,advanceTownArrival]=useState(0);
+  const [pendingTownArrival,setPendingTownArrival]=useState<number|null>(null);
+  const arriveAtTown=(direction:number)=>{setPendingTownArrival(null);setTownEntry(direction);advanceTownArrival(n=>n+1);setTab('town');};
+  // Tutorial is optional saved state; its one-time completion is a new town arrival.
+  const tutorialStage=(s as typeof s&{tutorial?:{stage?:string}}).tutorial?.stage;
+  const previousTutorial=useRef(tutorialStage);
+  useEffect(()=>{if(previousTutorial.current&&previousTutorial.current!=='complete'&&tutorialStage==='complete')arriveAtTown(0);previousTutorial.current=tutorialStage},[tutorialStage]);
+  const previousExpedition=useRef(Boolean(s.regionExpedition));
+  const previousDelve=useRef(Boolean(s.delve||battleCue?.ending));
+  useEffect(()=>{
+    const arrived=previousExpedition.current&&!s.regionExpedition||previousDelve.current&&!s.delve&&!battleCue?.ending;
+    previousExpedition.current=Boolean(s.regionExpedition);previousDelve.current=Boolean(s.delve||battleCue?.ending);
+    if(arrived&&!battleCue?.ending&&s.fallenAt===null&&!surfaceTripHere(s)&&!landmarkTrailHere(s)&&!ecologyTrailHere(s)&&!travelerTrailHere(s)&&!shelterTrailHere(s)&&!riverTrailHere(s))arriveAtTown(pendingTownArrival??0);
+  },[s.regionExpedition,s.delve,s.fallenAt,battleCue?.ending,pendingTownArrival]);
   const [peopleDistricts,setPeopleDistricts]=useState(false);
   const [lifeDestination,setLifeDestination]=useState<LifeDestination>();
   const [mapDestination,setMapDestination]=useState<Address>();
@@ -634,6 +651,7 @@ export default function AdventurePlay(props: PlayProps) {
   const [logOpen, setLogOpen] = useState(false);
   const [stats, setStats] = useState<string | null>(null);
   const ending = battleCue?.ending;
+  const training=tutorialActive(s);
   const fallen = s.fallenAt !== null && !ending;
   const delving = Boolean(s.delve || ending);
   const frontierGuide = tab === 'journal' && journalView === 'frontier';
@@ -670,12 +688,12 @@ export default function AdventurePlay(props: PlayProps) {
   return (
     <>
       <CharacterStatus s={s} t={t} back={back} showStats={() => setStats('hero')} />
-      {!fallen && !delving && !lesson && !s.regionExpedition && (
+      {!fallen && !delving && !lesson && !s.regionExpedition && !training && (
         <nav className="sa-nav" aria-label={t(['冒険メニュー', 'Adventure menu'])}>
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else {if(id==='people')setPeopleDistricts(false);setTab(id);}}}>
+              <button type="button" aria-pressed={tab === id} key={id} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people')setPeopleDistricts(false);setTab(id);}}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -687,9 +705,10 @@ export default function AdventurePlay(props: PlayProps) {
         className="sa-main"
         ref={main}
         data-delve={(delving && !lesson && !fallen) || undefined}
-        data-town-view={(!delving && !lesson && !fallen) || undefined}
+        data-town-view={(!delving && !lesson && !fallen && !training) || undefined}
+        data-tutorial-clearing={training&&!delving||undefined}
       >
-        {!fallen && !lesson && !delving && <FieldStatus s={s} t={t} />}
+        {!fallen && !lesson && !delving && !training && <FieldStatus s={s} t={t} />}
         {saveResult !== 'saved' && (
           <div className="sa-save-error" role="alert">
             <span>{t(SAVE_COPY[saveResult])}</span>
@@ -713,10 +732,13 @@ export default function AdventurePlay(props: PlayProps) {
             showStats={setStats}
             modalOpen={declare || logOpen || stats !== null}
           />
+        ) : training ? (
+          <TutorialClearing s={s} t={t} send={send}/>
         ) : s.regionExpedition ? (
           <RegionExpeditionView s={s} t={t} send={send}/>
         ) : tab === 'town' ? (
           <TownOverview
+            key={addressKey(s.location)+'/'+townArrivalEpoch} entryDirection={townEntry}
             state={s}
             t={t}
             send={send}
@@ -727,7 +749,7 @@ export default function AdventurePlay(props: PlayProps) {
             showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
           />
         ) : tab === 'map' ? (
-          <WorldMap state={s} t={t} send={send} destination={mapDestination}/>
+          <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival}/>
         ) : tab === 'life' ? (
           <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (

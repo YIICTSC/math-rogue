@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -69,7 +70,7 @@ try {
   await mount();await btn('New character').waitFor();await shot('title');await click('New character');
   await page.locator('form.sa-create input').first().fill('Rin the Scholar');
   await click('Background');await page.locator('form.sa-create select').first().selectOption('academy');
-  await click('Relic Scholar');await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await click('Relic Scholar');await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();
   const start=await save();assert.equal(start.character.calling,'scholar');assert.equal(start.character.origin,'academy');assert.equal(start.revision,0);
   await click('Town life');await click(/^Review a lesson/);
@@ -98,7 +99,7 @@ try {
   await click('Title');await mount();await click(/^Continue/);
   assert.deepEqual(await save(),exited);
   // Continue into the real B1 maze, read its history, and apply that knowledge to the mechanism.
-  await click('Explore');
+  await click('Explore');await click('Town activities');
   // The new independent-region entry must not cover the original town actions.
   await page.locator('[data-region-open]').click();
   const regionDialog=page.locator('dialog[open]');await regionDialog.locator('.sa-region-departure').waitFor();
@@ -118,7 +119,7 @@ try {
   await click('Journal');await click('Survey');await page.locator('.sa-history-summary').waitFor();await shot('scholar-journal');
   await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),home);
   // Real full-entry regional departure and movement, with the ordinary field HUD present.
-  await click('Explore');await page.locator('[data-region-open]').click();
+  await click('Explore');await click('Town activities');await page.locator('[data-region-open]').click();
   await page.locator('dialog[open] .sa-region-departure [data-region="desert"] button').click();
   await page.locator('.sa-region-view').waitFor();
   const depart=await save();assert.equal(depart.regionExpedition.kind,'desert');assert.equal(depart.regionExpedition.cell,45);

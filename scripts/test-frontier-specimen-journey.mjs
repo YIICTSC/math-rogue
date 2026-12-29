@@ -1,3 +1,4 @@
+import {resumeLegacyFrontierFixture} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -59,7 +60,7 @@ try {
   await page.locator('form.sa-create input').first().fill('Sora the Field Scholar');
   await click('Background');await click('Relic Scholar');await click('Attributes');
   await click('Presence −');await click('Presence −');await click('Insight ＋');await click('Insight ＋');
-  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();
+  await shot('creator');await page.locator('form.sa-create button[type=submit]').click();await resumeLegacyFrontierFixture(page);
   await btn('Town life').waitFor();const start=await save();assert.equal(start.character.calling,'scholar');assert.equal(start.character.stats.insight,4);assert.equal(start.gear[0].weapon,'wand');assert.equal(start.revision,0);assert.equal(start.focus,12);
   assert.equal(start.journey.museum,undefined);
   await click('Journal');await click('Collections');const museum=page.locator('[data-specimen-museum]');await museum.waitFor();const museumArts=museum.locator('[data-specimen-museum-art] image');assert.equal(await museumArts.count(),2);for(const [i,sprite] of ['cx-000077.webp','cx-000078.webp'].entries()){const art=museumArts.nth(i);assert((await art.getAttribute('href')).endsWith('catalog/codex/'+sprite));await art.evaluate(el=>{const im=new Image();im.src=el.href.baseVal;return im.decode()});}assert.equal(await museum.locator('[data-specimen-found="true"]').count(),0);await museum.scrollIntoViewIfNeeded();await shot('museum-start');

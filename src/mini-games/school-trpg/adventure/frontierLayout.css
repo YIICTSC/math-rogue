@@ -1077,3 +1077,163 @@
 .sa-trail-movement>button.sa-trail-stop{display:none}
 .sa-trail-movement{display:block}
 .sa-trail-movement>small{position:absolute;grid-area:auto;inset:auto auto calc(100% + 3px) 0;min-width:35px;text-align:center}
+
+/* Responsive field HUD: controls must never become a scrollable strip.
+   Readable labels wrap into their own button box and preserve its hit area.
+   Horizontal content lists and details remain independently scrollable. */
+.sa-app :is(.sa-travel-actions,.sa-continent-actions,.sa-city-guide,.sa-trail-guide-controls,.sa-delve-actions,.sa-region-controls,.sa-yard-tools) button {
+ min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;
+}
+.sa-app :is(.sa-travel-actions,.sa-continent-actions,.sa-city-guide,.sa-delve-actions,.sa-region-controls,.sa-yard-tools) button svg {flex-shrink:0}
+.sa-app .sa-travel-screen>.sa-travel-actions,.sa-app .sa-continent-actions{
+ width:min(42%,350px);max-height:none!important;overflow:visible!important;
+}
+.sa-travel-actions>.sa-inline,.sa-continent-actions>.sa-inline{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr));gap:3px;
+}
+.sa-travel-actions>.sa-inline>button,.sa-continent-actions>.sa-inline>button{width:100%;min-width:0}
+.sa-travel-actions .sa-atlas-place{display:grid;gap:4px;min-width:0}
+.sa-continent-actions>div:first-of-type{gap:2px 5px!important;font-size:10px}
+.sa-city-guide{max-height:none;overflow:visible}
+.sa-city-guide label{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.sa-city-guide select{width:100%;min-height:30px}
+.sa-city-near>.sa-inline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:100%;gap:3px}
+.sa-city-near>.sa-inline>:not(button){grid-column:1/-1}
+.sa-city-near>.sa-inline>button:only-of-type{grid-column:1/-1}
+@media(orientation:portrait), (max-width:700px){
+ .sa-app .sa-travel-screen>.sa-travel-actions,.sa-app .sa-continent-actions,.sa-app .sa-city-guide{width:calc(100% - 158px);max-width:285px}
+}
+@media (orientation:landscape) and (max-height:540px){
+ .sa-app .sa-travel-screen>.sa-travel-actions,.sa-app .sa-continent-actions,.sa-app .sa-city-guide{width:min(45%,306px);padding:4px;gap:3px}
+ .sa-app :is(.sa-travel-actions,.sa-continent-actions,.sa-city-guide) button{min-height:31px;padding:3px;line-height:1.1;font-size:11px}
+ .sa-app :is(.sa-travel-actions,.sa-continent-actions,.sa-city-guide) small{font-size:10px;line-height:1.1}
+ .sa-app .sa-continent-actions strong,.sa-app .sa-atlas-visit strong{font-size:12px;line-height:1.2}
+ .sa-app .sa-trail-guide-controls{grid-template-columns:minmax(0,1fr) auto auto;gap:2px}
+ .sa-app .sa-trail-guide-controls :is(select,button){min-height:30px;padding:2px 4px}
+}
+.sa-app .sa-plaza-services{
+ max-height:none;overflow:visible;
+}
+.sa-app .sa-plaza-services button{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;
+}
+.sa-app .sa-interior-actions:not(:has([data-interior-service-panel],[data-interior-profile-panel])){
+ max-height:none;overflow:visible;
+}
+.sa-app .sa-interior-actions button{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;
+}
+.sa-app .sa-interior-actions [data-interior-nearby]{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px
+}
+.sa-app .sa-interior-actions [data-interior-dialogue]{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;
+}
+.sa-app .sa-interior-actions [data-interior-dialogue]>:not(button){grid-column:1/-1}
+.sa-app .sa-interior-actions [data-interior-dialogue]>button:only-of-type{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-plaza-services{width:min(45%,306px)}
+ .sa-app .sa-interior-actions:not(:has([data-interior-service-panel],[data-interior-profile-panel])){width:min(47%,310px);padding:4px;gap:3px}
+ .sa-app :is(.sa-interior-actions,.sa-plaza-services) button{min-height:31px;font-size:11px;padding:3px;line-height:1.1}
+ .sa-app .sa-interior-actions :is(p,small,blockquote){font-size:10px;line-height:1.13}
+ .sa-app .sa-interior-actions [data-interior-dialogue]>strong{font-size:11px;line-height:1.1}
+}
+.sa-app .sa-trail-action-pane .sa-trail-quick{
+ position:sticky;top:0;z-index:2;min-width:0;flex-shrink:0;
+ background:#163133;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+ padding:3px;border:1px solid #68857c;border-radius:6px;
+}
+.sa-app .sa-trail-quick button{min-width:0;min-height:36px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.sa-app .sa-trail-quick small{grid-column:1/-1;margin:0;font-size:10px}
+.sa-app .sa-trail-quick [data-exit-road]{grid-column:1/-1}
+.sa-app .sa-trail-navigator [data-trail-guide-status]{min-height:0;max-height:none;overflow:visible;font-size:11px}
+.sa-app .sa-trail-navigator{height:auto;min-height:0;max-height:none;overflow:visible;bottom:auto}
+@media(orientation:portrait){
+ .sa-app .sa-trail-action-pane{height:49%;max-height:49%;width:calc(100% - 146px)}
+ .sa-app .sa-trail-action-pane .sa-trail-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-trail-action-pane{height:57%;max-height:57%;width:min(47%,350px)}
+ .sa-app .sa-trail-navigator{top:3px;right:8px;max-width:47%;width:min(47%,330px);padding:3px;gap:2px}
+ .sa-app .sa-trail-navigator strong{font-size:10px}
+ .sa-app .sa-trail-navigator [data-trail-guide-status]{font-size:10px;line-height:1.05}
+ .sa-app .sa-trail-quick button{min-height:27px;padding:2px;font-size:10px;line-height:1.1}
+ .sa-app .sa-trail-action-pane .sa-trail-quick{gap:2px;padding:2px}
+}
+/* Plaza presents service and resident choices as a packing grid, not a
+   line of flex items with squeezed labels. */
+.sa-app .sa-plaza-services>.sa-inline{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px
+}
+.sa-app .sa-plaza-services>.sa-inline>button{
+ min-width:0;width:100%;min-height:32px;padding:3px;white-space:normal;overflow-wrap:anywhere
+}
+.sa-app .sa-plaza-services>:is(.sa-section-row,p){margin:0;gap:3px}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-plaza-services>.sa-inline{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sa-app .sa-plaza-services>.sa-inline>button{min-height:31px;font-size:10px}
+ .sa-app .sa-plaza-services>.sa-section-row{padding:3px!important}
+ .sa-app .sa-plaza-services>.sa-section-row strong,.sa-app .sa-plaza-services>.sa-hint{font-size:10px;line-height:1.15}
+}
+/* Never cover the field's permanent return button with the route navigator.
+   Reserve its measured two-line guide height above the command rail. */
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-trail-navigator{top:34px;right:8px}
+ .sa-app .sa-trail-action-pane{height:calc(100% - 91px);max-height:none;min-height:57px}
+}
+/* Explicit one-tap detailed activity sheet. The compact field always has
+   its direct commands and a labelled route to all contextual operations.
+   The expanded panel is the only long-form reader, not a narrow HUD strip. */
+.sa-app .sa-trail-action-pane[data-trail-details-expanded=true]{
+ position:absolute;inset:6px;z-index:10;width:auto;height:auto;
+ min-height:0;max-height:none;max-width:none;
+ padding:7px;box-shadow:0 0 0 5px #0d2025b0;overflow:auto;
+}
+.sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-quick{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));
+ top:0;
+}
+.sa-app .sa-trail-action-pane .sa-trail-quick [data-trail-details-toggle]{
+ color:#fff2c9;border-color:#a9bc9e;background:#3b5749;font-weight:700;
+}
+.sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-quick [data-trail-details-toggle]{
+ background:#76583c;border-color:#efd0a1;
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-trail-action-pane .sa-trail-quick>[data-task]{grid-column:auto}
+ .sa-app .sa-trail-action-pane .sa-trail-quick small{grid-column:auto}
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* World map's exploration entry must remain tappable even when the map
+   occupies the compact shell after returning from a local trail. */
+@media(orientation:landscape) and (max-height:440px){
+ .sa-travel-screen>.sa-map-board{position:relative}
+ .sa-travel-screen>.sa-map-board>.sa-section-row{
+  position:relative;z-index:3;max-width:54%;gap:3px;justify-content:flex-start;
+ }
+ .sa-travel-screen>.sa-map-board .sa-atlas-switch{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;min-width:0;width:100%;
+ }
+ .sa-app .sa-travel-screen>.sa-map-board .sa-atlas-switch button{min-height:30px;font-size:10px;line-height:1.1;padding:2px;white-space:normal}
+}
+/* In a short field the 'Activities' entry belongs on the same first row
+   as harvest, never below a long translated harvest label. */
+@media(orientation:landscape) and (max-height:540px){
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-task]{grid-area:1/1}
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-trail-details-toggle]{grid-area:1/2}
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-visit-plaza]{grid-area:2/1}
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-visit-kitchen]{grid-area:2/2}
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick small{display:none}
+}
+/* The compact view is not a user-scrollable action list. Context panels
+   have their own explicit expanded sheet, which alone scrolls long content.
+   Keep underlying context reachable by script accessibility/focus navigation. */
+.sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]){
+ overflow:hidden;touch-action:manipulation;scrollbar-gutter:auto;
+}
+.sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick{
+ position:relative;top:auto;
+}

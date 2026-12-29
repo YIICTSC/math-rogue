@@ -1,0 +1,14 @@
+.sa-app .sa-tutorial-clearing{display:grid;grid-template-rows:minmax(0,1fr) auto;flex:1;height:100%;min-height:0;width:100%;max-width:none;gap:5px;padding:3px max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:hidden}
+.sa-app.sa-playing .sa-main[data-tutorial-clearing]{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;scrollbar-gutter:auto}
+.sa-tutorial-board{min-height:0;min-width:0;border:1px solid #668c70;border-radius:10px;overflow:hidden;position:relative;background:#5b7947;background-image:radial-gradient(ellipse at center,#78965a44,transparent 65%),repeating-linear-gradient(34deg,#334c2920 0 1px,transparent 1px 17px)}
+.sa-tutorial-board svg{width:100%;height:100%;display:block}
+.sa-app .sa-tutorial-caption{width:max-content;max-width:calc(100% - 14px);position:absolute;top:7px;left:7px;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;background:#183a34e8;color:#f8e7b7;font-size:13px}
+.sa-tutorial-caption b,.sa-tutorial-caption span{white-space:nowrap;flex:none}
+.sa-app .sa-tutorial-caption progress{width:50px;max-width:50px;height:7px;flex:none}
+.sa-tutorial-hud{display:flex;align-items:end;gap:6px;justify-content:space-between;min-width:0}
+.sa-tutorial-hud .sa-field-pad{--field-key:clamp(32px,9vw,48px)}
+.sa-tutorial-hud .sa-field-pad button{background:linear-gradient(145deg,#42605b,#223a3e);border:1px solid #8fae9e;border-radius:10px;color:#f5ead1}
+.sa-tutorial-instruction{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;align-self:stretch;min-width:0;flex:1;align-content:start;max-width:520px;background:#193336;border:1px solid #55746b;border-radius:8px;padding:5px;overflow:hidden;min-height:0;font-size:12px}
+.sa-tutorial-instruction p{line-height:1.35;overflow-wrap:anywhere;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sa-tutorial-instruction button{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:36px}
+@media(orientation:landscape) and (max-height:420px){.sa-tutorial-hud .sa-field-pad{--field-key:32px}.sa-tutorial-instruction{font-size:10px;gap:2px;padding:4px;max-height:88px}.sa-tutorial-instruction button{min-height:30px;font-size:11px;padding:3px}.sa-tutorial-caption{font-size:11px;padding:3px 5px}}
