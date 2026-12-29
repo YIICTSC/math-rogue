@@ -1,3 +1,4 @@
+import {applyRegionalStory} from './regionalStories';
 import {applyOutpost} from './roadsideOutposts';
 import {enrollApprenticeship,observeApprenticeship} from './callingApprenticeship';
 import {applyCompanionTravel,observeCompanionTravel} from './companionTravel';
@@ -39,7 +40,7 @@ import { finishDefeat, note, type Action, type Adventure } from './state';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
-  if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost')return state;
+  if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
   if(tutorialActive(state)){
     if(!state.delve&&action.type!=='tutorial-step'&&action.type!=='tutorial-act')return state;
@@ -50,6 +51,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   let changed: boolean;
   switch (action.type) {
     case 'road-outpost': changed=applyOutpost(next,action);break;
+    case 'regional-story': changed=applyRegionalStory(next,action);break;
     case 'calling-apprentice': changed=enrollApprenticeship(next,action.revision);break;
     case 'tutorial-step':
     case 'tutorial-act': changed=applyTutorial(next,action);break;
