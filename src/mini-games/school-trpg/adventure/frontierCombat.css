@@ -853,10 +853,10 @@
  }
  .sa-delve[data-mode='tactical'] .sa-tactical > :is(.sa-section-row,.sa-quarter-control-strip,p) {grid-column:1/-1}
  .sa-delve[data-mode='tactical'] .sa-tactical > .sa-quarter-control-strip {
-  flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; align-items:center;
+  flex-wrap:wrap; justify-content:center; overflow-x:visible; align-items:center;
  }
- .sa-delve[data-mode='tactical'] .sa-quarter-control-strip > * {flex-shrink:0}
- .sa-delve[data-mode='tactical'] .sa-quarter-control-strip .sa-quarter-camera {flex-wrap:nowrap}
+ .sa-delve[data-mode='tactical'] .sa-quarter-control-strip > * {min-width:0;max-width:100%}
+ .sa-delve[data-mode='tactical'] .sa-quarter-control-strip .sa-quarter-camera {flex-wrap:wrap}
  .sa-delve[data-mode='tactical'] .sa-quarter-board-slot {grid-column:1;min-height:88px}
  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption:has(.sa-field-pad) {
   grid-column:2;display:flex; flex-direction:column; align-items:center;
