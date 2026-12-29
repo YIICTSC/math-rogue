@@ -131,13 +131,27 @@ try{
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
   }
   const catalog=await p.evaluate(id=>window.catalog[id],portrait);
+  const tapFrozen=async(control)=>{
+    assert(await control.isEnabled(),'real control available');
+    await control.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
+    const rect=await control.boundingBox();assert(rect,'control geometry');
+    assert(await control.evaluate((el,r)=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),rect),'real frozen control receives pointer');
+    await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+  };
   const reset=async(reduced=false)=>{
     await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
     await p.evaluate(id=>window.reset(false,false,id),portrait);
-    await p.getByRole('button',{name:'Confront',exact:true}).tap();
-    await board.waitFor();
-    await p.getByRole('button',{name:'Pause',exact:true}).tap();
-    await p.getByRole('button',{name:'Resume combat',exact:true}).waitFor();
+    // The actual auto-combat interval is 850 ms. Freeze time before
+    // confrontation to prevent slow CI from executing a hidden first turn
+    // while the real pause button mounts. Both commands remain genuine taps.
+    const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();
+    await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+100));
+    await tapFrozen(confront);
+    await until(()=>board.isVisible(),'actual battle mounted');
+    await tapFrozen(p.getByRole('button',{name:'Pause',exact:true}));
+    await until(()=>p.getByRole('button',{name:'Resume combat',exact:true}).isVisible(),'actual pause committed');
+    assert.equal(await p.evaluate(()=>window.combatState().turn),1,'no unattended auto turn before fixture commands');
+    await p.clock.resume();
     await until(()=>p.evaluate(({id,files,missing})=>files.every(([action,a])=>missing&&action==='strike'||window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4)),{id:portrait,files:Object.entries(catalog),missing}),'real production atlas native decode');
     await hero.waitFor();
   };
