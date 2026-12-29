@@ -116,7 +116,10 @@ try{
     assert(!result.pageOverflow,'page has no horizontal spill');
     assert(result.map.w>=result.layout.w-2&&result.map.h>=result.layout.h-2,'full field viewport');
     assert(result.pad.x<=result.map.x+12&&result.pad.bottom>=result.map.bottom-12,'pad bottom-left fixed');
-    assert(result.hud.bottom<=result.map.bottom&&result.hud.x>=result.pad.right-1,'HUD stays on right side, not over pad');
+    const above=viewport.width<=359&&viewport.height>viewport.width&&tag.startsWith('services');
+    assert(result.hud.bottom<=result.map.bottom,'HUD inside field');
+    if(above){assert(result.hud.bottom<=result.pad.y-4&&result.hud.w>=result.map.w*.88,'narrow detailed HUD above pad and wide enough to read')}
+    else assert(result.hud.x>=result.pad.right-1,'ordinary HUD stays on right, not over pad');
     if(viewport.height>viewport.width){
      assert(result.topGap>=-2&&result.topGap<=Math.max(55,result.map.h*.12),'portrait room starts naturally near top');
      assert(result.heroVisible&&!result.overlapHero,'portrait walking hero visible outside HUD');

@@ -35,7 +35,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
   if(!map||!pad||!hud)return;
   const portrait=window.matchMedia('(orientation: portrait)'),shortLandscape=window.matchMedia('(orientation: landscape) and (max-height:440px)');
   const update=()=>{
-   const m=map.getBoundingClientRect(),d=pad.getBoundingClientRect(),u=hud.getBoundingClientRect();
+   const m=map.getBoundingClientRect(),d=pad.getBoundingClientRect();hud.style.setProperty('--interior-pad-height',d.height+'px');const u=hud.getBoundingClientRect();
    if(shortLandscape.matches){setCamera(shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left));return}
    if(!portrait.matches){
     // Desktop keeps the original framing until an interaction actually
@@ -77,7 +77,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
   return ()=>clearTimeout(timer);
  },[path,position,s.time]);
  useEffect(()=>{if(!canService)reveal(false)},[canService]);
- useEffect(()=>{if(!showServices)return;const frame=requestAnimationFrame(()=>{const hud=hudRef.current,panel=hud?.querySelector<HTMLElement>('[data-interior-service-panel]');if(hud&&panel)hud.scrollTop+=panel.getBoundingClientRect().top-hud.getBoundingClientRect().top;});return ()=>cancelAnimationFrame(frame)},[showServices]);
+ useEffect(()=>{if(!showServices)return;const frame=requestAnimationFrame(()=>{const hud=hudRef.current,panel=hud?.querySelector<HTMLElement>('[data-interior-service-panel]');if(hud&&panel){const close=hud.querySelector<HTMLElement>('[data-interior-detail-close]');const inset=close&&close.getClientRects().length?close.getBoundingClientRect().height+4:0;hud.scrollTop+=panel.getBoundingClientRect().top-hud.getBoundingClientRect().top-inset;}});return ()=>cancelAnimationFrame(frame)},[showServices]);
  // A room schedule can change while talking. Don't move the actor into a
  // visitor's tile; vacate to the nearest passable neighbor if required.
  useEffect(()=>{if(!layout.can(position)){
@@ -138,6 +138,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
     <div ref={padRef} className="sa-interior-pad"><FieldPad t={t} tag="interior-step" can={d=>layout.can(interiorNeighbor(position,d))} move={step}/></div>
    </div>
    <aside ref={hudRef} className="sa-interior-actions" data-interior-rail-collapsed={railCollapsed}>
+     {(canService&&showServices&&services||showProfile&&profile)&&<button type="button" data-interior-detail-close className="sa-interior-detail-close" onClick={()=>{reveal(false);viewProfile(false);if(hudRef.current)hudRef.current.scrollTop=0}}>{t(['詳細を閉じる','Close details','くわしくみるのを とじる'])}</button>}
      <button type="button" className="sa-interior-rail-toggle" data-interior-rail-toggle="" aria-expanded={!railCollapsed} onClick={()=>collapseRail(v=>!v)}>{railCollapsed?t(['操作を表示','Show actions','そうさを みる']):t(['盤面を広く','Expand room','へやを ひろく'])}</button>
      <div className="sa-interior-location"><small>{t(['現在地','Position','いまの ばしょ'])} {position%INTERIOR_WIDTH+1},{Math.floor(position/INTERIOR_WIDTH)+1}</small>
       {schedule.open&&targetCell!==undefined&&!atDesk&&<button type="button" data-interior-guide="" onClick={()=>walk(targetCell)}>{t(['店員のそばへ','Walk to counter','みせの ひとの そばへ'])}</button>}

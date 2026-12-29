@@ -59,20 +59,33 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
- for(const [width,height,x,y,lang,role,h] of [[390,844,0,0,0,'smith',9],[844,390,1,0,2,'grower',8],[568,320,-1,0,1,'keeper',152],[1200,850,0,-1,0,'reader',22]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
+ for(const [width,height,x,y,lang,role,h] of [[320,568,0,0,0,'smith',9],[390,844,0,0,0,'smith',9],[844,390,1,0,2,'grower',8],[568,320,-1,0,1,'keeper',152],[1200,850,0,-1,0,'reader',22]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200,reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000);
   await p.goto(url);await p.evaluate(args=>window.reset(...args),[x,y,h,lang,role==='keeper']);
-  if(width===390){const m=await p.evaluate(()=>window.model());assert.equal(m.count,1008);assert.equal(m.biomes.length,6);console.log('PASS all city service/schedule/route models',m)}
+  if(width===320){const m=await p.evaluate(()=>window.model());assert.equal(m.count,1008);assert.equal(m.biomes.length,6);console.log('PASS all city service/schedule/route models',m)}
   const read=()=>p.evaluate(()=>window.data());
   const tap=async selector=>{const b=typeof selector==='string'?p.locator(selector):selector;await b.scrollIntoViewIfNeeded();if(width<1200)await b.tap();else await b.click()};
-  const screen=async name=>{assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);const panel=p.locator('[data-interior-service-panel]');if(await panel.count())assert(await panel.evaluate(n=>n.scrollWidth<=n.clientWidth+1),name+' service panel overflow');if(shots)await p.screenshot({type:'jpeg',quality:86,path:shots+'/'+name+'-'+width+'x'+height+'.jpg'})};
+  const screen=async name=>{
+   if(width===320||width===568){
+    await p.evaluate(()=>new Promise(r=>{let n=0;const loop=()=>++n>=4?r():requestAnimationFrame(loop);requestAnimationFrame(loop)}));
+    const q=await p.evaluate(()=>{
+     const m=document.querySelector('.sa-interior-map')??document.querySelector('.sa-city-map'),pad=document.querySelector('.sa-interior-pad .sa-field-pad,.sa-city-controls .sa-field-pad'),hud=document.querySelector('.sa-interior-actions,.sa-city-guide'),hero=document.querySelector('[data-interior-hero-face],[data-city-hero-face]'),actor=document.querySelector('[data-interior-staff=true]');
+     const rect=n=>n?.getBoundingClientRect(),[a,b,c,d,e]=[m,pad,hud,hero,actor].map(rect),inter=(x,y)=>x&&y&&x.left<y.right-1&&x.right>y.left+1&&x.top<y.bottom-1&&x.bottom>y.top+1;
+     const hit=n=>{const r=rect(n),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {w:r.width,h:r.height,hit:!!at&&n.contains(at)}};
+     const button=document.querySelector('[data-interior-detail-close]');
+     return {screen:[innerWidth,innerHeight],mapWidth:a.width,pad:{x:b.x,y:b.y,bottom:b.bottom,w:b.width},hud:{x:c.x,y:c.y,bottom:c.bottom,w:c.width},overlap:!!(inter(d,b)||inter(d,c)||inter(e,b)||inter(e,c)||inter(b,c)),buttons:[...pad.querySelectorAll('button')].map(hit),details:!!document.querySelector('[data-interior-service-panel],[data-interior-profile-panel]'),close:button?.getClientRects().length?hit(button):null,scroll:[hud.clientWidth,hud.scrollWidth,hud.clientHeight,hud.scrollHeight]};
+    });
+    console.log('small screen services',name,JSON.stringify(q));assert(!q.overlap,name+' walking actor or pad covered');assert(q.buttons.every(b=>b.hit&&b.w>=29&&b.h>=29),name+' touch centers');
+    if(q.details&&q.screen[0]===320){assert(q.hud.w>=q.mapWidth*.88&&q.hud.bottom<=q.pad.y-4,name+' expanded dock position');assert(q.close?.hit&&q.close.h>=29,name+' close details target');assert(q.scroll[0]===q.scroll[1],name+' horizontal HUD overflow')}
+   }
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);const panel=p.locator('[data-interior-service-panel]');if(await panel.count())assert(await panel.evaluate(n=>n.scrollWidth<=n.clientWidth+1),name+' service panel overflow');if(shots)await p.screenshot({type:'jpeg',quality:86,path:shots+'/'+name+'-'+width+'x'+height+'.jpg'})};
   const position=()=>p.locator('[data-city-position]').getAttribute('data-city-position');
   const entry=async(id)=>{
    const [cx,cy]=(await position()).split(',').map(Number),path=await p.evaluate(([x,y,id])=>window.route({x,y},id),[cx,cy,id]);assert(path.length);
    if(id.startsWith('site-'))assert((await p.locator('[data-city-guide] option[value="'+id+'"]').innerText()).includes(' · '));
    await p.locator('[data-city-guide]').selectOption(id);
    for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await tap('[data-city-step="'+d+'"]');await p.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor()}
-   const door=await position();assert(await p.locator('[data-city-enter]').isEnabled());await tap('[data-city-enter]');
+   const door=await position();if(width===320||width===568)await screen('door-'+id);assert(await p.locator('[data-city-enter]').isEnabled());await tap('[data-city-enter]');
    await p.locator('[data-city-interior="'+id+'"]').waitFor();if(id.startsWith('site-'))assert.equal(await p.locator('[data-interior-service-name]').count(),1);assert.equal(await p.locator('[data-city-interior]').getAttribute('data-interior-position'),'58');assert.equal(await p.locator('[data-interior-service]').count(),0);
    await tap('[data-interior-guide]');await p.locator('[data-interior-service]').waitFor();
    return door;
@@ -86,6 +99,9 @@ try{
   if(role==='smith'){
    await tap('[data-exchange-open]');const sample=p.locator('[data-exchange-sample="tonic"]');assert(await sample.isEnabled());
    const b=await read();await tap(sample);const a=await read();assert.equal(a.goods.herb,b.goods.herb-2);assert(a.journey.artisanExchange.tonic);await screen('artisan-sample');
+   if(width===320){const same=await read();await p.setViewportSize({width:568,height:320});await screen('workshop-rotated-landscape');assert.deepEqual(await read(),same);await p.setViewportSize({width:320,height:568});await screen('workshop-rotated-portrait');assert.deepEqual(await read(),same);
+    await tap('[data-interior-detail-close]');assert.equal(await p.locator('[data-interior-service-panel]').count(),0);await screen('workshop-folded');assert.deepEqual(await read(),same);await tap('[data-interior-service]');await panel.waitFor();await screen('workshop-expanded');}
+
   }else if(role==='grower'){
    const b=await read();await tap('[data-city-activity="work"]');const a=await read();
    assert.equal(a.counters.jobs,b.counters.jobs+1);assert(a.gold>b.gold);await screen('grower-wage');

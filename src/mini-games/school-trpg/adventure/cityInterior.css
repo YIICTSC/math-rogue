@@ -118,3 +118,24 @@
 .sa-interior-actions [data-city-service="smith"] .sa-workshop-filters{grid-column:1;flex-wrap:wrap}
 .sa-interior-actions [data-city-service="smith"] .sa-workshop-footer{flex-wrap:wrap}
 .sa-interior-actions [data-city-service="smith"] .sa-workshop-heading img{max-width:25%;height:auto}
+
+/* A 320 px portrait counter was only 130 px wide: its 31 recipe rows
+   stretched almost 9,000 px. Open details as a wide, scrollable dock above
+   the actual left-hand pad; ordinary dialogue and all larger screens keep
+   the previous right-hand rail. The measured camera fits the clear top. */
+.sa-app .sa-city-interior .sa-interior-detail-close{display:none}
+@media(orientation:portrait) and (max-width:359px){
+ .sa-app .sa-city-interior .sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel]){
+  left:7px;right:7px;width:auto;max-width:none;
+  bottom:calc(var(--interior-pad-height,91px) + 14px);
+  max-height:min(38%,max(84px,calc(100% - var(--interior-pad-height,91px) - 120px)));
+  overflow-x:hidden;overflow-y:auto;
+ }
+ .sa-app .sa-city-interior .sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel])>.sa-interior-detail-close{
+  display:block;position:sticky;top:0;z-index:4;flex:0 0 auto;min-height:30px;
+  background:#244844;white-space:normal;
+ }
+ .sa-app .sa-city-interior .sa-interior-actions [data-city-service="smith"] .sa-workshop-filters label{
+  min-height:32px;display:flex;align-items:center;gap:5px;flex:1 1 auto;
+ }
+}

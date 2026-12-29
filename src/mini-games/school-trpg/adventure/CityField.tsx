@@ -1,5 +1,5 @@
 import {CITY_HOME_ID,cityDwelling,cityHomeBuilt,cityLandPrice} from './cityProperty';
-import React,{useMemo,useState} from 'react';
+import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {addressKey,atOffset,DIRECTIONS,hourAt,isNight,pointKey,townAt,type Point} from './world';
 import type {Adventure} from './state';
@@ -23,6 +23,33 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;initialDestination?:string;
 }){
  const [overview,zoom]=useState(false),[destination,pick]=useState(initialDestination??'');
+ const mapRef=useRef<SVGSVGElement>(null),guideRef=useRef<HTMLDivElement>(null),controlsRef=useRef<HTMLDivElement>(null);
+ const [safeShift,shift]=useState(0);
+ // The normal camera stays unchanged. On the smallest portrait, an expanded
+ // district/entry guide can cover the lower half of the large player sprite.
+ // Measure its actual bound (including atlas overhang) and move the camera
+ // only as far up as needed; never alter logical coordinates or projection size.
+ useLayoutEffect(()=>{
+  const map=mapRef.current,guide=guideRef.current,pad=controlsRef.current?.querySelector('.sa-field-pad');
+  if(!map||!guide||!pad)return;
+  const media=window.matchMedia('(orientation: portrait) and (max-width:359px)');
+  const measure=()=>{
+   if(overview||!media.matches){shift(0);return}
+   const sprite=map.querySelector('[data-city-hero-face]'),matrix=map.getScreenCTM();
+   if(!sprite||!matrix||matrix.d<=0)return;
+   const r=sprite.getBoundingClientRect(),m=map.getBoundingClientRect();
+   const applied=(map.viewBox.baseVal.y-(gy(pos)-225))*matrix.d;
+   // Recover the original projected sprite bounds from the shifted viewBox
+   // so resize/translation cannot oscillate between covered and clear.
+   const obstacles=[guide,pad].map(e=>e.getBoundingClientRect()).filter(b=>r.left<b.right+5&&r.right>b.left-5);
+   const limit=Math.min(m.bottom-5,...obstacles.map(b=>b.top-6));
+   const pixels=Math.min(Math.max(0,r.bottom+applied-limit),Math.max(0,r.top+applied-m.top-6));
+   const next=pixels/matrix.d;shift(old=>Math.abs(old-next)<.15?old:next);
+  };
+  measure();const observer=new ResizeObserver(measure);observer.observe(map);observer.observe(guide);observer.observe(pad);
+  media.addEventListener('change',measure);return ()=>{observer.disconnect();media.removeEventListener('change',measure)};
+ },[pos.x,pos.y,overview,destination,s.time]);
+
  const key=addressKey(s.location),map=useMemo(()=>cityLayout(s.location),[key]);
  const {tile,can:passable}=map,night=isNight(s.time);
  const prefix='city-'+React.useId().replace(/[^a-z0-9-]/gi,'');
@@ -55,7 +82,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  }
  tiles.sort((a,b)=>a.v-b.v);
  const campaign=t(['市街を歩く','Walk the city','まちを あるく']);
- const view=overview?'-900 -554 1800 1080':[gx(pos)-342,gy(pos)-225,684,420].join(' ');
+ const view=overview?'-900 -554 1800 1080':[gx(pos)-342,gy(pos)-225+safeShift,684,420].join(' ');
  function can(d:number){return passable(atOffset(pos,d))}
  function move(d:number){if(can(d)){turn(quarterHeroFacing(d));setPos(atOffset(pos,d))}}
  const labels:CityMapLabel[]=destinations.map(a=>{
@@ -73,7 +100,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
    {back&&<button type="button" data-plaza-back="" onClick={back}>{backLabel}</button>}
   </header>
   <div className="sa-city-stage">
-   <svg data-city-biome={map.biome} viewBox={view} preserveAspectRatio={overview?"xMidYMid meet":"xMidYMid slice"} className="sa-city-map" aria-label={campaign} data-city-position={pointKey(pos)}>
+   <svg ref={mapRef} data-city-biome={map.biome} viewBox={view} preserveAspectRatio={overview?"xMidYMid meet":"xMidYMid slice"} className="sa-city-map" aria-label={campaign} data-city-position={pointKey(pos)}>
     <QuarterMaterialDefs prefix={prefix}/>
     <defs><linearGradient id="city-sky" x2="0" y2="1"><stop stopColor={night?'#193345':'#315965'}/><stop offset="1" stopColor={night?'#10252b':'#527b72'}/></linearGradient></defs>
     <rect x={-1600} y={-1000} width={3200} height={2000} fill="url(#city-sky)"/>
@@ -102,9 +129,9 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
    </svg>
    <CityMapLabels labels={labels} view={view} overview={overview}/>
   </div>
-  <div className="sa-city-controls">
+  <div ref={controlsRef} className="sa-city-controls">
    <FieldPad tag="city-step" t={t} can={can} move={move}/>
-   <div className="sa-city-guide" aria-live="polite">
+   <div ref={guideRef} className="sa-city-guide" aria-live="polite">
     <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} title={goal?.title} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id}>{a.title}{'service' in a&&a.service?' · '+a.service:''}</option>)}</select></label>
     {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>

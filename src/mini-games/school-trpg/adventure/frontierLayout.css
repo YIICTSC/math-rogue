@@ -1406,3 +1406,15 @@
 @media(orientation:portrait) and (max-width:460px),(orientation:landscape) and (max-height:540px){
  .sa-app .sa-trail-navigator [data-trail-guide-name]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+/* At 320 px the field rail is only about 150 px wide. Keep the entry
+   to the full activity sheet and the current companion landmark on whole
+   rows, ahead of optional actions that can fill the compact rail. */
+@media(orientation:portrait) and (max-width:359px){
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-trail-details-toggle]{
+  grid-column:1/-1;grid-row:1;min-height:32px;overflow-wrap:normal
+ }
+ .sa-app .sa-trail-action-pane:not([data-trail-details-expanded=true]) .sa-trail-quick [data-companion-landmark-shortcut]{
+  grid-column:1/-1;grid-row:2;min-height:32px;overflow-wrap:anywhere
+ }
+}

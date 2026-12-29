@@ -80,7 +80,7 @@ window.market=()=>({door:cityLayout(s.location).sites.find(v=>v.id==='market').d
 `},bundle:true,write:false,jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
-try{for(const [width,height,x,y,lit,lang] of [[568,320,0,0,false,1],[390,844,-1,0,true,0],[844,390,1,0,false,2],[1200,850,0,-1,true,0]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
+try{for(const [width,height,x,y,lit,lang] of [[320,568,0,0,false,0],[568,320,0,0,false,1],[390,844,-1,0,true,0],[844,390,1,0,false,2],[1200,850,0,-1,true,0]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});p.setDefaultTimeout(30000);
  await p.route('**/*',r=>{const file='public'+new URL(r.request().url()).pathname;return file==='public/'?r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}main{height:100dvh;overflow:auto;padding:8px;box-sizing:border-box}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'}):existsSync(file)?r.fulfill({path:file}):r.abort()});
  await p.goto('http://local.test/');for(const css of ['adventure','frontierLayout','townPlaza','frontierCombat','frontierParameters','cityField','cityInterior'])await p.addStyleTag({path:dir+'/'+css+'.css'});await p.addScriptTag({content:outputFiles[0].text});

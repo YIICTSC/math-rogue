@@ -712,6 +712,9 @@ jobs:
           echo "::group::node scripts/test-frontier-city-lesson.mjs"
           check_regression node scripts/test-frontier-city-lesson.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-mobile-walk.mjs"
+          check_regression node scripts/test-frontier-mobile-walk.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-dining-circle.mjs"
           check_regression node scripts/test-frontier-dining-circle.mjs
           echo "::endgroup::"
