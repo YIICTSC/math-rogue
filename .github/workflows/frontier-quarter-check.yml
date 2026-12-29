@@ -700,6 +700,9 @@ jobs:
           echo "::group::node scripts/test-frontier-market-guest-art.mjs"
           check_regression node scripts/test-frontier-market-guest-art.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-interior-camera.mjs"
+          check_regression node scripts/test-frontier-interior-camera.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-river-journey.mjs"
           check_regression node scripts/test-frontier-river-journey.mjs
           echo "::endgroup::"

@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,Clock,MessageCircle,ShoppingBag} from 'lucide-react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {GOODS,RESIDENT_ROLES} from './content';
@@ -11,9 +11,12 @@ import {QuarterResidentSvg} from './quarterActors';
 import {CityProp} from './CityArchitecture';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
+import {INTERIOR_VIEW_BOX,portraitInteriorViewBox} from './interiorCamera';
 import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
+
+const interiorTileX=(cell:number)=>290+40*(cell%INTERIOR_WIDTH-Math.floor(cell/INTERIOR_WIDTH));
 
 export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adventure;t:Local;send:Send;id:CityVenue;direct:boolean;exit:()=>void;services:React.ReactNode;profile?:(person:string)=>React.ReactNode}){
  const layout=cityInteriorLayout(s,id),schedule=cityVenueState(s,id);
@@ -23,6 +26,25 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  const nearby=layout.actors.filter(a=>interiorDistance(a.cell,position)<=1);
  const atDesk=schedule.open&&nearby.some(a=>a.staff);
  const selectedActor=actor??nearby.find(a=>a.staff)??nearby[0];
+ const mapRef=useRef<SVGSVGElement>(null),padRef=useRef<HTMLDivElement>(null),hudRef=useRef<HTMLElement>(null);
+ const [camera,setCamera]=useState(INTERIOR_VIEW_BOX);
+ const selectedCell=selectedActor?.cell;
+ useLayoutEffect(()=>{
+  const map=mapRef.current,pad=padRef.current,hud=hudRef.current;
+  if(!map||!pad||!hud)return;
+  const portrait=window.matchMedia('(orientation: portrait)');
+  const update=()=>{
+   if(!portrait.matches){setCamera(INTERIOR_VIEW_BOX);return}
+   const m=map.getBoundingClientRect();
+   // Both dynamic HUDs live in the two bottom corners. Measure their actual
+   // top edge (including wrapping, locale, and the currently open services).
+   const safeHeight=Math.min(pad.getBoundingClientRect().top,hud.getBoundingClientRect().top)-m.top;
+   setCamera(portraitInteriorViewBox(map.clientWidth,map.clientHeight,safeHeight,interiorTileX(position),selectedCell===undefined?undefined:interiorTileX(selectedCell)));
+  };
+  update();const observer=new ResizeObserver(update);observer.observe(map);observer.observe(pad);observer.observe(hud);
+  portrait.addEventListener('change',update);window.addEventListener('resize',update);
+  return ()=>{observer.disconnect();portrait.removeEventListener('change',update);window.removeEventListener('resize',update)};
+ },[position,selectedCell]);
  function step(d:number){
   follow([]);const next=interiorNeighbor(position,d);
   if(!layout.can(next))return;
@@ -49,7 +71,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
   stand(d===undefined?INTERIOR_ENTRY:interiorNeighbor(position,d));follow([]);choose(null);viewProfile(false);
  }},[s.time,position]);
  const uid='interior-'+React.useId().replace(/[^a-z0-9-]/gi,'');
- const coords=(cell:number)=>({x:290+40*(cell%INTERIOR_WIDTH-Math.floor(cell/INTERIOR_WIDTH)),y:92+20*(cell%INTERIOR_WIDTH+Math.floor(cell/INTERIOR_WIDTH))});
+ const coords=(cell:number)=>({x:interiorTileX(cell),y:92+20*(cell%INTERIOR_WIDTH+Math.floor(cell/INTERIOR_WIDTH))});
  const cells=Array.from({length:INTERIOR_WIDTH*INTERIOR_HEIGHT},(_,i)=>i).sort((a,b)=>coords(a).y-coords(b).y);
  const at=(cell:number)=>{const p=coords(cell);return 'translate('+p.x+' '+p.y+')'};
  const title=t(cityVenueTitle(s,id)),day=dayAt(s.time);
@@ -69,7 +91,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
   <header><strong>{title} <small>{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
   <div className="sa-interior-layout">
    <div className="sa-interior-field">
-    <svg data-room={id} data-position={position} viewBox="5 0 660 430" className="sa-interior-map" aria-label={title}>
+    <svg data-room={id} data-position={position} ref={mapRef} viewBox={camera} className="sa-interior-map" aria-label={title}>
      <QuarterMaterialDefs prefix={uid}/>
      <g opacity={.96}>
       {cells.map(i=><g key={i} transform={at(i)}>
@@ -93,9 +115,9 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
       </g>;
      })}
     </svg>
-    <div className="sa-interior-pad"><FieldPad t={t} tag="interior-step" can={d=>layout.can(interiorNeighbor(position,d))} move={step}/></div>
+    <div ref={padRef} className="sa-interior-pad"><FieldPad t={t} tag="interior-step" can={d=>layout.can(interiorNeighbor(position,d))} move={step}/></div>
    </div>
-   <aside className="sa-interior-actions">
+   <aside ref={hudRef} className="sa-interior-actions">
      <div className="sa-interior-location"><small>{t(['現在地','Position','いまの ばしょ'])} {position%INTERIOR_WIDTH+1},{Math.floor(position/INTERIOR_WIDTH)+1}</small>
       {schedule.open&&targetCell!==undefined&&!atDesk&&<button type="button" data-interior-guide="" onClick={()=>walk(targetCell)}>{t(['店員のそばへ','Walk to counter','みせの ひとの そばへ'])}</button>}
      </div>

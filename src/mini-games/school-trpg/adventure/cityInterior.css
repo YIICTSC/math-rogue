@@ -65,3 +65,24 @@
 .sa-market-guest-heading{display:flex;align-items:center;gap:5px;min-width:0}
 .sa-market-guest-heading svg{flex:none;display:block}
 .sa-market-guest-heading strong{min-width:0;overflow-wrap:anywhere}
+
+
+/* Portrait keeps the viewport full size, but the camera uses the upper area
+   unobscured by both bottom-corner controls. Long shop/visitor/profile text
+   scrolls inside the action rail; it may not expand into the play area. */
+@media (orientation:portrait) {
+ .sa-app .sa-city-interior .sa-interior-actions,
+ .sa-app .sa-city-interior .sa-interior-actions:has([data-market-guest],[data-interior-service-panel],[data-interior-profile-panel]) {
+  max-height:46%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;
+ }
+ .sa-app .sa-city-interior .sa-interior-actions>*{flex-shrink:0}
+ .sa-app .sa-city-interior .sa-interior-actions button{flex-shrink:0;min-height:32px;white-space:normal;overflow-wrap:anywhere}
+ /* Keep the interaction before long biography/dialogue text on narrow
+    screens. The two action buttons retain their semantic/keyboard order. */
+ .sa-app .sa-city-interior [data-market-guest]>.sa-market-guest-heading{order:-2}
+ .sa-app .sa-city-interior [data-market-guest]>button{order:-1}
+ .sa-app .sa-city-interior [data-interior-dialogue]>blockquote{order:1}
+}
+@media(orientation:portrait) and (max-width:359px){
+ .sa-app .sa-city-interior .sa-market-guest-heading>svg{width:36px;height:42px}
+}
