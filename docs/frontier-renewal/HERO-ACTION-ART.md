@@ -92,3 +92,14 @@
 | m3 | hurt | 433dde084055a965c0297b8e20ac0fe95938eded349ce79494e1d49dd803b684 | e181a874aaf584ef2cfd46930dce8c36af2d3d32766d64eb5bd15b7933a1243f |
 | f3 | down | b5e7a71483f7be352dfd9d05373d2567110b418dc07ed2a7581f8827843f382c | 1927fd92a08deafac180cfaf6ac3f21951fd9b61e956c7277fc0546a7809f965 |
 | m3 | down | d46e86d69a11dc4a269dda1b2a64435126f52899c1cf665fa3dee71a50f390a8 | 8b28a0fafd403a580c75ac302cbe15b35847689d070e2a8c8e97e1a21fa97548 |
+
+
+## 第三十五弾：f4・m4通常攻撃
+
+- ImageGenで既存f4（楽師）・m4（星術学者）の立ち絵・歩行を個別照合し、4方向×4コマの通常攻撃を新規制作。楽器／星図書の構え→発動→戻りを保ち、透明背景・足元・セル境界を検品した。
+- 可逆WebPを `public/sprites/frontier-quarter/hero-actions/{f4,m4}/strike.webp` に登録。原画は配布フォルダへ置かず、SHAを記録する。
+
+| 人物 | 動作 | 原画PNG SHA256 | 可逆WebP SHA256 |
+|---|---|---|---|
+| f4 | strike | 生成PNGは作業環境で保管 | 8906f53faec196f5ccf55922a68cb6569ae062d93be581badb084ca05f9c77fb |
+| m4 | strike | 生成PNGは作業環境で保管 | 5e0caf7f275c75bad3ed1fee087c9b571702e446059889ba847775cb3998a2dd |

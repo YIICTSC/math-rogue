@@ -74,6 +74,12 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   hurt:motion('m1','hurt','e3e5b11b93b2c6814c4d5b5e58538c9ebb2273de462acdab546b888b02475f56',[27,61,49,39],[[4,7,6,3],[4,7,6,3],[4,7,6,3],[4,7,6,3]]),
   down:motion('m1','down','593a4ca49b86139dc4fde224111dfeb79c971b6775838464b072408db5840eb0',[55,52,60,105],[[4,4,0,0],[4,4,0,0],[4,4,0,0],[4,4,0,0]]),
  },
+  f4:{
+    strike:motion('f4','strike','8906f53faec196f5ccf55922a68cb6569ae062d93be581badb084ca05f9c77fb',[46,48,71,45],[[3,1,-5,3],[3,1,-5,3],[3,1,-5,3],[3,1,-5,3]]),
+  },
+  m4:{
+    strike:motion('m4','strike','5e0caf7f275c75bad3ed1fee087c9b571702e446059889ba847775cb3998a2dd',[46,48,71,45],[[1,-2,-6,1],[1,-2,-6,1],[1,-2,-6,1],[1,-2,-6,1]]),
+  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
 const validPortrait=(id:string)=>/^[fm](?:[1-9]|1\d|20)$/.test(id);
