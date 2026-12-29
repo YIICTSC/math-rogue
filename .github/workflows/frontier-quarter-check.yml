@@ -472,6 +472,9 @@ jobs:
           echo "::group::node scripts/test-frontier-town-entry.mjs"
           check_regression node scripts/test-frontier-town-entry.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-fresh-town-journey.mjs"
+          check_regression node scripts/test-frontier-fresh-town-journey.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-facility-economy.mjs"
           check_regression node scripts/test-frontier-facility-economy.mjs
           echo "::endgroup::"

@@ -29,3 +29,29 @@
 .sa-interior-location{display:grid;gap:4px}
 @media(orientation:portrait), (max-width:700px){.sa-interior-actions{width:calc(100% - 160px);max-width:310px}.sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel]){width:calc(100% - 160px);max-height:80%}}
 @media(orientation:landscape) and (max-height:540px){.sa-interior-actions{width:min(42%,320px);max-height:65%}.sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel]){width:min(52%,440px);max-height:95%}}
+
+/* Narrow portrait: residents' descriptions must not push the primary
+   counter actions above the screen. Details can scroll inside the panel. */
+@media (orientation:portrait) and (max-width:359px) {
+ .sa-app .sa-city-interior .sa-interior-actions{
+  max-height:92%;overflow:auto;padding:4px;gap:3px;line-height:1.15
+ }
+ .sa-app .sa-city-interior .sa-interior-actions :is(p,small,strong,blockquote){font-size:11px;line-height:1.14}
+ .sa-app .sa-city-interior .sa-interior-actions button{font-size:11px;min-height:30px;padding:3px;line-height:1.15}
+ .sa-app .sa-city-interior .sa-interior-actions [data-interior-dialogue]{padding:3px;gap:2px}
+ .sa-app .sa-city-interior .sa-interior-actions>small:last-child{display:none}
+}
+
+/* In short landscape the counter rail fits the field, not the entire
+   viewport. Keep its primary service button at the top of the visible
+   rail while optional dialogue and profile details can scroll beneath. */
+@media (orientation:landscape) and (max-height:440px) {
+ .sa-app .sa-city-interior .sa-interior-actions{
+  max-height:100%;overflow:auto
+ }
+ .sa-app .sa-city-interior .sa-interior-actions>*{flex-shrink:0}
+ .sa-app .sa-city-interior .sa-interior-actions>[data-interior-service]{
+  position:sticky;top:0;z-index:2
+ }
+ .sa-app .sa-city-interior .sa-interior-actions>small:last-child{display:none}
+}

@@ -44,3 +44,28 @@
  .sa-city-near button{min-height:27px;padding:3px 5px;font-size:12px}
  .sa-city-near .sa-inline{gap:3px}
 }
+
+/* A fresh arrival includes three town actions on the narrowest phones.
+   Keep the town title on its own row: flex-shrinking it to one character
+   per line would consume the whole field and hide every walkable tile. */
+@media (orientation:portrait) and (max-width:359px) {
+ .sa-app .sa-city-head h1{flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:normal}
+ .sa-app .sa-city-head>button{flex:1 1 0;min-width:0;min-height:30px;padding:3px;font-size:11px;line-height:1.1;white-space:normal}
+}
+@media (orientation:portrait) and (max-width:359px) {
+ .sa-app .sa-city-field .sa-city-guide{max-height:none;overflow:visible;padding:4px;gap:3px}
+ .sa-city-guide label{display:grid;gap:2px;font-size:11px}
+ .sa-city-guide select{width:100%;min-height:30px;font-size:12px}
+ .sa-city-near,.sa-city-guide>small{font-size:11px;line-height:1.15}
+ .sa-app .sa-city-guide button{min-height:30px;padding:3px;font-size:11px;line-height:1.15}
+}
+
+/* Wider phone landscape can still have very little vertical space after
+   the character/status HUD. The actual Enter command must stay in view. */
+@media (orientation:landscape) and (max-height:440px) and (min-width:741px) {
+ .sa-app .sa-city-field .sa-city-guide{max-height:100%;overflow:auto;padding:4px;gap:3px}
+ .sa-city-guide label{display:grid;gap:2px;font-size:11px}
+ .sa-city-guide select{width:100%;min-height:30px;font-size:12px}
+ .sa-city-near,.sa-city-guide>small{font-size:11px;line-height:1.15}
+ .sa-app .sa-city-guide button{min-height:30px;padding:3px;font-size:11px;line-height:1.15}
+}
