@@ -687,10 +687,20 @@ try {
     await view.setViewportSize(viewport);
     await checkViewport();
     await checkOnScreen(board, 'Tactical board');
-    const battleDimensions = await board.boundingBox();
-    console.log('TACTICAL BOARD', viewport.width, viewport.height, battleDimensions);
+    const [battleDimensions, stageDimensions] = await Promise.all([board.boundingBox(), view.locator('.sa-delve-view').boundingBox()]);
+    console.log('TACTICAL BOARD', viewport.width, viewport.height, battleDimensions, 'STAGE', stageDimensions);
+    assert(battleDimensions.y >= stageDimensions.y - 1 && battleDimensions.y + battleDimensions.height <= stageDimensions.y + stageDimensions.height + 1, 'The board stays wholly within its real battle stage');
     assert(battleDimensions.height >= 100 && battleDimensions.width >= 130, 'The tactical playfield remains large enough to act');
     await checkOnScreen(board.locator('button[data-foe]:not([disabled])').first(), 'Tactical foe target');
+    const pad = view.locator('.sa-quarter-combat-caption .sa-field-pad button');
+    assert.equal(await pad.count(), 4, 'All four direction buttons remain');
+    await checkOnScreen(pad, 'Tactical direction pad');
+    const clipped = await pad.evaluateAll(buttons => buttons.some(button => {
+      const control=button.closest('.sa-quarter-combat-caption').getBoundingClientRect();
+      const box=button.getBoundingClientRect();
+      return box.left < control.left - 1 || box.right > control.right + 1 || box.top < control.top - 1 || box.bottom > control.bottom + 1;
+    }));
+    assert(!clipped, 'No tactical direction button is clipped by its rail');
     await checkOnScreen(view.locator('.sa-tactical-moves button'), 'Tactical moves');
     await checkOnScreen(view.locator('.sa-delve-tools button'), 'Tactical shortcuts');
     const header = await view.locator('.sa-delve-head').boundingBox();

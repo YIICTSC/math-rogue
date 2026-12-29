@@ -878,7 +878,7 @@
    so a real projected board cannot collapse to an empty grid track. */
 @media (orientation:portrait) and (max-width:359px) {
   .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
-    grid-template-columns: minmax(78px,27%) minmax(0,1fr);
+    grid-template-columns: minmax(87px,29%) minmax(0,1fr);
     grid-template-rows: auto auto minmax(100px,1fr);
     overflow-y:auto;
     overscroll-behavior:contain;
@@ -915,7 +915,7 @@
   }
   .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
     padding:3px;gap:2px;
-    grid-template-columns:minmax(78px,27%) minmax(0,1fr);
+    grid-template-columns:minmax(94px,30%) minmax(0,1fr);
   }
   .sa-delve[data-mode='tactical'] .sa-tactical > .sa-quarter-control-strip {
     gap:2px;padding:0;
