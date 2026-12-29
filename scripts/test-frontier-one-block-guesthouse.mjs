@@ -12,7 +12,7 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
-import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,BAKERY_LICENSE,BAKERY_ORDERS,bakeryConditions,bakerySoldToday,canBuildOven,residentBakeryOven,bakeryStaffedToday,mealGuests,mealPrepaid,mealServedToday,canBuildCanteen,FIXTURE_COST,canBuildCeramics,provisionCapacity,ceramicSoldToday,ceramicStartedToday,stockLimit as stockLimitForTest,innRegions} from '${dir}/oneBlockState';
+import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,BAKERY_LICENSE,BAKERY_ORDERS,bakeryConditions,bakerySoldToday,canBuildOven,residentBakeryOven,bakeryStaffedToday,mealGuests,mealPrepaid,mealServedToday,canBuildCanteen,FIXTURE_COST,canBuildCeramics,provisionCapacity,ceramicSoldToday,ceramicStartedToday,stockLimit as stockLimitForTest,innRegions,freightHours,freightPactCompleted} from '${dir}/oneBlockState';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
 import {edgeAt,edgeKey,roomForBed,hasHome,connectedArchitecture,islandNear} from '${dir}/oneBlockArchitecture';
 import {marketKey,regionalOffer,residentRequest,requestKey} from '${dir}/oneBlockMarket';
@@ -258,7 +258,52 @@ function batch(s){
  assert(step(after,{type:'ceramics-collect'})===after,'cannot collect twice');
  return after;
 }
-window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contractMode=false)=>{
+function preparePact(s){
+ const dock=site(s,'dock'),studio=site(s,'ceramics'),orchard=site(s,'orchard'),coop=site(s,'coop');
+ if(!s.market.known.includes('alpine'))s=surveyTrip(s,0,'alpine');
+ const water=()=>{if(s.cistern.stored)return;if(s.cistern.readyAt===undefined){s=waitFor(s,p=>p.cistern.lastDay!==islandDay(p));s=approach(s,studio);s=go(s,{type:'cistern-start'});}s=waitFor(s,p=>p.time>=p.cistern.readyAt);s=approach(s,studio);s=go(s,{type:'cistern-collect'});};
+ for(let i=0;i<80&&(s.stock.wood<14||s.stock.stone<10||s.stock.soil<5||s.stock.grain<10||s.stock.seed<2);i++)s=gather(s);
+ s=approach(s,'1,0');while(s.stock.plank<6)s=go(s,{type:'make-planks'});
+ while(s.coop.stored<3){water();s=waitFor(s,p=>p.coop.lastDay!==islandDay(p));s=approach(s,coop);s=go(s,{type:'coop-feed'});s=waitFor(s,p=>p.time>=p.coop.readyAt);s=go(s,{type:'coop-collect'});}
+ while(s.orchard.stored<3){water();s=waitFor(s,p=>p.orchard.lastDay!==islandDay(p));s=approach(s,orchard);s=go(s,{type:'orchard-grow'});s=waitFor(s,p=>p.time>=p.orchard.readyAt);s=go(s,{type:'orchard-harvest'});}
+ while(s.ceramics.stored<3){s=waitFor(s,p=>p.ceramics.startedDay!==islandDay(p));s=approach(s,studio);s=go(s,{type:'ceramics-start'});s=waitFor(s,p=>p.time>=p.ceramics.readyAt);s=go(s,{type:'ceramics-collect'});}
+ s=approach(s,dock);s=waitFor(s,p=>residentRoutine(p,'koharu')?.working&&p.residents.koharu.workDay!==islandDay(p));
+ const initial=s,baseline=Object.fromEntries(TRAVEL_REGIONS.map(r=>[r,freightHours(s,r)]));let current=s;
+ for(const region of TRAVEL_REGIONS){
+  current=waitFor(current,p=>residentRoutine(p,'koharu')?.working&&p.residents.koharu.workDay!==islandDay(p));
+  const send={type:'freight-pact-send',region,id:'koharu'},before=current;
+  const missing=structuredClone(before);missing.ceramics.stored=0;assert(step(missing,send)===missing,'missing product denied');
+  const unqualified=structuredClone(before);delete unqualified.seedContract;assert(step(unqualified,send)===unqualified,'prior contract required');
+  const far=structuredClone(before);far.player=CORE;assert(step(far,send)===far,'must be near pier');
+  current=go(before,send);assert(current.stock.plank===before.stock.plank-1&&current.stock.grain===before.stock.grain-1&&current.coop.stored===before.coop.stored-1&&current.orchard.stored===before.orchard.stored-1&&current.ceramics.stored===before.ceramics.stored-1&&current.residents.koharu.workCount===before.residents.koharu.workCount+1,'five real costs and work shift');
+  assert(freightHours(current,region)===baseline[region]&&step(current,{type:'freight-pact-collect',region})===current&&step(current,send)===current,'no early reward or duplicate');
+  localStorage.removeItem('learning_rogue_frontier_one_block_v1');assert(saveOneBlock(current,null)==='saved','mid-pact save');current=loadOneBlock();assert(current.freightPacts[region].sentAt===before.time,'pending restore');localStorage.removeItem('learning_rogue_frontier_one_block_v1');
+  current=waitFor(current,p=>p.time>=p.freightPacts[region].sentAt+6);current=go(current,{type:'freight-pact-collect',region});
+  assert(freightPactCompleted(current,region)&&freightHours(current,region)===baseline[region]-2&&step(current,{type:'freight-pact-collect',region})===current,'single real reward and shorter route');
+  for(const r of TRAVEL_REGIONS)if(!freightPactCompleted(current,r))assert(freightHours(current,r)===baseline[r],'unrelated routes unchanged');
+ }
+ assert(Object.keys(current.freightPacts).length===3,'three distinct regional pacts');
+ for(const mutate of [x=>x.orchard.stored++,x=>x.coop.stored++,x=>x.ceramics.stored++,x=>x.freightPacts.grove.completedAt=x.time+1,x=>x.freightPacts.coast.sentAt=x.freightPacts.grove.sentAt]){const bad=structuredClone(current);mutate(bad);assert(!validOneBlock(bad),'invalid pact/resource receipt');}
+ // Actual dispatch with the shortened duration, not just a price preview.
+ // Existing full survey and the pact stack; the same freight fee still applies.
+ for(let i=0;i<4;i++)current=surveyTrip(current,i,'grove');
+ assert(surveyDone(current,'grove')&&freightHours(current,'grove')===2,'completed survey stacks with pact');
+ for(let i=0;i<40&&(current.stock.wood<8||current.stock.stone<6||current.stock.grain<4);i++)current=gather(current);
+ current=approach(current,'1,0');while(current.stock.plank<6)current=go(current,{type:'make-planks'});
+ const lookout=facility(current,'lookout');current=move(lookout.after,CORE);
+ while(current.energy<8)current=go(current,{type:'rest'});current=go(current,{type:'defense-start'});current=go(current,{type:'defense-ward'});
+ for(let i=0;i<72&&current.activeDefense;i++)current=go(current,{type:islandNear(current,current.player,current.activeDefense.enemy)&&current.energy>0?'defense-strike':'defense-breathe'});
+ assert(current.defenseWins>0,'real defense enables freight');if(!current.provisions.stored){current=approach(current,site(current,'oven'));current=go(current,{type:'bake-provisions'});}
+ current=approach(current,site(current,'skyshop'));if(!current.tickets)current=go(current,{type:'ticket',material:'grain'});
+ current=approach(current,'1,0');while(current.stock.plank<4)current=go(current,{type:'make-planks'});
+ const freight=facility(current,'freightpost');current=freight.after;const sent=go(current,{type:'freight-send',region:'grove'});
+ assert(sent.freight.pending.readyAt-sent.time===2&&sent.tickets===current.tickets-1&&sent.stock.plank===current.stock.plank-1&&sent.provisions.stored===current.provisions.stored-1,'actual shortened dispatch with unchanged costs');
+ current=waitFor(sent,p=>p.time>=p.freight.pending.readyAt);current=go(current,{type:'freight-collect'});assert(current.freight.delivered===1,'pact freight delivered');
+ console.log('actual 3 pacts, real products, shift, save, denial and shortened freight verified');
+ return initial;
+}
+window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contractMode=false,pactMode=false)=>{
+
  const {s,cell}=prepCeramics();let n=go(s,{type:'fixture',cell,fixture:'ceramics'});n=batch(n);
  for(let i=0;i<70&&(n.stock.wood<4||n.stock.stone<6);i++)n=gather(n);
  n=approach(n,'1,0');while(n.stock.plank<3)n=go(n,{type:'make-planks'});
@@ -327,7 +372,7 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contract
    if(nurseryMode){
      // Legal medium-game checkpoint after parcel: grow another crop, replenish
      // cloudwater, craft boards and wait for the resident's free shift.
-     let next=parcel;
+     let next=parcel,pactReady;
      for(let i=0;i<50&&(next.stock.stone<3||next.stock.wood<(contractMode?4:2)||next.stock.grain<3||next.stock.seed<1);i++)next=gather(next);
      next=approach(next,'1,0');while(next.stock.plank<(contractMode?4:2))next=go(next,{type:'make-planks'});
      next=approach(next,cell);
@@ -351,10 +396,11 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contract
        assert(step(second,{type:'seed-contract',region:'grove'})===second,'cannot switch partner midway');
        const full=structuredClone(second);full.stock.grain=stockLimitForTest(full);assert(step(full,{type:'seed-contract',region:'coast'})===full,'capacity stalls whole delivery and preserves contract');
        const paid=go(second,{type:'seed-contract',region:'coast'});assert(paid.seedContract.completed===1&&paid.seedContract.shipments===2&&!paid.seedContract.active&&paid.stock.grain===second.stock.grain+8&&paid.stock.soil===second.stock.soil+4,'two real deliveries reward exactly once');
+       if(pactMode)pactReady=preparePact(paid);
        for(const mut of [x=>x.seedContract.shipments++,x=>x.seedContract.completed++,x=>x.seedContract.lastBatch++,x=>x.seedContract.lastRegion='invalid']){const bad=structuredClone(paid);mut(bad);assert(!validOneBlock(bad),'forged contract ledger');}
      }
      assert(validOneBlock(parcel)&&!parcel.orchard.nursery,'old v6 accepted without nursery');
-     localStorage.removeItem('learning_rogue_frontier_one_block_v1');assert(saveOneBlock(next,null)==='saved','legal developed nursery precursor');
+     localStorage.removeItem('learning_rogue_frontier_one_block_v1');assert(saveOneBlock(pactMode?pactReady:next,null)==='saved','legal developed nursery precursor');
    }
    return {studio:orchard.cell,kitchen:site(b,'canteen'),inn:inn.cell,garden:'-1,0',dock:site(b,'dock')};
  }
@@ -395,7 +441,7 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const contractMode=process.env.SEED_CONTRACT==='1',nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c})=>window.prepareBuild(r,o,n,c),{r:region,o:orchardMode,n:nurseryMode,c:contractMode});
+  const region=width===390?'coast':width===844?'alpine':'grove';const pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact})=>window.prepareBuild(r,o,n,c,pact),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
@@ -408,7 +454,7 @@ try{
       assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'HUD tab hit '+selector+' '+JSON.stringify(hit));
       await p.touchscreen.tap(hit.x,hit.y);await p.waitForFunction(sel=>document.querySelector(sel)?.getAttribute('aria-pressed')==='true',selector);return;
     }
-    if(nurseryMode&&(selector.includes('nursery-')||selector.includes('seed-contract-send'))&&width<1200){
+    if(nurseryMode&&(selector.includes('nursery-')||selector.includes('seed-contract-send')||selector.includes('data-ob-pact-'))&&width<1200){
       await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
       const hit=await b.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y)),w:r.width,h:r.height};});
       assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'Nursery action hit '+selector+' '+JSON.stringify(hit));
@@ -417,6 +463,16 @@ try{
     await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();
   };
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  if(pactMode){
+   await click('[data-ob-select="'+dock+'"]');const before=await saved(p);assert.equal(before.seedContract.completed,1);
+   const pactRegion=region;await click('[data-ob-pact-send='+pactRegion+'-koharu]');const pending=await saved(p);assert.equal(pending.orchard.stored,before.orchard.stored-1);assert.equal(pending.coop.stored,before.coop.stored-1);assert.equal(pending.ceramics.stored,before.ceramics.stored-1);assert.equal(pending.stock.grain,before.stock.grain-1);assert.equal(pending.stock.plank,before.stock.plank-1);
+   const collect='[data-ob-pact-collect='+pactRegion+']';assert(await p.locator(collect).isDisabled());await p.locator(collect).scrollIntoViewIfNeeded();await shot('pact-pending-'+width+'x'+height,p);
+   await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual((await saved(p)).freightPacts,pending.freightPacts);await click('[data-ob-select="'+dock+'"]');
+   for(let i=0;i<6&&!(await p.locator(collect).isEnabled());i++)await p.locator('[data-ob-action=rest]').dispatchEvent('click');
+   await click(collect);const end=await saved(p);assert(end.freightPacts[pactRegion].completedAt>=pending.freightPacts[pactRegion].sentAt+6);assert.equal(await p.locator('[data-ob-pact-done='+pactRegion+']').count(),1);
+   await p.locator('[data-ob-pact-done='+pactRegion+']').scrollIntoViewIfNeeded();await shot('pact-complete-'+width+'x'+height,p);await p.locator('[data-one-block] [data-gamepad-back]').click();await click('[data-ob-entry]');assert.deepEqual(await saved(p),end);assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);
+   console.log('PASS three model pacts, actual freight and live UI costs/wait/receipt/restore',width,height,locale);await p.close();continue;
+  }
   await click('[data-ob-select="'+studio+'"]');
   if(nurseryMode){
    const base=await saved(p);await click('[data-ob-action=nursery-build]');const installed=await saved(p);assert.equal(installed.stock.plank,base.stock.plank-2);assert.equal(installed.stock.stone,base.stock.stone-2);

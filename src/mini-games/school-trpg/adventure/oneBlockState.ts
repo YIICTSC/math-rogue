@@ -28,6 +28,7 @@ export type OneBlock = {
   ceramics?:{builtAt:number;batches:number;startedDay?:number;readyAt?:number;stored:number;made:number;shipped:number;lastShipment?:{day:number;region:TravelRegion};pantry?:true};
   cistern?:{builtAt:number;started:number;stored:number;used:number;lastDay?:number;readyAt?:number};
   orchard?:{builtAt:number;started:number;stored:number;pressed:number;lastDay?:number;readyAt?:number;parcels?:{sent:number;lastStay:number;lastDay:number;lastRegion:TravelRegion};nursery?:{builtAt:number;started:number;collected:number;lastDay?:number;worker?:ResidentId;readyAt?:number}};
+  freightPacts?:Partial<Record<TravelRegion,{sentAt:number;worker:ResidentId;completedAt?:number}>>;
   seedContract?:{completed:number;shipments:number;lastBatch:number;lastDay:number;active?:TravelRegion;lastRegion?:TravelRegion};
   inn?:{builtAt:number;stays:number;meals:number;lastDay?:number;servedRegions?:TravelRegion[];prepaidStays?:number;pending?:{region:TravelRegion;host:ResidentId;readyAt:number;prepaid?:true};lastReceipt?:{region:TravelRegion;host:ResidentId;day:number}};
   coop?:{builtAt:number;fed:number;stored:number;cooked:number;lastDay?:number;readyAt?:number};
@@ -57,6 +58,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | {type:'orchard-grow'|'orchard-harvest'|'orchard-press'|'nursery-build'|'nursery-collect'}
   | {type:'nursery-start';id:ResidentId}
   | {type:'seed-contract';region:TravelRegion}
+  | {type:'freight-pact-send';region:TravelRegion;id:ResidentId}
+  | {type:'freight-pact-collect';region:TravelRegion}
   | {type:'coop-feed'|'coop-collect'|'coop-cook'}
   | {type:'cistern-build'|'cistern-start'|'cistern-collect'}
   | {type:'water-garden';cell:string}
@@ -181,7 +184,13 @@ export const FREIGHT_CARGO:Record<TravelRegion,Partial<Stock>>={
 // one full ticket, board and provision. Existing v6 shipments are single loads.
 export const FREIGHT_EXPANSION={tiles:25,delivered:2,cost:{stone:10,plank:6,grain:4},hours:3} as const;
 export const freightCargo=(region:TravelRegion,loads:1|2=1):Partial<Stock>=>Object.fromEntries(Object.entries(FREIGHT_CARGO[region]).map(([k,v])=>[k,v*loads])) as Partial<Stock>;
-export const freightHours=(s:OneBlock,region:TravelRegion)=>surveyDone(s,region)?4:6;
+// A completed trade pact permanently speeds up freight to that region. The
+// original prices, quantity, and pending arrivals are untouched.
+export const FREIGHT_PACT_HOURS=6;
+export const freightPactCount=(s:OneBlock)=>Object.keys(s.freightPacts??{}).length;
+export const freightPactCompleted=(s:OneBlock,region:TravelRegion)=>s.freightPacts?.[region]?.completedAt!==undefined;
+export const freightPactWorkers=(s:OneBlock)=>RESIDENT_IDS.filter(id=>{const r=s.residents[id];return !!r&&r.joinedAt!==undefined&&r.trust>=3&&!!reachableResidentFacility(s,r,'dock');});
+export const freightHours=(s:OneBlock,region:TravelRegion)=>(surveyDone(s,region)?4:6)-(freightPactCompleted(s,region)?2:0);
 export const canBuildFreightpost=(s:OneBlock)=>Object.keys(s.tiles).length>=20&&hasFixture(s,'oven')&&s.defenseWins>0&&s.market.trades>0&&Object.values(s.residents).some(r=>r.joinedAt!==undefined&&r.trust>=3&&hasHome(s,r.bed));
 export const TOOL_COST: Partial<Stock> = {wood: 2, stone: 3};
 export const coord = (x: number, y: number) => `${x},${y}`;
@@ -456,6 +465,22 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,0);n.stock.grain--;n.energy=Math.min(MAX_ENERGY,s.energy+5);
       return note(n,['穀物を食べて元気になった。','A grain meal restored your energy.','こくもつを たべて げんきに なった。']);
     }
+    case 'freight-pact-send': {
+      const r=s.residents[a.id],day=islandDay(s),pacts=Object.values(s.freightPacts??{});
+      if(!s.seedContract?.completed||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||s.freightPacts?.[a.region]||
+        pacts.some(p=>p&&(p.completedAt===undefined||Math.floor(p.sentAt/24)+1===day))||!nearFixture(s,'dock')||
+        !s.orchard?.stored||!s.coop?.stored||!s.ceramics?.stored||!s.stock.plank||!s.stock.grain||
+        !freightPactWorkers(s).includes(a.id)||!r||r.workDay===day||!residentRoutine(s,a.id)?.working)return s;
+      const n=clone(s,1);n.orchard!.stored--;n.coop!.stored--;n.ceramics!.stored--;n.stock.plank--;n.stock.grain--;
+      (n.freightPacts??={})[a.region]={sentAt:s.time,worker:a.id};n.residents[a.id]!.workCount++;n.residents[a.id]!.workDay=day;n.residents[a.id]!.trust=Math.min(5,r.trust+1);
+      return note(n,['住人と島の特産品をまとめて出荷。6時間後に航路協定の返書が届きます。','Sent island produce with your resident. The trade pact reply arrives in six hours.','とくさんひんを じゅうにんと おくった。6じかんで へんじが とどく。']);
+    }
+    case 'freight-pact-collect': {
+      const p=s.freightPacts?.[a.region];
+      if(!TRAVEL_REGIONS.includes(a.region)||!p||p.completedAt!==undefined||s.time<p.sentAt+FREIGHT_PACT_HOURS||!nearFixture(s,'dock'))return s;
+      const n=clone(s,1);n.freightPacts![a.region]!.completedAt=s.time;
+      return note(n,['航路協定が成立！この地域からの貨物便が今後2時間早くなります。','Trade pact certified! Future freight from this region arrives two hours sooner.','こうろ きょうていが できた！この ちいきの かもつびんが 2じかん はやく なる。']);
+    }
     case 'seed-contract': {
       const prior=s.seedContract,v=s.orchard?.nursery,region=a.region;
       if(!v||!seedContractBatchAvailable(s)||seedContractSentToday(s)||!nearFixture(s,'dock')||!TRAVEL_REGIONS.includes(region)||!s.market.known.includes(region)||prior?.active&&prior.active!==region||!canAfford(s,SEED_CONTRACT_COST))return s;
@@ -464,7 +489,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,1);spend(n,SEED_CONTRACT_COST);
       n.seedContract={completed:(prior?.completed??0)+Number(finishing),shipments:(prior?.shipments??0)+1,lastBatch:v.collected,lastDay:islandDay(s),...(finishing?{}:{active:region}),...(finishing?{lastRegion:region}:prior?.lastRegion?{lastRegion:prior.lastRegion}:{})};
       if(finishing)gain(n,reward);
-      return note(n,finishing?['種苗の定期便を完納！地上の地域から契約報酬を受け取った。','Seed supply contract completed! Received the regional payment.','たねの ていきびんが かんりょう！ちいきの おれいを うけとった。']:['種苗定期便の1回目を出荷した。翌日以降の新しい育苗を待とう。','First seed shipment sent. Deliver a new nursery batch on a later day.','たねの ていきびん1かいめ。あすから あたらしい いくびょうを まとう。']);
+      return note(n,finishing&&!(prior?.completed)?['種苗の定期便を完納！契約報酬を受け取り、地域航路協定が解放された。','Seed contract completed! Payment received and regional freight pacts unlocked.','たねの ていきびんが かんりょう！ほうしゅうと こうろきょうていが ひらいた。']:finishing?['種苗の定期便を完納！地上の地域から契約報酬を受け取った。','Seed supply contract completed! Received the regional payment.','たねの ていきびんが かんりょう！ちいきの おれいを うけとった。']:['種苗定期便の1回目を出荷した。翌日以降の新しい育苗を待とう。','First seed shipment sent. Deliver a new nursery batch on a later day.','たねの ていきびん1かいめ。あすから あたらしい いくびょうを まとう。']);
     }
     case 'nursery-build': {
       if(!canBuildNursery(s)||s.orchard?.nursery||!nearFixture(s,'orchard')||!canAfford(s,NURSERY_COST))return s;
@@ -799,7 +824,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
     if(!c||Array.isArray(c)||!s.canteen?.meals||(s.canteen.redeemed??s.canteen.last?.used.length??0)<1||Object.keys(s.tiles).length<CERAMIC_TILES||!int(c.builtAt,s.canteen.builtAt,s.time)||
        !int(c.batches,0,islandDay(s)-Math.floor(c.builtAt/24))||!int(c.stored,0,CERAMIC_CAP)||!int(c.made)||
        c.made!==2*(c.batches-Number(c.readyAt!==undefined))||!int(c.shipped,0,islandDay(s)-Math.floor(c.builtAt/24))||
-       c.stored+2*c.shipped+(c.pantry?PANTRY_COST.jars:0)+(s.cistern?CISTERN_COST.jars:0)+(s.orchard?.parcels?.sent??0)!==c.made||(c.pantry!==undefined&&c.pantry!==true)||
+       c.stored+2*c.shipped+(c.pantry?PANTRY_COST.jars:0)+(s.cistern?CISTERN_COST.jars:0)+(s.orchard?.parcels?.sent??0)+freightPactCount(s)!==c.made||(c.pantry!==undefined&&c.pantry!==true)||
        (c.batches===0)!==(c.startedDay===undefined)||(c.shipped===0)!==(c.lastShipment===undefined)||
        (c.startedDay!==undefined&&!int(c.startedDay,Math.floor(c.builtAt/24)+c.batches,islandDay(s)))||
        (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+CERAMIC_HOURS,s.time+CERAMIC_HOURS-1)||Math.floor((c.readyAt-CERAMIC_HOURS)/24)+1!==c.startedDay||c.stored+2>CERAMIC_CAP)))return false;
@@ -818,7 +843,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
     const c=s.coop;
     if(!c||Array.isArray(c)||!canBuildCoop(s)||!int(c.builtAt,s.cistern!.builtAt,s.time)||
       !int(c.fed,0,islandDay(s)-Math.floor(c.builtAt/24))||!int(c.stored,0,EGG_CAP)||!int(c.cooked)||
-      c.stored+2*c.cooked!==EGGS_PER_BATCH*(c.fed-Number(c.readyAt!==undefined))||
+      c.stored+2*c.cooked+freightPactCount(s)!==EGGS_PER_BATCH*(c.fed-Number(c.readyAt!==undefined))||
       3*c.cooked>(s.provisions?.baked??0)||(c.fed===0)!==(c.lastDay===undefined)||
       (c.lastDay!==undefined&&!int(c.lastDay,Math.floor(c.builtAt/24)+c.fed,islandDay(s)))||
       (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+COOP_HOURS,s.time+COOP_HOURS-1)||Math.floor((c.readyAt-COOP_HOURS)/24)+1!==c.lastDay||c.stored+EGGS_PER_BATCH>EGG_CAP)))return false;
@@ -828,7 +853,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
     const o=s.orchard;
     if(!o||Array.isArray(o)||!canBuildOrchard(s)||!int(o.builtAt,s.inn!.builtAt,s.time)||
       !int(o.started,0,islandDay(s)-Math.floor(o.builtAt/24))||!int(o.stored,0,FRUIT_CAP)||!int(o.pressed)||
-      o.stored+2*o.pressed+(o.parcels?.sent??0)+(o.nursery?.started??0)!==FRUIT_BATCH*(o.started-Number(o.readyAt!==undefined))||
+      o.stored+2*o.pressed+(o.parcels?.sent??0)+(o.nursery?.started??0)+freightPactCount(s)!==FRUIT_BATCH*(o.started-Number(o.readyAt!==undefined))||
       3*o.pressed+3*(s.coop?.cooked??0)>(s.provisions?.baked??0)||(o.started===0)!==(o.lastDay===undefined)||
       (o.lastDay!==undefined&&!int(o.lastDay,Math.floor(o.builtAt/24)+o.started,islandDay(s)))||
       (o.readyAt!==undefined&&(!int(o.readyAt,o.builtAt+FRUIT_HOURS,s.time+FRUIT_HOURS-1)||Math.floor((o.readyAt-FRUIT_HOURS)/24)+1!==o.lastDay||o.stored+FRUIT_BATCH>FRUIT_CAP)))return false;
@@ -837,6 +862,24 @@ export function validOneBlock(value: unknown): value is OneBlock {
     const c=s.seedContract,v=s.orchard?.nursery;
     if(!c||Array.isArray(c)||!v||!hasFixture(s,'dock')||!int(c.completed,0)||!int(c.shipments,1,v.collected)||c.shipments!==2*c.completed+Number(c.active!==undefined)||!int(c.lastBatch,c.shipments,v.collected)||!int(c.lastDay,Math.floor(v.builtAt/24)+c.shipments,islandDay(s))||
      (c.active!==undefined&&(!TRAVEL_REGIONS.includes(c.active)||!s.market.known.includes(c.active)))||(c.completed===0)!==(c.lastRegion===undefined)||(c.lastRegion!==undefined&&(!TRAVEL_REGIONS.includes(c.lastRegion)||!s.market.known.includes(c.lastRegion))))return false;
+  }
+  if(s.freightPacts!==undefined){
+    const p=s.freightPacts;if(!p||Array.isArray(p)||typeof p!=='object'||!s.seedContract?.completed||!hasFixture(s,'dock')||!s.orchard||!s.coop||!s.ceramics)return false;
+    const records=Object.entries(p);if(!records.length||records.length>3)return false;
+    const days=new Set<number>();let pending=0;const worked:Partial<Record<ResidentId,number>>={};
+    for(const [region,record] of records){
+      if(!TRAVEL_REGIONS.includes(region as TravelRegion)||!s.market.known.includes(region as TravelRegion)||!record||Array.isArray(record)||typeof record!=='object'||!Object.keys(record).every(k=>['sentAt','worker','completedAt'].includes(k))||
+        !int(record.sentAt,Math.max(s.orchard.nursery!.builtAt,s.coop.builtAt,s.ceramics.builtAt),s.time-1)||
+        ![8,9,10,11,13,14,15,16].includes(record.sentAt%24)||!RESIDENT_IDS.includes(record.worker))return false;
+      const day=Math.floor(record.sentAt/24)+1,r=s.residents[record.worker];
+      if(days.has(day)||!r||r.joinedAt===undefined||r.joinedAt>record.sentAt||r.workDay===undefined||r.workDay<day||
+        record.completedAt!==undefined&&!int(record.completedAt,record.sentAt+FREIGHT_PACT_HOURS,s.time-1))return false;
+      days.add(day);worked[record.worker]=(worked[record.worker]??0)+1;if((worked[record.worker]??0)>r.workCount)return false;
+      if(record.completedAt===undefined)pending++;
+    }
+    if(pending>1)return false;
+    const ordered=records.map(([,r])=>r!).sort((a,b)=>a.sentAt-b.sentAt);
+    if(ordered.some((r,i)=>i>0&&(ordered[i-1].completedAt===undefined||ordered[i-1].completedAt!>=r.sentAt)))return false;
   }
   if(s.orchard?.nursery!==undefined){
     const v=s.orchard.nursery,o=s.orchard;
