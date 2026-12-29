@@ -34,6 +34,14 @@ function motion(id:string,action:HeroAction,sha256:string,frames:number[],offset
   feet:offsets.map((row,i)=>row.map((x,j)=>ground(128+(i<2?x:-x),action==='down'&&j>=2?232:222)))};
 }
 export const HERO_ACTION_ATLASES:HeroActionCatalog={
+ f6:{
+  strike:{file:'sprites/frontier-quarter/hero-actions/f6/strike.webp',sha256:'389e86780ee4f6b8acc87a654d67d85d93062af26cf8cc485c699faf081c1086',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(111,232)],[ground(107,232)],[ground(157,232)],[ground(147,232)]]},
+  cast:{file:'sprites/frontier-quarter/hero-actions/f6/cast.webp',sha256:'943d6c0837318a29ef752854c799f524442b032d11022202ddf5dfcf53828298',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(111,232)],[ground(110,232)],[ground(146,232)],[ground(144,232)]]},
+  special:{file:'sprites/frontier-quarter/hero-actions/f6/special.webp',sha256:'6942960e568a15348760f3788fa992e57421775823d83f5ab0e5418d39f9de22',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(121,232)],[ground(137,232)],[ground(122,232)],[ground(135,232)]]},
+  evade:{file:'sprites/frontier-quarter/hero-actions/f6/evade.webp',sha256:'74e57909deb728ddc31c809b9323829ce0821d8aba93a67d033c87f5ae2d9e84',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(109,232)],[ground(132,232)],[ground(131,232)],[ground(142,232)]]},
+  hurt:{file:'sprites/frontier-quarter/hero-actions/f6/hurt.webp',sha256:'f5685b7d4937706fcfbe123ba9d96e106e2fdc526b58e8ec466bb197a3d4ea92',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(123,232)],[ground(133,232)],[ground(104,232)],[ground(113,232)]]},
+  down:{file:'sprites/frontier-quarter/hero-actions/f6/down.webp',sha256:'b75235ca543a29233ccd8d6cdd33cd6204b8e2edcb66e4a82c699d335b5ec4c4',cell:256,frames:[100],standingFeet:[ground(138,232),ground(128,232),ground(128,232),ground(118,232)],feet:[[ground(128,232)],[ground(128,232)],[ground(128,232)],[ground(128,232)]]},
+ },
  f4:{
   strike:{file:'sprites/frontier-quarter/hero-actions/f4/strike.webp',sha256:'a20574e4b3ec6c564b5cffa15298e862434f8a290c7a504666ce4478277fec5b',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(111,232)],[ground(116,232)],[ground(140,232)],[ground(144,232)]]},
   cast:{file:'sprites/frontier-quarter/hero-actions/f4/cast.webp',sha256:'b05457bbefe9c85f787c97bb6187c6a64c9361768dbd4c5a50adf50b5b50f2a7',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(104,232)],[ground(118,232)],[ground(136,232)],[ground(156,232)]]},
