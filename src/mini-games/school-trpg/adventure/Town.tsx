@@ -1,3 +1,5 @@
+import { OutpostMarker,RoadsideOutpostRoom } from './RoadsideOutpostRoom';
+import { OUTPOSTS,outpostStatus,outpostVisitHere } from './roadsideOutposts';
 import {CompanionTravelPanel,CompanionTravelScene} from './CompanionTravelPanel';
 import {companionTravelAtSite,companionTravelGoal,TRAVEL_MEMORY_HP} from './companionTravel';
 import {wildlifeSite,wildlifeRecord,wildlifeQuote,WILDLIFE_NAME} from './wildlifeWatch';
@@ -820,7 +822,7 @@ export type TrailSession={address:string;event:boolean;cell:number;facing:Quarte
 function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelProps & {leave:()=>void;event:boolean;cross:(dir:number)=>void;lesson?:()=>void;resume?:TrailSession|null;remember?:(session:TrailSession)=>void}){
  const biome=townAt(s.location).biome,field=React.useMemo(()=>landscape(biome,s.location.x,s.location.y),[biome,s.location.x,s.location.y]);
  const travelingFriend=s.companionTrip&&s.followers.includes(s.companionTrip.id)?s.friends[s.companionTrip.id]:undefined;
- const address=addressKey(s.location),savedTrip=freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell;
+ const address=addressKey(s.location),savedTrip=outpostVisitHere(s)?.cell??freightHere(s)?.cell??surfaceTripHere(s)?.cell??landmarkTrailHere(s)?.cell??ecologyTrailHere(s)?.cell??travelerTrailHere(s)?.cell??shelterTrailHere(s)?.cell??riverTrailHere(s)?.cell;
  const resumed=React.useMemo(()=>{
   if(resume?.address!==address||resume.event!==event||!field.available(resume.cell))return undefined;
   const hazard=dailySurface(s),watch=wildlifeSite(s);
@@ -828,6 +830,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
   return resume;
  },[resume,address,event,field,dayAt(s.time)]);
  const [cell,move]=useState(()=>savedTrip??resumed?.cell??(event?2:12));
+ const outpost=outpostStatus(s);
  const [prior,report]=useState<Goods|null>(null);
  const [trailDetails,showTrailDetails]=useState(false);
  const loot=prior?GOOD_IDS.flatMap(id=>{
@@ -939,6 +942,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
   setGuideTarget(i);
   report(null);
   const steps=surfaceTrailPath(field,cell,i,huntTiles);
+  if(steps.length&&outpostVisitHere(s))send({type:'road-outpost',operation:'leave',revision:s.revision});
   if(steps.length&&surfaceTripHere(s))send({type:'leave-surface'});
   if(steps.length&&landmarkTrailHere(s))send({type:'leave-landmark'});
   if(steps.length&&ecologyTrailHere(s))send({type:'leave-ecology'});
@@ -980,10 +984,11 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
   // In the expanded sheet, opening a context panel or reaching a marked destination must expose
   // its action, without scrolling the map/route/step controls out of view.
   const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel],[data-weather-study-panel],[data-wildlife-panel]');
-  const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
+  const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['outpost-route','surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
   const target=detail??marker;
   if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
  },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen,trailDetails]);
+ if(outpostVisitHere(s)?.room!==undefined)return <RoadsideOutpostRoom s={s} t={t} send={send}/>;
  if(plaza)return <Plaza state={s} send={send} t={t} lesson={lesson} leave={()=>go(false)}/>;
  const meal=s.journey.meal;
  const openKitchen=()=>{report(null);visit(true)};
@@ -1016,9 +1021,11 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
    if(tile.getAttribute('aria-disabled')==='true')return;
    walkTo(Number(id));
  };
+ const openOutpost=()=>{if(outpost.site===undefined)return;if(cell!==outpost.site||route.length){walkTo(outpost.site,true);return;}if(outpost.open&&!freight&&send({type:'road-outpost',operation:'enter',revision:s.revision,cell,event})){showTrailDetails(false);plan([])}else showTrailDetails(true)};
  const destinations=[{cell:12,name:t(['町の入口','Town gate','まちの いりぐち'])},{cell:site.tile,name:site.name},
   ...[worldCell(2,-10),worldCell(14,2),worldCell(2,14),worldCell(-10,2)].map((cell,i)=>({cell,name:t(DIRECTIONS[i])+' · '+t(townAt(atOffset(s.location,i)).name)})),
   ...(river?[{cell:river.a,name:t(RIVER_NAMES[biome])+' · A'},{cell:river.b,name:t(RIVER_NAMES[biome])+' · B'}]:[]),
+  ...(outpost.site!==undefined?[{cell:outpost.site,name:t(outpost.spec.title)}]:[]),
   ...weatherSites.map(v=>({cell:v.cell,name:t(WEATHER_STUDY_NAMES[v.method])})),
   ...(wildlife?[{cell:wildlife.cell,name:t(WILDLIFE_NAME)}]:[]),
   ...[hunt&&{cell:hunt.cell,name:t(['魔物の場所','Creature clearing','まものの ばしょ'])},ecologySpot&&{cell:ecologySpot.cell,name:t(ecologySpot.resource.name)},travelerSpot&&{cell:travelerSpot.cell,name:t(travelerSpot.tale.title)},shelterSpot&&{cell:shelterSpot.cell,name:t(shelterSpot.site.title)},cache&&{cell:cache.cell,name:t(cache.site.title)},freightTarget!==undefined&&{cell:freightTarget,name:t(freightSpec.title)},rare&&{cell:rare.cell,name:t(rarePatch.title)},subregion&&{cell:subregion.cell,name:t(subregion.spec.name)},survey&&{cell:survey.cell,name:t(ROUTE_SURVEYS[biome])}].flatMap(value=>value?[value]:[])].filter((value,i,all)=>all.findIndex(d=>d.cell===value.cell)===i);
@@ -1166,6 +1173,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
    <circle cx={0} cy={-62} r={13} fill="#614d3b" stroke="#f4d39d" strokeWidth={2}/>
    <path d="M-8 -60L0 -70L8 -60V-57H-8Z M0 -64L-3 -57H3Z" fill="none" stroke="#f4d39d" strokeWidth={1.5}/>
  </g>}
+ {outpost.site!==undefined&&inView(outpost.site)&&<g transform={'translate('+point(outpost.site).x+' '+point(outpost.site).y+')'}><OutpostMarker s={s} t={t} onOpen={openOutpost} opacity={propOpacity(outpost.site,-48,-80,112,96)}/></g>}
  {inView(site.tile)&&<g data-landmark-marker={biome} role="button" tabIndex={0} aria-label={t(landmark.title)} transform={'translate('+point(site.tile).x+' '+point(site.tile).y+')'} style={{cursor:'pointer'}} onClick={openLandmark} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLandmark()}}}>
    {companionTravelAtSite(s)&&<ellipse data-companion-travel-marker rx={42} ry={20} stroke="#a3edc9" fill="none" strokeWidth={3} strokeDasharray="4 3"/>}
    <ellipse rx={36} ry={15} fill="transparent" stroke={record?.choice?'#88b9ad':'#e8cf90'} strokeWidth={3} strokeDasharray={record?.choice?'3 3':undefined}/>
@@ -1233,6 +1241,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  if(send({type:'rest',rest:'bench',hours:2}))report(null)
  }}>{t(['ひと休み','Rest','ひとやすみ'])} · 2h</button>}
  {companionTravelAtSite(s)&&<button type="button" data-companion-landmark-shortcut="" disabled={!!route.length} onClick={openLandmark} style={{borderColor:'#a3edc9',fontWeight:700}}>{cell===site.tile?t(['仲間と名所で話す','Talk at landmark','めいしょで なかまと はなす']):t(['仲間と名所へ','Walk to landmark','なかまと めいしょへ'])} · {site.name}</button>}
+ {outpost.site!==undefined&&cell===outpost.site&&!route.length&&<button type="button" data-outpost-enter disabled={!outpost.open||!!freight} onClick={openOutpost}>{t(outpost.spec.title)} · {outpost.open?t(['中に入る','Enter','なかに はいる']):t(['閉店中 8–18時','Closed 8–18h','へいてんちゅう 8–18じ'])}</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
  <button type="button" data-trail-details-toggle="" aria-expanded={trailDetails} onClick={()=>{if(trailDetails){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);} showTrailDetails(v=>!v)}}>{t(trailDetails?['閉じる','Close','とじる']:['周辺の活動','Activities','しゅうへんの かつどう'])}</button>
@@ -1399,6 +1408,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  </button>
  {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
+ {outpost.site!==undefined&&<button type="button" data-outpost-route={outpost.site} disabled={!!route.length||cell===outpost.site&&!outpost.open} onClick={openOutpost}>{t(outpost.spec.title)} · {outpost.ready&&outpost.local?t(['受取可能','Ready for pickup','うけとり できる']):outpost.pending&&outpost.local?t(['加工中','Processing','かこうちゅう']):t(['加工を預ける','Leave materials','かこうを あずける'])}</button>}
  {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
  {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
  {freightTarget!==undefined&&<button type="button" data-freight-route={freightTarget} onClick={openFreight} style={{borderColor:'#b2d5d2'}}>{t(freightSpec.title)} · {freight?t(['荷受け場へ','Deliver cargo','にもつを とどける']):t(['荷積み','Load cargo','にづみ'])}</button>}
@@ -1423,7 +1433,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
 }
 
 export function WorldMap({ state: s, send, t, destination, onTownArrival, pendingTownArrival, markPendingTownArrival,resumeTrail,rememberTrail,lesson }: PanelProps & {destination?:Address;onTownArrival?:(direction:number)=>void;pendingTownArrival?:number|null;markPendingTownArrival?:(direction:number)=>void;resumeTrail?:TrailSession|null;rememberTrail?:(session:TrailSession|null)=>void;lesson?:()=>void}) {
-  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':resumeTrail?.address===addressKey(s.location)?(resumeTrail.event?'event':'manual'):null;});
+  const [trail,enterTrail]=useState<'manual'|'event'|null>(()=>{const trip=outpostVisitHere(s)??surfaceTripHere(s)??landmarkTrailHere(s)??ecologyTrailHere(s)??travelerTrailHere(s)??shelterTrailHere(s)??riverTrailHere(s);return freightHere(s)?'manual':trip?(trip.event?'event':'manual'):pendingTownArrival!=null?'event':resumeTrail?.address===addressKey(s.location)?(resumeTrail.event?'event':'manual'):null;});
   const [mapTrailResume,setMapTrailResume]=useState<TrailSession|null>(resumeTrail??null);
   const [pendingArrival,setPendingArrival]=useState<number|null>(null);
   const travel=(dir:number)=>{
@@ -1550,7 +1560,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
       setDetail(null);
       if(!onTownArrival)enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
-  }} state={s} send={send} t={t} lesson={lesson} resume={mapTrailResume} remember={rememberTrail} leave={()=>{rememberTrail?.(null);setMapTrailResume(null);if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
+  }} state={s} send={send} t={t} lesson={lesson} resume={mapTrailResume} remember={rememberTrail} leave={()=>{rememberTrail?.(null);setMapTrailResume(null);if(outpostVisitHere(s))send({type:'road-outpost',operation:'leave',revision:s.revision});if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});if(riverTrailHere(s))send({type:'leave-river'});enterTrail(null);if(onTownArrival&&(pendingArrival!==null||pendingTownArrival!=null||trail==='event')){onTownArrival(pendingArrival??pendingTownArrival??0);setPendingArrival(null)}}} event={trail==='event'}/>;
   if(continent)return <Continent s={s} t={t} initial={selected} remember={a=>{setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'')}} travel={travel} hours={a=>travelHours(s,a)}
     city={openCurrentTown} explore={()=>enterTrail('manual')} leave={a=>{
       setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'');setContinent(false);
@@ -1569,7 +1579,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
           </span>
           <div className="sa-atlas-switch">
           <button type="button" data-open-continent="" onClick={()=>setContinent(true)}>{t(['大陸図','Continent','たいりくず'])} 81×81</button>
-          <button type="button" data-enter-trail="" onClick={()=>enterTrail('manual')}>{t(['周辺探索','Explore here','まわりを たんけん'])}</button>
+          <button type="button" data-enter-trail="" title={t(OUTPOSTS[townAt(location).biome].title)} onClick={()=>enterTrail('manual')}>{t(['周辺探索','Explore here','まわりを たんけん'])}</button>
           {!nearby&&<button type="button" data-world-scale={side} onClick={()=>expand(wide?2:7)}>{wide?'5 × 5':'15 × 15'}</button>}
           {!missing && <button type="button" onClick={()=>{
             if(!nearby) {setDetail(location);setMark(s.frontier.marks[addressKey(location)]?.label ?? '');}
@@ -1591,6 +1601,8 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
             const marked = target && sameAddress(target, cell) && (known || near);
             const tripMarked=!expedition&&marked&&!!s.companionTrip;
             const researched = Boolean(s.fieldwork.histories[key]);
+            const outpostBatch=s.fieldwork.outposts?.[place.biome];
+            const outpostPending=outpostBatch?.collectedAt===undefined&&outpostBatch&&addressKey(outpostBatch.place)===key;
             const label =
               (marked
                 ? t(tripMarked?['二人旅の目的地','Shared journey destination','ふたりたびの もくてきち']:['遠征の目的地', 'Expedition destination', 'えんせいの もくてきち']) + ' · '
@@ -1622,9 +1634,10 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
                 data-companion-destination={tripMarked||undefined}
                 data-surveyed={researched || undefined}
                 data-rumored={rumored || undefined}
+                data-outpost-pending={outpostPending?true:undefined}
                 aria-pressed={sameAddress(selected, cell)}
                 disabled={!wide&&!known&&!near}
-                aria-label={known || near || wide ? label : t(['未踏', 'Uncharted'])}
+                aria-label={known || near || wide ? label+(outpostPending?' · '+t(s.time>=outpostBatch!.readyAt?['加工品の受取可能','Workshop pickup ready','かこうひんの うけとり できる']:['加工品を保管中','Workshop batch stored','かこうひんを ほかんちゅう']):'') : t(['未踏', 'Uncharted'])}
                 onClick={() => {
                   setDetail(cell);
                   setMark(s.frontier.marks[key]?.label ?? '');
@@ -1635,6 +1648,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
                   <img alt="" onError={()=>setMissing(true)} src={assetUrl('sprites/frontier-quarter/codex/webp/towns.webp')}
                     style={{left:-(townFrame[place.biome]%3)*100+'%',top:-Math.floor(townFrame[place.biome]/3)*100+'%'}}/>
                 </span>}
+                {outpostPending&&<span className="sa-outpost-map-pin" aria-hidden="true" title={t(s.time>=outpostBatch!.readyAt?['受取可能','Ready','うけとり できる']:['加工中','Processing','かこうちゅう'])}><Hammer size={10}/></span>}
                 {wide ? <span style={{position:'relative',background:'#101e29bd'}}>{here||s.frontier.marks[key]?<MapPin size={16}/>:sequence||null}</span> : here ? (
                   <MapPin size={18} />
                 ) : known || near ? (
@@ -1676,6 +1690,7 @@ export function WorldMap({ state: s, send, t, destination, onTownArrival, pendin
             <small>
               {t(FACTIONS[town.biome].name)} · {t(standingName(standing(s, town.biome)))}
             </small>
+            {s.fieldwork.outposts?.[town.biome]&&s.fieldwork.outposts[town.biome]!.collectedAt===undefined&&addressKey(s.fieldwork.outposts[town.biome]!.place)===selectedKey&&<small data-outpost-atlas={town.biome}>{t(OUTPOSTS[town.biome].title)}{s.fieldwork.outposts?.[town.biome]?.collectedAt===undefined&&s.fieldwork.outposts?.[town.biome]&&addressKey(s.fieldwork.outposts[town.biome]!.place)===selectedKey?' · '+t(s.time>=s.fieldwork.outposts[town.biome]!.readyAt?['受取可能','Ready for pickup','うけとり できる']:['加工中','Processing','かこうちゅう']):''}</small>}
             {s.frontier.marks[selectedKey] && <small>{s.frontier.marks[selectedKey].label}</small>}
           </div>
           {guide && guide.distance>0 ? (

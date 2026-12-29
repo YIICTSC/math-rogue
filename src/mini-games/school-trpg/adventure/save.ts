@@ -1,4 +1,5 @@
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
+import {validOutposts} from './roadsideOutposts';
 import {validShop} from './homeShop';
 import {validLodging} from './homeLodging';
 import {validHabitats} from './habitatRecovery';
@@ -148,6 +149,7 @@ function validSlot(slot: Adventure) {
     !Object.values(slot.gates).every(validAddress) ||
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
+    !validOutposts(slot,validAddress) ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||

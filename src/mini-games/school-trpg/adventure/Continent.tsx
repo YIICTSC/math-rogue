@@ -1,3 +1,4 @@
+import {OUTPOSTS} from './roadsideOutposts';
 import React,{useRef,useState,useEffect} from 'react';
 import {addressKey,atOffset,DIRECTIONS,roadBetween,townAt,type Address} from './world';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -59,6 +60,8 @@ export function Continent({s,t,travel,hours,leave,explore,city,initial,remember}
     ctx.drawImage(atlas,(frame%3)*w,Math.floor(frame/3)*h,w,h,x*unit,y*unit,unit,unit);
    }
    if(radius===10){ctx.strokeStyle='#102c3155';ctx.lineWidth=1;ctx.strokeRect(x*unit,y*unit,unit,unit)}
+   const batch=s.fieldwork.outposts?.[biome];
+   if(batch&&batch.collectedAt===undefined&&addressKey(batch.place)===key){ctx.fillStyle='#b7e5bd';ctx.fillRect((x+.1)*unit,(y+.1)*unit,Math.max(3,unit*.27),Math.max(3,unit*.27));}
    if(s.frontier.marks[key]||s.knownTowns[key]){
     ctx.fillStyle=s.frontier.marks[key]?'#ffdc68':'#fff6db';
     ctx.fillRect((x+.25)*unit,(y+.25)*unit,unit*.5,unit*.5);
@@ -80,7 +83,7 @@ export function Continent({s,t,travel,hours,leave,explore,city,initial,remember}
    ctx.strokeStyle='#142833';ctx.lineWidth=9;ctx.stroke();
    ctx.strokeStyle=point===here?'white':'#ffd261';ctx.lineWidth=5;ctx.stroke();
   }
- },[atlas,focus,goal,here,radius,cols,rows,rx,ry,unit,rasterWidth,rasterHeight,s.knownTowns,s.frontier]);
+ },[atlas,focus,goal,here,radius,cols,rows,rx,ry,unit,rasterWidth,rasterHeight,s.knownTowns,s.frontier,s.fieldwork.outposts]);
  return <section className="sa-panel sa-continent-full" data-continent="">
   <div className="sa-inline sa-continent-head" style={{flexWrap:'wrap'}}>
    <button type="button" onClick={()=>leave(goal)}>{t(['地図へ戻る','Back to map','ちずへ もどる'])}</button>
@@ -111,6 +114,7 @@ export function Continent({s,t,travel,hours,leave,explore,city,initial,remember}
     <small>{t(['ドラッグで移動・タップで目的地を選択','Drag to pan · tap a destination','なぞって うごかす・タップで えらぶ'])}</small>
     <div style={{display:'flex',flexWrap:'wrap',gap:6}}>{(Object.keys(colors) as (keyof typeof colors)[]).map(k=><small key={k}><span style={{color:colors[k]}}>■ </span>{t(BIOMES[k].name)}</small>)}</div>
     <strong data-continent-target={goal.x+","+goal.y}>{t(townAt(goal).name)} ({goal.x}, {goal.y}) · {dist} {t(['区間','legs','くかん'])}</strong>
+    {s.fieldwork.outposts?.[townAt(goal).biome]&&s.fieldwork.outposts[townAt(goal).biome]!.collectedAt===undefined&&addressKey(s.fieldwork.outposts[townAt(goal).biome]!.place)===addressKey(goal)&&<small data-continent-outpost>{t(OUTPOSTS[townAt(goal).biome].title)}</small>}
     {dist>0&&<button type="button" className="sa-primary" onClick={()=>move(dir)}>
       {t(['一区間進む','Travel one leg','ひとつ すすむ'])} · {t(DIRECTIONS[dir])} · {t(roadBetween(here,next).name)} {hours(next)}h</button>}
     <div className="sa-inline" style={{flexWrap:'wrap'}}>

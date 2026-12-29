@@ -25,7 +25,7 @@ export type ApprenticeshipRecord={activity:ApprenticeshipActivity;town:string;da
 export type CallingApprenticeship={calling:Calling;startedDay:number;records:ApprenticeshipRecord[];lastBonusDay?:number};
 export const apprenticeshipPlan=(s:Adventure)=>APPRENTICESHIP_PLANS[s.character.calling];
 export function canEnrollApprenticeship(s:Adventure){
- return !s.callingApprenticeship&&!s.delve&&!s.regionExpedition&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.riverTrail&&!s.shelterTrail
+ return !s.callingApprenticeship&&s.outpostVisit?.room===undefined&&!s.delve&&!s.regionExpedition&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.riverTrail&&!s.shelterTrail
   && (!s.tutorial||s.tutorial.stage==='complete') && s.fallenAt===null && s.hp>0;
 }
 export function enrollApprenticeship(s:Adventure,revision:number){
