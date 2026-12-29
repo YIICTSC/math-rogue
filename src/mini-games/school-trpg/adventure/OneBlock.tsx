@@ -1,3 +1,4 @@
+import {FacilityArt,facilityFacing,islandSheets} from './FacilityArt';
 import {FurniturePreview} from './FurnitureCatalog';
 import {FieldPad} from './FieldPad';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -56,14 +57,18 @@ function BakeryLicense({s,t,act,allowed,openTrade}:{s:Island;t:Local;act:(a:Isla
    <button type="button" data-ob-bakery-open disabled={!allowed({type:'bakery-open'})} onClick={()=>act({type:'bakery-open'})}>{t(['出荷設備を整える','Prepare bakery export','しゅっかせつびを ととのえる'])} · {costCopy(BAKERY_LICENSE.cost,t)} · {BAKERY_LICENSE.hours}h</button>
  </div>;
 }
-function Fixture({tile,time}:{tile:Tile;time:number}) {
+function Fixture({tile,time,x,y}:{tile:Tile;time:number;x:number;y:number}) {
  const kind=tile.fixture!;
+ const sheet=islandSheets[kind];
+ // Face the star core, independent of player movements and camera zoom.
+ if(sheet!==undefined)return <g data-ob-fruit-press-art={kind==='orchard'||undefined}>
+   <FacilityArt sheet={sheet} facing={facilityFacing(-x,-y)} size={kind==='dock'?90:82}/>
+ </g>;
  const {file,size,anchor}=fixtureArt[kind];
  return <g pointerEvents="none">
   <svg x={-size/2} y={-size*anchor} width={size} height={size} viewBox="0 0 1 1" overflow="hidden">
    <image width={2} height={2} href={assetUrl(`sprites/frontier-quarter/codex/webp/${file.startsWith('codex/')?file:'wataame/'+file}.webp`)}/>
   </svg>
-  {kind==='orchard'&&<svg data-ob-fruit-press-art x={12} y={-36} width={49} height={49} viewBox="0 0 1 1" overflow="hidden"><image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/codex/cx-000082.webp')}/></svg>}
   {kind==='garden'&&tile.readyAt!==undefined&&<g transform="translate(22 -21)"><circle r="10" fill={tile.readyAt<=time?'#ffe5a0':'#a7d3bc'} stroke="#536e50"/><path d="M-4 3v-5m4 6v-9m4 6v-5" stroke="#517542" strokeWidth="1.7" strokeLinecap="round"/></g>}
  </g>;
 }
@@ -120,7 +125,7 @@ function IslandMap({s,selected,select,t,preview}:{s:Island;selected:string;selec
        <svg x="-28" y="-43" width="56" height="48" viewBox="326 291 283 279" preserveAspectRatio="xMidYMid meet" overflow="hidden"><image href={assetUrl('sprites/frontier-quarter/ruins.webp')} width={1254} height={1254}/></svg>
        <path d="M-29 0l5-5 5 5-5 5zM24 -17l3-5 3 5-3 5z" fill="#fff0c8"/>
       </g>}
-      {tile?.fixture&&<Fixture tile={tile} time={s.time}/>}
+      {tile?.fixture&&<Fixture tile={tile} time={s.time} x={cx} y={cy}/>}
       {!defense&&((tile?.fixture==='workbench'&&s.workshop?.mill)||(tile?.fixture==='garden'&&s.workshop?.irrigation))&&<g data-ob-production={tile.fixture} pointerEvents="none" transform="translate(13 -37)"><rect x="-17" y="-9" width="34" height="14" rx="4" fill="#305c4b" stroke="#d4ecb0"/><text textAnchor="middle" y="1" fontSize="8.8" fill="#ecf7cc">{tile.fixture==='workbench'?'×3':'2h'}</text></g>}
       {!defense&&tile?.fixture==='freightpost'&&<g data-ob-freightpost pointerEvents="none" transform="translate(14 -39)"><rect x="-20" y="-9" width="40" height="15" rx="4" fill="#29546d" stroke="#f6dfaa"/><text textAnchor="middle" y="1" fontSize="9" fill="#fff1c8">{s.freight?.pending?(s.freight.pending.readyAt<=s.time?'✓':Math.max(0,s.freight.pending.readyAt-s.time)+'h'):s.freight?.expanded?'×2':t(['貨物','Cargo','かもつ'])}</text></g>}
       {!defense&&tile?.fixture==='ceramics'&&<g data-ob-ceramics pointerEvents="none" transform="translate(14 -39)"><rect x="-20" y="-9" width="40" height="15" rx="4" fill="#725a43" stroke="#efcf98"/><text textAnchor="middle" y="1" fontSize="9" fill="#fff1cb">{s.ceramics?.readyAt!==undefined?(s.ceramics.readyAt<=s.time?'✓':Math.max(0,s.ceramics.readyAt-s.time)+'h'):(s.ceramics?.stored??0)+'/'+CERAMIC_CAP}</text></g>}

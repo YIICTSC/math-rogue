@@ -67,6 +67,12 @@ try{
   };
   await p.locator('[data-city-overview]').tap();
   const proof=await assertArt();
+  const facilities=p.locator('[data-city-district] [data-facility-art] image');
+  assert.equal(await facilities.count(),4);
+  await facilities.evaluateAll(images=>Promise.all(images.map(async el=>{
+   const img=new Image();img.src=el.href.baseVal;await img.decode();
+   if(img.naturalWidth!==512||img.naturalHeight!==512)throw Error(img.src);
+  })));
   if(shots)await p.screenshot({path:shots+'/architecture-overview-'+region+'-'+width+'x'+height+'.png'});
   await p.locator('[data-city-overview]').tap();
   const routes=await p.evaluate(()=>window.cityProof());assert(routes.every(r=>r.path.length>0));
