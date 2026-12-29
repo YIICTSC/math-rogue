@@ -132,7 +132,15 @@ try {
   await openPlaza();assert.equal(await group.count(),0);await wait(arrive,10);await openPlaza();assert.equal(await group.count(),1);const party=(await view()).party;
   await group.scrollIntoViewIfNeeded();await shot('tourism-arrival');await page.locator('[data-tourism-plaza-open]').click();await welcome.waitFor();assert(await welcome.isEnabled());await shot('tourism-welcome');
   const before=await save();await welcome.click();const first=await save();assert.equal(first.gold,before.gold+party.net);assert.equal(first.goods.grain,before.goods.grain-1);assert.equal(first.time,before.time+1);assert.equal(record(first).visits.length,1);assert.equal(record(first).visits[0].at,before.time);assert(await welcome.isDisabled());await audit();
-  await page.locator('[data-tourism-back]').click();await plaza.waitFor();await page.locator('[data-market-stall]').click();await sale.waitFor();const rate=await view();assert(rate.salePrice>=rate.normal&&rate.salePrice<rate.buy,JSON.stringify([rate.normal,rate.salePrice,rate.buy,rate.party.specialty]));assert(await sale.isEnabled());await sale.scrollIntoViewIfNeeded();await shot('tourism-market');
+  await page.locator('[data-tourism-back]').click();await plaza.waitFor();
+  // Verify the direct service entrances in the real full Play layout with
+  // the visitor controls present, not only in the standalone plaza fixture.
+  for(const selector of ['[data-market-stall]','[data-inn]']){
+    const target=page.locator(selector);await target.waitFor({state:'visible'});
+    const hit=await target.evaluate(el=>{const r=el.getBoundingClientRect();const at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {width:r.width,height:r.height,hit:el===at||el.contains(at),actual:at?.outerHTML.slice(0,200)}});
+    assert(hit.width>0&&hit.height>0&&hit.hit,selector+' covered in '+width+'×'+height+': '+JSON.stringify(hit));
+  }
+  await shot('tourism-return-plaza');await page.locator('[data-market-stall]').click();await sale.waitFor();const rate=await view();assert(rate.salePrice>=rate.normal&&rate.salePrice<rate.buy,JSON.stringify([rate.normal,rate.salePrice,rate.buy,rate.party.specialty]));assert(await sale.isEnabled());await sale.scrollIntoViewIfNeeded();await shot('tourism-market');
   const marketBefore=await save();await sale.click();const sold=await save();assert.equal(sold.gold,marketBefore.gold+rate.salePrice);assert.equal(sold.goods[rate.party.specialty],marketBefore.goods[rate.party.specialty]-1);assert.equal(sold.time,marketBefore.time);assert.equal(record(sold).visits[0].sale.price,rate.salePrice);assert(await sale.isDisabled());await audit();
   await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),sold);
   // Miss the next real party. It disappears at 17:00 with no automatic fees or income.

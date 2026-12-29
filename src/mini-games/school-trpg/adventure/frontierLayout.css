@@ -1184,9 +1184,12 @@
 /* Explicit one-tap detailed activity sheet. The compact field always has
    its direct commands and a labelled route to all contextual operations.
    The expanded panel is the only long-form reader, not a narrow HUD strip. */
+/* The expanded sheet occupies only the map row; the permanent heading
+   (including Back to map) stays visible and physically tappable. */
 .sa-app .sa-trail-action-pane[data-trail-details-expanded=true]{
- position:absolute;inset:6px;z-index:10;width:auto;height:auto;
- min-height:0;max-height:none;max-width:none;
+ grid-area:stage;position:relative;inset:auto;z-index:10;width:auto;height:auto;
+ min-width:0;min-height:0;max-height:none;max-width:none;
+ align-self:stretch;justify-self:stretch;margin:6px;
  padding:7px;box-shadow:0 0 0 5px #0d2025b0;overflow:auto;
 }
 .sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-quick{

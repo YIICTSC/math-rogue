@@ -83,369 +83,453 @@ jobs:
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/audit-frontier-catalog.mjs"
-          node scripts/audit-frontier-catalog.mjs
+          check_regression node scripts/audit-frontier-catalog.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-terrain.mjs"
-          node scripts/test-frontier-yard-terrain.mjs
+          check_regression node scripts/test-frontier-yard-terrain.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-water.mjs"
-          node scripts/test-frontier-yard-water.mjs
+          check_regression node scripts/test-frontier-yard-water.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-walls.mjs"
-          node scripts/test-frontier-yard-walls.mjs
+          check_regression node scripts/test-frontier-yard-walls.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-history.mjs"
-          node scripts/test-frontier-yard-history.mjs
+          check_regression node scripts/test-frontier-yard-history.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-floor-area.mjs"
-          node scripts/test-frontier-floor-area.mjs
+          check_regression node scripts/test-frontier-floor-area.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-dining-room.mjs"
-          node scripts/test-frontier-dining-room.mjs
+          check_regression node scripts/test-frontier-dining-room.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-expansion.mjs"
-          node scripts/test-frontier-yard-expansion.mjs
+          check_regression node scripts/test-frontier-yard-expansion.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-large.mjs"
-          node scripts/test-frontier-yard-large.mjs
+          check_regression node scripts/test-frontier-yard-large.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-greenhouse.mjs"
-          node scripts/test-frontier-greenhouse.mjs
+          check_regression node scripts/test-frontier-greenhouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-wall-perimeter.mjs"
-          node scripts/test-frontier-wall-perimeter.mjs
+          check_regression node scripts/test-frontier-wall-perimeter.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-room-blueprint.mjs"
-          node scripts/test-frontier-room-blueprint.mjs
+          check_regression node scripts/test-frontier-room-blueprint.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-hen-art.mjs"
-          node scripts/test-frontier-yard-hen-art.mjs
+          check_regression node scripts/test-frontier-yard-hen-art.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-shelters.mjs"
-          node scripts/test-frontier-shelters.mjs
+          check_regression node scripts/test-frontier-shelters.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-furniture-move.mjs"
-          node scripts/test-frontier-yard-furniture-move.mjs
+          check_regression node scripts/test-frontier-yard-furniture-move.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-finishes.mjs"
-          node scripts/test-frontier-yard-finishes.mjs
+          check_regression node scripts/test-frontier-yard-finishes.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-lighting.mjs"
-          node scripts/test-frontier-yard-lighting.mjs
+          check_regression node scripts/test-frontier-yard-lighting.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-household.mjs"
-          node scripts/test-frontier-household.mjs
+          check_regression node scripts/test-frontier-household.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-decor.mjs"
-          node scripts/test-frontier-cx-decor.mjs
+          check_regression node scripts/test-frontier-cx-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-room-comfort.mjs"
-          node scripts/test-frontier-room-comfort.mjs
+          check_regression node scripts/test-frontier-room-comfort.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-study-room.mjs"
-          node scripts/test-frontier-study-room.mjs
+          check_regression node scripts/test-frontier-study-room.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-study-decor.mjs"
-          node scripts/test-frontier-cx-study-decor.mjs
+          check_regression node scripts/test-frontier-cx-study-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-furniture-offset.mjs"
-          node scripts/test-frontier-furniture-offset.mjs
+          check_regression node scripts/test-frontier-furniture-offset.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-atelier-decor.mjs"
-          node scripts/test-frontier-cx-atelier-decor.mjs
+          check_regression node scripts/test-frontier-cx-atelier-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-furniture-catalog.mjs"
-          node scripts/test-frontier-furniture-catalog.mjs
+          check_regression node scripts/test-frontier-furniture-catalog.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-living-decor.mjs"
-          node scripts/test-frontier-cx-living-decor.mjs
+          check_regression node scripts/test-frontier-cx-living-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-workspace.mjs"
-          node scripts/test-frontier-yard-workspace.mjs
+          check_regression node scripts/test-frontier-yard-workspace.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-reading-decor.mjs"
-          node scripts/test-frontier-cx-reading-decor.mjs
+          check_regression node scripts/test-frontier-cx-reading-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-culture-decor.mjs"
-          node scripts/test-frontier-cx-culture-decor.mjs
+          check_regression node scripts/test-frontier-cx-culture-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-scholar-decor.mjs"
-          node scripts/test-frontier-cx-scholar-decor.mjs
+          check_regression node scripts/test-frontier-cx-scholar-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-botanical-decor.mjs"
-          node scripts/test-frontier-cx-botanical-decor.mjs
+          check_regression node scripts/test-frontier-cx-botanical-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-village-decor.mjs"
-          node scripts/test-frontier-cx-village-decor.mjs
+          check_regression node scripts/test-frontier-cx-village-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-marsh-decor.mjs"
-          node scripts/test-frontier-cx-marsh-decor.mjs
+          check_regression node scripts/test-frontier-cx-marsh-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-highland-decor.mjs"
-          node scripts/test-frontier-cx-highland-decor.mjs
+          check_regression node scripts/test-frontier-cx-highland-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-winter-decor.mjs"
-          node scripts/test-frontier-cx-winter-decor.mjs
+          check_regression node scripts/test-frontier-cx-winter-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-underforest-decor.mjs"
-          node scripts/test-frontier-cx-underforest-decor.mjs
+          check_regression node scripts/test-frontier-cx-underforest-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-reef-decor.mjs"
-          node scripts/test-frontier-cx-reef-decor.mjs
+          check_regression node scripts/test-frontier-cx-reef-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-aqueduct-decor.mjs"
-          node scripts/test-frontier-cx-aqueduct-decor.mjs
+          check_regression node scripts/test-frontier-cx-aqueduct-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-building-materials.mjs"
-          node scripts/test-frontier-building-materials.mjs
+          check_regression node scripts/test-frontier-building-materials.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-community-decor.mjs"
-          node scripts/test-frontier-cx-community-decor.mjs
+          check_regression node scripts/test-frontier-cx-community-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-furniture-dye.mjs"
-          node scripts/test-frontier-furniture-dye.mjs
+          check_regression node scripts/test-frontier-furniture-dye.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cx-museum-decor.mjs"
-          node scripts/test-frontier-cx-museum-decor.mjs
+          check_regression node scripts/test-frontier-cx-museum-decor.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-runtime-art-packs.mjs"
-          node scripts/test-frontier-runtime-art-packs.mjs
+          check_regression node scripts/test-frontier-runtime-art-packs.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-wall-decor.mjs"
-          node scripts/test-frontier-wall-decor.mjs
+          check_regression node scripts/test-frontier-wall-decor.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-one-block.mjs"
-          node scripts/test-frontier-one-block.mjs
+          check_regression node scripts/test-frontier-one-block.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-life.mjs"
-          node scripts/test-frontier-one-block-life.mjs
+          check_regression node scripts/test-frontier-one-block-life.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-expedition.mjs"
-          node scripts/test-frontier-one-block-expedition.mjs
+          check_regression node scripts/test-frontier-one-block-expedition.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-defense.mjs"
-          node scripts/test-frontier-one-block-defense.mjs
+          check_regression node scripts/test-frontier-one-block-defense.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-market.mjs"
-          node scripts/test-frontier-one-block-market.mjs
+          check_regression node scripts/test-frontier-one-block-market.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-architecture.mjs"
-          node scripts/test-frontier-one-block-architecture.mjs
+          check_regression node scripts/test-frontier-one-block-architecture.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-workshop.mjs"
-          node scripts/test-frontier-one-block-workshop.mjs
+          check_regression node scripts/test-frontier-one-block-workshop.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-survey.mjs"
-          node scripts/test-frontier-one-block-survey.mjs
+          check_regression node scripts/test-frontier-one-block-survey.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run island production regression suite
         if: matrix.suite == 'island-production'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-one-block-oven.mjs"
-          node scripts/test-frontier-one-block-oven.mjs
+          check_regression node scripts/test-frontier-one-block-oven.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-compost.mjs"
-          node scripts/test-frontier-one-block-compost.mjs
+          check_regression node scripts/test-frontier-one-block-compost.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-freight.mjs"
-          node scripts/test-frontier-one-block-freight.mjs
+          check_regression node scripts/test-frontier-one-block-freight.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-bakery.mjs"
-          node scripts/test-frontier-one-block-bakery.mjs
+          check_regression node scripts/test-frontier-one-block-bakery.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-bakery-staff.mjs"
-          node scripts/test-frontier-one-block-bakery-staff.mjs
+          check_regression node scripts/test-frontier-one-block-bakery-staff.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-canteen.mjs"
-          node scripts/test-frontier-one-block-canteen.mjs
+          check_regression node scripts/test-frontier-one-block-canteen.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-ceramics.mjs"
-          node scripts/test-frontier-one-block-ceramics.mjs
+          check_regression node scripts/test-frontier-one-block-ceramics.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-cloudwater.mjs"
-          node scripts/test-frontier-one-block-cloudwater.mjs
+          check_regression node scripts/test-frontier-one-block-cloudwater.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-henhouse.mjs"
-          node scripts/test-frontier-one-block-henhouse.mjs
+          check_regression node scripts/test-frontier-one-block-henhouse.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run island full lifecycle regression suite
         if: matrix.suite == 'island-lifecycle'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-one-block-lifecycle.mjs"
-          node scripts/test-frontier-one-block-lifecycle.mjs
+          check_regression node scripts/test-frontier-one-block-lifecycle.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run island hospitality and continuity regression suite
         if: matrix.suite == 'island-hospitality'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::ORCHARD=1 node scripts/test-frontier-one-block-guesthouse.mjs"
-          ORCHARD=1 node scripts/test-frontier-one-block-guesthouse.mjs
+          ORCHARD=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
-          node scripts/test-frontier-one-block-guesthouse.mjs
+          check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guide.mjs"
-          node scripts/test-frontier-one-block-guide.mjs
+          check_regression node scripts/test-frontier-one-block-guide.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-continuous.mjs"
-          node scripts/test-frontier-one-block-continuous.mjs
+          check_regression node scripts/test-frontier-one-block-continuous.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run combat regression suite
         if: matrix.suite == 'combat'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-delve.mjs"
-          node scripts/test-frontier-delve.mjs
+          check_regression node scripts/test-frontier-delve.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-combat.mjs"
-          node scripts/test-frontier-quarter-combat.mjs
+          check_regression node scripts/test-frontier-quarter-combat.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-dungeon-walls.mjs"
-          node scripts/test-frontier-dungeon-walls.mjs
+          check_regression node scripts/test-frontier-dungeon-walls.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-surface.mjs"
-          node scripts/test-frontier-surface.mjs
+          check_regression node scripts/test-frontier-surface.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-actors.mjs"
-          node scripts/test-frontier-quarter-actors.mjs
+          check_regression node scripts/test-frontier-quarter-actors.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-groups.mjs"
-          node scripts/test-frontier-quarter-groups.mjs
+          check_regression node scripts/test-frontier-quarter-groups.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-motion.mjs"
-          node scripts/test-frontier-quarter-motion.mjs
+          check_regression node scripts/test-frontier-quarter-motion.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-tactics.mjs"
-          node scripts/test-frontier-quarter-tactics.mjs
+          check_regression node scripts/test-frontier-quarter-tactics.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-guardians.mjs"
-          node scripts/test-frontier-guardians.mjs
+          check_regression node scripts/test-frontier-guardians.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-guardian-trophies.mjs"
-          node scripts/test-frontier-guardian-trophies.mjs
+          check_regression node scripts/test-frontier-guardian-trophies.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-combat-research.mjs"
-          node scripts/test-frontier-combat-research.mjs
+          check_regression node scripts/test-frontier-combat-research.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-foe-intel.mjs"
-          node scripts/test-frontier-foe-intel.mjs
+          check_regression node scripts/test-frontier-foe-intel.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-tempering.mjs"
-          node scripts/test-frontier-gear-tempering.mjs
+          check_regression node scripts/test-frontier-gear-tempering.mjs
           echo "::endgroup::"
           echo "::group::TEMPER_PROOF=1 node scripts/test-frontier-foe-intel.mjs"
-          TEMPER_PROOF=1 node scripts/test-frontier-foe-intel.mjs
+          TEMPER_PROOF=1 check_regression node scripts/test-frontier-foe-intel.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-companion-rescue.mjs"
-          node scripts/test-frontier-companion-rescue.mjs
+          check_regression node scripts/test-frontier-companion-rescue.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-escort-order.mjs"
-          node scripts/test-frontier-escort-order.mjs
+          check_regression node scripts/test-frontier-escort-order.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-calling-practice.mjs"
-          node scripts/test-frontier-calling-practice.mjs
+          check_regression node scripts/test-frontier-calling-practice.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-command-dock.mjs"
-          node scripts/test-frontier-command-dock.mjs
+          check_regression node scripts/test-frontier-command-dock.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-reagent-formula.mjs"
-          node scripts/test-frontier-reagent-formula.mjs
+          check_regression node scripts/test-frontier-reagent-formula.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-reagent-journey.mjs"
-          node scripts/test-frontier-reagent-journey.mjs
+          check_regression node scripts/test-frontier-reagent-journey.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
       - name: Run town-and-world regression suite
         if: matrix.suite == 'town-and-world'
         shell: bash
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-school-trpg-adventure.mjs"
-          node scripts/test-school-trpg-adventure.mjs
+          check_regression node scripts/test-school-trpg-adventure.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter.mjs"
-          node scripts/test-frontier-quarter.mjs
+          check_regression node scripts/test-frontier-quarter.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-clearing-tutorial.mjs"
-          node scripts/test-frontier-clearing-tutorial.mjs
+          check_regression node scripts/test-frontier-clearing-tutorial.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-entry.mjs"
-          node scripts/test-frontier-town-entry.mjs
+          check_regression node scripts/test-frontier-town-entry.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-facility-economy.mjs"
-          node scripts/test-frontier-facility-economy.mjs
+          check_regression node scripts/test-frontier-facility-economy.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-apiary.mjs"
-          node scripts/test-frontier-apiary.mjs
+          check_regression node scripts/test-frontier-apiary.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-landmarks.mjs"
-          node scripts/test-frontier-landmarks.mjs
+          check_regression node scripts/test-frontier-landmarks.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-ecology.mjs"
-          node scripts/test-frontier-ecology.mjs
+          check_regression node scripts/test-frontier-ecology.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-livestock.mjs"
-          node scripts/test-frontier-livestock.mjs
+          check_regression node scripts/test-frontier-livestock.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-travelers.mjs"
-          node scripts/test-frontier-travelers.mjs
+          check_regression node scripts/test-frontier-travelers.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-artisan-orders.mjs"
-          node scripts/test-frontier-artisan-orders.mjs
+          check_regression node scripts/test-frontier-artisan-orders.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-crops.mjs"
-          node scripts/test-frontier-crops.mjs
+          check_regression node scripts/test-frontier-crops.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-festival.mjs"
-          node scripts/test-frontier-festival.mjs
+          check_regression node scripts/test-frontier-festival.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-cache-trails.mjs"
-          node scripts/test-frontier-cache-trails.mjs
+          check_regression node scripts/test-frontier-cache-trails.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-festival-plaza.mjs"
-          node scripts/test-frontier-festival-plaza.mjs
+          check_regression node scripts/test-frontier-festival-plaza.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-materials.mjs"
-          node scripts/test-frontier-trail-materials.mjs
+          check_regression node scripts/test-frontier-trail-materials.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-pantry.mjs"
-          node scripts/test-frontier-pantry.mjs
+          check_regression node scripts/test-frontier-pantry.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-journal.mjs"
-          node scripts/test-frontier-resident-journal.mjs
+          check_regression node scripts/test-frontier-resident-journal.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-journal-log.mjs"
-          node scripts/test-frontier-journal-log.mjs
+          check_regression node scripts/test-frontier-journal-log.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-community-coop.mjs"
-          node scripts/test-frontier-community-coop.mjs
+          check_regression node scripts/test-frontier-community-coop.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-public-works.mjs"
-          node scripts/test-frontier-public-works.mjs
+          check_regression node scripts/test-frontier-public-works.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-journey.mjs"
-          node scripts/test-frontier-civic-journey.mjs
+          check_regression node scripts/test-frontier-civic-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-orders.mjs"
-          node scripts/test-frontier-civic-orders.mjs
+          check_regression node scripts/test-frontier-civic-orders.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
 
       - name: Run town-world-systems regression suite
         if: matrix.suite == 'town-world-systems'
@@ -453,72 +537,84 @@ jobs:
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-civic-relief-journey.mjs"
-          node scripts/test-frontier-civic-relief-journey.mjs
+          check_regression node scripts/test-frontier-civic-relief-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-relief-road.mjs"
-          node scripts/test-frontier-civic-relief-road.mjs
+          check_regression node scripts/test-frontier-civic-relief-road.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-service.mjs"
-          node scripts/test-frontier-civic-service.mjs
+          check_regression node scripts/test-frontier-civic-service.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-civic-service-journey.mjs"
-          node scripts/test-frontier-civic-service-journey.mjs
+          check_regression node scripts/test-frontier-civic-service-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-aqueduct-journey.mjs"
-          node scripts/test-frontier-aqueduct-journey.mjs
+          check_regression node scripts/test-frontier-aqueduct-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-canopy-journey.mjs"
-          node scripts/test-frontier-canopy-journey.mjs
+          check_regression node scripts/test-frontier-canopy-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-canopy-season-art.mjs"
-          node scripts/test-frontier-canopy-season-art.mjs
+          check_regression node scripts/test-frontier-canopy-season-art.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-specimen-model.mjs"
-          node scripts/test-frontier-specimen-model.mjs
+          check_regression node scripts/test-frontier-specimen-model.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-specimen-journey.mjs"
-          node scripts/test-frontier-specimen-journey.mjs
+          check_regression node scripts/test-frontier-specimen-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-tourism.mjs"
-          node scripts/test-frontier-town-tourism.mjs
+          check_regression node scripts/test-frontier-town-tourism.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-tourism-journey.mjs"
-          node scripts/test-frontier-town-tourism-journey.mjs
+          check_regression node scripts/test-frontier-town-tourism-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-route-surveys.mjs"
-          node scripts/test-frontier-route-surveys.mjs
+          check_regression node scripts/test-frontier-route-surveys.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-rare-harvest.mjs"
-          node scripts/test-frontier-rare-harvest.mjs
+          check_regression node scripts/test-frontier-rare-harvest.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-wishes.mjs"
-          node scripts/test-frontier-resident-wishes.mjs
+          check_regression node scripts/test-frontier-resident-wishes.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-projects.mjs"
-          node scripts/test-frontier-resident-projects.mjs
+          check_regression node scripts/test-frontier-resident-projects.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-freight.mjs"
-          node scripts/test-frontier-trail-freight.mjs
+          check_regression node scripts/test-frontier-trail-freight.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-home-visits.mjs"
-          node scripts/test-frontier-home-visits.mjs
+          check_regression node scripts/test-frontier-home-visits.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-daybook.mjs"
-          node scripts/test-frontier-town-daybook.mjs
+          check_regression node scripts/test-frontier-town-daybook.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-navigator.mjs"
-          node scripts/test-frontier-trail-navigator.mjs
+          check_regression node scripts/test-frontier-trail-navigator.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
-          node scripts/test-frontier-trail-controls.mjs
+          check_regression node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-endurance.mjs"
-          FRONTIER_PERF_PAIRS=12 node scripts/test-frontier-trail-endurance.mjs
+          FRONTIER_PERF_PAIRS=12 check_regression node scripts/test-frontier-trail-endurance.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-scenery.mjs"
-          node scripts/test-frontier-trail-scenery.mjs
+          check_regression node scripts/test-frontier-trail-scenery.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
 
       - name: Run town-world-journeys regression suite
         if: matrix.suite == 'town-world-journeys'
@@ -526,96 +622,108 @@ jobs:
         run: |
           set -euo pipefail
           export FRONTIER_WEBP_PROVEN_REUSE=1
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
           echo "::group::node scripts/test-frontier-city-layout.mjs"
-          node scripts/test-frontier-city-layout.mjs
+          check_regression node scripts/test-frontier-city-layout.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-architecture.mjs"
-          node scripts/test-frontier-city-architecture.mjs
+          check_regression node scripts/test-frontier-city-architecture.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-field.mjs"
-          node scripts/test-frontier-city-field.mjs
+          check_regression node scripts/test-frontier-city-field.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-interior.mjs"
-          node scripts/test-frontier-city-interior.mjs
+          check_regression node scripts/test-frontier-city-interior.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-river-journey.mjs"
-          node scripts/test-frontier-river-journey.mjs
+          check_regression node scripts/test-frontier-river-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-bard-stage-model.mjs"
-          node scripts/test-frontier-bard-stage-model.mjs
+          check_regression node scripts/test-frontier-bard-stage-model.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-bard-stage-journey.mjs"
-          node scripts/test-frontier-bard-stage-journey.mjs
+          check_regression node scripts/test-frontier-bard-stage-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-warehouse.mjs"
-          node scripts/test-frontier-town-warehouse.mjs
+          check_regression node scripts/test-frontier-town-warehouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-warehouse-journey.mjs"
-          node scripts/test-frontier-town-warehouse-journey.mjs
+          check_regression node scripts/test-frontier-town-warehouse-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-property.mjs"
-          node scripts/test-frontier-city-property.mjs
+          check_regression node scripts/test-frontier-city-property.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-districts.mjs"
-          node scripts/test-frontier-town-districts.mjs
+          check_regression node scripts/test-frontier-town-districts.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-history-links.mjs"
-          node scripts/test-frontier-history-links.mjs
+          check_regression node scripts/test-frontier-history-links.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-life-practice.mjs"
-          node scripts/test-frontier-life-practice.mjs
+          check_regression node scripts/test-frontier-life-practice.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-faction-mediation.mjs"
-          node scripts/test-frontier-faction-mediation.mjs
+          check_regression node scripts/test-frontier-faction-mediation.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-inventory.mjs"
-          node scripts/test-frontier-gear-inventory.mjs
+          check_regression node scripts/test-frontier-gear-inventory.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-recovery.mjs"
-          node scripts/test-frontier-gear-recovery.mjs
+          check_regression node scripts/test-frontier-gear-recovery.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-gear-service.mjs"
-          node scripts/test-frontier-gear-service.mjs
+          check_regression node scripts/test-frontier-gear-service.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-workshop-catalog.mjs"
-          node scripts/test-frontier-workshop-catalog.mjs
+          check_regression node scripts/test-frontier-workshop-catalog.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-graphics-quality.mjs"
-          node scripts/test-frontier-graphics-quality.mjs
+          check_regression node scripts/test-frontier-graphics-quality.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-subregions.mjs"
-          node scripts/test-frontier-subregions.mjs
+          check_regression node scripts/test-frontier-subregions.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-independent-regions.mjs"
-          node scripts/test-frontier-independent-regions.mjs
+          check_regression node scripts/test-frontier-independent-regions.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-plaza-residents.mjs"
-          node scripts/test-frontier-plaza-residents.mjs
+          check_regression node scripts/test-frontier-plaza-residents.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-normal-journey.mjs"
-          node scripts/test-frontier-normal-journey.mjs
+          check_regression node scripts/test-frontier-normal-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-farming-journey.mjs"
-          node scripts/test-frontier-farming-journey.mjs
+          check_regression node scripts/test-frontier-farming-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-merchant-journey.mjs"
-          node scripts/test-frontier-merchant-journey.mjs
+          check_regression node scripts/test-frontier-merchant-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-scholar-journey.mjs"
-          node scripts/test-frontier-scholar-journey.mjs
+          check_regression node scripts/test-frontier-scholar-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-artisan-journey.mjs"
-          node scripts/test-frontier-artisan-journey.mjs
+          check_regression node scripts/test-frontier-artisan-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-magic-journey.mjs"
-          node scripts/test-frontier-magic-journey.mjs
+          check_regression node scripts/test-frontier-magic-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-tamer-journey.mjs"
-          node scripts/test-frontier-tamer-journey.mjs
+          check_regression node scripts/test-frontier-tamer-journey.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-service-journey.mjs"
-          node scripts/test-frontier-service-journey.mjs
+          check_regression node scripts/test-frontier-service-journey.mjs
           echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
 
 
   check:

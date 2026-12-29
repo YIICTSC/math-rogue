@@ -128,10 +128,18 @@ try{
   await pane.locator('[data-site-route],[data-site-survey]').first().waitFor();
   assert.equal(await pane.getAttribute('data-trail-details-expanded'),'true');
   assert.equal(await pane.getAttribute('aria-modal'),'true');
+  assert(await p.locator('[data-leave-trail]').evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))}),'the expanded activities reader must not cover Back to map');
   if(shots)await p.screenshot({path:shots+'/trail-activities-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
   await activityMenu.tap();
   assert.equal(await pane.getAttribute('aria-modal'),null);
   assert.deepEqual(await playRects(),rects,'closing the activity sheet restores the field and controls');
+
+  await activityMenu.tap();
+  assert.equal(await pane.getAttribute('aria-modal'),'true');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-trail-actions]:not([data-trail-details-expanded])').waitFor();
+  assert.equal(await pane.getAttribute('aria-modal'),null,'Escape dismisses the expanded activity reader');
+  assert.deepEqual(await playRects(),rects,'Escape restores pinned field geometry');
 
   const button=p.locator('[data-trail-move]:enabled').first(),heading=Number(await button.getAttribute('data-trail-move'));
   const next=await p.evaluate(d=>window.neighbors(12)[d],heading);

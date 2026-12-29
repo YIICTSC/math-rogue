@@ -142,7 +142,16 @@ try{
   if(shots&&width===390){await p.evaluate(()=>window.locale(true));await p.waitForTimeout(80);await p.screenshot({path:shots+'/shelter-grove-meal.jpg',type:'jpeg',quality:82});await p.evaluate(()=>window.locale(false))}
   await p.evaluate(()=>window.reopen());await p.locator('[data-trail="'+before.site.cell+'"]').waitFor();
   await p.locator('[data-shelter-complete]').waitFor();assert.equal(await p.locator('[data-shelter-choice]').count(),0);
+  const sheet=p.locator('[data-trail-actions]'),back=p.locator('[data-leave-trail]');
+  await sheet.locator('[data-shelter-panel]').waitFor();
+  assert.equal(await sheet.getAttribute('data-trail-details-expanded'),'true','restored shelter opens activity sheet');
+  const physicalBack=()=>back.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.width>0&&r.height>0&&!!hit&&(hit===el||el.contains(hit))});
+  assert(await physicalBack(),'expanded activity sheet must not obscure the permanent Back to map button');
+  if(shots)await p.screenshot({path:shots+'/shelter-restored-'+width+'x'+height+'.jpg',type:'jpeg',quality:82});
   await p.locator('[data-shelter-close]').tap();
+  await p.locator('[data-trail-actions]:not([data-trail-details-expanded])').waitFor();
+  assert.equal(await sheet.getAttribute('data-trail-details-expanded'),null,'the contextual Close returns directly to walking');
+  assert(await physicalBack(),'Back to map remains physically reachable after closing shelter');
   if(choice==='scout'){
    await p.locator('[data-center-trail]').tap();await p.locator('[data-trail="12"]').waitFor();
    await p.locator('[data-step="14"]').tap();await p.locator('[data-trail="14"]').waitFor();
@@ -153,7 +162,12 @@ try{
    const arrival=await p.evaluate(()=>window.data());
    assert.equal(arrival.time,previous.time+previous.roadHours);assert(arrival.records[before.region].used);
   }else{
-   await p.locator('[data-leave-trail]').tap();await p.locator('[data-enter-trail]').waitFor();
+   // Exercise the permanent return control even with the detail reader left open.
+   await p.locator('[data-trail-details-toggle]').tap();
+   await p.locator('[data-trail-details-expanded=true]').waitFor();
+   assert.equal(await sheet.getAttribute('data-trail-details-expanded'),'true');
+   assert(await physicalBack(),'Back to map must remain a real tap target while activities are open');
+   await back.tap();await p.locator('[data-enter-trail]').waitFor();
   }
   assert.deepEqual(errors,[]);
   console.log('PASS shelter actual trail → camp → rest/meal/scout → reload',before.region,width,height);

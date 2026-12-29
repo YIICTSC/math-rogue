@@ -44,7 +44,14 @@
  }
 }
 @media(orientation:landscape) and (max-height:540px){
- .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{width:calc(100% - min(46%,315px))}
+ /* A real town can have a much shorter stage than the standalone square
+    (and a larger service dock when visitors arrive). Reserve both lower
+    corner HUDs horizontally: the entire map, not only the inn, remains
+    touchable even if the pad spans almost the entire stage height. The
+    full-width background continues behind the fixed corner controls. */
+ .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{
+  margin-inline:116px 0;width:calc(100% - 116px - min(45%,306px) - 10px);
+ }
 }
 @media(orientation:portrait){
  .sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-map{
