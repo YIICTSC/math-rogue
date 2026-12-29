@@ -61,3 +61,7 @@
 .sa-app .sa-city-interior [data-market-guest]{min-width:0}
 .sa-app .sa-city-interior [data-market-guest] [data-resident-identity]{grid-column:1/-1;overflow-wrap:anywhere}
 .sa-app .sa-city-interior [data-market-guest] button{min-height:32px}
+
+.sa-market-guest-heading{display:flex;align-items:center;gap:5px;min-width:0}
+.sa-market-guest-heading svg{flex:none;display:block}
+.sa-market-guest-heading strong{min-width:0;overflow-wrap:anywhere}

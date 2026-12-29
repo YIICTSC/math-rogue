@@ -20,3 +20,10 @@
 - [雪原の実旅人画面](views/resident-full-body-alpine.jpg)
 
 追加の実戦8/8（自動/戦術各4サイズ）で実味方のnative全身・実複数敵・選択・アンカー・効果音を検証。[戦術PC](views/resident-full-body-battle-1200.jpg)・[自動縦](views/resident-full-body-battle-390.jpg)。
+
+
+## 個人専用・行商人6人（Work素材の受入）
+
+鐘灯学園街と木影の里で、既存の `marketGuestAt(address, slot)` の個人IDにのみ紐づく6個の4方向アトラス（24方向）。Work保存ファイル `Frontier_Bellreach_guests_3.zip` と `Frontier_Grove_guests_3.zip` の元ImageGen PNG・可逆WebP・manifestを照合した。原画はWorkに保管、Gitに重複配布せずWebPのみ登録。原画とWebPのSHA-256、足位置、プロフィールは `src/mini-games/school-trpg/adventure/residentIndividualArt.ts` に記録。既存の住民名、個人ID、出身・種族・職業・趣味・会話・商品・価格・セーブは変更なし。共通の6役全身・共通職業肖像は残し、未登録個人は共通絵に戻る。
+
+各512×512、4セル256×256の前右・前左・後左・後右をすべて目視確認。携行品、前後の服装と顔、体格・肌色を尊重した独立デザイン。外周と四分割境界のalpha 0、意味画素の足元最下端228px、各底面基準を測り投影原点へ接地する。実際の交易所で日替り行商人と同じ人物の対話欄に表示する。新規行商人の登録6人と従来の役職6種類の個人総数を混同しない。

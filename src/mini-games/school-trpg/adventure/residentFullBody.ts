@@ -1,5 +1,6 @@
 import {assetUrl} from '../../../utils/assetPaths';
 import type {ResidentRole} from './content';
+import {individualResidentArt,individualResidentUrl} from './residentIndividualArt';
 
 type Frames={file:string;feet:readonly (readonly [number,number])[];width:number};
 // Same resident role IDs and portrait identity. Each direction is an
@@ -14,8 +15,9 @@ export const RESIDENT_FULL_BODY:Partial<Record<ResidentRole,Frames>>={
 };
 export const fullBodyDirection=(dir:number)=>((Math.trunc(dir)%4)+4)%4;
 export const fullBodyUrl=(file:string)=>assetUrl('sprites/frontier-quarter/codex/webp/codex/'+file+'.webp');
-export function fullBodyFrame(role:ResidentRole,dir=0){
- const source=RESIDENT_FULL_BODY[role];if(!source)return;
+export function fullBodyFrame(role:ResidentRole,dir=0,residentId?:string){
+ const individual=individualResidentArt(residentId,role);
+ const source=individual??RESIDENT_FULL_BODY[role];if(!source)return;
  const direction=fullBodyDirection(dir);
- return {file:source.file,url:fullBodyUrl(source.file),direction,foot:source.feet[direction],width:source.width,center:50};
+ return {file:source.file,url:individual?individualResidentUrl(individual.file):fullBodyUrl(source.file),direction,foot:source.feet[direction],width:source.width,center:50,individualId:individual?.id};
 }

@@ -174,13 +174,13 @@ export function QuarterCompanion({s,id}:{s:Adventure;id:string}){
 
 /** Full-body travel representation, with original face art retained in the
  * dialogue and for roles not yet produced. Both views share the exact role ID. */
-export function QuarterResidentSvg({role,direction=0,carrier=86}:{role:ResidentRole;direction?:number;carrier?:number}){
- const frame=fullBodyFrame(role,direction),clip='resident-frame-'+React.useId();
+export function QuarterResidentSvg({role,direction=0,carrier=86,residentId}:{role:ResidentRole;direction?:number;carrier?:number;residentId?:string}){
+ const frame=fullBodyFrame(role,direction,residentId),clip='resident-frame-'+React.useId();
  if(!frame)return null;
  const {x,y,size}=quarterSvgPlacement(frame,carrier);
  const u=frame.direction%2,v=Math.floor(frame.direction/2);
  return <svg x={x} y={y} width={size} height={size} viewBox={`${u} ${v} 1 1`}
-   overflow="hidden" pointerEvents="none" data-resident-full-body={role} data-resident-direction={frame.direction}
+   overflow="hidden" pointerEvents="none" data-resident-full-body={role} data-resident-individual={frame.individualId} data-resident-direction={frame.direction}
    data-quarter-ground-anchor={frame.foot.join(',')} style={{filter:'drop-shadow(0 1.5px 1.4px #08120d99)'}}>
    <defs><clipPath id={clip}><rect x={u} y={v} width={1} height={1}/></clipPath></defs>
    <image data-traveler-full-body="" href={frame.url} width={2} height={2} preserveAspectRatio="none" clipPath={'url(#'+clip+')'}/>
