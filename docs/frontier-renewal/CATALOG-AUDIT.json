@@ -18,6 +18,82 @@
     "reusedSourceArt": 6,
     "newOriginalArtwork": 1
   },
+  "generatedDerivatives": {
+    "fullSizeConversionInputs": 167,
+    "catalogPreviewInputs": 150,
+    "flatWallTextureInputs": 1
+  },
+  "facilityArtwork": {
+    "townDisplaySheets": 24,
+    "islandDisplaySheets": 8,
+    "distinctWebpFiles": 32,
+    "distinctWebpHashes": 32,
+    "directionalCells": 128
+  },
+  "individualResidentArtwork": {
+    "residentIds": 6,
+    "distinctWebpFiles": 6,
+    "distinctDeclaredSourceHashes": 6,
+    "directionalCells": 24
+  },
+  "heroActionArtwork": {
+    "heroChoices": 40,
+    "heroesWithAnyDedicatedAction": 8,
+    "heroesWithSixCoreActionsAllDirections": 6,
+    "heroesWithAllDeclaredActionsAllDirections": 0,
+    "physicalAtlases": 43,
+    "physicalDirectionalCells": 688,
+    "registeredDirectionalFrameCells": 680,
+    "heldDirectionalFrameCells": 8,
+    "registeredActionDirections": 170,
+    "declaredActionTypes": 8,
+    "byAction": {
+      "strike": {
+        "atlases": 8,
+        "availableDirections": 32
+      },
+      "cast": {
+        "atlases": 7,
+        "availableDirections": 27
+      },
+      "special": {
+        "atlases": 6,
+        "availableDirections": 24
+      },
+      "guard": {
+        "atlases": 0,
+        "availableDirections": 0
+      },
+      "evade": {
+        "atlases": 8,
+        "availableDirections": 31
+      },
+      "hurt": {
+        "atlases": 7,
+        "availableDirections": 28
+      },
+      "down": {
+        "atlases": 7,
+        "availableDirections": 28
+      },
+      "move": {
+        "atlases": 0,
+        "availableDirections": 0
+      }
+    }
+  },
+  "gameplaySystems": {
+    "lifePracticeTypes": 13,
+    "apprenticeshipCallings": 8,
+    "apprenticeshipStepsPerCalling": 3,
+    "workshopDefaultRows": 31,
+    "workshopAdditionalLearnableRows": 4,
+    "workshopMaximumRows": 35,
+    "oneBlockGuideGoals": 45,
+    "wildlifeObservationTypes": 12,
+    "habitatTypes": 6,
+    "roadsideWorkshopTypes": 6
+  },
   "characterAndCreature": {
     "residentRoleDesigns": 6,
     "residentFullBodySheets": 6,
@@ -32,7 +108,7 @@
     "subregionRules": 4,
     "independentExpeditionRegions": 10,
     "terrainRuleTypes": 10,
-    "roomUseTypes": 8,
+    "roomUseTypes": 9,
     "buildingMaterialTypes": 8,
     "travelRoutes": 24
   },

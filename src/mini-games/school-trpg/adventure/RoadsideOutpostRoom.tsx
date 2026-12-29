@@ -1,3 +1,4 @@
+import {RegionalStoryOutpost} from './RegionalStoryPanel';
 import { assetUrl } from '../../../utils/assetPaths';
 import { CITY_FINISHES, CityProp } from './CityArchitecture';
 import { QuarterMaterialDefs, QuarterConstructedPiece, QuarterGroundTile, QuarterRoofTile } from './QuarterMaterials';
@@ -56,6 +57,7 @@ export function RoadsideOutpostRoom({s,t,send}:{s:Adventure;t:Local;send:Send}){
     <b>{status}</b><small>{q.open?near?t(q.spec.worker):t(['職人の隣へ移動','Walk beside the worker','しょくにんの となりへ']):t(['閉店中・出口へ','Closed · return to the door','へいてんちゅう・でぐちへ'])}</small>
     <small>{goods} · {q.spec.fee} G → {t(GOODS[q.spec.output].name)} ×{q.spec.quantity}</small>
     <button type="button" data-outpost-deposit disabled={!near||!q.deposit} onClick={()=>act('deposit')}>{t(['加工を預ける','Deposit materials','かこうを あずける'])} · {q.spec.fee} G</button>
+    <RegionalStoryOutpost s={s} t={t} send={send}/>
     <button type="button" data-outpost-collect disabled={!near||!q.collect} onClick={()=>act('collect')}>{t(['加工品を受け取る','Collect finished goods','かこうひんを うけとる'])}</button>
    </aside>
   </div>

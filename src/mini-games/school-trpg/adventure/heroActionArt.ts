@@ -13,6 +13,8 @@ export type HeroActionAtlas={
  feet:readonly (readonly Anchor[])[];standingFeet:readonly Anchor[];
  /** Omit for complete art; explicitly list accepted directions for partially verified art. */
  directions?:readonly QuarterHeroFacing[];
+ /** Logical direction -> physical row; omit for identity. Unaccepted rows are still audited. */
+ rows?:readonly QuarterHeroFacing[];
 };
 export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,HeroActionAtlas>>>>;
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
@@ -153,13 +155,15 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   },
   cast:{
    file:'sprites/frontier-quarter/hero-actions/m5/cast.webp',
+   // Received rows: SE, mixed SW/SE (held), SW, NE. No valid NW row.
+   directions:[0,1,2],rows:[3,0,2,1],
    sha256:'7202c55b5d0396b9fad99bfad7c52aa6f1172f8504ec98a28866370d8b192c39',
    cell:256,frames:[42,44,49,45],standingFeet:standing.m5,
    feet:[
-    [ground(145,232),ground(145,232),ground(145,232),ground(145,232)],
-    [ground(112,232),ground(112,232),ground(112,232),ground(112,232)],
-    [ground(140,232),ground(140,232),ground(140,232),ground(140,232)],
-    [ground(106,232),ground(106,232),ground(106,232),ground(106,232)],
+    [ground(121,232),ground(102,233),ground(102,233),ground(95,232)],
+    [ground(136,232),ground(110,232),ground(102,232),ground(95,232)],
+    [ground(128,232),ground(147,233),ground(149,232),ground(156,232)],
+    [ground(137,232),ground(130,232),ground(122,232),ground(117,232)],
    ],
   },
  },
@@ -171,6 +175,7 @@ export function validHeroActionAtlas(portrait:string,action:HeroAction,a:unknown
  const r=a as Partial<HeroActionAtlas>,n=r.frames?.length??0;
  return r.file===`sprites/frontier-quarter/hero-actions/${portrait}/${action}.webp`&&
   (r.directions===undefined||(Array.isArray(r.directions)&&r.directions.length>0&&r.directions.length<=4&&new Set(r.directions).size===r.directions.length&&[...r.directions].every(d=>Number.isInteger(d)&&d>=0&&d<=3)))&&
+  (r.rows===undefined||(Array.isArray(r.rows)&&r.rows.length===4&&new Set(r.rows).size===4&&[...r.rows].every(d=>Number.isInteger(d)&&d>=0&&d<=3)))&&
   typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&
   [256,384,512].includes(r.cell??0)&&Array.isArray(r.frames)&&n>=2&&n<=8&&
   r.frames.every(w=>Number.isInteger(w)&&w>=20&&w<=1000)&&
@@ -178,6 +183,7 @@ export function validHeroActionAtlas(portrait:string,action:HeroAction,a:unknown
   Array.isArray(r.feet)&&r.feet.length===4&&r.feet.every(row=>Array.isArray(row)&&row.length===n&&row.every(anchor));
 }
 export const heroActionDirectionAvailable=(atlas:HeroActionAtlas,direction:QuarterHeroFacing):boolean=>atlas.directions===undefined||atlas.directions.includes(direction);
+export const heroActionPhysicalRow=(atlas:HeroActionAtlas,direction:QuarterHeroFacing):QuarterHeroFacing=>atlas.rows?.[direction]??direction;
 export function registeredHeroAction(portrait:string,action:HeroAction,catalog:HeroActionCatalog=HERO_ACTION_ATLASES){
  const a=catalog[portrait]?.[action];return validHeroActionAtlas(portrait,action,a)?a:undefined;
 }
@@ -232,7 +238,7 @@ export function heroActionFrame(atlas:HeroActionAtlas,clip:HeroActionClip,elapse
  const total=atlas.frames.reduce((a,b)=>a+b,0);
  let col=atlas.frames.length-1,step=0;
  for(let i=0;i<atlas.frames.length;i++){step+=atlas.frames[i];if(progress*total<step){col=i;break;}}
- const row=clip.facing,foot=atlas.feet[row][col],base=atlas.standingFeet[row];
+ const row=heroActionPhysicalRow(atlas,clip.facing),foot=atlas.feet[row][col],base=atlas.standingFeet[clip.facing];
  return {col,row,x:(base[0]-foot[0])*256,y:(base[1]-foot[1])*256,
   cell:atlas.cell,width:atlas.cell*atlas.frames.length,height:atlas.cell*4};
 }

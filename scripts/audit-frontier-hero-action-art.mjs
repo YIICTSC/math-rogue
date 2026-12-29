@@ -4,7 +4,7 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 const {outputFiles}=await build({entryPoints:['src/mini-games/school-trpg/adventure/heroActionArt.ts'],bundle:true,write:false,format:'esm'});
-const {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+const {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable,heroActionPhysicalRow}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 const root='public/sprites/frontier-quarter/hero-actions';
 const files=new Set();let frames=0,accepted=0;
 for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
@@ -29,10 +29,11 @@ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
    }
    const label=path+' row '+row+' col '+col;
    assert(count>=100,label+' empty sprite');assert(maxEdge<=8,label+' clipped/intersecting cell edge');
-   const foot=atlas.feet[row][col],base=atlas.standingFeet[row];
+   const direction=[0,1,2,3].find(d=>heroActionPhysicalRow(atlas,d)===row);assert.notEqual(direction,undefined);
+   const foot=atlas.feet[row][col],base=atlas.standingFeet[direction];
    const dx=(base[0]-foot[0])*c,dy=(base[1]-foot[1])*c;
    assert(left+dx>=0&&right+dx<c&&top+dy>=0&&bottom+dy<c,label+' image clips after ground anchoring');
-   frames++;if(heroActionDirectionAvailable(atlas,row))accepted++;
+   frames++;if(heroActionDirectionAvailable(atlas,direction))accepted++;
   }
  }
 }

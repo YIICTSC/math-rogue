@@ -1,3 +1,4 @@
+import {RegionalStoryDesk} from './RegionalStoryPanel';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,Clock,MessageCircle,ShoppingBag} from 'lucide-react';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -154,6 +155,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
       <button type="button" data-interior-talk="" disabled={s.friends[selectedActor.resident.id]?.visitedDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'talk'})}><MessageCircle size={16}/>{t(['話す','Talk','はなす'])}</button>
       <button type="button" data-interior-gift="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day||!s.goods[RESIDENT_ROLES[selectedActor.resident.role].gift]} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'gift'})}>{t(['贈り物','Give a gift','おくりもの'])} · {t(GOODS[RESIDENT_ROLES[selectedActor.resident.role].gift].name)} ×1</button>
       {selectedActor.staff&&<button type="button" data-interior-assist="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'assist'})}>{t(['手伝う','Help with work','てつだう'])} · 3h</button>}
+      {selectedActor.staff&&selectedActor.resident.role==='reader'&&<RegionalStoryDesk key={selectedActor.resident.id} s={s} t={t} send={send} id={id} cell={position} resident={selectedActor.resident.id}/>}
       {profile&&<button type="button" data-interior-profile="" aria-expanded={showProfile} onClick={()=>viewProfile(v=>!v)}>{t(['詳しい交流','More interactions','もっと はなす'])}</button>}
       {showProfile&&profile&&<div data-interior-profile-panel>{profile(selectedActor.resident.id,meet)}</div>}
 

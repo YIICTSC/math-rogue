@@ -9,7 +9,7 @@ const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';
 import {HeroActionSprite} from './HeroActionSprite';
-import {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,registeredHeroAction,heroActionDirectionAvailable,heroActionPlan,activeHeroAction,heroActionFrame} from './heroActionArt';
+import {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,registeredHeroAction,heroActionDirectionAvailable,heroActionPhysicalRow,heroActionPlan,activeHeroAction,heroActionFrame} from './heroActionArt';
 import {battleTiming} from './battleFeedback';
 const hero={side:'hero',cell:1},foe={side:'foe',index:0,cell:2},other={side:'foe',index:1,cell:3};
 const point=p=>p.cell===1?{x:0,y:0}:p.cell===2?{x:50,y:25}:{x:-50,y:25};
@@ -21,7 +21,7 @@ let cases=0;
 for(const action of HERO_ACTIONS){
  const a={...assets,file:assets.file.replace('strike',action)};
  check(validHeroActionAtlas('f1',action,a),'valid '+action);cases++;
- for(const broken of [{...a,file:'https://example.com/a.webp'},{...a,sha256:'not-a-hash'},{...a,frames:[0,50]},{...a,feet:a.feet.slice(0,3)},{...a,standingFeet:[[-1,1],[.5,1],[.5,1],[.5,1]]},{...a,cell:999},{...a,feet:a.feet.map(row=>row.slice(1))},{...a,directions:[]},{...a,directions:[1,1]},{...a,directions:[4]},{...a,directions:[1.5]},{...a,directions:null}]){
+ for(const broken of [{...a,file:'https://example.com/a.webp'},{...a,sha256:'not-a-hash'},{...a,frames:[0,50]},{...a,feet:a.feet.slice(0,3)},{...a,standingFeet:[[-1,1],[.5,1],[.5,1],[.5,1]]},{...a,cell:999},{...a,feet:a.feet.map(row=>row.slice(1))},{...a,directions:[]},{...a,directions:[1,1]},{...a,directions:[4]},{...a,directions:[1.5]},{...a,directions:null},{...a,rows:[0,1,1,3]},{...a,rows:[0,1,2,4]},{...a,rows:[0,1,2]},{...a,rows:null},{...a,rows:[0,1,,3]}]){
   check(!validHeroActionAtlas('f1',action,broken),'reject malformed');cases++;
  }
  for(let row=0;row<4;row++){
@@ -36,6 +36,13 @@ for(const [id,entries] of Object.entries(HERO_ACTION_ATLASES))for(const [action,
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check(registeredHeroAction(id,a),'missing '+id+' '+a);
 const partial=registeredHeroAction('m5','evade');
 check(partial&&[0,1,2,3].map(d=>heroActionDirectionAvailable(partial,d)).join(',')==='false,true,true,true','held NE never a registered presentation direction');
+const partialCast=registeredHeroAction('m5','cast');
+check([0,1,2,3].map(d=>heroActionDirectionAvailable(partialCast,d)).join(',')==='true,true,true,false','cast NW held');
+for(const d of [0,1,2,3]){
+ const row=[3,0,2,1][d];check(heroActionPhysicalRow(partialCast,d)===row,'cast physical row remap');
+ const f=heroActionFrame(partialCast,{action:'cast',facing:d,start:0,end:170,event:0},0);
+ check(f.row===row&&Math.abs(f.x-(partialCast.standingFeet[d][0]-partialCast.feet[row][0][0])*256)<.001,'cast logical foot ground');
+}
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check([0,1,2,3].every(d=>heroActionDirectionAvailable(registeredHeroAction(id,a),d)),'existing complete action remains four directions');
 check(heroActionPlan({...cue,events:[{art:'cometfall',from:hero,to:foe,outcome:'hit',hp:-2}]},0,point,7)[0]?.action==='special','finisher presentation');
 const clips=heroActionPlan(cue,0,point,7);
@@ -82,11 +89,11 @@ window.run=(mode,motion=true,revision=100,portrait='f1')=>{
  lastCue=atlasCue;const catalog=catalogs[mode];
  flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait={portrait} direction={0} motion={motion} cue={atlasCue} point={point} hp={9} catalog={catalog}/></div>));
 };
-window.runPartial=row=>{
+window.runPartial=(row,cast=false)=>{
  const positions=[{x:40,y:-20},{x:40,y:20},{x:-40,y:20},{x:-40,y:-20}];
- const partialCue={revision:200+row,events:[{art:'slash',from:foe,to:hero,outcome:'miss'}],delays:[0],duration:640,alliesAct:false};
+ const partialCue={revision:(cast?300:200)+row,events:cast?[{art:'arcane',from:hero,to:foe,outcome:'hit',hp:-1}]:[{art:'slash',from:foe,to:hero,outcome:'miss'}],delays:[0],duration:640,alliesAct:false};
  const actualPoint=p=>p.side==='hero'?{x:0,y:0}:positions[row];
- flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m5" direction={row===0?2:row} motion={true} cue={partialCue} point={actualPoint} hp={9} catalog={{m5:{evade:partial}}}/></div>));
+ flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m5" direction={cast?0:row===0?2:row} motion={true} cue={partialCue} point={actualPoint} hp={9} catalog={cast?{m5:{cast:partialCast}}:{m5:{evade:partial}}}/></div>));
 };
 window.run('stand');
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
@@ -213,6 +220,15 @@ try{
    else{await until(async()=>await action()==='evade','verified direction renders native evade');assert.equal(await hero.getAttribute('data-hero-action-row'),String(row));assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m5/evade.webp');}
    await page.clock.runFor(320);await standing('m5');if(row===0)assert.equal(await hero.getAttribute('viewBox'),'0 256 256 256','held cue restores original standing orientation after it expires');
   }
+  for(const row of [0,1,2,3]){
+   const prior=await page.evaluate(()=>window.loads.length);await page.evaluate(r=>window.runPartial(r,true),row);
+   if(row===0)await until(()=>page.evaluate(n=>window.loads.length>n,prior),'cast atlas native decode');
+   await page.clock.runFor(64);
+   if(row===3){await standing('m5');assert.equal(await hero.getAttribute('viewBox'),'256 256 256 256');}
+   else{await until(async()=>await action()==='cast','verified cast direction renders native cast');assert.equal(await hero.getAttribute('data-hero-action-row'),String([3,0,2][row]));assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m5/cast.webp');}
+   await page.clock.runFor(320);await standing('m5');if(row===3)assert.equal(await hero.getAttribute('viewBox'),'0 0 256 256','held NW cue restores standing orientation');
+  }
+  console.log('m5 cast direction remap: NE row3, SE row0, SW row2, NW standing',width,height,'PASS');
   console.log('m5 partial direction presentation: NE standing, SE/SW/NW evade',width,height,'PASS');
   assert.deepEqual(errors,[]);await page.close();
   console.log('Hero action art validation, cold no-request, fixture playback/orientation, bad dimensions, failed/pending image and reduced-motion',width,height,'PASS');

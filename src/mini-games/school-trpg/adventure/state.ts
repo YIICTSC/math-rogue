@@ -377,6 +377,7 @@ export type Action =
   | { type: 'enter'; floor?: number }
   | { type: 'surface-encounter'; cell: number; event: boolean }
   | { type: 'leave-surface' }
+  | import('./regionalStories').RegionalStoryAction
   | import('./landmarks').LandmarkAction
   | { type: 'leave-landmark' }
   | import('./ecology').EcologyAction
