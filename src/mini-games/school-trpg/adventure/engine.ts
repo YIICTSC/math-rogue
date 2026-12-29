@@ -1,3 +1,4 @@
+import {enrollApprenticeship,observeApprenticeship} from './callingApprenticeship';
 import {applyCompanionTravel,observeCompanionTravel} from './companionTravel';
 import {shopAllowsEdit} from './homeShop';
 import {lodgingAllowsEdit} from './homeLodging';
@@ -46,6 +47,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'calling-apprentice': changed=enrollApprenticeship(next,action.revision);break;
     case 'tutorial-step':
     case 'tutorial-act': changed=applyTutorial(next,action);break;
     case 'bard-rehearse':
@@ -223,6 +225,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   observeMuseumSample(state,next,action);
   observeCompanionTravel(state,next,action);
+  observeApprenticeship(state,next,action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),
   );

@@ -775,6 +775,9 @@ jobs:
           echo "::group::node scripts/test-frontier-life-practice.mjs"
           check_regression node scripts/test-frontier-life-practice.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-apprenticeship.mjs"
+          check_regression node scripts/test-frontier-apprenticeship.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-faction-mediation.mjs"
           check_regression node scripts/test-frontier-faction-mediation.mjs
           echo "::endgroup::"

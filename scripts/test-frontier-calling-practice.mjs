@@ -118,6 +118,22 @@ window.model=manual=>{
   }
   const poor=structuredClone(s);poor.focus=0;if(play(poor,action)!==poor)throw Error('unavailable technique '+calling);
  }
+ // A real warden victory completes the selected calling's new third regional task.
+ {
+  let trainee=closeGap(play(setup('ember',manual,'vanguard'),{type:'feature',verb:'confront'}));
+  // The setup world isn't necessarily the academy map; locate distinct regional coordinates.
+  const choices=Array.from({length:81},(_,i)=>({world:trainee.location.world,x:i%9-4,y:Math.floor(i/9)-4}));
+  const a=choices.find(p=>townAt(p).biome!=='ember'),b=choices.find(p=>townAt(p).biome!=='ember'&&townAt(p).biome!==townAt(a).biome);
+  if(!a||!b)throw Error('three apprenticeship biomes');
+  trainee.knownTowns[addressKey(a)]=a;trainee.knownTowns[addressKey(b)]=b;
+  trainee.time=Math.max(trainee.time,57);trainee.lastMealAt=trainee.time;trainee.frontier.hydration=trainee.time;
+  trainee.callingApprenticeship={calling:'vanguard',startedDay:1,records:[{activity:'work',town:addressKey(a),day:1},{activity:'craft',town:addressKey(b),day:2}]};
+  const retreat=structuredClone(trainee);retreat.rng=rngFor(20);const escaped=play(retreat,{type:'combat',move:'retreat',target:0});
+  if(escaped.callingApprenticeship.records.length!==2)throw Error('retreat earned apprenticeship');
+  trainee.gear.find(g=>g.id===trainee.equipment.weapon).power=40;
+  const win=fight(trainee);
+  if(win.counters.combats!==trainee.counters.combats+1||win.callingApprenticeship.records.length!==3||win.callingApprenticeship.records[2].activity!=='victory')throw Error('actual apprenticeship victory');
+ }
  // Six genuinely resolved encounters in one saved-character state, with different ruin addresses.
  let s;
  for(let n=0;n<6;n++){

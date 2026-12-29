@@ -2,6 +2,8 @@ import {formulaLearned} from './spellFormula';
 import React, { useState } from 'react';
 import { Lock, Swords } from 'lucide-react';
 import { ADVANCED_IDS } from './advancedTechniques';
+import { apprenticeshipPlan } from './callingApprenticeship';
+import { CallingApprenticeshipPanel } from './CallingApprenticeshipPanel';
 import { LifePracticePanel } from './LifePracticePanel';
 import { CallingPracticePanel } from './CallingPracticePanel';
 import {
@@ -41,7 +43,7 @@ import {
   xpGoal,
   type Adventure,
 } from './state';
-import { art, CompanionPortrait, Portrait, type Local } from './ui';
+import { art, CompanionPortrait, Portrait, type Local, type Send } from './ui';
 
 export const PARAMETERS_TITLE: Text = [
   '能力・戦闘技',
@@ -302,11 +304,13 @@ export function CharacterParameters({
   initial,
   t,
   close,
+  send,
 }: {
   s: Adventure;
   initial: string;
   t: Local;
   close: () => void;
+  send?: Send;
 }) {
   const [tab, setTab] = useState<keyof typeof TABS>(
     initial === 'hero' || initial === 'techniques' ? initial : 'party',
@@ -323,11 +327,11 @@ export function CharacterParameters({
         ))}
       </div>
       {tab === 'hero' ? (
-        <HeroParameters s={s} t={t} />
+        <><HeroParameters s={s} t={t} /><button type="button" data-apprenticeship-shortcut onClick={()=>setTab('life')}>{t(['職業の巡回修行','Travelling apprenticeship','しょくぎょうの じゅんかい しゅぎょう'])} · {t(apprenticeshipPlan(s).title)} · {s.callingApprenticeship?.records.length??0}/3</button></>
       ) : tab === 'techniques' ? (
         <TechniqueJournal s={s} t={t} />
       ) : tab === 'life' ? (
-        <LifePracticePanel s={s} t={t} />
+        <><CallingApprenticeshipPanel s={s} t={t} send={send}/><LifePracticePanel s={s} t={t} /></>
       ) : resident ? (
         <>
           <label className="sa-field">

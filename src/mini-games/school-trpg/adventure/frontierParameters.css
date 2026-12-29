@@ -363,3 +363,21 @@
   .sa-parameter-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 [data-life-practice] progress { width: 100%; max-width: 100%; }
+
+/* A milestone and its place/day are separate lines even on a 320px screen. */
+[data-apprenticeship-stage] {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--sa-line);
+  background: #142326;
+  overflow-wrap: anywhere;
+}
+[data-apprenticeship-stage][data-apprenticeship-earned='true'] {
+  border-color: #6d9a78;
+}
+[data-apprenticeship-stage] small { color: var(--sa-muted); }
+[data-apprenticeship-shortcut] { width: 100%; margin-top: 8px; white-space: normal; }
+[data-apprenticeship] progress { width: 100%; }

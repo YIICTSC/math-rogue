@@ -844,7 +844,7 @@ export default function AdventurePlay(props: PlayProps) {
           <JournalLog {...notifications} t={t} />
         </ScreenDialog>
       )}
-      {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} />}
+      {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} send={send}/>}
       {!fallen && declare && (
         <Declaration s={s} t={t} send={send} close={() => setDeclare(false)} />
       )}
