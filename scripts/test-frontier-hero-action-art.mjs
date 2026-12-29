@@ -33,7 +33,7 @@ for(const action of HERO_ACTIONS){
  check(!registeredHeroAction('f1',action,{}),'missing art fallback');cases++;
 }
 for(const [id,entries] of Object.entries(HERO_ACTION_ATLASES))for(const [action,atlas] of Object.entries(entries))check(validHeroActionAtlas(id,action,atlas),'invalid production registration');
-for(const id of ['f1','m1'])for(const a of ['strike','cast','special','evade','hurt','down'])check(registeredHeroAction(id,a),'missing '+id+' '+a);
+for(const id of ['f1','m1','f2','m2'])for(const a of ['strike','cast','special','evade','hurt','down'])check(registeredHeroAction(id,a),'missing '+id+' '+a);
 check(heroActionPlan({...cue,events:[{art:'cometfall',from:hero,to:foe,outcome:'hit',hp:-2}]},0,point,7)[0]?.action==='special','finisher presentation');
 const clips=heroActionPlan(cue,0,point,7);
 check(clips.filter(c=>c.action==='strike').length===1,'shared step does not replay attack');
