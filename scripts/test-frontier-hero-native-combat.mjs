@@ -99,8 +99,10 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 const until=async(fn,label)=>{for(let i=0;i<200;i++){if(await fn())return;await delay(20);}assert.fail(label)};
 let checkedRegistry=false;
+const requiredPortraits=['f1','m1','f2','m2'];
+const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3']];
 try{
- for(const [width,height,portrait] of [[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2']].filter(([w])=>!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))){
+ for(const [width,height,portrait] of battleProofs.filter(([w,,id])=>(!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))&&(!process.env.PORTRAITS||process.env.PORTRAITS.split(',').includes(id)))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
   p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
   if(process.env.CPU_THROTTLE){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_THROTTLE)});}
@@ -120,9 +122,9 @@ try{
   const hero=p.locator('.sa-quarter-hero'),board=p.locator('[data-quarter-combat="automatic"]');
   if(!checkedRegistry){
     // Catalog is additive: every currently registered image must decode and meet
-    // the existing release floor, including new heroes/actions beyond this four-hero route.
+    // the existing release floor, including new heroes/actions beyond these six real battle routes.
     const registry=await p.evaluate(()=>window.catalog);
-    for(const id of ['f1','m1','f2','m2'])assert(registry[id]?.strike,'required true strike '+id);
+    for(const id of requiredPortraits)assert(registry[id]?.strike,'required true strike '+id);
     for(const id of ['f1','m1'])for(const action of ['cast','special','evade','hurt','down'])assert(registry[id]?.[action],'required existing '+id+'/'+action);
     const complete=await p.evaluate(()=>window.inspectRegistry());
     assert(complete.atlases>=14&&complete.frames>=224,'production atlas floor');
@@ -131,6 +133,13 @@ try{
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
   }
   const catalog=await p.evaluate(id=>window.catalog[id],portrait);
+  // The four released strike routes are always required. New portraits are
+  // exercised as soon as their real strike is registered; absence is not a pass.
+  if(!catalog?.strike&&!requiredPortraits.includes(portrait)){
+    console.log('NOT REGISTERED for real strike proof',portrait);
+    assert.deepEqual(errors,[]);await p.close();continue;
+  }
+  assert(catalog?.strike,'required real combat strike '+portrait);
   const tapFrozen=async(control)=>{
     assert(await control.isEnabled(),'real control available');
     await control.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
@@ -187,7 +196,7 @@ try{
        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
        assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[row][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
        assert(Math.abs(Number(await crop.getAttribute('y'))+a.feet[row][col][1]*256-a.standingFeet[row][1]*256)<.001,'ground y');
-       if(shots&&(frames.size===1||frames.size===3))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
+       if(shots&&(frames.size===1||frames.size===requiredFrames))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
       }else{
        const active=await hero.getAttribute('data-hero-action');
        if(tag==='reduced')assert.equal(active,null);
