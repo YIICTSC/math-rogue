@@ -165,6 +165,20 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(137,232),ground(130,232),ground(122,232),ground(117,232)],
    ],
   },
+  hurt:{
+   file:'sprites/frontier-quarter/hero-actions/m5/hurt.webp',
+   // Source rows SE, SW, NW, NE. NW has incompatible mid-recoil facing;
+   // preserve the supplied original bytes, but use standing fallback for NW.
+   rows:[3,0,1,2],directions:[0,1,2],
+   sha256:'a34e9bc85493cd799dd4a517c50e68fce05f326859968d4a955db79049836227',
+   cell:256,frames:[34,46,52,38],standingFeet:standing.m5,
+   feet:[
+    [ground(112,237),ground(104,238),ground(102,238),ground(110,238)],
+    [ground(142,238),ground(91,238),ground(160,238),ground(144,238)],
+    [ground(104,238),ground(92,237),ground(156,238),ground(104,238)],
+    [ground(144,238),ground(148,238),ground(152,238),ground(147,238)],
+   ],
+  },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
