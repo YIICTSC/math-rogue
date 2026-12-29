@@ -16,6 +16,7 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
+ m5:[ground(143,239),ground(112,239),ground(140,239),ground(108,239)],
  m4:[ground(139,234),ground(118,233),ground(143,233),ground(117,234)],
  f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
  m3:[ground(133,221),ground(125,222),ground(131,222),ground(123,221)],
@@ -120,6 +121,19 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(106,233),ground(101,232),ground(157,232),ground(128,232)],
     [ground(147,232),ground(150,233),ground(108,231),ground(133,231)],
     [ground(111,232),ground(121,232),ground(126,231),ground(127,232)],
+   ],
+  },
+ },
+ m5:{
+  strike:{
+   file:'sprites/frontier-quarter/hero-actions/m5/strike.webp',
+   sha256:'26345370bece6352fbb067c4e00b0d701dfc0df3dec656544faa9eb0d42c101c',
+   cell:256,frames:[46,48,71,45],standingFeet:standing.m5,
+   feet:[
+    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
+    [ground(112,232),ground(112,232),ground(112,232),ground(112,232)],
+    [ground(140,232),ground(140,232),ground(140,232),ground(140,232)],
+    [ground(108,232),ground(108,232),ground(108,232),ground(108,232)],
    ],
   },
  },
