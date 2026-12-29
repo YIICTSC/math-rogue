@@ -416,6 +416,9 @@ jobs:
           echo "::group::node scripts/test-frontier-hero-action-art.mjs"
           check_regression node scripts/test-frontier-hero-action-art.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-hero-native-combat.mjs"
+          check_regression node scripts/test-frontier-hero-native-combat.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-tactics.mjs"
           check_regression node scripts/test-frontier-quarter-tactics.mjs
           echo "::endgroup::"

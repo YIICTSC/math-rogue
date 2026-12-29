@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { chromium } from 'playwright';
+import { existsSync, mkdirSync } from 'node:fs';
+import {setTimeout as delay} from 'node:timers/promises';
+
+const dir='src/mini-games/school-trpg/adventure';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {flushSync} from 'react-dom';
+import {HERO_ACTION_ATLASES,validHeroActionAtlas} from './heroActionArt';
+import {battleSoundPlan} from './BattleEffects';
+import {project} from './quarter';
+import DelveView from './Delve.tsx';
+import {audioService} from '../../../services/audioService';
+import {useBattleSound} from './BattleEffects';
+import {battleTiming,finalBattleFrame} from './battleFeedback';
+import {adventureTransition as play} from './engine';
+import {startAdventure,defaultCharacter} from './state';
+import {FOES,creatureArt} from './content';
+import {recordFor} from './delve';
+import {fieldFloor,pathTo,pathsFrom} from './frontierWorld';
+import {neighbor,ENTRY_CELL,residentsAt} from './world';
+import {saveAdventure,loadAdventures} from './save';
+const root=createRoot(document.querySelector('main'));
+const noop=()=>{};
+let japanese=false;
+const t=v=>japanese?v[0]:(v[1]??v[0]);
+window.languageForProof=value=>{japanese=value;render();};
+let state,cue=null;window.catalog=HERO_ACTION_ATLASES;window.decodes=[];const NativeImage=window.Image;window.Image=function(...args){const image=new NativeImage(...args);image.addEventListener('load',()=>{if(image.src.includes('/hero-actions/'))window.decodes.push([new URL(image.src).pathname,image.naturalWidth,image.naturalHeight]);});return image;};
+window.expected=null;
+window.inspectRegistry=async()=>{let atlases=0,frames=0;const files=new Set();
+ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES))for(const [action,a] of Object.entries(actions)){
+  if(!validHeroActionAtlas(portrait,action,a)||files.has(a.file))throw Error('invalid or duplicate production atlas '+portrait+'/'+action);
+  files.add(a.file);const image=new Image();image.src='/'+a.file;await image.decode();
+  if(image.naturalWidth!==a.cell*a.frames.length||image.naturalHeight!==a.cell*4)throw Error('native atlas dimensions '+a.file);
+  atlases++;frames+=4*a.frames.length;
+ }return {atlases,frames};};
+window.sounds=[];
+audioService.playAttackEffectSound=(sound)=>window.sounds.push(sound);
+audioService.playStatusEffectSound=(sound)=>window.sounds.push(sound);
+function App(){useBattleSound(cue);return <DelveView state={cue?.ending??state} cue={cue} send={send}
+ t={t} modalOpen={false} onCampViewChange={noop} declare={noop} showStats={noop}/>;}
+const render=()=>flushSync(()=>root.render(<App/>));
+const move=(s,target)=>play(s,{type:'move',direction:'forward',target});
+function send(action){
+ const prior=state,events=[];
+ const next=play(state,action,events);
+ if(next===state)return false;
+ state=next;
+ const timing=battleTiming(events);
+ cue=events.length?{revision:state.revision,events,...timing,ending:prior.delve?.encounter&&!next.delve?.encounter?finalBattleFrame(prior,events):undefined}:null;
+ if(saveAdventure(next,prior.revision)!=='saved')throw Error('battle saving failed');
+ if(action.type==='combat')window.expected={action,time:next.time,revision:next.revision,events, duration:timing.duration, sounds:battleSoundPlan(cue).map(v=>v.sound), saved:JSON.stringify(loadAdventures()[0]),state:JSON.stringify(state)};
+ render();
+ if(cue){const revision=cue.revision;setTimeout(()=>{if(cue?.revision===revision){cue=null;render()}},timing.duration);}
+ return true;
+}
+window.reset=(manual,surprise,portrait='f1')=>{
+ localStorage.removeItem('learning_rogue_school_trpg_adventure_v1');
+ localStorage.removeItem('learning_rogue_school_trpg_adventure_pending_v1');
+ // Start through the real adventure and dungeon entrance transitions.
+ state=play(startAdventure({...defaultCharacter(),name:'Aoi',portrait},'quarter-combat-fixture'),{type:'enter'});
+ state.frontier.rules.tactical=manual;
+ state.frontier.rules.weather=false;
+ const locals=residentsAt(state.location).slice(0,3);
+ for(const resident of locals)state.friends[resident.id]={resident,trust:5,offeredDay:0,visitedDay:0};
+ state.followers=[];
+ const floor=fieldFloor(state);
+ const record=recordFor(state,1);
+ // Prepare a previously explored corridor and walk it using the real rules.
+ // Clear blocking incidental traps/runes to isolate the combat fixture.
+ const target=Number(Object.keys(floor.features).find(i=>floor.features[i]==='pack'));
+ const route=pathTo(pathsFrom(state.delve.cell,i=>floor.open.has(i)),state.delve.cell,target);
+ if(!route.length||route.at(-1)!==target)throw Error('pack route');
+ record.cleared=Object.keys(floor.features).map(Number).filter(n=>n!==target);
+ state.delve.light=14;
+ if(!surprise){for(const step of route)state=move(state,step);if(state.delve.cell!==target)throw Error('cannot walk to natural pack');}
+ else {
+   // Actual threat-triggered patrol encounter, not a prebuilt battle object.
+   const start=state.delve.cell;
+   const dest=[0,1,2,3].map(d=>neighbor(start,d)).find(n=>n!==ENTRY_CELL&&floor.open.has(n));
+   if(dest===undefined)throw Error('patrol route');
+   state.delve.light=0;state.delve.threat=8;state.delve.direction=[0,1,2,3].find(d=>neighbor(start,d)===dest);
+   window.patrolDestination=dest;
+ }
+ cue=null;window.expected=null;window.sounds=[];window.decodes=[];if(saveAdventure(state,null)!=='saved')throw Error('initial fixture save failed');render();
+};
+window.combatState=()=>({cell:state.delve.cell,encounter:state.delve.encounter,turn:state.delve.encounter?.turn,
+ creatures:state.delve.encounter?.enemies.map(e=>'sprites/school-adventure/'+creatureArt(FOES[e.template])+'.webp')});
+window.restore=()=>{const slots=loadAdventures();if(!slots.length)throw Error('battle save missing');state=slots[0];cue=null;render();};
+window.proof=()=>({state:JSON.stringify(state),saved:JSON.stringify(loadAdventures()[0]),sounds:window.sounds,expected:window.expected});
+window.direction=(from,to)=>{const a=project(from),b=project(to),dx=b.x-a.x,dy=b.y-a.y;return dx>0?(dy<0?0:1):dx<0?(dy>0?2:3):state.delve.direction};
+window.reset(false,false);
+`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
+const until=async(fn,label)=>{for(let i=0;i<200;i++){if(await fn())return;await delay(20);}assert.fail(label)};
+let checkedRegistry=false;
+try{
+ for(const [width,height,portrait] of [[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2']].filter(([w])=>!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
+  p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
+  if(process.env.CPU_THROTTLE){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_THROTTLE)});}
+  let missing=false, missingRequests=0;
+  await p.route('**/*',r=>{
+    const path='public'+new URL(r.request().url()).pathname;
+    if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main" data-delve="true"></main></div>'});
+    if(missing&&path===`public/sprites/frontier-quarter/hero-actions/${portrait}/strike.webp`){missingRequests++;return r.abort();}
+    return existsSync(path)?r.fulfill({path}):r.abort();
+  });
+  const origin=new Date(2026,0,1);
+  await p.clock.install({time:origin});
+  await p.goto('http://localhost/');
+  for(const file of ['adventure','frontierLayout','frontierCombat','frontierParameters'])await p.addStyleTag({path:dir+'/'+file+'.css'});
+  await p.evaluate(()=>localStorage.setItem('learning_rogue_school_frontier_combat_intro_v1','seen'));
+  await p.addScriptTag({content:outputFiles[0].text});
+  const hero=p.locator('.sa-quarter-hero'),board=p.locator('[data-quarter-combat="automatic"]');
+  if(!checkedRegistry){
+    // Catalog is additive: every currently registered image must decode and meet
+    // the existing release floor, including new heroes/actions beyond this four-hero route.
+    const registry=await p.evaluate(()=>window.catalog);
+    for(const id of ['f1','m1','f2','m2'])assert(registry[id]?.strike,'required true strike '+id);
+    for(const id of ['f1','m1'])for(const action of ['cast','special','evade','hurt','down'])assert(registry[id]?.[action],'required existing '+id+'/'+action);
+    const complete=await p.evaluate(()=>window.inspectRegistry());
+    assert(complete.atlases>=14&&complete.frames>=224,'production atlas floor');
+    assert.equal(complete.atlases,Object.values(registry).reduce((n,a)=>n+Object.keys(a).length,0),'every registry entry inspected');
+    assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every registered directional frame counted');
+    checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
+  }
+  const catalog=await p.evaluate(id=>window.catalog[id],portrait);
+  const reset=async(reduced=false)=>{
+    await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await p.evaluate(id=>window.reset(false,false,id),portrait);
+    await p.getByRole('button',{name:'Confront',exact:true}).tap();
+    await board.waitFor();
+    await p.getByRole('button',{name:'Pause',exact:true}).tap();
+    await p.getByRole('button',{name:'Resume combat',exact:true}).waitFor();
+    await until(()=>p.evaluate(({id,files,missing})=>files.every(([action,a])=>missing&&action==='strike'||window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4)),{id:portrait,files:Object.entries(catalog),missing}),'real production atlas native decode');
+    await hero.waitFor();
+  };
+  const strike=async(name,action,show,tag)=>{
+    const control=p.getByRole('button',{name,exact:true});assert(await control.isEnabled());
+    const foe=board.locator('button[data-foe][aria-pressed=true]').first();await foe.waitFor();
+    const to=Number(await foe.getAttribute('data-tile')),from=Number(await board.locator('[data-hero]').getAttribute('data-tile'));
+    const row=await p.evaluate(([a,b])=>window.direction(a,b),[from,to]);
+    await control.scrollIntoViewIfNeeded();
+    const rect=await control.boundingBox();
+    const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+100));
+    // Real pointer coordinates while the animation clock is frozen; never dispatch a model action.
+    const hit=await control.evaluate((el,r)=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),rect);assert(hit,'real button receives pointer');
+    await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+    await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual combat input');
+    const first=await p.evaluate(()=>window.proof());assert.equal(first.expected.action.type,'combat');
+    const frames=new Set();
+    const requiredFrames=show?Math.min(catalog[action].frames.length,action==='strike'||portrait==='f1'||portrait==='m1'?3:2):0;
+    if(show)await until(async()=>await hero.getAttribute('data-hero-action')===action,'real action '+action+' starts');
+    for(const n of [0,...Array(14).fill(16)]){
+      if(n){await p.clock.runFor(n);await delay(40);}
+      if(show){
+       if(await hero.getAttribute('data-hero-action')!==action)continue; // incoming hurt may supersede an outgoing pose
+       assert.equal(Number(await hero.getAttribute('data-hero-action-row')),row,'actual attack facing');
+       const col=Number(await hero.getAttribute('data-hero-action-frame'));frames.add(col);
+       const a=catalog[action];
+       assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file,'production atlas href');
+       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
+       assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[row][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
+       assert(Math.abs(Number(await crop.getAttribute('y'))+a.feet[row][col][1]*256-a.standingFeet[row][1]*256)<.001,'ground y');
+       if(shots&&(frames.size===1||frames.size===3))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
+      }else{
+       const active=await hero.getAttribute('data-hero-action');
+       if(tag==='reduced')assert.equal(active,null);
+       else assert.notEqual(active,action,'unavailable action never enters display');
+       if(!n)assert.equal(active,null,'unavailable outgoing pose initially uses standing art');
+       if(active){assert(catalog[active],'only other registered response is visible');assert.equal(await hero.locator('image').getAttribute('href'),'/'+catalog[active].file);}
+       else assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/'+portrait+'.webp');
+      }
+      if(show&&frames.size>=requiredFrames)break;
+    }
+    if(show)assert(frames.size>=requiredFrames,'native frames change on real battle: '+JSON.stringify({action,frames:[...frames],events:first.expected.events}));
+    await p.clock.runFor(first.expected.duration+300);
+    await until(async()=>await hero.getAttribute('data-hero-action')===null,'standing after cue');
+    const final=await p.evaluate(()=>window.proof());
+    assert.equal(final.state,first.state,'animation does not alter gameplay time/state');assert.equal(final.saved,first.saved,'animation does not alter saved state');
+    assert.deepEqual(final.sounds,first.expected.sounds,'sound plan exactly once');
+    await p.clock.resume();
+    return {frames:[...frames],events:first.expected.events, sounds:final.sounds,state:first.state,saved:first.saved};
+  };
+  await reset();
+  const a=await strike('Strike','strike',true,'strike');
+  await reset(true);
+  const silentMotion=await strike('Strike','strike',false,'reduced');
+  assert.equal(silentMotion.state,a.state,'reduced motion does not change combat state');
+  assert.deepEqual(silentMotion.sounds,a.sounds,'reduced motion retains combat sound');
+  await reset();
+  const cast=await strike('Starlight','cast',!!catalog.cast,'cast');
+  missing=true;await reset();const failedArt=await strike('Strike','strike',false,'missing');assert.equal(failedArt.state,a.state,'missing image does not change combat state');assert.deepEqual(failedArt.sounds,a.sounds,'missing art retains combat sound');assert(missingRequests>0,'registered strike was actually unavailable');
+  console.log('PASS native production atlas',portrait,width,height,'strike frames',a.frames,'cast frames',cast.frames,'decoded',Object.keys(catalog).length,'real combat state/save/sounds unchanged; OS reduced motion');
+  assert.deepEqual(errors,[]);await p.close();
+ }
+}finally{await browser.close();}
