@@ -21,6 +21,7 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
  m5:[ground(145,234),ground(112,234),ground(140,234),ground(106,234)],
+ m6:[ground(148,239),ground(114,239),ground(143,239),ground(113,239)],
  m4:[ground(139,234),ground(118,233),ground(143,233),ground(117,234)],
  f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
  m3:[ground(133,221),ground(125,222),ground(131,222),ground(123,221)],
@@ -190,6 +191,19 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(106,232),ground(106,232),ground(106,232),ground(106,232)],
    ],
   },
+ m6:{
+  strike:{
+   file:'sprites/frontier-quarter/hero-actions/m6/strike.webp',
+   sha256:'b01d4d532d0e3f169939660f6f81d29a5a06f90ebe0a1b7bbc408f747d5d4d20',
+   cell:256,frames:[46,48,71,45],standingFeet:standing.m6,
+   feet:[
+    [ground(148,232),ground(148,232),ground(148,232),ground(148,232)],
+    [ground(114,232),ground(114,232),ground(114,232),ground(114,232)],
+    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
+    [ground(113,232),ground(113,232),ground(113,232),ground(113,232)],
+   ],
+  },
+ },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
