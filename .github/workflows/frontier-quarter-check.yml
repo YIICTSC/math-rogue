@@ -686,6 +686,9 @@ jobs:
           echo "::group::node scripts/test-frontier-home-shop.mjs"
           check_regression node scripts/test-frontier-home-shop.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-shop-return-visits.mjs"
+          check_regression node scripts/test-frontier-shop-return-visits.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-daybook.mjs"
           check_regression node scripts/test-frontier-town-daybook.mjs
           echo "::endgroup::"
