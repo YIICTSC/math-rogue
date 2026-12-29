@@ -20,7 +20,9 @@ permissions:
   contents: read
 concurrency:
   group: frontier-quarter-check
-  cancel-in-progress: true
+  # New Work artwork arrivals must not cancel an already-running full check.
+  # GitHub keeps one pending run for this group; the latest head is checked next.
+  cancel-in-progress: false
 jobs:
   artwork:
     runs-on: ubuntu-latest
