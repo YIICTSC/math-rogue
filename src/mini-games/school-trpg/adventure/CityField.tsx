@@ -25,14 +25,14 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const [overview,zoom]=useState(false),[destination,pick]=useState(initialDestination??'');
  const mapRef=useRef<SVGSVGElement>(null),guideRef=useRef<HTMLDivElement>(null),controlsRef=useRef<HTMLDivElement>(null);
  const [safeShift,shift]=useState(0);
- // The normal camera stays unchanged. On the smallest portrait, an expanded
+ // The wide desktop camera stays unchanged. On small touch viewports, an expanded
  // district/entry guide can cover the lower half of the large player sprite.
  // Measure its actual bound (including atlas overhang) and move the camera
  // only as far up as needed; never alter logical coordinates or projection size.
  useLayoutEffect(()=>{
   const map=mapRef.current,guide=guideRef.current,pad=controlsRef.current?.querySelector('.sa-field-pad');
   if(!map||!guide||!pad)return;
-  const media=window.matchMedia('(orientation: portrait) and (max-width:359px)');
+  const media=window.matchMedia('(orientation: portrait) and (max-width:430px), (orientation: landscape) and (max-height:540px)');
   const measure=()=>{
    if(overview||!media.matches){shift(0);return}
    const sprite=map.querySelector('[data-city-hero-face]'),matrix=map.getScreenCTM();

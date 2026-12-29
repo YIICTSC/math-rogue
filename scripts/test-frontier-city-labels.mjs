@@ -93,6 +93,7 @@ try{
   let expectedMenu=routes.map(r=>({id:r.id,place:r.place,service:r.service,guide:r.guide}));
   let seen=0,checked=0;
   const inspect=async tag=>{
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const result=await p.evaluate(()=>{
     const box=el=>{const b=el.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}};
     const stage=box(document.querySelector('.sa-city-map-labels'));
@@ -101,6 +102,9 @@ try{
     const labels=[...document.querySelectorAll('[data-city-label-visible=true]')];
     const controls=[...document.querySelectorAll('.sa-city-guide,.sa-city-controls>.sa-field-pad')].map(box);
     const problems=[],names=[];
+    const small=matchMedia('(orientation: portrait) and (max-width:430px), (orientation: landscape) and (max-height:540px)').matches;
+    const overview=document.querySelector('[data-city-overview]').getAttribute('aria-pressed')==='true';
+    if(small&&!overview){const hero=box(document.querySelector('[data-city-hero-face]'));if(controls.some(c=>overlap(hero,c)))problems.push(['hero HUD overlap',hero,controls]);}
     for(const [i,label] of labels.entries()){
      const r=box(label),style=getComputedStyle(label),range=document.createRange();range.selectNodeContents(label);
      const text=range.getBoundingClientRect();names.push(label.dataset.cityMapLabel);
