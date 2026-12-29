@@ -142,12 +142,11 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   },
   evade:{
    file:'sprites/frontier-quarter/hero-actions/m5/evade.webp',
-   // NE (row 0) is front-facing in the received sheet and is not usable.
-   directions:[1,2,3],
-   sha256:'17d4dec36087f67c465e61d63b11baa10f80adf603d55de5922f0245ee79c908',
+   // NE row 0 replaced with verified back-right retake; all directions accepted.
+   sha256:'121b2375dcc082041c8b28f414099341b3d813b2c5f5f9417aaf21a3ff55e292',
    cell:256,frames:[32,43,62,39],standingFeet:standing.m5,
    feet:[
-    [ground(126,231),ground(106,232),ground(118,232),ground(119,232)],
+    [ground(145,231),ground(144,231),ground(144,231),ground(145,231)],
     [ground(131,231),ground(124,232),ground(148,232),ground(136,232)],
     [ground(129,232),ground(126,232),ground(102,232),ground(130,232)],
     [ground(138,232),ground(108,231),ground(101,233),ground(118,232)],
@@ -155,13 +154,13 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   },
   cast:{
    file:'sprites/frontier-quarter/hero-actions/m5/cast.webp',
-   // Received rows: SE, mixed SW/SE (held), SW, NE. No valid NW row.
-   directions:[0,1,2],rows:[3,0,2,1],
-   sha256:'7202c55b5d0396b9fad99bfad7c52aa6f1172f8504ec98a28866370d8b192c39',
+   // Physical rows SE, verified NW retake, SW, NE. All four accepted.
+   rows:[3,0,2,1],
+   sha256:'766cac85c63b5e0d392c3289bb6f3916c22daeaad0b109302de67f276e93b564',
    cell:256,frames:[42,44,49,45],standingFeet:standing.m5,
    feet:[
     [ground(121,232),ground(102,233),ground(102,233),ground(95,232)],
-    [ground(136,232),ground(110,232),ground(102,232),ground(95,232)],
+    [ground(105,231),ground(105,231),ground(105,231),ground(105,231)],
     [ground(128,232),ground(147,233),ground(149,232),ground(156,232)],
     [ground(137,232),ground(130,232),ground(122,232),ground(117,232)],
    ],

@@ -337,7 +337,7 @@ try{
       const guard=p.getByRole('button',{name:'Guard and counter',exact:true});
       for(const act of route.path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;await step.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'real cast route turn completed');}
       const foe=tactical.locator('button[data-foe][data-battle-foe="'+route.target+'"]');if(await foe.getAttribute('aria-pressed')!=='true')await foe.tap();
-      const a=catalog.cast,row=a.rows?.[direction]??direction,accepted=a.directions.includes(direction);
+      const a=catalog.cast,row=a.rows?.[direction]??direction,accepted=a.directions===undefined||a.directions.includes(direction);
       const control=p.getByRole('button',{name:'Starlight',exact:true});await control.scrollIntoViewIfNeeded();assert(await control.isEnabled());
       await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+5000));await p.evaluate(()=>{window.expected=null;window.sounds=[];});
       await tapFrozen(control);await until(()=>p.evaluate(()=>Boolean(window.expected)),'real cast input');
@@ -353,7 +353,7 @@ try{
         assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[direction][0])*256)<.001);assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[direction][1])*256)<.001);
         if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-cast-direction'+direction+'-frame'+col+'-'+width+'.png'});frames.add(col);
       }
-      assert(accepted?frames.size>=2:frames.size===0,'real cast frames in direction '+direction+': '+[...frames]);
+      assert(accepted?frames.size>=(direction===3?4:2):frames.size===0,'real cast frames in direction '+direction+': '+[...frames]);
       await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'real cast cue expires');const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
       await p.clock.resume();console.log('PASS m5 real tactical cast',direction,'physical row',row,accepted?'native':'held fallback',[...frames],'state/save/SFX');
     }
@@ -392,10 +392,10 @@ try{
       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
       assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
       assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
-      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-evade-'+width+'-frame'+col+'.png'});
-      frames.add(col);if(frames.size>=3)break;
+      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-evade-direction'+expectedRow+'-'+width+'-frame'+col+'.png'});
+      frames.add(col);if(frames.size>=(portrait==='m5'&&expectedRow===0?4:3))break;
     }
-    if(accepted)assert(frames.size>=3,'real miss plays distinct native evade frames');else assert.equal(frames.size,0,'held direction never draws the atlas');
+    if(accepted)assert(frames.size>=(portrait==='m5'&&expectedRow===0?4:3),'real miss plays distinct native evade frames');else assert.equal(frames.size,0,'held direction never draws the atlas');
     await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'miss cue expires');
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');

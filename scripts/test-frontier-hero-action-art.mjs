@@ -34,9 +34,13 @@ for(const action of HERO_ACTIONS){
 }
 for(const [id,entries] of Object.entries(HERO_ACTION_ATLASES))for(const [action,atlas] of Object.entries(entries))check(validHeroActionAtlas(id,action,atlas),'invalid production registration');
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check(registeredHeroAction(id,a),'missing '+id+' '+a);
-const partial=registeredHeroAction('m5','evade');
+const fullEvade=registeredHeroAction('m5','evade');
+check(fullEvade&&[0,1,2,3].every(d=>heroActionDirectionAvailable(fullEvade,d)),'retaken NE evade is registered');
+const partial={...fullEvade,directions:[1,2,3]};
 check(partial&&[0,1,2,3].map(d=>heroActionDirectionAvailable(partial,d)).join(',')==='false,true,true,true','held NE never a registered presentation direction');
-const partialCast=registeredHeroAction('m5','cast');
+const fullCast=registeredHeroAction('m5','cast');
+check(fullCast&&[0,1,2,3].every(d=>heroActionDirectionAvailable(fullCast,d)),'retaken NW cast is registered');
+const partialCast={...fullCast,directions:[0,1,2]};
 check([0,1,2,3].map(d=>heroActionDirectionAvailable(partialCast,d)).join(',')==='true,true,true,false','cast NW held');
 for(const d of [0,1,2,3]){
  const row=[3,0,2,1][d];check(heroActionPhysicalRow(partialCast,d)===row,'cast physical row remap');
@@ -89,11 +93,11 @@ window.run=(mode,motion=true,revision=100,portrait='f1')=>{
  lastCue=atlasCue;const catalog=catalogs[mode];
  flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait={portrait} direction={0} motion={motion} cue={atlasCue} point={point} hp={9} catalog={catalog}/></div>));
 };
-window.runPartial=(row,cast=false)=>{
+window.runPartial=(row,cast=false,full=false)=>{
  const positions=[{x:40,y:-20},{x:40,y:20},{x:-40,y:20},{x:-40,y:-20}];
- const partialCue={revision:(cast?300:200)+row,events:cast?[{art:'arcane',from:hero,to:foe,outcome:'hit',hp:-1}]:[{art:'slash',from:foe,to:hero,outcome:'miss'}],delays:[0],duration:640,alliesAct:false};
+ const partialCue={revision:(full?400:0)+(cast?300:200)+row,events:cast?[{art:'arcane',from:hero,to:foe,outcome:'hit',hp:-1}]:[{art:'slash',from:foe,to:hero,outcome:'miss'}],delays:[0],duration:640,alliesAct:false};
  const actualPoint=p=>p.side==='hero'?{x:0,y:0}:positions[row];
- flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m5" direction={cast?0:row===0?2:row} motion={true} cue={partialCue} point={actualPoint} hp={9} catalog={cast?{m5:{cast:partialCast}}:{m5:{evade:partial}}}/></div>));
+ flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m5" direction={cast?0:row===0?2:row} motion={true} cue={partialCue} point={actualPoint} hp={9} catalog={cast?{m5:{cast:full?fullCast:partialCast}}:{m5:{evade:full?fullEvade:partial}}}/></div>));
 };
 window.run('stand');
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
@@ -228,6 +232,13 @@ try{
    else{await until(async()=>await action()==='cast','verified cast direction renders native cast');assert.equal(await hero.getAttribute('data-hero-action-row'),String([3,0,2][row]));assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m5/cast.webp');}
    await page.clock.runFor(320);await standing('m5');if(row===3)assert.equal(await hero.getAttribute('viewBox'),'0 0 256 256','held NW cue restores standing orientation');
   }
+  for(const cast of [false,true])for(const row of [0,1,2,3]){
+   await page.evaluate(([r,c])=>window.runPartial(r,c,true),[row,cast]);await page.clock.runFor(cast?64:128);
+   await until(async()=>await action()===(cast?'cast':'evade'),'complete retaken atlas renders every direction '+cast+'/'+row);
+   assert.equal(await hero.getAttribute('data-hero-action-row'),String(cast?[3,0,2,1][row]:row));
+   await page.clock.runFor(320);await standing('m5');
+  }
+  console.log('m5 retake complete, all four directions and restored held-fixture regressions',width,height,'PASS');
   console.log('m5 cast direction remap: NE row3, SE row0, SW row2, NW standing',width,height,'PASS');
   console.log('m5 partial direction presentation: NE standing, SE/SW/NW evade',width,height,'PASS');
   assert.deepEqual(errors,[]);await page.close();

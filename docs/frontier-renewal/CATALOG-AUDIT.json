@@ -43,9 +43,9 @@
     "heroesWithAllDeclaredActionsAllDirections": 0,
     "physicalAtlases": 43,
     "physicalDirectionalCells": 688,
-    "registeredDirectionalFrameCells": 680,
-    "heldDirectionalFrameCells": 8,
-    "registeredActionDirections": 170,
+    "registeredDirectionalFrameCells": 688,
+    "heldDirectionalFrameCells": 0,
+    "registeredActionDirections": 172,
     "declaredActionTypes": 8,
     "byAction": {
       "strike": {
@@ -54,7 +54,7 @@
       },
       "cast": {
         "atlases": 7,
-        "availableDirections": 27
+        "availableDirections": 28
       },
       "special": {
         "atlases": 6,
@@ -66,7 +66,7 @@
       },
       "evade": {
         "atlases": 8,
-        "availableDirections": 31
+        "availableDirections": 32
       },
       "hurt": {
         "atlases": 7,
