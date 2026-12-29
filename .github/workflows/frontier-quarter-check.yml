@@ -13,6 +13,7 @@ on:
       - 'scripts/test-frontier-*.mjs'
       - 'scripts/frontier-webp.mjs'
       - 'scripts/audit-frontier-catalog.mjs'
+      - 'scripts/audit-frontier-hero-action-art.mjs'
       - '.github/workflows/frontier-quarter-check.yml'
       - '.github/workflows/deploy-pages.yml'
 permissions:
@@ -355,6 +356,9 @@ jobs:
           echo "::group::ORCHARD=1 node scripts/test-frontier-one-block-guesthouse.mjs"
           ORCHARD=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
+          echo "::group::NURSERY=1 node scripts/test-frontier-one-block-guesthouse.mjs"
+          NURSERY=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
           check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
@@ -402,6 +406,12 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-motion.mjs"
           check_regression node scripts/test-frontier-quarter-motion.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/audit-frontier-hero-action-art.mjs"
+          check_regression node scripts/audit-frontier-hero-action-art.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-hero-action-art.mjs"
+          check_regression node scripts/test-frontier-hero-action-art.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-tactics.mjs"
           check_regression node scripts/test-frontier-quarter-tactics.mjs
@@ -596,6 +606,9 @@ jobs:
           echo "::group::node scripts/test-frontier-weather-study.mjs"
           check_regression node scripts/test-frontier-weather-study.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-weather-bulletin.mjs"
+          check_regression node scripts/test-frontier-weather-bulletin.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-resident-wishes.mjs"
           check_regression node scripts/test-frontier-resident-wishes.mjs
           echo "::endgroup::"
@@ -659,6 +672,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-furniture-orientations.mjs"
           check_regression node scripts/test-frontier-furniture-orientations.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-market-guests.mjs"
+          check_regression node scripts/test-frontier-market-guests.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-river-journey.mjs"
           check_regression node scripts/test-frontier-river-journey.mjs

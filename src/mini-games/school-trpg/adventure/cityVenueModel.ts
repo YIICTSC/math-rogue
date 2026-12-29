@@ -1,5 +1,6 @@
 import {BIOMES,type Text,type ResidentRole} from './content';
 import type {Adventure} from './state';
+import {marketGuest} from './marketGuests';
 import {festivalOffer} from './festival';
 import {propFor} from './plot';
 import {hourAt,residentRoutine,residentsAt,townAt,type Resident} from './world';
@@ -99,6 +100,8 @@ export function cityVenueState(s:Adventure,id:CityVenue){
  const people=cityPeople(s),staff=people.filter(p=>p.place===id&&p.staff).map(p=>p.resident);
  const patrons=people.filter(p=>p.place===id&&!p.staff).map(p=>p.resident);
  const open=staff.length>0;
+ const guest=id==='market'&&open?marketGuest(s):undefined;
+ if(guest)patrons.push(guest.resident);
  let opens:number|null=null,closes:number|null=null;
  for(let n=1;n<=24;n++){
   const openNext=cityPeople(s,s.time+n).some(p=>p.place===id&&p.staff);

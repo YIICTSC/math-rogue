@@ -27,7 +27,7 @@ export type OneBlock = {
   bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[];staffed?:{day:number;batches:number;resident:ResidentId}};
   ceramics?:{builtAt:number;batches:number;startedDay?:number;readyAt?:number;stored:number;made:number;shipped:number;lastShipment?:{day:number;region:TravelRegion};pantry?:true};
   cistern?:{builtAt:number;started:number;stored:number;used:number;lastDay?:number;readyAt?:number};
-  orchard?:{builtAt:number;started:number;stored:number;pressed:number;lastDay?:number;readyAt?:number;parcels?:{sent:number;lastStay:number;lastDay:number;lastRegion:TravelRegion}};
+  orchard?:{builtAt:number;started:number;stored:number;pressed:number;lastDay?:number;readyAt?:number;parcels?:{sent:number;lastStay:number;lastDay:number;lastRegion:TravelRegion};nursery?:{builtAt:number;started:number;collected:number;lastDay?:number;worker?:ResidentId;readyAt?:number}};
   inn?:{builtAt:number;stays:number;meals:number;lastDay?:number;servedRegions?:TravelRegion[];prepaidStays?:number;pending?:{region:TravelRegion;host:ResidentId;readyAt:number;prepaid?:true};lastReceipt?:{region:TravelRegion;host:ResidentId;day:number}};
   coop?:{builtAt:number;fed:number;stored:number;cooked:number;lastDay?:number;readyAt?:number};
   canteen?:{builtAt:number;meals:number;shared:number;redeemed?:number;last?:{day:number;guests:ResidentId[];used:ResidentId[]}};
@@ -53,7 +53,8 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | {type:'ceramics-start'|'ceramics-collect'|'ceramics-pantry'}
   | {type:'inn-host';region:TravelRegion;id:ResidentId}
   | {type:'inn-collect'|'inn-parcel'}
-  | {type:'orchard-grow'|'orchard-harvest'|'orchard-press'}
+  | {type:'orchard-grow'|'orchard-harvest'|'orchard-press'|'nursery-build'|'nursery-collect'}
+  | {type:'nursery-start';id:ResidentId}
   | {type:'coop-feed'|'coop-collect'|'coop-cook'}
   | {type:'cistern-build'|'cistern-start'|'cistern-collect'}
   | {type:'water-garden';cell:string}
@@ -132,6 +133,11 @@ export const canBuildOrchard=(s:OneBlock)=>innRegions(s).length>=2&&Object.keys(
 // souvenir parcel combines the orchard, ceramic studio and guesthouse.
 export const PARCEL_REWARDS:Record<TravelRegion,Partial<Stock>>={grove:{wood:5,seed:2},coast:{soil:6,grain:3},alpine:{stone:6,wood:1}};
 export const parcelAvailable=(s:OneBlock)=>!!s.orchard&&!!s.inn?.lastReceipt&&!s.inn.pending&&(s.orchard.parcels?.lastStay??0)<s.inn.stays&&s.orchard.parcels?.lastDay!==islandDay(s);
+export const NURSERY_COST={plank:2,stone:2} as const;
+export const NURSERY_HOURS=4,NURSERY_SEEDS=4;
+export const canBuildNursery=(s:OneBlock)=>!!s.orchard?.parcels?.sent&&!!s.cistern;
+export const nurseryWorkers=(s:OneBlock)=>RESIDENT_IDS.filter(id=>{const r=s.residents[id];return !!r&&r.joinedAt!==undefined&&r.trust>=3&&!!reachableResidentFacility(s,r,'orchard');});
+export const nurseryStartedToday=(s:OneBlock)=>s.orchard?.nursery?.lastDay===islandDay(s);
 export const orchardStartedToday=(s:OneBlock)=>s.orchard?.lastDay===islandDay(s);
 export const COOP_TILES=26,EGG_CAP=6,EGGS_PER_BATCH=3,COOP_HOURS=6;
 export const canBuildCoop=(s:OneBlock)=>!!s.cistern&&s.cistern.used>0&&Object.keys(s.tiles).length>=COOP_TILES&&hasFixture(s,'oven');
@@ -251,10 +257,11 @@ export function residentRoutine(s:OneBlock,id:ResidentId){
   const bakeTarget=working&&bakeryWorkPlan(r.workPlan)?residentBakeryOven(s,id):undefined;
   const supper=hour>=17&&present&&mealServedToday(s)&&s.canteen!.last!.guests.includes(id)?reachableResidentFacility(s,r,'canteen'):undefined;
   const hosting=s.inn?.pending?.host===id&&s.inn.pending.readyAt>s.time?reachableResidentFacility(s,r,'inn'):undefined;
-  const target=hosting??supper??(working?bakeTarget??Object.entries(s.tiles).find(([,tile])=>tile.fixture===(id==='koharu'?'garden':'workbench'))?.[0]:undefined);
+  const tending=s.orchard?.nursery?.worker===id&&s.orchard.nursery.readyAt!==undefined&&s.orchard.nursery.readyAt>s.time?reachableResidentFacility(s,r,'orchard'):undefined;
+  const target=hosting??tending??supper??(working?bakeTarget??Object.entries(s.tiles).find(([,tile])=>tile.fixture===(id==='koharu'?'garden':'workbench'))?.[0]:undefined);
   const findNear=(cell:string)=>accessibleNeighbors(s,cell).find(c=>s.tiles[c]&&!s.tiles[c].fixture);
   const position=present?(target?findNear(target):undefined)??findNear(r.bed)??r.bed:r.bed;
-  return {position,present,working,activity:(hosting?['宿で接客中','Hosting a guest at the inn','やどで おきゃくさまを むかえる']:supper?['共同食堂で夕食中','Sharing supper at the kitchen','しょくどうで ゆうごはん']:!present?['寝床で休息中','Resting at home','ねどこで やすんでいる']:working?(bakeTarget?['パン窯で仕事中','Working at the bakery oven','パンがまで しごと']:id==='koharu'?['菜園で仕事中','Working at the garden','さいえんで しごと']:['作業台で仕事中','Working at the bench','さぎょうだいで しごと']):r.joinedAt===undefined?['移住先を探している','Looking for a home','すむところを さがしている']:['島を散策中','Strolling around the island','しまで さんぽちゅう']) as Text};
+  return {position,present,working,activity:(tending?['共同育苗舎で種を育てている','Tending the community nursery','きょうどう いくびょうしゃで たねを そだてる']:hosting?['宿で接客中','Hosting a guest at the inn','やどで おきゃくさまを むかえる']:supper?['共同食堂で夕食中','Sharing supper at the kitchen','しょくどうで ゆうごはん']:!present?['寝床で休息中','Resting at home','ねどこで やすんでいる']:working?(bakeTarget?['パン窯で仕事中','Working at the bakery oven','パンがまで しごと']:id==='koharu'?['菜園で仕事中','Working at the garden','さいえんで しごと']:['作業台で仕事中','Working at the bench','さぎょうだいで しごと']):r.joinedAt===undefined?['移住先を探している','Looking for a home','すむところを さがしている']:['島を散策中','Strolling around the island','しまで さんぽちゅう']) as Text};
 }
 export function residentJobChoices(s:OneBlock,id:ResidentId):{job:IslandJob;cell?:string;label:Text}[]{
   const oven=residentBakeryOven(s,id);
@@ -440,6 +447,22 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       if(s.energy===MAX_ENERGY||!s.stock.grain)return s;
       const n=clone(s,0);n.stock.grain--;n.energy=Math.min(MAX_ENERGY,s.energy+5);
       return note(n,['穀物を食べて元気になった。','A grain meal restored your energy.','こくもつを たべて げんきに なった。']);
+    }
+    case 'nursery-build': {
+      if(!canBuildNursery(s)||s.orchard?.nursery||!nearFixture(s,'orchard')||!canAfford(s,NURSERY_COST))return s;
+      const n=clone(s,1);spend(n,NURSERY_COST);n.orchard!.nursery={builtAt:n.time,started:0,collected:0};
+      return note(n,['共同育苗舎が完成！果実の種を住人と育てよう。','The community nursery is ready! Raise fruit seeds with a resident.','きょうどう いくびょうしゃが かんせい！くだものの たねを そだてよう。']);
+    }
+    case 'nursery-start': {
+      const o=s.orchard,v=o?.nursery,r=s.residents[a.id],day=islandDay(s);
+      if(!o||!v||v.readyAt!==undefined||nurseryStartedToday(s)||!nearFixture(s,'orchard')||!o.stored||!s.cistern?.stored||!s.stock.grain||!nurseryWorkers(s).includes(a.id)||!r||r.workDay===day||!residentRoutine(s,a.id)?.working)return s;
+      const n=clone(s,1);n.orchard!.stored--;n.cistern!.stored--;n.stock.grain--;n.orchard!.nursery={...v,started:v.started+1,lastDay:day,worker:a.id,readyAt:s.time+NURSERY_HOURS};n.residents[a.id]!.workCount++;n.residents[a.id]!.workDay=day;n.residents[a.id]!.trust=Math.min(5,r.trust+1);
+      return note(n,['住人に果実と雲水を預け、穀物1で育苗を依頼した。4時間後に種を受け取ろう。','A resident plants fruit seeds with cloudwater and a grain fee. Collect the seeds in four hours.','くだものと くもみず、こくもつ1で いくびょうを たのんだ。4じかんごに たねを とろう。']);
+    }
+    case 'nursery-collect': {
+      const v=s.orchard?.nursery;if(!v||v.readyAt===undefined||v.readyAt>s.time||!nearFixture(s,'orchard')||s.stock.seed+NURSERY_SEEDS>stockLimit(s))return s;
+      const n=clone(s,1);n.stock.seed+=NURSERY_SEEDS;n.orchard!.nursery!.collected++;delete n.orchard!.nursery!.readyAt;
+      return note(n,['育苗の種4つを受け取った。菜園や果樹園に再びまける！','Collected four seeds. Plant them in your garden or orchard again!','たね4つを うけとった。さいえんや かじゅえんに また まこう！']);
     }
     case 'orchard-grow': {
       const o=s.orchard;if(!o||!nearFixture(s,'orchard')||!s.cistern?.stored||!s.stock.seed||o.readyAt!==undefined||orchardStartedToday(s)||o.stored+FRUIT_BATCH>FRUIT_CAP)return s;
@@ -661,7 +684,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
   }
   return s;
 }
-export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0,s.market.trades>0,s.market.requests>0,s.market.known.length===3,Object.keys(s.architecture.edges).length>0,s.architecture.homes.length>0,hasFixture(s,'oven'),(s.provisions?.shared??0)>0,hasFixture(s,'composter'),(s.compost?.used??0)>0,hasFixture(s,'freightpost'),(s.freight?.delivered??0)>0,!!s.bakery,(s.bakery?.shipped??0)>0,!!s.bakery?.staffed,(s.canteen?.meals??0)>0,(s.canteen?.redeemed??s.canteen?.last?.used.length??0)>0,(s.ceramics?.made??0)>0,(s.cistern?.used??0)>0,(s.coop?.fed??0)>0&&s.coop!.fed>Number(s.coop!.readyAt!==undefined),(s.coop?.cooked??0)>0,!!s.inn,(s.inn?.stays??0)>0,innRegions(s).length>=2,(s.inn?.prepaidStays??0)>0,!!s.orchard,(s.orchard?.started??0)>Number(s.orchard?.readyAt!==undefined),(s.orchard?.pressed??0)>0,(s.orchard?.parcels?.sent??0)>0];
+export const milestones = (s: OneBlock) => [s.gathers > 0,Object.keys(s.tiles).length>=4,hasFixture(s,'workbench'),hasFixture(s,'chest'),s.crops>0,hasFixture(s,'bed'),Object.values(s.residents).some(r=>r.joinedAt!==undefined),Object.values(s.residents).some(r=>r.workCount>0),hasFixture(s,'skyshop'),hasFixture(s,'dock'),s.successfulTrips>0,hasFixture(s,'lookout'),s.defenseWins>0,s.market.trades>0,s.market.requests>0,s.market.known.length===3,Object.keys(s.architecture.edges).length>0,s.architecture.homes.length>0,hasFixture(s,'oven'),(s.provisions?.shared??0)>0,hasFixture(s,'composter'),(s.compost?.used??0)>0,hasFixture(s,'freightpost'),(s.freight?.delivered??0)>0,!!s.bakery,(s.bakery?.shipped??0)>0,!!s.bakery?.staffed,(s.canteen?.meals??0)>0,(s.canteen?.redeemed??s.canteen?.last?.used.length??0)>0,(s.ceramics?.made??0)>0,(s.cistern?.used??0)>0,(s.coop?.fed??0)>0&&s.coop!.fed>Number(s.coop!.readyAt!==undefined),(s.coop?.cooked??0)>0,!!s.inn,(s.inn?.stays??0)>0,innRegions(s).length>=2,(s.inn?.prepaidStays??0)>0,!!s.orchard,(s.orchard?.started??0)>Number(s.orchard?.readyAt!==undefined),(s.orchard?.pressed??0)>0,(s.orchard?.parcels?.sent??0)>0,!!s.orchard?.nursery,(s.orchard?.nursery?.collected??0)>0];
 function completeResidentJob(s:OneBlock,a:Extract<IslandAction,{type:'commission'}>,automatic=false){
       const r=s.residents[a.id],routine=residentRoutine(s,a.id),day=islandDay(s),prepaid=mealPrepaid(s,a.id);
       if(!r||r.joinedAt===undefined||r.trust<3||r.workDay===day||!routine?.working||(!automatic&&!islandNear(s,s.player,routine.position))||(automatic&&(!r.workPlan||!hasHome(s,r.bed)))||(!prepaid&&(a.provision===true?!(s.provisions?.stored):!s.stock.grain))||s.tiles[r.bed]?.fixture!=='bed')return s;
@@ -767,7 +790,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
   if(s.cistern!==undefined){
     const c=s.cistern;
     if(!c||Array.isArray(c)||!s.ceramics||!int(c.builtAt,s.ceramics.builtAt,s.time)||!int(c.started,0,islandDay(s)-Math.floor(c.builtAt/24))||
-      !int(c.stored,0,WATER_CAP)||!int(c.used)||c.stored+c.used+(s.coop?.fed??0)+(s.orchard?.started??0)!==WATER_BATCH*(c.started-Number(c.readyAt!==undefined))||
+      !int(c.stored,0,WATER_CAP)||!int(c.used)||c.stored+c.used+(s.coop?.fed??0)+(s.orchard?.started??0)+(s.orchard?.nursery?.started??0)!==WATER_BATCH*(c.started-Number(c.readyAt!==undefined))||
       tiles.filter(([,t])=>t.watered).length>c.used||(c.started===0)!==(c.lastDay===undefined)||
       (c.lastDay!==undefined&&!int(c.lastDay,Math.floor(c.builtAt/24)+c.started,islandDay(s)))||
       (c.readyAt!==undefined&&(!int(c.readyAt,c.builtAt+WATER_HOURS,s.time+WATER_HOURS-1)||Math.floor((c.readyAt-WATER_HOURS)/24)+1!==c.lastDay||c.stored+WATER_BATCH>WATER_CAP)))return false;
@@ -787,10 +810,16 @@ export function validOneBlock(value: unknown): value is OneBlock {
     const o=s.orchard;
     if(!o||Array.isArray(o)||!canBuildOrchard(s)||!int(o.builtAt,s.inn!.builtAt,s.time)||
       !int(o.started,0,islandDay(s)-Math.floor(o.builtAt/24))||!int(o.stored,0,FRUIT_CAP)||!int(o.pressed)||
-      o.stored+2*o.pressed+(o.parcels?.sent??0)!==FRUIT_BATCH*(o.started-Number(o.readyAt!==undefined))||
+      o.stored+2*o.pressed+(o.parcels?.sent??0)+(o.nursery?.started??0)!==FRUIT_BATCH*(o.started-Number(o.readyAt!==undefined))||
       3*o.pressed+3*(s.coop?.cooked??0)>(s.provisions?.baked??0)||(o.started===0)!==(o.lastDay===undefined)||
       (o.lastDay!==undefined&&!int(o.lastDay,Math.floor(o.builtAt/24)+o.started,islandDay(s)))||
       (o.readyAt!==undefined&&(!int(o.readyAt,o.builtAt+FRUIT_HOURS,s.time+FRUIT_HOURS-1)||Math.floor((o.readyAt-FRUIT_HOURS)/24)+1!==o.lastDay||o.stored+FRUIT_BATCH>FRUIT_CAP)))return false;
+  }
+  if(s.orchard?.nursery!==undefined){
+    const v=s.orchard.nursery,o=s.orchard;
+    if(!v||Array.isArray(v)||!canBuildNursery(s)||!int(v.builtAt,o.builtAt,s.time)||!int(v.started,0,islandDay(s)-Math.floor(v.builtAt/24))||!int(v.collected,0,v.started)||v.started-v.collected!==Number(v.readyAt!==undefined)||(v.started===0)!==(v.lastDay===undefined)||(v.started===0)!==(v.worker===undefined))return false;
+    if(v.started>0){const r=s.residents[v.worker!];if(!RESIDENT_IDS.includes(v.worker!)||!r||r.joinedAt===undefined||r.workCount<1||!int(v.lastDay,Math.floor(v.builtAt/24)+v.started,islandDay(s))||(r.workDay??0)<v.lastDay!||v.started>Object.values(s.residents).reduce((n,r)=>n+r.workCount,0))return false;}
+    if(v.readyAt!==undefined&&(!int(v.readyAt,v.builtAt+NURSERY_HOURS,s.time+NURSERY_HOURS-1)||Math.floor((v.readyAt-NURSERY_HOURS)/24)+1!==v.lastDay))return false;
   }
   if(s.orchard?.parcels!==undefined){
     const p=s.orchard.parcels,i=s.inn;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {existsSync,createReadStream,statSync} from 'node:fs';
+import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const KEY='learning_rogue_frontier_one_block_v1';
@@ -184,7 +185,7 @@ function ready(){
 
 function checkGuide(s){
  const snapshot=JSON.stringify(s),goals=islandGuide(s);
- assert(goals.length===41&&JOURNEY.length===41&&new Set(GUIDE_PHASES.flatMap(p=>p.goals)).size===41,'all goal IDs exactly once');
+ assert(goals.length===43&&JOURNEY.length===43&&new Set(GUIDE_PHASES.flatMap(p=>p.goals)).size===43,'all goal IDs exactly once');
  assert(JSON.stringify(s)===snapshot,'guide is a pure state projection');
  assert(goals.every((g,i)=>g.id===i&&g.label.length===3&&g.checks.every(c=>c.target>=0&&c.actual>=0)),'ordered localized goals and valid requirements');
  assert(goals.filter(g=>g.ready).every(g=>g.route&&!g.done),'ready always has actual route');
@@ -210,6 +211,21 @@ window.mount=()=>createRoot(document.querySelector('main')).render(<SchoolTrpgEn
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const javascript=outputFiles.find(x=>x.path.endsWith('.js')).text;
 const css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
+// Serve the real bundled entry over loopback instead of transferring the
+// complete frontend source repeatedly through the DevTools protocol.
+const origin='http://127.0.0.1';
+const server=createServer((req,res)=>{
+ const path=new URL(req.url,origin).pathname;
+ const send=(type,body)=>{res.writeHead(200,{'Content-Type':type});res.end(body);};
+ if(path==='/')return send('text/html; charset=utf-8','<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/test.css"><main></main><script src="/test.js"></script>');
+ if(path==='/test.js')return send('application/javascript; charset=utf-8',javascript);
+ if(path==='/test.css')return send('text/css; charset=utf-8',css);
+ const file='public'+path;
+ if(existsSync(file)&&/\.webp$/.test(file)&&statSync(file).isFile()){res.writeHead(200,{'Content-Type':'image/webp','Content-Length':statSync(file).size});createReadStream(file).pipe(res);return;}
+ res.writeHead(404);res.end();
+});
+await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+const url=origin+':'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shotDir=process.env.SHOTS;
 if(shotDir)await mkdir(shotDir,{recursive:true});
@@ -229,15 +245,8 @@ try{
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
   p.on('pageerror',e=>console.error('PAGE',e));
-  await p.route('**/*',async route=>{
-   const path=new URL(route.request().url()).pathname,file='public'+path;
-   if(path==='/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width, initial-scale=1"><main></main>'});
-   if(existsSync(file)&&/\.webp$/.test(file))return route.fulfill({path:file,contentType:'image/webp'});
-   return route.fulfill({status:404,body:''});
-  });
-  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
-
-
+  await p.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof window.prepareStart==='function');
   await p.evaluate(()=>window.prepareStart());const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   await p.evaluate(()=>window.mount());
   const click=async selector=>{const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();};
@@ -286,4 +295,4 @@ try{
   console.log('One Block journal actual gather, expand, build, developed freight, wait, collect and save',width,height);
   await p.close();
  }
-}finally{await browser.close();}
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

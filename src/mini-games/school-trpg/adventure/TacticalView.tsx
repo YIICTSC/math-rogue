@@ -331,7 +331,7 @@ export function TacticalView({
             ) ?? -1;
           const mark =
             cell === hero ? (
-              <QuarterCombatHero portrait={s.character.portrait} direction={d.direction} />
+              <QuarterCombatHero portrait={s.character.portrait} direction={d.direction} cue={cue} point={p=>project(pointCell(p))} hp={s.hp} motion={camera.motion} />
             ) : ally ? (
               <span
                 className="sa-tactical-unit sa-tactical-ally"
@@ -475,7 +475,7 @@ export function AutomaticQuarterBattle({s,floor,target,select,t,cue,showStats}:P
         terrain={cell=>terrainAt(s,cell,d.floor,floor)} actors={actors} surface={surface} blocked={blocked}/>
       {isInCamera(frame,d.cell)&&<button className="sa-quarter-auto-unit" type="button" disabled data-hero data-quarter-actor data-tile={d.cell}
         aria-label={t(['主人公','Hero','しゅじんこう'])} style={quarterCombatStyle(frame,d.cell,true)}>
-        <QuarterCombatHero portrait={s.character.portrait} direction={d.direction}/>
+        <QuarterCombatHero portrait={s.character.portrait} direction={d.direction} cue={cue} point={p=>project(pointCell(p))} hp={s.hp} motion={camera.motion}/>
       </button>}
       {allies.filter(a=>party[a.id]!==undefined&&isInCamera(frame,party[a.id])).map(ally=><button key={ally.id} type="button"
         className="sa-quarter-auto-unit" data-quarter-actor data-tactical-ally={ally.id}

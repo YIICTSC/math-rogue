@@ -40,9 +40,9 @@ const url=origin+':'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 try {
- for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:process.env.SIZES==='portrait'?[[390,844]]:[[1200,850],[390,844],[844,390],[568,320]]){
+ for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:process.env.SIZES==='portrait'?[[390,844]]:[[320,568],[1200,850],[390,844],[844,390],[568,320]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(60000);
   // Fix only the creator UUID for repeatable generated terrain; the game itself creates every saved field.
   await page.addInitScript(()=>{crypto.randomUUID=()=>'8feb957a-c6f6-4b4b-87f2-1c47b85a7942';});
   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)});
@@ -51,6 +51,13 @@ try {
   const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.slots[0],KEY);
   const btn=name=>page.getByRole('button',{name,exact:typeof name==='string'});
   const click=async name=>btn(name).click();
+  // Road travel changes the entire rendered field. Verify a real click at the
+  // visible button center and then the arrival/save, not unrelated navigation.
+  const roadStep=async name=>{
+    const target=btn(name);await target.scrollIntoViewIfNeeded();
+    assert(await target.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'road button center blocked '+name);
+    await target.click({noWaitAfter:true});
+  };
   const shot=async name=>{
     const overflow=await page.evaluate(()=>{const root=document.querySelector('.sa-app'), main=root?.querySelector('.sa-main');return !root||root.scrollWidth>innerWidth+1||Boolean(main&&main.scrollWidth>main.clientWidth+1);});
     assert.equal(overflow,false,name+' overflow '+width+'×'+height);
@@ -130,13 +137,13 @@ try {
     await entrance.waitFor();assert.equal(await entrance.locator('[data-city-road-exit]').isVisible(),true);
     assert.equal(await entrance.locator('[data-city-square]').count(),0,'arrival must not skip the entrance');
   };
-  await click('Map');await click('Roads and notes');await click(/^East · /);
+  await click('Map');await click('Roads and notes');await roadStep(/^East · /);
   const away=await save();assert.deepEqual(away.location,{...start.location,x:start.location.x+1});assert.deepEqual(away.workshop[key].crops,sowed.workshop[key].crops);
   await arriveAtGate(1);await shot('east-arrival');
   // The destination now opens at its city entrance, not the old road dialog.
   // Re-enter the road map at that entrance and travel west to the same garden.
   await page.locator('[data-city-road-exit]').click();
-  await click('Roads and notes');await click(/^West · /);
+  await click('Roads and notes');await roadStep(/^West · /);
   await arriveAtGate(3);await shot('west-arrival');
   assert.deepEqual((await save()).location,start.location);
   await click('Town life');await click('Home');

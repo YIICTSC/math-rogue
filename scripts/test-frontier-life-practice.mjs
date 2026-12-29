@@ -14,6 +14,8 @@ import {LIFE_PRACTICE,lifePracticeCount,validLifePractice} from './lifePractice'
 import {addressKey,dayAt,townAt,residentsAt,residentRoutine} from './world';
 import {BIOMES} from './content';
 import {WORKSTATIONS} from './artisanOrders';
+import {cropPlan,cropYield,PLANTER_PROP} from './crops';
+import {stallMarket,marketPrice} from './life';
 import {saveAdventure,loadAdventures,deleteAdventure} from './save';
 const check=(v,m)=>{if(!v)throw Error(m)};
 const fresh=id=>startAdventure({...defaultCharacter(),name:'Hana'},id);
@@ -27,7 +29,7 @@ function candidate(s,id,want){
  throw Error('no check seed '+id+' '+want);
 }
 let modelCases=0;
-for(const id of Object.keys(LIFE_PRACTICE).filter(id=>id!=='cook'&&id!=='craft')){
+for(const id of Object.keys(LIFE_PRACTICE).filter(id=>!['cook','craft','merchant','farmer'].includes(id))){
  let s=fresh('proof-'+id);
  check(validLifePractice(undefined,s.time),'old slot accepted');
  for(let n=0;n<3;n++){
@@ -96,12 +98,74 @@ for(const id of ['cook','craft']){
  const blueprint=play(done,{type:'fabricate',recipe:'knife'});
  check(blueprint!==done&&lifePracticeCount(blueprint,'craft')===1,'equipment blueprint credits');
 }
+// Two new life paths: actual sales and harvests share their own daily caps.
+{
+ let s=fresh('merchant-farmer-proof'); const key=addressKey(s.location);
+ s.workshop[key]={level:2,planted:[]};s.goods.seed=20;s.goods.grain=20;
+ s.lifePractice={cook:{days:1,lastDay:1},craft:{days:1,lastDay:1},work:{days:1,lastDay:1}};
+ for(let n=0;n<4;n++){
+  s.time=24*n+9;s.lastMealAt=s.time;s.fatigue=0;s.xp=0;
+  s.workshop[key].planted=[s.time];const plain=structuredClone(s);delete plain.lifePractice.farmer;
+  const a=play(s,{type:'build',mode:'harvest'}),b=play(plain,{type:'build',mode:'harvest'});
+  check(a!==s&&a.goods.grain-b.goods.grain===Number(n===3),'farmer daily quantity '+n);
+  check(lifePracticeCount(a,'farmer')===Math.min(n+1,3),'farm practice');
+  a.workshop[key].planted=[a.time];
+  const next=play(a,{type:'build',mode:'harvest'});
+  check(next.goods.grain-a.goods.grain===3,'same day no extra crop');
+  s=next;s.xp=0;
+  const buy=play(s,{type:'trade',good:'grain',sell:false});check(lifePracticeCount(buy,'merchant')===Math.min(n,3),'buys do not count');
+  const sold=play(s,{type:'trade',good:'grain',sell:true});check(sold.gold-s.gold===marketPrice(s,'grain',true),'price unchanged');
+  check(sold.xp===Number(n===3)*2,'merchant daily XP');
+  check(lifePracticeCount(sold,'merchant')===Math.min(n+1,3),'merchant practice');
+  const again=play(sold,{type:'trade',good:'grain',sell:true});check(again.xp===sold.xp,'no repeated sale XP');
+  s=again;modelCases+=2;
+ }
+ check(saveAdventure(s,null)==='saved','farmer merchant save');
+ let back=loadAdventures().find(x=>x.id===s.id);check(back&&lifePracticeCount(back,'merchant')===3&&lifePracticeCount(back,'farmer')===3,'both loaded');
+ check(back.lifePractice.cook.days===1&&back.lifePractice.craft.days===1&&back.lifePractice.work.days===1,'old practice retained');
+ const again=play(back,{type:'trade',good:'grain',sell:true});check(again.xp===back.xp,'reload no duplicate');
+ deleteAdventure(s.id);
+}
+{
+ let s=fresh('farmer-delegation');const key=addressKey(s.location);s.time=81;s.lastMealAt=81;s.gold=50;
+ for(const g of Object.keys(s.goods))s.goods[g]=20;
+ s.workshop[key]={level:2,planted:[81]};
+ for(const [cell,piece] of [[0,10000040],[10,10000056],[12,PLANTER_PROP]]){
+  const next=play(s,{type:'plot',cell,piece});check(next!==s,'fixture station '+piece);s=next;
+ }
+ const person=residentsAt(s.location).find(r=>residentRoutine(r,s.time).working);
+ if(!person){s.time=86;s.lastMealAt=86;}
+ const staff=residentsAt(s.location).filter(r=>residentRoutine(r,s.time).working);
+ check(staff.length>=1,'worker available');
+ for(const p of staff)s.friends[p.id]={resident:p,trust:4,offeredDay:0,visitedDay:0};
+ const worker=staff[0];
+ const hired=play(s,{type:'build',mode:'harvest',worker:worker.id});
+ check(hired!==s&&lifePracticeCount(hired,'farmer')===0&&hired.gold===s.gold-1&&hired.xp===s.xp,'delegated harvest does not count');
+ const offer=stallMarket(s),price=marketPrice(s,'grain',true);
+ const sale=play(s,{type:'trade',good:'grain',sell:true,stallSale:true,stallQuote:offer.id,stallPrice:price,stallWorker:worker.id});
+ check(sale!==s&&lifePracticeCount(sale,'merchant')===0&&sale.gold===s.gold+price-1&&sale.xp===s.xp,'delegated sale does not count');
+ s.lifePractice={merchant:{days:3,lastDay:3},farmer:{days:3,lastDay:3}};
+ const hireMaster=play(s,{type:'build',mode:'harvest',worker:worker.id});
+ check(hireMaster.goods.grain===hired.goods.grain&&hireMaster.lifePractice.farmer.lastDay===3,'mastered delegated harvest leaves daily bonus');
+ const saleMaster=play(s,{type:'trade',good:'grain',sell:true,stallSale:true,stallQuote:offer.id,stallPrice:price,stallWorker:worker.id});
+ check(saleMaster.gold===sale.gold&&saleMaster.xp===sale.xp&&saleMaster.lifePractice.merchant.lastDay===3,'mastered delegated sale leaves daily bonus');
+ const ownSale=play(s,{type:'trade',good:'grain',sell:true,stallSale:true,stallQuote:offer.id,stallPrice:price});
+ check(ownSale.xp===s.xp+2&&ownSale.gold===s.gold+price,'own stall sold with daily XP');
+ // A mature specialty crop gets the same one premium, not a second credit.
+ const home=s.workshop[key];const crop=cropPlan(s,home,'vegetable');home.crops=[crop];s.time=crop.ready;s.lastMealAt=s.time;
+ const before=s.goods.vegetable;
+ const picked=play(s,{type:'crop',town:key,revision:s.revision,kind:'vegetable',mode:'harvest',cropId:crop.started});
+ check(picked!==s&&picked.goods.vegetable-before===cropYield(crop)+1,'personal specialty crop +1');
+ check(picked.lifePractice.farmer.lastDay===dayAt(s.time),'crop consumed daily bonus');
+}
 const root=createRoot(document.querySelector('main'));
 let s=fresh('life-practice-ui'),lang=0,inspect=false; s.goods.egg=12;s.goods.herb=30;s.goods.ration=12;
 function draw(){root.render(<><button id="params" onClick={()=>{inspect=!inspect;draw()}}>Parameters</button><button id="reload" onClick={()=>{const expected=loadAdventures().find(x=>x.id===s.id)?.revision??null;check(saveAdventure(s,expected)==='saved','actual save');s=loadAdventures().find(x=>x.id===s.id);draw()}}>Save/reload</button><LifePanel state={s} t={v=>v[lang]??v[0]} send={send} lesson={()=>{}}/>{inspect&&<CharacterParameters s={s} initial="hero" t={v=>v[lang]??v[0]} close={()=>{inspect=false;draw()}}/>}</>)}
 function send(action){const next=play(s,action);if(next===s)return false;s=next;draw();return true}
-window.snapshot=()=>({days:lifePracticeCount(s,'work'),cook:lifePracticeCount(s,'cook'),craft:lifePracticeCount(s,'craft'),portions:s.journey.meals['egg-soup']??0,day:dayAt(s.time),gold:s.gold,revision:s.revision,cases:modelCases});
-window.lang=n=>{lang=n;draw()};draw();
+window.snapshot=()=>({days:lifePracticeCount(s,'work'),cook:lifePracticeCount(s,'cook'),craft:lifePracticeCount(s,'craft'),portions:s.journey.meals['egg-soup']??0,merchant:lifePracticeCount(s,'merchant'),farmer:lifePracticeCount(s,'farmer'),grain:s.goods.grain,xp:s.xp,level:s.level,day:dayAt(s.time),time:s.time,gold:s.gold,revision:s.revision,cases:modelCases});
+window.lang=n=>{lang=n;draw()};
+window.farmStart=()=>{s=fresh('merchant-farmer-ui');s.goods.seed=10;s.goods.ration=24;s.goods.grain=8;s.workshop[addressKey(s.location)]={level:1,planted:[]};lang=0;inspect=false;draw()};
+draw();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
@@ -110,7 +174,7 @@ try{
   const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white}main{padding:8px;max-width:970px;margin:auto}</style><div class="sa-app sa-playing"><main class="sa-main"></main></div>'});return existsSync(path)?r.fulfill({path}):r.abort()});
   await p.goto('http://localhost/');for(const css of ['adventure.css','frontierLayout.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});await p.addScriptTag({content:outputFiles[0].text});
-  await p.locator('#params').waitFor();assert.equal((await p.evaluate(()=>window.snapshot())).cases,36);
+  await p.locator('#params').waitFor();assert.equal((await p.evaluate(()=>window.snapshot())).cases,44);
   const click=async(label)=>{const before=(await p.evaluate(()=>window.snapshot())).revision;await p.getByRole('button',{name:label,exact:false}).first().tap();await p.waitForFunction(v=>window.snapshot().revision>v,before)};
   for(let target=1;target<=3;target++){
    let count=(await p.evaluate(()=>window.snapshot())).days;
@@ -143,13 +207,49 @@ try{
   await p.locator('[data-dish="egg-soup"] button').first().tap();
   await p.waitForFunction(n=>window.snapshot().portions===n+2,beforeCook);
   await p.locator('#reload').tap();assert.equal((await p.evaluate(()=>window.snapshot())).days,3);
-  await p.locator('#params').tap();await p.getByRole('button',{name:'暮らしの実践',exact:true}).tap();const panel=p.locator('[data-life-practice]');await panel.waitFor();assert.equal(await panel.locator('[data-life-practice-row]').count(),9);assert.equal(await panel.locator('[data-life-practice-row="work"]').getAttribute('data-mastered'),'true');
+  await p.locator('#params').tap();await p.getByRole('button',{name:'暮らしの実践',exact:true}).tap();const panel=p.locator('[data-life-practice]');await panel.waitFor();assert.equal(await panel.locator('[data-life-practice-row]').count(),11);assert.equal(await panel.locator('[data-life-practice-row="work"]').getAttribute('data-mastered'),'true');
   assert.match(await panel.locator('[data-life-practice-row="work"]').textContent(),/3\/3/);
   for(const id of ['cook','craft'])assert.equal(await panel.locator('[data-life-practice-row='+id+']').getAttribute('data-mastered'),'true');
   if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await panel.locator('[data-life-practice-row="cook"]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/life-practice-'+width+'.jpg',type:'jpeg'});}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await p.evaluate(()=>window.lang(1));await p.getByText('Life practice',{exact:true}).last().waitFor();assert.match(await panel.locator('[data-life-practice-row="work"]').textContent(),/Successful shifts pay \+2 G/);
-  await p.evaluate(()=>window.lang(2));await p.getByText('くらしの じっせん',{exact:true}).last().waitFor();assert.deepEqual(errors,[]);await p.close();
-  console.log('PASS 36 models and real life practice / 3 distinct days / save / localized UI',width,height);
+  await p.evaluate(()=>window.lang(2));await p.getByText('くらしの じっせん',{exact:true}).last().waitFor();assert.deepEqual(errors,[]);
+  await p.evaluate(()=>window.farmStart());
+  for(let target=1;target<=4;target++){
+    await p.getByRole('button',{name:'住まい',exact:true}).tap();
+    await click('種をまく');
+    // Eat and wait through growth via real UI; recipes grow over 20 hours.
+    const harvest=p.getByRole('button',{name:'収穫する',exact:true});
+    for(let i=0;i<6&&!(await harvest.isEnabled());i++){
+      await p.getByRole('button',{name:'食事',exact:true}).tap();
+      if(await p.getByRole('button',{name:/携行する弁当を食べる/}).isEnabled())await click('携行する弁当を食べる');
+      await p.getByRole('button',{name:'住まい',exact:true}).tap();await click('8時間、時間を進める');
+    }
+    const before=(await p.evaluate(()=>window.snapshot())).grain;
+    await click('収穫する');
+    const after=await p.evaluate(()=>window.snapshot());
+    assert.equal(after.grain-before,target===4?3:2);
+    assert.equal(after.farmer,Math.min(target,3));
+    await p.getByRole('button',{name:'市場',exact:true}).tap();
+    const sell=p.locator('.sa-market [data-good="grain"]').getByRole('button',{name:/売る/});
+    const price=Number((await sell.textContent()).match(/\d+/)[0]);
+    await sell.tap();await p.waitForFunction(v=>window.snapshot().grain===v-1,after.grain);
+    const sold=await p.evaluate(()=>window.snapshot());
+    assert.equal(sold.gold-after.gold,price);
+    assert.equal(sold.xp-after.xp,target===4?2:0);
+    assert.equal(sold.merchant,Math.min(target,3));
+    await sell.tap();await p.waitForFunction(v=>window.snapshot().grain===v-1,sold.grain);
+    assert.equal((await p.evaluate(()=>window.snapshot())).xp,sold.xp);
+  }
+  await p.locator('#reload').tap();await p.locator('#params').tap();
+  await p.getByRole('button',{name:'暮らしの実践',exact:true}).tap();
+  for(const id of ['merchant','farmer'])assert.equal(await panel.locator('[data-life-practice-row='+id+']').getAttribute('data-mastered'),'true');
+  if(process.env.SHOTS){await panel.locator('[data-life-practice-row="merchant"]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/merchant-farmer-'+width+'.jpg',type:'jpeg'});}
+  await p.evaluate(()=>window.lang(1));await p.getByText('Life practice',{exact:true}).last().waitFor();
+  assert.match(await panel.locator('[data-life-practice-row=merchant]').innerText(),/first personal sale each day grants/);
+  await p.evaluate(()=>window.lang(2));await p.getByText('くらしの じっせん',{exact:true}).last().waitFor();
+  assert.match(await panel.locator('[data-life-practice-row=farmer]').innerText(),/のうか/);
+  assert.deepEqual(errors,[]);await p.close();
+  console.log('PASS 44 models + merchant/farmer guards and real life practice / 3 distinct days / save / localized UI',width,height);
  }
 }finally{await browser.close()}

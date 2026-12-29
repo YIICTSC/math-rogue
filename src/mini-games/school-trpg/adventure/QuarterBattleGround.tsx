@@ -98,9 +98,4 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
  </svg>;
 }
 
-export function QuarterCombatHero({portrait,direction}:{portrait:string;direction:number}){
- const asset=assetUrl('sprites/frontier-quarter/'+portrait+'.webp');
- return <svg className="sa-portrait sa-quarter-hero" viewBox={`${direction%2*256} ${Math.floor(direction/2)*256} 256 256`} aria-hidden="true" overflow="hidden">
-    <image href={asset} width={512} height={512}/>
- </svg>;
-}
+export {HeroActionSprite as QuarterCombatHero} from "./HeroActionSprite";

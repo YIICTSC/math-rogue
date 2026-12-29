@@ -55,3 +55,9 @@
  }
  .sa-app .sa-city-interior .sa-interior-actions>small:last-child{display:none}
 }
+.sa-app .sa-city-interior .sa-interior-actions:has([data-market-guest]){
+ max-height:72%;overflow:auto;overscroll-behavior:contain;
+}
+.sa-app .sa-city-interior [data-market-guest]{min-width:0}
+.sa-app .sa-city-interior [data-market-guest] [data-resident-identity]{grid-column:1/-1;overflow-wrap:anywhere}
+.sa-app .sa-city-interior [data-market-guest] button{min-height:32px}

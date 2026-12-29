@@ -3,6 +3,8 @@ import {ArrowLeft,Clock,MessageCircle,ShoppingBag} from 'lucide-react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {GOODS,RESIDENT_ROLES} from './content';
 import {dayAt} from './world';
+import {MarketGuestPanel} from './MarketGuestPanel';
+import {marketGuest} from './marketGuests';
 import {residentDialogue} from './residentJournal';
 import {QuarterMaterialDefs,QuarterConstructedPiece,QuarterGroundTile} from './QuarterMaterials';
 import {QuarterResidentSvg} from './quarterActors';
@@ -61,6 +63,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
   if(cell!==undefined&&cell!==position)walk(cell);
   choose(npc.resident.id);viewProfile(false);
  }
+ const guest=marketGuest(s),guestSelected=selectedActor?.resident.id===guest?.id&&!!guest;
  const talk=selectedActor?residentDialogue(s,selectedActor.resident)??RESIDENT_ROLES[selectedActor.resident.role].lines[0]:null;
  return <section className="sa-city-interior" data-interior-width={INTERIOR_WIDTH} data-interior-height={INTERIOR_HEIGHT} data-city-interior={id} data-interior-open={schedule.open} data-interior-position={position}>
   <header><strong>{title} <small>{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
@@ -81,7 +84,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
       const p=propMap.get(i),npc=actorMap.get(i),span=p?interiorFurnitureSpan(p):[1,1];
       return <g key={i} transform={at(i)} pointerEvents="none">
        {p&&<g data-interior-furniture={p.id} data-interior-furniture-cell={p.cell} data-interior-furniture-dir={p.dir} data-interior-furniture-front={p.front} data-interior-furniture-wall={p.backWall} data-interior-furniture-head={p.headWall} data-interior-furniture-span={span.join("x")}><CityProp id={p.id} dir={p.dir} size={p.size} offsetX={-(span[0]-span[1])*20} offsetY={-(span[0]+span[1]-2)*10}/></g>}
-       {npc&&<g data-interior-resident={npc.resident.id} data-interior-staff={npc.staff} data-interior-cell={i} pointerEvents="auto" style={{cursor:'pointer'}} role="button" tabIndex={0} aria-label={t(npc.resident.name)} onClick={()=>approachActor(npc)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approachActor(npc)}}}>
+       {npc&&<g data-interior-resident={npc.resident.id} data-interior-staff={npc.staff} data-market-guest-actor={npc.resident.id===guest?.id||undefined} data-interior-cell={i} pointerEvents="auto" style={{cursor:'pointer'}} role="button" tabIndex={0} aria-label={t(npc.resident.name)} onClick={()=>approachActor(npc)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approachActor(npc)}}}>
         <rect x={-44} y={-90} width={88} height={98} fill="transparent"/><ellipse rx={17} ry={7} fill="#0b252288" stroke={npc.staff?'#ffe394':'#a4bab0'}/><QuarterResidentSvg role={npc.resident.role} direction={1} carrier={70}/>
         <rect x={-44} y={-88} width={88} height={20} rx={5} fill={npc.staff?'#775328':'#25484b'} stroke="#e4c995"/>
         <text textAnchor="middle" y={-74} fontSize={11} fill="#fff4d2">{t(npc.resident.name)}</text>
@@ -101,7 +104,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
      {atDesk&&services&&<button type="button" data-interior-service="" className="sa-primary" aria-expanded={showServices} onClick={()=>reveal(v=>!v)}><ShoppingBag size={17}/>{t(['サービスを見る','View services','サービスを みる'])}</button>}
 
      {nearby.length>0&&<div className="sa-inline" data-interior-nearby>{nearby.map(a=><button type="button" key={a.resident.id} aria-pressed={selectedActor===a} data-interior-select={a.resident.role} onClick={()=>{choose(a.resident.id);reveal(a.staff&&direct);viewProfile(false)}}>{t(a.resident.name)}</button>)}</div>}
-     {selectedActor&&<article data-interior-dialogue="">
+     {guestSelected?<MarketGuestPanel s={s} t={t} send={send} id={guest!.id}/>:selectedActor&&<article data-interior-dialogue="">
       <strong>{t(selectedActor.resident.name)} · {t(RESIDENT_ROLES[selectedActor.resident.role].job)} · {t(['親しさ','Trust','したしさ'])} {s.friends[selectedActor.resident.id]?.trust??0}/8</strong>
       {talk&&<blockquote>{t(talk)}</blockquote>}
       <button type="button" data-interior-talk="" disabled={s.friends[selectedActor.resident.id]?.visitedDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'talk'})}><MessageCircle size={16}/>{t(['話す','Talk','はなす'])}</button>

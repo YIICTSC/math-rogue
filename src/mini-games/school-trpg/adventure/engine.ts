@@ -1,4 +1,5 @@
 import {applyTutorial,observeTutorial,tutorialActive} from './clearingTutorialModel';
+import {applyWeatherBulletin} from './weatherBulletin';
 import {applyWeatherStudy} from './weatherStudy';
 import {applyRiver,riverTrailHere} from './riverCrossing';
 import {applyBardStage} from './bardStage';
@@ -81,6 +82,9 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'trail-freight-step':
       changed=applyTrailFreight(next,action);
       if(changed){delete next.surfaceTrip;delete next.landmarkTrail;delete next.ecologyTrail;delete next.travelerTrail;delete next.shelterTrail}
+      break;
+    case 'weather-bulletin':
+      changed=applyWeatherBulletin(next,action);
       break;
     case 'weather-study':
       changed=applyWeatherStudy(next,action);

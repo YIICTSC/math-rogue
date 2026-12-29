@@ -40,7 +40,7 @@ const url=origin+':'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 try {
- for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:[[1200,850],[390,844],[844,390],[568,320]]){
+ for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:[[320,568],[1200,850],[390,844],[844,390],[568,320]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
   page.setDefaultTimeout(20000);
   // Fix only the creator UUID for repeatable generated terrain; the game itself creates every saved field.
@@ -88,7 +88,7 @@ try {
   await page.locator('[data-yard-redo]').click();const redone=await save();assert.equal(redone.goods.timber,built.goods.timber);assert.deepEqual(redone.workshop[key].plot,built.workshop[key].plot);
   await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),redone);
   await click('Town life');await click('Home');await page.locator('[data-yard-view]').waitFor();await page.locator('[data-plot="6"]').press('Enter');await click('Test walk here');
-  await page.locator('[data-yard-walk="1"]').click();assert.equal(await page.locator('[data-ground-cell="7"] > svg[viewBox="256 0 256 256"]').count(),1);await shot('artisan-floor-walk');await click('Resume building');
+  await page.locator('[data-yard-walk="1"]').click();assert.equal(await page.locator('[data-ground-cell="7"] > svg[data-yard-hero-face="1"][viewBox="1 0 1 1"]').count(),1);await shot('artisan-floor-walk');await click('Resume building');
   // Gearwright smithing uses the reduced ore recipe and consumes actual gathered/purchased materials.
   await click('Workshop');const row=page.locator('[data-recipe-id="random-weapon"]');await row.waitFor();const oreCost=Number((await row.locator('[data-recipe-material="ore"] b').innerText()).split('/')[1]);assert(oreCost<=2&&oreCost>0);assert(await row.locator('[data-recipe-craft]').isEnabled());await shot('artisan-forge');
   const beforeForge=await save();await row.locator('[data-recipe-craft]').click();const forged=await save();const item=forged.gear.find(g=>!beforeForge.gear.some(old=>old.id===g.id));assert(item&&item.power>start.gear[0].power);assert.equal(forged.goods.ore,beforeForge.goods.ore-oreCost);assert.equal(forged.goods.timber,beforeForge.goods.timber-1);assert.equal(forged.counters.crafted,beforeForge.counters.crafted+1);assert(forged.time>beforeForge.time);

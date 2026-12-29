@@ -1,4 +1,5 @@
 import {FieldPad} from './FieldPad';
+import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
 import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
 import {FurnitureDyeEditor} from './FurnitureDyeEditor';
 import {furnitureDye,furnitureDyeSheet,furnitureDyeChoices} from './furnitureDye';
@@ -76,6 +77,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const shifts=recipes.length?courierShifts(s):[];
  const ripe=nextHarvest(s);
  const [walker,walk]=useState<number|null>(null);
+ const [walkFace,faceWalk]=useState<QuarterHeroFacing>(1);
  const [confirmExpand,requestExpand]=useState(false);
  const [zoom,setZoom]=useState(false);
  const [cell,select]=useState(12);
@@ -309,8 +311,8 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
      })}
      {hens.filter(hen=>hen.cell===i).map(hen=><HenYardActor key={'hen'+hen.cell} hen={hen}/>)}
      {plantedCells.has(i)&&<CropStageMarker kind={plantedCells.get(i)!.kind} stage={cropStage(plantedCells.get(i)!,s.time)} height={h}/>}
-     {walker===i&&<svg x={-30} y={-h-52} width={60} height={60} viewBox="256 0 256 256" overflow="hidden">
-       <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={512} height={512}/>
+     {walker===i&&<svg data-yard-hero-face={walkFace} x={-30} y={-h-52} width={60} height={60} viewBox={quarterHeroFrame(walkFace)} overflow="hidden">
+       <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={2} height={2}/>
      </svg>}
      {wallEntries.filter(({id})=>{const g=edgeGeometry(id,side)!;return g.front===null&&g.back===i;}).map(({id,wall,ghost})=>edgeDraw(id,wall,ghost,i))}
    </g>
@@ -353,7 +355,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
 
  {walker!==null&&<FieldPad t={t} tag="yard-walk" index={d=>[-5,1,5,-1][d]}
    can={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);return next>=0&&canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)}}
-   move={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);select(next);walk(next)}}/>}
+   move={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);faceWalk(quarterHeroFacing(d));select(next);walk(next)}}/>}
  <div className="sa-yard-tools" data-yard-tools="">
  {walker!==null&&<>
  <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>

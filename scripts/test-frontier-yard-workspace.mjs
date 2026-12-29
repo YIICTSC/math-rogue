@@ -25,7 +25,7 @@ window.saveCheck=()=>{const result=saveAdventure(s,null);return [result,JSON.str
 render();`},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1200,850]]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
@@ -59,7 +59,15 @@ try{
  const wb=await board.boundingBox(),pad=await p.locator('[data-field-pad=yard-walk]').boundingBox(),wt=await tools.boundingBox();
  assert(wb.width>=width*.94&&wb.y+wb.height<=pad.y,'full-width walking yard above controls');
  assert(pad.x<width*.08&&pad.y+pad.height>=height-12&&pad.x+pad.width<=wt.x+1,'lower-left walking pad separated from tools');
- await p.locator('[data-yard-walk]:not([disabled])').first().tap();
+ const cpu=await p.context().newCDPSession(p);if(width<900)await cpu.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const durations=[];
+ for(const [index,target,facing,box] of [[-1,17,3,'1 1 1 1'],[-5,12,0,'0 0 1 1'],[5,17,2,'0 1 1 1'],[1,18,1,'1 0 1 1']]){
+  const button=p.locator('[data-yard-walk="'+index+'"]');assert(await button.isEnabled(),'walk route '+index);
+  assert(await button.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'walk button center accessible '+index);
+  const ts=Date.now();await button.tap();await p.locator('[data-ground-cell="'+target+'"] > svg[data-yard-hero-face="'+facing+'"][viewBox="'+box+'"]').waitFor();durations.push(Date.now()-ts);
+ }
+ if(width<900)await cpu.send('Emulation.setCPUThrottlingRate',{rate:1});await cpu.detach();console.log('Four-direction actual touch, CPU throttle',width,width<900?'4x':'1x',durations);
+
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/yard-walking-'+width+'.png'});}
 
  await p.getByRole('button',{name:'建築に戻る'}).tap();await mode.waitFor();

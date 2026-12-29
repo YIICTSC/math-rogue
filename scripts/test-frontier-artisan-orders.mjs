@@ -126,7 +126,7 @@ render();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1200,850]]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
  const errors=[];p.on('pageerror',error=>{errors.push(error.message);console.error(error.message)});
  await p.route('**/*',r=>{

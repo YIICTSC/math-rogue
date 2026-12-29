@@ -228,6 +228,7 @@ export type Adventure = {
   festivalHistory?: import('./festival').FestivalHistory;
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
   communityCoops?: import('./communityCoop').CommunityCoops;
+  guestContacts?: import('./marketGuests').GuestContacts;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
   mission: ActiveMission | null;
@@ -310,6 +311,7 @@ export type Action =
   | import('./publicWorks').PublicProjectAction
   | import('./townTourism').TourismAction
   | import('./townWarehouse').WarehouseAction
+  | import('./marketGuests').GuestAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
@@ -370,6 +372,7 @@ export type Action =
   | import('./routeSurvey').RouteSurveyAction
   | import('./rareHarvest').RareHarvestAction
   | import('./expeditionRegions').RegionAction
+  | import('./weatherBulletin').BulletinAction
   | import('./weatherStudy').WeatherStudyAction
   | import('./riverCrossing').RiverAction
   | import('./subregions').SubregionAction

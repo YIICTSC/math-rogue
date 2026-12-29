@@ -1,3 +1,4 @@
+import {dailyPracticeBonusReady} from './lifePractice';
 import {CROP_SPEC,CROP_TYPES,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropStage,cropYield,type CropKind,type Crop} from './crops';
 import {greenhouseBeds} from './household';
 import {CropStageArt} from './CropStageArt';
@@ -36,7 +37,7 @@ export function CropPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;send:
   {!assigned&&<small>{t(['畑の設備が外れています。設置し直せば収穫できます。','The plot is unavailable. Restore the matching planter or bush to resume.','はたけが ないよ。もとに もどせば とれるよ。'])}</small>}
   <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
    <button data-crop-water={crop.started} type="button" disabled={!assigned||!f.irrigation||crop.watered||ready} onClick={()=>action('water',crop.kind,crop)}>{t(crop.watered?['水やり済み','Watered','みずやりずみ']:['水をやる','Water','みずを あげる'])} {crop.watered?'✓':'· 1h · +1'}</button>
-   <button data-crop-harvest={crop.started} type="button" disabled={!assigned||!ready} onClick={()=>action('harvest',crop.kind,crop)}>{t(['収穫','Harvest','しゅうかく'])} ×{cropYield(crop)} · 1h · +3 XP</button>
+   <button data-crop-harvest={crop.started} type="button" disabled={!assigned||!ready} onClick={()=>action('harvest',crop.kind,crop)}>{t(['収穫','Harvest','しゅうかく'])} ×{cropYield(crop)+Number(dailyPracticeBonusReady(s,'farmer'))} · 1h · +3 XP</button>
   </div>
   {assigned&&ready&&<details><summary>{t(['収穫を頼む','Ask a friend to harvest','ともだちに たのむ'])} · 1 G · 0h</summary><small>{t(['施設の委任は1人1日1回まで。','One shared facility shift per friend per day.','ひとり いちにち いっかい。'])}</small>{courierShifts(s).map(({person,time})=><button key={person.id} type="button" data-crop-worker={person.id} disabled={s.gold<1||time!==s.time} onClick={()=>action('harvest',crop.kind,crop,person.id)}>{t(person.name)} · {time===s.time?'1 G':'+'+(time-s.time)+'h'}</button>)}</details>}
  </section>})}</div>

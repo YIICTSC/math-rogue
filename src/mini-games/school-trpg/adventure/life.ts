@@ -1,3 +1,4 @@
+import {applyMarketGuest} from './marketGuests';
 import {applyWarehouse} from './townWarehouse';
 import {buyCityLand,cityLandPrice} from './cityProperty';
 import {applyTownTourism} from './townTourism';
@@ -5,7 +6,7 @@ import {CIVIC_SERVICES,civicServiceSaving,useCivicService} from './civicService'
 import {civicRoadActive} from './civicRoad';
 import {applyPublicProject,markCivicReliefRoad,publicReliefSaving,publicSupplySaving} from './publicWorks';
 import {applyCommunityCoop} from './communityCoop';
-import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE,type PracticeActivity} from './lifePractice';
+import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE,type PracticeActivity,consumeDailyPracticeBonus} from './lifePractice';
 import {applyFurnitureDye} from './furnitureDye';
 import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
@@ -280,6 +281,14 @@ function recordLifePractice(s:Adventure,activity:PracticeActivity,day:number){
   if(earnLifePractice(s,activity,day))note(s,[
     `${LIFE_PRACTICE[activity].name[0]}の実践を修めた！ 次の成功から ${LIFE_PRACTICE[activity].reward[0]}`,
     `${LIFE_PRACTICE[activity].name[1]} mastered! From the next success: ${LIFE_PRACTICE[activity].reward[1]}`],'good');
+}
+function recordMerchantSale(s:Adventure){
+  const day=dayAt(s.time);
+  if(consumeDailyPracticeBonus(s,'merchant',day)){
+    awardExperience(s,2);
+    note(s,['商人の熟練：今日の初売却で経験＋2。','Merchant mastery: +2 XP on today’s first sale.','しょうにんの じゅくれん：きょうの はじめの ばいきゃくで けいけん＋2。'],'good');
+  }
+  recordLifePractice(s,'merchant',day);
 }
 function life(s: Adventure, activity: LifeActivity) {
   if (!Object.hasOwn(ACTIVITIES, activity) || !canActivity(s, activity)) return false;
@@ -694,6 +703,12 @@ function build(s: Adventure, mode: Extract<Action, { type: 'build' }>['mode'], w
         note(s,[worker.name[0]+'が'+amount+'区画を収穫した。−1 G',worker.name[1]+' harvested '+amount+' plots. −1 G'],'good');
         return true;
       }
+      const practiceDay=dayAt(s.time);
+      if(consumeDailyPracticeBonus(s,'farmer',practiceDay)){
+        s.goods.grain++;
+        note(s,['農家の熟練：今日の初収穫で穀物＋1。','Farmer mastery: +1 grain on today’s first harvest.','のうかの じゅくれん：きょうの はじめの しゅうかくで こくもつ＋1。'],'good');
+      }
+      recordLifePractice(s,'farmer',practiceDay);
       advance(s, 1);
       awardExperience(s, 3 * amount);
       note(s, [`${amount}区画を収穫した。`, `You harvest ${amount} garden plots.`], 'good');
@@ -976,11 +991,12 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(action.mode!=='harvest'||s.time<crop.ready)return false;
       const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
       if(action.worker!==undefined&&(!worker||s.gold<1))return false;
-      const quantity=cropYield(crop);s.goods[CROP_SPEC[crop.kind].good]+=quantity;
+      const practiceDay=dayAt(s.time),farmerBonus=action.worker===undefined&&consumeDailyPracticeBonus(s,'farmer',practiceDay);
+      const quantity=cropYield(crop)+Number(farmerBonus);s.goods[CROP_SPEC[crop.kind].good]+=quantity;
       home.crops=home.crops!.filter(c=>c.started!==crop.started);s.counters.harvests++;
       recordFacility(s,'crops',quantity,0,!!worker);
       if(worker){s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);note(s,[worker.name[0]+'が'+CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫。−1 G',worker.name[1]+' harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'. −1 G'],'good');}
-      else{advance(s,1);awardExperience(s,3);note(s,[CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫した。','You harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'.'],'good');}
+      else{recordLifePractice(s,'farmer',practiceDay);if(farmerBonus)note(s,['農家の熟練：今日の初収穫で主作物＋1。','Farmer mastery: +1 crop on today’s first harvest.','のうかの じゅくれん：きょうの はじめの しゅうかくで さくもつ＋1。'],'good');advance(s,1);awardExperience(s,3);note(s,[CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫した。','You harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'.'],'good');}
       return true;
     }
     case 'artisan-order': {
@@ -1218,6 +1234,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
             worker.name[1]+' sold '+GOODS[action.good].name[1]+' at the stall. After fees: +'+net+' G',
           ],'good');
         }else{
+          if(action.stallWorker===undefined)recordMerchantSale(s);
           note(s,[GOODS[action.good].name[0]+'を露店で'+(offer?.bonus?'特売':'販売')+'。+'+price+' G',
             (offer?.bonus?'Stall special sold: ':'Stall sale: ')+GOODS[action.good].name[1]+' +'+price+' G'],'good');
         }
@@ -1258,6 +1275,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       s.goods[action.good] += action.sell ? -1 : 1;
       s.counters.trades++;
       const item = GOODS[action.good].name;
+      if(action.sell)recordMerchantSale(s);
       note(s, [
         `${item[0]}を${price} Gで${action.sell ? '売った' : '買った'}。`,
         `${action.sell ? 'Sold' : 'Bought'} ${item[1]} for ${price} G.`,
@@ -1272,6 +1290,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return careCreature(s,action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
+    case 'market-guest':
+      return applyMarketGuest(s,action,marketPrice);
     case 'town-warehouse':
       return applyWarehouse(s,action,marketPrice);
     case 'town-tourism':

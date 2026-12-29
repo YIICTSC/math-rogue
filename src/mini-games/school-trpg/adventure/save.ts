@@ -1,8 +1,10 @@
 import {validTutorial} from './clearingTutorialModel';
+import {validWeatherBulletin} from './weatherBulletin';
 import {validWeatherStudy} from './weatherStudy';
 import {validRiverRecord} from './riverCrossing';
 import {validCityLand} from './cityProperty';
 import { validServiceOutcome } from './gearService';
+import {validGuestContacts} from './marketGuests';
 import {validCommunityCoops} from './communityCoop';
 import {validRegionState} from './expeditionRegions';
 import {validFurnitureDyes} from './furnitureDye';
@@ -142,6 +144,7 @@ function validSlot(slot: Adventure) {
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
     !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||
+    !validGuestContacts(slot.guestContacts,slot.knownTowns,slot.time) ||
     !slot.floors ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
@@ -192,6 +195,8 @@ function validSlot(slot: Adventure) {
   }
   const freights=slot.fieldwork.freights;
   if(freights!==undefined&&(!freights||typeof freights!=='object'||Array.isArray(freights)||Object.entries(freights).some(([id,r])=>!Object.hasOwn(BIOMES,id)||!validFreightRecord(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
+  const bulletins=slot.fieldwork.weatherBulletins;
+  if(bulletins!==undefined&&(!bulletins||typeof bulletins!=='object'||Array.isArray(bulletins)||Object.entries(bulletins).some(([id,r])=>!validWeatherBulletin(r!,id as keyof typeof BIOMES,slot,validAddress))||new Set(Object.values(bulletins).map(r=>r!.through)).size!==Object.keys(bulletins).length))return false;
   const weatherStudies=slot.fieldwork.weatherStudies;
   if(weatherStudies!==undefined&&(!weatherStudies||typeof weatherStudies!=='object'||Array.isArray(weatherStudies)||Object.entries(weatherStudies).some(([id,r])=>!validWeatherStudy(r!,id as keyof typeof BIOMES,slot.time,validAddress))))return false;
   const rivers=slot.fieldwork.rivers;

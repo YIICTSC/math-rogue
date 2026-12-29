@@ -1,3 +1,4 @@
+import {WeatherBulletinPanel} from './WeatherBulletinPanel';
 import {weatherStudySites,weatherStudyQuote,weatherRecord,WEATHER_STUDY_NAMES} from './weatherStudy';
 import {CityPropertyPanel} from './CityPropertyPanel';
 import {quarterHeroFacing,quarterHeroFrame,quarterHeroScreenFacing,type QuarterHeroFacing} from './quarterHeroFacing';
@@ -17,6 +18,7 @@ import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
 import CivicReliefPanel from './CivicReliefPanel';
 import {civicRoadActive} from './civicRoad';
+import {ResidentIdentityView} from './ResidentIdentityView';
 import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
@@ -1301,6 +1303,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  </section>}
  <div className="sa-inline sa-trail-destinations"> {weatherSites.map(v=><button key={v.method} type="button" data-weather-study-route={v.method} onClick={()=>{if(cell===v.cell)showTrailDetails(true);else walkTo(v.cell)}}>{t(WEATHER_STUDY_NAMES[v.method])} · {surfaceTrailPath(field,cell,v.cell,huntTiles).length}{t(['歩',' steps','ほ'])}</button>)}
  {weatherLast&&<small data-weather-study-record={weatherLast.method}>{t(WEATHER_STUDY_NAMES[weatherLast.method])} · {t(GOODS[weatherLast.good].name)} +{weatherLast.amount} · {t(['記録済み','Recorded','きろくずみ'])}</small>}
+ {weatherLast&&<small>{t(['他の地域でも観測し、町の読師へ地方気象通信を届けよう。','Read the weather in another region, then bring the comparison to a town reader.','べつの ちいきでも てんきを しらべ、まちの ひとに とどけよう。'])}</small>}
  {hunt&&<button type="button" data-surface-hunt={hunt.cell} data-surface-count={huntMembers.length}
   disabled={!!route.length&&cell===hunt.cell} onClick={confront}>
   {t(FOES[hunt.template].name)}{huntMembers.length>1?' +'+(huntMembers.length-1):''} · {huntMembers.length}{t(['体',' foes','たい'])} · {t(surfaceDanger(hunt))} · {cell===hunt.cell?t(['対峙する','Confront','たたかう']):t(['魔物の場所へ','Approach creatures','まものの ばしょへ'])}
@@ -2239,6 +2242,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               <div>
                 <h2>{t(subject.name)}</h2>
                 <p>{t(role.job)}</p>
+                <ResidentIdentityView resident={subject} home={s.location} t={t}/>
                 <p>
                   {isFollower
                     ? t(['同行中', 'Traveling with you', 'どうこうちゅう'])
@@ -2265,6 +2269,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                     'おきる じかんまで まつと あえます。',
                   ])}
             </blockquote>
+            {subject.role==='reader'&&<WeatherBulletinPanel s={s} reader={subject} t={t} send={send}/>}
             <section className="sa-memory" data-resident-journal>
               <h3>{t(['日々のひとこま','Everyday moments','ひびの ひとこま'])} <small>{MOMENTS.filter(m=>Boolean(dailyMoments&momentBit(m))).length}/3</small></h3>
               <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:4}}>
