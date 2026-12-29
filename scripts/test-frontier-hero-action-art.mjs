@@ -51,9 +51,9 @@ check(heroActionPlan({...cue,events:[{art:'slash',from:foe,to:other,outcome:'hit
 check(activeHeroAction([{action:'strike',facing:0,start:0,end:200,event:0},{action:'hurt',facing:0,start:80,end:250,event:1}],100)?.action==='hurt','hurt priority');
 window.cases=cases+9;
 // Observe actual native image decode (not just request completion).
-window.loads=[];
+window.loads=[];window.failures=[];
 const NativeImage=window.Image;
-window.Image=function(...args){const image=new NativeImage(...args);image.addEventListener('load',()=>window.loads.push([image.naturalWidth,image.naturalHeight]));return image;};
+window.Image=function(...args){const image=new NativeImage(...args);image.addEventListener('load',()=>window.loads.push([image.naturalWidth,image.naturalHeight]));image.addEventListener('error',()=>window.failures.push(image.src));return image;};
 // Reproduce the real race deterministically: browser preference is already
 // updated, but subscription delivery may lag behind the subsequent cue.
 window.deferMedia=false;window.queuedMedia=[];
@@ -71,24 +71,25 @@ window.matchMedia=query=>{
  return media;
 };
 window.releaseMedia=()=>{window.deferMedia=false;for(const run of window.queuedMedia.splice(0))run();};
-const catalogs={valid:{f1:{strike:assets}},invalid:{f1:{strike:{...assets,cell:384}}},stand:{}};
+const catalogs={valid:{f1:{strike:assets}},invalid:{f1:{strike:{...assets,cell:384}}},broken:{f1:{strike:{...assets,sha256:'b'.repeat(64)}}},pending:{f1:{strike:{...assets,sha256:'c'.repeat(64)}}},alternate:{m1:{strike:{...assets,file:'sprites/frontier-quarter/hero-actions/m1/strike.webp',sha256:'d'.repeat(64)}}},switching:{f1:{strike:{...assets,sha256:'e'.repeat(64)}}},stand:{}};
 const root=createRoot(document.querySelector('main'));
-window.run=(mode,motion=true,revision=100)=>{
- const atlasCue={revision,events:[{art:'slash',from:hero,to:foe,outcome:'hit',hp:-2}],delays:[0],duration:640,alliesAct:false};
- const catalog=catalogs[mode];
- flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="f1" direction={0} motion={motion} cue={atlasCue} point={point} hp={9} catalog={catalog}/></div>));
+let lastCue;
+window.run=(mode,motion=true,revision=100,portrait='f1')=>{
+ const atlasCue=lastCue?.revision===revision?lastCue:{revision,events:[{art:'slash',from:hero,to:foe,outcome:'hit',hp:-2}],delays:[0],duration:640,alliesAct:false};
+ lastCue=atlasCue;const catalog=catalogs[mode];
+ flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait={portrait} direction={0} motion={motion} cue={atlasCue} point={point} hp={9} catalog={catalog}/></div>));
 };
 window.run('stand');
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 try{
  for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
-  const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'}),errors=[],requests=[];
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'}),errors=[],requests=[];let failImage=false,holdImage=false,heldRoute;
   if(process.env.HERO_ACTION_CPU_THROTTLE){const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.HERO_ACTION_CPU_THROTTLE)});}
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const path=new URL(r.request().url()).pathname;
    if(path==='/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});
-   if(path.includes('hero-actions/')){requests.push(path);return r.fulfill({body:fixtureBytes,contentType:'image/webp'});}
+   if(path.includes('hero-actions/')){requests.push(path);if(failImage)return r.abort();if(holdImage){heldRoute=r;return;}return r.fulfill({body:fixtureBytes,contentType:'image/webp'});}
    const file='public'+path;return existsSync(file)?r.fulfill({path:file}):r.abort();
   });
   const origin=new Date(2026,0,1);
@@ -108,55 +109,91 @@ try{
    assert.fail(label);
   };
   const action=()=>hero.getAttribute('data-hero-action');
-  const standing=async()=>{
+  const standing=async(id='f1')=>{
    assert.equal(await action(),null);
-   assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/f1.webp');
+   assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/'+id+'.webp');
   };
-  // Test-only registration points to the existing walking atlas. Never publish
-  // this as genuine action artwork. Preload while motion is off.
-  await page.evaluate(()=>window.run('valid',false,101));
-  await until(()=>page.evaluate(()=>window.loads.length===1),'valid fixture native decode');
-  await standing();
-  await page.evaluate(()=>window.run('valid',true,102));
-  await until(async()=>await action()==='strike','strike visible at cue start');
+  // Test-only registration uses the existing walking atlas. Native requests
+  // must be absent when either switch disables motion, even in a cold page.
+  const quiet=async(label)=>{await delay(120);await standing();assert.equal(requests.length,0,label);assert.equal(await page.evaluate(()=>window.loads.length),0);};
+  await page.evaluate(()=>window.run('valid',false,101));await quiet('motion OFF cold: no atlas HTTP');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>window.run('valid',true,102));await quiet('OS reduced cold: no atlas HTTP');
+  console.log('Cold action atlas requests',width,height,'motion OFF=0, OS reduced=0');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(()=>window.run('valid',true,103));
+  await until(()=>page.evaluate(()=>window.loads.length===1),'valid enabled native decode');
+  await until(async()=>await action()==='strike','first enabled strike visible at cue start');
   assert.equal(await hero.getAttribute('data-hero-action-row'),'1');
   assert.equal(await hero.getAttribute('data-hero-action-frame'),'0');
   assert(Math.abs(Number(await hero.locator('svg').getAttribute('x'))-2.56)<.001);
-  // At elapsed 112ms the native rAF frame is in weighted frame 2; at
-  // elapsed 208ms it's in the final frame. 240ms must be standing.
+  // Exact weighted frame boundaries remain unchanged, including re-enable
+  // during the very same cue without rewinding the combat clock.
   await page.clock.runFor(112);
   await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','strike frame 2 at 112ms');
-  await page.clock.runFor(96);
-  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='3','strike last frame at 208ms');
+  await page.evaluate(()=>window.run('valid',false,103));await standing();
+  const warmRequests=requests.length;
+  await page.clock.runFor(96);await standing();assert.equal(requests.length,warmRequests,'disabled warm state makes no requests');
+  await page.evaluate(()=>window.run('valid',true,103));
+  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='3','same cue resumes frame 3 at 208ms');
+  assert.equal(await page.evaluate(()=>window.loads.length),1,'same selected catalog reuses validated decode');
   await page.clock.runFor(32);
-  await until(async()=>await action()===null,'strike ended after 210ms window');
-  await standing();
-  await page.evaluate(()=>window.run('invalid',true,103));
+  await until(async()=>await action()===null,'strike ended after 210ms window');await standing();
+  await page.evaluate(()=>window.run('valid',false,103));await page.clock.runFor(96);
+  await page.evaluate(()=>window.run('valid',true,103));await standing();
+  await page.evaluate(()=>window.run('invalid',true,104));
   await until(()=>page.evaluate(()=>window.loads.length===2),'invalid dimensions native decode');
   await page.clock.runFor(64);await standing();
-  await page.evaluate(()=>window.run('valid',false,104));
-  await until(()=>page.evaluate(()=>window.loads.length===3),'valid fixture reloaded');
-  await page.clock.runFor(64);await standing();
-  await page.evaluate(()=>window.run('valid',true,105));
-  await until(async()=>await action()==='strike','strike before media change');
+  await page.evaluate(()=>window.run('valid',false,105));const beforeDisabled=requests.length;
+  await page.clock.runFor(64);await standing();assert.equal(requests.length,beforeDisabled);
+  await page.evaluate(()=>window.run('valid',true,106));
+  await until(()=>page.evaluate(()=>window.loads.length===3),'return to a different catalog validates its current atlas');
+  await until(async()=>await action()==='strike','valid current atlas after catalog replacement');
   await page.evaluate(()=>{window.deferMedia=true;});
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
   // Start a fresh cue immediately after the browser preference changes:
   // the current preference must be used even before its change event.
-  await page.evaluate(()=>window.run('valid',true,106));await standing();
-  await page.clock.runFor(96);await standing();
+  await page.evaluate(()=>window.run('broken',true,107));await standing();
+  const beforeOs=requests.length;await page.clock.runFor(96);await standing();assert.equal(requests.length,beforeOs);
   await page.evaluate(()=>window.releaseMedia());
-  // Re-enable; the interrupted cue can resume only within its own window.
+  // An enabled but failed image stays on the standing atlas, not an older
+  // successful atlas with the same URL and different declared identity.
+  failImage=true;await page.emulateMedia({reducedMotion:'no-preference'});
+  await until(()=>page.evaluate(()=>window.failures.length===1),'real failed atlas request');
+  await standing();await page.evaluate(()=>window.run('broken',false,107));
+  const beforeErrorDisabled=requests.length;await page.clock.runFor(32);await standing();assert.equal(requests.length,beforeErrorDisabled);
+  failImage=false;await page.evaluate(()=>window.run('broken',true,108));
+  await until(()=>page.evaluate(()=>window.loads.length===4),'failed atlas can retry when enabled again');
+  await until(async()=>await action()==='strike','retry is actual current cue');
+  // In-flight response while disabled cannot publish stale readiness. The
+  // request was issued while enabled; no additional requests while OFF.
+  holdImage=true;await page.evaluate(()=>window.run('pending',true,109));
+  await until(()=>Boolean(heldRoute),'real pending atlas request');await standing();
+  await page.evaluate(()=>window.run('pending',false,109));await standing();
+  const beforePending=requests.length;holdImage=false;await heldRoute.fulfill({body:fixtureBytes,contentType:'image/webp'});heldRoute=undefined;
+  await until(()=>page.evaluate(()=>window.loads.length===5),'old request completes natively');
+  await page.clock.runFor(112);await standing();assert.equal(requests.length,beforePending);
+  await page.evaluate(()=>window.run('pending',true,109));
+  await until(()=>page.evaluate(()=>window.loads.length===6),'new enabled generation validates its own image');
+  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','pending image resumes elapsed frame 2');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(32);
+  await until(async()=>await action()===null,'live cue suppressed while within strike window');await standing();
+  // Switch portrait while an enabled atlas request is outstanding. Its
+  // response must not replace the other portrait's ready key or displayed art.
   await page.emulateMedia({reducedMotion:'no-preference'});
-  assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),false);
-  await page.evaluate(()=>window.run('valid',true,107));
-  await until(async()=>await action()==='strike','strike before live media change');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.clock.runFor(32);
-  await until(async()=>await action()===null,'live cue suppressed while within strike window');
-  await standing();
+  holdImage=true;await page.evaluate(()=>window.run('switching',true,110,'f1'));
+  await until(()=>Boolean(heldRoute),'old portrait request pending');await standing();
+  holdImage=false;await page.evaluate(()=>window.run('alternate',true,111,'m1'));
+  await until(async()=>await hero.locator('image').getAttribute('href')==='/sprites/frontier-quarter/hero-actions/m1/strike.webp','other portrait displays only its own decoded atlas');
+  const priorSwitchLoads=await page.evaluate(()=>window.loads.length);
+  await heldRoute.fulfill({body:fixtureBytes,contentType:'image/webp'});heldRoute=undefined;
+  await until(()=>page.evaluate(n=>window.loads.length===n+1,priorSwitchLoads),'old portrait response completes');
+  assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m1/strike.webp');
+  await page.evaluate(()=>window.run('alternate',false,111,'m1'));await standing('m1');
+  const beforeSwitchDisabled=requests.length;await page.clock.runFor(32);await standing('m1');assert.equal(requests.length,beforeSwitchDisabled);
+
   assert.deepEqual(errors,[]);await page.close();
-  console.log('Hero action art validation, empty release fallback, fixture playback/orientation, bad dimensions and reduced-motion',width,height,'PASS');
+  console.log('Hero action art validation, cold no-request, fixture playback/orientation, bad dimensions, failed/pending image and reduced-motion',width,height,'PASS');
  }
 }finally{await browser.close()}

@@ -106,10 +106,11 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
   p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
   if(process.env.CPU_THROTTLE){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_THROTTLE)});}
-  let missing=false, missingRequests=0;
+  let missing=false, missingRequests=0;const heroRequests=[];
   await p.route('**/*',r=>{
     const path='public'+new URL(r.request().url()).pathname;
     if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}main{height:100dvh}</style><div class="sa-app sa-playing"><main class="sa-main" data-delve="true"></main></div>'});
+    if(path.includes('/hero-actions/'))heroRequests.push(path);
     if(missing&&path===`public/sprites/frontier-quarter/hero-actions/${portrait}/strike.webp`){missingRequests++;return r.abort();}
     return existsSync(path)?r.fulfill({path}):r.abort();
   });
@@ -120,7 +121,7 @@ try{
   await p.evaluate(()=>localStorage.setItem('learning_rogue_school_frontier_combat_intro_v1','seen'));
   await p.addScriptTag({content:outputFiles[0].text});
   const hero=p.locator('.sa-quarter-hero'),board=p.locator('[data-quarter-combat="automatic"]');
-  if(!checkedRegistry){
+  const inspectRegistry=async()=>{if(checkedRegistry)return;
     // Catalog is additive: every currently registered image must decode and meet
     // the existing release floor, including new heroes/actions beyond these six real battle routes.
     const registry=await p.evaluate(()=>window.catalog);
@@ -131,12 +132,12 @@ try{
     assert.equal(complete.atlases,Object.values(registry).reduce((n,a)=>n+Object.keys(a).length,0),'every registry entry inspected');
     assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every registered directional frame counted');
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
-  }
+  };
   const catalog=await p.evaluate(id=>window.catalog[id],portrait);
   // The four released strike routes are always required. New portraits are
   // exercised as soon as their real strike is registered; absence is not a pass.
   if(!catalog?.strike&&!requiredPortraits.includes(portrait)){
-    console.log('NOT REGISTERED for real strike proof',portrait);
+    await inspectRegistry();console.log('NOT REGISTERED for real strike proof',portrait);
     assert.deepEqual(errors,[]);await p.close();continue;
   }
   assert(catalog?.strike,'required real combat strike '+portrait);
@@ -147,9 +148,9 @@ try{
     assert(await control.evaluate((el,r)=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),rect),'real frozen control receives pointer');
     await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
   };
-  const reset=async(reduced=false)=>{
+  const reset=async(reduced=false,motionOff=false)=>{
     await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
-    await p.evaluate(id=>window.reset(false,false,id),portrait);
+    await p.evaluate(([id,off])=>{localStorage.setItem('learning_rogue_frontier_battle_motion',off?'off':'on');window.reset(false,false,id);},[portrait,motionOff]);
     // The actual auto-combat interval is 850 ms. Freeze time before
     // confrontation to prevent slow CI from executing a hidden first turn
     // while the real pause button mounts. Both commands remain genuine taps.
@@ -163,8 +164,8 @@ try{
     await until(()=>p.getByRole('button',{name:'Resume combat',exact:true}).isVisible(),'actual pause committed');
     assert.equal(await p.evaluate(()=>window.combatState().turn),1,'no unattended auto turn before fixture commands');
     await p.clock.resume();
-    await until(()=>p.evaluate(({id,files,missing})=>files.every(([action,a])=>missing&&action==='strike'||window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4)),{id:portrait,files:Object.entries(catalog),missing}),'real production atlas native decode');
-    await hero.waitFor();
+    if(!reduced&&!motionOff)await until(()=>p.evaluate(({id,files,missing})=>files.every(([action,a])=>missing&&action==='strike'||window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4)),{id:portrait,files:Object.entries(catalog),missing}),'real production atlas native decode');
+    await hero.waitFor();assert.equal(await board.getAttribute('data-motion-enabled'),String(!motionOff));
   };
   const strike=async(name,action,show,tag)=>{
     const control=p.getByRole('button',{name,exact:true});assert(await control.isEnabled());
@@ -199,7 +200,7 @@ try{
        if(shots&&(frames.size===1||frames.size===requiredFrames))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
       }else{
        const active=await hero.getAttribute('data-hero-action');
-       if(tag==='reduced')assert.equal(active,null);
+       if(tag==='reduced'||tag==='disabled')assert.equal(active,null);
        else assert.notEqual(active,action,'unavailable action never enters display');
        if(!n)assert.equal(active,null,'unavailable outgoing pose initially uses standing art');
        if(active){assert(catalog[active],'only other registered response is visible');assert.equal(await hero.locator('image').getAttribute('href'),'/'+catalog[active].file);}
@@ -230,12 +231,27 @@ try{
     await p.clock.resume();
     return {frames:[...frames],events:first.expected.events,sounds:final.sounds,state:first.state,saved:first.saved,battleEnded};
   };
+  // Each portrait starts in a fresh browser context. No global registry
+  // audit (which deliberately downloads every file) can warm this proof.
+  const assertColdQuiet=async(label)=>{
+    await delay(100);assert.equal(heroRequests.length,0,label);
+    assert.equal(await p.evaluate(()=>window.decodes.length),0,label+' native decode');
+  };
+  await reset(false,true);await assertColdQuiet('cold game motion OFF');
+  const off=await strike('Strike','strike',false,'disabled');await assertColdQuiet('motion OFF through a real attack');
+  await reset(true);await assertColdQuiet('cold OS reduced');
+  const silentMotion=await strike('Strike','strike',false,'reduced');await assertColdQuiet('OS reduced through a real attack');
   await reset();
   const a=await strike('Strike','strike',true,'strike');
-  await reset(true);
-  const silentMotion=await strike('Strike','strike',false,'reduced');
-  assert.equal(silentMotion.state,a.state,'reduced motion does not change combat state');
-  assert.deepEqual(silentMotion.sounds,a.sounds,'reduced motion retains combat sound');
+  assert(heroRequests.length>=Object.keys(catalog).length,'enabled battle requests selected real action atlases');
+  const selectedRequests=heroRequests.length;
+  for(const quiet of [off,silentMotion]){
+    assert.equal(quiet.state,a.state,'disabled/reduced motion does not change combat state');
+    assert.equal(quiet.saved,a.saved,'disabled/reduced motion does not alter saved state');
+    assert.deepEqual(quiet.sounds,a.sounds,'disabled/reduced motion retains combat sound');
+  }
+  console.log('Actual battle atlas HTTP',portrait,width,height,'motion OFF=0, OS reduced=0, enabled='+selectedRequests);
+  await inspectRegistry();
   await reset();
   const cast=await strike('Starlight','cast',!!catalog.cast,'cast');
   if(portrait==='f1'){
