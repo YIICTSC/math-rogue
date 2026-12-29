@@ -16,6 +16,7 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
+ m4:[ground(139,234),ground(118,233),ground(143,233),ground(117,234)],
  f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
  m3:[ground(133,221),ground(125,222),ground(131,222),ground(123,221)],
  m2:[ground(131,221),ground(128,220),ground(128,220),ground(125,221)],
@@ -73,6 +74,21 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   evade:motion('m1','evade','d744214a3b98b5019305e2d35fb3b38186158487f125cbe3a775a4aab5ddeee0',[32,43,62,39],[[4,6,8,3],[4,6,8,3],[4,6,8,3],[4,6,8,3]]),
   hurt:motion('m1','hurt','e3e5b11b93b2c6814c4d5b5e58538c9ebb2273de462acdab546b888b02475f56',[27,61,49,39],[[4,7,6,3],[4,7,6,3],[4,7,6,3],[4,7,6,3]]),
   down:motion('m1','down','593a4ca49b86139dc4fde224111dfeb79c971b6775838464b072408db5840eb0',[55,52,60,105],[[4,4,0,0],[4,4,0,0],[4,4,0,0],[4,4,0,0]]),
+ },
+ // f4 is intentionally absent: its delivered RIFF was truncated. m4
+ // uses independently measured boot-contact centroids from the actual atlas.
+ m4:{
+  strike:{
+   file:'sprites/frontier-quarter/hero-actions/m4/strike.webp',
+   sha256:'5e0caf7f275c75bad3ed1fee087c9b571702e446059889ba847775cb3998a2dd',
+   cell:256,frames:[46,48,71,45],standingFeet:standing.m4,
+   feet:[
+    [ground(130,232),ground(114,232),ground(102,232),ground(130,232)],
+    [ground(119,232),ground(118,232),ground(94,232),ground(119,232)],
+    [ground(137,232),ground(139,232),ground(164,232),ground(137,232)],
+    [ground(119,232),ground(133,232),ground(149,232),ground(119,232)],
+   ],
+  },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);

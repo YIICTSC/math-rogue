@@ -100,7 +100,7 @@ const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 const until=async(fn,label)=>{for(let i=0;i<200;i++){if(await fn())return;await delay(20);}assert.fail(label)};
 let checkedRegistry=false;
 const requiredPortraits=['f1','m1','f2','m2'];
-const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3']];
+const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3'],[568,320,'f4'],[1200,850,'m4']];
 try{
  for(const [width,height,portrait] of battleProofs.filter(([w,,id])=>(!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))&&(!process.env.PORTRAITS||process.env.PORTRAITS.split(',').includes(id)))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
@@ -123,7 +123,7 @@ try{
   const hero=p.locator('.sa-quarter-hero'),board=p.locator('[data-quarter-combat="automatic"]');
   const inspectRegistry=async()=>{if(checkedRegistry)return;
     // Catalog is additive: every currently registered image must decode and meet
-    // the existing release floor, including new heroes/actions beyond these six real battle routes.
+    // the existing release floor, including new heroes/actions beyond these selected real battle routes.
     const registry=await p.evaluate(()=>window.catalog);
     for(const id of requiredPortraits)assert(registry[id]?.strike,'required true strike '+id);
     for(const id of ['f1','m1'])for(const action of ['cast','special','evade','hurt','down'])assert(registry[id]?.[action],'required existing '+id+'/'+action);
