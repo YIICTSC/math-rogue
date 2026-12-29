@@ -20,6 +20,7 @@ export type HeroActionCatalog=Readonly<Record<string,Partial<Record<HeroAction,H
 // Projection of the boot contact on the 256px standing cells, NE / SE / SW / NW.
 const ground=(x:number,y:number):Anchor=>[x/256,y/256];
 const standing:Record<string,Anchor[]>={
+ m6:[ground(140,239),ground(114,239),ground(142,239),ground(108,239)],
  m5:[ground(145,234),ground(112,234),ground(140,234),ground(106,234)],
  m4:[ground(139,234),ground(118,233),ground(143,233),ground(117,234)],
  f3:[ground(136,223),ground(135,222),ground(120,222),ground(113,223)],
@@ -191,6 +192,34 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(85,238),ground(110,237),ground(179,237),ground(154,237)],
     [ground(96,237),ground(103,238),ground(81,238),ground(127,238)],
     [ground(150,238),ground(90,237),ground(116,237),ground(120,238)],
+   ],
+  },
+ },
+ m6:{
+  strike:{
+   file:'sprites/frontier-quarter/hero-actions/m6/strike.webp',
+   // Source physical rows SE, NE, SW, NW. All four are coherent.
+   rows:[1,0,2,3],
+   sha256:'b01d4d532d0e3f169939660f6f81d29a5a06f90ebe0a1b7bbc408f747d5d4d20',
+   cell:256,frames:[46,48,71,45],standingFeet:standing.m6,
+   feet:[
+    [ground(107,238),ground(100,238),ground(94,238),ground(108,238)],
+    [ground(137,238),ground(125,238),ground(117,238),ground(138,238)],
+    [ground(148,238),ground(154,238),ground(164,238),ground(150,238)],
+    [ground(106,238),ground(117,238),ground(127,238),ground(100,238)],
+   ],
+  },
+  cast:{
+   file:'sprites/frontier-quarter/hero-actions/m6/cast.webp',
+   // Source physical rows SE, SE, SW, NW. NE lacks back-facing art.
+   rows:[1,0,2,3],directions:[1,2,3],
+   sha256:'0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66',
+   cell:256,frames:[42,44,49,45],standingFeet:standing.m6,
+   feet:[
+    [ground(109,238),ground(101,238),ground(96,238),ground(100,238)],
+    [ground(117,238),ground(100,238),ground(100,238),ground(102,238)],
+    [ground(147,238),ground(155,238),ground(161,238),ground(154,238)],
+    [ground(103,238),ground(120,238),ground(122,238),ground(117,238)],
    ],
   },
  },

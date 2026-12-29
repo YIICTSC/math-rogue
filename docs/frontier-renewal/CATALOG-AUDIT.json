@@ -38,23 +38,23 @@
   },
   "heroActionArtwork": {
     "heroChoices": 40,
-    "heroesWithAnyDedicatedAction": 8,
+    "heroesWithAnyDedicatedAction": 9,
     "heroesWithSixCoreActionsAllDirections": 6,
     "heroesWithAllDeclaredActionsAllDirections": 0,
-    "physicalAtlases": 45,
-    "physicalDirectionalCells": 720,
-    "registeredDirectionalFrameCells": 712,
-    "heldDirectionalFrameCells": 8,
-    "registeredActionDirections": 178,
+    "physicalAtlases": 47,
+    "physicalDirectionalCells": 752,
+    "registeredDirectionalFrameCells": 740,
+    "heldDirectionalFrameCells": 12,
+    "registeredActionDirections": 185,
     "declaredActionTypes": 8,
     "byAction": {
       "strike": {
-        "atlases": 8,
-        "availableDirections": 32
+        "atlases": 9,
+        "availableDirections": 36
       },
       "cast": {
-        "atlases": 7,
-        "availableDirections": 28
+        "atlases": 8,
+        "availableDirections": 31
       },
       "special": {
         "atlases": 6,

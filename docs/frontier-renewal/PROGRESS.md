@@ -935,3 +935,8 @@ f15bbfe7。6地域の実フィールドに地域に合う既存のベンチ・�
 ## 第八十弾：現地詳細シートの観測ボタン遮蔽を解消
 - 正式52629600652 town-play-style-journeysで旧Scholar 568×320海岸の渡し舟記録の観測がsticky操作帯に完全遮蔽、20秒click timeout。基点実ゲームで同じ手順・遮蔽を再現し、製品側のClose＋見出しだけを独立固定、本文と全現地操作を一つのスクロール領域に分ける。自動位置合わせも本文領域基準へ、キーボード開閉のフォーカス維持。従来コンパクトHUD・十字左下・地図/移動/ゲーム処理/保存不変。
 - 追加5サイズ×日英かな15/15、実現地移動/観測/回答/組合報告/保存、ボタン9点到達、568観測40px/Close32px/独立本文61px。既存Scholar4+trail-controls4+navigator4すべて完走（初回desktop再mountで環境Chromium crash記録、空き回復後各別プロセス全成功、同正式遮蔽とは区別）。既存検査値と既定4画面を維持、新専用SHEET_ONLY正式1行追加。専用 TRAIL-SHEET-REACHABILITY.md。
+
+## 第八十一弾：m6星読み術師の通常攻撃・魔法原画を受入
+- Work main4e5794a0/dev4e84218のstrike316268B・blob751a200b/SHA b01d4d53…、main1bd23297/dev86022d09のcast319182B・blob12cfb2aa/SHA0402ecc9…。両実RIFF/1024²RGBA一致、原画不加工。外部誤登録m5内のm6ネストと重複castによる既存m5上書きを解消し正しいm6トップレベル。物理strike SE,NE,SW,NW→rows[1,0,2,3]全16、cast SE,SE,SW,NWのNE4コマだけ保留し正しい既存背面立ち絵＋魔法SE/効果を維持。他m5受入済全素材と旧8保留不変、32セル接地/透明/切れを測定。47物理752/740有効/12保留、185方向・9主人公。
+- CPU2自然正規Confrontと合法移動（strike3/6/6/3、cast0/2/5/0歩、seed0）から実8ケース、strike4方向各0–3、魔法3方向各0–3、NE立ち絵fallback。効果音・接地/crop・保存/state/reload、4サイズfixture旧m5込み、OFF/OS cold0/404、型/全asset監査合格。Android28369→28371のm6二行のみ、全旧行/他pack維持・生成TS版同期。専用 M6-STRIKE-CAST.md。
+- 公開mainは未検査4原画を追加しm6誤登録発生したため、最後正式合格W60–66の登録に限定する保護commit b1c15d66。そのままの原画が公開guardを止めるため、938dd332で4原画を同一Git blobのままdocs/frontier-renewal/work-intakeへ移した。原画を削除しない、正式guardも弱めない。当候補はarchive原画4つの同一blobを保存し、正式受入した登録と公開用画像を整合。公開mainの履歴と外部dev全履歴を併合する。

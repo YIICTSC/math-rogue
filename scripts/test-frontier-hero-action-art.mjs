@@ -61,6 +61,14 @@ for(const d of [0,1,2,3]){
  const f=heroActionFrame(partialDown,{action:'down',facing:d,start:0,end:640,event:0},0);
  check(f.row===row&&Math.abs(f.x-(partialDown.standingFeet[d][0]-partialDown.feet[row][0][0])*256)<.001,'down logical foot ground');
 }
+const m6Strike=registeredHeroAction('m6','strike'),m6Cast=registeredHeroAction('m6','cast');
+check(m6Strike&&[0,1,2,3].every(d=>heroActionDirectionAvailable(m6Strike,d)),'m6 complete strike');
+check(m6Cast&&[0,1,2,3].map(d=>heroActionDirectionAvailable(m6Cast,d)).join(',')==='false,true,true,true','m6 NE cast held only');
+for(const a of [m6Strike,m6Cast])for(const d of [0,1,2,3]){
+ const row=[1,0,2,3][d];check(heroActionPhysicalRow(a,d)===row,'m6 physical row remap');
+ const f=heroActionFrame(a,{action:'strike',facing:d,start:0,end:210,event:0},0);
+ check(f.row===row&&Math.abs(f.x-(a.standingFeet[d][0]-a.feet[row][0][0])*256)<.001,'m6 logical foot ground');
+}
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check([0,1,2,3].every(d=>heroActionDirectionAvailable(registeredHeroAction(id,a),d)),'existing complete action remains four directions');
 check(heroActionPlan({...cue,events:[{art:'cometfall',from:hero,to:foe,outcome:'hit',hp:-2}]},0,point,7)[0]?.action==='special','finisher presentation');
 const clips=heroActionPlan(cue,0,point,7);
@@ -124,6 +132,12 @@ window.runDown=row=>{
  const c={revision:700+row,events:[{art:'slash',from:foe,to:hero,outcome:'hit',hp:-1}],delays:[0],duration:640,alliesAct:false,ending:{hp:1}};
  const locate=p=>p.side==='hero'?{x:0,y:0}:positions[row];
  flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m5" direction={0} motion={true} cue={c} point={locate} hp={0} catalog={{m5:{down:partialDown}}}/></div>));
+};
+window.runM6=(row,kind)=>{
+ const positions=[{x:40,y:-20},{x:40,y:20},{x:-40,y:20},{x:-40,y:-20}];
+ const c={revision:800+row+(kind==='cast'?4:0),events:[{art:kind==='cast'?'arcane':'slash',from:hero,to:foe,outcome:'hit',hp:-1}],delays:[0],duration:640,alliesAct:false};
+ const locate=p=>p.side==='hero'?{x:0,y:0}:positions[row];
+ flushSync(()=>root.render(<div className="sa-quarter-combat" style={{width:220,height:180,position:'relative'}}><HeroActionSprite portrait="m6" direction={2} motion={true} cue={c} point={locate} hp={9} catalog={{m6:kind==='cast'?{cast:m6Cast}:{strike:m6Strike}}}/></div>));
 };
 window.run('stand');
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
@@ -280,6 +294,15 @@ try{
    else{await until(async()=>await action()==='down','verified down direction');assert.equal(await hero.getAttribute('data-hero-action-row'),String([3,0,1,2][row]));assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m5/down.webp');}
    await page.clock.runFor(640);await standing('m5');
   }
+  for(const kind of ['strike','cast'])for(const row of [0,1,2,3]){
+   const prior=await page.evaluate(()=>window.loads.length);await page.evaluate(([r,k])=>window.runM6(r,k),[row,kind]);
+   if(row===0)await until(()=>page.evaluate(n=>window.loads.length>n,prior),'m6 fixture decode');
+   await page.clock.runFor(64);
+   if(kind==='cast'&&row===0){await standing('m6');assert.equal(await hero.getAttribute('viewBox'),'0 0 256 256');}
+   else{await until(async()=>await action()===kind,'verified m6 direction');assert.equal(await hero.getAttribute('data-hero-action-row'),String([1,0,2,3][row]));assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/hero-actions/m6/'+kind+'.webp');}
+   await page.clock.runFor(320);await standing('m6');
+  }
+  console.log('m6 strike four directions, cast NE held, SE/SW/NW native',width,height,'PASS');
   console.log('m5 down remap NE row3, SE row0, SW standing, NW row2',width,height,'PASS');
   console.log('m5 hurt remap NE row3, SE row0, SW row1, NW standing',width,height,'PASS');
   console.log('m5 retake complete, all four directions and restored held-fixture regressions',width,height,'PASS');

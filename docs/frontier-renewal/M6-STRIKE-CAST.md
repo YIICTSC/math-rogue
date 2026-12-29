@@ -1,0 +1,8 @@
+# 第81弾: m6 星読み術師の通常攻撃・魔法原画受入
+指定Workから通常攻撃 main `4e5794a09191e7738cf3ca32732a2bfd01755b7b` / dev `4e84218635a611883c9c7440a496bf4ed659b043` の同一blob `751a200bd88338b83e6a2ec383c11848e37b5f9b`、魔法 main `1bd2329749643830b7ffcd96006ec739b3a25f2f` / dev `86022d093a0d99eb6bbc85eef9ba16b8e84e5a37` の同一blob `12cfb2aa4c9964cca8d1ff585094d6fa37d1abde`。原画加工・新生成なし。実RIFF長・RGBA1024²一致。strike316,268 bytes SHA256 `b01d4d532d0e3f169939660f6f81d29a5a06f90ebe0a1b7bbc408f747d5d4d20`、cast319,182 bytes SHA256 `0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66`。
+
+外部登録はm6 strikeがm5の内部、castがm5の重複キーとして入り、元m5 castが上書きされる不正な構造。W77を保持し、正しい独立トップレベルm6に追加する。立ち絵NE/SE/SW/NWの足元最下端を測定し (140,239),(114,239),(142,239),(108,239) を採用。strike物理0=SE,1=NE,2=SW,3=NW。全16コマ向き/杖の攻撃連続性を確認、 `rows:[1,0,2,3]`。cast物理0=SE,1=SE,2=SW,3=NW、NE背面方向が欠落するため同一rowsに `directions:[1,2,3]` を設定。NE4コマのみ既存NE立ち絵/既存魔法効果、再制作待ち。
+- 全32セルalpha辺0。min/max bbox x27–229/y21–238の範囲、既存立ち絵の接地点に揃えてもクリップなし。支持xは最下端4pxの中央値からセル内に必要時clamp。全原画保持。m5のNW hurt/SW down計8保留＋m6 NE cast4保留とは別。
+- カタログ47物理atlas・752セル・740有効・12保留・185有効方向、専用素材登録主人公9人。前回45/720/712/8の増分28。配信manifest 28,369→28,371行、既存全行一致、m6 strike/castの2行だけ追加、visual-elementary版のみ更新・TS同期。親の最新scopeから再生成する。
+- 実モデル：自然ダンジョンの正規Confrontから合法歩行ルート（strike NE/SE/SW/NW=3/6/6/3歩、cast NE/SE/SW/NW=0/2/5/0歩）、seed0、実エンジンにより8方向とも元のcueの中に4コマを通る経路を検算。CPU2実ブラウザの8ケース全合格。実ボタン操作・正規ターゲット選択・実エンジン通常攻撃/魔法、全有効方向0–3、NE魔法は正しい既存立ち絵の背面と元魔法エフェクト、crop・接地・state/save/SFX・再ロード一致。NE castのみstanding fallback、効果音は元のまま。
+- 再現 `M6_ONLY=1 PORTRAITS=m6 CPU_THROTTLE=2 node scripts/test-frontier-hero-native-combat.mjs`。通常の完全nativeテスト（PORTRAITS=m6、CPU2）で8ケースとOFF/OS cold0/404 fallback、全47 atlas native decode 合格。4サイズCPU2 fixtureで旧m5 down/hurt/cast/evadeを含む全回帰、型・画像/Android scopeもexit0。

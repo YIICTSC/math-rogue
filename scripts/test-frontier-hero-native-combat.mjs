@@ -9,7 +9,7 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
-import {HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable} from './heroActionArt';
+import {HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable,heroActionPlan,activeHeroAction,heroActionFrame} from './heroActionArt';
 import {battleSoundPlan} from './BattleEffects';
 import {project} from './quarter';
 import DelveView from './Delve.tsx';
@@ -148,6 +148,34 @@ window.prepareDown=wanted=>{const action={type:'combat',move:'strike',target:0};
  state.hp=before.hp;state.character.deathRule=before.character.deathRule;state.rng=seed;
  if(saveAdventure(state,state.revision)!=='saved')throw Error('down seed save');render();return {seed,hit,defeats:before.defeats,hp:after.hp,fee:before.gold-after.gold};}}
  return null;};
+const m6ActionSeed=(s,wanted,kind)=>{
+ const b=s.delve?.encounter;if(!b?.tactics)return null;
+ for(let target=0;target<b.enemies.length;target++){
+  if(b.enemies[target].hp<=0||rowOf(s,s.delve.cell,b.tactics.cells[target])!==wanted)continue;
+  const action={type:'combat',move:kind==='cast'?'spark':'strike',target};
+  for(let seed=0;seed<32;seed++){
+   const before=structuredClone(s);before.rng=seed;const events=[];const after=play(before,action,events);
+   if(after===before||after.hp<=0||!events.some(e=>e.from.side==='hero'&&e.to.side==='foe'&&(kind==='cast'?e.art==='arcane':e.art==='slash')))continue;
+   const cue={revision:after.revision,events,...battleTiming(events),ending:before.delve?.encounter&&!after.delve?.encounter?finalBattleFrame(before,events):undefined};
+   const clips=heroActionPlan(cue,before.delve.direction,p=>project(p.cell),after.hp),a=HERO_ACTION_ATLASES.m6[kind],frames=new Set();
+   for(let n=0;n<cue.duration;n+=16){const clip=activeHeroAction(clips,n);if(clip?.action===kind&&clip.facing===wanted)frames.add(heroActionFrame(a,clip,n).col);}
+   if(frames.size===4)return {seed,target,frames:[...frames],duration:cue.duration};
+  }
+ }
+ return null;
+};
+window.findM6Route=(wanted,kind)=>{
+ const q=[{s:state,path:[]}],seen=new Set();
+ while(q.length){const {s,path}=q.shift(),d=s.delve,b=d?.encounter;if(!b?.tactics||s.hp<5)continue;
+ const k=d.cell+':'+b.tactics.cells.join(',')+':'+b.turn+':'+s.hp+':'+b.enemies.map(x=>x.hp).join(',');if(seen.has(k))continue;seen.add(k);
+ if(b.tactics.cells.some((cell,i)=>b.enemies[i].hp>0&&rowOf(s,d.cell,cell)===wanted)){const proof=m6ActionSeed(s,wanted,kind);if(proof)return {path,proof};}
+ if(path.length>=6)continue;
+ const choices=[0,1,2,3].map(dir=>neighbor(d.cell,dir)).filter(cell=>canTacticalStep(s,cell)).map(cell=>({type:'tactical-step',cell}));
+ choices.push({type:'combat',move:'guard',target:0});
+ for(const action of choices){const after=play(s,action,[]);if(after!==s&&after.delve?.encounter)q.push({s:after,path:[...path,action]});}
+ }return null;
+};
+window.prepareM6=(wanted,kind)=>{const found=m6ActionSeed(state,wanted,kind);if(found){state.rng=found.seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('m6 seed save');}return found;};
 window.restore=()=>{const slots=loadAdventures();if(!slots.length)throw Error('battle save missing');state=slots[0];cue=null;render();};
 window.proof=()=>({state:JSON.stringify(state),saved:JSON.stringify(loadAdventures()[0]),sounds:window.sounds,expected:window.expected,cueActive:Boolean(cue)});
 window.direction=(from,to)=>{const a=project(from),b=project(to),dx=b.x-a.x,dy=b.y-a.y;return dx>0?(dy<0?0:1):dx<0?(dy>0?2:3):state.delve.direction};
@@ -159,7 +187,7 @@ const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 const until=async(fn,label)=>{for(let i=0;i<200;i++){if(await fn())return;await delay(20);}assert.fail(label)};
 let checkedRegistry=false;
 const requiredPortraits=['f1','m1','f2','m2'];
-const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3'],[568,320,'f4'],[1200,850,'m4'],[1200,850,'m5']];
+const battleProofs=[[390,844,'f1'],[844,390,'m1'],[568,320,'f2'],[1200,850,'m2'],[390,844,'f3'],[844,390,'m3'],[568,320,'f4'],[1200,850,'m4'],[1200,850,'m5'],[1200,850,'m6']];
 try{
  for(const [width,height,portrait] of battleProofs.filter(([w,,id])=>(!process.env.SIZES||process.env.SIZES.split(',').includes(String(w)))&&(!process.env.PORTRAITS||process.env.PORTRAITS.split(',').includes(id)))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'no-preference'}),errors=[];
@@ -233,6 +261,7 @@ try{
     const foe=board.locator('button[data-foe][aria-pressed=true]').first();await foe.waitFor();
     const to=Number(await foe.getAttribute('data-tile')),from=Number(await board.locator('[data-hero]').getAttribute('data-tile'));
     const row=await p.evaluate(([a,b])=>window.direction(a,b),[from,to]);
+    if(show&&catalog[action]?.directions&&!catalog[action].directions.includes(row))show=false;
     await control.scrollIntoViewIfNeeded();
     const rect=await control.boundingBox();
     const beforeFreeze=await p.evaluate(()=>window.combatState().turn);
@@ -378,6 +407,51 @@ try{
       await p.clock.resume();console.log('PASS real m5 lethal down facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','rescue/state/save/SFX',prepared.seed,'route steps',path.length);
     }
   };
+  const m6Actions=async()=>{
+    assert.deepEqual(catalog.strike.rows,[1,0,2,3]);assert.equal(catalog.strike.directions,undefined);
+    assert.deepEqual(catalog.cast.rows,[1,0,2,3]);assert.deepEqual(catalog.cast.directions,[1,2,3]);
+    for(const kind of ['strike','cast'])for(const direction of [0,1,2,3]){
+      const fixture=kind==='strike'?(direction===2?'quarter-hurt-fixture-2-1':'quarter-cast-fixture-1'):(direction<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+direction+'-1');
+      await p.evaluate(f=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m6',f);},fixture);
+      const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
+      const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
+      const a=catalog[kind];await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),a),'m6 atlas decoded');
+      const control=p.getByRole('button',{name:kind==='strike'?'Strike':'Starlight',exact:true}),guard=p.getByRole('button',{name:'Guard and counter',exact:true});
+      const route=await p.evaluate(([d,k])=>window.findM6Route(d,k),[direction,kind]);assert(route,'legal m6 route '+kind+'/'+direction);
+      for(const act of route.path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;
+        await step.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'m6 route turn finished');}
+      const prepared=await p.evaluate(([d,k])=>window.prepareM6(d,k),[direction,kind]);assert(prepared,'deterministic actual m6 action proof');
+      const foe=tactical.locator('button[data-foe][data-battle-foe="'+prepared.target+'"]');if(await foe.getAttribute('aria-pressed')!=='true')await foe.tap();
+      await control.scrollIntoViewIfNeeded();const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+5000));
+      await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(control);
+      await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual m6 combat action');
+      const first=await p.evaluate(()=>window.proof()),event=first.expected.events.find(e=>e.from.side==='hero'&&e.to.side==='foe'&&(kind==='cast'?e.art==='arcane':e.art==='slash'));assert(event,'actual outgoing event');
+      assert.equal(await p.evaluate(e=>window.direction(e.from.cell,e.to.cell),event),direction);
+      const frames=new Set(),accepted=!a.directions||a.directions.includes(direction);let standingObserved=false;
+      for(let n=0;n<first.expected.duration;n+=16){
+        if(n){await p.clock.runFor(16);await delay(35);}
+        if(await hero.count()!==1)continue;
+        const active=await hero.getAttribute('data-hero-action');
+        if(!accepted){assert.notEqual(active,kind,'NE incompatible cast must stay hidden');if(!active&&await hero.getAttribute('viewBox')==='0 0 256 256'){assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m6.webp');if(!standingObserved&&shots)await p.screenshot({path:shots+'/m6-cast-NE-held-'+width+'.png'});standingObserved=true;}continue;}
+        if(active!==kind)continue;
+        const physical=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
+        assert.equal(physical,a.rows[direction]);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physical*a.cell,a.cell,a.cell].join(' '));
+        assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[physical][col][0]-a.standingFeet[direction][0])*256)<.001);
+        assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[physical][col][1]-a.standingFeet[direction][1])*256)<.001);
+        if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m6-'+kind+'-direction'+direction+'-frame'+col+'-'+width+'.png'});
+        frames.add(col);if(frames.size===4)break;
+      }
+      if(accepted)assert.deepEqual([...frames],[0,1,2,3],'all verified m6 frames');else assert(standingObserved&&frames.size===0,'NE actual standing fallback');
+      await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'m6 cue expires');
+      const after=JSON.parse(first.state);if(after.delve?.encounter){assert.equal(await hero.getAttribute('data-hero-action'),null);assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m6.webp');}
+      else{await tactical.waitFor({state:'detached'});assert.equal(await hero.count(),0,'ended battle restores exploration');}
+      const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
+      await p.evaluate(()=>window.restore());assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'exact m6 save reload');await p.clock.resume();
+      console.log('PASS m6 actual',kind,'facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',route.path.length);
+    }
+  };
+  if(process.env.M6_ONLY){assert.equal(portrait,'m6');await inspectRegistry();await m6Actions();assert.deepEqual(errors,[]);await p.close();continue;}
   if(process.env.DOWN_ONLY){assert.equal(portrait,'m5');await inspectRegistry();await m5Down();assert.deepEqual(errors,[]);await p.close();continue;}
   if(process.env.HURT_ONLY){assert.equal(portrait,'m5');await inspectRegistry();await m5Hurt();assert.deepEqual(errors,[]);await p.close();continue;}
   // Each portrait starts in a fresh browser context. No global registry
@@ -503,6 +577,7 @@ try{
   }
   if(portrait==='m5'&&catalog.hurt)await m5Hurt();
   if(portrait==='m5'&&catalog.down)await m5Down();
+  if(portrait==='m6')await m6Actions();
   if(portrait==='m4'&&catalog.hurt){
     await p.evaluate(()=>window.reset(true,false,'m4'));
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
