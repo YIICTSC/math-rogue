@@ -105,3 +105,7 @@
 |---|---|---|---|
 | f4 | strike（保留） | 受入側未入手 | 配布なし（破損原本はWorkコミットに保持） |
 | m4 | strike | 受入側未入手 | 5e0caf7f275c75bad3ed1fee087c9b571702e446059889ba847775cb3998a2dd |
+
+## 第三十八弾：m4魔法の受入保留
+
+外部コミット `3f24138a49009a68951fd5d65f43dabf5e630645` のm4/cast.webpは実786,444 bytes、RIFF宣言797,382 bytes（10,938 bytes不足）。実SHA256 `532a8f9dd1d33066007de59eb4e3bc8318666ecee779938751a81dabf8fb0dea` と登録SHA256 `0c65949e221a6ccbdda82fdef725f77713a4d22de829c40cb83795cf106b89fc` が不一致、Pillow decode失敗。原本コミットを保全し、完全な素材を受領するまで配布・登録しない。m4魔法の既存立ち絵fallbackと通常攻撃を維持する。
