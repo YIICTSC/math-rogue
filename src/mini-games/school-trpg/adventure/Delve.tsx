@@ -1,3 +1,4 @@
+import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
@@ -157,7 +158,7 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
         {Array.from({ length: SIDE * SIDE }, (_, i) => {
           const feature = floor.features[i];
           const here = i === d.cell;
-          const fixture = i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
+          const fixture = i === record.beacon ? '☀' : i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
           const shortcut = powered && i === layout.shortcut;
           return (
             <span
@@ -194,6 +195,7 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
       <small>
         {t(['入口', 'Entrance'])} ↑ · {t(['守護者', 'Guardian'])} ♜ · {t(['階段', 'Stairs'])} ↓
       </small>
+      {record.beacon!==undefined&&<small data-beacon-map>{'☀ '+t(['探索灯標','Route lantern','たんさく とうひょう'])}</small>}
       {mapped.has(layout.device) || mapped.has(layout.inscription) ? <small className="sa-map-fixture-key">⚙ {t(['仕掛け', 'Mechanism', 'しかけ'])} · ◈ {t(['刻印', 'Inscription', 'こくいん'])}</small> : null}
     </div>
   );
@@ -433,13 +435,15 @@ export default function DelveView({
   const carved = s.frontier.alterations[`${address}/${d.floor}`]?.dug.length ?? 0;
   const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved, surface, s.surfaceTrip?.cell]);
   const layout = useMemo(() => ruinLayout(s.location, d.floor), [address, d.floor]);
-  const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|undefined => {
+  const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|'beacon'|undefined => {
     if (surface) return undefined;
+    if (i === beaconHere(s)) return 'beacon';
     if (i === layout.device) return 'device';
     if (i === layout.inscription) return 'inscription';
     if (setting === 'channel' && i === layout.shortcut) return 'shortcut';
     return undefined;
   };
+  const beacon=beaconHere(s), coverage=beaconCoverage(s), site=beaconSite(s);
   const fixture =
     surface ? null : d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
   const battle = d.encounter;
@@ -606,7 +610,7 @@ export default function DelveView({
         ) : battle ? (
           <AutomaticQuarterBattle s={s} floor={floor} t={t} target={target} select={setPicked} cue={cue} showStats={showStats}/>
         ) : (
-          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting} litCells={coverage}
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
               step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
@@ -767,7 +771,7 @@ export default function DelveView({
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
-              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting}
+              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting} litCells={coverage}
                 floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
@@ -899,6 +903,12 @@ export default function DelveView({
                   </div>
                 </section>
               )}
+              {!surface&&<section className="sa-find" data-dungeon-beacon={beacon===undefined?'empty':'placed'}>
+                <h3>☀ {t(['探索灯標','Route lantern','たんさく とうひょう'])}</h3>
+                <p className="sa-hint">{t(['この階に1基。周囲の通路へ入ると灯りの消耗−1。敵・罠・時間・消耗以外の危険はそのまま。','One per floor. Entering nearby passages spends one less lamp light; enemies, traps, time and other hazards remain.','このかいに 1こ。まわりの みちで あかりの へり −1。てき・わな・じかん・ほかの きけんは そのまま。'])}</p>
+                {beacon===undefined?<><small>{site.length?t(['ここから照らす通路','Passages lit from here','ここから てらす みち'])+' '+site.length:t(['普通の通路に移動して設置地点を選ぶ。','Walk to an ordinary passage to choose a site.','ふつうの みちで おく ばしょを えらぶ。'])}</small>
+                <button type="button" data-place-beacon disabled={!site.length||s.goods.lantern<1||s.goods.ore<2} onClick={()=>send({type:'place-dungeon-beacon',cell:d.cell,depth:d.floor,revision:s.revision})}>{t(['ここに設置','Install here','ここに おく'])} · {t(GOODS.lantern.name)} 1 / {t(GOODS.ore.name)} 2</button></>:<small data-beacon-coverage={coverage.length}>{t(['設置済み・次の探索でも利用可能','Installed · persists on later visits','せっちずみ・つぎも つかえる'])} · {coverage.length}</small>}
+              </section>}
               <div className="sa-inline">
                 <button type="button" disabled={!auto} onClick={() => send({ type: 'auto-walk' })}>
                   {t(['未踏の道を探す', 'Auto-explore', 'まだの みちを さがす'])}

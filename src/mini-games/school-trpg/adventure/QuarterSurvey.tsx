@@ -74,9 +74,10 @@ function cameraButton(action:()=>void) {
   };
 }
 
-export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
   circuit?: CircuitMode | null;
-  landmarksAt?:(cell:number)=>'device'|'inscription'|'shortcut'|undefined;
+  landmarksAt?:(cell:number)=>'device'|'inscription'|'shortcut'|'beacon'|undefined;
+  litCells?:readonly number[];
   biome:Biome; floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
   terrain:(cell:number)=>Terrain; scouted?:number;
@@ -104,7 +105,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
       : circuit==='isolate' ? t(['仕掛け・遮断','Mechanism isolated','しかけ・しゃだん'])
       : circuit===null ? t(['仕掛け・調査済','Mechanism inspected','しらべた しかけ'])
       : t(['仕掛け','Mechanism','しかけ'])
-    : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : t(['近道','Shortcut','ちかみち']);
+    : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : kind==='beacon' ? t(['探索灯標','Route lantern','たんさく とうひょう']) : t(['近道','Shortcut','ちかみち']);
   const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)).map(i=>project(i));
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
   const joins=(['puddle','ice','snow','moss'] as const).map((kind,index)=>{
@@ -187,6 +188,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           {path.includes(i)||cell===i ? <Sprite id="path"/> : explored.has(i) ? <RegionFloor biome={biome}/> : <Sprite id="sand"/>}</g>}
         </g>;
       })}
+      {floors.filter(i=>litCells.includes(i)&&explored.has(i)).map(i=>{const p=project(i);return <g key={'lit:'+i} data-beacon-lit={i} transform={`translate(${p.x} ${p.y})`} pointerEvents="none"><path d="M0 -21L42 0 0 21 -42 0Z" fill="none" stroke="#fbd480" strokeWidth="2" strokeDasharray="4 4"/><circle cx="0" cy="14" r="2.5" fill="#fbd480"/></g>})}
       {field&&[0,1,2,3].map(dir=>{
         const next=neighbor(cell,dir);
         if(!floor.open.has(next)||(field.retreat!==undefined&&field.retreat!==next))return null;
@@ -216,6 +218,7 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
         if(i===cell && field){
           const frame=field.direction;
           return <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            {marker(i)==='beacon'&&<g data-landmark="beacon" transform="translate(25 -2) scale(.72)" pointerEvents="none"><title>{markerName('beacon')}</title><Sprite id="beacon"/></g>}
             <g ref={actor}>
             {walkers.has(field.portrait)
               ? <svg x={-36} y={-65} width={72} height={72} overflow="hidden" viewBox={`${frame%2*256} ${Math.floor(frame/2)*256} 256 256`}>
@@ -246,8 +249,8 @@ export default function QuarterSurvey({circuit,landmarksAt,biome,floor,cell,seen
           {id && <Sprite id={id}/>}
           <g data-landmark={kind} data-circuit={kind==='device' ? circuit : undefined} pointerEvents="none" transform={id?'translate(9 -18)':'translate(-10 -13)'}>
             <title>{markerName(kind)}</title>
-            <Icon size={20} strokeWidth={4} color="#10242e"/>
-            <Icon size={20} color={kind==='shortcut'||(kind==='device'&&circuit==='channel')?'#8afae5':'#ffdf95'}/>
+            {kind==='beacon'?<Sprite id="beacon"/>:<><Icon size={20} strokeWidth={4} color="#10242e"/>
+            <Icon size={20} color={kind==='shortcut'||(kind==='device'&&circuit==='channel')?'#8afae5':'#ffdf95'}/></>}
           </g>
         </g>;
       })}

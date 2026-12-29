@@ -1,3 +1,4 @@
+import {beaconDiscount,placeBeacon} from './dungeonBeacon';
 import {spendFormula} from './spellFormula';
 import {
   BIOMES,
@@ -325,7 +326,7 @@ function step(s: Adventure, d: Delve, direction: Extract<Action, { type: 'move' 
   d.threat++;
   const effects = circuitEffects(s);
   if (s.character.calling !== 'scout' || d.threat % 2 === 0) {
-    const oil = Math.max(0, 1 + ruinCondition(s.location, d.floor).light + (effects.light ?? 0));
+    const oil = Math.max(0, 1 + ruinCondition(s.location, d.floor).light + (effects.light ?? 0) - beaconDiscount(s,next));
     d.light = Math.max(0, d.light - oil);
   }
   const exposure = fieldHazard(s, next, d.floor, floor);
@@ -1193,6 +1194,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     if (action.type === 'auto-combat') return autoCombat(s, action.target, events);
     return action.type === 'combat' && combat(s, action, events);
   }
+  if (action.type==='place-dungeon-beacon') return placeBeacon(s,action);
   if (action.type === 'auto-walk') {
     const path = plannedWalk(s, action.target);
     if (!path.length) return false;
