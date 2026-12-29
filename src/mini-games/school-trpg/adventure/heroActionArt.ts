@@ -100,6 +100,17 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
     [ground(113,231),ground(113,232),ground(133,231),ground(114,232)],
    ],
   },
+  hurt:{
+   file:'sprites/frontier-quarter/hero-actions/m4/hurt.webp',
+   sha256:'5331f29d9c042fd14a271c226a652cab9781bb5b4fca598b6599c0841b93a87e',
+   cell:256,frames:[27,61,49,39],standingFeet:standing.m4,
+   feet:[
+    [ground(139,232),ground(139,232),ground(139,232),ground(139,232)],
+    [ground(118,232),ground(118,232),ground(118,232),ground(118,232)],
+    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
+    [ground(117,232),ground(117,232),ground(117,232),ground(117,232)],
+   ],
+  },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
