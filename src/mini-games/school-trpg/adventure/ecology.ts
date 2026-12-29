@@ -1,3 +1,4 @@
+import {applyHabitat,isHabitatChoice,type HabitatChoice} from './habitatRecovery';
 import { type Biome, type Good, type Text, GOODS } from './content';
 import { changeStanding } from './factions';
 import { fieldSkill } from './frontierState';
@@ -32,7 +33,7 @@ export const ECOLOGY = {
 } satisfies Record<Biome,[Resource,Resource]>;
 export type EcologyRecord={place:Address;cell:number;day:number;through:number;variant:0|1;choice:'harvest'|'record';harvested:number;observed:number;amount:number};
 export type EcologyTrail={location:Address;cell:number;event:boolean;day:number};
-export type EcologyAction={type:'ecology';cell:number;event:boolean;day:number;choice:EcologyRecord['choice']};
+export type EcologyAction={type:'ecology';cell:number;event:boolean;day:number;choice:EcologyRecord['choice']|HabitatChoice;revision?:number};
 export const ecologyTrailHere=(s:Adventure)=>s.ecologyTrail&&addressKey(s.ecologyTrail.location)===addressKey(s.location)?s.ecologyTrail:undefined;
 export const ecologyRecord=(s:Adventure)=>s.fieldwork.ecology?.[townAt(s.location).biome];
 export const ecologyVariant=(location:Address,day:number)=>((hash(addressKey(location)+'/ecology')+day+Math.floor((day-1)/7))%2) as 0|1;
@@ -59,11 +60,13 @@ export function dailyEcology(s:Adventure){
  return {location,biome,day,variant,resource,cell:eligible[0].cell,bonus};
 }
 export function applyEcology(s:Adventure,a:EcologyAction){
- if(s.delve||typeof a.event!=='boolean'||!['harvest','record'].includes(a.choice))return false;
+ if(s.delve||typeof a.event!=='boolean'||!['harvest','record'].includes(a.choice)&&!isHabitatChoice(a.choice))return false;
  const site=dailyEcology(s);
  if(!site||site.cell!==a.cell||site.day!==a.day)return false;
  const previous=ecologyRecord(s);let amount=0;
- if(a.choice==='harvest'){
+ const habitat=isHabitatChoice(a.choice);
+ if(habitat){if(a.revision!==s.revision||!applyHabitat(s,a.choice as HabitatChoice))return false;}
+ else if(a.choice==='harvest'){
   if(!canActivity(s,site.resource.activity)||!applyTownAction(s,{type:'life',activity:site.resource.activity}))return false;
   // The ordinary gathering action already rolls, advances time, awards XP,
   // and sets the shared gathering cooldown. The location provides its own bonus.
@@ -73,7 +76,7 @@ export function applyEcology(s:Adventure,a:EcologyAction){
   advance(s,1);awardExperience(s,2);changeStanding(s,site.biome,1);
   note(s,[site.resource.name[0]+'を観測し、資源を残した。', 'Recorded '+site.resource.name[1]+' and left the resource intact.'],'good');
  }
- (s.fieldwork.ecology??={})[site.biome]={place:{...site.location},cell:site.cell,day:site.day,through:dayAt(s.time),variant:site.variant,choice:a.choice,harvested:(previous?.harvested??0)+Number(a.choice==='harvest'),observed:(previous?.observed??0)+Number(a.choice==='record'),amount};
+ (s.fieldwork.ecology??={})[site.biome]={place:{...site.location},cell:site.cell,day:site.day,through:dayAt(s.time),variant:site.variant,choice:a.choice==='harvest'?'harvest':'record',harvested:(previous?.harvested??0)+Number(a.choice==='harvest'),observed:(previous?.observed??0)+Number(a.choice!=='harvest'),amount};
  s.ecologyTrail={location:{...site.location},cell:site.cell,event:a.event,day:site.day};
  return true;
 }

@@ -16,6 +16,7 @@ export type Fieldwork = {
   circuits: Record<string, CircuitRecord>;
   histories: Record<string, HistoryRecord>;
   landmarks?: Partial<Record<Biome, LandmarkRecord>>;
+  habitats?: Partial<Record<Biome, import('./habitatRecovery').HabitatRecord>>;
   ecology?: Partial<Record<Biome, import('./ecology').EcologyRecord>>;
   travelers?: Partial<Record<Biome, import('./traveler').TravelerRecord>>;
   freights?: Partial<Record<Biome, import('./trailFreight').FreightRecord>>;

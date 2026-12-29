@@ -506,6 +506,9 @@ jobs:
           echo "::group::node scripts/test-frontier-ecology.mjs"
           check_regression node scripts/test-frontier-ecology.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-habitat-recovery.mjs"
+          check_regression node scripts/test-frontier-habitat-recovery.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-livestock.mjs"
           check_regression node scripts/test-frontier-livestock.mjs
           echo "::endgroup::"
