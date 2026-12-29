@@ -362,6 +362,9 @@ jobs:
           echo "::group::SEED_CONTRACT=1 node scripts/test-frontier-one-block-guesthouse.mjs"
           SEED_CONTRACT=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
+          echo "::group::FREIGHT_PACT=1 node scripts/test-frontier-one-block-guesthouse.mjs"
+          FREIGHT_PACT=1 check_regression node scripts/test-frontier-one-block-guesthouse.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
           check_regression node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"

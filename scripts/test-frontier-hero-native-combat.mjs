@@ -96,6 +96,11 @@ window.prepareEvade=()=>{const action={type:'combat',move:'guard',target:0};
  const miss=events.find(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe');
  if(miss&&after!==before){state.rng=seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('evade seed save');return {seed,miss};}}
  return null;};
+window.prepareHurt=()=>{const action={type:'combat',move:'strike',target:0};
+ for(let seed=0;seed<2048;seed++){const before=structuredClone(state);before.rng=seed;const events=[];const after=play(before,action,events);
+ const hit=events.find(e=>e.outcome==='hit'&&e.hp<0&&e.to.side==='hero'&&e.from.side==='foe');
+ if(hit&&after!==before&&after.hp>0&&after.delve?.encounter){state.rng=seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('hurt seed save');return {seed,hit};}}
+ return null;};
 window.restore=()=>{const slots=loadAdventures();if(!slots.length)throw Error('battle save missing');state=slots[0];cue=null;render();};
 window.proof=()=>({state:JSON.stringify(state),saved:JSON.stringify(loadAdventures()[0]),sounds:window.sounds,expected:window.expected,cueActive:Boolean(cue)});
 window.direction=(from,to)=>{const a=project(from),b=project(to),dx=b.x-a.x,dy=b.y-a.y;return dx>0?(dy<0?0:1):dx<0?(dy>0?2:3):state.delve.direction};
@@ -305,6 +310,42 @@ try{
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');
     await p.clock.resume();console.log('PASS real tactical miss evade frames, state/save/SFX',portrait,width,height,[...frames],prepared.seed);
+  }
+  if(portrait==='m4'&&catalog.hurt){
+    await p.evaluate(()=>window.reset(true,false,'m4'));
+    const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
+    const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
+    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.hurt),'hurt atlas native');
+    const guard=p.getByRole('button',{name:'Strike',exact:true});
+    // Enemies may need to approach first. Each setup turn is a real UI input.
+    let prepared=null;
+    for(let turn=0;turn<7&&!prepared;turn++){
+      prepared=await p.evaluate(()=>window.prepareHurt());
+      if(!prepared){await p.getByRole('button',{name:'Guard and counter',exact:true}).tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'setup turn completed');}
+    }
+    assert(prepared,'deterministic natural tactical hit seed');
+    const expectedRow=await p.evaluate(({from,to})=>window.direction(to.cell,from.cell),prepared.hit);
+    await guard.scrollIntoViewIfNeeded();const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+5000));
+    await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(guard);
+    await until(()=>p.evaluate(()=>Boolean(window.expected)),'real strike input');
+    const first=await p.evaluate(()=>window.proof());assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp<0&&e.to.side==='hero'&&e.from.side==='foe'),'real engine nonlethal hit');
+    const frames=new Set();const a=catalog.hurt;
+    for(let n=0;n<=first.expected.duration+32;n+=16){
+      if(n){await p.clock.runFor(16);await delay(35);}
+      if(await hero.getAttribute('data-hero-action')!=='hurt')continue;
+      const row=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
+      assert.equal(row,expectedRow);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+      const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
+      assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
+      assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
+      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m4-hurt-'+width+'-frame'+col+'.png'});
+      frames.add(col);if(frames.size>=3)break;
+    }
+    assert(frames.size>=3,'real hit plays distinct native hurt frames');
+    await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'hurt cue expires');
+    const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
+    assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');
+    await p.clock.resume();console.log('PASS real tactical hit hurt frames, state/save/SFX',portrait,width,height,[...frames],prepared.seed);
   }
   missing=true;await reset();const failedArt=await strike('Strike','strike',false,'missing');assert.equal(failedArt.state,a.state,'missing image does not change combat state');assert.deepEqual(failedArt.sounds,a.sounds,'missing art retains combat sound');assert(missingRequests>0,'registered strike was actually unavailable');
   console.log('PASS native production atlas',portrait,width,height,'strike frames',a.frames,'cast frames',cast.frames,'cast ended battle',cast.battleEnded,'decoded',Object.keys(catalog).length,'real combat state/save/sounds unchanged; OS reduced motion');
