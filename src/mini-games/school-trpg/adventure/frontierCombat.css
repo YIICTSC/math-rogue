@@ -985,3 +985,65 @@
   }
   .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-tactical-range {gap:2px;flex-wrap:wrap}
 }
+
+/* Short landscape: trade surplus command-dock width for a larger, distinct
+   direction-pad rail. The board retains its own measured grid area; the
+   controls do not overlay hero, foes, terrain, or other buttons. */
+@media (orientation:landscape) and (max-height:400px) {
+  .sa-app .sa-main .sa-delve[data-mode='tactical'] {
+    grid-template-columns:minmax(0,1fr) clamp(216px,36vw,290px);
+  }
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
+    grid-template-columns:minmax(114px,30%) minmax(0,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-field-pad {
+    --field-key:36px;
+  }
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-tactical-forecast-summary {
+    line-height:1.05; gap:0 3px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-field-pad button {
+    min-height:var(--field-key); min-width:0; padding:0;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] :is(.sa-tactical-moves button,.sa-delve-quick button) {
+    min-height:36px; min-width:0; padding:3px 3px; overflow-wrap:anywhere;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-tactical-target > button {
+    min-height:36px; width:36px; padding:3px;
+  }
+  .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-delve-quick {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-delve-quick > button > svg {
+    flex-shrink:0;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-target-strip > button {
+    min-width:36px; min-height:32px; padding:1px 3px; touch-action:manipulation; flex-shrink:0;
+  }
+}
+@media (orientation:landscape) and (max-height:400px) and (max-width:759px) {
+  /* A two-enemy strip and the forecast fit in the same row on notched
+     screens. Do not let the extra selector steal a second battlefield row. */
+  .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip) .sa-quarter-target-strip {
+    flex:0 1 auto;max-width:calc(100% - 196px);
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip) .sa-tactical-forecast-select {
+    width:84px;max-width:84px;min-width:0;
+  }
+}
+@media (orientation:landscape) and (max-height:400px) and (min-width:760px) {
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-combat) {
+    grid-template-columns:minmax(132px,30%) minmax(0,1fr);
+  }
+  .sa-delve[data-mode='tactical'] .sa-quarter-combat-caption .sa-field-pad {--field-key:42px}
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] :is(.sa-tactical-moves button,.sa-delve-quick button) {
+    min-height:40px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-tactical-target > button {
+    min-height:40px; width:40px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-target-strip > button {
+    min-width:40px; min-height:36px;
+  }
+}
+/* End short landscape enlarged controls. */

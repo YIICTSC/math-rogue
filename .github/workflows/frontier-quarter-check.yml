@@ -400,6 +400,9 @@ jobs:
           echo "::group::node scripts/test-frontier-quarter-combat.mjs"
           check_regression node scripts/test-frontier-quarter-combat.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-tactical-controls.mjs"
+          check_regression node scripts/test-frontier-tactical-controls.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-dungeon-walls.mjs"
           check_regression node scripts/test-frontier-dungeon-walls.mjs
           echo "::endgroup::"
