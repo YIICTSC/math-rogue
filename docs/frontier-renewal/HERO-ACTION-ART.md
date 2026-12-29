@@ -1,6 +1,6 @@
 # 主人公戦闘アクション素材の受入仕様（Work担当との連携）
 
-現状は **f1・m1・f2・m2 各6枚、計24枚384コマ。未登録分は既存の立ち絵**。画像が届くまで未制作の人物アクションを数に入れない。新規の画像生成は指定Workチャットで行い、わたあめのコード側は受入・検査・統合を担当。既存立ち絵40人（f1〜f20、m1〜m20）、セーブ・装備・各編の音声方針はそのまま。キャラを別人にしたり左右反転で非対称装備を移さない。
+現状は **f1〜f3・m1〜m3 各6枚、計36枚576コマ。未登録分は既存の立ち絵**。画像が届くまで未制作の人物アクションを数に入れない。新規の画像生成は指定Workチャットで行い、わたあめのコード側は受入・検査・統合を担当。既存立ち絵40人（f1〜f20、m1〜m20）、セーブ・装備・各編の音声方針はそのまま。キャラを別人にしたり左右反転で非対称装備を移さない。
 
 ## 画像仕様
 
@@ -52,7 +52,7 @@
 
 ## ImageGen 制作記録
 
-立ち絵・歩行は f1〜20、m1〜20 で照合。既存歩行40枚を維持。1行4コマ。次はf3・m3以降。6名の住民候補は別作業で既存NPC台帳を照合してから登録。
+立ち絵・歩行は f1〜20、m1〜20 で照合。既存歩行40枚を維持。1行4コマ。次はf4・m4以降。6名の住民候補は別作業で既存NPC台帳を照合してから登録。
 
 | 人物 | 動作 | 原画PNG SHA256 | 可逆WebP SHA256 |
 |---|---|---|---|
@@ -80,3 +80,15 @@
 | m2 | hurt | 2d292c053e4f093f5a68530a120b6495d69cc8f77d9cdd3ff2ca684b85281d0e | 67ceead14af33c3cd7c14e8707545a5fbb959d3a669ac5ceae25cfc1e9aefba2 |
 | m2 | down | 40421b0f21630c9b0be93b80d6fd844aa7c18ab7586699f080fa2e6b043ee773 | 567dd5d0c8c6e93165965998eab217213a21e43add470429538ce52d64c00b30 |
 | f2 | down | 2dafcaf731a99892c8a9ca2d864f71828c1c2a0a83986f6a6b14d1449349effb | da39859e3170594afd2419644fe9ca5e2b8bb872a877408e6ca8d3a362db4854 |
+| f3 | strike | a901dc46f0952e963cce0bec5061abbf1cf4252a37e87908d4a5bf351efcc8d6 | c220cb2482d4ed2a491e3b6838bd4076c96de32c0eee693b001e3231ca509242 |
+| m3 | strike | 4c5bbbab564285de5673af5186c3d3b8f80075541b8a758afc07b2be66ae090c | d38ad7d82e73f9c933e90bf079f62049d5d4b8ae706b332422e4a5ed8e2af490 |
+| f3 | cast | 41740a9613cf9991c5a4d303588a674b249c6866229551152c141b31b7f2e0a6 | ce72aeb9467551c37d873da762a094ecc4cd4b135b93545b281601f2fc968ab6 |
+| m3 | cast | 64a1c5fc3dfb8ddc46782ff5c9d172308ed1187100909606cb899b120ece27cc | 6e7995c745b6db719e16aa8652a3db0c03d396d05f903731ad93b53d70145a66 |
+| f3 | special | 642015c34e5fc5ed87cc6c3a332acaf3120f8c3c00aff378211643b707706e3d | de3bfc170c9616e9ecaf61a8534d587a7ddb5ce527c24a1f255513dc7cc904ba |
+| m3 | special | de3496ce2b927d3d083b53f3abee08f520682ee18505933f7cfab940a310ddc0 | 45e73b293bc4b102b3f55f3d8032c768d2968f8f5c27a663621b822761f7ff30 |
+| f3 | evade | 4a4f105b4bbf6703a901b30907cb85992ce31820b2336520ed98258805d738ba | dcdfd790c3aba01f2b4085b48c6d2e42cbac24570ac2446a1f69703054cc7ba8 |
+| m3 | evade | ce3def801e6f9fdd6aa0c9a4989c5dae20de17f6f998e8d116e0fe509530333f | abbfcfbfb83a82360df85dfbeb1464128a799b0fc7e5637dd61d961ae39e03ae |
+| f3 | hurt | e8a204820db8bfb8d3703268b13ad997c6c8746cd2bfaee4f305a59fb03f95cf | 95556c51362e47e21573acda6c51caa39685641c132f7d3e457e0f02b845adcc |
+| m3 | hurt | 433dde084055a965c0297b8e20ac0fe95938eded349ce79494e1d49dd803b684 | e181a874aaf584ef2cfd46930dce8c36af2d3d32766d64eb5bd15b7933a1243f |
+| f3 | down | b5e7a71483f7be352dfd9d05373d2567110b418dc07ed2a7581f8827843f382c | 1927fd92a08deafac180cfaf6ac3f21951fd9b61e956c7277fc0546a7809f965 |
+| m3 | down | d46e86d69a11dc4a269dda1b2a64435126f52899c1cf665fa3dee71a50f390a8 | 8b28a0fafd403a580c75ac302cbe15b35847689d070e2a8c8e97e1a21fa97548 |
