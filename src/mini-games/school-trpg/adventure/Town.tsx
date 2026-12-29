@@ -1,3 +1,4 @@
+import {regionalStory,storyLocal} from './regionalStories';
 import { OutpostMarker,RoadsideOutpostRoom } from './RoadsideOutpostRoom';
 import { OUTPOSTS,outpostStatus,outpostVisitHere } from './roadsideOutposts';
 import {CompanionTravelPanel,CompanionTravelScene} from './CompanionTravelPanel';
@@ -831,6 +832,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  },[resume,address,event,field,dayAt(s.time)]);
  const [cell,move]=useState(()=>savedTrip??resumed?.cell??(event?2:12));
  const outpost=outpostStatus(s);
+ const localStory=regionalStory(s),storyEvidence=!!localStory&&storyLocal(s,localStory)&&localStory.choice===undefined;
  const [prior,report]=useState<Goods|null>(null);
  const [trailDetails,showTrailDetails]=useState(false);
  const loot=prior?GOOD_IDS.flatMap(id=>{
@@ -1408,7 +1410,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  </button>
  {ecologySpot&&<button type="button" data-ecology-route={ecologySpot.cell} onClick={openEcology} disabled={!!route.length&&cell===ecologySpot.cell}>{t(ecologySpot.resource.name)} · {ecology?t(['季節の発見','Seasonal find','きせつの はっけん']):t(['記録済み','Recorded','きろくずみ'])}</button>}
  {travelerSpot&&<button type="button" data-traveler-route={travelerSpot.cell} onClick={openTraveler} disabled={!!route.length&&cell===travelerSpot.cell}>{t(travelerSpot.tale.title)} · {traveler?t(['旅人','Traveler','たびびと']):t(['見送り済み','Seen off','みおくった'])}</button>}
- {outpost.site!==undefined&&<button type="button" data-outpost-route={outpost.site} disabled={!!route.length||cell===outpost.site&&!outpost.open} onClick={openOutpost}>{t(outpost.spec.title)} · {outpost.ready&&outpost.local?t(['受取可能','Ready for pickup','うけとり できる']):outpost.pending&&outpost.local?t(['加工中','Processing','かこうちゅう']):t(['加工を預ける','Leave materials','かこうを あずける'])}</button>}
+ {outpost.site!==undefined&&<button type="button" data-outpost-route={outpost.site} disabled={!!route.length||cell===outpost.site&&!outpost.open} onClick={openOutpost}>{t(outpost.spec.title)} · {outpost.ready&&outpost.local?t(['受取可能','Ready for pickup','うけとり できる']):outpost.pending&&outpost.local?t(['加工中','Processing','かこうちゅう']):storyEvidence?t(['地域の物証へ','Story evidence','ちいきの しるしへ']):t(['加工を預ける','Leave materials','かこうを あずける'])}</button>}
  {shelterSpot&&<button type="button" data-shelter-route={shelterSpot.cell} onClick={openShelter} disabled={!!route.length&&cell===shelterSpot.cell}>{t(shelterSpot.site.title)} · {shelter?t(['野営','Camp','やえい']):t(['利用済み','Used','つかった'])}</button>}
  {cache&&<button type="button" data-cache-route={cache.cell} onClick={openCache}>{t(cache.site.title)} · {t(cache.stage==='sign'?['手がかり','Trace','てがかり']:['荷物の場所','Bundle location','にもつの ばしょ'])}</button>}
  {freightTarget!==undefined&&<button type="button" data-freight-route={freightTarget} onClick={openFreight} style={{borderColor:'#b2d5d2'}}>{t(freightSpec.title)} · {freight?t(['荷受け場へ','Deliver cargo','にもつを とどける']):t(['荷積み','Load cargo','にづみ'])}</button>}

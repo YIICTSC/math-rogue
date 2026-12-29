@@ -41,11 +41,11 @@
     "heroesWithAnyDedicatedAction": 8,
     "heroesWithSixCoreActionsAllDirections": 6,
     "heroesWithAllDeclaredActionsAllDirections": 0,
-    "physicalAtlases": 42,
-    "physicalDirectionalCells": 672,
-    "registeredDirectionalFrameCells": 668,
-    "heldDirectionalFrameCells": 4,
-    "registeredActionDirections": 167,
+    "physicalAtlases": 43,
+    "physicalDirectionalCells": 688,
+    "registeredDirectionalFrameCells": 680,
+    "heldDirectionalFrameCells": 8,
+    "registeredActionDirections": 170,
     "declaredActionTypes": 8,
     "byAction": {
       "strike": {
@@ -53,8 +53,8 @@
         "availableDirections": 32
       },
       "cast": {
-        "atlases": 6,
-        "availableDirections": 24
+        "atlases": 7,
+        "availableDirections": 27
       },
       "special": {
         "atlases": 6,

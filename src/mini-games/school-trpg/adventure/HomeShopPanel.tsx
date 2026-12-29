@@ -37,8 +37,8 @@ export function HomeShopPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;s
     <label style={{display:'grid',gap:3,minWidth:0}}>{t(['陳列数','Stock count','ならべる かず'])}<select data-shop-quantity value={qty} onChange={e=>setQty(Number(e.target.value))}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label>
    </div>
    <small>{t(['価格 × 需要数','Price × demand','ねだん × ほしい かず'])}</small>
-   <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:4}}>
-    {SHOP_TIERS.map(p=>{const a=shopPrice(s.location,s.time,good,p)!;return <button key={p} type="button" data-shop-tier={p} aria-pressed={p===tier} onClick={()=>setTier(p)} style={{borderColor:p===tier?'#d8bf75':undefined,padding:'4px',minWidth:0,overflowWrap:'anywhere'}}>{t(tiers[p])}<small style={{display:'block'}}>{a.price} G ×{a.demand}</small></button>})}
+   <div data-shop-tier-grid="" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:4}}>
+    {SHOP_TIERS.map(p=>{const a=shopPrice(s.location,s.time,good,p)!;return <button key={p} type="button" data-shop-tier={p} aria-pressed={p===tier} onClick={()=>setTier(p)} style={{borderColor:p===tier?'#d8bf75':undefined,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,padding:'5px 2px',minWidth:0,minHeight:44,lineHeight:1.2}}><span data-shop-tier-label="" style={{whiteSpace:'nowrap',overflowWrap:'normal'}}>{t(tiers[p])}</span><small data-shop-tier-quote="" style={{display:'block',whiteSpace:'nowrap',overflowWrap:'normal'}}>{a.price} G ×{a.demand}</small></button>})}
    </div>
    <small data-shop-preview>{t(['予想売上','Forecast','うりあげ よそう'])} {q.price*Math.min(q.demand,qty)} G · {t(['売れ残り','Unsold','のこり'])} {qty-Math.min(q.demand,qty)}</small>
    <button type="button" data-shop-stock-action disabled={!stock} onClick={()=>act('stock')}>{t(['商品を陳列する','Stock the display','しなものを ならべる'])} · 1h</button>

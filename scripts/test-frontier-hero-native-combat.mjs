@@ -59,11 +59,11 @@ function send(action){
  if(cue){const revision=cue.revision;setTimeout(()=>{if(cue?.revision===revision){cue=null;render()}},timing.duration);}
  return true;
 }
-window.reset=(manual,surprise,portrait='f1')=>{
+window.reset=(manual,surprise,portrait='f1',fixture='quarter-combat-fixture')=>{
  localStorage.removeItem('learning_rogue_school_trpg_adventure_v1');
  localStorage.removeItem('learning_rogue_school_trpg_adventure_pending_v1');
  // Start through the real adventure and dungeon entrance transitions.
- state=play(startAdventure({...defaultCharacter(),name:'Aoi',portrait},'quarter-combat-fixture'),{type:'enter'});
+ state=play(startAdventure({...defaultCharacter(),name:'Aoi',portrait},fixture),{type:'enter'});
  state.frontier.rules.tactical=manual;
  state.frontier.rules.weather=false;
  const locals=residentsAt(state.location).slice(0,3);
@@ -106,6 +106,17 @@ window.findEvadeRoute=wanted=>{const q=[{s:state,path:[]}],seen=new Set();
  while(q.length){const {s,path}=q.shift();const d=s.delve,b=d?.encounter;if(!b?.tactics||s.hp<5)continue;
  const k=d.cell+':'+b.tactics.cells.join(',')+':'+b.turn+':'+s.hp+':'+b.enemies.map(x=>x.hp).join(',');if(seen.has(k))continue;seen.add(k);
  if(b.tactics.cells.some((cell,i)=>b.enemies[i].hp>0&&wanted.includes(rowOf(s,d.cell,cell)))&&missSeed(s,wanted))return path;
+ if(path.length>=6)continue;
+ const choices=[0,1,2,3].map(dir=>neighbor(d.cell,dir)).filter(cell=>canTacticalStep(s,cell)).map(cell=>({type:'tactical-step',cell}));
+ choices.push({type:'combat',move:'guard',target:0});
+ for(const action of choices){const after=play(s,action,[]);if(after!==s&&after.delve?.encounter)q.push({s:after,path:[...path,action]});}
+ }return null;};
+window.findCastRoute=wanted=>{const q=[{s:state,path:[]}],seen=new Set();
+ while(q.length){const {s,path}=q.shift();const d=s.delve,b=d?.encounter;if(!b?.tactics||s.hp<5)continue;
+ const k=d.cell+':'+b.tactics.cells.join(',')+':'+b.turn+':'+s.hp+':'+b.enemies.map(x=>x.hp).join(',');if(seen.has(k))continue;seen.add(k);
+ const target=b.tactics.cells.findIndex((cell,i)=>b.enemies[i].hp>0&&wanted===rowOf(s,d.cell,cell));
+ if(target>=0){const events=[],after=play(s,{type:'combat',move:'spark',target},events);
+ if(after!==s&&events.some(e=>e.art==='arcane'&&e.from.side==='hero'&&e.to.side==='foe'))return {path,target};}
  if(path.length>=6)continue;
  const choices=[0,1,2,3].map(dir=>neighbor(d.cell,dir)).filter(cell=>canTacticalStep(s,cell)).map(cell=>({type:'tactical-step',cell}));
  choices.push({type:'combat',move:'guard',target:0});
@@ -228,13 +239,14 @@ try{
       if(n){await p.clock.runFor(n);await delay(40);}
       if(show){
        if(await hero.getAttribute('data-hero-action')!==action)continue; // incoming hurt may supersede an outgoing pose
-       assert.equal(Number(await hero.getAttribute('data-hero-action-row')),row,'actual attack facing');
+       const physicalRow=catalog[action].rows?.[row]??row;
+       assert.equal(Number(await hero.getAttribute('data-hero-action-row')),physicalRow,'actual attack facing');
        const col=Number(await hero.getAttribute('data-hero-action-frame')),fresh=!frames.has(col);frames.add(col);
        const a=catalog[action];
        assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file,'production atlas href');
-       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
-       assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[row][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
-       assert(Math.abs(Number(await crop.getAttribute('y'))+a.feet[row][col][1]*256-a.standingFeet[row][1]*256)<.001,'ground y');
+       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physicalRow*a.cell,a.cell,a.cell].join(' '));
+       assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[physicalRow][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
+       assert(Math.abs(Number(await crop.getAttribute('y'))+a.feet[physicalRow][col][1]*256-a.standingFeet[row][1]*256)<.001,'ground y');
        if(shots&&fresh&&(portrait==='m5'||frames.size===1||frames.size===requiredFrames))await p.screenshot({path:`${shots}/${portrait}-${tag}-${width}-frame${col}.png`});
       }else{
        const active=await hero.getAttribute('data-hero-action');
@@ -311,6 +323,40 @@ try{
     assert(victory.battleEnded,'second real m5 hit wins the encounter');
     assert.deepEqual(victory.frames,[0,1,2,3],'m5 strike displays all four native frames');
     console.log('PASS real m5 two-strike victory, complete strike frames and return to exploration',portrait,width,height,victory.frames);
+  }
+  if(portrait==='m5'&&catalog.cast){
+    for(const direction of [0,1,2,3]){
+      const tactical=p.locator('[data-quarter-combat="tactical"]');let route=null;
+      for(let attempt=0;attempt<12&&!route;attempt++){
+        await p.evaluate(([id,attempt])=>window.reset(true,false,id,attempt?'quarter-cast-fixture-'+attempt:undefined),[portrait,attempt]);
+        const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();await tactical.waitFor();
+        await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.cast),'cast atlas decode');
+        route=await p.evaluate(d=>window.findCastRoute(d),direction);
+      }
+      assert(route,'actual legal cast route '+direction);
+      const guard=p.getByRole('button',{name:'Guard and counter',exact:true});
+      for(const act of route.path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;await step.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'real cast route turn completed');}
+      const foe=tactical.locator('button[data-foe][data-battle-foe="'+route.target+'"]');if(await foe.getAttribute('aria-pressed')!=='true')await foe.tap();
+      const a=catalog.cast,row=a.rows?.[direction]??direction,accepted=a.directions.includes(direction);
+      const control=p.getByRole('button',{name:'Starlight',exact:true});await control.scrollIntoViewIfNeeded();assert(await control.isEnabled());
+      await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+5000));await p.evaluate(()=>{window.expected=null;window.sounds=[];});
+      await tapFrozen(control);await until(()=>p.evaluate(()=>Boolean(window.expected)),'real cast input');
+      const first=await p.evaluate(()=>window.proof()),castEvent=first.expected.events.find(e=>e.art==='arcane'&&e.from.side==='hero'&&e.to.side==='foe');assert(castEvent,'real cast event');assert.equal(await p.evaluate(e=>window.direction(e.from.cell,e.to.cell),castEvent),direction);
+      const frames=new Set();
+      for(let ms=0;ms<170;ms+=16){
+        if(ms){await p.clock.runFor(16);await delay(35);}
+        const art=await hero.getAttribute('data-hero-action');
+        if(!accepted){assert.notEqual(art,'cast','held NW never renders wrong row');if(ms===48){assert.equal(await hero.getAttribute('viewBox'),'256 256 256 256');assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m5.webp');if(shots)await p.screenshot({path:shots+'/m5-cast-nw-fallback-'+width+'.png'});}continue;}
+        if(art!=='cast')continue;
+        const col=Number(await hero.getAttribute('data-hero-action-frame'));assert.equal(Number(await hero.getAttribute('data-hero-action-row')),row);
+        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
+        assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[direction][0])*256)<.001);assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[direction][1])*256)<.001);
+        if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-cast-direction'+direction+'-frame'+col+'-'+width+'.png'});frames.add(col);
+      }
+      assert(accepted?frames.size>=2:frames.size===0,'real cast frames in direction '+direction+': '+[...frames]);
+      await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'real cast cue expires');const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
+      await p.clock.resume();console.log('PASS m5 real tactical cast',direction,'physical row',row,accepted?'native':'held fallback',[...frames],'state/save/SFX');
+    }
   }
   if((portrait==='m4'||portrait==='m5')&&catalog.evade){
     for(const wanted of portrait==='m5'?[[0],[1,2,3]]:[undefined]){
