@@ -1024,11 +1024,21 @@
 @media (orientation:landscape) and (max-height:400px) and (max-width:759px) {
   /* A two-enemy strip and the forecast fit in the same row on notched
      screens. Do not let the extra selector steal a second battlefield row. */
-  .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip) .sa-quarter-target-strip {
+  .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip > button:nth-child(2)):not(:has(.sa-quarter-target-strip > button:nth-child(3))) .sa-quarter-target-strip {
     flex:0 1 auto;max-width:calc(100% - 196px);
   }
-  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip) .sa-tactical-forecast-select {
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-control-strip:has(.sa-quarter-target-strip > button:nth-child(2)):not(:has(.sa-quarter-target-strip > button:nth-child(3))) .sa-tactical-forecast-select {
     width:84px;max-width:84px;min-width:0;
+  }
+  /* Three or four enemies retain a full native target strip rather than
+     forcing the two-enemy width cap to hide targets. Keep the original
+     compact pad on this unusually crowded short screen until the separate
+     full-board layout can provide larger controls without hiding status. */
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-target-strip > button:nth-child(3)) .sa-quarter-combat-caption .sa-field-pad {
+    --field-key:28px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-target-strip:has(>button:nth-child(3)) > button {
+    min-width:28px;min-height:24px;padding:1px 2px;
   }
 }
 @media (orientation:landscape) and (max-height:400px) and (min-width:760px) {
@@ -1044,6 +1054,14 @@
   }
   .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-target-strip > button {
     min-width:40px; min-height:36px;
+  }
+  /* Four target buttons can require an extra line at wide phone sizes too.
+     Keep the row compact and the forecast rail readable at generous insets. */
+  .sa-delve[data-mode='tactical'] .sa-tactical:has(.sa-quarter-target-strip > button:nth-child(4)) .sa-quarter-combat-caption .sa-field-pad {
+    --field-key:36px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] .sa-quarter-target-strip:has(>button:nth-child(4)) > button {
+    min-height:24px;padding:1px 2px;
   }
 }
 /* End short landscape enlarged controls. */
