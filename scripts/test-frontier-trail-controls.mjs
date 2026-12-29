@@ -57,6 +57,10 @@ try{
   await p.locator('[data-city-position="0,0"]').waitFor();
   await p.keyboard.press('ArrowUp');
   await p.locator('[data-city-position="0,-1"]').waitFor();
+  if(shots)await p.screenshot({path:shots+'/city-controls-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});
+  await p.evaluate(()=>{const d=document.createElement('dialog');d.innerHTML='<input aria-label="Guard"/>';document.body.append(d);d.showModal()});
+  await p.keyboard.press('ArrowLeft');await p.keyboard.press('a');assert.equal(await position(),'0,-1','modal prevents movement');
+  await p.evaluate(()=>{const d=document.querySelector('dialog[open]');d.close();d.remove()});
   await p.locator('[data-city-step="2"]').tap();
   await p.locator('[data-city-position="0,0"]').waitFor();
   for(let i=0;i<4;i++)await p.keyboard.press('ArrowLeft');
@@ -94,6 +98,11 @@ try{
   await p.locator('[data-trail="'+next+'"]').waitFor();
   assert.deepEqual(await playRects(),rects,'map or controls moved following a touch step');
   assert.deepEqual(await p.evaluate(()=>window.data()),before,'ordinary step mutated adventure save');
+  // The same direction ID drives keyboard and touch; selected controls must keep focus.
+  await p.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][(heading+2)%4]);
+  await p.locator('[data-trail="12"]').waitFor();
+  await p.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][heading]);
+  await p.locator('[data-trail="'+next+'"]').waitFor();
   // One adjacent real route preview and completion via the pinned controls.
   const select=p.locator('[data-trail-destination]');
   await select.selectOption('12');

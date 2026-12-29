@@ -35,9 +35,53 @@
 .sa-region-view[data-region=glacier]{background:radial-gradient(ellipse at top,#537b9c,#203649 72%);border-color:#bde7f3}
 .sa-region-view[data-region=glacier] .sa-region-board>svg{overflow:hidden}
 @media(min-width:900px) and (min-height:650px){
- .sa-main[data-town-view] .sa-region-view:is([data-region=skyreach],[data-region=glacier],[data-region=sporegrove])[data-overview=true] .sa-region-board>svg{max-width:1120px;width:100%;max-height:100%}
+ .sa-main[data-town-view] .sa-region-view:is([data-region=skyreach],[data-region=glacier],[data-region=sporegrove],[data-region=reef],[data-region=aqueduct],[data-region=canopy])[data-overview=true] .sa-region-board>svg{max-width:1120px;width:100%;max-height:100%}
 }
 .sa-region-view [data-region-phase=freezing]{color:#ffd6a5;font-weight:bold}
 .sa-region-view[data-region=sporegrove]{background:radial-gradient(ellipse at top,#294e55,#101e2e 76%);border-color:#8eb8a1}
 .sa-region-view[data-region=sporegrove] .sa-region-board>svg{overflow:hidden}
 .sa-region-view [data-region-phase=spores]{color:#ffd6a5;font-weight:bold}
+.sa-region-view[data-region=reef]{background:radial-gradient(ellipse at top,#286f7f,#142e49 78%);border-color:#93d4ca}
+.sa-region-view[data-region=reef] .sa-region-board>svg{overflow:hidden}
+.sa-region-view[data-region=aqueduct]{background:radial-gradient(ellipse at top,#637b78,#263e4b 78%);border-color:#a6c3b1}
+.sa-region-view[data-region=aqueduct] .sa-region-board>svg{overflow:hidden}
+.sa-aqueduct-route{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;font-size:.73rem;min-width:0}
+.sa-aqueduct-route select{min-width:0;max-width:100%;flex:1 1 120px;color:#f9ecd7;background:#283c53;border:1px solid #bb9c75;border-radius:6px;padding:5px;font-size:inherit}
+.sa-aqueduct-route [data-region-distance]{white-space:nowrap}
+@media(max-height:440px) and (orientation:landscape){.sa-aqueduct-route{font-size:.68rem}.sa-aqueduct-route select{flex-basis:100px;padding:3px}}
+@media(max-height:440px) and (orientation:landscape){
+ .sa-region-view[data-region=aqueduct] .sa-region-instructions>span:last-child{display:none}
+ .sa-region-view[data-region=aqueduct] .sa-region-skybar{gap:4px}
+ .sa-region-view[data-region=aqueduct] .sa-aqueduct-route label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sa-region-view[data-region=aqueduct] .sa-aqueduct-route select{flex:1 1 84px;max-width:100%;font-size:.66rem}
+ .sa-region-view[data-region=aqueduct] .sa-aqueduct-route [data-region-distance]{font-size:.64rem}
+ .sa-region-view[data-region=aqueduct] .sa-aqueduct-route button{flex:0 0 auto}
+}
+.sa-region-view[data-region=canopy]{background:radial-gradient(ellipse at top,#718d76,#294d48 78%);border-color:#b7c7a7}
+.sa-region-view[data-region=canopy] .sa-region-board>svg{overflow:hidden}
+.sa-region-view[data-region=canopy] [data-canopy-plan]{color:#d9edb9;font-size:.72rem;width:100%;line-height:1.15}
+.sa-region-view[data-region=canopy][data-canopy-season="3"]{background:radial-gradient(ellipse at top,#93a9b0,#304f5b 78%);}
+@media(max-height:440px) and (orientation:landscape){
+ .sa-region-view[data-region=canopy] .sa-region-instructions>span:last-child{display:none}
+ .sa-region-view[data-region=canopy] .sa-aqueduct-route label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sa-region-view[data-region=canopy] .sa-aqueduct-route select{flex:1 1 84px;max-width:100%;font-size:.66rem}
+ .sa-region-view[data-region=canopy] .sa-aqueduct-route [data-region-distance]{font-size:.64rem}
+ .sa-region-view[data-region=canopy] .sa-aqueduct-route button{flex:0 0 auto}
+}
+
+/* A compact compass pad is not a full-width row. Keep the action/return
+   controls alongside it on short landscape screens rather than overflowing
+   the bottom of the available HUD. The map remains in its own column. */
+@media(max-height:440px) and (orientation:landscape){
+ .sa-main[data-town-view] .sa-region-controls {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  align-content:start;
+ }
+ .sa-region-controls .sa-region-skybar {grid-column:1/-1}
+ .sa-region-directions .sa-field-pad {--field-key:32px}
+ .sa-region-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;align-content:start}
+ .sa-region-actions button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .sa-region-actions [data-region-return]{grid-column:1/-1;grid-row:1}
+}

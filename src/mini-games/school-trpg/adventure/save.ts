@@ -1,3 +1,4 @@
+import { validServiceOutcome } from './gearService';
 import {validCommunityCoops} from './communityCoop';
 import {validRegionState} from './expeditionRegions';
 import {validFurnitureOffsets} from './furnitureOffset';
@@ -19,7 +20,7 @@ import {CALLING_PRACTICE_GOAL} from './callingPractice';
 import {validLifePractice} from './lifePractice';
 import {guardianTrophyRegion} from './guardianTrophies';
 import {landmarkCell} from './landmarks';
-import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
+import {validPlot,validTerrain,validWater,validWalls,validWallDecor,validRoomSettings} from './plot';
 import {surfaceFloor,surfaceEncounterMembers,surfaceFoeIndex,surfaceFoeIndices,validTrailCell} from './outdoor';
 import {
   SCHOOL_ADVENTURE_SAVE_KEY as KEY,
@@ -134,11 +135,11 @@ function validSlot(slot: Adventure) {
     !slot.knownTowns[addressKey(slot.location)] ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns) ||
-    !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time) ||
+    !validCommunityCoops(slot.communityCoops,slot.knownTowns,slot.time,slot.defeats) ||
     !slot.floors ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validWallDecor(home.wallDecor,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||
@@ -168,11 +169,15 @@ function validSlot(slot: Adventure) {
     !slot.followers.every((id) => typeof id === 'string' && Object.hasOwn(slot.friends, id)) ||
     !Array.isArray(slot.fulfilled) ||
     !Array.isArray(slot.goals) ||
-    !Array.isArray(slot.journal)
+    !Array.isArray(slot.journal) || slot.journal.some(entry=>!validServiceOutcome(entry?.serviceOutcome))
   )
     return false;
+  if (slot.journey.museum&&(slot.character.calling!=='scholar'||Object.values(slot.journey.museum.samples).some(sample=>sample&&
+    (!Object.hasOwn(slot.knownTowns,addressKey(sample.place))||
+      (sample.kind==='region'&&(!sample.region||(slot.regionHistory?.[sample.region]??0)<dayAt(Math.max(0,sample.at-1))))))))return false;
   if (!validRegionState(slot)) return false;
   if (!validFrontier(slot.frontier, slot.time, validAddress, slot.gear.map((gear) => gear.id), slot.followers)) return false;
+  if (slot.frontier.formulas&&Object.keys(slot.frontier.formulas).length&&(slot.character.calling!=='scholar'||!(slot.journey?.combatResearch?.insight?.length)))return false;
   if (slot.frontier.offhand !== null) {
     const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
     const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);

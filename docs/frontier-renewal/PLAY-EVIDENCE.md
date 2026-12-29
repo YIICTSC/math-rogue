@@ -52,3 +52,8 @@
 - [定期納入](views/wave22-civic/civic-order-ready-390.jpg)・[通常新規からの実納入](views/wave22-civic/manager-delivered-1200x850.jpg)：町の繰り返し仕事。
 - [装備整備](views/wave22-gear-service/gear-service-quote-390.jpg)：実素材と効果、同乱数実戦reducer比較（通常新規の全実戦の撮影とは区別）。
 - [浮島養鶏](views/one-block-henhouse-feeding-1200x850.jpg)・[卵の料理](views/one-block-henhouse-cooking-390x844.jpg)：有料の給餌/給水→時間→卵→保存食。
+
+## 第二十三弾の追加実画面（担当試験、親統合確認中）
+- [珊瑚礁の全体](views/reef-overview-high-1200.jpg)・[満潮時の息予備](views/reef-air-reserve-568.jpg)・[海底採集](views/reef-fish-1200.jpg)；実潮汐、呼吸の足場、危険のない帰路。
+- [部屋の設計図プレビュー](views/blueprint-preview-1200.jpg)・[複製施工](views/blueprint-confirmed-390.jpg)；実資材と床・壁・窓・扉・屋根、家具の無償複製なし。
+- [浮島の新規](views/one-block-lifecycle-start-1200x850.jpg)・[14日までの実進捗](views/one-block-lifecycle-journal-1200x850.jpg)；262DOM操作、98採取、4回保存復帰。

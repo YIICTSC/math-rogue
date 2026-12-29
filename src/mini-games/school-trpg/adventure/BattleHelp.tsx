@@ -1,3 +1,5 @@
+import {formulaReady,SPELL_FORMULAS} from './spellFormula';
+import {LIQUIDS} from './frontierContent';
 import React from 'react';
 import { BookOpen, Compass, Crosshair, Shield, Sparkles, Swords } from 'lucide-react';
 import { CALLINGS, FOES, WEAPONS, type Text } from './content';
@@ -210,6 +212,8 @@ export function BattleTechniqueMenu({
                 ? null
                 : s.focus < technique.cost
                   ? (['集中が足りない', 'Not enough Focus', 'しゅうちゅうが たりない'] as Text)
+                  : special?.unlock?.kind==='formula'&&!formulaReady(s,special.unlock.id)
+                    ? (['調合液が足りない','Not enough reagent','ちょうごうえきが たりない'] as Text)
                   : special?.needsKnown && !foe?.known
                     ? ([
                         '先に弱点を調べる',
@@ -229,6 +233,7 @@ export function BattleTechniqueMenu({
                   <div>
                     <h4>{t(technique.name)}</h4>
                     <p>{t(technique.hint)}</p>
+                    {special?.unlock?.kind==='formula'&&<p data-formula-reagent={special.unlock.id}>{t(LIQUIDS[SPELL_FORMULAS[special.unlock.id].liquid].name)} 1 · {t(['所持','Stock','しょじ'])} {s.frontier.liquids[SPELL_FORMULAS[special.unlock.id].liquid]}</p>}
                     {special?.calling===s.character.calling&&<CallingPracticePanel s={s} t={t} compact />}
                     <small>
                       {range > 0 && (

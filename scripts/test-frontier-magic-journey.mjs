@@ -90,7 +90,42 @@ try {
       await read.click();const after=await save();assert(after.delve?.encounter?.enemies[i].known);assert(after.delve.encounter.research.studied.includes(i));await waitTurn();await shot('magic-study');if(!study){study=true;await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),after);await page.locator('.sa-delve[data-mode="tactical"]').waitFor();}continue;
     }
     if(battle.enemies[i].known&&await seal.isEnabled()){
-      await shot('magic-spell-ready');await seal.click();castCount++;const after=await save();if(!after.delve?.encounter||after.delve.encounter.enemies[i].hp<battle.enemies[i].hp){spell=true;assert(after.focus<=before.focus-1);const effect=page.locator('[data-battle-art="arcane"][data-hit-foe="'+i+'"]');await effect.waitFor({state:'attached'});assert.notEqual(await effect.getAttribute('data-outcome'),'miss');assert((await effect.locator('strong').innerText()).startsWith('−'));await page.waitForTimeout(110);await shot('magic-cast');}continue;
+      await shot('magic-spell-ready');
+      // The cue is intentionally short-lived. Capture the real inserted DOM in
+      // the browser before clicking, instead of racing three independent
+      // Playwright RPCs against its normal unmount timer.
+      await page.evaluate(target=>{
+        window.magicCastObservation?.stop();
+        const selector='[data-battle-art="arcane"][data-hit-foe="'+target+'"]';
+        const prior=new Set(document.querySelectorAll(selector)),records=[];
+        const scan=()=>{
+          for(const el of document.querySelectorAll(selector)){
+            if(prior.has(el))continue;
+            const damage=el.querySelector('strong'),landing=el.querySelector('.sa-strike-landing');
+            if(!damage||!landing||!el.isConnected)continue;
+            const rect=damage.getBoundingClientRect(),css=getComputedStyle(damage);
+            const rendered=rect.width>0&&rect.height>0&&css.visibility!=='hidden'&&css.display!=='none';
+            const record={outcome:el.getAttribute('data-outcome'),text:damage.innerText,rendered,
+              target:el.getAttribute('data-hit-foe'),art:el.getAttribute('data-battle-art')};
+            if(!records.some(r=>r.outcome===record.outcome&&r.text===record.text&&r.rendered===record.rendered))records.push(record);
+          }
+        };
+        const observer=new MutationObserver(scan);
+        observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
+        let frame=0;const track=()=>{scan();frame=requestAnimationFrame(track);};frame=requestAnimationFrame(track);
+        window.magicCastObservation={records,stop:()=>{observer.disconnect();cancelAnimationFrame(frame);}};
+      },i);
+      await seal.click();castCount++;
+      const after=await save();
+      if(!after.delve?.encounter||after.delve.encounter.enemies[i].hp<battle.enemies[i].hp){
+        spell=true;assert(after.focus<=before.focus-1);
+        await page.waitForFunction(()=>window.magicCastObservation?.records.some(r=>r.rendered));
+        const records=await page.evaluate(()=>window.magicCastObservation.records);
+        assert(records.some(r=>r.rendered&&r.art==='arcane'&&r.target===String(i)&&r.outcome==='hit'&&/^−[1-9]\d*$/.test(r.text)),JSON.stringify(records));
+        await shot('magic-cast');
+      }
+      await page.evaluate(()=>window.magicCastObservation.stop());
+      continue;
     }
     if(before.focus<3&&await guard.isEnabled()){await guard.click();continue;}
     const tiles=await page.locator('.sa-tactical-grid [data-step="true"]:enabled').evaluateAll(items=>items.map(x=>({id:Number(x.dataset.tile),risk:!!x.dataset.stepRisk})));const foe=battle.tactics.cells[i];tiles.sort((a,b)=>Number(a.risk)-Number(b.risk)||dist(a.id,foe)-dist(b.id,foe));

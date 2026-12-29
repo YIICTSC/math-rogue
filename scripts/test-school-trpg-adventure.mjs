@@ -839,7 +839,10 @@ try {
   assert.deepEqual(save.loadAdventures(), [manual]);
   assert(save.deleteAdventure(manual.id));
 
-  assert.equal(Object.keys(TECHNIQUES).length, 31);
+  const legacyTechniqueIds = ['sabreSweep','knifeFeint','wandPulse','hammerDrive','pikeShove','bowPin','staffChain','vanguardBash','scoutMark','scholarSeal','envoyDistract','artisanSpark','medicAid','courierShoulder','bardRally','riposte','command','breach','secondWind','frostLattice','cometfall','whirlwind','shadowStrike','prismBolt','faultLine','galePike','splitArrow','stormCircle','kilnBurst','archiveRay','tideWard'];
+  assert.deepEqual(Object.keys(TECHNIQUES).sort(), [...legacyTechniqueIds,'brineGlyph','resinGlyph'].sort(), 'all 31 legacy techniques plus the two earned formulas');
+  assert.deepEqual(TECHNIQUES.brineGlyph.unlock, {kind:'formula',id:'brineGlyph'});
+  assert.deepEqual(TECHNIQUES.resinGlyph.unlock, {kind:'formula',id:'resinGlyph'});
   const effectHashes = await Promise.all(BATTLE_ART.map(async (name) => {
     const image = await readFile('public/sprites/school-adventure/combat/' + name + '.webp');
     assert.equal(image.subarray(8, 12).toString(), 'WEBP', name);

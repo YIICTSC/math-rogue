@@ -1,17 +1,22 @@
 {
   "countMethod": "Counts are distinct registered runtime IDs/source files, not dimensions, recolors, generated combinations, or completed 1000-art target. Categories include decor/fixtures as well as furniture.",
   "registeredDecor": {
-    "ids": 120,
-    "distinctPngFiles": 120,
-    "distinctSourceHashes": 120,
+    "ids": 138,
+    "distinctPngFiles": 138,
+    "distinctSourceHashes": 138,
     "byUse": {
-      "living": 16,
-      "work": 23,
-      "display": 16,
-      "garden": 28,
-      "outdoor": 24,
-      "facility": 13
+      "living": 18,
+      "work": 28,
+      "display": 18,
+      "garden": 30,
+      "outdoor": 30,
+      "facility": 14
     }
+  },
+  "wallDecor": {
+    "ids": 7,
+    "reusedSourceArt": 6,
+    "newOriginalArtwork": 1
   },
   "characterAndCreature": {
     "residentRoleDesigns": 6,
@@ -25,9 +30,10 @@
   "geography": {
     "biomes": 6,
     "subregionRules": 4,
-    "independentExpeditionRegions": 7,
+    "independentExpeditionRegions": 10,
     "terrainRuleTypes": 10,
     "roomUseTypes": 8,
+    "buildingMaterialTypes": 8,
     "travelRoutes": 24
   },
   "usableContent": {
@@ -43,7 +49,7 @@
     "deviceMods": 3,
     "liquidTypes": 6,
     "relicTypes": 6,
-    "islandFixtureTypes": 13,
+    "islandFixtureTypes": 14,
     "callings": 8,
     "origins": 4
   }

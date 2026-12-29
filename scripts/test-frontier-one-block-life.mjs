@@ -212,8 +212,16 @@ try{
  await pc.mouse.move(center.x,center.y);await pc.mouse.down();await pc.mouse.move(center.x-45,center.y+25,{steps:5});await pc.mouse.up();
  await pc.waitForFunction(old=>document.querySelector('[data-ob-map]').getAttribute('viewBox')!==old,wheeled,{timeout:5000});
  const panned=await map.getAttribute('viewBox');
- await map.focus();await pc.keyboard.press('ArrowRight');
- await pc.waitForFunction(old=>document.querySelector('[data-ob-map]').getAttribute('viewBox')!==old,panned,{timeout:5000});
+ await map.focus();
+ // Plain arrows move on the focused map; Shift+Arrow pans the camera explicitly.
+ const player=await saved(pc);
+ const available=pc.locator('[data-ob-move]:enabled').first();
+ const heading=(Number(await available.getAttribute('data-ob-move'))+1)%4;
+ await pc.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][heading]);
+ await pc.waitForFunction(({key,previous})=>JSON.parse(localStorage.getItem(key)).player!==previous,{key:KEY,previous:player.player});
+ const priorPan=await map.getAttribute('viewBox');
+ await pc.keyboard.press('Shift+ArrowRight');
+ await pc.waitForFunction(old=>document.querySelector('[data-ob-map]').getAttribute('viewBox')!==old,priorPan,{timeout:5000});
  assert.equal(await pc.locator('[data-one-block]').getAttribute('data-ob-count'),'32');
  console.log('One Block desktop wheel, mouse drag and keyboard camera controls');
  await pc.close();

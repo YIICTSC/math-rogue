@@ -1,9 +1,11 @@
 // One civic investment per town, funded by the player after the local cooperative opens.
 // Benefits are applied to real market quotes, never to vendor sale income.
-import {GOODS,type Good,type Goods,type ResidentRole,type Text} from './content'
+import {validTourism,type TourismRecord} from './townTourism'
+import {BIOMES,GOODS,type Good,type Goods,type ResidentRole,type Text} from './content'
+import {applyCivicService,validCivicService,type CivicServiceId,type CivicServiceRecord} from './civicService'
 import {coopOpen,type CommunityCoopRecord} from './communityCoop'
 import {advance,awardExperience,note,spendGoods,type Adventure} from './state'
-import {addressKey,dayAt,residentsAt,residentRoutine,type Address,type Resident} from './world'
+import {addressKey,atOffset,dayAt,hash,residentsAt,residentRoutine,sameAddress,townAt,type Address,type Resident} from './world'
 type Stage={role:ResidentRole;name:Text;gold:number;goods:Partial<Goods>}
 type Project={name:Text;description:Text;benefit:readonly Good[];stages:readonly Stage[];steward:ResidentRole}
 export const PUBLIC_PROJECTS = {
@@ -31,7 +33,7 @@ export const PUBLIC_PROJECTS = {
 export type PublicProjectId=keyof typeof PUBLIC_PROJECTS
 export const PUBLIC_PROJECT_IDS=Object.keys(PUBLIC_PROJECTS) as PublicProjectId[]
 export const PUBLIC_SUPPLY_SAVING=2
-export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number}}
+export type PublicProjectRecord={kind:PublicProjectId;stages:Array<{at:number;resident:string}>;openedAt?:number;order?:{lastAt:number;fulfilled:number};relief?:CivicReliefRecord;service?:CivicServiceRecord;tourism?:TourismRecord}
 type SupplyOrder={title:Text;goods:Partial<Goods>}
 export const PUBLIC_ORDERS:Record<PublicProjectId,readonly [SupplyOrder,SupplyOrder]>={
  pantry:[
@@ -62,8 +64,55 @@ export function publicOrderView(s:Adventure,resident:Resident,kind:PublicProject
  return {record,plan,current,next,fulfilled,availableDay,ready,pay,premium,buy,sell,xp:ORDER_XP,local,trusted,routine,affordable,
   canDeliver:!s.delve&&local&&trusted&&resident.role===plan.steward&&routine.working&&ready&&affordable}
 }
-export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open'|'deliver';revision:number}
+export type PublicProjectAction={type:'public-project';id:string;kind:PublicProjectId;operation:'fund'|'open'|'deliver'|'relief-load'|'relief-receive'|'service-install'|'service-renew';revision:number;origin?:string;service?:CivicServiceId}
 const spec=(kind:PublicProjectId):Project=>PUBLIC_PROJECTS[kind]
+// Inter-town civic relief: a municipal project sends sealed supplies to a nearby
+// unlike region. No money is received until the actual road leg and handover.
+export type CivicReliefRecord={loadedAt:number;direction:number;defeats:number;arrivedAt?:number;deliveredAt?:number}
+const RELIEF_INTERVAL=7,RELIEF_WINDOW=48,RELIEF_DAYS=2,RELIEF_XP=4
+export function civicReliefPlan(origin:Address,kind:PublicProjectId,day:number){
+ const local=BIOMES[townAt(origin).biome].local
+ const good:Good=kind==='pantry'?(local==='fish'?'fish':'grain'):(local==='ore'?'ore':local==='thread'?'thread':'timber')
+ const choices=[0,1,2,3].map(direction=>({direction,destination:atOffset(origin,direction)})).filter(({destination})=>Number.isSafeInteger(destination.x)&&Number.isSafeInteger(destination.y)&&townAt(destination).biome!==townAt(origin).biome&&BIOMES[townAt(destination).biome].local!==good)
+ if(!choices.length)return null
+ const route=choices[hash(addressKey(origin)+'/civic-relief/'+Math.floor((day-1)/RELIEF_INTERVAL))%choices.length]
+ return {...route,good,pay:GOODS[good].price*2+3,xp:RELIEF_XP}
+}
+function reliefRecords(s:Adventure){
+ return Object.entries(s.communityCoops??{}).flatMap(([key,row])=>{
+  const origin=s.knownTowns[key],project=row.publicProject,record=project?.relief
+  if(!origin||!project||!record)return []
+  const plan=civicReliefPlan(origin,project.kind,dayAt(record.loadedAt))
+  return plan?[{key,origin,project,record,plan}]:[]
+ })
+}
+const activeRelief=(s:Adventure,r:CivicReliefRecord)=>r.deliveredAt===undefined&&s.time<=r.loadedAt+RELIEF_WINDOW&&s.defeats===r.defeats&&s.fallenAt===null
+export function currentCivicRelief(s:Adventure){return reliefRecords(s).find(row=>activeRelief(s,row.record))}
+export function civicReliefOffer(s:Adventure,resident:Resident,kind:PublicProjectId){
+ const record=publicProject(s),relief=record?.relief,day=dayAt(s.time)
+ const compatible=record?.kind===kind&&record.openedAt!==undefined
+ const nextDay=compatible?relief?dayAt(relief.loadedAt)+RELIEF_INTERVAL:dayAt(record.openedAt!)+1:null
+ const plan=civicReliefPlan(s.location,kind,Math.max(day,nextDay??day))
+ const routine=residentRoutine(resident,s.time),local=residentsAt(s.location).some(r=>r.id===resident.id)&&!s.followers.includes(resident.id)
+ const trusted=(s.friends[resident.id]?.trust??0)>=2
+ const busy=Boolean(currentCivicRelief(s))
+ const affordable=!!plan&&s.goods[plan.good]>=2
+ return {plan,nextDay,relief,busy,local,trusted,routine,affordable,canLoad:!s.delve&&s.fallenAt===null&&!!plan&&nextDay!==null&&day>=nextDay&&!busy&&compatible&&local&&trusted&&resident.role===spec(kind).steward&&routine.working&&affordable}
+}
+export function civicReliefHandover(s:Adventure,resident:Resident){
+ const active=currentCivicRelief(s),here=!!active&&sameAddress(active.plan.destination,s.location)
+ const local=residentsAt(s.location).some(r=>r.id===resident.id)&&!s.followers.includes(resident.id)
+ return {active,here,canReceive:!!active&&here&&active.record.arrivedAt!==undefined&&s.time>=active.record.arrivedAt&&s.time+1<=active.record.loadedAt+RELIEF_WINDOW&&!s.delve&&local&&resident.role==='broker'&&residentRoutine(resident,s.time).working}
+}
+export function markCivicReliefRoad(s:Adventure,from:Address,to:Address){
+ const active=currentCivicRelief(s)
+ if(active&&active.record.arrivedAt===undefined&&sameAddress(from,active.origin)&&sameAddress(to,active.plan.destination))active.record.arrivedAt=s.time
+}
+export function civicReliefStock(s:Adventure,good?:Good){
+ return reliefRecords(s).filter(({plan,record})=>record.deliveredAt!==undefined&&s.time>=record.deliveredAt&&dayAt(s.time)<dayAt(record.deliveredAt)+RELIEF_DAYS&&sameAddress(s.location,plan.destination)&&(!good||plan.good===good))
+}
+export const publicReliefSaving=(s:Adventure,good:Good,buy:number,sell:number)=>civicReliefStock(s,good).length?Math.max(0,Math.min(1,buy-sell-1,buy-2)):0
+
 export const publicProject=(s:Adventure)=>s.communityCoops?.[addressKey(s.location)]?.publicProject
 /** Actual savings are capped to preserve the vendor's existing sell price and no same-day arbitrage. */
 export function publicSupplySaving(s:Adventure,good:Good,normalBuy:number,normalSell:number){
@@ -90,6 +139,24 @@ export function applyPublicProject(s:Adventure,a:PublicProjectAction,quote:Quote
  if(a.revision!==s.revision||!Object.hasOwn(PUBLIC_PROJECTS,a.kind)||s.delve)return false
  const resident=residentsAt(s.location).find(r=>r.id===a.id)
  if(!resident)return false
+ if(a.operation==='service-install'||a.operation==='service-renew')return a.service!==undefined&&applyCivicService(s,a.kind,a.service,a.operation,resident)
+ if(a.operation==='relief-load'){
+  const v=civicReliefOffer(s,resident,a.kind),project=publicProject(s)
+  if(!v.canLoad||!v.plan||!project||!spendGoods(s,{[v.plan.good]:2}))return false
+  project.relief={loadedAt:s.time,direction:v.plan.direction,defeats:s.defeats}
+  advance(s,1)
+  const target=townAt(v.plan.destination).name
+  note(s,['地域互助便を積み込んだ。'+target[0]+'へ48時間以内に届けよう。','Loaded the civic relief consignment. Deliver to '+target[1]+' within 48 hours.','ちいき ごじょびんを つみこんだ。'+(target[2]??target[0])+'へ 48じかん いないに とどけよう。'],'good')
+  return true
+ }
+ if(a.operation==='relief-receive'){
+  const v=civicReliefHandover(s,resident),active=v.active
+  if(!v.canReceive||!active||active.key!==a.origin||active.project.kind!==a.kind)return false
+  active.record.deliveredAt=s.time
+  s.gold+=active.plan.pay;awardExperience(s,active.plan.xp);advance(s,1)
+  note(s,['地域互助便を完納。'+active.plan.pay+' G。受入町の対象物資は2日間安くなる。','Civic relief received. '+active.plan.pay+' G. The receiving market has two days of supply relief.','ちいき ごじょびんを とどけた。'+active.plan.pay+' G。うけいれの まちは 2にちかん ぶっしが やすくなる。'],'good')
+  return true
+ }
  if(a.operation==='deliver'){
   const v=publicOrderView(s,resident,a.kind,quote)
   if(!v.canDeliver||!v.record||v.record.kind!==a.kind||!spendGoods(s,v.current.goods))return false
@@ -116,7 +183,7 @@ export function applyPublicProject(s:Adventure,a:PublicProjectAction,quote:Quote
  }
  return false
 }
-export function validPublicProject(value:unknown,coop:CommunityCoopRecord,address:Address,time:number){
+export function validPublicProject(value:unknown,coop:CommunityCoopRecord,address:Address,time:number,known?:Record<string,Address>){
  if(value===undefined)return true
  if(!coopOpen(coop)||!value||typeof value!=='object'||Array.isArray(value))return false
  const r=value as PublicProjectRecord
@@ -130,10 +197,25 @@ export function validPublicProject(value:unknown,coop:CommunityCoopRecord,addres
   const person=people.find(p=>p.id===row.resident)
   if(!person||person.role!==plan.stages[i].role||!residentRoutine(person,row.at).working)return false
  }
- if(r.openedAt===undefined)return r.order===undefined
+ if(r.openedAt===undefined)return r.order===undefined&&r.relief===undefined&&r.service===undefined&&r.tourism===undefined
  const steward=people.find(p=>p.role===plan.steward)!
  if(!(r.stages.length===plan.stages.length&&validAt(r.openedAt)&&dayAt(r.openedAt)>dayAt(r.stages.at(-1)!.at)&&residentRoutine(steward,r.openedAt).present&&!residentRoutine(steward,r.openedAt).working))return false
- if(r.order===undefined)return true
- const o=r.order
- return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>k==='lastAt'||k==='fulfilled')&&validAt(o.lastAt)&&residentRoutine(steward,o.lastAt).working&&Number.isSafeInteger(o.fulfilled)&&o.fulfilled>=1&&dayAt(o.lastAt)>=dayAt(r.openedAt)+1+(o.fulfilled-1)*ORDER_INTERVAL
+ if(!validCivicService(r.service,address,r.openedAt,time)||!validTourism(r.tourism,address,r.openedAt,time))return false
+ if(r.order!==undefined){
+  const o=r.order
+  if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).every(k=>k==='lastAt'||k==='fulfilled')||!validAt(o.lastAt)||!residentRoutine(steward,o.lastAt).working||!Number.isSafeInteger(o.fulfilled)||o.fulfilled<1||dayAt(o.lastAt)<dayAt(r.openedAt)+1+(o.fulfilled-1)*ORDER_INTERVAL)return false
+ }
+ if(r.relief!==undefined){
+  const f=r.relief
+  if(!f||typeof f!=='object'||Array.isArray(f)||!Object.keys(f).every(k=>['loadedAt','direction','defeats','arrivedAt','deliveredAt'].includes(k))||!validAt(f.loadedAt)||f.loadedAt>=time||dayAt(f.loadedAt)<=dayAt(r.openedAt)||!residentRoutine(steward,f.loadedAt).working||!Number.isSafeInteger(f.defeats)||f.defeats<0)return false
+  const plan=civicReliefPlan(address,r.kind,dayAt(f.loadedAt))
+  if(!plan||plan.direction!==f.direction)return false
+  if(f.arrivedAt!==undefined&&(!validAt(f.arrivedAt)||f.arrivedAt<f.loadedAt+2||f.arrivedAt>f.loadedAt+RELIEF_WINDOW||known&&!Object.hasOwn(known,addressKey(plan.destination))))return false
+  if(f.deliveredAt!==undefined){
+   if(f.arrivedAt===undefined||!validAt(f.deliveredAt)||f.deliveredAt<f.arrivedAt||f.deliveredAt+1>time||f.deliveredAt+1>f.loadedAt+RELIEF_WINDOW)return false
+   const receiver=residentsAt(plan.destination).find(p=>p.role==='broker')!
+   if(!residentRoutine(receiver,f.deliveredAt).working)return false
+  }
+ }
+ return true
 }

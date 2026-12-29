@@ -1,6 +1,6 @@
 import {validFurnitureOffsets} from './furnitureOffset';
 import {GOOD_IDS} from './content';
-import {validPlot,validTerrain,validWater,validWalls,validRoomSettings} from './plot';
+import {validPlot,validTerrain,validWater,validWalls,validWallDecor,validRoomSettings} from './plot';
 import type {Action,Adventure,Garden} from './state';
 import {addressKey} from './world';
 
@@ -9,26 +9,26 @@ import {addressKey} from './world';
 const LIMIT=20;
 const MATERIALS=['timber','ore','relic'] as const;
 type Material=typeof MATERIALS[number];
-type Layers=Pick<Garden,'plot'|'terrain'|'water'|'walls'|'roomSettings'|'furnitureOffsets'>;
+type Layers=Pick<Garden,'plot'|'terrain'|'water'|'walls'|'wallDecor'|'roomSettings'|'furnitureOffsets'>;
 type Snapshot={layers:Layers;materials:Record<Material,number>;context:string};
-type EditAction=Extract<Action,{type:'yard-wall-perimeter'|'yard-floor-area'|'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'|'yard-finish'|'yard-offset'}>;
+type EditAction=Extract<Action,{type:'yard-wall-decor'|'yard-room-blueprint'|'yard-wall-perimeter'|'yard-floor-area'|'plot'|'terrain'|'water'|'edge-wall'|'yard-room'|'yard-move'|'yard-finish'|'yard-offset'}>;
 type EditKind=EditAction['type'];
 type Entry={kind:EditKind;before:Snapshot;after:Snapshot};
 type History={id:string;address:string;revision:number;entries:Entry[];cursor:number};
 const histories=new WeakMap<Adventure,History>();
 
 function isEdit(action:Action):action is EditAction{
- return action.type==='yard-wall-perimeter'||action.type==='yard-floor-area'||action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move'||action.type==='yard-finish'||action.type==='yard-offset';
+ return action.type==='yard-wall-decor'||action.type==='yard-room-blueprint'||action.type==='yard-wall-perimeter'||action.type==='yard-floor-area'||action.type==='plot'||action.type==='terrain'||action.type==='water'||action.type==='edge-wall'||action.type==='yard-room'||action.type==='yard-move'||action.type==='yard-finish'||action.type==='yard-offset';
 }
 function validLayers(layers:Layers){
- return validPlot(layers.plot)&&validTerrain(layers.terrain,layers.plot)&&validWater(layers.water,layers.plot)&&validWalls(layers.walls,layers)&&validRoomSettings(layers.roomSettings,layers)&&validFurnitureOffsets(layers.furnitureOffsets,layers.plot);
+ return validPlot(layers.plot)&&validTerrain(layers.terrain,layers.plot)&&validWater(layers.water,layers.plot)&&validWalls(layers.walls,layers)&&validWallDecor(layers.wallDecor,layers)&&validRoomSettings(layers.roomSettings,layers)&&validFurnitureOffsets(layers.furnitureOffsets,layers.plot);
 }
 function capture(s:Adventure):Snapshot|null{
  if(s.fallenAt!==null||s.delve||s.surfaceTrip||s.landmarkTrail)return null;
  const location=addressKey(s.location),home=s.workshop[location];
  if(!home)return null;
- const {plot,terrain,water,walls,roomSettings,furnitureOffsets,...uneditable}=home;
- const layers={plot,terrain,water,walls,roomSettings,furnitureOffsets};
+ const {plot,terrain,water,walls,wallDecor,roomSettings,furnitureOffsets,...uneditable}=home;
+ const layers={plot,terrain,water,walls,wallDecor,roomSettings,furnitureOffsets};
  if(!validLayers(layers))return null;
  const materials={timber:s.goods.timber,ore:s.goods.ore,relic:s.goods.relic};
  if(MATERIALS.some(g=>!Number.isSafeInteger(materials[g])||materials[g]<0))return null;
@@ -62,6 +62,7 @@ function assignLayers(home:Garden,layers:Layers){
  if(layers.terrain===undefined)delete home.terrain;else home.terrain=structuredClone(layers.terrain);
  if(layers.water===undefined)delete home.water;else home.water=structuredClone(layers.water);
  if(layers.walls===undefined)delete home.walls;else home.walls=structuredClone(layers.walls);
+ if(layers.wallDecor===undefined)delete home.wallDecor;else home.wallDecor=structuredClone(layers.wallDecor);
  if(layers.furnitureOffsets===undefined)delete home.furnitureOffsets;else home.furnitureOffsets=structuredClone(layers.furnitureOffsets);
  if(layers.roomSettings===undefined)delete home.roomSettings;else home.roomSettings=structuredClone(layers.roomSettings);
 }

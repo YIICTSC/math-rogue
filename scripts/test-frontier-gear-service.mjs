@@ -10,7 +10,7 @@ import {CombatProtection} from './CombatProtection';
 import {startAdventure,defaultCharacter,armor,maxHp,maxFocus,equipped} from './state';
 import {adventureTransition as play} from './engine';
 import {saveAdventure,loadAdventures} from './save';
-import {serviceMaterials,serviceFee,servicedWeaponDamage,servicedCoatDamage,servicedFocusCost} from './gearService';
+import {serviceMaterials,serviceFee,servicedWeaponDamage,servicedCoatDamage,servicedFocusCost,serviceOutcomesForRevision,validServiceOutcome} from './gearService';
 import {dailySurface} from './outdoor';
 import {FOES} from './content';
 import {addressKey} from './world';
@@ -43,6 +43,9 @@ window.model=()=>{
  check(servicedWeaponDamage(b,5,5)===5&&equipped(b,'weapon').serviced,'overkill preserves');
  check(servicedCoatDamage(b,1)===1&&equipped(b,'coat').serviced,'minimum preserves');
  check(servicedFocusCost(b,1)===1&&equipped(b,'charm').serviced,'cheap preserves');
+ const one=structuredClone(b);check(servicedWeaponDamage(one,4,5)===5&&one.journal[0].serviceOutcome.amount===1,'exact capped outgoing bonus');
+ const oneCoat=structuredClone(b);oneCoat.hp=4;check(servicedCoatDamage(oneCoat,5)===3&&oneCoat.journal[0].serviceOutcome.amount===1,'exact HP saved vs lethal excess');
+ check(validServiceOutcome(undefined)&&validServiceOutcome({slot:'coat',amount:2})&&validServiceOutcome({slot:'charm',amount:1})&&!validServiceOutcome({slot:'charm',amount:2})&&!validServiceOutcome({slot:'weapon',amount:0})&&!validServiceOutcome({slot:'other',amount:1})&&!validServiceOutcome({slot:'coat',amount:1,extra:1}),'strict optional receipt validation');
  const trial=structuredClone(b);
  check(servicedWeaponDamage(trial,4,90)===6&&!equipped(trial,'weapon').serviced&&servicedWeaponDamage(trial,4,90)===4,'weapon one use');
  check(servicedCoatDamage(trial,8)===6&&!equipped(trial,'coat').serviced&&servicedCoatDamage(trial,8)===8,'coat one use');
@@ -66,7 +69,9 @@ window.model=()=>{
    check(base.hp+2===result.hp,'real incoming damage reduction');
    check(base.delve.encounter.enemies[0].hp-result.delve.encounter.enemies[0].hp===2,'real outgoing damage addition');
    check(result.focus===base.focus+1,'real focus return');
-   check(!equipped(result,'weapon').serviced&&!equipped(result,'charm').serviced,'consumed three charges');combatProof=true;
+   check(!equipped(result,'weapon').serviced&&!equipped(result,'charm').serviced,'consumed three charges');
+   const receipts=serviceOutcomesForRevision(result);check(receipts.length===3&&receipts.find(v=>v.slot==='coat').amount===2&&receipts.find(v=>v.slot==='weapon').amount===2&&receipts.find(v=>v.slot==='charm').amount===1,'precise current action receipts');
+   check(!serviceOutcomesForRevision({...result,revision:result.revision+1}).length,'no stale receipt');combatProof=true;
   }
  }
  check(combatProof,'actual reducer combat proof');return true;

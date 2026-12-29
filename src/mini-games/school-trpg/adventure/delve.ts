@@ -1,3 +1,4 @@
+import {spendFormula} from './spellFormula';
 import {
   BIOMES,
   FOES,
@@ -903,9 +904,10 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
   const move = action.move;
   const floor = battle.tactics ? currentFloor(s) : undefined;
   if (!canCombatMove(s, move, action.target, floor)) return false;
+  const technique = techniqueFor(move);
+  if(technique?.unlock?.kind==='formula'&&!spendFormula(s,technique.unlock.id))return false;
   s.focus -= servicedFocusCost(s,COMBAT_MOVES[move].cost);
   let hit = 0;
-  const technique = techniqueFor(move);
   if (move === 'guard') {
     battle.guard = true;
     battle.combo = Math.min(4, battle.combo + 1);

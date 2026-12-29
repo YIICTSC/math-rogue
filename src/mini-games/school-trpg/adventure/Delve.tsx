@@ -1,3 +1,4 @@
+import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
 import {CombatProtection} from './CombatProtection';
@@ -497,36 +498,7 @@ export default function DelveView({
     const target = destination(direction);
     if (target >= 0) send({ type:'move', direction:'forward', target });
   };
-  useEffect(() => {
-    if (battle || blocked) return;
-    const keys: Record<string, DelveMove> = {
-      arrowup: 'forward',
-      w: 'forward',
-      arrowdown: 'backward',
-      s: 'backward',
-      arrowleft: 'left',
-      a: 'left',
-      arrowright: 'right',
-      d: 'right',
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.metaKey ||
-        event.ctrlKey ||
-        (event.target instanceof HTMLElement &&
-          event.target.closest('input, textarea, select, [contenteditable]'))
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (!Object.hasOwn(keys, key)) return;
-      event.preventDefault();
-      move(keys[key]);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [battle, blocked, send, quarter, floor, d.cell, retreat]);
+  useFieldKeys(!battle&&!blocked,dir=>move((['forward','right','backward','left'] as DelveMove[])[dir]));
   const town = townAt(s.location);
   const biome = BIOMES[town.biome];
   const condition = ruinCondition(s.location, d.floor);

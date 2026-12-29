@@ -65,18 +65,24 @@ export function applyCommunityCoop(s:Adventure,action:CoopAction):boolean{
  if(!wasOpen&&coopOpen(record))note(s,['町の互助施設が開いた。休憩中の住民と互助券を使える。','The town’s mutual-aid facilities are open. Exchange vouchers with residents on a break.','まちの ごじょしせつが ひらいた。きゅうけいちゅうの じゅうみんと ごじょけんを つかえる。'],'good')
  return true
 }
-export function validCommunityCoops(value:unknown,known:Record<string,Address>,time:number){
+export function validCommunityCoops(value:unknown,known:Record<string,Address>,time:number,defeats?:number){
  if(value===undefined)return true
  if(!value||typeof value!=='object'||Array.isArray(value))return false
  const maxDay=dayAt(time)
  const int=(n:unknown,min:number,max:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max
+ let carrying=0
  return Object.entries(value).every(([key,row])=>{
   const address=Object.hasOwn(known,key)?known[key]:undefined
   if(!address||addressKey(address)!==key||!row||typeof row!=='object'||Array.isArray(row))return false
   const r=row as CommunityCoopRecord,people=new Set(residentsAt(address).map(p=>p.id))
+  const relief=r.publicProject?.relief
+  if(relief&&defeats!==undefined){
+   if(!int(relief.defeats,0,defeats))return false
+   if(relief.defeats===defeats&&relief.deliveredAt===undefined&&time<=relief.loadedAt+48&&++carrying>1)return false
+  }
   return int(r.days,1,maxDay)&&int(r.lastSupport,r.days,maxDay)&&Array.isArray(r.members)&&r.members.length>=1&&r.members.length<=Math.min(r.days,people.size)&&new Set(r.members).size===r.members.length&&r.members.every(id=>people.has(id))
    &&int(r.issued,1,r.days)&&int(r.redeemed,0,Math.floor(r.issued/COOP_COST))&&int(coopCredits(r),0,COOP_CAP)
    &&(r.redeemed===0?r.lastRedeem===undefined:coopOpen(r)&&int(r.lastRedeem!,1,maxDay))
-   &&validPublicProject(r.publicProject,r,address,time)
+   &&validPublicProject(r.publicProject,r,address,time,known)
  })
 }

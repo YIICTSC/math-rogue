@@ -1,10 +1,10 @@
 import React from 'react';
 import { equipped,type Adventure } from './state';
-import {SERVICE_NAME,SERVICE_EFFECT} from './gearService';
+import {SERVICE_NAME,SERVICE_EFFECT,serviceOutcomesForRevision} from './gearService';
 import type { Local } from './ui';
 import type { Text } from './content';
 import { fieldCondition } from './frontierState';
-import { Shield, AlertTriangle } from 'lucide-react';
+import { Shield, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 /** Only effects that the existing engine will actually use, never a predicted buff. */
 export function CombatProtection({s,t}:{s:Adventure;t:Local}) {
@@ -18,10 +18,13 @@ export function CombatProtection({s,t}:{s:Adventure;t:Local}) {
  const slots=['weapon','coat','charm'] as const;
  const serviceShort:Record<(typeof slots)[number],Text>={weapon:['与ダメ+2','DMG +2','ダメージ+2'],coat:['被ダメ−2','DMG −2','ひダメージ−2'],charm:['集中+1','Focus +1','しゅうちゅう+1']};
  for(const slot of slots)if(equipped(s,slot)?.serviced)entries.push({id:'service-'+slot,name:SERVICE_NAME[slot],short:serviceShort[slot],benefit:SERVICE_EFFECT[slot]});
- if(!entries.length)return null;
+ const used=serviceOutcomesForRevision(s);
+ const usedLabel=(slot:(typeof slots)[number],amount:number)=>slot==='weapon'?t(['与ダメ','DMG','ダメージ'])+' +'+amount:slot==='coat'?t(['被ダメ','DMG','うける ダメージ'])+' −'+amount:t(['集中','Focus','しゅうちゅう'])+' +'+amount;
+ if(!entries.length&&!used.length)return null;
  return <div className="sa-combat-protection" aria-label={t(['防御と危険状態','Protection and hazards','ぼうぎょと きけん'])}>
  {entries.map(e=><span key={e.id} data-combat-protection={e.id} data-danger={e.hazard||undefined} title={t(e.benefit)} aria-label={t(e.name)+' · '+t(e.benefit)+(e.duration!==undefined?' · '+e.duration+' '+t(['時間','hours','じかん']):'')}>
  {e.hazard?<AlertTriangle size={12}/>:<Shield size={12}/>}<b>{t(e.name)}</b><small>{t(e.short)}</small>{e.duration!==undefined&&<small>{e.duration}{t(['h','h','h'])}</small>}
  </span>)}
+ {used.map(({slot,amount},i)=><span key={slot+i} data-service-used={slot} data-service-amount={amount} style={{background:"#59492b",color:"#f9e5a9",borderColor:"#bba067"}} aria-label={t(SERVICE_NAME[slot])+" · "+t(["使用済み","Used","つかった"])+" · "+usedLabel(slot,amount)}><CheckCircle2 size={12}/><b>{t(SERVICE_NAME[slot])} {t(["使用","Used","つかった"])}</b><small>{usedLabel(slot,amount)}</small></span>)}
  </div>;
 }

@@ -105,7 +105,7 @@ ok(status(s).undo===0&&status(s).redo===20&&undo(s)===s&&s.goods.timber===100,'h
 s=fresh();for(const [cell,direction] of [[12,-5],[13,-5],[12,-1],[13,1],[12,5],[13,5]])confirm({type:'edge-wall',cell,direction,operation:'place',material:2});
 const room=roomKey(yardRooms(current())[0]);ok(room==='12-13','stable exact room footprint');
 const setting={type:'yard-room',room,name:'空の 工房',purpose:'workshop',roof:3};
-ok(play(s,{...setting,room:'99'})===s&&play(s,{...setting,name:'x'.repeat(25)})===s&&play(s,{...setting,roof:4})===s&&play(s,{...setting,purpose:'other'})===s,'invalid room settings rejected');
+ok(play(s,{...setting,room:'99'})===s&&play(s,{...setting,name:'x'.repeat(25)})===s&&play(s,{...setting,roof:8})===s&&play(s,{...setting,purpose:'other'})===s,'invalid room settings rejected');
 confirm(setting);
 ok(current().roomSettings[room].name==='空の 工房'&&validRoomSettings(current().roomSettings,current())&&status(s).undoKind==='yard-room','room setting saved and tracked');
 ok(!validRoomSettings({'99':current().roomSettings[room]},current()),'stale room ID rejected');

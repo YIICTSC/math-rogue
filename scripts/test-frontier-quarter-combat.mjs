@@ -138,9 +138,14 @@ try{
     if(manual){
       const step=board.locator('button[data-step]').first();
       const next=Number(await step.getAttribute('data-tile'));
-      await step.tap();
+      const heading=[-9,1,9,-1].indexOf(next-current.cell);
+      assert(heading>=0,'step is cardinal');
+      const pad=p.locator('[data-tactical-move="'+heading+'"]');
+      assert(await pad.isEnabled(),'tactical cross enables legal step');
+      if(width===1200)await p.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][heading]);
+      else await pad.tap();
       const moved=await p.evaluate(()=>window.combatState());
-      assert.equal(moved.cell,next,'projected tile tap moves to correct native cell');
+      assert.equal(moved.cell,next,'compass input moves to correct native cell');
       assert.equal(moved.turn,current.turn+1);
       await p.evaluate(()=>window.restore());
       await p.waitForFunction(n=>window.combatState().cell===n,next);

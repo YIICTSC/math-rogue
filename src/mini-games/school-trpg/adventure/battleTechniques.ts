@@ -1,3 +1,5 @@
+import {formulaLearned,formulaReady} from './spellFormula';
+import {SPELL_FORMULAS,type FormulaId} from './spellFormulaContent';
 import type { BattleArt } from './battleFeedback';
 import { ADVANCED_TECHNIQUES } from './advancedTechniques';
 import {
@@ -39,7 +41,8 @@ export type Maneuver =
 
 export type TechniqueUnlock =
   | { kind: 'victories' | 'level' | 'mastery'; value: number }
-  | { kind: 'equipment'; item: Masterwork };
+  | { kind: 'equipment'; item: Masterwork }
+  | { kind: 'formula'; id: FormulaId };
 
 export type Technique = {
   name: Text;
@@ -292,7 +295,11 @@ const STARTING_TECHNIQUES = {
   },
 } satisfies Record<string, Technique>;
 
-export const TECHNIQUES = { ...STARTING_TECHNIQUES, ...ADVANCED_TECHNIQUES };
+const FORMULA_TECHNIQUES={
+  brineGlyph:{name:SPELL_FORMULAS.brineGlyph.name,short:['潮刻','Brine mark','しおとき'],hint:SPELL_FORMULAS.brineGlyph.hint,calling:'scholar',unlock:{kind:'formula',id:'brineGlyph'},cost:2,range:3,art:'arcane',needsKnown:true,attack:{stat:'insight',style:'arcane',power:1},effects:['mark']},
+  resinGlyph:{name:SPELL_FORMULAS.resinGlyph.name,short:['樹結','Resin bind','じゅけつ'],hint:SPELL_FORMULAS.resinGlyph.hint,calling:'scholar',unlock:{kind:'formula',id:'resinGlyph'},cost:2,range:3,art:'snare',needsKnown:true,effects:['pin']},
+} satisfies Record<FormulaId,Technique>;
+export const TECHNIQUES = { ...STARTING_TECHNIQUES, ...ADVANCED_TECHNIQUES, ...FORMULA_TECHNIQUES };
 export type TechniqueId = keyof typeof TECHNIQUES;
 export const TECHNIQUE_IDS = Object.keys(TECHNIQUES) as TechniqueId[];
 
@@ -321,6 +328,8 @@ export function meetsTechniqueUnlock(s: Adventure, tech: Technique) {
       return s.counters.combats >= unlock.value;
     case 'mastery':
       return Boolean(tech.weapon && weaponRank(s, tech.weapon) >= unlock.value);
+    case 'formula':
+      return formulaLearned(s,unlock.id);
     case 'equipment':
       return equipped(s, MASTERWORKS[unlock.item].slot)?.masterwork === unlock.item;
   }
@@ -350,6 +359,7 @@ export function techniqueReady(s: Adventure, move: TechniqueId, target: number) 
       s.focus >= tech.cost &&
       techniqueFits(s, tech) &&
       meetsTechniqueUnlock(s, tech) &&
+      (tech.unlock?.kind!=='formula'||formulaReady(s,tech.unlock.id)) &&
       (move !== 'command' ||
         (battle.allies ?? s.followers.map((id) => ({ id, hp: 1 }))).some(
           (member) => member.hp > 0 && s.frontier.orders[member.id] !== 'hold',

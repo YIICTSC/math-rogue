@@ -2,17 +2,21 @@ import React from 'react';
 
 // Original procedural materials: one small repeat pattern per finish, projected onto each
 // face. No bitmap is required for terrain, floors, blocks, stairs or walls.
-export type QuarterMaterial='timber'|'stone'|'brick'|'celadon'|'grass'|'soil';
+export type QuarterMaterial='timber'|'stone'|'brick'|'celadon'|'plaster'|'slate'|'bamboo'|'mosaic'|'grass'|'soil';
 type Face='top'|'left'|'right';
 const palette:Record<QuarterMaterial,readonly [string,string,string,string]> = {
  timber:['#a88459','#765837','#c39b67','#987246'],
  stone:['#929b8e','#626b66','#bbc2ad','#889385'],
  brick:['#a96955','#744e43','#c88669','#955946'],
  celadon:['#699e8c','#427569','#a1bca0','#598d7a'],
+ plaster:['#d3c8ad','#aaa18c','#f5e7cd','#c0b69c'],
+ slate:['#536f92','#344966','#9db3c9','#667f9e'],
+ bamboo:['#9aaf59','#5d793f','#d5d995','#7d9a4b'],
+ mosaic:['#bb8b63','#705846','#e3c5a0','#925b48'],
  grass:['#63834e','#48613d','#8eaa64','#557646'],
  soil:['#827052','#5a4938','#a18c67','#74624b'],
 };
-export const quarterFinishes:readonly QuarterMaterial[]=['timber','stone','brick','celadon'];
+export const quarterFinishes:readonly QuarterMaterial[]=['timber','stone','brick','celadon','plaster','slate','bamboo','mosaic'];
 const transforms:Record<Face,string> = {
  top:'matrix(1 .5 -1 .5 0 -20)',
  left:'matrix(1 .5 0 1 -40 0)',
@@ -61,6 +65,32 @@ function Grain({m}:{m:QuarterMaterial}){
    <path d="M2 2h16v16H2zM22 2h16v16H22zM2 22h16v16H2zM22 22h16v16H22z" stroke={light} strokeWidth=".85" fill="none"/>
    <path d="M5 5h9L5 14zm20 0h9l-9 9zM5 25h9l-9 9zm20 0h9l-9 9z" fill={light} opacity=".24"/>
    <path d="M12 13h4m16 16h4M8 31h3m18-17h4" stroke={shadow} opacity=".4" fill="none"/>
+  </>:m==='plaster'?<>
+   {/* Trowelled mineral layers, thin seams and irregular mottled aggregate. */}
+   <path d="M0 1q9 2 17 0t23 0M0 20q11-2 20 0t20 0M8 0v20M30 20v20" fill="none" stroke={shadow} strokeWidth=".75" opacity=".65"/>
+   <path d="M3 7q4-4 10-2l4 3-5 2-7 1zm17 7 8-3 8 3-4 3-9 1zM0 28l8-4 8 2-4 4-10 1zm24 9-4-6 7-3 10 4-2 4z" fill={mid} opacity=".53"/>
+   <path d="M3 4l7-1m10 5 8-2m2 18 7 1M9 33l7-2M2 38l4-1m26-15h3" stroke={light} strokeWidth="1.4" strokeLinecap="round"/>
+   <path d="M5 15h1m12 8h2m9-17h1m-10 27h2m16-10h1" stroke={shadow} opacity=".8" strokeWidth="1"/>
+  </>:m==='slate'?<>
+   {/* Offset slate slabs with chipped strata, not the older rectangular stone. */}
+   <path d="M0 0H40M0 13H40M0 27H40M12 0l-2 6 2 7m20-13-2 7 1 6M0 13l2 7-2 7m20-14 2 8-2 6m-8 0-2 6 2 7m20-13-2 8 2 5" stroke={shadow} strokeWidth="1.2" fill="none"/>
+   <path d="M1 2h9m5 1 13-1m6 1h5M3 15l14 1m6 0h15M1 29h9m4 1h16m3-1h6" stroke={light} strokeWidth=".8" opacity=".85" fill="none"/>
+   <path d="M2 6l5 1 2 2m8-4 7 2 4 1m7-2 4 3M4 21l7-2 6 2m9 1 9-2M4 32l5 3m7-3 8 3 4-2m6 4h4" stroke={mid} strokeWidth="2" strokeLinecap="round" fill="none"/>
+  </>:m==='bamboo'?<>
+   {/* Cylindrical reeds and staggered raised fibrous nodes. */}
+   <path d="M0 0V40M8 0V40M16 0V40M24 0V40M32 0V40" stroke={shadow} strokeWidth="1.3"/>
+   <path d="M2 0V40M10 0V40M18 0V40M26 0V40M34 0V40" stroke={light} strokeWidth="1.15" opacity=".85"/>
+   <path d="M6 0V40M14 0V40M22 0V40M30 0V40M38 0V40" stroke={mid} strokeWidth="1.7"/>
+   <path d="M0 8q4 1 8 0m0 14q4 1 8 0m0-15q4 2 8 0m0 19q4 2 8 0m0-9q4 1 8 0M0 30q4 1 8 0m8 4q4 1 8 0" stroke={shadow} strokeWidth="2" fill="none"/>
+   <path d="M0 6q4 1 8 0m0 14q4 1 8 0m0-15q4 2 8 0m0 19q4 2 8 0m0-9q4 1 8 0M0 28q4 1 8 0m8 4q4 1 8 0" stroke={light} strokeWidth=".8" fill="none"/>
+  </>:m==='mosaic'?<>
+   {/* Tile-work with octagonal clay panels and alternating inset lozenges. */}
+   {[0,20].flatMap(x=>[0,20].map(y=><g key={x+':'+y} transform={`translate(${x} ${y})`}>
+    <path d="M5 1h10l4 4v10l-4 4H5l-4-4V5z" fill={mid} stroke={shadow} strokeWidth=".9"/>
+    <path d="M5 3h10l2 2v10l-2 2H5l-2-2V5z" fill="none" stroke={light} strokeWidth=".85"/>
+    <path d="M10 4l6 6-6 6-6-6z" fill={base} stroke={shadow} strokeWidth=".65"/><path d="M10 6l4 4-4 4-4-4z" fill={light} opacity=".72"/>
+   </g>))}
+   <path d="M0 0l4 0-4 4zm20 0 4 0-4 4zm0 20 4-4 4 4-4 4zM0 20l4-4 4 4-4 4z" fill={shadow}/>
   </>:<>
    {/* Seamless little pigment patches and tuft/pebble flecks, never random per render. */}
    <path d="M1 4h5v3H1zM14 0h4v4h-4zM29 4h8v3h-8zM9 14h6v4H9zM23 15h7v4h-7zM1 25h7v4H1zM14 31h7v5h-7zM31 26h8v5h-8zM30 38h6v2h-6z" fill={mid}/>
@@ -84,9 +114,13 @@ export function QuarterMaterialDefs({prefix}:{prefix:string}){
   width="40" height="40" patternTransform={transforms.top}><WaterGrain depth={depth}/></pattern>)}
  {quarterFinishes.map(m=><pattern key={roofId(prefix,m)} id={roofId(prefix,m)} patternUnits="userSpaceOnUse"
   width="40" height="40" patternTransform={transforms.top}>
+  {['plaster','slate','bamboo','mosaic'].includes(m)?<>
+    <Grain m={m}/><rect width="40" height="40" fill={palette[m][1]} opacity=".14"/>
+  </>:<>
   <rect width="40" height="40" fill={palette[m][1]}/>
   <path d="M0 1H40 M0 11H40 M0 21H40 M0 31H40 M5 1V11 M25 1V11 M15 11V21 M35 11V21 M5 21V31 M25 21V31 M15 31V40 M35 31V40" stroke={palette[m][0]} strokeWidth="1.1" fill="none"/>
   <path d="M1 8H4 M7 8H23 M27 8H39 M1 18H13 M17 18H33 M37 18H39 M1 28H4 M7 28H23 M27 28H39 M1 38H13 M17 38H33 M37 38H39" stroke={palette[m][2]} opacity=".62" strokeWidth=".85" fill="none"/>
+  </>}
  </pattern>)}
  </defs>;
 }

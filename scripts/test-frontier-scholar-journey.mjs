@@ -132,9 +132,9 @@ try {
   await click('Return to town');assert.equal((await save()).regionExpedition,undefined);
   await click('Map');await page.locator('[data-region-open]').click();
   await page.locator('dialog[open] .sa-region-departure').waitFor();
-  // The real map menu has two independent destinations in a coastal town;
+  // The real map menu has three independent destinations in a coastal town;
   // select wetland, wait for tide, move and return through the ordinary game.
-  assert.equal(await page.locator('dialog[open] .sa-region-departure [data-region]').count(),2);
+  assert.deepEqual(await page.locator('dialog[open] .sa-region-departure [data-region]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-region'))),['desert','wetland','reef']);
   await page.locator('dialog[open] .sa-region-departure [data-region="wetland"] button').click();
   await page.locator('.sa-region-view[data-region="wetland"]').waitFor();
   const wetStart=await save();assert.equal(wetStart.regionExpedition.kind,'wetland');

@@ -1,3 +1,4 @@
+import {validFormulas,type FormulaRecord} from './spellFormula';
 import { BIOMES, type Biome, type Stat, type Text } from './content';
 import {
   BLEND_BASES,
@@ -71,6 +72,7 @@ export type Frontier = {
   sockets: Partial<Record<Socket, number>>;
   nextDevice: number;
   liquids: Record<Liquid, number>;
+  formulas?: FormulaRecord;
   recipe: FieldMeal | null;
   sites: Record<string, SiteRecord>;
   rumors: Record<string, Address>;
@@ -280,6 +282,7 @@ export function validFrontier(
     !keysOf(f.conditions, CONDITIONS, (value) => integer(value, 0, time + 72)) ||
     !keysOf(f.injuries, BODY_ZONES, (value) => integer(value, 0, time + 48)) ||
     !keysOf(f.chapters, BIOMES, (value) => value === true) ||
+    (f.formulas!==undefined&&!validFormulas(f.formulas)) ||
     !f.liquids ||
     !LIQUID_IDS.every((id) => integer(f.liquids[id], 0, 18)) ||
     LIQUID_IDS.reduce((sum, id) => sum + f.liquids[id], 0) > 18 ||

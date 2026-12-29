@@ -1,4 +1,6 @@
-import {applyPublicProject,publicSupplySaving} from './publicWorks';
+import {applyTownTourism} from './townTourism';
+import {CIVIC_SERVICES,civicServiceSaving,useCivicService} from './civicService';
+import {applyPublicProject,markCivicReliefRoad,publicReliefSaving,publicSupplySaving} from './publicWorks';
 import {applyCommunityCoop} from './communityCoop';
 import {earnLifePractice,lifePracticeMastered,LIFE_PRACTICE} from './lifePractice';
 import {adjustFurnitureOffset} from './furnitureOffset';
@@ -13,7 +15,7 @@ import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cro
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
+import {editWallDecor,stampRoomBlueprint,buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, buildImprovement, fabricate, hasImprovement } from './building';
@@ -113,7 +115,10 @@ export const ACTIVITIES: Record<LifeActivity, { name: Text; stat: Stat; hours: n
 };
 export const localBoon = (s: Adventure): Boon | undefined =>
   s.townTales[addressKey(s.location)]?.boon;
-export const INN_MEAL_PRICE = 5;
+export const INN_MEAL_PRICE = CIVIC_SERVICES.meal.base;
+export const INN_REST_PRICE=CIVIC_SERVICES.lodging.base;
+export const innMealPrice=(s:Adventure)=>INN_MEAL_PRICE-civicServiceSaving(s,'meal');
+export const innRestPrice=(s:Adventure)=>INN_REST_PRICE-civicServiceSaving(s,'lodging');
 export const activityHours = (s: Adventure, base: number) => base + Math.min(2, missedMeals(s));
 export const ownDwelling = (s: Adventure) => s.workshop[addressKey(s.location)];
 export const homePrice = (s: Adventure) => 45 + BIOMES[townAt(s.location).biome].risk * 7;
@@ -142,11 +147,13 @@ function marketQuote(s: Adventure, good: Good) {
     Number(favor >= 3) - Number(favor >= 7) + Number(favor <= -3));
   const sell = Math.max(1, Math.min(buy - 1, Math.floor(base * 0.57)));
   const saving = publicSupplySaving(s,good,buy,sell);
-  return {buy:buy-saving,sell,saving};
+  const reliefSaving=publicReliefSaving(s,good,buy-saving,sell);
+  return {buy:buy-saving-reliefSaving,sell,saving,reliefSaving};
 }
 
 export const marketPrice = (s:Adventure,good:Good,sell:boolean)=>sell?marketQuote(s,good).sell:marketQuote(s,good).buy;
 export const marketPublicSaving = (s:Adventure,good:Good)=>marketQuote(s,good).saving;
+export const marketReliefSaving = (s:Adventure,good:Good)=>marketQuote(s,good).reliefSaving;
 
 const supplyOrders:Record<keyof typeof BIOMES,[Good,Text]>={
  academy:['grain',['学園食堂','Campus canteen','がくえんしょくどう']],
@@ -1093,7 +1100,9 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       if(sheltered)note(s,['休憩所で記した道をたどった。','You follow the road marked at the shelter.'],'good');
       consumeFieldRecipe(s, 'road');
       const poorVisibility = s.frontier.rules.weather && isNight(s.time) && weatherIndexAt(to, s.time) === 1 && !fieldSkill(s, 'wayfinding')&&!sheltered;
-      arrive(s, to, time, roadBetween(s.location, to).material);
+      const from=s.location;
+      arrive(s, to, time, roadBetween(from, to).material);
+      markCivicReliefRoad(s,from,to);
       if (poorVisibility && s.hp > 0) {
         s.frontier.conditions.lost = s.time + 6;
         note(s, ['夜の雨で目印を見失った。方角を確かめられる。', 'The rain hides the landmarks. You can reorient yourself.'], 'risk');
@@ -1127,16 +1136,19 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'life':
       return life(s, action.activity);
-    case 'inn-meal':
-      if (s.gold < INN_MEAL_PRICE || !canEat(s)) return false;
-      s.gold -= INN_MEAL_PRICE;
+    case 'inn-meal': {
+      const price=innMealPrice(s);
+      if ((action.quote!==undefined&&action.quote!==price)||s.gold < price || !canEat(s)) return false;
+      s.gold -= price;
+      useCivicService(s,'meal');
       eatMeal(s, true);
       advance(s, 1);
       return true;
+    }
     case 'rest': {
-      const rest = action.rest;
-      if ((rest === 'home' && !ownDwelling(s)) || (rest === 'inn' && s.gold < 7)) return false;
-      if (rest === 'inn') s.gold -= 7;
+      const rest = action.rest,innPrice=innRestPrice(s);
+      if ((action.quote!==undefined&&(rest!=='inn'||action.quote!==innPrice))||(rest === 'home' && !ownDwelling(s)) || (rest === 'inn' && s.gold < innPrice)) return false;
+      if (rest === 'inn'){s.gold -= innPrice;useCivicService(s,'lodging');}
       if (rest !== 'bench') {
         advance(s, 8);
         s.frontier.hydration = s.time;
@@ -1244,6 +1256,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return careCreature(s,action);
     case 'community-coop':
       return applyCommunityCoop(s,action);
+    case 'town-tourism':
+      return applyTownTourism(s,action,marketPrice);
     case 'public-project':
       return applyPublicProject(s,action,marketPrice);
     case 'resident-wish':
@@ -1291,6 +1305,14 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     case 'terrain': {
       const home=ownDwelling(s);
       return Boolean(home && editTerrain(home,action.cell,action.radius,action.mode));
+    }
+    case 'yard-wall-decor': {
+      const home=ownDwelling(s);
+      return Boolean(home&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&action.revision===s.revision&&editWallDecor(home,s.goods,action.cell,action.direction,action.art));
+    }
+    case 'yard-room-blueprint': {
+      const home=ownDwelling(s);
+      return Boolean(home&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.shelterTrail&&action.revision===s.revision&&stampRoomBlueprint(home,s.goods,action.source,action.target));
     }
     case 'yard-wall-perimeter': {
       const home=ownDwelling(s);

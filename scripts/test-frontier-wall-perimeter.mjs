@@ -34,7 +34,7 @@ check(canWalk(home().plot,5,6,home().terrain,home().water,home().walls)&&!canWal
 rejected(a,'stale');rejected(action(12,6),'already enclosed');
 run({type:'yard-undo',revision:s.revision});check(snap()===before,'one undo exact');
 run({type:'yard-redo',revision:s.revision});check(snap()===after,'one redo exact');
-rejected(action(0,25),'out of bounds');rejected(action(0,12,4),'bad material');
+rejected(action(0,25),'out of bounds');rejected(action(0,12,8),'bad material');
 s=fresh();s.goods.timber=1;rejected(action(6,12),'not enough materials');
 s=fresh();run({type:'terrain',cell:6,radius:0,mode:'raise'});check(wallPerimeterPreview(home(),s.goods,6,12,0).blocked.length>0,'raised boundary');rejected(action(6,12),'atomic blocked edge');
 s=fresh();run({type:'water',cell:6,radius:0,mode:'fill'});rejected(action(6,12),'water boundary');

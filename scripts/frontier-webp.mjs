@@ -97,3 +97,18 @@ const catalogTmp=catalogProofPath+'.'+process.pid+'.tmp';
 await writeFile(catalogTmp,JSON.stringify(catalogProof));await rename(catalogTmp,catalogProofPath);
 assert.ok(previewAfter<previewBefore*.25,'catalog previews should reduce total atlas bytes by at least 75%');
 console.log('Frontier catalog preview',new Set(props.map(p=>p.file)).size,previewBefore,previewAfter,'verified',previewVerified,'sha-reused',previewReused);
+
+// Portrait wall artwork is a projected, small surface, not a four-facing atlas.
+// Keep its full ImageGen original; deliver only a deterministic reduced texture.
+const wallSource=root+'codex/wall/cx-000081.png',wallTarget=root+'codex/webp/wall/cx-000081.webp';
+const wallPng=await readFile(wallSource);
+const wallRaw=await sharp(wallPng).resize(288,384,{fit:'fill',kernel:'lanczos3'}).ensureAlpha().raw().toBuffer();
+const wallEncoded=await sharp(wallRaw,{raw:{width:288,height:384,channels:4}}).webp({lossless:true,effort:3}).toBuffer();
+const wallDecoded=await sharp(wallEncoded).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+assert.equal(wallDecoded.info.width,288);assert.equal(wallDecoded.info.height,384);
+assert(wallRaw.equals(wallDecoded.data),'wall artwork resized pixel mismatch');
+assert(wallEncoded.length<wallPng.length*.45,'wall texture must be substantially smaller than the full source');
+await mkdir(dirname(wallTarget),{recursive:true});
+const oldWall=await readFile(wallTarget).catch(()=>null);
+if(!oldWall||!wallEncoded.equals(oldWall))await writeFile(wallTarget,wallEncoded);
+console.log('Frontier flat wall texture',wallPng.length,wallEncoded.length,sha(wallPng),sha(wallEncoded));

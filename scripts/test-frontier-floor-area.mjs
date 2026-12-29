@@ -30,7 +30,7 @@ rejected(a,'stale revision');
 run({type:'yard-undo',revision:s.revision});check(snap()===before,'one undo');
 run({type:'yard-redo',revision:s.revision});check(snap()===after,'one redo');
 rejected(action(0,12),'overlapping floor');
-rejected(action(-1,12),'bad coordinate');rejected(action(0,25),'out of bounds');rejected(action(0,12,4),'invalid material');
+rejected(action(-1,12),'bad coordinate');rejected(action(0,25),'out of bounds');rejected(action(0,12,8),'invalid material');
 s=fresh();delete s.workshop[addressKey(s.location)];check(play(s,action(0,6))===s,'no owned dwelling');
 s=fresh();s.goods.timber=3;rejected(action(0,6),'material underflow');
 s=fresh();run({type:'terrain',cell:6,radius:0,mode:'raise'});rejected(action(0,12),'uneven');

@@ -1,3 +1,4 @@
+import {researchFormula,type FormulaId} from './spellFormula';
 import { BIOME_IDS, GOODS, type Good } from './content';
 import { borrowedCreature } from './fieldTactics';
 import { changeStanding, FACTIONS, residentFaction, standing } from './factions';
@@ -89,6 +90,7 @@ export type FieldOperation =
   | { kind: 'well' }
   | { kind: 'treat' | 'survey' | 'construct' | 'checkpoint' | 'reorient' }
   | { kind: 'mix'; a: Liquid; b: Liquid }
+  | { kind: 'formula'; id: FormulaId }
   | { kind: 'pour'; id: Liquid; cell: number }
   | { kind: 'cook'; id: LabMeal }
   | { kind: 'blend'; base: BlendBase; spice: BlendSpice }
@@ -583,6 +585,7 @@ export function applyField(s: Adventure, operation: FieldOperation): boolean {
       item.charge = Math.min(item.charge, deviceCapacity(item));
       return true;
     }
+    case 'formula': return researchFormula(s,operation.id);
     case 'drink':
     case 'draw':
     case 'fill':

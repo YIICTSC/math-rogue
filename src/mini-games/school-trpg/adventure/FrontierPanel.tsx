@@ -1,3 +1,5 @@
+import {FurniturePreview} from './FurnitureCatalog';
+import {canResearchFormula,FORMULA_IDS,formulaEligible,formulaLearned,formulaProof,SPELL_FORMULAS} from './spellFormula';
 import React, { useState } from 'react';
 import { BookOpen, Compass, Droplets, Hammer, MapPin, Sparkles } from 'lucide-react';
 import { BIOME_IDS, BIOMES, GOODS, GOOD_IDS, STATS, type Good, type Text } from './content';
@@ -709,6 +711,20 @@ export function FieldSupplies({
             {t(['調合する', 'Mix liquids', 'ちょうごうする'])}
           </button>
         </div>
+      )}
+      {!d&&!s.surfaceTrip&&!s.regionExpedition&&formulaEligible(s)&&(
+        <details className="sa-field-detail" data-spell-formulas>
+          <summary>{t(['調合魔法の研究','Reagent spell research','ちょうごう まほうの けんきゅう'])}</summary>
+          <div data-formula-research-art style={{display:"flex",alignItems:"center",gap:8}}><span style={{width:56,height:56,flex:"0 0 56px"}}><FurniturePreview id={20000228}/></span><p className="sa-hint">{t(['敵の弱点を観察して攻め、勝利する研究が1種必要。習得は一度だけ、使うたびに液体を消費する。','Win after studying and striking a weakness once. Research each formula once; each cast spends liquid.','てきの じゃくてんを しらべて こうげきし、かつ。けんきゅうは いちど、まほうの たびに えきたいを つかう。'])} · {formulaProof(s)?'1/1':'0/1'}</p></div>
+          {FORMULA_IDS.map(id=>{const f=SPELL_FORMULAS[id],learned=formulaLearned(s,id);return <section key={id} className="sa-panel" data-formula={id}>
+            <h3>{t(f.name)} {learned?'✓':''}</h3>
+            <p>{t(f.hint)}</p>
+            <small style={{display:"block",marginBlock:4}}>{t(['術の消費','Per cast','まほうの しょうひ'])}: {t(LIQUIDS[f.liquid].name)} 1 ({s.frontier.liquids[f.liquid]}) · {t(['集中','Focus','しゅうちゅう'])} 2</small>
+            {!learned&&<><small style={{display:"block",marginBlock:4}}>{t(['研究費','Experiment','けんきゅうひ'])}: {t(LIQUIDS[f.liquid].name)} 1 ({s.frontier.liquids[f.liquid]}) · {t(GOODS[f.material].name)} 1 ({s.goods[f.material]}) · {t(['ひらめき','Inspiration','ひらめき'])} 1 ({s.inspiration}) · 2h</small>
+              <button type="button" data-research-formula={id} disabled={!canResearchFormula(s,id)} onClick={()=>command(send,{kind:'formula',id})}>{t(['実験で習得','Research formula','じっけんで おぼえる'])}</button></>}
+            {learned&&<small data-formula-learned>{t(['習得済み：戦闘の技一覧から選択','Learned: choose from battle techniques','おぼえた：せんとうの わざから えらぶ'])}</small>}
+          </section>;})}
+        </details>
       )}
       {active && (
         <p className="sa-gold">

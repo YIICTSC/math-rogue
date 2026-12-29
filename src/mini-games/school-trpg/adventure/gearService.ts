@@ -36,22 +36,36 @@ export function serviceGear(s:Adventure,id:string,revision:number){
  note(s,[SERVICE_NAME[gear.slot][0]+'を終えた。次の有効な戦闘効果を準備。',SERVICE_NAME[gear.slot][1]+' completed. One combat benefit ready.',SERVICE_NAME[gear.slot][2]+'を おえた。つぎの せんとうに そなえた。'],'good');
  return true;
 }
-function spendService(s:Adventure,slot:Slot,message:Text){
+function spendService(s:Adventure,slot:Slot,amount:number,message:Text){
  const gear=equipped(s,slot);
  if(!gear?.serviced)return false;
  delete gear.serviced;
  note(s,message,'good');
+ // An ordinary journal entry persists through saves; the battle HUD can
+ // distinguish this real consumed charge from generic damage or recovery.
+ s.journal[0].serviceOutcome={slot,amount};
  return true;
 }
 export function servicedWeaponDamage(s:Adventure,damage:number,enemyHp:number){
- if(enemyHp<=damage)return damage;
- return spendService(s,'weapon',['手入れした武器が有効打を強めた！','The tuned weapon strengthens the hit!','ていれした ぶきが こうげきを つよめた！'])?damage+2:damage;
+ const bonus=Math.min(2,enemyHp-damage);
+ if(bonus<=0)return damage;
+ return spendService(s,'weapon',bonus,[`武器の手入れを使用：追加ダメージ＋${bonus}！`,`Weapon tuning used: +${bonus} damage!`,`ぶきの ていれを つかった：ダメージ＋${bonus}！`])?damage+bonus:damage;
 }
 export function servicedCoatDamage(s:Adventure,damage:number){
- const reduced=Math.max(1,damage-2);
- if(Math.min(s.hp,reduced)>=Math.min(s.hp,damage))return damage;
- return spendService(s,'coat',['補修した外套が衝撃を和らげた！','The mended coat softens the impact!','ほしゅうした がいとうが しょうげきを やわらげた！'])?reduced:damage;
+ const reduced=Math.max(1,damage-2),saved=Math.min(s.hp,damage)-Math.min(s.hp,reduced);
+ if(saved<=0)return damage;
+ return spendService(s,'coat',saved,[`外套の補修を使用：被ダメージ−${saved}！`,`Coat mending used: −${saved} incoming damage!`,`がいとうの ほしゅうを つかった：うける ダメージ−${saved}！`])?reduced:damage;
 }
 export function servicedFocusCost(s:Adventure,cost:number){
- return cost>=2&&spendService(s,'charm',['清めた護符で集中1を取り戻した。','The cleansed charm returns 1 Focus.','きよめた ごふで しゅうちゅう1を もどした。'])?cost-1:cost;
+ return cost>=2&&spendService(s,'charm',1,['護符の清めを使用：集中＋1。','Charm cleansing used: +1 Focus.','ごふの きよめを つかった：しゅうちゅう＋1。'])?cost-1:cost;
+}
+export function validServiceOutcome(value:unknown){
+ if(value===undefined)return true;
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ const v=value as {slot?:Slot;amount?:number};
+ return Object.keys(v).length===2&&(v.slot==='weapon'||v.slot==='coat'||v.slot==='charm')&&
+  (v.amount===1||v.amount===2&&v.slot!=='charm');
+}
+export function serviceOutcomesForRevision(s:Adventure){
+ return s.journal.filter(j=>j.serviceOutcome&&j.eventId?.startsWith(s.revision+':')).map(j=>j.serviceOutcome!);
 }

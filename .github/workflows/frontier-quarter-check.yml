@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, combat, town-and-world]
+        suite: [building, island, combat, town-and-world, town-world-systems, town-world-journeys]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -115,6 +115,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-wall-perimeter.mjs"
           node scripts/test-frontier-wall-perimeter.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-room-blueprint.mjs"
+          node scripts/test-frontier-room-blueprint.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-yard-hen-art.mjs"
           node scripts/test-frontier-yard-hen-art.mjs
@@ -188,6 +191,24 @@ jobs:
           echo "::group::node scripts/test-frontier-cx-underforest-decor.mjs"
           node scripts/test-frontier-cx-underforest-decor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-reef-decor.mjs"
+          node scripts/test-frontier-cx-reef-decor.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-aqueduct-decor.mjs"
+          node scripts/test-frontier-cx-aqueduct-decor.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-building-materials.mjs"
+          node scripts/test-frontier-building-materials.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-cx-museum-decor.mjs"
+          node scripts/test-frontier-cx-museum-decor.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-runtime-art-packs.mjs"
+          node scripts/test-frontier-runtime-art-packs.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-wall-decor.mjs"
+          node scripts/test-frontier-wall-decor.mjs
+          echo "::endgroup::"
       - name: Run island regression suite
         if: matrix.suite == 'island'
         shell: bash
@@ -244,6 +265,12 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-henhouse.mjs"
           node scripts/test-frontier-one-block-henhouse.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-one-block-lifecycle.mjs"
+          node scripts/test-frontier-one-block-lifecycle.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-one-block-guesthouse.mjs"
+          node scripts/test-frontier-one-block-guesthouse.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-one-block-guide.mjs"
           node scripts/test-frontier-one-block-guide.mjs
@@ -307,6 +334,12 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-command-dock.mjs"
           node scripts/test-frontier-command-dock.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-reagent-formula.mjs"
+          node scripts/test-frontier-reagent-formula.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-reagent-journey.mjs"
+          node scripts/test-frontier-reagent-journey.mjs
           echo "::endgroup::"
       - name: Run town-and-world regression suite
         if: matrix.suite == 'town-and-world'
@@ -377,6 +410,46 @@ jobs:
           echo "::group::node scripts/test-frontier-civic-orders.mjs"
           node scripts/test-frontier-civic-orders.mjs
           echo "::endgroup::"
+
+      - name: Run town-world-systems regression suite
+        if: matrix.suite == 'town-world-systems'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
+          echo "::group::node scripts/test-frontier-civic-relief-journey.mjs"
+          node scripts/test-frontier-civic-relief-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-civic-relief-road.mjs"
+          node scripts/test-frontier-civic-relief-road.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-civic-service.mjs"
+          node scripts/test-frontier-civic-service.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-civic-service-journey.mjs"
+          node scripts/test-frontier-civic-service-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-aqueduct-journey.mjs"
+          node scripts/test-frontier-aqueduct-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-canopy-journey.mjs"
+          node scripts/test-frontier-canopy-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-canopy-season-art.mjs"
+          node scripts/test-frontier-canopy-season-art.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-specimen-model.mjs"
+          node scripts/test-frontier-specimen-model.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-specimen-journey.mjs"
+          node scripts/test-frontier-specimen-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-town-tourism.mjs"
+          node scripts/test-frontier-town-tourism.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-town-tourism-journey.mjs"
+          node scripts/test-frontier-town-tourism-journey.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-route-surveys.mjs"
           node scripts/test-frontier-route-surveys.mjs
           echo "::endgroup::"
@@ -409,6 +482,19 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-scenery.mjs"
           node scripts/test-frontier-trail-scenery.mjs
+          echo "::endgroup::"
+
+      - name: Run town-world-journeys regression suite
+        if: matrix.suite == 'town-world-journeys'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
+          echo "::group::node scripts/test-frontier-city-layout.mjs"
+          node scripts/test-frontier-city-layout.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-city-field.mjs"
+          node scripts/test-frontier-city-field.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-town-districts.mjs"
           node scripts/test-frontier-town-districts.mjs
@@ -467,6 +553,10 @@ jobs:
           echo "::group::node scripts/test-frontier-tamer-journey.mjs"
           node scripts/test-frontier-tamer-journey.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-service-journey.mjs"
+          node scripts/test-frontier-service-journey.mjs
+          echo "::endgroup::"
+
 
   check:
     if: always()

@@ -1,3 +1,4 @@
+import {exhibitSpecimen,observeMuseumSample} from './specimenMuseum';
 import { annotateJournal } from './journalRecords';
 import {applyRegion} from './expeditionRegions';
 import {applyTrailFreight,expireFreights} from './trailFreight';
@@ -32,6 +33,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'museum-exhibit': changed=exhibitSpecimen(next,action);break;
     case 'region-enter':
     case 'region-step':
     case 'region-gather':
@@ -183,6 +185,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   }
   const gathered=action.type==='ecology'&&action.choice==='harvest'?dailyEcology(state)?.resource.activity:undefined;
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
+  observeMuseumSample(state,next,action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),
   );

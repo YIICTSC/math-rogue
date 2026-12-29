@@ -108,7 +108,9 @@ export function useIslandCamera(bounds:Bounds,player:Point){
       onKeyDown(e:React.KeyboardEvent<SVGSVGElement>){
         if(e.target!==e.currentTarget)return;
         const vectors:Record<string,[number,number]>={ArrowLeft:[-48,0],ArrowRight:[48,0],ArrowUp:[0,-48],ArrowDown:[0,48]};
-        if(vectors[e.key]){e.preventDefault();pan(...vectors[e.key]);}
+        // Ordinary arrows are for walking even when the scene has keyboard focus.
+        // Shift+Arrow is the explicit camera-pan chord.
+        if(e.shiftKey&&vectors[e.key]){e.preventDefault();pan(...vectors[e.key]);}
         else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.35);}
         else if(e.key==='-'){e.preventDefault();zoom(1/1.35);}
         else if(e.key==='Home'){e.preventDefault();locate();}

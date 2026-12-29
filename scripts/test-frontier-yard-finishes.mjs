@@ -43,7 +43,7 @@ let s=fixture(),before=snap(s),edge=edgeId(12,-5,5);
 let edit=pieceFinish(s,6,0,0,2);
 ok(finishPreview(home(s),s.goods,edit.target,2).home.plot[6][0]===8&&snap(s)===before,'pure preview below furniture');
 ok(play(s,{...edit,revision:s.revision-1})===s&&play(s,pieceFinish(s,6,0,4,2))===s&&play(s,pieceFinish(s,6,1,WIDE,2))===s,'invalid revision, frame and furniture rejected');
-ok(play(s,{...edit,material:-1})===s&&play(s,{...edit,material:4})===s&&play(s,{...edit,material:0})===s,'invalid or identical material rejected');
+ok(play(s,{...edit,material:-1})===s&&play(s,{...edit,material:8})===s&&play(s,{...edit,material:0})===s,'invalid or identical material rejected');
 const old=s;s=step(s,edit);ok(home(s).plot[6][0]===8&&owner(home(s).plot,7)===6&&home(s).plot[6][1]===WIDE,'structural shape, occupied furniture preserved');
 ok(s.goods.ore===old.goods.ore-2&&s.goods.timber===old.goods.timber+1&&s.gold===old.gold&&s.time===old.time,'exact exchange');
 const finished=snap(s);s=step(s,{type:'yard-undo',revision:s.revision});ok(snap(s)===before,'exact undo');s=step(s,{type:'yard-redo',revision:s.revision});ok(snap(s)===finished,'exact redo');

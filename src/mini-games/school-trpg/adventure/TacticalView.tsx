@@ -1,3 +1,4 @@
+import {FieldPad} from './FieldPad';
 import {FoeIntentLine} from './FoeIntelView';
 import React, { useEffect, useState } from 'react';
 import { Anchor, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, LocateFixed, Activity, Sparkles, Swords, ZoomIn, ZoomOut } from 'lucide-react';
@@ -216,37 +217,12 @@ export function TacticalView({
   const pointAnchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
 
   useEffect(()=>setInspected(null),[battle.turn]);
-  useEffect(() => {
-    if (modalOpen) return;
-    const directions: Record<string, number> = {
-      arrowup: 0,
-      w: 0,
-      arrowright: 1,
-      d: 1,
-      arrowdown: 2,
-      s: 2,
-      arrowleft: 3,
-      a: 3,
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
-        (event.target instanceof HTMLElement &&
-          event.target.closest('input, select, textarea, [contenteditable]'))
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (!Object.hasOwn(directions, key)) return;
-      event.preventDefault();
-      const cell = neighbor(from, directions[key]);
-      if (canTacticalStep(s, cell, floor)) {if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });}
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [from, s, floor, send, modalOpen,mode]);
+  const canStep=(dir:number)=>!busy&&!modalOpen&&canTacticalStep(s,neighbor(from,dir),floor);
+  const moveStep=(dir:number)=>{
+    if(!canStep(dir))return;
+    const cell=neighbor(from,dir);
+    if(mode==='inspect')setInspected(cell);else send({type:'tactical-step',cell});
+  };
 
   return (
     <section
@@ -386,13 +362,18 @@ export function TacticalView({
                     : terrain
                       ? t(['通路', 'Passage', 'つうろ'])
                       : t(['未確認', 'Unseen', 'みかくにん']);
+          // A newly defeated actor can still animate even though its floor is
+          // already walkable. Keep the visual and the diamond hit target separate.
+          const corpseStep=step&&down>=0;
+          const selectStep=()=>{if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });};
           return (
+            <React.Fragment key={cell}>
             <button
               type="button"
-              key={cell}
-              tabIndex={step || ally || (unit >= 0 && !borrowed) ? 0 : -1}
-              disabled={!step && !ally && (unit < 0 || borrowed)}
-              data-tile={cell}
+              tabIndex={!corpseStep&&(step || ally || (unit >= 0 && !borrowed)) ? 0 : -1}
+              disabled={corpseStep||(!step && !ally && (unit < 0 || borrowed))}
+              aria-hidden={corpseStep||undefined}
+              data-tile={corpseStep?undefined:cell}
               data-quarter-actor={cell===hero||shown>=0||!!ally||undefined}
               data-hero={cell === hero || undefined}
               data-foe={unit >= 0 || undefined}
@@ -404,9 +385,9 @@ export function TacticalView({
               data-motion={motion >= 0 ? cue?.revision : undefined}
               data-borrowed={borrowed || undefined}
               data-fog={!terrain || undefined}
-              data-step={step || undefined}
-              data-step-risk={danger||undefined}
-              data-step-preview={inspected===cell||undefined}
+              data-step={step&&!corpseStep || undefined}
+              data-step-risk={!corpseStep&&danger||undefined}
+              data-step-preview={!corpseStep&&inspected===cell||undefined}
               data-hurt={
                 hurt >= 0 && (cell === hero || shown >= 0 || ally) ? cue?.revision : undefined
               }
@@ -415,6 +396,7 @@ export function TacticalView({
               style={
                 {
                   ...quarterCombatStyle(frame,cell,cell===hero||shown>=0||!!ally),
+                  ...(step&&!corpseStep?{zIndex:1100}:{}),
                   '--terrain': terrain ? TERRAIN[terrain].color : undefined,
                   '--hit-delay': battleCueDelay(cue, hurt) + 110 + 'ms',
                   '--movement-delay': battleCueDelay(cue, motion) + 'ms',
@@ -423,19 +405,27 @@ export function TacticalView({
               }
               onClick={() => {
                 if (unit >= 0) {select(unit);camera.lookAt();}
-                else if (step) {if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });}
+                else if (step) selectStep();
                 else if (ally) showStats(ally.id);
               }}
             >
               {mark}
               {unit>=0&&battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{unit+1}</span>}
             </button>
+            {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step
+              data-step-risk={danger||undefined} data-step-preview={inspected===cell||undefined}
+              aria-label={label+' '+coords+(terrain?' · '+t(TERRAIN[terrain].name):'')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')}
+              style={{...quarterCombatStyle(frame,cell,false),zIndex:1100}}
+              onClick={selectStep}>
+              <span className="sa-quarter-step-mark" aria-hidden="true">{danger?forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!':'◆'}{mode==='threat'&&forecast?.threat?' · '+forecast.threat:''}</span>
+            </button>}
+            </React.Fragment>
           );
         })}
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div>
+      <div className="sa-quarter-combat-caption"><FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div>
     </section>
   );
 }

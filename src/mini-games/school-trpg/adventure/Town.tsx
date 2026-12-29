@@ -1,10 +1,15 @@
-import {FieldPad,useFieldKeys} from './FieldPad';
+import {FieldPad} from './FieldPad';
 import {Continent} from './Continent';
 import {CityField} from './CityField';
+import {TourismDesk,TourismMarket,TourismWelcome} from './TownTourismPanel';
+import {tourismView} from './townTourism';
 import { creatureCareReady } from './life';
 import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
-import {marketPublicSaving} from './life';
+import CivicReliefPanel from './CivicReliefPanel';
+import CivicServicePanel from './CivicServicePanel';
+import {currentCivicRelief} from './publicWorks';
+import {marketPublicSaving,marketReliefSaving} from './life';
 import CommunityCoopPanel from './CommunityCoopPanel';
 import {RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
@@ -77,7 +82,7 @@ import {
 } from './content';
 import {
   ACTIVITIES,
-  INN_MEAL_PRICE,
+  INN_MEAL_PRICE,INN_REST_PRICE,innMealPrice,innRestPrice,
   activityHours,
   canActivity,
   canEat,
@@ -425,14 +430,14 @@ export function TownOverview({
 
 const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
 function TradeList({state:s,t,send}:PanelProps){
- return (<><FestivalPanel s={s} t={t} send={send}/><div className="sa-market">
+ return (<><FestivalPanel s={s} t={t} send={send}/><TourismMarket s={s} t={t} send={send} quote={marketPrice}/><div className="sa-market">
               {GOOD_IDS.map((good) => {
                 const buy = marketPrice(s, good, false),
-                  sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good);
+                  sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good),relief=marketReliefSaving(s,good);
                 return (
                   <div key={good} data-good={good}>
                     <span>
-                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>{saving>0&&<small className="sa-public-discount" data-public-saving={saving}> · {t(['公共事業','Public works','こうきょうじぎょう'])} −{saving} G</small>}
+                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>{saving>0&&<small className="sa-public-discount" data-public-saving={saving}> · {t(['公共事業','Public works','こうきょうじぎょう'])} −{saving} G</small>}{relief>0&&<small className="sa-public-discount" data-relief-saving={relief}> · {t(['地域互助便','Civic relief','ちいき ごじょびん'])} −{relief} G</small>}
                     </span>
                     <button
                       type="button"
@@ -532,12 +537,14 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
  </svg>;
 }
 
-type PlazaDestination='inn'|'market'|{resident:string;x:number};
+type PlazaDestination='inn'|'market'|'tourism'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
 function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;direct?:boolean}){
  const [walking,setWalking]=useState(direct);
  const [pos,setPos]=useState({x:0,y:0});
  const [shop,open]=useState<'inn'|'market'|null>(null);
+ const [tourism,showTourism]=useState(false);
+ const tour=tourismView(s);
  const [residentId,selectResident]=useState<string|null>(null);
  const [districts,viewDistricts]=useState(false);
  const [party,viewParty]=useState(false);
@@ -555,10 +562,11 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
  const visitors=[...square,...companions].sort((a,b)=>a.y-b.y);
  const elsewhere=groups.filter(g=>g.id!=='square'&&g.id!=='party');
  const finish=(to:PlazaDestination)=>{
-   if(typeof to==='string')open(to);
+   if(to==='tourism'){if(tour.here)showTourism(true);}
+   else if(typeof to==='string')open(to);
    else if(visitors.some(p=>p.resident.id===to.resident))selectResident(to.resident);
  };
- const destinationX=(to:PlazaDestination)=>typeof to==='object'?to.x:to==='market'?195:285;
+ const destinationX=(to:PlazaDestination)=>typeof to==='object'?to.x:to==='market'?195:to==='tourism'?258:285;
  const [target,seek]=useState<PlazaDestination|null>(null);
  const [stride,frame]=useState(0);
  const [walkReady,loaded]=useState(false);
@@ -606,9 +614,10 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
   <rect x={-19} y={-67} width={38} height={71} fill="transparent"/>
   {p.follower&&<circle cy={-55} r={3.5} fill="#a4e3e9" stroke="#183e3a"/>}
  </g>;
- useFieldKeys(!walking&&!shop&&!residentId&&!districts&&!party,d=>{
+ const startWalk=(d:number)=>{
    seek(null);setPos({x:[0,1,0,-1][d],y:[-1,0,1,0][d]});setWalking(true);
- });
+ };
+ if(tourism&&tour.here)return <section data-plaza="tourism" className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}><TourismWelcome s={s} t={t} send={send} close={()=>showTourism(false)}/></section>;
  if(residentId||districts||party)return <section data-plaza={residentId?'resident':party?'party':'districts'} className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}>
   <div className="sa-section-row"><strong>{town}</strong><button type="button" data-plaza-back="" onClick={()=>{selectResident(null);viewDistricts(false);viewParty(false)}}>{town}</button></div>
   <PeoplePanel key={residentId??(party?'party':'districts')} state={s} send={send} t={t} startDistricts={districts} startParty={party} initialResidentId={residentId??undefined}/>
@@ -642,6 +651,15 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
   </svg>
  </g>}
 
+ {tour.record&&<svg data-tourism-plaza-desk x={198} y={91} width={64} height={64} viewBox="0 0 1 1" overflow="hidden" pointerEvents="none">
+  <title>{t(['観光案内所','Visitor desk','かんこう あんないじょ'])}</title><image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/catalog/codex/cx-000071.webp')}/>
+ </svg>}
+ {tour.here&&<g data-tourism-plaza-group role="button" tabIndex={0} aria-label={t(['見学客','Visiting group','けんがくきゃく'])+' · '+t(tour.party.name)} style={{cursor:'pointer'}} transform="translate(246 170)" onClick={()=>approach('tourism')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approach('tourism')}}}>
+  <title>{t(tour.party.name)} · {tour.party.count}</title>
+  {Array.from({length:tour.party.count},(_,i)=><g key={i} transform={'translate('+((i-(tour.party.count-1)/2)*25)+' '+(i%2*5)+')'}><ellipse rx={13} ry={4} fill="#17322d" stroke="#ecc76a"/><QuarterResidentSvg role={(['reader','grower','smith'] as const)[i]} direction={1} carrier={52}/></g>)}
+  <rect x={-40} y={-52} width={80} height={60} fill="transparent"/>
+  <g pointerEvents="none"><rect x={-28} y={-64} width={56} height={14} rx={4} fill="#1c3731" stroke="#f0d282"/><text x={0} y={-54} textAnchor="middle" fill="#fce3a4" fontSize={9}>{tour.party.count} {t(['人','guests','にん'])}</text></g>
+ </g>}
  {visitors.filter(p=>p.y<=241-Math.abs(x-240)/2).map(drawResident)}
  <svg pointerEvents="none" data-walker={x} x={x-45} y={151-Math.abs(x-240)/2} width={90} height={90} overflow="hidden" viewBox={`${facing%2} ${Math.floor(facing/2)} 1 1`}>
  <image opacity={target&&walkReady?0:1} width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/>
@@ -651,7 +669,9 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
  {visitors.filter(p=>p.y>241-Math.abs(x-240)/2).map(drawResident)}
  </svg>
  <div className="sa-plaza-services">
+ <FieldPad tag="plaza-step" t={t} move={startWalk}/>
  <button type="button" data-city-walk="" onClick={()=>{seek(null);setWalking(true)}}>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+ {tour.here&&<div className="sa-section-row" style={{background:'#334139',border:'1px solid #b8a26d',borderRadius:7,padding:'6px 9px',gap:6,flexWrap:'wrap'}}><strong>{t(tour.party.name)} · {tour.party.count} {t(['人','guests','にん'])}</strong><button data-tourism-plaza-open type="button" onClick={()=>approach('tourism')}>{t(['見学客へ','Meet the visitors','けんがくきゃくへ'])}</button></div>}
  {fair.open&&<div className="sa-section-row" style={{background:'#334139',border:'1px solid #b8a26d',borderRadius:7,padding:'6px 9px',gap:6,flexWrap:'wrap'}}><strong>{t(fair.name)}</strong><button type="button" data-festival-plaza="" onClick={()=>approach('market')}>{t(['祭りへ行く','Visit the fair','まつりへ いく'])}</button></div>}
  <div className="sa-inline" style={{flexWrap:'wrap'}}><button type="button" onClick={()=>approach('market')}>{trade}</button>
  <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button>
@@ -666,8 +686,8 @@ function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;
  {shop==='market'&&<TradeList state={s} send={send} t={t}/>}
  {shop==='inn'&&<>
  <p>HP {s.hp} · {t(['疲労','Fatigue','つかれ'])} {s.fatigue}</p>
- <button type="button" data-sleep="" disabled={s.gold<7} onClick={()=>{if(send({type:'rest',rest:'inn'}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · 7 G · 8h</button>
- <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):s.gold<7?t(['所持金不足','Not enough gold','おかねが たりない']):null}</p>
+ <button type="button" data-sleep="" disabled={s.gold<innRestPrice(s)} onClick={()=>{if(send({type:'rest',rest:'inn',quote:innRestPrice(s)}))rested(true)}}>{t(['泊まる','Stay overnight','とまる'])} · {innRestPrice(s)} G · 8h {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}</button>
+ <p role="status">{slept?t(['ゆっくり休んだ。','You feel rested.','ゆっくり やすんだ']):s.gold<innRestPrice(s)?t(['所持金不足','Not enough gold','おかねが たりない']):null}</p>
  </>}
  </div>
  </section>
@@ -849,10 +869,8 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   },window.matchMedia('(prefers-reduced-motion: reduce)').matches?(freight?12:70):110);
   return ()=>window.clearTimeout(timer);
  },[cell,route,plaza,kitchen,hunt,freight]);
- useFieldKeys(!plaza&&!kitchen,d=>{
-  const dest=around[d];
-  if(dest>=0&&field.available(dest)&&!huntTiles.has(dest))walkTo(dest,true);
- });
+ const canTrailStep=(d:number)=>around[d]>=0&&field.available(around[d])&&!huntTiles.has(around[d]);
+ const trailStep=(d:number)=>{if(canTrailStep(d))walkTo(around[d],true);};
  React.useEffect(()=>{
   const stop=(e:KeyboardEvent)=>{if(e.key==='Escape')plan([])};
   window.addEventListener('keydown',stop);
@@ -1078,7 +1096,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  })}
  </svg>
  <div className="sa-trail-movement" role="group" aria-label={t(['移動','Movement','いどう'])}>
-   {[3,0,2,1].map(dir=>{const n=around[dir];const rotation=dir*90;return <button key={dir} type="button" data-trail-move={dir} aria-label={t(['移動','Move','いどう'])+' '+t(DIRECTIONS[dir])} title={t(DIRECTIONS[dir])} disabled={n<0||!field.available(n)||huntTiles.has(n)} onClick={()=>walkTo(n,true)}><ArrowUp size={21} aria-hidden="true" style={{transform:'rotate('+rotation+'deg)'}}/></button>})}
+   <FieldPad t={t} tag="trail-move" move={trailStep} can={canTrailStep} enabled={!plaza&&!kitchen}/>
    <button type="button" className="sa-trail-stop" data-stop-walk="" disabled={!route.length} onClick={()=>plan([])}>{t(['停止','Stop','とまる'])}</button>
    <small data-trail-coordinate="" aria-label={t(['現在地','Position','いまの ばしょ'])}>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
@@ -1264,6 +1282,8 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
   const [mark, setMark] = useState('');
   const [panel, setPanel] = useState<'roads' | 'realms' | null>(destination&&destination.world!==s.location.world?'realms':null);
   const location = s.location;
+  const civicCargo=currentCivicRelief(s);
+  const civicRoad=civicCargo&&sameAddress(civicCargo.origin,location)&&civicCargo.record.arrivedAt===undefined?civicCargo.plan.direction:undefined;
   const expedition = s.journey.expedition;
   const target =
     expedition && (expedition.stage === 'scout' ? expedition.station : expedition.source);
@@ -1547,6 +1567,8 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
                     <button
                       type="button"
                       key={index}
+                      data-civic-relief-road={civicRoad===index?'':undefined}
+                      style={civicRoad===index?{borderColor:'#a6d8b4',background:'#29423d'}:undefined}
                       onClick={() => {
                         if (travel(index)) {
                           setDetail(null);
@@ -1560,6 +1582,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
                         <small>
                           {t(road.name)} · {travelHours(s, destination)}h
                         </small>
+                        {civicRoad===index&&<small className="sa-gold">{t(['地域互助便の指定街道','Designated civic relief road','ちいき ごじょびんの かいどう'])}</small>}
                       </span>
                     </button>
                   );
@@ -1788,8 +1811,8 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
               </button>
               <button
                 type="button"
-                disabled={s.gold < INN_MEAL_PRICE || !canEat(s)}
-                onClick={() => send({ type: 'inn-meal' })}
+                disabled={s.gold < innMealPrice(s) || !canEat(s)} data-inn-meal-price={innMealPrice(s)}
+                onClick={() => send({ type: 'inn-meal',quote:innMealPrice(s) })}
               >
                 <span>
                   {t([
@@ -1798,7 +1821,7 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
                     'やどで あたたかい しょくじを とる',
                   ])}
                 </span>
-                <small>{INN_MEAL_PRICE} G · 1h</small>
+                <small>{innMealPrice(s)} G · 1h {innMealPrice(s)<INN_MEAL_PRICE&&<span data-civic-meal-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_MEAL_PRICE-innMealPrice(s)} G</span>}</small>
               </button>
             </div>
             <RegionalKitchen state={s} send={send} t={t} />
@@ -1948,11 +1971,11 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
               </button>
               <button
                 type="button"
-                disabled={s.gold < 7}
-                onClick={() => send({ type: 'rest', rest: 'inn' })}
+                disabled={s.gold < innRestPrice(s)} data-inn-rest-price={innRestPrice(s)}
+                onClick={() => send({ type: 'rest', rest: 'inn',quote:innRestPrice(s) })}
               >
                 <Moon size={16} />
-                {t(['宿で眠る', 'Stay at the inn'])} · 7 G
+                {t(['宿で眠る', 'Stay at the inn'])} · {innRestPrice(s)} G {innRestPrice(s)<INN_REST_PRICE&&<small data-civic-inn-saving>{t(['共同運営','Civic rate','きょうどう うんえい'])} −{INN_REST_PRICE-innRestPrice(s)} G</small>}
               </button>
             </div>
             <button
@@ -2173,6 +2196,9 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
             </section>
             <CommunityCoopPanel s={s} resident={subject} t={t} send={send}/>
             <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
+            <CivicReliefPanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
+            <CivicServicePanel s={s} resident={subject} t={t} send={send} pick={setPicked}/>
+            <TourismDesk s={s} resident={subject} t={t} send={send} pick={setPicked}/>
             <section className="sa-affiliation">
               <img src={art('expedition/faction-' + affiliation)} alt="" loading="lazy" />
               <div>

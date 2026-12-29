@@ -1,3 +1,4 @@
+import {formulaLearned} from './spellFormula';
 import React, { useState } from 'react';
 import { Lock, Swords } from 'lucide-react';
 import { ADVANCED_IDS } from './advancedTechniques';
@@ -56,7 +57,7 @@ const TABS = {
 
 export function techniqueImage(id: TechniqueId) {
   const tech = techniqueFor(id)!;
-  return art(tech.unlock ? 'techniques/' + id : 'combat/' + tech.art);
+  return art(tech.unlock&&tech.unlock.kind!=='formula' ? 'techniques/' + id : 'combat/' + tech.art);
 }
 
 export function techniqueRequirement(s: Adventure, tech: Technique, t: Local): string {
@@ -96,6 +97,8 @@ export function techniqueRequirement(s: Adventure, tech: Technique, t: Local): s
         ')'
       );
     }
+    case 'formula':
+      return t(formulaLearned(s,unlock.id)?['調合研究済み','Formula researched','ちょうごう けんきゅうずみ']:['補給と野営で調合研究','Research formula in Supplies and camp','ほきゅうと やえいで けんきゅう']);
     case 'equipment':
       return (
         t(['装備が必要', 'Equip to use', 'そうびが ひつよう']) +

@@ -86,6 +86,7 @@ export type Journal = {
   check?: Check;
   category?: import('./journalRecords').JournalCategory;
   eventId?: string;
+  serviceOutcome?: {slot:Slot;amount:number};
 };
 export type Check = {
   stat: Stat;
@@ -102,6 +103,7 @@ export type Garden = {
   terrain?: number[];
   water?: number[];
   walls?: import('./plot').EdgeWalls;
+  wallDecor?: import('./wallDecor').WallDecorLayer;
   roomSettings?: import('./plot').RoomSettings;
   furnitureOffsets?: import('./furnitureOffset').FurnitureOffsets;
   level: number;
@@ -278,6 +280,7 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | import('./specimenMuseum').MuseumAction
   | ExpeditionAction
   | RuinAction
   | { type: 'field'; operation: FieldOperation }
@@ -293,14 +296,17 @@ export type Action =
   | { type: 'gate'; world: string }
   | { type: 'return-home' | 'set-home' }
   | { type: 'life'; activity: LifeActivity }
-  | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number }
+  | { type: 'rest'; rest: 'bench' | 'inn' | 'home'; hours?: number; quote?: number }
   | { type: 'trade'; good: Good; sell: boolean; supply?: boolean; courier?: string; bundleId?: string; stallOrder?: string; stallSale?: true; stallWorker?: string; stallQuote?: string; stallPrice?: number }
   | import('./communityCoop').CoopAction
   | import('./publicWorks').PublicProjectAction
+  | import('./townTourism').TourismAction
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
+  | { type: 'yard-wall-decor'; cell:number; direction:import('./plot').EdgeDirection; art:import('./wallDecor').WallDecorId|null; revision:number }
+  | { type: 'yard-room-blueprint'; source:string; target:number; revision:number }
   | { type: 'yard-wall-perimeter'; from:number; to:number; material:number; revision:number }
   | { type: 'yard-floor-area'; from:number; to:number; material:number; revision:number }
   | { type: 'plot'; cell:number; piece:number|null }
@@ -329,7 +335,7 @@ export type Action =
   | { type: 'temper-gear'; id: string; revision: number; choice: 'reinforce' | Affix }
   | { type: 'service-gear'; id:string; revision:number }
   | { type: 'use'; good: 'tonic' | 'lantern' | 'ration' | 'fieldKit' | 'strongTonic' }
-  | { type: 'inn-meal' }
+  | { type: 'inn-meal'; quote?:number }
   | { type: 'fabricate'; recipe: import('./building').BlueprintId }
   | { type: 'build-improvement'; improvement: import('./building').Improvement }
   | { type: 'train'; stat: Stat }

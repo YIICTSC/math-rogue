@@ -1,5 +1,6 @@
 import {removeFurnitureOffset,transferFurnitureOffset,validFurnitureOffsets} from './furnitureOffset';
 import type {Garden} from './state';
+import {WALL_DECOR,wallDecorId,type WallDecorLayer,type WallDecorId,type WallFace} from './wallDecor';
 import type {Goods,Text} from './content';
 
 export const SIDE_LENGTH=5;
@@ -41,11 +42,13 @@ export type EdgeWalls=Record<number,EdgeWall>;
 export type EdgeOperation='place'|'door'|'window'|'plain'|'toggle'|'remove';
 export const ROOM_USES=['living','workshop','storage','guest','garden','study','dining','greenhouse'] as const;
 export type RoomUse=typeof ROOM_USES[number];
-export type RoomRoof='auto'|0|1|2|3;
+export const BUILD_MATERIALS=[0,1,2,3,4,5,6,7] as const;
+export type RoomRoof='auto'|typeof BUILD_MATERIALS[number];
+const validMaterial=(n:number)=>Number.isInteger(n)&&n>=0&&n<BUILD_MATERIALS.length;
 export type RoomSetting={name:string;purpose:RoomUse;roof:RoomRoof};
 export type RoomSettings=Record<string,RoomSetting>;
 export const DEFAULT_ROOM:RoomSetting={name:'',purpose:'living',roof:'auto'};
-export const supplies=['timber','ore','ore','relic'] as const;
+export const supplies=['timber','ore','ore','relic','ore','ore','timber','ore'] as const;
 // 0..15 are atlas frames, 16..31 their reverse orientations.
 // Stable save IDs, four consecutive clockwise frames per approved sheet.
 export const props: {id:number;file:string;name:Text;size:number;cost:number;anchor?:number[];anchorByDirection?:readonly number[][];span?:number[];order?:number[];resource?:'timber'|'ore'|'relic'}[]=[
@@ -169,7 +172,25 @@ export const props: {id:number;file:string;name:Text;size:number;cost:number;anc
  {id:20000176,file:'codex/cx-000059',name:['蔓石の湧水祠','Ivy-stone spring shrine','つるいしの わきみずほこら'],size:110,cost:3,resource:'ore',anchorByDirection:[[.54,.83],[.47,.84],[.48,.82],[.52,.81]],span:[1,1],order:[0,1,2,3]},
  {id:20000180,file:'codex/cx-000060',name:['職人の整備道具箱','Artisan maintenance tool chest','しょくにんの せいびどうぐばこ'],size:112,cost:3,anchorByDirection:[[.54,.81],[.46,.81],[.57,.78],[.43,.78]],span:[1,1],order:[0,1,2,3]},
  {id:20000184,file:'codex/cx-000061',name:['琥珀帆の布市場台車','Amber-canopy cloth cart','こはくほの ぬのいちばだいしゃ'],size:115,cost:4,anchorByDirection:[[.44,.87],[.56,.89],[.50,.86],[.57,.84]],span:[1,1],order:[0,1,2,3]},
- {id:20000188,file:'codex/cx-000062',name:['花蜜の養蜂箱','Nectar apiary box','はなみつの ようほうばこ'],size:105,cost:4,anchorByDirection:[[.45,.94],[.52,.93],[.46,.94],[.51,.93]],span:[1,1],order:[0,1,2,3]}
+ {id:20000188,file:'codex/cx-000062',name:['花蜜の養蜂箱','Nectar apiary box','はなみつの ようほうばこ'],size:105,cost:4,anchorByDirection:[[.45,.94],[.52,.93],[.46,.94],[.51,.93]],span:[1,1],order:[0,1,2,3]},
+ {id:20000192,file:'codex/cx-000063',name:['苔紋の道標石','Moss-spiral milestone','こけもんの みちしるべいし'],size:110,cost:3,resource:'ore',anchorByDirection:[[.48,.83],[.49,.83],[.50,.82],[.50,.83]],span:[1,1],order:[0,1,2,3]},
+ {id:20000196,file:'codex/cx-000064',name:['星路の野営幕','Startrail expedition tent','ほしみちの やえいまく'],size:113,cost:4,anchorByDirection:[[.54,.84],[.45,.84],[.46,.83],[.53,.83]],span:[1,1],order:[0,1,2,3]},
+ {id:20000200,file:'codex/cx-000065',name:['薬草と布の乾燥棚','Herb and linen drying stand','やくそうと ぬのの かんそうだな'],size:111,cost:3,anchorByDirection:[[.43,.89],[.57,.89],[.45,.89],[.54,.89]],span:[1,1],order:[0,1,2,3]},
+ {id:20000204,file:'codex/cx-000066',name:['橙彩の陶焼き窯','Ochre pottery kiln','とうさいの すえやきがま'],size:110,cost:4,resource:'ore',anchorByDirection:[[.52,.84],[.44,.85],[.48,.85],[.52,.84]],span:[1,1],order:[0,1,2,3]},
+ {id:20000208,file:'codex/cx-000067',name:['瑠璃海の珊瑚群','Azure-sea coral cluster','るりうみの さんごぐん'],size:111,cost:3,resource:'ore',anchorByDirection:[[.49,.80],[.50,.80],[.49,.80],[.50,.79]],span:[1,1],order:[0,1,2,3]},
+ {id:20000212,file:'codex/cx-000068',name:['虹珠の大真珠貝','Rainbow pearl clam','にじたまの おおしんじゅがい'],size:110,cost:3,resource:'ore',anchorByDirection:[[.48,.81],[.48,.81],[.44,.80],[.50,.81]],span:[1,1],order:[0,1,2,3]},
+ {id:20000216,file:'codex/cx-000069',name:["星脈の石水門","Starvein stone sluice","せいみゃくの いしすいもん"],size:112,cost:4,resource:'ore',anchorByDirection:[[0.51,0.9],[0.49,0.9],[0.5,0.91],[0.5,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000220,file:'codex/cx-000070',name:["星文字の古碑","Ancient star-script stele","ほしもじの こひ"],size:111,cost:3,resource:'ore',anchorByDirection:[[0.5,0.96],[0.5,0.95],[0.5,0.94],[0.49,0.94]],span:[1,1],order:[0,1,2,3]},
+ {id:20000224,file:'codex/cx-000071',name:["おもてなしの星灯ベンチ","Starlit welcome bench","おもてなしの せいとうベンチ"],size:114,cost:3,anchorByDirection:[[0.5,0.92],[0.49,0.93],[0.51,0.94],[0.5,0.95]],span:[1,1],order:[0,1,2,3]},
+ {id:20000228,file:'codex/cx-000072',name:["銅器の調合研究机","Copper reagent research desk","どうきの ちょうごうけんきゅうづくえ"],size:114,cost:4,anchorByDirection:[[0.47,0.92],[0.53,0.92],[0.49,0.94],[0.52,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000232,file:'codex/cx-000073',name:["帳簿の供給受付台","Civic supply ledger desk","ちょうぼの きょうきゅううけつけだい"],size:112,cost:3,anchorByDirection:[[0.49,0.95],[0.54,0.96],[0.52,0.89],[0.48,0.91]],span:[1,1],order:[0,1,2,3]},
+ {id:20000236,file:'codex/cx-000074',name:["星音の機械式オルゴール","Star-song mechanical music box","ほしおとの きかいしき オルゴール"],size:111,cost:3,anchorByDirection:[[0.51,0.96],[0.5,0.96],[0.5,0.96],[0.49,0.96]],span:[1,1],order:[0,1,2,3]},
+ {id:20000240,file:'codex/cx-000075',name:["紺ベルベットの読書椅子","Indigo velvet reading chair","こんベルベットの どくしょいす"],size:104,cost:3,anchorByDirection:[[0.5,0.88],[0.5,0.88],[0.5,0.88],[0.5,0.88]],span:[1,1],order:[0,1,2,3]},
+ {id:20000244,file:'codex/cx-000076',name:["花星紋の模様織機","Flower-star pattern loom","はなほしもんの もようおりき"],size:112,cost:4,anchorByDirection:[[0.48,0.93],[0.52,0.93],[0.52,0.92],[0.48,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000248,file:'codex/cx-000077',name:["晶石の博物展示戸棚","Mineral specimen showcase","しょうせきの はくぶつてんじとだな"],size:110,cost:3,anchorByDirection:[[0.51,0.94],[0.49,0.94],[0.51,0.94],[0.5,0.94]],span:[1,1],order:[0,1,2,3]},
+ {id:20000252,file:'codex/cx-000078',name:["薬草の標本圧搾棚","Herb specimen press cabinet","やくそうの ひょうほんあっさくたな"],size:110,cost:3,anchorByDirection:[[0.51,0.94],[0.49,0.95],[0.52,0.92],[0.48,0.92]],span:[1,1],order:[0,1,2,3]},
+ {id:20000256,file:'codex/cx-000079',name:["鈴花の薬草群落","Bellflower herb bank","すずばなの やくそうぐんらく"],size:109,cost:2,anchorByDirection:[[0.5,0.85],[0.48,0.84],[0.5,0.83],[0.49,0.82]],span:[1,1],order:[0,1,2,3]},
+ {id:20000260,file:'codex/cx-000080',name:["紅葉の実なり低木","Autumn berry thicket","もみじの みなりていぼく"],size:108,cost:2,anchorByDirection:[[0.51,0.82],[0.49,0.82],[0.49,0.82],[0.52,0.82]],span:[1,1],order:[0,1,2,3]}
 ];
 const byId=new Map(props.map(p=>[p.id,p]));
 export const propFor=(n:number)=>byId.get(n-n%4);
@@ -177,25 +198,39 @@ export const propFor=(n:number)=>byId.get(n-n%4);
 // unavailable south/east stair facings use a narrow reserved range.
 const STAIR_TURN_BASE=1000;
 const reverseStair=(piece:number)=>Number.isInteger(piece)&&piece>=STAIR_TURN_BASE&&piece<STAIR_TURN_BASE+8;
+// Extended structural IDs never overlap legacy 0–31, 1000–1007 or
+// furniture IDs. Each added material reserves ten IDs: four normal, four
+// mirrored, and two additional stair facings, with no save migration.
+const EXTENDED_PIECE_BASE=1100;
+const extendedPiece=(piece:number)=>Number.isInteger(piece)&&piece>=EXTENDED_PIECE_BASE&&piece<EXTENDED_PIECE_BASE+(BUILD_MATERIALS.length-4)*10;
+const extendedSlot=(piece:number)=>(piece-EXTENDED_PIECE_BASE)%10;
+export function structurePiece(material:number,shape:number,flip=false){
+ return !validMaterial(material)||!Number.isInteger(shape)||shape<0||shape>3?-1:material<4?material*4+shape+(flip?16:0):EXTENDED_PIECE_BASE+(material-4)*10+shape+(flip?4:0);
+}
 export type StairDirection=-5|-1|5|1;
 export function stairPiece(material:number,direction:StairDirection){
- return direction===-5?material*4+3:direction===-1?material*4+19:STAIR_TURN_BASE+material*2+(direction===1?1:0);
+ if(!validMaterial(material)||!EDGE_DIRECTIONS.includes(direction))return -1;
+ if(direction===-5||direction===-1)return structurePiece(material,3,direction===-1);
+ return material<4?STAIR_TURN_BASE+material*2+(direction===1?1:0):EXTENDED_PIECE_BASE+(material-4)*10+8+(direction===1?1:0);
 }
 export function stairDirection(piece:number):StairDirection{
+ if(extendedPiece(piece)){const slot=extendedSlot(piece);return slot===9?1:slot===8?5:slot===7?-1:-5;}
  return reverseStair(piece)?(piece%2?1:5):piece>=16?-1:-5;
 }
-export const frameOf=(piece:number)=>reverseStair(piece)?Math.floor((piece-STAIR_TURN_BASE)/2)*4+3:piece%16;
-export const shapeOf=(piece:number)=>reverseStair(piece)?3:piece>=32?4:piece%4;
-export const costOf=(piece:number)=>propFor(piece)?.cost??[1,1,2,2][shapeOf(piece)]+Number(Math.floor(frameOf(piece)/4)===2);
-export const resourceOf=(piece:number)=>shapeOf(piece)===4?(propFor(piece)?.resource??supplies[0]):supplies[Math.floor(frameOf(piece)/4)];
-const validPiece=(n:number)=>Number.isInteger(n)&&n>=0&&(n<32||reverseStair(n)||!!propFor(n));
+export const pieceFlipped=(piece:number)=>extendedPiece(piece)?extendedSlot(piece)>=4&&extendedSlot(piece)<8:piece>=16&&piece<32;
+export const materialOf=(piece:number)=>extendedPiece(piece)?4+Math.floor((piece-EXTENDED_PIECE_BASE)/10):reverseStair(piece)?Math.floor((piece-STAIR_TURN_BASE)/2):Math.floor((piece%16)/4);
+export const shapeOf=(piece:number)=>extendedPiece(piece)?Math.min(3,extendedSlot(piece)>=8?3:extendedSlot(piece)%4):reverseStair(piece)?3:piece>=32?4:piece%4;
+export const frameOf=(piece:number)=>extendedPiece(piece)?materialOf(piece)*4+shapeOf(piece):reverseStair(piece)?Math.floor((piece-STAIR_TURN_BASE)/2)*4+3:piece%16;
+export const costOf=(piece:number)=>propFor(piece)?.cost??[1,1,2,2][shapeOf(piece)]+Number([2,5,7].includes(materialOf(piece)));
+export const resourceOf=(piece:number)=>shapeOf(piece)===4?(propFor(piece)?.resource??supplies[0]):supplies[materialOf(piece)];
+const validPiece=(n:number)=>Number.isInteger(n)&&n>=0&&(n<32||reverseStair(n)||extendedPiece(n)||!!propFor(n));
 export function supports(stack:number[],piece:number){
   if(!validPiece(piece)||stack.length>=LIMIT)return false;
   const top=stack.at(-1);
   if(top===undefined)return true;
   if(shapeOf(top)>=3)return false;
   if(shapeOf(piece)===4)return shapeOf(top)!==1;
-  if(shapeOf(top)===1)return (top>=16)=== (piece>=16) && shapeOf(piece)===1;
+  if(shapeOf(top)===1)return pieceFlipped(top)===pieceFlipped(piece) && shapeOf(piece)===1;
   return shapeOf(top)!==0||shapeOf(piece)===1;
 }
 export function spanOf(n:number){
@@ -386,20 +421,59 @@ export function validWalls(value:unknown,home:YardSupport):value is Garden['wall
  return Object.entries(value).every(([key,wall])=>{
   const id=Number(key);
   if(String(id)!==key||!edgeGeometry(id,yardSide(home.plot))||!wall||typeof wall!=='object'||Array.isArray(wall)||
-    !Number.isInteger(wall.material)||wall.material<0||wall.material>3||!['wall','door','window'].includes(wall.kind))return false;
+    !validMaterial(wall.material)||!['wall','door','window'].includes(wall.kind))return false;
   if(wall.kind==='door'?typeof wall.open!=='boolean':'open' in wall)return false;
   if(Object.keys(wall).some(k=>!['material','kind','open'].includes(k)))return false;
   return edgeSupport({...home,walls:value as EdgeWalls},id)!==null;
  });
 }
+// Independent wall-face layer, keyed by the permanent canonical edge IDs.
+// No standing cells, furniture footprints or collision rules are altered.
+type WallDecorHome=YardSupport&Pick<Garden,'wallDecor'>;
+export function wallFaceFor(home:YardSupport,cell:number,direction:EdgeDirection):WallFace|null{
+ const side=yardSide(home.plot),g=edgeGeometry(edgeId(cell,direction,side),side);
+ return g?.front===cell?'front':g?.back===cell?'back':null;
+}
+export function validWallDecor(value:unknown,home:YardSupport):value is Garden['wallDecor']{
+ if(value===undefined)return true;
+ const side=yardSide(home.plot);
+ if(!value||typeof value!=='object'||Array.isArray(value)||!Object.keys(value).length||Object.keys(value).length>yardEdgeCount(side))return false;
+ return Object.entries(value).every(([key,faces])=>{
+  const id=Number(key),g=edgeGeometry(id,side);
+  return String(id)===key&&g&&home.walls?.[id]?.kind==='wall'&&faces&&typeof faces==='object'&&!Array.isArray(faces)&&
+   Object.keys(faces).length>0&&Object.entries(faces).every(([face,art])=>(face==='front'||face==='back')&&g[face]!==null&&wallDecorId(art));
+ });
+}
+export function editWallDecor(home:WallDecorHome,goods:Goods,cell:number,direction:EdgeDirection,art:WallDecorId|null){
+ const id=edgeId(cell,direction,yardSide(home.plot)),face=wallFaceFor(home,cell,direction);
+ if(id<0||!face||home.walls?.[id]?.kind!=='wall'||!validWalls(home.walls,home)||!validWallDecor(home.wallDecor,home)||
+  (art!==null&&!wallDecorId(art)))return false;
+ const old=home.wallDecor?.[id]?.[face],layer:WallDecorLayer={...home.wallDecor},faces={...layer[id]};
+ // Explicit reclamation before replacement prevents accidental loss or refund abuse.
+ if(art===null){
+  if(!old)return false;
+  const {resource,cost}=WALL_DECOR[old];
+  if(!Number.isSafeInteger(goods[resource])||goods[resource]<0||!Number.isSafeInteger(goods[resource]+cost))return false;
+  goods[resource]+=cost;delete faces[face];
+ }else{
+  if(old)return false;
+  const {resource,cost}=WALL_DECOR[art];
+  if(!Number.isSafeInteger(goods[resource])||goods[resource]<cost)return false;
+  goods[resource]-=cost;faces[face]=art;
+ }
+ if(Object.keys(faces).length)layer[id]=faces;else delete layer[id];
+ if(Object.keys(layer).length)home.wallDecor=layer;else delete home.wallDecor;
+ return true;
+}
 export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeDirection,operation:EdgeOperation,material?:number){
  const id=edgeId(cell,direction,yardSide(home.plot));
- if(id<0||!validWalls(home.walls,home)||!['place','door','window','plain','toggle','remove'].includes(operation))return false;
+ if(id<0||!validWalls(home.walls,home)||!validWallDecor(home.wallDecor,home)||!['place','door','window','plain','toggle','remove'].includes(operation))return false;
  const edges={...home.walls};
  const current=edges[id];
+ if(home.wallDecor?.[id]&&['remove','door','window'].includes(operation))return false;
  if(operation==='place'){
-  if(current||typeof material!=='number'||!Number.isInteger(material)||material<0||material>3||edgeSupport(home,id)===null)return false;
-  const piece=material*4+1,resource=resourceOf(piece),cost=costOf(piece);
+  if(current||typeof material!=='number'||!validMaterial(material)||edgeSupport(home,id)===null)return false;
+  const piece=structurePiece(material,1),resource=resourceOf(piece),cost=costOf(piece);
   if(goods[resource]<cost)return false;
   goods[resource]-=cost;edges[id]={material,kind:'wall'};
  }else{
@@ -417,7 +491,7 @@ export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeD
    if(current.kind!=='wall')goods[current.kind==='door'?'timber':'ore']++;
    if(operation==='plain')edges[id]={material:current.material,kind:'wall'};
    else {
-    const piece=current.material*4+1;
+    const piece=structurePiece(current.material,1);
     goods[resourceOf(piece)]+=costOf(piece);delete edges[id];
    }
   }
@@ -429,14 +503,14 @@ export function editEdgeWall(home:Garden,goods:Goods,cell:number,direction:EdgeD
 // atomically. Only prune room settings after the whole enclosure is complete.
 export function wallPerimeterPreview(home:Garden,goods:Goods,from:number,to:number,material:number){
  const side=yardSide(home.plot);
- if(!validCell(from,side)||!validCell(to,side)||!Number.isInteger(material)||material<0||material>3||!validPlot(home.plot)||
+ if(!validCell(from,side)||!validCell(to,side)||!validMaterial(material)||!validPlot(home.plot)||
     !validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
  const a=cellXY(from),b=cellXY(to),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x),top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
  const edges:number[]=[];
  for(let x=left;x<=right;x++){edges.push(edgeId(cellAt(x,top,side),-5,side),edgeId(cellAt(x,bottom,side),5,side));}
  for(let y=top;y<=bottom;y++){edges.push(edgeId(cellAt(left,y,side),-1,side),edgeId(cellAt(right,y,side),1,side));}
  const existing=edges.filter(id=>!!home.walls?.[id]),added=edges.filter(id=>!home.walls?.[id]),blocked=added.filter(id=>edgeSupport(home,id)===null);
- const piece=material*4+1,resource=resourceOf(piece),cost=costOf(piece)*added.length;
+ const piece=structurePiece(material,1),resource=resourceOf(piece),cost=costOf(piece)*added.length;
  const walls={...home.walls};
  for(const id of added)walls[id]={kind:'wall',material};
  const next={...home,walls};
@@ -474,7 +548,7 @@ export function yardRooms(home:Pick<Garden,'plot'|'terrain'|'water'|'walls'>):Ya
   const ids=[...boundary].sort((a,b)=>a-b),surfaces=[...queue.map(c=>supportSurface(home,c)),...ids.map(id=>edgeSupport(home,id))];
   const validHeights=surfaces.filter((h):h is number=>h!==null);
   const roofHeight=validHeights.length===surfaces.length&&Math.max(...validHeights)-Math.min(...validHeights)<=5?Math.max(...validHeights)+42:null;
-  const counts=[0,0,0,0];ids.forEach(id=>counts[home.walls![id].material]++);
+  const counts=BUILD_MATERIALS.map(()=>0);ids.forEach(id=>counts[home.walls![id].material]++);
   const material=counts.indexOf(Math.max(...counts));
   rooms.push({cells:queue.sort((a,b)=>a-b),boundary:ids,material,roofHeight});
  }
@@ -487,7 +561,7 @@ function validRoomSetting(value:unknown):value is RoomSetting{
  if(!value||typeof value!=='object'||Array.isArray(value))return false;
  const s=value as RoomSetting;
  return typeof s.name==='string'&&s.name===s.name.trim()&&s.name.length<=24&&!/[\u0000-\u001f\u007f]/.test(s.name)&&
-  ROOM_USES.includes(s.purpose)&&[0,1,2,3,'auto'].includes(s.roof)&&Object.keys(value).every(k=>['name','purpose','roof'].includes(k));
+  ROOM_USES.includes(s.purpose)&&(s.roof==='auto'||validMaterial(s.roof))&&Object.keys(value).every(k=>['name','purpose','roof'].includes(k));
 }
 type RoomHome=Pick<Garden,'plot'|'terrain'|'water'|'walls'>;
 export function validRoomSettings(value:unknown,home:RoomHome):value is Garden['roomSettings']{
@@ -547,17 +621,75 @@ export function editPlot(home:Garden,goods:Goods,cell:number,piece:number|null){
   return true;
 }
 
+// Session-only room stencil. Copy structural geometry from an existing
+// rectangular, level, roofed room. Furniture, property, terrain and contents
+// are never copied. Every new part (including doors/windows) is paid for.
+type BlueprintWall={x:number;y:number;horizontal:boolean;wall:EdgeWall};
+export function roomBlueprint(home:Garden,source:string){
+ const side=yardSide(home.plot),room=yardRooms(home).find(r=>roomKey(r)===source);
+ if(!room||room.roofHeight===null||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
+ const coords=room.cells.map(cellXY),left=Math.min(...coords.map(c=>c.x)),top=Math.min(...coords.map(c=>c.y));
+ const width=Math.max(...coords.map(c=>c.x))-left+1,height=Math.max(...coords.map(c=>c.y))-top+1;
+ if(width*height!==room.cells.length)return null;
+ const floors:(number|null)[]=[],level=terrainLevel(home.terrain,room.cells[0]);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const cell=cellAt(left+x,top+y,side),stack=home.plot?.[cell]??[];
+  if(!room.cells.includes(cell)||waterDepth(home.water,cell)>0||terrainLevel(home.terrain,cell)!==level||
+    stack.some(n=>shapeOf(n)!==0&&shapeOf(n)!==4))return null;
+  floors.push(stack.find(n=>shapeOf(n)===0)??null);
+ }
+ const walls:BlueprintWall[]=room.boundary.map(id=>{
+  const {x,y,horizontal}=edgeGeometry(id,side)!;return {x:x-left,y:y-top,horizontal,wall:{...home.walls![id]}};
+ });
+ return {width,height,floors,walls,roof:home.roomSettings?.[source]?.roof??'auto'};
+}
+export function roomBlueprintPreview(home:Garden,goods:Goods,source:string,target:number){
+ const side=yardSide(home.plot),template=roomBlueprint(home,source);
+ if(!template||!validCell(target,side)||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot))return null;
+ const origin=cellXY(target),cells:number[]=[],blocked:number[]=[],edges:number[]=[],blockedEdges:number[]=[];
+ const {width,height}=template,cost={timber:0,ore:0,relic:0},plot=home.plot?.map(s=>s.slice())??Array.from({length:side**2},():number[]=>[]);
+ const walls={...home.walls};
+ const addCost=(piece:number)=>{cost[resourceOf(piece)]+=costOf(piece);};
+ for(const floor of template.floors)if(floor!==null)addCost(floor);
+ for(const entry of template.walls){addCost(structurePiece(entry.wall.material,1));if(entry.wall.kind==='door')cost.timber++;else if(entry.wall.kind==='window')cost.ore++;}
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const cell=cellAt(origin.x+x,origin.y+y,side);if(cell<0)continue;
+  cells.push(cell);
+  if(plot[cell].length||owner(home.plot,cell)>=0||waterDepth(home.water,cell)>0||terrainLevel(home.terrain,cell)!==terrainLevel(home.terrain,target)||touchesWall(home.walls,cell,side))blocked.push(cell);
+  const floor=template.floors[y*width+x];if(floor!==null)plot[cell].push(floor);
+ }
+ for(const e of template.walls){
+  const id=edgePositions.findIndex(p=>p.x===origin.x+e.x&&p.y===origin.y+e.y&&p.horizontal===e.horizontal);
+  if(!edgeGeometry(id,side))continue;
+  edges.push(id);
+  if(home.walls?.[id]||edgeSupport({...home,plot},id)===null)blockedEdges.push(id);
+  walls[id]={...e.wall};
+ }
+ const next={...home,plot,walls},key=[...cells].sort((a,b)=>a-b).join('-');
+ const room=yardRooms(next).find(r=>roomKey(r)===key&&r.roofHeight!==null);
+ const issue=cells.length!==width*height||edges.length!==template.walls.length?'bounds':blocked.length||blockedEdges.length?'blocked':
+  !validPlot(plot)||!validWalls(walls,next)||!room||!validRoomSettings(home.roomSettings,next)?'invalid':
+  (Object.keys(cost) as (keyof typeof cost)[]).some(g=>!Number.isSafeInteger(goods[g])||goods[g]<cost[g])?'materials':undefined;
+ return {template,cells,blocked,edges,blockedEdges,cost,plot,walls,key,issue};
+}
+export function stampRoomBlueprint(home:Garden,goods:Goods,source:string,target:number){
+ const plan=roomBlueprintPreview(home,goods,source,target);if(!plan||plan.issue)return false;
+ home.plot=plan.plot;home.walls=plan.walls;
+ if(plan.template.roof!=='auto')home.roomSettings={...home.roomSettings,[plan.key]:{name:'',purpose:'living',roof:plan.template.roof}};
+ for(const good of Object.keys(plan.cost) as (keyof typeof plan.cost)[])goods[good]-=plan.cost[good];
+ return true;
+}
 // Two opposite corners define a contiguous floor rectangle. Preview and commit
 // share this validator; nothing is reclaimed, skipped or partially charged.
 export type FloorAreaIssue='invalid'|'occupied'|'water'|'uneven'|'wall'|'materials';
 export function floorAreaPreview(home:Garden,goods:Goods,from:number,to:number,material:number){
  const side=yardSide(home.plot);
- if(!validCell(from,side)||!validCell(to,side)||!Number.isInteger(material)||material<0||material>3||
+ if(!validCell(from,side)||!validCell(to,side)||!validMaterial(material)||
   !validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||
   !validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
  const a=cellXY(from),b=cellXY(to),width=Math.abs(a.x-b.x)+1,height=Math.abs(a.y-b.y)+1;
  const cells=Array.from({length:width*height},(_,i)=>cellAt(Math.min(a.x,b.x)+i%width,Math.min(a.y,b.y)+Math.floor(i/width),side));
- const piece=material*4,resource=resourceOf(piece),cost=costOf(piece)*cells.length;
+ const piece=structurePiece(material,0),resource=resourceOf(piece),cost=costOf(piece)*cells.length;
  const issues=new Map<number,FloorAreaIssue>();
  const plot=home.plot?.map(stack=>stack.slice())??Array.from({length:side**2},():number[]=>[]);
  for(const i of cells){
@@ -619,20 +751,20 @@ export function moveFurniture(home:Garden,from:number,target:number,direction:nu
 export type FinishTarget={kind:'piece';cell:number;layer:number;expected:number}|{kind:'edge';edge:number;expected:number};
 export type FinishPreview={home:Garden;goods:Goods;charge:number;refund:number;pay:typeof supplies[number];recover:typeof supplies[number]};
 export function finishPreview(home:Garden,goods:Goods,target:FinishTarget,material:number):FinishPreview|null{
- if(!target||typeof target!=='object'||!Number.isInteger(material)||material<0||material>3||
+ if(!target||typeof target!=='object'||!validMaterial(material)||
   !validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||!validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home))return null;
  let old:number,next:number;const h={...home};
  if(target.kind==='piece'){
   if(!validCell(target.cell,yardSide(home.plot))||!Number.isInteger(target.layer)||target.layer<0)return null;
   old=home.plot?.[target.cell]?.[target.layer]??-1;
   if(old<0||old!==target.expected||shapeOf(old)>3)return null;
-  next=shapeOf(old)===3?stairPiece(material,stairDirection(old)):material*4+shapeOf(old)+(old>=16?16:0);
+  next=shapeOf(old)===3?stairPiece(material,stairDirection(old)):structurePiece(material,shapeOf(old),pieceFlipped(old));
   if(old===next)return null;
   h.plot=home.plot!.map(stack=>stack.slice());h.plot[target.cell][target.layer]=next;
  }else if(target.kind==='edge'){
   const wall=home.walls?.[target.edge];
   if(!Number.isInteger(target.edge)||!wall||wall.material!==target.expected||wall.material===material)return null;
-  old=wall.material*4+1;next=material*4+1;h.walls={...home.walls,[target.edge]:{...wall,material}};
+  old=structurePiece(wall.material,1);next=structurePiece(material,1);h.walls={...home.walls,[target.edge]:{...wall,material}};
  }else return null;
  if(!validPlot(h.plot)||!validWalls(h.walls,h)||!validRoomSettings(h.roomSettings,h))return null;
  const pay=resourceOf(next),recover=resourceOf(old),charge=costOf(next),refund=costOf(old);
@@ -673,13 +805,13 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
 export function expandYard(home:Garden,target:7|9=7){
  if((target!==7&&target!==9)||yardSide(home.plot)!==target-2||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
   !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home)||
-  !validFurnitureOffsets(home.furnitureOffsets,home.plot))return false;
+  !validFurnitureOffsets(home.furnitureOffsets,home.plot)||!validWallDecor(home.wallDecor,home))return false;
  const plot=Array.from({length:target*target},(_,i)=>home.plot?.[i]?.slice()??[]);
  const terrain=home.terrain?Array.from({length:target*target},(_,i)=>home.terrain?.[i]??0):undefined;
  const water=home.water?Array.from({length:target*target},(_,i)=>home.water?.[i]??0):undefined;
  const next={...home,plot,terrain,water};
  if(!validPlot(plot)||!validTerrain(terrain,plot)||!validWater(water,plot)||!validWalls(home.walls,next)||!validRoomSettings(home.roomSettings,next)||
-  !validFurnitureOffsets(home.furnitureOffsets,plot))return false;
+  !validFurnitureOffsets(home.furnitureOffsets,plot)||!validWallDecor(home.wallDecor,next))return false;
  home.plot=plot;if(terrain)home.terrain=terrain;if(water)home.water=water;
  return true;
 }

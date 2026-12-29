@@ -39,7 +39,7 @@ for(let c=0;c<25;c++)for(const d of EDGE_DIRECTIONS){
 }
 ok(edges.size===60&&edgeId(-1,1)===-1&&edgeId(12,2)===-1&&edgeGeometry(60)===null,'bounded grid');
 for(const bad of [
- [],null,{'01':{kind:'wall',material:0}},{60:{kind:'wall',material:0}},{0:{kind:'wall',material:4}},
+ [],null,{'01':{kind:'wall',material:0}},{60:{kind:'wall',material:0}},{0:{kind:'wall',material:8}},
  {0:{kind:'unknown',material:0}},{0:{kind:'wall',material:0,open:false}},{0:{kind:'door',material:0}},
  {0:{kind:'door',material:0,open:1}}
 ])ok(!validWalls(bad,current()),'invalid wall save');
