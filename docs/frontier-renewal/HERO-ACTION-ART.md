@@ -1,6 +1,6 @@
 # 主人公戦闘アクション素材の受入仕様（Work担当との連携）
 
-現状は **登録済み0、元の立ち絵・戦闘エフェクトで全対応**。画像が届くまで未制作の人物アクションを数に入れない。新規の画像生成は指定Workチャットで行い、わたあめのコード側は受入・検査・統合を担当。既存立ち絵40人（f1〜f20、m1〜m20）、セーブ・装備・各編の音声方針はそのまま。キャラを別人にしたり左右反転で非対称装備を移さない。
+現状は **f1・m1 各6枚、f2・m2 各通常攻撃1枚、計14枚224コマ。未登録分は既存の立ち絵**。画像が届くまで未制作の人物アクションを数に入れない。新規の画像生成は指定Workチャットで行い、わたあめのコード側は受入・検査・統合を担当。既存立ち絵40人（f1〜f20、m1〜m20）、セーブ・装備・各編の音声方針はそのまま。キャラを別人にしたり左右反転で非対称装備を移さない。
 
 ## 画像仕様
 
@@ -13,6 +13,7 @@
 |---|---|
 | strike | 主人公からの斬撃・打撃・刺突・射撃・同系統技 |
 | cast | 主人公からの魔法・回復・その他術技 |
+| special | whirlwind・shadowStrike・faultLine・galePike・splitArrow・cometfall・prismBolt・stormCircle・kilnBurst・archiveRay（表示のみ） |
 | guard | 主人公のガード/防御、受け止め |
 | evade | 敵から主人公への実miss |
 | hurt | 主人公が実HP損失を受ける |
@@ -47,3 +48,25 @@
 2. 元PNGを可逆変換したWebPのsha256、寸法、4行×全コマを照合。 `node scripts/audit-frontier-hero-action-art.mjs` で登録ファイルのパス・SHA・透明・各コマ外周・空白・足位置移動後のクリップを確認。originalは配布しない。
 3. `node scripts/test-frontier-hero-action-art.mjs` と `node scripts/test-frontier-quarter-motion.mjs`（auto/tactical、縦横/PC）を実行。前者の登録fixtureは既存歩行絵のリサイズをPlaywrightにだけ供給するテスト専用の画像。**アクション完成素材ではない**。
 4. 実戦で登録された各アクションをそれぞれ発生させ、反応・発動・戻り、専用SEの重複なし、既存敵/仲間・保存と終了後の立ち絵を確認し、実ゲームの画像/動画を共有。
+
+
+## ImageGen 制作記録
+
+立ち絵・歩行は f1〜20、m1〜20 で照合。既存歩行40枚を維持。1行4コマ。次はf2・m2の通常攻撃以外とf3・m3以降。6名の住民候補は別作業で既存NPC台帳を照合してから登録。
+
+| 人物 | 動作 | 原画PNG SHA256 | 可逆WebP SHA256 |
+|---|---|---|---|
+| f1 | cast | 2e0b248503ced3e1ae28679e9acaaca50bf0c59615651f7b5c9f189b166df71d | 8b83d10403aa2e65bd1f6c3338cc524372057d2ecdfab05aec3be18bf9584d59 |
+| f1 | down | 476633e006cd085d402f18fae100f0d9f01ba933129a48a9428442c59b1c7830 | 2a5cc5f88a735e003b501798fa37960fe1f0aee82c2c6c4f34d727eee8a7ae61 |
+| f1 | evade | 3d5e3873263b163102174be323d64b4edb191618ac0432a3dd279e872cfab57c | 63ea1108a5bdba95f5824e5e8329dbf19b468510c813feae65dc2f0bb10512a9 |
+| f1 | hurt | 5a2efdfb21b1b1f01a4a513bbf3b34b9b36b11ef13d4a4599aa76243d9a7da0e | 43a692f76b1fdbeb0dc86cc36875f23595b94fe66346cc041f966be61dd1a512 |
+| f1 | special | 3aa666c6cdb9ffbbc8bcc9105a3440a3de6269819f158520e0bfb9efd109add9 | cd55f71aa0788940c95be36909388189c37fa271b1341d03ed3fac3823af2a24 |
+| f1 | strike | 66365662ff6098e7773ddb3b72e2d9940d4322b43fa2dfcaf57dfeab0230c76f | ed381f8c9c69ff5617fbf0e2e01d0646cc85e5093304df6134b705ffd25e8441 |
+| m1 | cast | 4109c7b0a10b00eb422c3c63495ef577179045e30b673b8bbaee9a3f4ea0be48 | f20f9622b97d897066e60cae0a7d3e7672225e4bc2d8436387acefb87a82c50c |
+| m1 | down | 240734547115ea3fe6be3cf9785e0bf86f2f00cc4b4d73867c713f10b9f6546e | 593a4ca49b86139dc4fde224111dfeb79c971b6775838464b072408db5840eb0 |
+| m1 | evade | 583723b147554ad47d091c8d9d7d21af6dc2d972baa4c9187b4ad9dbf8e8557d | d744214a3b98b5019305e2d35fb3b38186158487f125cbe3a775a4aab5ddeee0 |
+| m1 | hurt | 7bf15493c35a5a5eefba819f82f99b49030c75f6f5f22eb53247a4d70cec1e80 | e3e5b11b93b2c6814c4d5b5e58538c9ebb2273de462acdab546b888b02475f56 |
+| m1 | special | e01612b3822f0e23e1138d7256b322708440702a82724a0dc7b2c1aaa70cb06a | 732d27ec25c92b6586e7cba745aae370ad43eb1813bf52a658515d53126c00dc |
+| m1 | strike | 4e4f3775c8999ae566382688bc96916b8e0673118d6c2cfc2fc4960494beb492 | fa258b8f8bf613cbe774ffbb1b8d14952633667171d4fa0491ffceee186089f3 |
+| f2 | strike | 68541d253fec6e74ade20afe968dc723f5ed525ffa1ed0671b7a103a60ae0eab | b17f2cebe49b3c83b58aa8ec554eafe58bf04fdaf12f0af37865d951c2ca3e09 |
+| m2 | strike | 3a48a9c7f274e2baf3298f5c08d6b8e0c61a0ce0d4de51809ba3d0786d8f0e5f | a871c8300f44e9264f3548c14154f1b96490b0b51b28b319d104d5806932456d |
