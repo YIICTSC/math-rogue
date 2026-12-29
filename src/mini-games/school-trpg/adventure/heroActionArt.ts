@@ -34,6 +34,22 @@ function motion(id:string,action:HeroAction,sha256:string,frames:number[],offset
   feet:offsets.map((row,i)=>row.map((x,j)=>ground(128+(i<2?x:-x),action==='down'&&j>=2?232:222)))};
 }
 export const HERO_ACTION_ATLASES:HeroActionCatalog={
+ f4:{
+  strike:{file:'sprites/frontier-quarter/hero-actions/f4/strike.webp',sha256:'a20574e4b3ec6c564b5cffa15298e862434f8a290c7a504666ce4478277fec5b',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(111,232)],[ground(116,232)],[ground(140,232)],[ground(144,232)]]},
+  cast:{file:'sprites/frontier-quarter/hero-actions/f4/cast.webp',sha256:'b05457bbefe9c85f787c97bb6187c6a64c9361768dbd4c5a50adf50b5b50f2a7',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(104,232)],[ground(118,232)],[ground(136,232)],[ground(156,232)]]},
+  special:{file:'sprites/frontier-quarter/hero-actions/f4/special.webp',sha256:'821d354a159044807ea4c62ebec35ec91712521499e4e0eb3fa52dc070e649f2',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(123,232)],[ground(127,232)],[ground(129,232)],[ground(129,232)]]},
+  evade:{file:'sprites/frontier-quarter/hero-actions/f4/evade.webp',sha256:'1378d8f29bcb1b535a952bc00a1dee452b487cc48046ad144bc77f522feaebcf',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(118,232)],[ground(127,232)],[ground(128,232)],[ground(139,232)]]},
+  hurt:{file:'sprites/frontier-quarter/hero-actions/f4/hurt.webp',sha256:'8b38df6ddc538f863baa1b86f45deacae74d6767025ff675965af49761005e4d',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(131,232)],[ground(113,232)],[ground(142,232)],[ground(136,232)]]},
+  down:{file:'sprites/frontier-quarter/hero-actions/f4/down.webp',sha256:'d3e5c4c76a6e1eb58b4024f7a3e70148db8b2490e2861ee692128d67d434602a',cell:256,frames:[100],standingFeet:[ground(130,232),ground(132,232),ground(124,232),ground(126,232)],feet:[[ground(128,232)],[ground(128,232)],[ground(128,232)],[ground(128,232)]]},
+ },
+ f5:{
+  strike:{file:'sprites/frontier-quarter/hero-actions/f5/strike.webp',sha256:'fc80bca86108a5acdb31374cef4601ef30643d972361acaf8e58b444fe3b107b',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(122,232)],[ground(137,232)],[ground(119,232)],[ground(134,232)]]},
+  cast:{file:'sprites/frontier-quarter/hero-actions/f5/cast.webp',sha256:'c5dec73d547edfe5b9c23dd9470fcd33532f8d03c599e2e11217920a54811e5f',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(118,232)],[ground(122,232)],[ground(138,232)],[ground(136,232)]]},
+  special:{file:'sprites/frontier-quarter/hero-actions/f5/special.webp',sha256:'363804e7c69387d253a6b4aae00cff5b27b0028cfc2ea5681950fb70a4f4f9a1',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(134,232)],[ground(149,232)],[ground(114,232)],[ground(117,232)]]},
+  evade:{file:'sprites/frontier-quarter/hero-actions/f5/evade.webp',sha256:'696d78489415ba66209e835c223576f929af35fb638cd0ad0544ee5282935ef9',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(155,232)],[ground(137,232)],[ground(119,232)],[ground(104,232)]]},
+  hurt:{file:'sprites/frontier-quarter/hero-actions/f5/hurt.webp',sha256:'732a3a6e2c17d2ac7f6eb29b7809fb31eb490f3edeefd275842e901f6512f26d',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(135,232)],[ground(140,232)],[ground(124,232)],[ground(118,232)]]},
+  down:{file:'sprites/frontier-quarter/hero-actions/f5/down.webp',sha256:'3c47734b83efca2143d2b322897222ad7d5b43028e67f3f1cf298be1696828b9',cell:256,frames:[100],standingFeet:[ground(138,232),ground(121,232),ground(135,232),ground(118,232)],feet:[[ground(128,232)],[ground(128,232)],[ground(128,232)],[ground(128,232)]]},
+ },
  f3:{
   down:motion('f3','down','1927fd92a08deafac180cfaf6ac3f21951fd9b61e956c7277fc0546a7809f965',[55,52,60,105],[[4,3,0,0],[4,3,0,0],[4,3,0,0],[4,3,0,0]]),
   hurt:motion('f3','hurt','95556c51362e47e21573acda6c51caa39685641c132f7d3e457e0f02b845adcc',[27,61,49,39],[[3,8,3,3],[3,8,3,3],[3,8,3,3],[3,8,3,3]]),
