@@ -1,3 +1,4 @@
+import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
 import {validShop} from './homeShop';
 import {validLodging} from './homeLodging';
 import {validHabitats} from './habitatRecovery';
@@ -160,6 +161,7 @@ function validSlot(slot: Adventure) {
     !slot.friends ||
     !Object.entries(slot.friends).every(([key,friend]) => friend &&
       validResidentWish(friend,key,slot.knownTowns,slot.time) &&
+      (friend.travelMemory===undefined||validCompanionRecord(friend.travelMemory,key,friend,slot.knownTowns,slot.time,true)) &&
       (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
       (friend.dispatchDay === undefined || integer(friend.dispatchDay, 1)) &&
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
@@ -182,6 +184,7 @@ function validSlot(slot: Adventure) {
     slot.followers.length >= MAX_PARTY_SIZE ||
     new Set(slot.followers).size !== slot.followers.length ||
     !slot.followers.every((id) => typeof id === 'string' && Object.hasOwn(slot.friends, id)) ||
+    !validCompanionTravel(slot) ||
     !Array.isArray(slot.fulfilled) ||
     !Array.isArray(slot.goals) ||
     !Array.isArray(slot.journal) || slot.journal.some(entry=>!validServiceOutcome(entry?.serviceOutcome))
@@ -240,7 +243,7 @@ function validSlot(slot: Adventure) {
    const trail=slot.ecologyTrail,record=ecology?.[townAt(slot.location).biome];
    if(!trail||!validAddress(trail.location)||addressKey(trail.location)!==addressKey(slot.location)||!record||addressKey(record.place)!==addressKey(slot.location)||record.cell!==trail.cell||record.day!==trail.day||typeof trail.event!=='boolean'||slot.delve||slot.surfaceTrip||slot.landmarkTrail)return false;
   }
-  if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]))return false;
+  if(slot.landmarkTrail!==undefined&&(!slot.landmarkTrail||!validAddress(slot.landmarkTrail.location)||addressKey(slot.landmarkTrail.location)!==addressKey(slot.location)||slot.landmarkTrail.cell!==landmarkCell(slot)||typeof slot.landmarkTrail.event!=='boolean'||slot.delve||slot.surfaceTrip||!slot.fieldwork.landmarks?.[townAt(slot.location).biome]&&!companionTrailResume(slot)))return false;
   const trip=slot.surfaceTrip;
   if(trip!==undefined && (!trip || !validAddress(trip.location) || addressKey(trip.location)!==addressKey(slot.location) ||
     !validTrailCell(trip.cell) || !validTrailCell(trip.foeCell) || ![31,39,41,49].includes(surfaceFoeIndex(trip)) || !surfaceFloor(trip).open.has(surfaceFoeIndex(trip)) || typeof trip.event!=='boolean' || !integer(trip.day,1,dayAt(slot.time)) ||

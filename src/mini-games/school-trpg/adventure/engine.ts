@@ -1,3 +1,4 @@
+import {applyCompanionTravel,observeCompanionTravel} from './companionTravel';
 import {shopAllowsEdit} from './homeShop';
 import {lodgingAllowsEdit} from './homeLodging';
 import {applyTutorial,observeTutorial,tutorialActive} from './clearingTutorialModel';
@@ -50,6 +51,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'bard-rehearse':
     case 'bard-show': changed=applyBardStage(next,action);break;
     case 'museum-exhibit': changed=exhibitSpecimen(next,action);break;
+    case 'companion-travel': changed=applyCompanionTravel(next,action);break;
     case 'region-enter':
     case 'region-step':
     case 'region-gather':
@@ -220,6 +222,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   const gathered=action.type==='ecology'&&action.choice==='harvest'?dailyEcology(state)?.resource.activity:undefined;
   observeExpedition(state, next, gathered?{type:'life',activity:gathered}:action);
   observeMuseumSample(state,next,action);
+  observeCompanionTravel(state,next,action);
   const learned = ADVANCED_IDS.map((id) => techniqueFor(id)!).filter((tech) =>
     tech.unlock?.kind !== 'equipment' && !meetsTechniqueUnlock(state, tech) && meetsTechniqueUnlock(next, tech),
   );

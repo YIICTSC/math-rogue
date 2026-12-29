@@ -131,6 +131,7 @@ export type Friend = {
   bondDay?: number;
   dailyMoments?: number;
   wish?: import('./residentWishes').ResidentWishRecord;
+  travelMemory?: import('./companionTravel').CompanionMemory;
   creature?: number;
 };
 export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[] };
@@ -226,6 +227,7 @@ export type Adventure = {
   workshop: Record<string, Garden>;
   friends: Record<string, Friend>;
   followers: string[];
+  companionTrip?: import('./companionTravel').CompanionTrip;
   townWork: Record<string, number>;
   festivalHistory?: import('./festival').FestivalHistory;
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
@@ -347,6 +349,7 @@ export type Action =
   | { type: 'home-visit'; kind:import('./homeVisits').VisitKind; room:string;good:Good; resident:string; town:string; revision:number }
   | import('./homeLodging').LodgingAction
   | import('./homeShop').ShopAction
+  | import('./companionTravel').CompanionTravelAction
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }

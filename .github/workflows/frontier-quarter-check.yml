@@ -630,6 +630,9 @@ jobs:
           echo "::group::node scripts/test-frontier-resident-projects.mjs"
           check_regression node scripts/test-frontier-resident-projects.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-companion-travel.mjs"
+          check_regression node scripts/test-frontier-companion-travel.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-trail-freight.mjs"
           check_regression node scripts/test-frontier-trail-freight.mjs
           echo "::endgroup::"
