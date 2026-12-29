@@ -141,9 +141,9 @@ window.findHurtRoute=wanted=>{const q=[{s:state,path:[]}],seen=new Set();
 
 // Prepare a valid one-HP rescue-rule fixture, then choose a seed using the real engine.
 // Only the subsequent Strike tap generates the lethal event and saved defeat.
-window.prepareDown=()=>{const action={type:'combat',move:'strike',target:0};
+window.prepareDown=wanted=>{const action={type:'combat',move:'strike',target:0};
  for(let seed=0;seed<2048;seed++){const before=structuredClone(state);before.hp=1;before.character.deathRule='return-town';before.rng=seed;const events=[];const after=play(before,action,events);
- const hit=events.find(e=>e.outcome==='hit'&&e.hp===-1&&e.to.side==='hero'&&e.from.side==='foe');
+ const hit=events.find(e=>e.outcome==='hit'&&e.hp===-1&&e.to.side==='hero'&&e.from.side==='foe'&&(wanted===undefined||rowOf(before,e.to.cell,e.from.cell)===wanted));
  if(hit&&after!==before&&!after.delve&&after.defeats===before.defeats+1&&after.hp>0&&after.fallenAt===null){
  state.hp=before.hp;state.character.deathRule=before.character.deathRule;state.rng=seed;
  if(saveAdventure(state,state.revision)!=='saved')throw Error('down seed save');render();return {seed,hit,defeats:before.defeats,hp:after.hp,fee:before.gold-after.gold};}}
@@ -335,6 +335,50 @@ try{
       await p.clock.resume();console.log('PASS real m5 nonlethal hurt facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',path.length);
     }
   };
+  const m5Down=async()=>{
+    const a=catalog.down;assert(a&&a.rows&&a.directions,'audited m5 down catalog');
+    assert.deepEqual(a.rows,[3,0,1,2]);assert.deepEqual(a.directions,[0,1,3]);
+    for(const direction of [0,1,2,3]){
+      await p.evaluate(d=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m5',d<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+d+'-1');},direction);
+      const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
+      const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
+      await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),a),'down atlas decoded');
+      const control=p.getByRole('button',{name:'Strike',exact:true}),guard=p.getByRole('button',{name:'Guard and counter',exact:true});
+      const path=await p.evaluate(d=>window.findHurtRoute(d),direction);assert(path,'legal route for down facing '+direction);
+      for(const act of path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;
+        await step.tap();await until(()=>p.evaluate(()=>!window.proof().cueActive),'real route turn finished');}
+      const prepared=await p.evaluate(d=>window.prepareDown(d),direction);assert(prepared,'natural lethal hit direction '+direction);
+      assert.equal(await p.evaluate(({from,to})=>window.direction(to.cell,from.cell),prepared.hit),direction);
+      await control.scrollIntoViewIfNeeded();const now=await p.evaluate(()=>Date.now());await p.clock.pauseAt(new Date(now+5000));
+      await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(control);
+      await until(()=>p.evaluate(()=>Boolean(window.expected)),'real strike with one HP');
+      const first=await p.evaluate(()=>window.proof()),after=JSON.parse(first.state);assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp===-1&&e.to.side==='hero'&&e.from.side==='foe'));
+      assert.equal(after.defeats,prepared.defeats+1);assert.equal(after.hp,prepared.hp);assert.equal(after.delve,null);assert.equal(after.fallenAt,null);assert.equal(first.saved,first.state,'rescue already persisted');
+      const frames=new Set(),accepted=a.directions.includes(direction);let standingObserved=false;
+      for(let n=0;n<first.expected.duration;n+=16){
+        if(n){await p.clock.runFor(16);await delay(35);}
+        if(await hero.count()!==1)continue;
+        const active=await hero.getAttribute('data-hero-action');
+        if(!accepted){assert.notEqual(active,'down','SW incompatible art must stay hidden');if(!active&&await hero.getAttribute('viewBox')==='0 256 256 256'){assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m5.webp');if(!standingObserved&&shots)await p.screenshot({path:shots+'/m5-down-SW-held-cue-'+width+'.png'});standingObserved=true;}continue;}
+        if(active!=='down')continue;
+        const physical=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
+        assert.equal(physical,a.rows[direction]);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physical*a.cell,a.cell,a.cell].join(' '));
+        assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[physical][col][0]-a.standingFeet[direction][0])*256)<.001);
+        assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[physical][col][1]-a.standingFeet[direction][1])*256)<.001);
+        if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-down-direction'+direction+'-frame'+col+'-'+width+'.png'});
+        frames.add(col);if(frames.size===4)break;
+      }
+      if(accepted)assert.deepEqual([...frames],[0,1,2,3],'all verified down frames including prone');else assert(standingObserved&&frames.size===0,'SW fallback actually displayed');
+      await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'down cue expires');
+      await tactical.waitFor({state:'detached'});await p.locator('[data-city-field]').waitFor();assert.equal(await hero.count(),0,'actual town scene replaces the defeated dungeon');
+      if(shots)await p.screenshot({path:shots+'/m5-down-direction'+direction+'-town-rescue-'+width+'.png'});
+      const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
+      await p.evaluate(()=>window.restore());await p.locator('[data-city-field]').waitFor();assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'exact reload of rescue');
+      await p.clock.resume();console.log('PASS real m5 lethal down facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','rescue/state/save/SFX',prepared.seed,'route steps',path.length);
+    }
+  };
+  if(process.env.DOWN_ONLY){assert.equal(portrait,'m5');await inspectRegistry();await m5Down();assert.deepEqual(errors,[]);await p.close();continue;}
   if(process.env.HURT_ONLY){assert.equal(portrait,'m5');await inspectRegistry();await m5Hurt();assert.deepEqual(errors,[]);await p.close();continue;}
   // Each portrait starts in a fresh browser context. No global registry
   // audit (which deliberately downloads every file) can warm this proof.
@@ -458,6 +502,7 @@ try{
     }
   }
   if(portrait==='m5'&&catalog.hurt)await m5Hurt();
+  if(portrait==='m5'&&catalog.down)await m5Down();
   if(portrait==='m4'&&catalog.hurt){
     await p.evaluate(()=>window.reset(true,false,'m4'));
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
