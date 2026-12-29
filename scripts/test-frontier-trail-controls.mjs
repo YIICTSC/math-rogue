@@ -15,6 +15,7 @@ import {startAdventure,defaultCharacter} from './state';
 import {ACADEMY_WORLD,addressKey,townAt,dayAt,atOffset,weatherIndexAt} from './world';
 import {landscape,neighbors,worldCell,fieldPoint} from './landscape';
 import {saveAdventure,loadAdventures} from './save';
+import {landmarkHere,landmarkCell} from './landmarks';
 import { SCHOOL_ADVENTURE_SAVE_KEY,SCHOOL_ADVENTURE_PENDING_KEY } from '../schoolTrpgSave';
 const root=createRoot(document.querySelector('main'));
 let lang=1;const t=v=>v[lang]??v[0];
@@ -33,6 +34,8 @@ window.data=()=>({record:freightRecord(s),site:freightOffer(s),location:addressK
 window.guidePath=(a,b)=>{const map=landscape(townAt(s.location).biome,s.location.x,s.location.y),hunt=dailySurface(s),blocked=new Set(hunt?surfaceEncounterMembers(hunt).map(m=>m.cell):[]);return surfaceTrailPath(map,a,b,blocked)};
 window.points=(cells)=>cells.map(c=>{const p=fieldPoint(c);return p.x+','+p.y}).join(' ');
 window.gate=()=>worldCell(2,-10);window.neighbors=neighbors;
+window.study=()=>({biome:townAt(s.location).biome,cell:landmarkCell(s),correct:landmarkHere(s).correct,clue:t(landmarkHere(s).clue),record:s.fieldwork.landmarks?.[townAt(s.location).biome]??null,time:s.time,standing:s.fieldwork.standing[townAt(s.location).biome]??0,stored:loadAdventures()[0]});
+window.coast=()=>{for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)if(townAt({world:ACADEMY_WORLD,x,y}).biome==='coast')return [x,y];throw Error('missing coast');};
 window.reset();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 
@@ -40,7 +43,9 @@ window.reset();
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
- for(const [width,height,x,y,language] of [[390,844,-1,0,0],[844,390,1,0,2],[568,320,0,1,1],[1200,850,0,-1,0]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
+ const sheetOnly=process.env.SHEET_ONLY==='1';
+ const layouts=sheetOnly?[[320,568],[390,844],[568,320],[844,390],[1200,850]].flatMap(([w,h])=>[0,1,2].map(l=>[w,h,0,0,l])):[[390,844,-1,0,0],[844,390,1,0,2],[568,320,0,1,1],[1200,850,0,-1,0]];
+ for(const [width,height,x,y,language] of layouts.filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
@@ -48,6 +53,37 @@ try{
   await p.goto('http://localhost/');
   for(const css of ['adventure.css','frontierLayout.css','townPlaza.css','cityField.css','cityInterior.css','frontierCombat.css','frontierParameters.css'])await p.addStyleTag({path:dir+'/'+css});
   await p.addScriptTag({content:outputFiles[0].text});
+  if(sheetOnly){
+   // Same exact coastal field study as the failed Scholar journey, through
+   // actual route, study and reward buttons in each size and language.
+   const coast=await p.evaluate(()=>window.coast());await p.evaluate(([x,y,l])=>{window.reset(x,y);window.locale(l)},[...coast,language]);
+   await p.locator('[data-enter-trail]').tap();await p.locator('[data-trail]').waitFor();
+   await p.addStyleTag({content:'.sa-main{margin-top:'+(width<=height?118:height<541?104:94)+'px;margin-bottom:36px}'});
+   const pane=p.locator('[data-trail-actions]'),body=pane.locator('[data-trail-sheet-body]'),toggle=pane.locator('[data-trail-details-toggle]');
+   const open=async()=>{if(!await pane.getAttribute('data-trail-details-expanded'))await toggle.tap();await pane.locator('.sa-trail-sheet-head').waitFor();};
+   const before=await p.evaluate(()=>window.study());assert.equal(before.biome,'coast');
+   await open();const route=p.locator('[data-landmark-route]');await route.tap();await p.locator('[data-trail="'+before.cell+'"]').waitFor();await open();await route.tap();await pane.locator('[data-landmark-panel]').waitFor();
+   assert((await pane.locator('[data-landmark-panel]').textContent()).includes(before.clue));
+   const hit=async locator=>{
+    // Use the ordinary scrolling API; never force a click or dispatch a game
+    // command. Check the actual target and fixed header at nine inset points.
+    await locator.scrollIntoViewIfNeeded();
+    const result=await locator.evaluate(n=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};const r=rect(n),p=n.closest('[data-trail-actions]'),body=p.querySelector('[data-trail-sheet-body]'),head=p.querySelector('.sa-trail-sheet-head'),close=head.querySelector('button');const b=rect(body),h=rect(head),c=rect(close),q=rect(p);const hits=e=>{const v=rect(e);return [.25,.5,.75].flatMap(x=>[.25,.5,.75].map(y=>e.contains(document.elementFromPoint(v.x+v.w*x,v.y+v.h*y))));};return {r,b,h,c,q,hit:hits(n),close:hits(close),scroll:body.scrollTop,overflow:body.scrollWidth>body.clientWidth+1,quick:getComputedStyle(p.querySelector('.sa-trail-quick')).position};});
+    assert(result.r.y>=result.b.y-1&&result.r.bottom<=result.b.bottom+1&&result.h.bottom<=result.b.y&&result.hit.every(Boolean)&&result.close.every(Boolean)&&!result.overflow&&result.quick!=='sticky'&&result.r.h>=27&&result.c.h>=29,JSON.stringify({width,height,language,result}));
+    return result;
+   };
+   const observe=pane.locator('[data-landmark-observe]');const measured=await hit(observe);if(shots&&language===1)await p.screenshot({path:shots+'/study-observe-'+width+'x'+height+'.jpg',type:'jpeg',quality:86});await observe.tap();
+   const observed=await p.evaluate(()=>window.study());assert(observed.record.observed!==undefined&&observed.time===before.time+1);assert.equal(observed.stored.fieldwork.landmarks.coast.observed,observed.record.observed);
+   const answer=pane.locator('[data-landmark-answer="'+before.correct+'"]');await hit(answer);await answer.tap();
+   const solved=await p.evaluate(()=>window.study());assert(solved.record.solved!==undefined&&solved.time===observed.time+1);assert(solved.stored.inspiration>observed.stored.inspiration);
+   const reward=pane.locator('[data-landmark-choice="guild"]');await hit(reward);await reward.tap();await pane.locator('[data-landmark-complete="guild"]').waitFor();
+   const filed=await p.evaluate(()=>window.study());assert.equal(filed.record.choice,'guild');assert.equal(filed.standing,solved.standing+2);assert.deepEqual(filed.stored.fieldwork.landmarks.coast,filed.record);
+   // Scroll the long body to its last entry: Close remains outside it and
+   // still hit-testable. It restores the same field position and save.
+   await body.evaluate(n=>n.scrollTop=n.scrollHeight);const closeHit=await toggle.evaluate(n=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});assert(closeHit);await toggle.tap();
+   assert.equal(await pane.getAttribute('aria-modal'),null);assert.equal(await p.locator('[data-trail]').getAttribute('data-trail'),String(before.cell));assert.deepEqual((await p.evaluate(()=>window.study())).stored,filed.stored);assert.deepEqual(errors,[]);await p.close();
+   console.log('PASS coast trail sheet actual observe-answer-guild, 9-point actions+fixed Close, exact save',width,height,language,JSON.stringify(measured));continue;
+  }
   const checkPad=async(stage,pad,actions)=>{const field=await p.locator(stage).boundingBox(),controls=await p.locator(pad).boundingBox(),rail=await p.locator(actions).boundingBox();assert(field&&controls&&rail);assert(controls.x>=field.x-3&&controls.x-field.x<=14,JSON.stringify({stage,field,controls}));assert(field.y+field.height-(controls.y+controls.height)>=-3&&field.y+field.height-(controls.y+controls.height)<=20,JSON.stringify({stage,field,controls}));assert(rail.x>=controls.x+controls.width,JSON.stringify({stage,controls,rail}));return field;};
   if(!process.env.TRAIL_ONLY){
   await checkPad('.sa-travel-screen','[data-field-pad=road-step]','.sa-travel-actions');
@@ -134,8 +170,12 @@ try{
   assert.equal(await pane.getAttribute('aria-modal'),null);
   assert.deepEqual(await playRects(),rects,'closing the activity sheet restores the field and controls');
 
-  await activityMenu.tap();
+  await activityMenu.focus();await p.keyboard.press('Enter');
   assert.equal(await pane.getAttribute('aria-modal'),'true');
+  assert(await activityMenu.evaluate(e=>document.activeElement===e),'keyboard focus follows the independent Close control');
+  await p.keyboard.press('Enter');assert.equal(await pane.getAttribute('aria-modal'),null);
+  assert(await activityMenu.evaluate(e=>document.activeElement===e),'keyboard focus returns to Activities');
+  await activityMenu.tap();assert.equal(await pane.getAttribute('aria-modal'),'true');
   await p.keyboard.press('Escape');
   await p.locator('[data-trail-actions]:not([data-trail-details-expanded])').waitFor();
   assert.equal(await pane.getAttribute('aria-modal'),null,'Escape dismisses the expanded activity reader');

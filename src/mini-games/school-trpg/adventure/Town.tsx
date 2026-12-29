@@ -975,7 +975,10 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
   window.addEventListener('keydown',stop);
   return ()=>window.removeEventListener('keydown',stop);
  },[]);
- const actionPane=React.useRef<HTMLDivElement>(null);
+ const actionPane=React.useRef<HTMLDivElement>(null),detailsToggle=React.useRef<HTMLButtonElement>(null),restoreToggleFocus=React.useRef(false);
+ // The entry and Close live in different rows. Keep keyboard activation on
+ // the corresponding control, without scrolling the newly opened sheet.
+ React.useLayoutEffect(()=>{if(restoreToggleFocus.current){detailsToggle.current?.focus({preventScroll:true});restoreToggleFocus.current=false;}},[trailDetails]);
  React.useEffect(()=>{
   const pane=actionPane.current;
   if(!pane||plaza||kitchen||route.length)return;
@@ -989,7 +992,10 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
   const detail=pane.querySelector<HTMLElement>('[data-landmark-panel],[data-ecology-panel],[data-traveler-panel],[data-freight-panel],[data-subregion-panel],[data-rare-panel],[data-route-survey-panel],[data-cache-panel],[data-shelter-panel],[data-river-panel],[data-weather-study-panel],[data-wildlife-panel]');
   const marker=guideTarget===cell?pane.querySelector<HTMLElement>(['outpost-route','surface-hunt','landmark-route','ecology-route','traveler-route','shelter-route','cache-route','freight-route','rare-route','route-survey'].map(name=>'[data-'+name+'="'+cell+'"]').join(','))??(cell===worldCell(2,-10)||cell===worldCell(14,2)||cell===worldCell(2,14)||cell===worldCell(-10,2)?pane.querySelector<HTMLElement>('[data-exit-road]'):null):null;
   const target=detail??marker;
-  if(target)pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-(pane.querySelector<HTMLElement>('.sa-trail-quick')?.offsetHeight??0)-4;
+  const body=pane.querySelector<HTMLElement>('.sa-trail-sheet-body');
+  // The fixed Close header is outside the scrolling viewport. A context
+  // panel is aligned to that viewport, never underneath another command.
+  if(target&&body)body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-4;
  },[cell,guideTarget,route.length,showLandmark,showEcology,showTraveler,showFreight,showRare,showRouteSurvey,showCache,showShelter,plaza,kitchen,trailDetails]);
  if(outpostVisitHere(s)?.room!==undefined)return <RoadsideOutpostRoom s={s} t={t} send={send}/>;
  if(plaza)return <Plaza state={s} send={send} t={t} lesson={lesson} leave={()=>go(false)}/>;
@@ -1236,6 +1242,9 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  <TrailNavigator destinations={guideTarget!==null&&!destinations.some(d=>d.cell===guideTarget)?[...destinations,{cell:guideTarget,name:moveLabel+' '+(grid(guideTarget).x-2)+','+(grid(guideTarget).y-2)}]:destinations} cell={cell} selected={guideTarget} preview={guidePreview} route={route} t={t} select={v=>{plan([]);setGuideTarget(v);if(v!==null)zoom(3)}} walk={v=>{if(scale===3)zoom(1);walkTo(v,true)}} stop={()=>plan([])}/>
  <div ref={actionPane} className="sa-trail-action-pane" data-trail-actions="" data-trail-details-expanded={trailDetails||undefined}
     role={trailDetails?'dialog':undefined} aria-modal={trailDetails||undefined} aria-label={trailDetails?t(['周辺の活動と調査','Nearby activities and survey','しゅうへんの かつどうと ちょうさ']):undefined}>
+ {trailDetails&&<div className="sa-trail-sheet-head"><strong>{t(['周辺の活動と調査','Nearby activities and survey','しゅうへんの かつどうと ちょうさ'])}</strong>
+ <button type="button" ref={detailsToggle} data-trail-details-toggle="" aria-expanded={true} onClick={e=>{restoreToggleFocus.current=e.detail===0;setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);showTrailDetails(false)}}>{t(['閉じる','Close','とじる'])}</button></div>}
+ <div className="sa-trail-sheet-body" data-trail-sheet-body="">
  <div className="sa-inline sa-trail-quick"><button type="button" data-task={activity} disabled={route.length>0||!canActivity(s,activity)} onClick={()=>collect(activity)}>{t(task.name)} · {t(GOODS[activity==='fish'?'fish':activity==='forage'?(localGood==='fish'?'fish':'grain'):localGood].name)} · {activityHours(s,task.hours)}h</button>
  {activity!=='gather'&&<button type="button" data-specialty="" disabled={!!route.length||!canActivity(s,'gather')} onClick={()=>collect('gather')}>
  {t(['特産品','Local goods','とくさんひん'])} · {t(GOODS[localGood].name)} · {activityHours(s,ACTIVITIES.gather.hours)}h</button>}
@@ -1249,7 +1258,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  {outpost.site!==undefined&&cell===outpost.site&&!route.length&&<button type="button" data-outpost-enter disabled={!outpost.open||!!freight} onClick={openOutpost}>{t(outpost.spec.title)} · {outpost.open?t(['中に入る','Enter','なかに はいる']):t(['閉店中 8–18時','Closed 8–18h','へいてんちゅう 8–18じ'])}</button>}
  <button type="button" data-visit-plaza="" onClick={()=>{report(null);go(true)}}>{t(['町の広場','Town square','まちの ひろば'])}</button>
  <button type="button" data-visit-kitchen="" onClick={openKitchen}>{t(['町の台所','Town kitchen','まちの だいどころ'])}</button>
- <button type="button" data-trail-details-toggle="" aria-expanded={trailDetails} onClick={()=>{if(trailDetails){setShowLandmark(false);setShowEcology(false);setShowTraveler(false);setShowShelter(false);setShowCache(false);setShowRouteSurvey(false);setShowRare(false);setShowFreight(false);} showTrailDetails(v=>!v)}}>{t(trailDetails?['閉じる','Close','とじる']:['周辺の活動','Activities','しゅうへんの かつどう'])}</button>
+ {!trailDetails&&<button type="button" ref={detailsToggle} data-trail-details-toggle="" aria-expanded={false} onClick={e=>{restoreToggleFocus.current=e.detail===0;showTrailDetails(true)}}>{t(['周辺の活動','Activities','しゅうへんの かつどう'])}</button>}
  <small>{timeLabel(s.time)}</small>
  {route.length===0&&exits.map((active,i)=>{
   const next=atOffset(s.location,i);
@@ -1433,6 +1442,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
  {shelterLast?.route&&preparedShelterRoute(s,shelterLast.route)&&<small data-shelter-prepared="">{t(townAt(shelterLast.route).name)} −{shelterLast.discount}h · {t(['案内済み','Route marked','みちしるべあり'])}</small>}
  {cell===site.tile&&!route.length&&<><CourierOrders s={s} send={send} t={t}/><BundleOrder s={s} send={send} t={t}/></>}
   </div>
+ </div>
  </div>
  </section>
 }

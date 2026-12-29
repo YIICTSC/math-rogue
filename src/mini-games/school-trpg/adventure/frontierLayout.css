@@ -923,7 +923,8 @@
   background: #13282b;
   border-radius: 6px; border: 1px solid var(--sa-line);
 }
-.sa-trail-action-pane > * { flex: none; }
+.sa-trail-action-pane > *, .sa-trail-sheet-body > * { flex: none; }
+.sa-trail-sheet-body { display: contents; }
 .sa-trail-action-pane .sa-trail-quick {
   display: grid; align-items: stretch;
   grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
@@ -936,7 +937,7 @@
 .sa-app .sa-trail-action-pane :is(button,select) { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .sa-app .sa-trail-quick button,
 .sa-app .sa-trail-destinations > button { min-height: 40px; font-size: 12px; line-height: 1.2; padding: 4px 6px; }
-.sa-trail-action-pane > [data-trail-info] { color: var(--sa-muted); font-size: 12px; }
+.sa-trail-sheet-body > [data-trail-info] { color: var(--sa-muted); font-size: 12px; }
 @media (orientation: portrait) {
   .sa-main > .sa-trail-workspace {
     grid-template: "head" auto "guide" auto "stage" minmax(0,1.65fr) "actions" minmax(88px,1fr) / minmax(0,1fr);
@@ -1194,17 +1195,24 @@
  grid-area:stage;position:relative;inset:auto;z-index:10;width:auto;height:auto;
  min-width:0;min-height:0;max-height:none;max-width:none;
  align-self:stretch;justify-self:stretch;margin:6px;
- padding:7px;box-shadow:0 0 0 5px #0d2025b0;overflow:auto;
+ padding:5px;box-shadow:0 0 0 5px #0d2025b0;overflow:hidden;scrollbar-gutter:auto;
+ display:grid;grid-template-rows:auto minmax(0,1fr);gap:4px;
+}
+/* Only Close is fixed. The commands and context cards scroll together in a
+   separate viewport, so not even the shortest landscape screen can put a
+   gather/exit/Close button over a study or task action. */
+.sa-trail-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;background:#163133;padding:2px 4px;border:1px solid #68857c;border-radius:6px}
+.sa-trail-sheet-head strong{font-size:12px;line-height:1.15;overflow-wrap:anywhere;min-width:0}
+.sa-app .sa-trail-sheet-head [data-trail-details-toggle]{flex:0 0 auto;min-height:32px;min-width:64px;padding:3px 9px;background:#76583c;border-color:#efd0a1;color:#fff2c9;font-weight:700}
+.sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-sheet-body{
+ display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;
 }
 .sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-quick{
  grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));
- top:0;
+ position:relative;top:auto;z-index:auto;
 }
 .sa-app .sa-trail-action-pane .sa-trail-quick [data-trail-details-toggle]{
  color:#fff2c9;border-color:#a9bc9e;background:#3b5749;font-weight:700;
-}
-.sa-app .sa-trail-action-pane[data-trail-details-expanded=true] .sa-trail-quick [data-trail-details-toggle]{
- background:#76583c;border-color:#efd0a1;
 }
 @media(orientation:landscape) and (max-height:540px){
  .sa-app .sa-trail-action-pane .sa-trail-quick>[data-task]{grid-column:auto}

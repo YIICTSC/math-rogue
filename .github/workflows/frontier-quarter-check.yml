@@ -706,6 +706,9 @@ jobs:
           echo "::group::node scripts/test-frontier-trail-controls.mjs"
           check_regression node scripts/test-frontier-trail-controls.mjs
           echo "::endgroup::"
+          echo "::group::SHEET_ONLY=1 node scripts/test-frontier-trail-controls.mjs"
+          check_regression env SHEET_ONLY=1 node scripts/test-frontier-trail-controls.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-road-outposts.mjs"
           check_regression node scripts/test-frontier-road-outposts.mjs
           echo "::endgroup::"

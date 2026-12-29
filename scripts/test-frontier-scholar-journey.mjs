@@ -49,7 +49,7 @@ const url=origin+':'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 try {
- for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:process.env.SIZES==='portrait'?[[390,844]]:process.env.SIZES==='short'?[[568,320]]:[[1200,850],[390,844],[844,390],[568,320]]){
+ for(const [width,height] of process.env.SIZES==='desktop'?[[1200,850]]:process.env.SIZES==='portrait'?[[390,844]]:process.env.SIZES==='wide'?[[844,390]]:process.env.SIZES==='short'?[[568,320]]:[[1200,850],[390,844],[844,390],[568,320]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
   page.setDefaultTimeout(20000);
   // Fix only the creator UUID for repeatable generated terrain; the game itself creates every saved field.
