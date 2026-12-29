@@ -41,11 +41,16 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
- if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}main{margin:auto}button{padding:8px}</style><div class="sa-app sa-playing"><main></main></div>'});
+ if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#172d30;color:white;font-family:sans-serif}button{padding:8px}</style><div class="sa-app sa-playing"><main class="sa-main" data-town-view="true"></main></div>'});
  return existsSync(path)?r.fulfill({path}):r.abort();});
  await p.goto('http://localhost/');await p.addStyleTag({path:dir+'/adventure.css'});await p.addStyleTag({path:dir+'/frontierLayout.css'});await p.addStyleTag({path:dir+'/townPlaza.css'});await p.addStyleTag({path:dir+'/cityField.css'});await p.addScriptTag({content:outputFiles[0].text});
 
  await p.locator('[data-city-at-gate="0"]').waitFor();assert.equal(await p.locator('.sa-town-hub').count(),0);
+ const stage=await p.locator('.sa-city-stage').boundingBox();
+ const gate=await p.locator('[data-city-at-gate="0"]').boundingBox();
+ assert(stage&&stage.height>120&&stage.width>120,'Real walkable city field is visible before the district transition');
+ console.log('District entry geometry',width,height,JSON.stringify({gate,stage}));
+ if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/town-gate-'+width+'.jpg',type:'jpeg'});}
  await p.locator('[data-plaza-back]').tap();
  await p.locator('[data-town-visit]').tap();await p.locator('[data-town-districts]').waitFor();
  assert.equal(await p.locator('[data-district-resident]').count(),6);

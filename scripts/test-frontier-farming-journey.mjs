@@ -121,13 +121,23 @@ try {
   assert.equal(await crop.locator('[data-crop-harvest]').isDisabled(),true);
   await shot('sowed');
   // Town-to-town actual road trip while a crop matures, followed by actual rest.
+  const arriveAtGate=async direction=>{
+    // A road encounter can temporarily intercept arrival. Leave its trail using
+    // the real visible control before checking the destination city's entrance.
+    await page.locator('[data-leave-trail],[data-city-field]').first().waitFor();
+    if(await page.locator('[data-leave-trail]').isVisible())await page.locator('[data-leave-trail]').click();
+    const entrance=page.locator('[data-city-field][data-city-at-gate="'+direction+'"]');
+    await entrance.waitFor();assert.equal(await entrance.locator('[data-city-road-exit]').isVisible(),true);
+    assert.equal(await entrance.locator('[data-city-square]').count(),0,'arrival must not skip the entrance');
+  };
   await click('Map');await click('Roads and notes');await click(/^East · /);
-  const away=await save();assert.notDeepEqual(away.location,start.location);assert.deepEqual(away.workshop[key].crops,sowed.workshop[key].crops);
-  if(await page.locator('[data-leave-trail]').isVisible())await page.locator('[data-leave-trail]').click();
-  // Roads stay open; return west to the same garden.
-  if(!await btn(/^West · /).isVisible())await click('Roads and notes');
-  await click(/^West · /);
-  if(await page.locator('[data-leave-trail]').isVisible())await page.locator('[data-leave-trail]').click();
+  const away=await save();assert.deepEqual(away.location,{...start.location,x:start.location.x+1});assert.deepEqual(away.workshop[key].crops,sowed.workshop[key].crops);
+  await arriveAtGate(1);await shot('east-arrival');
+  // The destination now opens at its city entrance, not the old road dialog.
+  // Re-enter the road map at that entrance and travel west to the same garden.
+  await page.locator('[data-city-road-exit]').click();
+  await click('Roads and notes');await click(/^West · /);
+  await arriveAtGate(3);await shot('west-arrival');
   assert.deepEqual((await save()).location,start.location);
   await click('Town life');await click('Home');
   for(let n=0;n<8&&(await save()).time<rootCrop.ready;n++)await click('Wait eight hours');

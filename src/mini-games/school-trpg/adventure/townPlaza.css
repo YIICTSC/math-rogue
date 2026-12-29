@@ -58,3 +58,15 @@
   height:calc(100% - min(24%,165px));width:100%;
  }
 }
+
+/* Keep the permanent exit above the playfield, even when companions, the
+   fair and visitors enlarge the contextual service list on short phones.
+   The list may scroll inside its own field area, never across the header. */
+.sa-app .sa-plaza[data-plaza-walk=square]>.sa-section-row{
+ position:relative;z-index:3;
+}
+.sa-app .sa-plaza[data-plaza-walk=square] .sa-plaza-services{
+ max-height:calc(100% - 14px);
+ overflow:auto;
+ overscroll-behavior:contain;
+}
