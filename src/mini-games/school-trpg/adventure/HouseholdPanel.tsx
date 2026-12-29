@@ -1,3 +1,4 @@
+import {lodgingOccupied} from './homeLodging';
 import {RoomComfortView} from './RoomComfortView';
 import {roomComfort,studyPlan,STUDY_FOCUS,COMFORT_REST_HOURS,ORDINARY_BED_HOURS} from './roomComfort';
 import type {Adventure,Garden} from './state';
@@ -56,10 +57,10 @@ export function HouseholdPanel({s,home,walker,t,send}:{s:Adventure;home:Garden;w
   {/* The ordinary meal at this same table already shows its room comfort. */}
  </div>;
  return <div key={p.service+'-'+p.furniture} style={{minWidth:0,flex:'1 1 220px'}}><button type="button" data-household-service={p.service}
- disabled={p.service==='meal'&&(!s.goods.ration||!canEat(s))}
+ disabled={p.service==='meal'&&(!s.goods.ration||!canEat(s))||p.service==='sleep'&&lodgingOccupied(home,s.time,p.furniture)}
  onClick={()=>send({type:'household',service:p.service,cell:p.cell,room:p.room,furniture:p.furniture,town:addressKey(s.location),revision:s.revision})}>
  {p.name&&p.name+' · '}{p.service==='sleep'?t(['寝台で休む','Rest in bed','ベッドで やすむ'])+' · '+(comfort.cozy?COMFORT_REST_HOURS:ORDINARY_BED_HOURS)+'h':t(['食卓で食事','Dine at table','しょくたくで たべる'])+' · '+t(['弁当','Ration','べんとう'])+' −1 ('+s.goods.ration+') · 1h'}
- </button><RoomComfortView comfort={comfort} t={t}/></div>})}
+ </button>{p.service==='sleep'&&lodgingOccupied(home,s.time,p.furniture)&&<small style={{display:'block'}}>{t(['旅人が宿泊中','Occupied by traveler','たびびとが とまっているよ'])}</small>}<RoomComfortView comfort={comfort} t={t}/></div>})}
  </div>
  {legacyPresent&&<small>{t(['寝台：全回復・疲労0・通常休息より2時間短縮。食卓：宿と同じ回復、HP+10／集中+6／疲労−5。','Bed: full recovery, fatigue cleared, two hours faster than ordinary rest. Table: inn meal recovery, HP+10 / Focus+6 / Fatigue−5.','ベッド：ぜんかいふく、ひろう0、2じかん はやい。しょくたく：HP+10／しゅうちゅう+6／ひろう−5。'])}</small>}
  </div>

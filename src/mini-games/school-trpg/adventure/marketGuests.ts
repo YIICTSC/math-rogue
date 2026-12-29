@@ -30,7 +30,10 @@ export function guestOpenAt(s:Adventure,time=s.time){
 export function marketGuest(s:Adventure,time=s.time){
  if(!guestOpenAt(s,time))return undefined;
  const day=dayAt(time);
- return marketGuestAt(s.location,(day-1+hash(addressKey(s.location)+'/visitor-cycle'))%3);
+ const guest=marketGuestAt(s.location,(day-1+hash(addressKey(s.location)+'/visitor-cycle'))%3);
+ // A traveler currently booked into this town's home is not also at the stall.
+ const stay=s.workshop[addressKey(s.location)]?.lodging?.at(-1);
+ return stay&&!stay.close&&stay.guest===guest.id&&dayAt(stay.arrival)===day&&time>=stay.arrival?undefined:guest;
 }
 export function guestView(s:Adventure,quote:Quote){
  const guest=marketGuest(s);if(!guest)return undefined;

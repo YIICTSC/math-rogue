@@ -1,3 +1,4 @@
+import {applyHomeLodging,lodgingOccupied} from './homeLodging';
 import {applyArtisanExchange} from './artisanExchange';
 import {applyDiningCircle} from './diningCircle';
 import {applyMarketGuest} from './marketGuests';
@@ -929,6 +930,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       }
       advance(s,1);return true;
     }
+    case 'home-lodging': return applyHomeLodging(s,action);
     case 'home-visit': {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!VISIT_KINDS.includes(action.kind))return false;
@@ -946,7 +948,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       const home=ownDwelling(s);
       if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision)return false;
       const spot=householdSpots(home).find(p=>p.service===action.service&&p.cell===action.cell&&p.furniture===action.furniture&&p.room===action.room);
-      if(!spot)return false;
+      if(!spot||action.service==='sleep'&&lodgingOccupied(home,s.time,spot.furniture))return false;
       if(action.service==='study'){
         const plan=studyPlan(s,home,spot);
         if(plan.block!=='ready')return false;

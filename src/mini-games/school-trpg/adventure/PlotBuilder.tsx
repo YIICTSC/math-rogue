@@ -1,3 +1,5 @@
+import {lodgingVisitor,pendingLodging} from './homeLodging';
+import {QuarterResidentSvg} from './quarterActors';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
 import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
@@ -145,6 +147,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const water=historyReview?home.water:liquid?.next??home.water;
  const survey=grade?.changed??liquid?.changed??[];
  const visibleSurvey=historyReview?[]:survey;
+ const lodgingGuest=lodgingVisitor(home,s.location,s.time);
  const householdPlots=new Set(walker===null?[]:householdSpots(home).map(p=>p.cell));
  const rooms=yardRooms(home),selectedRoom=rooms.find(room=>room.cells.includes(cell)),walkRoom=walker===null?undefined:rooms.find(room=>room.cells.includes(walker));
  const copyable=stamping&&selectedRoom?roomBlueprint(home,roomKey(selectedRoom)):null;
@@ -258,6 +261,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  }));
  return <section className="sa-build-yard" data-yard-walking={walker!==null?"true":undefined} style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
+ {pendingLodging(home)&&<small data-lodging-building="" className="sa-gold" style={{display:'block'}}>{t(['旅人宿の予約中：客室の寝台・通路・床と予約した照明を保ちましょう。建替えは宿帳で会計・取消の後に。','A stay is reserved: keep its bed, path, floor and booked lighting intact. Settle or cancel before remodeling.','やどの よやくちゅう：ベッド・つうろ・ゆか・あかりを まもろう。かいけいか とりけしの あとに たてかえよう。'])}</small>}
  {walker===null&&<div className="sa-inline sa-yard-modes" data-yard-mode-bar="" role="group" aria-label={t(['建築モード','Building modes','けんちく モード'])}>
  <button type="button" aria-pressed={!shaping} onClick={()=>switchEditor('build')}>{t(['建築','Build','けんちく'])}</button>
  <button type="button" data-yard-blueprint-mode="" aria-pressed={stamping} onClick={()=>switchEditor('blueprint')}>{t(['部屋の複製','Room blueprint','へやの ふくせい'])}</button>
@@ -311,6 +315,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
      })}
      {hens.filter(hen=>hen.cell===i).map(hen=><HenYardActor key={'hen'+hen.cell} hen={hen}/>)}
      {plantedCells.has(i)&&<CropStageMarker kind={plantedCells.get(i)!.kind} stage={cropStage(plantedCells.get(i)!,s.time)} height={h}/>}
+     {lodgingGuest?.spot.cell===i&&<g data-lodging-visitor={lodgingGuest.guest.id} transform={`translate(${walker===i?14:0} ${-h})`} pointerEvents="none"><ellipse rx={15} ry={5} fill="#15282091"/><QuarterResidentSvg role={lodgingGuest.guest.resident.role} residentId={lodgingGuest.guest.id} direction={0} carrier={52}/><text x={0} y={-51} textAnchor="middle" fontSize={10} stroke="#102221" strokeWidth={2.5} paintOrder="stroke" fill="#ffe6a1">{t(lodgingGuest.guest.resident.name)}</text></g>}
      {walker===i&&<svg data-yard-hero-face={walkFace} x={-30} y={-h-52} width={60} height={60} viewBox={quarterHeroFrame(walkFace)} overflow="hidden">
        <image href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')} width={2} height={2}/>
      </svg>}

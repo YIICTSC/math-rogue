@@ -35,6 +35,7 @@ import {TownDaybook} from './TownDaybookView';
 import {TownDistrictView,townDistricts} from './TownDistrictView';
 import type {GuideDestination,LifeDestination,ResidentDestination} from './townDaybook';
 import {HomeVisitPanel} from './HomeVisitPanel';
+import {HomeLodgingPanel} from './HomeLodgingPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import {ResidentProjectPanel} from './ResidentProjectPanel';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
@@ -2035,6 +2036,7 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
             {home ? (
               <>
                 <HomeVisitPanel home={home} s={s} send={send} t={t}/>
+                <HomeLodgingPanel home={home} s={s} send={send} t={t}/>
                 <PlotBuilder home={home} s={s} send={send} t={t}/>
                 <p>
                   {t(['作業場', 'Workshop'])} Lv. {home.level} · {t(['畑', 'Plots'])}{' '}

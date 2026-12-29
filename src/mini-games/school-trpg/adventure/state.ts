@@ -115,6 +115,7 @@ export type Garden = {
   hens?: import('./livestock').Hens;
   artisanOrder?: import('./artisanOrders').ArtisanProgress;
   visits?: import('./homeVisits').VisitHistory;
+  lodging?: import('./homeLodging').LodgingHistory;
   pantry?: import('./pantry').PantryStock;
   crops?: import('./crops').Crop[];
   additions?: Partial<Record<import('./building').Improvement, number>>;
@@ -343,6 +344,7 @@ export type Action =
   | { type: 'artisan-order'; mode:'accept'|'deliver'; town:string; round:number; revision:number; worker?:string }
   | { type: 'festival'; mode:'sale'|'share'; town:string; week:number; revision:number }
   | { type: 'home-visit'; kind:import('./homeVisits').VisitKind; room:string;good:Good; resident:string; town:string; revision:number }
+  | import('./homeLodging').LodgingAction
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
   | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
