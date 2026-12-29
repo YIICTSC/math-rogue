@@ -11,24 +11,60 @@ export const isCityVenue=(id:string):id is CityVenue=>id==='inn'||id==='market'|
 export const INTERIOR_WIDTH=9,INTERIOR_HEIGHT=7,INTERIOR_ENTRY=58;
 const staffSpots=[22,20,24,10,16,13],guestSpots=[38,42,47,51,29,33];
 export const INTERIOR_DESK=31; // Legacy direct service route arrives by the counter.
-export type InteriorFurniture={cell:number;id:number;size?:number};
-export const interiorFurnitureSpan=(item:InteriorFurniture)=>propFor(item.id)?.span??[1,1] as const;
+// Only pre-authored city interiors use this orientation table. Player-built
+// furniture IDs, plot rotation semantics and save data remain untouched.
+export type InteriorDirection=0|1|2|3; // N, E, S, W on the room grid
+export type InteriorFurniture={cell:number;id:number;size?:number;dir:InteriorDirection;front?:InteriorDirection;backWall?:InteriorDirection;headWall?:InteriorDirection;table?:number};
+type InteriorTheme={floor:QuarterMaterial;wall:QuarterMaterial;furniture:InteriorFurniture[]};
+// Audited against the actual ordered WebP frames (p.order is already applied
+// by CityProp). N/E/S/W directions are world-grid directions, not image flips.
+const E_SW_N:readonly InteriorDirection[]=[1,2,3,0];
+const E_SN_W:readonly InteriorDirection[]=[1,2,0,3];
+const S_EN_W:readonly InteriorDirection[]=[2,1,0,3];
+const sidewaysFronts=new Set([10000008,10000024,10000036,10000128,10000132,10000196,10000204,10000216,20000020,20000028,20000240,20000252]);
+const southFronts=new Set([10000020,10000032,10000180,20000072,20000160,20000180,20000268]);
+export const interiorFrontFor=(id:number,dir:InteriorDirection)=>(
+ id===20000280?[2,1,3,0] as const:southFronts.has(id)?S_EN_W:sidewaysFronts.has(id)?E_SN_W:E_SW_N
+)[dir];
+export const interiorFacingDirection=(id:number,front:InteriorDirection):InteriorDirection=>([0,1,2,3] as const).find(d=>interiorFrontFor(id,d)===front)!;
+// Elongated frames have a measured visual long axis, and some atlases put
+// the two back views in a different order. Do not infer from raw frame parity.
+const yAxes:Partial<Record<number,readonly InteriorDirection[]>>={
+ 10000020:[1,3],10000036:[0,3],10000044:[1,3],10000100:[0,2],10000108:[1,3],
+ 10000116:[0,2],10000180:[1,3],10000184:[1,2],10000188:[0,2],20000028:[0,3],
+};
+export function interiorFurnitureSpan(item:InteriorFurniture):readonly [number,number]{
+ const [w,h]=propFor(item.id)?.span??[1,1];
+ const swap=yAxes[item.id]?.includes(item.dir)??Boolean(item.dir%2);
+ return swap?[h,w]:[w,h];
+}
 export function interiorFurnitureCells(item:InteriorFurniture){
  const [w,h]=interiorFurnitureSpan(item),x=item.cell%INTERIOR_WIDTH,y=Math.floor(item.cell/INTERIOR_WIDTH);
- if(x+w>INTERIOR_WIDTH||y+h>INTERIOR_HEIGHT)return [];
+ if(x<0||y<0||x+w>INTERIOR_WIDTH||y+h>INTERIOR_HEIGHT)return [];
  return Array.from({length:w*h},(_,i)=>item.cell+(i%w)+Math.floor(i/w)*INTERIOR_WIDTH);
 }
-type InteriorTheme={floor:QuarterMaterial;wall:QuarterMaterial;furniture:InteriorFurniture[]};
-const row=(...entries:[number,number,number?][])=>entries.map(([cell,id,size])=>({cell,id,size}));
-const COMMON=row([0,20000048,56],[8,20000048,56],[54,10000128,57],[62,10000032,55]);
+const opposite=(dir:InteriorDirection)=>((dir+2)%4) as InteriorDirection;
+const free=(cell:number,id:number,size:number,dir:InteriorDirection=0):InteriorFurniture=>({cell,id,size,dir});
+const face=(cell:number,id:number,size:number,front:InteriorDirection):InteriorFurniture=>({...free(cell,id,size,interiorFacingDirection(id,front)),front});
+const wall=(cell:number,id:number,size:number,backWall:InteriorDirection):InteriorFurniture=>({...face(cell,id,size,opposite(backWall)),backWall});
+const seat=(cell:number,id:number,size:number,front:InteriorDirection,table:number):InteriorFurniture=>({...face(cell,id,size,front),table});
+const bed=(cell:number,id:number,size:number,headWall:InteriorDirection):InteriorFurniture=>({...free(cell,id,size,([3,0,2,1] as const).indexOf(headWall) as InteriorDirection),headWall});
+export function interiorFurnitureAccess(item:InteriorFurniture){
+ const cells=interiorFurnitureCells(item),owned=new Set(cells);
+ const sides:InteriorDirection[]=item.headWall!==undefined?[((item.headWall+1)%4) as InteriorDirection,((item.headWall+3)%4) as InteriorDirection]:
+ item.table!==undefined?[((item.front!+1)%4) as InteriorDirection,opposite(item.front!),((item.front!+3)%4) as InteriorDirection]:
+ item.front!==undefined?[item.front]:[0,1,2,3];
+ return [...new Set(cells.flatMap(c=>sides.map(d=>interiorNeighbor(c,d))).filter(c=>c>=0&&!owned.has(c)))];
+}
+const COMMON=[free(0,20000048,56),free(8,20000048,56),wall(54,10000128,57,2),wall(62,10000032,55,2)];
 const THEMES={
- inn:{floor:'timber',wall:'plaster',furniture:row([11,10000180,96],[3,10000184,92],[5,20000040,76],[6,10000208,68],[1,10000196,70],[27,10000188,90],[36,32,60],[44,20000020,65],[53,10000192,75],[60,10000128,60])},
- market:{floor:'stone',wall:'brick',furniture:row([11,10000216,76],[1,10000204,70],[3,10000100,92],[6,10000104,70],[27,10000160,66],[34,10000108,90],[36,10000164,66],[44,10000220,68],[52,10000044,84],[60,20000280,61])},
- dining:{floor:'mosaic',wall:'timber',furniture:row([11,10000180,85],[1,10000112,67],[6,10000100,84],[27,10000188,80],[34,10000188,80],[36,32,55],[44,32,55],[53,10000160,67],[60,20000016,65],[3,10000192,78])},
- smith:{floor:'brick',wall:'stone',furniture:row([11,10000020,90],[1,20000268,85],[6,10000120,68],[27,10000020,82],[34,10000024,66],[52,10000116,72],[36,20000180,64],[60,20000204,66])},
- reader:{floor:'slate',wall:'plaster',furniture:row([11,10000216,76],[1,10000196,76],[6,10000196,76],[27,20000028,84],[34,20000072,72],[53,20000240,60],[36,10000132,70],[60,20000248,66])},
- keeper:{floor:'stone',wall:'brick',furniture:row([11,10000216,76],[1,10000012,74],[6,10000008,68],[27,10000036,80],[34,10000024,66],[53,10000060,62],[36,20000032,68],[60,20000280,67])},
- grower:{floor:'bamboo',wall:'celadon',furniture:row([11,10000216,76],[1,10000028,70],[6,10000024,70],[27,10000160,68],[34,20000160,80],[53,10000172,80],[36,10000056,72],[60,20000252,66])},
+ inn:{floor:'timber',wall:'plaster',furniture:[face(11,10000180,96,2),bed(5,10000184,92,0),wall(7,10000032,76,0),wall(18,10000208,68,3),wall(1,10000196,70,0),free(28,10000188,90,1),seat(37,32,60,0,28),wall(44,20000020,65,1),free(50,10000192,75,1),wall(60,10000128,60,2)]},
+ market:{floor:'stone',wall:'brick',furniture:[face(11,10000216,76,1),wall(1,10000204,70,0),wall(3,10000100,92,0),wall(6,10000104,70,0),free(27,10000160,66),free(34,10000108,90,0),free(36,10000164,66),wall(26,10000220,68,1),free(47,10000044,84,0),wall(61,20000280,61,2)]},
+ dining:{floor:'mosaic',wall:'timber',furniture:[face(11,10000180,85,2),wall(1,10000112,67,0),wall(6,10000100,84,0),free(28,10000188,80,1),free(33,10000188,80,1),seat(37,32,55,0,28),seat(43,32,55,0,33),free(52,10000160,67),free(60,20000016,65,1),free(3,10000192,78,1)]},
+ smith:{floor:'brick',wall:'stone',furniture:[face(11,10000020,90,2),wall(1,20000268,85,0),free(6,10000120,68,1),wall(27,10000020,82,3),wall(17,10000024,66,1),wall(26,10000116,72,1),face(37,20000180,64,1),wall(4,20000204,66,0)]},
+ reader:{floor:'slate',wall:'plaster',furniture:[face(11,10000216,76,1),wall(1,10000196,76,0),wall(6,10000196,76,0),wall(27,20000028,84,3),free(34,20000072,72,0),seat(43,20000240,60,0,34),face(37,10000132,70,1),wall(60,20000248,66,2)]},
+ keeper:{floor:'stone',wall:'brick',furniture:[face(11,10000216,76,1),wall(1,10000012,74,0),wall(6,10000008,68,0),wall(27,10000036,80,3),wall(35,10000024,66,1),free(52,10000060,62),wall(18,20000032,68,3),wall(60,20000280,67,2)]},
+ grower:{floor:'bamboo',wall:'celadon',furniture:[face(11,10000216,76,1),wall(1,10000028,70,0),wall(6,10000024,70,0),free(27,10000160,68),free(34,20000160,80,1),free(52,10000172,80),free(36,10000056,72),wall(60,20000252,66,2)]},
 } satisfies Record<string,InteriorTheme>;
 
 export function cityVenueTitle(s:Adventure,id:CityVenue):Text{

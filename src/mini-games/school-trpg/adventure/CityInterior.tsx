@@ -9,7 +9,7 @@ import {QuarterResidentSvg} from './quarterActors';
 import {CityProp} from './CityArchitecture';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
-import {cityInteriorLayout,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
+import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
 
@@ -52,7 +52,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
  const at=(cell:number)=>{const p=coords(cell);return 'translate('+p.x+' '+p.y+')'};
  const title=t(cityVenueTitle(s,id)),day=dayAt(s.time);
  const actorMap=new Map(layout.actors.map(a=>[a.cell,a]));
- const propMap=new Map(layout.props.map(p=>[p.cell,p]));
+ const propMap=new Map(layout.props.map(p=>[interiorFurnitureCells(p).at(-1)??p.cell,p]));
  const approachable=(cell:number)=>[0,1,2,3].map(d=>interiorNeighbor(cell,d)).filter(layout.can)
   .map(cell=>({cell,length:interiorRoute(layout,position,cell).length})).filter(v=>v.length>0).sort((a,b)=>a.length-b.length)[0]?.cell;
  const target=layout.actors.find(a=>a.staff),targetCell=target?approachable(target.cell):undefined;
@@ -80,7 +80,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile}:{s:Adven
      {cells.map(i=>{
       const p=propMap.get(i),npc=actorMap.get(i),span=p?interiorFurnitureSpan(p):[1,1];
       return <g key={i} transform={at(i)} pointerEvents="none">
-       {p&&<CityProp id={p.id} size={p.size} offsetX={(span[0]-span[1])*20} offsetY={(span[0]+span[1]-2)*10}/>}
+       {p&&<g data-interior-furniture={p.id} data-interior-furniture-cell={p.cell} data-interior-furniture-dir={p.dir} data-interior-furniture-front={p.front} data-interior-furniture-wall={p.backWall} data-interior-furniture-head={p.headWall} data-interior-furniture-span={span.join("x")}><CityProp id={p.id} dir={p.dir} size={p.size} offsetX={-(span[0]-span[1])*20} offsetY={-(span[0]+span[1]-2)*10}/></g>}
        {npc&&<g data-interior-resident={npc.resident.id} data-interior-staff={npc.staff} data-interior-cell={i} pointerEvents="auto" style={{cursor:'pointer'}} role="button" tabIndex={0} aria-label={t(npc.resident.name)} onClick={()=>approachActor(npc)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();approachActor(npc)}}}>
         <rect x={-44} y={-90} width={88} height={98} fill="transparent"/><ellipse rx={17} ry={7} fill="#0b252288" stroke={npc.staff?'#ffe394':'#a4bab0'}/><QuarterResidentSvg role={npc.resident.role} direction={1} carrier={70}/>
         <rect x={-44} y={-88} width={88} height={20} rx={5} fill={npc.staff?'#775328':'#25484b'} stroke="#e4c995"/>
