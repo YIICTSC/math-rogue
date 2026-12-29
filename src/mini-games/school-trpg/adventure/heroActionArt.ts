@@ -204,6 +204,17 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
    ],
   },
  },
+  cast:{
+   file:'sprites/frontier-quarter/hero-actions/m6/cast.webp',
+   sha256:'0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66',
+   cell:256,frames:[42,44,49,45],standingFeet:standing.m6,
+   feet:[
+    [ground(148,232),ground(148,232),ground(148,232),ground(148,232)],
+    [ground(114,232),ground(114,232),ground(114,232),ground(114,232)],
+    [ground(143,232),ground(143,232),ground(143,232),ground(143,232)],
+    [ground(113,232),ground(113,232),ground(113,232),ground(113,232)],
+   ],
+  },
  },
 };
 const anchor=(v:unknown):v is Anchor=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1);
