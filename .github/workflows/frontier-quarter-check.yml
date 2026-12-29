@@ -664,6 +664,9 @@ jobs:
           echo "::group::node scripts/test-frontier-city-architecture.mjs"
           check_regression node scripts/test-frontier-city-architecture.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-facility-art.mjs"
+          check_regression node scripts/test-frontier-facility-art.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-city-field.mjs"
           check_regression node scripts/test-frontier-city-field.mjs
           echo "::endgroup::"

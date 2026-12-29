@@ -1,3 +1,4 @@
+import {DistrictArt,districtSheets} from './FacilityArt';
 import React from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import type {Biome} from './content';
@@ -62,6 +63,12 @@ export function cityHomeFinish(home:Garden|undefined):{wall:QuarterMaterial;roof
  return {wall:quarterFinishes[room.material],roof:quarterFinishes[selected==='auto'?room.material:selected]};
 }
 export function CityBuilding({prefix,map,p,site,night,homeFinish}:{prefix:string;map:CityLayout;p:Point;site:CitySite;night:boolean;homeFinish?:{wall:QuarterMaterial;roof:QuarterMaterial}}){
+ const district=site.id.startsWith('site-')?districtSheets[map.biome][Number(site.id.slice(5))]:undefined;
+ if(district!==undefined&&site.footprint.length===4){
+  return <g data-city-building={site.id} data-city-district={district}>
+   <DistrictArt p={p} footprint={site.footprint} point={site.point} door={site.door} sheet={district} night={night}/>
+  </g>;
+ }
  const f=CITY_FINISHES[map.biome],primary=same(site.point,p),foot=new Set(site.footprint.map(pointKey)),near=neighbors(p);
  const banks=near.map(n=>!foot.has(pointKey(n)));
  // Each district uses one compatible facade and contiguous joined roof. Site
