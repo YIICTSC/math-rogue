@@ -1,3 +1,4 @@
+import {FieldPad} from './FieldPad';
 import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
 import {FurnitureAlignment} from './FurnitureAlignment';
 import {CENTER,furnitureOffset,furniturePixelOffset} from './furnitureOffset';
@@ -333,7 +334,9 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  {walker!==null&&<>
  <button type="button" disabled={shaping||walker===null&&!canStand(home.plot,cell,home.water)} onClick={()=>walk(walker===null?cell:null)}>{walker===null?t(['ここから試し歩き','Test walk here','ためしあるき']):t(['建築に戻る','Resume building','けんちくに もどる'])}</button>
  </>}
- {walker!==null&&<div className="sa-inline">{[-5,-1,5,1].map((step,i)=>{const next=yardNeighbor(walker,step,side);return <button type="button" key={step} data-yard-walk={step} disabled={next<0||!canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)} onClick={()=>{select(next);walk(next)}}>{['↗','↖','↙','↘'][i]}</button>})}</div>}
+ {walker!==null&&<FieldPad t={t} tag="yard-walk" index={d=>[-5,1,5,-1][d]}
+   can={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);return next>=0&&canWalk(home.plot,walker,next,home.terrain,home.water,home.walls)}}
+   move={d=>{const next=yardNeighbor(walker,[-5,1,5,-1][d],side);select(next);walk(next)}}/>}
  {walker!==null&&<div className="sa-inline" style={{minHeight:44}}>
  {!EDGE_DIRECTIONS.some(direction=>wallAt(home.walls,walker,direction,side)?.kind==='door')&&<small>{t(['近くに扉はありません。','No nearby door.','ちかくに とびらは ないよ。'])}</small>}
  {EDGE_DIRECTIONS.map((direction,i)=>{

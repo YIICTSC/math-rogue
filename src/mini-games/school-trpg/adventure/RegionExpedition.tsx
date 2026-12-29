@@ -1,3 +1,4 @@
+import {FieldPad} from './FieldPad';
 import React,{useState} from 'react';
 import ScreenDialog from './ScreenDialog';
 import {Compass} from 'lucide-react';
@@ -66,7 +67,7 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  const allowed=(cell:number)=>regionCanStep(s,cell);
  const low=regionLowTide(s.time),hot=regionVentHot(s.time);
  const phase=wet?(low?t(['干潮：浅瀬を渡れる','Low tide · ford open','かんちょう：わたれる']):t(['満潮：浅瀬は通れない','High tide · ford closed','まんちょう：わたれない'])):volcano?(hot?t(['噴気中：進入でHP−3','Vents active · entry: −3 HP','ふんきちゅう：HP−3']):t(['噴気停止中：安全','Vents dormant · safe','ふんきは おやすみ'])):'';
- const directions:readonly (readonly [number,Text])[]=[[-size,['北','North','きた']],[-1,['西','West','にし']],[1,['東','East','ひがし']],[size,['南','South','みなみ']]];
+ const neighbor=(d:number)=>trip.cell+[-size,1,size,-1][d];
  const cells=Array.from({length:size*size},(_,i)=>i).sort((a,b)=>a%size+Math.floor(a/size)-(b%size+Math.floor(b/size)));
  const secureTargets=sky?[trip.cell-size,trip.cell-1,trip.cell+1,trip.cell+size].filter(c=>regionAdjacency(trip.kind,trip.cell,c)&&regionCell(trip.kind,c)==='b'&&!trip.secured?.includes(c)):[];
  const visitedSites=s.regionDiscoveries?.skyreach?.length??0;
@@ -180,7 +181,7 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  <div className="sa-region-instructions"><span>{t(ice&&here==='r'?['風除け','Windbreak','かぜよけ']:fungal&&here==='r'?['澄み水の泉','Clearwater spring','すみみずの いずみ']:TILE_LABEL[here])}</span><span>{t(def.guide)}</span></div>
  <div className="sa-region-controls">
  {large&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(fungal?['薬草','Herbs','やくそう']:ice?['薪','Firewood','まき']:['橋材','Timber','はしざい'])} {fungal?s.goods.herb:s.goods.timber}{sky&&' · '+t(['弁当','Meals','べんとう'])+' '+s.goods.ration}</span></div>}
- <div className="sa-region-directions">{directions.map(([delta,label])=>{const cell=trip.cell+delta;return <button key={delta} type="button" disabled={!allowed(cell)} onClick={()=>step(cell)}>{t(label)}</button>;})}</div>
+ <div className="sa-region-directions"><FieldPad t={t} tag="region-step" can={d=>allowed(neighbor(d))} move={d=>step(neighbor(d))} repeat={false}/></div>
  <div className="sa-region-actions">
  {desert?<button type="button" disabled={here!=='o'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で水を補給','Drink at spring','いずみで みずを のむ'])}</button>:cave?<button type="button" disabled={trip.light>8||s.goods.lantern<1} onClick={()=>send({type:'region-refill'})}>{t(['灯油を補給','Refill lamp','とうゆを たす'])} ({s.goods.lantern})</button>:large?null:<button data-region-wait type="button" onClick={()=>send({type:'region-wait'})}>{t(['1時間待つ','Wait 1 hr','1じかん まつ'])}</button>}
  {fungal&&<><button data-region-filter type="button" disabled={!regionSporeFilterReady(s)} onClick={()=>send({type:'region-refill'})}>{t(['薬草で防護×3','Herb filter ×3','やくそうで ぼうご×3'])} (1)</button><button data-region-spore-rest type="button" disabled={here!=='r'||trip.rested} onClick={()=>send({type:'region-rest'})}>{t(['泉で休息','Rest at spring','いずみで やすむ'])}</button></>}

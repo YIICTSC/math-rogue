@@ -1,7 +1,7 @@
+import {FieldPad} from './FieldPad';
 import React,{useEffect,useState} from 'react';
 import { Backpack, Cloud, Compass, LocateFixed, Maximize, Pickaxe, Route, Ship, Sparkles, Ticket, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
-import type { Text } from './content';
 import { trails } from './trails';
 import { useIslandCamera } from './useIslandCamera';
 import type { Local } from './ui';
@@ -24,8 +24,6 @@ const iconArt:Partial<Record<Material,{file:string;size:number;anchor:number}>>=
  grain:{file:'revisions/wt-000041-v2',size:72,anchor:.725},
 };
 const point=(cell:number)=>({x:40*(cell%5-Math.floor(cell/5)),y:20*(cell%5+Math.floor(cell/5))});
-const DIR=['↘','↙','↖','↗'];
-const DIRECTIONS:Text[]=[['南東へ','Southeast','なんとうへ'],['南西へ','Southwest','なんせいへ'],['北西へ','Northwest','ほくせいへ'],['北東へ','Northeast','ほくとうへ']];
 function Prop({file,size,anchor,x=0}:{file:string;size:number;anchor:number;x?:number}){
  return <svg x={x-size/2} y={-size*anchor} width={size} height={size} viewBox="0 0 1 1" overflow="hidden" pointerEvents="none">
   <image width={2} height={2} href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/'+file+'.webp')}/>
@@ -121,7 +119,7 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
     <div className="ob-map-legend">{t(['光る資材を採取、着地点まで戻る','Gather glowing resources · return to landing','ひかる ざいりょうを とって もどる'])}</div>
    </div>
    <div className="ob-notice" aria-live="polite"><Sparkles size={17}/>{t(s.log)}</div>
-   <div className="ob-move"><div><b>{t(['移動','Move','いどう'])}</b><small>{t(['帰還できる時間を残します','Return time is reserved','もどる じかんを のこす'])}</small></div><div className="ob-directions">{destinationNeighbors(trip.cell).map((cell,i)=><button type="button" key={i} data-ob-trip-step={i} aria-label={t(DIRECTIONS[i])} disabled={!allowed({type:'expedition-move',cell})} onClick={()=>act({type:'expedition-move',cell})}>{DIR[i]}</button>)}</div></div>
+   <div className="ob-move"><div><b>{t(['移動','Move','いどう'])}</b><small>{t(['帰還できる時間を残します','Return time is reserved','もどる じかんを のこす'])}</small></div><FieldPad t={t} tag="ob-trip-step" repeat={false} index={d=>(d+3)%4} can={d=>allowed({type:'expedition-move',cell:destinationNeighbors(trip.cell)[(d+3)%4]})} move={d=>act({type:'expedition-move',cell:destinationNeighbors(trip.cell)[(d+3)%4]})}/></div>
   </section>
   <aside className="ob-controls ob-trip-controls">
    <div className="ob-control-body">

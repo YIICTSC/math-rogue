@@ -1,3 +1,6 @@
+import {FieldPad,useFieldKeys} from './FieldPad';
+import {Continent} from './Continent';
+import {CityField} from './CityField';
 import { creatureCareReady } from './life';
 import { companionParameters } from './party';
 import PublicWorksPanel from './PublicWorksPanel';
@@ -253,6 +256,8 @@ export function TownOverview({
   const season = seasonAt(s.time);
   const expedition = s.journey.expedition;
   const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | null>(null);
+  const [city,setCity]=useState(false);
+  if(city)return <Plaza key={key} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
   const ruinTitle = t(biome.ruin);
   return (
     <div className="sa-town-hub">
@@ -276,7 +281,7 @@ export function TownOverview({
         </div>
       </section>
       <section
-        className="sa-town-hub-actions"
+        className="sa-town-hub-actions" style={{alignContent:"safe center"}}
         aria-label={t(['町からできること', 'Town activities', 'まちで できること'])}
       >
         <button
@@ -292,6 +297,7 @@ export function TownOverview({
           <Compass size={19} />
           {t(['街道を行く', 'Take the road', 'かいどうを いく'])}
         </button>
+        <button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
         {deep > 0 && (
           <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1 })}>
             <DoorOpen size={19} />
@@ -528,7 +534,9 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
 
 type PlazaDestination='inn'|'market'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
-function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
+function Plaza({state:s,t,send,leave,direct=false}:PanelProps & {leave:()=>void;direct?:boolean}){
+ const [walking,setWalking]=useState(direct);
+ const [pos,setPos]=useState({x:0,y:0});
  const [shop,open]=useState<'inn'|'market'|null>(null);
  const [residentId,selectResident]=useState<string|null>(null);
  const [districts,viewDistricts]=useState(false);
@@ -598,6 +606,9 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
   <rect x={-19} y={-67} width={38} height={71} fill="transparent"/>
   {p.follower&&<circle cy={-55} r={3.5} fill="#a4e3e9" stroke="#183e3a"/>}
  </g>;
+ useFieldKeys(!walking&&!shop&&!residentId&&!districts&&!party,d=>{
+   seek(null);setPos({x:[0,1,0,-1][d],y:[-1,0,1,0][d]});setWalking(true);
+ });
  if(residentId||districts||party)return <section data-plaza={residentId?'resident':party?'party':'districts'} className="sa-panel sa-plaza" style={{overflow:'auto',maxHeight:'100%'}}>
   <div className="sa-section-row"><strong>{town}</strong><button type="button" data-plaza-back="" onClick={()=>{selectResident(null);viewDistricts(false);viewParty(false)}}>{town}</button></div>
   <PeoplePanel key={residentId??(party?'party':'districts')} state={s} send={send} t={t} startDistricts={districts} startParty={party} initialResidentId={residentId??undefined}/>
@@ -606,9 +617,11 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  <div className="sa-section-row">
  <strong>{shop==='inn'?inn:shop==='market'?trade:town}</strong>
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
- <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
+ <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>
- {!shop&&<div className="sa-plaza-content">
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} visit={selectResident}
+   shop={id=>{rested(false);open(id)}} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
+ {!shop&&!walking&&<div className="sa-plaza-content">
  <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>
  <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
  <g clipPath="url(#fr-court)">
@@ -638,6 +651,7 @@ function Plaza({state:s,t,send,leave}:PanelProps & {leave:()=>void}){
  {visitors.filter(p=>p.y>241-Math.abs(x-240)/2).map(drawResident)}
  </svg>
  <div className="sa-plaza-services">
+ <button type="button" data-city-walk="" onClick={()=>{seek(null);setWalking(true)}}>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
  {fair.open&&<div className="sa-section-row" style={{background:'#334139',border:'1px solid #b8a26d',borderRadius:7,padding:'6px 9px',gap:6,flexWrap:'wrap'}}><strong>{t(fair.name)}</strong><button type="button" data-festival-plaza="" onClick={()=>approach('market')}>{t(['祭りへ行く','Visit the fair','まつりへ いく'])}</button></div>}
  <div className="sa-inline" style={{flexWrap:'wrap'}}><button type="button" onClick={()=>approach('market')}>{trade}</button>
  <button type="button" onClick={()=>{rested(false);approach('inn')}}>{inn}</button>
@@ -835,20 +849,15 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
   },window.matchMedia('(prefers-reduced-motion: reduce)').matches?(freight?12:70):110);
   return ()=>window.clearTimeout(timer);
  },[cell,route,plaza,kitchen,hunt,freight]);
+ useFieldKeys(!plaza&&!kitchen,d=>{
+  const dest=around[d];
+  if(dest>=0&&field.available(dest)&&!huntTiles.has(dest))walkTo(dest,true);
+ });
  React.useEffect(()=>{
-  if(plaza||kitchen)return;
-  const press=(e:KeyboardEvent)=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||(e.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)))return;
-   const step:Record<string,number>={ArrowUp:0,ArrowDown:2,ArrowLeft:3,ArrowRight:1};
-   const dest=neighbors(cell)[step[e.key]];
-   if(e.key==='Escape'){plan([]);return}
-   if(!Number.isFinite(dest))return;
-   e.preventDefault();
-   if(dest>=0&&field.available(dest)&&!huntTiles.has(dest))walkTo(dest);
-  };
-  window.addEventListener('keydown',press);
-  return ()=>window.removeEventListener('keydown',press);
- },[cell,plaza,kitchen,biome,hunt,freight]);
+  const stop=(e:KeyboardEvent)=>{if(e.key==='Escape')plan([])};
+  window.addEventListener('keydown',stop);
+  return ()=>window.removeEventListener('keydown',stop);
+ },[]);
  const actionPane=React.useRef<HTMLDivElement>(null);
  React.useEffect(()=>{
   const pane=actionPane.current;
@@ -1069,7 +1078,7 @@ function Trail({state:s,send,t,leave,event,cross}:PanelProps & {leave:()=>void;e
  })}
  </svg>
  <div className="sa-trail-movement" role="group" aria-label={t(['移動','Movement','いどう'])}>
-   {[3,0,2,1].map(dir=>{const n=around[dir];const rotation=[45,135,225,315][dir];return <button key={dir} type="button" data-trail-move={dir} aria-label={t(['移動','Move','いどう'])+' '+t(DIRECTIONS[dir])} title={t(DIRECTIONS[dir])} disabled={n<0||!field.available(n)||huntTiles.has(n)} onClick={()=>walkTo(n,true)}><ArrowUp size={21} aria-hidden="true" style={{transform:'rotate('+rotation+'deg)'}}/></button>})}
+   {[3,0,2,1].map(dir=>{const n=around[dir];const rotation=dir*90;return <button key={dir} type="button" data-trail-move={dir} aria-label={t(['移動','Move','いどう'])+' '+t(DIRECTIONS[dir])} title={t(DIRECTIONS[dir])} disabled={n<0||!field.available(n)||huntTiles.has(n)} onClick={()=>walkTo(n,true)}><ArrowUp size={21} aria-hidden="true" style={{transform:'rotate('+rotation+'deg)'}}/></button>})}
    <button type="button" className="sa-trail-stop" data-stop-walk="" disabled={!route.length} onClick={()=>plan([])}>{t(['停止','Stop','とまる'])}</button>
    <small data-trail-coordinate="" aria-label={t(['現在地','Position','いまの ばしょ'])}>{grid(cell).x-2}, {grid(cell).y-2}</small>
  </div>
@@ -1291,6 +1300,9 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
   const currentRealmTownCount = Object.values(s.knownTowns).filter(
     (place) => place.world === location.world,
   ).length;
+  const [continent,setContinent]=useState(false);
+  const [city,setCity]=useState(false);
+  if(city)return <Plaza key={addressKey(location)} state={s} t={t} send={send} direct leave={()=>setCity(false)}/>;
   if(trail)return <Trail key={addressKey(location)} cross={dir=>{
     const next=atOffset(location,dir);
     if(travel(dir)){
@@ -1298,6 +1310,11 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
       enterTrail(Math.abs(next.x+2*next.y+dayAt(s.time))%3===0?'event':'manual');
     }
   }} state={s} send={send} t={t} leave={()=>{if(surfaceTripHere(s))send({type:'leave-surface'});if(landmarkTrailHere(s))send({type:'leave-landmark'});if(ecologyTrailHere(s))send({type:'leave-ecology'});if(travelerTrailHere(s))send({type:'leave-traveler'});if(shelterTrailHere(s))send({type:'leave-shelter'});enterTrail(null)}} event={trail==='event'}/>;
+  if(continent)return <Continent s={s} t={t} initial={selected} remember={a=>{setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'')}} travel={travel} hours={a=>travelHours(s,a)}
+    city={()=>setCity(true)} explore={()=>enterTrail('manual')} leave={a=>{
+      setDetail(a);setMark(s.frontier.marks[addressKey(a)]?.label??'');setContinent(false);
+      if(!sameAddress(a,location)){setLocal(false);expand(7)}
+    }}/>;
   return (
     <div className="sa-travel-screen">
       <section className="sa-panel sa-map-board">
@@ -1310,6 +1327,7 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
             {t(['訪れた町', 'Towns visited'])} {currentRealmTownCount}
           </span>
           <div className="sa-atlas-switch">
+          <button type="button" data-open-continent="" onClick={()=>setContinent(true)}>{t(['大陸図','Continent','たいりくず'])} 81×81</button>
           <button type="button" data-enter-trail="" onClick={()=>enterTrail('manual')}>{t(['周辺探索','Explore here','まわりを たんけん'])}</button>
           {!nearby&&<button type="button" data-world-scale={side} onClick={()=>expand(wide?2:7)}>{wide?'5 × 5':'15 × 15'}</button>}
           {!missing && <button type="button" onClick={()=>{
@@ -1403,7 +1421,12 @@ export function WorldMap({ state: s, send, t, destination }: PanelProps & {desti
           })}
         </div>
       </section>
-      <section className="sa-panel sa-travel-actions">
+      <section className="sa-panel sa-travel-actions" style={{minHeight:0,maxHeight:"100%",overflow:"auto"}}>
+        <div className="sa-inline" style={{flexWrap:'wrap'}}>
+          <FieldPad t={t} tag="road-step" repeat={false} enabled={!panel} move={d=>{if(travel(d)){setDetail(null);setMark('')}}}
+             tip={d=>t(townAt(atOffset(location,d)).name)+' · '+travelHours(s,atOffset(location,d))+'h'}/>
+          <button type="button" data-map-city="" onClick={()=>setCity(true)}>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+        </div>
         <div className="sa-atlas-place">
           <div className="sa-atlas-visit">
             <strong>
