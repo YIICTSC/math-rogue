@@ -82,6 +82,18 @@ try {
   await shot('magic-encounter');let spell=false,study=false,castCount=0;
   const active=()=>page.locator('.sa-delve').getAttribute('data-party-turn');
   const waitTurn=async()=>{await page.waitForFunction(()=>!document.querySelector('.sa-delve[data-party-turn="true"]'));};
+  // The effect is intentionally transient. Capture the real DOM impact from before
+  // the input, not only after a second process round-trip to read the save.
+  const watchImpact=()=>page.evaluate(()=>{
+    window.__frontierImpactWatch?.disconnect();window.__frontierImpactProof=[];
+    const capture=node=>{if(!(node instanceof Element))return;for(const impact of [ ...(node.matches('[data-battle-art]')?[node]:[]),...node.querySelectorAll('[data-battle-art]')])window.__frontierImpactProof.push({art:impact.dataset.battleArt,foe:impact.dataset.hitFoe,outcome:impact.dataset.outcome,amount:impact.querySelector('strong')?.textContent??''});};
+    window.__frontierImpactWatch=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(capture)));
+    window.__frontierImpactWatch.observe(document.body,{childList:true,subtree:true});
+  });
+  const observedImpact=async(art,foe)=>{
+    await page.waitForFunction(({art,foe})=>window.__frontierImpactProof?.some(p=>p.art===art&&p.foe===String(foe)),{art,foe});
+    return page.evaluate(({art,foe})=>window.__frontierImpactProof.find(p=>p.art===art&&p.foe===String(foe)),{art,foe});
+  };
   const dist=(a,b)=>Math.abs(a%9-b%9)+Math.abs(Math.floor(a/9)-Math.floor(b/9));
   for(let step=0;step<24&&(await save()).delve?.encounter;step++){
     await waitTurn();const before=await save(),battle=before.delve.encounter;const i=battle.enemies.findIndex(e=>e.hp>0);assert(i>=0);
@@ -91,7 +103,7 @@ try {
       await read.click();const after=await save();assert(after.delve?.encounter?.enemies[i].known);assert(after.delve.encounter.research.studied.includes(i));await waitTurn();await shot('magic-study');if(!study){study=true;await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),after);await page.locator('.sa-delve[data-mode="tactical"]').waitFor();}continue;
     }
     if(battle.enemies[i].known&&await seal.isEnabled()){
-      await shot('magic-spell-ready');await seal.click();castCount++;const after=await save();if(!after.delve?.encounter||after.delve.encounter.enemies[i].hp<battle.enemies[i].hp){spell=true;assert(after.focus<=before.focus-1);const effect=page.locator('[data-battle-art="arcane"][data-hit-foe="'+i+'"]');await effect.waitFor({state:'attached'});assert.notEqual(await effect.getAttribute('data-outcome'),'miss');assert((await effect.locator('strong').innerText()).startsWith('−'));await page.waitForTimeout(110);await shot('magic-cast');}continue;
+      await shot('magic-spell-ready');await watchImpact();await seal.click();castCount++;const after=await save();if(!after.delve?.encounter||after.delve.encounter.enemies[i].hp<battle.enemies[i].hp){spell=true;assert(after.focus<=before.focus-1);const impact=await observedImpact('arcane',i);assert.notEqual(impact.outcome,'miss');assert(impact.amount.startsWith('−'));await page.waitForTimeout(110);await shot('magic-cast');}continue;
     }
     if(before.focus<3&&await guard.isEnabled()){await guard.click();continue;}
     const tiles=await page.locator('.sa-tactical-grid [data-step="true"]:enabled').evaluateAll(items=>items.map(x=>({id:Number(x.dataset.tile),risk:!!x.dataset.stepRisk})));const foe=battle.tactics.cells[i];tiles.sort((a,b)=>Number(a.risk)-Number(b.risk)||dist(a.id,foe)-dist(b.id,foe));
@@ -131,8 +143,8 @@ try {
       await click('Combat techniques');
       const id=!used.has('resinGlyph')?'resinGlyph':'brineGlyph',liquid=id==='resinGlyph'?'resin':'brine',form=page.locator('.sa-techniques [data-technique="'+id+'"]');
       if(await form.isEnabled()){
-        await form.scrollIntoViewIfNeeded();await shot('formula-cast-ready-'+id);await form.click({noWaitAfter:true});await waitRevision(before);const after=await save();assert.equal(after.frontier.liquids[liquid],before.frontier.liquids[liquid]-1);assert(after.focus<=before.focus);assert(after.revision>before.revision);assert(after.delve?.encounter?after.delve.encounter.turn===battle.turn+1:true);
-        const spellArt=id==='resinGlyph'?'snare':'arcane';const effect=page.locator('[data-battle-art="'+spellArt+'"][data-hit-foe="'+i+'"]').first();await effect.waitFor({state:'attached'});await shot('formula-cast-'+id);
+        await form.scrollIntoViewIfNeeded();await shot('formula-cast-ready-'+id);await watchImpact();await form.click({noWaitAfter:true});await waitRevision(before);const after=await save();assert.equal(after.frontier.liquids[liquid],before.frontier.liquids[liquid]-1);assert(after.focus<=before.focus);assert(after.revision>before.revision);assert(after.delve?.encounter?after.delve.encounter.turn===battle.turn+1:true);
+        const spellArt=id==='resinGlyph'?'snare':'arcane';await observedImpact(spellArt,i);await shot('formula-cast-'+id);
         if(id==='resinGlyph'&&after.delve?.encounter)assert(after.delve.encounter.enemies[i].pinnedUntil>=battle.turn+1);
         used.add(id);await waitTurn();
         if(after.delve?.encounter){await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await save(),after);savedCast=true;await waitTurn();await click('Combat techniques');assert.equal(await page.locator('.sa-techniques [data-technique="'+id+'"]').isEnabled(),false);assert((await page.locator('[data-formula-reagent="'+id+'"]').innerText()).includes('0'));emptied=true;await page.locator('dialog[open]').getByRole('button',{name:'Close',exact:true}).click();}
