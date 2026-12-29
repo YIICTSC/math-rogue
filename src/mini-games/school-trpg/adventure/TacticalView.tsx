@@ -396,6 +396,8 @@ export function TacticalView({
               style={
                 {
                   ...quarterCombatStyle(frame,cell,cell===hero||shown>=0||!!ally),
+                  // The reduced-height diamond hit region reserves each reachable tile center
+                  // without overlapping the center of an adjacent actor portrait.
                   ...(step&&!corpseStep?{zIndex:1100}:{}),
                   '--terrain': terrain ? TERRAIN[terrain].color : undefined,
                   '--hit-delay': battleCueDelay(cue, hurt) + 110 + 'ms',

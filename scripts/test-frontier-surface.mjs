@@ -164,7 +164,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 const shots=process.env.SHOTS;
 if(shots)mkdirSync(shots,{recursive:true});
 try {
- for(const [width,height,manual,x,y,day] of [[568,320,false,0,0,2],[390,844,false,-1,0,5],[844,390,false,1,0,4],[1200,850,false,0,-1,8],[390,844,true,0,1,2],[1200,850,true,1,-1,4]]){
+ for(const [width,height,manual,x,y,day] of [[568,320,false,0,0,2],[390,844,false,-1,0,5],[844,390,false,1,0,4],[1200,850,false,0,-1,8],[568,320,true,0,0,2],[390,844,true,0,1,2],[844,390,true,1,0,4],[1200,850,true,1,-1,4]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>{
