@@ -161,7 +161,7 @@ try{
   assert.equal(await p.locator('[data-yard-roof]').count(),0);
   await p.locator('[data-plot="17"]').tap();
   await p.getByRole('button',{name:'ここから試し歩き'}).tap();
-  const enter=p.getByRole('button',{name:'↗',exact:true});
+  const enter=p.locator('[data-yard-walk="-5"]');
   assert.ok(await enter.isDisabled());
   await p.locator('[data-door-toggle="'+doorId+'"]').tap();
   assert.equal(await p.locator('[data-edge-wall="'+doorId+'"]').getAttribute('data-edge-open'),'true');
@@ -174,7 +174,7 @@ try{
   assert.equal(await p.locator('[data-yard-roof]').getAttribute('opacity'),'0.32'); // inside cutaway
   if(process.env.SHOTS&&width===1200)await p.locator('.sa-build-yard').screenshot({path:process.env.SHOTS+'/room-cutaway.png'});
   await p.locator('[data-door-toggle="'+doorId+'"]').tap();
-  const leave=p.getByRole('button',{name:'↙',exact:true});
+  const leave=p.locator('[data-yard-walk="5"]');
   assert.equal(await leave.isDisabled(),true);
   await p.locator('[data-door-toggle="'+doorId+'"]').tap();await leave.tap();
   await p.getByRole('button',{name:'建築に戻る'}).tap();

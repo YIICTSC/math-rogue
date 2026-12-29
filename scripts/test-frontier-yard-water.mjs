@@ -143,11 +143,11 @@ try{
   await p.getByRole('button',{name:'プレビュー',exact:true}).tap();
   await select(10);await p.getByRole('button',{name:'ここから試し歩き'}).tap();
   for(let i=0;i<4;i++){
-   const step=p.getByRole('button',{name:'↘',exact:true});
+   const step=p.locator('[data-yard-walk="1"]');
    assert.equal(await step.isDisabled(),false);await step.tap();
    if(i===1&&process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.locator('[data-yard-view] image').evaluateAll(imgs=>Promise.all(imgs.map(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()})));await p.locator('[data-yard-view]').screenshot({path:process.env.SHOTS+'/bridge-'+width+'.png'});}
   }
-  for(let i=0;i<4;i++)await p.getByRole('button',{name:'↖',exact:true}).tap();
+  for(let i=0;i<4;i++)await p.locator('[data-yard-walk="-1"]').tap();
   await p.getByRole('button',{name:'建築に戻る'}).tap();
   const [result,saved]=await p.evaluate(()=>window.saveCheck());assert.equal(result,'saved');assert.equal(saved,true);
   assert.deepEqual(errors,[]);
