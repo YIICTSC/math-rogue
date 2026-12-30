@@ -1,0 +1,5 @@
+.sa-app .ob-top .ob-avatar.ob-voice-entry { flex:1 1 0;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:2px 5px;border-radius:7px;background:transparent; }
+.ob-top .ob-avatar.ob-voice-entry > span {flex:1;text-align:left;min-width:0}
+.ob-top .ob-avatar.ob-voice-entry > svg {flex:none;width:15px;height:15px;color:var(--sa-gold,#ebd087)}
+.ob-top .ob-avatar.ob-voice-entry .sa-portrait{flex:none}
+@media(max-width:390px){.sa-app .ob-top .ob-avatar.ob-voice-entry{gap:3px;padding-inline:3px}.ob-top .ob-avatar.ob-voice-entry>svg{width:14px;height:14px}}

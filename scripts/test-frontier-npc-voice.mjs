@@ -1,5 +1,5 @@
 import {createRequire} from 'node:module';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,mkdirSync} from 'node:fs';
 import {resolve,dirname,basename,extname} from 'node:path';
 import {createServer} from 'node:http';
 import assert from 'node:assert/strict';
@@ -24,17 +24,19 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {PeoplePanel} from './Town';
+import {CityInterior} from './CityInterior';
+import {MarketGuestPanel} from './MarketGuestPanel';
 import {adventureTransition as play} from './engine';
 import {defaultCharacter,startAdventure} from './state';
-import {residentsAt,dayAt} from './world';
+import {residentsAt,dayAt,addressKey,atOffset} from './world';
 import {residentMoment,MOMENTS} from './residentJournal';
 import {frontierResidentVoice,frontierResidentLines,frontierResidentReading} from './residentVoice';
 import {validFrontierHeroVoice} from './heroVoiceSettings';
-import {marketGuestAt} from './marketGuests';
+import {marketGuestAt,marketGuest} from './marketGuests';
 import {audioService} from '../../../services/audioService';
 const check=(b,m)=>{if(!b)throw Error(m)};
 const make=()=>startAdventure({...defaultCharacter(),name:'QA',portrait:'f1'},'npc');
-let current={...make(),time:8,lastMealAt:8},root=createRoot(document.querySelector('main'));
+let current={...make(),time:8,lastMealAt:8},root=createRoot(document.querySelector('main')),view='people';
 const residents=new Set(),speeches=new Set(),voices=new Set();let modelCases=0;
 for(const [x,y] of [[0,0],[-1,0],[1,0],[0,-1],[0,1],[1,-1]]){
  const address={world:current.location.world,x,y};
@@ -64,14 +66,20 @@ for(const [x,y] of [[0,0],[-1,0],[1,0],[0,-1],[0,1],[1,-1]]){
 check(residents.size===36&&voices.size>=6&&speeches.size>=65,'rich cast and varied lines');
 window.modelCases={residents:residents.size,voices:voices.size,speeches:speeches.size,cases:modelCases};
 const send=a=>{const next=play(current,a);if(next===current)return false;current=next;render();return true;};
-function render(){root.render(<PeoplePanel state={current} send={send} t={v=>v[0]}/>);}
-window.model=()=>({time:current.time,friend:current.friends});
+function render(){
+ const t=v=>v[0];
+ root.render(view==='city'?<CityInterior key="city" s={current} t={t} send={send} id="market" direct exit={()=>{view='people';render()}} services={<small>Market</small>}/>:view==='guest'&&marketGuest(current)?<MarketGuestPanel key="guest" s={current} t={t} send={send} id={marketGuest(current).id}/>:<PeoplePanel key="people" state={current} send={send} t={t}/>);
+}
+window.openInterior=()=>{current={...make(),time:9,lastMealAt:9};view='city';render();};
+window.openGuest=()=>{current={...make(),time:33,lastMealAt:33,gold:200};const near=atOffset(current.location,0);current.knownTowns[addressKey(near)]=near;view='guest';render();const g=marketGuest(current);check(!!g,'guest actual availability');return {id:g.id,voice:frontierResidentVoice(g.resident).voice};};
+window.model=()=>({time:current.time,friend:current.friends,contacts:current.guestContacts});
 window.mute=()=>audioService.setVoiceVolume(0);
+window.unmute=()=>audioService.setVoiceVolume(1);
 window.setTime=h=>{current={...current,time:h,lastMealAt:h};render()};
 window.unmount=()=>root.unmount();
 render();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
-const realModel=process.env.FRONTIER_REAL_CHIBI;
+const realModel=process.env.FRONTIER_REAL_CHIBI,shots=process.env.FRONTIER_NPC_SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 let server,url='http://localhost/';
 if(realModel){
  const mimes={'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.gguf':'application/octet-stream','.json':'application/json','.tsv':'text/plain','.webp':'image/webp','.png':'image/png'};
@@ -119,6 +127,7 @@ try{
   const panel=page.locator('[data-frontier-npc-conversation]');await panel.waitFor();
   assert.equal(await panel.getAttribute('data-frontier-npc-line'),'0');assert.equal(await panel.getAttribute('data-frontier-npc-voice'),'mio');
   await page.waitForFunction(()=>window.chibiRequests.length===1);
+  if(shots){await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(shots,'town-'+width+'x'+height+'.jpg'),type:'jpeg',quality:85});}
   if(realModel){
    await page.locator('[data-frontier-npc-status="completed"]').waitFor({timeout:45000});
    let proof=await page.evaluate(()=>({requests:window.chibiRequests,replies:window.chibiReplies,started:window.chibiStarted}));
@@ -150,6 +159,19 @@ try{
   await page.evaluate(()=>window.mute());await panel.locator('[data-frontier-npc-next]').tap();
   await page.waitForTimeout(100);assert.equal(await panel.getAttribute('data-frontier-npc-status'),'cancelled');
   assert.ok((await page.evaluate(()=>window.modelCases)).speeches>=65);
+  await page.evaluate(()=>{window.unmute();window.openInterior()});
+  const cityTalk=page.locator('[data-interior-talk]');await cityTalk.waitFor();
+  const cityBefore=await page.evaluate(()=>window.model());await cityTalk.tap();await panel.waitFor();
+  assert.equal(await panel.getAttribute('data-frontier-npc-event'),'talk');
+  if(shots){await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(shots,'interior-'+width+'x'+height+'.jpg'),type:'jpeg',quality:85});}
+  assert.equal((await page.evaluate(()=>window.model())).time,cityBefore.time+1);
+  await page.evaluate(()=>window.openGuest());await page.locator('[data-guest-talk]').waitFor();
+  const guestBefore=await page.evaluate(()=>window.model());await page.locator('[data-guest-talk]').tap();await panel.waitFor();
+  assert.equal(await panel.getAttribute('data-frontier-npc-event'),'guest-talk');
+  if(shots){await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(shots,'guest-'+width+'x'+height+'.jpg'),type:'jpeg',quality:85});}
+  const guestAfter=await page.evaluate(()=>window.model());assert.equal(guestAfter.time,guestBefore.time+1);
+  assert.equal(Object.values(guestAfter.contacts)[0].talks,1);
+  assert.equal(await panel.getAttribute('data-frontier-npc-line'),'0');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   assert.deepEqual(errors,[]);
   console.log(width,height,await page.evaluate(()=>window.modelCases),'worker events',await page.evaluate(()=>window.chibiRequests.length));

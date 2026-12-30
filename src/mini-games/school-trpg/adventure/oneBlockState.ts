@@ -1,4 +1,5 @@
 import { validCharacter, type Character } from './state';
+import {heroVoiceFor,sameFrontierHeroVoice,validFrontierHeroVoice,type FrontierHeroVoice} from './heroVoiceSettings';
 import type { Text } from './content';
 import { SCHOOL_ONE_BLOCK_SAVE_KEY } from '../schoolTrpgSave';
 import {freshArchitecture,buildArchitecture,validArchitecture,connectedArchitecture,normalizeHomes,openCrossedDoors,accessibleNeighbors,islandNear,hasHome,type Architecture,type ArchitectureAction} from './oneBlockArchitecture';
@@ -38,6 +39,7 @@ export type OneBlock = {
   tickets:number;tripSerial:number;successfulTrips:number;activeTrip:SkyTrip|null;receipts:ExpeditionReceipt[];
 };
 export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
+  | {type:'hero-voice';voice:FrontierHeroVoice;revision:number}
   | { type: 'move' | 'walk' | 'approach'; cell: string }
   | { type:'workshop-upgrade'; upgrade:WorkshopUpgrade }
   | { type:'ticket'; material:TicketMaterial }
@@ -322,6 +324,13 @@ function note(s: OneBlock, text: Text) {
   return s;
 }
 export function oneBlockTransition(s:OneBlock,a:IslandAction):OneBlock {
+  // Voice preferences are presentation-only, including during a trip/defense.
+  // They never tick island time, resident jobs, resources, or an enemy turn.
+  if(a.type==='hero-voice'){
+    if(a.revision!==s.revision||!validFrontierHeroVoice(a.voice))return s;
+    if(s.character.voice&&sameFrontierHeroVoice(heroVoiceFor(s.character),a.voice))return s;
+    return {...s,revision:s.revision+1,character:{...s.character,voice:heroVoiceFor({portrait:s.character.portrait,voice:a.voice})}};
+  }
   let n=transitionBase(s,a);
   // Work happens only when an ordinary on-island action advances game time into a
   // shift. No offline rewards, no work during travel or defense, and the usual
@@ -917,7 +926,15 @@ export function validOneBlock(value: unknown): value is OneBlock {
 export type IslandSave = 'saved'|'changed'|'unavailable';
 export function migrateOneBlock(value:unknown): OneBlock|null {
   if(value&&typeof value==='object'&&(value as {schema?:unknown}).schema==='frontier-one-block'){
-    const old=value as Omit<Partial<OneBlock>,'version'>&{version:number};
+    let old=value as Omit<Partial<OneBlock>,'version'>&{version:number};
+    // W94 voice is optional on all prior island saves. Unsupported or malformed
+    // voice fields cannot invalidate the rest of a valid island.
+    if(old.character?.voice!==undefined){
+      const character={...old.character};
+      if(validFrontierHeroVoice(character.voice))character.voice=heroVoiceFor(character);
+      else delete character.voice;
+      old={...old,character};value=old;
+    }
     if(old.version===1||old.version===2||old.version===3||old.version===4||old.version===5){
       const upgraded={...old,...(old.version<3?{residents:old.version===1?{}:old.residents,tickets:0,tripSerial:0,successfulTrips:0,activeTrip:null,receipts:[]}:{}),...(old.version<4?{defenseSerial:0,defenseWins:0,defenseNextDay:1,activeDefense:null,lastDefense:null}:{}),...(old.version<5?{market:freshMarket(old.version>=3&&Array.isArray(old.receipts)?old.receipts.filter(r=>r&&Array.isArray(r.collected)):[])}:{}),version:6,architecture:freshArchitecture()} as OneBlock;
       return validOneBlock(upgraded)?upgraded:null;

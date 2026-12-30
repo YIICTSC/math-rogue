@@ -1,8 +1,9 @@
 import {FacilityArt,facilityFacing,islandSheets} from './FacilityArt';
 import {FurniturePreview} from './FurnitureCatalog';
 import {FieldPad} from './FieldPad';
+import {OneBlockVoiceSettings} from './OneBlockVoiceSettings';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Handshake, House, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
+import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Handshake, House, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize, Volume2 } from 'lucide-react';
 import AdventureProblemSheet from '../../shared/AdventureProblemSheet';
 import type { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, LanguageMode } from '../../../types';
 import type { FrontierBgmScene } from '../frontierSoundtrack';
@@ -231,6 +232,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const [edgeDirection,setEdgeDirection]=useState<EdgeDirection>(0);
  const [edgeKind,setEdgeKind]=useState<EdgeKind>('fence');
  const [leave,setLeave]=useState(false);
+ const [voiceOpen,setVoiceOpen]=useState(false);
  const [lesson,setLesson]=useState(false);
  useEffect(()=>onMusicScene(s.activeDefense?'battle':s.activeTrip?'delve':lesson?'study':'town'),[Boolean(s.activeDefense),Boolean(s.activeTrip),lesson,onMusicScene]);
  const study=(open:boolean)=>{setLesson(open);onMusicScene(open?'study':'town');};
@@ -277,7 +279,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  return <main ref={appRef} className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length}>
   <header className="ob-top">
    <button type="button" onClick={()=>result==='saved'?back():setLeave(true)} data-gamepad-back><ArrowLeft size={17}/>{t(['タイトルへ','Title','タイトルへ'])}</button>
-   <div className="ob-avatar"><Portrait id={s.character.portrait}/><span><strong>{s.character.name}</strong><small>{t(TITLE)}</small></span></div>
+   <button className="ob-avatar ob-voice-entry" type="button" onClick={()=>setVoiceOpen(true)} aria-label={t(['主人公の声設定','Hero voice settings','しゅじんこうの こえせってい'])} title={t(['主人公の声設定','Hero voice settings','しゅじんこうの こえせってい'])}><Portrait id={s.character.portrait}/><span><strong>{s.character.name}</strong><small>{t(TITLE)}</small></span><Volume2 size={15} aria-hidden="true"/></button>
    <div className="ob-status"><span>{t(['日','Day','にち'])} {Math.floor(s.time/24)+1} · {String(s.time%24).padStart(2,'0')}:00</span><span><Sparkles size={15}/>{t(['体力','Energy','たいりょく'])} {s.energy}/{MAX_ENERGY}<progress value={s.energy} max={MAX_ENERGY}/></span></div>
   </header>
   {result!=='saved'&&<p role="alert" className="ob-alert">{t(SAVE_TEXT[result])} <button onClick={()=>persist(current.current)}>{t(['保存を再試行','Retry saving','ほぞんを もういちど'])}</button></p>}
@@ -443,6 +445,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
     mode={mode} modePool={modePool} answerMode={answerMode} assignment={assignment} languageMode={language}
     onAnswerResult={onAnswerResult} onComplete={correct=>{send({type:'lesson',correct});study(false);}}
     isChallenge rewardHint={t(['正解で土を獲得（1日1回）','Correct answers grant soil once per day','せいかいで つちを てにいれる（1にち1かい）'])}/>}
+  {voiceOpen&&<OneBlockVoiceSettings s={s} t={t} send={send} result={result} close={()=>setVoiceOpen(false)}/>}
   {leave&&<div className="ob-leave" role="dialog" aria-modal="true"><div><h2>{t(['未保存の記録があります','Unsaved progress','ほぞんしていない きろくが ある'])}</h2><p>{t(['タイトルへ戻ると未保存の進行は失われます。','Returning to title loses unsaved progress.','タイトルに もどると ほぞんしていない きろくは きえる。'])}</p><button onClick={()=>setLeave(false)}>{t(['続ける','Keep playing','つづける'])}</button><button onClick={back}>{t(['タイトルへ','Title','タイトルへ'])}</button></div></div>}
  </main>;
 }
