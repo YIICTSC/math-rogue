@@ -967,6 +967,12 @@ jobs:
           echo "::group::node scripts/test-frontier-merchant-journey.mjs"
           check_regression node scripts/test-frontier-merchant-journey.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-market-notebook.mjs"
+          check_regression node scripts/test-frontier-market-notebook.mjs
+          echo "::endgroup::"
+          echo "::group::MARKET_NOTEBOOK=1 node scripts/test-frontier-merchant-journey.mjs"
+          check_regression env MARKET_NOTEBOOK=1 node scripts/test-frontier-merchant-journey.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-scholar-journey.mjs"
           check_regression node scripts/test-frontier-scholar-journey.mjs
           echo "::endgroup::"

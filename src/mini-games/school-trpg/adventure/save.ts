@@ -1,3 +1,4 @@
+import {validMarketJournal} from './marketJournal';
 import {validBeacons} from './dungeonBeacon';
 import {validRevisits} from './dungeonRevisit';
 import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
@@ -98,6 +99,7 @@ function validSlot(slot: Adventure) {
     !slot ||
     slot.version !== ADVENTURE_VERSION ||
     !validTutorial(slot) ||
+    !validMarketJournal(slot) ||
     typeof slot.id !== 'string' ||
     !integer(slot.revision) ||
     !validAddress(slot.location) ||

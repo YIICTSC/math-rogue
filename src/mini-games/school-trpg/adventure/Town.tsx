@@ -1,3 +1,4 @@
+import {marketCashflow} from './marketJournal';
 import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
 import type {LessonSelection} from '../../gakuro-kart/questions';
 import {MATERIAL_NAMES,MATERIAL_GRADE,materialGatherReady,heldMaterial} from './regionalMaterials';
@@ -112,6 +113,7 @@ import {
   RESIDENT_ROLES,
   STATS,
   type Goods,
+  type Good,
   type Text,
 } from './content';
 import {
@@ -481,9 +483,28 @@ export function TownOverview({
 }
 
 const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
+function MarketNotebook({state:s,t,send}:PanelProps){
+ const [good,choose]=React.useState<Good>('grain'),town=addressKey(s.location),journal=s.marketJournal;
+ const totals=marketCashflow(journal?.receipts??[]),buy=marketPrice(s,good,false),sell=marketPrice(s,good,true);
+ const name=(k:string)=>t(townAt(s.knownTowns[k]??s.location).name);
+ const adjacent=(k:string)=>[0,1,2,3].find(d=>addressKey(atOffset(s.location,d))===k);
+ return <details className="sa-public-project" data-market-notebook>
+ <summary>{t(['商人の相場手帳','Merchant price notebook','しょうにんの そうばてちょう'])}</summary>
+ <p>{t(['訪れた町の相場を記録し、次の仕入れ先・販売先を比較できます。古い相場は参考値で、移動中に変わります。','Record local prices at visited towns to compare your next supplier and market. Old quotes are estimates, not guaranteed prices.','おとずれた まちの ねだんを きろく。ふるい ねだんは めやすだよ。'])}</p>
+ <button type="button" data-market-observe onClick={()=>send({type:'market-journal',town,revision:s.revision})}>{t(['この町の相場を記録','Record this town’s prices','このまちの ねだんを きろく'])}</button>
+ {journal&&<>
+ <label style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:6,marginBlock:6}}>{t(['比較する品','Compare item','くらべる しな'])}<select data-market-notebook-good value={good} onChange={e=>choose(e.target.value as Good)} style={{maxWidth:'100%',color:'#162b2c',background:'#fff'}}>{GOOD_IDS.map(g=><option key={g} value={g}>{t(GOODS[g].name)}</option>)}</select></label>
+ <p data-market-notebook-local>{t(['今の町：買値／売値','Current town: buy / sell','いまのまち：かう／うる'])} {buy} / {sell} G</p>
+ {journal.quotes.map(q=><div key={q.town} data-market-quote={q.town} className="sa-civic-ledger"><strong>{name(q.town)} · {dayAt(q.at)}d {hourAt(q.at)}:00</strong><small>{t(['記録買値／売値','Recorded buy / sell','きろく かう／うる'])} {q.prices[good].buy} / {q.prices[good].sell} G</small>{q.town!==town&&<small data-market-margin={q.prices[good].sell-buy}>{t(['ここで仕入れ→記録先で売る差額（移動費・時間別）','Buy here → sell at recorded price (before travel costs)','ここで かう→きろくさきで うる さがく'])} {q.prices[good].sell-buy} G</small>}{q.town!==town&&<small>{t(['記録先で仕入れ→今の町で売る差額','Buy at recorded price → sell here','きろくさきで かう→ここで うる'])} {sell-q.prices[good].buy} G</small>}{adjacent(q.town)!==undefined&&<small>{t(['現在出発の街道見込み','Road time if departing now','いま しゅっぱつの みちじかん'])} {travelHours(s,atOffset(s.location,adjacent(q.town)!))}h</small>}</div>)}
+ <h4>{t(['直近24件の市場現金収支','Last 24 market transactions','さいきん24けんの おかね'])}</h4>
+ <p data-market-cashflow>{t(['支出／収入／差額（利益ではない）','Spent / received / difference (not profit)','ししゅつ／しゅうにゅう／さがく'])} {totals.spent} / {totals.received} / {totals.received-totals.spent} G</p>
+ {journal.receipts.slice(0,6).map((r,i)=><small key={i} data-market-receipt style={{display:'block'}}>{name(r.town)} · {dayAt(r.at)}d · {t(GOODS[r.good].name)} · {r.sell?'+':'−'}{r.price} G</small>)}
+ </>}
+ </details>;
+}
 function TradeList({state:s,t,send}:PanelProps){
  const expeditionPlans=regionWorkMarketPlans(s);
- return (<><FestivalPanel s={s} t={t} send={send}/><TourismMarket s={s} t={t} send={send} quote={marketPrice}/><WarehouseMarket s={s} t={t} send={send} quote={marketPrice}/>{expeditionPlans.map(plan=><p key={plan.kind} data-region-market-plan={plan.kind} style={{fontSize:12,margin:"4px 0"}}>{t(plan.choice==='route'?['安全路の物流改善：野営道具が最大1G安くなる。','Safe route: camp kits cost up to 1G less.','あんぜんろで やえいどうぐが さいだい1Gやすい。']:['補給拠点の物流改善：弁当が最大1G安くなる。','Supply station: hot meals cost up to 1G less.','ほきゅうきょてんで べんとうが さいだい1Gやすい。'])}</p>)}<div className="sa-market">
+ return (<><MarketNotebook state={s} t={t} send={send}/><FestivalPanel s={s} t={t} send={send}/><TourismMarket s={s} t={t} send={send} quote={marketPrice}/><WarehouseMarket s={s} t={t} send={send} quote={marketPrice}/>{expeditionPlans.map(plan=><p key={plan.kind} data-region-market-plan={plan.kind} style={{fontSize:12,margin:"4px 0"}}>{t(plan.choice==='route'?['安全路の物流改善：野営道具が最大1G安くなる。','Safe route: camp kits cost up to 1G less.','あんぜんろで やえいどうぐが さいだい1Gやすい。']:['補給拠点の物流改善：弁当が最大1G安くなる。','Supply station: hot meals cost up to 1G less.','ほきゅうきょてんで べんとうが さいだい1Gやすい。'])}</p>)}<div className="sa-market">
               {GOOD_IDS.map((good) => {
                 const buy = marketPrice(s, good, false),
                   sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good),relief=marketReliefSaving(s,good),expedition=marketRegionSaving(s,good);

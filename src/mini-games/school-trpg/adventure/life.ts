@@ -1,3 +1,4 @@
+import {observeMarket,recordMarketTrade} from './marketJournal';
 import {regionWorkMarketSaving} from './expeditionRegions';
 import {materialGatherReady,separateMaterial,materialMatches,consumeMaterial,returnMaterial} from './regionalMaterials';
 import {recordApprenticeship} from './callingApprenticeship';
@@ -915,6 +916,7 @@ export function declareInTown(s: Adventure, action: Extract<Action, { type: 'dec
 
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
+    case 'market-journal': return observeMarket(s,action,marketPrice);
     case 'artisan-exchange': {
       const day=dayAt(s.time),bonus=lifePracticeMastered(s,'craft');
       if(!applyArtisanExchange(s,action))return false;
@@ -1274,7 +1276,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return true;
     }
     case 'trade': {
-      if (!Object.hasOwn(GOODS, action.good)) return false;
+      if (typeof action.sell!=='boolean'||!Object.hasOwn(GOODS, action.good)) return false;
       // An explicit stall trade is distinct from the ordinary town market. Legacy
       // premium stallOrder actions remain compatible. A delegated sale consumes
       // the same daily worker slot as a harvest, a workshop job or a delivery.
@@ -1349,6 +1351,7 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       s.gold += action.sell ? price : -price;
       s.goods[action.good] += action.sell ? -1 : 1;
       s.counters.trades++;
+      recordMarketTrade(s,action.good,action.sell,price);
       const item = GOODS[action.good].name;
       if(action.sell)recordMerchantSale(s);
       note(s, [

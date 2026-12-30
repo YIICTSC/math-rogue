@@ -209,6 +209,7 @@ export type Adventure = {
   homeGate: Address;
   gates: Record<string, Address>;
   knownTowns: Record<string, Address>;
+  marketJournal?: import('./marketJournal').MarketJournal;
   exploredLandmarks: Record<string, boolean>;
   townTales: Record<string, { boon?: Boon; day: number }>;
   time: number;
@@ -301,6 +302,7 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | import('./marketJournal').MarketJournalAction
   | {type:'hero-voice';voice:FrontierHeroVoice;revision:number}
   | import('./roadsideOutposts').OutpostAction
   | {type:'calling-apprentice';revision:number}
