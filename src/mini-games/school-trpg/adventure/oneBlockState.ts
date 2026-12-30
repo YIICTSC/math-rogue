@@ -25,6 +25,7 @@ export type OneBlock = {
   defenseSerial:number;defenseWins:number;defenseNextDay:number;activeDefense:IslandDefense|null;lastDefense:DefenseReceipt|null;
   market:IslandMarket;architecture:Architecture; workshop?:Partial<Record<WorkshopUpgrade,true>>;surveys?:IslandSurvey;
   provisions?:{stored:number;baked:number;shared:number};
+  pantryPolicy?:'supper-first';
   bakery?:{openedAt:number;shipped:number;used:number;receipts:BakeryReceipt[];staffed?:{day:number;batches:number;resident:ResidentId}};
   ceramics?:{builtAt:number;batches:number;startedDay?:number;readyAt?:number;stored:number;made:number;shipped:number;lastShipment?:{day:number;region:TravelRegion};pantry?:true};
   cistern?:{builtAt:number;started:number;stored:number;used:number;lastDay?:number;readyAt?:number};
@@ -67,6 +68,7 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | {type:'water-garden';cell:string}
   | {type:'ceramics-sell';region:TravelRegion}
   | {type:'community-meal'}
+  | {type:'pantry-policy';policy:'free'|'supper-first';revision:number}
   | {type:'bakery-open'}
   | {type:'bakery-sell';region:TravelRegion}
   | { type: 'floor'; cell: string; surface: Tile['surface'] }
@@ -276,6 +278,13 @@ export function mealGuests(s:OneBlock):ResidentId[]{
 export function kitchenReserve(s:OneBlock){
   const guests=mealGuests(s);
   return s.canteen?guests.length+1+(s.inn?2:0):0;
+}
+/** Optional player-controlled business reserve. Never creates stock or restricts personal meals/production. */
+export function pantryBusinessReserve(s:OneBlock){
+ const guests=mealGuests(s);return s.pantryPolicy==='supper-first'&&guests.length?guests.length+1:0;
+}
+export function pantryBusinessAllowed(s:OneBlock,cost:number){
+ return (s.provisions?.stored??0)-cost>=pantryBusinessReserve(s);
 }
 export function kitchenPlanAvailable(s:OneBlock,id:ResidentId){
   const r=s.residents[id];
@@ -580,7 +589,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
     }
     case 'inn-host': {
       const inn=s.inn,r=s.residents[a.id],routine=residentRoutine(s,a.id),day=islandDay(s),prepaid=mealPrepaid(s,a.id),cost=innMealCost(s,a.id);
-      if(!inn||inn.pending||innServedToday(s)||!nearFixture(s,'inn')||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!innHosts(s).includes(a.id)||!r||r.workDay===day||!routine?.working||!s.provisions||s.provisions.stored<cost||s.stock.wood<1)return s;
+      if(!inn||inn.pending||innServedToday(s)||!nearFixture(s,'inn')||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!innHosts(s).includes(a.id)||!r||r.workDay===day||!routine?.working||!s.provisions||!pantryBusinessAllowed(s,cost)||s.stock.wood<1)return s;
       const n=clone(s,1);n.stock.wood--;n.provisions!.stored-=cost;n.inn!.meals++;n.inn!.lastDay=day;n.inn!.pending={region:a.region,host:a.id,readyAt:s.time+INN_HOURS,...(prepaid?{prepaid:true as const}:{})};
       n.residents[a.id]!.workCount++;n.residents[a.id]!.workDay=day;n.residents[a.id]!.trust=Math.min(5,r.trust+1);
       if(prepaid){n.canteen!.redeemed=(s.canteen!.redeemed??s.canteen!.last!.used.length)+1;n.canteen!.last!.used.push(a.id);}else n.provisions!.shared++;
@@ -654,6 +663,11 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       const n=clone(s,1);n.ceramics!.stored-=2;n.stock.plank--;gain(n,reward);n.ceramics!.shipped++;n.ceramics!.lastShipment={day:islandDay(s),region:a.region};
       return note(n,['陶器を地上に出荷し、資材を受け取った。','Shipped ceramic jars and received the material payment.','とうきを ちじょうへ とどけ、ざいりょうを もらった。']);
     }
+    case 'pantry-policy': {
+      if(!s.canteen||!nearFixture(s,'canteen')||a.revision!==s.revision||!['free','supper-first'].includes(a.policy)||(s.pantryPolicy??'free')===a.policy)return s;
+      const n=clone(s,0);if(a.policy==='free')delete n.pantryPolicy;else n.pantryPolicy=a.policy;
+      return note(n,a.policy==='free'?['自由な配分に戻した。','Returned to free allocation.','じゆうに わける。']:['夕食の保存食を優先する。','Prioritize supper provisions.','ゆうごはんを ゆうせんする。']);
+    }
     case 'community-meal': {
       const hour=s.time%24,guests=mealGuests(s),cost=guests.length+1;
       if(!s.canteen||!nearFixture(s,'canteen')||mealServedToday(s)||hour<17||hour>=21||!guests.length||!s.provisions||s.provisions.stored<cost)return s;
@@ -673,7 +687,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
     case 'bakery-sell': {
       if(!s.bakery||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'dock')||bakerySoldToday(s))return s;
       const order=BAKERY_ORDERS[a.region];
-      if((s.provisions?.stored??0)<order.provisions||s.stock.plank<order.boards||
+      if(!pantryBusinessAllowed(s,order.provisions)||s.stock.plank<order.boards||
          !MATERIALS.every(key=>s.stock[key]+(order.reward[key]??0)<=stockLimit(s)))return s;
       const day=islandDay(s),n=clone(s,1);n.provisions!.stored-=order.provisions;n.stock.plank-=order.boards;gain(n,order.reward);
       n.bakery!.used+=order.provisions;const serial=++n.bakery!.shipped;
@@ -713,7 +727,7 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
     }
     case 'freight-send': {
       const loads=a.loads===undefined?1:a.loads;
-      if((loads!==1&&loads!==2)||(loads===2&&!s.freight?.expanded)||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'freightpost')||!s.freight||s.freight.pending||(s.provisions?.stored??0)<loads||s.stock.plank<loads||s.tickets<loads)return s;
+      if((loads!==1&&loads!==2)||(loads===2&&!s.freight?.expanded)||!TRAVEL_REGIONS.includes(a.region)||!s.market.known.includes(a.region)||!nearFixture(s,'freightpost')||!s.freight||s.freight.pending||!pantryBusinessAllowed(s,loads)||s.stock.plank<loads||s.tickets<loads)return s;
       const n=clone(s,1);n.provisions!.stored-=loads;n.stock.plank-=loads;n.tickets-=loads;n.freight!.sent++;n.freight!.pending={region:a.region,readyAt:n.time+freightHours(s,a.region),...(loads===2?{loads:2 as const}:{})};
       return note(n,loads===2?['2便分の料金を払い、まとめて貨物を注文した。','Paid both loads and dispatched a consolidated shipment.','2びんぶんの りょうきんで まとめて ちゅうもん。']:['貨物便へ航路券・板材・保存食を渡した。到着まで島で自由に行動できる。','Paid a ticket, a board and a provision for a freight shipment. Continue island life until it arrives.','こうろけん・いた・ほぞんしょくを わたした。ついたら かもつを うけとろう。']);
     }
@@ -806,6 +820,7 @@ export function validOneBlock(value: unknown): value is OneBlock {
     !int(s.revision)||!int(s.time,8)||(s.studyDay!==undefined&&!int(s.studyDay,1,Math.floor(s.time/24)+1))||!int(s.gathers)||!int(s.crops)||!int(s.energy,0,MAX_ENERGY)||!int(s.facing,0,3)||typeof s.improvedTool!=='boolean'||
     !s.tiles||Array.isArray(s.tiles)||!s.tiles[CORE]||s.tiles[CORE].fixture||!s.tiles[s.player]||s.tiles[s.player].fixture||!s.stock||
     !MATERIALS.every(k=>int(s.stock[k],0,999))||!Array.isArray(s.log)||s.log.length<2||s.log.length>3||!s.log.every(t=>typeof t==='string'&&t.length<300)) return false;
+  if(s.pantryPolicy!==undefined&&(s.pantryPolicy!=='supper-first'||!s.canteen))return false;
   const tiles=Object.entries(s.tiles);
   if(tiles.length>289||tiles.some(([c,t])=>!bounded(c)||!t||!['soil','plank'].includes(t.surface)||
       (t.fixture!==undefined&&!['workbench','chest','garden','bed','skyshop','dock','lookout','oven','composter','freightpost','canteen','ceramics','coop','inn','orchard'].includes(t.fixture))||

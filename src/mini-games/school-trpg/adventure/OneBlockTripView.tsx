@@ -5,7 +5,7 @@ import { assetUrl } from '../../../utils/assetPaths';
 import { trails } from './trails';
 import { useIslandCamera } from './useIslandCamera';
 import type { Local } from './ui';
-import { MATERIALS,MATERIAL_NAMES,nearFixture,stockLimit,kitchenReserve,type OneBlock,type IslandAction,type Stock,type Material } from './oneBlockState';
+import { MATERIALS,MATERIAL_NAMES,nearFixture,stockLimit,kitchenReserve,pantryBusinessReserve,type OneBlock,type IslandAction,type Stock,type Material } from './oneBlockState';
 import { LANDING,TRAVEL_REGIONS,TRAVEL_ROUTES,SUPPLY_PRIORITIES,expeditionSupplyPlan,type SupplyPriority,TICKET_RECIPES,expeditionOpen,routeBetween,expeditionNodes,remainingWindow,returnDistance,tripCargo,destinationNeighbors,type TravelRegion,type ExpeditionNode,type TicketMaterial } from './oneBlockExpedition';
 
 import {surveyMask,surveyCount,surveyDone,travelTicketCost} from './oneBlockSurvey';
@@ -60,6 +60,7 @@ export function TravelDesk({s,t,act,allowed}:Shared){
      <h3>{t(['補給の航路計画','Supply route planning','ほきゅうの こうろ けいかく'])}</h3>
      {reserve>0&&<small data-ob-supply-reserve>{t(['夕食・宿の保存食目安（所持/目標）','Supper & inn provisions (have/target)','ゆうごはん・やどの ほぞんしょく'])} {stored}/{reserve} · {t(['自分で焼く場合に必要な穀物・木材','Grain & wood needed for manual baking','じぶんで やく こくもつ・もくざい'])} {batches*2}/{batches} · {t(['所持','Have','もっている'])} {s.stock.grain}/{s.stock.wood}</small>}
      <small>{t(['補給する資材を選び、帰路を含む最大回収見込みを比べよう。往路2時間・乗船1時間は別。','Choose a supply to compare the most you can safely bring back. The outbound flight (2h) and boarding (1h) are additional.','ほきゅうする ざいりょうを えらび、かえる までの みこみを くらべよう。いき2じかん・のる1じかんは べつ。'])}</small>
+     {s.pantryPolicy&&<small data-ob-supply-policy>{t(['夕食優先・予約分 / 事業利用分','Supper first: reserve / business stock','ゆうごはん ゆうせん・よやく / しごと'])} {pantryBusinessReserve(s)} / {Math.max(0,stored-pantryBusinessReserve(s))}</small>}
      <div className="ob-ticket-recipes">{SUPPLY_PRIORITIES.map(k=><button type="button" key={k} data-ob-supply-priority={k} aria-pressed={priority===k} onClick={()=>setPriority(k)}>{t(MATERIAL_NAMES[k])}</button>)}</div>
      {priority&&<><small>{t(['保管できる残り','Free storage','ほかんの あき'])} {stockLimit(s)-s.stock[priority]} · {t(['選ぶと行き先を変更','Choose to change destination','えらぶと いきさきを かえる'])}</small>
       <div className="ob-supply-routes">{TRAVEL_REGIONS.map(r=>{const plan=expeditionSupplyPlan(r,s.tripSerial+1,priority,stockLimit(s)-s.stock[priority]);return <button type="button" data-ob-supply-route={r} data-ob-supply-gain={plan.gain} data-ob-supply-hours={plan.hours} key={r} aria-pressed={region===r} onClick={()=>setRegion(r)}>{t(TRAVEL_ROUTES[r].name)} · +{plan.gain} · {plan.hours}h {t(['（帰路込）','(walk back included)','（かえりも）'])} · {travelTicketCost(s,r)} {t(['枚','tickets','まい'])}</button>})}</div>

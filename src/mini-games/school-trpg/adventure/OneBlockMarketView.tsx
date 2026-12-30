@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import { Package, ArrowRight, Ticket, Ship, Handshake, Check, MapPin } from 'lucide-react';
 import type { Local } from './ui';
 import { assetUrl } from '../../../utils/assetPaths';
-import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit,BAKERY_ORDERS,bakerySoldToday,CERAMIC_ORDERS,ceramicSoldToday,MATERIALS, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
+import { MATERIAL_NAMES,ISLAND_RESIDENTS,islandDay,nearFixture,stockLimit,BAKERY_ORDERS,bakerySoldToday,pantryBusinessReserve,CERAMIC_ORDERS,ceramicSoldToday,MATERIALS, type OneBlock,type ResidentId,type IslandAction } from './oneBlockState';
 import { TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_LIMIT,type TravelRegion } from './oneBlockExpedition';
 import { regionalOffer,marketKey,requestKey,residentRequest } from './oneBlockMarket';
 
@@ -51,6 +51,7 @@ export default function OneBlockMarketView({s,t,act,allowed}:Props){
      <b><Package size={17}/> {t(['今日のパン注文','Daily bakery order','きょうの パンちゅうもん'])} · {bakeryDone?'0/1':'1/1'}</b>
      <small>{t(['地上のお客さまに焼いたパンを届ける。どの地域でも一日一件。','Send baked food to a ground customer. One order per day across all regions.','ちじょうへ やいた パンを おくる。どの ちいきでも 1にち1けん。'])}</small>
      <div className="ob-market-exchange"><span>{t(['保存食','Provisions','ほぞんしょく'])} ×{bakeryOrder.provisions}<small>{t(['所持','Have','もっている'])} {s.provisions?.stored??0}</small>{t(MATERIAL_NAMES.plank)} ×{bakeryOrder.boards}<small>{t(['所持','Have','もっている'])} {s.stock.plank}</small></span><ArrowRight size={18}/><span>{MATERIALS.filter(k=>bakeryOrder.reward[k]).map(k=><React.Fragment key={k}>{t(MATERIAL_NAMES[k])} ×{bakeryOrder.reward[k]}<small>{t(['所持','Have','もっている'])} {s.stock[k]}/{stockLimit(s)}</small></React.Fragment>)}</span></div>
+     {s.pantryPolicy&&<small data-ob-bakery-reserve>{t(['夕食優先・出荷可能な保存食','Supper first: provisions available for shipping','ゆうごはん ゆうせん・しゅっかできる ほぞんしょく'])} {Math.max(0,(s.provisions?.stored??0)-pantryBusinessReserve(s))}</small>}
      <button type="button" className={bakeryDone?'':'sa-primary'} data-ob-bakery-sell={region} disabled={!allowed({type:'bakery-sell',region})} onClick={()=>act({type:'bakery-sell',region})}>{bakeryDone?t(['本日の出荷済み','Today’s order shipped','きょうの しゅっかずみ']):t(['パンを出荷する','Ship bakery order','パンを しゅっかする'])} · 1h</button>
      <small>{t(['窯で焼いた保存食と荷造り板材が必要。桟橋で受け付け、保管容量も確認します。','Requires baked provisions and packing boards. Deliver at the pier and leave room for the payment.','やいた ほぞんしょくと いたが ひつよう。さんばしで おくり、もちものに あきを つくろう。'])}</small>
    </article>}
