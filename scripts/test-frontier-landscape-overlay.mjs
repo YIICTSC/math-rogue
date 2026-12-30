@@ -28,11 +28,10 @@ window.gates=()=>{let count=0;for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++){const
 window.reset();
 `},bundle:true,write:false,jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 
-console.log('Opening browser');
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
-try{
 for(const [width,height,lang] of [[568,320,1],[844,390,0],[932,430,2],[896,414,0],[390,844,0],[1200,850,1]].filter(([w])=>!process.env.WIDTH||+process.env.WIDTH===w)){
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ try{
  console.log('Testing viewport',width,height,lang);
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000);
  await p.route('**/*',route=>{const file='public'+new URL(route.request().url()).pathname;if(file==='public/')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div class="sa-app sa-playing"></div>'});return existsSync(file)?route.fulfill({path:file}):route.abort()});
@@ -59,5 +58,5 @@ for(const [width,height,lang] of [[568,320,1],[844,390,0],[932,430,2],[896,414,0
  await check('.sa-trail-map','trail');await assertTap('[data-leave-trail],.sa-trail-tools button,[data-trail-move], [data-trail-details-toggle], [data-trail-destination], [data-trail-follow]');
  await p.locator('[data-trail-details-toggle]').tap();await p.locator('[data-trail-actions][data-trail-details-expanded=true]').waitFor();await assertTap('[data-leave-trail],[data-trail-details-toggle]');await p.locator('[data-trail-details-toggle]').tap();await p.locator('[data-leave-trail]').tap();
  await p.locator('.sa-nav button').first().tap();await p.locator('[data-city-position]').waitFor();await check('.sa-city-map','city-return');assert.deepEqual(errors,[]);await p.close();
+ }finally{await browser.close()}
 }
-}finally{await browser.close()}
