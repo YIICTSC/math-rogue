@@ -877,6 +877,11 @@ class AudioService {
       }, 200);
   }
 
+  public getHobbySfxBus() {
+      this.init();
+      return this.ctx && this.sfxGain ? { context: this.ctx, output: this.sfxGain } : null;
+  }
+
   public async preloadHobbySounds(cues: HobbySound[]) {
       await this.preloadSfx([...new Set<HobbySound>(['start','win','lose','relic',...cues])].map(cue=>`rpg-games/${cue}`));
   }
