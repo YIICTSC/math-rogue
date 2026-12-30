@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "hostedBaseUrl": "https://yiictsc.github.io/math-rogue/",
-  "contentVersion": "8d8b267e29175a83",
+  "contentVersion": "160df36c6478a879",
   "packs": {
     "visual-elementary": {
       "id": "visual-elementary",
@@ -9,8 +9,8 @@
       "description": "小学校テーマ、カード、敵、背景、ミニゲームの画像",
       "kind": "visual",
       "theme": "elementary",
-      "version": "1bbcd7ace6693fea",
-      "totalBytes": 969950435,
+      "version": "4bbfbf9ab881ab86",
+      "totalBytes": 971612711,
       "files": [
         {
           "path": "banners/campfire-crowdfunding.png",
@@ -13173,6 +13173,36 @@
           "sha256": "65f70853e26a2713de0e118d35990acb3a57a88e96b9e192036129c9ef1efff5"
         },
         {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-broker-v1.webp",
+          "size": 114590,
+          "sha256": "7a7c620ce902fe0c9cde37c2f2b52207ecb9922cb81673d109de256b07fc7f6d"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-grower-v1.webp",
+          "size": 133364,
+          "sha256": "88994583936d7772206822b3f508dd9ec0d3eda01e4d8c9e30fe5710108f33aa"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-host-v1.webp",
+          "size": 128870,
+          "sha256": "c2d7f27e2957787e897cf00c0de0b52159d4ff7f9c04e7df15581a0dd1a79d48"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-keeper-v1.webp",
+          "size": 166560,
+          "sha256": "71c14432a5ece5fc7c619238909075bb157b5a5f8ff8d751834703aba6a23241"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-reader-v1.webp",
+          "size": 129134,
+          "sha256": "21dfd136143b0432449996de62719f7f952605e791604e36be6e212b99142f20"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/ember-resident-smith-v1.webp",
+          "size": 127652,
+          "sha256": "e7a5026ba05bc2a5b3e655f5ac5983179c9ddf91d1fd05f40711c5d394494281"
+        },
+        {
           "path": "sprites/frontier-quarter/resident-individual/grove-market-guest-0-v1.webp",
           "size": 110678,
           "sha256": "f2692aaa026eef1bc87a47f7e9526095760a506cd9f9f554e17158c423d00e02"
@@ -13216,6 +13246,36 @@
           "path": "sprites/frontier-quarter/resident-individual/grove-resident-smith-v1.webp",
           "size": 146554,
           "sha256": "a4ebba6fee635748dec82c96f425bb641395eb55ce1cbaffaa216b3e96609c2f"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-broker-v1.webp",
+          "size": 133132,
+          "sha256": "8c807b8c2708a1acd0aa88f8c5db279b1979f45a202d5cd397cbcc597e6f58b1"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-grower-v1.webp",
+          "size": 153924,
+          "sha256": "b8209c8b109cff50d26ada073636931b4e9d84c113b15dd1274f1d29a592ae8e"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-host-v1.webp",
+          "size": 162342,
+          "sha256": "08855b3a300fff03eab2dbed81e304df4979ce121511f114a44f1cecd66a15c0"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-keeper-v1.webp",
+          "size": 134208,
+          "sha256": "d81611929e7f6441cd5a46b8924fc500cd35093e954a944fb0d58e833af71c27"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-reader-v1.webp",
+          "size": 146092,
+          "sha256": "273c6dcae9416754ceb891efcaa0b1c651ac57e245019a1a580df2e94af2dd07"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/sky-resident-smith-v1.webp",
+          "size": 132408,
+          "sha256": "e97acb55224f0b69311ab457f68edef3f08a56019c744b5a76a67bfa23f06bcd"
         },
         {
           "path": "sprites/frontier-quarter/ruins.webp",
