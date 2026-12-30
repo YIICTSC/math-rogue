@@ -25,6 +25,7 @@ import {revisitBranches,revisitOptions,revisitRecord,revisitSample} from './src/
 import {cropPlan,cropYield} from './src/mini-games/school-trpg/adventure/crops';
 import {cityLayout,cityRoute} from './src/mini-games/school-trpg/adventure/cityLayout';
 import {marketPrice} from './src/mini-games/school-trpg/adventure/life';
+import {seasonAt,SEASONS} from './src/mini-games/school-trpg/adventure/journeyContent';
 import {dailyPracticeBonusReady} from './src/mini-games/school-trpg/adventure/lifePractice';
 import {guestView} from './src/mini-games/school-trpg/adventure/marketGuests';
 import {startOneBlock,saveOneBlock,ONE_BLOCK_KEY} from './src/mini-games/school-trpg/adventure/oneBlockState';
@@ -38,7 +39,7 @@ function choose(s){
  if(!opts.length)return null;const [source,path]=opts[0],branches=branchesAt(source).slice(0,2);
  return {source,path,branches,prepare:[...path,...branches.flatMap(q=>[q.target,source])]};
 }
-window.seed=()=>{
+window.seed=seasonal=>{
  const character={...defaultCharacter(),name:'Aoi',calling:'envoy',deathRule:'return-town'};
  let s=startAdventure(character,'long-life-journey',false);const from=s.location,source=residentsAt(from).find(r=>r.role==='host');
  const key=addressKey(from);s.frontier.rules.weather=false;s.gold=180;
@@ -55,6 +56,7 @@ window.seed=()=>{
   s=step(s,{type:'social',verb:'talk',id:source.id});s=step(s,{type:'social',verb:'gift',id:source.id});
   check(s.friends[source.id]?.trust>=3,'known resident trust');
   const preview=step(s,{type:'enter'}),choice=choose(preview);check(choice,'fixture has real physical revisit branch');
+  if(seasonal){s.time=390;s.lastMealAt=390;s.frontier.hydration=390;s.gold=120;}
   check(saveAdventure(s,null)==='saved','old format starting save');
   const island=startOneBlock(character,'long-life-independent-island');check(island&&saveOneBlock(island,null)==='saved','independent island save');
   return {direction,from,target,source:source.id,recipient:route.recipient.id,cost:route.cost,reward:route.reward,key,choice,islandRaw:localStorage.getItem(ONE_BLOCK_KEY)};
@@ -65,7 +67,7 @@ window.inspect=()=>{const s=loadAdventures()[0];return {s,crop:s.workshop[addres
 window.economy=()=>{
  const s=loadAdventures()[0];
  return {biome:townAt(s.location).biome,guest:guestView(s,marketPrice),cropYield:s.workshop[addressKey(s.homeGate)]?.crops?.find(c=>c.kind==='vegetable')?cropYield(s.workshop[addressKey(s.homeGate)].crops.find(c=>c.kind==='vegetable'))+Number(dailyPracticeBonusReady(s,'farmer')):null,
-  vegetableSell:marketPrice(s,'vegetable',true),seedBuy:marketPrice(s,'seed',false)};
+  vegetableSell:marketPrice(s,'vegetable',true),vegetableBuy:marketPrice(s,'vegetable',false),seedBuy:marketPrice(s,'seed',false),season:SEASONS.indexOf(seasonAt(s.time))};
 };
 window.cityMarketRoute=from=>{const s=loadAdventures()[0],map=cityLayout(s.location);return cityRoute(map,from,map.sites.find(v=>v.id==='market').door)};
 window.direction=n=>{const s=loadAdventures()[0];return [0,1,2,3].find(d=>neighbor(s.delve.cell,d)===n)};
@@ -121,8 +123,72 @@ try{
  const menu=async()=>click('Explore options');const close=async()=>tap(p.locator('.sa-screen-dialog button').first());
  const shot=async(name,selector)=>{if(shots){if(selector)await p.locator(selector).scrollIntoViewIfNeeded();await p.screenshot({path:shots+'/'+name+'-'+width+'.jpg',type:'jpeg',quality:82})}};
  const sameIsland=async plan=>assert.equal((await read()).islandRaw,plan.islandRaw,'independent island bytes unchanged');
- await mount();await btn('New character').waitFor();const plan=await p.evaluate(()=>window.seed());const start=await read();assert(!start.crop&&!start.record&&!start.s.residentCorrespondence);
+ await mount();await btn('New character').waitFor();const plan=await p.evaluate(seasonal=>window.seed(seasonal),process.env.FRONTIER_SEASON_LONG==='1');const start=await read();assert(!start.crop&&!start.record&&!start.s.residentCorrespondence);
  await mount();await click(/^Continue/);assert.deepEqual(await read(),start);
+ // Independent seasonal clock chapter with the same real entry and save restoration.
+ if(process.env.FRONTIER_SEASON_LONG==='1'){
+  const initial=start, seasons=[], crops=[], prices=[], wages=[];
+  ledger=[];
+  const eco=()=>p.evaluate(()=>window.economy());
+  const buyRoot=async expectedSeason=>{
+   await click('Town life');await click('Market');
+   const before=await saved(),m=await eco(),button=p.locator('[data-good="vegetable"]').getByRole('button',{name:/^Buy/});
+   assert.equal(m.season,expectedSeason);
+   const price=Number((await button.innerText()).match(/(\d+) G/)[1]);assert.equal(price,m.vegetableBuy);
+   await tap(button);const after=await saved();assert.equal(after.gold,before.gold-price);assert.equal(after.goods.vegetable,before.goods.vegetable+1);assert.equal(after.counters.trades,before.counters.trades+1);
+   prices.push({season:expectedSeason,at:before.time,price});return price;
+  };
+  const fund=async target=>{
+   for(let i=0;(await saved()).gold<target;i++){
+    assert(i<30,'bounded real wage funding');let s=await saved();await click('Town life');
+    if(s.time-s.lastMealAt>=12){await click('Meals');await click(/^Get a hot meal at the inn/);s=await saved();}
+    if(s.hp<8||s.time-s.frontier.hydration>=18){await home();const sleep=btn('Sleep at home');if(await sleep.isVisible()&&await sleep.isEnabled())await tap(sleep);else await click(/^Stay at the inn/);s=await saved();}
+    await click('Town life');await click('Work');await click(/^Work a shift/);
+    const a=await saved();assert.equal(a.counters.jobs,s.counters.jobs+1);assert(a.gold>s.gold);wages.push(a.gold-s.gold);
+   }
+  };
+  const inspectSeason=async (number,name)=>{
+   await garden();const q=await eco();assert.equal(q.season,number);assert(await p.locator('[data-crop-panel]').getByText(name,{exact:true}).isVisible());seasons.push({season:number,time:(await saved()).time});await shot('season-'+number,'[data-crop-panel]');
+  };
+  const sow=async (expectedHours)=>{
+   await garden();const before=await read(),button=p.locator('[data-crop-sow=vegetable]');assert((await button.innerText()).includes(expectedHours+'h'));
+   await tap(button);const q=await read();assert.equal(q.crop.started,before.s.time);assert.equal(q.crop.ready-q.crop.started,expectedHours);assert.equal(q.s.goods.seed,before.s.goods.seed-1);assert.equal(q.crop.protected,undefined);
+   await tap('[data-crop-water="'+q.crop.started+'"]');const watered=await read();assert(watered.crop.watered);return watered.crop;
+  };
+  const harvest=async c=>{
+   await wait(c.ready);await garden();const q=await read(),expected=(await eco()).cropYield;assert.deepEqual(q.crop,c,'sowing conditions persist across season and reload');
+   await tap('[data-crop-harvest="'+c.started+'"]');const after=await read();
+   assert.equal(after.s.goods.vegetable,q.s.goods.vegetable+expected);assert.equal(after.s.counters.harvests,q.s.counters.harvests+1);assert.equal(after.crop,undefined);
+   crops.push({start:c.started,ready:c.ready,harvestAt:after.s.time,qty:expected});await restore();
+  };
+  assert.equal((await eco()).season,2);assert.deepEqual(initial.s.location,plan.from);
+  // Earn funds with actual UI wages before advancing a longer clock.
+  await fund(170);assert((await saved()).time<494,'funding fits autumn');
+  await wait(494);await inspectSeason(2,'Harvest market week');
+  const autumn=await buyRoot(2);
+  // 30h autumn crop planted near the boundary: after frost begins it keeps
+  // the sowing season duration and harvest advantage, not the current season.
+  const autumnCrop=await sow(30);assert(autumnCrop.started<504&&autumnCrop.ready>504);
+  await wait(504);await inspectSeason(3,'Week of frost');assert.deepEqual((await read()).crop,autumnCrop);await restore();
+  const frost=await buyRoot(3);assert(frost>autumn,'food quote rises from harvest to frost despite daily variation');
+  await harvest(autumnCrop);
+  const frostCrop=await sow(38);await harvest(frostCrop);
+  // Grown frost crop also crosses into spring; maturity and yield are fixed.
+  await fund(100);assert((await saved()).time<660,'funding fits frost week');
+  await wait(660);const lateFrost=await sow(38);assert(lateFrost.started<672&&lateFrost.ready>672);
+  await wait(672);await inspectSeason(0,'Week of sprouts');assert.deepEqual((await read()).crop,lateFrost);await restore();
+  const spring=await buyRoot(0);assert(spring<=frost,'spring no longer has frost surcharge');
+  await harvest(lateFrost);
+  const springCrop=await sow(28);await harvest(springCrop);
+  const end=await read();assert(end.s.time-initial.s.time>=14*24);assert.deepEqual(end.s.residentCorrespondence,initial.s.residentCorrespondence);assert.deepEqual(end.record,initial.record);assert.deepEqual(end.s.friends,initial.s.friends);assert.equal(end.s.defeats,initial.s.defeats);assert.equal(end.crop,undefined);assert.equal(end.seed,undefined);
+  assert.equal(end.s.gold,initial.s.gold+ledger.reduce((n,e)=>n+e.gold,0));for(const key of Object.keys(end.s.goods))assert.equal(end.s.goods[key],initial.s.goods[key]+ledger.reduce((n,e)=>n+(e.goods[key]??0),0),key+' seasonal ledger exact');
+  assert.equal(end.s.time,initial.s.time+ledger.reduce((n,e)=>n+e.dt,0));assert.equal(end.s.revision,initial.s.revision+ledger.length);await sameIsland(plan);
+  const result={width,height,elapsedHours:end.s.time-initial.s.time,actions:ledger.length,seasons,crops,prices,wages,initialGold:initial.s.gold,finalGold:end.s.gold,ledger};
+  if(shots)await writeFile(shots+'/season-ledger-'+width+'.json',JSON.stringify(result,null,2)+'\n');
+  console.log('PASS continuous season-cycle economy',JSON.stringify({...result,ledger:undefined}));ledger=null;
+  await restore();await sameIsland(plan);
+  assert.deepEqual(errors,[]);console.log('PASS seasonal save restores',restores);await context.close();continue;
+ }
  // Sow and tend the first crop, accept a new letter while it grows.
  await garden();await tap('[data-crop-sow=vegetable]');const ordinary=(await read()).crop;assert(ordinary);await tap('[data-crop-water="'+ordinary.started+'"]');assert((await read()).crop.watered);
  await people(plan.source);await p.locator('[data-letter-target]').selectOption(JSON.stringify([plan.target.world,plan.target.x,plan.target.y]));

@@ -613,6 +613,11 @@ jobs:
           echo "::group::node scripts/test-frontier-civic-orders.mjs"
           check_regression node scripts/test-frontier-civic-orders.mjs
           echo "::endgroup::"
+          echo "::group::Frontier 14-day seasonal economy"
+          for width in 1200 390; do
+            check_regression env FRONTIER_SEASON_LONG=1 WIDTH="$width" node scripts/test-frontier-long-life-journey.mjs
+          done
+          echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
             exit 1
