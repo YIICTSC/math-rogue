@@ -37,6 +37,12 @@ const INDIVIDUAL_VOICES:Record<string,VoicePreset>={
  'bellreach-resident-keeper-v1':['yamato',1.11,1.04,.12], // Lyune, younger road warden with a clear, youthful delivery
  'bellreach-resident-reader-v1':['yamato',1.02,.92,.02], // Noi, adult historian with a soft, thoughtful delivery
  'bellreach-resident-grower-v1':['mio',1.12,1.07,.20], // Touka, adult seedkeeper with a bright, relaxed delivery
+ 'grove-resident-host-v1':['yamato',1.15,1.10,.22],
+ 'grove-resident-broker-v1':['mio',1.04,1.05,.09],
+ 'grove-resident-smith-v1':['yamato',.81,.86,-.52],
+ 'grove-resident-keeper-v1':['mio',.99,1.09,-.04],
+ 'grove-resident-reader-v1':['yamato',1.04,.89,-.07],
+ 'grove-resident-grower-v1':['mio',1.13,1.01,.21],
 };
 const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
 const round=(v:number)=>Math.round(v*1000)/1000;
@@ -177,6 +183,36 @@ const INDIVIDUAL_STORIES:Record<string,readonly [Text,Text,Text,Text]>={
   line('水をあげる前に土を触ると、植物の様子がよくわかるよ。','Touch the soil before watering and you can understand the plant better.','みずを あげるまえに つちを さわると、しょくぶつの ようすが よくわかるよ。'),
   line('小さな種を並べる時は、芽のための場所も残しておこうね。','When arranging tiny seeds, leave room for the sprouts.','ちいさな たねを ならべるときは、めの ための ばしょも のこしておこうね。'),
   line('収穫した野菜の色を見ているだけで元気になることもあるね。','Sometimes just seeing the colors of harvested vegetables cheers me up.','しゅうかくした やさいの いろを みているだけで げんきに なることも あるね。')],
+ 'grove-resident-host-v1':[
+  line("木影の里では、葉の香りを使ったお茶を出すんだ。","Here in the grove, we serve tea scented with leaves.","こかげの さとでは、はの かおりを つかった おちゃを だすんだ。"),
+  line("雨宿りの人が来ると、急いで席を温めるよ。","When someone comes in from the rain, I hurry to warm a seat.","あまやどりの ひとが くると、いそいで せきを あたためるよ。"),
+  line("新しい料理を考える時は、まず香りを想像するんだ。","When planning a new dish, I first imagine its aroma.","あたらしい りょうりを かんがえるときは、まず かおりを そうぞうするんだ。"),
+  line("森を歩いた後のお茶は、いつもよりおいしいね。","Tea tastes especially good after a walk in the woods.","もりを あるいたあとの おちゃは、いつもより おいしいね。")],
+ 'grove-resident-broker-v1':[
+  line("木の実を包む布は、持ち帰って何度も使えるよ。","The cloth for wrapping nuts can be reused many times.","きのみを つつむ ぬのは、もちかえって なんども つかえるよ。"),
+  line("小さな市場でも、遠い町の話はたくさん聞けるの。","Even at a small market, I hear many stories from distant towns.","ちいさな いちばでも、とおい まちの はなしは たくさん きけるの。"),
+  line("売れ残った品の使い道を考えるのも楽しいわ。","It is fun to find uses for goods left over.","うれのこった しなの つかいみちを かんがえるのも たのしいわ。"),
+  line("上手に値をつけるには、作った人の時間も考えたいね。","A fair price considers the time of the person who made it.","じょうずに ねを つけるには、つくった ひとの じかんも かんがえたいね。")],
+ 'grove-resident-smith-v1':[
+  line("木の柄は手になじむまで、少しずつ削るんじゃ。","Carve a wooden handle little by little until it fits the hand.","きの えは てに なじむまで、すこしずつ けずるんじゃ。"),
+  line("よい道具は、森で働く仲間の手も守ってくれる。","A good tool also protects our friends working in the woods.","よい どうぐは、もりで はたらく なかまの ても まもってくれる。"),
+  line("古い金具を直すと、昔の仕事を思い出すな。","Repairing an old fitting reminds me of my earlier work.","ふるい かなぐを なおすと、むかしの しごとを おもいだすな。"),
+  line("今日は作業台を磨いて、明日の仕事に備えよう。","Today I will polish the workbench to prepare for tomorrow.","きょうは さぎょうだいを みがいて、あしたの しごとに そなえよう。")],
+ 'grove-resident-keeper-v1':[
+  line("森の道は同じに見えても、木橋と石を覚えると迷わないよ。","Woodland paths may look alike, but bridges and stones make good landmarks.","もりの みちは おなじに みえても、きばしと いしを おぼえると まよわないよ。"),
+  line("風が強い日は、枝の落ちる場所にも気をつけてね。","When the wind is strong, watch for falling branches.","かぜが つよい ひは、えだの おちる ばしょにも きを つけてね。"),
+  line("帰ってきたら、見つけたものを一つ教えてほしいな。","When you return, tell me one thing you discovered.","かえってきたら、みつけた ものを ひとつ おしえてほしいな。"),
+  line("散歩の時は足音を静かにすると、小鳥が見つかるかも。","Quiet footsteps on a walk may help you spot little birds.","さんぽの ときは あしおとを しずかにすると、ことりが みつかるかも。")],
+ 'grove-resident-reader-v1':[
+  line("落ち葉をしおりにすると、読んだ日の景色まで思い出せるね。","A leaf used as a bookmark can bring back the scenery of the day you read.","おちばを しおりにすると、よんだ ひの けしきまで おもいだせるね。"),
+  line("森の植物には、昔の物語に出てくる名前もあるんだ。","Some woodland plants have names that appear in old stories.","もりの しょくぶつには、むかしの ものがたりに でてくる なまえも あるんだ。"),
+  line("本の余白には、あとで調べたい疑問を書いておくよ。","I write questions to investigate later in the margins of books.","ほんの よはくには、あとで しらべたい ぎもんを かいておくよ。"),
+  line("木漏れ日の下では、同じ一文も少し違って聞こえるね。","A sentence feels a little different in the sunlight through the trees.","こもれびの したでは、おなじ いちぶんも すこし ちがって きこえるね。")],
+ 'grove-resident-grower-v1':[
+  line("木苺を育てるなら、葉の裏までよく見てあげようね。","When growing berries, remember to look at the undersides of the leaves.","きいちごを そだてるなら、はの うらまで よく みてあげようね。"),
+  line("小さな芽が育つ場所には、光と水の両方が必要だよ。","Little sprouts need both light and water where they grow.","ちいさな めが そだつ ばしょには、ひかりと みずの りょうほうが ひつようだよ。"),
+  line("種を選ぶ日は、次にどんな庭にしたいか考えるの。","When selecting seeds, I imagine the garden I want next.","たねを えらぶ ひは、つぎに どんな にわに したいか かんがえるの。"),
+  line("森のお花を見ていると、庭の色合わせも思いつくね。","Looking at woodland flowers gives me ideas for colors in the garden.","もりの おはなを みていると、にわの いろあわせも おもいつくね。")],
 };
 
 // The four actual game weeks, not the real-world month. Topics reflect local

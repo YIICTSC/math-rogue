@@ -71,7 +71,7 @@ for(const a of INDIVIDUAL_RESIDENT_ART){
   check(JSON.stringify(frontierResidentVoice(r))===JSON.stringify(frontierResidentVoice(known.friends[r.id].resident)),'voice stable');
  }
 }
-check(topics.size===72,'18 individuals each have four exclusive topics');
+check(topics.size===INDIVIDUAL_RESIDENT_ART.length*4,'each registered individual has four exclusive topics');
 for(const [x,y] of coords){
  const location=town(x,y),biome=townAt(location).biome;regions.add(biome);
  for(const r of residentsAt(location)){

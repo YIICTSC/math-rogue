@@ -35,6 +35,12 @@ const expected={
  'bellreach-resident-keeper-v1':['yamato',1.11,1.04,.12],
  'bellreach-resident-reader-v1':['yamato',1.02,.92,.02],
  'bellreach-resident-grower-v1':['mio',1.12,1.07,.20],
+ 'grove-resident-host-v1':['yamato',1.15,1.10,.22],
+ 'grove-resident-broker-v1':['mio',1.04,1.05,.09],
+ 'grove-resident-smith-v1':['yamato',.81,.86,-.52],
+ 'grove-resident-keeper-v1':['mio',.99,1.09,-.04],
+ 'grove-resident-reader-v1':['yamato',1.04,.89,-.07],
+ 'grove-resident-grower-v1':['mio',1.13,1.01,.21],
 };
 const found=new Set(),signatures=new Set();
 for(const a of INDIVIDUAL_RESIDENT_ART){
@@ -48,7 +54,7 @@ for(const a of INDIVIDUAL_RESIDENT_ART){
  const bytes=readFileSync('public/sprites/frontier-quarter/resident-individual/'+a.file+'.webp');
  check(createHash('sha256').update(bytes).digest('hex')===a.sha256,'reviewed art hash '+a.file);
  const p=frontierResidentVoice(resident);
- if(a.file.startsWith('bellreach-resident-')){
+ if(a.file.includes('-resident-')){
    const neighbor=residentsAt({world,x:x-1,y}).find(r=>r.role===a.role);
    check(JSON.stringify(frontierResidentVoice(neighbor))!==JSON.stringify(p),'same role elsewhere not assigned exact voice');
  }
@@ -57,7 +63,7 @@ for(const a of INDIVIDUAL_RESIDENT_ART){
  const signature=JSON.stringify(p);check(!signatures.has(signature),'distinct signature '+a.file);signatures.add(signature);found.add(a.file);
  console.log('PASS',a.file,p.voice,p.pitch,p.tempo,p.tone);
 }
-check(found.size===18&&signatures.size===18,'all twelve market guests and six exact Bellreach residents');
-console.log('18 individual fictional resident signatures, 6 newly reviewed Bellreach; exact art hashes and stable IDs');
+check(found.size===24&&signatures.size===24,'all twelve market guests and twelve exact Bellreach/Grove residents');
+console.log('24 individual fictional resident signatures, 6 newly reviewed Grove; exact art hashes and stable IDs');
 `},bundle:true,write:false,platform:'node',format:'cjs',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 new Function('require','module','exports',outputFiles[0].text)(req,{exports:{}},{});
