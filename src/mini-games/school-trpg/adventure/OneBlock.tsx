@@ -29,7 +29,7 @@ import {TRAVEL_ROUTES} from './oneBlockExpedition';
 import {DEFENSE_FOES} from './oneBlockDefense';
 import {creatureProfile,QuarterResidentSvg} from './quarterActors';
 import { CORE, MATERIAL_NAMES, MATERIALS, FIXTURE_NAMES, FIXTURE_COST, TOOL_COST, WORKSHOP_UPGRADES, boardYield, gardenHours,
-  PROVISION_RECIPE, provisionCapacity, CERAMIC_TILES, CERAMIC_CAP, CERAMIC_HOURS, CERAMIC_RECIPE, PANTRY_COST, ceramicStartedToday, canBuildCeramics, canBuildOven, BAKERY_LICENSE, bakeryConditions, bakeryStaffedToday, canBuildCanteen, mealGuests, mealPrepaid, mealServedToday, CANTEEN_TILES, ORCHARD_TILES, FRUIT_CAP, FRUIT_BATCH, FRUIT_HOURS, canBuildOrchard, orchardStartedToday, PARCEL_REWARDS, parcelAvailable, NURSERY_COST, NURSERY_SEEDS, NURSERY_HOURS, nurseryWorkers, nurseryStartedToday, SEED_CONTRACT_REWARDS, seedContractBatchAvailable, seedContractSentToday, freightPactCompleted,freightPactWorkers,FREIGHT_PACT_HOURS, INN_TILES, INN_HOURS, INN_REWARDS, canBuildInn, innServedToday, innMealCost, innHosts, innRegions, COOP_TILES, EGG_CAP, EGGS_PER_BATCH, COOP_HOURS, canBuildCoop, coopFedToday, CISTERN_COST, WATER_CAP, WATER_BATCH, WATER_HOURS, waterStartedToday, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay,
+  PROVISION_RECIPE, provisionCapacity, CERAMIC_TILES, CERAMIC_CAP, CERAMIC_HOURS, CERAMIC_RECIPE, PANTRY_COST, ceramicStartedToday, canBuildCeramics, canBuildOven, BAKERY_LICENSE, bakeryConditions, bakeryStaffedToday, canBuildCanteen, mealGuests, mealPrepaid, mealServedToday, CANTEEN_TILES, ORCHARD_TILES, FRUIT_CAP, FRUIT_BATCH, FRUIT_HOURS, canBuildOrchard, orchardStartedToday, PARCEL_REWARDS, parcelAvailable, NURSERY_COST, NURSERY_SEEDS, NURSERY_HOURS, nurseryWorkers, nurseryStartedToday, SEED_CONTRACT_REWARDS, seedContractBatchAvailable, seedContractSentToday, freightPactCompleted,freightPactWorkers,FREIGHT_PACT_HOURS, INN_TILES, INN_HOURS, INN_REWARDS, canBuildInn, innServedToday, innMealCost, innHosts, innRegions, COOP_TILES, EGG_CAP, EGGS_PER_BATCH, COOP_HOURS, canBuildCoop, coopFedToday, CISTERN_COST, WATER_CAP, WATER_BATCH, WATER_HOURS, waterStartedToday, RESIDUE_CAP, COMPOST_CAP, COMPOST_SEASON, canBuildComposter, FREIGHT_CARGO, freightHours, FREIGHT_EXPANSION, freightCargo, canBuildFreightpost, MAX_ENERGY, hasFixture, coord, xy, near, neighbors, frontierCells, ISLAND_RESIDENTS, RESIDENT_IDS, residentRoutine, residentPortrait, residentJobChoices, islandDay, kitchenSupply, kitchenReserve, KITCHEN_PLAN, type KitchenSupplyStatus,
   milestones, oneBlockTransition, saveOneBlock, stockLimit, tileLimit,
   type OneBlock as Island, type IslandAction, type IslandSave, type WorkshopUpgrade, type Stock, type Tile, type ResidentId } from './oneBlockState';
 import {islandGuide,type GuideRoute,type GuideTab} from './oneBlockGuide';
@@ -188,10 +188,22 @@ function IslandMap({s,selected,select,t,preview}:{s:Island;selected:string;selec
   <div className="ob-map-legend"><span>{defense?t(['敵は星核へ進む','Creatures advance to the core','てきは ほしの かくへ']):t(['実線・足場','Solid · platform','じっせん・あしば'])}</span>{!defense&&<span>{t(['点線・拡張候補','Dotted · expansion','てんせん・ひろげる'])}</span>}</div>
  </div>;
 }
+const KITCHEN_STATUS_COPY:Record<KitchenSupplyStatus,Text>={
+ unavailable:['食堂とパン窯に通える住人が必要','Requires a route to both kitchen and oven','しょくどうと ぱんがまへ いける じゅうにんが ひつよう'],
+ stocked:['必要な保存食は確保済み','Reserve met · no work or fee','ほぞんしょくは たりている'],
+ worked:['今日の仕事枠は使用済み','Today’s job slot used','きょうの しごとは おわった'],
+ bake:['次の仕事：保存食を製造','Next job: bake provisions','つぎの しごと：ほぞんしょくを つくる'],
+ harvest:['次の仕事：穀物を収穫','Next job: harvest grain','つぎの しごと：こくもつを とる'],
+ plant:['次の仕事：菜園に種まき','Next job: plant a garden','つぎの しごと：たねまき'],
+ 'oven-busy':['今日の住人製造枠は使用済み','Today’s resident baking slot used','きょうの ぱんづくりは おわった'],
+ 'missing-grain':['穀物・お礼が不足','Waiting for grain or the fee','こくもつや おれいが たりない'],
+ 'missing-wood':['燃料の木材が不足','Waiting for wood fuel','もくざいが たりない'],
+ capacity:['保存食の保管に空きがない','Pantry capacity reached','ほぞんしょくの たなに あきがない'],
+};
 function ResidentCard({s,id,t,act,allowed}:{s:Island;id:ResidentId;t:Local;act:(a:IslandAction)=>boolean;allowed:(a:IslandAction)=>boolean}){
  const r=s.residents[id]!,routine=residentRoutine(s,id)!;
  const info=ISLAND_RESIDENTS[id],joined=r.joinedAt!==undefined,day=islandDay(s),nearby=islandNear(s,s.player,routine.position);
- const jobs=residentJobChoices(s,id);
+ const jobs=residentJobChoices(s,id),supply=s.canteen?kitchenSupply(s,id):undefined;
  const npcConversation=useResidentConversation('one-block/'+s.id+'/'+id+'/'+s.player,t);
  const residentAct=(action:IslandAction)=>{
   if(!isIslandResidentVoiceAction(action)||action.id!==id)return act(action);
@@ -220,6 +232,12 @@ function ResidentCard({s,id,t,act,allowed}:{s:Island;id:ResidentId;t:Local;act:(
         <b>{t(['定期パン製造','Scheduled bakery shift','ていきパンづくり'])} · {bakeryStaffedToday(s)?'1/1':'0/1'}</b>
         <small>{t(['窯に通える住人が、島で1日1回、穀物2と木材1＋お礼を消費して保存食3つを焼きます。他の仕事と同じ一日枠を使います。','A resident with a route to the oven bakes 3 provisions once per island day, spending 2 grain and 1 wood plus payment. Uses their ordinary daily job slot.','かまへ いける じゅうにんが 1にち1かい、こくもつ2・もくざい1と おれいで ほぞんしょく3つを やく。ほかの しごとと おなじ わく。'])}</small>
         <div className="ob-segment">{(['bakery-grain','bakery-provision'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>residentAct({type:'work-plan',id,payment})}>{t(payment==='bakery-grain'?['穀物で製造','Bake · grain fee','こくもつで やく']:['保存食で製造','Bake · provision fee','ほぞんしょくで やく'])}</button>)}</div>
+      </div>}
+      {supply&&<div className="ob-bakery-plan" data-ob-kitchen-plan={id}>
+        <b>{t(['食堂の備蓄優先','Kitchen reserve duty','しょくどうの びちくゆうせん'])} · {supply.stored}/{supply.target}</b>
+        <small>{t(['夕食分（住人＋自分）と、宿がある場合は2食分を目標に。不足時だけ製造し、穀物不足時はコハルが通える菜園を手伝います。勤務枠と材料・穀物1つのお礼（先払い可）は既存の仕事と共通です。','Target: supper for residents and yourself, plus 2 portions if the inn is built. Bake only when short; Koharu can tend a reachable garden if grain is short. Shares the normal daily job slot, ingredients and grain fee (prepaid accepted).','ゆうごはんの ぶんと、やどが あれば 2しょくぶん。たりない ときだけ つくる。こはるは さいえんも てつだう。1にち1しごと・ざいりょう・おれいは おなじ。'])}</small>
+        <small data-ob-kitchen-status={supply.status}>{t(KITCHEN_STATUS_COPY[supply.status])}</small>
+        <button type="button" data-ob-plan={id+'-'+KITCHEN_PLAN} aria-pressed={r.workPlan===KITCHEN_PLAN} disabled={!allowed({type:'work-plan',id,payment:KITCHEN_PLAN})} onClick={()=>residentAct({type:'work-plan',id,payment:KITCHEN_PLAN})}>{t(['備蓄優先を依頼','Assign reserve duty','びちくを たのむ'])}{r.workPlan===KITCHEN_PLAN?' ✓':''}</button>
       </div>}
       {r.automaticDay!==undefined&&<small data-ob-auto-day={id}>{t(['自動仕事の最終日','Last scheduled job','じどうしごとの さいごの ひ'])} {r.automaticDay}{r.automaticDay===day?' ✓':''}</small>}
     </div>}
@@ -389,6 +407,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
        <b>{t(['共同の夕食','Community supper','みんなで ゆうごはん'])} · {mealServedToday(s)?'1/1':'0/1'}</b>
        <small>{t(['17〜21時、住まいから通える住人と1日1回。自分と住人それぞれ保存食1つを食べ、体力全回復・絆+1・明日の仕事のお礼を先払い。通常は穀物1または保存食1。材料・1日1仕事枠は変わりません。','17–21h once a day with residents who can reach the kitchen. One provision per person, full energy, bond +1, and tomorrow’s job fee prepaid (normally 1 grain or 1 provision). Job materials and the one-job limit remain.','17〜21じ・1にち1かい。ひとり ほぞんしょく1つ。たいりょく ぜんかい・きずな+1・あすの おれいを はらう。ざいりょうと 1にち1かいの しごとは おなじ。'])}</small>
        <b data-ob-meal-cost>{t(['保存食','Provisions','ほぞんしょく'])} {s.provisions?.stored??0} / {mealGuests(s).length+1} · {t(['参加住人','Guests','さんかする じゅうにん'])} {mealGuests(s).length}</b>
+       <small data-ob-kitchen-reserve>{t(['備蓄目標','Reserve target','びちくの めやす'])} {s.provisions?.stored??0}/{kitchenReserve(s)} · {Object.values(s.residents).filter(r=>r.workPlan===KITCHEN_PLAN).length} {t(['人が担当（住人メニュー）','assigned (Residents menu)','にんが たんとう（じゅうにんメニュー）'])}</small>
        <small>{mealGuests(s).map(id=>t(ISLAND_RESIDENTS[id].name)).join(' · ')||t(['通える住人がいません','No eligible resident','こられる じゅうにんが いない'])}</small>
        <button type="button" data-ob-action="community-meal" disabled={!allowed({type:'community-meal'})} onClick={()=>act({type:'community-meal'})}>{t(['夕食を囲む','Share supper','ゆうごはんを たべる'])} · {mealGuests(s).length+1}</button>
        <small data-ob-meal-ledger>{t(['夕食回数','Meals served','ゆうごはんの かいすう'])} {s.canteen?.meals??0} · {t(['住人分','Resident portions','じゅうにんの ぶん'])} {s.canteen?.shared??0}</small>
