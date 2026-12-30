@@ -1,0 +1,32 @@
+/* A short landscape island rail has room for two concise rows, not a
+ * multi-row conversation modal. Leave the map, navigation and save bar alone. */
+@media (orientation: landscape) and (max-height: 530px) {
+  .ob-resident-card [data-frontier-npc-compact] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 3px 6px !important;
+    margin: 2px 0 !important;
+    gap: 3px 8px;
+  }
+  .ob-resident-card [data-frontier-npc-compact] > .sa-inline:first-child {
+    gap: 4px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .ob-resident-card [data-frontier-npc-compact] > p {
+    margin: 0 !important;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .ob-resident-card [data-frontier-npc-compact] > .sa-inline:nth-of-type(2),
+  .ob-resident-card [data-frontier-npc-compact] > small {
+    grid-column: 1 / -1;
+  }
+  .ob-resident-card [data-frontier-npc-compact] button {
+    min-height: 32px !important;
+    min-width: 0;
+  }
+}

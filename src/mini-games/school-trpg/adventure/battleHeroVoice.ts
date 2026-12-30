@@ -2,7 +2,7 @@ import { useCallback,useEffect,useRef } from 'react';
 import { audioService } from '../../../services/audioService';
 import type { Adventure } from './state';
 import type { BattleCue } from './battleFeedback';
-import { heroVoiceFor, FrontierHeroVoiceSpeaker, unlockFrontierHeroVoice } from './frontierHeroVoice';
+import { heroVoiceFor, FrontierHeroVoiceSpeaker, unlockFrontierHeroVoice,type FrontierHeroVoice } from './frontierHeroVoice';
 import { FRONTIER_BATTLE_SHOUTS } from './battleHeroVoicePlan';
 import {battleVoiceSession,startBattleHeroCue,BATTLE_VOICE_CONTEXT,type BattleHeroVoiceSession,type BattleHeroVoiceHandle} from './battleHeroVoiceSchedule';
 const enabled=()=>typeof document!=='undefined'&&!document.hidden&&audioService.canPlayConversationVoice();
@@ -13,15 +13,11 @@ type VoiceWork={cancel:()=>void;handle?:BattleHeroVoiceHandle};
 
 /** Warm the six fixed cries during exploration or between actions. Never
  * allow cold synthesis to claim an active cue or speak after its start window. */
-export function useFrontierHeroBattleVoice(adventure:Adventure|null,cue:BattleCue|null) {
- const actorId=adventure?.id;
- const voice=adventure?heroVoiceFor(adventure.character):undefined;
+export function useFrontierHeroVoiceRuntime(actorId:string|undefined,voice:FrontierHeroVoice|undefined,live:boolean,allowWarm:boolean,cue:BattleCue|null) {
  const profileKey=voice?JSON.stringify(voice):'';
- const live=Boolean(adventure&&(adventure.delve?.encounter||cue?.ending));
  const sessionRef=useRef<BattleHeroVoiceSession|null>(null);
  const history=useRef<{id:string;session:BattleHeroVoiceSession}|null>(null);
  const work=useRef<VoiceWork|null>(null);
- const allowWarm=Boolean(adventure&&adventure.fallenAt===null);
  const latest=useRef({cue,live,allowWarm});latest.current={cue,live,allowWarm};
  const stopWork=()=>{const active=work.current;work.current=null;active?.cancel()};
  useEffect(()=>{
@@ -65,7 +61,13 @@ export function useFrontierHeroBattleVoice(adventure:Adventure|null,cue:BattleCu
    // A new cue, result (live=false), exit or settings change stops it above.
    return;
   }else{stopWork();if(!cue)startWarm();}
- },[actorId,profileKey,cue?.revision,live]);
+ },[actorId,profileKey,cue?.revision,live,allowWarm]);
  // On iOS, actual gestures unlock the existing shared voice AudioContext.
  return useCallback(()=>{if(voice?.enabled&&audioService.canPlayConversationVoice())unlockFrontierHeroVoice()},[profileKey]);
+}
+
+/** Adventure engine uses its native BattleCue; other Frontier modes may pass
+ * a cue derived only from their own actually accepted battle transitions. */
+export function useFrontierHeroBattleVoice(adventure:Adventure|null,cue:BattleCue|null) {
+ return useFrontierHeroVoiceRuntime(adventure?.id,adventure?heroVoiceFor(adventure.character):undefined,Boolean(adventure&&(adventure.delve?.encounter||cue?.ending)),Boolean(adventure&&adventure.fallenAt===null),cue);
 }

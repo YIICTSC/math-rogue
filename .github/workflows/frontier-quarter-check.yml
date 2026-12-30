@@ -979,6 +979,12 @@ jobs:
           echo "::group::node scripts/test-frontier-oneblock-voice-editor.mjs"
           check_regression node scripts/test-frontier-oneblock-voice-editor.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-oneblock-resident-voice.mjs"
+          check_regression node scripts/test-frontier-oneblock-resident-voice.mjs
+          echo "::endgroup::"
+          echo "::group::VOICE_PROOF=1 node scripts/test-frontier-one-block-defense.mjs"
+          check_regression env VOICE_PROOF=1 node scripts/test-frontier-one-block-defense.mjs
+          echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures voice regression command(s) failed"
             exit 1

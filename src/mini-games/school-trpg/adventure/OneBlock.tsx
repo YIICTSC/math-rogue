@@ -2,6 +2,10 @@ import {FacilityArt,facilityFacing,islandSheets} from './FacilityArt';
 import {FurniturePreview} from './FurnitureCatalog';
 import {FieldPad} from './FieldPad';
 import {OneBlockVoiceSettings} from './OneBlockVoiceSettings';
+import {useFrontierHeroVoiceRuntime} from './battleHeroVoice';
+import {heroVoiceFor} from './frontierHeroVoice';
+import {oneBlockDefenseVoiceCue} from './oneBlockDefenseVoice';
+import type {BattleCue} from './battleFeedback';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Backpack, BookOpen, Check, Cloud, Compass, Hammer, Leaf, LocateFixed, Handshake, House, Moon, Pickaxe, Sparkles, Users, Wheat, ZoomIn, ZoomOut, Maximize, Volume2 } from 'lucide-react';
 import AdventureProblemSheet from '../../shared/AdventureProblemSheet';
@@ -17,6 +21,9 @@ import OneBlockTripView,{TravelDesk} from './OneBlockTripView';
 import ArchitecturePanel,{IslandEdgeArt} from './OneBlockArchitectureView';
 import {edgeAt,islandNear,hasHome,roomForBed,type EdgeDirection,type EdgeKind} from './oneBlockArchitecture';
 import OneBlockMarketView,{ResidentRequestCard} from './OneBlockMarketView';
+import {useResidentConversation} from './ResidentConversation';
+import {islandResidentSubject,islandResidentVoice,islandResidentLines,islandResidentReading,isIslandResidentVoiceAction} from './islandResidentVoice';
+import './oneBlockResidentVoice.css';
 import {DefenseDesk,DefensePanel} from './OneBlockDefenseView';
 import {TRAVEL_ROUTES} from './oneBlockExpedition';
 import {DEFENSE_FOES} from './oneBlockDefense';
@@ -185,33 +192,39 @@ function ResidentCard({s,id,t,act,allowed}:{s:Island;id:ResidentId;t:Local;act:(
  const r=s.residents[id]!,routine=residentRoutine(s,id)!;
  const info=ISLAND_RESIDENTS[id],joined=r.joinedAt!==undefined,day=islandDay(s),nearby=islandNear(s,s.player,routine.position);
  const jobs=residentJobChoices(s,id);
+ const npcConversation=useResidentConversation('one-block/'+s.id+'/'+id+'/'+s.player,t);
+ const residentAct=(action:IslandAction)=>{
+  if(!isIslandResidentVoiceAction(action)||action.id!==id)return act(action);
+  return npcConversation.startCustom(islandResidentSubject(id),'island-'+action.type,islandResidentVoice(s,id),islandResidentLines(s,action),()=>act(action),islandResidentReading,true);
+ };
  const travel:IslandAction={type:'walk',cell:routine.position};
  const approach:IslandAction={type:'approach',cell:routine.position};
  return <section className="ob-resident-card" data-ob-resident-card={id}>
   <header><Portrait id={residentPortrait(s,id)}/><div><h3>{t(info.name)} · {t(info.role)}</h3><small>{joined?t(['住人','Resident','じゅうにん']):t(['来訪中','Visitor','きている'])} · {t(routine.activity)}</small><small>{t(['寝床','Bed','ねどこ'])} {r.bed}{hasHome(s,r.bed)?' · '+t(['住まい完成','Home ready','すまい かんせい']):''}</small></div></header>
   <div className="ob-bond"><b>{t(['絆','Bond','きずな'])} {r.trust}/5</b><progress value={r.trust} max="5"/></div>
+  {npcConversation.panel}
   {!nearby&&<button type="button" data-ob-resident-approach={id} disabled={!allowed(travel)&&!allowed(approach)} onClick={()=>act(allowed(travel)?travel:approach)}>{t(['会いに行く','Go to resident','あいにいく'])}</button>}
-  {!joined?<button type="button" className="sa-primary" data-ob-invite={id} disabled={!allowed({type:'invite',id})} onClick={()=>act({type:'invite',id})}>{t(['移住に招待','Invite to settle','すむように しょうたい'])}</button>:<>
-   <div className="ob-segment"><button type="button" data-ob-talk={id} disabled={!allowed({type:'talk',id})} onClick={()=>act({type:'talk',id})}>{t(['会話','Talk','はなす'])}{r.talkDay===day?' ✓':''}</button>
-     <button type="button" data-ob-gift={id} disabled={!allowed({type:'gift',id})} onClick={()=>act({type:'gift',id})}>{t(['穀物を贈る','Gift grain','こくもつを おくる'])} ×1{r.giftDay===day?' ✓':''}</button></div>
+  {!joined?<button type="button" className="sa-primary" data-ob-invite={id} disabled={!allowed({type:'invite',id})} onClick={()=>residentAct({type:'invite',id})}>{t(['移住に招待','Invite to settle','すむように しょうたい'])}</button>:<>
+   <div className="ob-segment"><button type="button" data-ob-talk={id} disabled={!allowed({type:'talk',id})} onClick={()=>residentAct({type:'talk',id})}>{t(['会話','Talk','はなす'])}{r.talkDay===day?' ✓':''}</button>
+     <button type="button" data-ob-gift={id} disabled={!allowed({type:'gift',id})} onClick={()=>residentAct({type:'gift',id})}>{t(['穀物を贈る','Gift grain','こくもつを おくる'])} ×1{r.giftDay===day?' ✓':''}</button></div>
    <div className="ob-job"><b>{t(['今日の仕事','Today’s work','きょうの しごと'])} · {r.workDay===day?'1/1':'0/1'}</b>
     <small>{t(['絆3以上 · 勤務8～12時 / 13～17時 · 手数料は穀物1つ','Bond 3+ · Work 8–12 and 13–17 · Fee of 1 grain','きずな3いじょう・8〜12じ / 13〜17じ・こくもつ1つ'])}</small>
     {mealPrepaid(s,id)&&<small data-ob-meal-voucher={id}>{t(['今日のお礼は昨晩の夕食で支払済み。材料は別途必要です。','Today’s job fee was prepaid at supper. Job materials still required.','きょうの おれいは ゆうごはんで はらった。ざいりょうは ひつよう。'])}</small>}
     {mealServedToday(s)&&s.canteen!.last!.guests.includes(id)&&<small data-ob-meal-tomorrow={id}>{t(['明日の仕事のお礼を支払済み。','Tomorrow’s job fee prepaid.','あすの しごとの おれいは はらった。'])}</small>}
-    {jobs.length===0?<small>{t(['菜園に種まき・収穫できる区画がありません。','No empty or mature garden available.','たねまきや しゅうかくが できる さいえんが ない。'])}</small>:jobs.map(job=><React.Fragment key={job.job}><button type="button" data-ob-job={id+'-'+job.job} key={job.job} disabled={!allowed({type:'commission',id,job:job.job,cell:job.cell})} onClick={()=>act({type:'commission',id,job:job.job,cell:job.cell})}>{t(job.label)}</button>{hasFixture(s,'oven')&&!mealPrepaid(s,id)&&<button type="button" data-ob-provision-job={id+'-'+job.job} disabled={!allowed({type:'commission',id,job:job.job,cell:job.cell,provision:true})} onClick={()=>act({type:'commission',id,job:job.job,cell:job.cell,provision:true})}>{t(job.label)} · {t(['保存食×1','1 provision','ほぞんしょく×1'])}</button>}</React.Fragment>)}
+    {jobs.length===0?<small>{t(['菜園に種まき・収穫できる区画がありません。','No empty or mature garden available.','たねまきや しゅうかくが できる さいえんが ない。'])}</small>:jobs.map(job=><React.Fragment key={job.job}><button type="button" data-ob-job={id+'-'+job.job} key={job.job} disabled={!allowed({type:'commission',id,job:job.job,cell:job.cell})} onClick={()=>residentAct({type:'commission',id,job:job.job,cell:job.cell})}>{t(job.label)}</button>{hasFixture(s,'oven')&&!mealPrepaid(s,id)&&<button type="button" data-ob-provision-job={id+'-'+job.job} disabled={!allowed({type:'commission',id,job:job.job,cell:job.cell,provision:true})} onClick={()=>residentAct({type:'commission',id,job:job.job,cell:job.cell,provision:true})}>{t(job.label)} · {t(['保存食×1','1 provision','ほぞんしょく×1'])}</button>}</React.Fragment>)}
     {hasFixture(s,'oven')&&<small>{t(['保存食でも仕事を依頼できます。','Provisions also count as payment for a job.','ほぞんしょくでも しごとを たのめる。'])}</small>}
     {hasFixture(s,'oven')&&<div className="ob-job"><b>{t(['定期仕事','Recurring work','ていきの しごと'])}</b>
       <small>{t(['完成した住まいと絆3が必要。島で時間を進めた勤務中に1日1回だけ、収穫を優先し、資材と指定のお礼を消費します。遠征中・防衛中・ログアウト中は働きません。','Requires a completed home and bond 3. Once daily after an island action during a shift, harvest first; supplies and selected payment are consumed. Paused during trips, defense and logout.','すまいと きずな3が ひつよう。きんむちゅう 1にち1かい、しゅうかくを ゆうせんし、ざいりょうと おれいを つかう。'])}</small>
-      <div className="ob-segment">{(['grain','provision','off'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={payment==='off'?!r.workPlan:r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>act({type:'work-plan',id,payment})}>{t(payment==='grain'?['穀物1','1 grain','こくもつ1']:payment==='provision'?['保存食1','1 provision','ほぞんしょく1']:['停止','Stop','ていし'])}</button>)}</div>
+      <div className="ob-segment">{(['grain','provision','off'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={payment==='off'?!r.workPlan:r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>residentAct({type:'work-plan',id,payment})}>{t(payment==='grain'?['穀物1','1 grain','こくもつ1']:payment==='provision'?['保存食1','1 provision','ほぞんしょく1']:['停止','Stop','ていし'])}</button>)}</div>
       {!!s.bakery?.shipped&&<div className="ob-bakery-plan" data-ob-bakery-plan={id}>
         <b>{t(['定期パン製造','Scheduled bakery shift','ていきパンづくり'])} · {bakeryStaffedToday(s)?'1/1':'0/1'}</b>
         <small>{t(['窯に通える住人が、島で1日1回、穀物2と木材1＋お礼を消費して保存食3つを焼きます。他の仕事と同じ一日枠を使います。','A resident with a route to the oven bakes 3 provisions once per island day, spending 2 grain and 1 wood plus payment. Uses their ordinary daily job slot.','かまへ いける じゅうにんが 1にち1かい、こくもつ2・もくざい1と おれいで ほぞんしょく3つを やく。ほかの しごとと おなじ わく。'])}</small>
-        <div className="ob-segment">{(['bakery-grain','bakery-provision'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>act({type:'work-plan',id,payment})}>{t(payment==='bakery-grain'?['穀物で製造','Bake · grain fee','こくもつで やく']:['保存食で製造','Bake · provision fee','ほぞんしょくで やく'])}</button>)}</div>
+        <div className="ob-segment">{(['bakery-grain','bakery-provision'] as const).map(payment=><button type="button" key={payment} data-ob-plan={id+'-'+payment} aria-pressed={r.workPlan===payment} disabled={!allowed({type:'work-plan',id,payment})} onClick={()=>residentAct({type:'work-plan',id,payment})}>{t(payment==='bakery-grain'?['穀物で製造','Bake · grain fee','こくもつで やく']:['保存食で製造','Bake · provision fee','ほぞんしょくで やく'])}</button>)}</div>
       </div>}
       {r.automaticDay!==undefined&&<small data-ob-auto-day={id}>{t(['自動仕事の最終日','Last scheduled job','じどうしごとの さいごの ひ'])} {r.automaticDay}{r.automaticDay===day?' ✓':''}</small>}
     </div>}
     <small>{t(['依頼完了数','Jobs completed','しごとの かんりょうすう'])} {r.workCount}</small>
-   {s.market.known.length>0&&<ResidentRequestCard s={s} id={id} t={t} act={act} allowed={allowed}/>}
+   {s.market.known.length>0&&<ResidentRequestCard s={s} id={id} t={t} act={residentAct} allowed={allowed}/>}
    </div>
   </>}
  </section>;
@@ -234,6 +247,9 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const [leave,setLeave]=useState(false);
  const [voiceOpen,setVoiceOpen]=useState(false);
  const [lesson,setLesson]=useState(false);
+ const [defenseVoiceCue,setDefenseVoiceCue]=useState<BattleCue|null>(null);
+ const unlockDefenseVoice=useFrontierHeroVoiceRuntime(s.id,heroVoiceFor(s.character),Boolean(s.activeDefense&&!leave&&!voiceOpen),!leave&&!voiceOpen&&!lesson,defenseVoiceCue);
+ useEffect(()=>{if(!defenseVoiceCue)return;const timer=window.setTimeout(()=>setDefenseVoiceCue(currentCue=>currentCue?.revision===defenseVoiceCue.revision?null:currentCue),defenseVoiceCue.duration);return()=>window.clearTimeout(timer)},[defenseVoiceCue?.revision]);
  useEffect(()=>onMusicScene(s.activeDefense?'battle':s.activeTrip?'delve':lesson?'study':'town'),[Boolean(s.activeDefense),Boolean(s.activeTrip),lesson,onMusicScene]);
  const study=(open:boolean)=>{setLesson(open);onMusicScene(open?'study':'town');};
  const [floor,setFloor]=useState<Tile['surface']>('soil');
@@ -252,6 +268,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  function persist(next:Island) {const value=saveOneBlock(next,revision.current); if(value==='saved')revision.current=next.revision;setResult(value);return value;}
  function send(action:IslandAction){const prior=current.current,next=oneBlockTransition(prior,action);if(next===prior)return false;
   current.current=next;setIsland(next);persist(next);
+  setDefenseVoiceCue(oneBlockDefenseVoiceCue(prior,next,action));
   if(action.type==='move'||action.type==='walk'||action.type==='expedition-return'||action.type==='defense-move'||prior.activeDefense&&!next.activeDefense)select(next.player);
   if(action.type.startsWith('defense-')){if(action.type==='defense-strike')audioService.playAttackEffectSound('slash');else if(next.activeDefense?.feedback==='blocked'||action.type==='defense-ward')audioService.playStatusEffectSound('block');else if(next.activeDefense?.feedback==='core')audioService.playAttackEffectSound('impact');else audioService.playSound(prior.activeDefense&&!next.activeDefense?(next.lastDefense?.won?'correct':'wrong'):'select');return true;}
   audioService.playSound(action.type==='market-trade'||action.type==='market-request'||action.type==='bakery-sell'||action.type==='community-meal'||action.type==='ceramics-collect'||action.type==='ceramics-sell'||action.type==='ceramics-pantry'||action.type==='harvest'||action.type==='expedition-collect'||action.type==='expedition-return'?'correct':'select');return true;
@@ -276,7 +293,7 @@ export default function OneBlock({initial,initialResult,t,back,language,mode,mod
  const selectedEdge=edgeAt(s,selected,neighbors(selected)[edgeDirection]);
  const preview=tab==='build'&&s.tiles[selected]?{direction:edgeDirection,kind:edgeKind,valid:!!selectedEdge||allowed({type:'build-edge',cell:selected,direction:edgeDirection,kind:edgeKind})}:undefined;
  const currentBed=RESIDENT_IDS.find(id=>s.residents[id]?.bed===selected);
- return <main ref={appRef} className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length}>
+ return <main ref={appRef} className="ob-app" data-one-block data-ob-count={Object.keys(s.tiles).length} onPointerDownCapture={unlockDefenseVoice} onKeyDownCapture={unlockDefenseVoice}>
   <header className="ob-top">
    <button type="button" onClick={()=>result==='saved'?back():setLeave(true)} data-gamepad-back><ArrowLeft size={17}/>{t(['タイトルへ','Title','タイトルへ'])}</button>
    <button className="ob-avatar ob-voice-entry" type="button" onClick={()=>setVoiceOpen(true)} aria-label={t(['主人公の声設定','Hero voice settings','しゅじんこうの こえせってい'])} title={t(['主人公の声設定','Hero voice settings','しゅじんこうの こえせってい'])}><Portrait id={s.character.portrait}/><span><strong>{s.character.name}</strong><small>{t(TITLE)}</small></span><Volume2 size={15} aria-hidden="true"/></button>

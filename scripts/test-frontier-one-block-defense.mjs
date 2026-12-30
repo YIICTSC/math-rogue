@@ -13,6 +13,8 @@ import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock} from '${dir}/oneBlockState';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
 import {DEFENSE_REWARD,defenseDistance} from '${dir}/oneBlockDefense';
+import {oneBlockDefenseVoiceCue} from '${dir}/oneBlockDefenseVoice';
+import {audioService} from './src/services/audioService';
 import {defaultCharacter,startAdventure} from '${dir}/state';
 import {saveAdventure} from '${dir}/save';
 const assert=(pass,msg)=>{if(!pass)throw Error(msg)};
@@ -167,8 +169,42 @@ function model(s){
  assert(s.lastDefense.won===false&&s.defenseWins===1&&s.player===CORE&&JSON.stringify(s.tiles)===before&&JSON.stringify(s.stock)===stock,'loss leaves island safe and no reward');
  s=go(s,{type:'rest'});assert(validOneBlock(s),'can immediately rest after loss');
 }
+function defenseVoiceModel(initial){
+ let s=move(initial,CORE);while(s.energy<8)s=go(s,{type:'rest'});
+ let cues=0,strikes=0,wards=0,silent=0,denied=0,winning=0;
+ const checked=a=>{const before=s,next=step(before,a),c=oneBlockDefenseVoiceCue(before,next,a);
+  if(next===before){assert(c===null,'rejected/replayed/non-action voice');denied++;return;}
+  assert(JSON.stringify(before)!==JSON.stringify(next),'real action before/after');
+  if(!before.activeDefense||!next.activeDefense){assert(c===null,'no cue on defense start / victory / loss / retreat');if(next.lastDefense?.won&&!next.activeDefense)winning++;s=next;return;}
+  assert(c&&c.revision===next.revision,'accepted continuing turn has its own revision');cues++;
+  if(a.type==='defense-strike'){
+   assert(c.events.length===1&&c.events[0].from.side==='hero'&&c.events[0].to.side==='foe'&&c.events[0].art==='slash'&&c.events[0].hp<0,'real strike only');strikes++;
+  }else if(a.type==='defense-ward'){
+   assert(c.events.length===1&&c.events[0].art==='guard'&&next.stock.stone===before.stock.stone-1,'real paid ward only');wards++;
+  }else{assert(c.events.length===0,'move/breathe/meal remain silent');silent++;}
+  assert(oneBlockDefenseVoiceCue(next,next,a)===null,'same revision cannot replay');s=next;
+ };
+ checked({type:'defense-strike'});checked({type:'defense-start'});checked({type:'defense-start'});checked({type:'defense-strike'});checked({type:'defense-ward'});checked({type:'defense-ward'});
+ for(let i=0;i<72&&s.activeDefense;i++)checked({type:near(s.player,s.activeDefense.enemy)&&s.energy>0?'defense-strike':'defense-breathe'});
+ assert(s.lastDefense.won&&strikes>=2&&wards===1&&silent>=1&&denied>=4&&winning===1,'two waves and silent/denied paths');checked({type:'defense-strike'});
+ // A losing/retreat result is not an opportunity to emit a stale shout.
+ s=waitFor(s,p=>islandDay(p)>=p.defenseNextDay&&p.energy>=3);checked({type:'defense-start'});checked({type:'defense-retreat'});assert(!s.activeDefense&&!s.lastDefense.won,'retreat ends without voice');
+ return {cues,strikes,wards,silent,denied,winning};
+}
+if(new URLSearchParams(location.search).has('voiceproof')){
+ window.defenseVoiceProof={requests:[],pcm:[],se:[]};audioService.setVoiceVolume(1);
+ const NativeWorker=window.Worker;
+ window.Worker=class VoiceWorker{constructor(url,opts){if(!String(url).endsWith('/kotoba-chibi/worker.js'))return new NativeWorker(url,opts);this.timers=new Set()}
+  postMessage(data){window.defenseVoiceProof.requests.push(data);const id=setTimeout(()=>{this.timers.delete(id);this.onmessage?.({data:{id:data.id,audio:new Float32Array(24000),sampleRate:24000}})},10);this.timers.add(id)}
+  terminate(){for(const t of this.timers)clearTimeout(t);this.timers.clear()}};
+ const nativeStart=AudioBufferSourceNode.prototype.start,nativeStop=AudioBufferSourceNode.prototype.stop;
+ AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.sampleRate===24000&&this.buffer.length===24000){this.__defenseVoice={started:performance.now(),stopped:false,rate:this.playbackRate.value};window.defenseVoiceProof.pcm.push(this.__defenseVoice)}return nativeStart.apply(this,args)};
+ AudioBufferSourceNode.prototype.stop=function(...args){if(this.__defenseVoice){this.__defenseVoice.stopped=true;this.__defenseVoice.stopAt=performance.now()}return nativeStop.apply(this,args)};
+ audioService.playAttackEffectSound=sound=>window.defenseVoiceProof.se.push(['attack',sound]);audioService.playStatusEffectSound=sound=>window.defenseVoiceProof.se.push(['status',sound]);
+ audioService.playSound=()=>{};audioService.playBGM=async()=>{};audioService.acquireBgmScene=()=>{const release=()=>{};release.update=()=>{};return release};
+}
 window.prepareDef=()=>{
- const b=prepareDefense();model(b.after);
+ const b=prepareDefense();window.defenseVoiceModel=defenseVoiceModel(b.after);model(b.after);
  const old=structuredClone(b.before);old.version=3;for(const k of ['defenseSerial','defenseWins','defenseNextDay','activeDefense','lastDefense'])delete old[k];
  assert(migrateOneBlock(old)?.successfulTrips===1,'existing excursion receipts preserved');
  localStorage.setItem('${KEY}',JSON.stringify(old));
@@ -195,7 +231,7 @@ const saved=(p)=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
 
 
 try{
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]].filter(([w])=>!process.env.VOICE_PROOF_WIDTH||w===Number(process.env.VOICE_PROOF_WIDTH))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});p.on('pageerror',e=>console.error('PAGE',e));
   await p.route('**/*',async route=>{
    const path=new URL(route.request().url()).pathname,file='public'+path;
@@ -203,11 +239,12 @@ try{
    if(existsSync(file)&&/\.webp$/.test(file))return route.fulfill({path:file,contentType:'image/webp'});
    return route.fulfill({status:404,body:''});
   });
-  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
-  await p.evaluate(()=>window.prepareDef());const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL),plan=await p.evaluate(()=>window.plan);
+  await p.goto('http://localhost/'+(process.env.VOICE_PROOF?'?voiceproof=1':''));await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
+  await p.evaluate(()=>window.prepareDef());console.log('One Block accepted defense voice model',await p.evaluate(()=>window.defenseVoiceModel));const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL),plan=await p.evaluate(()=>window.plan);
   await p.evaluate(()=>window.mount());
   const click=async(selector)=>{const b=p.locator(selector);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'expected enabled '+selector+' '+width+'x'+height);if(width===1200)await b.click();else await b.tap();};
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  if(process.env.VOICE_PROOF)await p.waitForFunction(()=>window.defenseVoiceProof.requests.length>=6);
   const ib=await p.locator('.ob-sky').boundingBox(),ip=await p.locator('[data-field-pad=ob-move]').boundingBox(),ic=await p.locator('.ob-controls').boundingBox();
   assert(ib.width>=width*.94&&ib.y+ib.height<=ip.y,'full-width island board before defense');
   assert(ip.x<width*.08&&ip.y+ip.height>=height-14&&ip.x+ip.width<=ic.x+1,'island pad bottom left');
@@ -224,20 +261,27 @@ try{
 
   let d=await saved(p);assert.equal(d.version,6);assert.equal(d.activeDefense.wave,0);
   assert.equal(await p.locator('[data-ob-defense-action=defense-strike]').isEnabled(),false);
+  if(process.env.VOICE_PROOF)assert.equal(await p.evaluate(()=>window.defenseVoiceProof.pcm.length),0,'defense arrival is silent');
   await click('[data-ob-defense-action=defense-ward]');
   d=await saved(p);assert.equal(d.stock.stone,before.stock.stone-1);assert.equal(d.activeDefense.turns,1);
+  if(process.env.VOICE_PROOF){await p.waitForFunction(()=>window.defenseVoiceProof.pcm.length===1);const w=await p.evaluate(()=>window.defenseVoiceProof);assert(w.requests.some(r=>r.text==='まだだ!'&&r.voice==='mio'));assert(w.se.some(s=>s[0]==='status'&&s[1]==='block'),'original ward SE');}
   // Move one real connected tile and step back to defend the core.
   const direction=await p.locator('[data-ob-defense-move]:enabled').first().getAttribute('data-ob-defense-move');
   await click('[data-ob-defense-move="'+direction+'"]');assert.notEqual((await saved(p)).player,'0,0');
+  if(process.env.VOICE_PROOF){await p.waitForFunction(()=>window.defenseVoiceProof.pcm[0].stopped);assert.equal(await p.evaluate(()=>window.defenseVoiceProof.pcm.length),1,'accepted movement cancels prior voice without new sound');}
   await click('[data-ob-defense-move="'+((Number(direction)+2)%4)+'"]');assert.equal((await saved(p)).player,'0,0');
-  await p.getByRole('button',{name:'タイトルへ',exact:true}).click();await click('[data-ob-entry]');
+  await p.getByRole('button',{name:'タイトルへ',exact:true}).click();const preResume=process.env.VOICE_PROOF?await p.evaluate(()=>window.defenseVoiceProof.requests.length):0;await click('[data-ob-entry]');
   await p.locator('[data-ob-defense]').waitFor();assert.equal((await saved(p)).activeDefense.turns,3);
   if(width===390)await shot('defense-portrait',p);
+  if(process.env.VOICE_PROOF)await p.waitForFunction(n=>window.defenseVoiceProof.requests.length>=n+6,preResume);
+  let struck=false;
   for(let i=0;i<72;i++){
     d=await saved(p);if(!d.activeDefense)break;
     const strike=p.locator('[data-ob-defense-action=defense-strike]');
     if(d.activeDefense.wave===1&&d.activeDefense.hp===3&&!p._waveShot){p._waveShot=true;await p.locator('.ob-control-body').evaluate(el=>el.scrollTop=0);await shot('defense-'+width+'x'+height,p);}
-    await click(await strike.isEnabled()?'[data-ob-defense-action=defense-strike]':'[data-ob-defense-action=defense-breathe]');
+    const canStrike=await strike.isEnabled(),priorVoices=process.env.VOICE_PROOF?await p.evaluate(()=>window.defenseVoiceProof.pcm.length):0;
+    await click(canStrike?'[data-ob-defense-action=defense-strike]':'[data-ob-defense-action=defense-breathe]');
+    if(process.env.VOICE_PROOF&&canStrike&&!struck&&(await saved(p)).activeDefense){await p.waitForFunction(count=>window.defenseVoiceProof.pcm.length>count,priorVoices);const w=await p.evaluate(()=>window.defenseVoiceProof);assert(w.requests.some(r=>r.text==='はっ!'));assert(w.se.some(s=>s[0]==='attack'&&s[1]==='slash'),'original strike SE');struck=true;}
   }
   await p.locator('[data-ob-defense]').waitFor({state:'detached'});
   d=await saved(p);assert.equal(d.lastDefense.won,true);assert.equal(d.defenseWins,1);assert.equal(d.player,'0,0');
@@ -245,6 +289,7 @@ try{
   await p.locator('[data-ob-defense-receipt]').scrollIntoViewIfNeeded();
   assert.equal(await p.locator('[data-ob-defense-start]').isEnabled(),false);
   if(width===1200)await shot('defense-result-desktop',p);
+  if(process.env.VOICE_PROOF){assert(struck,'a real legal non-terminal strike spoke');await p.waitForFunction(()=>window.defenseVoiceProof.pcm.every(p=>p.stopped));const count=await p.evaluate(()=>window.defenseVoiceProof.pcm.length);await p.waitForTimeout(1250);assert.equal(await p.evaluate(()=>window.defenseVoiceProof.pcm.length),count,'no voice after victory receipt');console.log('PASS One Block true ward/strike, movement/resume/result silence, original SE',width,height);}
   console.log('One Block defense actual entry–beacon–ward–save–resume–two waves–receipt',width,height);
   await p.close();
  }
