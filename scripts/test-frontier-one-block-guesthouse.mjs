@@ -12,7 +12,7 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
-import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,BAKERY_LICENSE,BAKERY_ORDERS,bakeryConditions,bakerySoldToday,canBuildOven,residentBakeryOven,bakeryStaffedToday,mealGuests,mealPrepaid,mealServedToday,canBuildCanteen,FIXTURE_COST,canBuildCeramics,provisionCapacity,ceramicSoldToday,ceramicStartedToday,stockLimit as stockLimitForTest,innRegions,freightHours,freightPactCompleted} from '${dir}/oneBlockState';
+import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,BAKERY_LICENSE,BAKERY_ORDERS,bakeryConditions,bakerySoldToday,canBuildOven,residentBakeryOven,bakeryStaffedToday,mealGuests,mealPrepaid,mealServedToday,canBuildCanteen,FIXTURE_COST,canBuildCeramics,provisionCapacity,ceramicSoldToday,ceramicStartedToday,stockLimit as stockLimitForTest,innRegions,freightHours,freightPactCompleted,innHosts,kitchenPlanAvailable,kitchenReserve} from '${dir}/oneBlockState';
 import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
 import {edgeAt,edgeKey,roomForBed,hasHome,connectedArchitecture,islandNear} from '${dir}/oneBlockArchitecture';
 import {marketKey,regionalOffer,residentRequest,requestKey} from '${dir}/oneBlockMarket';
@@ -302,7 +302,44 @@ function preparePact(s){
  console.log('actual 3 pacts, real products, shift, save, denial and shortened freight verified');
  return initial;
 }
-window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contractMode=false,pactMode=false)=>{
+// No balance, time, resident or tile is injected. Try legal two-cell room
+// placements on copies; only the successful sequential construction is kept.
+function islandEconomyFixture(s){
+ let n=grow(s,38);
+ for(let i=0;i<300&&(n.stock.wood<40||n.stock.stone<20||n.stock.grain<48);i++)n=gather(n);
+ n=approach(n,'1,0');while(n.stock.plank<4)n=go(n,{type:'make-planks'});
+ let housed;
+ const empty=c=>n.tiles[c]&&!n.tiles[c].fixture&&c!==CORE;
+ for(const bed of Object.keys(n.tiles).filter(empty)){
+  for(const inner of neighbors(bed).filter(empty)){
+   for(const exit of neighbors(inner).filter(c=>c!==bed&&empty(c))){
+    try{
+      let b=move(n,inner);b=go(b,{type:'fixture',cell:bed,fixture:'bed'});
+      for(const [cell,inside] of [[bed,inner],[inner,bed]]){
+       for(const [direction,other] of neighbors(cell).entries()){
+        if(other===inside)continue;
+        b=go(b,{type:'build-edge',cell,direction,kind:cell===inner&&other===exit?'door':'stone'});
+       }
+      }
+      b=go(b,{type:'designate-home',bed});assert(hasHome(b,bed),'second furnished room');
+      assert(b.residents.sora?.bed===bed,'actual arrival');housed=b;break;
+    }catch{}
+   }if(housed)break;
+  }if(housed)break;
+ }
+ assert(housed,'reachable second furnished room');n=housed;
+ n=waitFor(n,p=>residentRoutine(p,'sora')?.present);
+ n=move(n,residentRoutine(n,'sora').position);n=go(n,{type:'invite',id:'sora'});
+ n=move(n,residentRoutine(n,'sora').position);n=go(n,{type:'talk',id:'sora'});n=go(n,{type:'gift',id:'sora'});
+ assert(n.residents.sora.trust>=3&&mealGuests(n).length===2&&innHosts(n).includes('sora'),'both homes reach kitchen and inn');
+ if(n.time%2!==0)n=gather(n);
+ n=waitFor(n,p=>p.time%24===6);
+ n=move(n,residentRoutine(n,'koharu').position);
+ assert(n.time%24<8&&kitchenPlanAvailable(n,'koharu')&&kitchenReserve(n)===5,'prepared before work with shared reserve target');
+ return n;
+}
+
+window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contractMode=false,pactMode=false,economyMode=false)=>{
 
  const {s,cell}=prepCeramics();let n=go(s,{type:'fixture',cell,fixture:'ceramics'});n=batch(n);
  for(let i=0;i<70&&(n.stock.wood<4||n.stock.stone<6);i++)n=gather(n);
@@ -323,6 +360,7 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contract
  const inn=facility(n,'inn');n=waitFor(inn.before,p=>p.time%24>=8&&p.time%24<11&&p.residents.koharu.workDay!==islandDay(p));
  const build={type:'fixture',cell:inn.cell,fixture:'inn'},pre=n,built=go(n,build);
  assert(built.stock.plank===pre.stock.plank-4&&built.stock.wood===pre.stock.wood-3&&built.stock.stone===pre.stock.stone-3,'material build');
+ if(economyMode){let island=islandEconomyFixture(built);assert(saveOneBlock(island,null)==='saved','prepared legal two-resident island');const ordinary=startAdventure({...defaultCharacter(),name:'通常の冒険'},'normal-island-week');assert(saveAdventure(ordinary,null)==='saved','ordinary setup');return {studio:inn.cell,kitchen:site(island,'canteen')};}
  const host={type:'inn-host',region:'grove',id:'koharu'},cost=1+Number(!mealPrepaid(built,'koharu'));
  const badRegion={...host,region:'alpine'};assert(step(built,badRegion)===built,'unknown region');
  const unavailable=structuredClone(built);unavailable.residents.koharu.workDay=islandDay(built);assert(step(unavailable,host)===unavailable,'shared real work quota');
@@ -441,18 +479,28 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact})=>window.prepareBuild(r,o,n,c,pact),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode});
+  const region=width===390?'coast':width===844?'alpine':'grove';const economyMode=process.env.ISLAND_ECONOMY==='1',pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact,economy})=>window.prepareBuild(r,o,n,c,pact,economy),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode,economy:economyMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
   const click=async selector=>{
-    console.log('Guesthouse '+width+'×'+height+' → '+selector);const b=p.locator(selector);
+    if(!economyMode||selector!=='[data-ob-action=rest]')console.log('Guesthouse '+width+'×'+height+' → '+selector);const b=p.locator(selector);
     // Fixed HUD tabs must be directly tappable without scrolling the map or
     // the body of the panel. Use the actual center and check its hit target.
     if(selector.startsWith('[data-ob-tab=')&&width<1200){
       const hit=await b.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:el.contains(document.elementFromPoint(x,y)),w:r.width,h:r.height};});
       assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'HUD tab hit '+selector+' '+JSON.stringify(hit));
       await p.touchscreen.tap(hit.x,hit.y);await p.waitForFunction(sel=>document.querySelector(sel)?.getAttribute('aria-pressed')==='true',selector);return;
+    }
+    if(economyMode){
+      await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+      const hit=await b.evaluate(el=>{
+        const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+        return {x,y,hit:el.contains(document.elementFromPoint(x,y)),w:r.width,h:r.height};
+      });
+      assert(hit.hit&&hit.w>=24&&hit.h>=24&&await b.isEnabled(),'Economy real control hit '+selector+' '+JSON.stringify(hit));
+      if(width===1200)await p.mouse.click(hit.x,hit.y);else await p.touchscreen.tap(hit.x,hit.y);
+      return;
     }
     if(nurseryMode&&(selector.includes('nursery-')||selector.includes('seed-contract-send')||selector.includes('data-ob-pact-'))&&width<1200){
       await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
@@ -476,6 +524,125 @@ try{
     await p.waitForFunction(()=>document.querySelector('[data-ob-camera=fit]')?.getAttribute('aria-pressed')==='true');
   }
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  if(economyMode){
+   const evidence=async(name,page)=>{if(shotDir||process.env.GITHUB_ACTIONS==='true')await shot(name,page);};
+   const dayOf=s=>Math.floor(s.time/24)+1;
+   const fixture=s=>kind=>Object.entries(s.tiles).find(([,t])=>t.fixture===kind)[0];
+   const wait=async test=>{for(let i=0;i<24&&!test(await saved(p));i++)await tick();assert(test(await saved(p)),'time gate in live UI');};
+   let actualActions=0;
+   const waitRevision=async before=>p.waitForFunction(({key,rev})=>JSON.parse(localStorage.getItem(key)).revision>rev,{key:KEY,rev:before.revision},{timeout:5000,polling:50});
+   const tick=async()=>{const before=await saved(p);await click('[data-ob-action=rest]');await waitRevision(before);const after=await saved(p);assert.equal(after.time,before.time+2);actualActions++;};
+   const select=async cell=>{
+     const tile=p.locator('[data-ob-select="'+cell+'"]');
+     if(await tile.getAttribute('aria-pressed')!=='true'){
+       {
+         // Actual touchscreen tap at an exposed point of the diamond; its
+         // bounding-box centre can be behind a later isometric draw layer.
+         const hit=await tile.evaluate(el=>{
+           const r=el.getBoundingClientRect();
+           for(const [u,v] of [[.5,.5],[.5,.25],[.5,.75],[.25,.5],[.75,.5],[.38,.38],[.62,.62],[.38,.62],[.62,.38]]){
+             const x=r.left+u*r.width,y=r.top+v*r.height;
+             if(document.elementFromPoint(x,y)===el)return {x,y};
+           }
+           return null;
+         });
+         assert(hit,'no exposed touch target for tile '+cell);
+         if(width===1200)await p.mouse.click(hit.x,hit.y);else await p.touchscreen.tap(hit.x,hit.y);
+       }
+       await p.waitForFunction(c=>document.querySelector('[data-ob-select="'+c+'"]')?.getAttribute('aria-pressed')==='true',cell,{timeout:5000,polling:50});
+     }
+     const approach=p.locator('[data-ob-action=approach]');if(await approach.count()){const before=await saved(p);await click('[data-ob-action=approach]');await waitRevision(before);actualActions++;}
+   };
+   const perform=async selector=>{const pre=await saved(p);await click(selector);await waitRevision(pre);const post=await saved(p);assert(post.revision>pre.revision,'action advanced real save '+selector);actualActions++;return [pre,post];};
+   const button=name=>'[data-ob-action='+name+']';
+   const setup=await saved(p),find=fixture(setup),innCell=find('inn'),oven=find('oven'),coop=find('coop'),studio=find('ceramics'),kitchenCell=find('canteen');
+   assert.equal(Object.keys(setup.residents).length,2);
+   assert.deepEqual(setup.market.known,['coast','grove']);
+   await click('[data-ob-tab=residents]');
+   const assignment='[data-ob-plan=koharu-kitchen-grain]';
+   if(await p.locator('[data-ob-resident-approach=koharu]').count())await click('[data-ob-resident-approach=koharu]');
+   await p.locator('[data-ob-kitchen-plan=koharu]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await perform(assignment);
+   assert.equal((await saved(p)).residents.koharu.workPlan,'kitchen-grain');
+   await evidence('economy-two-residents-'+width+'x'+height,p);
+   await click('[data-ob-tab=actions]');
+   const start=await saved(p),day0=dayOf(start),log=[];let bakes=0,fee=0,hosts=0,hostPortions=0,prepaidHosts=0,grove=0,coast=0,suppers=0,closed=0,stocked=0,eggFeeds=0,eggCooks=0,waterStarts=0,restoreCount=0;
+   const checkpoint=async()=>{const expected=await saved(p);await reenterIsland();assert.deepEqual(await saved(p),expected,'title restore exact');assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);restoreCount++;};
+   await checkpoint();
+   for(let d=0;d<14;d++){
+    const morning=await saved(p);assert.equal(dayOf(morning),day0+d);assert(morning.time%24<8);
+    await select(innCell);assert(await p.locator('[data-ob-inn-host=sora-grove]').isDisabled(),'inn closed before shift');
+    const lacking=morning.provisions.stored<5,wasPrepaid=morning.canteen.last.day===dayOf(morning)-1&&morning.canteen.last.guests.includes('koharu')&&!morning.canteen.last.used.includes('koharu');
+    await wait(q=>q.time%24>=8&&q.time%24<10);
+    const ready=await saved(p);
+    if(lacking){bakes++;fee+=Number(!wasPrepaid);assert.equal(ready.provisions.stored,morning.provisions.stored+3);assert.equal(ready.stock.grain,morning.stock.grain-2-Number(!wasPrepaid));assert.equal(ready.stock.wood,morning.stock.wood-1);assert.equal(ready.residents.koharu.workCount,morning.residents.koharu.workCount+1);}
+    else{stocked++;assert.equal(ready.provisions.stored,morning.provisions.stored);assert.deepEqual(ready.stock,morning.stock);assert.equal(ready.residents.koharu.workCount,morning.residents.koharu.workCount);}
+    const current=await saved(p),region=hosts%2===0?'grove':'coast',host='[data-ob-inn-host=sora-'+region+']',cost=current.canteen.last.day===dayOf(current)-1&&current.canteen.last.guests.includes('sora')&&!current.canteen.last.used.includes('sora')?1:2;
+    let hosted=false;
+    if(current.provisions.stored>=3+cost){
+      const [pre,pending]=await perform(host);hosts++;hosted=true;hostPortions+=cost;prepaidHosts+=Number(cost===1);
+      assert.equal(pending.provisions.stored,pre.provisions.stored-cost);assert.equal(pending.stock.wood,pre.stock.wood-1);assert.equal(pending.residents.sora.workCount,pre.residents.sora.workCount+1);assert.equal(pending.inn.pending.host,'sora');assert.equal(pending.inn.pending.region,region);assert.equal(Boolean(pending.inn.pending.prepaid),cost===1);assert(await p.locator(button('inn-collect')).isDisabled(),'early collect disabled');
+      if(hosts===1){await p.locator('[data-ob-inn-card]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await evidence('economy-guest-'+width+'x'+height,p);await checkpoint();await select(innCell);}
+      await wait(q=>q.time>=q.inn.pending.readyAt);
+      const [a,b]=await perform(button('inn-collect'));assert.equal(b.inn.stays,a.inn.stays+1);assert.equal(b.inn.pending,undefined);assert(await p.locator(host).isDisabled(),'no repeated host today');
+      if(region==='grove'){grove++;assert.equal(b.stock.wood,a.stock.wood+4);assert.equal(b.stock.seed,a.stock.seed+2);}else{coast++;assert.equal(b.stock.grain,a.stock.grain+3);assert.equal(b.stock.soil,a.stock.soil+3);}
+    }else{
+      closed++;
+      // Keep residents' three supper portions instead of accepting a visitor.
+      // On the first two such days the player also restocks the upstream flock.
+      if(closed===1){await p.locator('[data-ob-inn-card]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await evidence('economy-no-guest-'+width+'x'+height,p);}
+      if(eggFeeds<2){
+        let now=await saved(p);
+        if(!now.cistern.stored){
+          await select(studio);const [a,b]=await perform(button('cistern-start'));waterStarts++;assert.equal(b.stock.stone,a.stock.stone-1);assert(await p.locator(button('cistern-collect')).isDisabled());
+          await wait(q=>q.time>=q.cistern.readyAt);const [c,e]=await perform(button('cistern-collect'));assert.equal(e.cistern.stored,c.cistern.stored+3);
+        }
+        await select(coop);const [a,b]=await perform(button('coop-feed'));eggFeeds++;assert.equal(b.stock.grain,a.stock.grain-1);assert.equal(b.cistern.stored,a.cistern.stored-1);assert(await p.locator(button('coop-collect')).isDisabled());
+        await wait(q=>q.time>=q.coop.readyAt);const [c,e]=await perform(button('coop-collect'));assert.equal(e.coop.stored,c.coop.stored+3);
+        // Collection may use the supper window; cook after supper below.
+      }
+    }
+    if(d===0){
+      await select(studio);const [a,b]=await perform(button('cistern-start'));waterStarts++;assert.equal(b.stock.stone,a.stock.stone-1);assert(await p.locator(button('cistern-collect')).isDisabled());
+      await wait(q=>q.time>=q.cistern.readyAt);const [c,e]=await perform(button('cistern-collect'));assert.equal(e.cistern.stored,c.cistern.stored+3);
+    }
+    await select(kitchenCell);
+    const now=await saved(p);assert(now.time%24<21,'supper window not missed');
+    await wait(q=>q.time%24>=17&&q.time%24<21);
+    const [before,after]=await perform(button('community-meal'));suppers++;
+    assert.equal(after.provisions.stored,before.provisions.stored-3);assert.equal(after.canteen.meals,before.canteen.meals+1);assert.equal(after.canteen.shared,before.canteen.shared+2);assert.deepEqual(after.canteen.last.guests,['koharu','sora']);assert(await p.locator(button('community-meal')).isDisabled());
+    if(d===6){await p.locator('[data-ob-canteen-card]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await evidence('economy-supper-'+width+'x'+height,p);await checkpoint();}
+    if(!hosted&&eggCooks<eggFeeds){
+      await select(oven);const [a,b]=await perform(button('coop-cook'));eggCooks++;assert.equal(b.coop.stored,a.coop.stored-2);assert.equal(b.stock.wood,a.stock.wood-1);assert.equal(b.provisions.stored,a.provisions.stored+3);
+      assert.equal(b.provisions.baked,a.provisions.baked+3);
+    }
+    log.push({day:day0+d,baked:lacking,host:hosted?region:'no-booking',pantry:(await saved(p)).provisions.stored});
+    console.log('Island economy day',width,JSON.stringify(log.at(-1)));
+    await wait(q=>dayOf(q)>day0+d&&q.time%24>=6&&q.time%24<8);
+   }
+   const end=await saved(p);
+   assert.equal(dayOf(end),day0+14);assert(end.time-start.time>=336&&end.time-start.time<=337,'14 full simulated days');
+   assert(bakes>0&&stocked>0&&closed>0&&grove>0&&coast>0&&eggCooks===2&&waterStarts===1&&suppers===14);
+   assert.equal(end.residents.koharu.workCount,start.residents.koharu.workCount+bakes);
+   assert.equal(end.residents.sora.workCount,start.residents.sora.workCount+hosts);
+   assert.equal(end.inn.stays,start.inn.stays+hosts);assert.equal(end.inn.prepaidStays,prepaidHosts);
+   assert.equal(end.canteen.meals,start.canteen.meals+14);
+   assert.equal(end.provisions.stored,start.provisions.stored+bakes*3+eggCooks*3-hostPortions-42);
+   assert.equal(end.stock.grain,start.stock.grain-bakes*2-fee+coast*3-eggFeeds);
+   assert.equal(end.stock.wood,start.stock.wood-bakes-hosts+grove*4-eggCooks);
+   assert.equal(end.stock.soil,start.stock.soil+coast*3);
+   assert.equal(end.stock.seed,start.stock.seed+grove*2);
+   assert.equal(end.stock.stone,start.stock.stone-waterStarts);
+   assert.equal(end.stock.plank,start.stock.plank);
+   assert.equal(end.coop.stored,start.coop.stored+eggFeeds*3-eggCooks*2);
+   assert.equal(end.cistern.stored,start.cistern.stored+waterStarts*3-eggFeeds);
+   assert.deepEqual(end.market,start.market);assert.equal(end.gathers,start.gathers);
+   await checkpoint();
+   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);
+   assert.deepEqual(errors,[]);
+   console.log('PASS two-resident 14-day island economy real UI',width,height,locale,JSON.stringify({day0,dayEnd:dayOf(end),hours:end.time-start.time,actualActions,bakes,stocked,hosts,grove,coast,closed,fee,hostPortions,prepaidHosts,suppers,eggFeeds,eggCooks,waterStarts,restoreCount,stock:start.stock,final:end.stock,pantry:start.provisions.stored,finalPantry:end.provisions.stored,log}));
+   await p.close();continue;
+  }
   if(pactMode){
    await click('[data-ob-select="'+dock+'"]');const before=await saved(p);assert.equal(before.seedContract.completed,1);
    const pactRegion=region;await click('[data-ob-pact-send='+pactRegion+'-koharu]');const pending=await saved(p);assert.equal(pending.orchard.stored,before.orchard.stored-1);assert.equal(pending.coop.stored,before.coop.stored-1);assert.equal(pending.ceramics.stored,before.ceramics.stored-1);assert.equal(pending.stock.grain,before.stock.grain-1);assert.equal(pending.stock.plank,before.stock.plank-1);
