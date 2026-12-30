@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs';
 import sharp from 'sharp';
 import {setTimeout as delay} from 'node:timers/promises';
 const fixtureBytes=await sharp('public/sprites/frontier-quarter/f1_walk.webp').resize(1024,1024,{kernel:'nearest'}).webp({lossless:true}).toBuffer();
+const singleFixture=await sharp(fixtureBytes).extract({left:0,top:0,width:256,height:1024}).webp({lossless:true}).toBuffer();
 const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';
@@ -21,53 +22,75 @@ let cases=0;
 for(const action of HERO_ACTIONS){
  const a={...assets,file:assets.file.replace('strike',action)};
  check(validHeroActionAtlas('f1',action,a),'valid '+action);cases++;
- for(const broken of [{...a,file:'https://example.com/a.webp'},{...a,sha256:'not-a-hash'},{...a,frames:[0,50]},{...a,feet:a.feet.slice(0,3)},{...a,standingFeet:[[-1,1],[.5,1],[.5,1],[.5,1]]},{...a,cell:999},{...a,feet:a.feet.map(row=>row.slice(1))},{...a,directions:[]},{...a,directions:[1,1]},{...a,directions:[4]},{...a,directions:[1.5]},{...a,directions:null},{...a,rows:[0,1,1,3]},{...a,rows:[0,1,2,4]},{...a,rows:[0,1,2]},{...a,rows:null},{...a,rows:[0,1,,3]}]){
+ for(const broken of [{...a,file:'https://example.com/a.webp'},{...a,sha256:'not-a-hash'},{...a,frames:[0,50]},{...a,frames:Array(4)},{...a,frames:Array(1),feet:a.feet.map(row=>[row[0]])},{...a,feet:Array(4)},{...a,feet:a.feet.map(row=>Array(4))},{...a,standingFeet:Array(4)},{...a,standingFeet:[Array(2),...a.standingFeet.slice(1)]},{...a,feet:a.feet.slice(0,3)},{...a,standingFeet:[[-1,1],[.5,1],[.5,1],[.5,1]]},{...a,cell:999},{...a,feet:a.feet.map(row=>row.slice(1))},{...a,directions:[]},{...a,directions:[1,1]},{...a,directions:[4]},{...a,directions:[1.5]},{...a,directions:null},{...a,rows:[0,1,1,3]},{...a,rows:[0,1,2,4]},{...a,rows:[0,1,2]},{...a,rows:null},{...a,rows:[0,1,,3]}]){
   check(!validHeroActionAtlas('f1',action,broken),'reject malformed');cases++;
  }
  for(let row=0;row<4;row++){
   const c={action,facing:row,start:50,end:250,event:0};
   const first=heroActionFrame(a,c,50),last=heroActionFrame(a,c,249.9);
-  check(first.col===0&&last.col===3&&first.row===row&&last.row===row,'frame bounds');
+  const fixed=['strike','cast','special','evade'].includes(action)?2:action==='hurt'?1:action==='down'?3:undefined;
+  check(first.col===(fixed??0)&&last.col===(fixed??3)&&first.row===row&&last.row===row,'frame bounds');
+  for(let ms=50;ms<250;ms++){
+   const f=heroActionFrame(a,c,ms);
+   check(fixed===undefined||f.col===fixed,'legacy atlas retains one contact pose for entire clip');cases++;
+  }
+  const one={...a,frames:[40],feet:a.feet.map(v=>[v[0]])};
+  check(validHeroActionAtlas('f1',action,one),'accept a native one-column atlas');
+  check(!validHeroActionAtlas('f1',action,{...one,feet:a.feet}),'reject one-column metadata paired with four foot anchors');
+  for(const ms of [50,100,249.9]){
+   const f=heroActionFrame(one,c,ms);check(f.col===0&&f.row===row&&f.width===256&&f.height===1024,'true single column coordinates');cases++;
+  }
   check(Math.abs(first.x-2.56)<.001&&Math.abs(first.y-5.12)<.001,'foot anchor');cases++;
  }
  check(!registeredHeroAction('f1',action,{}),'missing art fallback');cases++;
 }
-for(const [id,entries] of Object.entries(HERO_ACTION_ATLASES))for(const [action,atlas] of Object.entries(entries))check(validHeroActionAtlas(id,action,atlas),'invalid production registration');
+for(const [id,entries] of Object.entries(HERO_ACTION_ATLASES))for(const [action,atlas] of Object.entries(entries)){
+ check(validHeroActionAtlas(id,action,atlas),'invalid production registration');
+ const n=atlas.frames.length,fixed=action==='down'?n-1:action==='hurt'?Math.min(1,n-1):Math.min(2,n-1);
+ for(let d=0;d<4;d++)for(const ms of [0,64,128,169]){
+  const f=heroActionFrame(atlas,{action,facing:d,start:0,end:170,event:0},ms);
+  check(f.row===(atlas.rows?.[d]??d)&&f.width===n*atlas.cell&&f.height===4*atlas.cell,'production crop/dimensions');
+  if(['strike','cast','special','evade','hurt','down'].includes(action))check(f.col===fixed,'production fixed pose');
+  check(heroActionDirectionAvailable(atlas,d)===(!atlas.directions||atlas.directions.includes(d)),'production direction mask');
+ }
+}
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check(registeredHeroAction(id,a),'missing '+id+' '+a);
-const fullEvade=registeredHeroAction('m5','evade');
+// Historical verified four-column metadata is kept solely as a synthetic browser fixture, so newly registered one-column production art cannot erase the legacy direction/foot/fallback regression proof.
+const legacy={"m5":{"evade":{"file":"sprites/frontier-quarter/hero-actions/m5/evade.webp","sha256":"121b2375dcc082041c8b28f414099341b3d813b2c5f5f9417aaf21a3ff55e292","cell":256,"frames":[32,43,62,39],"standingFeet":[[0.56640625,0.9140625],[0.4375,0.9140625],[0.546875,0.9140625],[0.4140625,0.9140625]],"feet":[[[0.56640625,0.90234375],[0.5625,0.90234375],[0.5625,0.90234375],[0.56640625,0.90234375]],[[0.51171875,0.90234375],[0.484375,0.90625],[0.578125,0.90625],[0.53125,0.90625]],[[0.50390625,0.90625],[0.4921875,0.90625],[0.3984375,0.90625],[0.5078125,0.90625]],[[0.5390625,0.90625],[0.421875,0.90234375],[0.39453125,0.91015625],[0.4609375,0.90625]]]},"cast":{"file":"sprites/frontier-quarter/hero-actions/m5/cast.webp","rows":[3,0,2,1],"sha256":"766cac85c63b5e0d392c3289bb6f3916c22daeaad0b109302de67f276e93b564","cell":256,"frames":[42,44,49,45],"standingFeet":[[0.56640625,0.9140625],[0.4375,0.9140625],[0.546875,0.9140625],[0.4140625,0.9140625]],"feet":[[[0.47265625,0.90625],[0.3984375,0.91015625],[0.3984375,0.91015625],[0.37109375,0.90625]],[[0.41015625,0.90234375],[0.41015625,0.90234375],[0.41015625,0.90234375],[0.41015625,0.90234375]],[[0.5,0.90625],[0.57421875,0.91015625],[0.58203125,0.90625],[0.609375,0.90625]],[[0.53515625,0.90625],[0.5078125,0.90625],[0.4765625,0.90625],[0.45703125,0.90625]]]},"hurt":{"file":"sprites/frontier-quarter/hero-actions/m5/hurt.webp","rows":[3,0,1,2],"directions":[0,1,2],"sha256":"a34e9bc85493cd799dd4a517c50e68fce05f326859968d4a955db79049836227","cell":256,"frames":[34,46,52,38],"standingFeet":[[0.56640625,0.9140625],[0.4375,0.9140625],[0.546875,0.9140625],[0.4140625,0.9140625]],"feet":[[[0.4375,0.92578125],[0.40625,0.9296875],[0.3984375,0.9296875],[0.4296875,0.9296875]],[[0.5546875,0.9296875],[0.35546875,0.9296875],[0.625,0.9296875],[0.5625,0.9296875]],[[0.40625,0.9296875],[0.359375,0.92578125],[0.609375,0.9296875],[0.40625,0.9296875]],[[0.5625,0.9296875],[0.578125,0.9296875],[0.59375,0.9296875],[0.57421875,0.9296875]]]},"down":{"file":"sprites/frontier-quarter/hero-actions/m5/down.webp","rows":[3,0,1,2],"directions":[0,1,3],"sha256":"15f5f21776e398a2956d7b648fcef8f1af3c83dd8adbfabd9d4a8a7d7f44b806","cell":256,"frames":[38,45,55,75],"standingFeet":[[0.56640625,0.9140625],[0.4375,0.9140625],[0.546875,0.9140625],[0.4140625,0.9140625]],"feet":[[[0.36328125,0.9296875],[0.36328125,0.9296875],[0.296875,0.9296875],[0.36328125,0.92578125]],[[0.33203125,0.9296875],[0.4296875,0.92578125],[0.69921875,0.92578125],[0.6015625,0.92578125]],[[0.375,0.92578125],[0.40234375,0.9296875],[0.31640625,0.9296875],[0.49609375,0.9296875]],[[0.5859375,0.9296875],[0.3515625,0.92578125],[0.453125,0.92578125],[0.46875,0.9296875]]]}},"m6":{"strike":{"file":"sprites/frontier-quarter/hero-actions/m6/strike.webp","rows":[1,0,2,3],"sha256":"b01d4d532d0e3f169939660f6f81d29a5a06f90ebe0a1b7bbc408f747d5d4d20","cell":256,"frames":[46,48,71,45],"standingFeet":[[0.546875,0.93359375],[0.4453125,0.93359375],[0.5546875,0.93359375],[0.421875,0.93359375]],"feet":[[[0.41796875,0.9296875],[0.390625,0.9296875],[0.3671875,0.9296875],[0.421875,0.9296875]],[[0.53515625,0.9296875],[0.48828125,0.9296875],[0.45703125,0.9296875],[0.5390625,0.9296875]],[[0.578125,0.9296875],[0.6015625,0.9296875],[0.640625,0.9296875],[0.5859375,0.9296875]],[[0.4140625,0.9296875],[0.45703125,0.9296875],[0.49609375,0.9296875],[0.390625,0.9296875]]]},"cast":{"file":"sprites/frontier-quarter/hero-actions/m6/cast.webp","rows":[1,0,2,3],"directions":[1,2,3],"sha256":"0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66","cell":256,"frames":[42,44,49,45],"standingFeet":[[0.546875,0.93359375],[0.4453125,0.93359375],[0.5546875,0.93359375],[0.421875,0.93359375]],"feet":[[[0.42578125,0.9296875],[0.39453125,0.9296875],[0.375,0.9296875],[0.390625,0.9296875]],[[0.45703125,0.9296875],[0.390625,0.9296875],[0.390625,0.9296875],[0.3984375,0.9296875]],[[0.57421875,0.9296875],[0.60546875,0.9296875],[0.62890625,0.9296875],[0.6015625,0.9296875]],[[0.40234375,0.9296875],[0.46875,0.9296875],[0.4765625,0.9296875],[0.45703125,0.9296875]]]}}};
+const fullEvade=legacy.m5.evade;
 check(fullEvade&&[0,1,2,3].every(d=>heroActionDirectionAvailable(fullEvade,d)),'retaken NE evade is registered');
 const partial={...fullEvade,directions:[1,2,3]};
 check(partial&&[0,1,2,3].map(d=>heroActionDirectionAvailable(partial,d)).join(',')==='false,true,true,true','held NE never a registered presentation direction');
-const fullCast=registeredHeroAction('m5','cast');
+const fullCast=legacy.m5.cast;
 check(fullCast&&[0,1,2,3].every(d=>heroActionDirectionAvailable(fullCast,d)),'retaken NW cast is registered');
 const partialCast={...fullCast,directions:[0,1,2]};
 check([0,1,2,3].map(d=>heroActionDirectionAvailable(partialCast,d)).join(',')==='true,true,true,false','cast NW held');
 for(const d of [0,1,2,3]){
  const row=[3,0,2,1][d];check(heroActionPhysicalRow(partialCast,d)===row,'cast physical row remap');
  const f=heroActionFrame(partialCast,{action:'cast',facing:d,start:0,end:170,event:0},0);
- check(f.row===row&&Math.abs(f.x-(partialCast.standingFeet[d][0]-partialCast.feet[row][0][0])*256)<.001,'cast logical foot ground');
+ check(f.row===row&&Math.abs(f.x-(partialCast.standingFeet[d][0]-partialCast.feet[row][2][0])*256)<.001,'cast logical foot ground');
 }
-const partialHurt=registeredHeroAction('m5','hurt');
+const partialHurt=legacy.m5.hurt;
 check(partialHurt&&[0,1,2,3].map(d=>heroActionDirectionAvailable(partialHurt,d)).join(',')==='true,true,true,false','m5 NW hurt held only');
 for(const d of [0,1,2,3]){
  const row=[3,0,1,2][d];check(heroActionPhysicalRow(partialHurt,d)===row,'hurt physical row remap');
  const f=heroActionFrame(partialHurt,{action:'hurt',facing:d,start:0,end:176,event:0},0);
- check(f.row===row&&Math.abs(f.x-(partialHurt.standingFeet[d][0]-partialHurt.feet[row][0][0])*256)<.001,'hurt logical foot ground');
+ check(f.row===row&&Math.abs(f.x-(partialHurt.standingFeet[d][0]-partialHurt.feet[row][1][0])*256)<.001,'hurt logical foot ground');
 }
-const partialDown=registeredHeroAction('m5','down');
+const partialDown=legacy.m5.down;
 check(partialDown&&[0,1,2,3].map(d=>heroActionDirectionAvailable(partialDown,d)).join(',')==='true,true,false,true','m5 SW down held only');
 for(const d of [0,1,2,3]){
  const row=[3,0,1,2][d];check(heroActionPhysicalRow(partialDown,d)===row,'down physical row remap');
  const f=heroActionFrame(partialDown,{action:'down',facing:d,start:0,end:640,event:0},0);
- check(f.row===row&&Math.abs(f.x-(partialDown.standingFeet[d][0]-partialDown.feet[row][0][0])*256)<.001,'down logical foot ground');
+ check(f.row===row&&Math.abs(f.x-(partialDown.standingFeet[d][0]-partialDown.feet[row][3][0])*256)<.001,'down logical foot ground');
 }
-const m6Strike=registeredHeroAction('m6','strike'),m6Cast=registeredHeroAction('m6','cast');
+const m6Strike=legacy.m6.strike,m6Cast=legacy.m6.cast;
 check(m6Strike&&[0,1,2,3].every(d=>heroActionDirectionAvailable(m6Strike,d)),'m6 complete strike');
 check(m6Cast&&[0,1,2,3].map(d=>heroActionDirectionAvailable(m6Cast,d)).join(',')==='false,true,true,true','m6 NE cast held only');
 for(const a of [m6Strike,m6Cast])for(const d of [0,1,2,3]){
  const row=[1,0,2,3][d];check(heroActionPhysicalRow(a,d)===row,'m6 physical row remap');
  const f=heroActionFrame(a,{action:'strike',facing:d,start:0,end:210,event:0},0);
- check(f.row===row&&Math.abs(f.x-(a.standingFeet[d][0]-a.feet[row][0][0])*256)<.001,'m6 logical foot ground');
+ check(f.row===row&&Math.abs(f.x-(a.standingFeet[d][0]-a.feet[row][2][0])*256)<.001,'m6 logical foot ground');
 }
 for(const id of ['f1','m1','f2','m2','f3','m3'])for(const a of ['strike','cast','special','evade','hurt','down'])check([0,1,2,3].every(d=>heroActionDirectionAvailable(registeredHeroAction(id,a),d)),'existing complete action remains four directions');
 check(heroActionPlan({...cue,events:[{art:'cometfall',from:hero,to:foe,outcome:'hit',hp:-2}]},0,point,7)[0]?.action==='special','finisher presentation');
@@ -107,7 +130,7 @@ window.matchMedia=query=>{
  return media;
 };
 window.releaseMedia=()=>{window.deferMedia=false;for(const run of window.queuedMedia.splice(0))run();};
-const catalogs={valid:{f1:{strike:assets}},invalid:{f1:{strike:{...assets,cell:384}}},broken:{f1:{strike:{...assets,sha256:'b'.repeat(64)}}},pending:{f1:{strike:{...assets,sha256:'c'.repeat(64)}}},alternate:{m1:{strike:{...assets,file:'sprites/frontier-quarter/hero-actions/m1/strike.webp',sha256:'d'.repeat(64)}}},switching:{f1:{strike:{...assets,sha256:'e'.repeat(64)}}},stand:{}};
+const catalogs={valid:{f1:{strike:assets}},invalid:{f1:{strike:{...assets,cell:384}}},broken:{f1:{strike:{...assets,sha256:'b'.repeat(64)}}},pending:{f1:{strike:{...assets,sha256:'c'.repeat(64)}}},alternate:{m1:{strike:{...assets,file:'sprites/frontier-quarter/hero-actions/m1/strike.webp',sha256:'d'.repeat(64)}}},switching:{f1:{strike:{...assets,sha256:'e'.repeat(64)}}},single:{f2:{strike:{...assets,file:assets.file.replace('/f1/','/f2/'),sha256:'f'.repeat(64),frames:[40],feet:assets.feet.map(row=>[row[0]])}}},stand:{}};
 const root=createRoot(document.querySelector('main'));
 let lastCue;
 window.run=(mode,motion=true,revision=100,portrait='f1')=>{
@@ -149,7 +172,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const path=new URL(r.request().url()).pathname;
    if(path==='/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});
-   if(path.includes('hero-actions/')){requests.push(path);if(failImage)return r.abort();if(holdImage){heldRoute=r;return;}return r.fulfill({body:fixtureBytes,contentType:'image/webp'});}
+   if(path.includes('hero-actions/')){requests.push(path);if(failImage)return r.abort();if(holdImage){heldRoute=r;return;}return r.fulfill({body:path.includes('/hero-actions/f2/strike.webp')?singleFixture:fixtureBytes,contentType:'image/webp'});}
    const file='public'+path;return existsSync(file)?r.fulfill({path:file}):r.abort();
   });
   const origin=new Date(2026,0,1);
@@ -185,9 +208,9 @@ try{
   await until(()=>page.evaluate(()=>window.loads.length===1),'valid enabled native decode');
   await until(async()=>await action()==='strike','first enabled strike visible at cue start');
   assert.equal(await hero.getAttribute('data-hero-action-row'),'1');
-  assert.equal(await hero.getAttribute('data-hero-action-frame'),'0');
+  assert.equal(await hero.getAttribute('data-hero-action-frame'),'2');
   assert(Math.abs(Number(await hero.locator('svg').getAttribute('x'))-2.56)<.001);
-  // Exact weighted frame boundaries remain unchanged, including re-enable
+  // The fixed contact pose must remain unchanged, including re-enable
   // during the very same cue without rewinding the combat clock.
   await page.clock.runFor(112);
   await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','strike frame 2 at 112ms');
@@ -195,7 +218,7 @@ try{
   const warmRequests=requests.length;
   await page.clock.runFor(96);await standing();assert.equal(requests.length,warmRequests,'disabled warm state makes no requests');
   await page.evaluate(()=>window.run('valid',true,103));
-  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='3','same cue resumes frame 3 at 208ms');
+  await until(async()=>await hero.getAttribute('data-hero-action-frame')==='2','same cue retains contact pose at 208ms');
   assert.equal(await page.evaluate(()=>window.loads.length),1,'same selected catalog reuses validated decode');
   await page.clock.runFor(32);
   await until(async()=>await action()===null,'strike ended after 210ms window');await standing();
@@ -253,6 +276,16 @@ try{
   await page.evaluate(()=>window.run('alternate',false,111,'m1'));await standing('m1');
   const beforeSwitchDisabled=requests.length;await page.clock.runFor(32);await standing('m1');assert.equal(requests.length,beforeSwitchDisabled);
 
+  await page.evaluate(()=>window.run('single',true,112,'f2'));
+  await until(async()=>await action()==='strike','one-column native fixture decodes and displays');
+  assert.equal(await hero.getAttribute('data-hero-action-frame'),'0');
+  assert.equal(await hero.locator('svg').getAttribute('viewBox'),'0 256 256 256');
+  assert.equal(await hero.locator('svg image').getAttribute('width'),'256');
+  for(const elapsed of [48,48,64]){
+   await page.clock.runFor(elapsed);
+   await until(async()=>await hero.getAttribute('data-hero-action-frame')==='0','one-column native fixed throughout active cue');
+  }
+  await page.clock.runFor(80);await standing('f2');
   // The actual production partial-atlas metadata is exercised in all four
   // directions. The test route serves a valid stand-in decoded WebP; native
   // combat covers the real m5 file and naturally resolved misses.

@@ -4,12 +4,13 @@ import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
 
+const contactColumn=(a,action)=>Math.min(a.frames.length-1,action==='down'?a.frames.length-1:action==='hurt'?1:2);
 const dir='src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd()+'/'+dir,loader:'tsx',contents:`
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
-import {HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable,heroActionPlan,activeHeroAction,heroActionFrame} from './heroActionArt';
+import {HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable,heroActionPlan,activeHeroAction,heroActionFrame,heroActionContactColumn} from './heroActionArt';
 import {battleSoundPlan} from './BattleEffects';
 import {project} from './quarter';
 import DelveView from './Delve.tsx';
@@ -18,7 +19,7 @@ import {audioService} from '../../../services/audioService';
 import {useBattleSound} from './BattleEffects';
 import {battleTiming,finalBattleFrame} from './battleFeedback';
 import {adventureTransition as play} from './engine';
-import {startAdventure,defaultCharacter} from './state';
+import {startAdventure,defaultCharacter,maxFocus} from './state';
 import {FOES,creatureArt} from './content';
 import {recordFor} from './delve';
 import {fieldFloor,pathTo,pathsFrom} from './frontierWorld';
@@ -32,13 +33,13 @@ const t=v=>japanese?v[0]:(v[1]??v[0]);
 window.languageForProof=value=>{japanese=value;render();};
 let state,cue=null;window.catalog=HERO_ACTION_ATLASES;window.decodes=[];const NativeImage=window.Image;window.Image=function(...args){const image=new NativeImage(...args);image.addEventListener('load',()=>{if(image.src.includes('/hero-actions/'))window.decodes.push([new URL(image.src).pathname,image.naturalWidth,image.naturalHeight]);});return image;};
 window.expected=null;
-window.inspectRegistry=async()=>{let atlases=0,frames=0,accepted=0;const files=new Set();
+window.inspectRegistry=async()=>{let atlases=0,frames=0,accepted=0,poses=0;const files=new Set();
  for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES))for(const [action,a] of Object.entries(actions)){
   if(!validHeroActionAtlas(portrait,action,a)||files.has(a.file))throw Error('invalid or duplicate production atlas '+portrait+'/'+action);
   files.add(a.file);const image=new Image();image.src='/'+a.file;await image.decode();
   if(image.naturalWidth!==a.cell*a.frames.length||image.naturalHeight!==a.cell*4)throw Error('native atlas dimensions '+a.file);
-  atlases++;frames+=4*a.frames.length;accepted+=(a.directions?.length??4)*a.frames.length;
- }return {atlases,frames,accepted,held:frames-accepted};};
+  atlases++;frames+=4*a.frames.length;accepted+=(a.directions?.length??4)*a.frames.length;poses+=(a.directions?.length??4)*(['strike','cast','special','evade','hurt','down'].includes(action)?1:a.frames.length);
+ }return {atlases,frames,accepted,held:frames-accepted,poses};};
 window.sounds=[];
 audioService.playAttackEffectSound=(sound)=>window.sounds.push(sound);
 audioService.playStatusEffectSound=(sound)=>window.sounds.push(sound);
@@ -99,6 +100,7 @@ const missSeed=(s,wanted)=>{const action={type:'combat',move:'guard',target:0};
  const miss=events.find(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe'&&(wanted===undefined||wanted.includes(rowOf(s,e.to.cell,e.from.cell))));
  if(miss&&after!==before&&after.delve?.encounter)return {seed,miss};}
  return null;};
+window.prepareSpecial=()=>{state.level=10;state.xp=0;state.focus=maxFocus(state);if(saveAdventure(state,state.revision)!=='saved')throw Error('special fixture save');render();};
 window.prepareEvade=wanted=>{const found=missSeed(state,wanted);if(found){state.rng=found.seed;if(saveAdventure(state,state.revision)!=='saved')throw Error('evade seed save');}return found;};
 // Choose a real legal movement route on cloned state, then replay every step by
 // genuine tactical UI controls. Never reposition an actor or invent a cue.
@@ -157,9 +159,9 @@ const m6ActionSeed=(s,wanted,kind)=>{
    const before=structuredClone(s);before.rng=seed;const events=[];const after=play(before,action,events);
    if(after===before||after.hp<=0||!events.some(e=>e.from.side==='hero'&&e.to.side==='foe'&&(kind==='cast'?e.art==='arcane':e.art==='slash')))continue;
    const cue={revision:after.revision,events,...battleTiming(events),ending:before.delve?.encounter&&!after.delve?.encounter?finalBattleFrame(before,events):undefined};
-   const clips=heroActionPlan(cue,before.delve.direction,p=>project(p.cell),after.hp),a=HERO_ACTION_ATLASES.m6[kind],frames=new Set();
-   for(let n=0;n<cue.duration;n+=16){const clip=activeHeroAction(clips,n);if(clip?.action===kind&&clip.facing===wanted)frames.add(heroActionFrame(a,clip,n).col);}
-   if(frames.size===4)return {seed,target,frames:[...frames],duration:cue.duration};
+   const clips=heroActionPlan(cue,before.delve.direction,p=>project(p.cell),after.hp),a=HERO_ACTION_ATLASES.m6[kind],frames=new Set();let samples=0;
+   for(let n=0;n<cue.duration;n+=16){const clip=activeHeroAction(clips,n);if(clip?.action===kind&&clip.facing===wanted){frames.add(heroActionFrame(a,clip,n).col);samples++;}}
+   if(samples>=3&&frames.size===1&&frames.has(heroActionContactColumn(a,kind)))return {seed,target,frames:[...frames],duration:cue.duration};
   }
  }
  return null;
@@ -220,6 +222,8 @@ try{
     assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every physical directional frame counted');
     assert.equal(complete.accepted,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+(a.directions?.length??4)*a.frames.length,0),'only verified directional frames counted');
     assert.equal(complete.held,complete.frames-complete.accepted);
+    if(process.env.REQUIRE_ALL_HERO_ACTIONS==='1'){assert.equal(Object.keys(registry).length,40);assert.equal(complete.atlases,240);assert.equal(complete.poses,959);}
+    assert.equal(complete.poses,Object.entries(registry).flatMap(([id,actions])=>Object.entries(actions)).reduce((n,[action,a])=>n+(a.directions?.length??4)*(['strike','cast','special','evade','hurt','down'].includes(action)?1:a.frames.length),0),'runtime poses counted separately from original physical art');
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
   };
   const catalog=await p.evaluate(id=>window.catalog[id],portrait);
@@ -273,8 +277,8 @@ try{
     await p.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual combat input');
     const first=await p.evaluate(()=>window.proof());assert.equal(first.expected.action.type,'combat');
-    const frames=new Set();
-    const requiredFrames=show?Math.min(catalog[action].frames.length,full?catalog[action].frames.length:action==='strike'||portrait==='f1'||portrait==='m1'?3:2):0;
+    const frames=new Set();let samples=0;
+    const requiredFrames=show?1:0;
     if(show)await until(async()=>await hero.getAttribute('data-hero-action')===action,'real action '+action+' starts');
     for(const n of [0,...Array(14).fill(16)]){
       if(n){await p.clock.runFor(n);await delay(40);}
@@ -282,8 +286,8 @@ try{
        if(await hero.getAttribute('data-hero-action')!==action)continue; // incoming hurt may supersede an outgoing pose
        const physicalRow=catalog[action].rows?.[row]??row;
        assert.equal(Number(await hero.getAttribute('data-hero-action-row')),physicalRow,'actual attack facing');
-       const col=Number(await hero.getAttribute('data-hero-action-frame')),fresh=!frames.has(col);frames.add(col);
-       const a=catalog[action];
+       const col=Number(await hero.getAttribute('data-hero-action-frame')),fresh=!frames.has(col);frames.add(col);samples++;
+       const a=catalog[action];assert.equal(col,contactColumn(a,action),'fixed native contact pose');
        assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file,'production atlas href');
        const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physicalRow*a.cell,a.cell,a.cell].join(' '));
        assert(Math.abs(Number(await crop.getAttribute('x'))+a.feet[physicalRow][col][0]*256-a.standingFeet[row][0]*256)<.001,'ground x');
@@ -297,9 +301,9 @@ try{
        if(active){assert(catalog[active],'only other registered response is visible');assert.equal(await hero.locator('image').getAttribute('href'),'/'+catalog[active].file);}
        else assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/'+portrait+'.webp');
       }
-      if(show&&frames.size>=requiredFrames)break;
+      if(show&&samples>=4)break;
     }
-    if(show)assert(frames.size>=requiredFrames,'native frames change on real battle: '+JSON.stringify({action,frames:[...frames],events:first.expected.events}));
+    if(show){assert(samples>=2,'native pose observed at multiple combat times');assert.deepEqual([...frames],[contactColumn(catalog[action],action)],'native pose fixed throughout observed clip');}
     await p.clock.runFor(first.expected.duration+300);
     await until(()=>p.evaluate(()=>!window.proof().cueActive),'actual cue expires');
     const battleEnded=!JSON.parse(first.state).delve?.encounter;
@@ -323,13 +327,13 @@ try{
     return {frames:[...frames],events:first.expected.events,sounds:final.sounds,state:first.state,saved:first.saved,battleEnded};
   };
   const m5Hurt=async()=>{
-    const a=catalog.hurt;assert(a&&a.rows&&a.directions,'audited m5 hurt catalog');
-    assert.deepEqual(a.rows,[3,0,1,2]);assert.deepEqual(a.directions,[0,1,2]);
+    const a=catalog.hurt;assert(a,'audited m5 hurt catalog');
+    if(a.frames.length===1){assert.deepEqual(a.rows??[0,1,2,3],[0,1,2,3]);assert.deepEqual(a.directions??[0,1,2,3],[0,1,2,3]);}else{assert.deepEqual(a.rows,[3,0,1,2]);assert.deepEqual(a.directions,[0,1,2]);}
     for(const direction of [0,1,2,3]){
       await p.evaluate(d=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m5',d<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+d+'-1');},direction);
       const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
       const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-      await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),a),'hurt atlas decoded');
+      await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),a),'hurt atlas decoded');
       const control=p.getByRole('button',{name:'Strike',exact:true}),guard=p.getByRole('button',{name:'Guard and counter',exact:true});
       const path=await p.evaluate(d=>window.findHurtRoute(d),direction);assert(path,'legal route for hurt facing '+direction);
       for(const act of path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;
@@ -341,37 +345,37 @@ try{
       await until(()=>p.evaluate(()=>Boolean(window.expected)),'real strike');
       const first=await p.evaluate(()=>window.proof());assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp<0&&e.to.side==='hero'&&e.from.side==='foe'));
       const after=JSON.parse(first.state);assert(after.hp>0&&after.delve.encounter);assert.equal(first.saved,first.state);
-      const frames=new Set(),accepted=a.directions.includes(direction);let standingObserved=false;
+      const frames=new Set(),accepted=!a.directions||a.directions.includes(direction);let standingObserved=false,samples=0;
       for(let n=0;n<=first.expected.duration+32;n+=16){
         if(n){await p.clock.runFor(16);await delay(35);}
         const active=await hero.getAttribute('data-hero-action');
         if(!accepted){assert.notEqual(active,'hurt','NW incompatible art must stay hidden');if(!active){assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m5.webp');if(await hero.getAttribute('viewBox')==='256 256 256 256'){if(!standingObserved&&shots)await p.screenshot({path:shots+'/m5-hurt-NW-held-cue-'+width+'.png'});standingObserved=true;}}continue;}
         if(active!=='hurt')continue;
         const physical=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
-        assert.equal(physical,a.rows[direction]);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+        assert.equal(physical,a.rows?.[direction]??direction);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
         const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physical*a.cell,a.cell,a.cell].join(' '));
         assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[physical][col][0]-a.standingFeet[direction][0])*256)<.001);
         assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[physical][col][1]-a.standingFeet[direction][1])*256)<.001);
         if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-hurt-direction'+direction+'-frame'+col+'-'+width+'.png'});
-        frames.add(col);if(frames.size===4)break;
+        frames.add(col);samples++;if(samples>=4)break;
       }
-      if(accepted)assert.deepEqual([...frames],[0,1,2,3],'all verified physical hurt frames');else assert(standingObserved&&frames.size===0,'NW fallback actually displayed');
+      if(accepted){assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'hurt')],'fixed hurt contact pose');}else assert(standingObserved&&frames.size===0,'NW fallback actually displayed');
       await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'hurt cue expires');
       const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
       assert.equal(await hero.getAttribute('data-hero-action'),null,'standing return');assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m5.webp');
       await p.evaluate(()=>window.restore());assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'exact reload after hurt');
       if(!accepted&&shots)await p.screenshot({path:shots+'/m5-hurt-NW-standing-'+width+'.png'});
-      await p.clock.resume();console.log('PASS real m5 nonlethal hurt facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',path.length);
+      await p.clock.resume();console.log('PASS real m5 nonlethal hurt facing',direction,'row',a.rows?.[direction]??direction,accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',path.length);
     }
   };
   const m5Down=async()=>{
-    const a=catalog.down;assert(a&&a.rows&&a.directions,'audited m5 down catalog');
-    assert.deepEqual(a.rows,[3,0,1,2]);assert.deepEqual(a.directions,[0,1,3]);
+    const a=catalog.down;assert(a,'audited m5 down catalog');
+    if(a.frames.length===1){assert.deepEqual(a.rows??[0,1,2,3],[0,1,2,3]);assert.deepEqual(a.directions??[0,1,2,3],[0,1,2,3]);}else{assert.deepEqual(a.rows,[3,0,1,2]);assert.deepEqual(a.directions,[0,1,3]);}
     for(const direction of [0,1,2,3]){
       await p.evaluate(d=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m5',d<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+d+'-1');},direction);
       const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
       const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-      await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),a),'down atlas decoded');
+      await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),a),'down atlas decoded');
       const control=p.getByRole('button',{name:'Strike',exact:true}),guard=p.getByRole('button',{name:'Guard and counter',exact:true});
       const path=await p.evaluate(d=>window.findHurtRoute(d),direction);assert(path,'legal route for down facing '+direction);
       for(const act of path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;
@@ -383,7 +387,7 @@ try{
       await until(()=>p.evaluate(()=>Boolean(window.expected)),'real strike with one HP');
       const first=await p.evaluate(()=>window.proof()),after=JSON.parse(first.state);assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp===-1&&e.to.side==='hero'&&e.from.side==='foe'));
       assert.equal(after.defeats,prepared.defeats+1);assert.equal(after.hp,prepared.hp);assert.equal(after.delve,null);assert.equal(after.fallenAt,null);assert.equal(first.saved,first.state,'rescue already persisted');
-      const frames=new Set(),accepted=a.directions.includes(direction);let standingObserved=false;
+      const frames=new Set(),accepted=!a.directions||a.directions.includes(direction);let standingObserved=false,samples=0;
       for(let n=0;n<first.expected.duration;n+=16){
         if(n){await p.clock.runFor(16);await delay(35);}
         if(await hero.count()!==1)continue;
@@ -391,31 +395,31 @@ try{
         if(!accepted){assert.notEqual(active,'down','SW incompatible art must stay hidden');if(!active&&await hero.getAttribute('viewBox')==='0 256 256 256'){assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m5.webp');if(!standingObserved&&shots)await p.screenshot({path:shots+'/m5-down-SW-held-cue-'+width+'.png'});standingObserved=true;}continue;}
         if(active!=='down')continue;
         const physical=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
-        assert.equal(physical,a.rows[direction]);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+        assert.equal(physical,a.rows?.[direction]??direction);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
         const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physical*a.cell,a.cell,a.cell].join(' '));
         assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[physical][col][0]-a.standingFeet[direction][0])*256)<.001);
         assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[physical][col][1]-a.standingFeet[direction][1])*256)<.001);
         if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-down-direction'+direction+'-frame'+col+'-'+width+'.png'});
-        frames.add(col);if(frames.size===4)break;
+        frames.add(col);samples++;if(samples>=4)break;
       }
-      if(accepted)assert.deepEqual([...frames],[0,1,2,3],'all verified down frames including prone');else assert(standingObserved&&frames.size===0,'SW fallback actually displayed');
+      if(accepted){assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'down')],'fixed prone contact pose');}else assert(standingObserved&&frames.size===0,'SW fallback actually displayed');
       await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'down cue expires');
       await tactical.waitFor({state:'detached'});await p.locator('[data-city-field]').waitFor();assert.equal(await hero.count(),0,'actual town scene replaces the defeated dungeon');
       if(shots)await p.screenshot({path:shots+'/m5-down-direction'+direction+'-town-rescue-'+width+'.png'});
       const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
       await p.evaluate(()=>window.restore());await p.locator('[data-city-field]').waitFor();assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'exact reload of rescue');
-      await p.clock.resume();console.log('PASS real m5 lethal down facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','rescue/state/save/SFX',prepared.seed,'route steps',path.length);
+      await p.clock.resume();console.log('PASS real m5 lethal down facing',direction,'row',a.rows?.[direction]??direction,accepted?[...frames]:'standing fallback','rescue/state/save/SFX',prepared.seed,'route steps',path.length);
     }
   };
   const m6Actions=async()=>{
-    assert.deepEqual(catalog.strike.rows,[1,0,2,3]);assert.equal(catalog.strike.directions,undefined);
+    assert.deepEqual(catalog.strike.rows??[0,1,2,3],catalog.strike.frames.length===1?[0,1,2,3]:[1,0,2,3]);assert.deepEqual(catalog.strike.directions??[0,1,2,3],[0,1,2,3]);
     assert.deepEqual(catalog.cast.rows,[1,0,2,3]);assert.deepEqual(catalog.cast.directions,[1,2,3]);
     for(const kind of ['strike','cast'])for(const direction of [0,1,2,3]){
       const fixture=kind==='strike'?(direction===2?'quarter-hurt-fixture-2-1':'quarter-cast-fixture-1'):(direction<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+direction+'-1');
       await p.evaluate(f=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m6',f);},fixture);
       const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
       const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-      const a=catalog[kind];await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),a),'m6 atlas decoded');
+      const a=catalog[kind];await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),a),'m6 atlas decoded');
       const control=p.getByRole('button',{name:kind==='strike'?'Strike':'Starlight',exact:true}),guard=p.getByRole('button',{name:'Guard and counter',exact:true});
       const route=await p.evaluate(([d,k])=>window.findM6Route(d,k),[direction,kind]);assert(route,'legal m6 route '+kind+'/'+direction);
       for(const act of route.path){const step=act.type==='tactical-step'?tactical.locator('button[data-step][data-tile="'+act.cell+'"]'):guard;
@@ -427,7 +431,7 @@ try{
       await until(()=>p.evaluate(()=>Boolean(window.expected)),'actual m6 combat action');
       const first=await p.evaluate(()=>window.proof()),event=first.expected.events.find(e=>e.from.side==='hero'&&e.to.side==='foe'&&(kind==='cast'?e.art==='arcane':e.art==='slash'));assert(event,'actual outgoing event');
       assert.equal(await p.evaluate(e=>window.direction(e.from.cell,e.to.cell),event),direction);
-      const frames=new Set(),accepted=!a.directions||a.directions.includes(direction);let standingObserved=false;
+      const frames=new Set(),accepted=!a.directions||a.directions.includes(direction);let standingObserved=false,samples=0;
       for(let n=0;n<first.expected.duration;n+=16){
         if(n){await p.clock.runFor(16);await delay(35);}
         if(await hero.count()!==1)continue;
@@ -435,20 +439,20 @@ try{
         if(!accepted){assert.notEqual(active,kind,'NE incompatible cast must stay hidden');if(!active&&await hero.getAttribute('viewBox')==='0 0 256 256'){assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m6.webp');if(!standingObserved&&shots)await p.screenshot({path:shots+'/m6-cast-NE-held-'+width+'.png'});standingObserved=true;}continue;}
         if(active!==kind)continue;
         const physical=Number(await hero.getAttribute('data-hero-action-row')),col=Number(await hero.getAttribute('data-hero-action-frame'));
-        assert.equal(physical,a.rows[direction]);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
+        assert.equal(physical,a.rows?.[direction]??direction);assert.equal(await hero.locator('image').getAttribute('href'),'/'+a.file);
         const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,physical*a.cell,a.cell,a.cell].join(' '));
         assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[physical][col][0]-a.standingFeet[direction][0])*256)<.001);
         assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[physical][col][1]-a.standingFeet[direction][1])*256)<.001);
         if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m6-'+kind+'-direction'+direction+'-frame'+col+'-'+width+'.png'});
-        frames.add(col);if(frames.size===4)break;
+        frames.add(col);samples++;if(samples>=4)break;
       }
-      if(accepted)assert.deepEqual([...frames],[0,1,2,3],'all verified m6 frames');else assert(standingObserved&&frames.size===0,'NE actual standing fallback');
+      if(accepted){assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,kind)],'fixed m6 contact pose');}else assert(standingObserved&&frames.size===0,'NE actual standing fallback');
       await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'m6 cue expires');
       const after=JSON.parse(first.state);if(after.delve?.encounter){assert.equal(await hero.getAttribute('data-hero-action'),null);assert.equal(await hero.locator('image').getAttribute('href'),'/sprites/frontier-quarter/m6.webp');}
       else{await tactical.waitFor({state:'detached'});assert.equal(await hero.count(),0,'ended battle restores exploration');}
       const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
       await p.evaluate(()=>window.restore());assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'exact m6 save reload');await p.clock.resume();
-      console.log('PASS m6 actual',kind,'facing',direction,'row',a.rows[direction],accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',route.path.length);
+      console.log('PASS m6 actual',kind,'facing',direction,'row',a.rows?.[direction]??direction,accepted?[...frames]:'standing fallback','state/save/SFX',prepared.seed,'route steps',route.path.length);
     }
   };
   if(process.env.M6_ONLY){assert.equal(portrait,'m6');await inspectRegistry();await m6Actions();assert.deepEqual(errors,[]);await p.close();continue;}
@@ -477,6 +481,14 @@ try{
   await inspectRegistry();
   await reset();
   const cast=await strike('Starlight','cast',!!catalog.cast,'cast');
+  if((portrait==='f4'||portrait==='m4')&&catalog.special){
+    await reset();await p.evaluate(()=>window.prepareSpecial());
+    await p.getByRole('button',{name:'Combat techniques',exact:true}).tap();
+    const special=await strike('Use · Falling dusk star','special',true,'special');
+    assert(special.events.some(e=>e.art==='cometfall'&&e.from.side==='hero'),'actual unlocked special event');
+    assert.deepEqual(special.frames,[contactColumn(catalog.special,'special')],'fixed special contact pose');
+    console.log('PASS real unlocked special, fixed contact pose',portrait,width,height,special.frames);
+  }
   if(portrait==='f1'){
     // Reproduce the actual ending path in a deterministic prepared battle:
     // two normal player commands on one natural encounter, not injected HP/cues.
@@ -494,7 +506,7 @@ try{
     assert(!weaken.battleEnded,'first real m5 hit leaves a surviving enemy');
     const victory=await strike('Strike','strike',true,'strike-complete',true);
     assert(victory.battleEnded,'second real m5 hit wins the encounter');
-    assert.deepEqual(victory.frames,[0,1,2,3],'m5 strike displays all four native frames');
+    assert.deepEqual(victory.frames,[contactColumn(catalog.strike,'strike')],'m5 strike displays fixed contact pose');
     console.log('PASS real m5 two-strike victory, complete strike frames and return to exploration',portrait,width,height,victory.frames);
   }
   if(portrait==='m5'&&catalog.cast){
@@ -503,7 +515,7 @@ try{
       for(let attempt=0;attempt<12&&!route;attempt++){
         await p.evaluate(([id,attempt])=>window.reset(true,false,id,attempt?'quarter-cast-fixture-'+attempt:undefined),[portrait,attempt]);
         const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();await tactical.waitFor();
-        await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.cast),'cast atlas decode');
+        await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),catalog.cast),'cast atlas decode');
         route=await p.evaluate(d=>window.findCastRoute(d),direction);
       }
       assert(route,'actual legal cast route '+direction);
@@ -515,7 +527,7 @@ try{
       await p.clock.pauseAt(new Date((await p.evaluate(()=>Date.now()))+5000));await p.evaluate(()=>{window.expected=null;window.sounds=[];});
       await tapFrozen(control);await until(()=>p.evaluate(()=>Boolean(window.expected)),'real cast input');
       const first=await p.evaluate(()=>window.proof()),castEvent=first.expected.events.find(e=>e.art==='arcane'&&e.from.side==='hero'&&e.to.side==='foe');assert(castEvent,'real cast event');assert.equal(await p.evaluate(e=>window.direction(e.from.cell,e.to.cell),castEvent),direction);
-      const frames=new Set();
+      const frames=new Set();let samples=0;
       for(let ms=0;ms<170;ms+=16){
         if(ms){await p.clock.runFor(16);await delay(35);}
         const art=await hero.getAttribute('data-hero-action');
@@ -524,19 +536,19 @@ try{
         const col=Number(await hero.getAttribute('data-hero-action-frame'));assert.equal(Number(await hero.getAttribute('data-hero-action-row')),row);
         const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
         assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[direction][0])*256)<.001);assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[direction][1])*256)<.001);
-        if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-cast-direction'+direction+'-frame'+col+'-'+width+'.png'});frames.add(col);
+        if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m5-cast-direction'+direction+'-frame'+col+'-'+width+'.png'});frames.add(col);samples++;
       }
-      assert(accepted?frames.size>=(direction===3?4:2):frames.size===0,'real cast frames in direction '+direction+': '+[...frames]);
+      if(accepted){assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'cast')],'real cast fixed contact pose');}else assert.equal(frames.size,0,'held cast stays hidden');
       await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'real cast cue expires');const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
       await p.clock.resume();console.log('PASS m5 real tactical cast',direction,'physical row',row,accepted?'native':'held fallback',[...frames],'state/save/SFX');
     }
   }
-  if((portrait==='m4'||portrait==='m5')&&catalog.evade){
+  if((portrait==='m4'||portrait==='m5'||portrait==='f4')&&catalog.evade){
     for(const wanted of portrait==='m5'?[[0],[1,2,3]]:[undefined]){
     await p.evaluate(id=>window.reset(true,false,id),portrait);
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
     const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.evade),'evade atlas native');
+    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),catalog.evade),'evade atlas native');
     const guard=p.getByRole('button',{name:'Guard and counter',exact:true});
     // Enemies may need to approach first. Each setup turn is a real UI input.
     if(wanted&&wanted[0]!==0){
@@ -554,7 +566,7 @@ try{
     await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(guard);
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'real guard input');
     const first=await p.evaluate(()=>window.proof());assert(first.expected.events.some(e=>e.outcome==='miss'&&e.to.side==='hero'&&e.from.side==='foe'),'real engine miss');
-    const frames=new Set();const a=catalog.evade;const accepted=a.directions===undefined||a.directions.includes(expectedRow);
+    const frames=new Set();let samples=0;const a=catalog.evade;const accepted=a.directions===undefined||a.directions.includes(expectedRow);
     if(wanted)assert(wanted.includes(expectedRow),'actual miss direction selected');
     for(let n=0;n<=first.expected.duration+32;n+=16){
       if(n){await p.clock.runFor(16);await delay(35);}
@@ -566,9 +578,9 @@ try{
       assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
       assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
       if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-evade-direction'+expectedRow+'-'+width+'-frame'+col+'.png'});
-      frames.add(col);if(frames.size>=(portrait==='m5'&&expectedRow===0?4:3))break;
+      frames.add(col);samples++;if(samples>=4)break;
     }
-    if(accepted)assert(frames.size>=(portrait==='m5'&&expectedRow===0?4:3),'real miss plays distinct native evade frames');else assert.equal(frames.size,0,'held direction never draws the atlas');
+    if(accepted){assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'evade')],'real miss retains native evade contact pose');}else assert.equal(frames.size,0,'held direction never draws the atlas');
     await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'miss cue expires');
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');
@@ -578,11 +590,11 @@ try{
   if(portrait==='m5'&&catalog.hurt)await m5Hurt();
   if(portrait==='m5'&&catalog.down)await m5Down();
   if(portrait==='m6')await m6Actions();
-  if(portrait==='m4'&&catalog.hurt){
-    await p.evaluate(()=>window.reset(true,false,'m4'));
+  if((portrait==='m4'||portrait==='f4')&&catalog.hurt){
+    await p.evaluate(id=>window.reset(true,false,id),portrait);
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
     const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.hurt),'hurt atlas native');
+    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),catalog.hurt),'hurt atlas native');
     const guard=p.getByRole('button',{name:'Strike',exact:true});
     // Enemies may need to approach first. Each setup turn is a real UI input.
     let prepared=null;
@@ -596,7 +608,7 @@ try{
     await p.evaluate(()=>{window.expected=null;window.sounds=[];});await tapFrozen(guard);
     await until(()=>p.evaluate(()=>Boolean(window.expected)),'real strike input');
     const first=await p.evaluate(()=>window.proof());assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp<0&&e.to.side==='hero'&&e.from.side==='foe'),'real engine nonlethal hit');
-    const frames=new Set();const a=catalog.hurt;
+    const frames=new Set();let samples=0;const a=catalog.hurt;
     for(let n=0;n<=first.expected.duration+32;n+=16){
       if(n){await p.clock.runFor(16);await delay(35);}
       if(await hero.getAttribute('data-hero-action')!=='hurt')continue;
@@ -605,20 +617,20 @@ try{
       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
       assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
       assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
-      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m4-hurt-'+width+'-frame'+col+'.png'});
-      frames.add(col);if(frames.size>=3)break;
+      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-hurt-'+width+'-frame'+col+'.png'});
+      frames.add(col);samples++;if(samples>=4)break;
     }
-    assert(frames.size>=3,'real hit plays distinct native hurt frames');
+    assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'hurt')],'real hit retains native hurt contact pose');
     await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'hurt cue expires');
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     assert.equal(await hero.getAttribute('data-hero-action'),null,'return to standing');
     await p.clock.resume();console.log('PASS real tactical hit hurt frames, state/save/SFX',portrait,width,height,[...frames],prepared.seed);
   }
-  if(portrait==='m4'&&catalog.down){
-    await p.evaluate(()=>window.reset(true,false,'m4'));
+  if((portrait==='m4'||portrait==='f4')&&catalog.down){
+    await p.evaluate(id=>window.reset(true,false,id),portrait);
     const confront=p.getByRole('button',{name:'Confront',exact:true});await confront.waitFor();await confront.tap();
     const tactical=p.locator('[data-quarter-combat="tactical"]');await tactical.waitFor();
-    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===1024&&h===1024),catalog.down),'down atlas native');
+    await until(()=>p.evaluate(a=>window.decodes.some(([path,w,h])=>path==='/'+a.file&&w===a.cell*a.frames.length&&h===a.cell*4),catalog.down),'down atlas native');
     const control=p.getByRole('button',{name:'Strike',exact:true});
     let prepared=null;
     for(let turn=0;turn<7&&!prepared;turn++){
@@ -633,7 +645,7 @@ try{
     const first=await p.evaluate(()=>window.proof()),after=JSON.parse(first.state);
     assert(first.expected.events.some(e=>e.outcome==='hit'&&e.hp===-1&&e.to.side==='hero'&&e.from.side==='foe'),'real engine lethal hit');
     assert.equal(after.defeats,prepared.defeats+1);assert.equal(after.hp,prepared.hp);assert.equal(after.delve,null);assert.equal(after.fallenAt,null);assert.equal(first.saved,first.state,'rescue already persisted');
-    const frames=new Set();const a=catalog.down;
+    const frames=new Set();let samples=0;const a=catalog.down;
     for(let n=0;n<first.expected.duration;n+=16){
       if(n){await p.clock.runFor(16);await delay(35);}
       if(await hero.count()!==1||await hero.getAttribute('data-hero-action')!=='down')continue;
@@ -642,13 +654,13 @@ try{
       const crop=hero.locator('svg');assert.equal(await crop.getAttribute('viewBox'),[col*a.cell,row*a.cell,a.cell,a.cell].join(' '));
       assert(Math.abs(Number(await crop.getAttribute('x'))+(a.feet[row][col][0]-a.standingFeet[row][0])*256)<.001);
       assert(Math.abs(Number(await crop.getAttribute('y'))+(a.feet[row][col][1]-a.standingFeet[row][1])*256)<.001);
-      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/m4-down-'+width+'-frame'+col+'.png'});
-      frames.add(col);if(frames.size===4)break;
+      if(!frames.has(col)&&shots)await p.screenshot({path:shots+'/'+portrait+'-down-'+width+'-frame'+col+'.png'});
+      frames.add(col);samples++;if(samples>=4)break;
     }
-    assert.deepEqual([...frames],[0,1,2,3],'real lethal hit plays every native down frame, including prone');
+    assert(samples>=2);assert.deepEqual([...frames],[contactColumn(a,'down')],'real lethal hit retains prone contact pose');
     await p.clock.runFor(first.expected.duration+300);await until(()=>p.evaluate(()=>!window.proof().cueActive),'down cue expires');
     await tactical.waitFor({state:'detached'});await p.locator('[data-city-field]').waitFor();assert.equal(await hero.count(),0,'actual town scene replaces the defeated dungeon');
-    if(shots)await p.screenshot({path:shots+'/m4-down-'+width+'-town-rescue.png'});
+    if(shots)await p.screenshot({path:shots+'/'+portrait+'-down-'+width+'-town-rescue.png'});
     const final=await p.evaluate(()=>window.proof());assert.equal(final.state,first.state);assert.equal(final.saved,first.saved);assert.deepEqual(final.sounds,first.expected.sounds);
     await p.evaluate(()=>window.restore());await p.locator('[data-city-field]').waitFor();assert.equal((await p.evaluate(()=>window.proof())).state,first.state,'restoring rescue save preserves actual state');
     await p.clock.resume();console.log('PASS real tactical lethal hit down frames and town rescue, state/save/SFX',portrait,width,height,[...frames],prepared.seed);

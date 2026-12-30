@@ -428,7 +428,10 @@ jobs:
           check_regression node scripts/test-frontier-hero-action-art.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-hero-native-combat.mjs"
-          check_regression node scripts/test-frontier-hero-native-combat.mjs
+          check_regression env REQUIRE_ALL_HERO_ACTIONS=1 node scripts/test-frontier-hero-native-combat.mjs
+          echo "::endgroup::"
+          echo "::group::all 195 single-pose source fixtures"
+          check_regression env SINGLE_ONLY=1 REQUIRE_ALL_SINGLE_POSES=1 node scripts/test-frontier-hero-source-fixture.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-tactics.mjs"
           check_regression node scripts/test-frontier-quarter-tactics.mjs

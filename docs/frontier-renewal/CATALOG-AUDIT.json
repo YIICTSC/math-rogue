@@ -38,43 +38,43 @@
   },
   "heroActionArtwork": {
     "heroChoices": 40,
-    "heroesWithAnyDedicatedAction": 9,
-    "heroesWithSixCoreActionsAllDirections": 6,
+    "heroesWithAnyDedicatedAction": 40,
+    "heroesWithSixCoreActionsAllDirections": 39,
     "heroesWithAllDeclaredActionsAllDirections": 0,
-    "physicalAtlases": 47,
-    "physicalDirectionalCells": 752,
-    "registeredDirectionalFrameCells": 740,
-    "heldDirectionalFrameCells": 12,
-    "registeredActionDirections": 185,
+    "physicalAtlases": 240,
+    "physicalDirectionalCells": 1500,
+    "registeredDirectionalFrameCells": 1496,
+    "heldDirectionalFrameCells": 4,
+    "registeredActionDirections": 959,
     "declaredActionTypes": 8,
     "byAction": {
       "strike": {
-        "atlases": 9,
-        "availableDirections": 36
+        "atlases": 40,
+        "availableDirections": 160
       },
       "cast": {
-        "atlases": 8,
-        "availableDirections": 31
+        "atlases": 40,
+        "availableDirections": 159
       },
       "special": {
-        "atlases": 6,
-        "availableDirections": 24
+        "atlases": 40,
+        "availableDirections": 160
       },
       "guard": {
         "atlases": 0,
         "availableDirections": 0
       },
       "evade": {
-        "atlases": 8,
-        "availableDirections": 32
+        "atlases": 40,
+        "availableDirections": 160
       },
       "hurt": {
-        "atlases": 8,
-        "availableDirections": 31
+        "atlases": 40,
+        "availableDirections": 160
       },
       "down": {
-        "atlases": 8,
-        "availableDirections": 31
+        "atlases": 40,
+        "availableDirections": 160
       },
       "move": {
         "atlases": 0,

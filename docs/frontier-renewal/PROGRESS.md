@@ -959,3 +959,12 @@ f15bbfe7。6地域の実フィールドに地域に合う既存のベンチ・�
 
 ### 12/30 11時台：新制作原画を正式受入まで保護
 指定Workで1ポーズ×4方向の新素材を追加後、main817b1a2bの登録ソースは構文不正（Pages guardが正しく停止）になった。原画197新規＋2既存変更の全199 Git blobを失わず docs/frontier-renewal/work-intake/20261230-singlepose/ に保管、元登録・配信manifest・生成版・明細も保存。main534ad5beでは公開用登録と既存素材をユーザーの1ポーズ仕様775a07aに整合した状態へ非強制で復元した。両コミット比較でゲーム・public側の差分0、原画は消していない。新規受入の各透過・実方向・接地・実戦を順に検証し、公開判定を混同しない。元作業の制作メモは work-docs.txt に同一blobで保存した。
+
+## 第八十四・八十六・八十七弾：1ポーズ仕様と原画復旧・新単列
+- ユーザーWork指示の各動作1フレーム。旧4列原画を保存し、6戦闘動作の代表姿勢はcue中固定、単列は0、guard/moveは従来タイミング。欠損配列を拒否し方向mask/crop/接地/状態/音/保存/立ち絵復帰・旧OFF/OS/404を保護。旧47物理752/740/12の75,200判定と欠損282拒否、4実fixture・旧9自然戦闘全合格。
+- 旧破損3元PNGをLibraryから完全救出・可逆変換、元f4復旧原画を保全し新f4/5/6単列6動作18/72全原画を登録、m4復旧cast/special2点を実採用。新F4/m4自然実戦各6動作/勝利・救済、F4～F6全72方向の実browser native画像と時間固定・接地/終了一致。全67atlas856物理/844有効/12保留・265表示方向、12主人公専用・10人基本6動作完全。Android28371→28391の20行追加、他pack/行不変・生成TS版同期。専用 SINGLE-POSE-ACTION-INTAKE.md。
+
+## 第八十九〜九十二弾：全40主人公の戦闘素材統合
+- Work制作199原画のうち195単列アトラス（780方向）を実採用。m4魔法・大技は救出済4列原画、m5魔法は透明縁品質の良い旧原画、m6魔法は旧3方向を保持。残るm6 NEは立ち絵fallbackで未完成を明示。
+- 全40人×6動作=240アトラス、1500物理セル、1496有効セル、959/960固定表示方向。新780方向は実ブラウザdecode・SHA・方向切出し・接地・同cue固定・終了復帰全合格。39人は全方向完備。ガード・移動は別の既存表現を維持。差替前原画もarchiveおよびGit履歴に保存。正式CI・公開は未確認。
+- 再現: node scripts/audit-frontier-hero-action-art.mjs; SINGLE_ONLY=1 REQUIRE_ALL_SINGLE_POSES=1 node scripts/test-frontier-hero-source-fixture.mjs; REQUIRE_ALL_HERO_ACTIONS=1 node scripts/test-frontier-hero-native-combat.mjs。Android packはhero-actions配下のみ更新。

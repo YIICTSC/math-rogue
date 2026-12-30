@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const {outputFiles}=await build({entryPoints:['src/mini-games/school-trpg/adventure/heroActionArt.ts'],bundle:true,write:false,format:'esm'});
 const {HERO_ACTIONS,HERO_ACTION_ATLASES,validHeroActionAtlas,heroActionDirectionAvailable,heroActionPhysicalRow}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
 const root='public/sprites/frontier-quarter/hero-actions';
-const files=new Set();let frames=0,accepted=0;
+const files=new Set();let frames=0,accepted=0,visiblePoses=0;
 for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
  assert(Object.keys(actions).length,portrait+' empty registration');
  for(const [action,atlas] of Object.entries(actions)){
@@ -19,6 +19,7 @@ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
   const source=sharp(data),meta=await source.metadata(),decoded=await source.ensureAlpha().raw().toBuffer({resolveWithObject:true});
   assert.equal(meta.format,'webp');assert(meta.hasAlpha,path+' must retain original alpha');
   const n=atlas.frames.length,c=atlas.cell,w=n*c;
+  visiblePoses+=(atlas.directions?.length??4)*(['strike','cast','special','evade','hurt','down'].includes(action)?1:n);
   assert.equal(meta.width,w);assert.equal(meta.height,4*c);
   for(let row=0;row<4;row++)for(let col=0;col<n;col++){
    let count=0,left=c,right=-1,top=c,bottom=-1,maxEdge=0;
@@ -39,4 +40,4 @@ for(const [portrait,actions] of Object.entries(HERO_ACTION_ATLASES)){
 }
 function walk(dir){return existsSync(dir)?readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]):[];}
 for(const path of walk(root))assert(files.has(path),path+' requires audited registry entry before production delivery');
-console.log('Frontier hero action artwork: '+files.size+' physical atlases, '+frames+' physical directional cells, '+accepted+' registered directional frames, '+(frames-accepted)+' held directional frames; fallback is not completed artwork.');
+console.log('Frontier hero action artwork: '+files.size+' physical atlases, '+frames+' physical directional cells, '+accepted+' registered directional frames, '+(frames-accepted)+' held directional frames; '+visiblePoses+' registered runtime directional poses (physical image audit retains every original cell); fallback is not completed artwork.');
