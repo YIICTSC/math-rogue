@@ -1,0 +1,31 @@
+name: Frontier 24 permanent resident art candidate
+on:
+  push:
+    branches: [codex/frontier-residents-24-20261230-proof]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=5120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run audit:english:gate
+      - run: pnpm run build
+      - run: node scripts/frontier-webp.mjs
+      - run: SHOTS=artifacts/frontier-residents node scripts/test-frontier-market-guest-art.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontier-residents
+          path: artifacts/frontier-residents
