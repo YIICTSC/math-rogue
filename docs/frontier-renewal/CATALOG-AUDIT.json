@@ -31,10 +31,10 @@
     "directionalCells": 128
   },
   "individualResidentArtwork": {
-    "residentIds": 6,
-    "distinctWebpFiles": 6,
-    "distinctDeclaredSourceHashes": 6,
-    "directionalCells": 24
+    "residentIds": 12,
+    "distinctWebpFiles": 12,
+    "distinctDeclaredSourceHashes": 12,
+    "directionalCells": 48
   },
   "heroActionArtwork": {
     "heroChoices": 40,

@@ -219,6 +219,216 @@ export const INDIVIDUAL_RESIDENT_ART:readonly IndividualResidentArt[]=
         89.0625
       ]
     ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/market-guest/0",
+    "role": "broker",
+    "origin": "ember",
+    "file": "alpine-market-guest-0-v1",
+    "sha256": "181d8b028f57a2f3b714026f80872c62f599fa2646734e51f3e582e73d428df7",
+    "sourceSHA256": "61eae257bea5ccbe6708bca55c80e9f98f0768362655dbee5ca3c2443f1abaaa",
+    "archive": "Frontier_Alpine_guests_3.zip",
+    "original": "exec-52299123-3e82-456b-9cb7-fdac137bd4ab.png",
+    "profile": [
+      "harbor trader",
+      "elder",
+      "star ears",
+      "ember"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.1641,
+        89.0625
+      ],
+      [
+        56.25,
+        89.0625
+      ],
+      [
+        43.3594,
+        89.0625
+      ],
+      [
+        57.0313,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/market-guest/1",
+    "role": "smith",
+    "origin": "sky",
+    "file": "alpine-market-guest-1-v1",
+    "sha256": "b32da66d492d4b90d72115c2ff08bdd984564bacf499af73fcecac8f76bc9d6b",
+    "sourceSHA256": "1bbc7fd29cea1fdf1dc82ea8b765fcbbf5e7ab2918347326eccb3020a414367e",
+    "archive": "Frontier_Alpine_guests_3.zip",
+    "original": "exec-9014bc77-07ba-4fb9-b0a6-46f2028bbc8a.png",
+    "profile": [
+      "traveling repairer",
+      "elder",
+      "human",
+      "sky"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.9453,
+        89.0625
+      ],
+      [
+        55.6641,
+        89.0625
+      ],
+      [
+        42.1875,
+        89.0625
+      ],
+      [
+        58.0078,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/market-guest/2",
+    "role": "keeper",
+    "origin": "academy",
+    "file": "alpine-market-guest-2-v1",
+    "sha256": "9e08ebe5380f6695779c1fc7654ee3d43ab9ec94b6ca973e275451a5c44d0dfc",
+    "sourceSHA256": "e89079a32f95fc71029d13479b652316d4c776116c8ee251b8bb29d6db81222f",
+    "archive": "Frontier_Alpine_guests_3.zip",
+    "original": "exec-eb4b859d-0b35-4d00-b68f-a1c9eca76970.png",
+    "profile": [
+      "peddler",
+      "elder",
+      "star ears",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        48.0469,
+        89.0625
+      ],
+      [
+        52.1484,
+        89.0625
+      ],
+      [
+        41.6016,
+        89.0625
+      ],
+      [
+        57.4219,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/market-guest/0",
+    "role": "host",
+    "origin": "alpine",
+    "file": "coast-market-guest-0-v1",
+    "sha256": "6489559a9e44c72c99e415235694afc69ef3c6ee479ada804e0a6258f0107696",
+    "sourceSHA256": "14a09cfcb7dffc28544109c526bb5ef23b60ab3828e55ebb9dd16861643d4fdb",
+    "archive": "Frontier_Coast_guests_3.zip",
+    "original": "exec-3f7cbc07-8a06-4546-b36e-4cee26d8162c.png",
+    "profile": [
+      "spice seller",
+      "adult",
+      "star ears",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.5313,
+        89.0625
+      ],
+      [
+        55.2734,
+        89.0625
+      ],
+      [
+        42.7734,
+        89.0625
+      ],
+      [
+        56.8359,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/market-guest/1",
+    "role": "broker",
+    "origin": "ember",
+    "file": "coast-market-guest-1-v1",
+    "sha256": "894131f998b3760bd7da58609870fc7c3121736c030f26ff3c00977b7a65693a",
+    "sourceSHA256": "606b3b0278d3451929ff1a7d015bcff8e0b0491d2cfdf6abda9eed4bda5653a5",
+    "archive": "Frontier_Coast_guests_3.zip",
+    "original": "exec-4b1db2e5-19fd-497e-a4bf-c7bd9c5e78ac.png",
+    "profile": [
+      "harbor trader",
+      "adult",
+      "lantern horns",
+      "ember"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.5547,
+        89.0625
+      ],
+      [
+        56.0547,
+        89.0625
+      ],
+      [
+        43.1641,
+        89.0625
+      ],
+      [
+        56.6406,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/market-guest/2",
+    "role": "reader",
+    "origin": "sky",
+    "file": "coast-market-guest-2-v1",
+    "sha256": "8feb56551a349ecd4f1d818659efebad8efdfb8983378002434c33618a9faa3a",
+    "sourceSHA256": "6db8a57d041f4f4f46fe48b8968718c18a7c77e3f35a5409e91b807af27ff90d",
+    "archive": "Frontier_Coast_guests_3.zip",
+    "original": "exec-0b68ff60-3471-4539-bb5a-ee1d56fe2f8e.png",
+    "profile": [
+      "cartographer",
+      "adult",
+      "human",
+      "sky"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.9219,
+        89.0625
+      ],
+      [
+        52.1484,
+        89.0625
+      ],
+      [
+        45.3125,
+        89.0625
+      ],
+      [
+        56.0547,
+        89.0625
+      ]
+    ]
   }
 ];
 

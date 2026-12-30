@@ -89,7 +89,7 @@ window.reset();
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const shots=process.env.SHOTS;if(shots)mkdirSync(shots,{recursive:true});
 try{
- for(const [width,height,x,y,language,slot] of [[390,844,0,0,0,0],[844,390,0,0,2,1],[568,320,0,0,1,2],[1200,850,-1,0,0,0],[390,844,-1,0,1,1],[844,390,-1,0,2,2],[568,320,1,0,0,0]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
+ for(const [width,height,x,y,language,slot] of [[390,844,0,0,0,0],[844,390,0,0,2,1],[568,320,0,0,1,2],[1200,850,-1,0,0,0],[390,844,-1,0,1,1],[844,390,-1,0,2,2],[568,320,1,0,0,0],[390,844,1,0,1,1],[1200,850,1,0,2,2],[390,844,0,-1,0,0],[844,390,0,-1,2,1],[568,320,0,-1,1,2]].filter(([w])=>!process.env.WIDTH||Number(process.env.WIDTH)===w)){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'}),errors=[];
   p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
