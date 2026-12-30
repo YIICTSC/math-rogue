@@ -13,7 +13,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {startOneBlock,oneBlockTransition as step,validOneBlock,CORE,saveOneBlock,loadOneBlock,neighbors,near,frontierCells,walkRoute,islandDay,residentRoutine,migrateOneBlock,BAKERY_LICENSE,BAKERY_ORDERS,bakeryConditions,bakerySoldToday,canBuildOven,residentBakeryOven,bakeryStaffedToday,mealGuests,mealPrepaid,mealServedToday,canBuildCanteen,FIXTURE_COST,canBuildCeramics,provisionCapacity,ceramicSoldToday,ceramicStartedToday,stockLimit as stockLimitForTest,innRegions,freightHours,freightPactCompleted,innHosts,kitchenPlanAvailable,kitchenReserve} from '${dir}/oneBlockState';
-import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
+import {TRAVEL_REGIONS,TRAVEL_ROUTES,LANDING,TICKET_RECIPES,expeditionSupplyPlan,SUPPLY_PRIORITIES,expeditionMove,expeditionCollect,remainingWindow,expeditionNodes,returnDistance,tripCargo,routeBetween,expeditionOpen} from '${dir}/oneBlockExpedition';
 import {edgeAt,edgeKey,roomForBed,hasHome,connectedArchitecture,islandNear} from '${dir}/oneBlockArchitecture';
 import {marketKey,regionalOffer,residentRequest,requestKey} from '${dir}/oneBlockMarket';
 import {DEFENSE_REWARD,defenseDistance} from '${dir}/oneBlockDefense';
@@ -448,6 +448,58 @@ window.prepareBuild=(region='grove',orchardMode=false,nurseryMode=false,contract
  const ordinary=startAdventure({...defaultCharacter(),name:'通常の冒険'},'normal-inn');assert(saveAdventure(ordinary,null)==='saved','ordinary setup');
  return {studio:inn.cell,kitchen:site(ui,'canteen')};
 };
+window.prepareSupply=()=>{
+ window.prepareBuild('grove',false,false,false,false,true);
+ let s=loadOneBlock();
+ s=walkRoute(s,site(s,'skyshop'),true)?.length?go(s,{type:'approach',cell:site(s,'skyshop')}):s;
+ while(s.tickets<10)s=go(s,{type:'ticket',material:'wood'});
+ if(!s.energy)s=go(s,{type:'rest'});
+ s=walkRoute(s,site(s,'dock'),true)?.length?go(s,{type:'approach',cell:site(s,'dock')}):s;
+ const old=loadOneBlock();assert(saveOneBlock(s,old.revision)==='saved','legal supply preparation');
+ assert(step(s,{type:'depart',region:'grove',priority:'bad'})===s,'reject invalid priority');
+ const awayTile=Object.keys(s.tiles).find(c=>!s.tiles[c].fixture&&c!==s.player&&!islandNear(s,c,site(s,'dock'))&&walkRoute(s,c)?.length);
+ assert(awayTile,'reachable remote tile');const away=go(s,{type:'walk',cell:awayTile});
+ assert(step(away,{type:'depart',region:'grove',priority:'wood'})===away,'cannot depart remotely');
+ const check=go(s,{type:'depart',region:'grove',priority:'wood'}),legacy=structuredClone(check);delete legacy.activeTrip.priority;
+ assert(validOneBlock(legacy),'legacy active trip without plan');
+ assert(step(check,{type:'depart',region:'coast',priority:'grain'})===check,'no duplicate trip or destination swapping');
+ const route=expeditionSupplyPlan('grove',check.tripSerial,'wood',stockLimitForTest(check)-check.stock.wood,check.activeTrip),reached=go(check,{type:'expedition-move',cell:route.cells[0]});
+ assert(step(reached,{type:'expedition-return'})===reached,'must return to landing');
+ const collected=go(reached,{type:'expedition-collect'});assert(step(collected,{type:'expedition-collect'})===collected,'no duplicate harvest');
+ assert(JSON.stringify(collected.stock)===JSON.stringify(check.stock),'no early delivery');const bad=structuredClone(check);bad.activeTrip.priority='bad';assert(!validOneBlock(bad),'invalid saved priority rejected');
+ let cases=0;
+ for(const region of TRAVEL_REGIONS)for(const priority of SUPPLY_PRIORITIES)for(let serial=1;serial<=16;serial++)for(const space of [0,2,99]){
+   const forecast=expeditionSupplyPlan(region,serial,priority,space);
+   assert(forecast.hours<=TRAVEL_ROUTES[region].budget&&forecast.gain<=space,'forecast bounded');
+   let here=LANDING,hours=0;const found=[];
+   for(const c of forecast.cells){const route=routeBetween(region,here,c);assert(route!==null&&!found.includes(c),'valid route');hours+=route.length+2;here=c;found.push(c)}
+   hours+=returnDistance(region,here);
+   assert(hours===forecast.hours&&forecast.gain===Math.min(space,tripCargo(region,serial,found)[priority]??0),'forecast counts actual cargo/timing');
+   // Independent enumeration of all possible visit permutations, including
+   // other materials; only physically returnable routes enter the comparison.
+   const cells=expeditionNodes(region,serial).map(n=>n.cell);let max=0,min=0;
+   const checkRoutes=(at,seen,used)=>{const total=used+returnDistance(region,at);if(total>TRAVEL_ROUTES[region].budget)return;
+     const gain=Math.min(space,tripCargo(region,serial,seen)[priority]??0);
+     if(gain>max||(gain===max&&total<min)){max=gain;min=total;}
+     for(const c of cells.filter(c=>!seen.includes(c))){const path=routeBetween(region,at,c);if(path)checkRoutes(c,[...seen,c],used+path.length+2);}
+   };
+   checkRoutes(LANDING,[],0);
+   assert(max===forecast.gain&&min===forecast.hours,'maximal safe cargo with shortest return route');
+   // Simulate a different first gathering choice, then replan without
+   // rewriting the elapsed time or assuming cargo has already reached stock.
+   const alternate=cells.find(c=>c!==found[0])??cells[0];
+   const flight={serial,region,returnCell:'0,0',cell:LANDING,facing:0,spent:0,collected:[],startedAt:8,priority};
+   const moved=expeditionMove(flight,alternate),gathered=moved&&expeditionCollect(moved);
+   assert(gathered,'alternate physically returnable');
+   const next=expeditionSupplyPlan(region,serial,priority,space,gathered);
+   let n=gathered;
+   for(const c of next.cells){assert(!n.collected.includes(c),'no re-collection');n=expeditionMove(n,c);assert(n,'replan reachable');n=expeditionCollect(n);assert(n,'replan collection valid');}
+   assert(next.hours===n.spent-gathered.spent+returnDistance(region,n.cell)&&next.hours<=remainingWindow(gathered),'replanned window includes safe return');
+   assert(next.gain===Math.min(space,tripCargo(region,serial,n.collected)[priority]??0),'replanned cargo exact');
+   cases++;
+ }
+ return {cases, dock:site(s,'dock')};
+};
 window.mount=(languageMode='JAPANESE')=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={languageMode} onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const js=outputFiles.find(x=>x.path.endsWith('.js')).text,css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
@@ -479,7 +531,7 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const interregional=process.env.ISLAND_INTERREGIONAL==='1',economyMode=process.env.ISLAND_ECONOMY==='1'||interregional,pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact,economy})=>window.prepareBuild(r,o,n,c,pact,economy),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode,economy:economyMode});
+  const supplyMode=process.env.SUPPLY_ROUTE==='1';const region=width===390?'coast':width===844?'alpine':'grove';const interregional=process.env.ISLAND_INTERREGIONAL==='1',economyMode=process.env.ISLAND_ECONOMY==='1'||interregional,pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock,cases}=supplyMode?await p.evaluate(()=>window.prepareSupply()):await p.evaluate(({r,o,n,c,pact,economy})=>window.prepareBuild(r,o,n,c,pact,economy),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode,economy:economyMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
@@ -524,6 +576,66 @@ try{
     await p.waitForFunction(()=>document.querySelector('[data-ob-camera=fit]')?.getAttribute('aria-pressed')==='true');
   }
   await click('[data-ob-entry]');await p.locator('[data-one-block]').waitFor();
+  if(supplyMode){
+   assert.equal(cases,432);console.log('PASS independent supply forecasts',cases);
+   const choose=await saved(p);assert(choose.canteen&&choose.inn,'live facility stock reserve');
+   const capture=async(name)=>{if(shotDir){const panel=name.endsWith('-plan')?'[data-ob-supply-planner]':name.endsWith('-active')?'[data-ob-supply-active]':null;if(panel)await p.locator(panel).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));await p.evaluate(()=>Promise.all([...document.querySelectorAll('[data-one-block] image,[data-one-block] img')].map(node=>{const i=new Image();i.src=node instanceof SVGImageElement?node.href.baseVal:node.src;return i.decode();})));await p.screenshot({path:shotDir+'/supply-'+width+'-'+name+'.jpg',type:'jpeg',quality:86});}};
+   const perform=async selector=>{const pre=await saved(p);await click(selector);await p.waitForFunction(({key,rev})=>JSON.parse(localStorage.getItem(key)).revision>rev,{key:KEY,rev:pre.revision});return await saved(p);};
+   for(const [region,priority] of [['grove','wood'],['coast','grain']]){
+    if((await saved(p)).energy<1)await perform('[data-ob-action=rest]');const initial=await saved(p);
+    await click('[data-ob-tab=actions]');await click('[data-ob-supply-priority='+priority+']');
+    assert.deepEqual(await saved(p),initial,'planning does not spend or advance');
+    assert(await p.locator('[data-ob-supply-reserve]').isVisible(),'pantry reserve');
+    assert(await p.locator('[data-ob-supply-planner]').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'supply panel no horizontal overflow');
+    assert.equal(await p.locator('[data-ob-supply-route]').count(),3,'three route comparisons');
+    const forecast=p.locator('[data-ob-supply-route='+region+']');
+    const gain=Number(await forecast.getAttribute('data-ob-supply-gain')),hours=Number(await forecast.getAttribute('data-ob-supply-hours'));
+    assert(gain>0,'positive achievable cargo');await click('[data-ob-supply-route='+region+']');
+    await capture(region+'-plan');
+    const fare=Number((await p.locator('[data-ob-depart]').innerText()).match(/\d+/)?.[0]);const before=await saved(p), departed=await perform('[data-ob-depart]');assert.equal(departed.tickets,before.tickets-fare);
+    assert.equal(departed.activeTrip.priority,priority);assert.equal(departed.activeTrip.region,region);assert.equal(departed.time,before.time+2);assert.equal(departed.energy,before.energy-1);
+    assert.deepEqual(departed.stock,before.stock);
+    const mark=p.locator('[data-ob-supply-active='+priority+']');assert(await mark.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'active plan no horizontal overflow');assert.equal(Number(await mark.getAttribute('data-ob-supply-gain')),gain);
+    let visits=0;
+    while(await p.locator('[data-ob-supply-next]').count()){
+     assert(visits++<4,'bounded supply stops');
+     const c=Number(await p.locator('[data-ob-supply-next]').getAttribute('data-ob-supply-next'));
+     await click('[data-ob-supply-next]');
+     if((await saved(p)).activeTrip.cell!==c)await perform('[data-ob-trip-walk]');
+     assert.equal((await saved(p)).activeTrip.cell,c);
+     assert(await p.locator('[data-ob-trip-gather]').isEnabled());const after=await perform('[data-ob-trip-gather]');
+     assert.deepEqual(after.stock,before.stock);assert(await p.locator('[data-ob-trip-gather]').isDisabled());
+     if(visits===1){await capture(region+'-active');const mid=await saved(p);const back=p.locator('[data-one-block] [data-gamepad-back]');await back.click();await p.locator('[data-ob-entry]').waitFor();await click('[data-ob-entry]');await p.locator('[data-ob-supply-active]').waitFor();assert.deepEqual(await saved(p),mid);}
+    }
+    if((await saved(p)).activeTrip.cell!==12)await perform('[data-ob-trip-home]');
+    const returned=await perform('[data-ob-trip-return]');assert.equal(returned.activeTrip,null);assert.equal(returned.player,before.player);assert.equal(returned.receipts.at(-1).delivered[priority],gain);assert.equal(returned.stock[priority],before.stock[priority]+gain);assert.equal(returned.time,before.time+2+hours+1);assert.deepEqual(returned.provisions,before.provisions);
+    await reenterIsland();assert.deepEqual(await saved(p),returned);
+    console.log('PASS supply route actual travel',width,height,locale,region,priority,gain,hours,visits);
+   }
+   // Actually replenish the shared pantry after serving three residents/
+   // player portions. Stock from the two excursions remains in the same
+   // conserved ledger (not provenance-tagged).
+   const selectFacility=async kind=>{
+     const before=await saved(p),cell=Object.entries(before.tiles).find(([,t])=>t.fixture===kind)[0];
+     const tile=p.locator('[data-ob-select="'+cell+'"]');
+     if(await tile.getAttribute('aria-pressed')!=='true'){
+       const hit=await tile.evaluate(el=>{const r=el.getBoundingClientRect();
+         for(const [u,v] of [[.5,.5],[.5,.25],[.5,.75],[.25,.5],[.75,.5],[.38,.38],[.62,.62],[.38,.62],[.62,.38]]){const x=r.left+u*r.width,y=r.top+v*r.height;if(document.elementFromPoint(x,y)===el)return {x,y};}return null;});
+       assert(hit,'exposed facility tile');if(width===1200)await p.mouse.click(hit.x,hit.y);else await p.touchscreen.tap(hit.x,hit.y);
+       await p.waitForFunction(c=>document.querySelector('[data-ob-select="'+c+'"]')?.getAttribute('aria-pressed')==='true',cell);
+     }
+     if(await p.locator('[data-ob-action=approach]').count())await perform('[data-ob-action=approach]');
+   };
+   await selectFacility('canteen');
+   for(let n=0;n<15&&!await p.locator('[data-ob-action=community-meal]').isEnabled();n++)await perform('[data-ob-action=rest]');
+   const beforeMeal=await saved(p),supper=await perform('[data-ob-action=community-meal]');
+   assert.equal(supper.provisions.stored,beforeMeal.provisions.stored-3);assert.equal(supper.canteen.meals,beforeMeal.canteen.meals+1);
+   await selectFacility('oven');const beforeBake=await saved(p),baked=await perform('[data-ob-action=bake-provisions]');
+   assert.equal(baked.provisions.stored,beforeBake.provisions.stored+3);assert.equal(baked.stock.wood,beforeBake.stock.wood-1);assert.equal(baked.stock.grain,beforeBake.stock.grain-2);assert.equal(baked.time,beforeBake.time+2);
+   await capture('pantry-baked');await reenterIsland();assert.deepEqual(await saved(p),baked);
+   console.log('PASS supply to actual supper and bake',width,height,locale,supper.provisions.stored,baked.provisions.stored,baked.stock.wood,baked.stock.grain);
+   assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);assert.deepEqual(errors,[]);await p.close();continue;
+  }
   if(economyMode){
    const evidence=async(name,page)=>{if(shotDir||process.env.GITHUB_ACTIONS==='true')await shot(name,page);};
    const dayOf=s=>Math.floor(s.time/24)+1;

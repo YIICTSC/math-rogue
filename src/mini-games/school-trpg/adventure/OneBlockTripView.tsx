@@ -5,8 +5,8 @@ import { assetUrl } from '../../../utils/assetPaths';
 import { trails } from './trails';
 import { useIslandCamera } from './useIslandCamera';
 import type { Local } from './ui';
-import { MATERIALS,MATERIAL_NAMES,nearFixture,type OneBlock,type IslandAction,type Stock,type Material } from './oneBlockState';
-import { LANDING,TRAVEL_REGIONS,TRAVEL_ROUTES,TICKET_RECIPES,expeditionOpen,routeBetween,expeditionNodes,remainingWindow,returnDistance,tripCargo,destinationNeighbors,type TravelRegion,type ExpeditionNode,type TicketMaterial } from './oneBlockExpedition';
+import { MATERIALS,MATERIAL_NAMES,nearFixture,stockLimit,kitchenReserve,type OneBlock,type IslandAction,type Stock,type Material } from './oneBlockState';
+import { LANDING,TRAVEL_REGIONS,TRAVEL_ROUTES,SUPPLY_PRIORITIES,expeditionSupplyPlan,type SupplyPriority,TICKET_RECIPES,expeditionOpen,routeBetween,expeditionNodes,remainingWindow,returnDistance,tripCargo,destinationNeighbors,type TravelRegion,type ExpeditionNode,type TicketMaterial } from './oneBlockExpedition';
 
 import {surveyMask,surveyCount,surveyDone,travelTicketCost} from './oneBlockSurvey';
 
@@ -39,6 +39,8 @@ function NodeArt({node,here}:{node:ExpeditionNode;here:boolean}){
 }
 export function TravelDesk({s,t,act,allowed}:Shared){
  const [region,setRegion]=useState<TravelRegion>('grove');
+ const [priority,setPriority]=useState<SupplyPriority>();
+ const reserve=kitchenReserve(s),stored=s.provisions?.stored??0,batches=Math.ceil(Math.max(0,reserve-stored)/3);
  const workshop=Object.entries(s.tiles).find(([,tile])=>tile.fixture==='skyshop')?.[0];
  const dock=Object.entries(s.tiles).find(([,tile])=>tile.fixture==='dock')?.[0];
  const latest=s.receipts.at(-1);
@@ -54,13 +56,22 @@ export function TravelDesk({s,t,act,allowed}:Shared){
     <div className="ob-route-list">{TRAVEL_REGIONS.map(key=><button type="button" key={key} data-ob-region={key} aria-pressed={region===key} onClick={()=>setRegion(key)}>
       <span><b>{t(TRAVEL_ROUTES[key].name)}</b><small>{t(TRAVEL_ROUTES[key].hint)}</small></span><strong><Ticket size={15}/>{travelTicketCost(s,key)}</strong>
     </button>)}</div>
+    <section className="ob-task" data-ob-supply-planner>
+     <h3>{t(['補給の航路計画','Supply route planning','ほきゅうの こうろ けいかく'])}</h3>
+     {reserve>0&&<small data-ob-supply-reserve>{t(['夕食・宿の保存食目安（所持/目標）','Supper & inn provisions (have/target)','ゆうごはん・やどの ほぞんしょく'])} {stored}/{reserve} · {t(['自分で焼く場合に必要な穀物・木材','Grain & wood needed for manual baking','じぶんで やく こくもつ・もくざい'])} {batches*2}/{batches} · {t(['所持','Have','もっている'])} {s.stock.grain}/{s.stock.wood}</small>}
+     <small>{t(['補給する資材を選び、帰路を含む最大回収見込みを比べよう。往路2時間・乗船1時間は別。','Choose a supply to compare the most you can safely bring back. The outbound flight (2h) and boarding (1h) are additional.','ほきゅうする ざいりょうを えらび、かえる までの みこみを くらべよう。いき2じかん・のる1じかんは べつ。'])}</small>
+     <div className="ob-ticket-recipes">{SUPPLY_PRIORITIES.map(k=><button type="button" key={k} data-ob-supply-priority={k} aria-pressed={priority===k} onClick={()=>setPriority(k)}>{t(MATERIAL_NAMES[k])}</button>)}</div>
+     {priority&&<><small>{t(['保管できる残り','Free storage','ほかんの あき'])} {stockLimit(s)-s.stock[priority]} · {t(['選ぶと行き先を変更','Choose to change destination','えらぶと いきさきを かえる'])}</small>
+      <div className="ob-supply-routes">{TRAVEL_REGIONS.map(r=>{const plan=expeditionSupplyPlan(r,s.tripSerial+1,priority,stockLimit(s)-s.stock[priority]);return <button type="button" data-ob-supply-route={r} data-ob-supply-gain={plan.gain} data-ob-supply-hours={plan.hours} key={r} aria-pressed={region===r} onClick={()=>setRegion(r)}>{t(TRAVEL_ROUTES[r].name)} · +{plan.gain} · {plan.hours}h {t(['（帰路込）','(walk back included)','（かえりも）'])} · {travelTicketCost(s,r)} {t(['枚','tickets','まい'])}</button>})}</div>
+      <button type="button" data-ob-supply-clear onClick={()=>setPriority(undefined)}>{t(['計画なしで出発する','Travel without a plan','けいかくなしで しゅっぱつ'])}</button></>}
+    </section>
     <section className="ob-survey-card" data-ob-survey={region}><h3>{t(['航路の調査手帳','Route survey journal','こうろの ちょうさてちょう'])} · {surveyCount(surveyMask(s,region))}/{TRAVEL_ROUTES[region].nodes.length}</h3><small>{t(['資材の組み合わせ4種類を回収して帰島すると、以降この地域の必要な航路券が1枚減ります。','Recover all four distinct resource mixtures and return home to reduce this region’s ticket cost by one.','4しゅるいの ざいりょうを とって しまに もどると、けんが1まい すくなくなる。'])}</small>
      {TRAVEL_ROUTES[region].nodes.map((node,i)=><div data-ob-survey-slot={i} data-ob-registered={!!(surveyMask(s,region)&(1<<i))} key={i}><span>{materialCopy(node.goods,t)}</span><b>{surveyMask(s,region)&(1<<i)?t(['調査済み','Recorded','ちょうさずみ']):t(['未調査','Unrecorded','まだ'])}</b></div>)}
      {surveyDone(s,region)&&<strong>{t(['航路調査完了！ 必要な券 −1','Route surveyed! Ticket cost −1','ちょうさ かんりょう！けん −1'])}</strong>}
     </section>
     {!nearFixture(s,'dock')&&<button type="button" data-ob-travel-near="dock" disabled={!allowed({type:'approach',cell:dock})} onClick={()=>act({type:'approach',cell:dock})}>{t(['桟橋へ移動','Go to landing pier','さんばしへ いどう'])}</button>}
     <small>{t(['券と体力1を消費。地上では指定地域以外へ移動できません。','Consumes tickets and 1 energy. Travel is limited to the selected region.','けんと たいりょく1を つかう。えらんだ ちいきで えんせい。'])}</small>
-    <button className="sa-primary" type="button" data-ob-depart disabled={!allowed({type:'depart',region})} onClick={()=>act({type:'depart',region})}><Cloud size={17}/>{t(['出発','Depart','しゅっぱつ'])} · {travelTicketCost(s,region)} {t(['枚','tickets','まい'])}</button>
+    <button className="sa-primary" type="button" data-ob-depart disabled={!allowed({type:'depart',region,priority})} onClick={()=>act({type:'depart',region,priority})}><Cloud size={17}/>{t(['出発','Depart','しゅっぱつ'])} · {travelTicketCost(s,region)} {t(['枚','tickets','まい'])}</button>
    </>}
   </>}
   {latest&&<div className="ob-trip-receipt" data-ob-trip-receipt><b>{t(['最新の遠征記録','Latest expedition receipt','さいしんの えんせいきろく'])} · #{latest.serial}</b><span>{t(TRAVEL_ROUTES[latest.region].name)}</span><small>{t(['回収地点','Gathered sites','とった ばしょ'])} {latest.collected.length} · {t(['保管した資材','Delivered materials','ほかんした ざいりょう'])}</small><strong>{materialCopy(latest.delivered,t)}</strong><small>{t(['回収した総量','Total recovered','とった りょう'])} · {materialCopy(tripCargo(latest.region,latest.serial,latest.collected),t)} · {t(['保管上限を超える分は持ち帰れません。','Cargo exceeding storage capacity cannot be delivered.','ほかんの じょうげんを こえると もってかえれない。'])}</small></div>}
@@ -76,6 +87,7 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
  const selectedNode=nodes.find(n=>n.cell===selected),hereNode=nodes.find(n=>n.cell===trip.cell);
  const path=routeBetween(trip.region,trip.cell,selected);
  const safeReturn=returnDistance(trip.region,trip.cell);
+ const supplyPlan=trip.priority?expeditionSupplyPlan(trip.region,trip.serial,trip.priority,stockLimit(s)-s.stock[trip.priority],trip):undefined;
  const camera=useIslandCamera({left:-208,right:208,top:-78,bottom:192},point(trip.cell));
  const canWalk=allowed({type:'expedition-move',cell:selected});
  return <div className="ob-workspace ob-expedition" data-ob-expedition={trip.region} data-ob-trip-cell-now={trip.cell}>
@@ -124,6 +136,12 @@ export default function OneBlockTripView({s,t,act,allowed,saveText}:Shared&{save
   <aside className="ob-controls ob-trip-controls">
    <div className="ob-control-body">
     <section className="ob-task ob-trip-window"><h2><Route size={18}/>{t(['航路が開いている時間','Flight window','こうろの じかん'])}</h2><strong data-ob-trip-window>{remainingWindow(trip)} / {route.budget}h</strong><progress value={remainingWindow(trip)} max={route.budget}/><small>{t(['着地点への帰路','Return path','もどる みち'])} {safeReturn}h · {t(['自由行動','Free time','つかえる じかん'])} {remainingWindow(trip)-safeReturn}h</small></section>
+    {supplyPlan&&trip.priority&&<section className="ob-task" data-ob-supply-active={trip.priority} data-ob-supply-gain={supplyPlan.gain} data-ob-supply-hours={supplyPlan.hours}>
+     <h2>{t(['補給の航路計画','Supply route plan','ほきゅうの こうろ けいかく'])} · {t(MATERIAL_NAMES[trip.priority])}</h2>
+     <small>{t(['遠征袋の資材','Cargo in your bag','ふくろの ざいりょう'])} {cargo[trip.priority]??0} · {t(['帰還時の回収見込み','Projected delivery','かえったときの みこみ'])} +{supplyPlan.gain} · {supplyPlan.hours}h {t(['（帰路込）','(walk back included)','（かえりも）'])}</small>
+     <small>{t(['出航1時間分は別。実際に歩いて回収します。','Boarding takes an additional hour. Walk and collect normally.','ふねにのる1じかんは べつ。あるいて とろう。'])}</small>
+     {supplyPlan.cells.length?<button type="button" data-ob-supply-next={supplyPlan.cells[0]} onClick={()=>select(supplyPlan.cells[0])}>{t(['次の回収地点を選択','Select next collection site','つぎに とる ばしょを えらぶ'])} · {supplyPlan.cells[0]}</button>:<small>{t(['これ以上の補給は不要、または時間・保管場所が不足。','No more planned cargo, or time/storage is limited.','これいじょう とれないか、ひつようない。'])}</small>}
+    </section>}
     <section className="ob-task"><h2><Compass size={18}/>{t(['選んだ区画','Selected tile','えらんだ くかく'])} · {selected}</h2>
      <small>{selectedNode?t(MATERIAL_NAMES[selectedNode.kind])+' · '+(trip.collected.includes(selected)?t(['回収済み','Collected','かいしゅうずみ']):materialCopy(selectedNode.goods,t)):selected===LANDING?t(['着地点','Landing','はっちゃくてん']):expeditionOpen(trip.region,selected)?t(['歩ける道','Walkable trail','あるける みち']):t(['通行できません','Blocked terrain','あるけない'])}</small>
      {selectedNode&&<small data-ob-survey-target={nodes.indexOf(selectedNode)}>{registered&(1<<nodes.indexOf(selectedNode))?t(['手帳に記録済み','Already recorded','てちょうに きろくずみ']):trip.collected.includes(selected)?t(['新しい資料：帰島後に登録','New evidence: records on return','しまに もどったら きろく']):t(['未調査の資料','Unrecorded evidence','まだ ちょうさしていない'])}</small>}

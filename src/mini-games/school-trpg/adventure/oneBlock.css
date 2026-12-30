@@ -156,6 +156,8 @@
 .ob-ticket-count strong {margin-left:auto;font-size:20px}
 .ob-ticket-recipes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .ob-ticket-recipes button {white-space:normal;overflow-wrap:anywhere;min-width:0}
+.ob-supply-routes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px}
+.ob-supply-routes button {min-width:0;white-space:normal;overflow-wrap:anywhere}
 .ob-route-list {display:grid;gap:5px}
 .sa-app .ob-route-list button {text-align:start;justify-content:space-between;gap:5px;padding:6px 9px}
 .ob-route-list button>span {display:grid;min-width:0;text-align:start}

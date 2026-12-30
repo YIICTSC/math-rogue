@@ -18,7 +18,9 @@ export const TRAVEL_REGIONS=Object.keys(TRAVEL_ROUTES) as TravelRegion[];
 export const TICKET_RECIPES={wood:3,stone:3,grain:2} as const;
 export type TicketMaterial=keyof typeof TICKET_RECIPES;
 export type ExpeditionNode={cell:number;kind:Material;goods:Partial<Stock>};
-export type SkyTrip={serial:number;region:TravelRegion;returnCell:string;cell:number;facing:number;spent:number;collected:number[];startedAt:number};
+export const SUPPLY_PRIORITIES=['wood','grain','stone'] as const;
+export type SupplyPriority=typeof SUPPLY_PRIORITIES[number];
+export type SkyTrip={priority?:SupplyPriority;serial:number;region:TravelRegion;returnCell:string;cell:number;facing:number;spent:number;collected:number[];startedAt:number};
 export type ExpeditionReceipt={serial:number;region:TravelRegion;collected:number[];delivered:Partial<Stock>;returnedAt:number};
 export function destinationNeighbors(cell:number){
   return [cell+1,cell+5,cell-1,cell-5].map(i=>i>=0&&i<25&&beside(cell,i)?i:-1);
@@ -60,7 +62,7 @@ export function expeditionCollect(trip:SkyTrip):SkyTrip|null{
 }
 const int=(n:unknown,min=0,max=1_000_000_000)=>Number.isInteger(n)&&Number(n)>=min&&Number(n)<=max;
 export function validTrip(trip:SkyTrip,serial:number,time:number):boolean{
- if(!trip||!TRAVEL_REGIONS.includes(trip.region)||trip.serial!==serial||!int(trip.serial,1)||!int(trip.startedAt,8,time)||!int(trip.facing,0,3)||
+ if(!trip||(trip.priority!==undefined&&!SUPPLY_PRIORITIES.includes(trip.priority))||!TRAVEL_REGIONS.includes(trip.region)||trip.serial!==serial||!int(trip.serial,1)||!int(trip.startedAt,8,time)||!int(trip.facing,0,3)||
     !expeditionOpen(trip.region,trip.cell)||!Array.isArray(trip.collected)||new Set(trip.collected).size!==trip.collected.length||
     !int(trip.spent,trip.collected.length*2,TRAVEL_ROUTES[trip.region].budget)||remainingWindow(trip)<returnDistance(trip.region,trip.cell)||
     trip.spent>time-trip.startedAt)return false;
@@ -74,4 +76,29 @@ export function validReceipt(receipt:ExpeditionReceipt,time:number):boolean{
  if(!receipt.collected.every(c=>nodes.has(c)))return false;
  const cargo=tripCargo(receipt.region,receipt.serial,receipt.collected);
  return Object.entries(receipt.delivered).every(([key,n])=>Object.hasOwn(cargo,key)&&int(n,0,cargo[key as Material]??0));
+}
+
+/** Forecast only: enumerate the four real gathering nodes and their legal
+ * paths. The time includes collection AND returning to Landing; the fare and
+ * boarding are separate. Capacity limits projected delivered goods exactly.
+ * No actions, materials or extra rewards are created by planning. */
+export function expeditionSupplyPlan(region:TravelRegion,serial:number,priority:SupplyPriority,freeSpace:number,trip?:SkyTrip){
+ const planTrip:SkyTrip=trip??{serial,region,returnCell:'',cell:LANDING,facing:0,spent:0,collected:[],startedAt:0};
+ const nodes=expeditionNodes(region,serial);
+ const amount=(candidate:SkyTrip)=>Math.min(Math.max(0,freeSpace),tripCargo(region,serial,candidate.collected)[priority]??0);
+ type Plan={cells:number[];gain:number;hours:number};
+ let best:Plan={cells:[],gain:amount(planTrip),hours:returnDistance(region,planTrip.cell)};
+ function scan(here:SkyTrip,cells:number[]){
+   const gain=amount(here),hours=here.spent-planTrip.spent+returnDistance(region,here.cell);
+   if(hours<=remainingWindow(planTrip)&&(gain>best.gain||(gain===best.gain&&hours<best.hours)))best={cells:[...cells],gain,hours};
+   for(const node of nodes){
+     if(here.collected.includes(node.cell)||!node.goods[priority])continue;
+     const reached=node.cell===here.cell?here:expeditionMove(here,node.cell);
+     if(!reached)continue;
+     const gathered=expeditionCollect(reached);
+     if(gathered)scan(gathered,[...cells,node.cell]);
+   }
+ }
+ scan(planTrip,[]);
+ return best;
 }

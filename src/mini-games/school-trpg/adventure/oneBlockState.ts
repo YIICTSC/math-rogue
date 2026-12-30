@@ -6,7 +6,7 @@ import {freshArchitecture,buildArchitecture,validArchitecture,connectedArchitect
 import { freshMarket,marketTransition,validMarket,type MarketAction,type IslandMarket } from './oneBlockMarket';
 import { defend,validDefense,type IslandDefense,type DefenseReceipt,type DefenseAction } from './oneBlockDefense';
 import {archiveSurvey,receiptSurveyMask,surveyDone,travelTicketCost,validSurvey,type IslandSurvey} from './oneBlockSurvey';
-import { LANDING, TRAVEL_REGIONS, TICKET_RECIPES, TICKET_LIMIT, RECEIPT_LIMIT, expeditionMove, expeditionCollect, tripCargo, validTrip, validReceipt, type TravelRegion, type SkyTrip, type ExpeditionReceipt, type TicketMaterial } from './oneBlockExpedition';
+import { LANDING, SUPPLY_PRIORITIES, type SupplyPriority, TRAVEL_REGIONS, TICKET_RECIPES, TICKET_LIMIT, RECEIPT_LIMIT, expeditionMove, expeditionCollect, tripCargo, validTrip, validReceipt, type TravelRegion, type SkyTrip, type ExpeditionReceipt, type TicketMaterial } from './oneBlockExpedition';
 
 /** Standalone island records: the ordinary adventure's save and inventory are never modified. */
 export const ONE_BLOCK_KEY = SCHOOL_ONE_BLOCK_SAVE_KEY;
@@ -43,7 +43,7 @@ export type IslandAction = DefenseAction | MarketAction | ArchitectureAction
   | { type: 'move' | 'walk' | 'approach'; cell: string }
   | { type:'workshop-upgrade'; upgrade:WorkshopUpgrade }
   | { type:'ticket'; material:TicketMaterial }
-  | { type:'depart'; region:TravelRegion }
+  | { type:'depart'; region:TravelRegion; priority?:SupplyPriority }
   | { type:'expedition-move'; cell:number }
   | { type:'expedition-collect' | 'expedition-return' }
   | { type: 'invite' | 'talk' | 'gift'; id: ResidentId }
@@ -409,9 +409,9 @@ function transitionBase(s: OneBlock, a: IslandAction): OneBlock {
       return note(n,['余った資材を渡し、航路券を1枚受け取った。','Recycled materials for one travel ticket.','ざいりょうを わたして こうろけんを1まい もらった。']);
     }
     case 'depart': {
-      if(!TRAVEL_REGIONS.includes(a.region)||!hasFixture(s,'skyshop')||!nearFixture(s,'dock')||s.tickets<travelTicketCost(s,a.region)||s.energy<1)return s;
+      if((a.priority!==undefined&&!SUPPLY_PRIORITIES.includes(a.priority))||!TRAVEL_REGIONS.includes(a.region)||!hasFixture(s,'skyshop')||!nearFixture(s,'dock')||s.tickets<travelTicketCost(s,a.region)||s.energy<1)return s;
       const n=clone(s,2,1);n.tickets-=travelTicketCost(s,a.region);n.tripSerial++;
-      n.activeTrip={serial:n.tripSerial,region:a.region,returnCell:s.player,cell:LANDING,facing:0,spent:0,collected:[],startedAt:n.time};
+      n.activeTrip={serial:n.tripSerial,region:a.region,returnCell:s.player,cell:LANDING,facing:0,spent:0,collected:[],startedAt:n.time,...(a.priority?{priority:a.priority}:{})};
       return note(n,['指定した地域へ到着した。資材を集め、航路が閉じる前に発着地点へ戻ろう。','Reached your chosen region. Gather resources and return to the landing before the flight window closes.','えらんだ ちいきに ついた。ざいりょうを とって もどろう。']);
     }
     case 'expedition-move': {
