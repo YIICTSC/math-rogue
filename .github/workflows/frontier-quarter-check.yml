@@ -409,6 +409,9 @@ jobs:
           echo "::group::node scripts/test-frontier-dungeon-beacons.mjs"
           check_regression node scripts/test-frontier-dungeon-beacons.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-dungeon-revisit.mjs"
+          check_regression node scripts/test-frontier-dungeon-revisit.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-surface.mjs"
           check_regression node scripts/test-frontier-surface.mjs
           echo "::endgroup::"

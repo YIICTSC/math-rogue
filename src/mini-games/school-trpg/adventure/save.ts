@@ -1,4 +1,5 @@
 import {validBeacons} from './dungeonBeacon';
+import {validRevisits} from './dungeonRevisit';
 import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
 import {validQualityMaterials} from './regionalMaterials';
 import {validRegionalStories} from './regionalStories';
@@ -165,6 +166,7 @@ function validSlot(slot: Adventure) {
     !validCircleHistory(slot.circleHistory,slot.knownTowns,slot.time) ||
     !slot.floors ||
     !validBeacons(slot,validAddress) ||
+    !validRevisits(slot,validAddress) ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.lodging===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&validLodging(home.lodging,slot.knownTowns[key],slot.time,home,slot.guestContacts)) && (home.shop===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validShop(home.shop,slot.knownTowns[key],slot.time,home)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
       validPlot(home.plot) && validFurnitureDyes(home.furnitureDyes,home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validWallDecor(home.wallDecor,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validSeedBank(home.seedBank,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&

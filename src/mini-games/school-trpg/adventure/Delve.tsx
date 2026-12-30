@@ -1,4 +1,5 @@
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
+import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
@@ -158,6 +159,8 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
         {Array.from({ length: SIDE * SIDE }, (_, i) => {
           const feature = floor.features[i];
           const here = i === d.cell;
+          const route=record.revisit;
+          const routeArrow=route&&i===route.source?arrows[[0,1,2,3].find(dir=>neighbor(i,dir)===route.target)??0]:route&&i===route.target?(route.claimedAt!==undefined?'✓':route.mode==='rest'?'＋':'◇'):'';
           const fixture = i === record.beacon ? '☀' : i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
           const shortcut = powered && i === layout.shortcut;
           return (
@@ -174,11 +177,15 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
                         : 'wall'
                       : 'fog'
               }
+              data-revisit-cell={route&&i===route.source?'source':route&&i===route.target?'target':undefined}
+              data-revisit-arrow={routeArrow||undefined}
+              style={routeArrow?{position:'relative',outline:'1px solid #96f4d2',outlineOffset:'-1px'}:undefined}
               data-feature={
                 seen.has(i) && feature && !record.cleared.includes(i) ? feature : undefined
               }
               data-fixture={mapped.has(i) && (fixture || shortcut) ? (shortcut ? 'shortcut' : fixture) : undefined}
             >
+              {routeArrow&&<b aria-hidden="true" style={{position:'absolute',top:here||fixture?0:'50%',right:here||fixture?0:'50%',transform:here||fixture?'none':'translate(50%,-50%)',lineHeight:1,fontSize:here||fixture?'9px':'12px',color:here?'#163f32':'#a8ffdb',textShadow:here?'none':'0 1px 1px #06121d'}}>{routeArrow}</b>}
               {here
                 ? arrows[d.direction]
                 : seen.has(i) && feature && !record.cleared.includes(i)
@@ -195,12 +202,24 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
       <small>
         {t(['入口', 'Entrance'])} ↑ · {t(['守護者', 'Guardian'])} ♜ · {t(['階段', 'Stairs'])} ↓
       </small>
+      {record.revisit&&<small style={{display:'block',color:'#96f4d2',marginTop:3}} data-revisit-map={record.revisit.claimedAt!==undefined?'claimed':'planned'}>{t(['再訪調査路','Revisit route','さいほう ちょうさろ'])} · {record.revisit.mode==='rest'?t(['休息','Rest','きゅうそく']):t(['採取','Sample','さいしゅ'])} {record.revisit.claimedAt!==undefined?'✓':'→'} · {t(['矢印から印のマスへ','Arrow to marked tile','やじるしから しるしの マスへ'])}</small>}
       {record.beacon!==undefined&&<small data-beacon-map>{'☀ '+t(['探索灯標','Route lantern','たんさく とうひょう'])}</small>}
       {mapped.has(layout.device) || mapped.has(layout.inscription) ? <small className="sa-map-fixture-key">⚙ {t(['仕掛け', 'Mechanism', 'しかけ'])} · ◈ {t(['刻印', 'Inscription', 'こくいん'])}</small> : null}
     </div>
   );
 }
 
+function RevisitPanel({s,send,t}:{s:Adventure;send:Send;t:Local}){
+ const d=s.delve!,record=revisitRecord(s),options=revisitOptions(s);
+ const directions=['↑','→','↓','←'];
+ return <section className="sa-find" data-dungeon-revisit={record?record.claimedAt!==undefined?'claimed':'planned':'empty'}>
+  <h3>{t(['再訪調査路','Revisit route','さいほう ちょうさろ'])}</h3>
+  {record?<p>{directions[[0,1,2,3].find(dir=>neighbor(record.source,dir)===record.target)??0]} · {record.mode==='rest'?t(['休息（疲労−2まで）','Rest (up to −2 fatigue)','きゅうそく（つかれ−2まで）']):t(['採取','Sample','さいしゅ'])+' '+t(GOODS[revisitSample(s)].name)+' +1'} · {t(record.claimedAt!==undefined?['回収済み','Completed','かいしゅうずみ']:record.departedAt!==undefined?['翌日以降の再訪で一度','Once on a later visit','あすから さいほうで 1かい']:['地上へ戻ってから再訪','Return to town first','ちじょうへ もどってから'] )}</p>:<>
+   <small>{t(['危険床を除いた普通の道を2方向以上踏破した分岐が必要。片方を整え、地上へ戻って翌日以降に矢印方向へ歩く。危険・遭遇・灯りは従来通り。','Explore two ordinary, safe-floor branches. Prepare one marked edge, leave the ruin and walk it on a later day. Normal hazards, encounters and lamp use remain.','きけんな ゆかを さけた 2ほうこうの わかれみち。ひとつを ととのえ、ちじょうへ もどり あすから やじるしへ。きけんや あかりは そのまま。'])}</small>
+   <div className="sa-inline">{options.map(q=><button type="button" key={q.mode} data-revisit-mode={q.mode} disabled={!q.ready} onClick={()=>send({type:'plan-dungeon-revisit',source:d.cell,target:q.target,depth:d.floor,mode:q.mode,revision:s.revision})}>{directions[q.direction]} {q.mode==='rest'?t(['休息路・疲労−2まで','Rest route · up to −2 fatigue','きゅうそくろ・つかれ−2まで']):t(['採取路','Sample route','さいしゅろ'])+' · '+t(GOODS[revisitSample(s)].name)+' +1'} · {q.cost?t(GOODS[q.cost].name)+' −1':t(['職/装備の技術','Job/gear expertise','しごと・そうびの わざ'])}</button>)}</div>
+  </>}
+ </section>;
+}
 function explorationChoices(s: Adventure, floor: Floor) {
   const d = s.delve!;
   const record = recordFor(s, d.floor);
@@ -913,6 +932,7 @@ export default function DelveView({
                 {beacon===undefined?<><small>{site.length?t(['ここから照らす通路','Passages lit from here','ここから てらす みち'])+' '+site.length:t(['普通の通路に移動して設置地点を選ぶ。','Walk to an ordinary passage to choose a site.','ふつうの みちで おく ばしょを えらぶ。'])}</small>
                 <button type="button" data-place-beacon disabled={!site.length||s.goods.lantern<1||s.goods.ore<2} onClick={()=>send({type:'place-dungeon-beacon',cell:d.cell,depth:d.floor,revision:s.revision})}>{t(['ここに設置','Install here','ここに おく'])} · {t(GOODS.lantern.name)} 1 / {t(GOODS.ore.name)} 2</button></>:<small data-beacon-coverage={coverage.length}>{t(['設置済み・次の探索でも利用可能','Installed · persists on later visits','せっちずみ・つぎも つかえる'])} · {coverage.length}</small>}
               </section>}
+              {!surface&&<RevisitPanel s={s} send={send} t={t}/>}
               <div className="sa-inline">
                 <button type="button" disabled={!auto} onClick={() => send({ type: 'auto-walk' })}>
                   {t(['未踏の道を探す', 'Auto-explore', 'まだの みちを さがす'])}

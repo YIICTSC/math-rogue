@@ -140,7 +140,7 @@ export type Friend = {
   travelMemory?: import('./companionTravel').CompanionMemory;
   creature?: number;
 };
-export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[]; beacon?:number };
+export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[]; beacon?:number; revisit?:import("./dungeonRevisit").DungeonRevisit };
 export type Enemy = {
   template: number;
   hp: number;
@@ -311,6 +311,7 @@ export type Action =
   | RuinAction
   | { type: 'field'; operation: FieldOperation }
   | { type:'place-dungeon-beacon'; cell:number; depth:number; revision:number }
+  | import('./dungeonRevisit').DungeonRevisitAction
   | { type: 'auto-walk'; target?: number }
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-aim'; target: number }

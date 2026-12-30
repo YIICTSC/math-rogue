@@ -1,4 +1,5 @@
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
+import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
 import {spendFormula} from './spellFormula';
 import {
   BIOMES,
@@ -320,6 +321,7 @@ function step(s: Adventure, d: Delve, direction: Extract<Action, { type: 'move' 
   if (next < 0) return false;
   const record = currentRecord(s);
   const explored = record.seen.includes(next);
+  const from=d.cell, startedAt=s.time;
   d.previous = d.cell;
   d.cell = next;
   mapCell(s);
@@ -345,6 +347,7 @@ function step(s: Adventure, d: Delve, direction: Extract<Action, { type: 'move' 
   } else if (feature && !explored && !secured(s, next)) {
     note(s, ['足を止め、周囲を確かめた。', 'You pause to look around.']);
   }
+  if(!exposure&&!d.encounter)followRevisit(s,from,next,startedAt);
   return true;
 }
 
@@ -1195,6 +1198,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return action.type === 'combat' && combat(s, action, events);
   }
   if (action.type==='place-dungeon-beacon') return placeBeacon(s,action);
+  if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk') {
     const path = plannedWalk(s, action.target);
     if (!path.length) return false;
@@ -1223,6 +1227,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (action.type === 'feature') return featureAction(s, d, action);
   if (action.type === 'leave-delve') {
+    departRevisit(s);
     s.delve = null;
     advance(s, 2);
     note(s, [
