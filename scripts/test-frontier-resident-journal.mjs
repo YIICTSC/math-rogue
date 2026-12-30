@@ -1,3 +1,11 @@
+// Close the actual accepted NPC exchange before the legacy action sequence continues.
+async function closeNpcExchange(page,event){
+ const conversation=page.locator('[data-frontier-npc-conversation][data-frontier-npc-event="'+event+'"]');
+ await conversation.waitFor({state:'visible'});
+ await conversation.locator('[data-frontier-npc-close]').click();
+ await conversation.waitFor({state:'hidden'});
+}
+
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -50,7 +58,7 @@ for(const r of people){
  check(saveAdventure(invalid,old.revision)==='unavailable','reject invalid journal');deleteAdventure(old.id);
 }
 let current=clock(make(),8),root=createRoot(document.querySelector('main'));
-const send=a=>{current=play(current,a);render()};
+const send=a=>{const old=current;current=play(current,a);render();return old!==current};
 function render(){root.render(<PeoplePanel state={current} send={send} t={v=>v[0]}/>)}
 window.model=()=>current;
 window.setTime=h=>{current=clock(current,h);render()};
@@ -70,16 +78,16 @@ try{
   const img=await p.locator('.sa-resident-portrait').evaluate(async el=>{const img=new Image();img.src=getComputedStyle(el).backgroundImage.slice(5,-2);await img.decode();return img.naturalWidth;});
   assert.ok(img>0,'real role atlas loaded');
   assert.equal(await p.locator('[data-resident-moment][data-seen="true"]').count(),0);
-  await p.locator('[data-resident-talk]').tap();
+  await p.locator('[data-resident-talk]').tap();await closeNpcExchange(p,'talk');
   await p.locator('[data-resident-moment="work"][data-seen="true"]').waitFor();
   assert.equal(await p.locator('[data-resident-talk]').isDisabled(),true);
-  await p.evaluate(()=>window.setTime(36));await p.locator('[data-resident-talk]').tap();
+  await p.evaluate(()=>window.setTime(36));await p.locator('[data-resident-talk]').tap();await closeNpcExchange(p,'talk');
   await p.locator('[data-resident-moment="meal"][data-seen="true"]').waitFor();
   await p.evaluate(()=>window.reload());await p.locator('[data-resident-moment="meal"][data-seen="true"]').waitFor();
-  await p.evaluate(()=>window.setTime(69));await p.locator('[data-resident-talk]').tap();
+  await p.evaluate(()=>window.setTime(69));await p.locator('[data-resident-talk]').tap();await closeNpcExchange(p,'talk');
   await p.getByText('思い出完成！').waitFor();
   assert.equal(await p.locator('[data-resident-moment][data-seen="true"]').count(),3);
-  await p.evaluate(()=>window.setTime(80));await p.locator('[data-resident-talk]').tap();
+  await p.evaluate(()=>window.setTime(80));await p.locator('[data-resident-talk]').tap();await closeNpcExchange(p,'talk');
   await p.getByText('あなたの足音だけは、戸が開く前からわかるよ。').waitFor();
   if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.locator('.sa-npc-head').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/resident-journal-'+width+'.jpg',type:'jpeg'});}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);

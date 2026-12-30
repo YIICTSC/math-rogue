@@ -91,6 +91,7 @@ const INTEREST_TALK:readonly Text[]=[
  line('古い物語の中には、今にもつながる知恵があるよ。','Old stories contain wisdom that still matters today.','ふるい ものがたりの なかには、いまにも つながる ちえが あるよ。'),
 ];
 const INTERESTS=['料理を学ぶ','旅の記録','音楽を聴く','工芸品を集める','庭を育てる','古い物語を読む'];
+const BIOME_KANA:Record<Biome,string>={academy:'がくえんがい',grove:'じゅりん',coast:'かいがん',alpine:'こうざん',ember:'あかいわきょうこく',sky:'うきしま'};
 const EVENT_TALK:Record<Exclude<ResidentVoiceEvent,'talk'>,Pair>={
  gift:[line('ありがとう。大切に使わせてもらうね。','Thank you. I will put this to good use.','ありがとう。たいせつに つかわせて もらうね。'),line('気にかけてくれて嬉しいよ。','It makes me happy that you thought of me.','きに かけてくれて うれしいよ。')],
  assist:[line('手を貸してくれて助かったよ。','Your help was welcome.','てを かしてくれて たすかったよ。'),line('少し休んでから、また次のことを考えよう。','Let us rest before thinking about the next thing.','すこし やすんでから、また つぎの ことを かんがえよう。')],
@@ -107,7 +108,7 @@ export function frontierResidentLines(s:Adventure,resident:Resident,event:Reside
   const [first,second]=EVENT_TALK[event];
   if(event==='guest-talk'&&origin){
    const name=BIOMES[origin].name;
-   return [line(name[0]+'から旅をしてきたんだ。','I have traveled from '+name[1]+'.',(name[2]??name[0])+'から たびを してきたんだ。'),first,hobby,second];
+   return [line(name[0]+'から旅をしてきたんだ。','I have traveled from '+name[1]+'.',BIOME_KANA[origin]+'から たびを してきたんだ。'),first,hobby,second];
   }
   return [first,hobby,second];
  }

@@ -4,7 +4,6 @@ import {heroVoiceFor,sameFrontierHeroVoice} from './heroVoiceSettings';
 import type {IslandAction,IslandSave,OneBlock} from './oneBlockState';
 import type {Local} from './ui';
 import ScreenDialog from './ScreenDialog';
-import './oneBlockVoice.css';
 
 /** The exact W94 editor is shared; One Block has its own save/turn reducer. */
 export function OneBlockVoiceSettings({s,t,send,result,close}:{s:OneBlock;t:Local;send:(action:IslandAction)=>boolean;result:IslandSave;close:()=>void}){

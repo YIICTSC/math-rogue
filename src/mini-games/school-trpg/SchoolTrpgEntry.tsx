@@ -29,6 +29,8 @@ import './adventure/workshopCatalog.css';
 import './adventure/townPlaza.css';
 import './adventure/frontierCombat.css';
 import './adventure/frontierParameters.css';
+import './adventure/frontierHeroVoice.css';
+import './adventure/oneBlockVoice.css';
 
 const LegacyCampaign = lazy(() => import('./SchoolTrpgGame'));
 

@@ -139,3 +139,17 @@
   min-height:32px;display:flex;align-items:center;gap:5px;flex:1 1 auto;
  }
 }
+
+/* An inline voiced conversation adds several controls to the ordinary counter
+   rail. Keep the whole rail within the interior map instead of allowing its
+   absolute top to escape behind the location/header. The map and service
+   content stay unchanged; the outer rail owns scrolling. */
+.sa-app .sa-city-interior .sa-interior-actions:has([data-frontier-npc-conversation]):not(:has([data-interior-service-panel],[data-interior-profile-panel])){
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.sa-app .sa-city-interior .sa-interior-actions:has([data-frontier-npc-conversation]):not(:has([data-interior-service-panel],[data-interior-profile-panel]))>*{flex:0 0 auto}
+@media(min-height:541px){
+ .sa-app .sa-city-interior .sa-interior-actions:has([data-frontier-npc-conversation]):not(:has([data-interior-service-panel],[data-interior-profile-panel])){
+  max-height:min(62%,calc(100% - 8px));
+ }
+}

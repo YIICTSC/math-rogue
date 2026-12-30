@@ -5,7 +5,6 @@ import {defaultFrontierHeroVoice,HERO_VOICE_RANGES,sameFrontierHeroVoice,heroVoi
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
 import type {Text} from './content';
-import './frontierHeroVoice.css';
 const samples=[
  {id:'hello',text:'こんにちは。今日もいい天気ですね。',label:['あいさつ','Greeting','あいさつ']},
  {id:'journey',text:'さあ、次の町へ出発しよう！',label:['冒険','Adventure','ぼうけん']},
