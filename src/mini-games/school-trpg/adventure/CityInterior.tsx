@@ -37,7 +37,12 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
   const portrait=window.matchMedia('(orientation: portrait)'),shortLandscape=window.matchMedia('(orientation: landscape) and (max-height:440px)');
   const update=()=>{
    const m=map.getBoundingClientRect(),d=pad.getBoundingClientRect();hud.style.setProperty('--interior-pad-height',d.height+'px');const u=hud.getBoundingClientRect();
-   if(shortLandscape.matches){setCamera(shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left));return}
+   if(shortLandscape.matches){
+    const header=map.closest('.sa-city-interior')?.querySelector('header');
+    const isOverlay=header&&getComputedStyle(header).position==='absolute';
+    const headerBottom=isOverlay?Math.max(0,header.getBoundingClientRect().bottom-m.top):0;
+    setCamera(shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left,headerBottom));return
+   }
    if(!portrait.matches){
     // Desktop keeps the original framing until an interaction actually
     // covers the player or selected resident. Compare the baseline transform
