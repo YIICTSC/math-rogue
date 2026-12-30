@@ -1,0 +1,205 @@
+.snow-ride {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1d4d79 url('./range.webp') center/cover;
+  color: white;
+  user-select: none;
+  touch-action: none;
+  font-family: system-ui, sans-serif;
+  --left: max(14px, env(safe-area-inset-left));
+  --right: max(14px, env(safe-area-inset-right));
+}
+.snow-ride canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.snow-ride button {
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+  color: white;
+  background: #062849c4;
+  border: 1px solid #ffffff63;
+  border-radius: 14px;
+  min-height: 44px;
+  min-width: 44px;
+  box-shadow: 0 3px 10px #0825491c;
+  font: 800 15px system-ui;
+}
+.snow-ride button:active {
+  background: #0289cf;
+  transform: scale(0.95);
+}
+.snow-menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #021b38ec, transparent 86%);
+  padding: max(12px, env(safe-area-inset-top)) var(--right) max(12px, env(safe-area-inset-bottom))
+    max(6vw, var(--left));
+  overflow: auto;
+}
+.snow-menu > div {
+  margin-block: auto;
+  text-shadow: 0 2px 9px #052345;
+}
+.snow-menu b {
+  font: bold 12px system-ui;
+  letter-spacing: 0.16em;
+  color: #ace8ff;
+}
+.snow-menu h2 {
+  font: italic 1000 clamp(32px, min(11vw, 15vh), 104px)/1 system-ui;
+  letter-spacing: -0.06em;
+  color: white;
+  margin: 8px 0 18px;
+}
+.snow-menu p {
+  font: 650 clamp(13px, 2.1vw, 17px)/1.75 system-ui;
+  margin: 12px 0;
+  color: #fff;
+}
+.snow-menu p.snow-keys {
+  color: #b4eaff;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.snow-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.snow-actions button {
+  padding: 10px 18px;
+}
+.snow-actions button:first-child,
+.snow-controls .snow-jump {
+  background: #ff5826;
+  color: white;
+  border-color: #ffb38b;
+}
+.snow-dash,
+.snow-controls {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.snow-dash {
+  top: max(12px, env(safe-area-inset-top));
+  font: bold 12px system-ui;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 5px #12395c;
+}
+.snow-dash > div {
+  background: #092c4fa6;
+  padding: 7px 12px;
+  border-radius: 12px;
+}
+.snow-dash strong {
+  font: italic 900 clamp(17px, 3vw, 28px) system-ui;
+}
+.snow-distance {
+  flex: 1;
+  max-width: 350px;
+  text-align: center;
+}
+.snow-distance > div {
+  height: 4px;
+  background: #ffffff50;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+.snow-distance i {
+  display: block;
+  background: #ff7940;
+  height: 100%;
+}
+.snow-call {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 57px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-shadow:
+    0 2px 4px #08223e,
+    0 1px 10px #032449;
+  font: italic 900 clamp(14px, 2.4vw, 26px) system-ui;
+  pointer-events: none;
+}
+.snow-call small {
+  display: block;
+  color: #ffe58a;
+}
+.snow-controls {
+  bottom: max(14px, env(safe-area-inset-bottom));
+  align-items: end;
+  pointer-events: none;
+}
+.snow-controls > div {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.snow-controls button {
+  min-width: clamp(50px, 7vw, 82px);
+  height: clamp(54px, 8vw, 78px);
+  font-size: clamp(13px, 1.7vw, 19px);
+  padding: 4px;
+}
+.snow-controls small {
+  display: block;
+  font: 700 10px system-ui;
+  color: #cbe8ff;
+}
+.snow-controls .snow-jump {
+  padding-inline: 14px;
+}
+@media (max-width: 630px) {
+  .snow-controls .snow-air {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .snow-controls .snow-jump {
+    grid-column: 1/-1;
+  }
+  .snow-controls button {
+    min-width: 42px;
+    font-size: 12px;
+    padding: 2px;
+  }
+  .snow-dash > div {
+    padding: 6px;
+  }
+  .snow-controls > div {
+    gap: 3px;
+  }
+  .snow-ride {
+    --left: max(6px, env(safe-area-inset-left));
+    --right: max(6px, env(safe-area-inset-right));
+  }
+}
+@media (max-height: 450px) {
+  .snow-menu h2,
+  .snow-menu p,
+  .snow-actions {
+    margin-block: 7px;
+  }
+  .snow-controls button {
+    height: 48px;
+  }
+  .snow-menu p {
+    font-size: 13px;
+  }
+}
+@media (pointer: coarse) {
+  .snow-controls small {
+    display: none;
+  }
+}

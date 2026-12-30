@@ -1,4 +1,14 @@
 const rows=[
+ ['スノーボード','Snowboard','すのーぼーど'],
+ ['滑走スタート','Start run','かっそうすたーと'],
+ ['青いゲートで加速。オレンジの台で大ジャンプ！','Blue gates boost speed. Orange ramps launch you!','あおいげーとでかそく。おれんじのだいでおおじゃんぷ！'],
+ ['左右で曲がり、空中で技をつないで着地しよう。','Steer left or right. Chain tricks and land upright.','さゆうでまがり、くうちゅうでわざをつないでちゃくちしよう。'],
+ ['加速ゲート','Boost gates','かそくげーと'],['着地成功','Landings','ちゃくちせいこう'],
+ ['フリップ','Flip','ふりっぷ'],['グラブ','Grab','ぐらぶ'],['大ジャンプ','Big air','おおじゃんぷ'],
+ ['3D表示を開始できませんでした。','Unable to start 3D.','3Dひょうじをかいしできませんでした。'],
+ ['スピン','Spin','すぴん'],['加速','Boost','かそく'],['ブレーキ','Brake','ぶれーき'],
+ ['退出','Exit','たいしゅつ'],['ジャンプ','Jump','じゃんぷ'],['左へ','Left','ひだりへ'],['右へ','Right','みぎへ'],
+ ['再試行','Retry','さいしこう'],['再開','Resume','さいかい'],['一時停止','Pause','いちじていし'],
  ['空島ランドセルアドベンチャー','Sky Backpack Adventure','そらじまらんどせるあどべんちゃー'],
  ['空島アドベンチャー筐体','Sky Adventure cabinet','そらじまあどべんちゃーきょうたい'],
  ['風の草原島','Windy Meadow Island','かぜのそうげんじま'],['夕焼けの時計塔','Sunset Clock Tower','ゆうやけのとけいとう'],['星空の水晶島','Starlit Crystal Island','ほしぞらのすいしょうじま'],
@@ -21,7 +31,7 @@ const rows=[
  ['旗で落下後の再開地点を更新。金の丸はジャンプ台。敵は上から踏むかアタックで追い払おう。','Flags set your respawn point. Golden circles are bounce pads. Stomp or attack ghosts.','はたでらっかごのさいかいてんをこうしん。きんのまるはじゃんぷだい。てきはうえからふむかあたっくでおいはらおう。'],
  ['3Dを開始できませんでした。ブラウザの3D表示を確認し、もう一度お試しください。','Could not start 3D. Check browser graphics support and retry.','3Dをかいしできませんでした。ぶらうざの3Dひょうじをかくにんし、もういちどおためしください。'],
  ['仲間のゴールを待っています。','Waiting for the other adventurers to finish.','なかまのごーるをまっています。'],
- ['同じ家の家具から参加。全11種類をひとりから最大4人で遊べます。盤面ゲームはひとりならCPU対戦。分岐とレリックの冒険も選べます。','Join from furniture in the same home. Play all 11 games with 1–4 players. Board games include solo CPU opponents and relic expeditions.','おなじいえのかぐからさんか。ぜん11しゅるいをひとりからさいだい4にんであそべます。ばんめんげーむはひとりならCPUたいせん。ぶんきとれりっくのぼうけんもえらべます。'],
+ ['同じ家の家具から参加。全12種類をひとりから最大4人で遊べます。盤面ゲームはひとりならCPU対戦。分岐とレリックの冒険も選べます。','Join from furniture in the same home. Play all 12 games with 1–4 players. Board games include solo CPU opponents and relic expeditions.','おなじいえのかぐからさんか。ぜん12しゅるいをひとりからさいだい4にんであそべます。ばんめんげーむはひとりならCPUたいせん。ぶんきとれりっくのぼうけんもえらべます。'],
 ] as const;
 export const SKY_ENGLISH=Object.fromEntries(rows.map(([jp,en])=>[jp,en]));
 export const SKY_HIRAGANA=Object.fromEntries(rows.map(([jp,,hi])=>[jp,hi]));
