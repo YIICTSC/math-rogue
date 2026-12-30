@@ -76,7 +76,7 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const {tray,stall,recipes}=gardenFacilities(s);
  const plantedCells=cropCells(home);
  const gardenCropFacilities=cropFacilities(home);
- const showCrops=gardenCropFacilities.beds.length>0||gardenCropFacilities.berries.length>0||!!home.crops?.length||Object.values(home.roomSettings??{}).some(r=>r.purpose==='greenhouse');
+ const showCrops=gardenCropFacilities.beds.length>0||gardenCropFacilities.berries.length>0||!!home.crops?.length||!!Object.keys(home.seedBank??{}).length||Object.values(home.roomSettings??{}).some(r=>r.purpose==='greenhouse');
  const editHistory=yardHistoryStatus(s);
  const shifts=recipes.length?courierShifts(s):[];
  const ripe=nextHarvest(s);

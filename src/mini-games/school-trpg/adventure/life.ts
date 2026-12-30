@@ -22,7 +22,7 @@ import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
 import {preparedShelterRoute,consumeShelterRoute} from './shelter';
-import {CROP_TYPES,CROP_SPEC,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropYield} from './crops';
+import {CROP_TYPES,CROP_SPEC,SEED_TRAITS,SEED_TRAIT,SEED_SELECTION_COST,canSelectSeed,cropAssigned,cropCanSow,cropFacilities,cropPlan,cropYield} from './crops';
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
@@ -1019,27 +1019,44 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
     }
     case 'crop': {
       const home=ownDwelling(s);
-      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!CROP_TYPES.includes(action.kind))return false;
+      if(!home||action.town!==addressKey(s.location)||action.revision!==s.revision||!CROP_TYPES.includes(action.kind)||
+        (action.selection!==undefined&&!SEED_TRAITS.includes(action.selection)))return false;
       if(action.mode==='sow'){
-        if(action.cropId!==undefined||action.worker!==undefined||!cropCanSow(home,action.kind)||!spendGoods(s,{seed:1}))return false;
-        (home.crops??=[]).push(cropPlan(s,home,action.kind));advance(s,1);
-        note(s,[CROP_SPEC[action.kind].name[0]+'の種をまいた。', 'You sow '+CROP_SPEC[action.kind].name[1]+'.'],'good');return true;
+        if(action.cropId!==undefined||action.worker!==undefined||!cropCanSow(home,action.kind))return false;
+        const seed=action.selection===undefined?undefined:home.seedBank?.[action.kind];
+        if(action.selection!==undefined){
+          if(!seed||seed.trait!==action.selection)return false;
+        }else if(!spendGoods(s,{seed:1}))return false;
+        (home.crops??=[]).push(cropPlan(s,home,action.kind,seed));
+        if(seed){delete home.seedBank![action.kind];if(!Object.keys(home.seedBank!).length)delete home.seedBank;}
+        advance(s,1);
+        note(s,seed?[CROP_SPEC[action.kind].name[0]+'：'+SEED_TRAIT[seed.trait].name[0]+'をまいた。',
+          CROP_SPEC[action.kind].name[1]+': sowed an '+SEED_TRAIT[seed.trait].name[1]+'.',
+          CROP_SPEC[action.kind].name[2]+'：'+SEED_TRAIT[seed.trait].name[2]+'を まいた。']:
+          [CROP_SPEC[action.kind].name[0]+'の種をまいた。', 'You sow '+CROP_SPEC[action.kind].name[1]+'.'],'good');return true;
       }
       const crop=home.crops?.find(c=>c.started===action.cropId&&c.kind===action.kind);
       if(!crop||!cropAssigned(home,crop))return false;
       if(action.mode==='water'){
-        if(action.worker!==undefined||crop.watered||s.time>=crop.ready||!cropFacilities(home).irrigation)return false;
+        if(action.worker!==undefined||action.selection!==undefined||crop.watered||s.time>=crop.ready||!cropFacilities(home).irrigation)return false;
         crop.watered=true;advance(s,1);note(s,['畑に水をやった。収穫量＋1。','You water the crop. Harvest yield +1.','はたけに みずを あげたよ。とれる かず＋1。'],'good');return true;
       }
-      if(action.mode!=='harvest'||s.time<crop.ready)return false;
+      if(action.mode!=='harvest'||s.time<crop.ready||
+        (action.selection!==undefined&&(action.worker!==undefined||!canSelectSeed(home,crop,s.time))))return false;
       const worker=action.worker===undefined?null:courierShifts(s).find(w=>w.time===s.time&&w.person.id===action.worker)?.person;
       if(action.worker!==undefined&&(!worker||s.gold<1))return false;
       const practiceDay=dayAt(s.time),farmerBonus=action.worker===undefined&&consumeDailyPracticeBonus(s,'farmer',practiceDay);
-      const quantity=cropYield(crop)+Number(farmerBonus);s.goods[CROP_SPEC[crop.kind].good]+=quantity;
+      const selected=action.selection;
+      const quantity=cropYield(crop)+Number(farmerBonus)-(selected?SEED_SELECTION_COST:0);
+      if(selected)(home.seedBank??={})[crop.kind]={trait:selected,source:crop.started,selected:s.time};
+      s.goods[CROP_SPEC[crop.kind].good]+=quantity;
       home.crops=home.crops!.filter(c=>c.started!==crop.started);s.counters.harvests++;
       recordFacility(s,'crops',quantity,0,!!worker);
       if(worker){s.gold--;s.friends[worker.id].dispatchDay=dayAt(s.time);note(s,[worker.name[0]+'が'+CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫。−1 G',worker.name[1]+' harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'. −1 G'],'good');}
       else{recordLifePractice(s,'farmer',practiceDay);if(farmerBonus)note(s,['農家の熟練：今日の初収穫で主作物＋1。','Farmer mastery: +1 crop on today’s first harvest.','のうかの じゅくれん：きょうの はじめの しゅうかくで さくもつ＋1。'],'good');advance(s,1);awardExperience(s,3);note(s,[CROP_SPEC[crop.kind].name[0]+'を'+quantity+'個収穫した。','You harvested '+quantity+' '+CROP_SPEC[crop.kind].name[1]+'.'],'good');}
+      if(selected)note(s,[SEED_TRAIT[selected].name[0]+'を1粒保管した。収穫物2個を選抜に使用。',
+        'Saved one '+SEED_TRAIT[selected].name[1]+'. Used two units of the harvest.',
+        SEED_TRAIT[selected].name[2]+'を ひとつ ほかんしたよ。とれた ものを ふたつ つかった。'],'good');
       return true;
     }
     case 'artisan-order': {

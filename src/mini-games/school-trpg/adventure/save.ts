@@ -62,7 +62,7 @@ import { MAX_MASTERY_USES } from './battleTechniques';
 import { BUILDINGS, MAX_HOME_LEVEL } from './building';
 import { newFieldwork, validFieldwork } from './fieldworkState';
 import {validArtisanProgress} from './artisanOrders';
-import {validCrops} from './crops';
+import {validCrops,validSeedBank} from './crops';
 import {validHens} from './livestock';
 import {validApiary} from './apiary';
 import {validFacilityLedger} from './facilityEconomy';
@@ -166,7 +166,7 @@ function validSlot(slot: Adventure) {
     !validBeacons(slot,validAddress) ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.lodging===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&validLodging(home.lodging,slot.knownTowns[key],slot.time,home,slot.guestContacts)) && (home.shop===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validShop(home.shop,slot.knownTowns[key],slot.time,home)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&
-      validPlot(home.plot) && validFurnitureDyes(home.furnitureDyes,home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validWallDecor(home.wallDecor,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      validPlot(home.plot) && validFurnitureDyes(home.furnitureDyes,home.plot) && validFurnitureOffsets(home.furnitureOffsets,home.plot) && validTerrain(home.terrain,home.plot) && validWater(home.water,home.plot) && validWalls(home.walls,home) && validWallDecor(home.wallDecor,home) && validRoomSettings(home.roomSettings,home) && validApiary(home.apiary,slot.time) && validHens(home.hens,slot.time) && validCrops(home.crops,slot.time) && validSeedBank(home.seedBank,slot.time) && validPantryStock(home.pantry) && Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
       (!home.additions || Object.entries(home.additions).every(([key, time]) =>
         Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
     !slot.friends ||

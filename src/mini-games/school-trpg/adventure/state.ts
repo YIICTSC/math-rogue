@@ -124,6 +124,7 @@ export type Garden = {
   shop?: import('./homeShop').ShopHistory;
   pantry?: import('./pantry').PantryStock;
   crops?: import('./crops').Crop[];
+  seedBank?: import('./crops').SeedBank;
   additions?: Partial<Record<import('./building').Improvement, number>>;
 };
 export type Friend = {
@@ -364,7 +365,7 @@ export type Action =
   | import('./companionTravel').CompanionTravelAction
   | { type: 'household'; service:import('./household').HouseholdService; cell:number; furniture:number; room:string; town:string; revision:number }
   | { type: 'pantry'; mode:'deposit'|'withdraw'; good:Good; amount:number; town:string; revision:number }
-  | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string }
+  | { type: 'crop'; mode:'sow'|'water'|'harvest'; kind:import('./crops').CropKind; town:string; revision:number; cropId?:number; worker?:string; selection?:import('./crops').SeedTrait }
   | { type: 'return-material'; biome: Biome; revision: number }
   | { type: 'equip' | 'salvage' | 'sell-gear'; id: string }
   | { type: 'recover-gear'; id: string; revision: number }

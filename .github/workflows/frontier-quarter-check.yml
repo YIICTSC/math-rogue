@@ -557,6 +557,9 @@ jobs:
           echo "::group::node scripts/test-frontier-crops.mjs"
           check_regression node scripts/test-frontier-crops.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-seed-selection.mjs"
+          check_regression node scripts/test-frontier-seed-selection.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-festival.mjs"
           check_regression node scripts/test-frontier-festival.mjs
           echo "::endgroup::"
