@@ -46,3 +46,6 @@
 |Touka|grower|bellreach-resident-grower-v1.webp|
 
 原画・WebP・SHA・接地 manifest は Frontier_Bellreach_residents_6.zip に保管。各セル256×256、足元y=228、派生の外周alpha≤1、前後方向目視、構文解析合格。実ブラウザ・CI確認は未完了、既存の市場ゲスト用検証に常住住民と仲間描画の検証を追加。次は他5地域の既存30人、その後追加の仲間候補（既存の職業・関係・セーブ互換を維持）。
+
+## 木影の里・既存の仲間候補住民6人（2026-12-30）
+同じ個別ID方式で木影の里の常住6人を制作。Shion（host）、Ivar（broker）、Nino（smith）、Kazari（keeper）、Theo（reader）、Berna（grower）。4方向24ポーズ、512px RGBA WebP、外周alpha≤1、足元y=228、正面・背面検品、原画とWebPのSHA記録。原画は Frontier_Grove_residents_6.zip に保存。実ブラウザ・CI確認は未完了。常住12/36画像（新規住民の追加ではない）、残る水鏡港・雪鈴峠・朱炉谷・星架けの島の24人を次に制作する。

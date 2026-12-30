@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "hostedBaseUrl": "https://yiictsc.github.io/math-rogue/",
-  "contentVersion": "d252965ef5330a8f",
+  "contentVersion": "17fea0b358b6ee4e",
   "packs": {
     "visual-elementary": {
       "id": "visual-elementary",
@@ -9,8 +9,8 @@
       "description": "小学校テーマ、カード、敵、背景、ミニゲームの画像",
       "kind": "visual",
       "theme": "elementary",
-      "version": "f46f318c99677191",
-      "totalBytes": 929690213,
+      "version": "c75b2dea5ad20902",
+      "totalBytes": 930517555,
       "files": [
         {
           "path": "banners/campfire-crowdfunding.png",
@@ -12141,6 +12141,36 @@
           "path": "sprites/frontier-quarter/resident-individual/grove-market-guest-2-v1.webp",
           "size": 138204,
           "sha256": "febeda238f5f7f745b4d8c71a51ed3d114b0ff37870b311afea23fe1f0494684"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-broker-v1.webp",
+          "size": 154926,
+          "sha256": "9611d5dd851dc19824fa49a9f77d81094ce4480b408374787d459ec4e3d1ce46"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-grower-v1.webp",
+          "size": 153788,
+          "sha256": "b92fcb09b450a73859462f777c36133a401427b1ea89685b8bba9998b6c62d76"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-host-v1.webp",
+          "size": 105572,
+          "sha256": "e9ee706895bf56d534e2fdb4bd8e69c0b606d839b337c2e294d7de06a2048d62"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-keeper-v1.webp",
+          "size": 136640,
+          "sha256": "da7d5fde45c733516f55980600a0c86b85ee32186f95c19cb0ece290e86c6ce3"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-reader-v1.webp",
+          "size": 129862,
+          "sha256": "f826fb3060fac27c7ad8e1fc08ca6462966e3273069b35358a9bf6a6bb67a7f5"
+        },
+        {
+          "path": "sprites/frontier-quarter/resident-individual/grove-resident-smith-v1.webp",
+          "size": 146554,
+          "sha256": "a4ebba6fee635748dec82c96f425bb641395eb55ce1cbaffaa216b3e96609c2f"
         },
         {
           "path": "sprites/frontier-quarter/ruins.webp",
