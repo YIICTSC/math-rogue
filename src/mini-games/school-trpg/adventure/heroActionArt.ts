@@ -168,16 +168,11 @@ export const HERO_ACTION_ATLASES:HeroActionCatalog={
   strike:{"file":"sprites/frontier-quarter/hero-actions/m6/strike.webp","sha256":"84804c86a5f44a6668c82153b8442e6f4ad5c186e339aaec29a09e9d54361d4a","cell":256,"frames":[100],"standingFeet":[[0.5625,0.9140625],[0.4453125,0.9140625],[0.55859375,0.9140625],[0.41015625,0.9140625]],"feet":[[[0.56640625,0.91015625]],[[0.4453125,0.91015625]],[[0.5546875,0.9140625]],[[0.41015625,0.91015625]]]},
   cast:{
    file:'sprites/frontier-quarter/hero-actions/m6/cast.webp',
-   // Source physical rows SE, SE, SW, NW. NE lacks back-facing art.
-   rows:[1,0,2,3],directions:[1,2,3],
-   sha256:'0402ecc9f2e7fc929f442230b264dbc4cc5183338d24f93ed058bd7a4e100c66',
-   cell:256,frames:[42,44,49,45],standingFeet:standing.m6,
-   feet:[
-    [ground(109,238),ground(101,238),ground(96,238),ground(100,238)],
-    [ground(117,238),ground(100,238),ground(100,238),ground(102,238)],
-    [ground(147,238),ground(155,238),ground(161,238),ground(154,238)],
-    [ground(103,238),ground(120,238),ground(122,238),ground(117,238)],
-   ],
+   // NE is the exact horizontal reflection of the approved NW contact frame.
+   // SE/SW/NW are unchanged pixels from the original native cast contact.
+   sha256:'2c47e72ac2301fd65e4454714d8d57b547004a76afe61238d0e9bcfdcce3fdc7',
+   cell:256,frames:[100],standingFeet:standing.m6,
+   feet:[[ground(133,238)],[ground(96,238)],[ground(161,238)],[ground(122,238)]],
   },
  
   special:{"file":"sprites/frontier-quarter/hero-actions/m6/special.webp","sha256":"be30e9bd4e5ba0642c1a006fec32040feb5aae3022f663ecb13250cdf24e70e1","cell":256,"frames":[100],"standingFeet":[[0.5625,0.9140625],[0.4453125,0.9140625],[0.55859375,0.9140625],[0.41015625,0.9140625]],"feet":[[[0.49609375,0.91015625]],[[0.40234375,0.91015625]],[[0.6015625,0.91015625]],[[0.4609375,0.91015625]]]},

@@ -427,6 +427,9 @@ jobs:
           echo "::group::node scripts/audit-frontier-hero-action-art.mjs"
           check_regression node scripts/audit-frontier-hero-action-art.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-m6-mirrored-cast.mjs"
+          check_regression node scripts/test-frontier-m6-mirrored-cast.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-hero-action-art.mjs"
           check_regression node scripts/test-frontier-hero-action-art.mjs
           echo "::endgroup::"

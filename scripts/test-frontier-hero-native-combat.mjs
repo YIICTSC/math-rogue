@@ -222,7 +222,7 @@ try{
     assert.equal(complete.frames,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+4*a.frames.length,0),'every physical directional frame counted');
     assert.equal(complete.accepted,Object.values(registry).flatMap(Object.values).reduce((n,a)=>n+(a.directions?.length??4)*a.frames.length,0),'only verified directional frames counted');
     assert.equal(complete.held,complete.frames-complete.accepted);
-    if(process.env.REQUIRE_ALL_HERO_ACTIONS==='1'){assert.equal(Object.keys(registry).length,40);assert.equal(complete.atlases,240);assert.equal(complete.poses,959);}
+    if(process.env.REQUIRE_ALL_HERO_ACTIONS==='1'){assert.equal(Object.keys(registry).length,40);assert.equal(complete.atlases,240);assert.equal(complete.poses,960);}
     assert.equal(complete.poses,Object.entries(registry).flatMap(([id,actions])=>Object.entries(actions)).reduce((n,[action,a])=>n+(a.directions?.length??4)*(['strike','cast','special','evade','hurt','down'].includes(action)?1:a.frames.length),0),'runtime poses counted separately from original physical art');
     checkedRegistry=true;console.log('PASS full dynamically registered native atlas catalog',complete);
   };
@@ -413,7 +413,7 @@ try{
   };
   const m6Actions=async()=>{
     assert.deepEqual(catalog.strike.rows??[0,1,2,3],catalog.strike.frames.length===1?[0,1,2,3]:[1,0,2,3]);assert.deepEqual(catalog.strike.directions??[0,1,2,3],[0,1,2,3]);
-    assert.deepEqual(catalog.cast.rows,[1,0,2,3]);assert.deepEqual(catalog.cast.directions,[1,2,3]);
+    assert.deepEqual(catalog.cast.rows??[0,1,2,3],[0,1,2,3]);assert.deepEqual(catalog.cast.directions??[0,1,2,3],[0,1,2,3]);assert.equal(catalog.cast.frames.length,1);
     for(const kind of ['strike','cast'])for(const direction of [0,1,2,3]){
       const fixture=kind==='strike'?(direction===2?'quarter-hurt-fixture-2-1':'quarter-cast-fixture-1'):(direction<2?'quarter-combat-fixture':'quarter-hurt-fixture-'+direction+'-1');
       await p.evaluate(f=>{localStorage.setItem('learning_rogue_frontier_battle_motion','on');window.reset(true,false,'m6',f);},fixture);

@@ -39,13 +39,13 @@
   "heroActionArtwork": {
     "heroChoices": 40,
     "heroesWithAnyDedicatedAction": 40,
-    "heroesWithSixCoreActionsAllDirections": 39,
+    "heroesWithSixCoreActionsAllDirections": 40,
     "heroesWithAllDeclaredActionsAllDirections": 0,
     "physicalAtlases": 240,
-    "physicalDirectionalCells": 1500,
-    "registeredDirectionalFrameCells": 1496,
-    "heldDirectionalFrameCells": 4,
-    "registeredActionDirections": 959,
+    "physicalDirectionalCells": 1488,
+    "registeredDirectionalFrameCells": 1488,
+    "heldDirectionalFrameCells": 0,
+    "registeredActionDirections": 960,
     "declaredActionTypes": 8,
     "byAction": {
       "strike": {
@@ -54,7 +54,7 @@
       },
       "cast": {
         "atlases": 40,
-        "availableDirections": 159
+        "availableDirections": 160
       },
       "special": {
         "atlases": 40,

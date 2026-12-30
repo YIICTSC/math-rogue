@@ -21,7 +21,7 @@ for(const [id,actions] of Object.entries(HERO_ACTION_ATLASES))for(const [action,
  atlasSource.set('/'+a.file,data);(metadata[id]??={})[action]=a;
 }
 assert(seen.size>0,'no matching registered hero action');
-if(process.env.REQUIRE_ALL_SINGLE_POSES==='1'){assert.equal(seen.size,195);assert.equal([...atlasSource].length,195);assert.equal(knownSha.size,195);}
+if(process.env.REQUIRE_ALL_SINGLE_POSES==='1'){assert.equal(seen.size,196);assert.equal([...atlasSource].length,196);assert.equal(knownSha.size,196);}
 if(process.env.REQUIRE_ALL_HERO_ACTIONS==='1'){
  assert.equal(Object.keys(metadata).length,40);assert.equal(seen.size,240);
 }
