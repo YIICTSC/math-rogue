@@ -3,6 +3,7 @@ import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
 import {validQualityMaterials} from './regionalMaterials';
 import {validRegionalStories} from './regionalStories';
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
+import {validResidentCorrespondence} from './residentCorrespondence';
 import {validOutposts} from './roadsideOutposts';
 import {validShop} from './homeShop';
 import {validLodging} from './homeLodging';
@@ -178,6 +179,7 @@ function validSlot(slot: Adventure) {
       (friend.bondDay === undefined || integer(friend.bondDay)) &&
       (friend.dailyMoments === undefined || integer(friend.dailyMoments, 0, 7)) &&
       (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
+    !validResidentCorrespondence(slot,validAddress) ||
     !validLifePractice(slot.lifePractice,slot.time) ||
     !validApprenticeship(slot,validAddress) ||
     (slot.callingPractice !== undefined && !integer(slot.callingPractice,0,CALLING_PRACTICE_GOAL)) ||

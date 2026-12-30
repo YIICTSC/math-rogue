@@ -18,6 +18,7 @@ import {adjustFurnitureOffset} from './furnitureOffset';
 import {homeVisit,VISIT_KINDS,VISIT_NAMES} from './homeVisits';
 import {roomComfort,studyPlan,STUDY_FOCUS,COMFORT_REST_HOURS,ORDINARY_BED_HOURS,COMFORT_MEAL_BONUS} from './roomComfort';
 import { residentWish, wishReady, wishHasGoods, residentProject, projectOperation, projectHasGoods } from './residentWishes';
+import {applyResidentCorrespondence} from './residentCorrespondence';
 import {householdSpots} from './household';
 import {pantryCapacity} from './pantry';
 import {festivalAvailable} from './festival';
@@ -1372,6 +1373,8 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
       return applyTownTourism(s,action,marketPrice);
     case 'public-project':
       return applyPublicProject(s,action,marketPrice);
+    case 'resident-correspondence':
+      return applyResidentCorrespondence(s,action,addTrust);
     case 'resident-wish':
       return resolveResidentWish(s,action);
     case 'yard-expand': {

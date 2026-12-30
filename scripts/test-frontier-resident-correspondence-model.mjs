@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
+import assert from 'node:assert/strict';
+import {startAdventure,defaultCharacter} from './src/mini-games/school-trpg/adventure/state';
+import {adventureTransition as play} from './src/mini-games/school-trpg/adventure/engine';
+import {saveAdventure,loadAdventures,deleteAdventure} from './src/mini-games/school-trpg/adventure/save';
+import {addressKey,atOffset,dayAt,residentsAt,residentRoutine} from './src/mini-games/school-trpg/adventure/world';
+import {correspondenceDestinations,correspondenceGood,correspondenceCanAccept,validResidentCorrespondence} from './src/mini-games/school-trpg/adventure/residentCorrespondence';
+const storage=new Map();globalThis.window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
+const valid=a=>!!a&&typeof a.world==='string'&&Number.isSafeInteger(a.x)&&Number.isSafeInteger(a.y);
+const fresh=()=>startAdventure({...defaultCharacter(),name:'Courier',calling:'envoy',deathRule:'return-town'},'letter-model',false);
+const send=(s,operation,id,target,revision=s.revision)=>play(s,{type:'resident-correspondence',operation,id,revision,...target?{target}:{}});
+const travel=(s,direction)=>play(s,{type:'travel',direction});
+const clock=(s,day,hour)=>{s=structuredClone(s);s.time=(day-1)*24+hour;s.lastMealAt=s.time;s.frontier.hydration=s.time;return s};
+const sealed=(s)=>JSON.parse(JSON.stringify(s));
+function persist(s,prev=null){assert.equal(saveAdventure(s,prev),'saved');assert.deepEqual(sealed(loadAdventures()[0]),sealed(s));}
+let routes=0,actions=0,negative=0,saves=0;
+for(const x of [-1,0,1])for(const y of [-1,0,1])for(const direction of [0,1,2,3]){
+ let base=fresh();base.location={...base.location,x,y};base.knownTowns[addressKey(base.location)]=base.location;
+ const from=base.location,target=atOffset(from,direction),sender=residentsAt(from).find(r=>r.role==='host'),receiver=residentsAt(target).find(r=>r.role==='host');
+ base.knownTowns[addressKey(target)]=target;base.friends[sender.id]={resident:sender,trust:3,visitedDay:0,offeredDay:0};base.goods[correspondenceGood(from)]=3;
+ base.frontier.rules.weather=false;
+ const choices=correspondenceDestinations(base,sender);
+ if(!choices.some(c=>addressKey(c.target)===addressKey(target)))continue;
+ routes++;
+ assert.equal(validResidentCorrespondence(base,valid),true);persist(base);saves++;
+ const a=send(base,'accept',sender.id,addressKey(target));assert.notEqual(a,base);actions++;
+ assert.equal(a.goods[correspondenceGood(from)],2);assert.equal(a.gold,base.gold);assert.equal(a.time,base.time+1);assert.deepEqual(a.residentCorrespondence.active.target,target);assert.equal(a.residentCorrespondence.completed,0);
+ assert.equal(send(a,'accept',sender.id,addressKey(target)),a); assert.equal(send(a,'deliver',receiver.id),a);assert.equal(send(base,'accept',sender.id,addressKey(target),-1),base);negative+=3;
+ persist(a,base.revision);saves++;
+ const wrong=structuredClone(a);wrong.residentCorrespondence.active.target={...target,x:target.x+4};assert.equal(validResidentCorrespondence(wrong,valid),false);negative++;
+ const b=travel(a,direction);assert.deepEqual(b.location,target);assert.equal(send(b,'deliver',receiver.id),b);negative++;
+ const ready=clock(b,dayAt(a.time)+1,8);assert.equal(residentRoutine(receiver,ready.time).present,true);
+ assert.equal(send(ready,'deliver',residentsAt(target).find(r=>r.role==='broker').id),ready);negative++;
+ const d=send(ready,'deliver',receiver.id);assert.notEqual(d,ready);actions++;assert.equal(d.friends[receiver.id].trust,1);assert.equal(d.gold,ready.gold);assert.deepEqual(d.goods,ready.goods);assert.equal(d.time,ready.time+1);
+ assert.equal(send(d,'deliver',receiver.id),d);negative++;
+ const c=travel(d,(direction+2)%4);assert.deepEqual(c.location,from);assert.equal(send(c,'return',sender.id),c);negative++;
+ const due=clock(c,dayAt(d.time)+1,8),z=send(due,'return',sender.id);assert.notEqual(z,due);actions++;
+ assert.equal(z.residentCorrespondence.active,null);assert.equal(z.residentCorrespondence.completed,1);assert.equal(z.residentCorrespondence.last.outcome,'returned');assert.equal(z.friends[sender.id].trust,4);assert.equal(z.goods[correspondenceGood(target)],due.goods[correspondenceGood(target)]+1);assert.equal(z.gold,due.gold);assert.equal(z.time,due.time+1);
+ assert.equal(send(z,'return',sender.id),z);assert.equal(send(z,'accept',sender.id,addressKey(target)),z);negative+=2;
+ assert.equal(validResidentCorrespondence(z,valid),true);persist(z,a.revision);saves++;
+ deleteAdventure(base.id);
+ const cancel=send(a,'cancel',sender.id);assert.notEqual(cancel,a);actions++;assert.equal(cancel.goods[correspondenceGood(from)],3);assert.equal(cancel.residentCorrespondence.completed,0);assert.equal(cancel.residentCorrespondence.last.outcome,'cancelled');assert.equal(send(cancel,'cancel',sender.id),cancel);negative++;
+ const cancelledAfter=send(due,'cancel',sender.id);assert.notEqual(cancelledAfter,due);actions++;assert.deepEqual(cancelledAfter.goods,due.goods);assert.equal(cancelledAfter.residentCorrespondence.completed,0);
+ assert.equal(validResidentCorrespondence(cancelledAfter,valid),true);
+ const later=clock(z,dayAt(z.residentCorrespondence.last.closedAt)+7,8);assert.equal(correspondenceCanAccept(later,sender),true);
+ const tooSoon=clock(z,dayAt(z.residentCorrespondence.last.closedAt)+6,8);assert.equal(correspondenceCanAccept(tooSoon,sender),false);negative++;
+ const forged=structuredClone(z);forged.residentCorrespondence.last.closedAt=z.time;assert.equal(validResidentCorrespondence(forged,valid),false);negative++;
+ const unknown=structuredClone(base);delete unknown.knownTowns[addressKey(target)];assert.equal(send(unknown,'accept',sender.id,addressKey(target)),unknown);negative++;
+}
+assert(routes>=12);console.log(JSON.stringify({routes,actions,negative,saves,legacySave:'PASS'}));
+`},bundle:true,platform:'node',format:'esm',write:false,define:{'import.meta.env':'{"BASE_URL":"/"}'}});
+await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));

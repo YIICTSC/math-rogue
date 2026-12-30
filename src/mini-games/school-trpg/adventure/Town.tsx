@@ -44,6 +44,7 @@ import {HomeVisitPanel} from './HomeVisitPanel';
 import {HomeShopPanel} from './HomeShopPanel';
 import {HomeLodgingPanel} from './HomeLodgingPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
+import ResidentCorrespondencePanel from './ResidentCorrespondencePanel';
 import {ResidentProjectPanel} from './ResidentProjectPanel';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
 import {useResidentConversation} from './ResidentConversation';
@@ -2467,6 +2468,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               ) : <p className="sa-hint">{t(['親しさ4と日々のひとこまで、願いを打ち明けてくれます。','At Trust 4 and one recorded everyday moment, they share a wish.','したしさ4と ひびの ひとこまで、ねがいを はなしてくれます。'])}</p>}
               {(promise||wishReady(friend))&&promise?.project?.openedAt===undefined&&<small>{t(['達成後、食事・休憩中の会話で基本回復（1日1回）','After completion, chats at meals or breaks restore (once daily)','たっせいご、しょくじ・きゅうけいちゅうの かいわで かいふく（1にち1かい）'])} {wish.hp?'HP +'+wish.hp:t(['集中','Focus','しゅうちゅう'])+' +'+wish.focus}</small>}
             </section>
+            <ResidentCorrespondencePanel s={s} resident={subject} t={t} send={send} pick={pickResident} showMap={showMap}/>
             <CommunityCoopPanel s={s} resident={subject} t={t} send={send}/>
             <PublicWorksPanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>
             <CivicReliefPanel s={s} resident={subject} t={t} send={send} pick={pickResident}/>

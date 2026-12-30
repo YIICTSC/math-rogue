@@ -240,6 +240,7 @@ export type Adventure = {
   facilityLedger?: import('./facilityEconomy').FacilityLedger;
   communityCoops?: import('./communityCoop').CommunityCoops;
   guestContacts?: import('./marketGuests').GuestContacts;
+  residentCorrespondence?: import('./residentCorrespondence').ResidentCorrespondence;
   circleHistory?: import('./diningCircle').CircleHistory;
   lastGather: { location: string; time: number } | null;
   inspirationLessonDay: number;
@@ -336,6 +337,7 @@ export type Action =
   | { type: 'social'; id: string; verb: SocialActivity }
   | { type: 'bond'; id: string; approach: 'give' | 'talk' }
   | { type: 'creature-care'; id: string; revision: number }
+  | import('./residentCorrespondence').CorrespondenceAction
   | { type: 'resident-wish'; id: string; operation: 'promise' | 'deliver' | import('./residentWishes').ProjectOperation; revision: number }
   | { type: 'yard-wall-decor'; cell:number; direction:import('./plot').EdgeDirection; art:import('./wallDecor').WallDecorId|null; revision:number }
   | { type: 'yard-room-blueprint'; source:string; target:number; revision:number }

@@ -578,6 +578,12 @@ jobs:
           echo "::group::node scripts/test-frontier-resident-journal.mjs"
           check_regression node scripts/test-frontier-resident-journal.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-resident-correspondence-model.mjs"
+          check_regression node scripts/test-frontier-resident-correspondence-model.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-resident-correspondence-ui.mjs"
+          check_regression node scripts/test-frontier-resident-correspondence-ui.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-journal-log.mjs"
           check_regression node scripts/test-frontier-journal-log.mjs
           echo "::endgroup::"
