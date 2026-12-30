@@ -1,0 +1,1002 @@
+{
+  "sourceCommit": "817b1a2ba86a997e2d7bbd7bd1b68a5d66f8d463",
+  "safePublishedRegistry": "775a07a43812ce9a3058dcdc01f8b9320c3c3d20",
+  "reason": "Public build rejected malformed Work registry. Preserve all 199 source blobs outside delivered assets until exact direction, decode, anchor and runtime receipt; source metadata archived unchanged, not assumed correct.",
+  "assets": [
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/cast.webp",
+      "gitBlob": "0d4ee72dc39785ae6e286e77faf80a3d37cff75b"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/down.webp",
+      "gitBlob": "3ac5338790a97d88775fb3c1662e2e0ddc2c077b"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/evade.webp",
+      "gitBlob": "1461b6989d7a13aef5d34717b3a73120685a2668"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/hurt.webp",
+      "gitBlob": "ebce2385f7b90a014e62abf839c39f8e8983ee2f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/special.webp",
+      "gitBlob": "b047dba20296d08cda76d80daa2dc1adb174459f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f10/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f10/strike.webp",
+      "gitBlob": "79d1978ec80b89e95036d446c054f2e9b6535d67"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/cast.webp",
+      "gitBlob": "fd62c9fce7c6a6756460b4dbe2b8e9ed1df9f0b8"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/down.webp",
+      "gitBlob": "96a95728c8d04f269f6102bf50d806805e93f70e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/evade.webp",
+      "gitBlob": "9c88cd15058586dced86a5e3c23d43439bcb41b0"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/hurt.webp",
+      "gitBlob": "ff5367cce6818ed7f2c4ac121fde35a3d4900474"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/special.webp",
+      "gitBlob": "953ec7d09eaa13f0c2cf04cd340bbda468b6f799"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f11/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f11/strike.webp",
+      "gitBlob": "70b384e0daf47366545b6a79d09cc45919dd6e6a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/cast.webp",
+      "gitBlob": "68d1605692412ab6b2693747365fe7a1925a8342"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/down.webp",
+      "gitBlob": "04eaf6dd68bb330a098550861f32226deb5c34dd"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/evade.webp",
+      "gitBlob": "0f49efef37e88678c76b412996c1c17e044de349"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/hurt.webp",
+      "gitBlob": "af7d3bae5a884a220af80b7fc12aa8617479f263"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/special.webp",
+      "gitBlob": "76fc8729d0abfeed8658d205f05bae6a1585da32"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f12/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f12/strike.webp",
+      "gitBlob": "e7721dbfb2604c2b63d6a06b0b24d50cb513dec9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/cast.webp",
+      "gitBlob": "ee58e9135a6bd4a698008658190ad268e2f0bf3f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/down.webp",
+      "gitBlob": "7db6fa033acbfacf156745473bf0234c20ae7a2c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/evade.webp",
+      "gitBlob": "a4c13b0be16391047396923d7f8ac10de28a02e4"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/hurt.webp",
+      "gitBlob": "1d7c133909227fcc63af0d0c008f462e86b5d35d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/special.webp",
+      "gitBlob": "3ab6376754a362f93174f685ed1e68b7c6a20bb5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f13/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f13/strike.webp",
+      "gitBlob": "2d9c1953f568b2c73075eaad1752c99fa3157e50"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/cast.webp",
+      "gitBlob": "6a6dbf1f4fbb57652161a9381b8a1cd16702cce5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/down.webp",
+      "gitBlob": "5193fec250b9ddfa0cf0c0b7e5c3ffcb74022a97"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/evade.webp",
+      "gitBlob": "3752990d918f7f5300159a531ab4e456633e512e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/hurt.webp",
+      "gitBlob": "f33bd8058d48b806f237fd60c501719088edbe56"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/special.webp",
+      "gitBlob": "d0dc7ffd06a9648d7f1de052947e02f6f89a0960"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f14/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f14/strike.webp",
+      "gitBlob": "868815893f9e25c9cc9a3ed4222d6fd26df50826"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/cast.webp",
+      "gitBlob": "2da2209aceacb7a6d693d5045906ee37ff97f87c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/down.webp",
+      "gitBlob": "094323534751704461b0d2e9ee990f5f26fbc56e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/evade.webp",
+      "gitBlob": "3a8fc2a2fab4510c40e1b539367fb1f899c14272"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/hurt.webp",
+      "gitBlob": "b49a21800ebed30a7a99d795764f0c1ad18c2f10"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/special.webp",
+      "gitBlob": "d5609fe5582a75eec124092f3e69e531eaeb8d51"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f15/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f15/strike.webp",
+      "gitBlob": "861b50979ad2b42d783b90571c157ddd94c7baa3"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/cast.webp",
+      "gitBlob": "ba5072db19ad0b6cc916420a871eb8ba14d32c8c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/down.webp",
+      "gitBlob": "6a8a261755db791539898e7c382dd5ba7feca38d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/evade.webp",
+      "gitBlob": "a1eb36e74bd9c01cb6b46ed35a00d25df03a0584"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/hurt.webp",
+      "gitBlob": "ac201f57c277ef560c3197e64ea7a24f0f7399f6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/special.webp",
+      "gitBlob": "c4e3492020c7ba14e1b4a63f2427dd567cf30c74"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f16/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f16/strike.webp",
+      "gitBlob": "39b83553142ae0ffe49d048d84a8a2f3ceebd0b7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/cast.webp",
+      "gitBlob": "9e1b25bc8318b1af29e678459da2346827f76df0"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/down.webp",
+      "gitBlob": "a4c76464b8d9562bcad8303a6aa70f0116f1b967"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/evade.webp",
+      "gitBlob": "ec0b9d0d5dbfaeef3bf37534fb480b34f962a094"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/hurt.webp",
+      "gitBlob": "9c08369447afcebe6b19909d31b4d1fe4080db72"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/special.webp",
+      "gitBlob": "954560b461fb6d3505d799e2cbea67338747d0a8"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f17/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f17/strike.webp",
+      "gitBlob": "aca825695337c30555d445b6184d4794fe3c99b2"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/cast.webp",
+      "gitBlob": "35573617e1b571fcb7069ceddf3efa024654ca1e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/down.webp",
+      "gitBlob": "09f3b935eb9a0f05a03c410dda1ad84e50403555"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/evade.webp",
+      "gitBlob": "ed14075161b1c9550e111e8b280bbe1034d9a014"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/hurt.webp",
+      "gitBlob": "ad507fbc244b920aca38e6907390a2c74481f86d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/special.webp",
+      "gitBlob": "e324a4fa5482f8a4c81092c671f4a03f442589f6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f18/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f18/strike.webp",
+      "gitBlob": "c0e0e7bad594a01443f806924679c41877ceffe2"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/cast.webp",
+      "gitBlob": "5f7757a48799a0b44334d8ff9d8a164e1580699a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/down.webp",
+      "gitBlob": "996aecc2657212abba388c5d5677e739fa4667a7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/evade.webp",
+      "gitBlob": "2caae63ce4f0505b0e1163c167d7a87e2dc6988d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/hurt.webp",
+      "gitBlob": "bb1c62bc571d0b44aed3f90a71b96dd16c6fa291"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/special.webp",
+      "gitBlob": "8019ff72b5ddc96b695b26f139d47b3763a7e6a6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f19/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f19/strike.webp",
+      "gitBlob": "cbec69dbe21bbed39ea3bf87ff4182d92a3978fd"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/cast.webp",
+      "gitBlob": "1761f620e9dbf077b396984410569a1b5a8d932c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/down.webp",
+      "gitBlob": "616adec4266c2bb819fb3ffda9edb99c850204df"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/evade.webp",
+      "gitBlob": "3a09e887d8d0c54aa240e4463809a34d3319f703"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/hurt.webp",
+      "gitBlob": "ef70bbeddd18c81049ecadb687490753d07d9d2c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/special.webp",
+      "gitBlob": "be36d527ef491f18b01cf9a945920178d5369c4c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f20/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f20/strike.webp",
+      "gitBlob": "eb09cfb48a44a68fa04fa6365792bca7fa2ff87a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/cast.webp",
+      "gitBlob": "a6531fd53db27e399b5a179b764080147b5a5a1b"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/down.webp",
+      "gitBlob": "65abe3c94b61de9045744fcbd1189686e7792496"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/evade.webp",
+      "gitBlob": "7503eef8f012677d77bc13c701f8e8f666accc6d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/hurt.webp",
+      "gitBlob": "3ad79f8be13cc5a2fd15acb3e3669a097b641fcf"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/special.webp",
+      "gitBlob": "b9d898f660e2594f9c43274fdd3b4fedfb79ea72"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f4/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f4/strike.webp",
+      "gitBlob": "e02118a69f16fa62a28609c1fa01cbe5f3694a34"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/cast.webp",
+      "gitBlob": "f9ec955e2efa9dce4a6b8dfcb29a95a9b55c2df6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/down.webp",
+      "gitBlob": "09aa5573aaf2d85e8f6fc19ebfba1f6dd8ed65cc"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/evade.webp",
+      "gitBlob": "725dfdadf2c5c5368d958200561a04314fde804e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/hurt.webp",
+      "gitBlob": "c721fa95d09296438b57a4b541ff442e1b6a692b"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/special.webp",
+      "gitBlob": "c56536d802f2699defcb7f166f05d05834204c94"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f5/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f5/strike.webp",
+      "gitBlob": "9be8480ed03e6332c118e2742eb234a30cc3a920"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/cast.webp",
+      "gitBlob": "92d1e17f41d6d53f4f3eb3daeda326d115fa2142"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/down.webp",
+      "gitBlob": "66b00d74628182854d7f0ec7ed0128bb42665be5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/evade.webp",
+      "gitBlob": "88c9766422d06ae89491e72bdcef277090cc4a9e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/hurt.webp",
+      "gitBlob": "69420f43b32b8fd43640e626f07da301bcbdb10f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/special.webp",
+      "gitBlob": "c9964598a58a9f5fe6e618c16cda3338a2e0e773"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f6/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f6/strike.webp",
+      "gitBlob": "79ba2eca7d1326a4764da260bb1bb78af816020d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/cast.webp",
+      "gitBlob": "5110c8d996bf2e3a36175a17863c67d216a64124"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/down.webp",
+      "gitBlob": "bb4c5ef94acb9c3654bdbbb1cd28939cfd548e6a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/evade.webp",
+      "gitBlob": "60df7d13677f335b635519ac039c598f87a0904e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/hurt.webp",
+      "gitBlob": "439fa1c1aa80a9d04ebec1467a5efdeb1ce82082"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/special.webp",
+      "gitBlob": "ec3f9ad688b02d68a74822fe0d504b6f01dcd132"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f7/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f7/strike.webp",
+      "gitBlob": "60ef94832a93a529b916cc1a6d82ea17a85c4681"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/cast.webp",
+      "gitBlob": "e4f37daf199ae8ed39aa24fb4cb87263bb445158"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/down.webp",
+      "gitBlob": "4ed34defecfbb82efea5eb8f4850ec78bb570f56"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/evade.webp",
+      "gitBlob": "e67bdf84b8069f0b483c40d359faed3977fc12d7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/hurt.webp",
+      "gitBlob": "5ba8e97baee294b3846a93a10658cf43763ab1a1"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/special.webp",
+      "gitBlob": "5536a86c2076a98e70c62deb46b9e990cc73e1df"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f8/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f8/strike.webp",
+      "gitBlob": "3d484665169ac2eb1751640d754aeb032bcf8318"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/cast.webp",
+      "gitBlob": "888d5c1f78ecde4026a1b9fa4732b06dbac62a8d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/down.webp",
+      "gitBlob": "b905a1f3b3cdc236c0093511c127ce4eb6d51214"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/evade.webp",
+      "gitBlob": "f7eb974f6f08af0964bf6a06da85f842c3494260"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/hurt.webp",
+      "gitBlob": "2a09f05cc419b86fcb7a2b8ba3e95728463e558d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/special.webp",
+      "gitBlob": "3a4435ce06ba4eec0aa498f8994400d6df6cf9f4"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/f9/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/f9/strike.webp",
+      "gitBlob": "60f88fffba5f8baa05173b1f11d89b5e169db4e7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/cast.webp",
+      "gitBlob": "3250ff1b7c37bebaf41e66ce6daaf47a81ff5640"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/down.webp",
+      "gitBlob": "9a3ae930a76eef62da02d72a54fcf1e77ee90188"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/evade.webp",
+      "gitBlob": "e55c43533b1e79d304ca032c2aef77e56fcde010"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/hurt.webp",
+      "gitBlob": "5d52482db5d282c92ba51704c3262c366f465a11"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/special.webp",
+      "gitBlob": "95739d3b76f45663a00a8e65ae3825aaaece8fb9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m10/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m10/strike.webp",
+      "gitBlob": "0fffa321f7859050e4826f22376e0d013116818c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/cast.webp",
+      "gitBlob": "fc0816dd5354e1970f1567feefd789efb9a3aa7c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/down.webp",
+      "gitBlob": "74d3c9338f50468038d683161cf3b7e2d4f42bc6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/evade.webp",
+      "gitBlob": "9a8bf2b7eeb6757e6a1c272c5ca87a6d746a8204"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/hurt.webp",
+      "gitBlob": "2e6cb549cf826dea97fd3662256ea41d8c4f7b21"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/special.webp",
+      "gitBlob": "586efeb68849b03822c56c9c9becd701e4277dae"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m11/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m11/strike.webp",
+      "gitBlob": "5fdf3ce5b17834e5b6b199086f0e7f3c84c78cda"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/cast.webp",
+      "gitBlob": "4cbd04b0d85c6f07569c3a493287e2be0d0282bd"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/down.webp",
+      "gitBlob": "5af66b7aa5b604716cf1a3ecf7c580789cdcec59"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/evade.webp",
+      "gitBlob": "172f9fea7f96602b95608bbd9cda96da3ce38942"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/hurt.webp",
+      "gitBlob": "18ff1f848b5b9d47fa5d92b9fce12e6f67541437"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/special.webp",
+      "gitBlob": "76ba2c61af70fffcf61d2cfa86744ce619f47a8a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m12/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m12/strike.webp",
+      "gitBlob": "1d8a8b3fb1c5b79af4afcfb4d6ed7f0cba7a235c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/cast.webp",
+      "gitBlob": "127e8beefce2f9dc4ca668b1a0d80d6ded479e27"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/down.webp",
+      "gitBlob": "bb3a303fa75beb3cc00aaa533d6c8ef181797d08"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/evade.webp",
+      "gitBlob": "d5546a22ca3321884c473db145aea064509c827a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/hurt.webp",
+      "gitBlob": "90e018310c6b90f85197ae836fe27a2d092612e4"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/special.webp",
+      "gitBlob": "f62751b0c81df742b470da0f8fd0962720beb082"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m13/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m13/strike.webp",
+      "gitBlob": "1196dbcd4eccfbf7663eae275b3cb5a022fde5c9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/cast.webp",
+      "gitBlob": "ad866fc2909b58874267da0fb04f03f98bd91182"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/down.webp",
+      "gitBlob": "db236650577f41ff623ce19c72090eb3dc9a472d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/evade.webp",
+      "gitBlob": "b13c420b293f9b23da14575f68f91d229944ac58"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/hurt.webp",
+      "gitBlob": "c8dcdab3c0ba87da8c8c8f82b48940548ecee148"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/special.webp",
+      "gitBlob": "a7cee2c152a3bbc016eb451ccf9e5f2a1d841c44"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m14/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m14/strike.webp",
+      "gitBlob": "074b13d64f1def4afc2c4e9696fd716019472862"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/cast.webp",
+      "gitBlob": "462b4615229603479f4ea66b4a035be2bb2e3a32"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/down.webp",
+      "gitBlob": "f0e13f6547711f4526b10ab0f865a29ccb067150"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/evade.webp",
+      "gitBlob": "f071faaeba416356872651708c1c746fca3522bf"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/hurt.webp",
+      "gitBlob": "c292efab963ec2d5f67975e4bf777cf81ab356f1"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/special.webp",
+      "gitBlob": "3de0b4b54002448ff2fca20d0459942238be04f7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m15/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m15/strike.webp",
+      "gitBlob": "8a08dbebd52600aa5e7907daa08df617eb455604"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/cast.webp",
+      "gitBlob": "067f54850ed8c3d9bf3744ddc30989b4d957205a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/down.webp",
+      "gitBlob": "5e50f058e28993dad752857604d917bc548cc9d5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/evade.webp",
+      "gitBlob": "aa89ea5a2f32d3ae5928b040bda2a6f0962555d4"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/hurt.webp",
+      "gitBlob": "5ba069056d8628446489c19762c54fd9ea6c305f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/special.webp",
+      "gitBlob": "2285c2cb6574b474c532378951b9ca1acb34757d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m16/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m16/strike.webp",
+      "gitBlob": "d84fc7a364b0ad07142623a7a1f96db92c4410f3"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/cast.webp",
+      "gitBlob": "91aa5609c4c9e45321daa9f6ce9b4037aefe67f1"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/down.webp",
+      "gitBlob": "ff842b9f466a1da50dfba9f0897d674486e1d84d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/evade.webp",
+      "gitBlob": "89fc9dc75ec8b9789c28818d19160a6918616618"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/hurt.webp",
+      "gitBlob": "acd96e40776135c7fc90e71dbe0bb5f591e45a47"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/special.webp",
+      "gitBlob": "81fb51242b324365913db92f3e8a0261b52e8bd2"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m17/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m17/strike.webp",
+      "gitBlob": "a860cfdced47bb04115b6285160ce0d3da77c8e5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/cast.webp",
+      "gitBlob": "ff1cf17b4d877c855b56039a8601db6f17af4405"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/down.webp",
+      "gitBlob": "9410c46ca0b845e97ff7b37486c7c7993bcc8c8e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/evade.webp",
+      "gitBlob": "815082ca33dfb9166c8596885eee730f71465a3f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/hurt.webp",
+      "gitBlob": "472e621ca6fa2ed6ef2f1d18f709ff732d757bf6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/special.webp",
+      "gitBlob": "eeefe5b55814ada3350390c9eab18421c9b09144"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m18/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m18/strike.webp",
+      "gitBlob": "28be78c11c0698d66b851f7fc4c0de4c8ea22631"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/cast.webp",
+      "gitBlob": "7c18c3b2faa6a940010ca386a3aa05395db856d5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/down.webp",
+      "gitBlob": "1cdcc1db1a9af44ecfe3396c8d07d0b419abb572"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/evade.webp",
+      "gitBlob": "74b27c7bdd6a877cdb648802ad791eee994758bf"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/hurt.webp",
+      "gitBlob": "0fc78041f7f99e429775c8ac0261ab238a3f587f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/special.webp",
+      "gitBlob": "5e54916da30e3aa2049f3bd1a3b88d24b192a249"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m19/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m19/strike.webp",
+      "gitBlob": "5a7c3ea05fb920c4f23a1c3864a402e68d622335"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/cast.webp",
+      "gitBlob": "f2d3112440645e105dfada0e69fff2ce7f763a36"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/down.webp",
+      "gitBlob": "078f2a7cfefb8ca54fbc0f87943b15f9bb31c2f5"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/evade.webp",
+      "gitBlob": "7934e3e631852b2192ba5d95d8df60633595f20d"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/hurt.webp",
+      "gitBlob": "976f1aa75d47573169395a4fda7b1745711c4fc3"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/special.webp",
+      "gitBlob": "47129a061cd7889e866fefe01d9c5bc1f2bef338"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m20/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m20/strike.webp",
+      "gitBlob": "ad7f5f995019f633adacb2af358ef923860e4769"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m4/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m4/cast.webp",
+      "gitBlob": "373455dfd1db8cc491be7eba9898ccae9f35d100"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m4/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m4/special.webp",
+      "gitBlob": "f6f003e3543a71ddb8be944ba2dd0a6c8e26e1de"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m5/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m5/cast.webp",
+      "gitBlob": "6ffd9094423bbcb9c2a5f0274f24c350eaa05a21"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m5/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m5/down.webp",
+      "gitBlob": "e31607923d8fbc0fd86c260cfd50c4a904d396cf"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m5/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m5/evade.webp",
+      "gitBlob": "5a7253a9db400210dddf04983c185b81c11c2b85"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m5/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m5/hurt.webp",
+      "gitBlob": "c5c937dfa87634b6733d18c20cf8ac5bbd46f3e7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m5/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m5/special.webp",
+      "gitBlob": "c79c24d0f7a8c32c44de31dbb3104be7b71ab05c"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/cast.webp",
+      "gitBlob": "6f501f2c7d6837487579adb9c5ad9a1ad88bbeaa"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/down.webp",
+      "gitBlob": "698acef9b372e950971e51431a0bb964038ebed6"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/evade.webp",
+      "gitBlob": "98510c760feb17f173eb31a3e7bd34fe5e0f6da7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/hurt.webp",
+      "gitBlob": "32ce8cbc1e07322cc9b0c21b9637d68845b9770e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/special.webp",
+      "gitBlob": "e83233e618808ca4db5f7164b38e9c2620374e18"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m6/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m6/strike.webp",
+      "gitBlob": "5a4b16802b96e1d4b387972ec42c29170b885ea9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/cast.webp",
+      "gitBlob": "6f6ad81b1237411bc61e0a0a5d54f3667acdcff7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/down.webp",
+      "gitBlob": "436579fe45b352c8d1af881710c66ecdc9fc591a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/evade.webp",
+      "gitBlob": "05ce08b59272d54caef5ddf678a9d5f66df1c358"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/hurt.webp",
+      "gitBlob": "de4630fee2fb5fe02f1de7082cd50f076cf1cef1"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/special.webp",
+      "gitBlob": "488042f87269bb145017d833a441771e31bfa429"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m7/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m7/strike.webp",
+      "gitBlob": "eca4554bcbca6d8a9ee5e491ace41909240c0d1a"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/cast.webp",
+      "gitBlob": "1e2d290da3cca641fc1d0dcd753ed5a851f7f396"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/down.webp",
+      "gitBlob": "1a5172753fe25a6775002089bc7ffbea99be735f"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/evade.webp",
+      "gitBlob": "085479aee2e918db64f24972a35b221a653140d7"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/hurt.webp",
+      "gitBlob": "5d6fd195819e869f96575b8c8506026fae68589e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/special.webp",
+      "gitBlob": "c844d8399cb6b98decfa866f8a8143921b30b68b"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m8/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m8/strike.webp",
+      "gitBlob": "b52b7536b2402043f39d66b9745e03d6b05fb1d9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/cast.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/cast.webp",
+      "gitBlob": "b83ec6c5b11ddeca5f4b46394d0ceb109cd53fb9"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/down.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/down.webp",
+      "gitBlob": "34a6735509439d2a98fcb1d9299f2358391fd010"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/evade.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/evade.webp",
+      "gitBlob": "6b1fadfb3f991ae67e8a4de0760ef492561fd00e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/hurt.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/hurt.webp",
+      "gitBlob": "16a9f11984e2498787790dccc19bb13f85780f7e"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/special.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/special.webp",
+      "gitBlob": "13f70762443f7eed0b4f8d5dffa005acfd2773bb"
+    },
+    {
+      "originalPath": "public/sprites/frontier-quarter/hero-actions/m9/strike.webp",
+      "archivedPath": "docs/frontier-renewal/work-intake/20261230-singlepose/m9/strike.webp",
+      "gitBlob": "a2746ff2a50fb9fa28a22c771eca4f1b6d49ffdf"
+    }
+  ]
+}
