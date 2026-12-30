@@ -1,3 +1,5 @@
+import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
+import type {LessonSelection} from '../../gakuro-kart/questions';
 import {MATERIAL_NAMES,MATERIAL_GRADE,materialGatherReady,heldMaterial} from './regionalMaterials';
 import {regionalStory,storyLocal} from './regionalStories';
 import { OutpostMarker,RoadsideOutpostRoom } from './RoadsideOutpostRoom';
@@ -264,6 +266,11 @@ export function Commission({ state: s, send, t }: PanelProps) {
   );
 }
 
+// The furniture arcade is a separate, optional Vite chunk. Keep its WebGL
+// art/audio out of the town-only browser bundles until the court is opened.
+type FurnitureGameCourt=typeof import('./FrontierFurnitureGames').default;
+const FrontierFurnitureGames=React.lazy(()=>import.meta.glob<{default:FurnitureGameCourt}>('./FrontierFurnitureGames.tsx')['./FrontierFurnitureGames.tsx']());
+
 export function TownOverview({
   state: s,
   send,
@@ -275,6 +282,7 @@ export function TownOverview({
   showResidents,
   entryDirection=0,
   lesson,
+  furnitureLesson,
 }: PanelProps & {
   declare: () => void;
   showMap: () => void;
@@ -283,6 +291,7 @@ export function TownOverview({
   showResidents?:()=>void;
   entryDirection?:number;
   lesson?:()=>void;
+  furnitureLesson?:LessonSelection;
 }) {
   const town = townAt(s.location),
     biome = BIOMES[town.biome];
@@ -295,9 +304,12 @@ export function TownOverview({
   const expedition = s.journey.expedition;
   const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | null>(null);
   const [city,setCity]=useState(true);
+  const [hobby,setHobby]=useState(false),hobbyHost=useRef<HTMLElement|null>(null);
+  const openHobby=()=>{hobbyHost.current=document.querySelector('.sa-app[data-adventure-screen]')??document.querySelector('.sa-app');setHobby(true)};
+  const hobbyView=hobby&&<React.Suspense fallback={<p role="status">{t(['遊び場を準備中…','Preparing game court…','あそびばを じゅんびちゅう…'])}</p>}><FrontierFurnitureGames biome={town.biome} name={s.character.name} selection={furnitureLesson} t={t} host={hobbyHost.current} close={()=>setHobby(false)}/></React.Suspense>;
   const [entryPos,rememberPos]=useState(()=>cityEntryGate(entryDirection));
   const [entryFace,rememberFace]=useState<QuarterHeroFacing>(()=>quarterHeroFacing(entryDirection));
-  if(city)return <Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} lesson={lesson} leave={()=>setCity(false)}/>;
+  if(city)return <><Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} lesson={lesson} hobby={openHobby} leave={()=>setCity(false)}/>{hobbyView}</>;
   const ruinTitle = t(biome.ruin);
   return (
     <div className="sa-town-hub">
@@ -338,6 +350,7 @@ export function TownOverview({
           {t(['街道を行く', 'Take the road', 'かいどうを いく'])}
         </button>
         <button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+        {Math.abs(entryPos.x)+Math.abs(entryPos.y)<=1&&<button type="button" data-town-furniture onClick={openHobby}>🎲 {t(FRONTIER_FURNITURE_GAMES[town.biome].name)}</button>}
         {deep > 0 && (
           <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1 })}>
             <DoorOpen size={19} />
@@ -386,6 +399,7 @@ export function TownOverview({
           {t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}
         </button>
       </section>
+      {hobbyView}
       {panel && (
         <ScreenDialog
           title={
@@ -574,7 +588,7 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
 
 type PlazaDestination='inn'|'market'|'tourism'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
-function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road,lesson}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void;lesson?:()=>void}){
+function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road,lesson,hobby}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void;lesson?:()=>void;hobby?:()=>void}){
  const [walking,setWalking]=useState(direct);
  const [pos,stand]=useState(entryPos??{x:0,y:0});
  const [cityFace,faceCity]=useState<QuarterHeroFacing>(entryFace??1);
@@ -702,7 +716,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
  <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>}
- {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} hobby={hobby} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
    shop={id=>{if(cityVenueState(s,id).open){rested(false);setProvisionsGuide(false);setCityGuide('');setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
  {!shop&&!walking&&<div className="sa-plaza-content">
  <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>

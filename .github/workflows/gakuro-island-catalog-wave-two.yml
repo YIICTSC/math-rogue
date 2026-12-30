@@ -50,7 +50,7 @@ jobs:
       - if: matrix.scope == 'logic'
         name: Verify real catalog items, old saves, game logic and types
         run: |
-          pnpm run typecheck
+          NODE_OPTIONS=--max-old-space-size=6144 pnpm run typecheck
           for name in engine indoor-furniture home home-design-surfaces retail outdoor-themed insects-wave2 museum-motion item-models resident-wave-two friendship resident-mail resident-voice; do
             node "scripts/test-gakuro-island-$name.mjs"
           done

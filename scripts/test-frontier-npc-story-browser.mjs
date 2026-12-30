@@ -31,9 +31,11 @@ const make=()=>{
 };
 let s=make(),key=0,locale=0,mode='people';
 const t=v=>v[locale]??v[0];
-function render(){root.render(mode==='guest'&&marketGuest(s)?<MarketGuestPanel key={'guest'+key} s={s} t={t} send={send} id={marketGuest(s).id}/>:<PeoplePanel key={'people'+key} state={s} t={t} send={send}/>);}
+// Expose the fixture's committed view epoch, not merely the requested React render.
+function CommittedView({epoch,children}){React.useLayoutEffect(()=>{document.querySelector('main').dataset.storyView=epoch},[epoch]);return children;}
+function render(){root.render(<CommittedView epoch={mode+key}>{mode==='guest'&&marketGuest(s)?<MarketGuestPanel key={'guest'+key} s={s} t={t} send={send} id={marketGuest(s).id}/>:<PeoplePanel key={'people'+key} state={s} t={t} send={send}/>}</CommittedView>);}
 function send(a){const old=s;s=play(s,a);if(old===s)return false;check(saveAdventure(s,old.revision)==='saved','real accepted action save');render();return true;}
-window.state=()=>s;
+window.state=()=>s;window.storyView=()=>mode+key;
 window.expected=(role,event)=>{const g=marketGuest(s);const r=role==='guest'?g.resident:residentsAt(s.location).find(r=>r.role===role);return frontierResidentLines(s,r,event,role==='guest'?g.origin:undefined)};
 window.reopen=()=>{const previous=JSON.stringify(s);s=loadAdventures().find(a=>a.id===s.id);check(s&&JSON.stringify(s)===previous,'save roundtrip exact');key++;render();};
 window.advanceTo=(day,h)=>{const wanted=(day-1)*24+h;while(s.time<wanted){const remain=wanted-s.time;if(s.time-s.lastMealAt>=16){check(send({type:'inn-meal'}),'actual meal');continue;}if(remain%2===1){check(send({type:'town-wait-hour',revision:s.revision}),'actual hour wait');continue;}check(send({type:'rest',rest:'bench',hours:remain>=8?8:remain>=4?4:2}),'actual wait');}check(s.time===wanted,'actual clock')};
@@ -74,7 +76,9 @@ try{
   const state=()=>page.evaluate(()=>window.state()),expected=(role,event)=>page.evaluate(([r,e])=>window.expected(r,e),[role,event]);
   const choose=async r=>{await page.locator('.sa-resident-picker select').selectOption({value:r});};
   const button=selector=>panel.locator('[data-frontier-npc-'+selector+']');
-  const click=async b=>{await b.scrollIntoViewIfNeeded();await b.click()};
+  // click performs its own stable-element scroll and re-resolves a detached locator.
+  const click=b=>b.click();
+  const committed=async()=>{const epoch=await page.evaluate(()=>window.storyView());await page.locator('main[data-story-view="'+epoch+'"]').waitFor();};
   const line=()=>panel.locator('p').innerText();
   const shot=async label=>{if(shots){await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(shots,label+'-'+width+'x'+height+'.jpg'),type:'jpeg',quality:90});}};
   const host='["bellreach",0,0]/host';
@@ -96,13 +100,13 @@ try{
   await click(button('next'));assert.equal(await line(),first[2][0]);assert.match(first[2][0],/芽吹きの週/);await shot('mina-sprout-week');await click(button('next'));assert.equal(await panel.count(),0);
   await click(page.getByRole('button',{name:/贈り物/}));await panel.waitFor();const gifted=await state();assert(gifted.friends[host].trust>=4);await click(button('close'));
   const h=(gifted.time%2===0)?8:9;
-  await page.evaluate(([d,h])=>window.advanceTo(d,h),[9,h]);await page.evaluate(()=>window.reopen());await talk.waitFor();assert((await state()).friends[host].trust>=4);
+  await page.evaluate(([d,h])=>window.advanceTo(d,h),[9,h]);await page.evaluate(()=>window.reopen());await committed();await talk.waitFor();assert((await state()).friends[host].trust>=4);
   const revisit=await expected('host','talk');assert.notEqual(revisit[0][0],first[0][0]);assert.notEqual(revisit[1][0],first[1][0]);assert.match(revisit[2][0],/雨巡りの週/);
   await click(talk);await panel.waitFor();assert.equal(await line(),revisit[0][0]);await shot('mina-trusted-revisit');await click(button('next'));assert.equal(await line(),revisit[1][0]);await click(button('next'));assert.equal(await line(),revisit[2][0]);await shot('mina-showers-week');await click(button('close'));
   const smith='["bellreach",0,0]/smith';await choose(smith);const craft=await expected('smith','talk');await click(talk);await panel.waitFor();await click(button('next'));assert.equal(await line(),craft[1][0]);assert.notEqual(craft[1][0],revisit[1][0]);await shot('mira-individual');await page.evaluate(()=>window.mute());await click(button('next'));await page.waitForTimeout(100);assert.equal(await panel.getAttribute('data-frontier-npc-status'),'cancelled');await click(button('close'));await page.evaluate(()=>window.unmute());
-  const guestId=await page.evaluate(()=>window.openGuest());assert(guestId?.includes('/market-guest/'));const guestBefore=await state(),g=await expected('guest','guest-talk');await click(page.locator('[data-guest-talk]'));await panel.waitFor();assert.equal(await panel.getAttribute('data-frontier-npc-conversation'),guestId);assert.equal(await line(),g[0][0]);await click(button('next'));assert.equal(await line(),g[1][0]);await shot('guest-individual');
+  const guestId=await page.evaluate(()=>window.openGuest());await committed();assert(guestId?.includes('/market-guest/'));const guestBefore=await state(),g=await expected('guest','guest-talk');await click(page.locator('[data-guest-talk]'));await panel.waitFor();assert.equal(await panel.getAttribute('data-frontier-npc-conversation'),guestId);assert.equal(await line(),g[0][0]);await click(button('next'));assert.equal(await line(),g[1][0]);await shot('guest-individual');
   for(let i=2;i<4;i++){await click(button('next'));assert.equal(await line(),g[i][0]);}await click(button('next'));assert.equal(await panel.count(),0);const met=await state();assert.equal(met.time,guestBefore.time+1);assert.equal(met.guestContacts[guestId].talks,1);
-  const parity=(met.time%2===0)?8:9;await page.evaluate(([d,h])=>window.advanceTo(d,h),[12,parity]);await page.evaluate(()=>window.reopen());const again=await page.evaluate(()=>window.openGuest());assert.equal(again,guestId);const reunion=await expected('guest','guest-talk');assert.match(reunion[0][0],/前にも話した/);await click(page.locator('[data-guest-talk]'));await panel.waitFor();assert.equal(await line(),reunion[0][0]);await shot('guest-reunion');await click(button('close'));assert.equal((await state()).guestContacts[guestId].talks,2);
+  const parity=(met.time%2===0)?8:9;await page.evaluate(([d,h])=>window.advanceTo(d,h),[12,parity]);await page.evaluate(()=>window.reopen());const again=await page.evaluate(()=>window.openGuest());await committed();assert.equal(again,guestId);const reunion=await expected('guest','guest-talk');assert.match(reunion[0][0],/前にも話した/);await click(page.locator('[data-guest-talk]'));await panel.waitFor();assert.equal(await line(),reunion[0][0]);await shot('guest-reunion');await click(button('close'));assert.equal((await state()).guestContacts[guestId].talks,2);
   assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);console.log('PASS exact NPC portrait, first/individual/season/trust/reunion pages, mute/repeat/stop, actual save/reopen, gift + one shot, 3/4 pages',width,height);await page.close();
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));}

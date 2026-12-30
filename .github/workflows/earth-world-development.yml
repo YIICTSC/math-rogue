@@ -76,6 +76,8 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
   flight-input:
     runs-on: ubuntu-latest
@@ -148,10 +150,16 @@ jobs:
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
         run: |
-          pnpm run dev > /tmp/creative-flight-vite.log 2>&1 &
+          # Asset generation may exceed the Vite socket readiness window.
+          pnpm run predev > /tmp/creative-flight-vite.log 2>&1 || { cat /tmp/creative-flight-vite.log; exit 1; }
+          pnpm exec vite --host 0.0.0.0 --port 5173 --strictPort >> /tmp/creative-flight-vite.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then break; fi
+            kill -0 "$pid" 2>/dev/null || { cat /tmp/creative-flight-vite.log; exit 1; }
+            sleep 1
+          done
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/creative-flight-vite.log; exit 1; }
           node scripts/test-rpg-creative-browser.mjs
           node scripts/test-rpg-earth-learning-browser.mjs
@@ -206,6 +214,7 @@ jobs:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
           VITE_WEB_PERFORMANCE_MODE: 'true'
           VITE_WEB_PRELOAD_ENABLED: 'false'
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm run build
       - run: node scripts/verify-web-startup-budget.mjs
 
@@ -246,10 +255,16 @@ jobs:
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
         run: |
-          pnpm run dev > /tmp/code-lab-vite.log 2>&1 &
+          # Asset generation may exceed the Vite socket readiness window.
+          pnpm run predev > /tmp/code-lab-vite.log 2>&1 || { cat /tmp/code-lab-vite.log; exit 1; }
+          pnpm exec vite --host 0.0.0.0 --port 5173 --strictPort >> /tmp/code-lab-vite.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then break; fi
+            kill -0 "$pid" 2>/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
+            sleep 1
+          done
           curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
           node scripts/test-rpg-code-lab-modal.mjs
       - run: node scripts/test-rpg-code-lab-preview-camera.mjs

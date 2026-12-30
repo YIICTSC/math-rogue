@@ -76,5 +76,9 @@ jobs:
           node scripts/test-music-creator-meter-audio-browser.mjs
           node scripts/test-initial-ranking-grade-browser.mjs
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: pnpm run server:build
       - run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144

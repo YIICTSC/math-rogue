@@ -50,3 +50,5 @@ jobs:
       - run: pnpm run server:build
       - run: node scripts/test-gakuro-monsters-online-server.mjs
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
