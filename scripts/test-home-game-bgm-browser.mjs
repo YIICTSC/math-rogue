@@ -19,7 +19,8 @@ try {
   for(const [kind,track] of Object.entries(tracks)){
     if(!track)continue;
     await page.evaluate(k=>window.choose(k),kind);
-    await page.getByRole('button',{name:'ゲーム開始',exact:true}).click();
+    if(kind==='snowboard')await page.locator('.snow-actions button').first().click();
+    else await page.getByRole('button',{name:'ゲーム開始',exact:true}).click();
     await page.waitForFunction(t=>window.audio.getCurrentBgmType()===t&&window.audio.currentHtmlAudio?.currentTime>0,track);
     const state=await page.evaluate(()=>({phase:window.game.phase,loop:window.audio.currentHtmlAudio.loop,muted:window.audio.currentHtmlAudio.muted,url:window.audio.currentHtmlAudio.src}));
     assert.equal(state.phase,'playing');assert.equal(state.loop,true);assert.equal(state.muted,false);assert.ok(state.url.includes(track),JSON.stringify(state));

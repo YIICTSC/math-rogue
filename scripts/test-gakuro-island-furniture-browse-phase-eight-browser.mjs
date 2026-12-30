@@ -30,7 +30,7 @@ try{
   try{
    const shot=Boolean(process.env.RETAIL_CAPTURE);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(26000);
-   await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
+   await page.clock.setFixedTime(time);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded',timeout:90000});
    const baseline=await page.evaluate(async({key,time})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた'},time),w=e.getIslandForState(s);

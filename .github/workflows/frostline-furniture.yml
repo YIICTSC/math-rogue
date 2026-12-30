@@ -1,0 +1,57 @@
+name: Frostline furniture game checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/mini-games/gakuro-craft/snowboard/**'
+      - 'src/mini-games/gakuro-craft/gameBgm.ts'
+      - 'src/mini-games/gakuro-craft/homeGames.ts'
+      - 'scripts/test-snowboard*.mjs'
+      - '.github/workflows/frostline-furniture.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: frostline-furniture-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-snowboard.mjs
+      - run: node scripts/test-billiards-audio.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-snowboard-browser.mjs
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build

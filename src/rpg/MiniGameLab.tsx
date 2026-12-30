@@ -127,9 +127,9 @@ export default function MiniGameLab({
       </header>
       <p>
         {L(
-          "全10ゲームを材料なしで試せます。リバーシと四目並べはCPUと対戦。ほかはひとりで記録に挑戦できます。",
-          "Try all 10 games without materials. Reversi and Connect Four include a CPU opponent; other games support solo score challenges.",
-          "ぜん10げーむをざいりょうなしでためせます。りばーしとよんもくならべはCPUとたいせん。ほかはひとりできろくにちょうせんできます。",
+          "全12ゲームを材料なしで試せます。リバーシと四目並べはCPUと対戦。ほかはひとりで記録に挑戦できます。",
+          "Try all 12 games without materials. Reversi and Connect Four include a CPU opponent; other games support solo score challenges.",
+          "ぜん12げーむをざいりょうなしでためせます。りばーしとよんもくならべはCPUとたいせん。ほかはひとりできろくにちょうせんできます。",
         )}
       </p>
       <details>
