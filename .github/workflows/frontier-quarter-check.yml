@@ -979,6 +979,9 @@ jobs:
           echo "::group::env FRONTIER_REAL_CHIBI=public node scripts/test-frontier-npc-voice.mjs"
           check_regression env FRONTIER_REAL_CHIBI=public node scripts/test-frontier-npc-voice.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-resident-art-label.mjs"
+          check_regression node scripts/test-frontier-resident-art-label.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-npc-stories.mjs"
           check_regression node scripts/test-frontier-npc-stories.mjs
           echo "::endgroup::"
