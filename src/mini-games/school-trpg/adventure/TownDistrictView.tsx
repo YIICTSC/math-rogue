@@ -42,7 +42,7 @@ export function TownDistrictView({s,t,visit}:{s:Adventure;t:Local;visit:(id:stri
      {group.people.length===0?<small className="sa-district-empty">{t(['今はいません','No one here now','いまは いません'])}</small>:<div className="sa-district-residents">
       {group.people.map(p=><button data-district-resident={p.resident.role} data-available={p.available} type="button" key={p.resident.id}
         className="sa-district-resident" disabled={!p.available||!!s.delve} onClick={()=>visit(p.resident.id)}>
-        <svg viewBox="-44 -72 88 84" width={48} height={48} aria-hidden="true" style={{flex:'none'}}><ellipse rx={17} ry={6} fill="#0a272388"/><QuarterResidentSvg role={p.resident.role} carrier={68}/></svg><span><b>{t(p.resident.name)}</b><small>{p.follower?t(special.party):t(RESIDENT_ROLES[p.resident.role].job)}</small>
+        <svg viewBox="-44 -72 88 84" width={48} height={48} aria-hidden="true" style={{flex:'none'}}><ellipse rx={17} ry={6} fill="#0a272388"/><QuarterResidentSvg role={p.resident.role} residentId={p.resident.id} carrier={68}/></svg><span><b>{t(p.resident.name)}</b><small>{p.follower?t(special.party):t(RESIDENT_ROLES[p.resident.role].job)}</small>
         {!p.follower&&<small>{t(daybookWhen(s.time,p.next))} {t(['まで','until','まで'])}</small>}</span>
       </button>)}
      </div>}

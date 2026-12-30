@@ -14,7 +14,7 @@ export function HomeVisitPanel({s,home,t,send}:{s:Adventure;home:Garden;t:Local;
   {VISIT_KINDS.map(kind=>{const v=homeVisit(s,home,kind),p=v.attraction;
    return <article key={kind} data-home-visit={kind} style={{border:'1px solid var(--sa-line)',borderRadius:7,padding:8}}>
     <div className="sa-npc-head" style={{gap:8}}>
-     <ResidentPortrait role={v.visitor.role}/>
+     <ResidentPortrait role={v.visitor.role} residentId={v.visitor.id}/>
      <div style={{minWidth:0}}>
       <strong>{t(VISIT_NAMES[kind])}</strong>
       <p style={{margin:'3px 0'}}>{t(v.visitor.name)} · {t(RESIDENT_ROLES[v.visitor.role].job)} · {t(['親しさ','Trust','したしさ'])} {v.trust}/8</p>

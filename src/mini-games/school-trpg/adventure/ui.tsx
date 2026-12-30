@@ -2,6 +2,7 @@ import React from 'react';
 import { Dice5 } from 'lucide-react';
 import type { LanguageMode } from '../../../types';
 import { assetUrl } from '../../../utils/assetPaths';
+import {individualResidentArt,individualResidentUrl} from './residentIndividualArt';
 import { FOES, RESIDENT_ROLE_IDS, STATS, creatureArt, text, type ResidentRole, type Text } from './content';
 import { FORMATION_IDS, FORMATIONS } from './journeyState';
 import type { Action, Adventure, Check } from './state';
@@ -28,7 +29,9 @@ export function FormationChoice({ s, t, send }: { s: Adventure; t: Local; send: 
     </div>
   );
 }
-export function ResidentPortrait({ role }: { role: ResidentRole }) {
+export function ResidentPortrait({ role, residentId }: { role: ResidentRole; residentId?: string }) {
+  const individual=individualResidentArt(residentId,role);
+  if(individual)return <span className="sa-portrait sa-resident-portrait" data-resident-portrait={individual.id} aria-hidden="true" style={{backgroundImage:'url("'+individualResidentUrl(individual.file)+'")',backgroundSize:'400% 400%',backgroundPosition:'16.6667% 0%'}}/>;
   return <span className="sa-portrait sa-resident-portrait" aria-hidden="true" style={{
     backgroundImage: 'url("' + atlasUrl('residents') + '")',
     backgroundPosition: atlasPosition(RESIDENT_ROLE_IDS.indexOf(role)),
@@ -40,7 +43,7 @@ export function CompanionPortrait({ s, id, role }: { s: Adventure; id: string; r
   const creature = friend?.creature === undefined ? undefined : FOES[friend.creature];
   return creature
     ? <img className="sa-portrait sa-creature-portrait" src={art(creatureArt(creature))} alt="" decoding="async" />
-    : <ResidentPortrait role={role ?? friend?.resident.role ?? 'keeper'} />;
+    : <ResidentPortrait role={role ?? friend?.resident.role ?? 'keeper'} residentId={id} />;
 }
 
 const OUTCOMES = {

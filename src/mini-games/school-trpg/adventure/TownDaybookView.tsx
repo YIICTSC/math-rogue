@@ -64,7 +64,7 @@ export function TownDaybook({s,t,go,showMap}:{s:Adventure;t:Local;go:(target:Gui
   <div className="sa-daybook-roster" aria-label={t(['住民の予定一覧','Resident schedules','じゅうみんの よてい いちらん'])}>
    {guide.residents.map(r=><button key={r.resident.id} type="button" data-daybook-person={r.resident.role} data-daybook-present={r.routine.present||r.follower} data-daybook-priority={r.priority}
     aria-pressed={focused.resident.id===r.resident.id} onClick={()=>setChosenResident(r.resident.id)} className="sa-daybook-person">
-     <ResidentPortrait role={r.resident.role}/>
+     <ResidentPortrait role={r.resident.role} residentId={r.resident.id}/>
      <div className="sa-daybook-mini-copy">
       <b>{t(r.resident.name)}</b>
       <small className={r.routine.present||r.follower?'sa-gold':''}>{r.follower?t(['旅に同行中','Traveling with you','たびに どうこうちゅう']):t(r.routine.activity)}</small>
@@ -77,7 +77,7 @@ export function TownDaybook({s,t,go,showMap}:{s:Adventure;t:Local;go:(target:Gui
     return <article data-daybook-detail={r.resident.role}
       style={{border:'1px solid var(--sa-line)',borderRadius:8,padding:8,display:'grid',gap:5,minWidth:0}}>
      <div className="sa-npc-head" style={{gap:8}}>
-      <ResidentPortrait role={r.resident.role}/>
+      <ResidentPortrait role={r.resident.role} residentId={r.resident.id}/>
       <div style={{minWidth:0}}>
        <b>{t(r.resident.name)}</b><br/><small>{t(RESIDENT_ROLES[r.resident.role].job)}</small>
        <small style={{display:'block'}}>{t(['親しさ','Trust','したしさ'])} {r.trust}/8</small>

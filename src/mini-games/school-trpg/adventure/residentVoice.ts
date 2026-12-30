@@ -30,6 +30,12 @@ const INDIVIDUAL_VOICES:Record<string,VoicePreset>={
  'coast-market-guest-0-v1':['mio',.98,1.02,.04], // composed adult spice merchant
  'coast-market-guest-1-v1':['mio',1.06,1.10,.13], // spirited adult harbor merchant
  'coast-market-guest-2-v1':['yamato',1.03,.98,-.06], // thoughtful cartographer
+ 'bellreach-resident-host-v1':['mio',.87,.89,-.35], // Mina, elder innkeeper with a warm, measured delivery
+ 'bellreach-resident-broker-v1':['yamato',.86,.99,-.31], // Tariq, elder broker with a brisk, articulate delivery
+ 'bellreach-resident-smith-v1':['mio',.90,.94,-.27], // Mira, elder craftsperson with a steady, firm delivery
+ 'bellreach-resident-keeper-v1':['yamato',1.11,1.04,.12], // Lyune, younger road warden with a clear, youthful delivery
+ 'bellreach-resident-reader-v1':['yamato',1.02,.92,.02], // Noi, adult historian with a soft, thoughtful delivery
+ 'bellreach-resident-grower-v1':['mio',1.12,1.07,.20], // Touka, adult seedkeeper with a bright, relaxed delivery
 };
 const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
 const round=(v:number)=>Math.round(v*1000)/1000;

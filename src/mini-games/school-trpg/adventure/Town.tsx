@@ -653,7 +653,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
   onClick={()=>visitResident(p)}
   onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();visitResident(p)}}}>
   <title>{t(p.resident.name)}</title><ellipse rx={17} ry={6} fill="#0a272388" stroke={p.follower?'#a4e3e9':'#ead9aa'} strokeWidth={p.follower?2:.7}/>
-  {s.friends[p.resident.id]?.creature!==undefined?<QuarterCreatureSvg template={FOES[s.friends[p.resident.id].creature!]} carrier={71}/>:<QuarterResidentSvg role={p.resident.role} direction={p.x<240?0:1} carrier={71}/>}
+  {s.friends[p.resident.id]?.creature!==undefined?<QuarterCreatureSvg template={FOES[s.friends[p.resident.id].creature!]} carrier={71}/>:<QuarterResidentSvg role={p.resident.role} residentId={p.resident.id} direction={p.x<240?0:1} carrier={71}/>}
   <rect x={-19} y={-67} width={38} height={71} fill="transparent"/>
   {p.follower&&<circle cy={-55} r={3.5} fill="#a4e3e9" stroke="#183e3a"/>}
  </g>;
@@ -1126,7 +1126,7 @@ function Trail({state:s,send,t,leave,event,cross,resume,remember,lesson}:PanelPr
    <svg x={cell===travelerSpot.cell?-travelerSpot.tale.size*.9:-travelerSpot.tale.size/2} y={-travelerSpot.tale.size*travelerSpot.tale.anchor} width={travelerSpot.tale.size} height={travelerSpot.tale.size} viewBox="0 0 1 1" overflow="hidden">
      <image href={assetUrl('sprites/frontier-quarter/codex/webp/wataame/wt-'+String(travelerSpot.tale.prop).padStart(6,'0')+'.webp')} width={2} height={2}/>
    </svg>
-   {RESIDENT_FULL_BODY[travelerSpot.resident.role]?<g transform="translate(32 0)"><ellipse rx={16} ry={7} fill="#122c3044"/><QuarterResidentSvg role={travelerSpot.resident.role} direction={0}/><path d="M-5 -86L0 -91L5 -86L0 -81Z" fill="#a4e3e9" stroke="#1b4c45"/></g>:<>
+   {RESIDENT_FULL_BODY[travelerSpot.resident.role]?<g transform="translate(32 0)"><ellipse rx={16} ry={7} fill="#122c3044"/><QuarterResidentSvg role={travelerSpot.resident.role} residentId={travelerSpot.resident.id} direction={0}/><path d="M-5 -86L0 -91L5 -86L0 -81Z" fill="#a4e3e9" stroke="#1b4c45"/></g>:<>
    <defs><clipPath id="trail-visitor-face"><circle cx={26} cy={-62} r={25}/></clipPath></defs>
    <g clipPath="url(#trail-visitor-face)">
     <svg data-traveler-role={travelerSpot.resident.art} x={0} y={-88} width={52} height={52} viewBox={`${travelerSpot.resident.art%3} ${Math.floor(travelerSpot.resident.art/3)} 1 1`} overflow="hidden">
@@ -2360,7 +2360,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               </select>
             </label>}
             <div className="sa-npc-head">
-              <ResidentPortrait role={subject.role} />
+              <ResidentPortrait role={subject.role} residentId={subject.id} />
               <div>
                 <h2>{t(subject.name)}</h2>
                 <p>{t(role.job)}</p>

@@ -429,6 +429,216 @@ export const INDIVIDUAL_RESIDENT_ART:readonly IndividualResidentArt[]=
         89.0625
       ]
     ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/host",
+    "role": "host",
+    "origin": "academy",
+    "file": "bellreach-resident-host-v1",
+    "sha256": "6749ec3e9a9a4a129e8d4d425e2b29d16f573aa3dcf5e18b487a2245998ee97b",
+    "sourceSHA256": "240dff2a66f44b639bb8c7ee03e91608b9fb69c43fd4010dc1bf617ae39a768b",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-0033e3dc-8cc3-497f-985f-8076e247de8e.png",
+    "profile": [
+      "host",
+      "elder",
+      "lantern horns",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.1406,
+        89.0625
+      ],
+      [
+        54.6875,
+        89.0625
+      ],
+      [
+        41.9922,
+        89.0625
+      ],
+      [
+        57.6172,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/broker",
+    "role": "broker",
+    "origin": "academy",
+    "file": "bellreach-resident-broker-v1",
+    "sha256": "7fab1b9ffe9ef64a71763797c61e6fe7a20dfb1cd168fe4a0d442c665bcb93c8",
+    "sourceSHA256": "f165f86fefe30a5cf0c8211f6c25f43e562bc51eaa2b20676b7c6946ee896579",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-5d296f79-4609-47a0-8f00-d3525afcbd94.png",
+    "profile": [
+      "broker",
+      "elder",
+      "star ears",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        47.8516,
+        89.0625
+      ],
+      [
+        51.7578,
+        89.0625
+      ],
+      [
+        45.5078,
+        89.0625
+      ],
+      [
+        54.4922,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/smith",
+    "role": "smith",
+    "origin": "academy",
+    "file": "bellreach-resident-smith-v1",
+    "sha256": "72a8d45a29346402ba378fe5354763768c1b4d5f00b9b2b547c718b4e2b16193",
+    "sourceSHA256": "d28a6d9f35ce5dd4ff70b722ee432cb9a23b2c999467b40bf6490170d7a27271",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-58048068-b0bc-407b-a7d7-d6653872e306.png",
+    "profile": [
+      "smith",
+      "elder",
+      "human",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.5547,
+        89.0625
+      ],
+      [
+        56.4453,
+        89.0625
+      ],
+      [
+        45.8984,
+        89.0625
+      ],
+      [
+        54.1016,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/keeper",
+    "role": "keeper",
+    "origin": "academy",
+    "file": "bellreach-resident-keeper-v1",
+    "sha256": "25420aa37d1e2aea391c9935805c2519f9bead4a1a6bf5a913d98b2caede74ac",
+    "sourceSHA256": "afd46d31aa0bc7850c93a3e6ad2691e218f8074a364a60f03cd76a8dd9b3a975",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-f167b0aa-0bf4-465c-a5c0-fc6f4ebdd32b.png",
+    "profile": [
+      "keeper",
+      "young",
+      "lantern horns",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.9453,
+        89.0625
+      ],
+      [
+        56.0547,
+        89.0625
+      ],
+      [
+        43.9453,
+        89.0625
+      ],
+      [
+        55.6641,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/reader",
+    "role": "reader",
+    "origin": "academy",
+    "file": "bellreach-resident-reader-v1",
+    "sha256": "0f96ea7a0998d8db6fa44891bdaaff77cfc24c577aa89652d084e31fd9695926",
+    "sourceSHA256": "1d16b704ffda0a40493cf5f12da1fbd6ed17f076a6baa4eb41d8cd7b885ed2d8",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-d2ac886a-c603-4e79-a25e-2c88038734ec.png",
+    "profile": [
+      "reader",
+      "adult",
+      "lantern horns",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        45.8984,
+        89.0625
+      ],
+      [
+        54.4922,
+        89.0625
+      ],
+      [
+        42.1875,
+        89.0625
+      ],
+      [
+        56.8359,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,0]/grower",
+    "role": "grower",
+    "origin": "academy",
+    "file": "bellreach-resident-grower-v1",
+    "sha256": "3c1ec44e211c703bc70acf4128b726a659b3eeb670b2e950ef0c812a306d3e99",
+    "sourceSHA256": "af557d98440c285591272c8e5e4e0775e0f9911183a98d6514ad736d0f3afc7b",
+    "archive": "Frontier_Bellreach_residents_6.zip",
+    "original": "exec-e9de246a-aab1-4e70-adf5-45f69c3c6ea0.png",
+    "profile": [
+      "grower",
+      "adult",
+      "human",
+      "academy"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        46.6797,
+        89.0625
+      ],
+      [
+        53.3203,
+        89.0625
+      ],
+      [
+        42.5781,
+        89.0625
+      ],
+      [
+        55.6641,
+        89.0625
+      ]
+    ]
   }
 ];
 

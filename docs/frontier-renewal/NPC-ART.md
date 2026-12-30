@@ -31,3 +31,18 @@
 
 ## 水鏡港・雪鈴峠 行商人6人（2026-12-30）
 既存 `marketGuestAt` のIDとプロフィールから水鏡港のリュネ（香辛料商）、カイラ（港の仲買人）、ソラト（地図商）、雪鈴峠のタリア（港の仲買人）、ネリ（巡回修繕師）、ヴェル（街道の行商人）の個別ImageGen原画を制作。前右・前左・後左・後右を独立生成し、512×512 RGBA WebP、24方向の境界と足元（y=228）、元/派生SHAを検品。既存個別6名を保持し計12名。原画は Frontier_Coast_guests_3.zip と Frontier_Alpine_guests_3.zip に保管。名前、役職、個人ID、会話、セーブは不変。実ゲーム画面検証は未実施、実機検証ケースを追加。次は朱炉谷・星架けの島の行商人6名と各地域の常住NPC。
+
+
+## 鐘灯学園街・既存の仲間候補住民6人（2026-12-30）
+市場の行商人と異なり既存の常住住民（仲間加入対象）にIDで紐付け。登録ID・加入条件・役職・保存形式は変更しない。既存6人のプロフィール（役職・世代・種族・文化圏）に合わせ、個別ImageGen原画6枚・4方向24ポーズ。町の各表示と仲間の全身・会話肖像を同一人物に統一し、未登録住民は既存役職素材に戻る。
+
+|住民|役職|WebP|
+|---|---|---|
+|Mina|host|bellreach-resident-host-v1.webp|
+|Tariq|broker|bellreach-resident-broker-v1.webp|
+|Mira|smith|bellreach-resident-smith-v1.webp|
+|Lyune|keeper|bellreach-resident-keeper-v1.webp|
+|Noi|reader|bellreach-resident-reader-v1.webp|
+|Touka|grower|bellreach-resident-grower-v1.webp|
+
+原画・WebP・SHA・接地 manifest は Frontier_Bellreach_residents_6.zip に保管。各セル256×256、足元y=228、派生の外周alpha≤1、前後方向目視、構文解析合格。実ブラウザ・CI確認は未完了、既存の市場ゲスト用検証に常住住民と仲間描画の検証を追加。次は他5地域の既存30人、その後追加の仲間候補（既存の職業・関係・セーブ互換を維持）。

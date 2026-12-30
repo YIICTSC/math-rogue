@@ -151,16 +151,16 @@ export function companionProfile(s:Adventure,id:string){
   const friend=s.friends[id];
   const creature=friend?.creature===undefined?undefined:FOES[friend.creature];
   const role=friend?.resident.role??'keeper';
-  return creature?creatureProfile(creatureArt(creature)):fullBodyFrame(role,s.delve?.direction??0)??QUARTER_RESIDENT_PROFILES[role]??fallback;
+  return creature?creatureProfile(creatureArt(creature)):fullBodyFrame(role,s.delve?.direction??0,id)??QUARTER_RESIDENT_PROFILES[role]??fallback;
 }
 export function QuarterCompanion({s,id}:{s:Adventure;id:string}){
   const friend=s.friends[id];
   const creature=friend?.creature===undefined?undefined:FOES[friend.creature];
   if(creature)return <QuarterCreature template={creature} companion/>;
   const role=friend?.resident.role??'keeper',profile=companionProfile(s,id);
-  const full=fullBodyFrame(role,s.delve?.direction??0);
+  const full=fullBodyFrame(role,s.delve?.direction??0,id);
   if(full)return <span className="sa-quarter-actor-art sa-quarter-resident-standee" data-quarter-art={'residents/'+role}
-    data-quarter-source-alpha="native" data-resident-full-body={role} data-resident-direction={full.direction} style={quarterActorStyle(profile)}>
+    data-quarter-source-alpha="native" data-resident-full-body={role} data-resident-individual={full.individualId} data-resident-direction={full.direction} style={quarterActorStyle(profile)}>
     <span className="sa-portrait sa-resident-portrait sa-quarter-actor-image" aria-hidden="true"
       style={{backgroundImage:'url("'+full.url+'")',backgroundSize:'200% 200%',backgroundPosition:(full.direction%2)*100+'% '+Math.floor(full.direction/2)*100+'%'}}/>
   </span>;
