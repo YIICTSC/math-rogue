@@ -46,3 +46,55 @@
 |Touka|grower|bellreach-resident-grower-v1.webp|
 
 原画・WebP・SHA・接地 manifest は Frontier_Bellreach_residents_6.zip に保管。各セル256×256、足元y=228、派生の外周alpha≤1、前後方向目視、構文解析合格。実ブラウザ・CI確認は未完了、既存の市場ゲスト用検証に常住住民と仲間描画の検証を追加。次は他5地域の既存30人、その後追加の仲間候補（既存の職業・関係・セーブ互換を維持）。
+
+
+## 木影の里・水鏡港・雪鈴峠の常住住民18人（2026-12-30）
+既存の仲間候補・住民IDを保持し、個別4方向アトラスを追加。鐘灯学園街6人を含め常住24/36人、個別行商12人も維持。先行の鐘灯学園街と木影の里の各検証は英語監査、ビルド、ブラウザ試験まで合格済み（Actions 52673357045、52674452944）。本ブランチの最新main上での再検証は別途行う。
+
+|地域|住民|役職|WebP|
+|---|---|---|---|
+|grove|Shion|host|grove-resident-host-v1.webp|
+|grove|Ivar|broker|grove-resident-broker-v1.webp|
+|grove|Nino|smith|grove-resident-smith-v1.webp|
+|grove|Kazari|keeper|grove-resident-keeper-v1.webp|
+|grove|Theo|reader|grove-resident-reader-v1.webp|
+|grove|Berna|grower|grove-resident-grower-v1.webp|
+|coast|Levi|host|coast-resident-host-v1.webp|
+|coast|Haru|broker|coast-resident-broker-v1.webp|
+|coast|Aletta|smith|coast-resident-smith-v1.webp|
+|coast|Yue|keeper|coast-resident-keeper-v1.webp|
+|coast|Meina|reader|coast-resident-reader-v1.webp|
+|coast|Raz|grower|coast-resident-grower-v1.webp|
+|alpine|Rito|host|alpine-resident-host-v1.webp|
+|alpine|Theo|broker|alpine-resident-broker-v1.webp|
+|alpine|Nema|smith|alpine-resident-smith-v1.webp|
+|alpine|Karen|keeper|alpine-resident-keeper-v1.webp|
+|alpine|Fia|reader|alpine-resident-reader-v1.webp|
+|alpine|Seth|grower|alpine-resident-grower-v1.webp|
+
+ImageGen原画を個別に作成・目視確認し、512×512 RGBA WebP（4方向、足元y=228、外周alpha≤1）へ変換。元PNG・可逆WebP・SHAと接地manifestは Frontier_Grove_residents_6.zip、Frontier_Coast_residents_6.zip、Frontier_Alpine_residents_6.zip に保存。既存番号・名前・セーブ・ゲームシステムは変更なし。新規住民の増員ではなく専用イラストの追加。残り朱炉谷・星架けの島の常住12人、その後追加の仲間候補を制作。今回の反映先は独立ブランチのみ（mainへ追加pushしない）。
+
+
+## 朱炉谷・星架けの島の常住住民12人（2026-12-30）
+既存の主要住民36人全員（144方向）に専用素材を制作完了。既存の24人分の受入候補は英語UI監査、ビルド、WebP、ブラウザ実動作検証に合格（Actions 52707202663）。本追加分の全体CIは別途実施する。
+
+|地域|住民|役職|WebP|
+|---|---|---|---|
+|ember|Seraf|host|ember-resident-host-v1.webp|
+|ember|Irma|broker|ember-resident-broker-v1.webp|
+|ember|Tariq|smith|ember-resident-smith-v1.webp|
+|ember|Isana|keeper|ember-resident-keeper-v1.webp|
+|ember|Soren|reader|ember-resident-reader-v1.webp|
+|ember|Silke|grower|ember-resident-grower-v1.webp|
+|sky|Rosha|host|sky-resident-host-v1.webp|
+|sky|Luke|broker|sky-resident-broker-v1.webp|
+|sky|Meina|smith|sky-resident-smith-v1.webp|
+|sky|Raz|keeper|sky-resident-keeper-v1.webp|
+|sky|Levi|reader|sky-resident-reader-v1.webp|
+|sky|Lyune|grower|sky-resident-grower-v1.webp|
+
+各人物の元PNGをImageGenで個別生成し、4方向の向き・外周alpha≤1・足元y=228を検品、512×512 RGBA WebP。元PNGとWebP、SHA・接地manifestは Frontier_Ember_residents_6.zip、Frontier_Sky_residents_6.zip に保存。既存個人ID、役職、会話、仲間加入条件、セーブ、ゲームシステムを変更しない。主要住民36/36・市場の既存個別旅人12/12を維持。新規住民の追加ではない。次の制作対象は追加の仲間加入NPC。mainへの反映は今回行わず、完成ブランチに保存する。
+
+
+## 36人の全素材を現行開発版へ統合
+先行のGrove6人とm6主人公の反転補完を維持し、残る24常住者の承認済みWebP（96方向、3,373,936B）を正確な人物IDと原画像/派生SHAで受入。常住36人・市場旅人12人の全48個人、192方向。各24新規WebPは完全デコード、512×512 RGBA、RIFFサイズ・SHA一致、セル外周alpha≤1、足元228px、4方向の同一人物性を淡色地で検品。新規NPC増員、セーブ・役職・仲間条件の変更なし。既存24人のChibiTTS声・個別会話を変更せず、新24人に本人の原画の造形・成熟度と役割に合わせた個別声設定・96個別会話（日英かな）を追加。共通絵・共通声fallbackは未登録の人物に維持し、種族や肌色から声を推定しない。正式CIの成否は別途記録する。

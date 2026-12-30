@@ -17,6 +17,31 @@ import {readFileSync} from 'node:fs';
 import {frontierResidentVoice} from './residentVoice';
 const check=(b,m)=>{if(!b)throw Error(m)};
 const expected={
+ 'coast-resident-host-v1':['yamato',0.85,0.87,-0.38],
+ 'coast-resident-broker-v1':['mio',0.89,0.96,-0.3],
+ 'coast-resident-smith-v1':['yamato',1.17,1.07,0.19],
+ 'coast-resident-keeper-v1':['yamato',1.01,1.03,-0.11],
+ 'coast-resident-reader-v1':['mio',1,0.9,-0.03],
+ 'coast-resident-grower-v1':['yamato',0.92,0.95,-0.24],
+ 'alpine-resident-host-v1':['mio',1.2,1.03,0.23],
+ 'alpine-resident-broker-v1':['yamato',1.13,1.11,0.17],
+ 'alpine-resident-smith-v1':['yamato',0.89,0.91,-0.42],
+ 'alpine-resident-keeper-v1':['mio',0.95,0.98,-0.15],
+ 'alpine-resident-reader-v1':['mio',1.16,0.9,0.15],
+ 'alpine-resident-grower-v1':['yamato',1.07,1.02,0.1],
+ 'ember-resident-host-v1':['yamato',0.93,0.99,-0.2],
+ 'ember-resident-broker-v1':['mio',1.02,1.08,0.03],
+ 'ember-resident-smith-v1':['yamato',0.82,0.93,-0.45],
+ 'ember-resident-keeper-v1':['mio',1.05,0.94,-0.02],
+ 'ember-resident-reader-v1':['yamato',0.8,0.85,-0.55],
+ 'ember-resident-grower-v1':['mio',1.22,1.13,0.3],
+ 'sky-resident-host-v1':['mio',0.86,0.9,-0.39],
+ 'sky-resident-broker-v1':['yamato',0.99,0.97,-0.05],
+ 'sky-resident-smith-v1':['mio',0.94,1,-0.17],
+ 'sky-resident-keeper-v1':['yamato',1.18,1.05,0.24],
+ 'sky-resident-reader-v1':['mio',1.17,0.93,0.19],
+ 'sky-resident-grower-v1':['yamato',0.83,0.88,-0.48],
+
  'bellreach-market-guest-0-v1':['mio',.91,1.02,-.18],
  'bellreach-market-guest-1-v1':['yamato',.95,.96,-.14],
  'bellreach-market-guest-2-v1':['mio',.87,.83,-.34],
@@ -63,7 +88,7 @@ for(const a of INDIVIDUAL_RESIDENT_ART){
  const signature=JSON.stringify(p);check(!signatures.has(signature),'distinct signature '+a.file);signatures.add(signature);found.add(a.file);
  console.log('PASS',a.file,p.voice,p.pitch,p.tempo,p.tone);
 }
-check(found.size===24&&signatures.size===24,'all twelve market guests and twelve exact Bellreach/Grove residents');
-console.log('24 individual fictional resident signatures, 6 newly reviewed Grove; exact art hashes and stable IDs');
+check(found.size===48&&signatures.size===48,'all twelve market guests and thirty-six exact permanent residents');
+console.log('48 individual fictional resident signatures, 24 newly reviewed; exact art hashes and stable IDs');
 `},bundle:true,write:false,platform:'node',format:'cjs',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 new Function('require','module','exports',outputFiles[0].text)(req,{exports:{}},{});

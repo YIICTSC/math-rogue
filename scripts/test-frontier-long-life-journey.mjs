@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir,readFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
@@ -17,12 +17,16 @@ import {adventureTransition as play} from './src/mini-games/school-trpg/adventur
 import {startAdventure,defaultCharacter} from './src/mini-games/school-trpg/adventure/state';
 import {saveAdventure} from './src/mini-games/school-trpg/adventure/save';
 import {correspondenceDestinations,correspondenceGood} from './src/mini-games/school-trpg/adventure/residentCorrespondence';
-import {addressKey,atOffset,residentsAt,dayAt,ENTRY_CELL,neighbor,floorKey} from './src/mini-games/school-trpg/adventure/world';
+import {addressKey,atOffset,residentsAt,dayAt,ENTRY_CELL,neighbor,floorKey,townAt} from './src/mini-games/school-trpg/adventure/world';
 import {audioService} from './src/services/audioService';
 
 import {fieldFloor,terrainAt} from './src/mini-games/school-trpg/adventure/frontierWorld';
 import {revisitBranches,revisitOptions,revisitRecord,revisitSample} from './src/mini-games/school-trpg/adventure/dungeonRevisit';
-import {cropPlan} from './src/mini-games/school-trpg/adventure/crops';
+import {cropPlan,cropYield} from './src/mini-games/school-trpg/adventure/crops';
+import {cityLayout,cityRoute} from './src/mini-games/school-trpg/adventure/cityLayout';
+import {marketPrice} from './src/mini-games/school-trpg/adventure/life';
+import {dailyPracticeBonusReady} from './src/mini-games/school-trpg/adventure/lifePractice';
+import {guestView} from './src/mini-games/school-trpg/adventure/marketGuests';
 import {startOneBlock,saveOneBlock,ONE_BLOCK_KEY} from './src/mini-games/school-trpg/adventure/oneBlockState';
 const check=(n,m)=>{if(!n)throw Error(m)};
 function step(s,a){const n=play(s,a);check(n!==s,'fixture operation '+JSON.stringify(a));return n}
@@ -58,6 +62,12 @@ window.seed=()=>{
  throw Error('no neighbor');
 };
 window.inspect=()=>{const s=loadAdventures()[0];return {s,crop:s.workshop[addressKey(s.homeGate)]?.crops?.find(c=>c.kind==='vegetable'),seed:s.workshop[addressKey(s.homeGate)]?.seedBank?.vegetable,options:s.delve?revisitOptions(s):null,choice:s.delve?choose(s):null,record:s.floors[floorKey(s.homeGate,1)]?.revisit,plan:s.workshop[addressKey(s.homeGate)]&&cropPlan(s,s.workshop[addressKey(s.homeGate)],'vegetable'),sample:revisitSample(s),islandRaw:localStorage.getItem(ONE_BLOCK_KEY)}};
+window.economy=()=>{
+ const s=loadAdventures()[0];
+ return {biome:townAt(s.location).biome,guest:guestView(s,marketPrice),cropYield:s.workshop[addressKey(s.homeGate)]?.crops?.find(c=>c.kind==='vegetable')?cropYield(s.workshop[addressKey(s.homeGate)].crops.find(c=>c.kind==='vegetable'))+Number(dailyPracticeBonusReady(s,'farmer')):null,
+  vegetableSell:marketPrice(s,'vegetable',true),seedBuy:marketPrice(s,'seed',false)};
+};
+window.cityMarketRoute=from=>{const s=loadAdventures()[0],map=cityLayout(s.location);return cityRoute(map,from,map.sites.find(v=>v.id==='market').door)};
 window.direction=n=>{const s=loadAdventures()[0];return [0,1,2,3].find(d=>neighbor(s.delve.cell,d)===n)};
 window.mount=()=>{audioService.setVoiceVolume(0);createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode="ENGLISH" onBack={()=>{}} problemMode={GameMode.ADDITION}/>);};
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
@@ -67,35 +77,40 @@ const globalCSS=(await postcss([tailwindcss]).process(await readFile('src/styles
 // source as a Playwright protocol payload. Each browser context has independent
 // localStorage; only static project assets and the two compiled files are served.
 const origin='http://127.0.0.1';
+const csp="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const server=createServer((req,res)=>{
  const path=new URL(req.url,origin).pathname;
- const send=(type,body)=>{res.writeHead(200,{'Content-Type':type});res.end(body);};
+ const send=(type,body)=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':path==='/'?'no-store':'public, max-age=3600','Content-Security-Policy':csp});res.end(body);};
  if(path==='/')return send('text/html; charset=utf-8','<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/test-journey.css"><main style="height:100dvh;position:relative;overflow:hidden"></main><script src="/test-journey.js"></script><script>window.mount()</script>');
  if(path==='/test-journey.js')return send('application/javascript; charset=utf-8',js);
  if(path==='/test-journey.css')return send('text/css; charset=utf-8',globalCSS+css);
  const types={webp:'image/webp',png:'image/png',jpg:'image/jpeg',ogg:'audio/ogg'};
  const type=types[path.split('.').at(-1)],file='public'+path;
  if(type&&existsSync(file)&&statSync(file).isFile()){
-  res.writeHead(200,{'Content-Type':type,'Content-Length':statSync(file).size});
+  res.writeHead(200,{'Content-Type':type,'Content-Length':statSync(file).size,'Cache-Control':'public, max-age=3600'});
   createReadStream(file).pipe(res);return;
  }
  res.writeHead(404);res.end();
 });
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const url=origin+':'+server.address().port+'/';
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 
 
 try{
  for(const [width,height] of [[1200,850],[390,844]].filter(([w])=>!process.env.WIDTH||process.env.WIDTH===String(w))){
- const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});p.setDefaultTimeout(30000);
- const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+ const context=await browser.newContext({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200});
+ const errors=[];
+ const openPage=async()=>{const p=await context.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errors.push(e.message));p.on('crash',()=>console.log('renderer crash',width));return p};
+ let p=await openPage();
  const mount=()=>p.goto(url,{waitUntil:'domcontentloaded'});const read=()=>p.evaluate(()=>window.inspect());const saved=async()=>(await read()).s;
  const btn=name=>p.getByRole('button',{name,exact:typeof name==='string'});
- const tap=async item=>{const b=typeof item==='string'?p.locator(item):item;await b.scrollIntoViewIfNeeded();assert(await b.isEnabled());width<1200?await b.tap():await b.click()};
+ let ledger=null;
+ const tap=async item=>{const b=typeof item==='string'?p.locator(item):item;const pre=ledger&&await saved(),label=ledger&&(await b.evaluate(el=>el.textContent??'')).slice(0,160);await b.scrollIntoViewIfNeeded();assert(await b.isEnabled());width<1200?await b.tap():await b.click();
+  if(pre){const post=await saved();if(post.revision!==pre.revision){const goods=Object.fromEntries(Object.keys(post.goods).filter(k=>post.goods[k]!==pre.goods[k]).map(k=>[k,post.goods[k]-pre.goods[k]]));assert.equal(post.revision,pre.revision+1,'one accepted action per tap');ledger.push({label,revision:post.revision,time:post.time,dt:post.time-pre.time,location:post.location,gold:post.gold-pre.gold,goods});}}};
  const click=name=>tap(btn(name));const day=s=>Math.floor(s.time/24)+1;
- let restores=0;const restore=async()=>{const pre=await read();await click('Title');await mount();await click(/^Continue/);assert.deepEqual(await read(),pre,'exact full save after title restore');restores++};
+ let restores=0;const restore=async()=>{const pre=await read();await click('Title');await p.close();p=await openPage();await mount();await click(/^Continue/);assert.deepEqual(await read(),pre,'exact full save after title restore');restores++};
  const people=async id=>{await click('People');await click('Residents');await p.locator('.sa-resident-picker select').selectOption(id)};
  const home=async()=>{await click('Town life');await click('Home')};
  const garden=async()=>{await home();const panel=p.locator('[data-crop-panel]');if(!await panel.evaluate(el=>el.open))await tap(panel.locator(':scope > summary'));};
@@ -132,7 +147,75 @@ try{
  // Follow the exact promised underground edge while the second generation grows.
  await enter();await move(chosen.path);const prior=await read();assert.deepEqual(prior.record,departed.record);await move([q.target]);const claimed=await read();assert.notEqual(claimed.record.claimedAt,undefined);assert.equal(claimed.s.goods[claimed.sample],prior.s.goods[claimed.sample]+1);assert.equal(claimed.s.residentCorrespondence.completed,1);assert.equal(claimed.crop.started,next.crop.started);await move([chosen.source,q.target]);const repeat=await read();assert.deepEqual(repeat.record,claimed.record);assert.equal(repeat.s.goods[claimed.sample],claimed.s.goods[claimed.sample]);await shot('survey-claimed');await restore();await click('Return to town');
  // Let the second generation mature and keep playing through at least day 8.
- await wait(Math.max(next.crop.ready,start.s.time+7*24));await garden();const ready=await read();assert(ready.s.time>=ready.crop.ready);assert.equal(ready.crop.selection.trait,'early');await tap('[data-crop-harvest="'+ready.crop.started+'"]');const end=await read();assert(day(end.s)-day(start.s)>=7);assert(end.s.time-start.s.time>=7*24);assert.equal(end.crop,undefined);assert.equal(end.s.residentCorrespondence.completed,1);assert.deepEqual(end.record,claimed.record);assert(end.s.goods.vegetable>selected.s.goods.vegetable);await restore();await sameIsland(plan);await garden();await shot('day-eight-farm','[data-crop-panel]');
+ await wait(Math.max(next.crop.ready,start.s.time+7*24));await garden();const ready=await read();assert(ready.s.time>=ready.crop.ready);assert.equal(ready.crop.selection.trait,'early');await tap('[data-crop-harvest="'+ready.crop.started+'"]');let end=await read();assert(day(end.s)-day(start.s)>=7);assert(end.s.time-start.s.time>=7*24);assert.equal(end.crop,undefined);assert.equal(end.s.residentCorrespondence.completed,1);assert.deepEqual(end.record,claimed.record);assert(end.s.goods.vegetable>selected.s.goods.vegetable);await restore();await sameIsland(plan);await garden();await shot('day-eight-farm','[data-crop-panel]');
+ // Optional two-week economy continuation; all W109 assertions above remain.
+ let extendedRestores=0;
+ if(process.env.FRONTIER_ECONOMY_LONG==='1'){
+  const weekOne=end, visits=[], sales=[], sowings=[], harvests=[];
+  console.log('economy initial',width,weekOne.s.time,weekOne.s.location,weekOne.s.gold,weekOne.s.goods.seed,weekOne.s.goods.vegetable);
+  ledger=[];
+  const economy=()=>p.evaluate(()=>window.economy());
+  const nextMorning=async()=>{await wait(day(await saved())*24+9);assert.equal((await saved()).time%24,9)};
+  const market=async()=>{await click('Town life');await click('Market')};
+  const trade=async(good,sell)=>{
+   await market();const button=p.locator('[data-good="'+good+'"]').getByRole('button',{name:sell?/^Sell/:/^Buy/});
+   const quote=Number((await button.innerText()).match(/(\d+) G/)[1]),before=await saved(),model=await economy();
+   assert.equal(quote,sell?model.vegetableSell:model.seedBuy);assert(await button.isEnabled());
+   await tap(button);const after=await saved();assert.equal(after.gold,before.gold+(sell?quote:-quote));assert.equal(after.goods[good],before.goods[good]+(sell?-1:1));assert.equal(after.counters.trades,before.counters.trades+1);
+   sales.push({good,sell,quote,location:before.location,time:before.time});
+  };
+  const guestVisit=async loc=>{
+   assert.deepEqual((await saved()).location,loc);
+   await nextMorning();await click('Map');
+   if(await p.locator('[data-map-city]').isVisible())await tap('[data-map-city]');
+   const city=p.locator('[data-city-position]');await city.waitFor();
+   const [x,y]=(await city.getAttribute('data-city-position')).split(',').map(Number),path=await p.evaluate(pos=>window.cityMarketRoute(pos),{x,y});assert(path.length);
+   await p.locator('[data-city-guide]').selectOption('market');
+   for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await tap('[data-city-step="'+d+'"]');await p.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor()}
+   const entry=p.locator('[data-city-enter][data-city-venue=market]');assert(await entry.isEnabled());await tap(entry);
+   await p.locator('[data-city-interior=market]').waitFor();
+   const guest=(await economy()).guest;assert(guest&&guest.canTalk&&guest.canTrade);const actor=p.locator('[data-market-guest-actor=true]');assert.equal(await actor.getAttribute('data-interior-resident'),guest.guest.id);
+   await tap(actor);const panel=p.locator('[data-market-guest]');await panel.waitFor();assert.equal(await panel.getAttribute('data-market-guest'),guest.guest.id);
+   const talk=panel.locator('[data-guest-talk]'),buy=panel.locator('[data-guest-trade]'),before=await saved();await tap(talk);const talked=await saved();
+   assert.equal(talked.time,before.time+1);assert.equal(talked.gold,before.gold);assert.deepEqual(talked.goods,before.goods);assert.equal(talked.guestContacts[guest.guest.id].talks,(before.guestContacts?.[guest.guest.id]?.talks??0)+1);assert(await talk.isDisabled());
+   const quote=(await economy()).guest;await tap(buy);const purchased=await saved();assert.equal(purchased.gold,talked.gold-quote.price);assert.equal(purchased.goods[quote.guest.good],talked.goods[quote.guest.good]+1);assert.equal(purchased.guestContacts[guest.guest.id].trades,(talked.guestContacts[guest.guest.id]?.trades??0)+1);assert(await buy.isDisabled());
+   assert.deepEqual(purchased.friends,talked.friends);visits.push({id:guest.guest.id,biome:(await economy()).biome,quote:quote.price,good:guest.guest.good,location:loc,time:purchased.time});
+   await shot('physical-guest-'+visits.length);await tap('[data-interior-exit]');await restore();extendedRestores++;
+  };
+  const sow=async selected=>{
+   await garden();const pre=await read(),plan=pre.plan;const sel=selected?'[data-crop-selected-sow=vegetable]':'[data-crop-sow=vegetable]';await tap(sel);const after=await read();
+   assert.equal(after.s.goods.seed,pre.s.goods.seed-Number(!selected));
+   if(selected){assert.equal(pre.seed.trait,'abundant');assert.equal(after.crop.selection.source,pre.seed.source);assert.equal(after.seed,undefined);assert.equal(after.crop.ready,plan.ready);}
+   sowings.push(after.crop);await tap('[data-crop-water="'+after.crop.started+'"]');assert((await read()).crop.watered);
+  };
+  const takeHarvest=async select=>{
+   const planted=(await read()).crop;assert(planted);await wait(planted.ready);await garden();const pre=await read(),yieldExpected=(await economy()).cropYield;
+   assert(pre.crop.watered&&pre.s.time>=pre.crop.ready);const row=p.locator('[data-crop-record="'+pre.crop.started+'"]');
+   await tap(select?row.locator('[data-crop-select=abundant]'):row.locator('[data-crop-harvest]'));const after=await read();const qty=after.s.goods.vegetable-pre.s.goods.vegetable;
+   assert.equal(qty,yieldExpected-(select?2:0),'exact harvest after selection and first-harvest mastery');assert.equal(after.s.goods.seed,pre.s.goods.seed);assert.equal(after.s.counters.harvests,pre.s.counters.harvests+1);assert.equal(after.crop,undefined);assert.equal(await row.count(),0);
+   if(select){assert.equal(after.seed.source,pre.crop.started);assert.equal(after.seed.trait,'abundant');}else assert.equal(after.seed,undefined);
+   harvests.push({start:pre.crop.started,at:after.s.time,expected:yieldExpected,qty,trait:pre.crop.selection?.trait??null,selected:select});
+   await shot('economy-harvest-'+harvests.length,'[data-crop-panel]');await restore();extendedRestores++;
+  };
+  // Next ordinary crop, then two consecutive selected generations. One root
+  // sold in each town and a real neighboring-market seed purchase are part of
+  // the cash/inventory ledger; no fixture writes happen during this chapter.
+  await sow(false);await guestVisit(plan.from);await travel(plan.direction);
+  assert.deepEqual((await saved()).location,plan.target);await guestVisit(plan.target);
+  await trade('vegetable',true);await trade('seed',false);await restore();extendedRestores++;
+  await travel((plan.direction+2)%4);assert.deepEqual((await saved()).location,plan.from);
+  await takeHarvest(true);await sow(true);await takeHarvest(true);await sow(true);await takeHarvest(false);
+  await trade('vegetable',true);
+  await wait(Math.max((await saved()).time,start.s.time+14*24));await garden();end=await read();
+  assert(end.s.time-start.s.time>=14*24);assert(day(end.s)-day(start.s)>=14);assert.equal(end.s.residentCorrespondence.completed,1);assert.deepEqual(end.record,claimed.record);
+  assert.equal(visits.length,2);assert.notEqual(visits[0].id,visits[1].id);assert.notEqual(visits[0].biome,visits[1].biome,'two distinct biomes');assert.equal(sowings.length,3);assert.equal(harvests.length,3);assert.equal(harvests[1].trait,'abundant');assert.equal(harvests[2].trait,'abundant');
+  assert.equal(end.s.gold,weekOne.s.gold+ledger.reduce((n,e)=>n+e.gold,0));for(const key of Object.keys(end.s.goods))assert.equal(end.s.goods[key],weekOne.s.goods[key]+ledger.reduce((n,e)=>n+(e.goods[key]??0),0),key+' exact second-week reconciliation');
+  assert.equal(end.s.time,weekOne.s.time+ledger.reduce((n,e)=>n+e.dt,0));assert.equal(end.s.revision,weekOne.s.revision+ledger.length);assert.equal(end.crop,undefined);assert.equal(end.seed,undefined);
+  const account={width,height,elapsedHours:end.s.time-start.s.time,weekTwoHours:end.s.time-weekOne.s.time,weekTwoActions:ledger.length,restores:extendedRestores,initialGold:weekOne.s.gold,finalGold:end.s.gold,visits,sales,harvests,ledger};
+  if(shots)await writeFile(shots+'/economy-ledger-'+width+'.json',JSON.stringify(account,null,2)+'\n');
+  console.log('PASS two-week economy',JSON.stringify({...account,ledger:undefined}));ledger=null;
+  await restore();extendedRestores++;await sameIsland(plan);
+ }
  // Reverse isolation proof: enter the independent island through the real
  // title, take one ordinary gathering action, then reopen the same adventure.
  const normalRaw=await p.evaluate(key=>localStorage.getItem(key),KEY);
@@ -143,8 +226,8 @@ try{
  assert.equal(await p.evaluate(key=>localStorage.getItem(key),KEY),normalRaw);assert.deepEqual(gathered.s,end.s);
  await shot('independent-island-gather');await tap('[data-one-block] [data-gamepad-back]');await click(/^Continue/);
  assert.equal(await p.evaluate(key=>localStorage.getItem(key),KEY),normalRaw);assert.deepEqual(await read(),gathered);restores++;
- assert(restores===7);assert.deepEqual(errors,[]);
+ assert(restores===7+extendedRestores);assert.deepEqual(errors,[]);
  console.log('PASS integrated ordinary Frontier save',width,height,'days',day(start.s),day(end.s),'elapsedHours',end.s.time-start.s.time,'restores',restores,'revision',start.s.revision,end.s.revision,'letterDone',end.s.residentCorrespondence.completed,'revisitClaimed',end.record.claimedAt,'OneBlock bytes unchanged by adventure; real island gather changed only island');
- await p.close();
+ await context.close();
  }
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
