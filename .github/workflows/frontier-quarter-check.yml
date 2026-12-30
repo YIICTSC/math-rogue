@@ -648,6 +648,9 @@ jobs:
           echo "::group::node scripts/test-frontier-specimen-model.mjs"
           check_regression node scripts/test-frontier-specimen-model.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-long-life-journey.mjs"
+          check_regression node scripts/test-frontier-long-life-journey.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-specimen-journey.mjs"
           check_regression node scripts/test-frontier-specimen-journey.mjs
           echo "::endgroup::"
