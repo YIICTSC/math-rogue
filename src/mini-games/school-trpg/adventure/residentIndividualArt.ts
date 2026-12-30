@@ -639,6 +639,636 @@ export const INDIVIDUAL_RESIDENT_ART:readonly IndividualResidentArt[]=
         89.0625
       ]
     ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/host",
+    "role": "host",
+    "origin": "grove",
+    "file": "grove-resident-host-v1",
+    "sha256": "e9ee706895bf56d534e2fdb4bd8e69c0b606d839b337c2e294d7de06a2048d62",
+    "sourceSHA256": "1544832cee75cef7dd37e25caec9d4e8916bfb8dd8e5dd4f3d713add376f47a1",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-1d58c7ed-c06a-4a74-ad65-d8726000fad6.png",
+    "profile": [
+      "host",
+      "young",
+      "human",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        42.5781,
+        89.0625
+      ],
+      [
+        56.8359,
+        89.0625
+      ],
+      [
+        44.9219,
+        89.0625
+      ],
+      [
+        56.4453,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/broker",
+    "role": "broker",
+    "origin": "grove",
+    "file": "grove-resident-broker-v1",
+    "sha256": "9611d5dd851dc19824fa49a9f77d81094ce4480b408374787d459ec4e3d1ce46",
+    "sourceSHA256": "23b0828f7936786df59984b458047492be39b07e46db9f6cea6c23d2613ed2d9",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-befa5850-9ff3-4696-a4b6-4813bace519f.png",
+    "profile": [
+      "broker",
+      "adult",
+      "star ears",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        45.7031,
+        89.0625
+      ],
+      [
+        54.1016,
+        89.0625
+      ],
+      [
+        43.1641,
+        89.0625
+      ],
+      [
+        56.0547,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/smith",
+    "role": "smith",
+    "origin": "grove",
+    "file": "grove-resident-smith-v1",
+    "sha256": "a4ebba6fee635748dec82c96f425bb641395eb55ce1cbaffaa216b3e96609c2f",
+    "sourceSHA256": "769abbbd21f9508894deaddb0a472c4b020388bb23101ac4d479edb38a702fa7",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-57405799-ff8c-4743-8ccd-c1f1a12b156d.png",
+    "profile": [
+      "smith",
+      "elder",
+      "human",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        41.9922,
+        89.0625
+      ],
+      [
+        56.25,
+        89.0625
+      ],
+      [
+        42.7734,
+        89.0625
+      ],
+      [
+        56.4453,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/keeper",
+    "role": "keeper",
+    "origin": "grove",
+    "file": "grove-resident-keeper-v1",
+    "sha256": "da7d5fde45c733516f55980600a0c86b85ee32186f95c19cb0ece290e86c6ce3",
+    "sourceSHA256": "3ede64e7e7cb57ed115a522719508653650f1d62a1401595928390cc6646e26c",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-54e3a145-a149-4f90-8f5a-1671d74d15b0.png",
+    "profile": [
+      "keeper",
+      "adult",
+      "human",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        47.0703,
+        89.0625
+      ],
+      [
+        52.9297,
+        89.0625
+      ],
+      [
+        46.6797,
+        89.0625
+      ],
+      [
+        51.7578,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/reader",
+    "role": "reader",
+    "origin": "grove",
+    "file": "grove-resident-reader-v1",
+    "sha256": "f826fb3060fac27c7ad8e1fc08ca6462966e3273069b35358a9bf6a6bb67a7f5",
+    "sourceSHA256": "3137f9803d28e81859b54addc870cacaca08db8779d5c868bcacbe9811dab640",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-5668f1b5-662b-4ca4-9a27-da431bb5f047.png",
+    "profile": [
+      "reader",
+      "adult",
+      "human",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        47.6563,
+        89.0625
+      ],
+      [
+        53.5156,
+        89.0625
+      ],
+      [
+        41.2109,
+        89.0625
+      ],
+      [
+        58.2031,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",-1,0]/grower",
+    "role": "grower",
+    "origin": "grove",
+    "file": "grove-resident-grower-v1",
+    "sha256": "b92fcb09b450a73859462f777c36133a401427b1ea89685b8bba9998b6c62d76",
+    "sourceSHA256": "947ebdb0e48296b5ba1ef5695a478f90f85d182a3764791a7c89a6d60d4ddd0a",
+    "archive": "Frontier_Grove_residents_6.zip",
+    "original": "exec-866af86e-71a1-4488-97b7-6fe668614f42.png",
+    "profile": [
+      "grower",
+      "adult",
+      "lantern horns",
+      "grove"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        47.0703,
+        89.0625
+      ],
+      [
+        52.3438,
+        89.0625
+      ],
+      [
+        45.3125,
+        89.0625
+      ],
+      [
+        54.6875,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/host",
+    "role": "host",
+    "origin": "coast",
+    "file": "coast-resident-host-v1",
+    "sha256": "cf5eeb2137adfec3e06c8ec915c92d28868cbf56882df483203648b497822e56",
+    "sourceSHA256": "76deb51925a1a14d006eb939c0bc3edccb25700b2084a9707db33e9060eff719",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-9adcec61-7cfb-48d4-8f43-570c65fb79a4.png",
+    "profile": [
+      "host",
+      "elder",
+      "star ears",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.3359,
+        89.0625
+      ],
+      [
+        55.2734,
+        89.0625
+      ],
+      [
+        42.7734,
+        89.0625
+      ],
+      [
+        56.4453,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/broker",
+    "role": "broker",
+    "origin": "coast",
+    "file": "coast-resident-broker-v1",
+    "sha256": "710aad8b8acf4adaeff5e340e982edb41cd22db9efeb274c347dbf4774970616",
+    "sourceSHA256": "194b6b52aab38d31868055db8fdabe2a3a7f350c74075db6609aaa882b0153f2",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-e1fe6f33-7c43-47d0-91c7-aa0f7576638b.png",
+    "profile": [
+      "broker",
+      "elder",
+      "lantern horns",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.3359,
+        89.0625
+      ],
+      [
+        55.8594,
+        89.0625
+      ],
+      [
+        43.1641,
+        89.0625
+      ],
+      [
+        57.0313,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/smith",
+    "role": "smith",
+    "origin": "coast",
+    "file": "coast-resident-smith-v1",
+    "sha256": "65f70853e26a2713de0e118d35990acb3a57a88e96b9e192036129c9ef1efff5",
+    "sourceSHA256": "a85fc07b4b97c26317acd7c82c73052f0185d6cb11e51f6f91fc7b728d605cae",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-1ace1a9f-b87b-41c4-92e4-01afc1825098.png",
+    "profile": [
+      "smith",
+      "young",
+      "human",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        45.1172,
+        89.0625
+      ],
+      [
+        54.8828,
+        89.0625
+      ],
+      [
+        41.2109,
+        89.0625
+      ],
+      [
+        58.2031,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/keeper",
+    "role": "keeper",
+    "origin": "coast",
+    "file": "coast-resident-keeper-v1",
+    "sha256": "f6c1b1dac1d47f1bce87196747d3ab66fc3d79b42021dc13d37b2e4f153b45b5",
+    "sourceSHA256": "8c9e70cb7828149ca39a8dfddcde639176bfe381bd4360a42e36e2b250cd356f",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-a3ccd5dd-cf03-42b0-a64d-d02eaa8013e6.png",
+    "profile": [
+      "keeper",
+      "adult",
+      "lantern horns",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        45.5078,
+        89.0625
+      ],
+      [
+        54.6875,
+        89.0625
+      ],
+      [
+        41.4063,
+        89.0625
+      ],
+      [
+        58.5938,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/reader",
+    "role": "reader",
+    "origin": "coast",
+    "file": "coast-resident-reader-v1",
+    "sha256": "eacfcf2c31026b5390fdb389ba9c060a7b618d13a45b173431f401ef048add9a",
+    "sourceSHA256": "57ed3ea259ff3dfbd36641bbbf30b5ea1123d3b5ff4c5f8d0dcbcfa13a3cc2fd",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-e03e4a75-d82c-439c-96b2-700efa2bd379.png",
+    "profile": [
+      "reader",
+      "adult",
+      "lantern horns",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        45.8984,
+        89.0625
+      ],
+      [
+        54.8828,
+        89.0625
+      ],
+      [
+        42.1875,
+        89.0625
+      ],
+      [
+        55.8594,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",1,0]/grower",
+    "role": "grower",
+    "origin": "coast",
+    "file": "coast-resident-grower-v1",
+    "sha256": "52cd8bbe49798ff48ec391301990f056dca14306c027113d9eef58bfe509ab60",
+    "sourceSHA256": "6aaadc009d1e352c01bdbb9474bfb0b4c2ff643f063a319e33fd528816faffe8",
+    "archive": "Frontier_Coast_residents_6.zip",
+    "original": "exec-de4e950b-99ca-4dfa-a73d-9e894c0ed58c.png",
+    "profile": [
+      "grower",
+      "adult",
+      "star ears",
+      "coast"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        46.0938,
+        89.0625
+      ],
+      [
+        54.2969,
+        89.0625
+      ],
+      [
+        42.3828,
+        89.0625
+      ],
+      [
+        56.8359,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/host",
+    "role": "host",
+    "origin": "alpine",
+    "file": "alpine-resident-host-v1",
+    "sha256": "c5607b938cf5a6f5a73c5f9bd615ef0c3d68f0801c8010ed1a8ce40e03597905",
+    "sourceSHA256": "29de1f0f7daebf43e3c76d5ce9d9eae9fd96e16cc55da79b73c04300f017e8b1",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-6ddc536a-bcaf-4748-8355-46c118a4d24a.png",
+    "profile": [
+      "host",
+      "young",
+      "human",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.1406,
+        89.0625
+      ],
+      [
+        55.8594,
+        89.0625
+      ],
+      [
+        44.1406,
+        89.0625
+      ],
+      [
+        55.8594,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/broker",
+    "role": "broker",
+    "origin": "alpine",
+    "file": "alpine-resident-broker-v1",
+    "sha256": "d0ec5be450d0d99e5c52d328e13d363c283c90c231bfb1213e39df1d199ea3b4",
+    "sourceSHA256": "738af3491750da46dd000f4996eb268e90866c9b3a2301c14b450b388d914c61",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-ab425691-5cca-4244-bdec-80d06df1bb71.png",
+    "profile": [
+      "broker",
+      "young",
+      "star ears",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        44.1406,
+        89.0625
+      ],
+      [
+        55.6641,
+        89.0625
+      ],
+      [
+        44.7266,
+        89.0625
+      ],
+      [
+        55.8594,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/smith",
+    "role": "smith",
+    "origin": "alpine",
+    "file": "alpine-resident-smith-v1",
+    "sha256": "51e1f27275295075b4446e5a5dab0c9d7f78baf357f62883fcf063e8bc136625",
+    "sourceSHA256": "1be88c2c4cd3e0189ee47da3c15c6c6c2c0a044347b538d07d3ca5f4b035fb09",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-ab72e481-f572-47ce-9c9b-08c08eec6766.png",
+    "profile": [
+      "smith",
+      "adult",
+      "star ears",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        42.3828,
+        89.0625
+      ],
+      [
+        57.4219,
+        89.0625
+      ],
+      [
+        41.0156,
+        89.0625
+      ],
+      [
+        58.3984,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/keeper",
+    "role": "keeper",
+    "origin": "alpine",
+    "file": "alpine-resident-keeper-v1",
+    "sha256": "804d84c6288fcfdb55b4fc10c60320e4896ba2a23e6382a0430ea9cabcfdbdbe",
+    "sourceSHA256": "6f04fb4677486a0145f5b9af103aace68347f804c04bf69f00ac4316a8b59849",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-f582fd45-e24d-46c8-a4c7-b142342cf69b.png",
+    "profile": [
+      "keeper",
+      "adult",
+      "lantern horns",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        43.3594,
+        89.0625
+      ],
+      [
+        57.0313,
+        89.0625
+      ],
+      [
+        45.1172,
+        89.0625
+      ],
+      [
+        54.1016,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/reader",
+    "role": "reader",
+    "origin": "alpine",
+    "file": "alpine-resident-reader-v1",
+    "sha256": "edc89b50130aa95bb1894308a82adf847c22f021ca46bcc0ed8e96ac26fd8b33",
+    "sourceSHA256": "d66ee8ea55d3009843663b21c9b1120cdada1acf333b1fa06b4cbb341cbf3d02",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-9609173a-dfae-43ef-8014-892f419a2024.png",
+    "profile": [
+      "reader",
+      "young",
+      "lantern horns",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        46.2891,
+        89.0625
+      ],
+      [
+        54.1016,
+        89.0625
+      ],
+      [
+        45.3125,
+        89.0625
+      ],
+      [
+        54.4922,
+        89.0625
+      ]
+    ]
+  },
+  {
+    "id": "[\"bellreach\",0,-1]/grower",
+    "role": "grower",
+    "origin": "alpine",
+    "file": "alpine-resident-grower-v1",
+    "sha256": "789f6f23386316c484f14ed9b9a1bea1910ba3049d1e3e263ace852f81359495",
+    "sourceSHA256": "edacd7988628cf6cf0286a25fab4c578741b36ff917141cbac6936b400de108e",
+    "archive": "Frontier_Alpine_residents_6.zip",
+    "original": "exec-4058d135-3054-41a6-813e-b79831cc1968.png",
+    "profile": [
+      "grower",
+      "young",
+      "star ears",
+      "alpine"
+    ],
+    "width": 100,
+    "feet": [
+      [
+        46.0938,
+        89.0625
+      ],
+      [
+        53.7109,
+        89.0625
+      ],
+      [
+        41.7969,
+        89.0625
+      ],
+      [
+        57.4219,
+        89.0625
+      ]
+    ]
   }
 ];
 
