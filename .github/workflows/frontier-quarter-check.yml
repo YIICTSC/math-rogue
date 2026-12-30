@@ -342,6 +342,11 @@ jobs:
             check_regression env ISLAND_ECONOMY=1 ONE_VIEW="$size" node scripts/test-frontier-one-block-guesthouse.mjs
             echo "::endgroup::"
           done
+          for size in 390 1200; do
+            echo "::group::ISLAND_INTERREGIONAL=1 ONE_VIEW=$size node scripts/test-frontier-one-block-guesthouse.mjs"
+            check_regression env ISLAND_INTERREGIONAL=1 ONE_VIEW="$size" node scripts/test-frontier-one-block-guesthouse.mjs
+            echo "::endgroup::"
+          done
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
             exit 1

@@ -479,7 +479,7 @@ try{
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof window.prepareBuild==='function');
-  const region=width===390?'coast':width===844?'alpine':'grove';const economyMode=process.env.ISLAND_ECONOMY==='1',pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact,economy})=>window.prepareBuild(r,o,n,c,pact,economy),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode,economy:economyMode});
+  const region=width===390?'coast':width===844?'alpine':'grove';const interregional=process.env.ISLAND_INTERREGIONAL==='1',economyMode=process.env.ISLAND_ECONOMY==='1'||interregional,pactMode=process.env.FREIGHT_PACT==='1',contractMode=process.env.SEED_CONTRACT==='1'||pactMode,nurseryMode=process.env.NURSERY==='1'||contractMode,orchardMode=process.env.ORCHARD==='1'||nurseryMode;const {studio,kitchen,inn,garden,dock}=await p.evaluate(({r,o,n,c,pact,economy})=>window.prepareBuild(r,o,n,c,pact,economy),{r:region,o:orchardMode,n:nurseryMode,c:contractMode,pact:pactMode,economy:economyMode});
   const ordinary=await p.evaluate(key=>localStorage.getItem(key),NORMAL);
   const locale=width===568?'ENGLISH':width===844?'HIRAGANA':'JAPANESE';
   await p.evaluate(language=>window.mount(language),locale);
@@ -566,7 +566,7 @@ try{
    assert.equal((await saved(p)).residents.koharu.workPlan,'kitchen-grain');
    await evidence('economy-two-residents-'+width+'x'+height,p);
    await click('[data-ob-tab=actions]');
-   const start=await saved(p),day0=dayOf(start),log=[];let bakes=0,fee=0,hosts=0,hostPortions=0,prepaidHosts=0,grove=0,coast=0,suppers=0,closed=0,stocked=0,eggFeeds=0,eggCooks=0,waterStarts=0,restoreCount=0;
+   const start=await saved(p),day0=dayOf(start),log=[];let bakes=0,fee=0,hosts=0,hostPortions=0,prepaidHosts=0,grove=0,coast=0,suppers=0,closed=0,stocked=0,eggFeeds=0,eggCooks=0,waterStarts=0,restoreCount=0;const exchanges=[],tradeDelta=Object.fromEntries(Object.keys(start.stock).map(k=>[k,0]));
    const checkpoint=async()=>{const expected=await saved(p);await reenterIsland();assert.deepEqual(await saved(p),expected,'title restore exact');assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);restoreCount++;};
    await checkpoint();
    for(let d=0;d<14;d++){
@@ -616,6 +616,38 @@ try{
       await select(oven);const [a,b]=await perform(button('coop-cook'));eggCooks++;assert.equal(b.coop.stored,a.coop.stored-2);assert.equal(b.stock.wood,a.stock.wood-1);assert.equal(b.provisions.stored,a.provisions.stored+3);
       assert.equal(b.provisions.baked,a.provisions.baked+3);
     }
+    // Separate W121 branch: two regions exchange actual finite materials during
+    // the same measured fourteen days. The pantry loop remains unchanged.
+    if(interregional&&(d===2||d===9)){
+      await click('[data-ob-tab=actions]');await select(find('dock'));
+      await click('[data-ob-tab=market]');
+      for(const [tradeRegion,slot] of [['grove',0],['coast',1]]){
+        await click('[data-ob-market-region='+tradeRegion+']');
+        const selector='[data-ob-market-buy="'+slot+'"]',current=await saved(p);
+        const odd=dayOf(current)%2===1;
+        const offer=tradeRegion==='grove'?(odd?{give:'stone',cost:3,get:'wood',amount:5}:{give:'grain',cost:2,get:'wood',amount:4}):(odd?{give:'seed',cost:3,get:'grain',amount:5}:{give:'stone',cost:3,get:'grain',amount:4});
+        assert(await p.locator(selector).isEnabled(),'exchange affordable');
+        if(d===2&&tradeRegion==='coast'){await p.locator('[data-ob-market-offer="'+slot+'"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await evidence('interregional-offer-'+width+'x'+height,p);}
+        const [before,after]=await perform(selector),receipt=after.market.receipts.at(-1);
+        assert.equal(after.time,before.time);assert.equal(after.revision,before.revision+1);
+        assert.deepEqual(receipt,{serial:before.market.serial+1,day:dayOf(before),key:tradeRegion+':'+slot,region:tradeRegion,...offer});
+        const expected={...before.stock};expected[offer.give]-=offer.cost;expected[offer.get]+=offer.amount;assert.deepEqual(after.stock,expected);
+        assert.equal(after.market.trades,before.market.trades+1);
+        assert(await p.locator(selector).isDisabled(),'daily offer sold out');
+        tradeDelta[offer.give]-=offer.cost;tradeDelta[offer.get]+=offer.amount;
+        exchanges.push(receipt);
+        if(d===2){await p.locator('[data-ob-market-offer="'+slot+'"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await evidence('interregional-'+tradeRegion+'-'+width+'x'+height,p);}
+      }
+      await checkpoint();await click('[data-ob-tab=actions]');
+    }
+    if(interregional&&(d===3||d===10)){
+      await click('[data-ob-tab=actions]');await select(find('dock'));await click('[data-ob-tab=market]');
+      for(const [tradeRegion,slot] of [['grove',0],['coast',1]]){
+        await click('[data-ob-market-region='+tradeRegion+']');
+        assert(await p.locator('[data-ob-market-buy="'+slot+'"]').isEnabled(),'next-day refreshed offer');
+      }
+      await click('[data-ob-tab=actions]');
+    }
     log.push({day:day0+d,baked:lacking,host:hosted?region:'no-booking',pantry:(await saved(p)).provisions.stored});
     console.log('Island economy day',width,JSON.stringify(log.at(-1)));
     await wait(q=>dayOf(q)>day0+d&&q.time%24>=6&&q.time%24<8);
@@ -628,19 +660,27 @@ try{
    assert.equal(end.inn.stays,start.inn.stays+hosts);assert.equal(end.inn.prepaidStays,prepaidHosts);
    assert.equal(end.canteen.meals,start.canteen.meals+14);
    assert.equal(end.provisions.stored,start.provisions.stored+bakes*3+eggCooks*3-hostPortions-42);
-   assert.equal(end.stock.grain,start.stock.grain-bakes*2-fee+coast*3-eggFeeds);
-   assert.equal(end.stock.wood,start.stock.wood-bakes-hosts+grove*4-eggCooks);
-   assert.equal(end.stock.soil,start.stock.soil+coast*3);
-   assert.equal(end.stock.seed,start.stock.seed+grove*2);
-   assert.equal(end.stock.stone,start.stock.stone-waterStarts);
-   assert.equal(end.stock.plank,start.stock.plank);
+   assert.equal(end.stock.grain,start.stock.grain-bakes*2-fee+coast*3-eggFeeds+tradeDelta.grain);
+   assert.equal(end.stock.wood,start.stock.wood-bakes-hosts+grove*4-eggCooks+tradeDelta.wood);
+   assert.equal(end.stock.soil,start.stock.soil+coast*3+tradeDelta.soil);
+   assert.equal(end.stock.seed,start.stock.seed+grove*2+tradeDelta.seed);
+   assert.equal(end.stock.stone,start.stock.stone-waterStarts+tradeDelta.stone);
+   assert.equal(end.stock.plank,start.stock.plank+tradeDelta.plank);
    assert.equal(end.coop.stored,start.coop.stored+eggFeeds*3-eggCooks*2);
    assert.equal(end.cistern.stored,start.cistern.stored+waterStarts*3-eggFeeds);
-   assert.deepEqual(end.market,start.market);assert.equal(end.gathers,start.gathers);
+   if(interregional){
+     assert.equal(exchanges.length,4);assert.equal(end.market.trades,start.market.trades+4);assert.equal(end.market.serial,start.market.serial+4);
+     assert.deepEqual(end.market.receipts.slice(-4),exchanges);assert.equal(end.market.requests,start.market.requests);
+     assert(exchanges.slice(0,2).every(r=>r.day===day0+2)&&exchanges.slice(2).every(r=>r.day===day0+9));
+     assert(exchanges.every(r=>r.region==='grove'||r.region==='coast'));assert.deepEqual(end.market.known,start.market.known);
+     for(const r of exchanges.slice(-2))assert.equal(end.market.uses[r.key],r.day);
+     assert(log.slice(10).some(d=>d.baked)&&log.slice(10).some(d=>d.host!=='no-booking'),'later production and hosting consume exchanged wood/grain');
+   }else assert.deepEqual(end.market,start.market);
+   assert.equal(end.gathers,start.gathers);
    await checkpoint();
    assert.equal(await p.evaluate(key=>localStorage.getItem(key),NORMAL),ordinary);
    assert.deepEqual(errors,[]);
-   console.log('PASS two-resident 14-day island economy real UI',width,height,locale,JSON.stringify({day0,dayEnd:dayOf(end),hours:end.time-start.time,actualActions,bakes,stocked,hosts,grove,coast,closed,fee,hostPortions,prepaidHosts,suppers,eggFeeds,eggCooks,waterStarts,restoreCount,stock:start.stock,final:end.stock,pantry:start.provisions.stored,finalPantry:end.provisions.stored,log}));
+   console.log(interregional?'PASS interregional 14-day island economy real UI':'PASS two-resident 14-day island economy real UI',width,height,locale,JSON.stringify({exchanges,tradeDelta,day0,dayEnd:dayOf(end),hours:end.time-start.time,actualActions,bakes,stocked,hosts,grove,coast,closed,fee,hostPortions,prepaidHosts,suppers,eggFeeds,eggCooks,waterStarts,restoreCount,stock:start.stock,final:end.stock,pantry:start.provisions.stored,finalPantry:end.provisions.stored,log}));
    await p.close();continue;
   }
   if(pactMode){
