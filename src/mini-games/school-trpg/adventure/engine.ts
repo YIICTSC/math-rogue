@@ -67,6 +67,8 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'bard-show': changed=applyBardStage(next,action);break;
     case 'museum-exhibit': changed=exhibitSpecimen(next,action);break;
     case 'companion-travel': changed=applyCompanionTravel(next,action);break;
+    case 'region-followup-survey':
+    case 'region-followup-publish':
     case 'region-report':
     case 'region-improve':
     case 'region-use-work':

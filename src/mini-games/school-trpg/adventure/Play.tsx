@@ -6,6 +6,7 @@ import {TutorialClearing} from './TutorialClearing';
 import {tutorialActive} from './clearingTutorialModel';
 import { JournalLog, useJournalNotifications } from './JournalLog';
 import {RegionExpeditionView} from './RegionExpedition';
+import {regionFollowupCopy,regionFollowupStatus} from './expeditionRegions';
 import {REGION_DEFS,REGION_WORK_COPY,regionWorkReportTargets} from './expeditionRegions';
 import type {LifeDestination} from './townDaybook';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -491,7 +492,9 @@ function TravelJournal({ s, send, t, notifications, showReportResident, showRepo
             <h3>{t(REGION_DEFS[kind].name)} · {t(REGION_WORK_COPY[kind][work.choice].title)}</h3>
             <p>{t(materialTownAt(work.place).name)} · {t(['設置日','Installed day','せっちび'])} {Math.floor(work.installedAt/24)+1}</p>
             {recipient?<><p>{t(['報告先','Reported to','ほうこくさき'])} {t(recipient.name)} · {t(['日','Day','にち'])} {Math.floor(work.report!.at/24)+1}</p>
-              <small>{t(recipient.role==='reader'?['次の探検では未調査の地形や資源へ。','Next: unsurveyed terrain and resources.','つぎは まだ しらべていない ちけいや しげんへ。']:['次の探検では整備を帰還や補給の計画に活用しよう。','Next: use your work to plan a safe return or resupply.','つぎは せいびを かえりみちや ほきゅうの けいかくに いかそう。'])}</small></>:
+              <small>{t(recipient.role==='reader'?['次の探検では未調査の地形や資源へ。','Next: unsurveyed terrain and resources.','つぎは まだ しらべていない ちけいや しげんへ。']:['次の探検では整備を帰還や補給の計画に活用しよう。','Next: use your work to plan a safe return or resupply.','つぎは せいびを かえりみちや ほきゅうの けいかくに いかそう。'])}</small>
+              <p data-region-followup-journal={regionFollowupStatus(work)}>{t(regionFollowupCopy(kind,work))} · {t(work.followup?.publishedAt!==undefined?['案内完成','Guide published','あんない かんせい']:work.followup?['帰還済み・案内作成待ち','Returned · publish guide','きかんずみ・あんないまち']:['翌日以降の現地調査','Survey on a later day','あすから げんちちょうさ'])}</p>
+              {work.followup?.publishedAt===undefined&&(addressKey(work.place)===addressKey(s.location)?<button type="button" data-region-followup-guide-resident onClick={()=>showReportResident(recipient.id)}>{t(recipient.name)}</button>:<button type="button" data-region-report-origin onClick={()=>showReportMap(work.place)}>{t(['元の町を地図で見る','Find the original town on map','もとの まちを ちずで みる'])}</button>)}</>:
             work.certifiedAt!==undefined?<><p>{t(['確認済み。元の町の住民へ報告しよう。','Verified. Report in the original town.','かくにんずみ。もとの まちの じゅうみんに ほうこくしよう。'])}</p>
               {addressKey(work.place)===addressKey(s.location)?<div className="sa-action-list">{targets.map(r=><button key={r.id} type="button" data-region-report-guide={r.id} onClick={()=>showReportResident(r.id)}>{t(r.name)} · {t(r.role==='reader'?['記録係','Recorder','きろくがかり']:['現場担当','Field specialist','げんば たんとう'])}</button>)}</div>:<button type="button" data-region-report-origin onClick={()=>showReportMap(work.place)}>{t(['元の町を地図で見る','Find the original town on map','もとの まちを ちずで みる'])}</button>}</>:
             <p>{t(['翌日以降に整備を実際に使い、元の町へ帰還しよう。','Use the work on a later expedition and return to the original town.','あすから せいびを つかい、もとの まちへ かえろう。'])}</p>}

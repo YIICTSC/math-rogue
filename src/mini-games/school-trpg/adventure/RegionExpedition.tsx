@@ -1,3 +1,4 @@
+import {regionFollowupTarget,regionFollowupCopy,regionFollowupCanSurvey,regionFollowupGuide} from './expeditionRegions';
 import {FieldPad} from './FieldPad';
 import React,{useMemo,useState} from 'react';
 import ScreenDialog from './ScreenDialog';
@@ -75,7 +76,7 @@ function FloorTexture({x,y,kind,heat,wall,high=false}:{x:number;y:number;kind:Re
  return <AtlasCrop id={`floor-${x}-${y}`} src={atlas} x={x-34} y={y-17} w={68} h={34} sx={desert?634:volcano?10:wet||sky&&!high?256:0} sy={desert||volcano?65:wet||sky&&!high?0:128} sw={sw} sh={sh} aw={desert||volcano?1254:768} ah={desert||volcano?1254:256} opacity={desert?(wall?.22:heat?.44:.63):volcano?.84:wet||sky&&!high?.65:wall?.66:.91}/>;
 }
 const project=(i:number,size:number)=>[size*34+22+(i%size-Math.floor(i/size))*34,42+(i%size+Math.floor(i/size))*17];
-function RegionWorkDialog({s,t,send,close}:{s:Adventure;t:Local;send:Send;close:()=>void}){
+function RegionWorkDialog({s,t,send,close,returnGuide,setReturnGuide}:{s:Adventure;t:Local;send:Send;close:()=>void;returnGuide:boolean;setReturnGuide:(v:boolean)=>void}){
  const trip=s.regionExpedition!;
  if(!supportsRegionWork(trip.kind))return null;
  const kind=trip.kind,spec=REGION_WORK_COPY[kind],record=s.regionWorks?.[kind],local=localRegionWork(s,kind),active=activeRegionWork(s);
@@ -85,7 +86,14 @@ function RegionWorkDialog({s,t,send,close}:{s:Adventure;t:Local;send:Send;close:
   <div data-region-work-panel={record?(local?(active?'active':'pending'):'other-town'):'new'} style={{display:'grid',gap:8,minWidth:0,overflowWrap:'anywhere'}}>
   {record?<><strong>{t(spec[record.choice].title)} · {t(townAt(record.place).name)}</strong><p>{t(spec[record.choice].benefit)}</p>
    <p>{t(!local?['別の町からの探検地で整備済み。元の町へ戻ると使えます。','Built from another town. Return there to use it.','べつの まちで せいびした。もとの まちへ もどると つかえる。']:active?['整備が有効です。地図の緑の印を目印に。','Work is active. Look for the green marker on the map.','せいびは ゆうこう。ちずの みどりの しるしへ。']:['翌日以降、町に戻ってから再出発すると利用可能。','Return to town and depart again on a later day.','あすから まちに もどり、もういちど しゅっぱつすると つかえる。'])}</p>
-   {local&&<small data-region-market-status={record.certifiedAt!==undefined?"confirmed":"unconfirmed"}>{t(record.certifiedAt!==undefined?['町の市場に物流改善が反映済み。','Local market supply improved.','まちの いちばの しいれが よくなった。']:['翌日以降に実際に利用し、町へ帰ると物流改善が始まる。','Use it on a later expedition and return to town to improve market supply.','あすから つかい、まちに かえると しいれが よくなる。'])}</small>}{record.choice==='station'&&local&&<><button type="button" data-region-work-use disabled={!regionWorkCanUse(s)} onClick={()=>send({type:'region-use-work',cell:trip.cell,revision:s.revision})}>{t(['整備した補給所を使う','Use prepared station','せいびした ほきゅうじょを つかう'])} · 1h</button><small>{t(['補給は同じ日に一度だけ。補給が必要な時に使えます。','One supply per day, only when you need it.','ほきゅうは 1にち1かい。ほきゅうが いるときに つかえる。'])}</small></>}
+   {local&&<small data-region-market-status={record.certifiedAt!==undefined?"confirmed":"unconfirmed"}>{t(record.certifiedAt!==undefined?['町の市場に物流改善が反映済み。','Local market supply improved.','まちの いちばの しいれが よくなった。']:['翌日以降に実際に利用し、町へ帰ると物流改善が始まる。','Use it on a later expedition and return to town to improve market supply.','あすから つかい、まちに かえると しいれが よくなる。'])}</small>}{local?.followup?.publishedAt!==undefined&&<section data-region-followup-guide style={{display:'grid',gap:5}}>
+    <strong>{t(regionFollowupCopy(kind,local))}</strong><small>{t(['金色の点線は道筋。自動移動ではありません。','Gold dashes mark the route; walk it yourself.','きんいろの てんせんは みち。じぶんで あるこう。'])} · {regionFollowupGuide(s,returnGuide).length} {t(['歩','steps','ほ'])}</small>
+    <button type="button" data-region-followup-toggle aria-pressed={returnGuide} onClick={()=>setReturnGuide(!returnGuide)}>{t(returnGuide?['目的地への案内に切替','Guide to destination','もくてきちへ あんない']:['町への帰路に切替','Guide back to town','まちへの かえりみち'])}</button>
+   </section>}{local?.report&&!local.followup&&<section data-region-followup-panel style={{display:'grid',gap:5}}>
+    <strong>{t(regionFollowupCopy(kind,local))}</strong>
+    <small>{t(trip.followupAt!==undefined?['調査済み。町に帰還して報告しよう。','Survey done. Return and report.','ちょうさずみ。まちへ かえって ほうこくしよう。']:['報告日の翌日以降、地図の金色の印まで歩いて調査しよう。','On a later day, walk to the gold marker and survey.','ほうこくの あすから、きんいろの しるしまで あるいて ちょうさしよう。'])}</small>
+    <button type="button" data-region-followup-survey disabled={!regionFollowupCanSurvey(s)} onClick={()=>send({type:'region-followup-survey',cell:trip.cell,revision:s.revision})}>{t(['現地を調査する','Survey the site','げんちを ちょうさする'])} · 1h</button>
+   </section>}{record.choice==='station'&&local&&<><button type="button" data-region-work-use disabled={!regionWorkCanUse(s)} onClick={()=>send({type:'region-use-work',cell:trip.cell,revision:s.revision})}>{t(['整備した補給所を使う','Use prepared station','せいびした ほきゅうじょを つかう'])} · 1h</button><small>{t(['補給は同じ日に一度だけ。補給が必要な時に使えます。','One supply per day, only when you need it.','ほきゅうは 1にち1かい。ほきゅうが いるときに つかえる。'])}</small></>}
   </>:<>
    <p>{t(['どちらか一つを永久に選択。整備した場所と出発した町を記録し、翌日以降の再訪に役立てます。','Choose one permanent work. Its tile and departure town are saved; it helps on later expeditions.','どちらか ひとつを えらぼう。ばしょと まちを きろくし、あすからの たんけんに やくだつ。'])}</p>
    {(['route','station'] as const).map(choice=><section key={choice} data-region-work-option={choice} style={{border:'1px solid #78978c',borderRadius:8,padding:8,display:'grid',gap:5}}>
@@ -110,6 +118,10 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  const [wide,setWide]=useState(false);
  const [workOpen,setWorkOpen]=useState(false);
  const work=localRegionWork(s,trip.kind),workActive=activeRegionWork(s);
+ const [returnGuide,setReturnGuide]=useState(false);
+ const followTarget=supportsRegionWork(trip.kind)&&work?.report&&!work.followup?regionFollowupTarget(trip.kind,work):undefined;
+ const guide=regionFollowupGuide(s,returnGuide);
+
  const desert=trip.kind==='desert',cave=trip.kind==='cave',wet=trip.kind==='wetland',volcano=trip.kind==='volcano',sky=trip.kind==='skyreach',ice=trip.kind==='glacier',fungal=trip.kind==='sporegrove',reef=trip.kind==='reef',aqueduct=trip.kind==='aqueduct',canopy=trip.kind==='canopy',guided=aqueduct||canopy,large=sky||ice||fungal||reef||guided,size=regionSide(trip.kind),def=REGION_DEFS[trip.kind],here=regionCell(trip.kind,trip.cell);
  const step=(cell:number)=>send({type:'region-step',from:trip.cell,cell});
  const allowed=(cell:number)=>regionCanStep(s,cell);
@@ -270,6 +282,9 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
    {volcano&&tile==='g'&&<path d={`M${x-12} ${yy-9}l7-14 8 10-4 12Z`} fill="#ffd47a" stroke="#a94f33" strokeWidth="1.4"/>}
    {tile==='e'&&<AtlasCrop id="entrance" src={reliefAtlas} x={x-27} y={yy-39} w={54} h={54} sx={629} sy={588} sw={306} sh={298} aw={1254} ah={1254}/>}
    </>}
+   {(followTarget===i||guide.includes(i))&&<g data-region-followup-marker={followTarget===i?'survey':'guide'} pointerEvents="none">
+    <path d={`M${x} ${yy-12}l23 12-23 12-23-12Z`} fill="none" stroke="#ffdc78" strokeWidth={followTarget===i?3:2} strokeDasharray={followTarget===i?undefined:"4 3"}/>
+   </g>}
    {work?.cell===i&&<g data-region-work-marker={work.choice} data-region-work-active={!!workActive} pointerEvents="none">
      <path d={`M${x} ${yy-15}l29 15-29 15-29-15Z`} fill="none" stroke={workActive?"#8af1ad":"#ffdeb0"} strokeWidth="2.5" strokeDasharray={workActive?undefined:"4 2"}/>
      <path d={`M${x+19} ${yy+2}v-23l11 3-11 8`} fill={work.choice==='route'?"#8af1ad":"#ffd38a"} stroke="#263d38" strokeWidth="1.4"/>
@@ -288,7 +303,7 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  <div className="sa-region-instructions"><span>{t(canopy&&here==='r'?['森林の泉','Forest spring','もりの いずみ']:aqueduct&&here==='r'?['水路の泉','Aqueduct spring','すいろの いずみ']:reef&&here==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:reef&&here==='g'?['魚の群れ · 採集は息1','Fish shoal · gather costs 1 air','さかなの むれ・さいしゅうは いき1']:ice&&here==='r'?['風除け','Windbreak','かぜよけ']:fungal&&here==='r'?['澄み水の泉','Clearwater spring','すみみずの いずみ']:workActive?.choice==='route'&&workActive.cell===trip.cell&&supportsRegionWork(trip.kind)?REGION_WORK_COPY[trip.kind].route.title:TILE_LABEL[here])}</span><span>{t(canopy?['橋は天候で変化 · 採集は1日1地点','Crossings change · one habitat per day','はしは てんきで かわる・さいしゅうは 1にち1かしょ']:aqueduct?['碑3 · 水門は刻字か補修 · 外縁2h · 泉と弁当','3 steles · read or repair sluices · rim 2h · springs and meals','せきひ3・すいもんは もじか しゅうり・そと2じかん・いずみと おべんとう']:def.guide)}</span></div>
  <div className="sa-region-toolbar">
  {supportsRegionWork(trip.kind)&&<button type="button" data-region-work-open onClick={()=>setWorkOpen(true)}>{t(REGION_WORK_TITLE)}{work?' ✓':''}</button>}
- {workOpen&&supportsRegionWork(trip.kind)&&<RegionWorkDialog s={s} t={t} send={send} close={()=>setWorkOpen(false)}/>}
+ {workOpen&&supportsRegionWork(trip.kind)&&<RegionWorkDialog s={s} t={t} send={send} close={()=>setWorkOpen(false)} returnGuide={returnGuide} setReturnGuide={setReturnGuide}/>}
 
  {large&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(guided?['弁当','Meals','べんとう']:reef?['帰路用の息','Return air','かえりの いき']:fungal?['薬草','Herbs','やくそう']:ice?['薪','Firewood','まき']:['橋材','Timber','はしざい'])} {guided?s.goods.ration:reef?reefReturnAir(trip.cell):fungal?s.goods.herb:s.goods.timber}{sky&&' · '+t(['弁当','Meals','べんとう'])+' '+s.goods.ration}</span>{guided&&!overview&&<button type="button" data-region-zoom aria-pressed={wide} onClick={()=>setWide(v=>!v)}>{t(wide?['近く','Zoom in','ちかく']:['広く','Zoom out','ひろく'])}</button>}</div>}
  {guided&&<div className="sa-aqueduct-route"><label htmlFor="aqueduct-target">{t(['目的地','Waypoint','もくてきち'])}</label><select id="aqueduct-target" data-region-target value={routeTarget} onChange={e=>setRouteTarget(Number(e.target.value))}>{(canopy?CANOPY_TARGETS:AQUEDUCT_TARGETS).map(target=><option key={target.cell} value={target.cell}>{t(target.name)}</option>)}</select><span data-region-distance aria-live="polite">{route===null?t(['道なし','No route','みちなし']):route.length?t(['残り','Remaining','のこり'])+' '+route.length+t(['歩',' steps','ほ'])+' / '+routeHours+'h':t(['到着','Arrived','とうちゃく'])}</span><button data-region-next type="button" disabled={!route?.length||!allowed(route[0])} onClick={()=>route?.length&&step(route[0])}>{t(['次の1歩','Next step','つぎの1ほ'])}</button></div>}

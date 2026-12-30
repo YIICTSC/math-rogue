@@ -34,6 +34,7 @@ import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
 import {marketPublicSaving,marketReliefSaving,marketRegionSaving} from './life';
+import {regionFollowupCopy,regionFollowupCanPublish,regionFollowupLines,regionFollowupStatus} from './expeditionRegions';
 import {regionWorkMarketPlans,regionWorkReportTargets,regionWorkReportCanSend,regionWorkReportLines,localRegionWork,REGION_WORK_COPY,REGION_DEFS} from './expeditionRegions';
 import {frontierResidentVoice} from './residentVoice';
 import CommunityCoopPanel from './CommunityCoopPanel';
@@ -2471,6 +2472,10 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                   <button type="button" data-region-report={kind} disabled={!regionWorkReportCanSend(s,kind,subject.id)} onClick={()=>npcConversation.startCustom(subject,'expedition-report',frontierResidentVoice(subject),regionWorkReportLines(kind,work,subject),()=>send({type:'region-report',kind,residentId:subject.id,revision:s.revision}))}>
                     {t(['成果を報告する','Report findings','せいかを ほうこくする'])} · 1h
                   </button><small>{t(['報告は整備ごとに一度。金品や親しさの追加報酬はありません。','One report per work. No extra money, supplies or trust.','ほうこくは せいびごとに 1かい。おかねや しなもの、したしさの ついかは ないよ。'])}</small></>}
+                {recipient?.id===subject.id&&<div data-region-followup-town={regionFollowupStatus(work)}>
+                  <strong>{t(regionFollowupCopy(kind,work))}</strong>
+                  {work.followup?.publishedAt!==undefined?<p>{t(['町の案内が完成。探検地の整備画面から道筋を切り替えられます。','Town guide published. Change its route in the expedition work panel.','まちの あんないが かんせい。たんけんちで みちを きりかえられるよ。'])}</p>:work.followup?<button type="button" data-region-followup-publish={kind} disabled={!regionFollowupCanPublish(s,kind,subject.id)} onClick={()=>npcConversation.startCustom(subject,'expedition-followup',frontierResidentVoice(subject),regionFollowupLines(kind,work),()=>send({type:'region-followup-publish',kind,residentId:subject.id,revision:s.revision}))}>{t(['調査を町の案内にする','Publish the survey guide','ちょうさを まちの あんないに する'])} · 1h</button>:<p>{t(['翌日以降に同じ町から再出発し、金色の印で調査。無事帰ってから案内を作ろう。','Depart again on a later day, survey at the gold marker and return safely.','あすから おなじまちで しゅっぱつ、きんいろの しるしで ちょうさし、ぶじに かえろう。'])}</p>}
+                </div>}
               </section>;
             })}
             {npcConversation.panel}

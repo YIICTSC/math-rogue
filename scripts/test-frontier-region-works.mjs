@@ -20,7 +20,7 @@ import {adventureTransition as play} from './src/mini-games/school-trpg/adventur
 import {startAdventure,defaultCharacter} from './src/mini-games/school-trpg/adventure/state';
 import {saveAdventure,loadAdventures} from './src/mini-games/school-trpg/adventure/save';
 import {ACADEMY_WORLD,addressKey,townAt,dayAt,residentsAt,residentPresent} from './src/mini-games/school-trpg/adventure/world';
-import {regionEntry,regionSide,regionCell,regionAdjacency,activeRegionWork,regionWorkCanBuild,regionWorkCanUse,regionWorkCost,validRegionState,regionWorkReportTargets,regionWorkReportCanSend,regionWorkReportLines} from './src/mini-games/school-trpg/adventure/expeditionRegions';
+import {regionEntry,regionSide,regionCell,regionAdjacency,activeRegionWork,regionWorkCanBuild,regionWorkCanUse,regionWorkCost,validRegionState,regionWorkReportTargets,regionWorkReportCanSend,regionWorkReportLines,regionFollowupTarget,regionFollowupCanSurvey,regionFollowupCanPublish,regionFollowupGuide,regionFollowupLines} from './src/mini-games/school-trpg/adventure/expeditionRegions';
 const check=(value,why)=>{if(!value)throw Error(why)};
 const apply=(s,a)=>{const next=play(s,a);check(next!==s,'rejected '+JSON.stringify(a));return next};
 function location(biome,exclude){
@@ -54,7 +54,7 @@ function tomorrow(s,day){
  check(dayAt(s.time)>day,'later day');const food=play(s,{type:'inn-meal'});return food===s?s:food;
 }
 window.model=()=>{
- let accepted=0,rejected=0,rounds=0,reports=0;
+ let accepted=0,rejected=0,rounds=0,reports=0,followups=0;
  const refuse=(s,a)=>{check(play(s,a)===s,'must reject '+JSON.stringify(a));rejected++};
  for(const [kind,biomes] of [['glacier',['alpine','sky']],['sporegrove',['grove','academy']]])for(const biome of biomes)for(const choice of ['route','station'])for(const [calling,ally,method] of [
   [choice==='route'?'scout':'artisan',undefined,'expert'],
@@ -143,6 +143,39 @@ window.model=()=>{
    for(const change of [r=>r.at=record.certifiedAt,r=>r.at=reported.time,r=>r.residentId='bogus',r=>r.extra=1]){
     const malformed=structuredClone(reported);change(malformed.regionWorks[kind].report);check(!validRegionState(malformed),'invalid report receipt');rejected++;
    }
+   const survey=(q,cell=q.regionExpedition?.cell)=>({type:'region-followup-survey',cell,revision:q.revision});
+   const publish=(q,id=resident.id)=>({type:'region-followup-publish',kind,residentId:id,revision:q.revision});
+   refuse(reported,publish(reported));refuse(reported,survey(reported));
+   const same=apply(reported,{type:'region-enter',kind});refuse(same,survey(same));if(dayAt(same.regionExpedition.startedAt)===dayAt(reported.regionWorks[kind].report.at)){const sameSite=walk(same,regionFollowupTarget(kind,same.regionWorks[kind]));refuse(sameSite,survey(sameSite));}
+   let follow=tomorrow(reported,dayAt(reported.time));follow=apply(follow,{type:'region-enter',kind});
+   const destination=regionFollowupTarget(kind,follow.regionWorks[kind]);
+   check(destination===(resident.role==='reader'?4:cell),'role-specific site');
+   refuse(follow,survey(follow));follow=walk(follow,destination);check(regionFollowupCanSurvey(follow),'physical research site');
+   refuse(follow,{...survey(follow),revision:follow.revision-1});refuse(follow,{...survey(follow),cell:0});
+   const inspected=apply(follow,survey(follow));check(inspected.time===follow.time+1&&inspected.regionExpedition.followupAt===follow.time,'recorded on trip');
+   for(const k of ['gold','goods','xp','inspiration','friends','counters','defeats','followers'])check(JSON.stringify(inspected[k])===JSON.stringify(follow[k]),'survey no rewards '+k);
+   refuse(inspected,survey(inspected));refuse(inspected,publish(inspected));check(validRegionState(inspected),'mid-survey valid save');
+   let ready=returnTown(inspected);check(ready.regionWorks[kind].followup.returnedAt===ready.time-1,'physically returned');if(!residentPresent(resident,ready.time))ready=tomorrow(ready,dayAt(ready.time));if(!residentPresent(resident,ready.time))ready=apply(ready,{type:'rest',rest:'bench',hours:8});if(!residentPresent(resident,ready.time))ready=tomorrow(ready,dayAt(ready.time));
+   check(regionFollowupCanPublish(ready,kind,resident.id),'original recipient available');
+   refuse(ready,publish(ready,targets.find(r=>r.id!==resident.id).id));refuse(ready,{...publish(ready),revision:ready.revision-1});
+   const distant=structuredClone(ready);distant.location=origin;refuse(distant,publish(distant));
+   const finished=apply(ready,publish(ready));check(finished.time===ready.time+1&&validRegionState(finished),'guide published');refuse(finished,publish(finished));
+   for(const k of ['gold','goods','xp','inspiration','friends','counters','defeats','followers'])check(JSON.stringify(finished[k])===JSON.stringify(ready[k]),'publication no rewards '+k);
+   for(const g of GOOD_IDS)for(const sell of [false,true])check(marketPrice(finished,g,sell)===marketPrice(ready,g,sell),'follow-up market unchanged');
+   const later=apply(finished,{type:'region-enter',kind}),steps=regionFollowupGuide(later);check(steps.at(-1)===destination,'published guide reaches objective');
+   check(steps.every((c,j)=>regionAdjacency(kind,j===0?later.regionExpedition.cell:steps[j-1],c)&&regionCell(kind,c)!=='#'),'guide traversable');
+   const field=resident.role!=='reader',tileCost=c=>1+(field&&['i','f'].includes(regionCell(kind,c))&&!(choice==='route'&&c===cell)?4:0);
+   // Independent repeated relaxation, not the game's priority search.
+   const distances=Array(regionSide(kind)**2).fill(Infinity);distances[later.regionExpedition.cell]=0;
+   for(let pass=0;pass<distances.length;pass++)for(let b=0;b<distances.length;b++)if(regionCell(kind,b)!=='#')for(let a=0;a<distances.length;a++)if(regionAdjacency(kind,a,b))distances[b]=Math.min(distances[b],distances[a]+tileCost(b));
+   check(steps.reduce((n,c)=>n+tileCost(c),0)===distances[destination],'role-specific optimal guide');
+   let onsite=later;for(const c of steps)onsite=apply(onsite,{type:'region-step',from:onsite.regionExpedition.cell,cell:c});
+   check(onsite.regionExpedition.cell===destination&&regionFollowupGuide(onsite,true).at(-1)===regionEntry(kind),'physically followed published guide');
+   for(const edit of [f=>f.tripAt=reported.regionWorks[kind].report.at,f=>f.surveyAt=f.returnedAt,f=>f.publishedAt=f.returnedAt,f=>f.extra=1]){
+    const malformed=structuredClone(finished);edit(malformed.regionWorks[kind].followup);check(!validRegionState(malformed),'invalid followup receipt');rejected++;
+   }
+   followups++;
+
   }
   const bought=apply(returned,{type:'trade',good,sell:false});
   check(bought.goods[good]===returned.goods[good]+1&&bought.gold===returned.gold-marketPrice(returned,good,false),'actual purchase');
@@ -151,10 +184,11 @@ window.model=()=>{
   const again=apply(returned,{type:'region-enter',kind});const back=returnTown(again);check(back.regionWorks[kind].certifiedAt===record.certifiedAt,'no recertification');
   rounds++;
  }
- return {rounds,accepted,rejected,reports};
+ return {rounds,accepted,rejected,reports,followups};
 };
 window.seed=(kind,calling,ally)=>{const s=make(kind==='glacier'?'alpine':'grove',calling,ally);check(saveAdventure(s,null)==='saved','prepared save');return s};
 window.read=()=>loadAdventures()[0];
+window.followup=kind=>{const s=loadAdventures()[0];return {target:regionFollowupTarget(kind,s.regionWorks[kind]),guide:regionFollowupGuide(s),home:regionFollowupGuide(s,true),lines:regionFollowupLines(kind,s.regionWorks[kind])}};
 window.targets=kind=>{const s=loadAdventures()[0];return regionWorkReportTargets(kind,s.regionWorks[kind]).map(r=>({id:r.id,role:r.role,name:r.name,present:residentPresent(r,s.time),lines:regionWorkReportLines(kind,s.regionWorks[kind],r)}))};
 window.market=(good)=>{const s=loadAdventures()[0];return {buy:marketPrice(s,good,false),sell:marketPrice(s,good,true),saving:marketRegionSaving(s,good)}};
 window.path=to=>{const s=loadAdventures()[0];return trail(s.regionExpedition.kind,s.regionExpedition.cell,to)};
@@ -192,14 +226,14 @@ try{
   const errors=[];let p;
   const open=async()=>{p=await context.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'?lang='+locale,{waitUntil:'domcontentloaded'});};
   await open();await p.locator('.sa-frontier-title').waitFor();
-  if(width===1200||process.env.WIDTH){const result=await p.evaluate(()=>window.model());assert.equal(result.rounds,24);assert.equal(result.reports,48);console.log('PASS region work model',JSON.stringify(result));}
+  if(width===1200||process.env.WIDTH){const result=await p.evaluate(()=>window.model());assert.equal(result.rounds,24);assert.equal(result.reports,48);assert.equal(result.followups,48);console.log('PASS region work model',JSON.stringify(result));}
   const seed=await p.evaluate(([k,c,a])=>window.seed(k,c,a),[kind,calling,ally]);const read=()=>p.evaluate(()=>window.read());
   const tap=async target=>{const b=typeof target==='string'?p.locator(target):target;await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'enabled '+String(target));if(width<1200)await b.tap();else await b.click()};
   const title=()=>p.locator('.sa-status > button').first();
   const resume=()=>tap(p.locator('.sa-frontier-journeys > button.sa-primary').first());
   const restore=async expected=>{await tap(title());await p.close();await open();await resume();assert.deepEqual(await read(),expected,'exact title restore')};
   await p.close();await open();await resume();assert.deepEqual(await read(),seed);
-  const enter=async()=>{await tap(p.locator('.sa-nav button').nth(1));await tap('[data-region-open]');await tap('dialog[open] .sa-region-departure [data-region="'+kind+'"] button');await p.locator('.sa-region-view[data-region="'+kind+'"]').waitFor();await assertFrontierRegionLayout(p)};
+  const enter=async()=>{await tap(p.locator('.sa-nav button').nth(1));if(await p.locator('[data-atlas-tools]').count())await tap('[data-atlas-tools]');else await tap('[data-region-open]');await tap('dialog[open] .sa-region-departure [data-region="'+kind+'"] button');await p.locator('.sa-region-view[data-region="'+kind+'"]').waitFor();await assertFrontierRegionLayout(p)};
   const at=async cell=>{for(const next of await p.evaluate(c=>window.path(c),cell)){const before=await read(),n=next-before.regionExpedition.cell,dir=[-9,1,9,-1].indexOf(n);assert(dir>=0);await tap('[data-region-step="'+dir+'"]');assert.equal((await read()).regionExpedition.cell,next);}};
   const modal=()=>p.locator('dialog[open] [data-region-work-panel]');
   const workOpen=()=>tap('[data-region-work-open]');
@@ -272,6 +306,37 @@ try{
   await restore(post);await tap(p.locator('.sa-nav button').nth(5));journal=p.locator('[data-region-report-record="'+kind+'"]');
   assert.equal(await journal.getAttribute('data-region-report-status'),'reported');assert((await journal.innerText()).includes(target.name[langIndex]??target.name[0]));await journal.scrollIntoViewIfNeeded();await shot('report-journal');
   assert.deepEqual(await read(),post);assert.deepEqual(errors,[]);
+  // Follow-through on the next day, with original player movement and exact saves.
+  await tap(p.locator('.sa-nav button').nth(2));
+  for(let i=0;i<5&&Math.floor((await read()).time/24)<=Math.floor(post.regionWorks[kind].report.at/24);i++){
+   await menu(labels[0]);if(await p.locator('[data-inn-meal-price]').isEnabled())await tap('[data-inn-meal-price]');await menu(labels[1]);await tap('[data-inn-rest-price]');
+  }
+  await menu(labels[0]);if(await p.locator('[data-inn-meal-price]').isEnabled())await tap('[data-inn-meal-price]');await enter();
+  const objective=(await p.evaluate(k=>window.followup(k),kind)).target;assert.equal(await p.locator('[data-region-followup-marker=survey]').count(),1);
+  await workOpen();assert(await modal().locator('[data-region-followup-survey]').isDisabled());await close();
+  await at(objective);await shot('followup-site');await workOpen();const preSurvey=await read();await tap(modal().locator('[data-region-followup-survey]'));
+  const surveyed=await read();assert.equal(surveyed.regionExpedition.followupAt,preSurvey.time);assert.equal(surveyed.time,preSurvey.time+1);
+  assert(await modal().locator('[data-region-followup-survey]').isDisabled());await close();await restore(surveyed);
+  await returnTown();const delivered=await read();assert.equal(delivered.regionWorks[kind].followup.returnedAt,delivered.time-1);
+  // Residents can be away when the expedition ends; genuine rest/meal UI.
+  await tap(p.locator('.sa-nav button').nth(2));
+  for(let i=0;i<5&&!(await p.evaluate(k=>window.targets(k),kind)).find(r=>r.id===target.id).present;i++){
+   await menu(labels[0]);if(await p.locator('[data-inn-meal-price]').isEnabled())await tap('[data-inn-meal-price]');await menu(labels[1]);await tap('[data-inn-rest-price]');
+  }
+  await tap(p.locator('.sa-nav button').nth(5));journal=p.locator('[data-region-report-record="'+kind+'"]');await tap(journal.locator('[data-region-followup-guide-resident]'));
+  const prePublish=await read();await tap('[data-region-followup-publish="'+kind+'"]');const published=await read();
+  assert.equal(published.regionWorks[kind].followup.publishedAt,prePublish.time);assert.equal(published.time,prePublish.time+1);
+  for(const k of ['gold','goods','xp','inspiration','friends','counters','defeats','followers'])assert.deepEqual(published[k],prePublish[k]);
+  const conversation=p.locator('[data-frontier-npc-event="expedition-followup"]');await conversation.waitFor();
+  const lines=(await p.evaluate(k=>window.followup(k),kind)).lines;for(let i=0;i<3;i++){assert.equal(await conversation.locator('p').innerText(),lines[i][langIndex]);if(i===2)await shot('followup-conversation');await tap(conversation.locator('[data-frontier-npc-next]'));}
+  await restore(published);await enter();const route=(await p.evaluate(k=>window.followup(k),kind)).guide;
+  assert(route.length>0);assert.equal(await p.locator('[data-region-followup-marker=guide]').count(),route.length);await shot('followup-guide');
+  for(const next of route){const before=await read(),dir=[-9,1,9,-1].indexOf(next-before.regionExpedition.cell);assert(dir>=0);await tap('[data-region-step="'+dir+'"]');assert.equal((await read()).regionExpedition.cell,next);}
+  assert.equal((await read()).regionExpedition.cell,objective);await workOpen();await tap(modal().locator('[data-region-followup-toggle]'));await close();const home=(await p.evaluate(k=>window.followup(k),kind)).home;
+  assert(home.length>0);assert.equal(await p.locator('[data-region-followup-marker=guide]').count(),home.length);
+  for(const next of home){const before=await read(),dir=[-9,1,9,-1].indexOf(next-before.regionExpedition.cell);assert(dir>=0);await tap('[data-region-step="'+dir+'"]');assert.equal((await read()).regionExpedition.cell,next);}
+  await returnTown();await restore(await read());assert.deepEqual(errors,[]);
+
   console.log('PASS real Frontier region work, local market and resident report',width,height,locale,kind,choice,method,'cell',cell,'time',seed.time,post.time,'revision',seed.revision,post.revision,'recipient',target.role,'at',post.regionWorks[kind].report.at);
   await context.close();
  }

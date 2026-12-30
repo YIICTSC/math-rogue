@@ -8,7 +8,7 @@ import type {Text,Good} from './content';
 
 export const REGION_IDS=['desert','cave','wetland','volcano','skyreach','glacier','sporegrove','reef','aqueduct','canopy'] as const;
 export type RegionId=typeof REGION_IDS[number];
-export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[];warmth?:number;filter?:number;air?:number};
+export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[];warmth?:number;filter?:number;air?:number;followupAt?:number};
 export type RegionHistory=Partial<Record<RegionId,number>>;
 export type RegionDiscoveries={skyreach?:number[];aqueduct?:number[]};
 // One permanent work per expedition type, tied to the exact departure town.
@@ -16,9 +16,9 @@ export type RegionDiscoveries={skyreach?:number[];aqueduct?:number[]};
 export type RegionWorkKind='glacier'|'sporegrove';
 export type RegionWorkChoice='route'|'station';
 export type RegionWorkMethod='expert'|'kit'|'materials';
-export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number;certifiedAt?:number;report?:{at:number;residentId:string}};
+export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number;certifiedAt?:number;report?:{at:number;residentId:string};followup?:{tripAt:number;surveyAt:number;returnedAt:number;publishedAt?:number}};
 export type RegionWorks=Partial<Record<RegionWorkKind,RegionWork>>;
-export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number}|{type:'region-report';kind:RegionWorkKind;residentId:string;revision:number};
+export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number}|{type:'region-report';kind:RegionWorkKind;residentId:string;revision:number}|{type:'region-followup-survey';cell:number;revision:number}|{type:'region-followup-publish';kind:RegionWorkKind;residentId:string;revision:number};
 export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number;method?:'study'|'materials'}|{type:'region-observe'}|{type:'region-camp'}|RegionWorkAction;
 export const REGION_SIDE=7, REGION_ENTRY=45;
 const copy=(ja:string,en:string,kana:string):Text=>[ja,en,kana];
@@ -294,6 +294,53 @@ function applyRegionReport(s:Adventure,a:Extract<RegionWorkAction,{type:'region-
  note(s,copy(resident.name[0]+'に探検地の成果を報告した。','Reported the expedition work to '+resident.name[1]+'.', (resident.name[2]??resident.name[0])+'に たんけんちの せいかを ほうこくした。'),'story');
  return true;
 }
+// The original recipient chooses a follow-through, not an additional item reward.
+export function regionFollowupTarget(kind:RegionWorkKind,work:RegionWork){
+ const resident=regionWorkReportTargets(kind,work).find(r=>r.id===work.report?.residentId);
+ return resident?.role==='reader'?REGION_DEFS[kind].terrain.join('').indexOf('g'):work.cell;
+}
+export function regionFollowupCopy(kind:RegionWorkKind,work:RegionWork):Text{
+ return regionFollowupTarget(kind,work)===work.cell
+  ?copy('現場の安全点検・帰路案内','Safety inspection & return guide','げんばの あんぜんてんけん・かえりみち あんない')
+  :copy('採集地の実地調査・資源案内','Resource survey & gathering guide','さいしゅうちの ちょうさ・しげん あんない');
+}
+export function regionFollowupStatus(work:RegionWork){
+ return work.followup?.publishedAt!==undefined?'published':work.followup?'returned':'pending';
+}
+export function regionFollowupCanSurvey(s:Adventure){
+ const trip=s.regionExpedition,work=activeRegionWork(s);
+ return !!trip&&supportsRegionWork(trip.kind)&&!!work?.report&&!work.followup&&trip.followupAt===undefined&&
+  trip.startedAt>work.report.at&&dayAt(trip.startedAt)>dayAt(work.report.at)&&s.hp>0&&s.fallenAt===null&&trip.cell===regionFollowupTarget(trip.kind,work);
+}
+export function regionFollowupCanPublish(s:Adventure,kind:RegionWorkKind,residentId:string){
+ const work=localRegionWork(s,kind),target=work&&regionWorkReportTargets(kind,work).find(r=>r.id===residentId);
+ return !!work?.followup&&work.followup.publishedAt===undefined&&work.report?.residentId===residentId&&!!target&&
+  regionWorkMarketPlans(s).some(p=>p.kind===kind)&&!s.companionTrip&&activeShopBuyer(s,s.time)?.buyer.id!==residentId&&residentPresent(target,s.time);
+}
+export function regionFollowupLines(kind:RegionWorkKind,work:RegionWork):readonly Text[]{
+ const place=kind==='glacier'?copy('氷河の冷え込みまで確かめて戻ってきたね。','You checked the glacier conditions and came back.','ひょうがの ひえこみまで たしかめて かえったね。'):copy('地下林の胞子の様子まで確かめて戻ってきたね。','You checked the underforest spores and came back.','ちかりんの ほうしの ようすまで たしかめて かえったね。');
+ const mission=regionFollowupTarget(kind,work)===work.cell;
+ return [place,mission?copy('整備地点への道と帰り道を町の案内に載せよう。','I will add directions to the installation and entrance to the town guide.','せいびちてんと かえりみちを まちの あんないに のせよう。'):copy('採集地への道を調査記録に加えよう。','I will add directions to the gathering site to our records.','さいしゅうちへの みちを きろくに くわえよう。'),
+ mission?copy('次から地図に安全を優先した道筋が出るよ。案内を見て自分で歩こう。','Future maps show a lower-hazard route. Follow it on foot.','つぎから ちずに あんぜんを ゆうせんした みちが でるよ。じぶんで あるこう。'):copy('次から採集地への最短の道筋が出るよ。危険な地形には気をつけて。','Future maps show a shortest route to the gathering site. Watch for hazards.','つぎから さいしゅうちへの みじかい みちが でるよ。あぶない ちけいに きをつけて。')];
+}
+export function regionFollowupGuide(s:Adventure,returning=false):number[]{
+ const trip=s.regionExpedition,work=activeRegionWork(s);
+ if(!trip||!supportsRegionWork(trip.kind)||!work?.followup||work.followup.publishedAt===undefined)return [];
+ const kind=trip.kind,field=regionFollowupTarget(kind,work)===work.cell;
+ const goal=returning?regionEntry(kind):regionFollowupTarget(kind,work);
+ const distances=new Map<number,number>([[trip.cell,0]]),prev=new Map<number,number>(),pending=new Set<number>([trip.cell]);
+ while(pending.size){
+  const at=[...pending].sort((a,b)=>distances.get(a)!-distances.get(b)!||a-b)[0];pending.delete(at);
+  if(at===goal){const path:number[]=[];for(let i=goal;i!==trip.cell;i=prev.get(i)!)path.unshift(i);return path;}
+  for(const next of [at-regionSide(kind),at+1,at+regionSide(kind),at-1]){
+   if(!regionAdjacency(kind,at,next)||regionCell(kind,next)==='#')continue;
+   const hazard=next!==work.cell||work.choice!=='route'?['i','f'].includes(regionCell(kind,next)):false;
+   const cost=distances.get(at)!+1+(field&&hazard?4:0);
+   if(cost<(distances.get(next)??Infinity)){distances.set(next,cost);prev.set(next,at);pending.add(next);}
+  }
+ }
+ return [];
+}
 export function regionWorkMarketSaving(s:Adventure,good:Good,buy:number,sell:number){
  return regionWorkMarketPlans(s).some(plan=>plan.good===good)?Math.max(0,Math.min(1,buy-sell-1,buy-2)):0;
 }
@@ -327,7 +374,7 @@ export function regionWorkCanUse(s:Adventure){
   (r.usedAt===undefined||dayAt(s.time)>dayAt(r.usedAt))&&
   (trip.kind==='glacier'?trip.warmth!<MAX_GLACIER_WARMTH:trip.kind==='sporegrove'&&trip.filter===0);
 }
-function applyRegionWork(s:Adventure,a:Exclude<RegionWorkAction,{type:'region-report'}>){
+function applyRegionWork(s:Adventure,a:Extract<RegionWorkAction,{type:'region-improve'|'region-use-work'}>){
  const trip=s.regionExpedition;
  if(!trip||!supportsRegionWork(trip.kind)||!Object.hasOwn(s.knownTowns,addressKey(s.location))||a.revision!==s.revision||a.cell!==trip.cell)return false;
  if(a.type==='region-improve'){
@@ -349,7 +396,7 @@ export function validRegionWorks(s:Adventure){
  return Object.entries(value).every(([k,r])=>{
   if(k!=='glacier'&&k!=='sporegrove'||!r||!r.place||typeof r.place.world!=='string'||!Number.isSafeInteger(r.place.x)||!Number.isSafeInteger(r.place.y)||
    !Object.hasOwn(s.knownTowns,addressKey(r.place))||!regionAllowedAt({...s,location:r.place},k)||
-   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt','certifiedAt','report'].includes(key))||
+   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt','certifiedAt','report','followup'].includes(key))||
    (r.choice!=='route'&&r.choice!=='station')||regionWorkChoiceAt(k,r.cell)!==r.choice||!regionWorkCost(k,r.choice,r.method)||
    !Number.isSafeInteger(r.installedAt)||r.installedAt<0||r.installedAt>=s.time)return false;
   if(r.certifiedAt!==undefined&&(!Number.isSafeInteger(r.certifiedAt)||r.certifiedAt>=s.time||dayAt(r.certifiedAt)<=dayAt(r.installedAt)||r.choice==='station'&&r.usedAt===undefined))return false;
@@ -358,11 +405,25 @@ export function validRegionWorks(s:Adventure){
    const recipient=regionWorkReportTargets(k,r).find(resident=>resident.id===r.report!.residentId);
    if(!recipient||!residentPresent(recipient,r.report.at))return false;
   }
+  if(r.followup!==undefined){
+   const f=r.followup;
+   if(!r.report||!f||typeof f!=='object'||Array.isArray(f)||!Object.keys(f).every(key=>['tripAt','surveyAt','returnedAt','publishedAt'].includes(key))||
+    ![f.tripAt,f.surveyAt,f.returnedAt].every(Number.isSafeInteger)||dayAt(f.tripAt)<=dayAt(r.report.at)||f.tripAt>=f.surveyAt||f.surveyAt>=f.returnedAt||f.returnedAt>=s.time||
+    f.publishedAt!==undefined&&(!Number.isSafeInteger(f.publishedAt)||f.publishedAt<=f.returnedAt||f.publishedAt>=s.time||!residentPresent(regionWorkReportTargets(k,r).find(x=>x.id===r.report!.residentId)!,f.publishedAt)))return false;
+  }
   return r.usedAt===undefined||r.choice==='station'&&Number.isSafeInteger(r.usedAt)&&r.usedAt<s.time&&dayAt(r.usedAt)>dayAt(r.installedAt);
  });
 }
 export function applyRegion(s:Adventure,action:RegionAction){
  if(action.type==='region-report')return applyRegionReport(s,action);
+ if(action.type==='region-followup-survey'){
+  if(action.revision!==s.revision||action.cell!==s.regionExpedition?.cell||!regionFollowupCanSurvey(s))return false;
+  s.regionExpedition!.followupAt=s.time;advance(s,1);note(s,copy('実地調査を記録した。町に持ち帰ろう。','Survey recorded. Bring it back to town.','ちょうさを きろくした。まちに もちかえろう。'),'good');return true;
+ }
+ if(action.type==='region-followup-publish'){
+  if(!supportsRegionWork(action.kind)||action.revision!==s.revision||!regionFollowupCanPublish(s,action.kind,action.residentId))return false;
+  localRegionWork(s,action.kind)!.followup!.publishedAt=s.time;advance(s,1);note(s,copy('町に調査案内が完成した。次の探検から使える。','The town guide is complete. Use it on later trips.','まちの ちょうさあんないが できた。つぎから つかえる。'),'story');return true;
+ }
  if(action.type==='region-improve'||action.type==='region-use-work')return applyRegionWork(s,action);
  if(action.type==='region-enter'){
   if(!REGION_IDS.includes(action.kind)||!canDepartRegion(s,action.kind))return false;
@@ -474,6 +535,9 @@ export function applyRegion(s:Adventure,action:RegionAction){
     copy('町の商人が補給拠点の確認を喜び、旅人の弁当を用意しやすくした。','Town merchants welcomed the verified station and improved meal supply.','まちの しょうにんが ほきゅうを よろこび、べんとうを よういしやすくした。'),'good');
   }
 
+  if(work?.report&&!work.followup&&trip.followupAt!==undefined&&s.hp>0&&s.fallenAt===null){
+   work.followup={tripAt:trip.startedAt,surveyAt:trip.followupAt,returnedAt:s.time};
+  }
   delete s.regionExpedition;advance(s,1);note(s,copy('探検地から町に戻った。','Returned to town from the expedition.','たんけんちから まちに もどった。'));return true;
  }
  }
@@ -499,6 +563,11 @@ export function validRegionState(s:Adventure){
  if(trip.kind==='sporegrove'){if(!Number.isSafeInteger(trip.filter)||trip.filter!<0||trip.filter!>MAX_SPORE_FILTER||trip.rested&&!trip.visited.some(c=>regionCell(trip.kind,c)==='r'))return false;}else if(trip.filter!==undefined)return false;
  if(trip.kind==='canopy'&&(trip.rested||trip.visited.some(c=>!canopyPassable(c,true))))return false;
  if(trip.kind==='reef'){if(!Number.isSafeInteger(trip.air)||trip.air!<reefReturnAir(trip.cell)||trip.air!>MAX_REEF_AIR||trip.rested||reefSurface(regionCell(trip.kind,trip.cell))&&trip.air!==MAX_REEF_AIR)return false;}else if(trip.air!==undefined)return false;
+ if(trip.followupAt!==undefined){
+  if(!supportsRegionWork(trip.kind))return false;
+  const work=activeRegionWork(s);
+  if(!work?.report||work.followup||!Number.isSafeInteger(trip.followupAt)||dayAt(trip.startedAt)<=dayAt(work.report.at)||trip.followupAt<=trip.startedAt||trip.followupAt>=s.time||!trip.visited.includes(regionFollowupTarget(trip.kind,work)))return false;
+ }
  const reached=new Set<number>([regionEntry(trip.kind)]);for(const a of reached)for(const b of trip.visited)if(regionAdjacency(trip.kind,a,b))reached.add(b);
  return reached.size===trip.visited.length;
 }
