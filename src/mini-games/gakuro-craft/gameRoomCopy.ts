@@ -2,6 +2,7 @@ import {FURNITURE_LEARNING_ENGLISH,FURNITURE_LEARNING_HIRAGANA} from './furnitur
 import {SKY_ENGLISH,SKY_HIRAGANA} from './sky-adventure/copy';
 import {ADVENTURE_ENGLISH,ADVENTURE_HIRAGANA} from './adventureCopy';
 export const GAME_ROOM_ENGLISH:Record<string,string>={...ADVENTURE_ENGLISH,...SKY_ENGLISH,...FURNITURE_LEARNING_ENGLISH,
+  "斜め":"Angled","真上":"Top","手玉視点":"Cue view",
   "2D表示": "2D view",
   "3D表示": "3D view",
   "真上から見る": "View from above",
@@ -57,6 +58,7 @@ export const GAME_ROOM_ENGLISH:Record<string,string>={...ADVENTURE_ENGLISH,...SK
   "今回の冒険点": "This floor’s expedition points"
 };
 export const GAME_ROOM_HIRAGANA:Record<string,string>={...ADVENTURE_HIRAGANA,...SKY_HIRAGANA,...FURNITURE_LEARNING_HIRAGANA,
+  "斜め":"ななめ","真上":"まうえ","手玉視点":"てだましてん",
   "2D表示": "2Dひょうじ",
   "3D表示": "3Dひょうじ",
   "真上から見る": "まうえからみる",

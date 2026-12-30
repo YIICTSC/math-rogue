@@ -16,7 +16,7 @@ export class CraftSound {
     void resumeGameAudio(this.context,true,()=>this.enabled);
   }catch{}};
   toggle(){this.generation++;this.enabled=!this.enabled;try{localStorage.setItem('gakuro-craft-sound',this.enabled?'on':'off');}catch{}if(this.enabled)this.unlock();else void this.context?.suspend().catch(()=>{});return this.enabled;}
-  play(kind:string){if(!this.enabled||document.hidden)return;if(!this.context||this.context.state==='closed')this.unlock();const c=this.context;if(!c)return;
+  play(kind:string){if(kind==="pool-shot"||!this.enabled||document.hidden)return;if(!this.context||this.context.state==='closed')this.unlock();const c=this.context;if(!c)return;
     const generation=this.generation;
     runWhenGameAudioReady(c,()=>this.playReady(kind,c),()=>this.enabled&&this.context===c&&this.generation===generation);
   }
